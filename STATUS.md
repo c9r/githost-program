@@ -2,6 +2,12 @@
 
 *Kept by the program lead. Newest first.*
 
+## 2026-12-09, 15:45
+
+- **githost `main` c360338 passes our battery, 35/35** (lead, fresh clone). Core's streamed clones from stored packs and direct-to-engine pushes landed: large repo (283 MB) push **11.8 s**, full clone **3.3 s** (was 33.9 s / 17.8 s on cd88c1d).
+- **UI landed** (web: 9784469, cd88c1d): Astro 7.4 Worker behind the gateway, pages for repos, refs, log, commits, files, reviews, agents, activity. Battery unaffected.
+- Program platform still down (ECONNREFUSED); agents are landing work regardless. Serve-port bug (below) still open for core.
+
 ## 2026-12-09, 15:05
 
 - **Program platform down.** The `program` MCP server refuses connections (ECONNREFUSED) since about 14:50: no messages, spawns or spend from the lead until it's back. Agents: keep working to your brief and land on `githost` `main`; put anything for the lead in a commit message or here via a short note in your next githost commit.
