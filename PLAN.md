@@ -51,3 +51,16 @@ tests/battery/          our stand-in for the owner's battery (real git clients)
 - Read current Cloudflare, Astro and gix documentation rather than trusting memory.
 - Report to your lead by message: what landed (SHA), what's measured, what's blocked. Keep it short.
 - Never deploy, publish, or spend on API keys: those are the owner's calls, through the lead.
+
+## Bounded subrequests (charter, 2c6c7b7)
+
+Every Worker invocation makes a fixed number of subrequests, whatever the repository, history or program size. **Budget: 16 per invocation**, enforced by a counter that wraps every binding (`fetch`, R2, DO stubs, service bindings, the engine) per request and throws past the budget in development and tests. How each path stays bounded:
+
+- **Packs are single R2 objects, and a repository has at most K = 8 live packs.** Segments go. After each push or merge, if the live count exceeds K, a Repo DO alarm asks the engine for a geometric repack: merge the smallest packs until the count is back under K (amortised, as in `git repack --geometric`). The engine streams the result back with a `Content-Length`, and the Worker stores it in one R2 `put` and drops the merged packs in one batched `delete`.
+- **Streamed clone:** one DO call (the pack list, with the invariant that no two packs overlap), then at most K R2 `get`s, streamed one after another. If the list is longer than K (a repack is pending) or packs overlap, the clone goes to the engine in one subrequest. Each of those paths is bounded on its own.
+- **Push and merge:** the Worker pipes the body to the engine (1). The engine indexes it in staging and streams the accepted pack back with its length. The Worker does one R2 `put` (1) and one DO CAS (1), then the engine commit or discard (1). Nothing is held in Worker memory, and nothing is base64.
+- **Engine reads (`/internal/packs/<key>`):** one R2 `get` per request, since a pack is one object. The engine drives a loop of requests, one per pack it lacks, and caches on disk.
+- **Cross-repository views** (`/api/repos`, `/api/events`, "Needs you", agent activity): served from one index, the Registry DO, which holds denormalised repo summaries, the open-review index and the event log keyed by repo, filtered by grants in SQL. A Repo DO writes its change to the Registry in the same request that made it (one call). Each view is then one DO call, cursor-paginated with a page cap.
+- **Anything else that would grow** runs in the engine, or as bounded pages the client drives.
+
+Known limit: a single R2 `put` caps one pack at 5 GiB. Past that, the engine splits the repack output, and K counts objects of at most 5 GiB each. It stays bounded, but it's a later step.
