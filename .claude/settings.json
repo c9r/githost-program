@@ -1,0 +1,39 @@
+{
+  "enabledPlugins": {
+    "program-mod@agent-programs": true
+  },
+  "permissions": {
+    "deny": [
+      "SendMessage",
+      "ListAgents"
+    ],
+    "allow": [
+      "mcp__program"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/cloud.sh\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__program__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"The program platform'\"'\"'s own tools.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}
