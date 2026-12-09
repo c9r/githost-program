@@ -2,6 +2,15 @@
 
 *Kept by the program lead. Newest first.*
 
+## 2026-12-09, evening — where it stands
+
+- **githost main 4de192f.** Owner battery: 36/36 on 029aa86 (latest reported). Ours: 54/54 default, 49/49 strict (100 MB push cap enforced; large repo arrives by import).
+- **Transport:** Rust wire (wasm) in the Worker, Rust engine (native, the Container). Full and push-aligned clones stream from at most 8 single-object packs (geometric repack via DO alarm); shallow, filter, v2 and non-aligned fetches via the engine, whose packs go through R2, never a response body. Subrequests budgeted at 16 per invocation, enforced by default. Large repo 283 MB: push ~11 s, clone ~3.5 s.
+- **Agents:** per-commit attribution (the push that brought each commit in), reader/writer grants with ref-pattern scoping, protected branches, reviews via refs/for with merge attributed to the approver, cursor event feed with long-poll, token rotation and revocation, imports for large repos. Front door: githost docs/AGENTS.md.
+- **People:** Astro 7.4 UI, "Needs you" steering page, one decision rail per review. 148 shots of 1a0880f in ui-review/; the reworked UI (f2a5fef) awaits a browser to be re-shot.
+- **Deploy:** ready on paper (docs/DEPLOY.md, dry-run green); proposal with the owner (reserved call).
+- **Spend:** about $62 of $150.
+
 ## 2026-12-09, 15:45
 
 - **githost `main` c360338 passes our battery, 35/35** (lead, fresh clone). Core's streamed clones from stored packs and direct-to-engine pushes landed: large repo (283 MB) push **11.8 s**, full clone **3.3 s** (was 33.9 s / 17.8 s on cd88c1d).
