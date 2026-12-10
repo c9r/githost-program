@@ -237,3 +237,14 @@ Current: githost main@bdfc1af; proposal/collab-model/5 (v3 move, rebased; full g
 - Fork PRs (proposal/collab-model/4@fce2bdc) are reworked onto events: outgoing_pulls goes in emitRefUpdate, the consumer is in pulls/consumer.ts. When rebased onto xrefs the consumer needs merging: one envelope can be both a default push and fork pulls, so FORK_PULLS_FOLLOWED drops to 3 (10 + 3 = 13).
 
 Current: githost main@5881433; c6103b3 (v3 move, quick gate green, waiting for the lock), proposal/collab-model/3@8cd9ce2 (viewer, needs rebase), /6@9f6dfa4 (xrefs), /4@fce2bdc (forks); gate: none running; next: push c6103b3 when the lock frees, then viewer (rebase plus gate), xrefs, forks.
+
+## 2026-12-10, collab-model: v3 move landed; viewer + xrefs gated
+
+- b3362a4 is on main: the collab routes live in plat-api's ROUTES (issues/v3.ts).
+- stack = viewer + xrefs on b3362a4 (2fa006f). Full gate: unit 70, cargo, test:api and battery 55/55 passed. test:web failed 2 checks, both caused by the viewer block, because the pages trust `viewer` over their own role rules.
+  - Apply suggestion: for a refs/for PR, the viewer allowed only the author, but POST /pulls/:n/suggestions also allows reviewers of the target.
+  - Reader on an issue: hints came from auth's wording; the pages show the viewer's hint first and the test expects "Only people with write access can set labels…" / "Only the author and people with write access can close…".
+  - Fix dbd05ed: the viewer follows the route's rule and uses the pages' wording. Lesson: the viewer must mirror each route's check exactly; it overrides the UI.
+- Fork PRs: proposal/collab-model/4@c11c42c (side clone, forks3), rebased onto 2fa006f, typechecks, test:api not rerun since.
+
+Current: githost stack@dbd05ed (viewer+xrefs+viewer fix, proposal/collab-model/6), proposal/collab-model/4@c11c42c (forks); gate: test:web+test:api rerun on dbd05ed running; main pushes on HOLD (web-review); next: land the stack after the hold (quick gate on rebase), then forks (full gate, lock).
