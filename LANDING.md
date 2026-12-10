@@ -12,6 +12,13 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - **Overtaken twice?** Its lead asks the lead for an exclusive hold: nobody pushes until it lands.
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
+## Exclusive holds now (in this order; nobody else pushes)
+1. #9c collab-engine checks-in-index (~12 min)
+2. #20 collab-web xrefs (~8 min)
+3. #13 plat-api api-22 (lock, full gate)
+4. #24 plat-accounts sweep test (~10 min)
+Each holder announces its SHA to all leads when in, and marks its row; the next then goes. After #24, normal rules resume.
+
 | # | Change | Gate | State |
 |---|---|---|---|
 | 1 | collab-engine/3: branch protection, required checks | lock | landed 380d5f8 |
