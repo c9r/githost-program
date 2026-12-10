@@ -59,3 +59,13 @@ Worker: plat-events. Contract: MODEL.md §5. Code: githost `apps/gateway/src/{ev
 - **A/B of push latency**, back to back on one machine: 60 sequential one-commit pushes against a fresh serve, run alternately. Main b7e791d: median 137 and 163 ms. 27ac23e: median 153 and 122 ms. No regression from the outbox's sendBatch on the push path.
 - **Battery run 3** died in a platform restart (40 passes, at "many pushes", no failures).
 - **Next:** rebase on 4f3bf18 (collab merge methods, web shell), rerun the full gate, and land only on a full green battery.
+
+## plat-events2, 2026-12-09
+
+Picking up plat-events' 27ac23e.
+
+- **Rebase onto main b15cba6 (CI, collab merge methods, web shell, runner).** There were three conflicts (api.ts imports, repo.ts imports and the CI method, tests/api/run.mjs imports and tail). All were mechanical, and I kept both sides.
+- **CI events go through the outbox.** On main, CI's `ci/events.ts` `emit()` wrote only to its own `ci_events` table, waiting for platform's emit. It now also calls `events/emit.ts` `emit()` in the same transaction, so `workflow_run`, `workflow_job`, `check_run`, `check_suite` and `status` reach webhooks. `Repo.ci()` flushes the outbox after each op, and `alarm()` already did. The feed (Index DO) skips `workflow_job`, `check_run`, `check_suite` and `status`, which are per-job churn. It keeps `workflow_run` with a small data shape {id, name, head_branch, head_sha, status, conclusion}. `ci_events` stays for CI's GET actions/events.
+- **Install gotcha after the 05:34 restart.** pnpm 12's registry fetches failed with `invalid peer certificate: OSStatus -26276` through the sandbox proxy (curl works). The fix is `SSL_CERT_FILE=<pem>`. I built the pem with `security find-certificate -a -p /System/Library/Keychains/SystemRootCertificates.keychain > $TMPDIR/.../roots.pem`. `npm_config_cafile` alone does nothing for pnpm 12.
+- **Sandbox gotchas.** Shell heredocs fail ("can't create temp file for here document"). `git checkout -B x origin/x` fails halfway because it can't write the upstream to .git/config; use `--no-track`.
+- **Coming next.** plat-accounts and plat-api (router at platform/api adfab2c: `ctx.repo` is the stub, `ctx.can()` replaces `access`, "user" action) land first. I'll rebase onto them, mount my `routes` in their ROUTES, then run the full gate: my change is on the git path (no search enqueue in git.ts). After that I land and message the SHA.
