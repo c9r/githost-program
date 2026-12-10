@@ -605,3 +605,20 @@ Quick gates: `pnpm gate:quick`. Rule-based reruns after a clean rebase: `node sc
 Afterwards, delete the gate's kept log dir by the exact path it printed.
 
 Current: ci/job-token@cfd8c89 (trial on #18 60ca0012: cargo 87/0); gate: waits for #18; next: #18 lands, then take the lock, rebase, the two steps above, land.sh 14 ci-runner.
+
+## 2026-12-10 15:26 UTC, ci-runner: the exclusive line is the queue
+
+LANDING.md's `exclusive:` line, in order: 18, 9d, 27, 21, 32, 33, 26, 37, 22, 14. Only the first entry in the line takes the lock or pushes. #14 is last. #22's lander tells me when it's my turn.
+
+Then:
+1. Rebase.
+2. take-lock.sh.
+3. The full gate (gate.mjs --only tsc,unit,cargo,api,web,serve, then the full battery).
+4. land.sh 14 ci-runner.
+5. Release the lock.
+6. Remove 14 from the line (it empties if I'm last) and mark row #14 "landed <sha>" on program main.
+7. Tell lead, ci-lead and the next lander, if there is one.
+
+A new change of mine, once green, goes on the end of the line (I commit that to program main), and I tell lead and ci-lead.
+
+Current: ci/job-token@cfd8c89; gate: waits its turn (last in the line); next: when #22's lander messages me.
