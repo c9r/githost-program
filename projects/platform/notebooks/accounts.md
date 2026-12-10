@@ -32,3 +32,33 @@ apps/gateway/vitest.config.ts.
 src/events/); I emit `repository/created` and `member/*` from the access table via
 `emit(sql, ev)` once it lands. No `repo_readers` table in the Registry: the Index DO builds
 its own visibility table from those events.
+
+## plat-accounts, 2026-12-09 (later)
+
+**Increment 2 built** (Account DO, owner/name, Registry as lookups, orgs/teams, tokens), in a
+second clone while increment 1's gate ran. Decisions:
+- **Handles.** The old `/api/*`, the index, events and the UI name a repository by its
+  *handle*: `<name>` for `acceptance/<name>`, `owner/name` otherwise. So acceptance repos keep
+  every URL and field they had (web and tests unchanged); `/api/repos/:repo` takes the full
+  name with `%2F`. `full_name` is added everywhere a repo is shown.
+- **Storage key `r<id>`** for the engine and R2 (the engine rejects slashes, and ids survive
+  renames). Repo DO keeps `meta.key`; `state()` returns it (search's consumer uses it).
+- **authorize()** asks the caller's Account DO (token → login parsed off the end), the Repo DO
+  (`policy(login)`: only the caller's collaborator row, so bounded) and the owner's Account DO
+  (`ownerView(login)`: type, base role, membership+teams, a Bot's owner) in parallel, using the
+  *claimed* login before verification; rows are discarded if it doesn't verify.
+  `authorizeAll()` for search's `repo:` qualifiers: 1 + repos + distinct owners calls.
+- **Registry** keeps `accounts`, `repos` (ids) and, for the index until plat-events' Index DO
+  takes it, a `grants` copy (direct grants + owner as admin) for cross-repo listing filters.
+  Known gap: team/base-role access doesn't show in `/api/repos`, `/api/events` listings yet
+  (Index DO's job, from member/team events).
+- **Sessions:** MODEL §3 says Bots can't hold sessions; tests/web signs a reader agent in via
+  the UI, so agents may still sign in. Raised with platform-lead.
+- Acceptance agents keep the old name rule (≤100 chars, may start with `_`); people and orgs
+  use GitHub's. The `acceptance` org row is seeded in the Registry (id 1), its Account DO
+  made on first org-admin use, base role none.
+- Fine-grained tokens can't manage tokens. Expiry default 90 d for people, none for Bots, max
+  a year. `last_used_at` written at most once a minute.
+
+**Measured (increment 1, rebased on 6f17b7a):** battery 55/55; large push 21.1 s (13.4 MB/s),
+clone 6.7 s; 220 pushes 730 ms each. test:api, test:web, pnpm test green.
