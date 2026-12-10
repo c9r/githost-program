@@ -50,3 +50,10 @@ Current: githost proposal/web-review/1@bb67fa7 (Needs you waitingOn + ui-shots b
 - My follow-ups: an empty "Awaiting a verdict 0" group shouldn't sit above the groups with rows; ui-shots waits for the index; README refresh.
 
 Current: githost proposal/web-review/1@73898a9 (local main 0475c48 = same 3 commits rebased on 45eccef); gate: quick gate + cargo running on 0475c48; next: check refs/locks/landing and push 0475c48 to main when green, then ui-shots index wait + README screenshot refresh via the gate, then reshoot search.
+
+- 2026-12-10, later:
+  - **Search.** Under serve, search never indexed: the gateway's consumer used the repo name as the key, while the engine wanted `r<id>` ("invalid prefix"). search-gateway fixed it in c4be42e/a196e21, with e2e tests. ui-shots now waits ≤90 s for `repo:atlas forward` and queries `forward`, which is on main (810b80f).
+  - **Gate.** a196e21 touched tests/web/run.mjs, so I ran the full gate on a196e21 + 4 commits: cargo 0, -r test (gateway 42/42, web 0 fail), test:api, test:web, battery 55/55, no exceptions.
+  - **Landing.** The landing lock was held (ff79fe1), so I haven't pushed. A wait loop pushes once the lock is free, provided main is still a196e21.
+
+Current: githost local main 810b80f (my 4 commits on a196e21; proposal/web-review/1 updated on push); gate: full gate green on a196e21; next: push when the lock frees (quick gate again if main moves), then reshoot the tip (search with results) as the next set and refresh the README screenshots via the gate.
