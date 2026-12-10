@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55
+exclusive: 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -38,7 +38,7 @@ exclusive: 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 5
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | landed 6e766ac |
 | 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | landed 021a95d (full gate under lock 6be3b8f on 5388dba, same tree: test:api 162 s, test:web 54 s, unit 35 s, battery 56/0 412 s; large push 5.6 s, clone 4.1 s) |
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | landed 0e32a6c3 (lock 90362bd; on 43e2a6da: gate.mjs tsc, unit, cargo 97/0, api, web, serve; full battery 56/0 with large) |
-| 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
+| 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | landed 2aacc03 (full gate under lock 9d7d9e2 on d1e0a9c after a rebase with conflicts: all 8 gate.mjs suites, large battery 56/0, push 5.4 s, clone 4.0 s) |
 | 16 | collab-model/9: pull requests from forks | lock | quick gate passed on a3398a8 (76b464e: gate.mjs all suites); lock entry: full gate under the lock |
 | 17 | collab-web's page fixes | quick | landed 0b325dc (with 9b) |
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | landed ce7276e0 (gate.mjs api, web, battery on 3b6266c4; exclusive hold) |
