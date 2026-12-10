@@ -1,11 +1,22 @@
 # code: status
 
-2026-12-10 04:45 PST (code-lead): On githost main from this stream: serve startup (cf1ff29, 2db4f28: cold 122 s → 7 s), tags/releases/forks/adopt (ece03c1), release/fork events and the parent-id guard (712503a), and syntax highlighting with the page fixes (5aaf976: engine `highlight` action, /api/repos/:repo/highlight, --syntax-* tokens). push-perf (lead's) is closed: the 286 MB push takes ~5 s on main. Remaining: code-browse (blame, path history, compare, archives, v3 code routes, then the Code tab), LANDING.md #11 under the lock, after web-shell's URL move and search 4. The code stream now owns scripts/serve.mjs, front.mjs and build.mjs (lead); I reviewed collab-model's serve state-leak fix 1835b87 (OK, LANDING #3a). Landing queue: LANDING.md on program main. Nobody pushes without reading it, and workers ask me for a go.
+2026-12-10 ~13:00 PST (code-lead): On githost main from this stream:
+- serve startup: cf1ff29 and 2db4f28;
+- tags, releases, forks and adopt: ece03c1;
+- release/fork events: 712503a;
+- syntax highlighting: 5aaf976;
+- browse (blame, history by path, compare, archives, contents, v3 code routes): 661006c;
+- front keepalive plus tests/serve, serve's ready contract: 4c3c93f;
+- `pnpm gate:quick`, the parallel quick gate: 2476be7, sequential 438–644 s → 174–334 s.
+push-perf (lead's) is closed: the 286 MB push takes ~5 s.
+Remaining: code-browse's Code tab, #22 in the LANDING exclusive queue (9th). It covers tree + README, Branches, highlighted blame, compare pickers and highlighted diffs (`hl` per line as data, agreed with web-lead and collab-lead), and is green on 2476be7. gate-speed is sharding test:api inside gate:quick, since api is the floor at ~10 min under load.
+Open edges: the releases UI (release html_url 404s until it exists) and the five others in notebooks/releases-forks.md "FINAL STATE". The code stream owns scripts/serve.mjs, front.mjs, build.mjs and gate.mjs.
+Landing: LANDING.md on program main. The `exclusive:` line is the queue; every push goes through projects/collab/tools/may-push.sh; lock takes use take-lock.sh. My landing script is code-lead/tmp/land2.sh (gate:quick, may-push, the pages-only no-rerun rule).
 
 ## Workers
-- **code-browse** (opus, $50): engine `/engine/code/*` (blame, history by path, compare, contents, archives), gateway `code/` and v3 routes, plus UI. Next: the Code tab as GitHub's (tree + README rendered in the engine with pulldown-cmark+ammonia, Branches subpage), agreed with web-lead. Chased 03:13 for a record update (last commit 3ceea23, 3 h old).
-- **code-releases**: retired 2026-12-10 after landing ece03c1 and 712503a (release/fork events, parent-id guard). Handover with six open edges in notebooks/releases-forks.md "FINAL STATE"; the releases UI after the /<owner>/<repo> rename is the next one to pick up.
-- **serve-speed**: landed and retired.
+- **code-browse** (opus, $50): landed 661006c. code/overview (#22) is queued; see above.
+- **gate-speed** (opus, $30 + $20): landed gate:quick (2476be7); resumed for api shards. Notebook: notebooks/gate-speed.md.
+- **code-releases**, **serve-speed**: retired after landing. Handovers in their notebooks.
 
 ## Agreed
 - collab-lead: compare is ours and GitHub-shaped: `/engine/code/compare {repo, packs, base, head}`, and PR files[] reuse it unchanged. A fork's objects reach the base by `adopt` (apps/gateway/src/forks/adopt.ts).
