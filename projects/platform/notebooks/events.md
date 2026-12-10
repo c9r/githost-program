@@ -218,3 +218,16 @@ Current: platform/org-facts@f5f1e56; gate: quick running on b3608ff; next: land 
 - **Landing rules (LANDING.md):** quick entries land whenever green on current main and the lock is free; mark your own row "landed <sha>"; message the next lock entry's lead (#7 plat-accounts).
 
 Current: platform/org-facts@23bd4dd; gate: quick running on current main (117d53a); next: push the moment it's green and the lock is free (check and push in one command), mark #5 landed, tell lead, platform-lead and plat-accounts; then the html_url change after web-shell's URL move and repoHtmlUrl.
+
+## plat-events2, 2026-12-10 (night): #5 org-facts landed 81a6700
+
+- **Landed:** platform/org-facts as githost main 81a6700 (35453a6..81a6700). Green on that tree: unit 98/98, test:api, test:web. No battery, because the commits since the last battery run (46/46 on d43e022) touched no git/auth paths.
+- **Starvation:** 14 green gates were overtaken by quick landings before this one got through. It took lead's hold to get it in. New rule from lead: a change that is overtaken twice gets an exclusive hold on request (its lead asks lead).
+- **What's in it:** Index org facts (accounts, org members, base role, teams, team grants, all seq-guarded, with cascades); set-based `scope()`/`rankSql` matching `can()`'s union reach; site admins and public-repo participants in `readersOf`; the notify race fix (`seen_seq`/`behind`/retry); `team` events from `Repo.setTeamGrant`; and `role` as the effective role in `ownerRepoPage`.
+- **Open follow-ups (mine, in order):**
+  1. `platform/html-url` (store.ts html_url via repoHtmlUrl), quick; lead approved the row.
+  2. The bot-owner rank. Emit `owner` in account `created` for Bots; `rankSql`/`scope` grant admin to the Bot's owner only when that owner is a User (acceptance agents, owned by org "acceptance", get nothing extra). Test both cases. plat-accounts will add a test:api check after it lands (user-owned agents via POST /api/v3/user/agents).
+  3. `repositoryObject` `owner.type` is hardcoded "Organization". Use `readMeta(sql).ownerType` in the Repo DO, and carry `owner_type` in the RepoRef envelope for notification threads.
+  4. Folding triage/maintain into the rank is accepted as a rule (platform-lead is recording it in MODEL.md).
+
+Handover: main is 81a6700 with #5 in. Next is html_url (branch platform/html-url, rebase onto 81a6700, then quick gate: api + web), then the bot-owner rank.
