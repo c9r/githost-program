@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10 ~09:10 UTC):** on githost main: authorize()+can() (729655f), accounts with Account DOs, owner/name, orgs/teams and tokens (541c098), and the /api/v3 router (676825a) with ci, search, code, tokens, /user and /repos mounted and Octokit tests. Battery on 676825a: 55/55, large push 18.4 s, 220 pushes at 464 ms, import 8.2 s. Next to land: plat-events2's events, queues, webhooks and inbox (Registry index → Index DO), then plat-accounts' increment 3 (memberships, repo delete through the fork ledger) and plat-api's orgs/teams/collaborators/events endpoints. Then platform UI pages (notifications, tokens).
+**State (2026-12-10 ~09:40 UTC):** on githost main: authorize()+can() (729655f); accounts with Account DOs, owner/name, orgs/teams and tokens (541c098); the /api/v3 router (676825a); and events (bdfc1af): the Repo DO outbox → Queues → router → Index DO, webhooks (signed, logged, retried) and notification inboxes. The Registry is off git and per-repo API paths (creation and admin listings only). Next: plat-api's read endpoints for web's profile/org pages (api-11); increment 3 (memberships, repo delete through the fork ledger); index follow-ups (team/public/visibility in lists, grants copy into the Index DO); then the UI pages (notifications, tokens).
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
