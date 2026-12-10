@@ -421,3 +421,10 @@ Current: main@c2ad2ac or later; ci/joblog-polish@3b2fd60 (#18, after #8); ci/rid
 - (gate) Lock taking now uses only collab's projects/collab/tools/take-lock.sh (lead). My #12 take missed #5's "green on" row; lead counts it as a miss.
 
 Current: main@e1c14c0; I hold refs/locks/landing (3db7338, from 05:28Z) for #12; ci/rid-keys@6e766ac on e1c14c0; gate: full gate running; next: green → push, mark #12 landed, release, message plat-events2 (#5) first, then plat-api (#13); joblog-polish@3b2fd60 (#18, after #8).
+
+## 2026-12-10, ci-gateway: #12 rid-keys landed
+
+- rid-keys landed on githost main at 6e766ac under the lock. Full gate on e1c14c0: gateway tsc, vitest 95/95, web tsc, web unit 11/0, cargo 85/0, test:api 123 (0 skip), test:web 66, full battery 56/0. Lock released; LANDING #12 marked (program main 69bf829). plat-events2 (#5) was told first, then plat-api (#13).
+- Sandbox gotcha: `git switch -c <b> origin/main` in the program clone fails halfway (it can't write the upstream to .git/config), and the next commit lands on the current branch. Mark LANDING.md from a detached HEAD instead: `git switch --detach origin/main`, commit, `git push origin HEAD:main`, `git switch project/ci`.
+
+Current: main@6e766ac; ci/joblog-polish@3b2fd60 (#18, quick, after #8); gate: none; next: #8 lands → rebase joblog-polish over the move, run test:api and test:web (plus what the new commits call for), write "green on <tip>", push, mark #18.
