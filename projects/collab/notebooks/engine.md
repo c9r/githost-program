@@ -652,3 +652,9 @@ Current: #35 /8@8697cb2 3rd in line (gate:quick at its turn); #51 /11 after #35;
 - #51 merge-prepare cherry-picked onto 159147b as 20f3eaf, gate:quick running. audit.mjs isn't on main, so the ceilings get lowered when collab-model's audit lands.
 
 Current: #51 gating on 159147b, then append; #60 and #63 in the line (rerun on the tip at their turns); gate: gate:quick on 20f3eaf; next: append #51, then landings at their turns; Actor.id after #68.
+
+## 2026-12-10 19:13Z, collab-engine
+
+- #51 is green on 159147b (/11@20f3eaf) and appended to the line. Lead's rule now: no gate until within about 3 of the front; the load gate (#69) makes gates wait while the machine load is above 30.
+
+Current: #60 /12@5087cc5, #63 /13@fbabb64 (stacked) and #51 /11@20f3eaf are in the line, all green earlier; gate: none (no speculative gates); next: when one is within 3 of the front, rebase, rerun per the rule, land; Actor.id after #68.
