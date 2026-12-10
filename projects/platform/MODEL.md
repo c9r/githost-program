@@ -66,7 +66,7 @@ interface Subject {            // who is asking, from the credential (Account DO
   siteAdmin: boolean;
   owner: string | null;        // a Bot's owner login
   orgs: Record<string, { role: "member" | "owner"; teams: string[] }>; // only the repo owner's org is loaded
-  token: { id: string; permissions: Record<string, "read" | "write">; repositories: string[] | "all"; expiresAt: number | null } | null; // null = session or full-access credential
+  token: { id: string; permissions: Record<string, "read" | "write">; repositories: string[] | "all"; refs?: string[] | null; expiresAt: number | null } | null; // null = session or full-access credential
 }
 interface RepoPolicy {         // the repo's access table (Repo DO), plus the owner org's base role
   id: number; owner: string; ownerType: "User" | "Organization"; name: string;
@@ -75,6 +75,7 @@ interface RepoPolicy {         // the repo's access table (Repo DO), plus the ow
   collaborators: Record<string, { role: Role; refs: string[] | null }>;   // by login_lc
   teams: Record<string, Role>;                                              // by team slug
   protected: string[];
+  botOwner?: string | null;    // when the repo's owner is a Bot: its owner's login (who gets admin)
 }
 type Decision =
   | { ok: true; role: Role }
@@ -129,9 +130,9 @@ interface RepoEvent {
 
 Platform provides `emit(sql, ev)` for Repo DO code (`events/emit.ts`); each stream emits its own types with GitHub's payload shapes.
 
-**Outbox → Queue.** After the transaction, the Repo DO sends unsent events with **one `EVENTS.sendBatch`** (≤100 events, ≤256 KB; larger payloads are replaced by `{ truncated: true }` and fetched back from the Repo DO by `seq`), marks them sent, and an alarm retries anything unsent. At-least-once: every consumer is idempotent on `id`.
+**Outbox → Queue.** After the transaction, the Repo DO sends unsent events with **one `EVENTS.sendBatch`** (≤100 messages, ≤256 KB per batch, ≤128 KB per message, so payloads over 120 KB are replaced by `{ truncated: true }` and fetched back from the Repo DO by `seq`; corrected by plat-events from Cloudflare's limits page), marks them sent, and an alarm retries anything unsent. At-least-once: every consumer is idempotent on `id`.
 
-**Router.** The `events` queue consumer (in the gateway Worker, batches ≤ 50) fans each batch out with **one `sendBatch` per downstream queue**, so its cost is fixed: `index`, `notify`, `hooks`, and later `ci` and `search` (each stream owns its consumer and its subrequest budget). Downstream queues get the envelope unchanged. Locally Miniflare's queues stand in; every queue handler runs under the same 16-subrequest counter as fetch.
+**Router.** The `events` queue consumer (in the gateway Worker, batches ≤ 50) fans each batch out with **one `sendBatch` per downstream queue**, so its cost is fixed: `index` (which also gets a per-repo `githost.state` summary message), `notify`, `hooks`, `ci` and `search` (each stream owns its consumer and its subrequest budget). Downstream queues get the envelope unchanged. Locally Miniflare's queues stand in; every queue handler runs under the same 16-subrequest counter as fetch.
 
 **Consumers platform owns:**
 - `index`: the cross-repository index (repo list, `/api/events` feed, open reviews/PRs, agent activity), in an Index DO, so it's no longer written synchronously on the request path.
