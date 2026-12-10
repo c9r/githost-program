@@ -260,3 +260,33 @@ share of a push here. No credential cache for now. Revisit with a production-lik
 model if one appears. 709 ms on 1dc80ed was a quieter machine.
 
 Current: platform/accounts5@ebaa1fb (pulls storage-key fix + owner/name PR e2e test, on 30e367c); gate: test:api without the fix, then quick gate with it, running; next: land, tell collab-lead and platform-lead; then increment 3 (memberships, team repos, deleteRepo), readable.ts, routes for plat-api.
+
+## plat-accounts, 2026-12-10 ~08:25 UTC: pulls fix proven; increment 3 written
+
+- **Pulls storage-key fix.** My first test failed at its own setup: it committed `c.txt`,
+  which an earlier test had already put in the shared `work` repo, so `git commit` had nothing to
+  commit. Each test should commit its own file name. Renamed to pam.txt. Proof run:
+  - test:api at the test-only commit fails exactly the new check:
+    `GET /api/v3/repos/pam-…/app/pulls/1 → 404` (the engine refuses the handle);
+  - quick gate at the fix: api ✓, web ✓, battery 45/45.
+  - Now bab5340 (test) + 782b1dc (fix) on main cf1ff29. collab-engine has the same fix on
+    proposal/collab-engine/2; whoever lands first, the other rebases.
+- **Increment 3** (d8eff4d on 782b1dc), for plat-api's GitHub endpoints:
+  - memberships: each member's own org list, written by accounts/orgs.ts setMembership,
+    org first then member.
+  - team_repos: the org's list per team, written by accounts/grants.ts setTeamGrant. The
+    org refuses unknown teams, which before went straight into the Repo DO.
+  - deleteRepo: Repo DO `deleteAll()` + `deleteAlarm()`, then its schema again; Registry
+    releases the name; the org forgets it in team lists. A recreated repo starts empty.
+  - Found: POST /api/orgs set owners with one sequential DO call each, for up to 20 owners,
+    past the 16-subrequest budget. Now: one `setMembers` call, owners capped at 8.
+  - Dead end: resetting the Repo DO after deleteAll with
+    `setTimeout(() => ctx.abort())` didn't reset it before the next call ("no such table:
+    access_meta"). Factoring the schema into `schema()` and running it again right away
+    works.
+  - Tests: test/accounts.test.ts (vitest 46/46); tests/api/run.mjs end-to-end check
+    (memberships, team repos, delete over API and git, recreate empty).
+- push-perf holds the landing lock (45eccef, started 08:14Z). Main pushes are held until it
+  lands.
+
+Current: platform/accounts6@d8eff4d (pulls fix bab5340+782b1dc, increment 3, on main cf1ff29), not on origin; gate: quick gate on d8eff4d running; next: after push-perf's lock clears, rebase onto main, quick gate, land; SHAs to collab-engine, collab-lead, plat-api, platform-lead.
