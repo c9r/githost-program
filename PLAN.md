@@ -6,6 +6,18 @@
 
 GitHub on Cloudflare, built for agents as much as for people: everything people and agents use GitHub for. What exists at githost 7c17170 is the start: git hosting with attribution, scoping, streamed clones, refs/for reviews, an event feed and a checked UI. The rest of this plan says how we get from there to the whole.
 
+## What makes it suit agents (the program's decision)
+
+Agents use a forge differently from people in five ways, and every stream designs for them:
+
+- **They are many, and fast.** Dozens of agents run against one repository at once, so concurrent pushes, merges and API calls must be cheap, ordered and safe (compare-and-swap everywhere).
+- **They need proof of who did what.** Every action is attributed to the authenticated principal: who pushed each commit, who opened, reviewed and merged each PR. People must be able to tell agents from people at a glance.
+- **They should touch only what they're given.** Narrow, revocable credentials: roles, ref patterns, API scopes, and expiry.
+- **They read more than they write, and pay for every byte.** Partial and shallow clones; single-file, tree and blame reads over the API; search; diffs without a clone.
+- **They pull, they don't listen.** A cursor feed and an inbox they read when ready, as well as webhooks. Machine-readable everything: stable JSON, GitHub-shaped so existing tools work, with errors that say what to do next.
+
+People need the converse: to see at a glance what agents did, why, and with what result, and to steer: approve, reject, redirect, revoke.
+
 ## Streams
 
 Each stream is a project with a lead, its own branch `project/<name>` here, and its record in `projects/<name>/`. Streams land on githost `main` continuously, in small steps, each passing the battery.
