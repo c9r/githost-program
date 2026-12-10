@@ -210,3 +210,24 @@ Before this work (githost 7c17170, same repo and bench): 137-191 s at load 70-96
 Runs over 15 s (2, 3): the time is the R2 store after the check (8.4, 22.0 s): 5 parts of 64 MiB uploaded one after another by `upload_to` (main.rs:325) through the gateway's /internal door to local R2 (disk). Intake + index were 1.7-2.3 s, the check 0.2 s. Proposed follow-up: upload the parts in parallel (they're independent; R2 multipart allows it) and measure; the overlap with intake is not coming back (it starved intake).
 
 Current: githost main@dc7438f; gate: full gate green on dc7438f; next: lead's call on the parallel store follow-up.
+
+## 2026-12-10 03:20–03:40, push-perf: parallel part uploads — measured, marginal
+
+Lead's go, with constraints: isolate memory (parallel 64 MiB parts must not be buffered in one 128 MB isolate) and subrequests (fixed per gateway request; engine drives one part per request).
+
+The gateway already streams each part: `up.uploadPart(n, req.body)` with the request's declared length (internal.ts), no JS buffering. Engine change (githost proposal/push-perf/4@9d7d10f): `upload_to` uploads parts 3 at a time (UPLOADERS), each thread pread()ing its own part into its own buffer (engine memory 3 x 64 MiB, in the Container); one request and one R2 call per part, as before.
+
+Interleaved, owner-shaped push, stock git, fresh serve (XUPLOADERS=1 is main's serial behaviour; temporary switch, not committed). Peak RSS of the gateway's workerd process (all isolates), sampled every second by bench/workerd-rusage.py:
+
+| | push | store | peak workerd RSS | load |
+|---|---|---|---|---|
+| serial | 4.77 s | 3.02 s | 260 MiB | 46 |
+| parallel | 4.55 s | 2.82 s | 275 MiB | 44 |
+| serial | 4.73 s | 2.95 s | 283 MiB | 41 |
+| parallel | 4.50 s | 2.78 s | 273 MiB | 36 |
+| serial | 4.85 s | 3.06 s | 268 MiB | 34 |
+| parallel | 5.06 s | 3.00 s | 274 MiB | 31 |
+
+Parallel saves ~0.1-0.2 s; memory is the same (no per-part buffering). The store is bound by the gateway's single thread writing to local R2, not by the engine's loop. The 8.4 s and 22 s stores in the 03:00 runs were disturbance (load/disk), not structure: main's serial path does 4.7-4.9 s at load 33-46 here. Recommendation: don't land it (complexity for ~5%); kept on proposal/push-perf/4.
+
+Current: githost main@daec62d (mine up to dc7438f); proposal/push-perf/4@9d7d10f (not proposed for landing); gate: none needed; next: lead's call.

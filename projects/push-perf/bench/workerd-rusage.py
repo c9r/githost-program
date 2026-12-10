@@ -28,7 +28,7 @@ def sample():
             ti = TI(); lib.proc_pidinfo(p.pid, 4, ctypes.c_uint64(0), ctypes.byref(ti), ctypes.sizeof(ti))
             if out.startswith("/dev/null"): time.sleep(1); continue
             with open(f"{out}.{p.pid}", "a") as f:
-                f.write(f"{time.time():.1f} workerd {p.pid} {name}: user {u:.2f} s sys {s:.2f} s, syscalls {ti.sysunix}, csw {ti.csw}, threads {ti.threads}, after {time.time() - t0:.0f} s\n")
+                f.write(f"{time.time():.1f} workerd {p.pid} {name}: user {u:.2f} s sys {s:.2f} s, syscalls {ti.sysunix}, csw {ti.csw}, threads {ti.threads}, rss {ti.rss >> 20} MiB, after {time.time() - t0:.0f} s\n")
         time.sleep(1)
 threading.Thread(target=sample, daemon=True).start()
 code = p.wait()
