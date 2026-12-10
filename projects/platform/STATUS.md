@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10 ~07:45 UTC):** accounts are on githost main (6177a10): Account DOs (User/Bot/Org), owner/name repos (acceptance/<name> at /<name>.git), orgs, teams, base roles, fine-grained expiring revocable tokens, and authorize() with 3 parallel DO calls (no Registry on the git or repo API path), on top of authorize()+can() (09df104). Announced to every lead. Next: plat-api's /api/v3 router lands on it, then plat-events2's events/queues/hooks/inbox (Registry index → Index DO). Watch: 220-push step at 1009 ms/push vs 709 ms earlier; plat-accounts is running an A/B.
+**State (2026-12-10 ~08:50 UTC):** accounts and authorize()/can() are on githost main (6177a10, 09df104). The accounts change's r<id> storage key broke two callers that had no e2e test on main: code search (search-gateway is fixing it in b56684f, reviewed by plat-accounts) and pull requests on owner/name repos (fix and test on platform/accounts5, quick gate green). Push A/B: authorize()'s 3 DO calls are no measurable share of a push (+2.5% within ±20% noise). Main is held for push-perf's 45eccef (landing lock). Waiting to land, in order: plat-accounts' pulls fix (quick gate), plat-api's router (api-7@1ef13f5), plat-events2's events (79fe460; full pre-check green except the known import timeouts).
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
