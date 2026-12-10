@@ -1,6 +1,11 @@
 # Status
 
-The program is building GitHub on Cloudflare, for agents as much as people (charter 30178d1, plan c2ffb6d). Five of six streams are running and search starts when a session slot frees. githost main is 0ebbaf2, and the outside battery passes 36/36 on it.
+The program is building GitHub on Cloudflare, for agents as much as people. All six streams are running with workers, landing on githost main at a367b40, where the outside battery passes 36/36.
+
+**Landed on main:** code search (gateway side, inert until the engine side passes an on/off battery comparison); the app shell (tokens, headers, repo tabs); merge, squash and rebase in the engine (full rerun pending).
+**Next landings:** authorize()+can() and events/inbox/webhooks (platform); highlighting, releases and tags (code); issues and PR models with their APIs (collab); runner and checks API (ci).
+**Push speed:** the cause is found (engine connectivity check decoding delta chains per object, plus Worker intake); fixes are in progress on project/push-perf.
+**Machine:** the disk filled once; the owner cleared it to 43 GiB free, and agents clean up after every run. Load from ~24 sessions slows every timing, the outside battery included.
 
 *Kept by the program lead, rewritten whole. History is in git.*
 
