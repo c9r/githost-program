@@ -20,8 +20,8 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 6 | ci-runner fork-notify | quick | |
 | 7 | plat-accounts routes (only the three acceptance endpoints go to the admin API) | lock | landed 7eb85b8 |
 | 8 | web-shell URL move (after #7) | quick | |
-| 9 | collab-model repoHtmlUrl, if it's not already on main | quick | |
-| 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | |
+| 9 | collab-model repoHtmlUrl, if it's not already on main | quick | landed 0b0f971 |
+| 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | landed 0b0f971 |
 | 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | landed 0b325dc |
 | 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick | |
 | 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | |
