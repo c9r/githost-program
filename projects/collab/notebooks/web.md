@@ -82,3 +82,17 @@ Waiting for collab-model to land before rebasing onto main and running the full 
   in a note row; scoped styles for nested tables need more specificity.
 
 Current: githost proposal/collab-web/wip@965a90d (all pages, tests/web, ui-shots; on collab-model 9b1a259); gate: test:web green, api/battery not run; next: rebase onto main when collab-model lands, full gate, ff push, tell collab-lead.
+
+## 2026-12-10, collab-web: rebased onto main, gating
+
+Squashed to one commit 73b6cc9 on main 70b013a (web-shell's StateLabel kinds and icons, now
+used: issue-closed/reopened, milestone, pencil, smiley, reply, file-diff, draft). Conflict only
+in the old review page, which mine replaces with a redirect. Apply suggestion shows only when
+the pull JSON carries `mergeability` (collab-engine/2's marker for its /suggestions route);
+otherwise a line says applying isn't available yet, so this lands independently of engine/2.
+Battery running alone: 45 passing, 0 failing so far, large steps in progress. Next: rebase over
+f58f433 (gateway test only, none of my files) → test:api, test:web, `pnpm -r test`,
+`BATTERY_SKIP_LARGE=1` battery → ff push. After landing: read `permissions` (plat-accounts
+b66c5eb) via viewerCan in abilities()' fallback.
+
+Current: githost collab-web/dev@73b6cc9 (one commit on 70b013a); gate: battery running alone (45/45 so far); next: rebase on f58f433, api/web/-r test, skip-large battery, push, SHA to collab-lead.
