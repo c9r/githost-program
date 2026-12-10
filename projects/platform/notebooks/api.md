@@ -292,3 +292,24 @@ Battery measurements:
 Main is on HOLD until web-review lands. Then I rebase, quick gate if anything overlaps, put the measurements in the commit message, land without the lock, and message plat-accounts at once (they take the lock next for accounts14), plus platform-lead and web-lead.
 
 Current: platform/api-13@6225672 (read side of users and orgs); gate: full ✓; next: land when the hold lifts.
+
+## plat-api, 2026-12-10: api-15, the test:web failure pinned down
+
+Quick gate on api-14@853381e (onto 4aed0fa):
+- test:api ✓ 254 s;
+- battery skip-large ✓ 268 s;
+- test:web ✗ on one check, web-review's new "waiting on the author" ("still listed as awaiting a verdict after ada asked a question").
+
+Main then moved: plat-events2's index commits 55a7b01 and fff7075 touch events/index-do.ts. Their public-repo scope fits ownerRepoPage. Rebased clean as api-15@ef603aa; tsc ✓, vitest 68/68, quick pre-check ✓ (test:api 125 s, test:web 19 s, battery skip-large 201 s).
+
+Investigation (bin/webloop.sh, test:web ×3 per commit): 4aed0fa 3/3 pass, api-15 3/3 pass. Overall, 1 failure in 8 runs, and only on mine. The check reads `/` right after posting a comment; `/` lists from the Index DO, which events now feed through a queue. So it's a race with the index under load, not this change, which touches nothing on the reviews page. web-review is told, with the fix: poll as tests/api's `until` does.
+
+Housekeeping:
+- gate.sh: `trap 'exit 143' TERM INT HUP` so the EXIT trap runs on a stop; the run dir is printed first and logged (a TaskStop SIGKILL skips traps).
+- The large battery only runs while my tip holds the lock.
+- Lesson: never edit gate.sh while a gate runs, because bash reads it incrementally (it broke the tail of one run's output).
+- tmp/plat-api-rGwo came back (28K): the stranded server from yesterday on port 8941 keeps writing there. Left alone; it's tiny.
+
+Order (platform-lead): plat-accounts takes the lock now for increment 3, then me (full gate under the lock because of the index-do.ts overlap).
+
+Current: platform/api-15@ef603aa (read side of users and orgs, on e2a3007); gate: quick ✓, full pending under the lock; next: after plat-accounts lands, rebase, take the lock, full gate, land, message platform-lead, web-lead and plat-accounts.
