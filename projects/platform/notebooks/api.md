@@ -774,3 +774,5 @@ Current: #58 octo-2@0688d03, #64 etag-1@875ca3d, #66 etag-2@90a96db8 (each on th
 - /api/agents is a cross-account directory and belongs in the Index DO, like repos did.
 
 Every one of these is ≤1 call per request, so the subrequest limit isn't at risk. The concern is the single global DO's load.
+
+Current: queue #58 octo-2@0688d03 → #64 etag-1@875ca3d → #66 etag-2@90a96db8 → #68 ids-1@1882f34 (each on the one before; all green on a552fcd); gate: none running; next: land each when it's first (rebase to a new branch, gate:quick, land.sh <n>, remove it from the line, tell the next owner and platform-lead); after #64 lands, send collab-lead and ci-lead the conditional() signature and an example. Budget 56.2 of 95 spent.
