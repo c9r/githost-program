@@ -758,3 +758,10 @@ Current: ci/cache@29d6caa0 (item 4, WIP: gateway + runner + tests/api green); #6
 - When I rebase onto main after #65 lands, expect one conflict in the docs/CI.md differences line: #65 says "No caches yet.", and cache removes that line.
 
 Current: ci/cache@e88e4a00 (item 4 code-complete, not yet gated; not on the line); #62, #65 and #67 are on the line; gate: tsc/unit/api(door check)/cargo-runner green on 29d6caa0, the real-runner cache e2e is unrun; next: append the cache row once #65 lands; gate each entry when it is within 3 of the front; the conditional-requests row after platform's conditional() lands.
+
+## 2026-12-10, ci-runner: cache's real-runner e2e passes; appended as #73
+
+- I ran `bounded.sh 1200 gate.mjs --only api` on ci/cache@e88e4a00 and it passed. That includes "real runner: actions/cache saves after the job on main; a branch restores main's …". I deleted the run dir.
+- LANDING #73 is appended at the end of the line (program main 971022ad), per lead's rule: append once the fast checks pass, and run the full gate when within three of the front.
+
+Current: ci/cache@e88e4a00 = #73 (tsc/unit/api/cargo-runner green on dfbdb73f; full gate not yet run); #62, #65 and #67 are on the line; next: rebase and full-gate each entry, via bounded.sh, when it is within 3 of the front; #73 resolves its CI.md conflict with #65 then.
