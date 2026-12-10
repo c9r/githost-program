@@ -469,3 +469,14 @@ Main moved three times in 15 min: d43e022 (#12), 084fece (web), 9710d18 (URL mov
 Lesson: with main moving every few minutes, mark "green on" the moment a rerun finishes, and push right after.
 
 Current: #19 /6@c27a45d (on 9710d18, rerun running); #9c /5@8a6d2d1 (on d43e022); #21 /7 (code-owner blocker, test fix pending); #15 /4@78168c0; gate: #19 rerun; next: mark and land #19, then #9c, then hand /7 over.
+
+## 2026-12-10 14:40Z, collab-engine
+
+- **#19 landed 35453a6** (14:06Z) and **#9c landed f320633** (14:30Z, under the lead's exclusive hold). #9c had been overtaken four times by landings each time its rerun went green; the exclusive hold fixed it. plat-api had taken the lock inside my hold window; they released it on request.
+- **#21:** the code-owner blocker is proposal/collab-engine/7@8c0670b on collab-model's /14@b3ff8f0, test:api green, handed to collab-model, who lands #21 after #24. The bypass test now expects mergeable_state "blocked" with empty merge_blockers: mergeable_state is the pull request's, merge_blockers the viewer's.
+- **Pushing to main goes only through the tools on program main** (projects/collab/tools/):
+  - `land.sh <githost> <program> <entry> [<holder>]` runs `may-push.sh` (lock free, or held by me for my entry; the LANDING `exclusive:` order) and checks the push is a fast-forward.
+  - `take-lock.sh` handles lock entries.
+  - From now on I don't push by hand.
+
+Current: #15 /4@78168c0 (on 87c9412; needs a rebase and the full gate at its lock turn); #21 handed over; nothing else in flight; gate: none running; next: keep /4 rebased; at #15's turn, take-lock.sh, full gate with the large battery, land.sh with my holder name, release.
