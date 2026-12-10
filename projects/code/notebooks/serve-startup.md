@@ -176,3 +176,24 @@ deps but give every test binary a thin-LTO link (~1 min each), slower than the 2
 Current: githost main@cf1ff29; proposal/serve-speed/2@b45cdec (gated full) and
 proposal/serve-speed/3@3063cb2 (pushed); gate: green; next: after push-perf lands, rebase,
 serve + short battery, lock free → push /2+/3 to main.
+
+## 2026-12-10 serve-speed: runner after ready and dev-profile trim landed at githost 2db4f28
+
+githost main 9c850cc..2db4f28: 9e28d51 (runner built in the same cargo invocation as the engine;
+serve starts the engine when cargo reports its binary and the runner only after "ready"; a runner
+failure never stops serve), 2db4f28 (dev profile: target/debug 937 → 438 MB).
+Gates: full on b45cdec (api incl. real-runner e2e, web, battery 55/55, cargo test); quick on
+2db4f28 after rebasing over main's serve.mjs HOOK_BACKOFF var and @octokit/rest (fresh install;
+api incl. e2e, web, BATTERY_SKIP_LARGE 45/45). Main had moved over package.json/pnpm-lock/serve.mjs,
+so the full quick gate ran, not the light exception.
+
+Where time to ready goes now (warm, b45cdec in the gate clone): cargo no-op 0.6 s, engine up 1.0 s,
+wrangler 5–6 s (most of what's left; first workerd launch in a checkout is the slowest), runner up
+~0.1 s after ready. Fresh clone: the build runs in `pnpm install`; serve ~7 s.
+
+Open, not mine to change: wrangler logs "EMFILE: too many open files, watch" at start (its file
+watchers; harmless). Cold native cargo (~90–125 s) is the remaining cost of a fresh clone, now
+paid at install; profile changes to shrink it would trade engine speed.
+
+Current: githost main@2db4f28 (everything landed; proposal/serve-speed/1–3 are merged);
+gate: green; next: nothing pending. Ideas if wanted: start wrangler's workerd warm-up earlier.
