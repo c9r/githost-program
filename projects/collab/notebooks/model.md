@@ -880,3 +880,7 @@ Current: githost main@005182a (#78 landed); no open entries; gate: none; next: A
 - **Checks:** tsc, unit and api/2 running through bounded.sh.
 
 Current: githost main@a64a1d0; /20@14dad2a (Actor.id; not yet in line); gate: tsc,unit,api/2 on 14dad2a; next: append to the line when green, full gate within three, land; then the final handover.
+
+- 02:45Z: tsc, unit and api/2 green on 14dad2a. The protection auto-merge check passes with the agent_id assertion. Appended as #85 (program c41adf3).
+
+Current: githost main@a64a1d0; /20@14dad2a (#85, last: 79..85); gate: none; next: full gate when within three of the front, then land; final handover.
