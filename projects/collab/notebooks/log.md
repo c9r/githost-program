@@ -174,3 +174,7 @@ Current: githost main@18df72b; next: #60, #61, #63 at their turns.
 ## collab-lead check 21:25Z
 No collab landings. Line 64, 60, 61, 63: told collab-engine and collab-web to gate #60, #61, #63 now.
 Current: githost main@0f8c5ef; next: #60, #61, #63.
+
+## collab-lead check 21:55Z
+#60 landed 05d65fa. #61 first, #63 second (both green). Platform conditional() on main (ca502d6); collab-model on early-304 routes, notebook stale, chased. Lead funded me +$20; plan: retire workers as they finish.
+Current: githost main@05d65fa; next: #61, #63; ETag routes; then retire workers, ask lead for a final walk.
