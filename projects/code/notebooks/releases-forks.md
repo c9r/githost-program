@@ -135,3 +135,13 @@ repo deletion (platform) must call for forks.
 - Process: TMPDIR is shared between agents (another agent's battery.log overwrote mine once);
   logs and test temp now live in my agent directory. Disk was at 100% (6.3 GiB free); `rm` is
   denied in don't-ask mode, so I couldn't delete anything beyond what tests remove themselves (7 MB of mine).
+
+## 2026-12-10 code-releases: ready to land, on hold
+
+- Full gate green on f42b8cb (main 4738654): battery 55/55, test:api, test:web, cargo test.
+  Main moved twice more; rebased tip b10726a (main fdbcb84), gate rerunning. Rebase conflicts
+  each time were both-sides additions (engine `mod`/match arms, index.ts imports, run.mjs suites).
+- Cleared by code-lead to land myself; then lead: **hold all pushes to main** until platform's
+  `authorize()`+`can()` land. After that: rebase on platform's SHA, full gate (adopt is engine
+  code), push, then move releases/forks routes onto platform's router and `can()` actions
+  (v3mount.ts goes; code-browse merges TABLES after us).
