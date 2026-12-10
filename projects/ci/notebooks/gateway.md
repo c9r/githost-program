@@ -122,3 +122,20 @@ sealed-box API; triggering from platform's `ci` queue (ci-lead); `/repos/:o/:r/a
 - **Tests:** apps/gateway/test/ci-trigger.test.ts sends envelopes straight to the consumer
   (fake MessageBatch, stub runner send). End to end (push → queue → runner → run) waits for
   platform/events on main.
+
+## 2026-12-09, ci-gateway: push → run end to end (ci/trigger @ c107482)
+
+- Verified on a local merge of ci/trigger + proposal/plat-events/2 (708cd6e) + ci/runner: test:api
+  all passed, including "a push runs its workflow, and the check run lands on the pushed sha"
+  (push.yml `on: push: branches: [main]`, run event push, conclusion success, check run `check` on
+  the sha; e2e.yml without a push trigger doesn't run).
+- Bug found by it: platform's envelopes name acceptance repos flat (`full_name` = `<name>`, from the
+  Repo DO's identity) until owner/name lands; the dispatch then said `repo: "<name>"`. The consumer
+  now normalizes to `owner/name` (names.ts). Unit test added.
+- collab-model's PR payload (their 6a606ee): `pull_request.{number, head.{ref, sha}, base.{ref, sha}}`;
+  `base.sha` null when the base branch doesn't exist yet (→ zero id in pr.baseSha), `head.ref` may be
+  `refs/reviews/<n>` for refs/for PRs. Handled.
+- Tests now pick API dispatches by kind (`findLast(event === "workflow_dispatch")`), because pushes
+  dispatch asynchronously once the trigger is live.
+- Parked until platform/events and ci/runner are on main. Then: rebase, fold docs/CI.md into
+  ci-runner's, test:api + battery, report.
