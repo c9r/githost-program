@@ -423,3 +423,19 @@ Current: #54 and #61 green and in line; collab-model asked to review the pullVie
 - Neither is gated on this base yet. The last green was c0fd30e on /17@7c571b1 (tsc, api, web and cargo). The gateway typechecks on the new base.
 
 Current: #54 and #61 restacked, waiting in the line; gate: last green c0fd30e (old base), new base not gated yet; next: when within three of the front, rebase, then tsc, api, web and cargo through bounded.sh, then land.
+
+## 2026-12-10: #54 landed (collab-web)
+
+- **#54 landed as githost dcef612** (926a934..dcef612). tsc, unit, api (both shards) and web passed on 926a934, through collab-web-land.sh with bounded.sh.
+  - Before that, a full gate.mjs run on the same tree was green except unit. The web test mock (apps/web/test/mock/collab.js) lacked the bundle routes; it now composes them from its own routes.
+- Results:
+
+  | page | before | after |
+  |---|---|---|
+  | PR conversation | 15 | 9 |
+  | Issue | 10 | 6 |
+
+  Budget ceilings in tests/web/budget.mjs and docs/UI.md. Gateway audit worst cases: pulls/:n/page 10 (= GET pull, shared forkCheck), issues/:n/page 8, issues/:n/lists 6.
+- **#61 files-hl@ff8e269** is restacked on main dcef612 plus #60@330e138. Typecheck and web unit pass. It's tenth in line; its full gate runs when it's within three of the front.
+
+Current: #54 landed dcef612; #61 waiting in the line behind #60; gate: #61 typecheck and web unit ok; next: when #61 is within three of the front, run the full gate through bounded.sh; at its turn, collab-web-land.sh 61 with cargo if crates/ moved, then tell the next in line, lead and collab-lead.
