@@ -436,3 +436,26 @@ Current: githost main@2cda04a; /14@3209e2e (#21 CODEOWNERS + blocker + team fix,
   - I twice sent a program SHA before checking the push output; corrections sent. Rule for myself: copy SHAs only from the push or `git log` output.
 
 Current: githost main@c401e08 (#21 landed); /15 (#33) rebased locally as fc6bc98, on c401e08, quick gate running, second in line after #32; /9@dd26ca7 (#16 forks, on 115bf70, needs a quick gate on main, then append 16 to the exclusive line; lock entry: take-lock.sh, full gate); gate: gate.mjs on fc6bc98; next: when green, push fc6bc98 as /15 and mark "green on c401e08"; land #33 via land.sh right after #32's SHA (rerun per the rule if #32 moved main); then quick-gate /9 and append 16.
+
+## 2026-12-10 16:35Z, collab-model: #33 landed; take-lock fix; #16 in line; audit started
+
+- **#33 commit authors** landed on githost main at de32d2b (7aacabc..de32d2b) via land.sh.
+  - Reruns: tsc, api and web on b6b57ec; tsc, api, web and battery on 7aacabc (#40 touched git.ts).
+  - Row marked; 33 is off the line (program ed90c83).
+- **take-lock.sh** (program main a52d882):
+  - Under a non-empty `exclusive:` line there is no table-order check and no green-on wait; may-push.sh enforces the line.
+  - With no line, the green-on wait never matches the caller's own row.
+  - `--check`, LANDING_FILE and LOCK_MSG are for tests.
+  - Also reworded my #16 row from "green on" to "passed" (program 9cd5efb). A lock entry still waiting in line mustn't make the current lock taker wait.
+- **#16 forks**: rebased onto b6b57ec as /9@f96d66d.
+  - Conflicts with #21 and #32 in consumer.ts, queue.ts collabWants, store.ts PULL_COLS and collab.mjs. One resolution dropped CODEOWNERS' pull_request clause and the Owners import; I restored both.
+  - gate.mjs passed all suites. Appended 16 to the exclusive line (program 6ac621a).
+  - At its turn: rebase, take-lock.sh, full gate with the large battery, `land.sh … 16 collab-model`.
+- **Subrequest audit** (collab-lead's task, after ci-gateway's ci/budget-audit @8ece2d0):
+  - Plan: a recorder in tests/api/run.mjs's call() keeps the most seen per normalized collab route (header required).
+  - A worst-case check: per_page=100, many labels, assignees and threads, a 250-commit pull, a big diff, 50 owner sets, max refs in bodies.
+  - A final check holds every collab route to its ceiling; an unlisted route fails.
+  - Queue jobs: the queue handler logs `audit queue <queue> <kind> <n>` when an AUDIT var is set by test:api's serve, and run.mjs reads serve.log. The collab queue is max_batch_size 1 and already enforces its budget.
+  - The table goes here when measured. Coordinating auto-merge (≤10) with collab-engine.
+
+Current: githost main@de32d2b (#33 landed; #21 c401e08 earlier); /9@f96d66d (#16 forks, in the exclusive line, lock entry); audit: side clone branch `audit`, not yet pushed; gate: none running; next: build the audit (routes and ceilings, the worst-case check, queue costs), gate it, add a quick row, append it to the line; #16 at its turn.
