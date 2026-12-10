@@ -78,3 +78,5 @@ Issue/PR search is built on dev-clone branch `issues`, pushed as proposal/search
 - Untested end to end so far: typecheck and unit tests (12) pass.
 
 Current: githost main@ff07b23; proposal/search-gateway/1@4d654ad (superseded by local f08575e: same content rebased, plus the test fix); proposal/search-gateway/2@dd4d0b2 (issue/PR search, on fcee853; local rebase fccf09e on f08575e); gate: full gate running on f08575e; next: land f08575e if only import-step failures, then test:api/test:web on the issue branch, then its full gate and landing.
+
+Current: githost main@ff07b23; proposal/search-gateway/1@f08575e (repo/commit search, can(), readable.ts, /search design system, code-search e2e tests; on ff07b23); proposal/search-gateway/2@fccf09e (issue/PR search, on f08575e); gate on f08575e: test:web green, test:api hit EADDRINUSE (rerun after battery), battery running; next: land f08575e, then gate and land proposal/search-gateway/2.
