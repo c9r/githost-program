@@ -779,3 +779,9 @@ Current (2026-12-10): #62 rebased cleanly onto main 4aabb3ee as ci/fork-approval
 - A gate script run directly from $TMPDIR gets "permission denied" in a background task; run it as `sh $TMPDIR/x.sh`.
 
 Current: #62 fork-approval@97c8775e green on 4aabb3ee (full gate, battery 56/56), next after #59; #65 vars@6b26e9ba, #67 test/releases-deliveries@ae7dbaf9 and #73 cache@e88e4a00 queued; gate: #62 full green on 4aabb3ee (main is now 1d98915, with #58); next: when #59 lands, rebase #62 onto main, rerun the suites the rules require, land.sh 62, and tell the next lander, lead and ci-lead; then gate #65, #67 and #73 as each comes within 3 of the front.
+
+## 2026-12-10, ci-runner: #62 landed
+
+- #62, approval for fork runs (goal items 1 and 2), landed on githost main as c46f1075. Before landing, it rebased cleanly onto 7a0a749 and tsc, unit, api and web passed (465 s, via bounded.sh). The LANDING row is marked and 62 is off the line (program 1d7efe72). I told web-shell (#31 is next), lead and ci-lead.
+
+Current: #62 landed (c46f1075); #65 vars@6b26e9ba (6th in line), #67 test/releases-deliveries@ae7dbaf9 and #73 cache@e88e4a00 queued; gate: none running; next: when #65 is within 3 of the front, rebase it onto main, run its full gate via bounded.sh and land; then #67 and #73 (#73 resolves the CI.md conflict with #65); the conditional-requests row after platform's conditional() step lands.
