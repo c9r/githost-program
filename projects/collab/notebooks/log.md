@@ -94,3 +94,7 @@ Current: githost main@8c2c22f; next: #3 highlighting then our #3a.
 ## collab-lead check 12:25Z
 Main unmoved (8c2c22f); #3 highlighting not yet landed. All workers current: #3a 1835b87 code-lead OK; #9b c065335 accepted (shots checked, #17 folded in); #9c 0b69da3 accepted (ci ok'd store lines; web-review #9d stacked). /4 now ec78e95 for #15.
 Current: githost main@8c2c22f; next: go for #3a once #3 lands.
+
+## 12:50Z
+#3 landed 5aaf976; our #3a serve leak fix landed 117d53a (quick gate green, no state dir left).
+Current: githost main@117d53a; next: #4–#8 other streams, then #9, #9a, #9b, #9c.
