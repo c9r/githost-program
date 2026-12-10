@@ -95,3 +95,13 @@ Lesson: never edit the githost checkout while a gate's server runs from it. Draf
 - **Tests and docs.** tests/api has one README check: links, images, sanitizing, text README, 404s, raw headers, v3 json/html/dir. tests/web covers /r/atlas and /r/atlas/branches. ui-shots has repo and branches. API.md and AGENTS.md are updated.
 
 Current: githost code/browse@2474b1c (everything so far, rebased on main 3df5655; the one to land); code/overview@0360ccf in work/ov (README + front page, WIP, unbuilt); gate: full gate running on 2474b1c (work/gate.sh, logs work/{cargo,api,web,bat}.log; cargo green); next: if green, push ff to main and send code-lead the SHA, then rebase code/overview on it, build, test, shoot, and propose it.
+
+## 2026-12-09 code-browse (later)
+
+- **code/browse.** 5169799 sits on main 0a36366. It was fully green at f201443 (battery 55/55). Main's next commit overlapped only in docs/API.md, so per code-lead's docs-only rule the quick gate stands (test:api, test:web, BATTERY_SKIP_LARGE battery 45/45). Pushes are on HOLD for plat-accounts' increment 2. Landing order after that: serve-speed, code-releases, code-lead (highlight), then me. I fold highlight into /engine/code when I rebase.
+- **code/overview at f7ad577** (rebased onto code/browse). test:api and test:web are green, including the README check and axe on /r/atlas and /r/atlas/branches. Screenshots at 1440 and 390, light and dark, look right.
+  - ammonia's `attribute_filter` must be `'static + Send + Sync`, so it can't borrow the repository-aware resolver. Sanitizing now runs twice: pass one records the surviving href/src values, they're resolved, and pass two rewrites them from an owned map.
+  - Task items are now `<li><label><input type=checkbox disabled> text</label>…</li>`, as web-shell asked for axe "label".
+- **Disk.** target/ is now a symlink to $TMPDIR/cargo-target, with /target in .git/info/exclude. The gate scripts delete each step's state dir when the step ends.
+
+Current: githost code/browse@5169799 (all browse work, on main 0a36366; quick-gate green; the one to land, 4th in order); code/overview@f7ad577 (README rendering + Files front page + Branches; api/web green; lands after code/browse); gate: code/browse quick-gate green, code/overview api+web green; next: on my turn rebase code/browse on main (fold highlight), full gate, push, tell code-lead; then rebase code/overview (CloneUrl and Branches enabled once web-shell lands), full gate, propose.
