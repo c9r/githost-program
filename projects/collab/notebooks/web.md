@@ -274,3 +274,5 @@ Current (13:58Z): #20 is fee5b78, i.e. 44c9a66 rebased onto 9710d18. The URL mov
 - test:web green on fee5b78; test:api and the battery (skip-large) running there now. The battery is for #12's gateway changes.
 
 gate: as above; next: mark "green on 9710d18", push if main hasn't moved, then LANDING and the SHA to lead and collab-lead. After that: the title-with-number class (web-shell #4 has landed; the human pill is gone) and the `hl` tokens in thread hunks once code-browse lands them.
+
+Current (hold): #20 is 97650ce on 35453a6. test:api and test:web are green there. Earlier gates: the full quick gate on 661006c, and the battery on fee5b78/9710d18, which covers #12's gateway changes. Lead's HOLD: no push until plat-events2's #5 lands (collab-lead relays the SHA). gate: green on 35453a6; next: rebase onto #5. If it touches gateway code, run api, web and the battery. Then mark "green on" and push.
