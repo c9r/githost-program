@@ -28,3 +28,7 @@
 
 ## 2026-12-10 ~07:20 UTC, platform-lead
 - Battery import failures (IO operation failed while streaming an entry / UND_ERR_HEADERS_TIMEOUT) are the engine reading imports back in tiny chunks under load, not disk (push-perf). Rule agreed with lead on my recommendation, until push-perf's intake fix: a git-path change may land if its only failures are those import steps, a same-machine run of the main it lands onto fails them the same way, every other check passes (large push, clone, fsck included), and the merge message quotes both runs.
+
+## 2026-12-10 ~09:00 UTC, platform-lead
+- plat-accounts force-pushed its own proposal branch platform/accounts6 (d0d8a62 → 406237c) after a rebase and reported it. No harm: not main, nobody built on it. Practice from now on: each rebase goes to a new branch name (accounts7 = 406237c).
+- Landing order after collab-engine's 02db983: plat-api router, then plat-events2, then increment 3 (full gate under the lock; repo delete releases packs via the fork-network ledger, with a delete-parent/clone-fork test).
