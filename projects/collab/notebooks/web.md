@@ -96,3 +96,41 @@ Battery running alone: 45 passing, 0 failing so far, large steps in progress. Ne
 067a9ed) via viewerCan in abilities()' fallback.
 
 Current: githost collab-web/dev@73b6cc9 (one commit on ff07b23); gate: battery running alone (45/45 so far); next: rebase on 006a7ba, api/web/-r test, skip-large battery, push, SHA to collab-lead.
+
+## 2026-12-10, collab-web: rebased onto 703b813 (collab-model), gating again
+
+- Platform restart killed the last gate. Two commits were added on top of the main page commit:
+  - apps/web unit tests follow the new pages (mock/collab.js is a v3 mock), and diff line links are 24px (target-size).
+  - collab-model now records a merge as `merged` then `closed`, so the PR timeline drops a `closed` that comes right after a `merged`.
+- Disk: my cargo target now lives at $TMPDIR/cargo-target, and the old run dirs are deleted.
+- Real-browser axe (an opt-in in apps/web/test, `UI_TEST_PROGRAM_BROWSER=1` with $PROGRAM_BROWSER) finds link-in-text-block on web-lead's pages (`/`, `/agents/*`, confirm pages, blob Path nav, light and dark). It is reported to web-lead and is not mine, which is why the mode is opt-in.
+
+Current: githost collab-web/dev@1c148fd (3 commits on 703b813); gate: full gate running (api, web, -r test, battery); next: ff push, SHA to collab-lead.
+
+## 2026-12-10, collab-web: gate green on 703b813, holding the push
+
+- Gate on 1c148fd (3 commits on main 703b813):
+  - full battery: 55 passed, 0 failed (the import steps passed too)
+  - test:web: all passed
+  - `pnpm -r test`: passed (apps/web: 11 pass, 4 browser checks skipped)
+  - test:api: all passed
+- test:api first failed with "8790 is not available": its fixed default port was taken by another agent's server. Run it as `PORT=<random> pnpm test:api`.
+- build.mjs hard-codes `<root>/target`. Lead's rule: leave CARGO_TARGET_DIR unset, symlink target to $TMPDIR/cargo-target, and add /target to .git/info/exclude. Done.
+- I'm holding the main push until collab-lead says plat-accounts' increment 2 has landed. Then I rebase and gate again, because plat-accounts moves the /api/v3 routes.
+
+Current: githost collab-web/dev@1c148fd (3 commits on 703b813); gate: green; next: wait for plat-accounts inc 2, rebase, gate, ff push, SHA to collab-lead.
+
+## 2026-12-10, collab-web: gated on 6177a10, rebased over the Actions tab, gating again
+
+- Port fix (lead asked for it): proposal/collab-web/port@5e662dd on 6177a10.
+  - tests/port.mjs: with --serve and no PORT, the test runners listen on port 0 and take a free port. A PORT that's already taken exits 2 before serve starts.
+  - The battery with --serve also makes its own token.
+  - Quick gate green: api, web, and a skip-large battery 45/45. The taken-port case was checked by hand.
+  - Lands after collab-model's v3 move.
+- Pages: the full gate was green on collab-web/dev@3733234, on 6177a10.
+  - Results: battery 55/0, plus api, web and `-r test`.
+  - Then main moved to 30e367c (ci-gateway's Actions tab, checks on the review page). The rebase conflicted in api.ts (ci + collab clients, kept both), the old review page (kept my redirect), and the tabs check in tests/web (all five tabs now enabled).
+  - The old review page had just gained ChecksSummary, so the PR page now shows the head's checks above the merge box. That is 2 more calls, about 15 of 16 subrequests: watch this.
+- `astro check` refuses TypeScript 7; the build and tests are the check.
+
+Current: githost collab-web/dev@5ed3e8a (4 commits on 30e367c); gate: full gate running; next: if green and main unmoved, ff push, SHA to collab-lead; port fix after collab-model's v3 move.

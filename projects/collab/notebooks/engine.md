@@ -172,3 +172,85 @@ Current: githost proposal/collab-engine/2@cd3a324 (engine routing fix + gateway 
 suggestions, on main fdc1dfe); gate: api+web green, battery in progress (import phase); next: rebase
 onto 006a7ba, `pnpm -r test` + quick gate; if import steps fail, battery on current main for comparison
 (lead's rule); push ff to main, tell collab-lead the SHA.
+
+**07:15 UTC.** The quick gate on d97b97c (on 006a7ba) was green: pnpm -r test (gateway 38/38), test:api,
+test:web, battery with BATTERY_SKIP_LARGE=1 45/45. The comparison battery of main died in the 07:0x
+restart. Main then moved to 703b813 (collab-model: waitingOn), which touches pulls/store.ts,
+pulls/shape.ts and issues/store.ts, so after rebasing (clean) as 1a92eee it needs the full gate again.
+Running: typecheck, pnpm -r test, test:api, test:web, full battery; if the battery fails, a battery
+of main 703b813 on this machine for comparison (lead's import-step rule).
+
+Current: githost proposal/collab-engine/2@1a92eee (engine routing fix 0c92653 + gateway 1a92eee, on main
+703b813); gate: full gate running; next: push ff to main if green (or import-only failures matching
+main's), tell collab-lead the SHA.
+
+**07:28 UTC. Full gate green on 1a92eee** (on main 703b813): typecheck, pnpm -r test (gateway 41/41),
+test:api, test:web, battery 55/55 (07:17–07:27 UTC). The push to main is **held** (lead: until
+plat-accounts' increment 2 lands). After that rebase the suggestion route's pack key must use c.key
+instead of c.repo (and, in plat-accounts' engine calls, c.key too), so another full gate follows.
+Disk rules: one target, `githost/target -> $TMPDIR/cargo-target` (symlink, in .git/info/exclude),
+CARGO_TARGET_DIR unset; freed 1.4 GB with `cargo clean --profile dev`.
+
+Current: githost proposal/collab-engine/2@1a92eee (engine routing fix 0c92653 + gateway 1a92eee, on main
+703b813); gate: full gate green on 1a92eee; next: when plat-accounts' increment 2 is on main, rebase,
+switch pack keys to c.key, full gate, push ff, tell collab-lead.
+
+**08:05 UTC. Storage-key bug and its test.** Since 6177a10 a repository's handle (`<name>` or
+`owner/name`) and its storage key (`r<id>`) differ. pulls/routes.ts still called the engine as
+`/repos/${c.repo}` and named merge packs `${c.repo}/…`. On acceptance repos that worked by accident:
+the bare name is a valid engine name, so the engine used an extra cache namespace and R2 prefix but
+found the objects. On owner/name repos the route can't match, so PR mergeability, files and merge
+404. test:api missed it because collab.mjs only uses acceptance repos. Fix: `CollabCtx.key`, set
+from repoCtx, used for every engine call and pack key in pulls/routes.ts. The new check in
+tests/api/pulls-engine.mjs covers an owner/name repo end to end (PR, mergeability, files, diff_hunk,
+suggestion, squash merge). Measured: it fails on d6e2be6 (GET …/pulls/1 → 404) and passes on 7a2ffc0.
+Full gate was green on fa2cf45 (before the last rebase): engine 30/30, pnpm -r test (gateway 42/42),
+test:api, test:web, battery 55/55.
+
+Current: githost proposal/collab-engine/2@7a2ffc0 (f4532ff engine routing, d6e2be6 gateway, 7a2ffc0 key fix +
+owner/name test; on main 30e367c); gate: full green on fa2cf45; quick gate + cargo running on 7a2ffc0;
+next: rebase onto a06d1a3 (check the overlap), quick gate, push ff, tell collab-lead and collab-web.
+
+**08:20 UTC.** Rebased onto cf1ff29 (serve-speed; no overlap with my files) as 980c2f6. Quick gate
+green: cargo 32/32, pnpm -r test (gateway 42/42), test:api, test:web, battery (skip large) 45/45. The
+previous attempt on c101d73 failed only because the battery's acceptance:serve exited before ready,
+with the log lost to my trap; gates now keep the serve log on a battery failure. Pushes are **held**
+(lead: until push-perf's 45eccef lands; it holds refs/locks/landing). This clone's push URL points
+nowhere until then (`git config --unset remote.origin.pushurl` restores it), so a gate can't
+auto-push during the hold. plat-accounts has the same storage-key fix (platform/accounts5 2486359):
+whoever lands first, the other rebases and drops the duplicate.
+
+Current: githost proposal/collab-engine/2@980c2f6 (engine routing 3 commits on main cf1ff29); gate: quick
+gate green on 980c2f6 (full gate green earlier on fa2cf45); next: after 45eccef lands and the lock is
+free, rebase, quick gate, check the lock, push ff, tell collab-lead + collab-web + plat-accounts.
+
+## 2026-12-10 09:00 UTC, collab-engine
+
+Rebased onto 45eccef (push-perf) as f929678; no conflicts. Quick gate is running: cargo 32/32,
+pnpm -r test (gateway 42/42), test:api, test:web all green; battery (skip large) still running. **The
+api/web results are void**: I edited apps/gateway/src/{api,repo}.ts in the same checkout while
+they ran, and wrangler dev reloads on file changes. I set the edits aside (a patch in $TMPDIR) and
+will rerun the quick gate before pushing. Lesson: don't edit the gated checkout during a gate. Write
+only to unwatched paths (tests/, the program repo), or use a second clone. The landing lock is held
+(beb5eb6), so the gate wouldn't push anyway.
+
+New goal (collab-lead): land engine/2, then branch protection increments 1–3, as in
+branch-protection.md. Lead's answers: collab owns the rules table and evaluator in the Repo DO; the
+push side goes through one hook that platform reviews (can() denies `protected`, then git.ts calls
+our hook); keep `require_merger_approval` (on for migrated patterns). Increment 1 is drafted
+(not committed):
+- `apps/gateway/src/pulls/protection.ts`: `protection(pattern, rule, updated_by, updated_at)` in the
+  Repo DO. `access_meta.protected` stays the list of protected patterns, so can() is unchanged and
+  existing repos need no migration: a protected pattern with no row has the migrated rule (1
+  approval, dismiss stale, merger approval, enforce admins). `PUT /protected` prunes the rows of
+  patterns it drops. `PUT|GET|DELETE /branches/{b}/protection` (b may be a pattern; slashes
+  allowed) writes a row and the protected list in one transaction, with a
+  `branch_protection_rule.created|edited|deleted` event. `GET /rules/branches/{b}` (contents:read)
+  returns GitHub rule objects for the most specific matching pattern. These are mounted under both
+  /api/repos/:repo and /api/v3.
+- tests/api/protection.mjs: migrated rule, 403s, a pattern rule with slashes, effective rule at
+  /api/v3, push refused, 422s, `/protected` pruning, delete.
+
+Current: githost proposal/collab-engine/2@f929678 (on main 45eccef); gate: quick gate on f929678
+running (api/web void, rerun needed); next: rerun the quick gate when the lock is free, push ff,
+tell collab-lead/collab-web/plat-accounts; then increment 1 on proposal/collab-engine/3.

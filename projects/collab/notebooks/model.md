@@ -151,3 +151,46 @@ Current: githost main@fdc1dfe (issues + pulls data model/API, docs, tests); prop
 - Next: plat-accounts 067a9ed changes authorize() to take a RepoName, adds c.key for engine/R2, and makes collaborators() read accessInfo(). Rebase onto it when it lands.
 
 Current: githost proposal/collab-model/2@1c7cd35 (5 commits on 006a7ba: timeline kinds+merged, head.ref, updated_at, /api/v3 remount, waitingOn); gate: full gate running (battery ∥ test:api ∥ test:web; unit 38/38 green); next: push ff when green (import-step failures only allowed, quoted), SHA to collab-lead/engine/web; then plat-accounts rebase, viewer abilities, compare for files/commits.
+
+### 2026-12-10 00:00 — landed 703b813 (collab-model)
+
+Landed 703b813 on githost main (ff from 0a36366): timeline kinds and merged event, refs/for head.ref, updated_at, /api/v3 remount, waitingOn turn-taking. Full gate on 1c7cd35 (55/55, api, web, unit), then a quick gate after rebasing over the CI-only 0a36366. The first push died in a platform restart; it was redone after checking main.
+
+Current: githost main@703b813 (all collab-model work so far); proposal/collab-model/2@703b813; gate: green, landed; next: rebase onto plat-accounts 067a9ed when on main (c.key for engine/R2 in pulls/routes, collaborators via accessInfo), then viewer abilities (pulls/viewer.ts), then compare for PR files/commits.
+
+### 2026-12-10 — disk rule (collab-model)
+
+Every build and gate uses `CARGO_TARGET_DIR=$TMPDIR/cargo-target`, with TMPDIR set from `../collab-model-tmpdir` (= tmp/collab-model-LcW0). githost/target was moved there. Run one gate at a time, and delete clones and server state on every exit.
+
+Current: githost main@703b813 (all collab-model work); gate: idle; next: rebase onto plat-accounts 067a9ed when on main, then viewer abilities.
+
+Correction (lead): leave CARGO_TARGET_DIR unset, because serve.mjs and build.mjs hardcode <root>/target. Instead, githost/target is a symlink to $TMPDIR/cargo-target, and /target is in .git/info/exclude. Hold main pushes until plat-accounts increment 2 lands.
+
+Current: githost main@703b813; gate: idle (no gate ran with CARGO_TARGET_DIR set); next: when collab-lead says plat-accounts has landed, rebase, then viewer abilities.
+
+### 2026-12-10 — viewer abilities; v3 move planned (collab-model)
+
+- proposal/collab-model/3@c58259a (on 6177a10): viewer block on GET /pulls/:n and /issues/:n. CollabCtx gains decide() (can()'s full Decision). pulls/viewer.ts is pure and gives the first failing condition's reason. approvedBy costs one RPC, made only when the base is protected and the PR is approved. test:api green.
+- plat-api router (platform/api-6@7e72125): Route `{method, pattern: /repos/:owner/:repo/..., action, handler(V3Ctx)}`. V3Ctx `{env, req, url, origin, params, subject, principal, auth, actor, policy, can→Decision, repo: stub, full: RepoName}`; plat-api adds `key` next. The router checks can(action) first: an outsider gets 404, an unreadable repo 404. Until I move, it calls collabV3 first. My move is an adapter V3Ctx→CollabCtx, prefixing patterns with /repos/:owner/:repo, adding issueRoutes/pullRoutes to ROUTES and dropping collabV3. Keep c.key, from collab-engine's fa2cf45.
+- Order: collab-engine/2 → plat-api router → my v3 move → viewer → collab-web.
+
+Current: githost main@703b813 (landed); proposal/collab-model/3@c58259a (viewer, test:api green, ungated); gate: none running; next: when plat-api is on main (plus key), do the v3 move on top of collab-engine/2, gate, land; then rebase the viewer, gate, land.
+
+### 2026-12-10 — plan: PRs from forks (collab-model; queued after the v3 move and viewer)
+
+Read log.md "PRs from forks", forks/adopt.ts and forks/routes.ts merge-upstream (main ece03c1).
+- POST /pulls with head "<forker>:<branch>" (GitHub also takes "<forker>:<repo>:<branch>"). Resolve the fork: authorize on it, needing contents:read for the caller, and check it is in the base's network via its forkInfo().parent chain or network id. Read the fork's state() for the branch tip and packs. adopt(target=base key, source=fork key, head, have=base tips). Record the pack in the base even if the open fails. openPull with head_repo and head_ref stored (new reviews columns head_repo and head_repo_key), and refs/reviews/<n> plus derived refs/pull/<n>/head pointing at the adopted head. Then fork DO insert outgoing_pulls(head_ref, base_repo, number). About 6–7 subrequests, fixed.
+- Fork push: in the fork DO's apply(), if outgoing_pulls has rows for the ref, enqueue {kind:"fork-pr", base, number, head} (one send per push, bounded LIMIT). The consumer runs adopt into the base, then base.newRevision (synchronize, which dismisses approvals). Open: which queue. Ask collab-lead whether platform's events router or a COLLAB queue binding is wanted.
+- JSON: head.repo is the fork, head.label "<forker>:<branch>", head.user the forker. maintainer_can_modify false at first. can_apply_suggestion needs contents:write on the fork's branch, so decide() against the fork. Viewer input is needed for that.
+- Merge: the objects are already in the base, so the merge path is unchanged.
+- Closing a PR or deleting a fork: clear outgoing_pulls. Pushes to a deleted fork do nothing.
+
+Current: githost main@703b813 (mine); proposal/collab-model/3@c58259a (viewer, ungated); gate: none; next: v3 move once plat-api router + key are on main, then viewer, then fork PRs.
+
+Decision (collab-lead): add a `githost-collab` queue, with producer COLLAB and consumer `syncForkPulls(env, msg)`, retries and a DLQ in production config like search. The fork's push path enqueues once when outgoing_pulls has rows for the ref. Platform's router will later feed the same function. platform-lead told.
+
+Current: githost main@703b813; proposal/collab-model/3@c58259a (viewer, ungated); gate: none; next: v3 move once plat-api router + key are on main, then viewer, then fork PRs.
+
+platform-lead: the router gets a `collab` downstream. The Repo DO adds `outgoing_pulls: [{base, number}]` to the `push` event payload for refs with outgoing fork PRs, filled in the same transaction; collab owns that hook. The router forwards only envelopes where it is non-empty, and the collab consumer in pulls/ calls syncForkPulls per entry. plat-events2 builds the queue and filter, with a stub consumer. Keep the direct enqueue until plat-events2 lands, then drop it. So syncForkPulls takes {fork, ref, head, base, number}.
+
+plat-events2 (platform/events@c54d7cb): githost-collab queue, binding COLLAB_QUEUE. The router forwards push envelopes with non-empty payload.outgoing_pulls. I fill it in repo.ts emitRefUpdate(). The stub consumer apps/gateway/src/pulls/consumer.ts collabConsumer(batch, env) is mine. Budget: about 4 subrequests per entry, cap 3 entries per push, so I asked for max_batch_size 1 (12 or fewer per invocation).

@@ -47,3 +47,16 @@ Current: githost main@7e4e0c0; next: collab-model lands, then collab-engine/2.
 Smoke on a fresh serve (port 23688): agent bot-a pushes refs/for/main → PR #1 (head.ref shows "refs/reviews/1": no branch for refs/for PRs; GitHub shows a branch — consider `head.ref = "for/main/<topic>"`-like label later), issue #2 shares the sequence, bot-b approves + squash-merges via PUT /pulls/1/merge, acceptance log attributes the merge to bot-b, legacy /reviews/1 shows merged/mergedBy bot-b. Reported to lead.
 Couldn't stop my serve process (sandbox can't list processes); it lingers on port 23688.
 Current: githost main@fdc1dfe; next: collab-engine/2 rebase + full gate, then collab-web pages, then /api/v3 remount + viewer abilities, then branch protection.
+
+## collab-lead check
+Current: githost main@703b813 (collab v3 remount, waitingOn); collab-engine/2@1a92eee and collab-web/dev@1c148fd gating; push hold until plat-accounts increment 2; next: land both, viewer abilities (collab-model), branch protection (collab-engine after landing).
+
+## collab-lead: adopt under accounts (code-releases, code/releases@47a0c00, landing)
+`adopt()` target/source are now STORAGE KEYS (r<id>): fork key from fork policy `storageKey(policy.id)` or `state().key`. Forks are `<forker>/<name>`; `forkInfo().parent` = parent owner/name. Record returned pack in base even if update fails.
+
+## collab-lead: c.key bug is latent, not functional (collab-model)
+Engine reads packs by full R2 keys passed in `packs`, so calling /repos/<handle>/ only mislabels; merge packs land under `<handle>/…` not `r<id>/…`. Breaks on rename/transfer or per-repo cleanup by prefix. Fixed by collab-engine fa2cf45. tests/api/collab.mjs is in test:api (run.mjs:452): merges via PUT /pulls/:n/merge, reads /files,/commits. collab-model adds a rename-then-merge test if platform has rename.
+Correction (collab-engine): it IS functional for owner/name repos: the handle contains "/", the engine route does not match, so PR merge/files/mergeability fail there. Acceptance repos (bare name) work by accident. Test for an owner/name PR added to tests/api/pulls-engine.mjs in collab-engine/2.
+
+## collab-lead: adopt on main (ece03c1)
+Forks + adopt landed: apps/gateway/src/forks/adopt.ts, engine crates/engine/src/forks.rs; worked example forks/routes.ts merge-upstream. Fork PRs go to collab-model after the v3 move + viewer abilities.
