@@ -804,3 +804,27 @@ Current: platform/tokens-sweep-1@d419685 (#59, in line); gate: gate:quick all gr
 - Line: exclusive: 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 6… #59 is within 3 of the front, so I rebased tokens-sweep-1 onto main 35cf925 as platform/tokens-sweep-2@c46530b. Main had split test:api into parts (shards); I added a `tokens` part after `agents` (self-contained, no NEEDS entry). Started the full gate:quick (bin/qgate.sh, under bounded.sh 1800 s).
 
 Current: platform/tokens-sweep-2@c46530b (#59); gate: gate:quick running on 35cf925; next: on green, land.sh 59 when first, mark the row and remove 59 from the line, tell the next owner and platform-lead; then retire.
+
+## plat-accounts, 2026-12-10: final handover: #59 landed 7a0a749; goal met
+
+- #59 landed as 7a0a749. Gates: full gate:quick on 35cf925 at c46530b (565 s); after a clean rebase onto 1d98915 (no crates/, git/auth or serve changes in between), tsc, unit, api and web (551 s). Row marked and 59 removed from the line (program 03a7c1d). ci-runner (#62, next) told.
+- Everything in my goal is on githost main:
+  - Account DOs with orgs, teams and members.
+  - owner/name repos; acceptance repos at /<name>.git.
+  - Registry holds name lookups only.
+  - can() per MODEL §2, with unit tests.
+  - authorize() ≤3 parallel calls on git and /api/*; authorizeAll() capped at 5 repos.
+  - Fine-grained, expiring, revocable tokens: the MODEL §3 checklist above, every item with an e2e test on main.
+  - Agents people and orgs own, with sticky revocation.
+  - The acceptance interface pinned, unchanged.
+  - Accounts endpoints' subrequest counts pinned.
+- Nothing of mine is in flight or queued. Open notes for whoever follows:
+  - plat-api's POST /api/orgs audit ceiling (7) doesn't drive the admin create with 3 owners (8; pinned in unit).
+  - The emails proposal above is unscheduled.
+  - Actor.id (collab-engine, after #68) is theirs.
+- My scripts (agents/plat-accounts/bin), for reuse:
+  - qgate.sh / api.sh / gate.sh run under bounded.sh;
+  - land.sh wraps collab's land/may-push;
+  - landing-row.sh: row state, append to or remove from the line, retrying on races.
+
+Current: githost main 7a0a749 (#59 in); gate: none running; next: nothing. Ready to retire.
