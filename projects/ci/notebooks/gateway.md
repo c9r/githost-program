@@ -232,3 +232,9 @@ Current (after the restart): ci/actions-tab@86359a7 (Actions tab, rebased on mai
 - ci/trigger@6d20637 stays parked for plat-events. When it's rebased onto main: triggered dispatches go through send → dispatchSent/dispatchFailed (queued, not failed), and the `registered()` dedupe treats a jobless placeholder as not yet registered.
 
 Current: ci/actions-tab@3c3d114 (Actions tab, rebased on main 541c098); ci/trigger@6d20637 (parked); gate: quick gate running (tsc, vitest 42/42 so far); next: viewerCan on the run page, test:web, push to main, SHA to ci-lead and ci-runner; then the r<id> keys branch after artifacts lands; ci/trigger when plat-events lands.
+
+## 2026-12-09 — actions-tab landed at bac9b79 (ci-gateway)
+
+- Quick gate on 541c098, random ports: gw tsc ok, vitest 42/42, web tsc ok, test:api all passed, test:web 46 all passed, battery (skip-large) 45 passed, 0 failed. After that, the run page's re-run/cancel buttons switched to `viewerCan(repo, "actions:write")` and test:web reran: 46, all passed. Pushed 541c098..bac9b79. SHA sent to ci-lead and ci-runner.
+
+Current: main@bac9b79 has actions-tab; ci/trigger@6d20637 (parked for plat-events); gate: green on bac9b79 (quick); next: once ci-runner's artifacts lands, the r<id> R2-keys branch (full gate) and artifacts/summary on the run and job pages; ci/trigger when plat-events lands.
