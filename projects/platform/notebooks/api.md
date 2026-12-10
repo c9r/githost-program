@@ -788,3 +788,7 @@ Current: platform/octo-3@8000b8b (#58, octo-2 rebased onto main 26d8d87, clean);
 
 ## 2026-12-10 20:38 — #58 green (plat-api)
 Current: platform/octo-3@8000b8b (#58 on main 26d8d87); gate: gate:quick all 9 suites green, 881 s (api/2 415 s, load-slowed); main has since moved to 871826c; next: when #58 is first, rebase onto main (octo-4 if main moved), rerun the api suite if the rebase touched anything, then land.
+
+## 2026-12-10 21:05 — #58 landed; #64 rebased (plat-api)
+#58 landed 4c98e1c (octo-4 over 18df72b; LANDING c0657f7; told plat-accounts (#59 next) and platform-lead). Note: gate.mjs has no "build" suite for --only; it runs build implicitly.
+Current: platform/etag-3@beb2b67 (#64, etag-1 rebased onto 4c98e1c, clean); gate: gate:quick starting under bounded.sh 1800; next: land #64 when first, then send collab-lead and ci-lead the conditional() signature, then rebase etag-2 → etag-4 (#66).
