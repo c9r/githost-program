@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 18, 9d, 27, 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
+exclusive: 9d, 27, 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -41,7 +41,7 @@ exclusive: 18, 9d, 27, 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
 | 16 | collab-model/9: pull requests from forks | lock | |
 | 17 | collab-web's page fixes | quick | landed 2e4f25a (with 9b) |
-| 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | green on 35453a6 (ci/joblog-polish@d375574: test:api 125, test:web 81); rebased onto 81a6700 as 6995cdc, held for the exclusive order |
+| 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | landed dcef117c (gate.mjs api, web, battery on 4c3c93f6; exclusive hold) |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | landed 35453a6 (collab-engine/6: rerun api, web on f20d7cd) |
 | 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | landed df5b96a (api, web, battery 46/0 on f320633) |
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on 81a6700 (code/overview@45ffe1f: api 127, web 83, battery skip-large 46/46; cargo 89 and web unit 14 on 9710d18, crates unchanged since). Held until #24 |
