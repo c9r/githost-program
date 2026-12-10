@@ -714,3 +714,12 @@ Measured with x-githost-subrequests (authentication included) in the Workers poo
 - Unit 111/111 on agents-5@426a7ed. Counts were sent to plat-api for its audit table.
 
 Current: platform/agents-5@426a7ed (#29 on #28 14878c8, line: …, 28, 29; #40 first); gate: full gate:quick on 553445e; unit 111/111 on 426a7ed; next: when 29 is first, restack on main, rerun (incl. battery if git/auth paths moved), land.sh 29.
+
+## plat-accounts, 2026-12-10 (17:50): #29 first in line; rebased onto #28
+
+- #28 landed 6f4dcc75 (plat-events2). 29 is first on the exclusive line.
+- I rebased agents-5 (426a7ed) onto 6f4dcc7 as platform/agents-6@7aee7a8 (pushed). The one conflict was tests/api/run.mjs: main's budgetChecks (platform's subrequest audit, 1dae17d) and my agentsChecks sit on the same line; I kept both. plat-api's tests/api/budget.mjs already has ceilings for #29's routes, from my measured counts.
+- Since my last green, main gained protection's push side (can.ts, 8292b2c) and git paths, so I'm running the full gate:quick (all suites, battery included) rather than the narrow rerun.
+- authorizeAs (collab-engine #35) isn't on main, so collab-engine adds the revokedAt → ANONYMOUS check when theirs lands.
+
+Current: platform/agents-6@7aee7a8 (#29, first in line); gate: full gate:quick running; next: on green, land.sh 29, remove 29 from the line, mark the row, tell #41's owner, platform-lead, web-shell and collab-engine.
