@@ -105,3 +105,40 @@ Reading it:
 So: indexing costs about 2.4 s of engine CPU per full battery, all on a background-priority thread one run at a time, and the push and clone timings don't move beyond the machine's noise.
 
 Current: githost proposal/search-engine/1@3df5655 (rebased on 7e4e0c0, no files of mine moved); gate: quick gate (no-large battery, test:api, test:web, cargo) running; next: land on main, then the large-repo bench (build size, incremental update, query latencies, RSS).
+
+## 2026-12-10, search-engine: landed; the large-repository bench
+
+**Landed:** githost main 3df5655, fast-forward from 7e4e0c0. Quick gate: battery without large 45/45, test:api, test:web, cargo 30/30. search-lead verified it end to end with the gateway.
+
+**Bench** (`crates/engine/src/search_bench.rs`, ignored test, release build: `cargo test --release -p githost-engine search_bench -- --ignored --nocapture`; `SEARCH_BENCH_DIR` keeps the repo). The repo is generated like the battery's `generateLarge`: 1,200 text files of 200–600 lines from a 2,000-word vocabulary, 80 binary blobs of 2.5–4.5 MB, 120 history commits of 6-line edits, plus 6 extra files. Mine comes out at 33.7 MB of text, against about 25 MB for the battery's (its line lengths differ slightly). The bench calls the engine's functions directly, with no HTTP, R2 or upload. Run on this shared machine under load:
+
+| | |
+|---|---|
+| full build: docs | 1,286 (80 path-only) |
+| full build: reading blobs | 0.55 s |
+| full build: total (read + trigram postings + write) | **3.85 s** |
+| segment size | **43.4 MB** (1.29× text) |
+| 6-file incremental update | **5.4 ms**, 6 docs, 329 KB segment; geometric rule: no merge (43 MB ≥ 2 × 0.3 MB) |
+| full merge of the two segments | 3.9 s → 43.4 MB |
+| peak RSS: before / after full build / end of queries | 62 / 248 / **385 MB** |
+
+Queries over the two segments (median of 5, page 1, per_page 100, including line matches for the page):
+
+| query | hits | median |
+|---|---|---|
+| rare word `zebracornflux42` | 1 | **0.23 ms** |
+| common word (in 78 % of files) | 1004 | **15.4 ms** |
+| phrase `"jqxcvsfn stebwmhga"` | 2 | **19.3 ms** |
+| regex with a literal `/zebra\w+flux\d+/` | 1 | **0.48 ms** |
+| regex over common words `/w1 [a-z]+ w2/` | 0 | 11.0 ms |
+| regex with no trigrams `/q[a-z]z[a-z]q/` (scans 33.7 MB) | 0 | 203 ms |
+| 2-char term `qz` (scan; `is_match` stops at the first hit) | 1200 | 6.0 ms |
+| `path:d07 extension:txt` | 30 | 0.18 ms |
+
+Reading it:
+- Queries are fast. Even the trigram-less regex scan is 10× under the 2 s deadline at this size.
+- Most of the full build goes to the trigram postings: one `u64` per (distinct trigram, doc) pair, sorted. The battery's engine log shows 0.75 s CPU for its large repo, against 3.85 s wall here for more text under heavier load. Merge costs about the same as a full build because it re-tokenizes content. Both are fine at this size. If repositories grow 10×, the fix is per-segment trigram maps instead of one global sort, and merging postings rather than re-tokenizing.
+- Peak RSS of 385 MB is the bench process holding two segments, the merged copy and the docs' content all at once. The engine holds one segment per repo (45 MB) plus the build's transient pairs vector (about 100 MB at peak). The design note's "streamed writer" remains the fix for very large trees.
+- The 6-file incremental update is the common case on push: 5 ms here, 5–35 ms wall in the battery including the R2 upload.
+
+Current: githost main@3df5655 (search engine landed); proposal/search-engine/1@3df5655 (same); local: bench `rss_mb` via getrusage (sandbox blocks `ps`), not pushed yet; gate: landed green; next: release build cost 7e4e0c0 vs 3df5655 (lead's ask), then land the bench fix.
