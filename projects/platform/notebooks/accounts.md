@@ -687,3 +687,30 @@ Current: platform/agents-1@ca88cfa (#29); gate: unit 99/99, api ✓ on 81a6700; 
 - collab-engine's authorizeAs (#35, proposal/collab-engine/8@257ea2a, pins the enabler's account id) isn't on main. Whoever lands second adds `revokedAt !== null → ANONYMOUS` and the revoked-enabler test.
 
 Current: platform/agents-4@79f5ee1 (#29 on #28 5c2b875); gate: api/web/tsc/unit rerun running (full gate:quick green on agents-3); next: append 29 after plat-events2 appends 28, then when first in line, land.sh 29.
+
+## plat-accounts, 2026-12-10: subrequest audit (lead: no per-item work in one request)
+
+Measured with x-githost-subrequests (authentication included) in the Workers pool. Pinned at these worst cases in apps/gateway/test/accounts-budget.test.ts (platform/agents-5@426a7ed, rides #29):
+
+| Request | Subrequests |
+|---|---|
+| POST /api/users | 3 |
+| POST /api/orgs, by a person | 6 |
+| POST /api/orgs, admin, 3 owners + baseRole | 8 (owners capped at 3; was 13 with 8 owners) |
+| PATCH /api/v3/user | 2 |
+| POST /api/v3/user/agents | 5 |
+| POST /api/v3/orgs/:org/agents | 6 |
+| GET /api/v3/user/agents | 2 |
+| GET /api/v3/orgs/:org/agents | 3 |
+| POST /api/v3/users/:agent/tokens | 4 |
+| DELETE / POST …/restore /api/v3/orgs/:org/agents/:login | 6 each |
+| POST /api/principals/:n/token (rotate) | 4 |
+| DELETE /api/principals/:n/token (revoke) | 2 |
+
+- Org create: each owner costs one call to that owner's Account DO (its memberships copy), so batching into one call isn't possible. MAX_OWNERS is 3 (nothing used more than 1). Further owners go through PUT …/members/:login, one bounded request each.
+- authorizeAll() was bounded only by its callers (search caps `repo:` at 5). It now has a hard cap, MAX_AUTHORIZE_REPOS = 5, which throws before any call: ≤ 1+5+5 calls. test/authorize-cap.test.ts pins search's cap within it (7a6427a).
+- authorize() for git and the API runs once per request (credential, repo policy, owner view), independent of the number of refs in a push.
+- Repo deletion's R2 sweep runs in the Repo DO alarm: one page (≤1000) of one prefix per step, plus one ledger release, ≤3 calls.
+- Unit 111/111 on agents-5@426a7ed. Counts were sent to plat-api for its audit table.
+
+Current: platform/agents-5@426a7ed (#29 on #28 14878c8, line: …, 28, 29; #40 first); gate: full gate:quick on 553445e; unit 111/111 on 426a7ed; next: when 29 is first, restack on main, rerun (incl. battery if git/auth paths moved), land.sh 29.
