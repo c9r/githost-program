@@ -661,4 +661,4 @@ Current: #60 /12@5087cc5, #63 /13@fbabb64 (stacked) and #51 /11@20f3eaf are in t
 
 ## 2026-12-10 19:15Z, collab-engine
 
-- Lead's rule: never TaskStop a gate (SIGKILL orphans workerd, serve and runner children); bound long runs from inside the command. macOS has no timeout(1), so projects/collab/tools/tt.sh does it: `tt.sh <s> cmd…` sends TERM after <s> seconds. Every gate of mine from now on runs as `tt.sh 1500 node scripts/gate.mjs …`.
+- Lead's rule: never TaskStop a gate (SIGKILL orphans workerd, serve and runner children). Every gate, battery, serve and shoot runs through the program's timeout tool, web-review's projects/web/tools/bounded.sh (program main becb18e): `bounded.sh 1800 node scripts/gate.mjs …` (TERM at the deadline, KILL 60 s later). My tt.sh is retired in its favour.
