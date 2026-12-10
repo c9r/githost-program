@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29
+exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -63,3 +63,4 @@ exclusive: 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29
 | 37 | search team-grant e2e (tests only, tests/api/run.mjs; githost 92811b0): a repo reachable only through a team grant is found by team members, not by other org members or outsiders | quick | green on 2476be7 (gate:quick all suites, 589 s); waits for exclusive 18, 9d |
 | 38 | plat-api api-32 (platform/api-32@f65a262): GET /orgs/:org/teams/:slug/repos; repository description (POST /user/repos, /orgs/:org/repos, PATCH, GET) and default_branch (PATCH; must exist; git HEAD follows); PATCH {name} 422 "rename not supported yet" (for web-shell's settings) | quick | green on 2476be7 (gate:quick all suites: tsc, unit, cargo, api 442 s, web 132 s, battery skip-large 400 s; 446 s); platform order: after #28, #29, index-rid |
 | 39 | ci-gateway CI subrequest audit (tests only, tests/api/ci.mjs; githost ci/budget-audit@8ece2d0d): every CI route held to a fixed ceiling at the worst cases (256 jobs, 1 MiB live part, 50 artifacts, cancel and re-run of all); table in projects/ci/notebooks/gateway.md | quick | green on 95d868d (gate:quick all suites, 349 s) |
+| 40 | collab-engine refs/for fix: subjects in one engine call, REPO.proposeMany, at most 20 review refs per push (rejected up front), e2e with header-checked count. CHARTER VIOLATION fix | lock | |
