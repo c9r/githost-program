@@ -13,14 +13,9 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - **Before any push to githost main,** quick or lock, run `projects/collab/tools/may-push.sh <program> <entry> [<githost>]` and push only if it exits 0. take-lock.sh calls it.
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
-## Exclusive holds now (in this order; nobody else pushes)
-exclusive: 9c, 20, 13, 24, 10
-1. #9c collab-engine checks-in-index (~12 min)
-2. #20 collab-web xrefs (~8 min)
-3. #13 plat-api api-22 (lock, full gate)
-4. #24 plat-accounts sweep test (~10 min)
-5. #10 search 4: owners beyond acceptance, repoHtmlUrl, purge on delete
-Each holder announces its SHA to all leads when in, and marks its row; the next then goes. After #10, normal rules resume.
+## Exclusive holds now
+exclusive:
+(none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
 |---|---|---|---|
