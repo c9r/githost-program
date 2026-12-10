@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 77, 78, 66, 68, 79
+exclusive: 77, 78, 66, 68, 79, 80, 81
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -106,3 +106,5 @@ exclusive: 77, 78, 66, 68, 79
 | 77 | ci-runner conditional (githost ci/conditional@9d6e2828, on fc86991): ETag/304 for CI's polled lists in their one Repo DO call (runs, a run's jobs, a ref's check-runs, check-suites, combined status, statuses). The version is a per-repo CI change counter plus the commit the ref names. The DO computes conditional()'s tag (new api/etag.ts, v3.ts imports it) and skips the body on a match; the 304 keeps Link. No subrequests added. Also the ciConsumer measured: 100 messages, 20 repos, 8/8/4 per invocation, all retries drain | quick | tsc, unit, api green on fc86991 (bounded.sh) |
 | 78 | collab-model early 304 (proposal/collab-model/19@fa505b09, on fc86991): collab's polled v3 GETs (pulls list, pull, reviews, review comments, threads, issues list, issue, issue comments) answer 304 from the Repo DO's version (boot id + SQLite total_changes(), read in the call each route makes anyway) plus the caller's access, before building the body; GET pull's 304 skips the engine: 4 subrequests, not 8–10; threads/reviews/comments 200s 5 → 4; e2e (304 on an unchanged poll, 200 + new ETag after a comment, push, status); audit 304 rows; docs | quick | fast checks passed (tsc, unit, api/2 on fc86991); full gate when within three |
 | 79 | plat-api agents reach (platform/agents-reach-1@1e33b354, on #68 ids-2@f3fb20f on #66 etag-5): GET /user/agents and /orgs/:org/agents items carry repos_count (direct grants, live repos) and pushed_at (last ref.updated by agent_id, or login for older rows); one Index call per page (agentStats, two feed indexes); audit and unit ceilings +1 on both lists; e2e and Octokit checks; docs/API.md | quick | tsc, unit, api green on 1e33b35 (api on 8f5eb27, then a type-and-ceiling fix); full gate when within 3; lands after 68 |
+| 80 | web-review README screenshots refreshed from main 3bbaac8 (docs only: README.md + 3 webp; githost proposal/web-review/8@cd85046) | quick | green on 3bbaac8 (docs-only check) |
+| 81 | web-review commits pusher column (githost proposal/web-review/9@62f1809, on 3bbaac8): CommitTable's pusher column sizes to content (name ellipsis past ~16ch, claimed author past ~30ch), so "author claims …" isn't cut; ui-shots commit-row crops at 1024 and 390 | quick | fast checks pass on 62f1809 (tsc, unit, web); full gate within three of the front |
