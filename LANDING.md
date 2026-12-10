@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57
+exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -81,3 +81,4 @@ exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 5
 | 55 | code-browse code polish (githost code/subnav-scroll@7b57c8e, stacked on #44): Branches page with behind/ahead against the default, tip author (Who) and age, the open pull linked with its state, one Label style for protection, paged (engine `branches` + GET /api/repos/:repo/branches, ceiling 7); blame hunk authors (Who; blame `account`, ceiling 6); front page: "8 branches" spacing and underline, short Protected names, About clone URL shows the repo path; Code sub-nav fades and scrolls at 390 (SubNav.astro, components.css); audit: account-naming authors, v3 commits/compare 7; docs/API.md; shots program project/code projects/code/shots/2c9af19-branches-blame | quick, after #44 | green on 1129db7+#44 (gate:quick all suites on f226760; api rerun on 5835aef after test-ceiling-only commits, 151 PASS; web rerun on 7b57c8e after a branches-page-only fix) |
 | 56 | collab-model author_association (proposal/collab-model/18@0be55401, stacked on #16): pull requests keep GitHub's author_association from when they opened (OWNER, COLLABORATOR direct write, MEMBER write via org/team, CONTRIBUTOR, NONE; auth/can.ts association, a reviews column); every pull_request event's pull_request and the REST pull carry it, for ci-runner's fork-run approval | quick, after #16 | passed tsc, unit, api, web, battery, serve on b6b57ec+#16 |
 | 57 | web-shell describe (web-shell/describe@1d15ecc, stacked on #52): repository description on /new and General, default branch on General (admins; PATCH from #38); e2e; audit ceilings | quick, after #52 | green on 1dae17d (gate:quick all suites, 337 s) |
+| 58 | plat-api octo sweep (platform/octo-2@4476450, on 6f4dcc7; tests only): Octokit over every platform endpoint (error bodies on 401/403/404/422, paginate on 11 lists, Link rels, membership and team-repo removals, tokens via request, notifications, webhooks); 13 more audit ceilings; POST /api/orgs admin 3-owner case (8) | quick | green on 6f4dcc7 (gate:quick all 8 suites, api 276 s, 284 s) |
