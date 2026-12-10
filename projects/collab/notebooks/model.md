@@ -214,3 +214,11 @@ Current: githost main@02db983; proposal/collab-model/3@5a95d99 (viewer), proposa
 - The landing lock was held by plat-events2 from 01:09.
 
 Current: githost main@f1876b9; proposal/collab-model/5@4105ab6 (v3 move, full gate running), /3@5a95d99 (viewer), /4@f8d36ed (fork PRs, gate voided); gate: full on 4105ab6; next: land /5 when the lock frees, rebase the viewer, gate, land; then fork PRs.
+
+### 2026-12-10 01:35 — rebased v3 move onto events (collab-model)
+
+- 9c850cc (plat-events2) is on main: every Repo DO change appends a GitHub-shaped event via events/emit.ts, and the outbox sends them to the `events` queue. The router fans out to queues; COLLAB_QUEUE (githost-collab) takes push events whose payload.outgoing_pulls is non-empty. pulls/consumer.ts collabConsumer is a stub of mine. Push payloads are built in repo.ts emitRefUpdate(). Collab's notify blocks already pass through Repo.emit into the envelope, so they reach /api/v3/notifications. I still need to test that: a mention lands in the inbox.
+- Fork PRs rework: drop my collab_outbox and the direct send. Put outgoing_pulls in emitRefUpdate's push payload. collabConsumer(batch: QueueBody) reads the envelope: repo.full_name = fork, payload.ref/after, actor login/kind, outgoing_pulls. The fork key comes from fork.state().key.
+- v3 move rebased onto 9c850cc: conflict in the ROUTES list only (resolved, keeping both), so a full gate runs on the new tip. The viewer gate in the side clone was stopped (old base). The side clone is now edit-only (target link removed), per collab-engine's Cargo fingerprint finding.
+
+Current: githost main@9c850cc; proposal/collab-model/5 (v3 move, rebased; full gate running), /3@0628548 (viewer, needs rebase), /4@f8d36ed (forks, needs rework on events); gate: full on v3 move; next: land v3, viewer, forks on events, then mentions/xrefs/close-by-commit plus the notifications test.
