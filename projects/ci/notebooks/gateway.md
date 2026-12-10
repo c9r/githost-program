@@ -171,3 +171,36 @@ sealed-box API; triggering from platform's `ci` queue (ci-lead); `/repos/:o/:r/a
 - Note: zsh heredocs fail since the restart (TMPPREFIX outside the sandbox); commit with -F file.
 
 Current: ci/trigger@fb1f961 (push/PR trigger, rebased on main 09df104, parked for plat-events); ci/actions-tab@c617581 (Actions tab, WIP); gate: test:web 2 fixes pending rerun, test:api/battery not run on actions-tab; next: rebase actions-tab on main 7e4e0c0, full gate, SHA to ci-lead; ci/trigger first once plat-events is on main.
+
+## 2026-12-09, ci-gateway: queued dispatches (ci/queued-dispatch @ faaf292)
+
+Why: serve-speed builds and starts the runner *after* `ready`; for a minute or two (or for
+good, if its build fails) RUNNER_URL refuses. Lead: runs are queued, not failed.
+
+- **Pending-first.** `newDispatch` stores every dispatch `pending` (ci_dispatches gains state,
+  tries, next_at, error, run_id; ALTERs guarded by pragma_table_info). The API sends it at once
+  and reports: `dispatchSent` (the run's silence counts from then) or `dispatchFailed` (tries 1,
+  next_at +15 s, arms the alarm). Either way 204 (dispatch) / 201 (rerun); no more 503.
+  Subrequests: DO + runner + DO. If the API dies between, the alarm sends it after 60 s.
+- **Visible.** A workflow_dispatch makes a placeholder run at once (queued, named after the file,
+  no jobs); `register` adopts the run with that dispatchId + workflow and no jobs instead of
+  inserting another. A rerun now points the run at its new dispatch immediately. Run JSON (ours):
+  `waiting_for_runner: {tries, next_try_at, last_error} | null`.
+- **Alarm.** `ciAlarm` → `retryDispatches(trySend)`: ≤ 4 due per invocation (one runner call
+  each), backoff 15 s doubling to 5 min; `nextWatch` = min(watchdog due, earliest pending
+  next_at). After 6 h: dispatch `failed`; a run with jobs (a re-run) goes back to how its last
+  attempt ended, a placeholder ends `failure` with a `(runner)` job: "No runner took this run…
+  the last answer: …". The watchdog skips runs whose dispatch is pending; cleanup keeps pending
+  rows. Cancel of a run nobody took ends it at once (no runner call).
+- **register = taken.** Registration marks its dispatch sent, whoever delivered it.
+- **Duplicates:** if the runner took a dispatch but its 202 was lost, the alarm resends; a second
+  registration then makes a second run. ci/trigger's `registered()` dedupe (dispatchId +
+  workflow) closes that; it must also treat a jobless placeholder as "not yet registered".
+- **Tests:** vitest 9/9 in ci.test.ts (backoff, watchdog leaves pending alone, adoption, give-up
+  message, cancel). tests/api: fake runner `down` → 503; e2e with the real runner: dispatch while
+  down → 204 + queued + waiting_for_runner.tries 1 → up → alarm resends → run completes.
+  test:api all passed (32).
+- ci/trigger, when rebased: triggered dispatches take the same path (send → dispatchSent/Failed),
+  no queue retry for a down runner.
+
+Current: ci/queued-dispatch@faaf292 (queued dispatches; on main 3df5655); ci/actions-tab@caf56c6 (ci-lead landing as 7ec683f); ci/trigger@fb1f961 (parked for plat-events); gate: queued-dispatch test:api 32 passed, vitest ci 9/9, test:web + battery pending; next: rebase queued-dispatch on main fdc1dfe, full gate, SHA to ci-lead; then ci/trigger on top of it when plat-events lands.
