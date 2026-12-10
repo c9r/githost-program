@@ -222,3 +222,18 @@ Current: githost main@f1876b9; proposal/collab-model/5@4105ab6 (v3 move, full ga
 - v3 move rebased onto 9c850cc: conflict in the ROUTES list only (resolved, keeping both), so a full gate runs on the new tip. The viewer gate in the side clone was stopped (old base). The side clone is now edit-only (target link removed), per collab-engine's Cargo fingerprint finding.
 
 Current: githost main@9c850cc; proposal/collab-model/5 (v3 move, rebased; full gate running), /3@0628548 (viewer, needs rebase), /4@f8d36ed (forks, needs rework on events); gate: full on v3 move; next: land v3, viewer, forks on events, then mentions/xrefs/close-by-commit plus the notifications test.
+
+### 2026-12-10 09:42Z — waiting on the lock; xrefs built (collab-model)
+
+- v3 move c6103b3 (on d329db4, clean rebase with no overlap): quick gate green (SKIP_LARGE battery 45/45, test:api, test:web, unit 58, cargo). It waits for refs/locks/landing, held by ci-gateway since 09:28Z (full gate bf2164c). A background watcher polls; if it is still held at 10:08Z, tell ci-gateway and collab-lead.
+- Viewer 2e9fbb6 sits on the old v3 (0f0163c), so it needs a rebase onto c6103b3 (`--onto c6103b3 0f0163c`).
+- proposal/collab-model/6@9f6dfa4: cross-references and closing (on the viewer):
+  - issues/refs.ts parses #n and owner/repo#n, ignoring code, capped at 20 refs. Closing keywords cover close/fix/resolve and their forms.
+  - store: crossReference() on create, body edit, comment and PR open. A `cross-referenced` timeline row on the target, once per source, plus a `collab.cross_referenced` event with notify reason mention. Foreign refs go out as `collab.cross_reference_out` (3 at most). Dotted types keep them out of webhooks, whose HOOKS filter is !type.includes(".").
+  - commitReferences(): Fixes #n closes with commit_id, as the pusher. Other #n get a `referenced` event with commit_id. closeFromPull() runs in mergePull when the target is the default branch (repo.merge computes intoDefault from state().head), closed with commit_id and pull_request.
+  - events/queue.ts collabWants (data-only): push with outgoing_pulls, OR a push moving the default branch (not created or deleted), OR collab.cross_reference_out from a public repo. plat-events2 agreed. Test case in events.test.ts.
+  - pulls/consumer.ts: default push gives state + engine log (≤100) + collab op commitRefs (3 subrequests). Foreign refs: one collab op crossReferencedFrom per ref (≤3).
+  - Tests: collab.mjs check (cross-ref, once per source, code ignored, mention in rita's /api/v3/notifications, Fixes on direct push closes as pusher with commit_id, referenced, Closes on PR merge) and test/refs.test.ts. test:api green (in the main tree, before the refs.test/docs amend).
+- Fork PRs (proposal/collab-model/4@fce2bdc) are reworked onto events: outgoing_pulls goes in emitRefUpdate, the consumer is in pulls/consumer.ts. When rebased onto xrefs the consumer needs merging: one envelope can be both a default push and fork pulls, so FORK_PULLS_FOLLOWED drops to 3 (10 + 3 = 13).
+
+Current: githost main@d329db4; c6103b3 (v3 move, quick gate green, waiting for the lock), proposal/collab-model/3@2e9fbb6 (viewer, needs rebase), /6@9f6dfa4 (xrefs), /4@fce2bdc (forks); gate: none running; next: push c6103b3 when the lock frees, then viewer (rebase plus gate), xrefs, forks.
