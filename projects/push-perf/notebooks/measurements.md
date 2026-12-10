@@ -190,3 +190,23 @@ Engine socket buffers at 4 MiB (SO_RCVBUF/SNDBUF on the listener): no difference
 Changes (proposal/push-perf/3): d4204c1 revert of the store overlap; 6223efd serve closes the front (and its connections) first on shutdown, so $PORT is free at once (web-shell saw the next serve fail on it); 617c7d4 the front holds early requests. zsh trap from web-shell: `PORT=$((RANDOM...)) cmd | tail` draws in a forked child: the same port every line; my parallel quick gate earlier hit exactly that (EADDRINUSE). gate-check.sh now draws ports up front.
 
 Current: githost main@a47900d; proposal/push-perf/3@6223efd; gate: none yet on this tip (landing lock held by another lander); next: landing lock + full gate on 6223efd, land, 3 timed runs on main.
+
+## 2026-12-10 03:00–03:15, push-perf: landed dc7438f; the goal's measurement
+
+Full gate on dc7438f (landing lock 7c0b19e; load 12-30): battery 56/56, owner-shaped large push **5.4 s**, clone 4.5 s; api, web green; no state dirs left. Pushed to main, lock released, web-review told.
+
+Goal measurement on main dc7438f: bench/bench.mjs, stock git 2.50.1 (Apple Git-155), empty global config (GIT_CONFIG_GLOBAL, NOSYSTEM), fresh acceptance:serve per run, owner-shaped repo (3,000 commits, 59,469 objects, 286 MB pack):
+
+| run | total | load (1 min) | index | check | store |
+|---|---|---|---|---|---|
+| 1 | 9.31 s | 12 | 0.57 s | 0.14 s | 7.0 s |
+| 2 | 16.49 s | 18 | 2.32 s | 0.20 s | 8.4 s |
+| 3 | 28.87 s | 45 | 1.72 s | 0.22 s | 22.0 s |
+| 4 | 13.54 s | 46 | 2.16 s | 0.21 s | 5.2 s |
+| 5 | 6.39 s | 45 | 0.56 s | 0.14 s | 4.5 s |
+
+Before this work (githost 7c17170, same repo and bench): 137-191 s at load 70-96 (check 83-160 s, intake 50-68 s), 160-240 s at load ~200.
+
+Runs over 15 s (2, 3): the time is the R2 store after the check (8.4, 22.0 s): 5 parts of 64 MiB uploaded one after another by `upload_to` (main.rs:325) through the gateway's /internal door to local R2 (disk). Intake + index were 1.7-2.3 s, the check 0.2 s. Proposed follow-up: upload the parts in parallel (they're independent; R2 multipart allows it) and measure; the overlap with intake is not coming back (it starved intake).
+
+Current: githost main@dc7438f; gate: full gate green on dc7438f; next: lead's call on the parallel store follow-up.
