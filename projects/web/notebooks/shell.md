@@ -177,3 +177,22 @@ Current: githost accounts@16a8fec (#4, full gate green on e788aa8, the same comm
   - Rebased onto main 9710d18: #4's commits skipped as already applied; only the move is ahead; pages/r holds only [...path].ts.
 
 Current: githost urlmove@9710d18 (#8 over 084fece); gate: web unit, then land2.sh 8 (api, web); next: announce #8 to web-lead; then the stashed tabs fade and bell aria-current; review /notifications for component use.
+
+## 2026-12-10, #8 and #25 landed; settings stack held (web-shell)
+
+- **Landed:** #8, the URL move, at 9710d18 (suites: web unit, api, web). #25, tabs fade and bell aria-current, at f20d7cd.
+- **#26, settings (githost `next`, 4 commits over a9d2b96):**
+  - Profile: read-only.
+  - Tokens: generate shown once, revoke behind Confirm, `?for=<agent>`.
+  - web-review's (a) zero-oid feed check and (d) focus rings: ui-shots focus-* shots, and a real-browser Tab-through check that every stop has an outline or box-shadow.
+  - /settings/agents and the profile edit, behind FEATURES.userAgents and .profileWrite until plat-accounts' agents increment lands. Shapes: sticky revoke plus POST …/restore; after a restore, old tokens and sessions both stay ended.
+  - test:web green on the stack; api and web green on 35453a6 for settings alone.
+  - Held for lead's exclusive holds: first #5 (now in, 81a6700), then 9c, #20, #13 and #24.
+- **Tools:**
+  - `prep/` is a `--shared` scratch clone for building while the gated clone is busy. Move work over with `git fetch ../prep <branch>:<name>` plus a cherry-pick.
+  - A privacy hook refuses commands that read git's user.email: commit plainly.
+- **Waiting on:**
+  - plat-accounts' SHA, then flip the two flags; the e2e test is already written (skips while off).
+  - web-lead's relay that #24 is in, then rebase `next`, run api and web, and push as #26.
+
+Current: githost next@74e1738 (#26 stack); gate: test:web green, api+web on the rebase pending; next: after #24, land #26; then flip the agents and profile flags when plat-accounts lands.
