@@ -158,3 +158,7 @@ Current: githost main@aecc474; next: #35, then 49, 53, 54, 56, 60, 61, 63; #51 t
 ## collab-lead check 19:25Z
 #35 auto-merge landed e84372c (told lead). #16 push timing not a regression (load). Load crisis: all collab workers report nothing running; TaskStop banned; bounded.sh for every gate. Line: 48, then our 49, 53, 54, 56, 60, 61, 63, 51.
 Current: githost main@8397e5a; next: #49 gate now (2nd), then 53, 54, 56; engine 60/63/51 later.
+
+## collab-lead check 19:55Z
+#49 audit landed b3f9981 (told lead; GET pull 15 on main until #53). Line: 53, 51, 54, ... Lead moved #51 up. New line rules relayed (only lead moves; step aside if not green at front). Chased collab-engine (notebook 40 min), told collab-web to gate #54.
+Current: githost main@8d8e776; next: #53, #51, #54, then 56, 60, 61, 63.
