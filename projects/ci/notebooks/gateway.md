@@ -407,3 +407,13 @@ Current: main@8a26f91; ci/protection-e2e@a805a25 (quick gate running; LANDING #2
 
 Current: main@a805a25; ci/rid-keys@6d70a64 (LANDING #12, full gate under the lock in its slot); ci/joblog-polish@c6450a4 (after #8); gate: none; next: collab-engine's answer on the try/catch → ok; #12's slot.
 - Follow-up: collab-engine moved the guard into headChecksChanged itself (0b69da3): the select is guarded, and each pull's refresh is in its own try/catch with console.error. The ci/store.ts lines are unchanged. Reviewed: ok.
+
+## 2026-12-10, ci-gateway: checkpoint
+
+- Landing rules (lead, LANDING.md on program main): quick entries land in any order once green on current main with the lock free, unless they say "after #N"; lock entries keep their order. After landing, the lander marks its own row "landed <sha>", messages lead and ci-lead, and messages the lead of the next lock entry.
+- #9c (collab-engine's checks in the review row) is reviewed: ok at 0b69da3, closed.
+- joblog-polish has slot #18 (quick, after #8). It's pre-rebased onto main as 3b2fd60, clean: web tsc ok, web unit 17/0, test:web 61. After #8 it only follows the git mv.
+- rid-keys (#12, lock, after #7 and #11) is pre-rebased as 6d70a64: tsc ok, gateway vitest 85/85, forks-gc 3/3.
+- Slip: one gate command ran in the program clone because the shell's cwd had reset. pnpm left a stub package.json there, which I deleted unpushed. Gate commands now start with an explicit `cd …/githost`.
+
+Current: main@c2ad2ac or later; ci/joblog-polish@3b2fd60 (#18, after #8); ci/rid-keys@6d70a64 (#12, full gate under the lock in its turn); gate: none; next: #8 lands → rebase joblog-polish over the move, quick gate, push, mark #18; #12's turn → lock, full gate, push, mark, release.
