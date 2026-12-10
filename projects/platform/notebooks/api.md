@@ -1,0 +1,119 @@
+# REST /api/v3: router, platform endpoints, gh and Octokit (plat-api)
+
+## plat-api, 2026-12-10 (~06:00 UTC): the router, first endpoints, gh findings
+
+**Agreements (by message):**
+- ci-lead / ci-gateway: ci's `routes` mounted in api/v3.ts unchanged; ci/shim.ts and its
+  index.ts line removed; tests/api/ci.mjs must pass unchanged. Secrets endpoints move from
+  `actions:write` to a new action `secrets:write` {min: write, token: secrets:write} (GitHub
+  gates secrets on the `secrets` permission); added to auth/actions.ts and the 5 ci rows.
+- search-lead / search-gateway: `/api/v3/search/*` routes to `searchApi()` unchanged
+  (action "public": search authorizes itself); search-gateway is moving that onto can().
+- plat-events2: its branch (platform/events 27ac23e) has a minimal api/v3.ts with
+  `Route/V3Ctx/ghFail`; hooks/api.ts and events/notifications.ts export `routes`. Whoever lands
+  second adapts. My V3Ctx differs: `subject` is can()'s Subject (old Principal is `principal`),
+  `repo` is the Repo DO stub (as MODEL §4 and ci), `full` = {owner, name, doName}.
+- plat-accounts: increment 2 (platform/accounts2 8f62298; squashing to accounts3) brings Account
+  DOs, `authenticate(env, req)`, `authorize(env, req, RepoName)`, org/team methods, and its own
+  api/orgs.ts + api/tokens.ts, to be exported as `routes` once my v3.ts is on main. Asked me
+  not to build collaborator writes or tokens on Registry grants (they go away). So org/team,
+  collaborators, user repos, PATCH/DELETE repo wait for accounts3.
+
+**Design (api/v3.ts):** `Route = {method, pattern, action, handler(ctx)}` with
+`action: Action | "user" | "public"`. Repo routes (`/repos/:owner/:repo/...`): authorize() once,
+`can(action)` before the handler; refusal → `{message, documentation_url, status, hint?}`,
+404 when can() says 404, 401 for anonymous on private (ci's tests expect 401). Bad credentials
+→ 401 "Bad credentials". Unknown path → 404; known path wrong method → 405 + Allow. HEAD → GET.
+Cookie writes need JSON + same origin (as /api/*). Paging: `paging(url)` (page ≥ 1,
+per_page ≤ 100, 422 otherwise) and `linkHeader()` (prev/next/last/first).
+
+**First landing candidate** (adfab2c on b15cba6): router; ci + search mounted; `GET /user`,
+`GET /repos/:o/:r` (GitHub shapes, `permissions`, ours `role_name`, `protected_refs`); web-lead's
+`permissions` on /api/repos/:repo and `viewerCanPush` per ref on /api/repos/:repo/refs; tests
+(tests/api/v3.mjs, octokit + gh); docs. Ids are provisional (FNV of login) until accounts.
+
+**gh (2.106.1, from GitHub's release zip, sha256 checked; cached in the program cache
+`cache/gh/2.106.1/` and fetched by tests/api/v3.mjs into node_modules/.cache when absent):**
+- `GH_HOST=127.0.0.1:P gh api user` → `Get "https://127.0.0.1:P/api/v3/user": server gave HTTP
+  response to HTTPS client`. gh builds `https://<host>/api/v3/` for every enterprise host
+  (ghinstance.RESTPrefix); the only http exception is `github.localhost` →
+  `http://api.github.localhost/` (no /api/v3), not usable here. `--hostname 127.0.0.1:P` is
+  rejected as an invalid hostname.
+- `gh api http://127.0.0.1:P/api/v3/user` with `GH_ENTERPRISE_TOKEN` works (with or without
+  GH_HOST): gh sends the enterprise token for any non-github.com URL host. `GH_TOKEN` is not
+  sent there (401).
+- So: locally gh works through full URLs only; over https (production) GH_HOST works normally.
+  Other gh commands use GraphQL (not served).
+
+**Dead end / mistakes:** I started one ad-hoc `acceptance:serve` with `&` in a foreground
+call (port 8941); the sandbox won't let me signal it afterwards. It lives in my $TMPDIR only.
+Gates now go through `bin/gate.sh` in my folder (ports 18951-18953, own temp dir, logs in
+`gate-logs/`). I also force-pushed my own `platform/api` branch once after a rebase
+(c42ec82 → adfab2c, never on main); from now on the branch only moves forward.
+
+Current: platform/api@adfab2c (router + ci/search mounts + GET /user, /repos/:o/:r + UI permission fields, on main b15cba6); gate: full gate running, test:api green (262 s), web/unit/battery pending; next: land on main, send SHA to platform-lead/ci/search/web/code/collab leads, then org/team/collaborator endpoints on plat-accounts' accounts3.
+
+## plat-api, 2026-12-10 (after the restarts)
+
+First full gate on adfab2c: test:api ✓ (262 s, ci + v3 + gh), test:web ✓ (45 s), unit ✗ (2 of my
+own assertions: /api refs shape gained viewerCanPush; Link param order), battery ✗ in 1 s: port
+18953 was another agent's server. Fixed both tests (d95af55); gate.sh now picks random free ports
+(20000-39999, probed with curl). Unit then ✓; the battery was killed by the platform restart.
+Rebased onto 7e4e0c0 (web) as c846305+f5de309, pushed as platform/api-2 (new branch name so no
+branch is ever rewritten). Landing order (platform-lead): plat-accounts inc. 2, then me (rebased
+onto it, adapting to authorize(env, req, RepoName)), then plat-events2.
+
+Current: platform/api-2@f5de309 (router candidate on 7e4e0c0); gate: full gate running on f5de309 as a pre-check; next: rebase onto plat-accounts' landing, adapt, full gate, land, message SHAs.
+
+## plat-api, 2026-12-10: rebased onto plat-accounts' accounts3
+
+Rebased onto origin/platform/accounts3 b00ac6a (increment 2) as platform/api-3 (87e452b, 9fa6a14).
+Adapted: v3.ts uses authenticate(env, req) for "user" routes and authorize(env, req, parseRepo(owner/name))
+for repository routes; ctx gains `auth` (Authenticated) and `full` is now a RepoName {owner, name,
+full, handle}. GET /repos/:o/:r reads the Repo DO's accessInfo() + summary() (2 calls, parallel;
+real ids now). /api/v3/user/tokens + /users/:login/tokens moved from api.ts's v3() into the router
+as "user" routes over plat-accounts' tokenRoutes() unchanged. vitest 40/40.
+
+Mistake: the f5de309 gate ran while I rebased the same tree (test:api exit 2, web/unit fail): invalid,
+stopped. Rule for me: never change the githost tree while a gate runs on it.
+
+Current: platform/api-3@9fa6a14 (router on accounts3 b00ac6a); gate: full gate running; next: land after plat-accounts lands (rebase if b00ac6a moves), then message SHAs; then orgs/teams/collaborators/user repos endpoints.
+
+## plat-api, 2026-12-10 ~06:40 UTC: pre-check on accounts3, disk
+
+Gate on platform/api-3@9fa6a14 (router on accounts3 b00ac6a): test:api ✓ (198 s, incl. v3 + gh), test:web ✓
+(59 s), unit ✓ (73 s). Full battery stopped on platform-lead's disk rule (9 GiB free): pre-checks now
+use BATTERY_SKIP_LARGE=1, full battery only on the commit I push. Deleted 3.2 GiB of my own gate dirs
+(killed runs leave them; gate.sh now traps EXIT/INT/TERM to remove its dir).
+
+Next increment drafted outside the tree (agents/plat-api/drafts/v3-accounts.ts, v3-repos.ts): users/:login,
+user/orgs, orgs/:org (GET/PATCH), members, memberships, teams CRUD, team memberships, team repos (+ PUT/DELETE
+team repo grants), user/repos GET/POST, orgs/:org/repos POST, PATCH/DELETE repo, collaborators (list, check,
+PUT with our ref_patterns, DELETE), collaborator permission, repo teams, repo events (GitHub event types from
+the feed rows, newest 300, our `githost` field). Written against plat-accounts' promised helpers:
+setMembership (accounts/orgs.ts), Account memberships()/teamRepos(slug), setTeamGrant (accounts/grants.ts),
+deleteRepo (accounts/create.ts).
+
+Current: platform/api-3@9fa6a14 (router on accounts3); gate: api/web/unit ✓, battery (skip-large) running; next: wait for plat-accounts to land, rebase, full gate with full battery, land, message SHAs; then the drafted endpoints.
+
+Rebased onto plat-accounts' accounts4 067a9ed (on main 006a7ba: collab issues/pulls) as platform/api-4 (6849afd, 7bc86d5).
+Conflicts: api.ts (plat-accounts added its own permissionsOf: dropped in favour of api/permissions.ts; refs list
+now filters refs/pull/* and adds viewerCanPush), docs/API.md, tests/api/run.mjs (collab.mjs + v3.mjs). vitest 43/43.
+
+Current: platform/api-4@7bc86d5 (router on accounts4); gate: quick pre-check running; next: when plat-accounts lands, rebase if needed, full gate (import-step failures allowed if quoted), land, message SHAs.
+
+Quick pre-check on platform/api-4@7bc86d5: test:api ✓ (305 s), test:web ✓ (62 s), battery 45/45 skip-large (284 s).
+
+Next increment as WIP on platform/api-5@3ac4edf (on api-4): api/v3-accounts.ts, api/v3-repos.ts, router gains
+requirement "any" (authenticate if credentials, anonymous otherwise), ghBody() (GitHub's 400 "Problems parsing
+JSON"), noContent(). Tests (tests/api/v3.mjs): octokit users/orgs/teams/collaborators/repos/events flows incl.
+octokit.paginate over Link; gh api --paginate and -X PUT. docs/API.md: tables for every endpoint, with GitHub
+links and the stated differences (no invitations; PATCH repo only visibility, other fields 422; collaborators list
+open to readers; user/repos visibility not in the index). Compiles once plat-accounts' helpers land.
+
+Current: platform/api-4@7bc86d5 (landing candidate, pre-check green), platform/api-5@3ac4edf (wip); gate: idle; next: plat-accounts lands → rebase api-4, full gate, land; then api-5 on their helpers.
+
+**Stranded process (plat-api):** an `acceptance:serve` I started with `&` at ~05:45 UTC still listens on
+**127.0.0.1:8941** (healthz answers run id 98d7777574e7…), with its engine/runner on ports serve picked; its
+state is in my $TMPDIR/plat-api-rGwo. I can't signal it from the sandbox. Avoid 8941. My gates only start
+servers through the test runners' --serve (which stop them) on random free ports from bin/gate.sh.

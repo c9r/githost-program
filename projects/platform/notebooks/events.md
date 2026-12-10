@@ -59,3 +59,21 @@ Worker: plat-events. Contract: MODEL.md §5. Code: githost `apps/gateway/src/{ev
 - **A/B of push latency**, back to back on one machine: 60 sequential one-commit pushes against a fresh serve, run alternately. Main b7e791d: median 137 and 163 ms. 27ac23e: median 153 and 122 ms. No regression from the outbox's sendBatch on the push path.
 - **Battery run 3** died in a platform restart (40 passes, at "many pushes", no failures).
 - **Next:** rebase on 4f3bf18 (collab merge methods, web shell), rerun the full gate, and land only on a full green battery.
+
+## plat-events2, 2026-12-09
+
+Picking up plat-events' 27ac23e.
+
+- **Rebase onto main b15cba6 (CI, collab merge methods, web shell, runner).** There were three conflicts (api.ts imports, repo.ts imports and the CI method, tests/api/run.mjs imports and tail). All were mechanical, and I kept both sides.
+- **CI events go through the outbox.** On main, CI's `ci/events.ts` `emit()` wrote only to its own `ci_events` table, waiting for platform's emit. It now also calls `events/emit.ts` `emit()` in the same transaction, so `workflow_run`, `workflow_job`, `check_run`, `check_suite` and `status` reach webhooks. `Repo.ci()` flushes the outbox after each op, and `alarm()` already did. The feed (Index DO) skips `workflow_job`, `check_run`, `check_suite` and `status`, which are per-job churn. It keeps `workflow_run` with a small data shape {id, name, head_branch, head_sha, status, conclusion}. `ci_events` stays for CI's GET actions/events.
+- **Install after the 05:34 restart: withdrawn.** I had written that `SSL_CERT_FILE=<system roots pem>` fixed pnpm 12's `invalid peer certificate: OSStatus -26276`. It didn't. That install fetched nothing (everything came from the store), and it hung after linking. The 06:06 restart fixed registry access, and a plain `pnpm install --frozen-lockfile` works now.
+- **Sandbox gotchas.** Heredocs failed between the 05:34 and 06:06 restarts and work again now. `git checkout -B x origin/x` fails halfway because it can't write the upstream to .git/config; use `--no-track`.
+- **Coming next.** plat-accounts and plat-api (router at platform/api adfab2c: `ctx.repo` is the stub, `ctx.can()` replaces `access`, "user" action) land first. I'll rebase onto them, mount my `routes` in their ROUTES, then run the full gate: my change is on the git path (no search enqueue in git.ts). After that I land and message the SHA.
+
+- **Rebased onto 7e4e0c0 for real.** The first rebase went onto a stale local origin/main (d0f4db0). Resolving onto 09df104 (authorize/can) and fdbcb84 (search takes push envelopes):
+  - api.ts imports take both sides.
+  - index.ts drops my search adapter: the search consumer reads envelopes natively, so `[Q.search]` is `consume` itself.
+  - The router's search route sends with `delaySeconds: INDEX_DELAY_S` (10 s, from search/seam.ts), keeping fdbcb84's coalescing. `enqueueIndex` has no callers left.
+- **Unit-test gotcha.** In my working clone, vitest failed every Workers-pool suite with `Module not found: apps/build/wire.wasm`. The same commit passes 43/43 in a fresh clone, so that's state in the working clone, not the code. I gate in `$TMPDIR/plat-events2-*/main`, with `target` symlinked to githost's.
+
+Current: githost platform/events@345a0af (events + CI events via the outbox, on main 7e4e0c0); gate on 345a0af in a clean clone: unit (pnpm test) green, test:api all passed (inbox lag 211 ms under load), test:web all passed, battery BATTERY_SKIP_LARGE=1 45/45. The full battery is held back (disk full; lead's rule), and it's needed before landing because this is git path. Next: rebase onto plat-accounts, then plat-api, mount routes, full battery run alone, land.

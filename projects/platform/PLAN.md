@@ -14,3 +14,6 @@ Accounts and can() are what collab, code and ci wait on. Events touches the Repo
 
 ## Budget
 $300: plat-accounts $70, plat-events $60, plat-api $50 (later), lead turns and refunds the rest.
+
+## UI (added 2026-12-10)
+web's design system is on githost main at 7e4e0c0: read docs/UI.md, build on its Layout and components, use the URL helpers and tokens, and add every page to ui-shots and the axe list. Gate controls through lib/can.ts viewerCan(). Platform pages: /notifications (inbox, with plat-events2 once the inbox lands), /settings/tokens and /settings/agents (with plat-accounts once tokens land). web builds the profile, org and team layouts on our APIs. When a worker frees up, one of them takes both platform pages, or I start a UI worker.
