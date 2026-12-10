@@ -360,3 +360,17 @@ Order: (2) first (gateway only, quick), then (3) (engine plus gateway). Each wit
 - The gate-side tests (blocker, author excluded, team, truncated fails closed) belong with collab-engine's gate commit. The functions are covered in vitest.
 
 Current: githost main@661006c; /9@f79cd0c (#16 forks, lock entry, needs a rebase); /13@47f4ce5 (threads, #19 with collab-engine); /14@c3871b6 (CODEOWNERS on /13, test:api + unit + cargo green on 87c9412); gate: none running; next: collab-engine reviews /14 and stacks the gate side; collab-lead adds the row; rebase /14 onto main before landing; #16 at its lock turn.
+
+## 2026-12-10 14:00Z, collab-model: lock-taking script; /14 review change
+
+- **Lock script** (required by lead): projects/collab/tools/take-lock.sh `<githost> <program> <holder> <gate>`. I take the lock only through it.
+  - It refuses if the lock is held.
+  - It reads LANDING.md on program main. If a row says "green on" main's current SHA, it waits up to 10 min. If main moves meanwhile, it exits 3 so I rebase.
+  - Otherwise it pushes the lock commit "holder | tip | gate | start".
+- **/14 CODEOWNERS**, per collab-engine's review: the engine's work is bounded.
+  - The caps are 100k paths, 10M glob steps and 50 sets. Hitting any gives `truncated` with the sets found so far, so the gate fails closed.
+  - `decide()` has a unit test for each cap.
+  - live() asks for owners only when the rule needs code-owner reviews or the owners aren't known for (head, tip).
+  - Pre-rebase f6cd02e. Rebased onto 661006c as 672ff43.
+
+Current: githost main@661006c; /9@f79cd0c (#16 forks, lock entry, needs a rebase); /13 threads rebased as 1d5571f (#19 with collab-engine); /14 CODEOWNERS@f6cd02e, rebased locally as 672ff43 (#21, after #19); gate: quick gate running on 672ff43; next: push 672ff43 as /14 when green, collab-engine stacks the gate side, then land #21 after #19; #16 at its lock turn via take-lock.sh.
