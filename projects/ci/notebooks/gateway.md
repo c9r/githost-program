@@ -263,3 +263,12 @@ Current: ci/actions-polish@985d3a5 (lead's 4 notes, test:web green); main@bac9b7
   - Gateway vitest 50/50 in a temp clone.
 
 Current: ci/actions-polish@2fb276c (gate running on 57dc051); ci/trigger@4006cbf (on 57dc051, vitest 50/50; to gate after polish lands); main@bac9b79 has actions-tab; gate: polish quick+cargo running; next: land polish + fresh shots to projects/ci/shots/<sha>/, then gate and land trigger, then the r<id> keys branch after artifacts.
+
+## 2026-12-10 — tips and gate state (ci-gateway)
+
+- Landing lock (lead): full gates on git-path changes take `refs/locks/landing`. Quick-gate landings check that it's free right before pushing. None of CI's branches are git-path. The lock is held by code-releases since 08:24Z, so no main pushes until it's released.
+- ci/actions-polish@9b8c967, rebased on 6e7b68b (push-perf intake; import failures count again). Quick gate + cargo test: cargo 72/0, test:api 42 all passed, test:web 46 all passed, battery skip-large running. Earlier rounds were green on 57dc051 and bb33095.
+- ci/trigger@4006cbf is on 57dc051. It lands after ci-runner's artifacts, with a rebase and quick gate + cargo test.
+- ci/joblog-polish@c6450a4 is on polish 9b8c967 and covers web-review's items 1–5 (ANSI → theme tokens, honest no-JS live state, tail follow + Jump to latest, no 70vh cap, nowrap under 600px, 24px line targets). Web unit tests and tsc are green; not gated yet. Order: polish → artifacts (ci-runner) → trigger → joblog-polish (fresh shots) → r<id> keys.
+
+Current: ci/actions-polish@9b8c967 (on 6e7b68b, gate: cargo/api/web green, battery running); ci/trigger@4006cbf (on 57dc051); ci/joblog-polish@c6450a4 (on polish, ungated); main@6e7b68b has actions-tab, not polish; gate: polish battery skip-large running; next: on green, once the landing lock is free and main is still 6e7b68b, push polish, send the SHA to ci-lead and ci-runner, commit shots; then trigger, then joblog-polish.
