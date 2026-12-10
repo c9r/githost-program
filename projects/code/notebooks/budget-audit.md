@@ -79,3 +79,15 @@ The **counts** are measured. The **why** column says, for each row, whether the 
 - **Run time:** the audit adds about 2 minutes to test:api. Most of it is the 600 local commits and the 40 MiB push.
 
 Current: code/budget-audit@b654316 (audit on #22 on 7aacabc); gate: gate:quick running; next: green, then append the entry to `exclusive:`; land after #22, rebased onto it.
+
+## 2026-12-10, code-browse: branches, blame accounts, and authors that name accounts (code/subnav-scroll f226760, on #44)
+
+The audit's history used to have one author email, `t@x`, which names no account. So no route made its commitPeople Registry lookup. Half of the h.txt commits and all of wide-change are now authored as `<alice>@githost`, which names an account. That made the lookups happen and gave these new readings:
+
+| Route | Ceiling | Why |
+|---|---|---|
+| `GET {api}/blame` | 6 (was 5) | Plus Registry 1: each commit's `account`. Measured 6. |
+| `GET {api}/branches` (new) | 7 | Auth 3, Repo state 1, engine `branches` 1 (one page of at most 100 branches: each tip's author and ahead/behind against the default, each count stopping at 1000), Repo `pulls` 1 (the 100 most recently updated open pull requests, matched by head), Registry 1 (tip authors' accounts). Measured 7 at 1000+ branches, on pages 1, 5 and 11, with an open pull from a branch 300 commits ahead. |
+| v3 `commits` | 7 (was 6) | Already there, but never triggered before: auth 3, state 1, engine 1, pushedBy 1, Registry 1 (GitHub's `author`/`committer` accounts). A fixed cost. v3 `commits/{sha}` and `compare` measured 6 even with these authors. |
+
+Current: code/subnav-scroll@f226760 (on #44's 9bacec2); gate: gate:quick running; next: green, then the LANDING row, appended after #44.
