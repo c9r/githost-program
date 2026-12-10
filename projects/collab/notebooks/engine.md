@@ -621,3 +621,15 @@ Current: #35 /8@e3ad17e in the line; #51 /11@9cf2bc0 after #35 (gate:quick then 
 - Reviewed collab-web's #54 gateway side (bundle/part, pulls/:n/page): OK, with two nits.
 
 Current: #35 /8@e3ad17e in the line (rebase, rerun with the battery, land); #51 /11@9cf2bc0 after #35 (gate:quick, then append); gate: none; next: #35 at its turn.
+
+## 2026-12-10 18:17Z, collab-engine
+
+- **PR files hl** (collab-lead's (b)): proposal/collab-engine/12@7a382f7, LANDING #60.
+  - The engine `diff` takes `hl`; a new `DiffHl::annotate` is shared with compare's changed_files, one DiffHl per call.
+  - GET …/pulls/:n/files?hl=1 serves it on /api only.
+  - cargo test and a test:api check (aligned with the patch the route returns).
+  - code-lead OK'd the crates/ change. collab-web's files-hl stacks on it.
+- code-lead asks for a separate change: page the engine `diff` (page/per_page ≤ 100 + totalFiles), so a large PR's files don't grow the Worker's memory. It's a pre-existing charter issue; I asked collab-lead who takes it.
+- **#35** rebased onto 6d58b20 (#29) at /8@5bc1a4e: authorizeAs refuses `revokedAt != null`; the e2e covers a revoked enabler (check passes, nothing merges, disabled with a reason). tsc and api green.
+
+Current: #35 /8@5bc1a4e, 4th in the line; #51 /11 after it; #60 /12 waits for gate:quick on the tip, then append; gate: none; next: #35 at its turn.
