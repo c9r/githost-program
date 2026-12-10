@@ -37,3 +37,17 @@
 
   waitUntil is indistinguishable from no send (the difference is machine noise; the disk was nearly full and other agents were running suites). Awaiting it cost ~70–120 ms locally (Miniflare's queue send); in production a queue send is a few ms, but there's no reason to wait for it.
 - **Disk:** the shared machine ran out of space mid-battery (large clone, ENOSPC). Cleaned my own temp dirs and removed my extra worktree; now one clone.
+
+## 2026-12-10, search-gateway: envelope landing; repository and commit search; can()
+
+- **On main:** fdbcb84: the consumer takes `{repo}` and platform `push` envelopes; the index send runs under `waitUntil` with `delaySeconds: 10`. Full gate green at 3f220ce (battery 55/55).
+- **Repository and commit search** (design: notebooks/metadata.md), local commits 475a1d6.., not on main yet:
+  - Search DO: `repos` + contentless FTS5 `repos_fts(name, description)`, `commits` + `commits_fts(message)`, `commit_walk`. Contentless FTS5 (`content=''`, `contentless_delete=1`) works in workerd's SQLite; `rank`/bm25 work on it.
+  - Consumer: `{repo}` → code index + repository row + `{repo, kind:"commits"}`; commits messages walk the default branch with the engine's `log` (2 pages × 500), re-enqueue with a cursor. Repository creation enqueues too (index.ts acceptance, api.ts POST /api/repos), so empty repositories are found by name.
+  - `GET /api/v3/search/repositories`, `/search/commits`, `POST /api/v3/search/reindex` (admins, 100 per call, one `sendBatch`).
+  - Measured locally: 3 subrequests per repositories/commits query; commits searchable ~10–11 s after push (the 10 s delay, then the walk).
+  - Test pitfalls: tests/api's git helper sets `GIT_AUTHOR_*`, which overrides `-c user.email`; use `--author`/`--date`. Commits in the same second tie on dates, so the sort check uses distinct `--date`s.
+  - UI: /search gets Code / Repositories / Commits tabs (UnderlineNav), Blankslate for none; screenshots in my folder (`shots/`), checked light/dark at 390/1440; test:web checks both new tabs axe-clean.
+- **can()** (09df104): platform-lead granted search `apps/gateway/src/auth/readable.ts` with their signature `readableRepos(env, req, {action, after, limit≤500}) → {subject, repos:[{full_name, role}], next}`. First version: credential check + `registry.repoPage`, `can()` per row from the row's role. plat-accounts owns it next (moves it to the Account/Index DO). Search: code and commits need `contents:read`, repository results `metadata:read`; `repo:` (≤5) goes through `authorize().can()` per repository. The can() calls authenticate, so the separate caller lookup is gone: code search 4 subrequests (3 with `repo:`), repositories/commits 3.
+- **Sandbox change (05:34 UTC restart):** `$TMPDIR` is now private (`search-gateway/tmp`), heredocs fail in this shell (write scripts with the Write tool). My last dev dir in the old shared tmp (`/tmp/claude-501/search-gateway-5S91`) can't be removed by me any more.
+- **Still waiting on** search-engine's landing for the held code-search e2e tests (copies in my `bench/`, updated for the new counts).
