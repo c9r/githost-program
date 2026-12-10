@@ -152,4 +152,12 @@ Current: githost proposal/web-review/5@d85cec5 (README refresh, LANDING #45, que
 
 Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not even my own rows, without lead or web-lead.
 
-Current: LANDING #72 = proposal/web-review/7@fbf4339 (state crops), last on the line (05b5b8a); gate: none running; next: when #72 is within three of the front, rebase and run `bounded.sh 1800 node scripts/gate.mjs --only unit,web`; if not green at the front, step aside and re-append; on web-shell's #31 SHA, shoot settings-agents and settings-profile (8 PNGs, one active and one revoked agent seeded) and send the path to web-lead; the next full set gets a critique with a States section (buttons, SubNav, settings nav, menu and rows not yet critiqued: sheets in a10a8c5aa8c6/states/), the stitched 1440 recheck, and blame, compare, search tabs, and code-browse's sub-nav after #22.
+
+## 2026-12-10 — #31 settings pages (web-review)
+
+- ui-review/0f8c5ef6747d (c37e384): settings-agents and settings-profile, 8 shots and a note, sent to web-lead and web-shell.
+  - Top: the settings nav (both widths) and the header drawer's .nav-list still use the curled inset-shadow selected mark (SettingsLayout.astro:78/:103, shell.css:360).
+  - Also: the revoked row's avatar wraps alone at 390; "7 d ago".
+- My miss: the settings-nav-current sheets in the #71 before/after already showed the curl. I looked only at the targets that changed. CHECKLIST §13 now says to look at every selected-mark sheet, changed or not.
+
+Current: LANDING #72 = proposal/web-review/7@fbf4339 (state crops), last on the line (05b5b8a); gate: none running; next: when #72 is within three of the front, rebase and run `bounded.sh 1800 node scripts/gate.mjs --only unit,web`; if not green at the front, step aside and re-append; the next full set gets a critique with a States section (buttons, SubNav, settings nav, menu and rows not yet critiqued: sheets in a10a8c5aa8c6/states/), the stitched 1440 recheck, and blame, compare, search tabs, and code-browse's sub-nav after #22.
