@@ -298,3 +298,11 @@ Current: ci/actions-polish@642b4f2 (green on 45eccef, waiting for the landing lo
 - Earlier polish-only rounds were all green: on 45eccef (cargo 72, api 42, web 46, bat 45/0), ece03c1 (api 57, web 46, bat 45/0) and a196e21 (api 62, web 47, bat 45/0). Main moved each time.
 
 Current: ci/combined@5ed3e1c (polish+artifacts+trigger on 02db983, gate running); ci/joblog-polish@c6450a4 (to rebase after); main@02db983; gate: combined quick+cargo running; next: push the combined stack to main and send SHAs, shots, then the r<id> keys branch (full gate), then joblog-polish.
+
+## 2026-12-10 — combined stack green; fork PRs noted (ci-gateway)
+
+- ci/combined@5ed3e1c is green on 02db983: cargo 77/0, test:api 68 (0 skip), test:web 47, battery skip-large 45/0. ci-runner reviewed the store.ts resolution and is fine with it. It waits for the landing lock, held by collab's V3Ctx.key full gate since 00:55 PST.
+- Follow-up from ci-runner's review, for the r<id> keys branch: if expireArtifacts' R2 delete throws, watchdog() exits without re-arming. Catch it, log it, and set the alarm for now + 60 s.
+- Fork PRs (collab-model, proposal/collab-model/4): a fork PR's payload has head.repo {full_name, fork: true}, and head.ref doesn't exist in the base. CI already checks out head.sha as refs/pull/<n>/head, so checkout is fine. To do: read head.repo.fork into `pr.fork` on the dispatch, have register return no secrets for fork dispatches (GitHub's rule), and record it on the run. That's a follow-up after the r<id> keys branch.
+
+Current: ci/combined@5ed3e1c (green on 02db983, waiting for the lock); ci/joblog-polish@c6450a4; main@02db983; gate: combined green; next: push combined when the lock frees and main is unchanged (else rebase and regate), then the r<id> keys branch (with the expiry re-arm), joblog-polish, then fork-PR secrets.
