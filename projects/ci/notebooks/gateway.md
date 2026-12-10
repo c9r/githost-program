@@ -440,3 +440,7 @@ Current: main@d43e022 or later; ci/joblog-polish@b8d6a6f on d43e022 (#18, quick,
 - A gate script must never push by itself while holds can arrive mid-run. I stopped one (nothing pushed) when the exclusive holds came in.
 
 Current: main@f320633 or later; ci/joblog-polish@6995cdc on 81a6700 (#18; green on 35453a6 at d375574; held for the exclusive order 9c, 20, 13, 24, 10); gate: none; next: #24 announced (relayed by ci-lead) → rebase, run test:api and test:web plus what the landed commits call for, write "green on", then land.sh 18 <base>, mark #18.
+
+- #18 also gives CI's repository object id and node_id (equal to GET /repos), via one repository(b) helper shared with ci-runner's #14, which adds check suites and the combined status in the same test block. Holds ended with #10 at 29509fe.
+
+Current: main@29509fe; ci/joblog-polish@60ca0012 (rebased onto 29509fe; content as a2586b18); gate: test:api and test:web running; next: green → "green on 29509fe" in #18's row → land.sh 18 29509fe → mark landed, message lead, ci-lead and ci-runner (#14 takes the lock next).
