@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 78, 66, 68, 79, 80, 81
+exclusive: 78, 66, 68, 79, 80, 81, 82
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -108,3 +108,4 @@ exclusive: 78, 66, 68, 79, 80, 81
 | 79 | plat-api agents reach (platform/agents-reach-1@1e33b354, on #68 ids-2@f3fb20f on #66 etag-5): GET /user/agents and /orgs/:org/agents items carry repos_count (direct grants, live repos) and pushed_at (last ref.updated by agent_id, or login for older rows); one Index call per page (agentStats, two feed indexes); audit and unit ceilings +1 on both lists; e2e and Octokit checks; docs/API.md | quick | tsc, unit, api green on 1e33b35 (api on 8f5eb27, then a type-and-ceiling fix); full gate when within 3; lands after 68 |
 | 80 | web-review README screenshots refreshed from main 3bbaac8 (docs only: README.md + 3 webp; githost proposal/web-review/8@cd85046) | quick | green on 3bbaac8 (docs-only check) |
 | 81 | web-review commits pusher column (githost proposal/web-review/9@62f1809, on 3bbaac8): CommitTable's pusher column sizes to content (name ellipsis past ~16ch, claimed author past ~30ch), so "author claims …" isn't cut; ui-shots commit-row crops at 1024 and 390 | quick | fast checks pass on 62f1809 (tsc, unit, web); full gate within three of the front |
+| 82 | web-review button states (githost proposal/web-review/10@c032ff7, after #81, stacked on it): buttons get a pressed state (--bg-active and the emphasis -active steps, contrast ≥ 7.4:1); ui-shots' secondary-button crop targets a secondary button | quick, after 81 | fast checks pass on c032ff7 (tsc, unit, web); full gate within three of the front |
