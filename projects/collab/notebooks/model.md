@@ -674,3 +674,12 @@ Current: githost main moved (lines 34–28 landed); /16@f7dda108 (#49 audit), /1
 - platform-lead is asked to review association() in auth/can.ts (their file), with the read-only org member = NONE difference flagged.
 
 Current: /16@f7dda108 (#49), /17@e5c835b7 (#53, on #49), /9@f96d66d (#16, lock entry), /18@079e16f9 (#56, on #16, awaiting platform-lead's review of can.ts), all in the exclusive line; gate: none running; next: platform-lead's answer; land each at its turn.
+
+## 2026-12-10 19:45Z, collab-model: #56 can.ts reviewed
+
+- platform-lead OK'd association() in auth/can.ts at 079e16f9, as is.
+- Their notes, both accepted as fine:
+  - an org-owned repo has no OWNER author (members are MEMBER);
+  - a github-actions job subject comes out NONE.
+
+Current: /16@f7dda108 (#49), /17@e5c835b7 (#53, on #49), /9@f96d66d (#16, lock entry), /18@079e16f9 (#56, on #16, reviews done), all in the exclusive line; gate: none running; next: land each at its turn.
