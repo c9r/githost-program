@@ -785,3 +785,6 @@ Current: platform/octo-2@4476450 (#58), etag-1@54cb476 (#64), etag-2 (#66), ids-
 
 ## 2026-12-10 20:20 — #58 rebased (plat-api)
 Current: platform/octo-3@8000b8b (#58, octo-2 rebased onto main dcef612, clean); gate: starting `bin/bounded.sh 1800 pnpm gate:quick` once #58 is within 3; next: land #58, then rebase etag-1 → etag-3 for #64.
+
+## 2026-12-10 20:38 — #58 green (plat-api)
+Current: platform/octo-3@8000b8b (#58 on main dcef612); gate: gate:quick all 9 suites green, 881 s (api/2 415 s, load-slowed); main has since moved to 93c2ece; next: when #58 is first, rebase onto main (octo-4 if main moved), rerun the api suite if the rebase touched anything, then land.
