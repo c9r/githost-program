@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68
+exclusive: 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -66,7 +66,7 @@ exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 6
 | 40 | collab-engine refs/for fix: subjects in one engine call, REPO.proposeMany, at most 20 review refs per push (rejected up front), e2e with header-checked count. CHARTER VIOLATION fix | lock | landed 7aacabc (full gate under lock 1ce9e2e on b6b57ec: all 8 gate.mjs suites, large battery 56/0; code-lead OK on git.ts) |
 | 41 | plat-events2 index-rid (a45214f1): the Index keyed by repository id; a reused name shares nothing with the old repository; bounded alarm backfill (rows and bytes) | quick, after #29 | landed a45214f1 (tsc, unit, api, web, battery on 6d58b20) |
 | 42 | plat-events2 queue-audit (b3327aef): queue consumers' worst-case subrequests held to fixed ceilings (router 6, index 10, notify 6, notify-deliver 10, hooks 6, hook-deliveries 12); notify and hooks capped per invocation, rest retried, nothing lost | quick, after #41 | landed b3327aef (gate:quick all suites on a45214f1) |
-| 43 | code api-shards (code/api-shards@76355ae): gate:quick runs test:api as two shards on their own hosts (tests/api/run.mjs --shard; checks unchanged, PASS set = whole run's 137); no --shard runs everything in order as before | quick | green on b6b57ec (gate:quick 141 s, 140 s; all suites) |
+| 43 | code api-shards (code/api-shards@76355ae): gate:quick runs test:api as two shards on their own hosts (tests/api/run.mjs --shard; checks unchanged, PASS set = whole run's 137); no --shard runs everything in order as before | quick | landed ffe80df (gate:quick on dfbdb73, all suites, 147 s; api 2 shards 144/126 s vs 210 s whole; PASS set = whole run's 160) |
 | 44 | code-browse code subrequest audit (tests only: tests/api/code-budget.mjs, run.mjs hook; githost code/budget-audit@b654316, on #22): every code-stream route (git transport, /api and v3 code reads, releases and assets, forks) held to a fixed ceiling at worst cases; table program project/code projects/code/notebooks/budget-audit.md (after #22) | quick | green on 7aacabc (gate:quick all 8 suites) |
 | 45 | web-review README screenshots refreshed from main 5885371 (docs only: README.md + 3 webp; githost proposal/web-review/5@f8cf1f5) | quick | green on 76215f3 (docs-only check, per web-lead) |
 | 46 | web-shell budget-audit (web-shell/budget@e451ef9): the web Worker's subrequest audit in tests/web: every page under a measured per-page ceiling (shell included), header required, no growth after worst-case seeding; header on sign-in redirects; docs/UI.md "Budget" | quick | green on 1dae17d (api, web via gate.mjs; ceilings for main's new branches page, overview 10, blame 7) |
