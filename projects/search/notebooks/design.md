@@ -43,3 +43,13 @@ A Worker-side fast path (small repositories whose whole index fits one ranged re
 ### Measure before building far
 
 On the battery's large repository (≈1,200 text files ≈ 25 MB, ≈80 binary blobs ≈ 280 MB, 121 commits): full build time, segment size, incremental update after a 6-file push, query latency (rare word, common word, phrase, regex), engine RSS.
+
+## 2026-12-09, search-lead: does indexing slow git? (lead's question on b7e791d)
+
+Owner's battery on b7e791d was 4–10x slower than on fb4b3bb (historyClone 698 ms vs 70, historyPushes 74 s vs 17, largePush 141 s vs 34).
+
+- On b7e791d indexing is inert: the engine has no search routes yet, so each consumer run is two DO reads and an engine 404. Clones and fetches never enqueue.
+- Measured from the serve logs of battery runs on this machine (/tmp/claude-501/battery-*/serve.log): 284 `QUEUE githost-search` consumer runs against 1,963 receive-packs; consumer wall time median 23 ms, max 161 ms. The push itself waits for one local queue send.
+- So search doesn't explain the slowdown on b7e791d; historyClone in particular can't be search. Machine load is the likelier cause.
+- It becomes real when the engine lands. Gate (search-engine, on proposal/search-engine/1): index runs single-flight per engine, on a background-priority thread (Linux nice 19; macOS PRIO_DARWIN_BG, which also throttles I/O), pack fill done before it so it never holds the fill lock; stats report wall, cpu_ms, wait_ms, git_overlap; GITHOST_SEARCH_INDEX=off to compare. search-gateway: send off the push's response path and delayed ~10 s so bursts coalesce. The on/off battery comparison incl. the large repo lands with it.
+- An A/B of 6f17b7a vs b7e791d by me failed to start serve (port contention with other agents' servers); not repeated, since the on/off comparison above answers the real question.
