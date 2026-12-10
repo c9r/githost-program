@@ -99,3 +99,21 @@ Full gate on eeb4275 (load 100–157): 55/55, large push 230.6 s, clone 11.9 s. 
 Owner-shaped repo on main 45eccef, bench.mjs (stock git, CRED=url, fresh serve each run), started at load 26, rose to 210 during the runs: 199.3, 160.3, 239.6 s. Not a verdict on the code: the earlier 15.2–18.6 s at load 35–52 vs ~200 s at load ~200 is the same push, whose wall time scales with load. The 15 s goal needs (a) a run at the owner's load (~17), and (b) intake made less sensitive to load: under contention every small read on every hop waits for a run slot.
 
 Current: githost main@45eccef (check a06d1a3, store overlap f72d06c, slicing 45eccef); proposal/push-perf/1@d5d4250 (battery shape, exit codes, lock); gate: full gate running on d5d4250; next: land battery commits, then owner-shaped timings at low load and intake under load.
+
+## 2026-12-10 00:40–01:20, push-perf: where intake's time goes, with load-independent counters
+
+Tools (bench/): `workerd-rusage.py` (MINIFLARE_WORKERD_PATH stand-in that runs the real workerd and logs its CPU, unix syscalls and context switches every second via libproc; the sandbox blocks ps), `cpu.py` (serve tree rusage, idle vs one stock push; PORT, VIA), `coalesce.mjs` (TCP front coalescing client->server bytes up to 1 MiB / 1 ms).
+
+Owner-shaped repo, main 45eccef, stock git:
+- 3 runs as the battery times it (bench.mjs) at load 26 -> 210: 199, 160, 240 s. Battery gate on d5d4250 (owner shape) at load 140-200: 59.2 s. At load 17-22: 19.6, 23.5 s. Wall time follows load; the code path is the same.
+- Serve tree CPU per push is small: ~4 s beyond idle (engine + node), gateway workerd 7 s (3 s of it sys), proxy workerd 0.8 s. At load 17 the machine has idle cores, yet the push takes ~20 s.
+- **The gateway workerd makes ~1.06-1.35 M unix syscalls and ~0.5-1.1 M context switches per push**, at ~65k/s steadily for the whole intake (per-second series), i.e. one switch per ~260 bytes of pack. Each is a wakeup that waits for a run slot: wall ~ switches x scheduling delay, which is why load multiplies it. The 3 R2 part uploads take 0.8 s each and aren't it.
+- **Inbound alone** (gateway reads and discards the push body, no engine): 72k reads of 4 KB, 8.3-9.4 s at load 13-19, ~550k context switches in workerd. Same with the coalescing front in between (8.6, 8.6 s vs direct 9.3, 8.3 s; same 72k reads): git's pacing is not the cause; workerd hands the body on in 4 KB reads whatever the sender does.
+- Engine side: tiny_http reads its socket through a 1 KiB BufReader; patched to 1 MiB (local [patch], not committed) the engine's reads halve (69,869 -> 34,935, 8 KB) but workerd's switches don't change. Not the cause.
+- 1 MiB slicing of the push body (in 45eccef): csw with 1.06-1.13 M vs 0.49-0.82 M without, wall equal within noise (load swung 38-105). It does not help the push; it does help /internal/imports (the import fix). Candidate to revert on the push body only.
+
+Reading: at the owner's load (~17) intake is ~9 s of workerd receiving 286 MB in 4 KB reads plus the hop to the engine through the same thread; at load 100+ the ~1M wakeups make it minutes. Not fixable by client settings, by a front proxy, or in the engine's reader. What's left inside our path: fewer workerd hops for the bytes (wrangler dev's ProxyWorker -> second workerd; measure with the same counters on Miniflare-direct), or the gateway not moving the bytes itself.
+
+Battery commits rebased to f1876b9-era main and quick-gated (api, web) at 4805fd0; plus 8f5ad02 tests/web temp-dir cleanup. Waiting for the landing lock (held since 01:0x by another lander).
+
+Current: githost main@f1876b9 (mine in it: a06d1a3 check, f72d06c store overlap, 45eccef slicing); proposal/push-perf/1@8f5ad02 (battery shape, exit codes, lock, web temp dir); gate: battery full gate green on d5d4250, quick gate green on 4805fd0; next: land battery commits when the landing lock is free; measure intake hops on Miniflare-direct with the csw counters.
