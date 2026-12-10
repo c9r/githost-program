@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 70, 72, 73, 74, 75, 76, 77, 78, 66, 68
+exclusive: 72, 73, 74, 75, 76, 77, 78, 66, 68
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
