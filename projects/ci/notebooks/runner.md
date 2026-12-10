@@ -568,3 +568,15 @@ I removed my push-main.sh, so the program has one implementation. 28ea9b7 keeps 
     # then mark #14 "landed <sha>" on program main, and message lead, ci-lead and #15's lead
 
 Current: ci/job-token@af19402 (on 81a6700); LANDING #14 waits for the exclusive order (9c, 20, 13, 24, 10); next: after #10, the steps above.
+
+## 2026-12-10 14:57 UTC, ci-runner: job-token after #13 (real ids, org and collaborator writes)
+
+I rebased job-token onto 2cda04a (#13) cleanly. ci-lead asked for two checks.
+
+1. **Repository ids.** CI's repository objects carried no id: runs had {full_name, name, owner}, combined status had {full_name}, and check suites had no repository at all. All three now come from shape.ts `repository(b)`, which includes `id`. Base.id comes from the Repo DO's storage key: `r<id>` is storageKey(m.id) in repo.ts initRepo, the same m.id that accessInfo, and so GET /repos, answers. Event payloads: platform adds the top-level repository (hooks repositoryObject with ev.repo.id), and the run and suite inside them now carry the id too. tests/api/ci.mjs checks that the run, the suite, the combined status and the workflow_run and check_suite event payloads all agree with GET /repos.
+2. **Job-token permissions with real team and collaborator grants.** Unchanged by construction. can.ts roleOf returns "write" on the token's own repository (repoKey) and null elsewhere, before any collaborator, team or base role is read. refScopes ignores collaborator ref patterns for a job too. Permissions then cap that through token.permissions.
+   **Gap found (not mine to fix):** `github-actions` isn't in accounts/names.ts RESERVED, so an account could take that login. Its pushes would start no workflows (trigger.ts drops github-actions), and logs couldn't tell it from the bot. Sent to plat-accounts and ci-lead.
+
+Trial gate on 0a82a46: tsc ok, vitest 105/105, test:api all passed with 0 SKIP. Not yet run: cargo, test:web, battery. These are for the landing gate, which reruns everything anyway.
+
+Current: ci/job-token@0a82a46 (on 2cda04a); gate: tsc + vitest + test:api green; LANDING #14 waits for the exclusive order (24, 10); next: rebase after #10, then the full gate under the lock, then land.sh.
