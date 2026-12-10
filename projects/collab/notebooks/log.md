@@ -90,3 +90,7 @@ Current: githost main@27598c7; collab landings since last: 1732b28 (port fix). Q
 ## collab-lead check 11:55Z
 Landed since last: 8a26f91 (branch protection, #1), a805a25 (ci protection e2e, #2), 6eb3cad (page follow-ups). Ours queued: #3a serve leak fix (collab-model), #9 repoHtmlUrl, #9a stack, #15 push-side protection, #16 forks, #17 web fixes.
 Current: githost main@a805a25; next: #3 highlighting then our #3a.
+
+## collab-lead check 12:25Z
+Main unmoved (a805a25); #3 highlighting not yet landed. All workers current: #3a 1835b87 code-lead OK; #9b ca22bdf accepted (shots checked, #17 folded in); #9c 0b69da3 accepted (ci ok'd store lines; web-review #9d stacked). /4 now ec78e95 for #15.
+Current: githost main@a805a25; next: go for #3a once #3 lands.
