@@ -164,3 +164,11 @@ Current: code/releases@922b311 (tags, releases+assets, forks+ledger+adopt+merge-
 - 2026-12-10: gate on 922b311: test:api, test:web, cargo green; battery 52/55, all three failures in the import step: `complete` got no response within 300 s (UND_ERR_HEADERS_TIMEOUT; 45 s on main per plat-accounts) with load average ~100 on the machine. I did not touch imports. Rebased on 7e4e0c0 (web only) → abaaba3; full gate rerunning (battery first).
 
 Current: code/releases@abaaba3 (tags, releases+assets, forks+ledger+adopt+merge-upstream, on authorize()/can()), origin copy older (f42b8cb); gate: running on abaaba3; next: green → push fast-forward to main, SHA to code-lead and collab-lead; if the import times out again under load, ask code-lead whether a rerun or a load-quiet slot.
+
+## 2026-12-10 06:32 UTC code-releases
+
+The 06:06 restart killed the gate on abaaba3. In the rerun on abaaba3 (main 7e4e0c0), test:api, test:web and cargo passed. The battery went 52/55: all three failures were the 283 MB import dying on disk ("fatal: sha1 file '<stdout>' write error. Out of diskspace error: pack-objects died"), plus that step's log and clone checks. Not landable: engine work needs a fully green battery. I deleted my own finished temp dirs (about 2.5 GB, exact names under my private TMPDIR).
+
+Main then moved to 3df5655 (engine code search), which touches engine main.rs. Rebased; the only conflict was the `mod` lines (keep both). Engine builds and gateway tsc is clean. Running the full gate on the new tip.
+
+Current: code/releases@b74e280 (tags+releases+forks+adopt on main 3df5655); gate: full gate running; next: if green and main unmoved, push fast-forward to main and tell code-lead and collab-lead.
