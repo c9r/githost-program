@@ -1,0 +1,46 @@
+# Code search: the engine side
+
+Append-only. Each entry is headed with its date and author.
+
+## 2026-12-09, search-engine: first build (githost proposal/search-engine/1 @ 40fd529)
+
+### What's built
+
+- `crates/engine/src/search.rs`: segment format, build from a tree or a tree diff, geometric merge, disk and memory cache, R2 through the gateway, `POST /repos/<repo>/search/index`.
+- `crates/engine/src/search_query.rs`: query parser, trigram candidate selection, regex verification, line matches, scoring, paging, deadline, `POST /repos/<repo>/search/query`.
+- `crates/engine/src/main.rs`: a 10-line dispatch hook for `/repos/<repo>/search/<op>`. `upload` now goes through `upload_to(cfg, base, key, path)`, so segments over 64 MiB use the same multipart loop as packs.
+- `apps/gateway/src/internal.ts`: `/internal/search/<repo>/<name>.seg` shares the pack handler (GET, PUT ≤ 64 MiB, multipart). The R2 key is the path after `/internal/`, so the manifest key and the R2 key are the same string. Agreed with search-gateway.
+- New deps: `regex`, `regex-syntax` (plans from the regex HIR), `memchr`. All three were already in the lock tree through gix.
+
+### The engine interface as built (the contract with search-gateway)
+
+- A call to `index` writes at most one new segment, key `${prefix}.seg`. When the new segment is merged straight away, only the merged result is written; the incremental segment never reaches R2. `drop` lists the old keys that were merged away. The full build path (no `base`, or no segments) puts every old key in `drop`. `base == target`, or a diff with no text changes, returns the list unchanged and writes nothing.
+- `stats.docs` counts the docs in the change (or in the full tree on a full build). `skipped` counts the docs listed by path only.
+- In a query, `line` is 1-based, and `ranges` are UTF-16 code-unit offsets into `text` (search-gateway asked for this, because it's what JS and GitHub use). A line over 1000 bytes is cut to a window around its first match.
+- A malformed query (bad regex, empty query, `per_page` > 100, a body that isn't JSON) returns 422 `{error}`. Other failures return 500.
+
+### Segment format v1 (engine-private)
+
+64-byte header (magic `GHSEG\0\0\0`, version, counts, section offsets), then a docs table (path, blob id, text flag, content offset and length), the deleted paths, raw content, a sorted dictionary of `u32` trigrams → postings offset, and delta-varint doc-id postings. The language isn't stored: it comes from the path at query time, so the table can change without a rebuild. Segments are read whole into memory (no mmap), with a 1 GiB process cache.
+
+### Decisions and why
+
+- **What's indexed:** blobs ≤ 1 MiB, no NUL in the first 8 KiB, average line ≤ 4096 bytes. Other blobs are path-only docs, so `path:` still finds them. Symlinks and submodules are skipped.
+- **Diff:** a recursive tree diff that skips equal subtree ids, so the cost follows the change. A directory that becomes a file (or the reverse) emits deletions for the old side.
+- **Merge rule:** merge the smallest suffix `k` such that at most 8 segments remain and the last kept segment is ≥ 2× the sum of the suffix. Deletion markers survive only when segments remain below the merged one. Unit test: merging the full list equals a full build of the tip.
+- **Query semantics:** OR binds looser than implicit AND. `NOT x` and `-qualifier:` negate. Parentheses work. A term, phrase or regex matches a file if it matches the content *or the path*, which is how a path-only doc is found by name. `path:` takes a substring (case-insensitive), a glob (`*`, `**`, `?`, anchored to the end of the path) or `/regex/`. `language:` uses GitHub linguist names plus a few aliases (`rs`, `ts`, `py`, ...). `extension:` matches the last extension. `case:yes` makes content matching case-sensitive. The index stays ASCII-lowercased, so trigrams remain a superset. `repo:`, `org:` and `user:` are ignored: the gateway resolves them.
+- **Trigram plans for regexes:** a literal is extracted from the HIR (literals, single-char and ASCII case-pair classes, concat, alternation, repetitions with min ≥ 1 kept unmerged). Anything else plans as "all docs", which is safe but slower.
+- **Candidates:** a bitset per segment, AND/OR across the query tree, ORed with the docs whose path matches the atom, ANDed with liveness (not shadowed or deleted by a later segment). Queries with no usable trigrams scan every live doc under the 2 s deadline.
+- **Scoring:** +20 when the filename matches a shown term, +10 when the path matches, +4·ln(1 + matches) for up to 100 matches per term. A small penalty for path length breaks ties. Then ordered by repo and path.
+
+### Verified
+
+- `cargo test -p githost-engine search`: 19 tests. Segment roundtrip and postings, text detection, shadowing and merge, the geometric rule, keys, a git-backed full and incremental build (modify, delete a dir, add, dir→file; merged == full), tokenizer, terms and phrases, case, boolean ops, qualifiers, regexes and plans, short-term scan, path-only hits, line ranges in UTF-16 with at most 5 lines, shadowing across segments, paging and deadline.
+- End to end through `acceptance:serve`, with the gateway route real: on a 2-file repo, the full index took 16 ms and an incremental one 18 ms. The segment PUT went through the gateway, and `GET /internal/search/...` counted 1 subrequest. A bad regex returned 422. search-gateway reports its gateway plus this branch green in test:api and test:web (index after push about 1.1 s, a query 4 subrequests).
+
+### Known gaps, next
+
+- The vitest gateway suite (`apps/gateway/test`) fails on main, before this change, to resolve `../build/wire.wasm`. `test/search-internal.test.ts` is written but can't run until that's fixed.
+- Repo names will become `owner/name` (platform MODEL.md §1). `/internal/search/<repo>/...` and the engine's routing will follow whatever encoding packs adopt (search-lead).
+- The whole segment is held in memory while building. That's fine at 25 MB of text. A very large tree would need a streamed writer.
+- Next: land on main, then measure on the battery's large repository (bench: `crates/engine/src/search_bench.rs`, ignored test).
