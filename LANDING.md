@@ -14,8 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
-(none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
+exclusive: 32, 33, 26, 37, 22, 14, 30, 34, 15, 38, 28(none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
 |---|---|---|---|
@@ -51,7 +50,7 @@ exclusive: 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
 | 25 | web-shell tabs: overflowing tabs fade and centre the current one; bell aria-current (web only) | quick | landed f08b408 |
 | 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick, after #9d | green on ad59216 |
 | 27 | plat-events2 html-url (c5a2758): webhook and notification repository.html_url is /<owner>/<name> via repoHtmlUrl, not /r/ | quick | landed ad59216 (gate.mjs api, web on b431266) |
-| 28 | plat-events2 bot-owner (f2cd594): a Bot's User owner administers its repositories in the Index (repo lists, readers), as can() does; org-owned Bots give nobody reach | quick, after #27 | unit 99/99 on 1a85844; waiting for #27 |
+| 28 | plat-events2 bot-owner (e67cd88): a Bot's User owner administers its repositories in the Index (repo lists, readers), as can() does; org-owned Bots give nobody reach | quick, after #27 | green on ad59216 (gate:quick, all suites) |
 | 29 | plat-accounts agents-4 (b86e808, stacked on #28's e67cd88): agents people and orgs own (/api/v3/user/agents, /orgs/:org/agents; cap 100, paged), PATCH /user {name, bio}, sticky revocation (mint 409, restore); github-actions reserved, reserved-name errors say why; bot-owner listing e2e | quick, after #28 | green on ad59216+#28 (agents-4: tsc, unit, api, web after a clean restack; agents-3 gate:quick all suites on 3b6266c+#28; platform-lead reviewed); main moved (#21 f2caab5): restacks when #28 does; appends after 28 |
 | 30 | collab-web titles (9eec47e): title-with-number on issue and PR titles; a loose line comment gets a card; ui-shots stitched full-page shots (no tiling); seed commits at <login>@githost; the merge box no longer repeats the first blocker; pulls intro names the v3 endpoint (web only) | quick | waiting for the exclusive line (after #10); test:web green on 0136020 |
 | 31 | web-shell agents-flip: /settings/agents and the profile edit on (after #26 and #29) | quick | |
