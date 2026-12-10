@@ -255,3 +255,18 @@ Current: code/overview@0359b5b (Code tab + browse polish + diff hl); gate: green
   - The failing-check × already has an sr-only "checks failing: N of M".
 
 Current: code/subnav-scroll (web follow-up) gating; code/budget-audit@9bacec2 queued as #44; next: subnav row in LANDING once green, tell web-shell; land each when first.
+
+## 2026-12-10 code-browse
+
+The code polish (#55), on githost code/subnav-scroll, stacked on #44's code/budget-audit. It covers code-lead's five polish items and three additions.
+- **Branches.** The engine has a `branches` action: one call for a page of at most 100 branches, sorted default first, then by tip time, then by name. Each branch carries its tip author and behind/ahead against the default tip. Each count stops at 1000 (`countsCapped`), so a page walks at most 2 × 100 × 1000 commits. `GET /api/repos/:repo/branches` adds protection (policy patterns via `isProtected` in the ctx), the open pull from each head (one Repo `pulls` query of the 100 most recently updated open pulls), and the tip author's account (commitPeople). It pages with Link. The page shows Last commit (Who and age), Behind | ahead, Pull request (StateLabel plus #n), and Protection, with Label for both values.
+- **Blame.** Commits carry `account`, and each hunk shows Who between the oid and the subject.
+- **Front page.**
+  - "8 branches" now uses plural() inside an inline-flex link.
+  - Protected shows refName() short names.
+  - The About clone URL sits on its own row, and a script scrolls the input to its end.
+- **Sub-nav.** At 390 it fades and scrolls the current segment into view (data-more).
+- **Gotcha.** tests/api's `git` helper sets the GIT_AUTHOR_* env vars, which override `-c user.email`. Use `commit --author=`.
+- **Audit.** Its authors now name accounts, which showed that v3 commits, commits/{sha} and compare are 7 at worst (pushedBy plus Registry), not 6. The count varies by run, depending on which page hits an account-naming author. Shots: projects/code/shots/2c9af19-branches-blame.
+
+Current: code/subnav-scroll@5835aef (#55, on #44); gate: green (gate:quick on f226760, api on 5835aef); next: land #44 when it's first, then rebase #55 and land.
