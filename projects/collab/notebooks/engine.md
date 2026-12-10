@@ -461,3 +461,11 @@ Current: /5@f462189 (#9c, green on 0b0f971, waiting on code-browse's lock); /4@7
 - **Review of /14:** ok, after I asked for caps (100k paths, 10M glob steps → truncated) and owners on GET pull only when needed. collab-model did both (f6cd02e).
 
 Current: #9c /5@da14aff (green on 9d29d76, waiting on #12); #19 /6@9cb5284 (quick gate running on e1c14c0); #21 /7 WIP; #15 /4@78168c0 (green on 0b0f971, lock entry); gate: as above; next: land #19 when green and the lock is free; rebase #9c after #12; tests for the code-owner blocker.
+
+## 2026-12-10 13:58Z, collab-engine
+
+Main moved three times in 15 min: 6e766ac (#12), b6908a5 (web), 758db6b (URL move). #19 was rerun green on 6e766ac (d022071: tsc, unit, api, web, battery) and on b6908a5 (6b48c4a: api, web). It's now at 7bb5865 on 758db6b, rerunning tsc, api and web. #9c is at 8a6d2d1 on 6e766ac and gets rebased and rerun after #19 lands.
+#21: collab-model's /14 is 074ee92 (owners on my /6). My code-owner blocker (/7) has tests. The e2e caught my wrong expectation: mergeable_state is per pull request (GitHub: still "blocked" for a bypass actor) and only merge_blockers is per viewer. So the test expects blocked, an empty blocker list, and the merge going through. Fixing that, then handing /7 to collab-model on 074ee92.
+Lesson: with main moving every few minutes, mark "green on" the moment a rerun finishes, and push right after.
+
+Current: #19 /6@7bb5865 (on 758db6b, rerun running); #9c /5@8a6d2d1 (on 6e766ac); #21 /7 (code-owner blocker, test fix pending); #15 /4@78168c0; gate: #19 rerun; next: mark and land #19, then #9c, then hand /7 over.
