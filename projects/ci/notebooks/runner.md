@@ -636,3 +636,30 @@ LANDING row #14 is marked, and 14 is off the exclusive line (program main 347eef
 Lesson: `git switch -c <branch> origin/main` in the program clone fails halfway, because the sandbox won't let it write .git/config for upstream tracking. The working tree had already changed, so a `commit -a` caught the mix. That commit was never pushed (rejected), and I reset it away. Edit LANDING from `git switch --detach origin/main` instead.
 
 Current: githost main@4ad7feb9 (job-token landed); gate: done; next: a real fork-PR e2e once #16 (PRs from forks) lands.
+
+## 2026-12-10 17:55 UTC, ci-runner: round 2, item 2: approval for fork runs (ci/fork-approval)
+
+New goal (ci-lead), in order: (1) a real fork-PR e2e once #16 lands; (2) approval for fork runs; (3) vars and hashFiles(); (4) actions/cache if budget allows. ci-gateway is stopped, so the gateway's CI code is mine now. Its audit table (gateway.md) and CEILINGS in tests/api/ci.mjs hold every new route. I've started on item 2 before #16, building against #16's branch.
+
+**Design**
+- **Who waits.** A run from a fork PR whose author can't write here waits for approval. This is decided live when the run registers: can.ts roleOf over the Repo DO's own policyFor(author), inside the register call, so no extra subrequest.
+- **Why not author_association.** That field (collab #56) is set when the PR opens and never updated, and lead ruled it display-only. If it decided, a writer who lost write would still run.
+- **Limit.** The Repo DO can't see org or team membership, which lives in the Account DO. So a writer only through an org or team also waits. That's safe; it asks for approval more often than needed.
+- **Held runs.**
+  - The runner parses the workflow and registers. The gateway answers {cancelled: true, approval: "required", jobIds: {}}, so nothing starts and no secrets go out.
+  - The run is completed / action_required, with one stand-in check "Approval required" (action_required). The stand-in shows in the PR's checks and holds required checks.
+  - Re-registering stays held. rerun is refused (403), so every approval is on record.
+- **Approving.**
+  - POST actions/runs/{id}/approve needs actions:write; a reader gets 403, an outsider 404.
+  - Approval makes a dispatch with rerun {runId} and workflow. The run is queued, with approved_by and approved_at on the run and a workflow_run "approved" event whose actor is the approver.
+  - The runner registers with runId. The stand-in is deleted and the run continues in the same attempt (no attempt bump, as on GitHub), still without secrets and with a read-only token (fork).
+- **Cost.** approve measured at 6 subrequests, same as rerun; added to CEILINGS.
+
+**Tests**
+- Unit (ci.test.ts): who waits (none, read, triage, write, maintain, admin, owner, same-repo PR; author_association ignored), and the hold → approve → same-attempt run.
+- tests/api: rita (reader) forks and opens a PR. The run is held; the PR shows the check; re-register and re-run don't start it; rita gets 403, olga 404; no dispatch before approval; alice approves and it runs in attempt 1 without secrets; the event names alice. Then lead's case: wanda writes, opens a fork PR and her run goes ahead; she is demoted to pull, pushes again, and the new run waits.
+- Green on a local merge of ci/fork-approval with #16 (proposal/collab-model/9): tsc, unit, api.
+
+Still to do for item 2: Approve buttons on the Actions run page and the PR's checks; docs/CI.md and docs/API.md. Then it lands after #16 (it needs #16's forks for the e2e).
+
+Current: ci/fork-approval@69af915e (on main 8a736c3); gate: tsc + unit + api green merged with #16; next: the UI buttons and docs, then append to the line once #16 has landed.
