@@ -157,3 +157,23 @@ Current: githost accounts@e788aa8 (stack of 5 + accounts + Danger zone, over b36
 - **Landing it:** after #7 lands, rebase onto main (the merge commit drops out, since routes-1 will be on main), then the full gate, because the rebase of the move may conflict with others' pages under pages/r. Then push when #8 is first.
 
 Current: githost accounts@16a8fec (#4, full gate green on e788aa8, the same commits); urlmove@805ef40 (#8); gate: #4 needs a quick gate at its turn; next: wait for #1–#3 in LANDING.md, then rebase + quick gate + push.sh, and announce to web-lead, lead, collab-web and plat-accounts.
+
+## 2026-12-10, #4 landed (084fece); #8 gating (web-shell)
+
+- **#4 is on main at 084fece** (7 commits plus the blame .pathnav fix). Path to it:
+  - Two conflicted rebases. tests/web against search's check (kept both); nav.ts CODE_VIEWS against code-browse's Compare (merged into my registry with `enabled`).
+  - A full gate. My real-browser axe pass caught code-browse's blame breadcrumb (no .pathnav, so link-in-text-block).
+  - A green round lost to main moving under it, then a clean round (api, web) that pushed.
+- **Tools:**
+  - tools/land2.sh ROW: rebase, then only the suites the rebase can affect (api and web always; cargo for crates/; the battery for gateway git/auth and serve/front). Green on the tip: mark "green on <sha>", then push when the lock is free. Landed: mark "landed <sha>".
+  - tools/mark.sh edits LANDING.md on program main from the scratch clone `landing-clone`.
+  - tools/push.sh ROW checks the row and its "after #N".
+  - I never take the lock. If I ever do: projects/collab/tools/take-lock.sh only.
+- **Pitfalls:**
+  - FIRST overrides round 1's suites even after a rebase. Always include api and web.
+  - Don't edit a zsh script while it runs, unless the byte length stays the same.
+- **#8 (URL move):**
+  - Prepared in a `--shared` scratch clone (prep/) by cherry-picking 805ef40 onto #4's tip. Conflicts resolved mechanically: code-browse's pages taken as theirs, plus repoParam; tests and ui-shots taken as main's, plus the /r/ sweep; my checks reinserted. Blame and compare were added to the /r/ redirect check.
+  - Rebased onto main 9710d18: #4's commits skipped as already applied; only the move is ahead; pages/r holds only [...path].ts.
+
+Current: githost urlmove@9710d18 (#8 over 084fece); gate: web unit, then land2.sh 8 (api, web); next: announce #8 to web-lead; then the stashed tabs fade and bell aria-current; review /notifications for component use.
