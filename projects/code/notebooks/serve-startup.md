@@ -122,3 +122,27 @@ Current: githost proposal/serve-speed/1@ba243f5 (pushed? no: local; parallel cac
 offline wrangler); proposal/serve-speed/2@60b624f (pushed to origin; runner after ready);
 gate: /1 short gate green, full battery rerun in progress (only import fails so far); next: land /1,
 rebase+gate /2, measure+commit the dev profile trim.
+
+## 2026-12-10 serve-speed: landed on githost main at cf1ff29
+
+githost main a06d1a3..cf1ff29: 4af82a2 (parallel, cached build; prebuild at install; no
+network after install; inspector port 0), 0ce0dd5 ("web build: cached"/"rebuilt", for web-lead),
+cf1ff29 (CARGO_TARGET_DIR honoured, `.gitignore` `/target` so a target symlink is ignored, build
+lock in node_modules/ so it stays per checkout when the target is shared).
+
+Gate: full on ba243f5 (same scripts): battery 55/55 (import 140 s), api, web, cargo test.
+The two full batteries before it failed only the 283 MB import (339 s > 300 s timeout under load;
+lead: known engine read-back issue, push-perf fixes it). Same-machine main 006a7ba passed
+import at 288–290 s. Quick gates (api, web, BATTERY_SKIP_LARGE 45/45, random ports) green on
+every rebase: 49d6c84, 35729b1, d11e6f9, 6b4790c, e58f9f5. Main moved during four of them.
+code-lead agreed: when the commits rebased over touch none of scripts/, package.json,
+.gitignore, pnpm-lock.yaml or Cargo.*, push after one serve and the short battery.
+
+Before → after, this machine (loaded, ±20%), seconds to "ready":
+- fresh clone → `pnpm install` → serve: 122.5 → 7.1 (install 19 → 121; the build moved there)
+- fresh clone with GITHOST_SKIP_PREBUILD=1: 122.5 → 126 (native cargo dominates either way)
+- warm, nothing changed: 7.2–12.5 → 2.0–4.8
+
+Current: githost main@cf1ff29 (landed); proposal/serve-speed/2@b45cdec (runner after ready,
+rebased on cf1ff29, pushed); gate: /2 full gate running; next: land /2, then measure and land
+the dev-profile disk trim (staged in a stash in my githost checkout).
