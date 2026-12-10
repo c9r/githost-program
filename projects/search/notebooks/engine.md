@@ -44,3 +44,14 @@ Append-only. Each entry is headed with its date and author.
 - Repo names will become `owner/name` (platform MODEL.md §1). `/internal/search/<repo>/...` and the engine's routing will follow whatever encoding packs adopt (search-lead).
 - The whole segment is held in memory while building. That's fine at 25 MB of text. A very large tree would need a streamed writer.
 - Next: land on main, then measure on the battery's large repository (bench: `crates/engine/src/search_bench.rs`, ignored test).
+
+## 2026-12-09, search-engine: indexing must never slow git (lead's landing gate)
+
+The owner's battery on b7e791d ran 4–10× slower. Probably load, but once this lands indexing is real work. What the engine now does (githost proposal/search-engine/1, local b52400d, rebased on b7e791d with the gateway side):
+
+- **Single-flight:** one index build at a time per engine (a process-wide mutex). A queued run reports `stats.wait_ms`.
+- **Background priority:** the build runs on its own thread, lowered before it starts. On Linux (production containers) that is a per-thread nice 19 via `setpriority(PRIO_PROCESS, gettid())`. On macOS it is `PRIO_DARWIN_THREAD`/`PRIO_DARWIN_BG`, which also throttles disk I/O. The thread exits after the run, so no lowered thread is reused for git work.
+- **No priority inversion on the fill lock:** `ensure_packs`, the only user of `cfg.fill`, runs on the request thread at normal priority before the build thread starts. The low-priority thread never takes the lock. Segment downloads take no lock.
+- **Accounting:** each run reports `stats.cpu_ms` (the build thread's CPU, `CLOCK_THREAD_CPUTIME_ID`) and `stats.git_overlap`. `git_overlap` says whether any engine git operation (receive-pack, upload-pack, import, repack, API read) was in flight at the start or started during the run. It comes from a counter around the non-search dispatch in main.rs. The engine log line is `search index <repo>: wall …, cpu …, waited …, overlapped git: …`.
+- **Toggle:** `GITHOST_SEARCH_INDEX=off` in the engine's environment refuses index runs with a 500. serve.mjs passes its environment to the engine. The gateway consumer retries those with its 5 s delay, which costs nothing measurable.
+- Measuring: full battery (incl. large), `GITHOST_SEARCH_INDEX=off` then on, `BATTERY_KEEP=1` so the serve logs survive. Results in the next entry.

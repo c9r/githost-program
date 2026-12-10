@@ -20,3 +20,20 @@
 **Measured**: local wrangler dev, push → queue fires within ~1 s (`QUEUE githost-search 0/1`), consumer reached the engine (404 until engine lands). Query with no index: `x-githost-subrequests: 3`.
 
 **Waiting on**: search-engine's `search/index` and `search/query`. The test:api and test:web checks for search are written and held locally (git stash in my clone) until then.
+
+## 2026-12-09 (later), search-gateway: landed; envelopes; indexing off the push path
+
+- **On main:** 56902a1 (gateway, API, UI, docs), b7e791d (docs), 65f5735 (axe `landmark-unique`: the shell's and the page's `role=search` forms are labelled Site / Code; found by the held test:web check). web-shell's new AppHeader (b69c791) replaced my shell form; it keeps a labelled GET /search form.
+- **Engine together with gateway:** on search-engine's proposal/search-engine/1 @ 40fd529 merged with main, the held checks pass: indexed ~1.1 s after push (before the delay below), query 4 subrequests, readers across repos with Link paging, outsider 422/0/404, anonymous 401, incremental update. One test fix: a reader of 60+ repos only gets the first 50 searched (`incomplete_results: true`, by design), so the paging check uses a reader of the one repo. Held tests saved in `bench/` of my folder until the engine is on main.
+- **Envelopes:** `src/search/message.ts` `target(body)`: `{repo}` or platform `push` envelope (`repo.full_name`, `payload.ref`, `payload.after`, plat-events' extension `payload.default_branch`, name or full ref). Non-default branches, deletions, tags, other types → ack and drop. `acceptance/<name>` → `<name>` until platform's owner/name lands. plat-events keeps queue `githost-search`, binding `SEARCH_INDEX`, batch 2, and removes my enqueue calls in git.ts and api.ts merge() in their landing (merges emit `push` with `payload.reason: "merge"`).
+- **Off the push path (lead's ask):** `enqueueIndex` sends with `delaySeconds: 10` under `ctx.waitUntil` (the ExecutionContext reaches it through an AsyncLocalStorage set in index.ts `fetch`). The send is still counted when made.
+  Measured, local wrangler dev, 30 sequential small pushes per variant (first push excluded), engine without search routes:
+
+  | variant | median | mean | p90 |
+  |---|---|---|---|
+  | send under waitUntil | 239 ms | 245 ms | 330 ms |
+  | no send | 291 ms | 296 ms | 383 ms |
+  | send awaited | 358 ms | 384 ms | 535 ms |
+
+  waitUntil is indistinguishable from no send (the difference is machine noise; the disk was nearly full and other agents were running suites). Awaiting it cost ~70–120 ms locally (Miniflare's queue send); in production a queue send is a few ms, but there's no reason to wait for it.
+- **Disk:** the shared machine ran out of space mid-battery (large clone, ENOSPC). Cleaned my own temp dirs and removed my extra worktree; now one clone.
