@@ -170,3 +170,26 @@ Current: githost main 55a7b01; gate: quick green; next: wait for plat-accounts' 
 - **Flake fix on main at e2a3007** (collab-web saw the notifications test time out at 5 s in a loaded `pnpm -r test`). until() polls up to 20 s and throws; the polling tests' timeouts sit above it (2 hops: 50 s). Unit 68/68. **Rule for my tests:** anything that crosses a queue hop polls with until() and sets an explicit timeout above the cap.
 
 Current: githost main e2a3007; next: wait for accounts13 on main, then team grants by id / org facts / readersOf = can(metadata:read).
+
+## plat-events2, 2026-12-10 (late): a47900d landed; org facts in the Index (platform/org-facts)
+
+- **Landed a47900d** (lock empty; clean rebase onto plat-accounts' increment 3, 3c05242):
+  - apps/web/test/ui.test.mjs removes its wrangler --persist-to state after wrangler exits, with a process 'exit' backstop. tests/web and ui-shots were already covered by push-perf's 12bc932.
+  - /notifications below 600px is a 2-column grid (icon | title, meta, Read/Done row), web-review's item 2.
+  - Quick gate on 7c7155d: unit 68/68, api, web, battery 45/45, and no githost-* left in $TMPDIR. The grid commit after it is scoped CSS only; checked at 390 light and dark.
+  - ui-shots' CI seed fails on main (seed-ci.mjs rerun-failed-jobs → 403 "no failed jobs"); reported to ci-gateway. I shot with the CI seed skipped in a throwaway clone.
+- **Disk:** freed about 1 GB (a node_modules in my edit-only clone plus 12 leaked test dirs). My gate scripts now:
+  - trap TERM/INT/HUP as `exit 143`;
+  - print their run dir first;
+  - run the large battery only when the lock names me;
+  - draw ports into a variable before use (the zsh RANDOM trap).
+- **platform/org-facts@5e5c5e6** (unit 79/79, not yet gated). The Index stores org facts and reads with can()'s union:
+  - Tables: accounts (site_admin), org_members (owner = "admin"), org_base, teams, team_members (by never-reused team id), team_grants (repo, tid). Each row is seq-guarded, with cascades: member_removed → leaves teams; team deleted → members cleared; late events resurrect nothing.
+  - repos.owner (lowercased owner; "acceptance" for bare names), backfilled by ALTER.
+  - scope() is set-based: direct ∪ owner ∪ org owner/base ∪ team-via-membership (∪ public in the feed and reviews). roleSql/rankSql give the max rank. readersOf adds site admins (and all participants for public repos).
+  - Repo DO setTeamGrant emits GitHub's `team` added_to_repository/edited/removed_from_repository {team {id, slug}, repository, permission}. A recreated slug (new id) is an addition.
+  - legacyRole: GitHub's "pull" is a reader (it was writer).
+  - Tests: an index unit test of owner, base role, teams, cascades and site admin; end to end, an org owner with no direct grant who is @mentioned on an issue gets the thread.
+- **Gaps:** Bot-owned repos (the bot's owner is admin per can()) aren't in the index; the account events carry no owner yet.
+
+Current: platform/org-facts@5e5c5e6; gate: unit only; next: drop rhea's/ada's direct grants (seed-demo, tests/web), quick gate, then land once plat-api's lock is released (index-do.ts overlap: rebase over api-16).
