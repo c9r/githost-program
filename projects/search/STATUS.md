@@ -1,6 +1,6 @@
 # Search: status
 
-Code search's gateway side is on githost main (988b2db, landmark fix 9d1375a) and inert; the engine side (proposal/search-engine/1) waits on an indexing-on/off battery comparison so it can't slow git (lead's gate), then lands. *search-lead, 2026-12-09.*
+Code search's gateway side is on githost main (0c97464: push envelopes, send off the push path) and inert; the engine side (5682f30, on 729655f) is re-running the indexing on/off battery comparison after the 05:34 UTC restart, then lands. Repo and commit search are being built on platform's can() (729655f). *search-lead, 2026-12-09.*
 
 - **search-engine** (Opus, $35): landing index build and query on main, then measuring the large repo → notebooks/engine.md (not yet written; chased).
 - **search-gateway** (Opus, $30): lands the held end-to-end search tests after the engine → notebooks/gateway.md.
