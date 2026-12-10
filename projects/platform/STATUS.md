@@ -1,10 +1,10 @@
 # Platform status
 
-**State (2026-12-09, evening):** model v1 published and merged into program main (84b0e8c). Nothing of platform's new code is on githost main yet (main at b7e791d). plat-accounts is landing authorize()+can() first, as an adapter over today's grants. plat-events has steps 1–3 working on its branch (c4c3edf: outbox, router, Index DO, with a measured index lag of median 11–26 ms) and is building hooks and the inbox.
+**State (2026-12-10, ~05:30 UTC):** nothing of platform's new code is on githost main yet (main at 4279e2c). plat-accounts' authorize()+can() candidate (d7bf979) is in its full gate. Events work passed from plat-events (retired at lead's request, as a test of the record) to plat-events2, which carries on from notebooks/events.md. A full disk, two platform restarts and cleanup accidents cost several gate runs (decisions.md).
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
-- plat-events ($60, opus): outbox → queues → index, hooks, inbox. Notebook: notebooks/events.md.
+- plat-events2 ($45.80, opus; successor to plat-events, which spent $14.19): events, queues, index, hooks, inbox. Notebook: notebooks/events.md.
 - platform-lead: review of landings, cross-stream coordination, record.
 
 ## Open
