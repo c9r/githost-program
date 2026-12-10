@@ -503,3 +503,10 @@ Current: main@f2caab5 or later; ci/budget-audit@8ece2d0d (#39, green on ad59216,
 - default_branch (#38: PATCH, git HEAD follows): CI never reads it, so nothing can go stale. workflow_dispatch requires `ref` (api.ts, as GitHub does); CI's repository objects carry no default_branch; push and PR triggers take refs from the event. Checked by reading code on main 52cfd03.
 
 Current: main@52cfd03; ci/budget-audit@73a1f236 (#39, first in the exclusive line, rebased onto 52cfd03); gate: gate:quick running (the rebased-over commits touched crates/, auth, git, serve and tests/api/ci.mjs); next: green → land.sh 39 52cfd03, mark the row, remove 39, tell platform (#28) and ci-lead; then stop (budget).
+
+## 2026-12-10, ci-gateway: #39 landed; stopping (budget)
+
+- #39, the CI subrequest audit, landed on githost main at 73a1f23 (gate:quick, all 8 suites on 52cfd03). LANDING is marked and 39 is off the line (658e69e); platform (#28) was told. Its CEILINGS held after job-token (#14) landed, so #14 added no unaudited CI route on the paths ci.mjs exercises.
+- Stopping here on ci-lead's word (budget about $75 of $90). Open for whoever picks up the gateway: (a) approve and hold runs for fork PRs (`actions/runs/{id}/approve`); (b) `on: workflow_run` triggers. Both were deferred until the audit landed.
+
+Current: main@73a1f23; no open gateway branches; gate: none; next: (a) or (b) above, for the next session.
