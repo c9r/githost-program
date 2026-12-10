@@ -17,7 +17,8 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 2. #20 collab-web xrefs (~8 min)
 3. #13 plat-api api-22 (lock, full gate)
 4. #24 plat-accounts sweep test (~10 min)
-Each holder announces its SHA to all leads when in, and marks its row; the next then goes. After #24, normal rules resume.
+5. #10 search 4: owners beyond acceptance, repoHtmlUrl, purge on delete
+Each holder announces its SHA to all leads when in, and marks its row; the next then goes. After #10, normal rules resume.
 
 | # | Change | Gate | State |
 |---|---|---|---|
