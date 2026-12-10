@@ -356,3 +356,38 @@ At platform-lead's request ("GitHub clients key on ids"), platform/api-18@2a6818
 Order (platform-lead): web-review 99c8a31 → collab ea757b5 → push-perf 6223efd (full gate, lock) → platform. No pushes until push-perf announces.
 
 Current: platform/api-18@2a6818e (real ids, /user/orgs, on 48b2590); gate: full pre-check (skip-large, no lock) running; next: after push-perf lands, rebase, take the lock, full gate, land; then the write side.
+
+## plat-api, 2026-12-10: api-20, org writes and repository creation
+
+New module `api/v3-orgs.ts`. Every change goes through plat-accounts' helpers, as they asked, with the caller as the event actor (`actorOf(actor.name, kind, subject.id)`; setTeamGrant takes the repo Actor):
+- `PATCH /orgs/:org` (default_repository_permission);
+- `GET /orgs/:org/members/:u` (204/404);
+- `GET/PUT /orgs/:org/memberships/:u` (no invitations: members join at once; `admin` ↔ owner);
+- `DELETE /orgs/:org/members/:u` and `/memberships/:u` (owners, or a member for themselves);
+- teams:
+  - `POST /orgs/:org/teams`, `GET/DELETE …/teams/:slug`;
+  - `GET …/teams/:slug/members`, `GET/PUT/DELETE …/teams/:slug/memberships/:u` (org members only: 422 with a hint);
+  - `PUT/DELETE …/teams/:slug/repos/:owner/:repo` {permission};
+- `POST /user/repos` and `/orgs/:org/repos` (owners and site admins).
+
+Also: `ghBody()` in v3.ts (an empty body is `{}`; GitHub's 400s otherwise).
+
+Not yet: `GET …/teams/:slug/repos`. plat-accounts' teamRepos has no ids, so it waits for an index lookup. That and collaborators, permission, repository PATCH/DELETE, repository teams and repository events are increment B.
+
+Tests (octokit) cover:
+- the base permission reaching a member;
+- 403 for members and 404 for outsiders;
+- membership state and role;
+- team create, get, duplicate, member add (non-member 422), team list;
+- a team repo grant giving push;
+- removing team membership dropping it, self-leave giving 404;
+- team delete;
+- creating repositories: same id via get, a taken name 422, member 403 in the org, an org public repo, a bad name 422.
+
+The gh paginate check now expects made-in-org too. test:api passed on api-19.
+
+Rebased api-18 and api-19 together onto b3608ff as platform/api-20@98beb15 (2 commits); tsc ✓, vitest 77/77. gate.sh drops PORT (the runners pick free ports since b3608ff).
+
+Order: ci-gateway, then collab-engine/3 under the lock, then platform.
+
+Current: platform/api-20@98beb15 (real ids, /user/orgs, org writes, repo creation; on b3608ff); gate: full pre-check (skip-large) running; next: after collab-engine/3 lands, rebase, take the lock, full gate, land; then increment B.
