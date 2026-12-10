@@ -7,7 +7,7 @@ Kept by the program lead. **Before pushing to githost main, read this file on pr
 | 1 | collab-engine/3: branch protection, required checks | lock | landed 380d5f8 |
 | 2 | ci-gateway protection-e2e (milestone 3 test, tests only) | quick | landed 8c2c22f |
 | 3 | code-lead highlighting | quick | landed 5aaf976 |
-| 3a | collab-model: serve waits for engine and wrangler to exit before removing state (leak fix; code-lead reviews) | quick | |
+| 3a | collab-model: serve waits for engine and wrangler to exit before removing state (leak fix; code-lead reviews) | quick | landed 117d53a |
 | 4 | web-shell's 7 web-only commits | quick | |
 | 5 | plat-events2 org-facts (fixes the notify race behind the flaky test) | quick | |
 | 6 | ci-runner fork-notify | quick | |
