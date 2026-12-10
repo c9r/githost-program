@@ -50,3 +50,6 @@ Current: githost main@fdc1dfe; next: collab-engine/2 rebase + full gate, then co
 
 ## collab-lead check
 Current: githost main@703b813 (collab v3 remount, waitingOn); collab-engine/2@1a92eee and collab-web/dev@1c148fd gating; push hold until plat-accounts increment 2; next: land both, viewer abilities (collab-model), branch protection (collab-engine after landing).
+
+## collab-lead: adopt under accounts (code-releases, code/releases@47a0c00, landing)
+`adopt()` target/source are now STORAGE KEYS (r<id>): fork key from fork policy `storageKey(policy.id)` or `state().key`. Forks are `<forker>/<name>`; `forkInfo().parent` = parent owner/name. Record returned pack in base even if update fails.
