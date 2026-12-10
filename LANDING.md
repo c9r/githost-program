@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59
+exclusive: 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -64,7 +64,7 @@ exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 5
 | 38 | plat-api api-32 + platform subrequest audit (platform/audit-2@0240777, on b6b57ec): GET /orgs/:org/teams/:slug/repos; repository description (POST /user/repos, /orgs/:org/repos, PATCH, GET) and default_branch (PATCH; must exist; git HEAD follows); PATCH {name} 422; tests/api/budget.mjs: 87 platform routes held to fixed ceilings at worst cases (100 members/collaborators/agents, 50 teams, 100-repo token, 50-ref push = 1-ref push), header required | quick | landed 1dae17d (gate:quick on audit-3@1dae17d, on 8292b2c: all 8 suites, api 232 s, web 88 s, battery skip-large 138 s; 327 s) |
 | 39 | ci-gateway CI subrequest audit (tests only, tests/api/ci.mjs; githost ci/budget-audit@8ece2d0d): every CI route held to a fixed ceiling at the worst cases (256 jobs, 1 MiB live part, 50 artifacts, cancel and re-run of all); table in projects/ci/notebooks/gateway.md | quick | landed 8a736c3 (gate:quick all 8 suites on 1dae17d, 456 s) |
 | 40 | collab-engine refs/for fix: subjects in one engine call, REPO.proposeMany, at most 20 review refs per push (rejected up front), e2e with header-checked count. CHARTER VIOLATION fix | lock | landed 7aacabc (full gate under lock 1ce9e2e on b6b57ec: all 8 gate.mjs suites, large battery 56/0; code-lead OK on git.ts) |
-| 41 | plat-events2 index-rid (7b693726): the Index keyed by repository id; a reused name shares nothing with the old repository; bounded alarm backfill (rows and bytes) | quick, after #29 | rerunning on 6d58b20 (tsc, unit, api, web, battery; green on 6f4dcc75, all suites) |
+| 41 | plat-events2 index-rid (a45214f1): the Index keyed by repository id; a reused name shares nothing with the old repository; bounded alarm backfill (rows and bytes) | quick, after #29 | landed a45214f1 (tsc, unit, api, web, battery on 6d58b20) |
 | 42 | plat-events2 queue-audit (85bec25): queue consumers' worst-case subrequests held to fixed ceilings (router 6, index 10, notify 6, notify-deliver 10, hooks 6, hook-deliveries 12); notify and hooks capped per invocation, rest retried, nothing lost | quick, after #41 | green on b6b57ec (gate:quick all suites on fbaccab; 85bec25 adds a test: tsc + unit 114) |
 | 43 | code api-shards (code/api-shards@76355ae): gate:quick runs test:api as two shards on their own hosts (tests/api/run.mjs --shard; checks unchanged, PASS set = whole run's 137); no --shard runs everything in order as before | quick | green on b6b57ec (gate:quick 141 s, 140 s; all suites) |
 | 44 | code-browse code subrequest audit (tests only: tests/api/code-budget.mjs, run.mjs hook; githost code/budget-audit@b654316, on #22): every code-stream route (git transport, /api and v3 code reads, releases and assets, forks) held to a fixed ceiling at worst cases; table program project/code projects/code/notebooks/budget-audit.md (after #22) | quick | green on 7aacabc (gate:quick all 8 suites) |
