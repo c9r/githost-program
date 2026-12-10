@@ -172,3 +172,9 @@ The 06:06 restart killed the gate on abaaba3. In the rerun on abaaba3 (main 7e4e
 Main then moved to 3df5655 (engine code search), which touches engine main.rs. Rebased; the only conflict was the `mod` lines (keep both). Engine builds and gateway tsc is clean. Running the full gate on the new tip.
 
 Current: code/releases@b74e280 (tags+releases+forks+adopt on main 3df5655); gate: full gate running; next: if green and main unmoved, push fast-forward to main and tell code-lead and collab-lead.
+
+## 2026-12-10 07:05 UTC code-releases
+
+The full gate on b74e280 (main 3df5655) was fully green: battery 55/55, test:api, test:web and cargo. Before I could push, main moved to 006a7ba (collab's issues and pulls API), which touches repo.ts, api.ts, run.mjs and docs. Rebased with keep-both resolutions. One trap: git's auto-merge put my releases and forks methods after collab's new free function `collabOp`, at the file's end, because the class's closing `}` matched the function's. tsc caught it. Fix commit 92202dd moves them back inside `Repo`. My diff against main now removes only the `Reason` line and the `deletePacks` call. Collab mounts under `/api/repos/...`, my v3 routes under `/api/v3`, so the routing doesn't collide.
+
+Current: code/releases@92202dd (tags+releases+forks+adopt on main 006a7ba); gate: full gate running; next: if green and main unmoved, push fast-forward to main and tell code-lead and collab-lead.
