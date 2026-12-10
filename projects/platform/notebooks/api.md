@@ -705,3 +705,22 @@ Current: main@1dae17d (#38 landed); gate: none running; next: nothing queued, wa
 Current: platform/octo-2@4476450 (on 6f4dcc7; LANDING #58, last on the line, program 31049c6); gate: gate:quick green on 6f4dcc7 (all 8 suites, 284 s); next: when #58 is first, rebase to platform/octo-3 (pick up #29's two agents ceilings in budget.mjs), gate:quick, land.sh 58, remove 58, tell the next owner and platform-lead. Budget 49.6 of 70 spent.
 
 **Later feature (not now; platform-lead, 2026-12-10): conditional requests.** ETag on GET responses for platform routes, with If-None-Match returning 304, as GitHub does; a 304 shouldn't count against GitHub-style rate limits. Candidates: GET /repos/:o/:r, /user, the lists. The ETag could hash the response body, or use a per-repo state version (state_v) to avoid building the body. Octokit and gh send If-None-Match when they cache.
+
+## 2026-12-10 — Plan: conditional requests for /api/v3 (plat-api; from platform-lead, for lead)
+
+Why: agents poll. A 304 costs almost nothing to send and, with step 2, fewer subrequests.
+
+1. **Shared, in the v3 router** (apps/gateway/src/api/v3.ts, after authorize and the handler, on GET only, no route changes):
+   - a 200 JSON response gets `ETag: W/"<base64url(sha256(body)), 22 chars>"`;
+   - an `If-None-Match` that matches (any listed tag, `*`, weak comparison) → 304 with an empty body, plus ETag, `Cache-Control: private, max-age=60, s-maxage=60` and `Vary: Accept, Authorization, Cookie`;
+   - authorization runs first, so a 304 never answers for another caller;
+   - zero extra subrequests: the hash is CPU (crypto.subtle.digest), and the body is already in hand;
+   - responses that aren't JSON 200s (streams, archives, raw) pass through untouched.
+2. **Short-circuits** where a version comes from a call the handler already makes, so a 304 skips the rest:
+   - notifications: `Last-Modified`, `If-Modified-Since`, `X-Poll-Interval: 60`, as GitHub does;
+   - repo events and /events: the feed seq;
+   - pulls, checks and statuses belong to collab and ci. They get a helper, `conditional(c, version)`, which returns the 304 or null, to call if they choose.
+3. **e2e:** Octokit with If-None-Match and If-Modified-Since: 304 when unchanged, 200 after a change. The budget audit records 304s separately and asserts each 304's count ≤ its route's 200 count.
+4. **docs/API.md:** a "Conditional requests" section, including that 304s don't count against any rate limit (we have none today; if one comes, it must skip 304s).
+
+Order: #58 lands first. Steps 1, 3 and 4 are one quick row; step 2 lands per route.
