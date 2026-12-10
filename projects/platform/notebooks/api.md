@@ -703,3 +703,5 @@ Current: main@1dae17d (#38 landed); gate: none running; next: nothing queued, wa
 - The audit caught the 13 newly driven routes as unaudited, as intended. Their ceilings: notifications 2–4, hooks 4–5, the removals 5. `POST /api/orgs` is now driven as an admin with 3 owners and a baseRole, ceiling 8, plat-accounts' post-#29 worst case.
 
 Current: platform/octo-2@4476450 (on 6f4dcc7; LANDING #58, last on the line, program 31049c6); gate: gate:quick green on 6f4dcc7 (all 8 suites, 284 s); next: when #58 is first, rebase to platform/octo-3 (pick up #29's two agents ceilings in budget.mjs), gate:quick, land.sh 58, remove 58, tell the next owner and platform-lead. Budget 49.6 of 70 spent.
+
+**Later feature (not now; platform-lead, 2026-12-10): conditional requests.** ETag on GET responses for platform routes, with If-None-Match returning 304, as GitHub does; a 304 shouldn't count against GitHub-style rate limits. Candidates: GET /repos/:o/:r, /user, the lists. The ETag could hash the response body, or use a per-repo state version (state_v) to avoid building the body. Octokit and gh send If-None-Match when they cache.
