@@ -567,3 +567,10 @@ Current: /8 auto-merge WIP (uncommitted, in the githost clone); #32 /9@b3ec2f26 
 - LANDING #35 added (quick, after #21). When rebasing over #21, move its "code owners pending" re-check into `mergePullNow`, and merge PullRow columns with #32's `checks`.
 
 Current: /8@dafff82 (test:api green on 2cda04a; waits for #21); #32 /9@b3ec2f26 (waits for #10, then rerun); #15 /4@dff0102 (lock, after #14); gate: none; next: #32 once #10 lands, then auto-merge rebase over #21 + quick gate.
+
+## 2026-12-10 15:10Z, collab-engine
+
+- authorizeAs review (platform-lead): OK at /8@257ea2a, and it stays in auth/authorize.ts. The auto-merge records the enabler's account id; a profile with another id (or a null id) is ANONYMOUS. Unit test in accounts.test.ts. revokedAt → ANONYMOUS: whoever lands second of #29 (plat-accounts) and #35 adds it, with a test.
+- The holds are over. Order from collab-lead: #21 → #32 → #33 → #30 → #34 → #35. /9 rebases cleanly onto 29509fe (pc9@46d5dbd; not yet rerun).
+
+Current: #32 waits for #21's SHA, then rebase, rerun (api, web, plus cargo if crossing crates/), land; #35 /8@257ea2a after #34 (rebase over #21: move "code owners pending" into merge.ts, PullRow checks, rerun with the battery); #15 lock after #14; gate: none; next: #32.
