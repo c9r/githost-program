@@ -877,3 +877,21 @@ Goal (ci-lead, lead's last item for me): check-run annotations end to end, then 
   - Both pass. Still to do: the tests/api checks plus CEILINGS rows, the real-runner e2e with the Files tab, the web page, docs.
 
 Current: ci/annotations@dee3af05 WIP (runner + gateway + unit/e2e done; tests/api, Files tab, docs to do); gate: none running; next: tests/api + CEILINGS, Files tab, docs, shots to collab-lead, then LANDING.
+
+## 2026-12-10, ci-runner: annotations complete on ci/annotations@0c13db8e; #84 on the line
+
+- Done since the scope entry:
+  - tests/api: the "check-run annotations" check: ≤50 per request, else 422; bad level or lines get 422; appended across PATCHes; count 102; GitHub's array paged with Link; the commit view sorted by path and line, plus a path filter; outsiders get 404.
+  - The worst case gains a 200-annotation job report and a 201-annotation report refused with 400.
+  - CEILINGS: `GET {repo}/check-runs/{n}/annotations` 4, `GET {repo}/commits/{ref}/check-annotations` 4 (both measured at 4).
+  - Real-runner e2e: a same-repo PR whose step prints `::warning` (no file) and `::error file=$GITHUB_WORKSPACE/src/calc.txt,line=3,col=1,endColumn=5` with a secret, then exits 1. Checked through the API: path, lines, columns, title, the message masked to `***`, and the warning on `.github`. On the Files tab, the escaped message sits between the rows of new lines 3 and 4.
+  - Files tab: `api.ci.checkAnnotations` (one call, after pullPage); FileDiff takes an `annotations` prop; the new `components/CheckAnnotation.astro` uses the shared Flash, with no new CSS. Files is 7/7 in the budget audit.
+  - The test:web check covers one annotation at its line, one off the diff not shown, escaping, and axe.
+  - seed-demo adds a lint annotation to the diacritics PR.
+  - Docs: CI.md (workflow commands, annotations, unfinished uploads under Caches), API.md (annotations and the extension route), DEPLOY.md (keep R2's default abort-multipart rule; `lifecycle set` replaces every rule).
+- Gate: tsc, unit, api and web all green on 1f54eec (364 s). Cargo tests are green (the runner e2e `workflow_commands_make_annotations`). After that, 0c13db8e changed only the annotation's text spacing and the seed.
+- Dead end: ReviewThread's `.thread` card can't be reused as is. Its styles are scoped, and making them global would collide with notifications' own `.thread`. Flash it is; I told collab-lead.
+- Shots for collab-lead: projects/ci/ui-review/annotations-0c13db8e/ (pull-files, light and dark, at 1440 and 390).
+- LANDING: appended 84 (program main 53b224c). The line reads 66, 68, 79, 80, 81, 82, 83, 84.
+
+Current: #84 ci/annotations@0c13db8e on the line (8th), waiting on collab-lead's ok of the Files tab; gate: none running (fast suites green on 1f54eec); next: full gate when within 3 of the front, land after collab-lead's ok, report the SHA to ci-lead, then stop.
