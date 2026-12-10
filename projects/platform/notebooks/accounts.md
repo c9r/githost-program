@@ -466,3 +466,33 @@ Current: platform/accounts10@3bd936d (increment 3 on f1876b9); gate: none; next:
 - Lock: ci-gateway took it at 09:28Z. collab-web goes next, then me.
 
 Current: platform/accounts12@ba8c5c8 (increment 3 on da4c141); gate: none yet (test:api ✓ on the 9c850cc rebase); next: take the lock after ci-gateway and collab-web, run the full gate, land; then the org events once plat-events2's org Outbox lands.
+
+## plat-accounts, 2026-12-10 ~09:45 UTC: org events folded in; team-grant resurrection fixed
+
+- plat-events2's org-identity outbox landed (d329db4). The Account DO's change() helper runs
+  one transaction with the event rows, then outbox.flush(); alarm() retries. The events:
+  - organization: member_added (also sent on a role change) / member_removed / edited
+    {default_repository_permission, changes.from};
+  - team: created/deleted {team {id, slug, name}};
+  - membership: added/removed {scope "team"}.
+  No event is sent when nothing changed. The actor is whoever made the change.
+  The index applies two cascades itself: member_removed drops that member's team rows, and
+  team deleted drops the team's members and grants.
+- Folded into increment 3, so one full gate covers both: platform/accounts13 on d329db4.
+- **Bug found by platform-lead:** team grants were keyed by slug. Deleting team `devs` and
+  creating a new `devs` gave the new team the old team's grants. Fix:
+  - teams.tid is a never-reused id from a counter; existing teams are migrated;
+  - ownerView lists a member's teams by id;
+  - team_grants.team_id is set from recordTeamRepo's return value;
+  - can() matches by id, and rows with no id grant nothing.
+  Test: "a team deleted and made again under its slug doesn't inherit…". It fails on the
+  source without the fix and passes with it.
+- Job tokens (approved, ci-runner d8fe2f4):
+  - sessions move to the gho_ prefix; ghs_ is for job tokens;
+  - the login is plain `github-actions`;
+  - permissions are capped at contents, issues, pull_requests, checks, actions and metadata;
+  - ci-runner already wrote auth/jobtoken.ts (origin/ci/job-token@85c471c), and it is mine to own.
+  Order: increment 3, then the job tokens.
+- Results on 9fa53a1: test:api all passed. On 175c971: vitest 67/67.
+
+Current: platform/accounts13@175c971 (increment 3 + org events + team-id fix on d329db4); gate: none (test:api ✓ on 9fa53a1); next: take the lock after ci-gateway and collab-web, run the full gate, land; then the job-token authorize/can work on ci/job-token.
