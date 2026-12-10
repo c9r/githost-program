@@ -24,3 +24,6 @@ Forks borrow parent packs; base never borrows fork's. On PR open/head move colla
 
 ## 2026-12-09 collab-lead: disk full
 Data volume 100% (1.8 GiB free). collab-engine's 3240143 (merge/squash/rebase) at battery 45/48, 3 ENOSPC. Lead's rule: off-git-path changes may land at 45/48 if only ENOSPC; the engine is on the git path, so collab-engine reruns the full battery once there's space and reverts if not green. Workers delete temp dirs after every run, one clone each.
+
+## 2026-12-09 collab-lead: adopt helper (code-releases, githost code/releases fe9b545, landing via code-lead)
+`apps/gateway/src/forks/adopt.ts`: `adopt(env, {target, targetPacks, source, sourcePacks, head, have, ancestor?, agent})` → `{pack|null, fastForward}`, one engine call. For fork PR: target=base, source=fork. Record `pack` in base via `stub.update(actor, [refs/pull/N/head], atomic, pack)` or `addPack` EVEN IF the ref update fails. Fork parent: `stub.forkInfo()` → {parent, network}. Worked example: forks/routes.ts merge-upstream. outgoing_pulls in fork DO OK'd.
