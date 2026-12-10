@@ -52,7 +52,7 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on 81a6700 (code/overview@45ffe1f: api 127, web 83, battery skip-large 46/46; cargo 89 and web unit 14 on 9710d18, crates unchanged since). Held until #24 |
 | 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | |
 | 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | |
-| 24 | plat-accounts sweep-test-1 (5580be6): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | |
+| 24 | plat-accounts sweep-test-1 (5580be6): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | landed 9b5140c (test:api, test:web on 2cda04a after a clean rebase; tests only) |
 | 25 | web-shell tabs: overflowing tabs fade and centre the current one; bell aria-current (web only) | quick | landed f20d7cd |
 | 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick | holding for #24 (stack: settings, focus-ring and zero-oid checks, agents behind a flag) |
 | 27 | plat-events2 html-url (c5a2758): webhook and notification repository.html_url is /<owner>/<name> via repoHtmlUrl, not /r/ | quick | waiting: after search #10 (lead's hold order) |
