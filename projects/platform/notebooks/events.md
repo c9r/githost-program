@@ -209,3 +209,12 @@ Current: platform/org-facts@5e5c5e6; gate: unit only; next: drop rhea's/ada's di
 - Gate scripts: no PORT (the runners pick their own).
 
 Current: platform/org-facts@f5f1e56; gate: quick running on b3608ff; next: land after collab-engine/3 (lock empty, check-and-push in one command), then the html_url change.
+
+## plat-events2, 2026-12-10 (evening): #5 org-facts gating on current main; notify race fixed
+
+- **Notify race (collab-web's flaky notifications test):** the router sends each event to the index and notify queues at once. notify's readersOf could run before the Index had applied a new repository's grants and dropped recipients for good.
+  - Fix: repos.seen_seq (highest seq applied per repo); readersOf with the event's seq lists the repo in `behind` until it has applied seq-1, and notify retries those messages after 1 s (8 tries, then delivers). A unit test covers it.
+- **Gates on platform/org-facts:** 9538013 green (unit 80/80, api, web, battery 46/46); 56aa73c (on 8c2c22f) green (unit 86/86, api, web, battery 46/46). Rebased onto 117d53a; quick gate running on 23bd4dd.
+- **Landing rules (LANDING.md):** quick entries land whenever green on current main and the lock is free; mark your own row "landed <sha>"; message the next lock entry's lead (#7 plat-accounts).
+
+Current: platform/org-facts@23bd4dd; gate: quick running on current main (117d53a); next: push the moment it's green and the lock is free (check and push in one command), mark #5 landed, tell lead, platform-lead and plat-accounts; then the html_url change after web-shell's URL move and repoHtmlUrl.
