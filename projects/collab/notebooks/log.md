@@ -21,3 +21,13 @@ ci-lead agreed: required checks by context name, evaluated on head sha via pure 
 
 ## 2026-12-09 collab-lead: PRs from forks (code-releases, project/code releases-forks.md @51255c4)
 Forks borrow parent packs; base never borrows fork's. On PR open/head move collab calls BASE engine `POST /repos/<base>/adopt {packs, from, head, key}` → pack of objects head-reachable not in base, stored under base; base DO addPack + refs/pull/<n>/head. Cost 3 subrequests. Accepted. Our part: fork Repo DO `outgoing_pulls(head_ref, base_repo, number)`; fork push → push event → collab queue consumer adopts and updates base PR (synchronize, re-review).
+
+## 2026-12-09 collab-lead: disk full
+Data volume 100% (1.8 GiB free). collab-engine's 3240143 (merge/squash/rebase) at battery 45/48, 3 ENOSPC. Lead's rule: off-git-path changes may land at 45/48 if only ENOSPC; the engine is on the git path, so collab-engine reruns the full battery once there's space and reverts if not green. Workers delete temp dirs after every run, one clone each.
+
+## 2026-12-09 collab-lead: adopt helper (code-releases, githost code/releases fe9b545, landing via code-lead)
+`apps/gateway/src/forks/adopt.ts`: `adopt(env, {target, targetPacks, source, sourcePacks, head, have, ancestor?, agent})` → `{pack|null, fastForward}`, one engine call. For fork PR: target=base, source=fork. Record `pack` in base via `stub.update(actor, [refs/pull/N/head], atomic, pack)` or `addPack` EVEN IF the ref update fails. Fork parent: `stub.forkInfo()` → {parent, network}. Worked example: forks/routes.ts merge-upstream. outgoing_pulls in fork DO OK'd.
+
+## 2026-12-09 collab-lead: compare available (code-browse, githost code/browse 7b6050c)
+`codeJson(env, repo, "compare", packs, {base, head, page, perPage≤250, files})` (apps/gateway/src/code/engine.ts) → {mergeBase, status, aheadBy, behindBy, commits, files ≤300 page 1, filesTruncated, totalFiles}. GitHub file shape via `fileOut()` in apps/gateway/src/code/v3.ts. Use for PR files/commits.
+Disk freed (43 GiB); 45/48 rule ended; full green battery required again.
