@@ -1,6 +1,6 @@
 # collab: status
 
-Collab on githost main (27598c7): Issues + PR tabs on issues/PRs in the /api/v3 router, merge/squash/rebase, per-method mergeability, hunks, suggestions; runners pick free ports (1732b28, collab-web). Queue (lead): search 2 → collab-web page follow-ups (b43cb66) → collab-engine/3 protection + required checks (lock) → plat-accounts routes-1 (lock) → web-shell /<owner>/<repo> move → collab-model repoHtmlUrl (/10), stack (/7: viewer, cross-refs, close-by-commit), forks (/9), protection push side (/4).
+Collab on githost main (8a26f91): issues and PRs (one number sequence, refs/for as PRs, /api/v3, merge/squash/rebase, per-method mergeability, hunks, suggestions), Issues + PR tabs (6eb3cad), branch protection with required reviews and checks (8a26f91). Next in LANDING.md: #9 repoHtmlUrl, #9a collab-model/7 (viewer, cross-refs, close-on-merge), #15 protection push side, #16 fork PRs, #17 collab-web fixes.
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
