@@ -50,3 +50,5 @@ call (port 8941); the sandbox won't let me signal it afterwards. It lives in my 
 Gates now go through `bin/gate.sh` in my folder (ports 18951-18953, own temp dir, logs in
 `gate-logs/`). I also force-pushed my own `platform/api` branch once after a rebase
 (c42ec82 → adfab2c, never on main); from now on the branch only moves forward.
+
+Current: platform/api@adfab2c (router + ci/search mounts + GET /user, /repos/:o/:r + UI permission fields, on main b15cba6); gate: full gate running, test:api green (262 s), web/unit/battery pending; next: land on main, send SHA to platform-lead/ci/search/web/code/collab leads, then org/team/collaborator endpoints on plat-accounts' accounts3.
