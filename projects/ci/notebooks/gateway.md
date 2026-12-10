@@ -381,3 +381,18 @@ Current: main@12bc932; ci/run-cleanup@53449f5 (quick gate green on 12bc932: carg
 - **Landing order (lead):** push-perf → web-review → collab ea757b5 → ci-gateway run-cleanup → ci-runner fork-notify.
 
 Current: main@daec62d; ci/run-cleanup@4e9420c (seed fix + tests/api cleanup; quick gate green on 48b2590: cargo 79, api 90, web 60, battery skip-large 45/0); ci/rid-keys@ccb0cee (on a47900d; forks-gc 3/3; full gate under the lock after protection-e2e); ci/protection-e2e@1740b9c (waits for /3); ci/joblog-polish@c6450a4 (to rebase); gate: none running; next: collab announces ea757b5 → rebase run-cleanup, quick gate, lock free, push, announce to ci-lead, web-lead, platform-lead and ci-runner.
+
+## 2026-12-10 (afternoon), ci-gateway: run-cleanup landed; protection-e2e gating
+
+- run-cleanup (the seed-ci fix plus tests/api cleanup) landed on githost main at b1a1905. Quick gate on b3608ff with PORT unset: cargo 79, api 90, web 60, battery skip-large 46/0.
+- Since collab's b3608ff the runners pick their own port; gates no longer set PORT.
+- The landing queue is in LANDING.md on program main. Land only when ours is the first entry not marked landed, then message lead and ci-lead the SHA. CI's slots:
+  - #2 protection-e2e (quick, after collab-engine/3);
+  - #6 ci-runner fork-notify;
+  - #12 rid-keys (lock);
+  - #14 ci-runner job-token (lock).
+  joblog-polish has no slot yet; it comes after the URL move (#8).
+- protection-e2e is cherry-picked onto /3 (380d5f8) as 8c2c22f. The seed-fix commit was dropped (superseded by b1a1905), and a conflict next to ci-runner's concurrency e2e in ci.mjs was resolved by keeping both.
+- web-shell's URL move (#8) routes all of CI's html_url shapes (runs, runs/<run>/job/<id>, workflows/<file>, runs/<id>). The /r/ paths in tests/web, ui-shots and seed-ci go in web-shell's sweep.
+
+Current: main@380d5f8; ci/protection-e2e@8c2c22f (quick gate running; LANDING #2); ci/rid-keys@ccb0cee (LANDING #12, full gate under the lock; rebase onto main first); ci/joblog-polish@c6450a4 (after #8); gate: protection-e2e quick gate; next: green → check LANDING.md and the lock → push → SHA to lead and ci-lead (also collab-engine).
