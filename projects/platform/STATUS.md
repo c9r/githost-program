@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10):** authorize() + can() are on githost main (09df104), gating git and every /api/* repo handler, as an adapter over the Registry grants; announced to every lead. Next is plat-accounts' increment 2 (Account DO, owner/name, orgs/teams, fine-grained tokens) behind the same signature. Events work: plat-events2 (successor to plat-events) carries on from notebooks/events.md. The Registry is still on the hot path until increment 2 lands.
+**State (2026-12-10 ~06:10 UTC):** authorize() + can() are on githost main (09df104), as an adapter over the Registry grants. In gate: plat-accounts' increment 2, ba92c04 (Account DOs, owner/name, orgs/teams, tokens; ci's seams adapted), and plat-api's first candidate, adfab2c (/api/v3 router with ci and search mounted, GET /user, GET /repos/:o/:r, web's `permissions`/`viewerCanPush`, Octokit and gh tests). Locally, gh only works with full http URLs plus GH_ENTERPRISE_TOKEN, because GH_HOST forces https (notebooks/api.md). Events: plat-events2 has been idle with nothing recorded; chased. The Registry stays on the hot path until increment 2 lands.
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
