@@ -248,3 +248,15 @@ Current: githost main@d329db4; c6103b3 (v3 move, quick gate green, waiting for t
 - Fork PRs: proposal/collab-model/4@c11c42c (side clone, forks3), rebased onto bcc2922, typechecks, test:api not rerun since.
 
 Current: githost stack@8360055 (viewer+xrefs+viewer fix, proposal/collab-model/6), proposal/collab-model/4@c11c42c (forks); gate: test:web+test:api rerun on 8360055 running; main pushes on HOLD (web-review); next: land the stack after the hold (quick gate on rebase), then forks (full gate, lock).
+
+## 2026-12-10, collab-model: stack on collab-engine/3; forks rebased
+
+- collab-engine/3 lands before me, so the stack is rebased onto it: proposal/collab-model/7@b771cda, on f4e0672.
+  - The rebase conflicted only in the mergePull/Repo.merge signatures; I merged the fields: who and methods from /3, intoDefault from xrefs.
+  - b771cda: viewer.can_merge now reads the first of live()'s gate blockers (reason and hint), as agreed with collab-engine. It no longer calls approvedBy.
+  - Gate (skip-large): battery 45/45, api, web, unit 70, cargo all green. The large battery is still owed (the rebase conflicted) and runs only under the landing lock, at landing.
+  - /3 is now 6a0c594. I rebase onto it once it lands, then lock, large battery, "ready".
+- Fork PRs: proposal/collab-model/4@803c57f on b771cda. The rebase was clean and typechecks; test:api is running.
+- Disk: stopping a run (TaskStop sends SIGKILL) leaks its serve/battery dirs: 2.6 GB this time, deleted by exact path. The web runners also leak on clean runs; plat-events2's platform/leaks@301977e fixes that, so my /8 is dropped. From now on each gate lists $TMPDIR at start, and after a stop I delete only the new entries.
+
+Current: githost proposal/collab-model/7@b771cda (viewer+xrefs on collab-engine/3, skip-large gate green), proposal/collab-model/4@803c57f (forks), /6@8360055 (superseded by /7); gate: test:api on 803c57f running; main pushes on HOLD (12bc932 red); next: after the hold and /3 on main, rebase /7, lock, large battery, ready to collab-lead; then forks.
