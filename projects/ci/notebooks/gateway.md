@@ -489,7 +489,7 @@ Each route is held to the ceiling below in `CEILINGS`, and a route not listed fa
 | `/internal/ci/summaries/…` | 2 | DO plus one R2 put. |
 | artifacts create / part / complete / abort / runs list / zip | 2 / 1 / 3 / 2 / 1 / 2 | The upload id is HMAC-sealed, so a part is one R2 call without the DO. |
 | Actions pages: list, run (256 jobs), job (live tail) | gateway 1, web Worker 6 / 7 / 7 | The web Worker's API calls through the gateway binding, each a fixed set; the run page reads one page of jobs. |
-| queue consumer (`ciConsumer`) | ≤ 8 per batch | One Repo DO call per repository, at most MAX_REPOS = 8 per batch; further repositories are retried. Not an HTTP route, so it's held by construction, not measured. |
+| queue consumer (`ciConsumer`) | ≤ 8 per batch | One Repo DO call per repository, at most MAX_REPOS = 8 per batch; further repositories are retried. **Measured** (ci-runner, githost ci/conditional, apps/gateway/test/ci-queue-budget.test.ts, #42's counting Env): 100 messages across 20 repositories cost 8, 8 and 4 subrequests over three invocations, and every retried message drains, acked exactly once. |
 | Repo DO alarm | ≤ 4 sends + 1 R2 batch delete | retryDispatches sends ≤ 4 per alarm; artifact expiry deletes ≤ 1000 keys in one R2 call. |
 
 A gap closed: ci.mjs's old checks read `Number(header)`, so a missing header counted as 0 and passed. The header is now required.
