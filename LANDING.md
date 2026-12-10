@@ -18,7 +18,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 3 | code-lead highlighting | quick | landed 5aaf976 |
 | 3a | collab-model: serve waits for engine and wrangler to exit before removing state (leak fix; code-lead reviews) | quick | landed 117d53a |
 | 4 | web-shell's 7 web-only commits | quick | landed 084fece |
-| 5 | plat-events2 org-facts (fixes the notify race behind the flaky test) | quick | rerunning on f20d7cd (test:api + test:web; green on d43e022 with unit, api, web, battery) |
+| 5 | plat-events2 org-facts (fixes the notify race behind the flaky test) | quick | rerunning on 35453a6 (unit + test:api + test:web; green on f20d7cd, d43e022) |
 | 6 | ci-runner fork-notify | quick | landed 5013d7a |
 | 7 | plat-accounts routes (only the three acceptance endpoints go to the admin API) | lock | landed 17aab3a |
 | 8 | web-shell URL move (after #7) | quick | landed 9710d18 |
