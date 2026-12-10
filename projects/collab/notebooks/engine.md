@@ -149,3 +149,14 @@ Current: githost proposal/collab-engine/2@37f7544 (engine routing fix + gateway 
 suggestions, on collab-model's 9ae43b3); main@4279e2c (engine actions, unrouted until e8c548c lands);
 gate: engine 11/11 + test:api green on 37f7544, battery/test:web not yet; next: full gate on 37f7544,
 then rebase onto main once collab-model lands and push.
+
+**06:32 UTC.** Full gate green on proposal/collab-engine/2@37f7544, run alone: test:api all passed,
+test:web all passed, battery 55/55 (06:12–06:32 UTC). An earlier gate overlapped the 06:06
+restart; I deleted its run dir while it turned out to still be running, so its test:web/battery
+failures were self-inflicted. Lesson: check the task's output for completion before deleting its dir.
+Main has since gained 3df5655 (engine search index, touches crates/engine), so after rebasing onto
+collab-model's landing I'll need a full gate again.
+
+Current: githost proposal/collab-engine/2@37f7544 (engine routing fix + gateway mergeability/diff_hunk/
+suggestions, on collab-model's 9ae43b3); gate: full gate green on 37f7544; next: when collab-model is on
+main, rebase (main has 3df5655 in crates/engine → full gate again), push to main, tell collab-lead.
