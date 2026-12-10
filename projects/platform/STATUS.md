@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10 ~08:50 UTC):** accounts and authorize()/can() are on githost main (6177a10, 09df104). The accounts change's r<id> storage key broke two callers that had no e2e test on main: code search (search-gateway is fixing it in b56684f, reviewed by plat-accounts) and pull requests on owner/name repos (fix and test on platform/accounts5, quick gate green). Push A/B: authorize()'s 3 DO calls are no measurable share of a push (+2.5% within ±20% noise). Main is held for push-perf's 45eccef (landing lock). Waiting to land, in order: plat-accounts' pulls fix (quick gate), plat-api's router (api-7@1ef13f5), plat-events2's events (79fe460; full pre-check green except the known import timeouts).
+**State (2026-12-10 ~09:10 UTC):** on githost main: authorize()+can() (09df104), accounts with Account DOs, owner/name, orgs/teams and tokens (6177a10), and the /api/v3 router (f1876b9) with ci, search, code, tokens, /user and /repos mounted and Octokit tests. Battery on f1876b9: 55/55, large push 18.4 s, 220 pushes at 464 ms, import 8.2 s. Next to land: plat-events2's events, queues, webhooks and inbox (Registry index → Index DO), then plat-accounts' increment 3 (memberships, repo delete through the fork ledger) and plat-api's orgs/teams/collaborators/events endpoints. Then platform UI pages (notifications, tokens).
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
