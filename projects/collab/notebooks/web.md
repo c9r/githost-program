@@ -236,3 +236,5 @@ Current: githost proposal/collab-web/fixes@52b0379 (2 commits on eea9e00); gate:
 - Shots in shots/c065335 (pull-blocked light/dark at 390/1440), checked in the platform browser.
 
 Current: githost collab-web/blockers@c065335 (on fixes 5f5ba7f, main 8c2c22f); gate: quick gate running; next: "ready c065335" to collab-lead, land at #9b on go (which carries #17's commits), then cross-refs after #9a.
+
+Current: githost proposal/collab-web/blockers@c065335 (carries #17's 5f5ba7f), accepted by collab-lead; gate: quick gate green (battery 46/0); next: hold for go when #9b is first unlanded (#3–#9a land first), then rebase. Run the quick gate again only if new main commits overlap mine; push, then SHA to lead and collab-lead.
