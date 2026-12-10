@@ -221,3 +221,30 @@ Current: code/releases@47a0c00 (tags+releases+forks+adopt on main 541c098, accou
 - Forks change pack storage, so after the rebase over push-perf I take the lock and run the full gate.
 
 Current: code/releases@dc0d8a1 (tags+releases+forks+adopt on main bb33095); gate: full gate green on dc0d8a1; next: when push-perf lands or releases the lock, rebase, take the lock, full gate, push to main, release, and tell code-lead and collab-lead.
+
+## 2026-12-10 08:38 UTC code-releases: LANDED
+
+- Rebased onto 6e7b68b (push-perf's intake). The only conflict was the engine `mod` lines (store vs tags), resolved by keeping both.
+- Took `refs/locks/landing` at 08:24Z (lock commit beb5eb6).
+  - zsh trap: `git push origin $C:refs/...` reads `:r` as a modifier, so write `"${C}:refs/locks/landing"`.
+- Full gate on 034a05f: battery 55/55 (import included, now counting), test:api all passed (releases, forks, forks-gc), test:web all passed, cargo green.
+- Pushed fast-forward 6e7b68b..034a05f to main, then released the lock.
+- Told code-lead (next), collab-lead (adopt's final shape and file) and code-browse (TABLES merge).
+
+What's on main now:
+- **Tags:** list; git/refs/tags in its three modes; annotated tag details through the engine's `tags`.
+- **Releases:** CRUD, draft, prerelease, latest, by tag.
+- **Assets:** in R2 under assets/r<id>; single put up to 100 MB or multipart (5–64 MiB parts); streamed downloads, plus the browser_download_url route.
+- **Forks:**
+  - <you or org>/<name>, sharing packs, with the ledger on @network/<uuid> keyed by storage key.
+  - merge-upstream through the engine's `adopt`.
+  - An admin network view.
+  - forks-gc proves the parent's repack and collection keep shared packs.
+- **Docs:** docs/API.md and AGENTS.md.
+
+Possible follow-ups:
+- Move the v3 tables onto plat-api's router when it lands.
+- Releases' web UI (none yet).
+- Fork rename and delete: holders are already rename-proof; a delete must `releasePacks` everything it lists.
+
+Current: main@034a05f (code/releases landed; branch code/releases = 034a05f); gate: full gate green under the lock; next: v3 tables onto plat-api's router when it lands; otherwise as code-lead directs.
