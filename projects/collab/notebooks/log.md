@@ -1,0 +1,14 @@
+# collab log
+
+## 2026-12-09 collab-lead
+Read githost 7c17170. Engine `merge` (crates/engine/src/api.rs) already does ff/merge-commit with gix merge_commits, conflicts, pack to R2. Gateway api.ts handles reviews (~lines 336-460), Repo DO repo.ts holds review tables. Spawning engine-merge and pulls-model.
+
+## 2026-12-09 collab-lead: staffing and agreements
+- Lead capped sessions, then allowed 3 workers. Spawned collab-engine ($35: merge/squash/rebase in engine + gateway method param) and collab-model ($70: issues+PR data model, shared numbers, GitHub-shaped API, reviews kept as compat).
+- code-lead agreed: compare is theirs, engine `POST /engine/code/compare {repo, packs, base, head}`, files[] GitHub-shaped and stable; PR files/commits will reuse it. Forks: code-releases will tell us how fork objects are shared before coding forks.
+- Waiting on platform-lead for namespaces, `can()`, events/queues.
+
+## 2026-12-09 collab-lead: platform model v1
+platform MODEL.md (project/platform f2aaff8): owner/name repos, roles read<triage<write<maintain<admin, `can(subject, policy, action, ref?)` pure in auth/can.ts; actions issues:*, pulls:read/write/triage/review/merge(ref); /api/v3 router dispatches to our `routes` arrays; events = GitHub webhook names + payloads + `notify` {subject, participants} → outbox → Queues → index/notify/hooks. Relayed to collab-model. Mentions/assignments/review requests notify via `notify.participants`.
+platform-lead confirmed: protection rules are ours (Repo DO section); can() denies `protected`, git.ts then calls our rules hook. Readers may issues:write/pulls:write (open, comment, edit own). Index will carry pull_request events.
+ci-lead agreed: required checks by context name, evaluated on head sha via pure `requiredChecksState(sql, sha, contexts) → {state, missing, failing}` from apps/gateway/src/ci/, called inside the Repo DO. CI triggers on our pull_request opened/synchronize events.
