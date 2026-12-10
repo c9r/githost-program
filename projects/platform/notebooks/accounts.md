@@ -395,3 +395,26 @@ Current: platform/accounts8@953a325 (increment 3 + R2 sweep + ledger release + a
   - (3) Ties in mostSpecific go by list order: document it.
 
 Current: platform/accounts10@3bd936d (increment 3 on router main f1876b9); gate: none; next: after plat-events2 lands, rebase to a new branch, add the repository/deleted emit (flush before deleteAll), take the lock, full gate, land.
+
+## plat-accounts, 2026-12-10 ~10:00 UTC: event shapes for the index's repo lists
+
+platform-lead: plat-api's repo lists miss team-granted and public repos and show
+visibility "private". The cause is that the index's grants copy has direct grants only. The
+fix: the Index DO (plat-events2) keeps org members, team members, team grants, org base roles
+and visibility from events, and answers a list with one SQL union. Agreed shapes (plat-events2's
+proposal):
+- Repo DO, in the same transaction as the access change:
+  - repository created (+collaborators), publicized/privatized, deleted (flushed before
+    deleteAll; the wipe is refused while unsent events remain);
+  - member added/edited/removed;
+  - team_add {team {slug, permission}};
+  - team removed_from_repository {team {slug}}.
+- Org's Account DO, its own outbox, repo: null, org {id, login}:
+  - organization member_added/member_removed {membership {user {login}, role "member"|"owner"}};
+  - membership added/removed {scope "team", member, team {slug}};
+  - team created/deleted {team {slug, name}};
+  - organization edited {base_role}.
+- Asked plat-events2 for emit/flush helpers usable from any DO (src/events/). Events are
+  ordered only per source DO, so the index must not assume team created comes before team_add.
+
+Current: platform/accounts10@3bd936d (increment 3 on f1876b9); gate: none; next: when plat-events2's emit lands, rebase to a new branch and add the events above (Repo DO and Account DO outbox), the lock, the full gate, land.
