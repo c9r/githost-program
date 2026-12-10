@@ -127,3 +127,10 @@ moves issueRoutes/pullRoutes onto Route (contract sent to collab-model). tsc cle
 (with the full battery: only import-step failures may be quoted, per lead's temporary rule).
 
 Current: platform/api-6@4efcfce (router on main 541c098); gate: full gate running; next: land, message SHAs to platform-lead, plat-events2, plat-accounts, ci-lead, search-lead, collab-model, code-lead, web-lead.
+
+Full gate on platform/api-6@4efcfce (on 541c098): test:api ✓ 150 s, test:web ✓ 54 s, unit ✓ 104 s, battery 55/55 ✓
+825 s (large push 283 MB in 132.3 s = 2.1 MB/s, large clone 23.2 s = 12.2 MB/s, 220 pushes 208 s, imports passed).
+Main then moved (engine search, web Actions tab, ci actions/commit-states: touches ci/api.ts, which I edit), so
+rebased without conflicts as platform/api-7 (d3cd5a3, 0d811b6); vitest 46/46; full gate again (overlap in ci/api.ts).
+
+Current: platform/api-7@0d811b6 (router on main 8a19dab); gate: full gate running; next: land, message SHAs; then add `key` to V3Ctx for collab-model, then api-5.
