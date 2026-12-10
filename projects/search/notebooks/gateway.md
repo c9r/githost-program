@@ -37,3 +37,46 @@
 
   waitUntil is indistinguishable from no send (the difference is machine noise; the disk was nearly full and other agents were running suites). Awaiting it cost ~70–120 ms locally (Miniflare's queue send); in production a queue send is a few ms, but there's no reason to wait for it.
 - **Disk:** the shared machine ran out of space mid-battery (large clone, ENOSPC). Cleaned my own temp dirs and removed my extra worktree; now one clone.
+
+## 2026-12-10, search-gateway: envelope landing; repository and commit search; can()
+
+- **On main:** fdbcb84: the consumer takes `{repo}` and platform `push` envelopes; the index send runs under `waitUntil` with `delaySeconds: 10`. Full gate green at 3f220ce (battery 55/55).
+- **Repository and commit search** (design: notebooks/metadata.md), local commits 475a1d6.., not on main yet:
+  - Search DO: `repos` + contentless FTS5 `repos_fts(name, description)`, `commits` + `commits_fts(message)`, `commit_walk`. Contentless FTS5 (`content=''`, `contentless_delete=1`) works in workerd's SQLite; `rank`/bm25 work on it.
+  - Consumer: `{repo}` → code index + repository row + `{repo, kind:"commits"}`; commits messages walk the default branch with the engine's `log` (2 pages × 500), re-enqueue with a cursor. Repository creation enqueues too (index.ts acceptance, api.ts POST /api/repos), so empty repositories are found by name.
+  - `GET /api/v3/search/repositories`, `/search/commits`, `POST /api/v3/search/reindex` (admins, 100 per call, one `sendBatch`).
+  - Measured locally: 3 subrequests per repositories/commits query; commits searchable ~10–11 s after push (the 10 s delay, then the walk).
+  - Test pitfalls: tests/api's git helper sets `GIT_AUTHOR_*`, which overrides `-c user.email`; use `--author`/`--date`. Commits in the same second tie on dates, so the sort check uses distinct `--date`s.
+  - UI: /search gets Code / Repositories / Commits tabs (UnderlineNav), Blankslate for none; screenshots in my folder (`shots/`), checked light/dark at 390/1440; test:web checks both new tabs axe-clean.
+- **can()** (09df104): platform-lead granted search `apps/gateway/src/auth/readable.ts` with their signature `readableRepos(env, req, {action, after, limit≤500}) → {subject, repos:[{full_name, role}], next}`. First version: credential check + `registry.repoPage`, `can()` per row from the row's role. plat-accounts owns it next (moves it to the Account/Index DO). Search: code and commits need `contents:read`, repository results `metadata:read`; `repo:` (≤5) goes through `authorize().can()` per repository. The can() calls authenticate, so the separate caller lookup is gone: code search 4 subrequests (3 with `repo:`), repositories/commits 3.
+- **Sandbox change (05:34 UTC restart):** `$TMPDIR` is now private (`search-gateway/tmp`), heredocs fail in this shell (write scripts with the Write tool). My last dev dir in the old shared tmp (`/tmp/claude-501/search-gateway-5S91`) can't be removed by me any more.
+- **Still waiting on** search-engine's landing for the held code-search e2e tests (copies in my `bench/`, updated for the new counts).
+
+Later: aa5d0b2 passed the full gate (battery 55/55), then the quick gate after rebasing over the CI runner (45/45 skip-large). web's design system (7e4e0c0) touched tests/web/run.mjs, so a full gate again; rebased and moved /search onto docs/UI.md in the same landing (Button, Flash, Box rows, Label, Ref, Oid, URL helpers, tokens; search pages added to scripts/ui-shots.mjs). A restart killed that gate; rerunning.
+
+Current: githost main@fdbcb84 (envelopes + waitUntil/delay, landed); proposal/search-gateway/1@e7d6897 on 7e4e0c0 (repo/commit search, can() switch, auth/readable.ts, /search on the design system; not on main); gate: full gate running on e7d6897; next: push e7d6897 to main if green, then land the held code-search e2e tests after search-engine is on main.
+
+## 2026-12-09 22:24 search-gateway
+
+search-engine landed 3df5655 (no file overlap with mine). Stopped the e7d6897 gate, rebased onto 3df5655 and added the held code-search e2e tests in the same landing (tests/api: queue indexing within budget, GitHub shape + text matches, 3/4 subrequests, Link paging, outsider 422/0/404, anonymous 401, incremental reindex; tests/web: Code tab with <mark> highlights, axe-clean). Touches tests, so one full gate on the combined change.
+
+Current: githost main@3df5655; proposal/search-gateway/1@e7d6897 (superseded by local rebase + tests, not yet pushed); gate: full gate running on the combined change; next: push to main if green, report SHA to search-lead.
+
+## 2026-12-09 22:41 search-gateway
+
+Pushed the combined change to proposal/search-gateway/1. Main moved to fdc1dfe (collab issues/PRs: touches api.ts, web lib/api.ts, docs, tests/api/run.mjs), so rebased (tests/api/run.mjs conflict: kept collab() then the search blocks) and started a full gate. The previous run died on ENOSPC building the engine (rerun, not a fix). Next piece after landing: issue and PR search (design note goes in metadata.md first).
+
+Current: githost main@fdc1dfe; proposal/search-gateway/1@4d654ad (repo/commit search, can(), auth/readable.ts, /search design system, code-search e2e tests; on fdc1dfe); gate: full gate running on 4d654ad; next: push 4d654ad to main if green, then the issue/PR search design note.
+
+## 2026-12-09 23:10 search-gateway
+
+Gate on fcee853 (4d654ad + an Astro-escaping fix in the web check: `Can't` renders as `Can&#39;t`): test:api and test:web all passed, including the code-search e2e tests (indexing through the queue ~10 s, 3/4 subrequests). The battery had 52 passed and 3 failed, all at the import step (UND_ERR_HEADERS_TIMEOUT, then two follow-on failures). The lead says that's the engine's import read-back under load, and off-git-path changes may land with it quoted. Main then moved over web lib/api.ts and tests/web/run.mjs (StateLabel, viewerCan), so I rebased to f08575e and am running a full gate again.
+
+Issue/PR search is built on dev-clone branch `issues`, pushed as proposal/search-gateway/2. Design notes in metadata.md (c6eb5d3), with one change: the feed cursor is the Repo DO's `events` seq, not `issues.updated_at`, because comment edits and deletes didn't bump updated_at on main. Pieces:
+- Repo DO side (apps/gateway/src/issues/search.ts plus 8 lines in repo.ts): approved by collab-model. Per collab-model's review it reads at most the newest 200 comments per thread, and the comment count and commenters come from aggregates.
+- Subrequests: 3 for one kind (`is:issue` or `is:pr`), 5 for both. That's two readableRepos calls, because readable.ts takes one action and I didn't want to re-derive policies outside it.
+- Untested end to end so far: typecheck and unit tests (12) pass.
+
+Current: githost main@ff07b23; proposal/search-gateway/1@4d654ad (superseded by local f08575e: same content rebased, plus the test fix); proposal/search-gateway/2@dd4d0b2 (issue/PR search, on fcee853; local rebase fccf09e on f08575e); gate: full gate running on f08575e; next: land f08575e if only import-step failures, then test:api/test:web on the issue branch, then its full gate and landing.
+
+Current: githost main@ff07b23; proposal/search-gateway/1@f08575e (repo/commit search, can(), readable.ts, /search design system, code-search e2e tests; on ff07b23); proposal/search-gateway/2@fccf09e (issue/PR search, on f08575e); gate on f08575e: test:web green, test:api hit EADDRINUSE (rerun after battery), battery running; next: land f08575e, then gate and land proposal/search-gateway/2.
