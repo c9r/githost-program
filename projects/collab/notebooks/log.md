@@ -122,3 +122,7 @@ Current: githost main@81a6700; next: #9c then #20 under exclusive holds; #21 aft
 ## collab-lead check 14:55Z
 Landed: #9c f320633, #20 df5b96a (both told to lead). #13 (2cda04a) in; holds #24, #10 remain. Queued quick: #21 (3209e2e, team slugs fix found by @org/team e2e), #30 (9eec47e, stitched shots), #32 (b3ec2f26), #33 (6ffa9bf, code-lead OK). collab-engine on auto-merge (+$20, budget 85). collab-web: pull-list waiting reason. Chased collab-model (35 min no record) and collab-engine (stale Current).
 Current: githost main@2cda04a; next: after #24 and #10, land #21, #30, #32, #33; #15, #16 at lock turns.
+
+## collab-lead check 15:25Z
+Holds #9c..#10 done; then new holds 18, 9d, 27. Six collab quick entries ready, ordered 21,32,33,30,34,35; asked lead to add 21,32,33 to the exclusive line. Auto-merge approved by platform-lead (257ea2a: enabler id, null-id refusal). gate:quick (2476be7) relayed. All notebooks current within 30 min.
+Current: githost main@4c3c93f; next: our sequence once holds allow.
