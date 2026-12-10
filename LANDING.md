@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59
+exclusive: 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -85,3 +85,4 @@ exclusive: 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 5
 | 59 | plat-accounts tokens-sweep-1 (d419685): MODEL §3 e2e on git and the API (tests/api/tokens.mjs): ghp_/gho_ prefixes, expiry, revocation at once on git, permissions on fetch, last_used_at from git use; verify()'s liveness as tokenLive(row, now), unit-tested at the expiry instant | quick | green on 6d58b20 (d419685: gate:quick all suites, 462 s; tokenLive unit test with an injected clock); waits its turn |
 | 60 | collab-engine pr-files-hl (proposal/collab-engine/12@7a382f7): GET …/pulls/:n/files?hl=1 per-file `hl` via the engine diff (DiffHl reused; code-lead OK on crates/); /api only (collab-web files-hl stacks on it) | quick | tsc, cargo, api green on 6d58b20 |
 | 61 | collab-web files-hl (proposal/collab-web/files-hl@55a0b47, stacked on #54 and #60): the Files tab highlights code (hl=1) in diff lines, outdated threads' hunks and suggestions' removed lines, as text; conversation threads stay plain; Files tab 8 → 6 web subrequests (#54 bundle) | quick | web green (with the syntax-class check); api waits on #49's restack (main's budget.mjs auditCheck clash) |
+| 62 | ci-runner fork-approval (githost ci/fork-approval@57307311, needs #16): (1) real-runner e2e: a fork PR runs with no secrets and a read-only token, its check on the PR; (2) fork runs wait for a writer's approval, decided live in the Repo DO (POST actions/runs/:id/approve, Approve on the run page and PR checks, approved_by + workflow_run "approved"; approve in CEILINGS at 6); runner: head.repo in pull_request events | quick | green on 8a736c3 merged with #16 f96d66d: tsc, unit, cargo, api (0 SKIP), web; rebase after #16 and rerun |
