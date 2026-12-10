@@ -115,3 +115,10 @@ Current: githost proposal/web-review/4@81dd104 (Needs you checks, on web-shell/a
 - **Slip:** a `git checkout -B` in the program clone swapped its working tree to main under project/web. Fixed with reset --hard HEAD, nothing lost. Never check out other branches in the program clone.
 
 Current: githost main 115bf70 has all of mine; no proposal open; gate: none; next: when web-shell's #26 lands, shoot the tip as one set (#4, #8, 9d, #26, collab's pages; changed pages only, per budget), check stitched 1440 shots for seams, critique, then refresh the README via land.sh in queue order.
+- 2026-12-10, late: set 588537110c2f (main 5885371, 384 shots fb7307d, critique 5d32e3e).
+  - First set with no page wider than 390. 9d is verified end to end, as are the job log, notifications at 390 and the PR sidebar order; focus rings are visible.
+  - Open: the Code sub-nav clips at 390 (code-browse, after #22); the merge box repeat is fixed in #30; the empty "Awaiting a verdict" group is mine; the orange current bell goes to web-shell.
+  - Tall shots are still Playwright fullPage: collab-web's stitching is in #30, so recheck seams after it lands.
+  - README refresh: githost proposal/web-review/5@f8cf1f5, LANDING #45 (docs only), at the end of the exclusive line. A background loop lands it via land.sh in its turn.
+
+Current: githost proposal/web-review/5@f8cf1f5 (README refresh, LANDING #45, queued); gate: docs-only check; next: #45 lands in turn; then my item 3 (an empty Awaiting group goes below the groups with rows), gated with gate.mjs --only api,web and appended to the line; recheck tall shots after #30.
