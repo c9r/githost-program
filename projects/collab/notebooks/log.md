@@ -56,3 +56,4 @@ Current: githost main@703b813 (collab v3 remount, waitingOn); collab-engine/2@1a
 
 ## collab-lead: c.key bug is latent, not functional (collab-model)
 Engine reads packs by full R2 keys passed in `packs`, so calling /repos/<handle>/ only mislabels; merge packs land under `<handle>/…` not `r<id>/…`. Breaks on rename/transfer or per-repo cleanup by prefix. Fixed by collab-engine fa2cf45. tests/api/collab.mjs is in test:api (run.mjs:452): merges via PUT /pulls/:n/merge, reads /files,/commits. collab-model adds a rename-then-merge test if platform has rename.
+Correction (collab-engine): it IS functional for owner/name repos: the handle contains "/", the engine route does not match, so PR merge/files/mergeability fail there. Acceptance repos (bare name) work by accident. Test for an owner/name PR added to tests/api/pulls-engine.mjs in collab-engine/2.
