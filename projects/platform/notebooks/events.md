@@ -148,3 +148,5 @@ Current: githost main 9c850cc (events landed); platform/events = 9c850cc; gate: 
   - ui-shots: notifications, -all, -done, -empty.
 
 Current: platform/inbox-page@f0c26c5 (/notifications); gate: quick running; next: screenshots in $PROGRAM_BROWSER, land (lock empty first), message web-lead + platform-lead, then follow-up 4 (repository/deleted), 2, 3, 5.
+
+- **plat-accounts' org events (accounts13@9fa53a1, lands in their full gate):** organization member_added (also a role change) / member_removed {membership {user {login}, role, state}}; organization edited {default_repository_permission, changes}; team created/deleted {team {id, slug, name}}; membership added/removed {scope "team", member {login}, team}. Emitted only on change, actor = the changer. **Cascades the Index applies itself:** member_removed drops the login's team memberships in that org; team deleted drops its members and its grants by (org, slug). A new team with the same slug starts empty, and only a later Repo DO team event re-adds a grant.
