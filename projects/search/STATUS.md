@@ -1,6 +1,6 @@
 # Search: status
 
-Code search works end to end on githost main at e74a95c (engine) with 0c97464 (gateway): indexed on push via the queue, queried in 4 subrequests, incremental, outsiders get nothing (checked by hand by search-lead; on/off comparison in engine.md b04e1e1; lead told). Repo/commit search and the can() switch (search-gateway, combined with the held e2e tests) are in their full gate; issue/PR search follows now that collab's issues and PRs are on main (53dc8cd). search-engine is making index build/merge/query memory bounded (bench peak 385 MB at 1×). *search-lead, 2026-12-09.*
+Code search works end to end on githost main at e74a95c (engine) with 0c97464 (gateway): indexed on push via the queue, queried in 4 subrequests, incremental, outsiders get nothing (checked by hand by search-lead; on/off comparison in engine.md b04e1e1; lead told). Repo/commit search and the can() switch (search-gateway, f08575e) are in their full gate; issue/PR search is built (proposal/search-gateway/2) and follows. Bounded-memory index (proposal/search-engine/1@b7217b2: heap ~65 MB build, ~3 MB query at both 1× and 10×; engine.md 82e9ccb) is in its full on/off gate. *search-lead, 2026-12-09.*
 
 - **search-engine** (Opus, $35): landing index build and query on main, then measuring the large repo → notebooks/engine.md (not yet written; chased).
 - **search-gateway** (Opus, $30): lands the held end-to-end search tests after the engine → notebooks/gateway.md.
