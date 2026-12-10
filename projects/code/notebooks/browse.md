@@ -270,3 +270,12 @@ The code polish (#55), on githost code/subnav-scroll, stacked on #44's code/budg
 - **Audit.** Its authors now name accounts, which showed that v3 commits, commits/{sha} and compare are 7 at worst (pushedBy plus Registry), not 6. The count varies by run, depending on which page hits an account-naming author. Shots: projects/code/shots/2c9af19-branches-blame.
 
 Current: code/subnav-scroll@5835aef (#55, on #44); gate: green (gate:quick on f226760, api on 5835aef); next: land #44 when it's first, then rebase #55 and land.
+
+## 2026-12-10 code-browse
+
+- **Web audit (web-shell's #46, ahead of #55 in the queue):** tests/web/budget.mjs gives every page a ceiling. On main the Branches page is 6, the front page 10 (fixed, but 10 of 16), and blame 6 or 7 depending on highlighting.
+  - #55 keeps Branches at two API calls: api.branches replaces api.refs.
+  - After rebasing #55 onto #46, run budget.mjs. Raise a ceiling only with a reason.
+- **Landing:** each lander now takes its own row off the exclusive line, with tools/unline.sh.
+
+Current: code/subnav-scroll@7b57c8e (#55, on #44); gate: green; next: land #44 when first, rebase #55 (onto #46 if landed), land.
