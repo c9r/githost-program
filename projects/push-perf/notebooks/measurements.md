@@ -117,3 +117,30 @@ Reading: at the owner's load (~17) intake is ~9 s of workerd receiving 286 MB in
 Battery commits rebased to f1876b9-era main and quick-gated (api, web) at 4805fd0; plus 8f5ad02 tests/web temp-dir cleanup. Waiting for the landing lock (held since 01:0x by another lander).
 
 Current: githost main@f1876b9 (mine in it: a06d1a3 check, f72d06c store overlap, 45eccef slicing); proposal/push-perf/1@8f5ad02 (battery shape, exit codes, lock, web temp dir); gate: battery full gate green on d5d4250, quick gate green on 4805fd0; next: land battery commits when the landing lock is free; measure intake hops on Miniflare-direct with the csw counters.
+
+## 2026-12-10 01:20–02:30, push-perf: the cause is workerd reading a trickled body; a front on $PORT fixes it
+
+Experiments with a debug switch in the gateway (DEBUG_DISCARD: read the push body and discard it, no engine; patch kept at $TMPDIR/pp/debug-instrumentation.patch, never committed), owner-shaped pack (286 MB):
+
+| sender -> gateway (discarding) | time to read the body | load |
+|---|---|---|
+| stock git push, via wrangler's port | 8.3-9.4 s (low load), 34-52 s (load 55) | 13-55 |
+| stock git push, straight to the user worker (no ProxyWorker) | 7.9-13.9 s, 50 s once | 17-65 |
+| git via a coalescing TCP front (1 MiB / 1 ms) | 7.5-24 s, 77 s once (front paused 98% of the time waiting for workerd) | 17-65 |
+| curl --data-binary (Content-Length or chunked), fresh connection | 0.6-5 s | 15-80 |
+| git via a store-and-forward front (whole body, then one write) | **0.79, 0.83 s** | **~195** |
+
+And: git push to a minimal Node receive-pack sink (bench/sink.mjs): 0.88 s for the whole push, 34k reads of 8 KB. `git pack-objects` alone: 0.78 s. So git is not slow; workerd is slow at reading a body that arrives as it is sent: it reads in 4 KB reads either way (~71k per push), but when each read has to wait for the next bytes it is woken again (gateway workerd: ~1M context switches per push, ~550k for the read alone), and each wakeup waits for a CPU, which is why load multiplied it. When the bytes are all there, the same 71k reads take <1 s. Connection reuse looked like the trigger in one run and not in the next (bimodal); the store-and-forward result is the consistent one. The devtools inspector can't be turned off under wrangler dev (no "ready" without it), and Miniflare-direct earlier wasn't faster, so not that.
+
+**Fix** (githost a57dd91, proposal/push-perf/1): scripts/front.mjs, an HTTP server on $PORT standing in for Cloudflare's edge in front of wrangler dev (now on an internal port). Each request body is received in full (memory up to 8 MiB, then a file in the state dir; > 4 GiB refused), then handed to the gateway with a Content-Length; responses stream back. Engine and runner reach the gateway's /internal door directly. The push body goes to the engine as a native pipe again (slicing it made the engine's reads 4 KB; behind the front: ~25k reads of ~11 KB); STRICT's counting cap only for bodies without a declared length. /internal GETs keep slicing (import fix).
+
+Owner-shaped push, stock git, fresh serve per run, end to end (bench.mjs):
+- main 45eccef: 18.1-25.9 s at load 11-50; 160-240 s at load ~200.
+- front + sliced push body: 11.6 s, 47.1 s (load 19, 30).
+- **front + native pipe: 12.5, 11.0 s; with the engine's tiny_http socket buffer raised to 1 MiB (local [patch], not kept): 12.2, 10.8 s** (load 18-35). The buffer doesn't matter; not vendored.
+
+What remains in the ~11 s: the engine waits ~8-9 s for the body, i.e. workerd's pump from the gateway to the engine (fetch body) at ~33 MB/s. Next lever if needed.
+
+Production note: the front exists only in acceptance:serve. In production, Cloudflare's edge terminates the client's connection and the Worker hands the body to the Container binding; whether the deployed runtime shows the same per-read wakeup cost under trickle is to measure when deploying is approved.
+
+Current: githost main@0fe4782; proposal/push-perf/1@a57dd91 (aac2752/3827deb/bc55d1d battery, bd95b0c web temp dir, a57dd91 front); gate: quick gate green on bd95b0c, full gate running on a57dd91; next: after web-review lands, land bd95b0c (quick gate), then landing lock + full gate on the front's exact tip, then 3 timed runs on main.
