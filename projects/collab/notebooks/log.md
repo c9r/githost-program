@@ -86,3 +86,7 @@ Current: githost main@b1a1905; collab landings since last: b3608ff (port fix). Q
 
 ## collab-lead: landing slots (LANDING.md f16c554 on program main)
 #1 collab-engine/3 (lock, gating), #9 collab-model repoHtmlUrl, #9a collab-model/7 viewer+xrefs+close-on-merge (lock), #15 collab-engine/4 push-side protection (lock), #16 fork PRs (lock), #17 collab-web fixes (quick). Lead open asks: issue↔PR cross-refs + close on merge (top), agent-only pill on comment headers, no duplicated facts at 390.
+
+## collab-lead check 11:55Z
+Landed since last: 380d5f8 (branch protection, #1), 8c2c22f (ci protection e2e, #2), eea9e00 (page follow-ups). Ours queued: #3a serve leak fix (collab-model), #9 repoHtmlUrl, #9a stack, #15 push-side protection, #16 forks, #17 web fixes.
+Current: githost main@8c2c22f; next: #3 highlighting then our #3a.
