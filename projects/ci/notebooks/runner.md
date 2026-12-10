@@ -804,3 +804,5 @@ Current: #62 landed (c46f1075); #65 vars@6b26e9ba (6th in line), #67 test/releas
 - `bounded.sh 1800 gate.mjs --only tsc,unit,api` passed on fc86991.
 
 Current: ci/conditional@9d6e2828 (the conditional row plus the consumer measurement; tsc/unit/api green on fc86991; appended after #73); #65 vars, #67 and #73 cache queued; gate: none running; next: gate each entry, via bounded.sh, as it comes within 3 of the front.
+
+Current (2026-12-10): #65 rebased onto main 26d810b as ci/vars@b00f0a28. The conflicts were store.ts (APPROVAL_JOB next to the variable shapes) and ci.mjs (the fork and vars real-runner checks); both sides kept. Its full gate is running via bounded.sh. #77 is conditional@9d6e2828 (plat-api ok on etag.ts; #66 conflicts at conditional(), and whoever lands second resolves it). #67 and #73 are queued. Next: land #65 at its turn.
