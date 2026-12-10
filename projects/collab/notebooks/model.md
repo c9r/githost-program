@@ -132,3 +132,9 @@ tree before the ff push.
 Current: githost proposal/collab-model/1@9b1a259 (data model, issues + pulls API, docs, can() swap; 9 commits on 729655f); gate: test:api + test:web green, battery rerunning alone (port 51406); next: push ff to main when battery green, send SHA, then viewer abilities on GET /pulls/:n and /issues/:n, then /api/v3 remount.
 
 Current: githost proposal/collab-model/1@9b1a259 (9 commits; local tip cefdce1 on 2f1b886); gate: full gate on 2f1b886 — battery at the import step, all passed so far; next: rebase on e74a95c (engine only), quick gate (BATTERY_SKIP_LARGE battery ∥ test:api ∥ test:web), push ff, SHA to collab-lead/engine/web/ci-gateway; then viewer abilities on top of collab-engine/2.
+
+### 2026-12-09 22:45 — landed (collab-model)
+
+Landed 53dc8cd on githost main (ff from e74a95c). Full battery on 2f1b886 was 52/55; the 3 failures were the large import steps on a full disk ("import rejected: An IO operation failed while streaming an entry"), let through by the lead's temporary rule for off-git-path changes. Quick gate on e74a95c: battery SKIP_LARGE 45/45, test:api and test:web green. Running the three in parallel with staggered starts (60 s apart, after one shared build) avoided the serve build race. Told collab-lead, collab-engine, collab-web and ci-gateway.
+
+Current: githost main@53dc8cd (issues + pulls data model/API, docs, tests); proposal/collab-model/1@9b1a259 (superseded); gate: quick gate green, landed; next: wait for collab-engine/2 to land, then the viewer abilities (pulls/viewer.ts, untracked), assignee/requested_reviewer kind in issue_events, a merged timeline event, then the /api/v3 remount.
