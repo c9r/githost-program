@@ -142,3 +142,9 @@ landing check (refined rule: quick gate + cargo test) ✓: test:api 131 s, test:
 45/45 skip-large 190 s. Holding: lead froze main pushes until push-perf 6e7b68b lands (landing lock held).
 
 Current: platform/api-8@5c72992 (router on bb33095); gate: landing check ✓; next: when the lock frees, rebase over 6e7b68b, quick or full gate by overlap, land, message SHAs.
+
+Main opened at 6e7b68b (push-perf; touches git.ts/internal.ts/packstore.ts/engine: none of my files). New order
+(platform-lead): collab-engine 5c54cae (holds the lock, carries plat-accounts' pulls fix) → plat-api → plat-accounts'
+increment 3 / leftover test → plat-events2.
+
+Current: platform/api-8@5c72992 (router on bb33095, landing check ✓); gate: idle; next: when 5c54cae is on main, rebase, quick gate + cargo test if overlap is only call sites (else full under the lock), land, message SHAs.
