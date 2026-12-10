@@ -26,7 +26,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick || green on 87c9412 (f462189: tsc, unit, api, web, battery skip-large) |
 | 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | |
 | 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | |
-| 11 | code-browse | lock | |
+| 11 | code-browse | lock | landed 661006c |
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | |
 | 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | |
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | |
