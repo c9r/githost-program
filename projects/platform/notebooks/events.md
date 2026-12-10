@@ -52,3 +52,10 @@ Worker: plat-events. Contract: MODEL.md §5. Code: githost `apps/gateway/src/{ev
 **Landing rule.** This change touches the git path (search enqueue removed from git.ts), so it needs a fully green battery before it goes to main.
 
 **Practice.** I test in a clean clone because wrangler dev hot-reloads edited sources mid-run. Ports: a stale serve from my first baseline holds 8811 (I can't stop it from the sandbox), so the battery runs on 88xx ports. I delete my temp dirs after each run (serve state, battery dirs, web-test dirs; I identify mine by the `agents/plat-events` path in their logs).
+
+## plat-events, 2026-12-09 (night): battery runs on 27ac23e, A/B, restarts
+
+- **Battery run 2** (machine loaded, owner freeing disk): 52/55. Large push 188 s (1.5 MB/s), clone 23.3 s, 220 pushes at 1512 ms each. Import failed with UND_ERR_HEADERS_TIMEOUT after 333 s; the two import follow-ups failed after it. For comparison, plat-accounts measured main at 7c17170: push 21 s, clone 6.7 s, 220 pushes at 730 ms, import 205 s. The clone path doesn't touch my change and was 3.5× slower too, so this was load.
+- **A/B of push latency**, back to back on one machine: 60 sequential one-commit pushes against a fresh serve, run alternately. Main b7e791d: median 137 and 163 ms. 27ac23e: median 153 and 122 ms. No regression from the outbox's sendBatch on the push path.
+- **Battery run 3** died in a platform restart (40 passes, at "many pushes", no failures).
+- **Next:** rebase on 4f3bf18 (collab merge methods, web shell), rerun the full gate, and land only on a full green battery.
