@@ -64,3 +64,17 @@ branch is ever rewritten). Landing order (platform-lead): plat-accounts inc. 2, 
 onto it, adapting to authorize(env, req, RepoName)), then plat-events2.
 
 Current: platform/api-2@4d83d57 (router candidate on 2f1b886); gate: full gate running on 4d83d57 as a pre-check; next: rebase onto plat-accounts' landing, adapt, full gate, land, message SHAs.
+
+## plat-api, 2026-12-10: rebased onto plat-accounts' accounts3
+
+Rebased onto origin/platform/accounts3 c828b17 (increment 2) as platform/api-3 (1338b4f, 5179860).
+Adapted: v3.ts uses authenticate(env, req) for "user" routes and authorize(env, req, parseRepo(owner/name))
+for repository routes; ctx gains `auth` (Authenticated) and `full` is now a RepoName {owner, name,
+full, handle}. GET /repos/:o/:r reads the Repo DO's accessInfo() + summary() (2 calls, parallel;
+real ids now). /api/v3/user/tokens + /users/:login/tokens moved from api.ts's v3() into the router
+as "user" routes over plat-accounts' tokenRoutes() unchanged. vitest 40/40.
+
+Mistake: the 4d83d57 gate ran while I rebased the same tree (test:api exit 2, web/unit fail): invalid,
+stopped. Rule for me: never change the githost tree while a gate runs on it.
+
+Current: platform/api-3@5179860 (router on accounts3 c828b17); gate: full gate running; next: land after plat-accounts lands (rebase if c828b17 moves), then message SHAs; then orgs/teams/collaborators/user repos endpoints.
