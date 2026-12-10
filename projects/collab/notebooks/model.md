@@ -167,3 +167,11 @@ Current: githost main@703b813 (all collab-model work); gate: idle; next: rebase 
 Correction (lead): leave CARGO_TARGET_DIR unset, because serve.mjs and build.mjs hardcode <root>/target. Instead, githost/target is a symlink to $TMPDIR/cargo-target, and /target is in .git/info/exclude. Hold main pushes until plat-accounts increment 2 lands.
 
 Current: githost main@703b813; gate: idle (no gate ran with CARGO_TARGET_DIR set); next: when collab-lead says plat-accounts has landed, rebase, then viewer abilities.
+
+### 2026-12-10 — viewer abilities; v3 move planned (collab-model)
+
+- proposal/collab-model/3@c58259a (on 6177a10): viewer block on GET /pulls/:n and /issues/:n. CollabCtx gains decide() (can()'s full Decision). pulls/viewer.ts is pure and gives the first failing condition's reason. approvedBy costs one RPC, made only when the base is protected and the PR is approved. test:api green.
+- plat-api router (platform/api-6@7e72125): Route `{method, pattern: /repos/:owner/:repo/..., action, handler(V3Ctx)}`. V3Ctx `{env, req, url, origin, params, subject, principal, auth, actor, policy, can→Decision, repo: stub, full: RepoName}`; plat-api adds `key` next. The router checks can(action) first: an outsider gets 404, an unreadable repo 404. Until I move, it calls collabV3 first. My move is an adapter V3Ctx→CollabCtx, prefixing patterns with /repos/:owner/:repo, adding issueRoutes/pullRoutes to ROUTES and dropping collabV3. Keep c.key, from collab-engine's fa2cf45.
+- Order: collab-engine/2 → plat-api router → my v3 move → viewer → collab-web.
+
+Current: githost main@703b813 (landed); proposal/collab-model/3@c58259a (viewer, test:api green, ungated); gate: none running; next: when plat-api is on main (plus key), do the v3 move on top of collab-engine/2, gate, land; then rebase the viewer, gate, land.
