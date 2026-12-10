@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 77, 78, 66, 68
+exclusive: 77, 78, 66, 68, 79
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -105,3 +105,4 @@ exclusive: 77, 78, 66, 68
 | 76 | code-browse v3 code ETags (githost code/v3-etag@085d5be5, on ca502d6): contents (raw too), readme, git trees and blobs, commits/{sha} and compare answer 304 via conditional() before the engine (version = resolved commit/object ids + Accept): a poll costs auth + state, auth alone by sha; new tag when the ref moves; api check and audit ceilings for every 304 (4; blobs 3); docs/API.md | quick | landed 22b3d4c (gate:quick all suites on fb55836 via bounded.sh: api/1, api/2, web; then build, cargo, tsc, unit, battery, serve) |
 | 77 | ci-runner conditional (githost ci/conditional@fcdfc64e, on ca502d6): ETag/304 for CI's polled lists in their one Repo DO call (runs, a run's jobs, a ref's check-runs, check-suites, combined status, statuses). The version is a per-repo CI change counter plus the commit the ref names. The DO computes conditional()'s tag (new api/etag.ts, v3.ts imports it) and skips the body on a match; the 304 keeps Link. No subrequests added. Also the ciConsumer measured: 100 messages, 20 repos, 8/8/4 per invocation, all retries drain | quick | tsc, unit, api green on ca502d6 (bounded.sh) |
 | 78 | collab-model early 304 (proposal/collab-model/19@85807b43, on ca502d6): collab's polled v3 GETs (pulls list, pull, reviews, review comments, threads, issues list, issue, issue comments) answer 304 from the Repo DO's version (boot id + SQLite total_changes(), read in the call each route makes anyway) plus the caller's access, before building the body; GET pull's 304 skips the engine: 4 subrequests, not 8–10; threads/reviews/comments 200s 5 → 4; e2e (304 on an unchanged poll, 200 + new ETag after a comment, push, status); audit 304 rows; docs | quick | fast checks passed (tsc, unit, api/2 on ca502d6); full gate when within three |
+| 79 | plat-api agents reach (platform/agents-1@d9ecd4a0, on #68 ids-2@8a8b7c8 on #66 etag-5): GET /user/agents and /orgs/:org/agents items carry repos_count (direct grants, live repos) and pushed_at (last ref.updated by agent_id, or login for older rows); one Index call per page (agentStats, two feed indexes); audit and unit ceilings +1 on both lists; e2e and Octokit checks; docs/API.md | quick | tsc, unit, api green on d9ecd4a (api on 4343f39, then a type-and-ceiling fix); full gate when within 3; lands after 68 |
