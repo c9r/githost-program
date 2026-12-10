@@ -380,3 +380,16 @@ Current: githost main@661006c; /9@f79cd0c (#16 forks, lock entry, needs a rebase
 Quick gate green on 672ff43 (/13 rebased as 1d5571f + owners 2574bd8 + caps 672ff43, on main 661006c): battery skip-large 46/0, test:api, test:web, unit (gateway 97), cargo. Pushed as /14. take-lock.sh got the order check (fac6927).
 
 Current: githost main@5013d7a; /9@f79cd0c (#16 forks, lock entry, needs a rebase); /13@47f4ce5 (threads, #19 with collab-engine); /14@672ff43 (CODEOWNERS #21, quick gate green on 661006c); gate: none running; next: collab-engine stacks the gate side; after #19 lands rebase /14, rerun per rule, land #21; #16 at its lock turn via take-lock.sh.
+
+## 2026-12-10 14:35Z, collab-model: #19 landed; rebases onto 81a6700 during the holds
+
+- #19 landed at 35453a6 (collab-engine), carrying my threads commit. The /14 owners commits were rebased onto it as b3ff8f0, and the rerun was green: api, web, battery skip-large 46/0, unit (gateway 102).
+- HOLD until #5. #5 then landed at 81a6700. Lead's exclusive holds run #9c → #20 → #13 → #24, and #21 waits until after #24.
+- /14 rebased onto 81a6700 as bcc3c49, clean. The quick gate is running. #5 touched events/ and repo.ts, so the rerun is api, web, battery and unit; no crates.
+- /9 (#16 forks) rebased onto 81a6700 as 183a598, clean, with tsc green.
+  - test:api failed once on "synchronize attributed to the pusher": the event wasn't yet listed in /api/repos/R/events after the PR head had moved. It passed on a rerun.
+  - Commit 183a598 makes that check poll the feed (≤10 s) and print the PR's events on failure.
+  - If it recurs with an event present but the wrong agent, that's a real attribution bug, not lag.
+- My own slip: I started a gate with `cd apps/gateway`, so the root scripts weren't found. I stopped it (TaskStop) and deleted its leftover githost-web-test-94333 by path.
+
+Current: githost main@81a6700; /14@b3ff8f0 pushed, rebased locally as bcc3c49 on 81a6700 (#21, after #24 and collab-engine's /7 blocker); /9@183a598 (#16 forks, rebased on 81a6700, lock entry after #13–#15); gate: quick gate running on bcc3c49; next: push bcc3c49 as /14 when green, take /7 when it's handed over, land #21 after #24; #16 at its lock turn via take-lock.sh with a full gate.
