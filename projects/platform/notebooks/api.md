@@ -313,3 +313,13 @@ Housekeeping:
 Order (platform-lead): plat-accounts takes the lock now for increment 3, then me (full gate under the lock because of the index-do.ts overlap).
 
 Current: platform/api-15@ef603aa (read side of users and orgs, on e2a3007); gate: quick ✓, full pending under the lock; next: after plat-accounts lands, rebase, take the lock, full gate, land, message platform-lead, web-lead and plat-accounts.
+
+## plat-api, 2026-12-10: lock held, full gate on api-16
+
+plat-accounts landed increment 3 at 3c05242 and released the lock. api-15 rebased clean as platform/api-16@9b6e83a; install (frozen) ✓, tsc ✓, vitest 77/77. Increment 3 brings memberships, so `GET /user/orgs` can follow next.
+
+Lock taken following the protocol: the lock commit 8de40dd ("landing lock", holder plat-api, tip 9b6e83a, start time) replaced my first bare-tip push of 9b6e83a. gate.sh now accepts the lock commit or its parent as "my tip" when deciding whether to run the large battery. The full gate (large battery included) is running.
+
+Ports (lead's zsh RANDOM trap): my gate and loop scripts are bash. freeport() picks each port outside any pipeline and skips any port that still answers, so a front still listening after a run is never reused. No change needed.
+
+Current: platform/api-16@9b6e83a (read side of users and orgs, on 3c05242); gate: full, running under my lock 8de40dd; next: land ff, release the lock, message platform-lead, web-lead and plat-accounts; then GET /user/orgs and the org/team/collaborator writes on increment 3.
