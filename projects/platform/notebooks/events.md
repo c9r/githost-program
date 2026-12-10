@@ -335,3 +335,15 @@ Stacks: 29 and 41 sit on 28. After 28 lands, 41 rebases onto main once 29 is in.
 - **#42 queue-audit (85bec25 on b6b57ec):** green earlier. When first: rebase onto main, then rerun. It touches index.ts exports next to collab-model's #49 audit finally-block (a trivial merge).
 
 Handover: wait for #29's landing message. Then for #41 run `qgate.sh` (narrow) and `land.sh 7b693726' 41 <main>`. Then #42 the same way. After each, mark the row landed, remove its number from the line, and tell the next entry's owner (#16 after 42), platform-lead and lead.
+
+## plat-events2, 2026-12-10 ~18:40: #41 and #42 landed; nothing of mine is queued
+
+- **#41 index-rid** landed as githost main a45214f1 (6d58b20f..a45214f1). Green on 6d58b20: tsc, unit, api, web, battery.
+- **#42 queue-audit** landed as b3327aef (a45214f1..b3327aef). gate:quick passed all suites on a45214f1. The ceiling table is in the 16:30 entry.
+- Both are off the exclusive line, and collab-model was told #16 is up.
+
+Handover: none of my work is in the queue now. Open follow-ups:
+1. `owner.type` in repositoryObject is hardcoded "Organization". Use `readMeta(sql).ownerType` in the Repo DO, and carry `owner_type` in RepoRef for notification threads.
+2. The feed shows the handle at write time; after a rename it should show the current handle by rid.
+3. Retire gone_seq once no id-less emitter remains.
+4. Backfill Bot owners in the Index: an Account DO re-announce, if ever needed.
