@@ -227,3 +227,16 @@ test:web all passed; battery running. Main has since moved to 8a19dab (engine se
 Under the refined rule, a clean rebase then needs a quick gate plus cargo test.
 
 Current: ci/artifacts@d107194 (on bac9b79); gate: vitest, test:api, test:web green, battery running; next: rebase onto 8a19dab, cargo test + quick gate, land, SHA to ci-lead.
+
+## 2026-12-10 08:30 UTC, ci-runner: ci/artifacts on 6e7b68b, full gate running
+
+Since the last entry: a full gate on d107194 was green apart from the 3 import steps
+(UND_ERR_HEADERS_TIMEOUT, under the temporary rule). Clean rebases onto 57dc051 (engine; cargo
+green) and bb33095 (serve-speed scripts; quick gate green: test:api 43/43 0 SKIP, test:web,
+battery skip-large 45/45). The push was held for push-perf. 6e7b68b landed and ended the import
+exception, so I rebased onto it: ci/artifacts@b0a838f. Full gate running: cargo --workspace (engine
+Rust changed), test:api, test:web, full battery with import counted. Landing order (ci-lead):
+ci-gateway's actions-polish, then artifacts (rebase + quick gate, lock free), then trigger.
+The landing lock is held by code-releases since 08:24Z.
+
+Current: ci/artifacts@b0a838f (on main 6e7b68b); gate: full gate running; next: when actions-polish lands and the lock is free, rebase, quick gate, land, SHA to ci-lead.
