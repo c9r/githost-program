@@ -194,3 +194,19 @@ CARGO_TARGET_DIR unset; freed 1.4 GB with `cargo clean --profile dev`.
 Current: githost proposal/collab-engine/2@1a92eee (engine routing fix 0c92653 + gateway 1a92eee, on main
 703b813); gate: full gate green on 1a92eee; next: when plat-accounts' increment 2 is on main, rebase,
 switch pack keys to c.key, full gate, push ff, tell collab-lead.
+
+**08:05 UTC. Storage-key bug and its test.** Since 6177a10 a repository's handle (`<name>` or
+`owner/name`) and its storage key (`r<id>`) differ. pulls/routes.ts still called the engine as
+`/repos/${c.repo}` and named merge packs `${c.repo}/…`. On acceptance repos that worked by accident:
+the bare name is a valid engine name, so the engine used an extra cache namespace and R2 prefix but
+found the objects. On owner/name repos the route can't match, so PR mergeability, files and merge
+404. test:api missed it because collab.mjs only uses acceptance repos. Fix: `CollabCtx.key`, set
+from repoCtx, used for every engine call and pack key in pulls/routes.ts. The new check in
+tests/api/pulls-engine.mjs covers an owner/name repo end to end (PR, mergeability, files, diff_hunk,
+suggestion, squash merge). Measured: it fails on d6e2be6 (GET …/pulls/1 → 404) and passes on 7a2ffc0.
+Full gate was green on fa2cf45 (before the last rebase): engine 30/30, pnpm -r test (gateway 42/42),
+test:api, test:web, battery 55/55.
+
+Current: githost proposal/collab-engine/2@7a2ffc0 (f4532ff engine routing, d6e2be6 gateway, 7a2ffc0 key fix +
+owner/name test; on main 30e367c); gate: full green on fa2cf45; quick gate + cargo running on 7a2ffc0;
+next: rebase onto a06d1a3 (check the overlap), quick gate, push ff, tell collab-lead and collab-web.
