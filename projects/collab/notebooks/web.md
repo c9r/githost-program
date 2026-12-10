@@ -266,3 +266,11 @@ Current: githost main@0b325dc (#9b + #17); gate: green; next: cross-references a
 - Still showing: the "human" pill (web-shell's Who change).
 
 Current: githost collab-web/xrefs@8321d1c (on main 0b0f971); gate: quick gate running; next: "ready 8321d1c" to collab-lead and ask for a LANDING.md row; when green on the tip, mark "green on <sha>" and land.
+
+Current (13:58Z): #20 is fee5b78, i.e. 8321d1c rebased onto 758db6b. The URL move needed the new test's paths changed to /acceptance/fixes; nothing else conflicted. History of the gate:
+- Full quick gate green on 9d29d76.
+- api and web green on e1c14c0 (LANDING row marked).
+- The runs on 6e766ac and b6908a5 were stopped as main moved.
+- test:web green on fee5b78; test:api and the battery (skip-large) running there now. The battery is for #12's gateway changes.
+
+gate: as above; next: mark "green on 758db6b", push if main hasn't moved, then LANDING and the SHA to lead and collab-lead. After that: the title-with-number class (web-shell #4 has landed; the human pill is gone) and the `hl` tokens in thread hunks once code-browse lands them.
