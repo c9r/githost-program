@@ -306,3 +306,20 @@ Current: ci/combined@5ed3e1c (polish+artifacts+trigger on 02db983, gate running)
 - Fork PRs (collab-model, proposal/collab-model/4): a fork PR's payload has head.repo {full_name, fork: true}, and head.ref doesn't exist in the base. CI already checks out head.sha as refs/pull/<n>/head, so checkout is fine. To do: read head.repo.fork into `pr.fork` on the dispatch, have register return no secrets for fork dispatches (GitHub's rule), and record it on the run. That's a follow-up after the r<id> keys branch.
 
 Current: ci/combined@5ed3e1c (green on 02db983, waiting for the lock); ci/joblog-polish@c6450a4; main@02db983; gate: combined green; next: push combined when the lock frees and main is unchanged (else rebase and regate), then the r<id> keys branch (with the expiry re-arm), joblog-polish, then fork-PR secrets.
+
+## 2026-12-10 — milestone 3 stack on plat-events2 (ci-gateway)
+
+- Main moved twice under the combined stack.
+  - f1876b9, plat-api's /api/v3 router. CiCtx is now `Pick<V3Ctx, env|req|url|origin|params|subject|repo|key>`. CI's list paging and Link use api/v3's `paging` and `linkHeader`, at the public origin. The router's `pageResponse` isn't a drop-in, because CI's lists are GitHub's wrapped objects. Secrets were already on `secrets:write`. Green there (cargo 77, api 77, web 47, bat 45/0) but blocked by the lock.
+  - 9c850cc, plat-events2: the outbox → events → router → ci queue. Our consumer replaces their stub. ci/events.ts on main already calls platform's emit(), so CI's events reach webhooks and the feed. workflow_job is emitted only on a status change.
+- The queue-driven e2e is back in tests/api/ci.mjs:
+  - Push → push.yml runs, with its check run on the sha.
+  - New: opening a PR via /pulls runs pr.yml at the head sha. The log shows the PR's number, head_ref and base_ref, and the check run lands on the head.
+  - API dispatches in ci.mjs are picked by kind.
+- Dropped: notifying the triggering actor of a failed run (GitHub's ci_activity). events/notify.ts filters out the event's actor, and workflow_run's actor *is* the triggering user. I asked plat-events2 for a per-participant `self: true` flag; once it exists, emit the notify on failed completion (title "<wf> #<n> failed on <branch>", subject CheckSuite).
+- Rule notes:
+  - Only one built and gated clone per agent; other clones are edit-only with no target. Mine: …/ci-gateway/githost; trig and rev are edit-only, and rev's prebuild target was deleted.
+  - After a rebase onto main, run pnpm install (the router's tests need @octokit/rest).
+  - Other streams' added checks in tests/*/run.mjs don't force a full gate.
+
+Current: ci/combined@34d61fd (polish+artifacts+trigger+router adaptation+e2e on 9c850cc; gate running); ci/joblog-polish@c6450a4; main@9c850cc; gate: combined quick+cargo running; next: land after collab-web (rebase if main moves), send the SHA to ci-lead (milestone 3), then the r<id> keys branch (full gate, with the expiry re-arm), joblog-polish, fork-PR secrets, ci_activity notify.
