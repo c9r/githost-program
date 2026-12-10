@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 66, 68, 79, 80, 81, 82, 83, 84
+exclusive: 68, 79, 80, 81, 82, 83, 84
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -92,7 +92,7 @@ exclusive: 66, 68, 79, 80, 81, 82, 83, 84
 | 63 | collab-engine diff-paging (proposal/collab-engine/13@9e4a7d1, stacked on #60): the engine diff builds only a page of files (≤100) with totalFiles and sums; PR files route pages in the engine; GET pull size from sums (code-lead audit: Worker memory follows the page) | quick + cargo | landed 9e4a7d1 (gate.mjs all 9 on 26d810b; tsc, api, web on d5f0dbe after a clean rebase) |
 | 64 | plat-api conditional requests step 1 (platform/etag-1@54cb4763, on #58's octo-2; lands after #58): weak ETag on every 200 JSON GET under /api/v3, If-None-Match → 304 (keeps Link), Cache-Control private + Vary; HEAD = GET without body; conditional(c, version) helper; e2e (Octokit on 10 routes; 25/25 GETs stable); the audit holds 304s and HEAD to the GET ceiling; docs/API.md | quick | landed fc86991 (etag-4 on e7f105f: gate:quick all green on 1d98915, 379 s; tsc+unit+api+web rerun after rebase, 549 s) |
 | 65 | ci-runner vars (githost 5c2088ad, on 26d810b; after #62): item 3: hashFiles() as GitHub computes it; configuration variables (v3 actions/variables CRUD, readers read) as `vars`, carried in each dispatch; CEILINGS for the five routes (4 each) | quick | landed 5c2088ad (full gate on 26d810b, battery 56/56; after a clean rebase onto 9e4a7d1: tsc, unit, cargo, api, web, 421 s) |
-| 66 | plat-api conditional requests step 2 (platform/etag-2@ed0a399f, on #64's etag-1; lands after #64): Last-Modified/If-Modified-Since in the v3 router; notifications by the Inbox's changed_at (inbox.ts: changed table + listPage, plat-events2 told) with X-Poll-Interval; repo events by newest event (304 skips the Registry call) | quick | green on 6f4dcc7 (gate:quick all 8 suites on ed0a399f, 323 s) |
+| 66 | plat-api conditional requests step 2 (platform/etag-2@ed0a399f, on #64's etag-1; lands after #64): Last-Modified/If-Modified-Since in the v3 router; notifications by the Inbox's changed_at (inbox.ts: changed table + listPage, plat-events2 told) with X-Poll-Interval; repo events by newest event (304 skips the Registry call) | quick | landed 49e7aac (etag-8 on a35fb80: gate:quick all green on 46f884f, 456 s; tsc+unit+api after rebases over #77 and #78, 317 s) |
 | 67 | ci-runner releases-flake (githost f1182fc1, tests only; tests only): tests/api/releases.mjs polls the hook delivery log (≤ 10 s) for the deleted delivery; it raced the sender (ci-lead: fix it, tell code-lead) | quick | landed f1182fc1 (tests only; test:api green on 5c2088a after a clean rebase, 368 s) |
 | 68 | plat-api ids off the Registry (platform/ids-1@2793531e, on #66's etag-2; lands after #66): owner id in the Repo DO's access_meta (written at create, lazy backfill), GET/PATCH /repos/:o/:r without the Registry; Actor.id → events → Index feed agent_id, repo events ask the Registry only for older rows; touches Actor sites in forks, issues v3, pulls protection (one field each) | quick | green on 6f4dcc7 (gate:quick all 8 suites on 2793531e, 249 s) |
 | 69 | code load-gate: gate:quick and the battery wait while the 1-min load > 30 (GATE_NO_WAIT=1 skips) | quick | landed 4b792db |
