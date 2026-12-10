@@ -25,3 +25,26 @@ Cold build at install (not in either total): native engine + runner 165 s, wasm 
 - Seeding happens inside the checks (each suite seeds its own principals/repos); it's not a separate phase.
 - Teardown: serve stops in < 10 s by construction.
 - So the sequential gate is ≈ sum(api, web, battery) ≈ 400–500 s plus build and unit; in parallel the floor is the battery's push loop (~2–3 min) plus the build.
+
+## After: `pnpm gate:quick` (scripts/gate.mjs), seconds
+
+Build once (build.mjs under its lock); cargo test starts beside the build (debug profile, its own lock); then every other suite at once, each with its own TMPDIR and free port. Prebuilt serves (`GITHOST_PREBUILT=<run>/bin`) run copies of the engine, runner and web `dist`.
+
+| run | tree | build | cargo | tsc | unit | api | web | battery | serve | wall | load |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| par2 | 4f0d8ee on main 81a6700 | 0 | 15 | 1 | 23 | 173 | 73 | 134 | – | **174** | ~15–30 |
+| par4 | + front-keepalive (tests/serve), wire + engine crates touched | 40 | 27 (10 s compiling) | 1 | 21 | 175 | 90 | 174 | 10 | **215** | ~35 |
+| par5 | 0c77149 on main 9b5140c (after `pnpm install`) | 59 | 32 | 1 | 39 | 204 | 86 | 168 | – | **264** | 60 → 24 |
+
+Before: 438–644 s sequential with a warm build, more after a rebase that touches crates. After: 174–264 s, including a 40–59 s rebuild. The critical path is now build + api (~200 s): api's checks, of which the 60-repository budget check alone is 40 s, and the battery's 220 pushes (~120 s) come next.
+
+## Dead ends and findings
+
+- **par1 / par3 failures: unit's `apps/web/test/ui.test.mjs` runs `astro build` into apps/web/dist**, unconditionally, at the start of the unit suite. Serves starting at that moment found `dist/client` missing (wrangler: "Directory named assets:storage:githost-web not found", plus EMFILE watch errors) and exited within 3–4 s. Only some serves lost, depending on timing (par1: web only; par3: api, web, serve). Fix: prebuilt serves get their own copy of dist (2.2 MB, cpSync), and test:serve, the one serve that builds, waits for unit to finish. The tests weren't changed. A web unit test that builds into a scratch dir would remove the ordering; that's web's to decide.
+- **Starting 4 prebuilt serves at once ($TMPDIR/race.mjs, 3 runs × 4 serves) never failed**: ports and state per TMPDIR don't collide. The dist race was the only one found.
+- **tests/serve deletes target/release/githost-engine** and serve relinks it (10 s in par4). Running serves use copies in <run>/bin, so nothing loses its binary.
+- **`--cargo-jobs`**: not needed. cargo test (15–32 s) finishes before the build does, so it's off the critical path. The option is kept for loaded runs.
+- cargo test and build.mjs's native build don't block each other (separate profile dirs). They only wait on the package-cache lock for a moment ("Blocking waiting for file lock on package cache").
+- Serve startup isn't worth more work: about 2 s to ready on a warm build.
+
+Handover (gate-speed, 2026-12-10 07:05 PST): branch `code/gate-speed` @ 0c77149 on githost origin, green under its own gate (par5). Next: code-lead's go for a quick LANDING row after the exclusive holds.
