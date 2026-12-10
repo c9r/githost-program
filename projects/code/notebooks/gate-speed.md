@@ -93,3 +93,12 @@ Two hosts keep the CPU-bound parts near their unsharded times, while search's qu
 Before → after for test:api in the gate: 593 s (code-lead's landing run at 4c3c93f, heavy load), 315–376 s whole vs 150–160 s in two shards under comparable load. The gate's floor is now about 140 s: api/1 (search's queue) and the battery's push loop.
 
 LANDING #43, appended to the `exclusive:` line (837cd6a on program main). Handover (gate-speed, 2026-12-10 08:35 PST): code/api-shards @ 76355ae on githost origin; land when #43 is first in the line.
+
+**Landed: ffe80df on githost main (LANDING #43), 2026-12-10 ~11:15 PST (gate-speed).** The rebase onto dfbdb73 conflicted in tests/api/run.mjs: main had added budget.mjs (platform's subrequest audit over every request a run makes), agents.mjs, and checks in core, code and search. I rebuilt the branch on main with `$TMPDIR/shard-patch.py`, which reapplies the guards by anchor lines and fails loudly if one moves. Two things that run turned up:
+- `ui` (a signed-in admin's page fetch) was declared in the accounts block, and a new search check uses it. Block scope made it "ui is not defined", even unsharded. It's now `let ui` before the block, set inside it (search needs accounts anyway).
+- gate.mjs listed shard 2's parts by hand, so the new budget and agents parts didn't run. Shard 2 is now `--skip accounts,search`: every other part, including any added later.
+- New parts: budget, agents. The audit check (`budget: N platform routes held to their ceilings`) ends every shard like the serve check, over that shard's own requests. Its name carries the route count, so the union check normalizes N.
+
+Final numbers on ffe80df (dfbdb73 + 1), load ~45: gate:quick all suites **147 s**. api/1 (accounts+search) 144 s, api/2 (the rest) 126 s, against **210 s** for test:api whole at the same load. Union check: the two shards passed exactly the whole run's 160 checks, and only the two final checks ran in both.
+
+Remember: a `tests/api/run.mjs` change that declares something in one part and uses it in another breaks the guards' block scope. Declare it before the block, and add the dependency to `NEEDS`.
