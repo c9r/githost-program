@@ -802,3 +802,13 @@ Current: githost main@f2c1891 (#50 landed); /17@7e552a02 (#53, third: 71, 52, 53
 - **#56** (/18@c37c1ed4, on 8397e5a) is 4th (51, 54, 55, 56). Gate it when 3rd: rebase onto main, then bounded.sh gate.mjs.
 
 Current: githost main@39b8fc1 (#53 landed); /18@c37c1ed4 (#56, 4th in line); gate: none; next: rebase and gate #56 when within three; the ETag/304 task after plat-api's conditional() helper.
+
+## 2026-12-10 23:05Z, collab-model: #56 landed; my line is empty
+
+- **#56 author_association** landed on githost main as be44c7c (871826c..be44c7c) via land.sh (program 239d31c).
+  - Gates: gate.mjs all 9 suites on 36877aa; tsc, api and web on 26d8d87; tsc, cargo, api and web on 871826c after #55 touched crates/ and api.ts.
+  - GATE_NO_WAIT only as first in line.
+- **Landed today:** #21, #33, #16, #49, #53, #56. Nothing of mine is in the exclusive line now.
+- **Pending:** the ETag/304 task (collab-lead) waits for plat-api's conditional(ctx, version) announcement. Plan: 2026-12-10 19:55Z entry (a monotonic per-repo collab_version in Repo meta; a 304 lets GET pull skip the engine).
+
+Current: githost main@be44c7c (#56 landed); no open entries; gate: none; next: the ETag task when plat-api announces conditional().
