@@ -342,3 +342,17 @@ While the gate ran, plat-events2 landed three apps/web commits (a47900d) during 
 Next: `GET /user/orgs` (increment 3's memberships), then the write side from drafts/ (org PATCH, memberships, team CRUD and members, team repos, collaborators, permission, repo PATCH/DELETE, repo events), adapted to increment 3's final API.
 
 Current: main@48b2590 (read side of users and orgs); gate: green, idle; next: api-18 from 48b2590, /user/orgs and the write side.
+
+## plat-api, 2026-12-10: api-18, real ids and /user/orgs
+
+At platform-lead's request ("GitHub clients key on ids"), platform/api-18@2a6818e on 48b2590 makes ids real everywhere:
+- Index DO: a `repos.id` column (an ALTER, guarded like gone_seq), set from `ev.repo.id` on every non-stale event. repoPage and ownerRepoPage return `id`. plat-events2 is told; their org-facts change touches ownerRepoPage too, and whoever lands second rebases. They'll make `role` the effective role, which closes the team-reach gap.
+- Repository owners: from the account in hand, or one `registry.accounts()` for a page's owners (/user/repos). `GET /repos/:o/:r` looks up the owner's id in parallel with its two Repo DO calls.
+- Teams: `teams()` returns `tid`. The v3 id is orgId × 1,000,000 + tid (never reused within an org). Teams made before ids were counted keep the derived id.
+- `GET /user/orgs`: `memberships()` on the caller's Account DO (≤ 500), then the Registry for ids. It adds our `role` (admin/member).
+- Tests: ids agree across /repos, /users/:u/repos, /user/repos and /orgs/:org/repos, and for owners, members (/users/:u vs /orgs/:org/members), the org, and teams. Plus /user/orgs as member, owner, outsider and anonymous. test:api passed; vitest 77/77.
+- Docs updated: the "Ids" paragraph and /user/orgs.
+
+Order (platform-lead): web-review 99c8a31 → collab ea757b5 → push-perf 6223efd (full gate, lock) → platform. No pushes until push-perf announces.
+
+Current: platform/api-18@2a6818e (real ids, /user/orgs, on 48b2590); gate: full pre-check (skip-large, no lock) running; next: after push-perf lands, rebase, take the lock, full gate, land; then the write side.
