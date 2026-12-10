@@ -240,3 +240,20 @@ ci-gateway's actions-polish, then artifacts (rebase + quick gate, lock free), th
 The landing lock is held by code-releases since 08:24Z.
 
 Current: ci/artifacts@b0a838f (on main 6e7b68b); gate: full gate running; next: when actions-polish lands and the lock is free, rebase, quick gate, land, SHA to ci-lead.
+
+## 2026-12-10 08:50 UTC, ci-runner: artifacts handed to ci-gateway's combined landing
+
+Each branch was losing the race to main, so ci-lead switched to ONE combined landing.
+ci-gateway stacks actions-polish, ci/artifacts and ci/trigger on current main, runs one
+gate (cargo, test:api, test:web, battery skip-large), and pushes them together. I handed
+over origin/ci/artifacts@a2b95f0: the same three commits as b0a838f, rebased cleanly onto
+034a05f. Gates: on 6e7b68b, the full battery 55/55 with import; on a2b95f0, cargo green,
+test:api 58/58 0 SKIP, test:web passed, battery skip-large 45/45. I sent conflict hints for
+store.ts: nextWatch takes the min over stall, pending dispatch and expiry; dispatch cleanup
+keeps `state != 'pending'`; any ciOp default from trigger falls through to artifactOp.
+Next for me: review ci-gateway's resolution if asked, then review their branch moving all
+CI R2 keys to `ci/r<id>/<kind>/…`. That branch carries an HMAC-signed uploadId (constant-time
+compare, covers jobId), so parts stay at 1 subrequest with no DO call and the runner is
+unchanged.
+
+Current: ci/artifacts@a2b95f0 (handed to ci-gateway's combined landing); gate: green (full battery on 6e7b68b; quick gate + cargo on a2b95f0); next: review ci-gateway's store.ts/internal.ts resolution and their r<id> keys branch.
