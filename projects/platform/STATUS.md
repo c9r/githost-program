@@ -1,5 +1,7 @@
 # Platform status
 
+**18:47 update:** no platform landings since #42. Platform's queued entries are #58, #59, #64 (ETag/304), #66 (Last-Modified, poll interval) and #68 (ids off the Registry; cross-stream lines OK'd). They sit at the back of a 27-entry line. plat-events2 is retired; plat-accounts waits on #59; plat-api waits on its four.
+
 **18:20 update:**
 Landed:
 - #29 agents and profile 6d58b20;
