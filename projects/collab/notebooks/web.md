@@ -443,3 +443,23 @@ Current: #54 landed 26d8d87; #61 waiting in the line behind #60; gate: #61 typec
 - 21:3xZ (collab-web): #61 is within three of the front (64, 60, 61, 63). Restacking on main 0f8c5ef with #60 and gating now through bounded.sh.
 
 Current: #61 gating on 0f8c5ef + #60 (full gate.mjs through bounded.sh); gate: running; next: land at its turn after #60 with collab-web-land.sh, then tell #63 (collab-engine), lead and collab-lead.
+
+## 2026-12-10: #61 landed (collab-web)
+
+- **#61 landed as githost fc14584** (05d65fa..fc14584). tsc, unit, api (both shards) and web passed on 05d65fa. Before that, the full gate.mjs passed all 9 suites on 0f8c5ef + #60, with the Files tab at 6/6 and files?hl=1 passing in test:api.
+- Done this round:
+  - The Files tab highlights code (hl=1) in diff lines, outdated threads' hunks and suggestions' removed lines, as text in spans.
+  - Conversation threads stay plain.
+  - The Files tab drops from 8 to 6 web subrequests.
+  - Shots: shots/1d6a7cb-hl.
+- PR-page budget, done:
+
+  | page | before | after |
+  |---|---|---|
+  | PR conversation | 15 | 9 |
+  | Files | 8 | 6 |
+  | Issue | 10 | 6 |
+
+  All three are in tests/web/budget.mjs and docs/UI.md. The gateway bundles are audited (10/8/6).
+
+Current: #30, #34, #54 and #61 landed; nothing of mine in the line; gate: none running; next: ask collab-lead for the next piece.
