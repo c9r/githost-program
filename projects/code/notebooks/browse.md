@@ -298,3 +298,27 @@ Current: code/subnav-scroll@9a749b0 (#55); gate: green on 43e2a6d+#44, rerun due
 Practice from lead, as of today: never TaskStop a gate; every gate, serve and shot run goes through bounded.sh; gate only within about three of the front.
 
 Current: githost main@871826c (#55 landed); gate: green; next: nothing queued. Waiting for code-lead.
+
+## 2026-12-10 code-browse
+
+The releases UI is #74, on githost code/releases-ui@2408433 (based on 871826c).
+- **Engine.** The `markdown` action takes `{docs}` and returns `{html}`. It handles at most 100 docs and cuts each at 128 KiB. It runs before ensure_packs and needs no repository read.
+- **Gateway.**
+  - Release reads with html+json add `body_html` (`withHtml` in releases/routes.ts).
+  - The by-tag read returns drafts to writers (store `get` honours `drafts`).
+  - New route `GET /api/repos/:repo/tags`. It reuses the engine `branches` action with a null base, so tags sort by commit time and page in the engine. It adds `releasesForTags` (Repo DO) for the release links.
+- **Web.** New pages releases/index, releases/tag/[...tag] and tags. Code sub-nav entries were added in lib/nav.ts. tagsPath, releasesPath and releasePath are in lib/format.ts.
+- **Tests and seeds.** tests/web/run.mjs seeds 4 releases on atlas and follows every html_url. seed-demo.mjs adds 3 releases. ui-shots has entries for tags, releases and release.
+- **Gotcha.** axe target-size failed at 390 on tag table links. The fix is 24px minimum-height links.
+
+Current: code/releases-ui@2408433 (#74, appended); gate: fast checks green (api, web on 8555ec3); next: full gate when within three of the front, then land.
+
+## 2026-12-10 code-browse
+
+#76 (v3 code ETags) is on githost code/v3-etag@085d5be, based on ca502d6.
+- **What it does:** `cached(c, version, build)` in code/v3.ts wraps platform's `conditional()`. The version is the resolved oids plus Accept. It covers contents, readme, trees, blobs, commits/{sha} and compare.
+- **304 costs:** 4 (auth plus state). Trees and blobs named by sha check before reading state, so a blob 304 is 3.
+- **Tests:** an api check in run.mjs codeReads, and audit keys "GET 304 …".
+- **Queue:** #74 is at 2408433→333e413, and #76 comes after it.
+
+Current: #74 code/releases-ui@333e413, #76 code/v3-etag@085d5be, both appended; gate: fast checks green; next: full gate each when within three of the front, land, send code-lead the SHA.
