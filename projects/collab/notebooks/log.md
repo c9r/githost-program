@@ -18,3 +18,6 @@ ci-lead agreed: required checks by context name, evaluated on head sha via pure 
 - Merged review: "<agent> [agent]'s change…" reads badly; "0 commits" link contradicts its section.
 - Closed/rejected/merged: never show mergeability ("clean" beside "rejected", "done").
 - web-lead: expose `waiting_on` {kind: author|reviewers|merger|nobody, logins} on PRs and legacy reviews, denormalised for the index (ui-review/89978748b4d1/CRITIQUE.md item 2). Passed to collab-model.
+
+## 2026-12-09 collab-lead: PRs from forks (code-releases, project/code releases-forks.md @51255c4)
+Forks borrow parent packs; base never borrows fork's. On PR open/head move collab calls BASE engine `POST /repos/<base>/adopt {packs, from, head, key}` → pack of objects head-reachable not in base, stored under base; base DO addPack + refs/pull/<n>/head. Cost 3 subrequests. Accepted. Our part: fork Repo DO `outgoing_pulls(head_ref, base_repo, number)`; fork push → push event → collab queue consumer adopts and updates base PR (synchronize, re-review).
