@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 53, 51, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 70, 72
+exclusive: 53, 51, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 70, 72, 73
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -99,3 +99,4 @@ exclusive: 53, 51, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 6
 | 70 | web-shell stray-log (web-shell/stray-log, one commit): remove the gate wrangler log #46 committed (apps/gate.sFkChg/…); gate.mjs resolves TMPDIR so a relative one can't create run dirs in the checkout; .gitignore gate.*/ and githost-gate-*/ | quick | green on ce45c08 (gate:quick all suites, 495 s) |
 | 71 | web-shell underline (web-shell/underline@5d057f2): one flat current-item bar (::after border) for underline-nav, header sections and the bell; forced colours kept; /-/ui sample (owner's priority, via lead) | quick | landed b00dbf4 |
 | 72 | web-review state crops: ui-shots makes 2x crops of rest, hover, focus and active (light, dark) for header sections, bell, UnderlineNav, SubNav, settings nav, buttons, a menu item and a table row, with a sheet per target; --states alone (scripts/ui-shots.mjs only; githost proposal/web-review/7@162842e) | quick | fast checks pass on 162842e (tsc, unit; --states shoot ran clean 3x, 112 crops); full gate when within three of the front (unit, web); steps aside and re-appends if not green at the front |
+| 73 | ci-runner cache (githost ci/cache@e88e4a00, on main dfbdb73f; after #65, one docs/CI.md conflict to resolve at rebase): item 4, actions/cache. Entries in R2 at ci/r<id>/cache/<id>. A run writes only its own ref (a PR, fork or not, writes refs/pull/<n>/head). It reads its own ref, then the PR's base branch, then the default branch, read live in the Repo DO. Lookup is actions/cache's (exact key, then restore-key prefixes, newest first). The per-repo cap (usage-policy, default 10 GiB) is checked at reservation, with LRU eviction; the upload id bounds its parts. API: actions/caches (list and delete), cache/usage, usage-policy. Runner builtins actions/cache, cache/restore and cache/save, with a post-job save. CEILINGS: door routes 1–3, API routes 4–5 | quick + cargo | not yet full-gated: tsc, unit, api and cargo runner green on dfbdb73f; api includes the real-runner cache e2e (11:4x, 2026-12-10) |
