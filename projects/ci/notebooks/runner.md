@@ -216,3 +216,14 @@ needed. Keys are built in two places only: ci/names.ts (liveKey, logKey) and ci/
 need the r<id>, which the Repo DO can store in ci_meta when it learns it.
 
 Current: ci/artifacts@2e3c02f (on main 541c098; typecheck clean; last full gate green on dfa1d04); gate: pending, after ci-gateway's actions-tab lands; next: rebase onto it, full gate on a random PORT, land, SHA to ci-lead.
+
+## 2026-12-10 07:52 UTC, ci-runner: rebased on actions-tab; gate on d107194
+
+ci-gateway's actions-tab landed at bac9b79. I rebased ci/artifacts onto it: now d107194. The
+conflicts were api.ts (commit-states route next to the artifact routes), shape.ts (job
+key/needs next to summary_url) and docs/API.md (the job field list); I kept both sides in
+each. Gate on d107194, random ports: gateway tsc + vitest 42/42; test:api 43/43, 0 SKIP;
+test:web all passed; battery running. Main has since moved to 8a19dab (engine search only).
+Under the refined rule, a clean rebase then needs a quick gate plus cargo test.
+
+Current: ci/artifacts@d107194 (on bac9b79); gate: vitest, test:api, test:web green, battery running; next: rebase onto 8a19dab, cargo test + quick gate, land, SHA to ci-lead.
