@@ -35,4 +35,57 @@ Findings:
   `printWranglerBanner`) and `CLOUDFLARE_CF_FETCH_ENABLED=false` (miniflare `setupCf`).
 - Astro has no output cache: it rebuilds in 3–4 s warm, 12 s cold.
 
+## 2026-12-09 serve-speed: the change (githost proposal/serve-speed/1, 2b13030)
+
+What changed (scripts/build.mjs, scripts/serve.mjs, package.json postinstall, deploy-dry-run awaits build):
+- **Parallel builds**: native (engine+runner, one invocation, unchanged flags plus `--offline`),
+  wasm (`--target-dir target/wasm`, so it doesn't wait on the native build's lock) and Astro run
+  at once. Wire.wasm is copied only when its bytes differ.
+- **Astro skip**: sha256 over apps/web (minus dist, node_modules, .astro, .wrangler, test),
+  apps/gateway/src (web imports a type from it), pnpm-lock.yaml, package.json,
+  pnpm-workspace.yaml, node version, PUBLIC_*/ASTRO_* env; stamp at apps/web/dist/.githost-build,
+  removed before a rebuild and written after success.
+- **Build lock** per checkout (target/.githost-build.lock, pid inside, a dead owner's lock is
+  taken over): two serves starting together would otherwise run Astro into one dist.
+- **Start as soon as possible**: serve picks the engine/runner loopback ports up front (both held
+  open until both are picked), so engine+runner start when the native build ends and wrangler
+  starts when wasm+web are built, side by side. "ready" is still printed only after engine and
+  runner said "listening" and /healthz (run id) and /signin answer.
+- **No network after install**: `WRANGLER_HIDE_BANNER=true` (no npm update check),
+  `CLOUDFLARE_CF_FETCH_ENABLED=false` (no Request.cf fetch). Checked: the sandbox logged 2
+  denied workers.cloudflare.com requests per old run, none per new run.
+- **`--inspector-port 0`**: one warm run failed with "Address already in use (socket
+  direct:1:default)": wrangler's devtools inspector defaults to 9229, checked free then bound
+  later, so every wrangler on the machine races for it. Port 0 lets workerd pick. Pre-existing
+  flake, not caused by the port pre-pick.
+- **Prebuild at install**: postinstall is `cargo fetch --locked && node scripts/build.mjs
+  --prebuild`. Network is allowed during install and the build needs none. `--prebuild` never
+  fails the install (serve builds again and reports); `GITHOST_SKIP_PREBUILD=1` skips it.
+  Checked: pnpm runs the root postinstall after apps/web's node_modules are linked, and cargo
+  run from pnpm's environment fingerprints the same as from serve (serve's cargo is a 0.4 s no-op).
+
+Measurements (same loaded 10-core machine, ±20%; s to "ready"):
+
+| case | before (b15cba6) | after (2b13030) |
+|---|---|---|
+| cold: fresh clone, install, serve | 122.5 (install 19) | **7.1** (install 121: build moved there) |
+| cold, prebuild skipped | 122.5 | 126.0 |
+| warm, 4 alternating runs | 12.5, 8.0, 7.2, 11.7 | **2.4, 2.5, 2.0, 4.8** |
+
+Breakdown after, cold with prebuild: cargo native no-op 0.6, wasm no-op 0.4, Astro skipped 0.0,
+engine+runner up at 1.2, wrangler (first workerd launch in the checkout) to ready 6.6.
+Breakdown after, cold without prebuild: Astro 16.2 and wasm 20.5 in parallel, gateway starting
+at 20.6; native 125.1 (slower than the baseline's 89 from load and from sharing cores with the
+wasm/Astro builds); ready 0.9 s after native. Prebuild during install: Astro 16.3, wasm 18.3,
+native 107.5, all 107.5.
+
+Conclusion: cold time is the native cargo build (90–125 s), which only prebuild at install
+removes from time-to-ready; parallelism hides wasm, Astro and wrangler behind it.
+
+Dead end / not done: profile changes (`lto = "thin"`, opt-level) would shorten the native build
+but cost engine speed in the battery's large-repository timing, and Cargo.toml isn't this
+stream's; left as is.
+
 Current: none pushed yet; gate: not run; next: parallel build + input-hash skip + postinstall prebuild in scripts/build.mjs and serve.mjs.
+
+Current: githost proposal/serve-speed/1@45a1f75 (local, not pushed; parallel cached build, prebuild, offline wrangler); gate: running on 2b13030 (differs only in a log line); next: gate green -> rebase on main, push to main, report to code-lead.
