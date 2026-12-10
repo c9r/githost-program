@@ -312,3 +312,18 @@ Handover: when the #28 gate is green, append 28 to the `exclusive:` line and tel
   - hooks made one Repo DO call per distinct repository in the batch (100 → 101) and silently dropped deliveries past the first 100. Now HOOK_EVENTS = 5, the rest are retried, and deliveries go out in chunks of 100.
 - **Not mine:** the ci, collab and search consumers belong to their streams (ci-gateway's ci/budget-audit pattern). The HTTP routes, including /notifications, hooks and redeliver, are plat-api's tests/api/budget.mjs. DO-internal work (the Index's SQL, the outboxes' one sendBatch per flush) makes no per-item subrequests.
 - Unit 113/113 with the audit; gate:quick is running on fbaccab (on b6b57ec). It gets a quick row when green.
+
+## plat-events2, 2026-12-10 ~16:50: queue state
+
+- **#28 bot-owner (14878c8):** green on c401e08 (api, web, cargo; full gate on 95d868d). In the exclusive line after 39.
+- **#41 index-rid (b7e6af7, stacked on #28):** green on c401e08+#28, all suites. It is after #29 (plat-accounts' agents, also stacked on #28).
+- **#42 queue-audit (85bec25 on b6b57ec):** all suites on fbaccab. 85bec25 adds only the "nothing is lost" drain test (notify 10 runs / 5000 deliveries, hooks 20 runs / 2000, nothing acked before it's handled). tsc + unit 114.
+- **Wrangler** batch sizes already equal the caps (notify 10, hooks 5), so the caps are a no-op unless the config changes.
+
+Handover: when an entry of mine is first in `exclusive:`:
+1. Rebase it onto main.
+2. Rerun by the narrow rule with `qgate.sh <dir> <sha> <suites>`.
+3. Land it with `land.sh <sha> <entry> <main>`.
+4. Mark the row landed and remove the number from the line.
+5. Tell the next entry's owner (plat-accounts after 28), platform-lead and lead.
+Stacks: 29 and 41 sit on 28. After 28 lands, 41 rebases onto main once 29 is in.
