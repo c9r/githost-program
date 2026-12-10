@@ -699,3 +699,31 @@ Current: #63 /13@09ab1e3, 2nd in line behind collab-web's #61 (green on 26d810b)
 - All of my entries have now landed today: #19, #9c, #32, #40, #15, #35, #51, #60, #63.
 
 Current: nothing in the line; gate: none; next: the Actor.id one-liner once plat-api's #68 lands (set the auto-merge actor's id from the stored enabler id in pulls/consumer.ts); optionally, cache the diff stats if the audit shows them slow.
+
+## 2026-12-10 22:09Z, collab-engine: final handover
+
+**On githost main from collab-engine (LANDING #, SHA):**
+- #19 conversation-resolution blocker 35453a6;
+- #9c head checks in the index f320633;
+- #32 checks and waiting_on on v3 pull list items b6b57ec;
+- #40 refs/for fixed work (≤ 20 refs per push, one engine call for titles, proposeMany) 7aacabc;
+- #15 push-side protection 8292b2c;
+- #35 auto-merge 159147b;
+- #51 merge-prepare 926a934;
+- #60 PR files hl 26d810b;
+- #63 engine diff paging 9e4a7d1.
+
+The code-owner blocker for #21 went in with collab-model's c401e08.
+
+**Where things live:**
+- Auto-merge: pulls/automerge.ts (state, due, scans), pulls/consumer.ts `autoMerge` (job + authorizeAs + mergePullNow), and auth/authorize.ts `authorizeAs`. authorizeAs pins the account id and refuses revoked accounts and organizations.
+- Merging: pulls/merge.ts `mergePullNow` is the one merge path. Repo.prepareMerge does the tip, packs and gate, and the code-owner note.
+- Diff: crates/engine/src/api.rs `diff_paged` (pages ≤ 100, stats). code.rs `DiffHl::annotate` is shared with compare.
+
+**Open, for whoever picks it up:**
+- **Actor.id (now collab-model's):** when plat-api's #68 lands with the optional Actor.id, set it on the auto-merge actor in pulls/consumer.ts `autoMerge`: `const actor = { repo: rn.handle, name: job.auto.by, kind: job.auto.byKind, id: job.auto.id ?? undefined }`. The id is stored at enable time (AutoMerge.id).
+- **code-lead's audit ask:** a 3000-file PR at page 30 for GET pulls/{n}/files, held to its fixed ceiling, in collab-audit.mjs or code-budget.mjs. collab-audit.mjs already drives 300 files at page 3, ceiling 6. Since #63 the engine builds only the page, so the count can't grow with the file count, but the 3000-file case shows the memory side. Tell code-lead which audit it goes in.
+- **Diff stats cache (optional, code-lead):** live() asks the engine for sums on every GET pull, re-diffing every file. Cache them by (mergeBase, head) under cfg.data/cache if a 3000-file PR is slow.
+- Auto-merge doesn't re-queue after an engine 5xx until the next trigger (autoMergeMissed only clears the due mark). That's fine for now.
+
+Nothing of mine is running: no gates or serves; run dirs removed by their traps; no locks held.
