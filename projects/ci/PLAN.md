@@ -35,7 +35,7 @@ Every gateway handler below makes a small fixed number of subrequests (≤ 4).
 
 Gateway → runner (`RUNNER_URL` locally; `RUNNER` DO container in production):
 - `POST /dispatch` `{dispatchId, repo, event: "push"|"pull_request"|"workflow_dispatch",
-  sha, ref, before?, actor, pr?: {number, baseRef, baseSha, headRef}, inputs?,
+  sha, ref, before?, actor, pr?: {number, action?, baseRef, baseSha, headRef} (action: opened|synchronize|reopened|closed|…; absent ⇒ synchronize), inputs?,
   workflow?: path (dispatch/rerun: only this file), rerun?: {runId, jobs?: [jobKey]}}` → 202.
 - `POST /cancel` `{runId}` → 200 (best effort; the runner also learns from callback replies).
 - `GET /health` → 200.
@@ -75,3 +75,6 @@ Prefix: platform's GitHub-shaped API prefix (asked platform-lead); until then `/
 2. Integrated: workflow_dispatch end to end, then push/PR triggering on platform's events.
 3. Checks shape agreed with collab-lead; protection consumes it.
 4. Actions tab on web-lead's components.
+
+## Contract amendments
+- 2026-12-09: `pr.action` added to /dispatch (for `on.pull_request.types`). An invalid workflow registers a run with one job `(workflow)` that fails with the parse error. A re-run registers all job keys but reports only the re-run ones; the others keep their previous results.
