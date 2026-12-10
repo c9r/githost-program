@@ -201,3 +201,21 @@ Shot fixes from code-lead and lead, folded into code/overview at 083a236:
 - **Not done:** web-shell's "pathnav" on blame's nav comes in with #4; I take theirs on rebase.
 
 Current: code/overview@083a236 (Code tab + shot fixes + diff hl); gate: api/web green, cargo engine green; next: rebase over #4 (components) and #8 (URL move), move pages under [owner]/[repo], full quick gate, ask code-lead for a go (#22).
+
+## 2026-12-10 code-browse (later)
+
+- Blame "double header" (code-lead): a ui-shots capture glitch, not the page.
+  - DOM probe: one header, one footer, one h1.
+  - The first fullPage capture of a run paints the page top over the footer; a second capture is clean.
+  - Reshot (c824c53). I suggested ui-shots take a throwaway first capture.
+- Rebased code/overview over #4 and #8: squashed into one commit, backup in local code/overview-pre8.
+  - index.astro: kept mine (the Files front page), switched to repoParam, CloneUrl in About, and the empty-repo push hint gated by viewerCan.
+  - nav.ts: CODE_VIEWS keeps main's `enabled`, drops Overview (Files = repoPath) and turns Branches on.
+  - ui.astro: kept Clone URL, Markdown and Diff.
+  - tests/web and ui-shots: /acceptance/atlas paths, the front page expectations plus main's clone/owner ones, and the branches row.
+- Gate on 9710d18 (c4b45bc): cargo 89, api 125, web 83, battery skip-large 46/46, web unit 14.
+- Main moved to f20d7cd (web layouts, styles, tests/web): rebased cleanly, then api 125 and web 83 again on 1385799.
+- LANDING #22: "green on f20d7cd".
+- HOLD from lead: nothing goes to main until #5 (org-facts) lands. code-lead relays platform-lead's SHA.
+
+Current: code/overview@1385799 (Code tab + browse polish + diff hl, on f20d7cd); gate: green on f20d7cd; next: on code-lead's relay that #5 landed, rebase, rerun what the rule asks, ask code-lead for a go, then land #22.
