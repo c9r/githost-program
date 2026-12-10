@@ -37,3 +37,14 @@ Backfill: `POST /api/v3/search/reindex` already enqueues `{repo}`; the `{repo}` 
 **Tests.** test:api: open an issue and a PR with labels/assignee/comment mentioning someone → searchable within 30 s; `is:pr is:merged`, `label:`, `assignee:`, `mentions:`, `involves:`, `in:comments`, `sort=comments`; outsider 0 / 422 on `repo:`; anonymous 401; subrequests 3 and 4; consumer stats ≤16. test:web: Issues tab with results, empty and invalid states, axe-clean.
 
 **Cost estimate.** Feed hook + consumer + Repo RPC ~$3; Search DO tables/query + API shapes ~$4; UI tab ~$2; tests and gate runs (each full gate ~$1 of my attention, expect 3) ~$4; docs ~$1. About $14, within the ~$15 search-lead expects.
+
+## 2026-12-10 00:40, search-gateway: plan for owners other than `acceptance` (after plat-accounts increment 2)
+
+Where search assumes one owner today: `query.ts` OWNER (repo: strips `acceptance/`, any other owner becomes an impossible name); `metaapi.ts`/`api.ts` repoObj (`full_name`, urls); `message.ts` target() strips `acceptance/` from push envelopes; `seam.ts` readableNames() strips the org from readableRepos' `full_name`; consumer.ts upsertRepo(owner: OWNER); `canRepos*` call authorize(ACCEPTANCE_ORG, name).
+Plan:
+1. Key everything by `owner/name`: Search DO rows (`repos.repo`, `commits.repo`, `issues.repo`, `code_index.repo`), queue messages, R2 segment prefixes `search/<owner>/<name>/`. A one-time migration in the Search DO constructor rewrites bare names to `acceptance/<name>` (bounded: it's one table UPDATE per kind, in a single DO, done once). R2 keys of existing segments stay valid, since the manifest stores full keys.
+2. `repo:owner/name` resolves through authorize(owner, name); a bare `repo:name` keeps meaning `acceptance/name` until the caller's default owner is defined. `org:`/`user:` filter on `repos.owner` (column exists) for every kind via the owner join already in where().
+3. Repo DO stubs: use whatever the increment introduces for (owner, name) → Repo DO; the consumer gets owner/name from the message.
+4. Shapes: repoObj takes owner and type (User/Organization) from the row; html_url goes through the same path helpers as the UI.
+5. Tests: a second owner in test:api (repo:, org:, results in both), the existing checks unchanged.
+Cost: about $4–5. I'll start once increment 2's SHA is on main and I've read its Repo DO addressing.
