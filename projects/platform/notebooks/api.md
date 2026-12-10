@@ -166,3 +166,38 @@ zsh gotcha: `$T:refs/...` expands `:r` as a modifier, so write `"${T}:refs/locks
 Lock taken at 676825a; full gate running.
 
 Current: platform/api-9@676825a (router + code tables + key, on 5c54cae); gate: full, running under the landing lock; next: land ff, release the lock, message platform-lead, collab-model, code-lead, web-lead and the others.
+
+## plat-api, 2026-12-10: landed 676825a on main
+
+Full gate on 676825a, under the landing lock:
+
+| Part | Result | Time | Notes |
+|---|---|---|---|
+| test:api | ✓ | 275 s | 76 checks |
+| test:web | ✓ | 17 s | |
+| unit | ✓ | 25 s | |
+| battery | 55/55 | 215 s | see below |
+
+Battery measurements:
+- large push: 18.4 s (15.3 MB/s);
+- clone: 4.3 s (65.2 MB/s);
+- 220 pushes: 464 ms each;
+- import 283 MB: 8.2 s (34.4 MB/s).
+
+Pushed fast-forward from 5c54cae, then released the lock. Slip: I pushed before putting the measurements into the commit message, so they are recorded here instead.
+
+SHAs sent to:
+- platform-lead;
+- collab-model (Route/V3Ctx/key);
+- code-lead (codeRoutes);
+- web-lead (field names);
+- plat-events2, plat-accounts, ci-lead, ci-gateway, search-lead and search-gateway.
+
+api-5 builds on plat-accounts' platform/accounts9@19a6451. The signatures are the same as in accounts7:
+- setMembership
+- setTeamGrant(env, repo, slug, role)
+- deleteRepo(env, repo, ownerType)
+- memberships()
+- teamRepos(slug, after, limit)
+
+Current: main@676825a (router, code tables, key); gate: green, idle; next: api-5 (orgs/teams/collaborators/permission/repo events) on 676825a + accounts9, adapting drafts/v3-accounts.ts and v3-repos.ts; tests and docs.
