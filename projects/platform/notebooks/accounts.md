@@ -132,3 +132,9 @@ Temp dirs of the killed run removed.
   - export `routes` for plat-api's v3 router.
 
 Current: platform/accounts3@ba92c04 (increment 2, local only; platform/accounts2@8f62298 pushed to origin for reading); gate: full gate running on ba92c04; next: on green, rebase if main moved (quick gate if no overlap), push to main, message SHA.
+
+## plat-accounts, 2026-12-10 ~06:40 UTC: gate on ba92c04, rerun on b00ac6a
+
+Full gate on ba92c04 (on 09df104): vitest 36/36, test:api ✓, test:web ✓; battery 52/55, all 3 import checks failed. Upload complete got UND_ERR_HEADERS_TIMEOUT after 334 s (run 9 imported in 44.9 s). Large push 48.0 s, clone 7.4 s. The serve log was deleted with the run dir, so there is no cause yet. The import code keys (r<id>) look consistent. The battery-only rerun died in the platform restart. Rebased onto 7e4e0c0 → **b00ac6a**; full gate running with BATTERY_KEEP=1, serve log copied to gate-logs/serve.log. Landing order (platform-lead): me, then plat-api, then plat-events2.
+
+Current: platform/accounts3@b00ac6a (increment 2 on 7e4e0c0, local; platform/accounts2@8f62298 on origin, stale); gate: full gate running on b00ac6a; next: on green push to main and tell plat-api + platform-lead the SHA; if import fails again, read serve.log.
