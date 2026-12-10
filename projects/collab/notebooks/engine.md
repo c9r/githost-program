@@ -480,3 +480,69 @@ Current: #19 /6@c27a45d (on 9710d18, rerun running); #9c /5@8a6d2d1 (on d43e022)
   - From now on I don't push by hand.
 
 Current: #15 /4@78168c0 (on 87c9412; needs a rebase and the full gate at its lock turn); #21 handed over; nothing else in flight; gate: none running; next: keep /4 rebased; at #15's turn, take-lock.sh, full gate with the large battery, land.sh with my holder name, release.
+
+## 2026-12-10 14:55Z, collab-engine: auto-merge design sketch (for collab-lead, before code)
+
+Goal: an agent says "merge when green" once, and nobody polls. GitHub-shaped, REST instead of GraphQL.
+
+**API**
+- `PUT /api/v3/repos/{o}/{r}/pulls/{n}/auto-merge`, body `{merge_method?: merge|squash|rebase, commit_title?, commit_message?}`.
+  - Needs `pulls:merge` on the base. 422 on a draft or a closed or merged pull.
+  - Re-enabling replaces the previous enabler and method.
+  - Returns the pull's `auto_merge`.
+  - If the gate already shows no blockers for the caller, it merges at once through the existing merge path. GitHub refuses to enable on a clean pull; agents would only have to call merge next, so ours merges. The response then has `merged: true`.
+- `DELETE …/auto-merge`: disables it. Allowed to the enabler, the author, or anyone with `pulls:merge`. 204.
+- The v3 pull and `/api/repos/:r/pulls/:n` gain `auto_merge: {enabled_by: user, merge_method, commit_title, commit_message} | null`, which is GitHub's field.
+
+**State (Repo DO)**
+- New column `reviews.auto_merge` (JSON): `{by, byKind, method, title, message, at, head}`.
+- Events: `pull_request` with actions `auto_merge_enabled` / `auto_merge_disabled` (GitHub's webhook actions; disabled carries `reason`). Timeline entries `auto_merge_enabled` / `auto_merge_disabled`.
+
+**When it merges.** One function, `autoMergeDue(sql, n)`, in the DO:
+- It runs the existing `gate(sql, n, who = enabler)`.
+- If there are no blockers, or the only gap is unknown mergeability, it emits an internal event `collab.auto_merge {number, head, at}` into the outbox, in the same transaction. Nothing async happens in the DO.
+- Callers, each bounded:
+  - review submitted or dismissed (that pull);
+  - new revision (that pull);
+  - `headChecksChanged` (its ≤20 pulls);
+  - thread resolved (that pull);
+  - protection rule changed (open pulls with auto_merge on, ≤20);
+  - base branch moved (pulls targeting it with auto_merge on, ≤20), since strict "behind" can clear.
+- The pull's row keeps an `auto_merge_due` token so the same (head, tip) isn't queued twice.
+
+**The merge itself.** `collab.auto_merge` is routed to COLLAB_QUEUE (collabWants) and handled by pulls/consumer.ts, one envelope per invocation. Fixed subrequests:
+1. Repo DO `state` + pull: 1.
+2. Account DO for the enabler's subject, to re-authorize `pulls:merge` on the base with today's grants: 1.
+3. Engine mergeability, only when strict and unchecked: ≤1.
+4. Engine merge: 1.
+5. Repo DO addPack: ≤1.
+6. Repo DO `merge`: 1. It re-runs the gate inside its transaction for the enabler and checks head and tip, as the merge route does today.
+
+That's at most 6. The merge is attributed to the enabler: the actor, the committer name, `merged_by`, and the log entry. The merge route's body becomes one shared function, so the route and the consumer can't drift apart.
+- Stale head or tip, or new blockers: drop silently. A later trigger re-queues it.
+- Conflict: auto-merge stays on (GitHub keeps it; it can't merge until a new push). The conflict blocker means no trigger fires.
+- Queue retry is idempotent: the merged state or a head mismatch ends it.
+
+**Disabled when** (each a `auto_merge_disabled` event with a reason, attributed):
+- explicit DELETE;
+- the pull is closed;
+- the pull is merged by anyone else;
+- a new push to the head by someone without write on the base, checked from the DO's own access tables: `reason: "push by a user without write access"`, as GitHub does;
+- the enabler loses `pulls:merge`, found at merge time: `reason: "enabler can no longer merge"`;
+- the pull is turned back to draft.
+
+**Tests**
+- test:api e2e:
+  - enable while a required check fails: `auto_merge` is shown, an event is emitted, and nothing merges;
+  - POST a success status: poll until merged, `merged_by` = enabler, timeline has `auto_merge_enabled` then merged;
+  - enable on an already-clean pull merges at once;
+  - DELETE disables;
+  - a push by a writer keeps it on;
+  - closing disables it;
+  - a reader can't enable it (403).
+- Unit tests for autoMergeDue's triggers.
+- Subrequest budget: every route stays fixed. The consumer's count is asserted in a unit test with a counting env.
+
+**Open question for collab-lead:** merge immediately when enabling on a clean pull (my recommendation, for agents), or GitHub's 422 "already clean"?
+
+Current: designing auto-merge (no code yet); #15 /4@dff0102 green pre-check on f320633, waits for its lock turn; gate: none running; next: collab-lead's ok on this sketch, then build on a branch off main.
