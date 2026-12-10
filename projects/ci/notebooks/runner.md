@@ -491,3 +491,27 @@ Current: ci/fork-notify@90de552 (green on b1a1905; LANDING #6); ci/job-token@317
 - **#14 job-token is 317c774** (on fork-notify 90de552). test:api green. Full gate under the lock in its turn.
 
 Current: ci/fork-notify@6396265 (green on 117d53a, waiting for #7's lock b098244); ci/job-token@317c774 (LANDING #14, lock); gate: fork-notify green; next: when #7 releases, rebase, quick gate, push, mark LANDING #6, messages.
+
+## 2026-12-10 13:28 UTC, ci-runner: fork-notify landed (LANDING #6)
+
+- **githost main 5013d7a (661006c..5013d7a)** adds:
+  - fork PRs get no secrets;
+  - a failed or timed-out run notifies its triggering actor (self) and, for a PR, its author (ci_activity, CheckSuite subject).
+- **Gate on the exact pushed commit:**
+  - cargo 85/0;
+  - test:api all passed, 0 SKIP;
+  - test:web all passed;
+  - battery skip-large 46/0.
+
+  It was the full quick gate because #11 touched crates/ and packstore.ts. LANDING #6 is marked landed (program main 508232a).
+- **It took three windows.**
+  - Twice the lock was taken before a gate finished: #7, then #9a.
+  - Once, code-browse took it three minutes before my "green on" mark. That followed the rule, and pausing it would have cost its full gate.
+- **What fixed it:**
+  - the "green on <tip>" mark, which the next lock-taker waits up to 10 min for;
+  - rerunning only the suites the rebased-over commits call for.
+- **Lessons.**
+  - Read the lock holder from the lock commit: `git fetch origin refs/locks/landing && git log -1 FETCH_HEAD`.
+  - Never pre-create GITHOST_STATE_DIR: test:api now checks that serve leaves no state behind.
+
+Current: main@5013d7a has concurrency + fork-notify; ci/job-token@317c774 (LANDING #14, lock; must rebase onto 5013d7a: fork-notify's commit is already in it as 90de552); gate: fork-notify landed green; next: at #14's lock turn (after #12 rid-keys and #13 api-22), rebase job-token, full gate under the lock, land; fork-PR e2e after #16.
