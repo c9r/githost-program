@@ -162,3 +162,7 @@ Current: githost main@8397e5a; next: #49 gate now (2nd), then 53, 54, 56; engine
 ## collab-lead check 19:55Z
 #49 audit landed b3f9981 (told lead; GET pull 15 on main until #53). Line: 53, 51, 54, ... Lead moved #51 up. New line rules relayed (only lead moves; step aside if not green at front). Chased collab-engine (notebook 40 min), told collab-web to gate #54.
 Current: githost main@8d8e776; next: #53, #51, #54, then 56, 60, 61, 63.
+
+## collab-lead check 20:25Z
+Landed: #53 39b8fc1, #51 36877aa, #54 26d8d87 (all told lead with before/after). Every collab route/job ≤10. #56 second; told collab-model to gate.
+Current: githost main@26d8d87; next: #56, then #60, #61, #63.
