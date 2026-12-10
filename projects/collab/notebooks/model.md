@@ -108,3 +108,19 @@ tree before the ff push.
   field) refused; `/timeline` = `/events` (no comments interleaved).
 - Remount on `/api/v3` when platform's router lands; emit through `events/emit.ts`.
 - UI rows for the new event types (web currently asks the feed for the six it renders).
+
+## 2026-12-10, collab-model: landing notes (environment)
+
+- **Port collisions between agents.** A battery on fixed port 8821 failed 15/16: our serve
+  exited before "ready" (port taken) and the battery's admin calls hit *another agent's*
+  server, which answered 401. A 401 on `/acceptance/agents` at the start of a run means
+  collision, not a bug. Rule now: a random port in 20000–60000 per run (`P=$((20000 +
+  RANDOM % 40000))`), and a distinct `ACCEPTANCE_TOKEN` per run so a collision fails loudly.
+- **Shared $TMPDIR.** Runs go in my own `mktemp -d "$TMPDIR/collab-model-XXXX"` (path
+  recorded in `../collab-model-tmpdir`, next to the clones) with `TMPDIR` pointed at it; I
+  delete only that, never by glob.
+- Main moved twice during landing (collab-engine merge methods 4f3bf18, CI 2177052…). Both
+  rebases conflicted only on additive imports/test hooks in repo.ts and tests/api/run.mjs;
+  kept both sides.
+- Added for ci-gateway: `pull_request` events carry `pull_request {number, state, merged,
+  merge_commit_sha, draft, head{ref,sha}, base{ref,sha}}` (flattened into the feed event).

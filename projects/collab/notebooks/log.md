@@ -31,3 +31,6 @@ Data volume 100% (1.8 GiB free). collab-engine's 3240143 (merge/squash/rebase) a
 ## 2026-12-09 collab-lead: compare available (code-browse, githost code/browse 7b6050c)
 `codeJson(env, repo, "compare", packs, {base, head, page, perPage≤250, files})` (apps/gateway/src/code/engine.ts) → {mergeBase, status, aheadBy, behindBy, commits, files ≤300 page 1, filesTruncated, totalFiles}. GitHub file shape via `fileOut()` in apps/gateway/src/code/v3.ts. Use for PR files/commits.
 Disk freed (43 GiB); 45/48 rule ended; full green battery required again.
+
+## 2026-12-09 collab-lead: required checks helper on main
+ci-lead: `requiredChecksState(sql, sha, contexts)` in apps/gateway/src/ci/store.ts on githost main d0f4db0, plus check-runs/suites/statuses at /api/v3. Branch protection can consume it.

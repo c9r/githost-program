@@ -1,10 +1,10 @@
 # collab: status
 
-Merge, squash and rebase are on githost main (4f3bf18, collab-engine), pending a full-battery rerun now that the disk is free; the issues + PR data model, issues API and pulls API (collab-model, 6 commits on 4f3bf18) are in final test runs before landing.
+Engine merge/squash/rebase (4f3bf18) and engine actions for per-method mergeability, diff hunks and suggestions (4279e2c) are on githost main, battery 55/55; collab-model's issues + PR model and API (8 commits) is in its final battery run before landing.
 
 ## Workers
-- collab-engine ($35, ~$3): 4f3bf18 landed; full battery rerun owed. Notes: notebooks/engine.md.
-- collab-model ($70, ~$10): data model + issues + pulls API, landing next. Notes: notebooks/model.md. Gaps: diff_hunk, issue→PR, timeline, /api/v3 remount, platform emit.
+- collab-engine ($35, ~$5): 4f3bf18 and 4279e2c landed; gateway side (pulls/) waits for collab-model.
+- collab-model ($70, ~$13): 8 commits green on api/web, battery rerun after port collision; landing next.
 
 ## Agreed with other streams
 - platform (MODEL.md f2aaff8 on project/platform): owner/name, can(), /api/v3 router with our `routes`, GitHub-named events + `notify`. Protection rules ours; git.ts calls our hook after can() denies `protected`.

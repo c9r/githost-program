@@ -47,3 +47,65 @@ in the acceptance log. Battery 55/55. test:web all passed.
 
 **Coordination.** collab-model is moving the gateway's merge glue to
 `apps/gateway/src/pulls/merge.ts`. I've told it the engine request shape.
+
+## 2026-12-10, collab-engine
+
+**Landed** on githost main as **4f3bf18** ("Merge reviews by method: merge, squash or rebase").
+
+**Checked on 4f3bf18:** `cargo test -p githost-engine` 5/5; gateway typecheck clean; test:api
+all passed; test:web all passed; **full battery 55/55** (started 04:45:41 UTC, after the
+04:39–04:44 window when dirs were deleted). Timings from that run: large push 283 MB in 87 s;
+full clone 13.8 s; import of the 283 MB bundle in 5 parts, 205 s.
+
+**How it got there.**
+- On 3240143 the battery was 45/48. All 3 failures were ENOSPC while generating the large repo:
+  the machine disk had 553 MiB free. collab-lead allowed landing; the commit body says so.
+- main moved twice during landing (web-only changes). After the first move (b69c791) I rebased
+  and re-ran test:api and test:web. One test:api run failed only because its server couldn't
+  start (probably a port clash), and it passed on a fresh port. After the second move (65f5735,
+  search landmark labels) I rebased and pushed without re-running them; the full battery above
+  ran on the result.
+- A battery on 4f3bf18 that overlapped the deletion window failed with "spawn git ENOENT" and bad
+  objects; I stopped it and ran again.
+
+**Practice:** pick a fresh high port per run; after each run, delete my own `battery-*`,
+`githost-api-*` and `githost-web-*` dirs in the shared `$TMPDIR`, identified by the port in
+their serve.log.
+
+**Possible follow-ups:** per-method mergeability on the review/PR page (rebase can conflict where
+merge doesn't); a dry-run endpoint that lists the commits a rebase would replay.
+
+## 2026-12-10, collab-engine: mergeability per method, diff_hunk, suggestions (engine)
+
+**Goal:** per-method PR mergeability, GitHub's `diff_hunk` on review comments, and applying
+```suggestion blocks as a commit on the PR head. I'm doing the engine first; the gateway side goes
+into collab-model's `apps/gateway/src/pulls/` once that's on main. Shapes agreed with collab-model.
+
+**Engine actions** (landed on githost main as **4279e2c**: engine 11/11, test:api + test:web green, battery 55/55):
+- `mergeability {ours, theirs, methods?}` → `{merge|squash|rebase: {state: up-to-date|fast-forward|clean|conflict, conflicts, conflictCommit?}}`.
+  Squash conflicts exactly when a merge does (same merged tree), so they share one tree merge.
+  Squash never reports fast-forward. Rebase can conflict where merge doesn't: when an
+  intermediate commit touches what the target changed, even if the head's net change doesn't.
+  The test covers that case.
+- `hunks {base?, head, comments: [{path, line, side}]}` (≤ 300) → `[{diffHunk, position}|null]`.
+  diffHunk runs from the containing hunk's `@@` header through the commented line. position
+  counts lines below the file's first header, with later headers counting as lines (GitHub's
+  rule). gix writes an empty side as `-1,0`; git and GitHub write `-0,0`, so headers are
+  normalised to git's form. collab-model: base = merge-base(target tip at that revision,
+  commit_id).
+- `suggest {key, head, edits: [{path, startLine, endLine, replacement, expected?}], name, email, coAuthors}`
+  → `{oid, pack}`, or 409 `{error: conflict, path, reason}` when `expected` no longer matches, the
+  range is outside the file, the file is gone, or two edits overlap. Edits to one file apply
+  bottom-up. File mode is kept, and CRLF files stay CRLF. Author = committer = applier, with a
+  `Co-authored-by:` trailer per suggester (deduplicated; the applier is left out).
+- The pack-storing code moved out of `merge` into `store_pack`; behaviour is unchanged.
+
+**Gateway plan (from collab-model):** refs/pull/<n>/head is derived, so never CAS it. For a branch
+PR, CAS the head branch (trackBranch then makes the new revision). For a refs/for PR, call a Repo
+method that runs pulls/store.newRevision (moves refs/reviews/<n>, dismisses approvals, emits
+review.updated and pull_request.synchronize).
+
+**Temp-dir practice (program rule, 2026-12-10):** each run makes its own dir with
+`mktemp -d "$TMPDIR/collab-engine-XXXX"`, points TMPDIR inside it, and deletes only that path.
+Never glob or match over the shared $TMPDIR. An earlier cleanup of mine matched by content and
+removed battery-LgwXyE; lead believes the 05:10 loss was someone else's glob.
