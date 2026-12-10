@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62
+exclusive: 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -54,7 +54,7 @@ exclusive: 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 5
 | 28 | plat-events2 bot-owner (a552fcda): a Bot's User owner administers its repositories in the Index (repo lists, readers), as can() does; org-owned Bots give nobody reach | quick, after #27 | landed a552fcda (gate:quick all suites on 73a1f23) |
 | 29 | plat-accounts agents-5 (8fbb5e2, stacked on #28's 189f926): agents people and orgs own (/api/v3/user/agents, /orgs/:org/agents; cap 100, paged), PATCH /user {name, bio}, sticky revocation (mint 409, restore); github-actions reserved, reserved-name errors say why; bot-owner listing e2e | quick, after #28 | landed dc2644a (gate:quick all suites on a552fcd at 3cfc0b7 except api: two missing audit ceilings, added in dc2644a; then unit, api green; platform-lead reviewed) |
 | 30 | collab-web titles (9eec47e): title-with-number on issue and PR titles; a loose line comment gets a card; ui-shots stitched full-page shots (no tiling); seed commits at <login>@githost; the merge box no longer repeats the first blocker; pulls intro names the v3 endpoint (web only) | quick | landed 82c2328 (api, web on 0e32a6c) |
-| 31 | web-shell agents-flip: /settings/agents and the profile edit on (after #26 and #29) | quick | |
+| 31 | web-shell agents-flip (web-shell/flags@2331915, stacked on #57): /settings/agents and the editable profile on, with their e2e (create; revoke: sticky, minting refused, row says why; restore); Confirm heading level; ui-shots settings-profile and settings-agents (one active, one revoked seeded) | quick, after #57 | green on dc2644a (gate:quick all suites, 318 s) |
 | 32 | collab-engine pulls-checks (proposal/collab-engine/9@a3398a8): v3 pull list items carry head `checks` and `waiting_on` | quick | landed a3398a8 (tsc, cargo, api, web, battery on f2caab5 after a clean rebase) |
 | 33 | collab-model/15 commit-authors: v3 pull commits and code commits/compare fill author/committer from noreply addresses (<id>+<login>@users.noreply.<host>, <login>@users.noreply.<host>, <login>@githost); one Registry call (plat-accounts agreed) | quick | landed e7c0265 (gate.mjs all suites on f2caab5; reruns: tsc, api, web on a3398a8; tsc, api, web, battery on f026d30) |
 | 34 | collab-web why (proposal/collab-web/why@766636bf): pulls list says why a PR waits ("required check gate failing", linked) (after #32) | quick | landed d1e0a9c (api, web on 82c2328) |
