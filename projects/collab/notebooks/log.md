@@ -130,3 +130,7 @@ Current: githost main@4c3c93f; next: our sequence once holds allow.
 ## collab-lead check 15:55Z
 #21 CODEOWNERS landed c401e08 (told lead). Queue: 32, 33, 26, 37, 22, 14, 30, 34, 15, 38. #32 first; chased collab-engine and collab-model (Current lines pre-#21).
 Current: githost main@c401e08; next: #32, #33, then 30/34/15 at their turns; #35, #16 append when green.
+
+## collab-lead check 16:25Z
+Landed: #32 b6b57ec, #40 refs/for charter fix 7aacabc (found by code-browse audit; told lead+code-lead). take-lock.sh fixed (a52d882). Lead +$30; funded collab-engine +$12 (97), collab-model +$25 (125, subrequest audit). #33 first in line; chased collab-model.
+Current: githost main@7aacabc; next: #33, then 30/34/15/16 at their turns; #35 append when gated; audit.
