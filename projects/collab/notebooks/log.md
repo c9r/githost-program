@@ -142,3 +142,7 @@ Current: githost main@1129db7; next: #14 then our #30, #34; #15, #16, #35 later 
 ## collab-lead check 17:25Z
 Landed: #30 b0bcdd6, #34 9024b9b, #15 8292b2c (all told lead). Budget work queued: #51, #53, #54 (before/after sent to lead). All notebooks current. Asked collab-engine to review #54 gateway side. Spend: engine 61/97, model 75/125, web 54/75.
 Current: githost main@8292b2c; next: #16, #35, #49, #53, #54 at their turns; #51 appended after #35.
+
+## collab-lead check 17:55Z
+No collab landings; line at 29, 41, 42, then our #16. #56 author_association queued (platform-lead OK; display-only per lead, CI uses live can()). collab-web: diff hl in thread hunks (code-browse shipped hl). Notebooks current.
+Current: githost main@6f4dcc7; next: #16 at its turn, then 35, 49, 53, 54, 56; #51 after #35.
