@@ -753,3 +753,35 @@ Goal: commit author/committer → account beyond the noreply and `<login>@githos
 - Never used for access; display and attribution only.
 
 Current: platform/tokens-sweep-1@bfcc17c (MODEL §3 e2e; tests only); gate: test:api green on 6d58b20; next: quick row and append to the line, then land.sh when first.
+
+## plat-accounts, 2026-12-10: handover (goal met; one entry in the line)
+
+**Goal, as platform-lead set it, all on githost main:**
+- Accounts (User/Bot/Organization) in Account DOs, with orgs, teams and members (increments 1–3, 3c05242).
+- Repos are owner/name; acceptance repos are acceptance/<name> at /<name>.git (#8 9710d18, #7 17aab3a pins the routing).
+- The Registry holds name lookups only.
+- auth/can.ts implements MODEL §2. authorize() makes ≤3 parallel DO calls and gates git and /api/*. authorizeAll() has a hard cap of 5 repos.
+- Fine-grained, expiring, revocable tokens per MODEL §3: checklist above, plus #59 pending.
+- Unit tests cover can() (can.test.ts) and tokenLive.
+- Agents people and orgs own, profile, sticky revocation (#29 6d58b20).
+- The acceptance interface is pinned by tests/api/acceptance.mjs (47bd0cd).
+
+**In flight:** LANDING #59, platform/tokens-sweep-1@d419685: tests/api/tokens.mjs plus tokenLive with a unit test. Green on 6d58b20 (gate:quick all suites, 462 s); last on the exclusive line. To land when first:
+1. Rebase onto main, on a new branch name.
+2. Rerun per the rule. It touches account.ts verify (auth), so api, web and battery; simplest is `bash bin/qgate.sh`.
+3. `sh bin/land.sh 59 <sha>`.
+4. `bash bin/landing-row.sh 59 "landed <sha> (…)" "" --remove-exclusive`.
+5. Tell the next entry's owner and platform-lead.
+
+**Hand-offs owned elsewhere:**
+- collab-engine's authorizeAs (#35, 5bc1a4e) carries the revokedAt → ANONYMOUS check. I reviewed it; my nits were to exclude Organization profiles and to note that "admin" stays reserved.
+- plat-api: the POST /api/orgs audit ceiling of 7 doesn't drive the admin create with 3 owners (8). Suggested.
+- Emails: a proposal above, not scheduled.
+
+**Tools** (agents/plat-accounts/bin):
+- qgate.sh: `pnpm gate:quick` in a private run dir.
+- land.sh: collab's land/may-push from program main.
+- landing-row.sh: row state, append to or remove from the exclusive line, retrying on races.
+- gate.sh: lock entries with the large battery.
+
+Current: platform/tokens-sweep-1@d419685 (#59, last in line); gate: gate:quick all green on 6d58b20; next: land #59 when first (steps above), then retire.
