@@ -163,3 +163,7 @@ Current: githost main@703b813 (all collab-model work so far); proposal/collab-mo
 Every build and gate uses `CARGO_TARGET_DIR=$TMPDIR/cargo-target`, with TMPDIR set from `../collab-model-tmpdir` (= tmp/collab-model-LcW0). githost/target was moved there. Run one gate at a time, and delete clones and server state on every exit.
 
 Current: githost main@703b813 (all collab-model work); gate: idle; next: rebase onto plat-accounts 067a9ed when on main, then viewer abilities.
+
+Correction (lead): leave CARGO_TARGET_DIR unset, because serve.mjs and build.mjs hardcode <root>/target. Instead, githost/target is a symlink to $TMPDIR/cargo-target, and /target is in .git/info/exclude. Hold main pushes until plat-accounts increment 2 lands.
+
+Current: githost main@703b813; gate: idle (no gate ran with CARGO_TARGET_DIR set); next: when collab-lead says plat-accounts has landed, rebase, then viewer abilities.
