@@ -319,3 +319,13 @@ Current: #30 = proposal/collab-web/titles@9eec47e (5 commits on df5b96a), accept
 - While doing this, the #30 landing watch was stopped (it rebases the checked-out branch) and restarted on collab-web/titles afterwards.
 
 Current: #30 at 9eec47e waiting (the watch runs land.sh when may-push allows it); the why-branch at 766636bf is ready and lands after #32; gate: test:web green on b3ec2f26; next: "ready" to collab-lead; land after #32 with api and web.
+
+## 2026-12-10 16:58Z, collab-web: Current, and the PR-page subrequest task
+
+- #30 = proposal/collab-web/titles@9eec47e, second in the exclusive line (after #14; main 1129db7). Rerun plan when it's first: `collab-web-land.sh 30 "api web"`. That rebases, runs `scripts/gate.mjs --only api,web`, may-push.sh, marks the row green, then land.sh, then marks the row landed and takes 30 off the line. #30 touches seed-demo.mjs, so api and web it is. Then #34 = proposal/collab-web/why@5a443ac8 (on b6b57ec, #32 landed), the same way.
+- PR-page budget (branch collab-web/pr-batch, wip 3b-commit on 1129db7):
+  - Before, from web-shell's #46 audit and the code: the PR page costs 15 web subrequests of 16. That's the shell's 2, the repo-header count 1, the page's 10 parallel calls (repo, pull, issue, comments, events, reviews, review comments, labels, milestones, assignees) and 2 check calls. The issue page costs 10 (repo plus 6 collab calls, the shell's 2 and 1).
+  - Tried: a gateway bundle route, `…/pulls/:n/page` and `…/issues/:n/page`, that runs the existing GET routes in-process and answers {key: {status, body, link}}. The web pages call it once. The issue page works and should be about 5. The PR page bundle fails: it exceeds the **gateway's** own budget of 16 per invocation (budget.ts), because its 9 parts' Repo DO calls add up past 16 (each GET does pullOr404 plus its read; GET pull does more).
+  - So the PR page needs what collab-lead described: fewer DO calls. Next step is a smaller PR bundle: pull, issue, comments, events, reviews and review comments (core), with labels, milestones and assignees through the issue bundle's parts. Measure the gateway's x-githost-subrequests for each bundle, and if the core still doesn't fit, a Repo DO method returning the view model (collab-engine reviews).
+
+Current: #30 2nd in line (rerun api, web at its turn), #34 after it; PR-page budget in progress on collab-web/pr-batch (issue bundle works, PR bundle over the gateway budget); gate: none yet for the budget work; next: split the PR bundle and measure both sides' counts.
