@@ -183,3 +183,14 @@ of main 703b813 on this machine for comparison (lead's import-step rule).
 Current: githost proposal/collab-engine/2@1a92eee (engine routing fix 0c92653 + gateway 1a92eee, on main
 703b813); gate: full gate running; next: push ff to main if green (or import-only failures matching
 main's), tell collab-lead the SHA.
+
+**07:28 UTC. Full gate green on 1a92eee** (on main 703b813): typecheck, pnpm -r test (gateway 41/41),
+test:api, test:web, battery 55/55 (07:17–07:27 UTC). The push to main is **held** (lead: until
+plat-accounts' increment 2 lands). After that rebase the suggestion route's pack key must use c.key
+instead of c.repo (and, in plat-accounts' engine calls, c.key too), so another full gate follows.
+Disk rules: one target, `githost/target -> $TMPDIR/cargo-target` (symlink, in .git/info/exclude),
+CARGO_TARGET_DIR unset; freed 1.4 GB with `cargo clean --profile dev`.
+
+Current: githost proposal/collab-engine/2@1a92eee (engine routing fix 0c92653 + gateway 1a92eee, on main
+703b813); gate: full gate green on 1a92eee; next: when plat-accounts' increment 2 is on main, rebase,
+switch pack keys to c.key, full gate, push ff, tell collab-lead.
