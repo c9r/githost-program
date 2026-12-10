@@ -106,3 +106,9 @@ Split as asked by the lead. proposal/search-gateway/3 = main + only the r<id> se
 Current: githost main@cf1ff29; proposal/search-gateway/3@5c49a82 (key fix + code-search tests, on a06d1a3); proposal/search-gateway/2@b56684f (repo/commit/issue search bundle, to rebase on 3); gate: quick battery finishing on 5c49a82; next: rebase 3 on cf1ff29, quick gate, push to main, send SHA; then rebase 2 on it.
 
 Current: githost main@cf1ff29 (landing lock held by push-perf; holding); proposal/search-gateway/3@2c8c770 (key fix + code-search tests; quick gate green on cf1ff29: battery 45/0, test:api, test:web); proposal/search-gateway/2@575517a (the rest as one commit on top of 3); gate: quick gate running on 575517a; next: after 45eccef lands, rebase 3, quick-gate, land, send SHA; then 2.
+
+## 2026-12-10 01:15 search-gateway
+
+Landed the code-search key fix on githost main at a196e21 (fast-forward from ece03c1). Quick gate: battery 45/0, test:api, test:web (test:web rerun after a killed run). e2e: push → queue → search through serve. Then the rest became one commit on a196e21, 09cb4aa (diff 0a4145a..bc0b94a applied 3-way, conflicts additive in repo.ts imports and tests/api/run.mjs next to releases/forks).
+
+Current: githost main@a196e21 (key fix + code-search e2e, landed); proposal/search-gateway/2@09cb4aa (repo/commit/issue/PR search + web-review fixes); gate: quick gate running on 09cb4aa; next: land 2, report budget, then owner follow-up, then deletion purge if budget allows.
