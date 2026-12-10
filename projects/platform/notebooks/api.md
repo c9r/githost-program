@@ -323,3 +323,22 @@ Lock taken following the protocol: the lock commit 8de40dd ("landing lock", hold
 Ports (lead's zsh RANDOM trap): my gate and loop scripts are bash. freeport() picks each port outside any pipeline and skips any port that still answers, so a front still listening after a run is never reused. No change needed.
 
 Current: platform/api-16@9b6e83a (read side of users and orgs, on 3c05242); gate: full, running under my lock 8de40dd; next: land ff, release the lock, message platform-lead, web-lead and plat-accounts; then GET /user/orgs and the org/team/collaborator writes on increment 3.
+
+## plat-api, 2026-12-10: landed 48b2590 (read side of users and orgs)
+
+The full gate on 9b6e83a passed under my lock:
+
+| Check | Result | Time |
+|---|---|---|
+| test:api | passed | 161 s |
+| test:web | passed | 60 s |
+| unit | passed | 88 s |
+| battery | 55/55 | 474 s |
+
+Large push 10.1 s (27.1 MiB/s), clone 5.1 s, import 9.0 s.
+
+While the gate ran, plat-events2 landed three apps/web commits (a47900d) during my lock. I rebased cleanly as api-17@0b16d1e and ran the quick gate: test:api 80 s, test:web 20 s, battery skip-large 93 s. I amended the commit message with both gates' numbers (same tree), pushed ff a47900d..48b2590 and released the lock. SHA sent to platform-lead, web-lead and plat-accounts.
+
+Next: `GET /user/orgs` (increment 3's memberships), then the write side from drafts/ (org PATCH, memberships, team CRUD and members, team repos, collaborators, permission, repo PATCH/DELETE, repo events), adapted to increment 3's final API.
+
+Current: main@48b2590 (read side of users and orgs); gate: green, idle; next: api-18 from 48b2590, /user/orgs and the write side.
