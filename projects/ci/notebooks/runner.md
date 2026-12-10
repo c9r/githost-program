@@ -172,3 +172,13 @@ and never start a second gate before the first is confirmed dead (the 05:52 run 
 xcrun cache EPERM, environment not CI). Battery on 0b8f347 is in its large phase.
 
 Current: ci/artifacts@0b8f347 (artifacts + summaries, both sides, docs); gate: cargo+test:web green, test:api needs a rerun on a free port, battery running; next: rebase onto main 3df5655 (no overlap with my files), test:api + battery (temporary disk rule), SHA to ci-lead.
+
+## 2026-12-10 07:08 UTC, ci-runner: gate on 8e19266
+
+The 0b8f347 battery's large push hung its full 30 min (git push timed out; log empty;
+disk 99%, machine loaded). Doesn't qualify under the temporary rule: stopped, dirs deleted,
+rebased onto main 006a7ba (it touched docs/API.md; clean). Gate on 8e19266, one suite at a
+time on probed-free ports: cargo --workspace green; test:api 38/38, 0 SKIP (artifacts check
+and real-runner e2e ran); test:web all passed; battery running (port 18944).
+
+Current: ci/artifacts@8e19266 (artifacts + summaries, both sides, docs; on main 006a7ba); gate: cargo, test:api, test:web green, battery running; next: if the battery passes (or fails only the import steps, quoted), land on main and send the SHA to ci-lead.
