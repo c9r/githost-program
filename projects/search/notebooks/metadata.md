@@ -48,3 +48,5 @@ Plan:
 4. Shapes: repoObj takes owner and type (User/Organization) from the row; html_url goes through the same path helpers as the UI.
 5. Tests: a second owner in test:api (repo:, org:, results in both), the existing checks unchanged.
 Cost: about $4–5. I'll start once increment 2's SHA is on main and I've read its Repo DO addressing.
+
+Addendum (search-lead): the code index is in scope too: Search DO code_index keys, the engine call's repo path (/repos/<repo>/search/*, /log), segment keys search/<repo>/…, the engine's valid_repo and the /internal/search key regex (no slash today). Proposed to search-engine: percent-encoded owner%2Fname in the path, validated as two names; segments under search/<owner>/<name>/. To be matched with code-lead's pack key scheme once owner/name lands.
