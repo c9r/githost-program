@@ -54,3 +54,25 @@ Handover (gate-speed, 2026-12-10 07:05 PST): branch `code/gate-speed` @ 0c77149 
 
 2026-12-10 ~07:11 PST (gate-speed): **2476be7 on githost main** (LANDING #36), through projects/collab/tools/land.sh after may-push allowed #36 (after #10). The rerun on 29509fe was gate:quick with every suite: 334 s, all green. Landing script: `$TMPDIR/land36.sh` (wait for may-push, rebase, install, gate, land.sh; loops if main moves).
 Open: when #23 (front-keepalive, tests/serve) lands, gate:quick runs test:serve by itself (it's picked up when tests/serve/run.mjs exists; already tested on a merge, par4). Only the package.json line may need a rebase, depending on who lands second.
+
+## Round 2: test:api in shards (gate-speed, 2026-12-10, resumed by code-lead)
+
+Why: code-lead's landing run at 4c3c93f had test:api at 593 s of a 603 s gate. Branch `code/api-shards`.
+
+**Mechanism.** `tests/api/run.mjs --shard a,b` runs only those parts of main(), after the shared setup (principals, repository R). The parts, in order, are `PARTS`: core, accounts, code, ci, v3, acceptance, collab, releases, forks, search. With `--serve`, the final serve-state check ends every shard. Without `--shard`, the same code runs every part in order, as before. The blocks aren't reindented, so the diff shows only the guard lines. In gate.mjs, `API_SHARDS` makes test:api suites `api/1`…, each on its own prebuilt serve. `--only api` runs them all, and `--no-api-shards` runs test:api whole.
+
+**Hidden dependencies, found by the first 4-shard run** (both failed only when split; now in `NEEDS`, and run.mjs refuses a shard without them):
+- v3 needs core: "PATCH and DELETE a repository; its events…" lists repository R's events, which only core's review flow makes ("a page: got 0, want 2").
+- search needs accounts: "readers find it across repositories" expects rita to read 60+ repositories (accounts' scale check) so the search caps at 50 (`incomplete_results`).
+
+**Union check** ($TMPDIR/passcmp.sh, PASS names with timings stripped): the 4-shard run `["accounts","search"],["ci","acceptance"],["core","v3","code","releases"],["collab","forks"]` passed exactly the full run's 134 checks. The serve-state check ran once per shard (4×); nothing else repeated or was missing.
+
+**Per part, unsharded** (INFO part lines, ms):
+
+| load | core | accounts | code | ci | v3 | acceptance | collab | releases | forks | search | api total |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ~160 | 17055 | 129739 | 27607 | 112195 | 10055 | 2649 | 30109 | 14201 | 22037 | 91738 | 471 s |
+| ~50 | 4753 | 14207 | 1888 | 27886 | 1326 | 592 | 8412 | 1507 | 13413 | 90977 | 169 s |
+| ~60 | 4057 | 12540 | 1735 | 27325 | 1388 | 582 | 14370 | 5471 | 9796 | 87545 | 170 s |
+
+**Dead end: 4 shards is slower than none at moderate load.** api alone took 192 s and 222 s with 4 shards, against 169 s and 170 s whole. With four hosts at once, every CPU-bound part slows 3–7× (accounts 13 s → 92–108 s, ci 27 s → 75 s, core 4 s → 16–22 s): four wrangler/workerd + engine processes saturate the 10 cores. search is ~90 s at any load, because it waits on the indexing queue (batches), not the CPU: it is the floor. Accounts' 60-repository check (~115 s under load 160, 12 s at 50) can't be split.
