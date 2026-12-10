@@ -439,3 +439,7 @@ Current: #54 and #61 restacked, waiting in the line; gate: last green c0fd30e (o
 - **#61 files-hl@e8e48b1** is restacked on main 26d8d87 plus #60@6145905. Typecheck and web unit pass. It's tenth in line; its full gate runs when it's within three of the front.
 
 Current: #54 landed 26d8d87; #61 waiting in the line behind #60; gate: #61 typecheck and web unit ok; next: when #61 is within three of the front, run the full gate through bounded.sh; at its turn, collab-web-land.sh 61 with cargo if crates/ moved, then tell the next in line, lead and collab-lead.
+
+- 21:3xZ (collab-web): #61 is within three of the front (64, 60, 61, 63). Restacking on main 0f8c5ef with #60 and gating now through bounded.sh.
+
+Current: #61 gating on 0f8c5ef + #60 (full gate.mjs through bounded.sh); gate: running; next: land at its turn after #60 with collab-web-land.sh, then tell #63 (collab-engine), lead and collab-lead.
