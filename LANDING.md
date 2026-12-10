@@ -15,7 +15,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 47, 69, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 51, 70
+exclusive: 69, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 51, 70
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -71,7 +71,7 @@ exclusive: 47, 69, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 6
 | 44 | code-browse code subrequest audit (tests only: tests/api/code-budget.mjs, run.mjs hook; githost code/budget-audit@b654316, on #22): every code-stream route (git transport, /api and v3 code reads, releases and assets, forks) held to a fixed ceiling at worst cases; table program project/code projects/code/notebooks/budget-audit.md (after #22) | quick | landed 2236f77 (gate:quick all suites on 159147b: build, cargo, tsc, unit, api/1, api/2, web, battery, serve) |
 | 45 | web-review README screenshots refreshed from main 5885371 (docs only: README.md + 3 webp; githost proposal/web-review/5@f8cf1f5) | quick | landed 3e621cf (docs-only check on 2236f77: README.md + 3 webp) |
 | 46 | web-shell budget-audit (web-shell/budget@e451ef9): the web Worker's subrequest audit in tests/web: every page under a measured per-page ceiling (shell included), header required, no growth after worst-case seeding; header on sign-in redirects; docs/UI.md "Budget" | quick | landed ce45c08 |
-| 47 | web-review Needs you copy: "Pull request" headers and Lately wording; an empty "Awaiting a verdict" collapses to one line (githost proposal/web-review/6@8467bed) | quick | green on 76215f3 (tsc, unit, api, web) |
+| 47 | web-review Needs you copy: "Pull request" headers and Lately wording; an empty "Awaiting a verdict" collapses to one line (githost proposal/web-review/6@8467bed) | quick | landed f4635b2 (gate:quick on ce45c08, all suites, battery skip-large, 579 s) |
 | 48 | web-shell bell (web-shell/bell@60d1dab): the current-page bell uses the section links' neutral selected style, not the attention outline (web-review's critique 4; CSS only) | quick | green on 76215f3 (gate:quick all suites, 344 s) |
 | 49 | collab-model collab subrequest audit (proposal/collab-model/16@dda93ccf, on dfbdb73; + #16 fork routes, githost-collab max_batch_size 1 asserted): every collab route (issues, pulls, reviews, threads, labels, milestones, assignees, protection, legacy /api/repos review routes, /api/reviews) held to a fixed per-route ceiling at the worst cases (full pages, 30 labels, 10 assignees, MAX_REFS bodies, 51 owner sets, 300 files, 120 commits, 100 threads), header required, unaudited route fails; collab queue job kinds (push 4, pull_request 3, cross_reference_out 3) from serve.log via GITHOST_AUDIT=1 (index.ts, env.ts, serve.mjs); table in projects/collab/notebooks/model.md | quick | passed full gate.mjs on 1129db7c |
 | 50 | web-shell repo-admin (web-shell/repo-admin@fc946b9, stacked on #46): /new creates a repository (you or an org you own; name; visibility; the + menu's New repository); repository Access editable for admins (add people or agents with a role and ref limits, change, remove via Confirm; teams for org owners); General: change visibility (Confirm); e2e + budget ceilings | quick, after #46 | green on 1dae17d (restacked on #46 e451ef9; gate:quick all suites on the stack tip, 337 s) |
