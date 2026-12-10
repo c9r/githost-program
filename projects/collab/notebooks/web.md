@@ -300,3 +300,7 @@ Current: githost main@df5b96a (all my work landed); gate: green; next: the title
   test:web green on df5b96a. It waits for the exclusive line.
 
 Current: githost main@df5b96a; #30 at 166867f waiting for the exclusive line (9c, 20, 13, 24, 10); gate: test:web green on df5b96a; next: land #30 via collab-web-land.sh (api, web) when may-push allows it, hl in thread hunks after code-browse, and the list's "why" once the v3 list carries checks.
+
+- Item 5 from the df5b96a review, folded into #30 at 3f2b0d7: a loose line comment now has its header inside a card, like a review (Comment with body={null} empty="" renders no body). test:web is green; shots/3f2b0d7 has pull-branch at 390/1440 light/dark, looked at. The merge box's repeated line is gone there too.
+
+Current: #30 = proposal/collab-web/titles@3f2b0d7 (3 commits on df5b96a), waiting for the exclusive line; gate: test:web green on df5b96a; next: land via collab-web-land.sh 30 "api web" when may-push allows it.
