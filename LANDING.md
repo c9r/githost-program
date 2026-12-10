@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 65, 66
+exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 65, 66, 67
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -90,3 +90,4 @@ exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 6
 | 64 | plat-api conditional requests step 1 (platform/etag-1@54cb4763, on #58's octo-2; lands after #58): weak ETag on every 200 JSON GET under /api/v3, If-None-Match → 304 (keeps Link), Cache-Control private + Vary; HEAD = GET without body; conditional(c, version) helper; e2e (Octokit on 10 routes; 25/25 GETs stable); the audit holds 304s and HEAD to the GET ceiling; docs/API.md | quick | green on 6f4dcc7 (gate:quick all 8 on ad46044, 2026-12-10; api rerun on 54cb4763 after a test-only change) |
 | 65 | ci-runner vars (githost ci/vars@6b26e9ba, on main; after #62): item 3: hashFiles() as GitHub computes it; configuration variables (v3 actions/variables CRUD, readers read) as `vars`, carried in each dispatch; CEILINGS for the five routes (4 each) | quick | gate:quick green on 8a736c3a (api: one releases-webhook flake, passed on rerun) |
 | 66 | plat-api conditional requests step 2 (platform/etag-2@ed0a399f, on #64's etag-1; lands after #64): Last-Modified/If-Modified-Since in the v3 router; notifications by the Inbox's changed_at (inbox.ts: changed table + listPage, plat-events2 told) with X-Poll-Interval; repo events by newest event (304 skips the Registry call) | quick | green on 6f4dcc7 (gate:quick all 8 suites on ed0a399f, 323 s) |
+| 67 | ci-runner releases-flake (githost test/releases-deliveries@ae7dbaf9, on b3327aef; tests only): tests/api/releases.mjs polls the hook delivery log (≤ 10 s) for the deleted delivery; it raced the sender (ci-lead: fix it, tell code-lead) | quick | test:api green on b3327aef (gate.mjs --only api) |
