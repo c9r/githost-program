@@ -148,3 +148,21 @@ Main opened at 45eccef (push-perf; touches git.ts/internal.ts/packstore.ts/engin
 increment 3 / leftover test → plat-events2.
 
 Current: platform/api-8@5c72992 (router on cf1ff29, landing check ✓); gate: idle; next: when 02db983 is on main, rebase, quick gate + cargo test if overlap is only call sites (else full under the lock), land, message SHAs.
+
+## plat-api, 2026-12-10: api-9 on 02db983, code's tables absorbed, V3Ctx.key
+
+02db983 is on main, and it brought code's `src/v3mount.ts`: a temporary /api/v3 mount for releases/tags (`releases/routes.ts`) and forks (`forks/routes.ts`), called from api.ts's `route()`. Since my index.ts sends every /api/v3 path to `api/v3.ts`, that mount would have gone dark, so I folded it in on platform/api-9:
+- `matchRoute` takes a last `*name` segment that captures the rest of the path (it may be empty), as v3mount's compile() did.
+- `codeRoutes(table)` wraps each code route. The router has already done authorize() and can(action); the wrapper builds code's ctx exactly as v3mount did: `repo` = repoRef(policy), `stub`, a boolean `can`, and `principal` from actor plus siteAdmin.
+  - One difference: an unparseable owner/repo with no credential now answers 401 instead of 404, like every other repository route.
+  - 500s are GitHub-shaped.
+  - Behaviour is otherwise unchanged. can() answers 404 before any action check when the caller has no role, which matches v3mount's metadata:read pre-check.
+- v3mount.ts keeps only its `V3Ctx`/`Route` types plus `v3json`/`ghError` (what the code modules import). The `v3()` function and the api.ts call are gone.
+- Unit test: `*rest` capture, matching-refs order, forks, and releases/latest's action.
+- `V3Ctx.key` (`r<id>`, null off repository routes) for collab-model. platform-lead asked for it in this landing.
+
+zsh gotcha: `$T:refs/...` expands `:r` as a modifier, so write `"${T}:refs/locks/landing"`. This cost me two failed lock pushes.
+
+Lock taken at f1876b9; full gate running.
+
+Current: platform/api-9@f1876b9 (router + code tables + key, on 02db983); gate: full, running under the landing lock; next: land ff, release the lock, message platform-lead, collab-model, code-lead, web-lead and the others.
