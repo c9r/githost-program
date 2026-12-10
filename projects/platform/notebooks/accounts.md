@@ -732,3 +732,24 @@ Current: platform/agents-6@7aee7a8 (#29, first in line); gate: full gate:quick r
 - Open: plat-api's POST /api/orgs ceiling is 7, but only the person's create is driven. The admin create with 3 owners + baseRole is 8 (pinned in unit). I suggested they drive it and raise the ceiling to 8.
 
 Current: githost main 6d58b20 (#29 in); gate: n/a; next: nothing queued for me. Ask platform-lead for the next increment (e.g. account emails for commit attribution, or the remaining MODEL §3 token work).
+
+## plat-accounts, 2026-12-10: MODEL §3 sweep against main (platform-lead's (b))
+
+Checklist. Each item cites the e2e test that holds it on githost main, or the one added on platform/tokens-sweep-1@bfcc17c (tests/api/tokens.mjs, test-only, test:api green on 6d58b20). The implementation needed no change.
+
+| # | MODEL §3 requirement | Code | e2e test |
+|---|---|---|---|
+| 1 | Expiry is enforced on git and the API at the moment it lapses | account.ts verify: refused once `expires_at <= now` (ms), on every credential path (git Basic, Bearer, `token`) | **added**: "tokens: expiry holds on git and the API from the moment it lapses". A token minted with expiry now+2.5 s works on ls-remote and the API, then both refuse 50 ms after expiry. Minting with an expiry in the past → 422. |
+| 2 | Revocation takes effect at once on git and the API | revoked_at is checked in the same verify call; no cache | on main: run.mjs "fine-grained tokens…" (API 401 after DELETE). **Added**: "tokens: revocation takes effect at once on git and the API" (ls-remote refused on the next request). Job tokens: ci.mjs "…none once it's done" and "…while the job runs". Agents' sticky revocation: agents.mjs. |
+| 3 | last_used_at updated within budget | throttled (TOUCH_MS) UPDATE inside the same verify DO call: no extra subrequest | on main: run.mjs (set after API use); every route's count is pinned by tests/api/budget.mjs and test/accounts-budget.test.ts. **Added**: set after git-only use. |
+| 4 | The fine-grained repositories list and permissions hold on git push and fetch, not just the API | can() with Subject.token on the git path (authorize) | on main: run.mjs (repo not granted → ls-remote refused, API 404; read token push refused naming contents:write; refs patterns). **Added**: metadata+issues token → clone refused, API repo 200, contents 403. |
+| 5 | Prefixes as documented: ghp_ personal, gho_ session, ghs_ job | tokens.ts PREFIX; jobtoken.ts | on main: run.mjs (ghp_ + 43 + login), ci.mjs (ghs_ signed format). **Added**: gho_ session format. |
+
+## Proposal for later (not now, per platform-lead): account emails
+
+Goal: commit author/committer → account beyond the noreply and `<login>@githost` forms (collab-model's ask).
+- Registry: `emails(email_lc PK, account_id, verified_at)`, plus `accountsByEmail(emails ≤1000)` folded into one call with logins.
+- Verification without mail: (a) admin-set, or (b) token-proven: the account signs a challenge with a full-access credential, which proves control of the account but not of the address. So only (a), or addresses under a domain the admin designates, count as verified. Agents keep noreply.
+- Never used for access; display and attribution only.
+
+Current: platform/tokens-sweep-1@bfcc17c (MODEL §3 e2e; tests only); gate: test:api green on 6d58b20; next: quick row and append to the line, then land.sh when first.
