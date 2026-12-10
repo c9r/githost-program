@@ -65,3 +65,7 @@ No difference: the ProxyWorker hop and second workerd are not what costs. Droppe
 **Sandbox change at the 05:34 UTC restart**: $TMPDIR is now private (agents/push-perf/tmp), and /tmp/claude-501 is unreadable, so the cached owner-shaped repo and bench inputs were lost. Regenerating under $TMPDIR/pp/owner. Here-docs fail in this sandbox now (no temp file for them); write files with the editor tools.
 
 **Landing round 1** (githost branch proposal/push-perf/1, rebased on 09df104): b9edd25 check, 241d914 store overlap, efba42a battery on the owner's shape plus temp-dir cleanup in battery and ui-shots (lead's ask). Gate running.
+
+Lead's asks folded in (22:00): battery exits non-zero, with a FAIL line and serve.log's tail, when serve fails to start or exits early (6a75c2d; checked against a held port: exit 1, no checks run). Gate attempts 1-2 failed before any check: serve couldn't take its port (18950/18954 held by other agents' servers; my by-hand serve on 18953 is orphaned and this sandbox can't signal it). Now on random high ports.
+
+Current: githost proposal/push-perf/1@6a75c2d (check b9edd25, store overlap 241d914, battery owner-shape + cleanup efba42a, battery exit codes 6a75c2d; not yet pushed); gate: battery running on efba42a (builds the cached owner repo), test:api and test:web passed on efba42a; next: full gate on 6a75c2d, land on main, then intake (engine read instrumentation).
