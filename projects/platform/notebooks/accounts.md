@@ -107,3 +107,26 @@ Temp dirs of the killed run removed.
   `gate-logs/`, and only that dir deleted afterwards. Earlier I deleted by glob (filtered by my
   workspace path in logs): disclosed to platform-lead.
 - Run 9: 1dc80ed (authorize()+can() on 4279e2c), full gate, running.
+
+## plat-accounts, 2026-12-10 ~05:50 UTC: increment 1 landed; increment 2 squashed onto main
+
+- Run 9 green (1dc80ed on 4279e2c): battery 55/55 (large push 43.1 s, 6.6 MB/s; clone 5.4 s,
+  52.0 MB/s; import 44.9 s; 220 pushes at 709 ms each), vitest 32/32, test:api with ci.mjs ✓,
+  test:web ✓. Rebased over fdbcb84 (no overlap) and ran the quick gate (api ✓, web ✓, battery
+  with BATTERY_SKIP_LARGE 45/45), then pushed **09df104** to main.
+- Increment 2 squashed onto 09df104 as `platform/accounts3` → **ba92c04**. Conflicts in
+  index.ts, repo.ts, api.ts (I kept collab's merge-method code, now using `c.key`), search/seam.ts
+  and wrangler.production.jsonc.
+- ci seam: increment 2 removes `registry.access`, so I changed ci in three places and left
+  its handlers alone: `names.ts` repoDoName returns the full name; `shim.ts` uses
+  authorize() and can(route.action); `internal.ts` git reads the repo id from the Repo DO
+  policy to build the r<id> storage key.
+  gateway vitest 36/36.
+- `platform/accounts2` (8f62298, old base) is pushed to origin for plat-api to read.
+- Restart at 05:34 UTC: $TMPDIR is now private (`plat-accounts/tmp`). gate.sh already uses
+  `mktemp -d "$TMPDIR/…"`, so it needed no change.
+- Running the full gate on ba92c04 now.
+- Still to do:
+  - add the emit() calls once plat-events lands src/events/emit.ts;
+  - move readable.ts (search-gateway writes the first version) onto the Account/Index DO;
+  - export `routes` for plat-api's v3 router.
