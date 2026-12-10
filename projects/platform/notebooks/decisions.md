@@ -17,3 +17,4 @@
 - plat-events lands outbox, router, index, hooks and inbox as one commit (27ac23e on its branch): splitting it again would have meant another conflict round with search.
 - MODEL §3: Bots may hold sessions (tests/web signs an agent in).
 - 20:40, superseded by lead: while the disk is full, anything on the git path (engine, wire, gateway git or push code, auth on git) lands only with a fully green battery. Other changes may land at 45/48 when the only failures are ENOSPC, and rerun later. Both platform landings touch the git path, so both wait. Workers delete their temp dirs after every run and keep one clone each.
+- Later (lead): the owner freed the disk (43 GiB). The temporary 45/48 rule is over: every landing needs a full green battery again. Failures from missing files between 04:39 and 04:44 UTC (the owner's cleanup) mean rerun, not fix.
