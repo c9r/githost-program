@@ -156,3 +156,21 @@ Current: platform/accounts3@b00ac6a (increment 2 on 7e4e0c0, local; platform/acc
   and web's ff07b23 adds viewerCan(). Rebase and adapt after the A/B.
 
 Current: platform/accounts3@b00ac6a (increment 2 on 7e4e0c0; on origin for plat-api, whose platform/api-3@9fa6a14 sits on it); gate: A/B of import on 7e4e0c0 vs b00ac6a running; next: rebase onto ff07b23, adapt collab's authorize() calls, tell collab-lead, full gate, land, SHA to plat-api/platform-lead.
+
+## plat-accounts, 2026-12-10 ~07:40 UTC: rebased onto 006a7ba (collab's issues and pulls)
+
+- Stopped the A/B on 7e4e0c0. Lead's rule now compares against the main I'm landing onto. That
+  run only got as far as generation (121.9 s).
+- Rebased onto 006a7ba → **067a9ed**. Conflicts:
+  - repo.ts: ACCESS_SCHEMA plus migrateCollab in the constructor; my access methods follow
+    collab's db/tx; state() keeps the refs/pull union and adds `key`.
+  - api.ts: imports, and the issues/pulls dispatch.
+- collabCtx.collaborators() now reads the Repo DO's accessInfo() (registry.repoInfo is gone).
+- GET repo now also returns GitHub's `permissions` object, for web's viewerCan(); documented in
+  API.md.
+- vitest 39/39. collab-lead told.
+- Gate running, followed by an import-only run on main 006a7ba (bin/ab-import.sh). Lead's rule:
+  the only failures may be the import steps, and main must fail the same way; the merge message
+  quotes both.
+
+Current: platform/accounts3@067a9ed (increment 2 on 006a7ba; on origin as platform/accounts4, platform/accounts3@b00ac6a is the older base plat-api used); gate: full gate on 067a9ed, then import A/B on 006a7ba, running; next: land under the import rule, message platform-lead, plat-api, collab-lead.
