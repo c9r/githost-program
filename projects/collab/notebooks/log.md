@@ -47,3 +47,6 @@ Current: githost main@7e4e0c0; next: collab-model lands, then collab-engine/2.
 Smoke on a fresh serve (port 23688): agent bot-a pushes refs/for/main → PR #1 (head.ref shows "refs/reviews/1": no branch for refs/for PRs; GitHub shows a branch — consider `head.ref = "for/main/<topic>"`-like label later), issue #2 shares the sequence, bot-b approves + squash-merges via PUT /pulls/1/merge, acceptance log attributes the merge to bot-b, legacy /reviews/1 shows merged/mergedBy bot-b. Reported to lead.
 Couldn't stop my serve process (sandbox can't list processes); it lingers on port 23688.
 Current: githost main@fdc1dfe; next: collab-engine/2 rebase + full gate, then collab-web pages, then /api/v3 remount + viewer abilities, then branch protection.
+
+## collab-lead check
+Current: githost main@703b813 (collab v3 remount, waitingOn); collab-engine/2@1a92eee and collab-web/dev@1c148fd gating; push hold until plat-accounts increment 2; next: land both, viewer abilities (collab-model), branch protection (collab-engine after landing).
