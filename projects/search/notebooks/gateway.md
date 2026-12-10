@@ -112,3 +112,76 @@ Current: githost main@cf1ff29 (landing lock held by push-perf; holding); proposa
 Landed the code-search key fix on githost main at a196e21 (fast-forward from ece03c1). Quick gate: battery 45/0, test:api, test:web (test:web rerun after a killed run). e2e: push → queue → search through serve. Then the rest became one commit on a196e21, 09cb4aa (diff 0a4145a..bc0b94a applied 3-way, conflicts additive in repo.ts imports and tests/api/run.mjs next to releases/forks).
 
 Current: githost main@a196e21 (key fix + code-search e2e, landed); proposal/search-gateway/2@09cb4aa (repo/commit/issue/PR search + web-review fixes); gate: quick gate running on 09cb4aa; next: land 2, report budget, then owner follow-up, then deletion purge if budget allows.
+
+## 2026-12-10 01:35 search-gateway
+
+Owner follow-up done as proposal/search-gateway/4@50168ff (on the bundle): search/names.ts turns handles into owner/name shapes and URLs and back. repo:owner/name goes through parseRepo, user:/org: filter readable repos by owner (the code path) and repos.owner (the metadata path), and the consumer stores owner/name per repo. The one-owner 422 is gone. New test:api check: a user-owned repo is indexed, found by repo:owner/name and user:, excluded by org:acceptance, gets owner/name shapes and URLs; outsiders 422/0. test:api all green on 50168ff. Main moved again (pulls key fix 02db983), so the bundle was rebased cleanly but overlaps my files; quick gate rerunning.
+
+Current: githost main@02db983; proposal/search-gateway/2 = bundle rebased on 02db983 (quick gate running); proposal/search-gateway/4@50168ff (owners, on the old bundle); gate: quick gate on 2; next: land 2, rebase 4 and quick-gate it, land; then the deletion purge.
+
+### 2026-12-10 09:14Z — search-gateway: 2 gated green, lock held
+Quick gate on proposal/search-gateway/2@7015bfd (main f1876b9): battery 45/0 (BATTERY_SKIP_LARGE), test:api, test:web passed. Landing lock held by plat-events2 (b88862d, full gate from 09:09Z). search-lead: 4 (owners) needs only a quick gate, since it changes no keys and needs no migration.
+Current: proposal/search-gateway/2@7015bfd (gated, waiting for lock), proposal/search-gateway/4@5a1c345 (owners, on 2); gate: 2 green on f1876b9; next: when lock frees, rebase, re-gate if main moved, land 2, quick-gate 4, land.
+
+### 2026-12-10 09:40Z — search-gateway: 2 moved onto platform's events router
+search-lead's change, which platform-lead agreed to: the Repo.flush() issue hook is gone. Search's ROUTES entry (events/queue.ts) now also takes `repository` created and SEARCH_EVENT_TYPES. message.ts work() turns an envelope into {repo} or {repo, kind:"issues"}, and the consumer coalesces per repository and kind. searchDocs reads repo_events.payload, since 9c850cc replaced the events table. readable.ts reads the Index DO's repoPage, since 9c850cc moved it there. New test:api checks: a created repository is findable by name before its first push; a burst of 30 issues is searchable 10 s after the first write (the router's delay), at batch size 2 with no budget errors, so batch size stays at 2. Pitfall: a local `const until` in tests/api/run.mjs shadowed main's top-level until() (TDZ errors in 6 other tests), so mine is now `eventually`. The battery is `node tests/battery/run.mjs --serve` with ACCEPTANCE_TOKEN set; package.json has no battery script. Gate on 9c850cc: api, web, and battery 45/0 green. Main then moved to d329db4, so I rebased (ui-shots and queue.ts conflicts resolved) and am re-gating.
+Current: proposal/search-gateway/2@82c9cf0 (on d329db4, quick gate running), proposal/search-gateway/4@5a1c345 (owners, needs rebase onto 2); gate: quick gate running; next: land 2, rebase and quick-gate 4 with the second-owner test, land, report.
+
+### 2026-12-10 10:2xZ — search-gateway: 2 re-gating on 4aed0fa
+Gated green on 740e16c (62f5e2d) and on 8508af9 (197e5c5): api, web, and battery 45/0. Holds and main moves forced rebases each time, all clean (docs/API.md: both sides kept; ui-shots: main added code-search shots, no duplicate ids). Now rebased on 4aed0fa (web-review) as 3bb5a26; quick gate running.
+Current: proposal/search-gateway/2@197e5c5 (pushed; local rebase 3bb5a26 on 4aed0fa, gating), proposal/search-gateway/4@4caf54b (owners, on 197e5c5); gate: quick gate on 3bb5a26 running; next: land 2 if green and lock free, then rebase, quick-gate and land 4, then the purge if budget allows (else record it as next in metadata.md).
+
+### 2026-12-10 10:45Z — search-gateway: 2 gated on 12bc932, waiting for plat-accounts' lock
+2 is b63e909 on 12bc932: test:api, test:web all passed; battery 45/0 (skip-large). plat-accounts has held the lock since 10:27Z (full gate, increment 3); search-lead says respect it. 4 is rebased onto it as 8fcb220 and now also carries web-review's item 4: a multi-line regex error renders in a <pre>, checked in test:web. A gate stopped with TaskStop leaves its dir even with `trap 'exit 143' TERM INT HUP`, so delete it by its recorded path.
+Current: proposal/search-gateway/2@b63e909 (gated on 12bc932), proposal/search-gateway/4@8fcb220 (owners + query-error pre, on b63e909, not gated); gate: 2 green on 12bc932; next: when the lock frees, land 2 (re-gate if main moved), SHA to search-lead, then quick-gate 4 and land.
+
+### 2026-12-10 11:2xZ — search-gateway: 2 queued behind web-review, collab, push-perf
+2 went green on a47900d as 79edb48 (api, battery 45/0; test:web failed once at collab's "waiting on the author" check, passed on rerun, so it looks intermittent). The lock blocked landing. Rebased onto 48b2590 (plat-api) as fe966a9, and I stopped its gate when lead set the order: web-review 99c8a31, collab ea757b5, then push-perf 6223efd (full gate). Search queues behind and doesn't gate until push-perf lands.
+Current: proposal/search-gateway/2@fe966a9 (on 48b2590, not gated), proposal/search-gateway/4@8fcb220 (needs rebase onto 2); gate: none running; next: after push-perf lands, rebase 2, pnpm install, quick gate, land, SHA to search-lead; then 4; then the purge (Search DO rows on repository/deleted) if budget allows.
+
+### 2026-12-10 12:0xZ — search-gateway: 2 LANDED at a45e6e2
+Repository, commit and issue/PR search, fed by platform's events router, are on githost main at a45e6e2. Gate on 712503a: test:api, test:web all passed; battery 46/0 (skip-large). Rebased onto 47bd0cd, which overlapped tests/api/run.mjs, and test:api passed again. 4 is rebased onto it as 198dfa5: owners, plus the query-error <pre>, plus html_urls from one helper (search/names.ts htmlUrl/blobUrl). That helper is to delegate to collab-model's repoHtmlUrl (2bb69d0) once it's on main, dropping GITHUB_PAGE_URLS.
+Gate scripts now set no PORT (runners pick free ports since b3608ff). They land themselves only if all suites exit 0, the lock is free and main == the gated base.
+Current: main@a45e6e2 (2 landed), proposal/search-gateway/4@198dfa5 (on a45e6e2); gate: quick gate on 198dfa5 running (lands if green); next: report 4's SHA; then purge Search DO rows on repository/deleted (R2 search/ segments are already swept by plat-accounts' deletion) if budget allows, else leave it as next in metadata.md.
+
+### 2026-12-10 12:3xZ — search-gateway: 4 complete, queued at #10 in LANDING.md
+4 now includes the deletion purge. `repository` deleted goes through search's ROUTES entry to message kind "deleted", and the consumer calls Search DO dropRepo(repo): pages of 2000 rows per table (commits, issues, repos, with their FTS rows), then the walk, label, people and code_index rows, re-enqueued while rows remain. R2 segments go with plat-accounts' r<id> sweep. test:api passes on a45e6e2 with the new check (delete, recreate under the name, old commits and code gone). The owners checks also run again: their block still called the old two-argument until(), now `eventually`, and their `word` is renamed `uword`. No gate for 4 yet, on budget grounds (~$7 left): it gates once #9 (collab-model's repoHtmlUrl) has landed.
+Current: main@a45e6e2 (2 landed); proposal/search-gateway/4@d2e91c5 (owners + query-error <pre> + html_url helper + purge, on a45e6e2, test:api green locally, not gated); gate: none; next: when #9 lands (LANDING.md), rebase 4, make names.ts htmlUrl/blobUrl delegate to repoHtmlUrl with the new paths and drop GITHUB_PAGE_URLS, quick gate, land only when 4 is the first entry not landed, SHA to search-lead and lead.
+
+### 2026-12-10 13:xxZ — search-gateway: 4 prepped on 87c9412, waiting for #8
+4 is squashed into one commit, f9faf3b, on main 87c9412. search/names.ts htmlUrl delegates to accounts/names.ts repoHtmlUrl, so every search html_url is /<owner>/<name>/…, with code hits at …/blob/<ref>/<path>. GITHUB_PAGE_URLS is gone. Main added an end-of-run check that stops serve, so search's test:api blocks now sit before it. Gateway and web tsc pass; unit tests pass. Not gated (budget): the quick gate runs once LANDING.md marks #8 landed.
+Current: main@87c9412; proposal/search-gateway/4@f9faf3b (not gated); gate: none; next: when #8 lands, rebase, quick gate (api, web, battery skip-large), write "green on <sha>" in row 10, land if the lock is free, mark "landed <sha>", tell search-lead and the next lock entry's lead.
+
+### 2026-12-10 13:5xZ — search-gateway: 4 rerunning on f20d7cd
+Gate on 9710d18 was green: test:api, test:web all passed; battery 46/0. Main then moved to f20d7cd (web-shell tabs: layouts, styles, tests/web), so 4 was rebased as d5160f2 and is rerunning test:api and test:web; no gateway paths changed, so the battery result stands. The run lands 4 itself if green, the lock is free and main is unmoved. Code hits link to the existing blob page (…/blob?ref=&path=); test:web now opens every search html_url and expects a 200.
+Current: main@f20d7cd; proposal/search-gateway/4@d5160f2 (on f20d7cd); gate: test:api + test:web rerunning (battery 46/0 on 9710d18); next: land, mark row 10 "landed <sha>" in LANDING.md, tell search-lead and the next lock entry's lead.
+
+### 2026-12-10 14:1xZ — search-gateway: 4 green on main's tip, exclusive hold 5
+4 at 1607eda is green on 81a6700 (main's tip): test:api, test:web all passed; battery 46/0 (skip-large). Didn't push: lead's exclusive holds (#9c, #20, #13, #24), then search 4. LANDING.md row 10 now says "green on 81a6700" (d377b9e on program main). Team grants already reach search through repoPage's scope() union; the e2e for that is next in metadata.md (f9328d0). Pitfall: while defusing the gate's self-push with `git update-ref`, a later command ran in the program repo because cwd had reset. Always cd explicitly.
+Current: main@81a6700; proposal/search-gateway/4@1607eda (green on 81a6700); gate: green; next: when search-lead forwards that #24 is in, rebase and rerun what the rule requires, land, mark row 10 "landed <sha>", SHA to search-lead.
+
+### 2026-12-10 15:xxZ — search-gateway: 4 LANDED at 29509fe
+4 is on githost main at 29509fe (fast-forward from 9b5140c): any owner, a deleted repository leaves the index, html_urls from repoHtmlUrl, query errors in a <pre>. Gate on 9b5140c: test:api, test:web all passed; battery 46/0 (skip-large); may-push.sh "#10 may push". LANDING.md row 10 says "landed 29509fe" (478c9c5). Landing script: bench/land.sh <branch> <entry> (may-push.sh from program main, then main == gated base, then push). Next steps in metadata.md: team-grant e2e, rename/transfer handling (no rename API exists yet).
+Current: main@29509fe (2 and 4 landed; search's goal items on main); gate: none; next: nothing pending from search-gateway, open items in metadata.md "Next".
+
+## 2026-12-10, search-lead: subrequest audit
+
+Every search route driven at its worst case in test:api ("search: subrequests at the worst cases…"), its count read from `x-githost-subrequests` (and `x-githost-web-subrequests` for the page), held to the ceiling below; a missing header or an unlisted route fails. Measured on main c401e08 + the team-grant test.
+
+| Route (worst case) | Subrequests | Why it's fixed |
+|---|---|---|
+| GET /search/code, no repo: (caller reads 60+ repos) | 4 | caller (1), readable page (1, capped 500, searched ≤ MAX_REPOS 50), Search DO manifests (1), engine (1) |
+| GET /search/code, 5× repo: | 9 | authorizeAll: caller Account + 5 Repo DOs + owner Account (7), Search DO, engine; N ≤ MAX_REPO_QUALIFIERS = 5 |
+| GET /search/code, text-match, page 2 | 4 | same as the first |
+| GET /search/repositories, /commits, no repo: | 3 | caller, readable page, Search DO |
+| … 5× repo: | 8 | authorizeAll (7) + Search DO |
+| GET /search/issues, both kinds | 5 | caller, readable page per action (issues:read, pulls:read), Search DO … |
+| GET /search/issues, one kind | 3 | caller, one readable page, Search DO |
+| GET /search/issues, 5× repo: | 8 | authorizeAll (7) + Search DO |
+| GET /search/index/:repo, /:owner/:name | 4 | authorize (≤3) + Search DO |
+| POST /search/reindex (admin) | 2 | readable page (REINDEX_PAGE 50) + one sendBatch |
+| GET /search page (web) | 1 + 3 | gateway → web binding (1); web: its API calls (3) |
+
+Not in the audit: the engine's `/internal/search/<key>` door (shares internal.ts with packs: one R2 call per request by construction, covered by its unit test) and the `search` queue consumer (not HTTP; ≤ 5 per repository × batch 2, enforced by the budget in `enforce` mode).
+
+Current: githost local main@5527ed5 (team-grant e2e ef1e991 + audit 5527ed5, tests only); gate: audit measured (test:api); next: land both as #37 when first in the exclusive line, gate:quick on main's tip.
