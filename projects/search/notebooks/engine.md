@@ -207,3 +207,25 @@ Reading it:
 - At 10×, every query stays under the 2 s deadline. The trigram-less regex scan (1.33 s) is the one near it: at 15–20× that query would return `incomplete_results`, which is how it was designed to behave.
 
 Current: githost proposal/search-engine/1@b7217b2 (bounded-memory index + bench; rebased on main); gate: full on battery, off battery, test:api, test:web running (alone, private TMPDIR); next: land on main when green, report to search-lead, stop.
+
+## 2026-12-10, search-engine: bounded-memory index, landing gate (on/off)
+
+Full batteries incl. large, each run alone in a private `$TMPDIR`. The on run was on b7217b2. The off run was on the same engine rebased onto 703b813 (collab and ci only), because the restart at ~07:05 killed the first off run.
+
+| | indexing **on** | indexing **off** |
+|---|---|---|
+| battery | 55/55 | 55/55 |
+| 220 pushes, each | 1568 ms | 1118 ms |
+| clone after them v2 / v0 | 532 / 538 ms | 674 / 682 ms |
+| large: generate (no githost involved) | 143.8 s | 117.8 s |
+| large push | 171.6 s | 161.4 s |
+| large clone | 17.0 s | 15.4 s |
+| import | 198.8 s | 84.7 s |
+
+test:api and test:web passed after the off run.
+
+On the per-push gap (1568 vs 1118 ms): "generate", which runs no githost, swung 144 vs 118 s across the same two runs. The large push differs by 6 %, clones go the other way, and import swings 2× with no indexing involved. The first comparison (3a0a258) had the per-push order reversed. This is the machine's load, not indexing.
+
+Engine log, on run (`stats.py`): 191 index runs, **3.05 s CPU in total**, 11 overlapped git work (the "many pushes" repo), longest wait 0.7 ms, at most 232 ms wall and 27 ms CPU per run. Large full build: 0.89 s CPU, 3.9 s wall, 45.6 MB segment (format v2), no overlap.
+
+Current: githost proposal/search-engine/1@(rebased on 703b813: bounded-memory index + bench); gate: on 55/55, off 55/55, test:api, test:web green; next: HOLD for plat-accounts increment 2 (lead), then rebase; if it touches nothing of mine, quick gate and land; report to search-lead; stop.
