@@ -677,3 +677,29 @@ Current: platform/audit-2@0240777 (api-32 + audit, on b6b57ec; LANDING #38, prog
 - Budget: 46.2 of 70 spent.
 
 Current: main@1dae17d (#38 landed); gate: none running; next: nothing queued, waiting for platform-lead
+
+## 2026-12-10 — Octokit sweep of platform endpoints (plat-api; githost platform/octo-2@4476450)
+
+**Gap list.** These are the platform /api/v3 endpoints in docs/API.md that @octokit/rest (or gh) didn't drive before; tests/api reached them only through raw `call()` or not at all.
+- `DELETE /orgs/:org/memberships/:u` (orgs.removeMembershipForUser)
+- `DELETE /orgs/:org/teams/:t/repos/:o/:r` (teams.removeRepoInOrg)
+- `GET/POST /user/tokens`, `DELETE /user/tokens/:id`, `GET /users/:login/tokens`: ours; no Octokit method, so `octokit.request`
+- `GET /notifications`, `PUT /notifications`, `GET /notifications/count` (ours), `GET/PATCH/DELETE /notifications/threads/:id`, `GET/PUT /repos/:o/:r/notifications`
+- `GET/POST /repos/:o/:r/hooks`, `GET/PATCH/DELETE …/hooks/:id`, `GET/PATCH …/config`, `POST …/pings`, `GET …/deliveries`, `GET …/deliveries/:id`, `POST …/deliveries/:id/attempts`
+- `octokit.paginate` covered only 3 lists: orgs' repos, a team's repos, repo events.
+- No error-body checks: only statuses were asserted.
+
+**Covered now** (tests/api/v3.mjs, five `v3 (octokit)` checks):
+1. **Errors:** 401 anonymous /user, 403 member PATCH org, 404 outsider repo, 404 unknown user, 422 bad repo name, 422 unknown default_branch. Each body has `message` and `documentation_url` (docs.github.com), read from RequestError.response.data.
+2. **Paginate:** `paginate` at per_page=1 equals per_page=100, and neither is empty, on 11 lists: listForOrg, listForUser, listForAuthenticatedUser, orgs.listForAuthenticatedUser, listMembers, teams.list, listMembersInOrg, listReposInOrg, listCollaborators, listTeams, listRepoEvents. Link on page 2 of a known total has prev and first, and no next.
+3. **Removals and tokens:** the removals above. A token minted through `request("POST /user/tokens")` reads its one repository and 404s on another. It's listed without its secret, an admin lists it via /users/:login/tokens, and after revoking it gets 401.
+4. **Notifications:** a mention makes a thread; then getThread, listRepoNotificationsForAuthenticatedUser, markThreadAsRead (205), count before and after, markRepoNotificationsAsRead, markNotificationsAsRead, markThreadAsDone; someone else's thread is 404.
+5. **Webhooks:** the full lifecycle against a local receiver, which must see the ping.
+
+**Not covered: conditional requests.** There's no ETag/If-None-Match on any platform route (none is implemented), so there's nothing to test. If wanted, that's a feature, not a test gap.
+
+**Found:**
+- Octokit treats a `url` parameter as the request's own URL, so `repos.updateWebhookConfigForRepo({url})` goes to that URL. The body goes through `request(…, {data})`.
+- The audit caught the 13 newly driven routes as unaudited, as intended. Their ceilings: notifications 2–4, hooks 4–5, the removals 5. `POST /api/orgs` is now driven as an admin with 3 owners and a baseRole, ceiling 8, plat-accounts' post-#29 worst case.
+
+Current: platform/octo-2@4476450 (on 6f4dcc7); gate: gate:quick running; next: when green, LANDING row and append to the line, then land
