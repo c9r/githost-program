@@ -274,3 +274,9 @@ Groundwork for repository rename, from plat-api's design note (api.md, "Design n
 - **Open:** feed output still names `feed.repo`, the handle at write time. After a rename it should show the current handle by rid. Left for the rename work.
 
 Handover: #27 is gating on 29509fe (old script). After it lands: #28 bot-owner (772cc8f, rebased on 29509fe) runs `pnpm gate:quick` (my qgate.sh), then index-rid goes to platform-lead for review before its row. Landing goes through land.sh, which runs may-push.sh.
+
+## plat-events2, 2026-12-10 (night): index-rid review notes (platform-lead OK on 256b34c; now 9a6ac62)
+
+- **Deliberate:** feed rows from before their handle's last deletion get no rid from the backfill, so after it only admins see them. Before this change, the next repository under the name showed them to its readers, and hiding them is the intended fix. Rows written after the re-key always carry their own id, so this applies only to pre-re-key history.
+- **Why "a larger id takes over" holds:** the Registry's `repos.id` is `INTEGER PRIMARY KEY AUTOINCREMENT` (registry.ts), so ids only grow and are never reused, even after a delete. This is cited in `current()`'s comment (9a6ac62).
+- **Out-of-order older ids after a takeover:** the test "a repository recreated under a used name ..." already covers it. After id 102 takes over, late id-101 envelopes (member added "cat", an issues event, state v9 with a higher version, and `repository deleted`) change nothing: cat gets no reach, bob's view is unchanged, and readersOf is still ["bob"].
