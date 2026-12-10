@@ -340,3 +340,10 @@ Current: ci/combined@34d61fd (polish+artifacts+trigger+router adaptation+e2e on 
 - Next order: protection e2e → r<id> keys (after ci-runner's concurrency, which is rebased on d8bcaab as 1502b08; full gate; includes the expiry re-arm) → joblog-polish → fork-PR secrets → ci_activity notify. plat-events2's `self: true` is on main at d329db4, so notify is unblocked.
 
 Current: main@d8bcaab has milestone 3; ci/protection-e2e@1740b9c (on /3, test:api 90 green); ci/seed-fix@91fa88e (also inside protection-e2e); ci/joblog-polish@c6450a4 (old base, to rebase); gate: protection-e2e test:api green; next: when /3 lands, rebase protection-e2e, quick gate + cargo, land, send the SHA to ci-lead; then r<id> keys after concurrency.
+
+## 2026-12-10 — rules: holds and the landing lock (ci-gateway)
+
+- A hold on main ends only when lead (or the announcer lead named) says so explicitly, never inferred from main's log. Before every push to main, check two things: no open hold in ci-lead's latest relays, and `git ls-remote origin refs/locks/landing` is empty. If unsure, ask ci-lead. The web-review hold (relayed before d8bcaab landed) has no explicit end yet, so it is treated as open.
+- ci/rid-keys@b2fd842 is on 8508af9, with an unlocked full-gate dry run going. The real full gate runs under the lock after protection-e2e lands, right after collab-engine's /3 (ci-lead approved). plat-accounts' delete sweeps `ci/r<id>/` and `ci/live/r<id>/` (platform/accounts14@20a04f2).
+
+Current: main@8508af9; ci/protection-e2e@1740b9c (waiting for /3); ci/rid-keys@b2fd842 (dry-run full gate running); ci/seed-fix@91fa88e (inside protection-e2e); ci/joblog-polish@c6450a4; gate: rid-keys dry run; next: /3 lands → rebase protection-e2e, quick gate + cargo, push only when there's no hold and the lock is free; then rid-keys under the lock.
