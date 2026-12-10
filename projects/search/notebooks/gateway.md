@@ -112,3 +112,9 @@ Current: githost main@cf1ff29 (landing lock held by push-perf; holding); proposa
 Landed the code-search key fix on githost main at a196e21 (fast-forward from ece03c1). Quick gate: battery 45/0, test:api, test:web (test:web rerun after a killed run). e2e: push → queue → search through serve. Then the rest became one commit on a196e21, 09cb4aa (diff 0a4145a..bc0b94a applied 3-way, conflicts additive in repo.ts imports and tests/api/run.mjs next to releases/forks).
 
 Current: githost main@a196e21 (key fix + code-search e2e, landed); proposal/search-gateway/2@09cb4aa (repo/commit/issue/PR search + web-review fixes); gate: quick gate running on 09cb4aa; next: land 2, report budget, then owner follow-up, then deletion purge if budget allows.
+
+## 2026-12-10 01:35 search-gateway
+
+Owner follow-up done as proposal/search-gateway/4@50168ff (on the bundle): search/names.ts turns handles into owner/name shapes and URLs and back. repo:owner/name goes through parseRepo, user:/org: filter readable repos by owner (the code path) and repos.owner (the metadata path), and the consumer stores owner/name per repo. The one-owner 422 is gone. New test:api check: a user-owned repo is indexed, found by repo:owner/name and user:, excluded by org:acceptance, gets owner/name shapes and URLs; outsiders 422/0. test:api all green on 50168ff. Main moved again (pulls key fix 02db983), so the bundle was rebased cleanly but overlaps my files; quick gate rerunning.
+
+Current: githost main@02db983; proposal/search-gateway/2 = bundle rebased on 02db983 (quick gate running); proposal/search-gateway/4@50168ff (owners, on the old bundle); gate: quick gate on 2; next: land 2, rebase 4 and quick-gate it, land; then the deletion purge.
