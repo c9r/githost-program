@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10 ~06:45 UTC):** authorize() + can() are on githost main (09df104). Three candidates are in their full gates, landing in this order: plat-accounts' increment 2, b00ac6a (Account DOs, owner/name, orgs/teams, tokens); plat-api's router on it, 9fa6a14 (/api/v3, ci+search mounted, GET /user, GET /repos, UI permission fields); plat-events2's events on 7e4e0c0, 345a0af (outbox, queues, Index DO, hooks, inbox, CI events), which rebases onto both. Each notebook ends with a handover line. Watch: the battery's import checks timed out once on ba92c04 (A/B against main if it repeats).
+**State (2026-12-10 ~08:50 UTC):** accounts and authorize()/can() are on githost main (6177a10, 09df104). The accounts change's r<id> storage key broke two callers that had no e2e test on main: code search (search-gateway is fixing it in b56684f, reviewed by plat-accounts) and pull requests on owner/name repos (fix and test on platform/accounts5, quick gate green). Push A/B: authorize()'s 3 DO calls are no measurable share of a push (+2.5% within ±20% noise). Main is held for push-perf's 45eccef (landing lock). Waiting to land, in order: plat-accounts' pulls fix (quick gate), plat-api's router (api-7@1ef13f5), plat-events2's events (79fe460; full pre-check green except the known import timeouts).
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.

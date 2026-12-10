@@ -174,3 +174,146 @@ Current: platform/accounts3@b00ac6a (increment 2 on 7e4e0c0; on origin for plat-
   quotes both.
 
 Current: platform/accounts3@067a9ed (increment 2 on 006a7ba; on origin as platform/accounts4, platform/accounts3@b00ac6a is the older base plat-api used); gate: full gate on 067a9ed, then import A/B on 006a7ba, running; next: land under the import rule, message platform-lead, plat-api, collab-lead.
+
+## plat-accounts, 2026-12-10 ~07:45 UTC: increment 2 landed as 6177a10
+
+- Full gate on 067a9ed (increment 2 on 006a7ba): battery 55/55, large push 61.9 s
+  (4.6 MB/s), clone 13.5 s, import 228.7 s (no timeout this time), 220 pushes 1009 ms each;
+  vitest 39/39, test:api ✓, test:web ✓. Logs in my gate-logs-067a9ed.
+- Rebased over ci 0a36366 (no overlap) → 557d035; quick gate green (battery 45/45).
+- Rebased over collab's 703b813 (collabV3 at /api/v3/repos/:o/:r/{issues,pulls}, index.ts) →
+  8c9657d. collabV3 now uses repoCtx (authorize, csrf, owner/name). That fixes collab-lead's
+  bug: `Authorization: token` got a 401 from the old Bearer-only parser. tests/api/collab.mjs
+  checks it (token → 200, bad token → 401). Quick gate green; the overlap was API call sites
+  only, so the quick gate was enough.
+- Pushed **6177a10** (8c9657d with the measured runs in its message) to main, fast-forward.
+  Messaged platform-lead, plat-api, collab-lead, ci-runner, ci-lead.
+- Ports: my gates used explicit 8831–8833, not the shared 8790 defaults. Scripts now use random
+  ports; a quick gate on 6177a10 with random ports is running as a check.
+- Disk: the Rust target moved to `tmp/cargo-target`, symlinked as githost/target, with
+  `/target` in .git/info/exclude because `target/` in .gitignore doesn't match a symlink.
+  Scripts trap-delete their run dirs.
+- Promised plat-api, next increment:
+  - Account DO memberships() via accounts/orgs.ts setMembership;
+  - org teamRepos(slug) via accounts/grants.ts setTeamGrant;
+  - accounts/create.ts deleteRepo (registry + Repo DO clear meta).
+- Also to do:
+  - readable.ts onto the Account/Index DO;
+  - emit() calls once plat-events2 lands;
+  - routes export for plat-api's router.
+
+Current: main@6177a10 (increment 2 landed); platform/accounts3 = 6177a10; origin platform/accounts2/3/4 are stale; gate: random-port quick gate on 6177a10 running; next: increment 3 (memberships, team repos, deleteRepo) on platform/accounts5.
+
+## plat-accounts, 2026-12-10 ~08:05 UTC: random-port gate on main; push A/B running
+
+- The landing of 6177a10 is recorded in the entry above (program 9af07c5).
+- Quick gate on main 6177a10 with random ports (bin/quick.sh now picks
+  `$((20000 + RANDOM % 20000))` for each server): api ✓, web ✓, battery 45/45, 220 pushes at
+  1072 ms each.
+- Question from platform-lead: 220 pushes took 709 ms each on 1dc80ed and 1009 ms on 067a9ed.
+  Is authorize()'s 3 DO calls per git request a real share? bin/ab-pushes.sh runs setup +
+  "many pushes" only, ABAB on 703b813 / 6177a10, random ports, back to back. Logs in
+  gate-logs-ab-pushes/. If auth is a real share: cache the verified credential per isolate for a
+  few seconds and document how long a revoked token can keep working.
+
+Current: main@6177a10 (increment 2); platform/accounts3 = 6177a10; gate: push A/B (703b813 vs 6177a10) running; next: record the A/B, then increment 3 (memberships, team repos, deleteRepo), readable.ts, routes for plat-api's router, emit() after plat-events2.
+
+## plat-accounts, 2026-12-10 ~08:40 UTC: r<id> audit, the push A/B
+
+**The miss.** 6177a10 moved the engine's and R2's name for a repository from the handle to its
+storage key `r<id>`. Callers that sent the key in one place and the handle in another broke, and
+no test on main covered them. Search's e2e tests were on a held branch.
+
+**Audit of every engine call on main 30e367c** (`git grep ENGINE_URL|engineFetch`):
+
+| call site | path | keys/prefixes sent with it | status |
+|---|---|---|---|
+| git.ts upload-pack, receive-pack, ref actions | repo.key | pack key `${repo.key}/…` | ok |
+| imports.ts import, commit/discard | who.repo = r<id> | upload object `tmp/imports/r<id>/<uuid>`, pack key | ok (battery import) |
+| api.ts engine()/engineJson (blob, tree, legacy review merge) | c.key | merge pack `${c.key}/…` | ok |
+| repo.ts repack | meta("key") | `${key}/…` | ok |
+| ci/internal.ts git | RepoRef from policy(null).id | — | ok |
+| **pulls/routes.ts engine()** (mergeability, diff, log, merge) | **c.repo = handle** | **merge pack `${c.repo}/…`** | **broken** (see below) |
+| **search/consumer.ts index** | st.key | **prefix `search/<handle>/`** | **broken**: search-gateway fixes it (proposal/search-gateway/3, b56684f hunks) |
+| search/api.ts query | manifests[0].repo (handle) | segments | fixed in the same proposal |
+
+- **pulls:** on owner/name repos the engine refuses a handle with a slash, so pull requests have
+  no mergeability, diff, log or merge. On acceptance repos merge packs land under `<name>/`
+  instead of `r<id>/`. Fix on githost `platform/accounts5`:
+  - 9e1e81d adds the test: tests/api/run.mjs, a pull request on an owner/name repo via
+    /api/v3 (mergeability, files, commits, merge, clone of the merge).
+  - ebaa1fb is the fix: CollabCtx gets `key`, pulls/routes.ts uses it.
+  - A run of test:api at 9e1e81d (expected to fail), then the quick gate at ebaa1fb, is going.
+- **Review of search-gateway's b56684f:** correct. Nits, which they're taking in a follow-up:
+  store the key in the manifest instead of parsing segments[0].key, and skip indexing when
+  st.key is null.
+
+**Push A/B** (bin/ab-pushes.sh: setup + 220 sequential pushes, ABAB, random ports, back to back):
+
+| | round 1 | round 2 | mean |
+|---|---|---|---|
+| 703b813 (before) | 1173 ms | 797 ms | 985 ms |
+| 6177a10 (authorize, 3 parallel DO calls) | 894 ms | 1125 ms | 1010 ms |
+
+The difference (+2.5%) is far inside the round-to-round spread (±20%), so auth is no measurable
+share of a push here. No credential cache for now. Revisit with a production-like DO latency
+model if one appears. 709 ms on 1dc80ed was a quieter machine.
+
+Current: platform/accounts5@ebaa1fb (pulls storage-key fix + owner/name PR e2e test, on 30e367c); gate: test:api without the fix, then quick gate with it, running; next: land, tell collab-lead and platform-lead; then increment 3 (memberships, team repos, deleteRepo), readable.ts, routes for plat-api.
+
+## plat-accounts, 2026-12-10 ~08:25 UTC: pulls fix proven; increment 3 written
+
+- **Pulls storage-key fix.** My first test failed at its own setup: it committed `c.txt`,
+  which an earlier test had already put in the shared `work` repo, so `git commit` had nothing to
+  commit. Each test should commit its own file name. Renamed to pam.txt. Proof run:
+  - test:api at the test-only commit fails exactly the new check:
+    `GET /api/v3/repos/pam-…/app/pulls/1 → 404` (the engine refuses the handle);
+  - quick gate at the fix: api ✓, web ✓, battery 45/45.
+  - Now bab5340 (test) + 782b1dc (fix) on main cf1ff29. collab-engine has the same fix on
+    proposal/collab-engine/2; whoever lands first, the other rebases.
+- **Increment 3** (d8eff4d on 782b1dc), for plat-api's GitHub endpoints:
+  - memberships: each member's own org list, written by accounts/orgs.ts setMembership,
+    org first then member.
+  - team_repos: the org's list per team, written by accounts/grants.ts setTeamGrant. The
+    org refuses unknown teams, which before went straight into the Repo DO.
+  - deleteRepo: Repo DO `deleteAll()` + `deleteAlarm()`, then its schema again; Registry
+    releases the name; the org forgets it in team lists. A recreated repo starts empty.
+  - Found: POST /api/orgs set owners with one sequential DO call each, for up to 20 owners,
+    past the 16-subrequest budget. Now: one `setMembers` call, owners capped at 8.
+  - Dead end: resetting the Repo DO after deleteAll with
+    `setTimeout(() => ctx.abort())` didn't reset it before the next call ("no such table:
+    access_meta"). Factoring the schema into `schema()` and running it again right away
+    works.
+  - Tests: test/accounts.test.ts (vitest 46/46); tests/api/run.mjs end-to-end check
+    (memberships, team repos, delete over API and git, recreate empty).
+- push-perf holds the landing lock (45eccef, started 08:14Z). Main pushes are held until it
+  lands.
+
+Current: platform/accounts6@d8eff4d (pulls fix bab5340+782b1dc, increment 3, on main cf1ff29), not on origin; gate: quick gate on d8eff4d running; next: after push-perf's lock clears, rebase onto main, quick gate, land; SHAs to collab-engine, collab-lead, plat-api, platform-lead.
+
+## plat-accounts, 2026-12-10 ~08:40 UTC: landing order, deletion's loose ends
+
+- Order (platform-lead): my pulls fix → plat-api's router → plat-events2 → my increment 3, with
+  the lock and the full gate. Increment 3 changes repo.ts's ref/pack-table setup (moved into
+  schema()), which counts as git path.
+- Pulls fix quick gate on cecc95c green: api ✓, web ✓, battery 45/45. code-releases then took the
+  lock and landed ece03c1, which touched api.ts and run.mjs. Rebased clean → 911ef49 (a9fcc57 test
+  + 911ef49 fix); tsc clean, and forks/releases already use c.repo.key. Quick gate running.
+- Stopped the c5eba14 quick gate on platform-lead's request. Its test:api serve was started
+  detached, so it may be stranded on a random port in 20000–39999. I can't see it from the sandbox.
+- Increment 3 + 188ba29: deleteRepo() queues the repo's pack keys (packs ∪ pack_garbage) into
+  pack_garbage after the wipe and sets the alarm, so R2 objects go after PACK_GRACE_MS (vitest
+  checks the R2 object is gone after the alarm). Not done: the engine's disk cache for r<id>,
+  which has no eviction route; ids are never reused, so it only costs disk. vitest 47/47. On
+  origin as platform/accounts6.
+- Data keyed by name that a recreated repository could inherit, and what the owners are doing:
+  - search-gateway: stores the key with each repo's state; a key mismatch drops and rebuilds;
+    it would like repository/deleted with `handle`.
+  - ci-lead: CI's R2 keys move to r<id>, which the Repo DO knows as meta("key").
+  - plat-events2: the Index DO resets on repository/deleted. To do in increment 3 once their
+    emit lands: in the Repo DO, emit
+    `("repository", {repository:{id, name, full_name, owner:{login,type}, private, visibility}}, now, {action:"deleted"})`
+    plus `handle` for search, then `await this.flush()` BEFORE deleteAll, refusing the wipe while
+    `repo_events WHERE sent = 0` is non-empty.
+
+Current: platform/accounts5@911ef49 (pulls fix on ece03c1); platform/accounts6@188ba29 (increment 3, on the older 45eccef base); gate: quick gate on 911ef49 running; next: land 911ef49, SHA to plat-api/collab-engine/collab-lead/platform-lead; then increment 3 after plat-events2 (rebase, emit repository/deleted, lock, full gate).

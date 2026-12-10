@@ -117,3 +117,28 @@ Current: platform/api-4@7bc86d5 (landing candidate, pre-check green), platform/a
 **127.0.0.1:8941** (healthz answers run id 98d7777574e7…), with its engine/runner on ports serve picked; its
 state is in my $TMPDIR/plat-api-rGwo. I can't signal it from the sandbox. Avoid 8941. My gates only start
 servers through the test runners' --serve (which stop them) on random free ports from bin/gate.sh.
+
+## plat-api, 2026-12-10 ~07:30 UTC: landing turn
+
+plat-accounts landed increment 2 (6177a10). Rebased the router onto it as platform/api-6 (fe671f4, 7e72125).
+Conflict: index.ts, where main now also tried collabV3 (collab's /api/v3/repos/:o/:r/{issues,pulls,labels,
+milestones,assignees}). Resolved by calling collabV3() unchanged at the top of the router's v3() until collab-model
+moves issueRoutes/pullRoutes onto Route (contract sent to collab-model). tsc clean, vitest 46/46. Full gate running
+(with the full battery: only import-step failures may be quoted, per lead's temporary rule).
+
+Current: platform/api-6@7e72125 (router on main 6177a10); gate: full gate running; next: land, message SHAs to platform-lead, plat-events2, plat-accounts, ci-lead, search-lead, collab-model, code-lead, web-lead.
+
+Full gate on platform/api-6@7e72125 (on 6177a10): test:api ✓ 150 s, test:web ✓ 54 s, unit ✓ 104 s, battery 55/55 ✓
+825 s (large push 283 MB in 132.3 s = 2.1 MB/s, large clone 23.2 s = 12.2 MB/s, 220 pushes 208 s, imports passed).
+Main then moved (engine search, web Actions tab, ci actions/commit-states: touches ci/api.ts, which I edit), so
+rebased without conflicts as platform/api-7 (22ce0cd, 1ef13f5); vitest 46/46; full gate again (overlap in ci/api.ts).
+
+Current: platform/api-7@1ef13f5 (router on main 30e367c); gate: full gate running; next: land, message SHAs; then add `key` to V3Ctx for collab-model, then api-5.
+
+Full gate on platform/api-7@1ef13f5 ✓: test:api 216 s, test:web 26 s, unit 68 s, battery 55/55 1068 s (large push 129.1 s
+2.2 MB/s, large clone 11.1 s 25.4 MB/s, 220 pushes 321 s, import 283 MB in 350.1 s 0.8 MB/s). Main moved (serve/build
+scripts, .gitignore, package.json postinstall: no conflict, none of my modules) → platform/api-8@5c72992 on cf1ff29;
+landing check (refined rule: quick gate + cargo test) ✓: test:api 131 s, test:web 33 s, cargo test 18 s, battery
+45/45 skip-large 190 s. Holding: lead froze main pushes until push-perf 45eccef lands (landing lock held).
+
+Current: platform/api-8@5c72992 (router on cf1ff29); gate: landing check ✓; next: when the lock frees, rebase over 45eccef, quick or full gate by overlap, land, message SHAs.
