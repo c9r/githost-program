@@ -194,3 +194,7 @@ Current: githost main@f1182fc; next: #78, Actor.id after #68.
 ## collab-lead check 22:55Z
 No collab landings. #78 4th (75, 76, 77, 78). collab-model gates when within three.
 Current: githost main@ed2ce37; next: #78.
+
+## collab-lead check 23:25Z
+#78 second in line but collab-model idle with no gate; reset its goal to #78 + Actor.id + handover and told it to gate now.
+Current: githost main@46f884f; next: #78.
