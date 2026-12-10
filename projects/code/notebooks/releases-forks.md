@@ -188,3 +188,25 @@ Current: code/releases@92202dd (tags+releases+forks+adopt on main 006a7ba); gate
 - Disk rules: my target now lives at $TMPDIR/cargo-target behind a `target` symlink, with /target in .git/info/exclude; one gate at a time.
 
 Current: code/releases@03e6d51 (tags+releases+forks+adopt on main 703b813); gate: full gate running; next: when the hold lifts and serve-speed has landed, rebase, gate per the rule, push, and message code-lead and collab-lead.
+
+## 2026-12-10 08:05 UTC code-releases: ported to accounts (6177a10)
+
+Main gained accounts: Repo DOs are named by the lowercased `owner/name`, and engine and R2 keys are `r<id>` (`RepoRef.key`). What changed on my side:
+
+- **v3 mount.** `parseRepo(owner/repo)` → `authorize(env, req, rn)` → a `RepoRef` built from `auth.policy` (`id`, `owner`, `name`).
+  - Handlers get `repo: RepoRef`: `full` for the DO and URLs, `handle` for events, `key` for R2 and the engine.
+  - main's api.ts now has its own `v3()` (tokens). Mine is imported as `codeV3` and runs first; unmatched paths fall through.
+- **Releases.** Assets live at `assets/r<id>/<release>/<asset>`, so renames move no bytes. `browserDownload` resolves `/<owner>/<name>/releases/download/…`.
+- **Forks.**
+  - The fork is `<organization or you>/<name>`, made with platform's `createRepo`. The owner rule matches repository creation: site admins fork anywhere, people into their own account, org owners into their org. The forker gets an admin grant on org forks.
+  - `name` defaults to the parent's name, or to `<name>-<you>` when forking into the parent's own owner.
+  - Ordering: claim the name (`createRepo`) before `forkSnapshot` records the fork in the parent's list, so a taken name records nothing.
+  - The ledger names holders by storage key (`r<id>`): renames don't disturb it, and `collectPacks` releases as `meta("key")`.
+  - The ledger's DO is `@network/<uuid>`. Since `@` is in no login, no repository can land on it; the old `network/<uuid>` could have collided with a repository named `network/<uuid>`.
+  - `adopt(...)` takes storage keys for `target` and `source`.
+  - Costs: fork ≤10 subrequests; merge-upstream is a fixed 11 (authorize() on fork and parent, 3 each). The budget is 16.
+- **Tests.** Forks are addressed as `rita/<name>`, with `remote()` at `/<owner>/<name>.git` and the acceptance log at `encodeURIComponent(owner/name)`. Holders are compared by key, and the network view now returns `key`.
+
+test:api on 554b219: 56 PASS and 1 FAIL (merge-upstream cost 11 > 10, the bound now fixed).
+
+Current: code/releases@47a0c00 (tags+releases+forks+adopt on main 6177a10, accounts); gate: full gate running (random port); next: when serve-speed has landed, rebase, gate per the rule, push to main, and message code-lead and collab-lead.
