@@ -76,3 +76,20 @@ Why: code-lead's landing run at 4c3c93f had test:api at 593 s of a 603 s gate. B
 | ~60 | 4057 | 12540 | 1735 | 27325 | 1388 | 582 | 14370 | 5471 | 9796 | 87545 | 170 s |
 
 **Dead end: 4 shards is slower than none at moderate load.** api alone took 192 s and 222 s with 4 shards, against 169 s and 170 s whole. With four hosts at once, every CPU-bound part slows 3–7× (accounts 13 s → 92–108 s, ci 27 s → 75 s, core 4 s → 16–22 s): four wrangler/workerd + engine processes saturate the 10 cores. search is ~90 s at any load, because it waits on the indexing queue (batches), not the CPU: it is the floor. Accounts' 60-repository check (~115 s under load 160, 12 s at 50) can't be split.
+
+**Two shards: `["accounts","search"]` and the rest.** On 08056f0 → 76355ae, api alone (`gate.mjs --only api`), run back to back:
+
+| run | load at start | api wall | longest part |
+|---|---|---|---|
+| 2 shards | 208 | **160 s** | search 90 s after accounts 62 s |
+| whole | 93 | 376 s | |
+| 2 shards | 132 | **150 s** | |
+| whole | 81 | 315 s | |
+
+Two hosts keep the CPU-bound parts near their unsharded times, while search's queue wait overlaps the rest. Shard 2 (everything but accounts and search) takes 70–90 s.
+
+**Full gate:quick on 76355ae (rebased on main b6b57ec):** 141 s and 140 s, all suites green (api/1 129–140 s, api/2 70–88 s, battery 140 s, web 69–73 s; load 13–20 at start, so light). The union check against an unsharded run of the same tree (195 s): both runs passed exactly its 137 checks. The serve-state check ran twice, once per shard; nothing else repeated or went missing.
+
+Before → after for test:api in the gate: 593 s (code-lead's landing run at 4c3c93f, heavy load), 315–376 s whole vs 150–160 s in two shards under comparable load. The gate's floor is now about 140 s: api/1 (search's queue) and the battery's push loop.
+
+LANDING #43, appended to the `exclusive:` line (837cd6a on program main). Handover (gate-speed, 2026-12-10 08:35 PST): code/api-shards @ 76355ae on githost origin; land when #43 is first in the line.
