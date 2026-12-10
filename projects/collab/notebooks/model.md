@@ -831,3 +831,11 @@ Current: githost main@35cf925 (#56 landed); no open entries; gate: none; next: t
 - **docs/API.md:** "Conditional requests" updated.
 
 Current: githost side branch etag (on main fc86991, local wip commits); gate: tsc, unit and api/2 rerunning through bounded.sh after the folds and ceilings; next: if green, squash, push as proposal/collab-model/19, append a quick row, tell collab-lead and lead; the full gate when within three of the front.
+
+## 2026-12-11 00:30Z, collab-model: #78 early 304 ready
+
+- Squashed and pushed: githost proposal/collab-model/19@fa505b09 (on fc86991). tsc, unit and api/2 passed after the folds.
+- Measured: every 304 is 4; GET pull's 200 is 8–10.
+- LANDING #78 (quick), appended (program 45c879a). 13th in line; full gate when within three.
+
+Current: githost main@d5f0dbe; /19@fa505b09 (#78, 13th in line); gate: none; next: rebase and run the full gate through bounded.sh when #78 is within three of the front; land at its turn.
