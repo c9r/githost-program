@@ -67,3 +67,14 @@ Current: githost main@3df5655; proposal/search-gateway/1@e7d6897 (superseded by 
 Pushed the combined change to proposal/search-gateway/1. Main moved to fdc1dfe (collab issues/PRs: touches api.ts, web lib/api.ts, docs, tests/api/run.mjs), so rebased (tests/api/run.mjs conflict: kept collab() then the search blocks) and started a full gate. The previous run died on ENOSPC building the engine (rerun, not a fix). Next piece after landing: issue and PR search (design note goes in metadata.md first).
 
 Current: githost main@fdc1dfe; proposal/search-gateway/1@4d654ad (repo/commit search, can(), auth/readable.ts, /search design system, code-search e2e tests; on fdc1dfe); gate: full gate running on 4d654ad; next: push 4d654ad to main if green, then the issue/PR search design note.
+
+## 2026-12-09 23:10 search-gateway
+
+Gate on fcee853 (4d654ad + an Astro-escaping fix in the web check: `Can't` renders as `Can&#39;t`): test:api and test:web all passed, including the code-search e2e tests (indexing through the queue ~10 s, 3/4 subrequests). The battery had 52 passed and 3 failed, all at the import step (UND_ERR_HEADERS_TIMEOUT, then two follow-on failures). The lead says that's the engine's import read-back under load, and off-git-path changes may land with it quoted. Main then moved over web lib/api.ts and tests/web/run.mjs (StateLabel, viewerCan), so I rebased to f08575e and am running a full gate again.
+
+Issue/PR search is built on dev-clone branch `issues`, pushed as proposal/search-gateway/2. Design notes in metadata.md (c6eb5d3), with one change: the feed cursor is the Repo DO's `events` seq, not `issues.updated_at`, because comment edits and deletes didn't bump updated_at on main. Pieces:
+- Repo DO side (apps/gateway/src/issues/search.ts plus 8 lines in repo.ts): approved by collab-model. Per collab-model's review it reads at most the newest 200 comments per thread, and the comment count and commenters come from aggregates.
+- Subrequests: 3 for one kind (`is:issue` or `is:pr`), 5 for both. That's two readableRepos calls, because readable.ts takes one action and I didn't want to re-derive policies outside it.
+- Untested end to end so far: typecheck and unit tests (12) pass.
+
+Current: githost main@ff07b23; proposal/search-gateway/1@4d654ad (superseded by local f08575e: same content rebased, plus the test fix); proposal/search-gateway/2@dd4d0b2 (issue/PR search, on fcee853; local rebase fccf09e on f08575e); gate: full gate running on f08575e; next: land f08575e if only import-step failures, then test:api/test:web on the issue branch, then its full gate and landing.
