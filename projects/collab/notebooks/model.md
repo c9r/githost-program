@@ -792,3 +792,13 @@ Current: githost main@b3f9981 (#49 landed); /17@b7274014 (#53, gate.mjs running)
 - Lead's rule: append only my own entries, and remove my own on landing; only lead moves entries.
 
 Current: githost main@f2c1891 (#50 landed); /17@7e552a02 (#53, third: 71, 52, 53); /18@c37c1ed4 (#56); gate: none; next: at #53's turn, rebase onto main, rerun per the rule (api and web at least) through bounded.sh, land.sh 53, tell the next in line.
+
+## 2026-12-10 22:20Z, collab-model: #53 landed
+
+- **#53** landed on githost main as 39b8fc1 (8d8e776..39b8fc1) via land.sh (program b3b30d3).
+  - GET pull: 15 → 10 at worst (fork pull, first read after deletion), 8 from a branch, on legacy and v3, both measured. GET reviews/{n} 9.
+  - Gates: gate.mjs all 9 suites on b3f9981; api and web on 8d8e776 (clean rebase over web-only commits; GATE_NO_WAIT as first in line).
+  - collab-engine (#51, next) told to set collab.auto_merge 10 and legacy PUT merge 8.
+- **#56** (/18@c37c1ed4, on 8397e5a) is 4th (51, 54, 55, 56). Gate it when 3rd: rebase onto main, then bounded.sh gate.mjs.
+
+Current: githost main@39b8fc1 (#53 landed); /18@c37c1ed4 (#56, 4th in line); gate: none; next: rebase and gate #56 when within three; the ETag/304 task after plat-api's conditional() helper.
