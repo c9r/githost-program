@@ -47,3 +47,28 @@ in the acceptance log. Battery 55/55. test:web all passed.
 
 **Coordination.** collab-model is moving the gateway's merge glue to
 `apps/gateway/src/pulls/merge.ts`. I've told it the engine request shape.
+
+## 2026-12-10, collab-engine
+
+**Landed** on githost main as **4f3bf18** ("Merge reviews by method: merge, squash or rebase").
+
+**Checked on 4f3bf18:** `cargo test -p githost-engine` 5/5; gateway typecheck clean; test:api
+all passed; test:web all passed; **full battery 55/55** (started 04:45:41 UTC, after the
+04:39–04:44 window when dirs were deleted). Timings from that run: large push 283 MB in 87 s;
+full clone 13.8 s; import of the 283 MB bundle in 5 parts, 205 s.
+
+**How it got there.**
+- On 3240143 the battery was 45/48. All 3 failures were ENOSPC while generating the large repo:
+  the machine disk had 553 MiB free. collab-lead allowed landing; the commit body says so.
+- main moved twice during landing (web-only changes). I rebased and re-ran test:api and test:web
+  each time. One test:api run failed only because its server couldn't start (probably a port
+  clash), and it passed on a fresh port.
+- A battery on 4f3bf18 that overlapped the deletion window failed with "spawn git ENOENT" and bad
+  objects; I stopped it and ran again.
+
+**Practice:** pick a fresh high port per run; after each run, delete my own `battery-*`,
+`githost-api-*` and `githost-web-*` dirs in the shared `$TMPDIR`, identified by the port in
+their serve.log.
+
+**Possible follow-ups:** per-method mergeability on the review/PR page (rebase can conflict where
+merge doesn't); a dry-run endpoint that lists the commits a rebase would replay.
