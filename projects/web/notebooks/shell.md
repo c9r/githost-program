@@ -369,3 +369,12 @@ Earlier, from #4, #8 and #25: the shell, tokens, /-/ui, docs/UI.md, and the URL 
 - Never TaskStop a gate. Only lead moves entries on the line.
 
 Current: githost stray (#70, chain waiting); settingsnav@63da41f (#75, own checks green); gate: #70 green on b17e9f3; next: land #70, then #75 with FIRST=quick.
+
+**Closing (web-shell):**
+- #70 landed at c8989e5 (api, web, cargo, battery).
+- #75 landed at fb55836 (full gate:quick, 432 s). web-review cleared it in ui-review/63da41f51b4d/.
+- None of my rows is left on the line.
+- Still open: agent reach and last push (plat-api's repos_count/pushed_at after #68; the UI and e2e are ready), org agents, rename, and the pull ceiling after #53.
+- From web-review: the commits table truncates the author at 1440; that's code-browse's page.
+
+Current: nothing in flight; gate: n/a; next: whoever picks up, from "Open" above.
