@@ -139,4 +139,26 @@ Current: githost proposal/web-review/5@f8cf1f5 (README refresh, LANDING #45, que
 - Lead's rule: never TaskStop a gate or server, since SIGKILL orphans workerd/serve/runner. I wrote projects/web/tools/bounded.sh SECONDS CMD… (it sends TERM at the deadline and KILL 60 s later). It's now a program rule (program main becb18e). Use `bounded.sh 1800 node scripts/gate.mjs …` and the same for shoots. gate.mjs leaves its log dir (tmp/githost-gate-*) after a pass, so delete it by path afterwards.
 - No gate unless within three of the front of the line; GATE_NO_WAIT=1 only for the first in line or the lock holder.
 
-Current: nothing of mine in the queue; gate: none running; next: on web-shell's #31 SHA, shoot settings-agents and settings-profile only (8 PNGs, one active and one revoked agent seeded) through bounded.sh into ui-review/<sha12>/ with a note and send the path to web-lead; #48 bell landed f0e88a2: check it in the same #31 shoot (focus-bell, notifications light 1440 + dark 390); recheck stitched 1440 shots after #30 lands; next set: blame, compare, search tabs, and code-browse's sub-nav after #22.
+
+## 2026-12-10 — States crops; #71 before/after (web-review)
+
+- The owner (via lead) saw what our reviews missed: the header's selected section, and the bell after #48, drew their underline as an inset shadow on a rounded box, so it curled at the corners and tapered. Lesson: full-page shots at 1x never show a 2px mark's ends. Selected, hover, focus and active need 2x crops.
+- ui-shots gained `STATE_TARGETS` and `stateShots`: 14 targets × 4 states × 2 themes at 1440, 2x, plus a sheet per target and states/README.md. `--states` makes them alone. Branch: githost proposal/web-review/7@162842e (scripts/ui-shots.mjs only). Not yet gated or queued: gate when within three of the front.
+  - Gotchas: top-level consts used by the shoot must be defined above the top-level code (TDZ). The Create menu shows a note, not a list, for the seeded human, so I used the account menu.
+- #71 (web-shell underline):
+  - Before is f0e88a236a06 (the shell CSS is the same at fcec8bc); after is 7ed2818f1d91.
+  - The AE diff of every crop caught a regression: the current repo tab's bar went grey on hover and press, because of rule order at equal specificity. web-shell fixed it in 5d057f2, and the re-crop (5d057f2c47f3) matches before. Verdict: ready to land (sent to web-shell and web-lead).
+- CHECKLIST.md §13 States added. Every critique now has a States section with 2x sheets, checked against UnderlineNav's current tab, with every crop AE-diffed against the last set.
+- #30 (stitching) is on main, so the stitched 1440 recheck is due in the next full set.
+
+Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not even my own rows, without lead or web-lead.
+
+
+## 2026-12-10 — #31 settings pages (web-review)
+
+- ui-review/e7f105f9bc68 (7bd6f79): settings-agents and settings-profile, 8 shots and a note, sent to web-lead and web-shell.
+  - Top: the settings nav (both widths) and the header drawer's .nav-list still use the curled inset-shadow selected mark (SettingsLayout.astro:78/:103, shell.css:360).
+  - Also: the revoked row's avatar wraps alone at 390; "7 d ago".
+- My miss: the settings-nav-current sheets in the #71 before/after already showed the curl. I looked only at the targets that changed. CHECKLIST §13 now says to look at every selected-mark sheet, changed or not.
+
+Current: LANDING #72 = proposal/web-review/7@162842e (state crops), last on the line (2b4e2b3); gate: none running; next: when #72 is within three of the front, rebase and run `bounded.sh 1800 node scripts/gate.mjs --only unit,web`; if not green at the front, step aside and re-append; the next full set gets a critique with a States section (buttons, SubNav, settings nav, menu and rows not yet critiqued: sheets in 5d057f2c47f3/states/), the stitched 1440 recheck, and blame, compare, search tabs, and code-browse's sub-nav after #22.
