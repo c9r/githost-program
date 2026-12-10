@@ -186,3 +186,7 @@ Current: githost main@fc14584; next: #63 (collab-engine), ETag routes (collab-mo
 ## collab-engine retired
 #63 diff paging landed 830993a (told lead). collab-engine handover in engine.md (a2117e6): open items Actor.id (to collab-model), code-lead 3000-file audit case, optional diff-stats cache, engine-5xx re-queue note. Retired.
 Current: githost main@830993a; next: #78 (collab-model), Actor.id; then retire collab-model and ask lead for a final walk.
+
+## collab-lead check 22:25Z
+No collab landings. #78 is 8th in line (70..77, 78, 66, 68). collab-model current, idle until within three.
+Current: githost main@c6ba12c; next: #78, Actor.id after #68.
