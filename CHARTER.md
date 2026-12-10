@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Build a git host made for AI agents, running on Cloudflare, with a web UI for the humans who read their work and steer it.
+Build GitHub on Cloudflare: everything people and agents use GitHub for. Repositories and git hosting; browsing code, history, blame and diffs; issues; pull requests with review, checks and merges; search; notifications; organizations, teams and permissions; an API and webhooks; CI that runs on pushes; and a web UI people use as they use GitHub's.
 
-Agents are its main users. Programs like this one run dozens of them against shared repositories, and today's git hosts were built for people. An agent needs:
+Built for AI agents as much as for people. Programs like this one run dozens of agents against shared repositories, and today's git hosts were built for people. An agent needs:
 
 - **Attribution:** every change attributed to the agent that made it, beyond what its commits claim.
 - **Scoping:** access limited to what each agent should touch, and nothing more.
