@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 61, 65
+exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 61, 65
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -39,7 +39,7 @@ exclusive: 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 5
 | 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | landed 2cda04a (full gate under lock 6be3b8f on 7ddb797, same tree: test:api 162 s, test:web 54 s, unit 35 s, battery 56/0 412 s; large push 5.6 s, clone 4.1 s) |
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | landed 4ad7feb9 (lock 90362bd; on 1129db7c: gate.mjs tsc, unit, cargo 97/0, api, web, serve; full battery 56/0 with large) |
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | landed 8292b2c (full gate under lock 9d7d9e2 on 9024b9b after a rebase with conflicts: all 8 gate.mjs suites, large battery 56/0, push 5.4 s, clone 4.0 s) |
-| 16 | collab-model/9: pull requests from forks | lock | quick gate passed on b6b57ec (f96d66d: gate.mjs all suites); lock entry: full gate under the lock |
+| 16 | collab-model/9: pull requests from forks | lock | landed dfbdb73 (b3327ae..dfbdb73; full gate under lock ee0b54f on b3327ae after a rebase with a test conflict: all 8 gate.mjs suites, large battery 56/0, push 24.9 s, clone 8.3 s; adds the head.repo pin on fork events) |
 | 17 | collab-web's page fixes | quick | landed 2e4f25a (with 9b) |
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | landed dcef117c (gate.mjs api, web, battery on 4c3c93f6; exclusive hold) |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | landed 35453a6 (collab-engine/6: rerun api, web on f20d7cd) |
