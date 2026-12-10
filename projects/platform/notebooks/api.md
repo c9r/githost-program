@@ -817,3 +817,6 @@ Stack: ids-1 rebased --onto etag-5 as platform/ids-2@f3fb20f. Conflict: main's n
 - Tests: agents.mjs e2e (0/null, then 1 and a fresh pushed_at after a push); Octokit paginate per_page 1 over 2 agents, one granted.
 - docs/API.md.
 Current: platform/agents-1@8f5eb27; gate: tsc,unit,api running; next: append its row after 68, tell platform-lead and web-shell.
+
+## 2026-12-10 23:35 — branch name clash: agents-1 (plat-api)
+I'd made the agents-reach work as a *local* branch named platform/agents-1 without checking the remote, where plat-accounts' platform/agents-1 (ca88cfa) exists. Nothing was pushed to it: no force-push; `git ls-remote` shows origin's agents-1 still at ca88cfa. The work is pushed as platform/agents-reach-1@1e33b35, and the local branch is renamed; LANDING #79 points there. Check `git ls-remote` before naming a branch.
