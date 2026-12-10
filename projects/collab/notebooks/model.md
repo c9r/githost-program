@@ -276,3 +276,18 @@ Current: githost proposal/collab-model/7@b771cda (viewer+xrefs on collab-engine/
 - Gates: runners pick their own port on main since b3608ff, so PORT goes only to branches older than that.
 
 Current: githost /7@stack-ce3 local (rebased onto collab-engine/3 5cb6a6d; the pushed /7 is b771cda), /9@e8baa13 (forks + deletion, scratch on main), /10@2bb69d0 (repoHtmlUrl, test:api green), /4@803c57f (forks, superseded by /9 at landing); gate: none running; next: ci-gateway lands, then collab-engine/3 under the lock; then rebase /7 onto main, lock, full gate, "ready" to collab-lead; /10 after web's move; then forks (/4+/9 rebased onto main).
+
+## 2026-12-10 ~04:05, collab-model: slots, close-on-merge from PR commits, serve leak
+
+- "Fixes #n" in a PR's own commits now closes on merge: the closed event names the merge commit and the PR, attributed to the merger, squash and rebase included.
+  - How: the consumer asks mergedPullAt(after) (+1 subrequest); for a PR merge it also logs the PR head, and commitRefs gets `via`.
+  - The test also checks cross-references both ways, issue ↔ PR, plus source html_url.
+- Order: /7 now sits on /10. /10 is #9, /7 is #9a (lock).
+  - /7's pre-gate on 380d5f8 (skip-large) was all green: battery 46/0, api, web, unit 87, cargo. Its tip 6adcf91 has test:api green.
+- Serve state leak (lead assigned it to me, slot #3a, code-lead reviews): clean runs left githost-* state dirs behind.
+  - Seen twice: a full 143 MB one, and a partial engine/r12/{objects/pack,search} one.
+  - Cause: serve removed the state right after SIGKILL without waiting for the processes to die, and waited only on the direct child, not wrangler's workerd in the same group.
+  - Fix, proposal/collab-model/11@1835b87: wait until each child's whole process group is gone (SIGTERM, ≤5 s; SIGKILL, ≤2 s; the exit handler waits synchronously with Atomics.wait), then rmSync with maxRetries 10.
+  - test:api's last check stops serve, waits for its group to go, and checks the logged state dir is gone, and still gone 1 s later.
+
+Current: githost /11@1835b87 (serve leak, #3a, test:api running), /10@968f32b (repoHtmlUrl, #9), /7@6adcf91 (stack, #9a, lock), /9@e8baa13 (forks + deletion, #16, needs a rebase onto main with /4's commit); gate: test:api on 1835b87 running; next: quick gate /11, diff to code-lead, land at #3a; then #9, #9a at their turns.
