@@ -329,3 +329,32 @@ Current: #30 at 9eec47e waiting (the watch runs land.sh when may-push allows it)
   - So the PR page needs what collab-lead described: fewer DO calls. Next step is a smaller PR bundle: pull, issue, comments, events, reviews and review comments (core), with labels, milestones and assignees through the issue bundle's parts. Measure the gateway's x-githost-subrequests for each bundle, and if the core still doesn't fit, a Repo DO method returning the view model (collab-engine reviews).
 
 Current: #30 2nd in line (rerun api, web at its turn), #34 after it; PR-page budget in progress on collab-web/pr-batch (issue bundle works, PR bundle over the gateway budget); gate: none yet for the budget work; next: split the PR bundle and measure both sides' counts.
+
+## 2026-12-10: #30 and #34 landed; PR-page budget done as #54 (collab-web)
+
+- **#30 landed as b0bcdd6.** api and web passed on 4ad7feb. ui-shots conflicted with web-review's #9d, and I kept both changes: #9d's settle and throwaway capture run first, then the stitched fullShot. Focus shots stay viewport-only, as #9d had them.
+- **#34 landed as 9024b9b.** api and web passed on b0bcdd6.
+- **#54 PR-page budget,** proposal/collab-web/pr-batch@7cb25cb. It's stacked on collab-model's #53 (pullView/settlePull), which I cherry-picked onto main as eb88909. When #53 lands, a rebase drops those two duplicate commits.
+  - collab-lead's review of the first try:
+    - (1) no caller-chosen parts;
+    - (2) each bundle ≤10 in the gateway at worst case;
+    - (3) bundle ceilings in the audit.
+    So `?parts=` is gone. Every bundle is a fixed route with fixed parts:
+    - `GET …/pulls/:n/page` is hand-built. One `pullView(n, {reviews})` serves both the pull (live() and withViewer(), exactly GET pull's body) and the first 100 reviews, plus one reviewComments read. Worst case 9; GET pull is 8.
+    - `GET …/issues/:n/page` is a bundle of the issue, a page of comments (`?page=`) and the events. Worst case 8.
+    - `GET …/issues/:n/lists` is a bundle of labels, open milestones and assignees. Worst case 6.
+  - Worst cases come from collab-audit at its worst cases (100 comments with 20 refs each, 30 labels, 300 files, 51 owner sets, 100 threads), for v3 and legacy. The ceilings in audit.mjs CEILINGS are 9, 8 and 6, and the routes are in ROUTES.
+  - Web subrequests per page, before → after:
+
+    | page | before | after |
+    |---|---|---|
+    | PR conversation | 15 | 9 |
+    | Files | 8 | 8 |
+    | Commits | 6 | 6 |
+    | Issue | 10 | 6 |
+
+    The PR page now makes repo, pulls/:n/page, issues/:n/page and issues/:n/lists, plus the shell's 2, the header's 1 and 2 check calls. The issue page makes repo, issues/:n/page and issues/:n/lists. tests/web asserts pull ≤9 and issue ≤6.
+  - tests/web/budget.mjs (#46) isn't on main yet. When it lands, I'll lower the PR page's and the issue page's ceilings there to 9 and 6.
+  - The gate passed tsc, api and web on 9024b9b plus #53. The ceilings were then tightened to the measured values, a constants-only change.
+
+Current: #30 and #34 landed; #54 pr-batch at 7cb25cb, last in the line after #53, collab-engine asked to review; gate: tsc, api and web green; next: rebase onto main when #53 lands, rerun api and web, land; lower budget.mjs's PR and issue page ceilings once #46 lands.
