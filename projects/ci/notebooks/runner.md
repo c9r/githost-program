@@ -834,3 +834,15 @@ Current: goal items 1–4 landed (#62 c46f1075, #65 5c2088ad, #73 05fef510; #67 
 - #77 rebased onto 3bbaac8. The ci.mjs conflict was with the cache check: I took main's file and inserted the conditional check whole before the worst-cases check. The full gate is running via bounded.sh.
 
 Current: #77 ci/conditional@a166e1ee full gate running (2nd in line, after #76); goal items 1–4 landed; gate: #77 full gate running; next: land #77 at its turn.
+
+## 2026-12-10, ci-runner: #77 landed; everything in my goal is on main
+
+- #77 (conditional requests for CI's lists, plus the consumer measurement) landed as 8b1a2127. The full gate passed on 3bbaac8 (battery 56/56). After a clean rebase onto 46f884f (#76, which calls conditional(); its signature is unchanged by the etag.ts split), tsc, unit and api passed.
+- Landed today, all through LANDING's line:
+  - #62 c46f1075: goal items 1–2.
+  - #65 5c2088ad: goal item 3.
+  - #67 f1182fc1: the releases test flake.
+  - #73 05fef510: goal item 4.
+  - #77 8b1a2127: the conditional row ci-lead queued.
+
+Current: no entries of mine on the line; goal items 1–4, the releases flake and the conditional row are on githost main (last 8b1a2127); gate: none running; next: whatever ci-lead assigns; open follow-ups: cache has no UI or webhook events yet, and stale-upload cleanup of R2 parts relies on abort/complete (uploads older than 6 h stop holding cap space but their R2 multipart isn't aborted).
