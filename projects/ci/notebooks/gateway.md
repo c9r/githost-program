@@ -139,3 +139,35 @@ sealed-box API; triggering from platform's `ci` queue (ci-lead); `/repos/:o/:r/a
   dispatch asynchronously once the trigger is live.
 - Parked until platform/events and ci/runner are on main. Then: rebase, fold docs/CI.md into
   ci-runner's, test:api + battery, report.
+
+## 2026-12-09, ci-gateway: the Actions tab (ci/actions-tab @ c617581, WIP)
+
+- Branch from web's design system (web/components, now main 7e4e0c0); pages per web-lead:
+  `apps/web/src/pages/r/[repo]/actions/{index, runs/[id], jobs/[id]}.astro`, Actions tab enabled
+  in REPO_TABS, links via lib/format.ts (`actionsPath`, `runPath`, `jobPath`, `ciApiPath`,
+  `ciState`/`ciWord`, `span`), typed calls under `api.ci.*` in lib/api.ts.
+- **Runs list:** status as SubNav links, workflow as a sidebar of links, branch/actor as a GET
+  form; every filter is a URL. 2 API calls.
+- **Run page:** jobs as stages (a job's stage = 1 + the latest stage of what it `needs`; needs
+  come from the job JSON, which now carries `key` and `needs`, our extension). Re-run all /
+  re-run failed / cancel as plain POST forms → redirect with ?done/?failed, shown to writers
+  (today's role check; viewerCan() once lib/can.ts lands). Earlier attempts at ?attempt=n. 3 calls.
+- **Job page:** lib/joblog.ts splits the runner's log into sections at `##[group]Run …` and
+  hands them to the steps that ran, in order (skipped steps write nothing); `##[endgroup]` lines
+  dropped; `##[error]`/`##[warning]` marked (text + sr-only word). JobLog.tsx renders on the
+  server for finished jobs (no hydration) and hydrates only while running, polling
+  `logs/live?after=` every 2 s and the job every 6 s; without JS a Reload link. Failed/running steps
+  open by themselves; the reader's open/close choice sticks. 3 calls.
+- **Checks on commits:** ChecksSummary on commit and review pages (latest check run per name +
+  latest status per context; 2 calls). Lists: a mark per commit in CommitTable from ONE call,
+  `GET …/actions/commit-states?sha=…` (ours, ≤100 shas, one DO call, two SQL queries).
+- **Seeding:** scripts/seed-ci.mjs plays the runner (fake runner learns the secret from the first
+  dispatch) for ui-shots: success, failed + re-run attempt 2, cancelled, running with a live log,
+  an agent's check run, statuses. ui-shots honours PORT.
+- **Checked:** ui-shots --check 52/52 pages; screenshots of 12 CI shots in light/dark at 1440/390
+  looked at (fixed: endgroup blank lines, step states, durations of queued/skipped items,
+  duplicate check names across runs). test:web: CI checks pass; two failures fixed after (the
+  shell test asserted Actions hidden; commits page expectation), rerun pending.
+- Note: zsh heredocs fail since the restart (TMPPREFIX outside the sandbox); commit with -F file.
+
+Current: ci/trigger@fb1f961 (push/PR trigger, rebased on main 09df104, parked for plat-events); ci/actions-tab@c617581 (Actions tab, WIP); gate: test:web 2 fixes pending rerun, test:api/battery not run on actions-tab; next: rebase actions-tab on main 7e4e0c0, full gate, SHA to ci-lead; ci/trigger first once plat-events is on main.
