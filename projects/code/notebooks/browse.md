@@ -279,3 +279,9 @@ Current: code/subnav-scroll@5835aef (#55, on #44); gate: green (gate:quick on f2
 - **Landing:** each lander now takes its own row off the exclusive line, with tools/unline.sh.
 
 Current: code/subnav-scroll@7b57c8e (#55, on #44); gate: green; next: land #44 when first, rebase #55 (onto #46 if landed), land.
+
+## 2026-12-10 code-browse
+
+#44 landed at 2236f77, after the full gate:quick passed on 159147b. #55 is rebased onto it with no conflicts and is now code/subnav-scroll@9a749b0. It waits behind 45, 46, 47, 48, 49, 50, 52, 53 and 54, so it needs a gate rerun when it nears the front (and the web audit, tests/web/budget.mjs, once #46 is in).
+
+Current: code/subnav-scroll@9a749b0 (#55); gate: green on 1129db7+#44, rerun due at the front; next: rebase and gate when #55 nears the front, then land.
