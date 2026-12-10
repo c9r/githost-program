@@ -80,3 +80,6 @@ Current: githost main@b3362a4; next: collab-engine/3, collab-web fixes, viewer, 
 
 ## collab-lead check 10:55Z
 Current: githost main@d79e3a1; lock plat-api since 10:42Z; queue per STATUS.md. Index-fed tests made to poll (web-review 6005811; collab-web in its pages commit).
+
+## collab-lead check 11:25Z
+Current: githost main@27598c7; collab landings since last: 1732b28 (port fix). Queue per STATUS.md. Budget: me \$24 spent, \$225 delegated, \$76 headroom.

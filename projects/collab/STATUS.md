@@ -1,6 +1,6 @@
 # collab: status
 
-Collab on githost main (d79e3a1): Issues + PR tabs on issues/PRs in the /api/v3 router, merge/squash/rebase, per-method mergeability, hunks, suggestions. Queue behind plat-api's lock (10:42Z): collab-web port fix (63b7ebc) → collab-engine/3 protection 1+2 incl. required checks (3328e2e, full gate under lock) → collab-model/7 viewer + cross-refs + close-by-commit → collab-web page fixes → forks (/4 + /9, deleted-repo handling approved by plat-accounts) → protection push side (/4).
+Collab on githost main (27598c7): Issues + PR tabs on issues/PRs in the /api/v3 router, merge/squash/rebase, per-method mergeability, hunks, suggestions; runners pick free ports (1732b28, collab-web). Queue (lead): search 2 → collab-web page follow-ups (b43cb66) → collab-engine/3 protection + required checks (lock) → plat-accounts routes-1 (lock) → web-shell /<owner>/<repo> move → collab-model repoHtmlUrl (/10), stack (/7: viewer, cross-refs, close-by-commit), forks (/9), protection push side (/4).
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
