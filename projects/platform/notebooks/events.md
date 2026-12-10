@@ -293,3 +293,22 @@ Handover: #27 is gating on 29509fe (old script). After it lands: #28 bot-owner (
 - **#28 bot-owner:** rebased onto 95d868d as 5c2b875; the full gate:quick is running. It was green in full on 4c3c93f (0457160: tsc, unit, cargo, api, web, battery, serve). plat-accounts' #29 (agents-3) stacks on it.
 
 Handover: when the #28 gate is green, append 28 to the `exclusive:` line and tell lead, platform-lead and plat-accounts (who appends 29). When 28 is first, land with land.sh 28. Then rebase index-rid (9a6ac62) onto it, run gate:quick, and append.
+
+## plat-events2, 2026-12-10 ~16:30: queue consumers' subrequest audit (githost platform/queue-audit fbaccab)
+
+`test/queue-budget.test.ts` runs each platform consumer under production's counting Env (`budgeted(env, budget, BINDINGS)`; BINDINGS and CONSUMERS are now exported from src/index.ts). Each runs at its worst case: 100 messages, each in a different repository, 60 participants per event, MAX_HOOKS (20) hooks per repository. Each count is held to a fixed ceiling, and an unaudited consumer fails the last test.
+
+| queue | worst case measured | ceiling | why it can't grow |
+|---|---|---|---|
+| githost-events (router) | 6 | 6 | one sendBatch per downstream queue (ROUTES) |
+| githost-index | 10 | 10 | ≤8 truncated payloads fetched back (rest retried) + 1 Index ingest + 1 Registry grants |
+| githost-notify | 6 | 6 | 1 Index readersOf + ⌈10 events × 50 recipients / 100⌉ sendBatches |
+| githost-notify-deliver | 10 | 10 | 1 Inbox call each, 10 per invocation (rest retried) |
+| githost-hooks | 6 | 6 | 1 Repo DO hookTargets per repository, 5 events per invocation + 1 sendBatch |
+| githost-hook-deliveries | 12 | 12 | 4 per invocation × (prepare + POST + record) |
+
+- **Found and fixed** (lead's "per-item work in one request" shape):
+  - notify took every event in its batch. At 100 events × 50 recipients that is 1 + 50 subrequests, safe only because wrangler's max_batch_size was 10. Now NOTIFY_EVENTS = 10, and the rest are retried.
+  - hooks made one Repo DO call per distinct repository in the batch (100 → 101) and silently dropped deliveries past the first 100. Now HOOK_EVENTS = 5, the rest are retried, and deliveries go out in chunks of 100.
+- **Not mine:** the ci, collab and search consumers belong to their streams (ci-gateway's ci/budget-audit pattern). The HTTP routes, including /notifications, hooks and redeliver, are plat-api's tests/api/budget.mjs. DO-internal work (the Index's SQL, the outboxes' one sendBatch per flush) makes no per-item subrequests.
+- Unit 113/113 with the audit; gate:quick is running on fbaccab (on b6b57ec). It gets a quick row when green.
