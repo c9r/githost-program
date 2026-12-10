@@ -66,3 +66,5 @@ Blame responses are large for files touched often (124 KB for `hot.txt`, because
 - **Still waiting:** code-lead's highlighting (to move into `/engine/code/highlight`) and code-releases' TABLES. Neither is on main yet.
 
 **Environment:** since 05:34 UTC `$TMPDIR` is private per agent and heredocs fail in the shell ("can't create temp file"). Use `git commit -m` and the Edit tool.
+
+Current: githost code/browse@87d8d23 (engine /engine/code + gateway code/ + v3mount on can() + UI pages, rebased on main b15cba6; the one to land); code/browse-ui@0c7aad5 (older UI-only branch, superseded by 87d8d23); gate: full gate running on 87d8d23 (logs in agents/code-browse/work/gate1/); next: if green, push ff to main and send code-lead the SHA. Then move code-lead's highlight into /engine/code/highlight once it's on main. Whoever lands second of code-releases and me merges the v3mount TABLES and adds `principal` to ctx.
