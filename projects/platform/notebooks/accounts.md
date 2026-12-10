@@ -418,3 +418,20 @@ proposal):
   ordered only per source DO, so the index must not assume team created comes before team_add.
 
 Current: platform/accounts10@3bd936d (increment 3 on f1876b9); gate: none; next: when plat-events2's emit lands, rebase to a new branch and add the events above (Repo DO and Account DO outbox), the lock, the full gate, land.
+
+### Update ~10:20 UTC: final event shapes (these replace the list above)
+plat-events2 and I settled on GitHub's shapes everywhere:
+- organization member_added/member_removed {membership {user, role "member"|"admin", state}}
+- organization edited {default_repository_permission, changes}
+- team created/deleted {team {id, slug, name}}
+- membership added/removed {scope "team", member, team}
+- team added_to_repository/edited/removed_from_repository {team, repository, permission}, from the Repo DO
+- repository created/publicized/privatized/deleted
+
+Who emits what:
+- plat-events2 owns every emit in repo.ts. It will move setTeamGrant over after it lands.
+- I emit only from the org's Account DO, through src/events/emit.ts and an Outbox with the org identity, both from plat-events2.
+
+The Index stores team grants by (repo, slug) and joins them at query time, so it assumes no order across DOs.
+
+Current: platform/accounts10@3bd936d (increment 3 on f1876b9); gate: none; next: when plat-events2's emit.ts lands, rebase to a new branch, add the Account DO emits, take the lock, run the full gate, land.
