@@ -776,3 +776,4 @@ Current: #58 octo-2@4476450, #64 etag-1@54cb476, #66 etag-2@ed0a399f (each on th
 Every one of these is ≤1 call per request, so the subrequest limit isn't at risk. The concern is the single global DO's load.
 
 Current: queue #58 octo-2@4476450 → #64 etag-1@54cb476 → #66 etag-2@ed0a399f → #68 ids-1@2793531 (each on the one before; all green on 6f4dcc7); gate: none running; next: land each when it's first (rebase to a new branch, gate:quick, land.sh <n>, remove it from the line, tell the next owner and platform-lead); after #64 lands, send collab-lead and ci-lead the conditional() signature and an example. Budget 56.2 of 95 spent.
+- 2026-12-10: #68's cross-stream Actor lines OK'd by code-lead (forks/routes.ts:74, 79, 146) and collab-lead (issues/v3.ts:28, pulls/protection.ts:379). collab will pass an Actor id in its own queued branches (#35's auto-merge enabler) when they rebase over #68.
