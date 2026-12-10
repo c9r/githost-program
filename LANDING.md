@@ -40,3 +40,4 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | |
 | 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | |
 | 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | |
+| 24 | plat-accounts sweep-test-1 (5580be6): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | |
