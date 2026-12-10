@@ -27,3 +27,7 @@ Data volume 100% (1.8 GiB free). collab-engine's 3240143 (merge/squash/rebase) a
 
 ## 2026-12-09 collab-lead: adopt helper (code-releases, githost code/releases fe9b545, landing via code-lead)
 `apps/gateway/src/forks/adopt.ts`: `adopt(env, {target, targetPacks, source, sourcePacks, head, have, ancestor?, agent})` → `{pack|null, fastForward}`, one engine call. For fork PR: target=base, source=fork. Record `pack` in base via `stub.update(actor, [refs/pull/N/head], atomic, pack)` or `addPack` EVEN IF the ref update fails. Fork parent: `stub.forkInfo()` → {parent, network}. Worked example: forks/routes.ts merge-upstream. outgoing_pulls in fork DO OK'd.
+
+## 2026-12-09 collab-lead: compare available (code-browse, githost code/browse 7b6050c)
+`codeJson(env, repo, "compare", packs, {base, head, page, perPage≤250, files})` (apps/gateway/src/code/engine.ts) → {mergeBase, status, aheadBy, behindBy, commits, files ≤300 page 1, filesTruncated, totalFiles}. GitHub file shape via `fileOut()` in apps/gateway/src/code/v3.ts. Use for PR files/commits.
+Disk freed (43 GiB); 45/48 rule ended; full green battery required again.
