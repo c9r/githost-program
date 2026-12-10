@@ -252,3 +252,17 @@ Current: githost main@0b325dc (#9b + #17); gate: quick gate green on 0b325dc (ca
 - Rule from lead (via collab-lead), refining the one above. After a clean rebase of a quick-gated change, always rerun test:api and test:web. Add cargo test if the commits rebased over touched crates/. Add the battery (skip-large) if they touched gateway git/auth paths, scripts/serve.mjs or front.mjs. The landing message names the suites run. Lock entries still need the full gate.
 
 Current: githost main@0b325dc (#9b + #17); gate: green; next: cross-references after #9a; web-shell adoption; reshoot after the /<owner>/<repo> move.
+
+## 2026-12-10, collab-web: cross-references and closed-by in timelines
+
+- #9a (collab-model/7) landed at 0b0f971. Branch collab-web/xrefs@8321d1c is on top of it.
+  - **EventRow** renders three new events.
+    - cross-referenced: "<actor> mentioned this in pull request|issue <title> #n". In this repository the link is pullPath/issuePath. In another repository it's the html_url's path, labelled owner/name#n.
+    - closed by a merged PR (the `pull_request` field): "closed this as completed in #n, merged as <commit>", both linked.
+    - referenced from a commit: "referenced this in commit <oid>".
+  - test:web: repo `fixes`. An issue, then a PR with "Fixes #n", merged via the API. The check polls the timeline until both events show, then confirms the issue page has the mention linked to the PR and the closing sentence linked to both the PR and the merge commit. The page is axe-clean.
+  - ui-shots `issue-fixed`: the seed adds a planner issue fixed by builder-7's PR, approved and squash-merged by rhea, which moves atlas main by one commit. The `issue` shot now shows the open PR #11's mention.
+- Shots in shots/8321d1c (issue-fixed light/dark at 390/1440, issue at 390), checked. The issue 1440 capture tiled again (the known capture glitch), so issue is at 390 only.
+- Still showing: the "human" pill (web-shell's Who change).
+
+Current: githost collab-web/xrefs@8321d1c (on main 0b0f971); gate: quick gate running; next: "ready 8321d1c" to collab-lead and ask for a LANDING.md row; when green on the tip, mark "green on <sha>" and land.
