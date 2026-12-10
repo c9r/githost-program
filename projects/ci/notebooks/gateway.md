@@ -250,3 +250,16 @@ Current: main@f029ba2 has actions-tab; ci/trigger@fb1f961 (parked for plat-event
 - Fresh shots go to projects/ci/shots/<sha>/ when the branch is final, after web-review's findings.
 
 Current: ci/actions-polish@985d3a5 (lead's 4 notes, test:web green); main@f029ba2 has actions-tab; ci/trigger@fb1f961 (parked); gate: test:web 46 on 985d3a5; next: fold in web-review's findings, shots, quick gate, land; the r<id> keys branch after artifacts lands; ci/trigger when plat-events lands.
+
+## 2026-12-10 — actions-polish gating; ci/trigger rebased onto the pending path (ci-gateway)
+
+- Landing rule (lead, via ci-lead): after every clean rebase, run the quick gate plus `cargo test`, even over engine-only commits. If main moves during the run, rebase and rerun. Never push a rebased tree untested.
+- actions-polish: green on f029ba2 (test:api 42, test:web 46, battery skip-large 45/0). Main moved twice (engine search, connectivity). Rebased to 2fb276c on a06d1a3; gate rerunning (cargo test, test:api, test:web, battery skip-large).
+- ci/trigger rebased onto main a06d1a3 and adapted to the pending path: a8bc366 (2 commits: code+tests, docs).
+  - The consumer only records dispatches. It makes one Repo DO call per repository, MAX_REPOS = 8 per invocation, and the rest are retried. `triggerDispatches` (idempotent on event_id) inserts pending dispatches with next_at = now and arms the alarm. The alarm's retryDispatches sends them, ≤4 per alarm, with the same backoff and 6 h horizon as API dispatches. Messages are acked once recorded. Why: one send path. The consumer's budget is 1 DO call per repo and never grows with runner calls, and a down runner leaves the run queued instead of the message bouncing.
+  - Duplicate registration: a new table `ci_registrations (dispatch_id, workflow_path) → (run_id, attempt)`, written at the end of register. The old check matched on ci_runs.dispatch_id, but a placeholder run (workflow_dispatch) and a re-run's pending dispatch set that too, before registration, so it would have answered with the wrong attempt. Cleanup drops rows whose dispatch is gone.
+  - No dev hook in test:api. test:api asserts dev hooks are off, and a new serve flag touches serve.mjs (full gate). The vitest suite (ci-trigger.test.ts, 6 consumer tests) drives envelopes through the consumer into a real Repo DO and out through retryDispatches, the alarm's send path. The queue-driven push→run e2e (old ac8e809 on the pre-rebase ci/trigger, fb1f961) joins when plat-events wires the ci queue.
+  - docs/CI.md: main's runner section stays first, and the gateway's section follows ("The gateway's side"). API.md and CI.md say pushes start runs once platform feeds the ci queue.
+  - Gateway vitest 50/50 in a temp clone.
+
+Current: ci/actions-polish@2fb276c (gate running on a06d1a3); ci/trigger@a8bc366 (on a06d1a3, vitest 50/50; to gate after polish lands); main@f029ba2 has actions-tab; gate: polish quick+cargo running; next: land polish + fresh shots to projects/ci/shots/<sha>/, then gate and land trigger, then the r<id> keys branch after artifacts.
