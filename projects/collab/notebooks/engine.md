@@ -438,3 +438,12 @@ Current: /5@0b69da3 (#9c, quick, ready); /4@ec78e95 (#15, lock); gate: /5 quick 
 Landing rules changed (LANDING.md 12:35): quick entries land whenever green on current main with the lock free. #9c rebased onto 117d53a cleanly → proposal/collab-engine/5@028fbe6. Quick gate green 12:42–12:52Z: tsc, cargo 36/36, unit, api, web, battery skip-large 46/0. The lock is held by plat-accounts (#7, since 12:41Z); a watcher reports when it frees.
 
 Current: /5@028fbe6 (#9c, quick, green on 117d53a, waiting on the lock); /4@ec78e95 (#15, lock, on 8c2c22f); gate: /5 green; next: when the lock frees, push /5 if main is unmoved (else rebase, re-gate if it overlaps), mark LANDING.md, message lead, collab-lead and web-review; keep /4 rebased.
+
+## 2026-12-10 13:20Z, collab-engine
+
+#9c rebased onto 87c9412 (#7, #9b, #9, #9a landed) → proposal/collab-engine/5@f462189. Rerun per the lead's rule: tsc, unit, api, web, battery skip-large, all green 13:05–13:11Z. LANDING.md marked "green on 87c9412" (program main ba244e5). code-browse took the lock at 13:05Z (#11, about 45 min); a watcher reports the release.
+/4 (#15) rebased onto 87c9412, clean → 78168c0. Quick gate running so its lock turn needs only the full gate.
+Agreed with collab-model and collab-lead: conversation resolution and CODEOWNERS blockers go in gate.ts (mine). collab-model writes `unresolvedThreads(sql, n)` (all revisions) and `codeOwnerReview(sql, n, approvers) → {needed, known, truncated}` plus the Rust in api.rs (I review). truncated → block ("too many code-owner sets"), the author's approval never counts, team slugs captured at approval time (documented staleness).
+Sandbox note: `git checkout -B` in the program clone fails on the read-only .git/config and leaves the index at the target. Use `git checkout --detach origin/main` for LANDING.md edits.
+
+Current: /5@f462189 (#9c, green on 87c9412, waiting on code-browse's lock); /4@78168c0 (#15, quick gate running); gate: as above; next: push /5 when the lock frees (rerun if main moved); review collab-model's threads branch; then the gate side of threads/CODEOWNERS.
