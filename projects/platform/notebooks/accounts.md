@@ -625,3 +625,20 @@ Current: platform/routes-5@17aab3a (#7 routes on 117d53a); gate: full gate runni
 - Told web-shell (#8 can rebase; drop the routes-1 merge) and collab (#9a is the next lock entry).
 
 Current: main@17aab3a (#7 landed); gate: green on 17aab3a; next: after #8, switch api.ts htmlBase from /r/ to /<owner>/<repo> (quick, needs a slot); readable.ts internals → index.
+
+## plat-accounts, 2026-12-10 ~14:20 UTC: prefix-sweep test; job token status
+
+- ci-gateway's #12 (d43e022) brought GET /api/dev/r2?prefix= (admin, DEV_CLOCK only) and
+  forgetSchema in my wipe, which fixes the 500 on a recreated repo's Actions.
+- New test-only branch, platform/sweep-test-1@5580be6: a forks-gc check. Deleting a repo outside
+  a fork network (packs from a push, plus a release asset) empties packs/, assets/,
+  tmp/imports/ and search/ under its key; another repo's packs stay. The "other" repo is a
+  fresh one with a single pack, so a repack can't flake the comparison. forks-gc alone: 4/4;
+  test:api all passed on d43e022. A quick slot has been asked for through platform-lead.
+- Job tokens (#14): my authorize/can is on ci-runner's ci/job-token (8a5c7c6), 8 behind main,
+  and it merges cleanly. The r<id> keys need no change: job tokens compare storageKey(policy.id).
+  ci-runner owns the rebase and the gate.
+- Program-clone gotcha: `git worktree add` is refused by the sandbox. LANDING.md edits are made
+  with plumbing on a temporary index (see the 13:30 entry).
+
+Current: platform/sweep-test-1@5580be6 (forks-gc prefix-sweep test, test-only, on d43e022); gate: test:api ✓; next: land it in its LANDING.md slot (test:api + test:web after a rebase); htmlBase after #8; readable.ts → index.
