@@ -662,3 +662,16 @@ Current: #60 /12@5087cc5, #63 /13@fbabb64 (stacked) and #51 /11@20f3eaf are in t
 ## 2026-12-10 19:15Z, collab-engine
 
 - Lead's rule: never TaskStop a gate (SIGKILL orphans workerd, serve and runner children). Every gate, battery, serve and shoot runs through the program's timeout tool, web-review's projects/web/tools/bounded.sh (program main becb18e): `bounded.sh 1800 node scripts/gate.mjs …` (TERM at the deadline, KILL 60 s later). My tt.sh is retired in its favour.
+
+## 2026-12-10 19:55Z, collab-engine
+
+- **#51** at /11@630c7c0, on fcec8bc (with collab-model's audit), plus the audit ceilings in the same change. The audit measures worst cases (the strict path, with an engine dry run):
+  - PUT merge, legacy: 10 (was 11);
+  - PUT merge, v3: 8 (was 9);
+  - collab.auto_merge job: 8, ceiling 10 (was 13).
+
+  The legacy 8 I planned was the usual path only. The full gate through bounded.sh passed except those two ceilings; the rerun of api with the measured ceilings is green.
+- #60 /12@330e138 and #63 /13@629598e are restacked on main (the protection.mjs conflict with #35's check: both kept). Not gated; I'll gate within 3 of the front.
+- Lead's line rules: append only my own entries and remove them when they land; step aside if not green at the front; any other move goes through collab-lead.
+
+Current: #51 /11@630c7c0, 2nd in line behind #53 (rebase onto main and rerun per the rule when #53 lands, then land); #60, #63 further back; gate: none; next: land #51 after #53.
