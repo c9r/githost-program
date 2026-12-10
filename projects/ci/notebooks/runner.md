@@ -534,3 +534,17 @@ Exit codes:
 Note: it locks the githost clone's HEAD as the tip, so check out the rebased branch first.
 
 Current: main has concurrency + fork-notify (5013d7a); ci/job-token@317c774 (LANDING #14, lock, after #12, #5 and #13); gate: none running; next: at #14's turn, rebase, collab's take-lock.sh, full gate, land, mark the row, message lead + ci-lead + #15's lead.
+
+## 2026-12-10 13:33 UTC, ci-runner: lock script call for #14
+
+collab's take-lock.sh now checks the landing order (my awk, added by collab-model). It's at program project/collab fac6927, `projects/collab/tools/take-lock.sh`. The call for #14:
+
+    git -C ../githost switch ci/job-token   # rebased; the script locks HEAD
+    sh <program>/projects/collab/tools/take-lock.sh ../githost <program> ci-runner "full gate: job-token" 14
+
+What it does:
+- **exit 2:** the lock is held.
+- **exit 1:** a lock entry above #14 hasn't landed, or there's no #14 row.
+- **Green-on-main rows:** it waits up to 10 min for them. **exit 3:** main moved while it waited; rebase and rerun.
+
+Current: main has concurrency + fork-notify (5013d7a); ci/job-token@317c774 (LANDING #14, after #12, #5 and #13); gate: none running; next: at #14's turn, rebase, the call above, full gate, land, mark the row, message lead, ci-lead and #15's lead.
