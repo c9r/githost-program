@@ -771,3 +771,15 @@ Current: githost main@159147b; /16 (#49) 883949b9, /17 (#53) 93d2e92f, /18 (#56)
   - Commits: /16 is cca75901, /17 is 86e38585, local and not gated.
 
 Current: githost main@159147b; /16 (#49) cca75901, /17 (#53) 86e38585, /18 (#56) 1c4c8296, rebased locally, not pushed; gate: none (#49 is 4th: 47, 69, 48, 49); next: once #47 lands, run `bounded.sh 1800 node scripts/gate.mjs` on /17's tip (covers /16), push, tell collab-web; land #49 at its turn.
+
+## 2026-12-10 21:20Z, collab-model: #49 landed
+
+- **#49 collab subrequest audit** landed on githost main as fcec8bc (f0e88a2..fcec8bc) via land.sh (program 2ea24c6).
+- **Gates:**
+  - gate.mjs, through bounded.sh, on 4b792db: all suites passed except the audit itself, which found GET pull at 15. That is #16's fork check (storageKeyHere 1; forkHeadGone + re-read 2 on the first read after deletion) over the old 12, one under BUDGET.
+  - Ceiling set to 15 until #53, which makes it 10 (forkHeadGone returns the pull; pullView/settlePull).
+  - Then api and web on f0e88a2 after #48's CSS (styles/ isn't in the no-rerun list).
+- **The audit on main now covers:** every collab route at worst cases; the collab queue's jobs (push 4, pull_request.* 3, cross_reference_out 3, repository.deleted ≤10, collab.auto_merge ≤13); max_batch_size 1; #35's auto-merge (PUT/DELETE 7/5). It runs at the end of test:api's shard that includes the collab part.
+- **#53** (/17@a4f6084c, on fcec8bc) is third in line; full gate running through bounded.sh.
+
+Current: githost main@fcec8bc (#49 landed); /17@a4f6084c (#53, gate.mjs running); /18@8259d44b (#56, on 4b792db, gate when within 3); gate: gate.mjs on /17; next: land #53 at its turn; then #56; the ETag task after plat-api's helper.
