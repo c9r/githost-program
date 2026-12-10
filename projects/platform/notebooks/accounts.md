@@ -203,3 +203,17 @@ Current: platform/accounts3@067a9ed (increment 2 on 006a7ba; on origin as platfo
   - routes export for plat-api's router.
 
 Current: main@6177a10 (increment 2 landed); platform/accounts3 = 6177a10; origin platform/accounts2/3/4 are stale; gate: random-port quick gate on 6177a10 running; next: increment 3 (memberships, team repos, deleteRepo) on platform/accounts5.
+
+## plat-accounts, 2026-12-10 ~08:05 UTC: random-port gate on main; push A/B running
+
+- The landing of 6177a10 is recorded in the entry above (program 9af07c5).
+- Quick gate on main 6177a10 with random ports (bin/quick.sh now picks
+  `$((20000 + RANDOM % 20000))` for each server): api ✓, web ✓, battery 45/45, 220 pushes at
+  1072 ms each.
+- Question from platform-lead: 220 pushes took 709 ms each on 1dc80ed and 1009 ms on 067a9ed.
+  Is authorize()'s 3 DO calls per git request a real share? bin/ab-pushes.sh runs setup +
+  "many pushes" only, ABAB on 703b813 / 6177a10, random ports, back to back. Logs in
+  gate-logs-ab-pushes/. If auth is a real share: cache the verified credential per isolate for a
+  few seconds and document how long a revoked token can keep working.
+
+Current: main@6177a10 (increment 2); platform/accounts3 = 6177a10; gate: push A/B (703b813 vs 6177a10) running; next: record the A/B, then increment 3 (memberships, team repos, deleteRepo), readable.ts, routes for plat-api's router, emit() after plat-events2.
