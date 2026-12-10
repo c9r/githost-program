@@ -170,4 +170,12 @@ Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not 
 
 - 2026-12-10: #72 landed at 42a25f8 (0810007..42a25f8) after unit and web on 0810007, run with GATE_NO_WAIT=1 as first in line at load 64. LANDING 30accd3; told ci-runner (#73 next).
 
-Current: nothing of mine in the queue; gate: none running; next: the next full set (main tip, after web-shell's #75) with a critique that includes States (look at every selected sheet), the stitched 1440 recheck, blame, compare, search tabs, code-browse's sub-nav after #22, and the author-column truncation in the commits table.
+
+## 2026-12-10 — set 3bbaac86a164 and its critique; the commits pusher column (web-review)
+
+- Full shoot of main 3bbaac8: 408 pages and 128 state crops (02cfe94), with a CRITIQUE including States. The README refresh is LANDING #80 (proposal/web-review/8@cd85046, docs only).
+- Stitching (#30) checked: no header ghost (lowest AE 3,174), the seams align, and the footer is kept.
+- Lead (via web-lead) assigned the commits pusher truncation, and components are mine now that web-shell has retired. CommitTable `.pusher` takes width 1% with nowrap above 40rem (the card breakpoint), and the name is capped at 16ch, the claim at 30ch. ui-shots gained table-row crops at 1024 and 390, and the state loop takes any target width. proposal/web-review/9@62f1809: tsc, unit and web pass (unit failed once under load, then passed on rerun). LANDING #81. Verified in ui-review/3bbaac86a164-dirty/.
+- Follow-ups I own: the ui-shots "button" target crops a primary; buttons have no pressed state; the Needs you Agent column truncates.
+
+Current: LANDING #80 (README, docs only) and #81 (pusher column), 6th and 7th; gate: none running; next: when within three of the front, #80 rebase + docs-only check + land, #81 rebase + `GATE_NO_WAIT=1` only if first + `bounded.sh 1800 node scripts/gate.mjs --only unit,web`, land; then the follow-ups (button target, .btn:active, Needs you Agent column); budget is low, so keep images to the crops that prove a fix.
