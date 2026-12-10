@@ -272,3 +272,18 @@ Current: ci/actions-polish@2fb276c (gate running on a06d1a3); ci/trigger@a8bc366
 - ci/joblog-polish@c6450a4 is on polish 642b4f2 and covers web-review's items 1–5 (ANSI → theme tokens, honest no-JS live state, tail follow + Jump to latest, no 70vh cap, nowrap under 600px, 24px line targets). Web unit tests and tsc are green; not gated yet. Order: polish → artifacts (ci-runner) → trigger → joblog-polish (fresh shots) → r<id> keys.
 
 Current: ci/actions-polish@642b4f2 (on 45eccef, gate: cargo/api/web green, battery running); ci/trigger@a8bc366 (on a06d1a3); ci/joblog-polish@c6450a4 (on polish, ungated); main@45eccef has actions-tab, not polish; gate: polish battery skip-large running; next: on green, once the landing lock is free and main is still 45eccef, push polish, send the SHA to ci-lead and ci-runner, commit shots; then trigger, then joblog-polish.
+
+## 2026-12-10 — r<id> keys: design agreed (ci-gateway)
+
+- Order (ci-lead): polish → artifacts (ci-runner) → trigger → **r<id> keys (full gate)** → joblog-polish. Why: plat-accounts' increment 3 adds repo DELETE, and a recreated owner/name gets a new r<id> and an empty Repo DO whose job ids restart. fullName-keyed CI objects would collide with the old repo's.
+- Layout: every CI object goes under `r<id>/ci/…` (logs, live parts, artifacts, summaries), so a repo's whole R2 footprint is one prefix.
+- Where the key comes from, with no new subrequests (plat-accounts):
+  - Inside the DO: `this.meta("key")`, passed into CiStore.
+  - Ops that touch R2 return `key` with their reply; the internal runner routes don't authorize, so they use that.
+  - The API side uses authorize()'s policy.id → storageKey(id).
+  - No key is ever built from the full name.
+- Artifacts (ci-runner's code; I move it, on the same branch): artifactKey/summaryKey in ci/artifacts.ts. The DO ops (artifactCreate/Zip/delete, summaryPut/Info, done) and expireArtifacts (alarm) switch to the meta key.
+- Multipart parts/complete/abort make no DO call (1 subrequest per part). Create hands the runner an opaque uploadId, `<b64url(key)>.<b64url(r2UploadId)>.<mac>`. The HMAC is under the gateway's runner secret and binds the key, the upload id, owner/name and artifactId. Those routes verify it, which closes the write-anywhere hole without a DO call. The runner echoes the uploadId opaquely, so the Rust side is unchanged.
+- Open: whether plat-accounts' DELETE clears the `r<id>/` prefix (asked).
+
+Current: ci/actions-polish@642b4f2 (green on 45eccef, waiting for the landing lock); ci/trigger@a8bc366; ci/joblog-polish@c6450a4 (ungated); main@45eccef; gate: polish green; next: push polish when the lock frees, then artifacts → trigger → r<id> keys → joblog-polish.
