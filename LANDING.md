@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67
+exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -91,3 +91,4 @@ exclusive: 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 6
 | 65 | ci-runner vars (githost ci/vars@6b26e9ba, on main; after #62): item 3: hashFiles() as GitHub computes it; configuration variables (v3 actions/variables CRUD, readers read) as `vars`, carried in each dispatch; CEILINGS for the five routes (4 each) | quick | gate:quick green on 8a736c3a (api: one releases-webhook flake, passed on rerun) |
 | 66 | plat-api conditional requests step 2 (platform/etag-2@ed0a399f, on #64's etag-1; lands after #64): Last-Modified/If-Modified-Since in the v3 router; notifications by the Inbox's changed_at (inbox.ts: changed table + listPage, plat-events2 told) with X-Poll-Interval; repo events by newest event (304 skips the Registry call) | quick | green on 6f4dcc7 (gate:quick all 8 suites on ed0a399f, 323 s) |
 | 67 | ci-runner releases-flake (githost test/releases-deliveries@ae7dbaf9, on b3327aef; tests only): tests/api/releases.mjs polls the hook delivery log (≤ 10 s) for the deleted delivery; it raced the sender (ci-lead: fix it, tell code-lead) | quick | test:api green on b3327aef (gate.mjs --only api) |
+| 68 | plat-api ids off the Registry (platform/ids-1@2793531e, on #66's etag-2; lands after #66): owner id in the Repo DO's access_meta (written at create, lazy backfill), GET/PATCH /repos/:o/:r without the Registry; Actor.id → events → Index feed agent_id, repo events ask the Registry only for older rows; touches Actor sites in forks, issues v3, pulls protection (one field each) | quick | green on 6f4dcc7 (gate:quick all 8 suites on 2793531e, 249 s) |
