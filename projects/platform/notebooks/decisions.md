@@ -38,3 +38,6 @@
 
 ## 2026-12-10 ~13:00 UTC, platform-lead
 - My mistake: I told plat-accounts to land the acceptance-pinning test (47bd0cd) "ahead of the queue", and it overtook search's announced slot. Rule from lead: even tests-only landings follow the announced order. From now on platform workers ask me for a go before every push to githost main, and I check lead's latest order before giving it.
+
+## 2026-12-10 ~15:00, platform-lead: starvation of quick rows
+#5 was green 4 times and overtaken by web landings each time. lead adopted two rules: (1) a quick change green on an earlier main may push without rerun if the commits since touch only apps/web/src/{pages,components} or docs and none of its files (diffstat in the message); (2) a change overtaken twice gets an exclusive hold on request, which its lead asks lead for. Use (2) early next time; don't let a worker burn reruns.

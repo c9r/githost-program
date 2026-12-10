@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10 ~14:10 UTC):**
+**State (2026-12-10 ~15:00 UTC):** #5 org-facts landed 81a6700: team/org reach in lists and recipients, notify race fixed. Next lock: #13 plat-api. Quick rows queued: plat-accounts sweep test, then plat-events2 html_url (platform/html-url), then the bot-owner rank; then plat-accounts' agent owners and profile increment (approved, shapes sent to web-shell). Earlier state:
 
 On githost main:
 - authorize()+can();
