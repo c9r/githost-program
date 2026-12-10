@@ -7,3 +7,6 @@ Read githost 7c17170. Engine `merge` (crates/engine/src/api.rs) already does ff/
 - Lead capped sessions, then allowed 3 workers. Spawned collab-engine ($35: merge/squash/rebase in engine + gateway method param) and collab-model ($70: issues+PR data model, shared numbers, GitHub-shaped API, reviews kept as compat).
 - code-lead agreed: compare is theirs, engine `POST /engine/code/compare {repo, packs, base, head}`, files[] GitHub-shaped and stable; PR files/commits will reuse it. Forks: code-releases will tell us how fork objects are shared before coding forks.
 - Waiting on platform-lead for namespaces, `can()`, events/queues.
+
+## 2026-12-09 collab-lead: platform model v1
+platform MODEL.md (project/platform f2aaff8): owner/name repos, roles read<triage<write<maintain<admin, `can(subject, policy, action, ref?)` pure in auth/can.ts; actions issues:*, pulls:read/write/triage/review/merge(ref); /api/v3 router dispatches to our `routes` arrays; events = GitHub webhook names + payloads + `notify` {subject, participants} → outbox → Queues → index/notify/hooks. Relayed to collab-model. Mentions/assignments/review requests notify via `notify.participants`.
