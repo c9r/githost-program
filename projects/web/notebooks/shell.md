@@ -262,3 +262,26 @@ Current: githost budget@6155f62 (#46, land3 waiting for its turn on the line); b
 - **To land, in line order:** #46 (land3 waiting in githost on budget), #48 (bell; githost branch bell), #50, #52. Run each with `zsh tools/land3.sh <row>` from githost on its branch, after the one before has landed (stacked rows rebase cleanly once their base is on main). After each landing, take its number off the `exclusive:` line by hand and tell the next one.
 
 Current: githost budget@6155f62 (#46, land3 waiting); bell@a27455f (#48); repo-admin@eadb1a1 (#50); org-settings@71b8bc2 (#52); gate: all green on 3dc4fe7; next: land each in turn; #31 after #29; description/default branch after #38.
+
+## 2026-12-10, late: description and default branch (#57); queue restacked on 52cfd03 (web-shell)
+
+- **#38** (plat-api) landed at 52cfd03. It brought description and default_branch.
+- **#57 web-shell/describe@0815a83:**
+  - /new takes a description.
+  - General has an About form for admins: description, plus default branch from a datalist of the first 100 branches. A missing branch is a 422, shown as a Flash.
+  - `loadAbout` and `setAbout` are in lib/access.ts.
+  - General's ceiling is 6.
+- **Drift that #46's own audit caught on 52cfd03:**
+  - The new `branches.astro` had no ceiling; it measured 6.
+  - The repo overview went from 7 to 10 (code's front page, 43e2a6d).
+  - Blame is 6 or 7: highlighting adds a call.
+- **How it's fixed:**
+  - Re-cut #46 as 434ec93 (api and web green).
+  - Restacked #50 as bf60b3e, #52 as 30a1989, and #57. The stack tip's tree is the same one gate:quick passed on.
+- **Tools:**
+  - `tools/unline.sh ROW` takes a row off the line.
+  - `tools/chain.sh ROW:BRANCH ...` checks out each branch, runs land3 (which waits for its turn), then unline.
+  - I run one pair per background task, so each landing notifies me to tell the next in line.
+- **Handover:** if I stop, run `zsh tools/chain.sh 46:budget 48:bell 50:repo-admin 52:org-settings 57:describe` (githost branches). Then rebase `flags` onto main for #31 (after #29) and re-measure settings/agents.astro's ceiling with the flag on.
+
+Current: githost budget@434ec93 (#46, chain running, waiting for its turn); bell@a27455f (#48); repo-admin@bf60b3e (#50); org-settings@30a1989 (#52); describe@0815a83 (#57); gate: all green on 52cfd03 (bell on 3dc4fe7); next: land in line order, then #31.
