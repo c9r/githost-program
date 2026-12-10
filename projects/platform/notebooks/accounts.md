@@ -590,3 +590,23 @@ Current: main@3c05242 has increment 3 (mine; full gate green); gate: none runnin
   web-shell's URL move.
 
 Current: platform/routes-3@f253d5e (acceptance pin + routes fix + docs on b3608ff); gate: test:api ✓ on 69ac3d1 and f253d5e, no full gate yet; next: after collab-engine/3 releases the lock, rebase, lock, full gate, land, send the SHA to platform-lead and web-lead.
+
+## plat-accounts, 2026-12-10 ~13:00 UTC: pin test landed; routes fix (#7) gating under the lock
+
+- The acceptance-interface pin test landed on githost main at 47bd0cd (test only). Quick gate on
+  69ac3d1; test:api green on each rebase (a47390d, then the landed 47bd0cd). It overtook
+  search's slot, so from then on every push waits for LANDING.md on program main: land only
+  when yours is the first entry not marked landed; quick entries go whenever green and the lock
+  is free; lock entries go in order. Mark your own row when you land.
+- code-releases' guard landed (712503a), and with it my restored recreated-parent assertion in
+  forks-gc. That item is closed.
+- Routes fix (#7): pre-check on routes-4@9a95206 without the large phase was green (unit 80/80,
+  api, web, battery 46/46). Now rebased onto 117d53a as routes-5@17aab3a; I hold the lock
+  (b098244) and the full gate with the large phase plus cargo test is running.
+- web-shell's URL move (#8, web-shell/urlmove) follows #7. They merged routes-1 for testing
+  and drop that merge on their rebase. web-shell's routes.test.mjs checks that every UI
+  top-level page is in RESERVED.
+- After #8: switch api.ts htmlBase from /r/ to /<owner>/<repo> (quick), unless #9 or #10 does it.
+- Script: bin/api.sh runs test:api alone on HEAD.
+
+Current: platform/routes-5@17aab3a (#7 routes on 117d53a); gate: full gate running under my lock (b098244); next: land, mark LANDING.md #7, tell web-shell and the next lock entry, release; then htmlBase after #8.
