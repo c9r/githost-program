@@ -400,3 +400,22 @@ Lead's rule: before any push to githost main, quick or lock, run `projects/colla
 - take-lock.sh runs it first.
 - For pushes to main I use only projects/collab/tools/land.sh `<githost> <program> <entry>`. It runs may-push.sh, checks that HEAD fast-forwards origin/main, then pushes.
 - When I hold the lock myself (a lock entry), I set HOLDING_LOCK=1 so may-push.sh skips the lock check. The exclusive check still runs.
+
+## 2026-12-10 14:58Z, collab-model: #21 complete with the team fix; #33 commit authors
+
+- **#21 CODEOWNERS**: collab-engine's code-owner blocker is now on top. Full quick gate green on b7143e8 (main f320633): tsc, api, web, battery 46/0, unit 105, cargo.
+  - Rebased onto 2cda04a (#13).
+  - collab-lead asked for an `@org/team` e2e. Writing it found a bug: since #13, `Subject.orgs[org].teams` holds team ids (tid, for can()), so `@org/slug` never matched.
+  - The fix: ownerView's membership also carries `slugs` (same query); can.ts gets `slugs?`; teamsOf uses slugs.
+  - plat-accounts OK'd it, on condition that slugs are for CODEOWNERS only and never for access.
+  - The new e2e: org team "core" holds mo only, CODEOWNERS is `* @org/core`. ned's approval leaves the blocker; mo's clears it; the merge goes through.
+  - All of this is /14@3209e2e.
+- **#33 commit authors** (/15): pulls/people.ts commitPeople() maps noreply emails to accounts with one Registry.accounts call. It's used in pull commits and in code/v3 commitsOut.
+  - The forms: `<id>+<login>@users.noreply.<host>` (the id must match), `<login>@users.noreply.<host>`, `<login>@githost`. Other emails stay null.
+  - plat-accounts agreed: there are no account emails, and verified emails would be theirs later. code-lead OK'd the code/v3.ts change.
+  - The docs say these are claims; pushed_by is the verified field.
+  - test:api green on 6ffa9bf. The quick gate is running (tsc and web green so far). Latest commit dae9c8a is docs only.
+  - LANDING row #33, program main 10473e5.
+- **Tools**: may-push.sh, land.sh and take-lock.sh are on program main at 01ac47e.
+
+Current: githost main@2cda04a; /14@3209e2e (#21 CODEOWNERS + blocker + team fix, on 2cda04a; plat-accounts OK; gate: none yet on this tip, last green b7143e8 on f320633); /15@dae9c8a (#33 commit authors, on f320633; gate: quick gate running on 6ffa9bf, api/tsc/web green); /9@183a598 (#16 forks, on 81a6700, lock entry after #14/#15); gate: /15 quick gate running; next: when it ends, quick gate on /14@3209e2e. Then, when the exclusive holds clear (#24, #10), land #21 and #33 with land.sh (rebase and rerun per the rule). #16 at its lock turn with take-lock.sh and a full gate.
