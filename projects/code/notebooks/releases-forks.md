@@ -160,3 +160,7 @@ repo deletion (platform) must call for forks.
 - 2026-12-10: rebased on main b15cba6 (runner/serve; no conflicts) → 922b311. Previous battery run on e7658ce failed only at "acceptance:serve prints ready" (serve log lost with the run dir); test:web and cargo test green there. Full gate rerunning on 922b311 (test:api first). Agreed with code-browse: whoever lands second keeps their v3mount.ts, adds the other's tables and a `principal` in ctx.
 
 Current: code/releases@922b311 (tags, releases+assets, forks+ledger+adopt+merge-upstream, on authorize()/can()), pushed copy on origin is older (f42b8cb); gate: running on 922b311; next: green → push fast-forward to main, tell code-lead and collab-lead the SHA.
+
+- 2026-12-10: gate on 922b311: test:api, test:web, cargo green; battery 52/55, all three failures in the import step: `complete` got no response within 300 s (UND_ERR_HEADERS_TIMEOUT; 45 s on main per plat-accounts) with load average ~100 on the machine. I did not touch imports. Rebased on 7e4e0c0 (web only) → abaaba3; full gate rerunning (battery first).
+
+Current: code/releases@abaaba3 (tags, releases+assets, forks+ledger+adopt+merge-upstream, on authorize()/can()), origin copy older (f42b8cb); gate: running on abaaba3; next: green → push fast-forward to main, SHA to code-lead and collab-lead; if the import times out again under load, ask code-lead whether a rerun or a load-quiet slot.
