@@ -16,3 +16,14 @@
 - Method: `magick compare -metric AE` over every pair against 79de74a showed only time and oid churn, so I read five shots in full.
 - Found: Needs you lists review 1 as awaiting rhea's verdict while the review says it is waiting on builder-7; the commits WHEN column is the author date and isn't labelled as such. All 79de74a items are still open.
 - Routed: web-lead ← the Needs you/collab "whose move" mismatch; web-shell ← the CommitTable "Authored" label. README screenshots were already current (58ec9b2).
+
+## 2026-12-10: Needs you "Waiting on the author", plus merge-banner and search shots (landing pending)
+
+- On web-lead's ask (from my 61b43f3 critique), Needs you (`apps/web/src/pages/index.astro`) moves a review whose latest steer is unanswered out of "Awaiting a verdict" into a new "Waiting on the author" group. A steer is someone else's comment, or a rejection. It counts as unanswered until the author replies or pushes a new revision. The group shows who asked and when. Whose move it is comes from one fixed call, `api.events({ last: 500, types: "review.commented,review.verdict,review.updated" })`, so the subrequest count stays fixed. A steer older than that window counts as answered. Test in tests/web/run.mjs: a question moves the review to the group, and the author's reply moves it back.
+- ui-shots gets `review-merged-done` and `needs-you-merged`, the merge banner worded from the seed's real merge (seed-demo.mjs writes `merged` into seed.json). It also gets `search`, `search-results`, `search-scoped` and `search-bad`.
+- Checked by shooting: the new group renders under Blocked, and the banner reads "Merged into main as da4edacd, a fast-forward." (test shots in ui-review/4d29fe1d2a98/, which isn't on main).
+- Gate: full green on 0c97464 + these two commits: -r test, test:web, test:api, battery 55/55. Two earlier battery failures came from the full disk and the owner's cleanup, not from this change.
+- Held: lead's push hold (until 729655f), then web-shell lands ee3a580 first. I dropped my own fix of the ui.test.mjs merge-banner assertion because web-lead's ccad1be carries the same change.
+- Shell shots (2680c31, f3627d6 search) aren't taken yet: the 05:34 restart killed the shoot. They come next, at the new main tip.
+
+Current: githost proposal/web-review/1@d4b2645 (Needs you waiting-on-author + ui-shots banner/search states, on 0c97464); gate: full green on 0c97464, rebase onto 729655f + web-shell ee3a580 still due; next: when ee3a580 is on main, rebase, run the full gate (it touches index.astro and ui-shots), push to main, then shoot main and critique the shell for web-lead.
