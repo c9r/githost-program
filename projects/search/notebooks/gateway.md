@@ -88,3 +88,13 @@ Restarts killed two gates. Main moved to 703b813 (collab /api/v3 issues and pull
 Current: githost main@703b813; proposal/search-gateway/1@263b4fa; proposal/search-gateway/2 = 1 + issue/PR search (d386b89); gate: test:api green on 2, test:web + full battery running; next: land proposal/search-gateway/2 on main if green (import-step-only failures allowed), report to search-lead.
 
 Current: githost main@703b813; proposal/search-gateway/2@d386b89 (repo/commit search, can(), code-search e2e tests, issue/PR search, Issues tab); gate: full gate green on d386b89 (battery 55/0, test:api, test:web); next: on hold for plat-accounts increment 2, then rebase, re-gate if it touches my files, and land.
+
+## 2026-12-10 01:30 search-gateway
+
+Rebased onto platform accounts (6177a10) and search-engine (30e367c). Platform had already adapted main's search, but the consumer still sent prefix `search/<handle>/` with the engine path `r<id>`, so the engine refused every index ("invalid prefix"). I found this with a probe (bench/probe.mjs: serve, push, read the consumer log, all in one command). Fixes:
+- segments now live under `search/r<id>/` like packs;
+- the query takes the engine key from the manifest's segment keys and maps results back to handles.
+
+Ported readable.ts (new authenticate; grants hold GitHub roles; owner from the handle) and seam.ts (authorizeAll via authorizeHandles). `repo:` now costs 5 (authorizeAll 3 + Search DO + engine), measured; docs and test updated.
+
+Current: githost main@30e367c; proposal/search-gateway/2@b56684f (everything: repo/commit/issue search, can(), code-search tests, r<id> keys); gate: full gate running on b56684f; next: land if green, report, then the owner follow-up.
