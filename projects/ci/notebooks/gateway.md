@@ -139,3 +139,84 @@ sealed-box API; triggering from platform's `ci` queue (ci-lead); `/repos/:o/:r/a
   dispatch asynchronously once the trigger is live.
 - Parked until platform/events and ci/runner are on main. Then: rebase, fold docs/CI.md into
   ci-runner's, test:api + battery, report.
+
+## 2026-12-09, ci-gateway: the Actions tab (ci/actions-tab @ c617581, WIP)
+
+- Branch from web's design system (web/components, now main 7e4e0c0); pages per web-lead:
+  `apps/web/src/pages/r/[repo]/actions/{index, runs/[id], jobs/[id]}.astro`, Actions tab enabled
+  in REPO_TABS, links via lib/format.ts (`actionsPath`, `runPath`, `jobPath`, `ciApiPath`,
+  `ciState`/`ciWord`, `span`), typed calls under `api.ci.*` in lib/api.ts.
+- **Runs list:** status as SubNav links, workflow as a sidebar of links, branch/actor as a GET
+  form; every filter is a URL. 2 API calls.
+- **Run page:** jobs as stages (a job's stage = 1 + the latest stage of what it `needs`; needs
+  come from the job JSON, which now carries `key` and `needs`, our extension). Re-run all /
+  re-run failed / cancel as plain POST forms → redirect with ?done/?failed, shown to writers
+  (today's role check; viewerCan() once lib/can.ts lands). Earlier attempts at ?attempt=n. 3 calls.
+- **Job page:** lib/joblog.ts splits the runner's log into sections at `##[group]Run …` and
+  hands them to the steps that ran, in order (skipped steps write nothing); `##[endgroup]` lines
+  dropped; `##[error]`/`##[warning]` marked (text + sr-only word). JobLog.tsx renders on the
+  server for finished jobs (no hydration) and hydrates only while running, polling
+  `logs/live?after=` every 2 s and the job every 6 s; without JS a Reload link. Failed/running steps
+  open by themselves; the reader's open/close choice sticks. 3 calls.
+- **Checks on commits:** ChecksSummary on commit and review pages (latest check run per name +
+  latest status per context; 2 calls). Lists: a mark per commit in CommitTable from ONE call,
+  `GET …/actions/commit-states?sha=…` (ours, ≤100 shas, one DO call, two SQL queries).
+- **Seeding:** scripts/seed-ci.mjs plays the runner (fake runner learns the secret from the first
+  dispatch) for ui-shots: success, failed + re-run attempt 2, cancelled, running with a live log,
+  an agent's check run, statuses. ui-shots honours PORT.
+- **Checked:** ui-shots --check 52/52 pages; screenshots of 12 CI shots in light/dark at 1440/390
+  looked at (fixed: endgroup blank lines, step states, durations of queued/skipped items,
+  duplicate check names across runs). test:web: CI checks pass; two failures fixed after (the
+  shell test asserted Actions hidden; commits page expectation), rerun pending.
+- Note: zsh heredocs fail since the restart (TMPPREFIX outside the sandbox); commit with -F file.
+
+Current: ci/trigger@fb1f961 (push/PR trigger, rebased on main 09df104, parked for plat-events); ci/actions-tab@c617581 (Actions tab, WIP); gate: test:web 2 fixes pending rerun, test:api/battery not run on actions-tab; next: rebase actions-tab on main 7e4e0c0, full gate, SHA to ci-lead; ci/trigger first once plat-events is on main.
+
+## 2026-12-09, ci-gateway: queued dispatches (ci/queued-dispatch @ faaf292)
+
+Why: serve-speed builds and starts the runner *after* `ready`; for a minute or two (or for
+good, if its build fails) RUNNER_URL refuses. Lead: runs are queued, not failed.
+
+- **Pending-first.** `newDispatch` stores every dispatch `pending` (ci_dispatches gains state,
+  tries, next_at, error, run_id; ALTERs guarded by pragma_table_info). The API sends it at once
+  and reports: `dispatchSent` (the run's silence counts from then) or `dispatchFailed` (tries 1,
+  next_at +15 s, arms the alarm). Either way 204 (dispatch) / 201 (rerun); no more 503.
+  Subrequests: DO + runner + DO. If the API dies between, the alarm sends it after 60 s.
+- **Visible.** A workflow_dispatch makes a placeholder run at once (queued, named after the file,
+  no jobs); `register` adopts the run with that dispatchId + workflow and no jobs instead of
+  inserting another. A rerun now points the run at its new dispatch immediately. Run JSON (ours):
+  `waiting_for_runner: {tries, next_try_at, last_error} | null`.
+- **Alarm.** `ciAlarm` → `retryDispatches(trySend)`: ≤ 4 due per invocation (one runner call
+  each), backoff 15 s doubling to 5 min; `nextWatch` = min(watchdog due, earliest pending
+  next_at). After 6 h: dispatch `failed`; a run with jobs (a re-run) goes back to how its last
+  attempt ended, a placeholder ends `failure` with a `(runner)` job: "No runner took this run…
+  the last answer: …". The watchdog skips runs whose dispatch is pending; cleanup keeps pending
+  rows. Cancel of a run nobody took ends it at once (no runner call).
+- **register = taken.** Registration marks its dispatch sent, whoever delivered it.
+- **Duplicates:** if the runner took a dispatch but its 202 was lost, the alarm resends; a second
+  registration then makes a second run. ci/trigger's `registered()` dedupe (dispatchId +
+  workflow) closes that; it must also treat a jobless placeholder as "not yet registered".
+- **Tests:** vitest 9/9 in ci.test.ts (backoff, watchdog leaves pending alone, adoption, give-up
+  message, cancel). tests/api: fake runner `down` → 503; e2e with the real runner: dispatch while
+  down → 204 + queued + waiting_for_runner.tries 1 → up → alarm resends → run completes.
+  test:api all passed (32).
+- ci/trigger, when rebased: triggered dispatches take the same path (send → dispatchSent/Failed),
+  no queue retry for a down runner.
+
+Current: ci/queued-dispatch@faaf292 (queued dispatches; on main 3df5655); ci/actions-tab@caf56c6 (ci-lead landing as 7ec683f); ci/trigger@fb1f961 (parked for plat-events); gate: queued-dispatch test:api 32 passed, vitest ci 9/9, test:web + battery pending; next: rebase queued-dispatch on main fdc1dfe, full gate, SHA to ci-lead; then ci/trigger on top of it when plat-events lands.
+
+## 2026-12-09, ci-gateway: queued dispatch landed; actions-tab rebased onto web's StateLabel kinds
+
+- Queued dispatch is on main as **0a36366** (I landed it as ci-lead asked). Full gate on fdc1dfe:
+  test:api 38, test:web 33, battery 52/55, only the import step + 2 dependents failing
+  (UND_ERR_HEADERS_TIMEOUT, the engine's intake, lead's rule); quick gate on ff07b23 green.
+- ci/actions-tab rebased on 0a36366 (with web-shell's ff07b23): StateLabel's per-kind tables moved to
+  components/states.ts (BY_KIND, COMMON, lookOf(state, kind), wordOf); CI states are kind "run"
+  (+ waiting, neutral, stale, timed_out, action_required, error); all CI labels pass kind="run",
+  JobLog and CommitTable use lookOf(…, "run"). REPO_TABS keeps viewerCan for Settings.
+- New on the run page: a "Waiting for a runner." note from waiting_for_runner (tries, last
+  answer, next try); a test:web check dispatches with the fake runner down.
+- Gateway vitest on main was red at fdc1dfe (collab's test/api.test.ts events list); fixed by
+  006a7ba.
+
+Current: ci/actions-tab@6f4554a (Actions tab, on main 0a36366); queued-dispatch landed 0a36366; ci/trigger@fb1f961 (parked for plat-events; must rebase onto 0a36366 and take the pending path); gate: actions-tab full gate running (vitest, web unit, test:api, test:web, battery); next: land actions-tab on green, SHA to ci-lead; then ci/trigger when plat-events lands.

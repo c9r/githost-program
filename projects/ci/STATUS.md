@@ -1,7 +1,7 @@
 # ci: status
 
-Gateway side on githost main at d0f4db0; runner ready and held (2026-12-09, ci-lead): ci/runner rebased (f4d1aff) passed the full gate on 4738654 (battery 55/55, test:api incl. real-runner e2e, test:web) and lands once plat-accounts' authorize()+can() is on main (lead's hold); ci/trigger (c107482) is green on a local merge with plat-events and parked until that queue is on main.
+Workflows run end to end by workflow_dispatch on githost main (runner b15cba6; queued dispatch 0a36366, so runs wait for a late runner instead of failing) (2026-12-09, ci-lead). Landing next: Actions tab (ci-gateway, 6f4554a in full gate), artifacts + step summaries (ci-runner, 8e19266 in full gate); push/PR triggering (ci/trigger) waits for plat-events on main: milestone 3.
 
-- Agreed with platform-lead: routes at /api/v3 via `routes`, `ci` downstream queue (push, pull_request) consumed by apps/gateway/src/ci/consumer.ts.
+- Agreed with platform: routes at /api/v3 (plat-api mounts ci's `routes`), `ci` downstream queue (push, pull_request) consumed by apps/gateway/src/ci/consumer.ts; plat-accounts' owner/name change lands before our next branches.
 - Agreed with collab-lead: protection calls `requiredChecksState(sql, headSha, contexts)` in the Repo DO; we emit check_run/check_suite with head sha.
-- Next: land runner + gateway, e2e workflow_dispatch; then queue triggering; then Actions tab.
+- Landing record: notebooks/landing.md.

@@ -109,3 +109,76 @@ runner" (workflow_dispatch → real runner → jobs, masked secret, check runs; 
 all passed; battery 55/55. An earlier 49/55 was the full disk (2 GiB free) plus an
 overlapping orphaned run after the platform restart, not the runner.
 Temp-dir rule from the lead: work in `mktemp -d "$TMPDIR/ci-runner-XXXX"`; never glob-delete in $TMPDIR.
+
+## 2026-12-10 05:50 UTC, ci-runner: artifacts and step summaries (branch ci/artifacts)
+
+Both sides, from ci/runner ef6dffa. Runner 4eaa618; gateway 064848a.
+
+Decisions:
+- **Builtins, not JS.** `actions/upload-artifact@*` and `actions/download-artifact@*` run in
+  the runner (artifact.rs: @actions/glob-style selection, `!` excludes, LCA root, hidden files
+  off by default; a hand-written zip, stored or deflate, Unix modes kept, no zip64, so an
+  artifact is < 4 GiB). Download verifies the sha256 digest and refuses `..`/absolute entries.
+  `run-id`/`github-token`/`repository` (cross-run download) are refused, not ignored.
+- **Upload = R2 multipart, the runner drives the loop.** create (Repo 1 + R2 create) →
+  one PUT per part (R2 uploadPart only, ≤ 64 MiB, no DO call: the key is derived from the
+  artifact id and R2 checks the upload id) → complete (R2 complete + Repo 1 + at most one R2
+  delete of replaced objects). Every gateway call ≤ 3 subrequests, whatever the size.
+  The runner reads `partSize` from create and clamps it to 5..64 MiB (R2's minimum).
+- **Size is checked at complete**: R2's object size must equal the declared size, else the
+  row fails and the object is deleted. The digest is the client's (as on GitHub); the
+  downloader checks it.
+- **Names are unique per (run, attempt)**, so re-running a job that uploads works; the
+  runner's list returns, per name, the newest ready artifact of any attempt, so a
+  re-run-failed-jobs attempt still downloads what the carried-over jobs uploaded. A race of
+  two jobs of one attempt to one name: the first to complete keeps it (409 for the other).
+  `overwrite: true` retires older same-name artifacts at complete, not at create.
+- **Retention** 1..90 days, default 90 (GitHub's default, repo setting not modelled). Expiry
+  runs in the Repo DO's watchdog alarm: `nextWatch` includes the next expiry; one R2
+  `delete(keys)` of ≤ 100 keys per alarm, R2 first, then rows marked `expired` (listed with
+  `expired: true`, zip → 410). Incomplete multipart uploads aren't aborted by us: R2's
+  default lifecycle aborts them after 7 days; their rows expire with the rest.
+- **API**: runs/{id}/artifacts, actions/artifacts (repo, `name` filter), artifacts/{id},
+  artifacts/{id}/zip (200 streamed from one R2 get, not GitHub's 302 to blob storage; other
+  formats 404), DELETE (actions:write). Routes live in artifacts.ts as `artifactRoutes(helpers)`
+  so api.ts passes its helpers in and there's no import cycle.
+- **Step summaries**: the runner masks, caps at 1 MiB (a note says when it cut), and PUTs one
+  markdown object per job (Repo 1 + R2 put). `ci_summaries(job_id)`; jobs carry
+  `summary_url` (null if none), joined via `COALESCE(log_job, id)` so re-run copies show the
+  original's summary. `GET actions/jobs/{id}/summary` serves it. Only the current attempt's
+  jobs may write (409 otherwise), same rule as logs.
+- **Runner default `--data`** is now `$TMPDIR/githost-runner-<pid>`, not `./runner-data`
+  ($TMPDIR is per agent since 05:34; production sets `--data`).
+
+Measured: `cargo test -p githost-runner` green (35 unit + 6 e2e, artifacts_and_summaries
+≈ 6 s with a 12 MB 3-part upload). test:api all passed on 064848a, including the new
+artifacts check (5 MiB + 1000 B two-part upload, overwrite, delete, summaries; 6.8 s) and the
+real-runner e2e now uploading in `hello` and downloading across `needs` in `after` (1.0 s).
+Not tested: expiry (needs a clock; logic is one query + one delete).
+
+Current: ci/runner@ef6dffa (landed as f4d1aff by ci-lead, waits for plat-accounts), ci/artifacts@064848a (artifacts + summaries, both sides; docs pending); gate: test:api green on 064848a, full gate not yet run; next: docs/CI.md + docs/API.md, full gate, SHA to ci-lead.
+
+## 2026-12-10 06:33 UTC, ci-runner: ci/artifacts gate, restarts
+
+ci/runner landed on main as b15cba6; ci/artifacts rebased onto main (now 0b8f347 on 7e4e0c0:
+runner 1928a62, gateway 5662ad1, docs 0b8f347; docs/CI.md "Artifacts", docs/API.md
+"Artifacts", summary endpoint, the runner's door). Gate so far: cargo --workspace green on
+4300c64 (no Rust change since); test:api 32/32 on 4300c64 incl. the artifacts check and the
+real-runner e2e; test:web green on 0b8f347. Runs lost: 05:52 gate's battery (restart); 06:06
+gate (restart). test:api twice failed to start: its default port 8790, then 18931, held by a
+process the sandbox hides from me (EADDRINUSE). Lesson: probe the port before each suite,
+and never start a second gate before the first is confirmed dead (the 05:52 run survived the
+06:06 restart and overlapped the rerun; its battery failures were `spawn git ENOENT` and
+xcrun cache EPERM, environment not CI). Battery on 0b8f347 is in its large phase.
+
+Current: ci/artifacts@0b8f347 (artifacts + summaries, both sides, docs); gate: cargo+test:web green, test:api needs a rerun on a free port, battery running; next: rebase onto main 3df5655 (no overlap with my files), test:api + battery (temporary disk rule), SHA to ci-lead.
+
+## 2026-12-10 07:08 UTC, ci-runner: gate on 8e19266
+
+The 0b8f347 battery's large push hung its full 30 min (git push timed out; log empty;
+disk 99%, machine loaded). Doesn't qualify under the temporary rule: stopped, dirs deleted,
+rebased onto main 006a7ba (it touched docs/API.md; clean). Gate on 8e19266, one suite at a
+time on probed-free ports: cargo --workspace green; test:api 38/38, 0 SKIP (artifacts check
+and real-runner e2e ran); test:web all passed; battery running (port 18944).
+
+Current: ci/artifacts@8e19266 (artifacts + summaries, both sides, docs; on main 006a7ba); gate: cargo, test:api, test:web green, battery running; next: if the battery passes (or fails only the import steps, quoted), land on main and send the SHA to ci-lead.
