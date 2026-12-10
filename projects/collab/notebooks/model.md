@@ -151,3 +151,9 @@ Current: githost main@fdc1dfe (issues + pulls data model/API, docs, tests); prop
 - Next: plat-accounts 067a9ed changes authorize() to take a RepoName, adds c.key for engine/R2, and makes collaborators() read accessInfo(). Rebase onto it when it lands.
 
 Current: githost proposal/collab-model/2@1c7cd35 (5 commits on 006a7ba: timeline kinds+merged, head.ref, updated_at, /api/v3 remount, waitingOn); gate: full gate running (battery ∥ test:api ∥ test:web; unit 38/38 green); next: push ff when green (import-step failures only allowed, quoted), SHA to collab-lead/engine/web; then plat-accounts rebase, viewer abilities, compare for files/commits.
+
+### 2026-12-10 00:00 — landed 703b813 (collab-model)
+
+Landed 703b813 on githost main (ff from 0a36366): timeline kinds and merged event, refs/for head.ref, updated_at, /api/v3 remount, waitingOn turn-taking. Full gate on 1c7cd35 (55/55, api, web, unit), then a quick gate after rebasing over the CI-only 0a36366. The first push died in a platform restart; it was redone after checking main.
+
+Current: githost main@703b813 (all collab-model work so far); proposal/collab-model/2@703b813; gate: green, landed; next: rebase onto plat-accounts 067a9ed when on main (c.key for engine/R2 in pulls/routes, collaborators via accessInfo), then viewer abilities (pulls/viewer.ts), then compare for PR files/commits.
