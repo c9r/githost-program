@@ -152,3 +152,11 @@ Current: githost main@0fe4782; proposal/push-perf/1@a57dd91 (aac2752/3827deb/bc5
 (3) Front with STRICT=1: 413 over 100,000,000 bytes before the gateway runs (declared length at once, chunked while counting). Without STRICT: 4 GiB disk guard only.
 
 Current: githost proposal/push-perf/1 (front a57dd91 + STRICT cap/DEPLOY.md, pushed); gate: early full gate on a57dd91 running (working tree had the STRICT edits mid-run: not a gate of record); next: lead's decision on the front; land battery commits when main is open.
+
+## 2026-12-10 02:40, push-perf: the bigger finding — on Free/Pro, stock git can't push > 100 MB to us at all
+
+Cloudflare caps Worker request bodies by the zone's plan (https://developers.cloudflare.com/workers/platform/limits/): Free/Pro 100 MB, Business 200 MB, Enterprise up to 5 GB (self-serve). A git push is one HTTP POST carrying the whole pack (git has no resumable or multi-request push), so on the plan DEPLOY.md proposes (Free/Pro) any push whose pack exceeds 100 MB is refused at the edge with 413, whatever we build behind it. The owner's timed 283 MB push works only on acceptance:serve without STRICT; in production it would need Enterprise (raise Maximum Upload Size) or the import path in parts (docs/AGENTS.md "Large pushes"), which stock git doesn't use. Lead is taking this to the owner.
+
+Lead's decision (02:35): land the front as the local stand-in for the edge, marked unverified until a deploy (front.mjs header, DEPLOY.md "Request bodies" + post-deploy check: 90 MB push, Standard vs Full buffering); STRICT=1 models the 100 MB cap. Full gate on the exact tip under the landing lock.
+
+Current: githost proposal/push-perf/1@b108cec (battery aac2752/3827deb/bc55d1d, web temp dir bd95b0c, front b108cec); gate: quick gate green on bd95b0c; early full gate on a57dd91 running; next: when main opens, land bd95b0c (quick), then landing lock + full gate on the front's tip, land, 3 timed runs on main.
