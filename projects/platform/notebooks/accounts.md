@@ -670,3 +670,10 @@ Current: platform/agents-1@4bae62a (agents/profile); gate: quick green on base 1
 - collab-model's commit-author lookup: told them to use Registry.accounts(logins) and the noreply forms. There is no emails table yet; one would be mine.
 
 Current: platform/agents-1@bca908f (#29, OK'd); gate: api ✓ on base 1a85844; next: after #28 lands, rebase it and run api, web and battery, then land.sh 29.
+
+## plat-accounts, 2026-12-10: #29 additions (lead), pending rebase items
+
+- Lead's two additions to #29 (df71729, unit 99/99, api ✓): github-actions is reserved; a refused reserved login names the reason (`invalid name: "x" is reserved`, plain "invalid name" otherwise, so acceptance.mjs's exact bodies hold); docs/API.md lists RESERVED.
+- On #29's rebase: if collab-engine's authorizeAs (proposal/collab-engine/8) is on main by then, make a revoked account (AccountInfo.revokedAt !== null, from the Account DO, not the Registry flag) → ANONYMOUS in authorizeAs, with a test that a revoked enabler's auto-merge doesn't merge. If #29 lands first, collab-engine adds it.
+
+Current: platform/agents-1@df71729 (#29); gate: unit 99/99, api ✓ on 1a85844; next: after #28, rebase (+ authorizeAs check if needed), then api, web, battery, land.sh 29.
