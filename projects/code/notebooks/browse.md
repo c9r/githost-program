@@ -139,3 +139,34 @@ Current: githost code/browse@755c06f (all browse work, on main cf1ff29; quick ga
 - **Blocking.** Only the landing order: ci-gateway, collab-engine/3, code-releases, code-lead's highlight, then me. After highlight lands: rebase, fold highlight into /engine/code and code/routes.ts, take refs/locks/landing (engine plus packstore change), full gate, push, release, message code-lead.
 
 Current: githost code/browse@929debd (browse, squashed, on main 4aed0fa; cargo/api/web green); code/overview@cca1553 (README + Files front page + Branches; on the older code/browse); gate: green except battery pending at landing; next: after code-lead's highlight lands, rebase + fold highlight + full gate under the lock + push; then rebase code/overview onto the web-shell rename and propose it.
+
+## 2026-12-10 code-browse (highlight folded, review fixes)
+
+- **Rebased onto main with code-lead's highlighting (5aaf976).**
+  - `/engine/code/highlight` calls `api::highlight`, now pub(crate). The 501 slot is gone.
+  - `GET /api/repos/:repo/highlight` is served by code/routes.ts with the same `{ref, path, oid, language, lines}`, so api.ts has no highlight branch. The per-repo engine route stays until nothing calls it.
+  - blob.astro shows the language label plus Blame, History and Raw.
+  - Cargo.lock was regenerated and folded in. cargo, test:api (the highlight test unchanged) and test:web are green on 302fb35.
+- **code-lead's review: two fixes.**
+  1. The non-raw blob route buffered whole blobs (up to 64 MiB) in the Worker. It now uses `readCapped`: at most INLINE + 1 bytes are kept, the size comes from content-length and the rest is cancelled (or counted unkept when no length). Past 1 MiB, `content` is null. New api test with a 1.5 MiB blob: size right, content null, raw complete. test:api is green on 580dfdd.
+  2. The v3 `html` link hand-writes `/r/…`. It moves to the shared helper in my rebase onto web-shell's URL move (#8) and collab-model's repoHtmlUrl (#9).
+
+Current: githost code/browse@580dfdd (browse + highlight fold + blob cap; on main 5aaf976; cargo/api/web green); code/overview@cca1553 (README, Files front page, Branches; to rebase after the URL move); gate: full gate pending at #11 under the lock; next: when #10 lands, rebase onto it (html_url via helper), re-gate, ask code-lead for a go, take refs/locks/landing, full gate, push, release, message lead and code-lead.
+
+## 2026-12-10 code-browse — landed
+
+**code/browse landed on githost main at 661006c** (LANDING #11, under the lock; fast-forward from 87c9412). It covers:
+- /engine/code: history by path, blame, compare, contents, objects, archives, and highlight folded in;
+- gateway code/ routes;
+- the GitHub v3 code shapes in platform's /api/v3 router;
+- the blob cap and html_url via repoHtmlUrl;
+- web: blame, history by path, compare, and archive downloads.
+
+**Full gate on the exact tip:** cargo test 85, test:api 122 PASS, test:web, battery 56/56 including large.
+
+**Gotchas:**
+- My gate scripts passed a pre-created GITHOST_STATE_DIR. collab-model's new "serve leaves no state directory" check flags that, so the scripts no longer pass it (serve makes and removes its own).
+- In zsh, `$L:refs/...` applies the `:r` modifier. Write `${L}:refs/...`.
+- In the program clone, `git checkout -B` can't write .git/config (sandbox) and left the index half-switched. Use `git checkout --detach origin/main`, commit, then `git push HEAD:main`.
+
+Current: githost main@661006c (code/browse landed); code/overview@cca1553 (README rendering, Files front page, Branches; needs rebase onto main and web-shell's URL move); gate: landed green; next: rebase code/overview onto main (and onto the URL move when it lands: pages/[owner]/[repo]), re-gate, propose it to code-lead with a LANDING slot.
