@@ -459,3 +459,17 @@ Current: platform/api-25@968fbb7 (ids, /user/orgs, org writes, repo creation, re
 - Earlier pre-check on api-24@7f1356b: quick ✓ (test:api 213 s, test:web 35 s, battery skip-large 137 s).
 
 Current: platform/api-27@7b8da8d (MODEL §4 complete at /api/v3, on 81a6700); gate: full running under lock aa58796; next: wait for #20's SHA, rebase, rerun, land, announce, mark #13, release.
+
+## plat-api, 2026-12-10: #13 under the lock on df5b96a
+
+- At 14:15Z take-lock.sh let #13 through ahead of #9c and #20. Lead's exclusive order wasn't in LANDING.md yet, and the script checked only lock rows. Lead and collab-lead agreed it was nobody's fault on our side.
+- I released the lock, stopped the gate and deleted its run dir.
+- Holds are now machine-checked: collab's may-push.sh / take-lock.sh / land.sh on program main (01ac47e).
+  - My bin/land.sh <entry> [lock] wraps collab's `land.sh <githost> <program> <entry> [plat-api]`; the holder is given only in lock mode.
+  - `DRY=1` runs only the check.
+  - Lock commits read "plat-api | tip | gate (LANDING #13) | start".
+- #9c landed f320633 and #20 landed df5b96a.
+- Rebased clean as platform/api-28@7ddb797; install ✓, tsc ✓, vitest 98/98.
+- Lock 6be3b8f taken through take-lock.sh. The full gate (large battery) is running.
+
+Current: platform/api-28@7ddb797 (MODEL §4 complete at /api/v3, repoHtmlUrl; on df5b96a); gate: full running under lock 6be3b8f; next: land via bin/land.sh 13 lock, release, mark LANDING.md #13, announce to all leads, tell plat-accounts #24 is next.
