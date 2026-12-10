@@ -1,0 +1,52 @@
+# REST /api/v3: router, platform endpoints, gh and Octokit (plat-api)
+
+## plat-api, 2026-12-10 (~06:00 UTC): the router, first endpoints, gh findings
+
+**Agreements (by message):**
+- ci-lead / ci-gateway: ci's `routes` mounted in api/v3.ts unchanged; ci/shim.ts and its
+  index.ts line removed; tests/api/ci.mjs must pass unchanged. Secrets endpoints move from
+  `actions:write` to a new action `secrets:write` {min: write, token: secrets:write} (GitHub
+  gates secrets on the `secrets` permission); added to auth/actions.ts and the 5 ci rows.
+- search-lead / search-gateway: `/api/v3/search/*` routes to `searchApi()` unchanged
+  (action "public": search authorizes itself); search-gateway is moving that onto can().
+- plat-events2: its branch (platform/events 27ac23e) has a minimal api/v3.ts with
+  `Route/V3Ctx/ghFail`; hooks/api.ts and events/notifications.ts export `routes`. Whoever lands
+  second adapts. My V3Ctx differs: `subject` is can()'s Subject (old Principal is `principal`),
+  `repo` is the Repo DO stub (as MODEL §4 and ci), `full` = {owner, name, doName}.
+- plat-accounts: increment 2 (platform/accounts2 8f62298; squashing to accounts3) brings Account
+  DOs, `authenticate(env, req)`, `authorize(env, req, RepoName)`, org/team methods, and its own
+  api/orgs.ts + api/tokens.ts, to be exported as `routes` once my v3.ts is on main. Asked me
+  not to build collaborator writes or tokens on Registry grants (they go away). So org/team,
+  collaborators, user repos, PATCH/DELETE repo wait for accounts3.
+
+**Design (api/v3.ts):** `Route = {method, pattern, action, handler(ctx)}` with
+`action: Action | "user" | "public"`. Repo routes (`/repos/:owner/:repo/...`): authorize() once,
+`can(action)` before the handler; refusal → `{message, documentation_url, status, hint?}`,
+404 when can() says 404, 401 for anonymous on private (ci's tests expect 401). Bad credentials
+→ 401 "Bad credentials". Unknown path → 404; known path wrong method → 405 + Allow. HEAD → GET.
+Cookie writes need JSON + same origin (as /api/*). Paging: `paging(url)` (page ≥ 1,
+per_page ≤ 100, 422 otherwise) and `linkHeader()` (prev/next/last/first).
+
+**First landing candidate** (adfab2c on b15cba6): router; ci + search mounted; `GET /user`,
+`GET /repos/:o/:r` (GitHub shapes, `permissions`, ours `role_name`, `protected_refs`); web-lead's
+`permissions` on /api/repos/:repo and `viewerCanPush` per ref on /api/repos/:repo/refs; tests
+(tests/api/v3.mjs, octokit + gh); docs. Ids are provisional (FNV of login) until accounts.
+
+**gh (2.106.1, from GitHub's release zip, sha256 checked; cached in the program cache
+`cache/gh/2.106.1/` and fetched by tests/api/v3.mjs into node_modules/.cache when absent):**
+- `GH_HOST=127.0.0.1:P gh api user` → `Get "https://127.0.0.1:P/api/v3/user": server gave HTTP
+  response to HTTPS client`. gh builds `https://<host>/api/v3/` for every enterprise host
+  (ghinstance.RESTPrefix); the only http exception is `github.localhost` →
+  `http://api.github.localhost/` (no /api/v3), not usable here. `--hostname 127.0.0.1:P` is
+  rejected as an invalid hostname.
+- `gh api http://127.0.0.1:P/api/v3/user` with `GH_ENTERPRISE_TOKEN` works (with or without
+  GH_HOST): gh sends the enterprise token for any non-github.com URL host. `GH_TOKEN` is not
+  sent there (401).
+- So: locally gh works through full URLs only; over https (production) GH_HOST works normally.
+  Other gh commands use GraphQL (not served).
+
+**Dead end / mistakes:** I started one ad-hoc `acceptance:serve` with `&` in a foreground
+call (port 8941); the sandbox won't let me signal it afterwards. It lives in my $TMPDIR only.
+Gates now go through `bin/gate.sh` in my folder (ports 18951-18953, own temp dir, logs in
+`gate-logs/`). I also force-pushed my own `platform/api` branch once after a rebase
+(c42ec82 → adfab2c, never on main); from now on the branch only moves forward.
