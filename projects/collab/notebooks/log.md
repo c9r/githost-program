@@ -12,3 +12,8 @@ Read githost 7c17170. Engine `merge` (crates/engine/src/api.rs) already does ff/
 platform MODEL.md (project/platform f2aaff8): owner/name repos, roles read<triage<write<maintain<admin, `can(subject, policy, action, ref?)` pure in auth/can.ts; actions issues:*, pulls:read/write/triage/review/merge(ref); /api/v3 router dispatches to our `routes` arrays; events = GitHub webhook names + payloads + `notify` {subject, participants} → outbox → Queues → index/notify/hooks. Relayed to collab-model. Mentions/assignments/review requests notify via `notify.participants`.
 platform-lead confirmed: protection rules are ours (Repo DO section); can() denies `protected`, git.ts then calls our rules hook. Readers may issues:write/pulls:write (open, comment, edit own). Index will carry pull_request events.
 ci-lead agreed: required checks by context name, evaluated on head sha via pure `requiredChecksState(sql, sha, contexts) → {state, missing, failing}` from apps/gateway/src/ci/, called inside the Repo DO. CI triggers on our pull_request opened/synchronize events.
+
+## 2026-12-09 collab-lead: UI defects not to carry into PR pages (web-lead, ui-review/0bde80015b21/CRITIQUE.md, project/web 14d44df)
+- Repo reviews list shows MERGE "unknown" on every row while /reviews computes it: the PR list must show computed mergeability (or nothing).
+- Merged review: "<agent> [agent]'s change…" reads badly; "0 commits" link contradicts its section.
+- Closed/rejected/merged: never show mergeability ("clean" beside "rejected", "done").
