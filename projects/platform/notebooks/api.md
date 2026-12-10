@@ -101,3 +101,14 @@ Conflicts: api.ts (plat-accounts added its own permissionsOf: dropped in favour 
 now filters refs/pull/* and adds viewerCanPush), docs/API.md, tests/api/run.mjs (collab.mjs + v3.mjs). vitest 43/43.
 
 Current: platform/api-4@7bc86d5 (router on accounts4); gate: quick pre-check running; next: when plat-accounts lands, rebase if needed, full gate (import-step failures allowed if quoted), land, message SHAs.
+
+Quick pre-check on platform/api-4@7bc86d5: test:api ✓ (305 s), test:web ✓ (62 s), battery 45/45 skip-large (284 s).
+
+Next increment as WIP on platform/api-5@3ac4edf (on api-4): api/v3-accounts.ts, api/v3-repos.ts, router gains
+requirement "any" (authenticate if credentials, anonymous otherwise), ghBody() (GitHub's 400 "Problems parsing
+JSON"), noContent(). Tests (tests/api/v3.mjs): octokit users/orgs/teams/collaborators/repos/events flows incl.
+octokit.paginate over Link; gh api --paginate and -X PUT. docs/API.md: tables for every endpoint, with GitHub
+links and the stated differences (no invitations; PATCH repo only visibility, other fields 422; collaborators list
+open to readers; user/repos visibility not in the index). Compiles once plat-accounts' helpers land.
+
+Current: platform/api-4@7bc86d5 (landing candidate, pre-check green), platform/api-5@3ac4edf (wip); gate: idle; next: plat-accounts lands → rebase api-4, full gate, land; then api-5 on their helpers.
