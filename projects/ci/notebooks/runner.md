@@ -257,3 +257,49 @@ compare, covers jobId), so parts stay at 1 subrequest with no DO call and the ru
 unchanged.
 
 Current: ci/artifacts@3f1c1b5 (handed to ci-gateway's combined landing); gate: green (full battery on 45eccef; quick gate + cargo on 3f1c1b5); next: review ci-gateway's store.ts/internal.ts resolution and their r<id> keys branch.
+
+## 2026-12-10 ~10:00 UTC, ci-runner: concurrency groups, and a GITHUB_TOKEN design
+
+**Concurrency, built as githost `ci/concurrency@2b9b452`** (on ci/combined fa04ea6; not on main yet).
+- **Runner.** Parses `concurrency:` at workflow and job level, as a string or as
+  `{group, cancel-in-progress}`.
+  - It evaluates the group with that level's contexts. An empty group means no group; a failing
+    expression fails the run, or the job.
+  - It sends the run's group in the registration, and asks for a job's group before taking a
+    slot.
+  - While the answer is `pending` it asks again every 2 s.
+  - On `cancelled` it stops without reporting: the gateway has already ended the run or job.
+- **Gateway.** New file `apps/gateway/src/ci/concurrency.ts`, table `ci_concurrency(kind, id, run_id, grp, label, state, cancel)`.
+  - **Acquire**, at register or at a job's first ask:
+    1. Drop rows whose run or job has finished.
+    2. Detect a deadlock: a job in its own run's group is cancelled.
+    3. Replace any pending row: it is cancelled "higher priority waiting request".
+    4. With cancel-in-progress, cancel the running holder. A run holder gets `cancel_requested` plus the runner's /cancel, at most 1 subrequest. A job holder gets the row's cancel flag, which jobUpdate, logStored and logAllowed reply with.
+    5. The newcomer is pending if the group has a holder, else running.
+  - **Promotion is lazy.** The waiter's own ask promotes it, so freeing a slot never fans out (ci-gateway's condition).
+  - **Sweep.** A bounded sweep of 200 rows per watchdog alarm runs before expireArtifacts.
+  - **Route.** `POST /internal/ci/concurrency/<o>/<n>/(runs|jobs)/<id>` costs Repo 1, plus the runner's /cancel at most 1.
+- **Tests.**
+  - crates/runner: 36 unit and 7 e2e, including `concurrency_groups`.
+  - tests/api: a fake-runner check covering running and pending, replacement, case-insensitivity, a repeated registration, promotion, cancel-in-progress for runs and for jobs, deadlock, a user cancel while pending, and bad input. Plus a real-runner e2e where a newer dispatch cancels a 120 s run in progress; it completes in about 3 s.
+  - test:api all passed with 0 SKIP, port random.
+- **Docs.** docs/CI.md has a Concurrency section.
+- **Gaps.**
+  - `github.run_id` and `github.run_number` are empty when the run's group is evaluated, because the run isn't registered yet. This is documented.
+  - A waiting run shows as `queued`, not `pending`.
+
+**GITHUB_TOKEN per job: a design note, not code.** I asked plat-accounts what it would take; their answer will go here.
+- **What GitHub does.** It mints a token per job, scoped to the repository, with permissions from `permissions:` (workflow or job level; the default here would be the restricted set, contents:read and metadata:read). It expires when the job ends, at most 24 h. Its actions are attributed to `github-actions[bot]`, and pushes made with it don't trigger new workflow runs, which prevents loops.
+- **Proposal.** A stateless signed token: HMAC over `{r<id>, run id, job id, attempt, permissions, exp = start + timeout-minutes}`.
+  - Minting: the Repo DO mints it at the job's first `in_progress` update, inside the reply, so it costs 0 extra subrequests.
+  - Verifying: authorize checks the signature without a lookup.
+  - Revoking: the token is valid only while job `id` in that attempt is not completed, checked by the Repo DO the request reaches anyway.
+  - Masking: the runner adds it to its masks like a secret and exports it as `GITHUB_TOKEN`, `secrets.GITHUB_TOKEN` and `github.token`. It is never logged or stored.
+  - Pushes made with it are logged under the `github-actions` agent and must not dispatch push workflows.
+- **Open with plat-accounts.**
+  1. Can authorize verify a third token kind within its 3 calls, or is a lookup row simpler (+1 subrequest per job)?
+  2. Should the bot be one account whose per-repo role the token carries, or should the bot get a per-repo grant?
+  3. Which signing key and rotation can it reuse?
+- **Why per job rather than per run.** A job ends, and its token dies with it. Matrix jobs get different `permissions:` only if the job sets them.
+
+Current: ci/concurrency@2b9b452 (on ci/combined fa04ea6, which is not on main yet); gate: cargo 36+7 green, test:api all passed (0 SKIP) on that base; next: when combined lands, rebase, quick gate (cargo, test:api, test:web, battery skip-large), check the lock is free, land, send SHA to ci-lead; then record plat-accounts' token answer.
