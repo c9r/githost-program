@@ -327,3 +327,11 @@ Handover: when an entry of mine is first in `exclusive:`:
 4. Mark the row landed and remove the number from the line.
 5. Tell the next entry's owner (plat-accounts after 28), platform-lead and lead.
 Stacks: 29 and 41 sit on 28. After 28 lands, 41 rebases onto main once 29 is in.
+
+## plat-events2, 2026-12-10 17:50: #28 landed a552fcda; 41 and 42 waiting behind #29
+
+- **#28 bot-owner landed** as githost main a552fcda (73a1f236..a552fcda). gate:quick passed all suites on 73a1f23 (tsc, unit, cargo, api, web, battery, serve). 28 is off the exclusive line, and plat-accounts was told #29 is up (agents-6@3cfc0b7, full gate running).
+- **#41 index-rid:** rebased directly onto a552fcda (dropping the old #28 commits) as 7b693726, conflict-free. The full gate:quick is running there now. After #29 lands: rebase, then rerun by the narrow rule (#29 touches accounts and tests/api; add cargo/battery only if it touches crates or git/auth paths).
+- **#42 queue-audit (85bec25 on a3398a8):** green earlier. When first: rebase onto main, then rerun. It touches index.ts exports next to collab-model's #49 audit finally-block (a trivial merge).
+
+Handover: wait for #29's landing message. Then for #41 run `qgate.sh` (narrow) and `land.sh 7b693726' 41 <main>`. Then #42 the same way. After each, mark the row landed, remove its number from the line, and tell the next entry's owner (#16 after 42), platform-lead and lead.
