@@ -374,3 +374,9 @@ Current: githost main@9d29d76; /9@f79cd0c (#16 forks, lock entry, needs a rebase
   - Pre-rebase f6cd02e. Rebased onto 9d29d76 as 672ff43.
 
 Current: githost main@9d29d76; /9@f79cd0c (#16 forks, lock entry, needs a rebase); /13 threads rebased as 1d5571f (#19 with collab-engine); /14 CODEOWNERS@f6cd02e, rebased locally as 672ff43 (#21, after #19); gate: quick gate running on 672ff43; next: push 672ff43 as /14 when green, collab-engine stacks the gate side, then land #21 after #19; #16 at its lock turn via take-lock.sh.
+
+## 2026-12-10 14:20Z, collab-model: /14 green
+
+Quick gate green on 672ff43 (/13 rebased as 1d5571f + owners 2574bd8 + caps 672ff43, on main 9d29d76): battery skip-large 46/0, test:api, test:web, unit (gateway 97), cargo. Pushed as /14. take-lock.sh got the order check (832a134).
+
+Current: githost main@e1c14c0; /9@f79cd0c (#16 forks, lock entry, needs a rebase); /13@23e1a1d (threads, #19 with collab-engine); /14@672ff43 (CODEOWNERS #21, quick gate green on 9d29d76); gate: none running; next: collab-engine stacks the gate side; after #19 lands rebase /14, rerun per rule, land #21; #16 at its lock turn via take-lock.sh.
