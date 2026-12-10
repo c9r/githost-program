@@ -1,5 +1,7 @@
 # Platform status
 
+**15:48 update:** #27 html_url landed 95d868d. #38 api-30 is on the exclusive line, which now reads 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38. #28 and #29 are to be appended when green (agents-3@6020294 is green). Workers were chased for notebook entries.
+
 **State (2026-12-10 15:17 UTC):** main is 2476be7. Holds are over, and the quick gate is `pnpm gate:quick`.
 Landed today:
 - #5 org-facts 81a6700;
