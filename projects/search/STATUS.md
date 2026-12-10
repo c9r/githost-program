@@ -11,7 +11,7 @@ All of search's planned work is on githost main as of 29509fe: code search, and 
 
 ## Open (recorded in notebooks/metadata.md, not built)
 - An e2e test that a team-granted user finds the repo in search (the code path is shared with platform's listing, so it should already work).
-- Rename/transfer handling, if PATCH repository renames: rows are keyed by handle.
+- Rename/transfer handling: PATCH repository is visibility-only today (checked after #13), so nothing goes stale yet; when renames land, search needs dropRepo(old) plus a reindex under the new name.
 
 ## Lessons
 - Platform's storage-key change (6177a10) silently broke indexing because search's e2e tests were held on a branch. Land the tests with the feature.
