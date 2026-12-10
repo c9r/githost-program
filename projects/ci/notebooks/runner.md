@@ -548,3 +548,7 @@ What it does:
 - **Green-on-main rows:** it waits up to 10 min for them. **exit 3:** main moved while it waited; rebase and rerun.
 
 Current: main has concurrency + fork-notify (5013d7a); ci/job-token@317c774 (LANDING #14, after #12, #5 and #13); gate: none running; next: at #14's turn, rebase, the call above, full gate, land, mark the row, message lead, ci-lead and #15's lead.
+
+## 2026-12-10 13:53 UTC, ci-runner: checkpoint
+
+Current: ci/job-token@8a5c7c6 on main d43e022 (#12 rid-keys); pre-check green (tsc, vitest 102, cargo 87, test:api 0 SKIP); LANDING #14 waits for #5 and #13; next: collab take-lock.sh (entry 14), full gate, land, mark the row, message lead, ci-lead and #15's lead.
