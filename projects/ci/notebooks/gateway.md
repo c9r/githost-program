@@ -406,3 +406,4 @@ Current: main@8a26f91; ci/protection-e2e@a805a25 (quick gate running; LANDING #2
 - #9c and #12 (rid-keys) both touch ci/store.ts; whichever lands second rebases onto the other.
 
 Current: main@a805a25; ci/rid-keys@6d70a64 (LANDING #12, full gate under the lock in its slot); ci/joblog-polish@c6450a4 (after #8); gate: none; next: collab-engine's answer on the try/catch → ok; #12's slot.
+- Follow-up: collab-engine moved the guard into headChecksChanged itself (0b69da3): the select is guarded, and each pull's refresh is in its own try/catch with console.error. The ci/store.ts lines are unchanged. Reviewed: ok.
