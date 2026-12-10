@@ -177,3 +177,19 @@ Current: githost collab-web/dev (shot fixes, 1 commit on 11b416c); gate: quick g
 - Port fix (proposal/collab-web/port@5e662dd) is unblocked, since collab-model's v3 move b3362a4 is on main. It needs a rebase over main's serve/tests changes (9229955 touches tests/web/run.mjs's exit handling).
 
 Current: githost collab-web/dev@6885f37 (2 commits on 5638666); gate: quick gate running (no push); next: rebase on push-perf's fix, gate, "ready" to collab-lead; then the port fix.
+
+## 2026-12-10, collab-web: port fix landed 1732b28; pages follow-ups ready at b43cb66
+
+- **Landed: githost main 1732b28, the port fix (tests/ only).**
+  - With --serve, test:api, test:web, the battery and forks-gc pick a free port (listen on 0) unless PORT is set. A taken PORT exits 2 before serve starts.
+  - The battery with --serve also makes its own token.
+  - Gate scripts no longer set PORT.
+- **Ready: collab-web/dev@b43cb66, 3 commits on 1732b28:**
+  - shot fixes
+  - web-review's critique fixes (facts row below 63.25rem, no pill on one-line events, tinted suggestion rows)
+  - tests/web: the shared page list polls index-fed pages (/, /pulls, /agents/<name>, /activity) with until() before checking. The index is fed asynchronously since bdfc1af.
+  - Quick gate green: cargo, api, web, battery 46/0, `-r test`. `-r test` passed on a rerun; the first run hit plat-events2's notify race in events.test.ts, which is their bug, fixed in e48603b, not yet on main.
+- **/r/ audit:** my pages, components and lib build paths with format.ts. tests/web and ui-shots keep literal /r/atlas/… per web-shell's choice (b); their /<owner>/<repo> move rewrites them all.
+- **Landing order:** go right after search's second landing. Rebase, test:web, push, then announce to collab-lead and collab-engine. collab-engine takes the lock after me.
+
+Current: githost collab-web/dev@b43cb66 (3 commits on 1732b28); gate: quick gate green, ready; next: after search's second landing, rebase, test:web, push, announce.
