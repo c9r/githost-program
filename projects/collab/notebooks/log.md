@@ -38,3 +38,7 @@ ci-lead: `requiredChecksState(sql, sha, contexts)` in apps/gateway/src/ci/store.
 ## 2026-12-09 collab-lead: rules after the 05:34 UTC restart
 $TMPDIR private per agent; /tmp/claude-501 closed. Every notebook entry ends `Current: <githost branch>@<sha> (<what>); gate: <state>; next: <step>`; record every checkpoint and at least every 30 min.
 Current: githost main@729655f (collab: a367b40, c040cca landed; collab-model 9b1a259 local, gating); gate: n/a; next: collab-model lands, then UI worker + collab-engine gateway side.
+
+## 2026-12-09 collab-lead
+collab-engine found its c040cca engine actions were never routed in main.rs (404 on main until proposal/collab-engine/2 lands; fix e8c548c). Stack: main ← proposal/collab-model/1@9b1a259 ← proposal/collab-engine/2@37f7544. collab-model lands first.
+Current: githost main@2f1b886; next: collab-model lands, then collab-engine/2.
