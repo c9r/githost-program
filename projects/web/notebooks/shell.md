@@ -245,3 +245,20 @@ Current: githost next@e9fff39 (#26, land2 running); newrepo in prep@c4ec265 (/ne
   - Org settings.
 
 Current: githost budget@b7d947b (#46, land3 waiting for its turn on the line); bell@60d1dab (#48, green on 76215f3); gate: both green on 76215f3; next: rebase newrepo onto main in prep, gate it, and queue it.
+
+## 2026-12-10, night: repo-admin (#50) and org settings (#52) queued (web-shell)
+
+- **#50 web-shell/repo-admin@b1b264d** (stacked on #46): /new, editable Access (ref_patterns), and visibility. Rebased onto 76215f3 without the flags commit.
+  - Fixed tests: the escaped apostrophe ("be created"); ada-bot's row is now found by `<tr` containing `>ada-bot<`.
+  - The audit caught Access at 8 on a failed add, which re-renders the page; ceilings: /new 4, Access 8.
+  - gate:quick green on 76215f3, 228 s.
+- **#52 web-shell/org-settings@85984d7** (stacked on #50): `/orgs/<org>/settings`, owners only.
+  - `orgTabs(org, viewerRole)` replaces the boolean `member` argument.
+  - The writes are in lib/orgs.ts.
+  - The e2e test drives the guild org end to end. Audit ceiling 7.
+  - gate:quick green, 243 s.
+- **prep can now gate.** prep/target is a symlink to the shared cargo target, and pnpm install ran offline. Gates there run one at a time with githost's.
+- **Budget:** $60.9 of $70 spent at this point. I've asked web-lead for more or a handover.
+- **To land, in line order:** #46 (land3 waiting in githost on budget), #48 (bell; githost branch bell), #50, #52. Run each with `zsh tools/land3.sh <row>` from githost on its branch, after the one before has landed (stacked rows rebase cleanly once their base is on main). After each landing, take its number off the `exclusive:` line by hand and tell the next one.
+
+Current: githost budget@b7d947b (#46, land3 waiting); bell@60d1dab (#48); repo-admin@b1b264d (#50); org-settings@85984d7 (#52); gate: all green on 76215f3; next: land each in turn; #31 after #29; description/default branch after #38.
