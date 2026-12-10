@@ -683,3 +683,21 @@ Current: /16@f7dda108 (#49), /17@e5c835b7 (#53, on #49), /9@f96d66d (#16, lock e
   - a github-actions job subject comes out NONE.
 
 Current: /16@f7dda108 (#49), /17@e5c835b7 (#53, on #49), /9@f96d66d (#16, lock entry), /18@079e16f9 (#56, on #16, reviews done), all in the exclusive line; gate: none running; next: land each at its turn.
+
+## 2026-12-10 19:55Z, collab-model: next task: ETag/304 on collab's polled v3 GETs (planned)
+
+- **Task (collab-lead):** adopt platform's `conditional(ctx, version)` once plat-api announces it.
+  - Routes: GET pulls list, pull, its reviews, comments and threads, the issues list and issue.
+  - e2e: same GET twice → 304; comment, push or check → 200 with a new ETag.
+  - Lower the audit ceilings where the 304 path is cheaper. Quick row after #56.
+- **Version source:** `reviews.dirty` can't serve, because the index alarm resets it to 0.
+  - Plan: a monotonic per-repo counter (meta `collab_version`), bumped in Repo.tx() (every issue or pull write), on ref updates (a base or head move changes mergeability), and by CI ops that change checks.
+  - Each route's existing DO call returns it alongside the data (pullView, pull, issues, pulls…), so a 304 costs no extra subrequest. Coarse (any change in the repo invalidates every ETag), but always correct.
+  - A per-pull counter is a later refinement if the hit rate is poor.
+- **Pitfalls:**
+  - Bodies with a viewer block or permission-dependent fields: the ETag must include the caller's login, or use Vary: Authorization.
+  - GET pull's live mergeability: covered by bumping on ref updates.
+  - Time-relative fields: check none are in the shapes (all timestamps are absolute ISO).
+  - On a 304, GET pull must skip the engine calls: decide right after pullView. That is the big win: 8 → 4.
+
+Current: unchanged (#49, #53, #16, #56 in line); next: wait for plat-api's conditional() announcement, then build the above as /19 after #56.
