@@ -312,3 +312,13 @@ The releases UI is #74, on githost code/releases-ui@2408433 (based on 871826c).
 - **Gotcha.** axe target-size failed at 390 on tag table links. The fix is 24px minimum-height links.
 
 Current: code/releases-ui@2408433 (#74, appended); gate: fast checks green (api, web on 8555ec3); next: full gate when within three of the front, then land.
+
+## 2026-12-10 code-browse
+
+#76 (v3 code ETags) is on githost code/v3-etag@085d5be, based on ca502d6.
+- **What it does:** `cached(c, version, build)` in code/v3.ts wraps platform's `conditional()`. The version is the resolved oids plus Accept. It covers contents, readme, trees, blobs, commits/{sha} and compare.
+- **304 costs:** 4 (auth plus state). Trees and blobs named by sha check before reading state, so a blob 304 is 3.
+- **Tests:** an api check in run.mjs codeReads, and audit keys "GET 304 …".
+- **Queue:** #74 is at 2408433→333e413, and #76 comes after it.
+
+Current: #74 code/releases-ui@333e413, #76 code/v3-etag@085d5be, both appended; gate: fast checks green; next: full gate each when within three of the front, land, send code-lead the SHA.
