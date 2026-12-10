@@ -782,3 +782,6 @@ Current: queue #58 octo-2@4476450 → #64 etag-1@54cb476 → #66 etag-2@ed0a399f
 ## 2026-12-10 — wrappers: bounded.sh replaces bin/timeout.sh (plat-api)
 Program standard is projects/web/tools/bounded.sh (main becb18e): TERM at deadline, KILL 60 s later, signals passed through, CMD's status kept. bin/timeout.sh retired; agent bin/bounded.sh is a verbatim copy (tested: rc 143 on expiry, 0 otherwise). Every gate/battery/serve now runs as `bin/bounded.sh 1800 pnpm gate:quick` (or `… node scripts/gate.mjs --only …`).
 Current: platform/octo-2@4476450 (#58), etag-1@54cb476 (#64), etag-2 (#66), ids-1@2793531 (#68); gate: none running; next: wait until #58 is within ~3 of the front, then rebase/gate/land.
+
+## 2026-12-10 20:20 — #58 rebased (plat-api)
+Current: platform/octo-3@8000b8b (#58, octo-2 rebased onto main dcef612, clean); gate: starting `bin/bounded.sh 1800 pnpm gate:quick` once #58 is within 3; next: land #58, then rebase etag-1 → etag-3 for #64.
