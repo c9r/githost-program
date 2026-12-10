@@ -127,3 +127,17 @@ wrong, and what it should be.
 - [ ] Same component for the same thing everywhere (identity, ref, hash, time, badge).
 - [ ] Copy is plain, short and specific; no jargon a reviewer wouldn't use; sentence case.
 - [ ] Favicon, page titles (`<thing> · githost`), and the footer are deliberate.
+
+## 13. States (every critique has a "States" section)
+
+Look at the 2x crops in `states/` (`ui-shots --shoot` makes them, and `--states` makes only them). Each target is shown at rest, hover, keyboard focus and active (mouse held down), in light and dark, on a sheet per target. Check each against the system's reference for its role, at the zoom where the defect would show:
+
+- [ ] **Selected** (header sections, bell on its page, UnderlineNav, SubNav, settings nav). The mark matches the reference, UnderlineNav's current tab: a flat bar of `--border-current`, ends square to the edge. It doesn't curl into rounded corners, taper, or change colour from one nav to the next. Look at its ends at 4x. (Missed until 2026-12-10: the header's inset shadow curled. See ui-review/7ed2818f1d91.)
+- [ ] **Selected survives interaction.** Hovering, focusing or pressing the current item keeps its mark. A hover rule must not override the current rule: watch rule order at equal specificity.
+- [ ] **Hover** is visible on every interactive target (bg-hover or the grey bar), is distinct from selected, and doesn't move layout (no size or weight change that shifts neighbours).
+- [ ] **Focus** shows the ring outside the element at ≥ 3:1 in both themes, unclipped by the crop's parent (overflow) or by a neighbour, and doesn't hide the selected mark.
+- [ ] **Active** gives feedback (pressed tint) or at least doesn't look broken. Buttons don't jump.
+- [ ] **Menus:** items' hover, focus and active match the menu reference. The open panel's edge and shadow read in dark.
+- [ ] **Rows:** the hover tint spans the whole row and the focus ring sits on the link, in both themes.
+- [ ] **Diff the crops against the last set** (`magick compare -metric AE` per file). Any non-zero diff outside the change's intent is a regression until explained (seeded SHAs and times excepted).
+- [ ] **Forced colours:** selected marks are borders or outlines, not backgrounds or shadows, which forced-colours mode drops.
