@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 68, 79, 80, 81, 82, 83, 84
+exclusive: 79, 80, 81, 82, 83, 84
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -94,7 +94,7 @@ exclusive: 68, 79, 80, 81, 82, 83, 84
 | 65 | ci-runner vars (githost 74fd2428, on 05d65fa; after #62): item 3: hashFiles() as GitHub computes it; configuration variables (v3 actions/variables CRUD, readers read) as `vars`, carried in each dispatch; CEILINGS for the five routes (4 each) | quick | landed 74fd2428 (full gate on 05d65fa, battery 56/56; after a clean rebase onto 830993a: tsc, unit, cargo, api, web, 421 s) |
 | 66 | plat-api conditional requests step 2 (platform/etag-2@90a96db8, on #64's etag-1; lands after #64): Last-Modified/If-Modified-Since in the v3 router; notifications by the Inbox's changed_at (inbox.ts: changed table + listPage, plat-events2 told) with X-Poll-Interval; repo events by newest event (304 skips the Registry call) | quick | landed b8a8402 (etag-8 on 005182a: gate:quick all green on 22b3d4c, 456 s; tsc+unit+api after rebases over #77 and #78, 317 s) |
 | 67 | ci-runner releases-flake (githost c6ba12cc, tests only; tests only): tests/api/releases.mjs polls the hook delivery log (≤ 10 s) for the deleted delivery; it raced the sender (ci-lead: fix it, tell code-lead) | quick | landed c6ba12cc (tests only; test:api green on 74fd242 after a clean rebase, 368 s) |
-| 68 | plat-api ids off the Registry (platform/ids-1@1882f344, on #66's etag-2; lands after #66): owner id in the Repo DO's access_meta (written at create, lazy backfill), GET/PATCH /repos/:o/:r without the Registry; Actor.id → events → Index feed agent_id, repo events ask the Registry only for older rows; touches Actor sites in forks, issues v3, pulls protection (one field each) | quick | green on a552fcd (gate:quick all 8 suites on 1882f344, 249 s) |
+| 68 | plat-api ids off the Registry (platform/ids-1@1882f344, on #66's etag-2; lands after #66): owner id in the Repo DO's access_meta (written at create, lazy backfill), GET/PATCH /repos/:o/:r without the Registry; Actor.id → events → Index feed agent_id, repo events ask the Registry only for older rows; touches Actor sites in forks, issues v3, pulls protection (one field each) | quick | landed a64a1d0 (ids-4 on b8a8402: gate:quick all green on 2615475 (ids-3), 386 s; tsc+unit+api+web after rebase, 398 s) |
 | 69 | code load-gate: gate:quick and the battery wait while the 1-min load > 30 (GATE_NO_WAIT=1 skips) | quick | landed 8397e5a |
 | 70 | web-shell gate-dirs (web-shell/gate-dirs, one commit): gate.mjs resolves TMPDIR so a relative one can't create run dirs in the checkout; .gitignore gate.*/ and githost-gate-*/ | quick | landed c8989e5 |
 | 71 | web-shell underline (web-shell/underline@a10a8c5): one flat current-item bar (::after border) for underline-nav, header sections and the bell; forced colours kept; /-/ui sample (owner's priority, via lead) | quick | landed a46990e |
