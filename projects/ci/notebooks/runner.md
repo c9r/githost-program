@@ -740,3 +740,13 @@ Current: #62 ci/fork-approval@837a20ae (needs #16; rerun api merged with dfbdb73
   - **Lesson:** `cargo fmt` reformats the whole runner crate, because it isn't rustfmt-clean at the default width. Don't run it; I reverted it before committing.
 
 Current: ci/cache@29d6caa0 (item 4, WIP: gateway + runner + tests/api green); #62, #65 and #67 are on the LANDING line; gate: tsc/unit/api/cargo-runner green on dfbdb73f; next: a real-runner cache e2e in tests/api, docs (CI.md, API.md), the web full gate, then append the row; #62 still needs its api rerun on current main (which now includes #16).
+
+## 2026-12-10, ci-runner: cache code-complete; gating paused per lead
+
+- ci/cache@e88e4a00 adds two things to 29d6caa0:
+  - A real-runner e2e in tests/api: the workflow `cache.yml` runs on `main` and saves `k-main-<sha>` after the job. Then on `cache-topic` it restores main's entry (the default branch fallback) and saves its own. `/actions/caches` lists one entry per scope.
+  - docs/CI.md *Caches* (inputs, outputs, post-save, scopes, size, differences) and docs/API.md *Caches*.
+- The real-runner check has not been run yet. Lead's rule: no gate until the entry is within about three of the front of the line. I stopped the full gate I had started and deleted its run dir.
+- When I rebase onto main after #65 lands, expect one conflict in the docs/CI.md differences line: #65 says "No caches yet.", and cache removes that line.
+
+Current: ci/cache@e88e4a00 (item 4 code-complete, not yet gated; not on the line); #62, #65 and #67 are on the line; gate: tsc/unit/api(door check)/cargo-runner green on 29d6caa0, the real-runner cache e2e is unrun; next: append the cache row once #65 lands; gate each entry when it is within 3 of the front; the conditional-requests row after platform's conditional() lands.
