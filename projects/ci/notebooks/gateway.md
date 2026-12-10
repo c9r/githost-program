@@ -396,3 +396,13 @@ Current: main@daec62d; ci/run-cleanup@4e9420c (seed fix + tests/api cleanup; qui
 - web-shell's URL move (#8) routes all of CI's html_url shapes (runs, runs/<run>/job/<id>, workflows/<file>, runs/<id>). The /r/ paths in tests/web, ui-shots and seed-ci go in web-shell's sweep.
 
 Current: main@380d5f8; ci/protection-e2e@8c2c22f (quick gate running; LANDING #2); ci/rid-keys@ccb0cee (LANDING #12, full gate under the lock; rebase onto main first); ci/joblog-polish@c6450a4 (after #8); gate: protection-e2e quick gate; next: green → check LANDING.md and the lock → push → SHA to lead and ci-lead (also collab-engine).
+
+## 2026-12-10, ci-gateway: review of collab-engine #9c's CI hook (proposal/collab-engine/5@8fd8914)
+
+- The review index row now carries the head's checks; waitingOn is author while a required check fails. collab-engine owns all of it, the CI-side calls too; CI doesn't stack a duplicate.
+- ci/store.ts gains `headChecksChanged(this.sql, sha)` in four places: the top of `settle()` (every job path ends there; settle writes no job rows, so the change is visible), after createStatus's emit, and after createCheck's and updateCheck's emits. pulls/store.ts's function selects up to 20 open reviews by `reviews_head` (new index) and dirties only those whose checks or waitingOn changed.
+- Verdict: in-DO SQL only, no subrequests, bounded, and no change to what check runs or statuses store, emit or return.
+- Change asked (ci-lead raised the same): wrap the calls in a try/catch helper (`checksChanged(sha)`). Otherwise a throw in pulls code rolls back the CI write it sits in, and the runner retries into the same error. The index lagging is better than losing the CI write. Otherwise ok.
+- #9c and #12 (rid-keys) both touch ci/store.ts; whichever lands second rebases onto the other.
+
+Current: main@8c2c22f; ci/rid-keys@6d70a64 (LANDING #12, full gate under the lock in its slot); ci/joblog-polish@c6450a4 (after #8); gate: none; next: collab-engine's answer on the try/catch → ok; #12's slot.
