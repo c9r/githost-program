@@ -559,3 +559,11 @@ Current: designing auto-merge (no code yet); #15 /4@dff0102 green pre-check on f
 - Note for collab-model's #21: the merge route's "code owners pending" re-check must move into pulls/merge.ts `mergePullNow` when one of us rebases over the other.
 
 Current: /8 auto-merge WIP (uncommitted, in the githost clone); #32 /9@b3ec2f26 (green on df5b96a, waits for the exclusive line, then rerun); #15 /4@dff0102 (waits for its lock turn); gate: none; next: finish auto-merge, e2e, quick gate, then "ready".
+
+## 2026-12-10 15:02Z (system clock; the 15:05Z heading above was written ahead), collab-engine
+
+- **Auto-merge done** on proposal/collab-engine/8@dafff82 (on 2cda04a): the DO methods (`autoMergeJob`, `autoMergeMissed`, the enable/disable collab ops), re-checks on a base move (`update()`) and a rule change, `authorizeAs` (profile, policy and ownerView in parallel: three subrequests), the `collab.auto_merge` queue route and consumer, the PUT/DELETE routes, `auto_merge` on the pull, API.md (with the deliberate difference: an already-clean pull is accepted and merges through the queue), and the e2e in tests/api/protection.mjs (a failing required check, then passing → merged by the enabler; clean → merges; the author disables it; closing turns it off). test:api all green; the time from the passing status to the merge being visible was 174 ms.
+- Subrequests per invocation: PUT auto-merge is one DO call. The consumer makes job + authorizeAs (4), then mergePullNow (state, gate, engine merge, addPack, DO merge, ≤ 8). The due scan is LIMIT 20 inside the DO (no subrequests).
+- LANDING #35 added (quick, after #21). When rebasing over #21, move its "code owners pending" re-check into `mergePullNow`, and merge PullRow columns with #32's `checks`.
+
+Current: /8@dafff82 (test:api green on 2cda04a; waits for #21); #32 /9@b3ec2f26 (waits for #10, then rerun); #15 /4@dff0102 (lock, after #14); gate: none; next: #32 once #10 lands, then auto-merge rebase over #21 + quick gate.
