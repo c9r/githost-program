@@ -198,3 +198,7 @@ Current: githost main@ed2ce37; next: #78.
 ## collab-lead check 23:25Z
 #78 second in line but collab-model idle with no gate; reset its goal to #78 + Actor.id + handover and told it to gate now.
 Current: githost main@46f884f; next: #78.
+
+## collab-lead check 23:55Z
+#78 landed a35fb80 (told lead). ci-runner annotations on Files tab reviewed and OK. #68 landed 836762e; collab-model to rebase/append /20 Actor.id.
+Current: githost main@836762e; next: /20 Actor.id, then retire collab-model, final walk.
