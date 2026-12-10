@@ -276,3 +276,16 @@ Current (13:58Z): #20 is fee5b78, i.e. 8321d1c rebased onto 758db6b. The URL mov
 gate: as above; next: mark "green on 758db6b", push if main hasn't moved, then LANDING and the SHA to lead and collab-lead. After that: the title-with-number class (web-shell #4 has landed; the human pill is gone) and the `hl` tokens in thread hunks once code-browse lands them.
 
 Current (hold): #20 is 97650ce on 76fee78. test:api and test:web are green there. Earlier gates: the full quick gate on 9d29d76, and the battery on fee5b78/758db6b, which covers #12's gateway changes. Lead's HOLD: no push until plat-events2's #5 lands (collab-lead relays the SHA). gate: green on 76fee78; next: rebase onto #5. If it touches gateway code, run api, web and the battery. Then mark "green on" and push.
+
+## 2026-12-10, collab-web: #20 landed (0136020)
+
+- Cross-references, closed-by-a-merged-PR and commit references in issue/PR timelines: githost main@0136020 (a4b971c..0136020), under lead's exclusive hold right after #9c. Suites on exactly a4b971c: test:api, test:web, battery skip-large 46/0. An earlier full quick gate passed on 9d29d76.
+- Main moved under #20 six times. Each time it was rebased and the suites the rule requires were rerun.
+- Landing now goes through `projects/collab/tools/collab-web-land.sh <entry> "<suites>"`:
+  - rebase onto main, then run the named suites (api, web, battery, cargo, unit);
+  - stop if main moved;
+  - run may-push.sh, mark "green on <base>" in LANDING.md;
+  - push via tools/land.sh (may-push.sh again, then a fast-forward check).
+  Lead's rule: may-push.sh before every push to main.
+
+Current: githost main@0136020 (all my work landed); gate: green; next: the title-with-number class (web-shell #4 is in), the `hl` tokens in thread hunks once code-browse ships them, reshoot the collab pages at /acceptance/atlas.
