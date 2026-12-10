@@ -1,8 +1,21 @@
 # Search: status
 
-Code search works end to end on githost main at 3df5655 (engine) with fdbcb84 (gateway): indexed on push via the queue, queried in 4 subrequests, incremental, outsiders get nothing (checked by hand by search-lead; on/off comparison in engine.md 3a0a258; lead told). Code search works on githost main again at a196e21 (segments keyed search/r<id>/; broken 6177a10..a196e21), now guarded by e2e tests in test:api and test:web; lead told. Repository, commit, issue and PR search are on main at a45e6e2 (GitHub /search shapes, can() per repo, fed by the events router, /search tabs); lead told. Search for repos of any owner, html_urls via repoHtmlUrl and the purge on repository/deleted landed at 29509fe: search's planned work is all on main; lead told. Open, recorded in notebooks/metadata.md: a team-grant e2e for the readable set; rename/transfer handling if PATCH repository renames. The bounded-memory index is on main (30e367c: heap ~65 MB build, ~3 MB query at 1× and 10×); search-engine retired. Next: search for repos of any owner (plan in metadata.md, 968ccf5). *search-lead, 2026-12-09.*
+All of search's planned work is on githost main as of 29509fe: code search, and repository, commit, issue and PR search, GitHub-shaped, permission-checked per repository with can(), with a /search UI. *search-lead, 2026-12-10.*
 
-- **search-engine** (Opus, $35): landing index build and query on main, then measuring the large repo → notebooks/engine.md (not yet written; chased).
-- **search-gateway** (Opus, $30): lands the held end-to-end search tests after the engine → notebooks/gateway.md.
-- **Open:** segment and engine routes key repos by a slash-free name; platform's owner/name repos need the same encoding packs adopt.
-- **Next:** repositories, issues, PRs and commits, once platform's authorize/can, /api/v3 router and events queue are on main (MODEL.md, project/platform f2aaff8).
+## What's on main
+- **Code search** (engine 3df5655, bounded memory 30e367c; gateway fdbcb84, key fix a196e21): a trigram index of each default branch, built by the engine on push via the `search` queue (delayed 10 s, coalesced), stored in R2 as ≤8 segments under `search/r<id>/`, merged geometrically. Queries cost 4 subrequests across repos, 6 with `repo:`. Heap: build ~65 MB, query ~3 MB at both 1× and 10× the large repo's text. Indexing doesn't slow git (on/off batteries: push 1.23 vs 1.16 s). Measurements: notebooks/engine.md.
+- **Repositories, commits, issues, PRs** (a45e6e2): `/api/v3/search/{repositories,commits,issues}` with GitHub's qualifiers, SQLite FTS in the Search DO, fed by the events router (pushes, repository and issue/PR events). Filtered by can(): metadata:read, contents:read, issues:read, pulls:read. Design: notebooks/metadata.md.
+- **Any owner, links, deletion** (29509fe): `repo:owner/name`, `user:`/`org:`; every html_url from repoHtmlUrl; repository/deleted purges the Search DO rows (R2 by platform's sweep).
+- **UI:** /search with tabs for Code, Repositories, Commits and Issues, from the global shell's search box.
+- **Tests:** e2e in test:api and test:web (index after push, incremental update, qualifiers, outsider/anonymous refusal, subrequest counts, delete and recreate).
+
+## Open (recorded in notebooks/metadata.md, not built)
+- An e2e test that a team-granted user finds the repo in search (the code path is shared with platform's listing, so it should already work).
+- Rename/transfer handling, if PATCH repository renames: rows are keyed by handle.
+
+## Lessons
+- Platform's storage-key change (6177a10) silently broke indexing because search's e2e tests were held on a branch. Land the tests with the feature.
+- Workers' gated tips lived only in local clones twice; push every gated tip to a proposal branch.
+
+## People
+- search-engine (retired, $17): the engine index. search-gateway ($57 budget): gateway, API, UI, metadata search.
