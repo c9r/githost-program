@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57
+exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -52,7 +52,7 @@ exclusive: 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 5
 | 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick, after #9d | landed 5885371 |
 | 27 | plat-events2 html-url (c5a2758): webhook and notification repository.html_url is /<owner>/<name> via repoHtmlUrl, not /r/ | quick | landed 95d868d (gate.mjs api, web on 115bf70) |
 | 28 | plat-events2 bot-owner (6f4dcc75): a Bot's User owner administers its repositories in the Index (repo lists, readers), as can() does; org-owned Bots give nobody reach | quick, after #27 | landed 6f4dcc75 (gate:quick all suites on 8a736c3) |
-| 29 | plat-accounts agents-5 (553445e, stacked on #28's 14878c8): agents people and orgs own (/api/v3/user/agents, /orgs/:org/agents; cap 100, paged), PATCH /user {name, bio}, sticky revocation (mint 409, restore); github-actions reserved, reserved-name errors say why; bot-owner listing e2e | quick, after #28 | green on c401e08+#28 (agents-5 553445e on bot-owner 14878c8: gate:quick all suites 452 s, incl. cargo and battery; platform-lead reviewed); on the line after 28 |
+| 29 | plat-accounts agents-5 (553445e, stacked on #28's 14878c8): agents people and orgs own (/api/v3/user/agents, /orgs/:org/agents; cap 100, paged), PATCH /user {name, bio}, sticky revocation (mint 409, restore); github-actions reserved, reserved-name errors say why; bot-owner listing e2e | quick, after #28 | landed 6d58b20 (gate:quick all suites on 6f4dcc7 at 7aee7a8 except api: two missing audit ceilings, added in 6d58b20; then unit, api green; platform-lead reviewed) |
 | 30 | collab-web titles (9eec47e): title-with-number on issue and PR titles; a loose line comment gets a card; ui-shots stitched full-page shots (no tiling); seed commits at <login>@githost; the merge box no longer repeats the first blocker; pulls intro names the v3 endpoint (web only) | quick | landed b0bcdd6 (api, web on 4ad7feb) |
 | 31 | web-shell agents-flip: /settings/agents and the profile edit on (after #26 and #29) | quick | |
 | 32 | collab-engine pulls-checks (proposal/collab-engine/9@b6b57ec): v3 pull list items carry head `checks` and `waiting_on` | quick | landed b6b57ec (tsc, cargo, api, web, battery on c401e08 after a clean rebase) |
