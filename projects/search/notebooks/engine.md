@@ -162,3 +162,48 @@ Peak rustc RSS: `/usr/bin/time -l` printed no maximum-RSS line under this sandbo
 **Also:** githost proposal/search-engine/1@6ecb349 makes the bench report peak RSS through `getrusage`, because the sandbox blocks `ps`. It's only an ignored test, and it lands with my next change.
 
 Current: githost main@3df5655 (search engine landed); proposal/search-engine/1@6ecb349 (bench RSS via getrusage, ignored test only); gate: main landed green, 6ecb349 has cargo 30/30 only; next: whatever search-lead prioritizes. Candidates: segment build cost at 10× (per-segment trigram maps, merging postings without re-tokenizing), streamed writer, owner/name repo keys when packs move.
+
+## 2026-12-10, search-engine: bounded memory for build, merge and query, measured at 1× and 10×
+
+**What changed** (githost proposal/search-engine/1: 7019cb5 engine, b7217b2 bench; rebased on main):
+- **Streamed segment writer** (`SegmentWriter`). Docs and content go to scratch files as each blob is read, so memory holds one blob (≤ 1 MiB). The (trigram, doc) pairs collect in a buffer of at most 4M pairs (32 MiB); full buffers are sorted and spilled as runs, and `finish` k-way merges the runs straight into the dictionary and postings. The file is assembled by streaming copies.
+- **Merge without re-tokenizing** (`merge_to`). Survivors keep their input order, so each input's doc ids map to an ascending range and the remapped postings stay sorted. Dictionaries are merged by trigram through a heap with one cursor per input. Content is copied through.
+- **Queries read segments through mmap** (`Segment::open`). Only the docs table is decoded into memory. Downloads stream to disk. Uploads go through `upload_to`, which holds at most one ≤ 64 MiB part in memory.
+- **Format v2:** u64 postings offsets, so the postings can pass 4 GiB. v1 segments still read.
+- **Tests:** a build that spills dozens of runs is byte-identical to an in-memory one. Merged postings name the same files as a fresh build of the tip. A rebuilt v1 segment reads. cargo 32/32.
+
+**Measured** (`search_bench`: generate in one process, measure in a fresh one; release; this shared machine). Heap is the peak of live allocations per phase, from a counting allocator in the test binary. RSS also counts mmapped segment and pack pages, which are file-backed and reclaimable.
+
+| | 1× (1,286 docs, 33.7 MB text) | 10× (12,086 docs, 337 MB text) |
+|---|---|---|
+| full build | 1.5 s | 23.5 s |
+| full build: **peak heap** | **65 MB** | **66 MB** |
+| full build: peak RSS (incl. mmapped packs) | 57 MB | 206 MB |
+| segment | 43.4 MB (1.29× text) | 433.8 MB (1.29× text) |
+| 6-file incremental update | 10.7 ms, heap 2.4 MB | 7.8 ms, heap 3.3 MB |
+| merge of full + incremental | 0.30 s, **heap 1.6 MB** | 2.5 s, **heap 2.7 MB** |
+| queries: **peak heap** | **1.8 MB** | **3.1 MB** |
+| peak RSS after queries (segment pages mapped in) | 97 MB | 550 MB |
+
+Query latency (median of 5, page 1, per_page 100, two segments):
+
+| query | 1× | 10× |
+|---|---|---|
+| rare word | 0.33 ms | 1.1 ms |
+| common word (in ~80 % of files) | 42 ms | 55 ms |
+| phrase | 3.7 ms | 151 ms |
+| regex with a literal | 0.50 ms | 1.35 ms |
+| regex over common words | 3.8 ms | 36 ms |
+| regex with no trigrams (scans all text) | 140 ms | **1.33 s** |
+| 2-char term (scan, stops at first hit per file) | 22 ms | 273 ms |
+| `path:d07 extension:txt` | 0.18 ms | 17 ms |
+
+The times are noisy: the 1× run here was slower than the first 1× run of the same code, also under load. That run measured common 6.5 ms, phrase 7.0 ms, trigram-less regex 40 ms, build 1.05 s.
+
+Reading it:
+- **Heap no longer depends on repository size.** The build peaks at about 65 MB at both 1× and 10×: the pairs buffer and its sort, by design, with `RUN_PAIRS` as the knob. Merge and queries stay at 2–3 MB. Before this change the 1× build alone took 248 MB of RSS and the bench 385 MB.
+- What grows at 10× is RSS from mapped files: the packs during the build and the segment during queries. That's page cache. The kernel can drop it, and inside a Container it is the file cache, not the heap. A query touches only the pages of candidate docs and their postings. A full scan touches the whole segment.
+- The build costs about 70 ns per text byte (23.5 s for 337 MB), dominated by run sort and merge. Merge is about 10× cheaper than a rebuild, because it no longer re-tokenizes.
+- At 10×, every query stays under the 2 s deadline. The trigram-less regex scan (1.33 s) is the one near it: at 15–20× that query would return `incomplete_results`, which is how it was designed to behave.
+
+Current: githost proposal/search-engine/1@b7217b2 (bounded-memory index + bench; rebased on main); gate: full on battery, off battery, test:api, test:web running (alone, private TMPDIR); next: land on main when green, report to search-lead, stop.
