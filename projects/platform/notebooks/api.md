@@ -665,4 +665,4 @@ Measured on 2476be7 + api-32 (gate-logs/budget-measure-3.log). Columns: route, w
 
 The queue consumers (router, index, notify, notify-deliver, hooks delivery, redeliver) are plat-events2's, measured in test/queue-budget.test.ts (platform/queue-audit fbaccab; table in events.md, e448935). Two per-item shapes were found and fixed there.
 
-Current: platform/audit-2@0240777 (api-32 + audit, on b6b57ec); gate: gate:quick running; next: LANDING row for the audit, then land #38 and the audit together when #38 is first on the line
+Current: platform/audit-2@0240777 (api-32 + audit, on b6b57ec; LANDING #38, program 8f8cefc); gate: gate:quick green on b6b57ec (all suites, 224 s); next: when #38 is first on the exclusive line, rebase to platform/audit-3, run gate:quick, then land.sh 38, remove 38 from the line, and tell the next owner, web-shell and platform-lead. Budget 45.5 of 70 spent.
