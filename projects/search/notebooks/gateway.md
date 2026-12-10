@@ -52,4 +52,6 @@
 - **Sandbox change (05:34 UTC restart):** `$TMPDIR` is now private (`search-gateway/tmp`), heredocs fail in this shell (write scripts with the Write tool). My last dev dir in the old shared tmp (`/tmp/claude-501/search-gateway-5S91`) can't be removed by me any more.
 - **Still waiting on** search-engine's landing for the held code-search e2e tests (copies in my `bench/`, updated for the new counts).
 
-Current: githost main@fdbcb84 (envelopes + waitUntil/delay, landed); local main@aa5d0b2 on 09df104 (repo/commit search, can() switch, auth/readable.ts; not pushed; no proposal/* branches); gate: full gate running on aa5d0b2; next: push aa5d0b2 if green, then land the held code-search e2e tests after search-engine is on main.
+Later: aa5d0b2 passed the full gate (battery 55/55), then the quick gate after rebasing over the CI runner (45/45 skip-large). web's design system (7e4e0c0) touched tests/web/run.mjs, so a full gate again; rebased and moved /search onto docs/UI.md in the same landing (Button, Flash, Box rows, Label, Ref, Oid, URL helpers, tokens; search pages added to scripts/ui-shots.mjs). A restart killed that gate; rerunning.
+
+Current: githost main@fdbcb84 (envelopes + waitUntil/delay, landed); proposal/search-gateway/1@e7d6897 on 7e4e0c0 (repo/commit search, can() switch, auth/readable.ts, /search on the design system; not on main); gate: full gate running on e7d6897; next: push e7d6897 to main if green, then land the held code-search e2e tests after search-engine is on main.
