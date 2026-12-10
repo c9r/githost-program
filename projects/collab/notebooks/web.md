@@ -376,3 +376,13 @@ Current: #30 and #34 landed; #54 pr-batch at 7cb25cb, last in the line after #53
   - Still to do: a test:web check for syntax classes, and reshooting pull-branch at 390 and 1440, once collab-engine's route exists.
 
 Current: #54 waits on #53; files-hl adab11a waits on collab-engine's pulls/:n/files?hl=1; gate: web green on adab11a; next: stack on collab-engine's SHA, add the syntax-class check, reshoot pull-branch, add a quick row after #54.
+
+## 2026-12-10: files-hl ready, waiting on the stack (collab-web)
+
+- **files-hl** is proposal/collab-web/files-hl@55a0b47, LANDING #61. It's stacked on #53, #54 and collab-engine's #60 (pulls/:n/files?hl=1), which I cherry-picked onto main 6f4dcc7.
+  - test:web passes, including the new check "the Files tab highlights code…": a .ts file, an outdated thread and a suggestion, with t-* classes in the diff, the hunk and the suggestion's removed line, markup shown as text, axe clean, and the Files tab at ≤6 subrequests.
+  - My first version of that check failed because of the test, not the page: outdated threads render above the diff table. The check now finds the table by its caption.
+  - Shots are in shots/1d6a7cb-hl/ (index.md): highlighting shows in light and dark, and the conversation page stays plain.
+- **test:api can't start on that stack.** Main's tests/api/budget.mjs (8a72f51) exports auditCheck, and #49's run.mjs imports auditCheck from audit.mjs, so the duplicate import is a SyntaxError at load. collab-model knows, and will restack /17 and send the SHA.
+
+Current: #54 and #61 wait on collab-model's restack of #49/#53 onto main; gate: web green on 55a0b47, api blocked by #49's clash with main; next: restack #54 and #61 on the new /17, rerun tsc, api and web, append #61 to the line, land both at their turn.
