@@ -170,3 +170,34 @@ Current: githost code/browse@580dfdd (browse + highlight fold + blob cap; on mai
 - In the program clone, `git checkout -B` can't write .git/config (sandbox) and left the index half-switched. Use `git checkout --detach origin/main`, commit, then `git push HEAD:main`.
 
 Current: githost main@661006c (code/browse landed); code/overview@cca1553 (README rendering, Files front page, Branches; needs rebase onto main and web-shell's URL move); gate: landed green; next: rebase code/overview onto main (and onto the URL move when it lands: pages/[owner]/[repo]), re-gate, propose it to code-lead with a LANDING slot.
+
+## 2026-12-10 code-browse
+
+Shot fixes from code-lead and lead, folded into code/overview at 083a236:
+- **Blame:**
+  - highlighted with the file page's lines (same blob oid);
+  - "Blame of <path>" PageHeader;
+  - the empty header strip is gone;
+  - the code column takes the slack, so the ~100 px gap is gone.
+  - Token colours moved from blob.astro's scoped style to content.css (`.hl .t-*`), shared by file, blame and diff.
+- **Compare:**
+  - branch and tag `<select>`s (optgroups), plus the URL's value when it's a commit id;
+  - Diff's file list is one list: the directory span shrinks 1000× faster than the name span, so paths cut in the middle, and the stats are nowrap.
+- **Diff highlighting:**
+  - `hl=1` on /api compare only. v3 compare stays GitHub-shaped, and collab's PR files can opt in later.
+  - Engine: `highlight::tokens` (the HTML `highlight` is now built from it) and `code::DiffHl`.
+    - Blobs ≤128 KiB.
+    - At most 512 KiB of uncached highlighting per response, because a cold highlight runs ~100 KB/s: 300 files × 2 sides would otherwise take minutes.
+    - Tokens are cached in `cache/hl-tokens/<blob>-<ext>.json`.
+  - `patch_hl` maps patch lines to the old or new side via the hunk headers, and emits a line only if its tokens spell it exactly.
+  - Diff.astro checks the spelling again and renders `<span class>` text, with no set:html.
+  - Tests:
+    - api: spelling, classes, the cap, no hl without hl=1 or on v3;
+    - web: `<script>` and `"><img onerror>` in a blob stay escaped text.
+  - A /-/ui "Diff" sample.
+- **Gates:** test:api (124 PASS) and test:web green on the uncommitted tree that became 083a236; `cargo test -p githost-engine` 42 passed.
+- **Shots:** in shots/083a236-overview, taken with d31047e cherry-picked uncommitted, and front.mjs restored afterwards.
+- **Lock taking:** use collab's projects/collab/tools/take-lock.sh, as code-lead said, after I took #11's lock past #5's "green on" row.
+- **Not done:** web-shell's "pathnav" on blame's nav comes in with #4; I take theirs on rebase.
+
+Current: code/overview@083a236 (Code tab + shot fixes + diff hl); gate: api/web green, cargo engine green; next: rebase over #4 (components) and #8 (URL move), move pages under [owner]/[repo], full quick gate, ask code-lead for a go (#22).
