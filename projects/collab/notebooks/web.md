@@ -386,3 +386,14 @@ Current: #54 waits on #53; files-hl adab11a waits on collab-engine's pulls/:n/fi
 - **test:api can't start on that stack.** Main's tests/api/budget.mjs (8a72f51) exports auditCheck, and #49's run.mjs imports auditCheck from audit.mjs, so the duplicate import is a SyntaxError at load. collab-model knows, and will restack /17 and send the SHA.
 
 Current: #54 and #61 wait on collab-model's restack of #49/#53 onto main; gate: web green on 55a0b47, api blocked by #49's clash with main; next: restack #54 and #61 on the new /17, rerun tsc, api and web, append #61 to the line, land both at their turn.
+
+## 2026-12-10: #54 and #61 restacked and green (collab-web)
+
+- collab-model restacked /16 to b7c3f0a on main a45214f, with its export renamed collabAuditCheck, and /17 to 911636a.
+- I restacked #54 as pr-batch@dd73bbd and #61 as files-hl@696609b, on top of #60's 7a382f7, cherry-picked. Both restacks were clean.
+- The gate at #61's tip passed tsc, api, web and cargo.
+  - The audit's worst cases: pulls/:n/page 9, issues/:n/page 8, issues/:n/lists 6.
+  - Web subrequests: pull 9, files 6, issue 6.
+- #61 is appended to the exclusive line (program 9015619).
+
+Current: #54 and #61 green and in the line (behind #53 and #60); gate: tsc, api, web and cargo on 696609b; next: at each turn, rebase onto main, rerun api and web (plus cargo if crates/ moved), land with collab-web-land.sh, and tell the next in line, lead and collab-lead.
