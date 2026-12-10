@@ -163,3 +163,25 @@ Current: main@81a6700; proposal/search-gateway/4@1607eda (green on 81a6700); gat
 ### 2026-12-10 15:xxZ — search-gateway: 4 LANDED at 29509fe
 4 is on githost main at 29509fe (fast-forward from 9b5140c): any owner, a deleted repository leaves the index, html_urls from repoHtmlUrl, query errors in a <pre>. Gate on 9b5140c: test:api, test:web all passed; battery 46/0 (skip-large); may-push.sh "#10 may push". LANDING.md row 10 says "landed 29509fe" (478c9c5). Landing script: bench/land.sh <branch> <entry> (may-push.sh from program main, then main == gated base, then push). Next steps in metadata.md: team-grant e2e, rename/transfer handling (no rename API exists yet).
 Current: main@29509fe (2 and 4 landed; search's goal items on main); gate: none; next: nothing pending from search-gateway, open items in metadata.md "Next".
+
+## 2026-12-10, search-lead: subrequest audit
+
+Every search route driven at its worst case in test:api ("search: subrequests at the worst cases…"), its count read from `x-githost-subrequests` (and `x-githost-web-subrequests` for the page), held to the ceiling below; a missing header or an unlisted route fails. Measured on main c401e08 + the team-grant test.
+
+| Route (worst case) | Subrequests | Why it's fixed |
+|---|---|---|
+| GET /search/code, no repo: (caller reads 60+ repos) | 4 | caller (1), readable page (1, capped 500, searched ≤ MAX_REPOS 50), Search DO manifests (1), engine (1) |
+| GET /search/code, 5× repo: | 9 | authorizeAll: caller Account + 5 Repo DOs + owner Account (7), Search DO, engine; N ≤ MAX_REPO_QUALIFIERS = 5 |
+| GET /search/code, text-match, page 2 | 4 | same as the first |
+| GET /search/repositories, /commits, no repo: | 3 | caller, readable page, Search DO |
+| … 5× repo: | 8 | authorizeAll (7) + Search DO |
+| GET /search/issues, both kinds | 5 | caller, readable page per action (issues:read, pulls:read), Search DO … |
+| GET /search/issues, one kind | 3 | caller, one readable page, Search DO |
+| GET /search/issues, 5× repo: | 8 | authorizeAll (7) + Search DO |
+| GET /search/index/:repo, /:owner/:name | 4 | authorize (≤3) + Search DO |
+| POST /search/reindex (admin) | 2 | readable page (REINDEX_PAGE 50) + one sendBatch |
+| GET /search page (web) | 1 + 3 | gateway → web binding (1); web: its API calls (3) |
+
+Not in the audit: the engine's `/internal/search/<key>` door (shares internal.ts with packs: one R2 call per request by construction, covered by its unit test) and the `search` queue consumer (not HTTP; ≤ 5 per repository × batch 2, enforced by the budget in `enforce` mode).
+
+Current: githost local main@5527ed5 (team-grant e2e ef1e991 + audit 5527ed5, tests only); gate: audit measured (test:api); next: land both as #37 when first in the exclusive line, gate:quick on main's tip.
