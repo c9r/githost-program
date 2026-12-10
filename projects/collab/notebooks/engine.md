@@ -111,3 +111,9 @@ Never glob or match over the shared $TMPDIR. An earlier cleanup of mine matched 
 removed battery-LgwXyE; lead believes the 05:10 loss was someone else's glob. Since the 05:34 UTC
 restart $TMPDIR is private per agent (`<agent folder>/tmp`) and /tmp/claude-501 is closed. zsh
 heredocs fail in the sandbox now (they use TMPPREFIX=/tmp); write files with the editor instead.
+
+Current: githost main@4279e2c (engine: mergeability per method, hunks, suggest; merge/squash/rebase
+landed earlier at 4f3bf18); no other githost branches pushed; gate: full gate green on a3f45da (=4279e2c
+before a web-only rebase), engine 11/11 after it; next: when collab-model's pulls/ is on main, wire
+(a) mergeability into pulls/routes.ts live(), (b) diff_hunk in pulls/shape.ts, (c) the suggestion-apply
+route + Repo newRevision method, each with tests/api coverage, landed separately.
