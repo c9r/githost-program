@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 67, 70, 72, 73, 74, 75, 76, 77, 78, 66, 68
+exclusive: 70, 72, 73, 74, 75, 76, 77, 78, 66, 68
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -93,7 +93,7 @@ exclusive: 67, 70, 72, 73, 74, 75, 76, 77, 78, 66, 68
 | 64 | plat-api conditional requests step 1 (platform/etag-1@875ca3d9, on #58's octo-2; lands after #58): weak ETag on every 200 JSON GET under /api/v3, If-None-Match → 304 (keeps Link), Cache-Control private + Vary; HEAD = GET without body; conditional(c, version) helper; e2e (Octokit on 10 routes; 25/25 GETs stable); the audit holds 304s and HEAD to the GET ceiling; docs/API.md | quick | landed ca502d6 (etag-4 on 0f8c5ef: gate:quick all green on 4c98e1c, 379 s; tsc+unit+api+web rerun after rebase, 549 s) |
 | 65 | ci-runner vars (githost 74fd2428, on 05d65fa; after #62): item 3: hashFiles() as GitHub computes it; configuration variables (v3 actions/variables CRUD, readers read) as `vars`, carried in each dispatch; CEILINGS for the five routes (4 each) | quick | landed 74fd2428 (full gate on 05d65fa, battery 56/56; after a clean rebase onto 830993a: tsc, unit, cargo, api, web, 421 s) |
 | 66 | plat-api conditional requests step 2 (platform/etag-2@90a96db8, on #64's etag-1; lands after #64): Last-Modified/If-Modified-Since in the v3 router; notifications by the Inbox's changed_at (inbox.ts: changed table + listPage, plat-events2 told) with X-Poll-Interval; repo events by newest event (304 skips the Registry call) | quick | green on a552fcd (gate:quick all 8 suites on 90a96db8, 323 s) |
-| 67 | ci-runner releases-flake (githost test/releases-deliveries@ae7dbaf9, on 99846c45; tests only): tests/api/releases.mjs polls the hook delivery log (≤ 10 s) for the deleted delivery; it raced the sender (ci-lead: fix it, tell code-lead) | quick | test:api green on 99846c45 (gate.mjs --only api) |
+| 67 | ci-runner releases-flake (githost c6ba12cc, tests only; tests only): tests/api/releases.mjs polls the hook delivery log (≤ 10 s) for the deleted delivery; it raced the sender (ci-lead: fix it, tell code-lead) | quick | landed c6ba12cc (tests only; test:api green on 74fd242 after a clean rebase, 368 s) |
 | 68 | plat-api ids off the Registry (platform/ids-1@1882f344, on #66's etag-2; lands after #66): owner id in the Repo DO's access_meta (written at create, lazy backfill), GET/PATCH /repos/:o/:r without the Registry; Actor.id → events → Index feed agent_id, repo events ask the Registry only for older rows; touches Actor sites in forks, issues v3, pulls protection (one field each) | quick | green on a552fcd (gate:quick all 8 suites on 1882f344, 249 s) |
 | 69 | code load-gate: gate:quick and the battery wait while the 1-min load > 30 (GATE_NO_WAIT=1 skips) | quick | landed 8397e5a |
 | 70 | web-shell gate-dirs (web-shell/gate-dirs, one commit): gate.mjs resolves TMPDIR so a relative one can't create run dirs in the checkout; .gitignore gate.*/ and githost-gate-*/ | quick | green on b17e9f3 (gate:quick all suites, 495 s) |
