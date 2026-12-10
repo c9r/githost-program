@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16
+exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -66,3 +66,4 @@ exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16
 | 40 | collab-engine refs/for fix: subjects in one engine call, REPO.proposeMany, at most 20 review refs per push (rejected up front), e2e with header-checked count. CHARTER VIOLATION fix | lock | green on b6b57ec (proposal/collab-engine/10@7aacabc: gate:quick all 8 suites; code-lead OK on git.ts) |
 | 41 | plat-events2 index-rid (b7e6af7, on #28): the Index keyed by repository id; a reused name shares nothing with the old repository; bounded alarm backfill (rows and bytes) | quick, after #29 | green on c401e08+#28 (gate:quick, all suites) |
 | 42 | plat-events2 queue-audit (85bec25): queue consumers' worst-case subrequests held to fixed ceilings (router 6, index 10, notify 6, notify-deliver 10, hooks 6, hook-deliveries 12); notify and hooks capped per invocation, rest retried, nothing lost | quick, after #41 | green on b6b57ec (gate:quick all suites on fbaccab; 85bec25 adds a test: tsc + unit 114) |
+| 43 | code api-shards (code/api-shards@76355ae): gate:quick runs test:api as two shards on their own hosts (tests/api/run.mjs --shard; checks unchanged, PASS set = whole run's 137); no --shard runs everything in order as before | quick | green on b6b57ec (gate:quick 141 s, 140 s; all suites) |
