@@ -38,7 +38,7 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | landed 2e4f25a |
 | 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick | landed f320633 (exclusive hold; tsc, unit, api, web, battery on 81a6700) |
 | 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | |
-| 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | green on 81a6700 (1607eda: api, web, battery 46/0); exclusive hold 5 after #24 |
+| 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | landed 29509fe |
 | 11 | code-browse | lock | landed 661006c |
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | landed d43e022 |
 | 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | landed 2cda04a (full gate under lock 6be3b8f on 7ddb797, same tree: test:api 162 s, test:web 54 s, unit 35 s, battery 56/0 412 s; large push 5.6 s, clone 4.1 s) |
