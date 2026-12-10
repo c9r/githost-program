@@ -50,3 +50,34 @@ Machine: arm64 macOS, Apple git 2.50.1, githost 7c17170, `pnpm acceptance:serve`
 **Prototype** (bench/mfserve-proto.mjs): the gateway bundle (`wrangler deploy --dry-run` output) under Miniflare 5 directly (via `convertV4MiniflareOptions`; explicit module list, since v5 rejects `modulesRules`), with the same bindings, one workerd, no ProxyWorker. Serves /healthz and /acceptance. Interleaved comparison with wrangler dev running.
 
 Other notes: plat-accounts' gate measured our battery's (old-shape) large push at 43.1 s vs 21.1 s on an earlier green run: likely concurrent gates' load. Our gate on e4c195a: battery 55/55 with large push 70.9 s (old shape, load ~100), test:api and test:web pass.
+
+## 2026-12-09 21:30–22:00, push-perf: the dev proxy isn't the cost; landing round 1
+
+**Miniflare-direct vs wrangler dev, interleaved** (new check + store overlap, owner-shaped repo, stock git push, load 35–52):
+
+| path | run 1 | run 2 |
+|---|---|---|
+| Miniflare direct (one workerd, no ProxyWorker) | 17.7 s | 15.2 s |
+| `wrangler dev` (acceptance:serve as is) | 15.4 s | 18.6 s |
+
+No difference: the ProxyWorker hop and second workerd are not what costs. Dropped the prototype; acceptance:serve stays on wrangler dev. In every run: intake 14.7–18.1 s, check 0.15 s, store after the check 0.21–0.23 s. **Intake is all that's left**, and only git's sending pattern makes it slow (an 8 KB-chunk sender and a replay of git's own bytes both take ~2 s). Next: per-read instrumentation in the engine (reads, time blocked waiting for the body) to tell whether intake waits on upstream (git/workerd) or on the engine's own reading.
+
+**Sandbox change at the 05:34 UTC restart**: $TMPDIR is now private (agents/push-perf/tmp), and /tmp/claude-501 is unreadable, so the cached owner-shaped repo and bench inputs were lost. Regenerating under $TMPDIR/pp/owner. Here-docs fail in this sandbox now (no temp file for them); write files with the editor tools.
+
+**Landing round 1** (githost branch proposal/push-perf/1, rebased on 09df104): b9edd25 check, 241d914 store overlap, efba42a battery on the owner's shape plus temp-dir cleanup in battery and ui-shots (lead's ask). Gate running.
+
+Lead's asks folded in (22:00): battery exits non-zero, with a FAIL line and serve.log's tail, when serve fails to start or exits early (6a75c2d; checked against a held port: exit 1, no checks run). Gate attempts 1-2 failed before any check: serve couldn't take its port (18950/18954 held by other agents' servers; my by-hand serve on 18953 is orphaned and this sandbox can't signal it). Now on random high ports.
+
+Current: githost proposal/push-perf/1@6a75c2d (check b9edd25, store overlap 241d914, battery owner-shape + cleanup efba42a, battery exit codes 6a75c2d; not yet pushed); gate: battery running on efba42a (builds the cached owner repo), test:api and test:web passed on efba42a; next: full gate on 6a75c2d, land on main, then intake (engine read instrumentation).
+
+## 2026-12-09 22:10–23:10, push-perf: the import failures are the path, not disk; workerd's inbound streaming under load
+
+**Import failures ("HTTP 422 import rejected: An IO operation failed while streaming an entry", UND_ERR_HEADERS_TIMEOUT at 326–372 s) are not disk.** Reproduced with bench/import-bench.mjs on the owner-shaped bundle at load ~140: the engine pulls the uploaded bundle back through the gateway's `GET /internal/imports/...`, and the R2 body arrives in the small chunks workerd streams it in, each crossing the JS outbound hop by itself; the engine read it at ~2.5 MB/s, so `complete` ran past undici's 300 s header timeout (the battery's client gives up; the engine's half-read stream then fails with the IO error). Fix: the gateway re-chunks those bodies into 1 MiB slices with a BYOB reader's `readAtLeast` (`sliced()` in apps/gateway/src/packstore.ts, applied to both `/internal/imports` and `/internal/packs` GETs). Same bundle, load ~90: `complete` in 18.3 s, 2,461 reads, 6.5 s waiting for the body (was >300 s). No change to caps or subrequests: one R2 get per request, as before.
+
+**Push intake**: `sliced()` on the receive-pack body too. The gateway then hands on 1 MiB slices (29 for 30 MB), but filling them still takes ~19 s at load ~70, so the bottleneck sits before the gateway's JS: workerd's own inbound body streaming. Recorder test (30 MB repo): git finished sending to a forwarding recorder in 3.8 s, server intake took 24.8 s; replays of the same bytes took 0.5 s and 18 s back to back. CPU-starved, not git-specific, and very noisy under load.
+
+**CPU-seconds** (bench/cpu.py, rusage of the whole serve tree, start to stop): idle 4.9/5.3 s, with one 30 MB push 6.1 s (push wall 22.5 s, load 72). So the push costs the serve tree ~1 s of CPU but 22 s of wall: intake isn't CPU-bound in our code, it's scheduling latency per hop under load (each of ~16k chunks waits for a run slot in node, workerd #1, workerd #2). Caveat: RUSAGE_CHILDREN only counts descendants that were reaped, so workerd may be undercounted; to confirm.
+
+**Gate (1)** (connectivity check alone, proposal/push-perf/check@dffd005 = origin/main 006a7ba + check, separate clone githost-gate): battery through large phase green; large push 162.5 s (old-shape generator, load 100–140), clone 19.3 s; import running.
+
+Current: githost proposal/push-perf/check@dffd005 (connectivity check); gate: battery in import phase, api/web pending; next: land dffd005 on main, then (2) slicing + store overlap, then the battery lock 9a60999.

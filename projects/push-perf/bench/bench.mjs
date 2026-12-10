@@ -101,7 +101,7 @@ for (let i = 0; i < runs; i++) {
     times.push(s);
     console.log(`run ${i + 1}: ${s.toFixed(2)} s`);
     if (process.env.VERBOSE) console.log(se);
-    if (process.env.KEEP_LOG) console.log(child.lines.filter((l) => /\[engine\]|timing|\bpush\b/i.test(l)).join('\n'));
+    if (process.env.KEEP_LOG) console.log(child.lines.filter((l) => /\[engine\]|timing|DEBUG|\bpush\b/i.test(l)).join('\n'));
     // Remove the ref so the source can push again (it's a local repo; nothing changes there).
   } finally {
     await stop(child);
