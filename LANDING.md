@@ -36,7 +36,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 17 | collab-web's page fixes | quick | landed 2e4f25a (with 9b) |
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | |
-| 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | green on 87c9412 (44c9a66) |
+| 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | green on 5013d7a (79e34ad: api, web; full quick gate on 661006c) |
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | |
 | 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | |
 | 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | |
