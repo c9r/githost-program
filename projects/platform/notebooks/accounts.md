@@ -317,3 +317,22 @@ Current: platform/accounts6@d8eff4d (pulls fix bab5340+782b1dc, increment 3, on 
     `repo_events WHERE sent = 0` is non-empty.
 
 Current: platform/accounts5@911ef49 (pulls fix on ece03c1); platform/accounts6@188ba29 (increment 3, on the older 45eccef base); gate: quick gate on 911ef49 running; next: land 911ef49, SHA to plat-api/collab-engine/collab-lead/platform-lead; then increment 3 after plat-events2 (rebase, emit repository/deleted, lock, full gate).
+
+## plat-accounts, 2026-12-10 ~08:55 UTC: pulls fix folds into collab-engine's; increment 3 sweeps R2
+
+- The pulls fix was ready on a196e21 as 5981681 (test:api ✓ after the rebase over search's
+  run.mjs changes). collab-engine took the lock first with the same fix (02db983, plus
+  mergeability, hunks and suggest), so mine folds into theirs: platform-lead's new order is
+  collab-engine → plat-api → plat-events2 → my increment 3. Their tests/api/pulls-engine.mjs
+  covers owner/name pull requests (mergeability, files, suggestion, squash merge), so I'll drop
+  my fix and most likely my test too. Mine adds only a commits list and a clone of the merge.
+- Increment 3 d0d8a62: deleteRepo() no longer collects pack keys. It records the deleted id's
+  R2 prefixes in `sweeps`, due after PACK_GRACE_MS: packs/r<id>/, tmp/imports/r<id>/,
+  search/r<id>/, and ci/r<id>/ (CI's new layout, agreed with ci-gateway). Each alarm run lists ≤1000
+  under one prefix and deletes them in one call (2 subrequests). Sweeps still running carry
+  over a second deletion. vitest 47/47: nothing is deleted before the grace period, every prefix
+  is emptied after it, and another repository's objects are untouched.
+- Still to do in increment 3, after plat-events2 lands: emit repository/deleted (with `handle`
+  for search) and flush before deleteAll, refusing the wipe while repo_events has unsent rows.
+
+Current: platform/accounts6@d0d8a62 on origin (increment 3 + sweep, still on 45eccef with my old pulls-fix commits underneath, which will be dropped); platform/accounts5@5981681 (pulls fix, superseded by collab-engine's 02db983); gate: none running; next: after collab-engine lands, drop my fix and dedupe my test; after plat-api and plat-events2 land, rebase increment 3, add the repository/deleted emit, take the lock, full gate, land.
