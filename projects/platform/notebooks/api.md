@@ -744,3 +744,33 @@ Order: #58 lands first. Steps 1, 3 and 4 are one quick row; step 2 lands per rou
   - Land #58, then #64 and #66, in line order.
 
 Current: #58 octo-2@4476450, #64 etag-1@54cb476, #66 etag-2@ed0a399f (each on the one before; all green on 6f4dcc7); gate: none running; next: land each when it's first (rebase to a new branch, gate:quick, land.sh), and after #64 send collab-lead and ci-lead the conditional() signature and an example
+
+## 2026-12-10 — Registry off read paths (plat-api; githost platform/ids-1, on #66's etag-2)
+
+**Done** (platform-lead's ask; plat-events2 is retired, so the emit path is mine for this):
+- **Owner id:** kept in the Repo DO (access_meta.owner_id, written at createRepo, and in the policy). GET /repos/:o/:r and PATCH no longer call the Registry. Rows from before backfill lazily: one Registry call on the first read, then setOwnerId.
+- **Actor id:** on events. Actor.id comes from authorize's account, the Repo DO emits it, and the Index feed keeps `agent_id`. GET /repos/:o/:r/events calls the Registry only for rows without an id, at most once per page, until they age out. e2e: a fresh repo's events page costs the same for its 200 as for its 304.
+
+**Registry calls still on request paths** (grep of `registry(env).*` on githost platform/ids-1; creation, deletion, rename and the queue are excluded as not read paths):
+
+| Where | Route | Why | Bounded |
+|---|---|---|---|
+| api/v3-accounts.ts ownerIds | GET /user/repos, /users/:u/repos (owner ids for repos of other owners) | index rows carry no owner id | 1 call per page (≤100 logins) |
+| api/v3-accounts.ts:247 | GET /orgs/:org/members | member ids (the org's members table has logins) | 1 per page |
+| api/v3-orgs.ts teamMembers | GET /orgs/:org/teams/:t/members | member ids | 1 per page |
+| api/v3-orgs.ts person() | memberships PUT and GET of one login | the login's account (exists, type, id) | 1 |
+| api/v3-repos.ts listCollaborators | GET /repos/:o/:r/collaborators | collaborator ids (collaborators table has login and type) | 1 per page |
+| api/v3-repos.ts roleOfLogin | GET collaborators/:u, …/permission | the login's account | 1 |
+| api/v3-repos.ts putCollaborator | PUT collaborators/:u | the login's account | 1 (a write) |
+| api/v3-repos.ts repoEvents | GET /repos/:o/:r/events | actor ids on rows from before agent_id | ≤1 per page, decays to 0 |
+| api.ts:314, api/orgs.ts:86 | PUT /api/repos/:r/grants/:u, PUT /api/orgs/:org/members/:u | the login's account | 1 (writes) |
+| api.ts:593 | POST /api/principals (agent owner) | the owner exists | 1 (a write) |
+| api.ts:697 | GET /api/agents | the agents directory lives in the Registry | 1 per page |
+| pulls/people.ts:44 (collab) | pull/issue people fields | account ids for logins | 1 per page |
+
+**What would remove the rest:**
+- Store account ids where logins are stored: org members, team members, collaborators, the index's repos.owner_id. Each is a write-time capture, like owner_id here.
+- Single-login lookups (person, roleOfLogin) need *some* account lookup. The login's own Account DO (`accountStub(login).profile`) is per-account, not global, so it scales; switching to it costs the same 1 call.
+- /api/agents is a cross-account directory and belongs in the Index DO, like repos did.
+
+Every one of these is ≤1 call per request, so the subrequest limit isn't at risk. The concern is the single global DO's load.
