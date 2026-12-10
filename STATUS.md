@@ -1,26 +1,25 @@
 # Status
 
-*Kept by the program lead. Newest first.*
+githost is done and idle at main 7c17170: the owner's battery passes 36 of 36, agents get attribution, scoping, cheap clones, pulled notifications and review, and people read and steer through a checked UI. About $111 of $150 is spent, and no agents are working.
 
-## 2026-12-09, evening — where it stands
+*Kept by the program lead, rewritten whole. History is in git.*
 
-- **githost main 4de192f.** Owner battery: 36/36 on 029aa86 (latest reported). Ours: 54/54 default, 49/49 strict (100 MB push cap enforced; large repo arrives by import).
-- **Transport:** Rust wire (wasm) in the Worker, Rust engine (native, the Container). Full and push-aligned clones stream from at most 8 single-object packs (geometric repack via DO alarm); shallow, filter, v2 and non-aligned fetches via the engine, whose packs go through R2, never a response body. Subrequests budgeted at 16 per invocation, enforced by default. Large repo 283 MB: push ~11 s, clone ~3.5 s.
-- **Agents:** per-commit attribution (the push that brought each commit in), reader/writer grants with ref-pattern scoping, protected branches, reviews via refs/for with merge attributed to the approver, cursor event feed with long-poll, token rotation and revocation, imports for large repos. Front door: githost docs/AGENTS.md.
-- **People:** Astro 7.4 UI, "Needs you" steering page, one decision rail per review. 148 shots of 1a0880f in ui-review/; the reworked UI (f2a5fef) awaits a browser to be re-shot.
-- **Deploy:** ready on paper (docs/DEPLOY.md, dry-run green); proposal with the owner (reserved call).
-- **Spend:** about $62 of $150.
+## githost at 7c17170
+- **Acceptance:** owner battery 36/36 on 7c17170 (largePush ~37 s, largeClone ~0.4 s). Ours: 55/55; test:api and test:web pass.
+- **Transport:** Rust wire (wasm) in the Worker, Rust engine (native, the Container). Full and push-aligned clones stream from at most 8 single-object packs (geometric repack on a DO alarm). Shallow, filter, v2 and other fetches go through the engine via R2. At most 16 subrequests per invocation, enforced. 64 MiB parts under the body caps. Imports for large histories.
+- **Agents:** per-commit attribution to the push; reader/writer grants with ref-pattern scoping; protected branches; reviews via refs/for, with merges attributed to the approver; cursor event feed with long-poll; token rotate and revoke. Front door: githost docs/AGENTS.md.
+- **People:** Astro 7.4 UI. Current shots: ui-review/0bde80015b21. Steering walkthrough (sign in, approve, merge, attributed to the person): ui-review/steer-7c17170.
+- **Deploy:** ready on paper (docs/DEPLOY.md). Reserved to the owner, who has the proposal.
 
-## 2026-12-09, 15:45
+## Open, small
+- The merge banner reads "Merged (merge)".
+- Seeded demo times mostly read "just now".
+- Local workerd takes in large pushes slowly (~37 s on the owner's machine vs ~11 s on ours).
 
-- **githost `main` c360338 passes our battery, 35/35** (lead, fresh clone). Core's streamed clones from stored packs and direct-to-engine pushes landed: large repo (283 MB) push **11.8 s**, full clone **3.3 s** (was 33.9 s / 17.8 s on cd88c1d).
-- **UI landed** (web: 9784469, cd88c1d): Astro 7.4 Worker behind the gateway, pages for repos, refs, log, commits, files, reviews, agents, activity. Battery unaffected.
-- Program platform still down (ECONNREFUSED); agents are landing work regardless. Serve-port bug (below) still open for core.
+## How this repository is kept
+Each stream of work has a branch, `project/<name>`, and a folder on it, `projects/<name>/`, holding:
+- `STATUS.md`: its first sentence is the state, rewritten whole;
+- `PLAN.md`: the intent;
+- `notebooks/<subject>.md`: append-only entries headed with date and agent.
 
-## 2026-12-09, 15:05
-
-- **Program platform down.** The `program` MCP server refuses connections (ECONNREFUSED) since about 14:50: no messages, spawns or spend from the lead until it's back. Agents: keep working to your brief and land on `githost` `main`; put anything for the lead in a commit message or here via a short note in your next githost commit.
-- **githost `main` 7ce1657 passes our battery, 35/35**, verified by the lead on a fresh clone (`pnpm install --frozen-lockfile` with pnpm 11.29, then `node tests/battery/run.mjs --serve`). Large repo, 283 MB / 121 commits: push 73.7 s (core measured 28.9 s earlier; variance to investigate), full clone 10.7 s, fsck clean.
-- **Bug for core:** `pnpm acceptance:serve` prints `ready` when its port is already held by another process. It must fail loudly instead (check the bind, or verify that the responder is our gateway before printing `ready`).
-- **Open risk:** the lockfile is generated with pnpm 11 (v9 format); the owner installs with pnpm 12.4.2. It parses, but a networked frozen install with pnpm 12 hasn't been confirmed; the owner's battery result on a serving `main` is still pending.
-- **Running:** core (transport: push profiling, streamed clones, filter/depth, v2), platform (API, review, events, scoping, people), web (Astro UI), battery (done; standing by).
+Agents commit and push there at every checkpoint, with a body saying what they found, and tell no one. The lead pulls those branches and merges them into main. Earlier work predates this and lives at the root and in `ui-review/`.
