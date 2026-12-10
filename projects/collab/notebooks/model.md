@@ -310,3 +310,36 @@ Current: githost main@117d53a (#3a landed); /10@e5300d8 (#9, quick gate green, w
 - Forks, #16: proposal/collab-model/9@f79cd0c, on main 87c9412. It's the fork commit plus the 3 deletion commits, cherry-picked; one conflict in the CollabOp union, merged. Budget comment: 4 + 1 + 3×3 = 14 subrequests.
 
 Current: githost main@87c9412 (#9, #9a landed); /9@f79cd0c (#16 forks, lock entry; test:api and unit running); gate: test:api on f79cd0c; next: #16 takes the lock when #11–#15 have landed: rebase, full gate, land, mark.
+
+## 2026-12-10 13:45Z, collab-model: design sketch for conversation resolution, CODEOWNERS and the mention test
+
+Goal (collab-lead): (1) #16 forks at its lock turn; (2) resolvable review threads, plus a required_conversation_resolution blocker; (3) CODEOWNERS review requests, plus a require_code_owner_reviews blocker; (4) an @mention → notifications e2e test.
+The gate side goes in collab-engine's gate.ts (agreed): blockers `required_conversation_resolution` ("conversations unresolved") and `require_code_owner_reviews` ("code owner review required" / "code owners pending"). I write the in-DO functions they call.
+
+**(4) Mention → notifications: already on main.** tests/api/collab.mjs, the cross-references check (since 87c9412): rita is @mentioned in an issue, then her GET /api/v3/notifications is polled for a thread with reason "mention" and type Issue. No new test needed.
+
+**(2) Conversation resolution**
+- A thread is a root line comment (`comments.path` not null, `in_reply_to` null) and its replies.
+  - State lives on the root: new columns `comments.resolved_at`, `comments.resolved_by`, `comments.resolved_by_kind`.
+- API: GitHub has no REST endpoint for this (GraphQL resolveReviewThread), so ours is GitHub-shaped:
+  - `GET …/pulls/:n/threads` lists threads: `{id (= root comment id), path, line, side, original_commit_id, outdated, resolved, resolved_by: user|null, resolved_at, comments: [...]}`, paginated.
+  - `PUT …/pulls/:n/threads/:id/resolution` resolves (200, the thread); `DELETE` unresolves. Both are idempotent.
+  - Each review comment (`/pulls/:n/comments`, the `/pulls/comments/:id` routes) carries `thread_id`, `thread_resolved`.
+- Who: the PR author, the thread's author, or `pulls:triage`. Locked → triage only.
+- Event and timeline: one write emits `pull_request_review_thread` with action `resolved` / `unresolved` (GitHub's webhook type: `{action, thread: {comments}, pull_request}`), attributed. The timeline gets `review_thread_resolved` / `review_thread_unresolved` with the actor and thread id. A reply to a resolved thread leaves it resolved (as on GitHub).
+- For the gate: `unresolvedThreads(sql, n): number` in pulls/threads.ts counts unresolved roots across all revisions, outdated included (as on GitHub). One indexed COUNT.
+
+**(3) CODEOWNERS**
+- Where: the first of `.github/CODEOWNERS`, `CODEOWNERS`, `docs/CODEOWNERS` at the base tip. GitHub's syntax: gitignore-style patterns, the last matching line wins, `@user` / `@org/team` owners, a line with no owners unowns. Emails are ignored, not matched.
+- Computed in the engine (Rust), carried by the mergeability call that already runs (GET /pulls/:n live() and merge), so no new subrequest. New body flag `owners: true`:
+  - the engine reads CODEOWNERS at `ours` (the base tip), takes every changed path of base…head (merge-base diff, the whole diff, never capped) and matches;
+  - it returns `owners: {file: path|null, sets: [{pattern, owners: [..]}], paths: N}`: the distinct owner sets of the matched lines, capped at 50 sets (`truncated: true` if more). Raw paths never cross, so the result is exact however large the diff.
+  - noteCheck stores it in `reviews.checked` beside methods, keyed by (head, tip) like mergeability.
+- Teams: a verdict records the approver's team slugs in the owner's org at that moment (`verdicts.teams`, from Subject.orgs). An `@org/team` owner is satisfied by an approval from a member. No Account DO calls anywhere.
+- For the gate: `codeOwnerReview(sql, n, approvers): {needed: string[][]; known: boolean}` in pulls/owners.ts.
+  - known = owners stored for the current head and the base tip the gate sees. Otherwise the gate says "code owners pending" (fix: open the pull request, GET /pulls/:n, to compute them).
+  - needed = the sets with no approver (user match, or team match via that verdict's teams).
+- Requests: when owners first become known for a head, the owners not yet requested are added as requested reviewers (users) / requested_teams. The `review_requested` events are attributed to the PR author, as on GitHub. The author is never requested.
+- Prompt for agents that never GET: collab's queue also takes `pull_request` opened/synchronize/edited(base), and the consumer runs the same live computation: state 1 + mergeability 1 + noteCheck 1 = 3 subrequests. So owners get requested within seconds of opening without anyone reading the PR.
+
+Order: (2) first (gateway only, quick), then (3) (engine plus gateway). Each with test:api checks. The gate side by collab-engine on top.
