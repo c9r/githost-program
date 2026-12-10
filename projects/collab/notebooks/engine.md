@@ -546,3 +546,16 @@ That's at most 6. The merge is attributed to the enabler: the actor, the committ
 **Open question for collab-lead:** merge immediately when enabling on a clean pull (my recommendation, for agents), or GitHub's 422 "already clean"?
 
 Current: designing auto-merge (no code yet); #15 /4@dff0102 green pre-check on f320633, waits for its lock turn; gate: none running; next: collab-lead's ok on this sketch, then build on a branch off main.
+
+## 2026-12-10 15:05Z, collab-engine
+
+- **#32 (pulls-checks)**, proposal/collab-engine/9@b3ec2f26: quick gate green on df5b96a (tsc, cargo 38, unit, api, web, battery skip-large 46/0, 14:47–14:53Z). Main has since moved to 2cda04a (#13, gateway API), so it needs a rerun (tsc, unit, api, web, battery) once the exclusive line (9c, 20, 13, 24, 10) has landed; #32 isn't in it.
+- **Auto-merge** (sketch approved about 14:45: an already-clean pull goes down the same due → queue → merge path), on proposal/collab-engine/8 off 2cda04a, in progress, tsc clean. Done so far:
+  - pulls/automerge.ts: enable/disable, `autoMergeDue`, `autoMergeDueWhere`, `pusherMayMerge`.
+  - pulls/merge.ts: `mergePullNow`, the one merge path; the merge route now uses it.
+  - schema: `auto_merge` and `auto_merge_due` columns.
+  - triggers in submitReview, dismissReview, newRevision (or disable on a push without write), headChecksChanged, resolveThread, updatePull (close disables, base change re-checks), mergePull clears it.
+  - Still to do: the DO methods (autoMergeJob, autoMergeMissed, collab ops), the base-move and rule-change triggers, `authorizeAs`, consumer and queue routing, routes and `auto_merge` on the pull, API.md, the e2e.
+- Note for collab-model's #21: the merge route's "code owners pending" re-check must move into pulls/merge.ts `mergePullNow` when one of us rebases over the other.
+
+Current: /8 auto-merge WIP (uncommitted, in the githost clone); #32 /9@b3ec2f26 (green on df5b96a, waits for the exclusive line, then rerun); #15 /4@dff0102 (waits for its lock turn); gate: none; next: finish auto-merge, e2e, quick gate, then "ready".
