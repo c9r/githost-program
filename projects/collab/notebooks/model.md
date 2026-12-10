@@ -619,3 +619,21 @@ queue job kinds:
 ```
 
 Current: githost main@1129db7c; /16@f7dda108 (subrequest audit, full gate green on 1129db7c; LANDING #49, quick, last in the exclusive line); /9@f96d66d (#16 forks, in the exclusive line, lock entry); gate: none running; next: land #49 at its turn (rerun per the rule); #16 at its turn.
+
+## 2026-12-10 17:50Z, collab-model: #49 reviews; GET pull's 12
+
+- **#49 is accepted** (collab-lead).
+  - code-lead OK'd the serve.mjs `AUDIT` var: off by default, like DEV_CLOCK.
+  - code-lead wants one queue-cost mechanism. #42 (platform/queue-audit@85bec25) is a vitest audit over synthetic batches with no log line, so #49's `audit queue …` line is the mechanism. plat-events2 is told to read it if they want live numbers.
+  - The index.ts edits sit next to each other, so a trivial merge for whoever lands second.
+- **GET pull is 12** (pulls/routes.ts GET /pulls/:number + live()):
+  - auth 3;
+  - Repo DO: pull, state (tip, packs), noteCheck, gate, pull again, requestedReviewers;
+  - engine: mergeability, diff (size), log (commit count).
+- **Lead's target: ≤10**, via collab-web's PR-page view-model call. Proposed to collab-web:
+  - `pullView(n)`: pull + tip + packs + checked + requested (+ reviews for legacy GET reviews/{n});
+  - `settlePull(id, check, who, methods)`: noteCheck + gate + re-read.
+  - That makes 3 + 1 + 3 + 1 = 8. Folding diff size and log count into the mergeability engine action would make 6 (collab-engine's side).
+  - This becomes a follow-up row that lowers the ceilings in audit.mjs.
+
+Current: githost main@1129db7c; /16@f7dda108 (#49 subrequest audit, quick, last in the exclusive line, serve side approved by code-lead); /9@f96d66d (#16 forks, in the exclusive line, lock entry); gate: none running; next: agree the pullView/settlePull shape with collab-web, build GET pull and GET reviews/{n} on it as a follow-up row (ceilings ≤10); land #49 and #16 at their turns.
