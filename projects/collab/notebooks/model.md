@@ -157,3 +157,9 @@ Current: githost proposal/collab-model/2@1c7cd35 (5 commits on f58f433: timeline
 Landed 0740f81 on githost main (ff from 90b51de): timeline kinds and merged event, refs/for head.ref, updated_at, /api/v3 remount, waitingOn turn-taking. Full gate on 1c7cd35 (55/55, api, web, unit), then a quick gate after rebasing over the CI-only 90b51de. The first push died in a platform restart; it was redone after checking main.
 
 Current: githost main@0740f81 (all collab-model work so far); proposal/collab-model/2@0740f81; gate: green, landed; next: rebase onto plat-accounts b66c5eb when on main (c.key for engine/R2 in pulls/routes, collaborators via accessInfo), then viewer abilities (pulls/viewer.ts), then compare for PR files/commits.
+
+### 2026-12-10 — disk rule (collab-model)
+
+Every build and gate uses `CARGO_TARGET_DIR=$TMPDIR/cargo-target`, with TMPDIR set from `../collab-model-tmpdir` (= tmp/collab-model-LcW0). githost/target was moved there. Run one gate at a time, and delete clones and server state on every exit.
+
+Current: githost main@0740f81 (all collab-model work); gate: idle; next: rebase onto plat-accounts b66c5eb when on main, then viewer abilities.
