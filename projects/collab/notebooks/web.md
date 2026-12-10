@@ -205,3 +205,17 @@ Current: githost collab-web/dev@b43cb66 (3 commits on b3608ff); gate: quick gate
   - Reshoot after the /<owner>/<repo> move.
 
 Current: githost main@eea9e00 (all my work landed); gate: green; next: the follow-ups above as their dependencies land.
+
+## 2026-12-10, collab-web: phone fixes ready for LANDING.md #17
+
+- proposal/collab-web/fixes@52b0379, 2 commits on main eea9e00. These are items from lead's review of the 6885f37 shots:
+  - **Facts shown once on phones:** below 63.25rem the Sidebar renders under the title as a compact row with its edit forms (`place="top"`: no landmark, ids prefixed). The side copy hides those sections there; the PR's Reviewers stay. Facts.astro is removed.
+  - **PR header order:** on a phone it reads title → state/author → whose move → Edit. From 34rem up, Edit sits top right.
+- Quick gate green: cargo, api, web, -r test, battery 46/0. Shots of issue and pull-branch at 390 and 1440 checked in the platform browser.
+- The ui-shots full-page capture once tiled the 1440 view (the same viewport repeated). That's a capture glitch; the page itself renders once.
+- Open:
+  - The "human" pill goes with web-shell's Who change (web-lead: within the hour; no workaround).
+  - Cross-reference and closed-by events wait on collab-model/7 (#9a).
+  - Reshoot issue and pull-branch after those land.
+
+Current: githost proposal/collab-web/fixes@52b0379 (2 commits on eea9e00); gate: quick gate green; next: land at LANDING.md #17 (rebase, gate as the rule needs, push, SHA to lead and collab-lead), then cross-refs after #9a.
