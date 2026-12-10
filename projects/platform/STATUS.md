@@ -1,5 +1,7 @@
 # Platform status
 
+**17:17 update:** main 9024b9b. #14 landed: GITHUB_TOKEN (ghs_) in authorize/can is at a4aaa3f4 (plat-accounts' part, reviewed); sessions are gho_. Line: 15, 38, 39, 28, 29, 41, 42, … so platform's #38 is next after #15.
+
 **16:48 update:** main 1129db7. #40 refs/for is fixed (7aacabc6). web has landed /settings/agents and the profile behind FEATURES, waiting on #29. Line: 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, … Platform has landed nothing since #27; its entries are queued.
 
 **16:17 update:** main b6b57ec. The exclusive line is 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16. Platform's entries:
