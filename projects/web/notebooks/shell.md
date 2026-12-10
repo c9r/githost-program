@@ -313,3 +313,23 @@ Current: githost bell (#48, chain waiting for its turn after #47); gate: green; 
 - **Handover:** chain 52:org-settings is running. Next: 57:describe, 31:flags, 70:gate-dirs, in line order, each with `zsh tools/chain.sh N:branch` as a tracked background task (not `&`).
 
 Current: githost org-settings (#52, chain running, first in line); gate: running; next: #57, #31, #70.
+
+## 2026-12-10: #52, #57 and #31 landed; the stack is in (web-shell)
+
+- **#52 (org settings)** landed at 8d8e776.
+- **#57 (description and default branch)** landed at 18df72b.
+- **#31 (agents and profile on)** landed at 0f8c5ef. web-review has been asked to shoot settings-profile and settings-agents for web-lead.
+- Everything in the brief's follow-ups is now on main:
+  - settings: profile, tokens, agents;
+  - /new;
+  - repository Access, visibility, description and default branch;
+  - org settings;
+  - the web subrequest audit;
+  - the bell and the underline fix.
+- **Left:**
+  - #70 (gate-dirs fix): `chain 70:gate-dirs` is running; it's ninth on the line.
+  - Org agents for org owners (not started).
+  - Rename, once platform has DO keying by id.
+- **Budget:** $70 of $90 spent.
+
+Current: githost stray (#70, chain waiting); gate: green on b17e9f3 (re-runs at its turn); next: tell the next in line when #70 lands; then ask web-lead for what's next.
