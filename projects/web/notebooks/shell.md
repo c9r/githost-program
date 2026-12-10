@@ -142,3 +142,18 @@ Current: githost profile@cacb501 (shell stack of 5 over 12bc932); gate: land.sh 
 **Landing order (lead):** ci-gateway, search 2, collab-engine/3, then platform/routes-1, then the move. The stack and accounts can go in any free gap: lock free, main unmoved, gate green.
 
 Current: githost accounts@e788aa8 (stack of 5 + accounts + Danger zone, over b3608ff; backup branch web-shell/accounts); gate: full gate running; next: land in a free gap, announce, then the URL move once routes-1 is announced.
+
+## 2026-12-10, URL move built; landing queue in LANDING.md (web-shell)
+
+- **Landing queue:** it's LANDING.md on program main now. tools/push.sh refuses to push unless the first row not marked landed is web-shell's. I'm #4 (the 7 commits, quick gate) and #8 (the URL move, which must follow #7, plat-accounts' routes).
+- **Why land.sh missed:** it lost two rounds while racing (green quick gates, but main moved during each ~20 min round). Lead's rule is no lock for a quick gate, so the queue replaces racing.
+- **The URL move:** githost web-shell/urlmove@805ef40 = accounts + a merge of platform/routes-1@8c63b95 (so it can be tested) + the move.
+  - `git mv` pages/r/[repo] → pages/[owner]/[repo] (21 pages; same depth, so the relative imports hold). Each page uses repoParam(Astro.params), which gives the API handle: a bare name for acceptance.
+  - /r/[...path].ts answers 301 (308 for a POST). The html_url routes are job/<id>, workflows/<file> and runs/<id>.
+  - TOP_LEVEL in nav.ts, plus test/routes.test.mjs against the gateway's RESERVED. pages/ contains an untracked `.claude/` dir, which the test skips.
+  - The literal-path sweep used a regex over `/r/(?=[A-Za-z0-9$])`, `\/r\/` (regex literals) and `%2Fr%2F`.
+  - Lesson: when a test creates an issue, every later issue number shifts. New checks that create objects go last, before sign-out.
+  - Unit tests 14/14, test:web green.
+- **Landing it:** after #7 lands, rebase onto main (the merge commit drops out, since routes-1 will be on main), then the full gate, because the rebase of the move may conflict with others' pages under pages/r. Then push when #8 is first.
+
+Current: githost accounts@16a8fec (#4, full gate green on e788aa8, the same commits); urlmove@805ef40 (#8); gate: #4 needs a quick gate at its turn; next: wait for #1–#3 in LANDING.md, then rebase + quick gate + push.sh, and announce to web-lead, lead, collab-web and plat-accounts.
