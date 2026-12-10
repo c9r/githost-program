@@ -1,0 +1,45 @@
+# UI screenshots at githost 7e4e0c088bf7
+
+Taken 2026-12-10T06:19Z by `scripts/ui-shots.mjs`: seeded with `scripts/seed-demo.mjs`, signed in as the seeded human administrator, full page, light and dark, 1440 and 390 wide. Critique: [CRITIQUE.md](CRITIQUE.md); checklist: [../CHECKLIST.md](../CHECKLIST.md).
+
+| Page | URL | Shots |
+|---|---|---|
+| Sign in | `/signin` | [light 1440](signin.light.1440.png) · [light 390](signin.light.390.png) · [dark 1440](signin.dark.1440.png) · [dark 390](signin.dark.390.png) |
+| Sign in, redirected from a deep link | `/signin?next=%2Fr%2Fatlas` | [light 1440](signin-next.light.1440.png) · [light 390](signin-next.light.390.png) · [dark 1440](signin-next.dark.1440.png) · [dark 390](signin-next.dark.390.png) |
+| Needs you (front page) | `/` | [light 1440](needs-you.light.1440.png) · [light 390](needs-you.light.390.png) · [dark 1440](needs-you.dark.1440.png) · [dark 390](needs-you.dark.390.png) |
+| Needs you, after an action failed | `/?failed=%E2%80%9CCache%20lookups%20for%20an%20hour%E2%80%9D%3A%20The%20target%20branch%20moved%20while%20merging.%20Try%20again.` | [light 1440](needs-you-flash.light.1440.png) · [light 390](needs-you-flash.light.390.png) · [dark 1440](needs-you-flash.dark.1440.png) · [dark 390](needs-you-flash.dark.390.png) |
+| Repositories | `/repos` | [light 1440](repos.light.1440.png) · [light 390](repos.light.390.png) · [dark 1440](repos.dark.1440.png) · [dark 390](repos.dark.390.png) |
+| Repository overview (atlas) | `/r/atlas` | [light 1440](repo.light.1440.png) · [light 390](repo.light.390.png) · [dark 1440](repo.dark.1440.png) · [dark 390](repo.dark.390.png) |
+| Repository overview, scoped writer, many pushes (ledger) | `/r/ledger` | [light 1440](repo-scoped.light.1440.png) · [light 390](repo-scoped.light.390.png) · [dark 1440](repo-scoped.dark.1440.png) · [dark 390](repo-scoped.dark.390.png) |
+| Repository overview, empty, long name | `/r/quarterly-close-reconciliation-and-audit-trail` | [light 1440](repo-empty.light.1440.png) · [light 390](repo-empty.light.390.png) · [dark 1440](repo-empty.dark.1440.png) · [dark 390](repo-empty.dark.390.png) |
+| Component library (/-/ui) | `/-/ui` | [light 1440](ui.light.1440.png) · [light 390](ui.light.390.png) · [dark 1440](ui.dark.1440.png) · [dark 390](ui.dark.390.png) |
+| Repository settings (read-only): access and protection | `/r/atlas/settings` | [light 1440](repo-settings.light.1440.png) · [light 390](repo-settings.light.390.png) · [dark 1440](repo-settings.dark.1440.png) · [dark 390](repo-settings.dark.390.png) |
+| Ref log | `/r/atlas/log` | [light 1440](log.light.1440.png) · [light 390](log.light.390.png) · [dark 1440](log.dark.1440.png) · [dark 390](log.dark.390.png) |
+| Ref log, many updates | `/r/ledger/log` | [light 1440](log-many.light.1440.png) · [light 390](log-many.light.390.png) · [dark 1440](log-many.dark.1440.png) · [dark 390](log-many.dark.390.png) |
+| Commits on main | `/r/atlas/commits` | [light 1440](commits.light.1440.png) · [light 390](commits.light.390.png) · [dark 1440](commits.dark.1440.png) · [dark 390](commits.dark.390.png) |
+| Commits, 60+ on an agent branch | `/r/ledger/commits?ref=refs%2Fheads%2Fagents%2Fbuilder-7%2Finit` | [light 1440](commits-many.light.1440.png) · [light 390](commits-many.light.390.png) · [dark 1440](commits-many.dark.1440.png) · [dark 390](commits-many.dark.390.png) |
+| A commit with a body, a binary file and a long path | `/r/atlas/commit/7e17f0cc70d49775aba79a7c62a41287967dbe18` | [light 1440](commit.light.1440.png) · [light 390](commit.light.390.png) · [dark 1440](commit.dark.1440.png) · [dark 390](commit.dark.390.png) |
+| The commit a merged review landed | `/r/atlas/commit/c11e1d18f3664559b0249587d50e4eb717bbfa5a` | [light 1440](commit-merge.light.1440.png) · [light 390](commit-merge.light.390.png) · [dark 1440](commit-merge.dark.1440.png) · [dark 390](commit-merge.dark.390.png) |
+| Files at the root | `/r/atlas/tree?ref=main` | [light 1440](tree.light.1440.png) · [light 390](tree.light.390.png) · [dark 1440](tree.dark.1440.png) · [dark 390](tree.dark.390.png) |
+| Files, deep directory | `/r/atlas/tree?ref=agents%2Fmigration%2Fbilling-regions&path=src%2Fintegrations%2Flegacy-billing%2Fregion-lookup` | [light 1440](tree-deep.light.1440.png) · [light 390](tree-deep.light.390.png) · [dark 1440](tree-deep.dark.1440.png) · [dark 390](tree-deep.dark.390.png) |
+| A file | `/r/atlas/blob?ref=main&path=src%2Findex.ts` | [light 1440](blob.light.1440.png) · [light 390](blob.light.390.png) · [dark 1440](blob.dark.1440.png) · [dark 390](blob.dark.390.png) |
+| A binary file | `/r/atlas/blob?ref=agents%2Fmigration%2Fbilling-regions&path=assets%2Fmarker.png` | [light 1440](blob-binary.light.1440.png) · [light 390](blob-binary.light.390.png) · [dark 1440](blob-binary.dark.1440.png) · [dark 390](blob-binary.dark.390.png) |
+| Reviews across repositories (needs action) | `/reviews` | [light 1440](reviews.light.1440.png) · [light 390](reviews.light.390.png) · [dark 1440](reviews.dark.1440.png) · [dark 390](reviews.dark.390.png) |
+| Reviews across repositories (all states) | `/reviews?state=all` | [light 1440](reviews-all.light.1440.png) · [light 390](reviews-all.light.390.png) · [dark 1440](reviews-all.dark.1440.png) · [dark 390](reviews-all.dark.390.png) |
+| Reviews, empty filter | `/r/ledger/reviews?state=merged` | [light 1440](reviews-empty.light.1440.png) · [light 390](reviews-empty.light.390.png) · [dark 1440](reviews-empty.dark.1440.png) · [dark 390](reviews-empty.dark.390.png) |
+| A repository's reviews | `/r/atlas/reviews?state=all` | [light 1440](repo-reviews.light.1440.png) · [light 390](repo-reviews.light.390.png) · [dark 1440](repo-reviews.dark.1440.png) · [dark 390](repo-reviews.dark.390.png) |
+| Review open, with line and general comments | `/r/atlas/reviews/1` | [light 1440](review-open.light.1440.png) · [light 390](review-open.light.390.png) · [dark 1440](review-open.dark.1440.png) · [dark 390](review-open.dark.390.png) |
+| Review approved by me, ready to merge, long title | `/r/atlas/reviews/5` | [light 1440](review-approved.light.1440.png) · [light 390](review-approved.light.390.png) · [dark 1440](review-approved.dark.1440.png) · [dark 390](review-approved.dark.390.png) |
+| Review rejected | `/r/atlas/reviews/4` | [light 1440](review-rejected.light.1440.png) · [light 390](review-rejected.light.390.png) · [dark 1440](review-rejected.dark.1440.png) · [dark 390](review-rejected.dark.390.png) |
+| Review with conflicts | `/r/atlas/reviews/3` | [light 1440](review-conflict.light.1440.png) · [light 390](review-conflict.light.390.png) · [dark 1440](review-conflict.dark.1440.png) · [dark 390](review-conflict.dark.390.png) |
+| Review merged | `/r/atlas/reviews/2` | [light 1440](review-merged.light.1440.png) · [light 390](review-merged.light.390.png) · [dark 1440](review-merged.dark.1440.png) · [dark 390](review-merged.dark.390.png) |
+| Review, after an action succeeded | `/r/atlas/reviews/1?done=Comment%20posted.%20The%20author%20sees%20it%20in%20their%20event%20feed.` | [light 1440](review-done.light.1440.png) · [light 390](review-done.light.390.png) · [dark 1440](review-done.dark.1440.png) · [dark 390](review-done.dark.390.png) |
+| Agents and people | `/agents` | [light 1440](agents.light.1440.png) · [light 390](agents.light.390.png) · [dark 1440](agents.dark.1440.png) · [dark 390](agents.dark.390.png) |
+| An agent with a lot of activity | `/agents/builder-7` | [light 1440](agent-busy.light.1440.png) · [light 390](agent-busy.light.390.png) · [dark 1440](agent-busy.dark.1440.png) · [dark 390](agent-busy.dark.390.png) |
+| An agent with a long name | `/agents/migration-planner-for-legacy-billing-v2` | [light 1440](agent-long.light.1440.png) · [light 390](agent-long.light.390.png) · [dark 1440](agent-long.dark.1440.png) · [dark 390](agent-long.dark.390.png) |
+| A revoked agent | `/agents/intern-bot` | [light 1440](agent-revoked.light.1440.png) · [light 390](agent-revoked.light.390.png) · [dark 1440](agent-revoked.dark.1440.png) · [dark 390](agent-revoked.dark.390.png) |
+| An agent with no activity | `/agents/auditor` | [light 1440](agent-quiet.light.1440.png) · [light 390](agent-quiet.light.390.png) · [dark 1440](agent-quiet.dark.1440.png) · [dark 390](agent-quiet.dark.390.png) |
+| Revoke confirmation | `/agents/docs-writer?confirm=revoke#credentials` | [light 1440](agent-confirm-revoke.light.1440.png) · [light 390](agent-confirm-revoke.light.390.png) · [dark 1440](agent-confirm-revoke.dark.1440.png) · [dark 390](agent-confirm-revoke.dark.390.png) |
+| My own page (human admin) | `/agents/rhea` | [light 1440](me.light.1440.png) · [light 390](me.light.390.png) · [dark 1440](me.dark.1440.png) · [dark 390](me.dark.390.png) |
+| Activity (live feed) | `/activity` | [light 1440](activity.light.1440.png) · [light 390](activity.light.390.png) · [dark 1440](activity.dark.1440.png) · [dark 390](activity.dark.390.png) |
+| Not found | `/r/no-such-repo` | [light 1440](not-found.light.1440.png) · [light 390](not-found.light.390.png) · [dark 1440](not-found.dark.1440.png) · [dark 390](not-found.dark.390.png) |
