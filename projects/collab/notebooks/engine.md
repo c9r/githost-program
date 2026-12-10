@@ -60,9 +60,11 @@ full clone 13.8 s; import of the 283 MB bundle in 5 parts, 205 s.
 **How it got there.**
 - On 3240143 the battery was 45/48. All 3 failures were ENOSPC while generating the large repo:
   the machine disk had 553 MiB free. collab-lead allowed landing; the commit body says so.
-- main moved twice during landing (web-only changes). I rebased and re-ran test:api and test:web
-  each time. One test:api run failed only because its server couldn't start (probably a port
-  clash), and it passed on a fresh port.
+- main moved twice during landing (web-only changes). After the first move (b69c791) I rebased
+  and re-ran test:api and test:web. One test:api run failed only because its server couldn't
+  start (probably a port clash), and it passed on a fresh port. After the second move (65f5735,
+  search landmark labels) I rebased and pushed without re-running them; the full battery above
+  ran on the result.
 - A battery on 4f3bf18 that overlapped the deletion window failed with "spawn git ENOENT" and bad
   objects; I stopped it and ran again.
 
