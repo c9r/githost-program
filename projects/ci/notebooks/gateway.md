@@ -97,3 +97,45 @@ sealed-box API; triggering from platform's `ci` queue (ci-lead); `/repos/:o/:r/a
 - **Landing note:** `ci/gateway` carries a one-line serve.mjs change (`--var RUNNER_URL:…`);
   `ci/runner` adds its own. Merged together git keeps both lines (duplicate `--var`, same value
   when RUNNER_URL is set, but mine is empty otherwise and comes last): drop mine when landing both.
+
+## 2026-12-09, ci-gateway: triggering (githost `ci/trigger` @ 2c8d47e, on top of ci/gateway)
+
+- **Built against platform's interface, not yet on main:** `platform/events` (27ac23e) routes
+  `push` and `pull_request` envelopes (MODEL.md §5, unchanged) to `githost-ci`; its stub
+  `ci/consumer.ts` exports `ciConsumer(batch, env)`. Ours keeps that file and signature (a
+  re-export of `ci/trigger.ts`), so landing platform/events = keep ours for that one file.
+- **What runs:** push to `refs/heads/*` or `refs/tags/*`, not deletions (after = zero) and not
+  `refs/reviews/*`/`refs/for/*`; pull_request `opened|synchronize|reopened` (GitHub's default
+  types; `pr.action` per the contract amendment), at the head sha, ref `refs/pull/<n>/head`
+  (GitHub uses the merge ref; we have no merge commit to run). The runner applies `on:` filters.
+  Every push dispatches (production: a container start even for repos without workflows) —
+  known cost; a cheap "has workflows" bit would need a tree read, deferred.
+- **Idempotency:** `ci_dispatches.event_id` (unique): a redelivered event gets its first
+  dispatch back, same dispatchId; `register` with a dispatchId+workflow already registered
+  returns the same run/job ids (also covers runner retries). Duplicates only if the runner ran a
+  dispatch whose ack was lost; then its second registration lands on the same run.
+- **Bounded:** one Repo DO call per repository in the batch (`triggerDispatches`, all its items
+  in one transaction) + one runner call per dispatch; at most 6 dispatches per invocation
+  (≤ 12 subrequests, asserted with the budget counter in enforce mode); the rest `retry()`.
+  Messages are acked individually as each dispatch is accepted. Runner down → retry after 30 s.
+  Asked plat-events for githost-ci max_batch_size 6 (retries count toward max_retries 5).
+- **Tests:** apps/gateway/test/ci-trigger.test.ts sends envelopes straight to the consumer
+  (fake MessageBatch, stub runner send). End to end (push → queue → runner → run) waits for
+  platform/events on main.
+
+## 2026-12-09, ci-gateway: push → run end to end (ci/trigger @ c107482)
+
+- Verified on a local merge of ci/trigger + proposal/plat-events/2 (708cd6e) + ci/runner: test:api
+  all passed, including "a push runs its workflow, and the check run lands on the pushed sha"
+  (push.yml `on: push: branches: [main]`, run event push, conclusion success, check run `check` on
+  the sha; e2e.yml without a push trigger doesn't run).
+- Bug found by it: platform's envelopes name acceptance repos flat (`full_name` = `<name>`, from the
+  Repo DO's identity) until owner/name lands; the dispatch then said `repo: "<name>"`. The consumer
+  now normalizes to `owner/name` (names.ts). Unit test added.
+- collab-model's PR payload (their 6a606ee): `pull_request.{number, head.{ref, sha}, base.{ref, sha}}`;
+  `base.sha` null when the base branch doesn't exist yet (→ zero id in pr.baseSha), `head.ref` may be
+  `refs/reviews/<n>` for refs/for PRs. Handled.
+- Tests now pick API dispatches by kind (`findLast(event === "workflow_dispatch")`), because pushes
+  dispatch asynchronously once the trigger is live.
+- Parked until platform/events and ci/runner are on main. Then: rebase, fold docs/CI.md into
+  ci-runner's, test:api + battery, report.

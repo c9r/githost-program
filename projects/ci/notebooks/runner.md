@@ -98,3 +98,14 @@ Docker here).
 ### Open
 - End to end with ci-gateway's real side once both land (they add a check).
 - `paths` for PRs diff base..head directly, not merge-base (documented).
+
+## 2026-12-10, ci-runner: ready for review
+
+githost `ci/runner` ef6dffa, rebased on main d0f4db0 (ci/gateway landed). serve.mjs now
+passes one `RUNNER_URL`: the runner serve started, or the one from the environment
+(ci-gateway's fake-runner tests). Measured on ef6dffa: `cargo test --workspace` green (runner
+31 unit + 5 e2e); test:api all passed, including ci-gateway's "ci: end to end with the real
+runner" (workflow_dispatch → real runner → jobs, masked secret, check runs; 2.9 s); test:web
+all passed; battery 55/55. An earlier 49/55 was the full disk (2 GiB free) plus an
+overlapping orphaned run after the platform restart, not the runner.
+Temp-dir rule from the lead: work in `mktemp -d "$TMPDIR/ci-runner-XXXX"`; never glob-delete in $TMPDIR.
