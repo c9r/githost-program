@@ -16,7 +16,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 4 | web-shell's 7 web-only commits | quick | |
 | 5 | plat-events2 org-facts (fixes the notify race behind the flaky test) | quick | |
 | 6 | ci-runner fork-notify | quick | |
-| 7 | plat-accounts routes (only the three acceptance endpoints go to the admin API) | lock | |
+| 7 | plat-accounts routes (only the three acceptance endpoints go to the admin API) | lock | landed 17aab3a |
 | 8 | web-shell URL move (after #7) | quick | |
 | 9 | collab-model repoHtmlUrl, if it's not already on main | quick | |
 | 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | |
