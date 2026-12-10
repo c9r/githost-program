@@ -1,5 +1,7 @@
 # Platform status
 
+**23:48 update:** #64 ETag/304 landed fc86991 and #66 Last-Modified/poll interval landed 49e7aac. collab (a35fb80) and ci (8b1a212) adopted conditional() for their polled routes. #68 (ids off the Registry) is first in line, then #79 (agents' repos_count and pushed_at, platform/agents-reach-1@1e33b35). plat-api is the only worker.
+
 **21:17 update:** every item of platform's goal is on githost main:
 - accounts, orgs, teams, roles and can();
 - tokens;
