@@ -552,3 +552,117 @@ Current: platform/api-30@9ca4751 (teams/:slug/repos + description/default_branch
 - Budget: 42.3 of 50 spent; 7.7 left.
 
 Current: platform/api-32@f65a262 (LANDING #38, green on 2476be7); gate: none running; next: when #38 is first on the exclusive line, rebase to a new branch, `node scripts/gate.mjs` (all suites, since the change touches git HEAD), then land with land.sh 38, remove 38 from the line, and announce to platform-lead, web-shell and the next entry's owner
+
+## 2026-12-10 — Platform subrequest audit (plat-api; githost platform/audit-2@0240777)
+
+tests/api/budget.mjs wraps the run's `fetch` and records `x-githost-subrequests` on every request to a platform route.
+- **Platform routes:**
+  - /api/v3 under user, users, orgs and notifications;
+  - /repos/:o/:r and its collaborators, teams, events, notifications and hooks;
+  - /api session, me, principals, users, agents, orgs, events, repos, and repos/:r with grants, teams, protected, log and events;
+  - /acceptance agents and repos;
+  - git `info/refs` and `git-receive-pack` outside /api and /internal.
+- **The header is required:** a missing one fails the run.
+- **Ceilings:** `budgetChecks` drives the worst cases, and `auditCheck` holds each route to its ceiling in `CEILINGS`, where each ceiling equals the measured maximum. A platform route with no ceiling fails ("audit the route").
+- **plat-accounts' routes:** the agents routes, PATCH /user, token rotation and agent tokens are listed ahead of #29 with plat-accounts' measured counts (accounts-budget.test.ts).
+
+Worst cases driven:
+- an org with 101 members and 50 teams, with people[0] on all 50 teams;
+- a repository `big` with 100 collaborators and 50 team grants;
+- one user with 105 repositories, read at per_page=100 by page and through the Link `next` (after);
+- a fine-grained token scoped to 100 repositories, used over the API and git;
+- 100 agents, and /api/agents at limit=500;
+- an acceptance repository with 50 writers and 50 readers;
+- git info/refs as the scoped token, as the 50-team member on `big`, as an outsider, and as a reader and a writer among 100 grants;
+- a **50-ref receive-pack equal to a 1-ref one** (6 = 6): authorize runs once per push.
+
+**Result: nothing grows with input.** The highest counts are 7 (POST /api/orgs with owners; PATCH /repos/:o/:r with description and visibility) and 6 (repo reads with the owner's id, collaborators check/permission, PUT memberships, DELETE /api/repos, receive-pack). Where a route's count differs between runs, it is the kind of owner, the outcome or a body field, never size:
+- repo events: 3 for `acceptance`, 5 for an org's repository (owner id lookup);
+- POST /user/repos: 4 with a description (the editRepo call);
+- a 404 costs less than a 200.
+
+Measured on 2476be7 + api-32 (gate-logs/budget-measure-3.log). Columns: route, worst input seen, count, ceiling. R = the run's stamp.
+
+| Route | Worst input seen | Count | Ceiling |
+|---|---|---|---|
+| `DELETE /api/orgs/{org}/members/{u}` | `/api/orgs/qorg-R/members/ray-R → 204` | 4 | 4 |
+| `DELETE /api/repos/{r}` | `/api/repos/qorg-R%2Ftmp → 204` | 6 | 6 |
+| `DELETE /api/v3/orgs/{org}/members/{u}` | `/api/v3/orgs/v3-org-R/members/v3-olga-R → 204` | 5 | 5 |
+| `DELETE /api/v3/orgs/{org}/teams/{t}` | `/api/v3/orgs/v3-org-R/teams/platform-team → 204` | 4 | 4 |
+| `DELETE /api/v3/orgs/{org}/teams/{t}/memberships/{u}` | `/api/v3/orgs/v3-org-R/teams/platform-team/memberships/v3-olga-R → 204` | 4 | 4 |
+| `DELETE /api/v3/repos/{o}/{r}` | `/api/v3/repos/v3-mo-R/made → 204` | 5 | 5 |
+| `DELETE /api/v3/repos/{o}/{r}/collaborators/{u}` | `/api/v3/repos/v3-uma-R/own/collaborators/v3-mo-R → 204` | 4 | 4 |
+| `DELETE /api/v3/user` | `/api/v3/user → 405` | 0 | 0 |
+| `DELETE /api/v3/user/tokens/{id}` | `/api/v3/user/tokens/ba549109-a590-42a8-ad63-be71fd43b16f → 204` | 2 | 2 |
+| `GET /acceptance/repos/{n}/log` | `/acceptance/repos/R/log → 200` | 1 | 1 |
+| `GET /api/agents` | `/api/agents → 200` | 2 | 2 |
+| `GET /api/agents/{n}` | `/api/agents/alice-R → 200` | 2 | 2 |
+| `GET /api/agents/{n}/activity` | `/api/agents/rita-R/activity → 200` | 2 | 2 |
+| `GET /api/events` | `/api/events?types=review.commented → 200` | 2 | 2 |
+| `GET /api/me` | `/api/me → 200` | 1 | 1 |
+| `GET /api/me/orgs` | `/api/me/orgs → 200` | 2 | 2 |
+| `GET /api/orgs/{org}/teams/{t}/repos` | `/api/orgs/qorg-R/teams/ops/repos → 200` | 3 | 3 |
+| `GET /api/repos` | `/api/repos → 200` | 2 | 2 |
+| `GET /api/repos/{r}` | `/api/repos/R → 200` | 5 | 5 |
+| `GET /api/repos/{r}/events` | `/api/repos/R/events?limit=1000 → 200` | 4 | 4 |
+| `GET /api/repos/{r}/log` | `/api/repos/org-R%2Fsvc/log → 200` | 4 | 4 |
+| `GET /api/v3/notifications` | `/api/v3/notifications → 200` | 2 | 2 |
+| `GET /api/v3/notifications/count` | `/api/v3/notifications/count → 200` | 2 | 2 |
+| `GET /api/v3/orgs/{org}` | `/api/v3/orgs/v3-org-R → 200` | 3 | 3 |
+| `GET /api/v3/orgs/{org}/members` | `/api/v3/orgs/v3-org-R/members → 200` | 5 | 5 |
+| `GET /api/v3/orgs/{org}/members/{u}` | `/api/v3/orgs/v3-org-R/members/v3-olga-R → 204` | 4 | 4 |
+| `GET /api/v3/orgs/{org}/memberships/{u}` | `/api/v3/orgs/v3-org-R/memberships/v3-uma-R → 200` | 5 | 5 |
+| `GET /api/v3/orgs/{org}/repos` | `/api/v3/orgs/v3-org-R/repos → 200` | 4 | 4 |
+| `GET /api/v3/orgs/{org}/teams` | `/api/v3/orgs/v3-org-R/teams → 200` | 4 | 4 |
+| `GET /api/v3/orgs/{org}/teams/{t}` | `/api/v3/orgs/v3-org-R/teams/platform-team → 200` | 4 | 4 |
+| `GET /api/v3/orgs/{org}/teams/{t}/members` | `/api/v3/orgs/v3-org-R/teams/platform-team/members → 200` | 5 | 5 |
+| `GET /api/v3/orgs/{org}/teams/{t}/memberships/{u}` | `/api/v3/orgs/v3-org-R/teams/platform-team/memberships/v3-olga-R → 200` | 5 | 5 |
+| `GET /api/v3/orgs/{org}/teams/{t}/repos` | `/api/v3/orgs/v3-org-R/teams/ops/repos?per_page=1 → 200` | 5 | 5 |
+| `GET /api/v3/repos/{o}/{r}` | `/api/v3/repos/acceptance/v3R → 200` | 6 | 6 |
+| `GET /api/v3/repos/{o}/{r}/collaborators` | `/api/v3/repos/v3-uma-R/own/collaborators → 200` | 5 | 5 |
+| `GET /api/v3/repos/{o}/{r}/collaborators/{u}` | `/api/v3/repos/v3-uma-R/own/collaborators/v3-mo-R → 204` | 6 | 6 |
+| `GET /api/v3/repos/{o}/{r}/collaborators/{u}/permission` | `/api/v3/repos/v3-uma-R/own/collaborators/v3-mo-R/permission → 200` | 6 | 6 |
+| `GET /api/v3/repos/{o}/{r}/events` | `/api/v3/repos/bw-org-R/big/events?per_page=100 → 200` | 5 | 5 |
+| `GET /api/v3/repos/{o}/{r}/hooks` | `/api/v3/repos/bw-org-R/big/hooks?per_page=100 → 200` | 4 | 4 |
+| `GET /api/v3/repos/{o}/{r}/hooks/{n}/deliveries` | `/api/v3/repos/acceptance/R/hooks/1/deliveries → 200` | 5 | 5 |
+| `GET /api/v3/repos/{o}/{r}/notifications` | `/api/v3/repos/bw-org-R/big/notifications?per_page=50&all=true → 200` | 4 | 4 |
+| `GET /api/v3/repos/{o}/{r}/teams` | `/api/v3/repos/v3-org-R/a1/teams → 200` | 6 | 6 |
+| `GET /api/v3/user` | `/api/v3/user → 200` | 1 | 1 |
+| `GET /api/v3/user/orgs` | `/api/v3/user/orgs → 200` | 3 | 3 |
+| `GET /api/v3/user/repos` | `/api/v3/user/repos?per_page=100 → 200` | 3 | 3 |
+| `GET /api/v3/user/tokens` | `/api/v3/user/tokens → 200` | 2 | 2 |
+| `GET /api/v3/users/{u}` | `/api/v3/users/v3-uma-R → 200` | 1 | 1 |
+| `GET /api/v3/users/{u}/repos` | `/api/v3/users/v3-org-R/repos → 200` | 4 | 4 |
+| `GET /api/v3/users/{u}/tokens` | `/api/v3/users/tess-R/tokens → 404` | 2 | 2 |
+| `GET {git}/info/refs` | `/bw-own-R/r099.git/info/refs?service=git-upload-pack → 200` | 4 | 4 |
+| `PATCH /api/orgs/{org}` | `/api/orgs/org-R → 200` | 3 | 3 |
+| `PATCH /api/repos/{r}` | `/api/repos/pat-R%2Fopen → 200` | 4 | 4 |
+| `PATCH /api/v3/notifications/threads/{id}` | `/api/v3/notifications/threads/8 → 205` | 2 | 2 |
+| `PATCH /api/v3/orgs/{org}` | `/api/v3/orgs/v3-org-R → 200` | 4 | 4 |
+| `PATCH /api/v3/repos/{o}/{r}` | `/api/v3/repos/v3-uma-R/own → 200` | 7 | 7 |
+| `POST /acceptance/agents` | `/acceptance/agents → 201` | 3 | 3 |
+| `POST /acceptance/repos` | `/acceptance/repos → 201` | 2 | 2 |
+| `POST /api/orgs` | `/api/orgs → 201` | 7 | 7 |
+| `POST /api/orgs/{org}/teams` | `/api/orgs/org-R/teams → 201` | 3 | 3 |
+| `POST /api/principals` | `/api/principals → 201` | 3 | 3 |
+| `POST /api/repos` | `/api/repos → 201` | 4 | 4 |
+| `POST /api/session` | `/api/session → 201` | 1 | 1 |
+| `POST /api/users` | `/api/users → 201` | 3 | 3 |
+| `POST /api/v3/orgs/{org}/repos` | `/api/v3/orgs/v3-org-R/repos → 201` | 5 | 5 |
+| `POST /api/v3/orgs/{org}/teams` | `/api/v3/orgs/v3-org-R/teams → 201` | 5 | 5 |
+| `POST /api/v3/repos/{o}/{r}/hooks` | `/api/v3/repos/acceptance/R/hooks → 201` | 5 | 5 |
+| `POST /api/v3/repos/{o}/{r}/hooks/{n}/deliveries/{n}/attempts` | `/api/v3/repos/acceptance/R/hooks/1/deliveries/3/attempts → 202` | 5 | 5 |
+| `POST /api/v3/user/repos` | `/api/v3/user/repos → 201` | 4 | 4 |
+| `POST /api/v3/user/tokens` | `/api/v3/user/tokens → 201` | 2 | 2 |
+| `POST {git}/git-receive-pack` | `/bw-acc-R.git/git-receive-pack → 200` | 6 | 6 |
+| `PUT /api/orgs/{org}/members/{u}` | `/api/orgs/org-R/members/mo-R → 200` | 5 | 5 |
+| `PUT /api/orgs/{org}/teams/{t}/members/{u}` | `/api/orgs/org-R/teams/core/members/mo-R → 200` | 3 | 3 |
+| `PUT /api/repos/{r}/protected` | `/api/repos/R-c/protected → 200` | 2 | 2 |
+| `PUT /api/v3/orgs/{org}/memberships/{u}` | `/api/v3/orgs/v3-org-R/memberships/v3-olga-R → 200` | 6 | 6 |
+| `PUT /api/v3/orgs/{org}/teams/{t}/memberships/{u}` | `/api/v3/orgs/v3-org-R/teams/platform-team/memberships/v3-olga-R → 200` | 4 | 4 |
+| `PUT /api/v3/orgs/{org}/teams/{t}/repos/{o}/{r}` | `/api/v3/orgs/v3-org-R/teams/platform-team/repos/v3-org-R/a2 → 204` | 5 | 5 |
+| `PUT /api/v3/repos/{o}/{r}/collaborators/{u}` | `/api/v3/repos/v3-uma-R/own/collaborators/v3-mo-R → 201` | 5 | 5 |
+
+The queue consumers (router, index, notify, notify-deliver, hooks delivery, redeliver) are plat-events2's, measured in test/queue-budget.test.ts (platform/queue-audit fbaccab; table in events.md, e448935). Two per-item shapes were found and fixed there.
+
+Current: platform/audit-2@0240777 (api-32 + audit, on b6b57ec); gate: gate:quick running; next: LANDING row for the audit, then land #38 and the audit together when #38 is first on the line
