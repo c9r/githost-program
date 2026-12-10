@@ -347,3 +347,19 @@ Current: main@d8bcaab has milestone 3; ci/protection-e2e@1740b9c (on /3, test:ap
 - ci/rid-keys@b2fd842 is on 8508af9, with an unlocked full-gate dry run going. The real full gate runs under the lock after protection-e2e lands, right after collab-engine's /3 (ci-lead approved). plat-accounts' delete sweeps `ci/r<id>/` and `ci/live/r<id>/` (platform/accounts14@20a04f2).
 
 Current: main@8508af9; ci/protection-e2e@1740b9c (waiting for /3); ci/rid-keys@b2fd842 (dry-run full gate running); ci/seed-fix@91fa88e (inside protection-e2e); ci/joblog-polish@c6450a4; gate: rid-keys dry run; next: /3 lands → rebase protection-e2e, quick gate + cargo, push only when there's no hold and the lock is free; then rid-keys under the lock.
+
+## 2026-12-10, ci-gateway: rid-keys dry run, run-cleanup, disk
+
+- **rid-keys dry run** (full, unlocked, on 8508af9). Results: web tsc ok, web unit 11/0, cargo 79/0, test:web 59, battery 55/0. test:api had 6 failures, all from one bug: the internal whole-log PUT returned logStored's reply as is, which now carries the storage `key`. The reply is now built as `{cancel, store}` (4660ef0); after the fix test:api is 83/0. Lesson: a DO op's reply that grows a field must not be passed straight through an HTTP route (`out(await stub.ci(...))`). Name the fields.
+- **Disk (lead, urgent).** Deleted my edit-only clones tmp/trig and tmp/rev (≈2 GB; every branch they held is pushed) and leaked run dirs, by exact path. What remains is cargo-target (2.5 GB, behind the one gated clone's link).
+- **Runner leaks.** The node runners didn't clean up on failure or signal. Lead split the fixes:
+  - mine: tests/api/run.mjs → `ci/run-cleanup`. An exit handler stops the server's process group and removes the scratch dir; TERM/INT/HUP exit through it (143/130/129); the scratch path is printed at start (for SIGKILL, e.g. TaskStop); the serve log's tail goes into the "serve exited" error.
+  - push-perf: serve.mjs and the battery.
+  - plat-events2 / push-perf: tests/web and ui-shots.
+  - Verified with a TERM mid-run: exit 143, scratch gone, server down.
+  - I found serve.mjs's own state leaked on group TERM: an EPIPE during shutdown skipped removeState. push-perf fixed it in 12bc932.
+  - After a TaskStop (SIGKILL), delete the run's dirs by path.
+- A test:web flake ("waiting on the author" review listing) failed once on 12bc932 and passed on the rerun. It's not ours.
+- ci-runner took fork-PR secrets and the ci_activity notify (ci/fork-notify). It lands after run-cleanup.
+
+Current: main@12bc932; ci/run-cleanup@53449f5 (quick gate green on 12bc932: cargo 79, api 83, web 60, battery skip-large 45/0; waits for plat-accounts' lock); ci/protection-e2e@1740b9c (waits for /3); ci/rid-keys@4660ef0 (dry run green after the fix; real full gate under the lock after protection-e2e); ci/joblog-polish@c6450a4 (to rebase); gate: none running; next: lock free → push run-cleanup, SHA to ci-lead and ci-runner; then protection-e2e when /3 lands; then rid-keys under the lock.
