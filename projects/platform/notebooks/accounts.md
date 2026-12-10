@@ -62,3 +62,25 @@ second clone while increment 1's gate ran. Decisions:
 
 **Measured (increment 1, rebased on 6f17b7a):** battery 55/55; large push 21.1 s (13.4 MB/s),
 clone 6.7 s; 220 pushes 730 ms each. test:api, test:web, pnpm test green.
+
+## plat-accounts, 2026-12-10 04:55 UTC: gate runs and where the candidate stands
+
+| run | base | unit | api | web | battery | note |
+|---|---|---|---|---|---|---|
+| 1 | 7c17170 | ✓ 22 | ✓ | ✓ | 55/55 | large push 21.1 s (13.4 MB/s), clone 6.7 s, 220 pushes 730 ms each, import 205 s |
+| 2 | 6f17b7a | ✓ | ✓ | ✓ | killed at "many pushes" by the platform restart, no failures before |
+| 3 | b7e791d (search) | ✓ | ✓ | ✓ | 45/48 | 3 = "large" generation ENOSPC (disk full), 220 pushes 1151 ms each |
+| 4 | b69c791 (web shell) | ✓ | ✓ | ✓ | 45/48 | ENOENT in large generation: owner's cleanup window 04:39–04:44 |
+| 5 | 4f3bf18 (merge methods) | running | | | | rebase conflict in api.ts imports only; collab's merge() keeps need(c, "pulls:merge", target) |
+
+Nothing landed yet: under lead's rule, authorize() (auth on git) waits for a fully green battery.
+220-push timings vary with machine load (730 → 1751 ms each across runs) and aren't a regression signal.
+
+**Increment 2** (branch `platform/accounts2` in my clone, 8f62298 before rebasing on run 5's
+base): vitest 27/27; test:api all green after fixing my own assertion (an agent sees its own
+initial token); test:web green. Also adapts search's seam to `authenticate`/`authorizeAll`
+(search's `repo:` checks: 1 + repos + owners DO calls) and passes the storage key to the
+engine for indexing. Next: land increment 1, rebase 2 on it, full gate, land.
+
+**Disk:** cleaned only temp dirs whose logs name my workspace; one clone now (githost2 folded
+into githost as branch platform/accounts2).
