@@ -1,6 +1,6 @@
 # web: status
 
-Shell not landed yet: web-shell (opus, $60, ~$5 spent) is building tokens, global header and repo header, with nothing recorded so far (chased 2026-12-09); web-review has critiqued every UI landing to 58ec9b2 and is now on f3627d6 (search page plus header search form). githost main 988b2db.
+The shell's first step is on githost main (2680c31), and the web unit tests are repaired (ccad1be). The components landing (components, /-/ui, docs/UI.md; approved by web-lead on githost branch web/components) passed the full gate and lands now that platform's authorize()+can() is in (729655f). Then web-review lands the Needs-you fix and shoots main for lead. Next for web-shell: profile, org and settings layouts; permission gating via lib/can.ts.
 
 - **Latest critiques:** ui-review/79de74ab14e9/CRITIQUE.md, ui-review/61b43f383529/CRITIQUE.md.
 - **Open, ours:** /repos is 554 px wide at 390; REF/message truncation hides what differs; repo tabs clip at 390 (all wait on web-shell). "Needs you" lists reviews waiting on the author as awaiting a verdict (web-review is fixing it), and the merge-banner `?done=` shot.
