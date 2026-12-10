@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43
+exclusive: 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -58,7 +58,7 @@ exclusive: 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43
 | 32 | collab-engine pulls-checks (proposal/collab-engine/9@b6b57ec): v3 pull list items carry head `checks` and `waiting_on` | quick | landed b6b57ec (tsc, cargo, api, web, battery on c401e08 after a clean rebase) |
 | 33 | collab-model/15 commit-authors: v3 pull commits and code commits/compare fill author/committer from noreply addresses (<id>+<login>@users.noreply.<host>, <login>@users.noreply.<host>, <login>@githost); one Registry call (plat-accounts agreed) | quick | green on c401e08 (fc6bc98: gate.mjs all suites) |
 | 34 | collab-web why (proposal/collab-web/why@766636bf): pulls list says why a PR waits ("required check gate failing", linked) (after #32) | quick | |
-| 35 | collab-engine auto-merge (proposal/collab-engine/8@dafff82): PUT/DELETE /pulls/:n/auto-merge (REST, v3 `auto_merge`), merged by the Repo DO via the collab queue as the enabler when gate.ts clears; off on close / push without write (after #21; test:api green on 2cda04a) | quick | |
+| 35 | collab-engine auto-merge (proposal/collab-engine/8@e3ad17e): PUT/DELETE /pulls/:n/auto-merge (REST, v3 `auto_merge`), merged by the Repo DO via the collab queue as the enabler when gate.ts clears; off on close / push without write (after #21; test:api green on 2cda04a) | quick | gate:quick green on 7aacabc (all 8 suites; authorizeAs OK by platform-lead) |
 | 36 | code gate-speed (code/gate-speed@0c77149): `pnpm gate:quick` runs the quick gate's suites in parallel on one build (scripts/gate.mjs); serve.mjs GITHOST_PREBUILT switch (plain serve unchanged); docs. Reruns gate:quick (all suites incl. battery skip-large) after rebase | quick | landed 2476be7 (gate:quick on 29509fe: tsc, unit, cargo, api, web, battery skip-large; 334 s) |
 | 37 | search tests only, tests/api/run.mjs (githost d79671e + b0d1220): team-grant e2e (a repo reachable only through a team grant is found by team members, not by other org members or outsiders) + search subrequest audit (every search route at its worst case, header-read, per-route ceiling; table in project/search notebooks/gateway.md) | quick | green on 2476be7 (gate:quick all suites, 589 s); audit api green on b0d1220 (284 s); waits for exclusive 40, 33, 26 |
 | 38 | plat-api api-32 + platform subrequest audit (platform/audit-2@0240777, on b6b57ec): GET /orgs/:org/teams/:slug/repos; repository description (POST /user/repos, /orgs/:org/repos, PATCH, GET) and default_branch (PATCH; must exist; git HEAD follows); PATCH {name} 422; tests/api/budget.mjs: 87 platform routes held to fixed ceilings at worst cases (100 members/collaborators/agents, 50 teams, 100-repo token, 50-ref push = 1-ref push), header required | quick | green on b6b57ec (gate:quick all suites: build, cargo, tsc, unit, api 201 s, web 82 s, battery skip-large 152 s, serve; 224 s) |
