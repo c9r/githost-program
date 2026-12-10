@@ -166,3 +166,7 @@ Current: githost main@27f3e6d; next: #53, #51, #54, then 56, 60, 61, 63.
 ## collab-lead check 20:25Z
 Landed: #53 3e73245, #51 926a934, #54 dcef612 (all told lead with before/after). Every collab route/job ≤10. #56 second; told collab-model to gate.
 Current: githost main@dcef612; next: #56, then #60, #61, #63.
+
+## collab-lead check 20:55Z
+#56 author_association landed 35cf925. Line: #60 is 6th, then 61, 63. Workers idle waiting (no gates until within 3). collab-model waits for platform conditional() for ETag task.
+Current: githost main@4aabb3e; next: #60, #61, #63 at their turns.
