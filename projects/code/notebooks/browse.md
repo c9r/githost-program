@@ -24,3 +24,33 @@ Engine and gateway reads for the code stream: history by path, blame, compare, a
 **Environment notes:** `$TMPDIR` is shared between agents, so `$TMPDIR/serve.log` got another agent's log. Ports 8811 and 18931 were already taken by other agents' servers; their `/healthz` answered. Use a log and `GITHOST_STATE_DIR` under your own agent folder, and probe the port first. Disk at 100%: `cargo clean --profile dev` freed 930 MiB.
 
 **Next:** run it end to end; tests in tests/api; docs/API.md and docs/AGENTS.md; measure blame, compare and archive latency on a sizable repo; tell collab-lead the compare file shape.
+
+## 2026-12-09 code-browse (second checkpoint)
+
+**Branch** githost `code/browse` 7b6050c, rebased on main 4f3bf18. tests/api now has 25 checks, all passing (7 new code checks compare against `git log -- <path>`, `git blame --line-porcelain`, `ls-tree -r -t` and archive listings). test:web passes, and so does `cargo test --workspace`. The battery is running.
+
+**Measured** (local, release engine, a synthetic repo built with fast-import: 5,000 commits on main over 1,000 files of 40 lines, `hot.txt` edited every 5th commit, a `side` branch of 300 commits from main~300; 45,667 objects, 6.2 MB pack):
+
+| request | cold | warm | subrequests |
+|---|---|---|---|
+| history `hot.txt`, 30 commits | 60 ms | 28 ms | 4 (admin token; +1 for agent tokens) |
+| history of a file touched once (walks all 5,000) | 462 ms | 384 ms | 4 |
+| log 50 | 133 ms | 149 ms | 4 |
+| blame `hot.txt` (299 lines, 260 commits, 999 blobs diffed; engine 41 ms) | 253 ms | 141 ms (cache) | 3 |
+| compare main...side (300 ahead / 299 behind, 117 files) | 140 ms | 318 ms | 4 |
+| v3 compare main~4000...main (4,000 commits, 160 files) | 388 ms | 184 ms | 4 |
+| archive tar.gz (121 KB) | 191 ms (built) | 37 ms (reused) | 4 |
+| archive zip (305 KB) | 198 ms | 23 ms | 4 |
+| v3 git/trees recursive (1,022 entries) | 87 ms | 103 ms | 3 |
+
+Blame responses are large for files touched often (124 KB for `hot.txt`, because each commit's full message is included once). That's fine for now. A `fields` trim could come later.
+
+**Found, not mine:** pushing that repo took 141 s, of which 137 s was the engine's connectivity check in receive (`check 137.08s` for 45,667 objects; index 1.1 s). Reported to code-lead for push-perf.
+
+**Decisions:**
+- Equal commit times leave the history walk first-in, first-out, as git's `commit_list_insert_by_date` does. A tie broken by oid gave a different order from `git log` (caught by the tests).
+- Ref expressions (`main~1`) aren't resolved, only names, full ids, and abbreviated ids that a ref points to. Resolving them would cost an engine call; the engine actions take oids.
+- v3 `page=N` without a cursor skips within one bounded walk and is 422 past it; Link headers carry the cursor, so following them stays O(page).
+- tarball/zipball answer 200 with the bytes, not GitHub's 302 to codeload: same bytes, one fewer round trip.
+
+**Dead ends:** `rm -rf` is refused by this session's permissions. `cargo clean --profile dev` frees build space. Test runs get fresh `TMPDIR` and `GITHOST_STATE_DIR` subfolders instead of deleting.
