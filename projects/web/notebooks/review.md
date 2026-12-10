@@ -57,3 +57,20 @@ Current: githost proposal/web-review/1@73898a9 (local main 0475c48 = same 3 comm
   - **Landing.** The landing lock was held (ff79fe1), so I haven't pushed. A wait loop pushes once the lock is free, provided main is still 2b074a2.
 
 Current: githost local main 810b80f (my 4 commits on 2b074a2; proposal/web-review/1 updated on push); gate: full gate green on 2b074a2; next: push when the lock frees (quick gate again if main moves), then reshoot the tip (search with results) as the next set and refresh the README screenshots via the gate.
+
+## 2026-12-10, afternoon: Needs you waiting-on landed (8668e5e)
+
+- **Landed** githost main 8668e5e, on e6255b9 plus my 5 commits:
+  - the "Waiting on the author" group, from collab's waitingOn;
+  - ui-shots shoots the merge banner and search, and waits ≤90 s for the index;
+  - Read links to #comments.
+  - Gate: quick gate + cargo (battery 45/45, skip-large).
+  - Full gate earlier on 2b074a2 (55/55) and on 8f4263a (all green except my own check: it posted to the old /reviews URL, which now redirects a POST; it comments through /pull/<n> now).
+- **It took six gates:** main moved under five green ones. Lessons:
+  - the landing lock is only for full gates the rule requires (git-path changes, or a rebase with overlapping files);
+  - a quick-gate landing never takes it;
+  - additive overlap (others' new checks, shots or types in my files) counts like the run.mjs exception: quick gate;
+  - when main keeps outrunning a gate, ask web-lead for a landing slot. Lead held everyone by name, and the push went through on the first try.
+- **Search:** under serve it never indexed ("invalid prefix": name vs r<id>), found while shooting. Fixed by search-gateway (0b0186a/2b074a2) with e2e tests.
+
+Current: githost main 8668e5e (mine all landed; proposal/web-review/1 = 8668e5e); gate: none running; next: shoot 8668e5e (issues/PRs 8f4263a, notifications 416e17a, search results, bell, Actions polish e2f229a), critique to collab-web / plat-events2 / ci-gateway / search-gateway, then land the README screenshots refresh.
