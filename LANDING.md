@@ -59,3 +59,4 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 28 | plat-events2 bot-owner (f2cd594): a Bot's User owner administers its repositories in the Index (repo lists, readers), as can() does; org-owned Bots give nobody reach | quick, after #27 | unit 99/99 on 81a6700; waiting for #27 |
 | 29 | plat-accounts agents-1 (b3a1c54): agents people and orgs own (/api/v3/user/agents, /orgs/:org/agents; cap 100, paged), PATCH /user {name, bio}, sticky revocation (mint 409, restore) | quick, after #28 | green on 81a6700 (unit 98/98, api, web, battery 46/0); platform-lead reviews before the push |
 | 30 | collab-web titles (0dc341d): issue and PR titles use the shell's title-with-number class (web only, two lines) | quick | waiting for the exclusive line (after #10) |
+| 31 | web-shell agents-flip: /settings/agents and the profile edit on (after #26 and #29) | quick | |
