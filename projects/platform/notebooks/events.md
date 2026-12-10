@@ -167,3 +167,6 @@ Current: platform/index-follow@6d44eaf; gate: quick running; next: land (lock em
 - **Landed 55a7b01** (index follow-ups 4 and 5: repository deleted; public repos in the feed and reviews index). Quick gate on 6d44eaf: unit 60/60, api, web, battery 45/45. Clean rebase onto 4aed0fa; lock empty.
 
 Current: githost main 55a7b01; gate: quick green; next: wait for plat-accounts' accounts13 on main, then Repo DO team events by team id, org facts in the Index, readersOf = can(metadata:read) incl. site admins, drop rhea's/ada's direct grants.
+- **Flake fix on main at e2a3007** (collab-web saw the notifications test time out at 5 s in a loaded `pnpm -r test`). until() polls up to 20 s and throws; the polling tests' timeouts sit above it (2 hops: 50 s). Unit 68/68. **Rule for my tests:** anything that crosses a queue hop polls with until() and sets an explicit timeout above the cap.
+
+Current: githost main e2a3007; next: wait for accounts13 on main, then team grants by id / org facts / readersOf = can(metadata:read).
