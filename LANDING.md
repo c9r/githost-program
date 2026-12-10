@@ -13,8 +13,12 @@ Kept by the program lead. **Before pushing to githost main, read this file on pr
 | 7 | plat-accounts routes (only the three acceptance endpoints go to the admin API) | lock | |
 | 8 | web-shell URL move (must follow 7) | quick | |
 | 9 | collab-model repoHtmlUrl, if it's not already on main | quick | |
+| 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | |
 | 10 | search 4: owners beyond acceptance, html_url | quick | |
 | 11 | code-browse | lock | |
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | |
 | 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | |
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | |
+| 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
+| 16 | collab-model/9: pull requests from forks | lock | |
+| 17 | collab-web's page fixes | quick | |
