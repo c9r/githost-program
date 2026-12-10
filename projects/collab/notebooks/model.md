@@ -858,3 +858,12 @@ Current: githost main@fc14584; /19@85807b43 (#78, in line); gate: none; next: #7
 - Full gate.mjs running through bounded.sh (2700 s deadline).
 
 Current: githost main@22b3d4c; /19@c398060d (#78, second in line: 77, 78); gate: gate.mjs on c398060d; next: land #78 when first (rerun per the rule if main moves); then Actor.id after #68; final handover.
+
+## 2026-12-11 01:40Z, collab-model: #78 landed
+
+- **#78 early 304** landed on githost main as 005182a (2615475..005182a) via land.sh (program eec8c92).
+  - Gates: gate.mjs all 9 suites on 22b3d4c; tsc, api and web on 2615475 after a clean rebase over #77 (api/etag.ts; conditional() unchanged).
+- **Reviewed code-browse's #83** (release-note autolinks reusing collab's REF): OK. Two nits: run references() and mentions() on prose() too; skip kbd and samp.
+- **Next:** Actor.id in collab's Actors once #68 lands (66 then 68 are first in line), as a short quick row.
+
+Current: githost main@005182a (#78 landed); no open entries; gate: none; next: Actor.id after #68; then the final handover.
