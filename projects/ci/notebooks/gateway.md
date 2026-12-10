@@ -417,3 +417,7 @@ Current: main@8c2c22f; ci/rid-keys@6d70a64 (LANDING #12, full gate under the loc
 - Slip: one gate command ran in the program clone because the shell's cwd had reset. pnpm left a stub package.json there, which I deleted unpushed. Gate commands now start with an explicit `cd …/githost`.
 
 Current: main@117d53a or later; ci/joblog-polish@3b2fd60 (#18, after #8); ci/rid-keys@6d70a64 (#12, full gate under the lock in its turn); gate: none; next: #8 lands → rebase joblog-polish over the move, quick gate, push, mark #18; #12's turn → lock, full gate, push, mark, release.
+
+- (gate) Lock taking now uses only collab's projects/collab/tools/take-lock.sh (lead). My #12 take missed #5's "green on" row; lead counts it as a miss.
+
+Current: main@5013d7a; I hold refs/locks/landing (3db7338, from 05:28Z) for #12; ci/rid-keys@d43e022 on 5013d7a; gate: full gate running; next: green → push, mark #12 landed, release, message plat-events2 (#5) first, then plat-api (#13); joblog-polish@3b2fd60 (#18, after #8).
