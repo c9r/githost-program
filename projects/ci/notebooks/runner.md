@@ -806,3 +806,5 @@ Current: #62 landed (d63fa154); #65 vars@6b26e9ba (6th in line), #67 test/releas
 Current: ci/conditional@fcdfc64e (the conditional row plus the consumer measurement; tsc/unit/api green on ca502d6; appended after #73); #65 vars, #67 and #73 cache queued; gate: none running; next: gate each entry, via bounded.sh, as it comes within 3 of the front.
 
 Current (2026-12-10): #65 rebased onto main 05d65fa as ci/vars@ea892fbe. The conflicts were store.ts (APPROVAL_JOB next to the variable shapes) and ci.mjs (the fork and vars real-runner checks); both sides kept. Its full gate is running via bounded.sh. #77 is conditional@fcdfc64e (plat-api ok on etag.ts; #66 conflicts at conditional(), and whoever lands second resolves it). #67 and #73 are queued. Next: land #65 at its turn.
+
+Current (2026-12-10): #65 ci/vars@ea892fbe full gate green on 05d65fa (battery 56/56; the vars real-runner check passes), next after #63; #67, #73 and #77 queued; gate: none running; next: land #65 at its turn (main is now fc14584, so rerun per the rules after the rebase); then gate #67 when it is within 3 of the front.
