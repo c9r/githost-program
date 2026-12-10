@@ -96,3 +96,13 @@ f58f433 (gateway test only, none of my files) → test:api, test:web, `pnpm -r t
 b66c5eb) via viewerCan in abilities()' fallback.
 
 Current: githost collab-web/dev@73b6cc9 (one commit on 70b013a); gate: battery running alone (45/45 so far); next: rebase on f58f433, api/web/-r test, skip-large battery, push, SHA to collab-lead.
+
+## 2026-12-10, collab-web: rebased onto 0740f81 (collab-model), gating again
+
+- Platform restart killed the last gate. Two commits were added on top of the main page commit:
+  - apps/web unit tests follow the new pages (mock/collab.js is a v3 mock), and diff line links are 24px (target-size).
+  - collab-model now records a merge as `merged` then `closed`, so the PR timeline drops a `closed` that comes right after a `merged`.
+- Disk: my cargo target now lives at $TMPDIR/cargo-target, and the old run dirs are deleted.
+- Real-browser axe (an opt-in in apps/web/test, `UI_TEST_PROGRAM_BROWSER=1` with $PROGRAM_BROWSER) finds link-in-text-block on web-lead's pages (`/`, `/agents/*`, confirm pages, blob Path nav, light and dark). It is reported to web-lead and is not mine, which is why the mode is opt-in.
+
+Current: githost collab-web/dev@1c148fd (3 commits on 0740f81); gate: full gate running (api, web, -r test, battery); next: ff push, SHA to collab-lead.
