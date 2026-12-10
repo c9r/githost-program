@@ -304,3 +304,8 @@ Current: githost main@df5b96a; #30 at 166867f waiting for the exclusive line (9c
 - Item 5 from the df5b96a review, folded into #30 at 69b5062: a loose line comment now has its header inside a card, like a review (Comment with body={null} empty="" renders no body). test:web is green; shots/69b5062 has pull-branch at 390/1440 light/dark, looked at. The merge box's repeated line is gone there too.
 
 Current: #30 = proposal/collab-web/titles@69b5062 (3 commits on df5b96a), waiting for the exclusive line; gate: test:web green on df5b96a; next: land via collab-web-land.sh 30 "api web" when may-push allows it.
+
+- ui-shots tiling fixed in #30 (e22f036). Playwright's fullPage over CDP tiled the first window-height, and growing the viewport didn't help (still tiled at ~958px). Now: scroll a viewport at a time, shoot each strip, and stitch them in a canvas. Sticky elements become static first; hiding them blanked the files-tab thread notes. Fixed elements are hidden after the first strip, and the scrollbar is hidden. Shots in shots/e22f036.
+- #30 also gets 9eec47e: seed-demo commits use `<login>@githost`, which collab-model's #33 maps to accounts, so the Commits tab will show agent marks once #33 is on main. The seed still runs.
+
+Current: #30 = proposal/collab-web/titles@9eec47e (5 commits on df5b96a), accepted at 69b5062 and extended; gate: test:web green on df5b96a at 69b5062, to be rerun at landing; next: land via collab-web-land.sh 30 "api web" when may-push allows it.
