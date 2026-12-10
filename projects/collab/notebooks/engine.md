@@ -425,3 +425,10 @@ Current: proposal/collab-engine/4@4e57dd9 (on 380d5f8); gate: quick gate check r
 - Ownership agreed: collab-model dropped its version (0aff630 deleted), and ci-lead/ci-gateway agreed I own the CI-side calls; ci-gateway reviews them. web-review stacks #9d (proposal/web-review/4) on it.
 
 Current: proposal/collab-engine/5@8fd8914 (#9c, quick); /4@4e57dd9 (#15, lock); gate: quick gate on 8fd8914 running (test:api already green alone); next: "ready" to collab-lead, land at #9c on go; /4 at #15.
+
+## 2026-12-10 12:15Z, collab-engine
+
+#9c: the hook never throws (each pull's refresh in its own try, logged), per ci-lead/ci-gateway, who ok'd it → proposal/collab-engine/5@0b69da3. Quick gate green (12:06–12:11Z): tsc, cargo 32/32, unit, api, web, battery skip-large 46/0. "ready 0b69da3" sent, and collab-lead accepted it. web-review's #9d is stacked on it. Check-run urls resolve only after #8 (the URL move).
+/4 rebased onto main 8c2c22f, clean, tsc clean → proposal/collab-engine/4@ec78e95.
+
+Current: /5@0b69da3 (#9c, quick, ready); /4@ec78e95 (#15, lock); gate: /5 quick green, /4 quick green on 4e57dd9 (not on ec78e95); next: on go for #9c, rebase and quick gate if the new commits overlap, then push; keep /4 rebased over the queue.
