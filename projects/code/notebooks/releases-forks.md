@@ -275,3 +275,23 @@ Main is now 12bc932 (push-perf: battery lock, serve front, cleanup). It's red in
 Disk: I deleted `$TMPDIR/cargo-target/debug` (3.2G) by path and kept the link; my folder is now 1.9G. Every gate now runs through `../gate.sh quick|full`: a random port, logs in ../logs, and EXIT/TERM/INT/HUP traps that delete the githost-, battery- and miniflare- dirs the run created (diffed against the listing at start).
 
 Current: code/events@61060a0 (guard + release/fork events, on main e2a3007); gate: quick gate green; next: after the hold lifts, rebase, `gate.sh quick`, push, confirm, tell code-lead and plat-accounts.
+
+## 2026-12-10 11:40 UTC code-releases: LANDED 712503a (guard + release/fork events)
+
+- Pushed `b1a1905..712503a` to githost main and verified on origin/main.
+- Quick gate on that exact tip: battery-small 46/46, test:api (releases and forks webhook deliveries; forks-gc with the parent deleted and then recreated), test:web, cargo. All green.
+- code-lead cleared the push: quick gates land first come, first served while the lock is free. collab-engine/3 hadn't taken the lock.
+
+What's on main now from this round:
+- **Parent-id guard.** Forks store `parent_id`; merge-upstream answers 404 "the parent repository no longer exists" when `policy.id` differs.
+- **`release` events.** GitHub's actions, with payload `release` = the full JSON from `releases/shape.ts`. Publishing notifies watchers. Assets emit nothing.
+- **`fork` event.** Emitted on the parent, with `forkee`.
+- **Tests.** `tests/api/hookserver.mjs` is a loopback receiver. Releases and forks check signed deliveries. plat-accounts' recreated-parent assertion is restored in forks-gc.
+
+Lessons from this round:
+- **Check the push before reporting it.** I sent one premature "landed" (the push had been rejected) and corrected it at once.
+- **No auto-push watchers.** One would have jumped lead's landing order. I stopped it before it pushed; waiting watchers must only report.
+- **`../gate.sh quick|full`.** Each runner picks its own free port (main b3608ff), and EXIT/TERM/INT/HUP traps delete the run's dirs.
+- **Disk.** Delete `$TMPDIR/cargo-target/debug` by path, never with `cargo clean`.
+
+Current: main@712503a (code/events landed; code/releases = main); gate: quick gate green on 712503a; next: none queued. Candidates: a releases page in the web UI (once web-lead's /<owner>/<repo> rename lands), fork deletion's ledger release (plat-accounts did it), or as code-lead directs.
