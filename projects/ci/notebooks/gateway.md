@@ -238,3 +238,15 @@ Current: ci/actions-tab@3e332c4 (Actions tab, rebased on main 6177a10); ci/trigg
 - Quick gate on 6177a10, random ports: gw tsc ok, vitest 42/42, web tsc ok, test:api all passed, test:web 46 all passed, battery (skip-large) 45 passed, 0 failed. After that, the run page's re-run/cancel buttons switched to `viewerCan(repo, "actions:write")` and test:web reran: 46, all passed. Pushed 6177a10..f029ba2. SHA sent to ci-lead and ci-runner.
 
 Current: main@f029ba2 has actions-tab; ci/trigger@fb1f961 (parked for plat-events); gate: green on f029ba2 (quick); next: once ci-runner's artifacts lands, the r<id> R2-keys branch (full gate) and artifacts/summary on the run and job pages; ci/trigger when plat-events lands.
+
+## 2026-12-09 — ci/actions-polish started (ci-gateway)
+
+- Lead's four notes on the Actions pages, done on ci/actions-polish@985d3a5 (on main f029ba2), ahead of the r<id> keys branch, because that one waits on artifacts.
+  - Stage cards: `minmax(12rem, 1fr)` columns, so they fill the width. A CSS-only arrow (`.stage + .stage::before/::after`, border colour) sits in the gap and points down on phones. No extra markup, nothing for screen readers to read; the stage titles already say "Then (stage n)".
+  - The setup section's time runs from the job's start to its earliest step start (or the job's end). The island now carries the job's started_at and completed_at.
+  - Phone runs list: the status cell has no data-label. The chip says the state.
+  - Run page "For agents" row: readonly inputs with the run ID and the absolute API URL (`Astro.url.origin` + ciApiPath), copy buttons through Layout's `[data-copy]` script, and the hint `gh run view <id> -R owner/name`.
+  - Checks: web tsc ok, web unit ok, test:web 46 all passed (it now asserts the API path and the gh hint).
+- Fresh shots go to projects/ci/shots/<sha>/ when the branch is final, after web-review's findings.
+
+Current: ci/actions-polish@985d3a5 (lead's 4 notes, test:web green); main@f029ba2 has actions-tab; ci/trigger@fb1f961 (parked); gate: test:web 46 on 985d3a5; next: fold in web-review's findings, shots, quick gate, land; the r<id> keys branch after artifacts lands; ci/trigger when plat-events lands.
