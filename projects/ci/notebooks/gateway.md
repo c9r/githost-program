@@ -71,3 +71,29 @@ wiring) and requiredChecksState. Needs serve.mjs to pass `RUNNER_URL` from the e
 
 **Open.** End-to-end with the real runner once `ci/runner` has its HTTP service; secrets'
 sealed-box API; triggering from platform's `ci` queue (ci-lead); `/repos/:o/:r/actions/runs/:id/logs` (zip) not done.
+
+## 2026-12-09, ci-gateway: sealed secrets, run log ZIP, end to end (githost `ci/gateway`, rebased on main b7e791d)
+
+- **Sealed-box secrets.** `GET actions/secrets/public-key` and `PUT {encrypted_value, key_id}`
+  as GitHub (libsodium `crypto_box_seal`). Chose **tweetnacl 1.0.3** (X25519 + XSalsa20-Poly1305
+  via `box.open`; pure JS, ~175 KB unpacked, long-stable) plus **@noble/hashes 2.5.0** for
+  BLAKE2b (the sealed-box nonce = BLAKE2b-192(epk‖pk); tweetnacl lacks BLAKE2b). Rejected:
+  WebCrypto X25519 alone (still needs HSalsa20/XSalsa20/Poly1305/BLAKE2b), libsodium.js (WASM,
+  large). Key pair per repository, made on first use, kept in the Repo DO (`ci_meta`); the box is
+  opened inside the DO, so the secret key never leaves it and it's still one DO call. key_id is a
+  16-digit string; a stale key_id or a box that doesn't open → 422. Not tried with `gh` itself:
+  gh talks HTTPS to enterprise hosts and nothing here serves TLS; tests/api seal exactly as gh
+  does (tweetnacl + blake2b from the gateway's node_modules) and check the runner gets the value.
+- **Run logs ZIP** (`GET actions/runs/{id}/logs`): streamed stored ZIP (no compression; CRC-32
+  as bytes pass, data descriptors, no ZIP64), one entry per latest-attempt job with a whole log.
+  Bounded at **8 jobs** (`LOG_ZIP_JOBS`): Registry 2 + Repo 1 + R2 ≤ 8 = ≤ 11 subrequests; more
+  jobs → 422 pointing at per-job logs. Checked with `unzip -t`.
+- **End to end with the real runner** (tests/api/ci.mjs, last check): the fake runner forwards
+  dispatches for an `e2e*` repository to a real `githost-runner` the test starts with the
+  secret it learned; skipped (printed SKIP) when the binary isn't built. On a local merge of
+  `ci/gateway` + `ci/runner`: workflow_dispatch → run with jobs `hello` (2 steps, success) and
+  `after` (needs hello; `exit 3` → failure); run `failure`; log has the echo and `token=***`,
+  never the secret; check runs and suite agree. 13/13 CI checks pass.
+- **Landing note:** `ci/gateway` carries a one-line serve.mjs change (`--var RUNNER_URL:…`);
+  `ci/runner` adds its own. Merged together git keeps both lines (duplicate `--var`, same value
+  when RUNNER_URL is set, but mine is empty otherwise and comes last): drop mine when landing both.
