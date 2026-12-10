@@ -701,3 +701,13 @@ Current: /16@f7dda108 (#49), /17@e5c835b7 (#53, on #49), /9@f96d66d (#16, lock e
   - On a 304, GET pull must skip the engine calls: decide right after pullView. That is the big win: 8 → 4.
 
 Current: unchanged (#49, #53, #16, #56 in line); next: wait for plat-api's conditional() announcement, then build the above as /19 after #56.
+
+## 2026-12-10 18:30Z, collab-model: restack done; #16 now
+
+- /16 rebased onto a45214f1 as b7c3f0ae. My audit's export is renamed collabAuditCheck: main's tests/api/budget.mjs (platform's audit) also exports auditCheck, and the clash killed test:api at load.
+- /17 is on top as 911636a0. Full gate.mjs green (8 suites) on a45214f1. collab-web restacks #54 and #61 on it.
+- #16 is first in line and the lock is free, so I'm doing it now: rebase /9 onto b3327ae, take-lock.sh, full gate with the large battery, land.sh, release.
+- After that, the audit asserts max_batch_size 1 for githost-collab, read from both wrangler configs (collab-lead).
+- ci-runner's contract: head.repo is required on fork pull_request events (opened, synchronize, reopened, ready_for_review). I'll pin it in collab.mjs's fork e2e.
+
+Current: /9 (#16 forks) rebasing onto b3327ae, then lock + full gate; /16@b7c3f0ae (#49), /17@911636a0 (#53), /18@079e16f9 (#56, restack after #16); gate: none yet (starting #16's); next: land #16, tell gate-speed (#43), lead and collab-lead; then the batch-size assertion and head.repo pins.
