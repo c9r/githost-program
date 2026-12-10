@@ -692,3 +692,10 @@ Current: #60 rebased onto 0f8c5ef as /12@53d7dc4, gate.mjs (via bounded.sh) runn
 - #63 at /13@5fce6f6, on 05d65fa: gate.mjs passed all 9.
 
 Current: #63 /13@5fce6f6, 2nd in line behind collab-web's #61 (green on 05d65fa); gate: none; next: when #61 lands, rebase and rerun per the rule (api, web; cargo if #61 crosses crates/), then land; Actor.id once #68 lands.
+
+## 2026-12-10 22:09Z, collab-engine
+
+- **#63 landed 830993a** (engine diff paging): gate.mjs on 05d65fa, then tsc, api and web on fc14584.
+- All of my entries have now landed today: #19, #9c, #32, #40, #15, #35, #51, #60, #63.
+
+Current: nothing in the line; gate: none; next: the Actor.id one-liner once plat-api's #68 lands (set the auto-merge actor's id from the stored enabler id in pulls/consumer.ts); optionally, cache the diff stats if the audit shows them slow.
