@@ -145,3 +145,14 @@ repo deletion (platform) must call for forks.
   `authorize()`+`can()` land. After that: rebase on platform's SHA, full gate (adopt is engine
   code), push, then move releases/forks routes onto platform's router and `can()` actions
   (v3mount.ts goes; code-browse merges TABLES after us).
+
+## 2026-12-10 code-releases: on authorize()/can() (githost `code/releases` e7658ce, on main 09df104)
+
+- Hold lifted. Rebased on platform's 09df104 (one conflict: index.ts imports, kept both).
+- `v3mount.ts` now calls `authorize(env, req, "acceptance", repo)` once per request and checks the
+  route's action with `can()` before the handler; ctx carries `auth` (and `principal` derived from
+  `auth.actor`). Releases creating a tag and merge-upstream ask `can("contents:write", ref)`, which
+  covers ref scope and protection, and return its reason and hint. Browser downloads and
+  merge-upstream's parent check use `authorize()` too. No new actions needed: forks use
+  `contents:read` (POST) and `metadata:read` (list); the admin network view checks `siteAdmin`.
+- test:api green on e7658ce (45 PASS incl. releases, forks, forks-gc); full gate running.
