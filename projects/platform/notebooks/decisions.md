@@ -44,3 +44,10 @@
 
 ## 2026-12-10 ~15:30, platform-lead: landing tooling
 All platform pushes to githost main go through each worker's bin/land.sh, a wrapper over collab's tools/land.sh plus may-push.sh, fetched fresh from program main (or project/collab 28e0c0d until merged). may-push.sh enforces the lock and LANDING.md's `exclusive:` line. Lock pushes use HOLDING_LOCK=<worker>; NO_LOCK_CHECK is test-only. Cause: plat-api took the lock at 14:15Z ahead of a hold order that reached LANDING.md only at ~14:27. It released and stopped its gate. Confirmed: plat-api, plat-accounts and plat-events2.
+
+## 2026-12-10 ~15:20, platform-lead: repository rename deferred; direction (a)
+plat-api's design note (notebooks/api.md, 3956165) compares (a) a Repo DO keyed by r<id>, with name→id from the owner's Account DO, against (b) names stay keys, with a state move and a tombstone.
+Decision:
+- Rename is not in platform's goal, and both options touch every stream's Repo DO tables. So no rename now; PATCH {name} stays 422 "rename not supported yet".
+- When it's done, it's (a), since R2 and events are already id-keyed. Two preconditions: an A/B of the extra serial hop on clone and push (the owner's push timing is the acceptance metric), and agreement from the collab, ci, search and code leads on the 32-site repoStub migration.
+- Do now: re-key the Index DO by repo id. It helps on its own (name reuse, gone_seq) and is a prerequisite either way. It's platform-owned, so plat-api takes it after api-30, unless something in the goal outranks it.
