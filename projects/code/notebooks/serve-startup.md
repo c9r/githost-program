@@ -89,3 +89,36 @@ stream's; left as is.
 Current: none pushed yet; gate: not run; next: parallel build + input-hash skip + postinstall prebuild in scripts/build.mjs and serve.mjs.
 
 Current: githost proposal/serve-speed/1@45a1f75 (local, not pushed; parallel cached build, prebuild, offline wrangler); gate: running on 2b13030 (differs only in a log line); next: gate green -> rebase on main, push to main, report to code-lead.
+
+## 2026-12-09 serve-speed: gate, runner after ready, and what's next
+
+Gate on proposal/serve-speed/1 (now ba243f5, rebased on 006a7ba): api ✓, web ✓, cargo test ✓,
+`BATTERY_SKIP_LARGE=1` battery 45/45 ✓. Full battery twice 52/55: every large push/clone/fsck
+passes, the 283 MB import fails ("complete: HTTP 422 … An IO operation failed while streaming an
+entry"; then "fetch failed (UND_ERR_HEADERS_TIMEOUT)" at 339 s). Lead: not disk. The engine reads
+the import back in tiny chunks and passes the 300 s timeout under load; push-perf's intake fix
+cures it. Same-machine main (006a7ba) battery: import passed at 288–290 s, just under the timeout. Third
+run of mine in progress.
+
+Runner after ready (lead's order, agreed with ci-lead): proposal/serve-speed/2 @ 60b624f.
+- Still one cargo invocation for both binaries. Measured why: building `-p githost-engine` and
+  `-p githost-runner` separately rebuilds githost-wire and relinks the other binary on every
+  switch (65 s, 64 s, then 110 s for both together), because the runner turns on features of
+  shared dependencies (serde_json preserve_order). `--config resolver.feature-unification="workspace"`
+  is accepted by cargo 1.98 but didn't stop the flip in a test.
+- `--message-format=json-render-diagnostics`: serve starts the engine when cargo reports its
+  binary; the runner is spawned only after "ready" ("[serve] runner up on …" or "runner not
+  started: …; serving on without it"); its exit never stops serve.
+- Warm: engine up 1.0 s, ready 7.3 s, runner up 7.4 s. ci-lead ran test:api on /2 merged with
+  main 0a36366 (gateway queues dispatches while the runner is down): all pass incl. real-runner e2e.
+
+Disk (lead's ask): target in a gate checkout = 1.4 GB: debug 908 MB (deps 751, incremental 105;
+from `cargo test --workspace`), release 495 MB, wasm 49 MB. Staged, not yet committed or measured:
+`[profile.dev] debug = "line-tables-only"`, `incremental = false`, `[profile.dev.package."*"] debug = false`.
+On "unify test and serve profiles": `cargo test --release` would share serve's release deps but
+every test binary gets a thin-LTO link (~1 min each). The plan is to keep dev for tests, trimmed.
+
+Current: githost proposal/serve-speed/1@ba243f5 (pushed? no: local; parallel cached build, prebuild,
+offline wrangler); proposal/serve-speed/2@60b624f (pushed to origin; runner after ready);
+gate: /1 short gate green, full battery rerun in progress (only import fails so far); next: land /1,
+rebase+gate /2, measure+commit the dev profile trim.
