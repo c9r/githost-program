@@ -539,3 +539,16 @@ What the code has today (githost main 9b5140c):
 - Either way the index should move to id keys first. That is useful on its own: a deleted-then-recreated repository already has to work around name reuse (gone_seq).
 
 Current: platform/api-30@9ca4751 (teams/:slug/repos + description/default_branch, on 9b5140c); gate: quick running; next: LANDING row for api-30 when green, reply to web-shell
+
+## 2026-12-10 — api-32 green, LANDING #38 (plat-api)
+- platform/api-32@f65a262 on 2476be7:
+  - GET /orgs/:org/teams/:slug/repos: the org's team_repos page plus `Index DO reposByName`, through the new `repos_lc` expression index; 4 subrequests.
+  - Repo DO `editRepo`: description and default_branch kept in meta. `state().head` prefers the chosen branch while it exists; a `repository/edited` event refreshes the index head.
+  - PATCH description and default_branch; POST description; GET shows the description; PATCH {name} answers 422.
+- gate:quick on 2476be7: all suites passed, 446 s (api 442 s, web 132 s, battery skip-large 400 s).
+- An earlier quick run on 29509fe failed api: GET /repos/:o/:r (platform.ts getRepo) didn't pass the description through, and the abort cascaded into the paginate check. Fixed in f65a262.
+- Rename is deferred (decisions.md edf68dd); the design note is above. Index re-key by id goes to plat-events2.
+- #38 is not yet on the exclusive line: platform's order puts it after #28, #29 and index-rid, and platform-lead decides when it goes on.
+- Budget: 42.3 of 50 spent; 7.7 left.
+
+Current: platform/api-32@f65a262 (LANDING #38, green on 2476be7); gate: none running; next: when #38 is first on the exclusive line, rebase to a new branch, `node scripts/gate.mjs` (all suites, since the change touches git HEAD), then land with land.sh 38, remove 38 from the line, and announce to platform-lead, web-shell and the next entry's owner
