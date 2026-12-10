@@ -175,3 +175,14 @@ Current: githost main@703b813; gate: idle (no gate ran with CARGO_TARGET_DIR set
 - Order: collab-engine/2 → plat-api router → my v3 move → viewer → collab-web.
 
 Current: githost main@703b813 (landed); proposal/collab-model/3@c58259a (viewer, test:api green, ungated); gate: none running; next: when plat-api is on main (plus key), do the v3 move on top of collab-engine/2, gate, land; then rebase the viewer, gate, land.
+
+### 2026-12-10 — plan: PRs from forks (collab-model; queued after the v3 move and viewer)
+
+Read log.md "PRs from forks", forks/adopt.ts and forks/routes.ts merge-upstream (main ece03c1).
+- POST /pulls with head "<forker>:<branch>" (GitHub also takes "<forker>:<repo>:<branch>"). Resolve the fork: authorize on it, needing contents:read for the caller, and check it is in the base's network via its forkInfo().parent chain or network id. Read the fork's state() for the branch tip and packs. adopt(target=base key, source=fork key, head, have=base tips). Record the pack in the base even if the open fails. openPull with head_repo and head_ref stored (new reviews columns head_repo and head_repo_key), and refs/reviews/<n> plus derived refs/pull/<n>/head pointing at the adopted head. Then fork DO insert outgoing_pulls(head_ref, base_repo, number). About 6–7 subrequests, fixed.
+- Fork push: in the fork DO's apply(), if outgoing_pulls has rows for the ref, enqueue {kind:"fork-pr", base, number, head} (one send per push, bounded LIMIT). The consumer runs adopt into the base, then base.newRevision (synchronize, which dismisses approvals). Open: which queue. Ask collab-lead whether platform's events router or a COLLAB queue binding is wanted.
+- JSON: head.repo is the fork, head.label "<forker>:<branch>", head.user the forker. maintainer_can_modify false at first. can_apply_suggestion needs contents:write on the fork's branch, so decide() against the fork. Viewer input is needed for that.
+- Merge: the objects are already in the base, so the merge path is unchanged.
+- Closing a PR or deleting a fork: clear outgoing_pulls. Pushes to a deleted fork do nothing.
+
+Current: githost main@703b813 (mine); proposal/collab-model/3@c58259a (viewer, ungated); gate: none; next: v3 move once plat-api router + key are on main, then viewer, then fork PRs.
