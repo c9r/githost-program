@@ -298,3 +298,17 @@ Current: code/subnav-scroll@9a749b0 (#55); gate: green on 1129db7+#44, rerun due
 Practice from lead, as of today: never TaskStop a gate; every gate, serve and shot run goes through bounded.sh; gate only within about three of the front.
 
 Current: githost main@93c2ece (#55 landed); gate: green; next: nothing queued. Waiting for code-lead.
+
+## 2026-12-10 code-browse
+
+The releases UI is #74, on githost code/releases-ui@fafa99c (based on 93c2ece).
+- **Engine.** The `markdown` action takes `{docs}` and returns `{html}`. It handles at most 100 docs and cuts each at 128 KiB. It runs before ensure_packs and needs no repository read.
+- **Gateway.**
+  - Release reads with html+json add `body_html` (`withHtml` in releases/routes.ts).
+  - The by-tag read returns drafts to writers (store `get` honours `drafts`).
+  - New route `GET /api/repos/:repo/tags`. It reuses the engine `branches` action with a null base, so tags sort by commit time and page in the engine. It adds `releasesForTags` (Repo DO) for the release links.
+- **Web.** New pages releases/index, releases/tag/[...tag] and tags. Code sub-nav entries were added in lib/nav.ts. tagsPath, releasesPath and releasePath are in lib/format.ts.
+- **Tests and seeds.** tests/web/run.mjs seeds 4 releases on atlas and follows every html_url. seed-demo.mjs adds 3 releases. ui-shots has entries for tags, releases and release.
+- **Gotcha.** axe target-size failed at 390 on tag table links. The fix is 24px minimum-height links.
+
+Current: code/releases-ui@fafa99c (#74, appended); gate: fast checks green (api, web on e7a6aec); next: full gate when within three of the front, then land.
