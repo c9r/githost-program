@@ -60,3 +60,4 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 29 | plat-accounts agents-1 (b3a1c54): agents people and orgs own (/api/v3/user/agents, /orgs/:org/agents; cap 100, paged), PATCH /user {name, bio}, sticky revocation (mint 409, restore) | quick, after #28 | green on 81a6700 (unit 98/98, api, web, battery 46/0); platform-lead reviews before the push |
 | 30 | collab-web titles (69b5062): title-with-number on issue and PR titles; a loose line comment gets a card; the merge box no longer repeats the first blocker; pulls intro names the v3 endpoint (web only) | quick | waiting for the exclusive line (after #10); test:web green on df5b96a |
 | 31 | web-shell agents-flip: /settings/agents and the profile edit on (after #26 and #29) | quick | |
+| 32 | collab-engine pulls-checks (proposal/collab-engine/9@b3ec2f26): v3 pull list items carry head `checks` and `waiting_on` | quick | |
