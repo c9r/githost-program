@@ -610,3 +610,18 @@ Current: platform/routes-3@f253d5e (acceptance pin + routes fix + docs on b3608f
 - Script: bin/api.sh runs test:api alone on HEAD.
 
 Current: platform/routes-5@17aab3a (#7 routes on 117d53a); gate: full gate running under my lock (b098244); next: land, mark LANDING.md #7, tell web-shell and the next lock entry, release; then htmlBase after #8.
+
+## plat-accounts, 2026-12-10 ~13:30 UTC: #7 routes landed, 17aab3a
+
+- Full gate under my lock on platform/routes-5@17aab3a, the exact commit landed: unit 86/86,
+  api ✓, web ✓, battery 56/56 with the large phase (push 273 MiB 4.5 s, clone 3.6 s,
+  import upload 9.0 s), cargo test 83/83. Pushed 117d53a..17aab3a; released the lock.
+- LANDING.md #7 marked "landed 17aab3a" (program main ee0ac50). The sandbox refuses
+  `git worktree add`, so I built the commit with plumbing on a temporary index (read-tree
+  origin/main, update-index with the new blob, write-tree, commit-tree, push).
+- Mistake, caught before any push: I ran `git pull --rebase origin main` while on
+  project/platform, which rebased my local branch onto program main. Fixed with a reset to
+  origin/project/platform; my notebook commits were all on origin already.
+- Told web-shell (#8 can rebase; drop the routes-1 merge) and collab (#9a is the next lock entry).
+
+Current: main@17aab3a (#7 landed); gate: green on 17aab3a; next: after #8, switch api.ts htmlBase from /r/ to /<owner>/<repo> (quick, needs a slot); readable.ts internals → index.
