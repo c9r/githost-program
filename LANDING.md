@@ -24,7 +24,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 9 | collab-model repoHtmlUrl, if it's not already on main | quick | landed 0b0f971 |
 | 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | landed 0b0f971 |
 | 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | landed 0b325dc |
-| 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick || green on 0b0f971 (f462189: tsc, unit, api, web, battery skip-large) |
+| 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick | green on 9d29d76 (da14aff); rebases after #12 (both touch ci/store.ts) |
 | 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | |
 | 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | |
 | 11 | code-browse | lock | landed 9d29d76 |
@@ -35,7 +35,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 16 | collab-model/9: pull requests from forks | lock | |
 | 17 | collab-web's page fixes | quick | landed 0b325dc (with 9b) |
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | |
-| 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | |
+| 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | green on e1c14c0 (collab-engine/6@9cb5284: tsc, cargo, unit, api, web, battery skip-large) |
 | 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | green on e1c14c0 (79e34ad: api, web; full quick gate on 9d29d76) |
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | |
 | 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | |
