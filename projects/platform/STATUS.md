@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10 ~09:40 UTC):** on githost main: authorize()+can() (09df104); accounts with Account DOs, owner/name, orgs/teams and tokens (6177a10); the /api/v3 router (f1876b9); and events (9c850cc): the Repo DO outbox → Queues → router → Index DO, webhooks (signed, logged, retried) and notification inboxes. The Registry is off git and per-repo API paths (creation and admin listings only). Next: plat-api's read endpoints for web's profile/org pages (api-11); increment 3 (memberships, repo delete through the fork ledger); index follow-ups (team/public/visibility in lists, grants copy into the Index DO); then the UI pages (notifications, tokens).
+**State (2026-12-10 ~10:00 UTC):** on githost main: authorize()+can() (09df104); accounts, owner/name, orgs/teams, tokens (6177a10); the /api/v3 router (f1876b9); events, queues, Index DO, webhooks and inboxes (9c850cc); the org-identity outbox (d329db4); the /notifications page (740e16c). Waiting for the landing lock: increment 3 (platform/accounts13@175c971: memberships, repo delete through the fork ledger, org/team events, team grants by stable id after a resurrection bug found in review), and plat-api's read endpoints for web's profile/org pages. Next: index follow-ups (deleted repos, public repos, team grants by id), CI job tokens (gho_ sessions / ghs_ job tokens), /settings/tokens.
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
