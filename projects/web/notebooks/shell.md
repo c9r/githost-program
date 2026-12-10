@@ -34,3 +34,13 @@
 
 Landed on githost main over b7e791d. Search's header form (56902a1) folded into AppHeader: one `role=search` form labelled "Site" (the /search page has its own, so landmarks stay unique). test:web and test:api all passed, with new tests for the shell's entries, the tab registry (Issues/Actions absent while disabled) and the settings page (axe-clean, no forms). Battery ran 45/48: the 3 large-repo steps failed on ENOSPC, because the machine's disk was full from many agents' battery-*/githost-* temp dirs. web-lead approved pushing anyway; lead has the disk issue.
 Next: components landing (DataTable column priorities for LogTable/CommitTable, EventItem in-flow truncation, Time/Oid/Ref/Pagination/Box/Confirm), then /-/ui and docs/UI.md.
+
+## 2026-12-10: components landing, /-/ui, docs/UI.md (pending push)
+
+- **Feed gap, the cause:** `.who` is `inline-flex`, and its link had `max-width: min(16rem, 100%)`. The percentage is cyclic inside a shrink-to-fit box, so the box takes the full name's width and the ellipsized link leaves a gap before the verb. In feeds `.who` is now `display: inline` with an inline-block link capped at a fixed 16rem (10.5rem on phones). Fixed width, no percentage.
+- **Refs shortened in the middle** (`middleRef` in format.ts, `Ref` component): `agents/…/billing-regions`. Rows in one table share prefixes, so an end ellipsis hid exactly the part that differs (web-review's 0bde800 #2). LogTable writes "created at <oid>" instead of `00000000 → oid`.
+- **CommitTable:** one identity (pushed by, verified), and "author claims X" only when it differs; the date column is "Authored", with the push time in the pusher's title.
+- **/-/ui** renders the real components with sample data and makes no extra API calls; it's in ui-shots ("ui") and in tests/web's axe list. Open menus there are `<details open>`; the demo needs a wide column gap or the two panels overlap.
+- **docs/UI.md** written: structure, tabs registry and how to add a tab, URL table now → target, tokens, components, a11y rules.
+- **Process:** lead's rule: never glob the shared /tmp/claude-501. My runs now use a private TMPDIR (`agents/web-shell/tmp`, tools/check.sh), and cleanup removes only that folder. My earlier port-matching glob cleanup is retired. Run `pnpm -r test` before every landing (b69c791 broke the contrast unit test; web-lead fixed it in 4738654).
+- Checked on 1aa4097 (over 4738654): pnpm -r test green (gateway 22, web 11), test:web and test:api all passed, battery 55/55. Re-running over fdbcb84 before the push.
