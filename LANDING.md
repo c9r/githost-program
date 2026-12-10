@@ -63,3 +63,4 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 32 | collab-engine pulls-checks (proposal/collab-engine/9@b3ec2f26): v3 pull list items carry head `checks` and `waiting_on` | quick | |
 | 33 | collab-model/15 commit-authors: v3 pull commits and code commits/compare fill author/committer from noreply addresses (<id>+<login>@users.noreply.<host>, <login>@users.noreply.<host>, <login>@githost); one Registry call (plat-accounts agreed) | quick | |
 | 34 | collab-web why (proposal/collab-web/why@766636bf): pulls list says why a PR waits ("required check gate failing", linked) (after #32) | quick | |
+| 35 | collab-engine auto-merge (proposal/collab-engine/8@dafff82): PUT/DELETE /pulls/:n/auto-merge (REST, v3 `auto_merge`), merged by the Repo DO via the collab queue as the enabler when gate.ts clears; off on close / push without write (after #21; test:api green on 2cda04a) | quick | |
