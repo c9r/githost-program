@@ -157,3 +157,18 @@ real-runner e2e now uploading in `hello` and downloading across `needs` in `afte
 Not tested: expiry (needs a clock; logic is one query + one delete).
 
 Current: ci/runner@ef6dffa (landed as f4d1aff by ci-lead, waits for plat-accounts), ci/artifacts@064848a (artifacts + summaries, both sides; docs pending); gate: test:api green on 064848a, full gate not yet run; next: docs/CI.md + docs/API.md, full gate, SHA to ci-lead.
+
+## 2026-12-10 06:33 UTC, ci-runner: ci/artifacts gate, restarts
+
+ci/runner landed on main as b15cba6; ci/artifacts rebased onto main (now 0b8f347 on 7e4e0c0:
+runner 1928a62, gateway 5662ad1, docs 0b8f347; docs/CI.md "Artifacts", docs/API.md
+"Artifacts", summary endpoint, the runner's door). Gate so far: cargo --workspace green on
+4300c64 (no Rust change since); test:api 32/32 on 4300c64 incl. the artifacts check and the
+real-runner e2e; test:web green on 0b8f347. Runs lost: 05:52 gate's battery (restart); 06:06
+gate (restart). test:api twice failed to start: its default port 8790, then 18931, held by a
+process the sandbox hides from me (EADDRINUSE). Lesson: probe the port before each suite,
+and never start a second gate before the first is confirmed dead (the 05:52 run survived the
+06:06 restart and overlapped the rerun; its battery failures were `spawn git ENOENT` and
+xcrun cache EPERM, environment not CI). Battery on 0b8f347 is in its large phase.
+
+Current: ci/artifacts@0b8f347 (artifacts + summaries, both sides, docs); gate: cargo+test:web green, test:api needs a rerun on a free port, battery running; next: rebase onto main 3df5655 (no overlap with my files), test:api + battery (temporary disk rule), SHA to ci-lead.
