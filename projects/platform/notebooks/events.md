@@ -30,3 +30,25 @@ Worker: plat-events. Contract: MODEL.md §5. Code: githost `apps/gateway/src/{ev
 - Cost per invocation: the `hooks` consumer handles batch ≤ 5 with one Repo DO call per repo and one sendBatch. `hook-deliveries` handles batch ≤ 4, each with prepare (DO) + fetch + record (DO), so ≤ 12. Headers: X-GitHub-Event/Delivery/Hook-ID/Hook-Installation-Target-*, X-Hub-Signature-256, plus legacy X-Hub-Signature (sha1), and User-Agent GitHub-Hookshot/githost. The delivery GUID is deterministic per (event id, hook), so retries and redeliveries keep it. 5xx, timeouts (10 s) and connect errors retry after 60, 300, 1800, 7200, 21600 s (`HOOK_BACKOFF` overrides; tests use 1 s), then give up. 4xx don't retry. The signature matches GitHub's documented test vector.
 - Inbox DO per login (`idFromName(login_lc)`), to move into the Account DO later. The `notify` consumer handles batch ≤ 10, takes recipients from `notify.participants` minus the actor minus non-readers (one Index DO `readersOf` call), and sends ≤ 500 `notify-deliver` messages in sendBatches of 100. `notify-deliver` handles batch ≤ 10, one Inbox call each, idempotent on event id. Review events notify the author and up to 50 commenters and verdict-givers. Endpoints: GET/PUT `/api/v3/notifications`, `/notifications/count` → {unread}, threads GET/PATCH(205)/DELETE(204), and `/repos/:o/:r/notifications`.
 - Known gaps: watchers don't exist yet. Site admins who aren't collaborators are dropped as notification recipients, because the index doesn't know who is an admin. There are no thread subscriptions yet.
+
+## plat-events, 2026-12-09 (later): rebase on search, candidate 27ac23e
+
+**Rebased on b7e791d (search, 56902a1).** I squashed steps 1–3 and 4/5 into one commit, 27ac23e on githost `platform/events` (also on origin), because two commits meant two conflict rounds with search's queue changes. Changes against search:
+- Migrations: search took v4 (Search), so Index is v5 and Inbox v6.
+- The single `queue()` handler dispatches by queue name (`CONSUMERS`), and search's `githost-search` is one of them.
+- The router has a `SEARCH_INDEX` route: `push` envelopes whose ref is the default branch and which aren't deletions. The push payload carries our extension `default_branch` (the repo's HEAD branch after the update), so the filter needs no DO call. Merges emit `push` with `reason: "merge"`, so they're covered.
+- The `enqueueIndex` calls in git.ts (receivePack) and api.ts (merge) are removed, so the push path makes no search subrequest.
+- Until search-gateway's consumer accepts envelopes, an adapter in index.ts maps `{repo: {full_name}}` to `{repo}`. search-gateway said they'll accept both.
+- `search/seam.ts` `readableRepos` reads `indexStub().repoPage` instead of the Registry, one line.
+
+**Gate on 27ac23e, in a clean clone (`../run`).**
+- gateway vitest 24/24. The signature test vector, backoff schedule, 5xx retry and give-up, 4xx no-retry, delivery log paging and redeliver, inbox (deliver/count/read/done), and bounded queue handlers (50-event router batch; ≤ 8 payload refetches per index batch) all pass.
+- tests/api all passed. Index lag (write returned → visible) median 18 ms, max 29 ms, n=5. Webhook ping delivered 26 ms after hook creation; push → 500 → retried after the 1 s test backoff, delivered at 1088 ms with the same X-GitHub-Delivery; redelivery logged at 23 ms; inbox 20 ms.
+- tests/web all passed.
+- `pnpm test`: the gateway passes, but apps/web's ui.test.mjs:202 fails on main independently of this change (15615f0 changed the merge banner text and the test still expects "Merged (fast-forward)"). I reported it to platform-lead.
+- Battery, first run: 45/48. The three large-repo steps failed with ENOSPC in `git repack` (the volume had 2.2 GB free). An api run failed on a wrangler "address in use" collision with another agent's run; a rerun passed. I deleted my finished temp dirs (~3 GB). The owner then freed the disk (43 GiB).
+- Battery, second run (started 04:35 UTC): at 04:45, 46 passes and no failures, through "many pushes" and the large generate (282.6 MB, 121 commits in 225.6 s). It's still running the large push, clone and import. The owner's 04:39–04:44 UTC deletions overlap this run, so any ENOENT failure means rerun.
+
+**Landing rule.** This change touches the git path (search enqueue removed from git.ts), so it needs a fully green battery before it goes to main.
+
+**Practice.** I test in a clean clone because wrangler dev hot-reloads edited sources mid-run. Ports: a stale serve from my first baseline holds 8811 (I can't stop it from the sandbox), so the battery runs on 88xx ports. I delete my temp dirs after each run (serve state, battery dirs, web-test dirs; I identify mine by the `agents/plat-events` path in their logs).

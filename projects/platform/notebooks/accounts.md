@@ -32,3 +32,55 @@ apps/gateway/vitest.config.ts.
 src/events/); I emit `repository/created` and `member/*` from the access table via
 `emit(sql, ev)` once it lands. No `repo_readers` table in the Registry: the Index DO builds
 its own visibility table from those events.
+
+## plat-accounts, 2026-12-09 (later)
+
+**Increment 2 built** (Account DO, owner/name, Registry as lookups, orgs/teams, tokens), in a
+second clone while increment 1's gate ran. Decisions:
+- **Handles.** The old `/api/*`, the index, events and the UI name a repository by its
+  *handle*: `<name>` for `acceptance/<name>`, `owner/name` otherwise. So acceptance repos keep
+  every URL and field they had (web and tests unchanged); `/api/repos/:repo` takes the full
+  name with `%2F`. `full_name` is added everywhere a repo is shown.
+- **Storage key `r<id>`** for the engine and R2 (the engine rejects slashes, and ids survive
+  renames). Repo DO keeps `meta.key`; `state()` returns it (search's consumer uses it).
+- **authorize()** asks the caller's Account DO (token → login parsed off the end), the Repo DO
+  (`policy(login)`: only the caller's collaborator row, so bounded) and the owner's Account DO
+  (`ownerView(login)`: type, base role, membership+teams, a Bot's owner) in parallel, using the
+  *claimed* login before verification; rows are discarded if it doesn't verify.
+  `authorizeAll()` for search's `repo:` qualifiers: 1 + repos + distinct owners calls.
+- **Registry** keeps `accounts`, `repos` (ids) and, for the index until plat-events' Index DO
+  takes it, a `grants` copy (direct grants + owner as admin) for cross-repo listing filters.
+  Known gap: team/base-role access doesn't show in `/api/repos`, `/api/events` listings yet
+  (Index DO's job, from member/team events).
+- **Sessions:** MODEL §3 says Bots can't hold sessions; tests/web signs a reader agent in via
+  the UI, so agents may still sign in. Raised with platform-lead.
+- Acceptance agents keep the old name rule (≤100 chars, may start with `_`); people and orgs
+  use GitHub's. The `acceptance` org row is seeded in the Registry (id 1), its Account DO
+  made on first org-admin use, base role none.
+- Fine-grained tokens can't manage tokens. Expiry default 90 d for people, none for Bots, max
+  a year. `last_used_at` written at most once a minute.
+
+**Measured (increment 1, rebased on 6f17b7a):** battery 55/55; large push 21.1 s (13.4 MB/s),
+clone 6.7 s; 220 pushes 730 ms each. test:api, test:web, pnpm test green.
+
+## plat-accounts, 2026-12-10 04:55 UTC: gate runs and where the candidate stands
+
+| run | base | unit | api | web | battery | note |
+|---|---|---|---|---|---|---|
+| 1 | 7c17170 | ✓ 22 | ✓ | ✓ | 55/55 | large push 21.1 s (13.4 MB/s), clone 6.7 s, 220 pushes 730 ms each, import 205 s |
+| 2 | 6f17b7a | ✓ | ✓ | ✓ | killed at "many pushes" by the platform restart, no failures before |
+| 3 | b7e791d (search) | ✓ | ✓ | ✓ | 45/48 | 3 = "large" generation ENOSPC (disk full), 220 pushes 1151 ms each |
+| 4 | b69c791 (web shell) | ✓ | ✓ | ✓ | 45/48 | ENOENT in large generation: owner's cleanup window 04:39–04:44 |
+| 5 | 4f3bf18 (merge methods) | running | | | | rebase conflict in api.ts imports only; collab's merge() keeps need(c, "pulls:merge", target) |
+
+Nothing landed yet: under lead's rule, authorize() (auth on git) waits for a fully green battery.
+220-push timings vary with machine load (730 → 1751 ms each across runs) and aren't a regression signal.
+
+**Increment 2** (branch `platform/accounts2` in my clone, 8f62298 before rebasing on run 5's
+base): vitest 27/27; test:api all green after fixing my own assertion (an agent sees its own
+initial token); test:web green. Also adapts search's seam to `authenticate`/`authorizeAll`
+(search's `repo:` checks: 1 + repos + owners DO calls) and passes the storage key to the
+engine for indexing. Next: land increment 1, rebase 2 on it, full gate, land.
+
+**Disk:** cleaned only temp dirs whose logs name my workspace; one clone now (githost2 folded
+into githost as branch platform/accounts2).
