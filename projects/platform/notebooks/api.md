@@ -117,3 +117,13 @@ Current: platform/api-4@7bc86d5 (landing candidate, pre-check green), platform/a
 **127.0.0.1:8941** (healthz answers run id 98d7777574e7…), with its engine/runner on ports serve picked; its
 state is in my $TMPDIR/plat-api-rGwo. I can't signal it from the sandbox. Avoid 8941. My gates only start
 servers through the test runners' --serve (which stop them) on random free ports from bin/gate.sh.
+
+## plat-api, 2026-12-10 ~07:30 UTC: landing turn
+
+plat-accounts landed increment 2 (6177a10). Rebased the router onto it as platform/api-6 (fe671f4, 7e72125).
+Conflict: index.ts, where main now also tried collabV3 (collab's /api/v3/repos/:o/:r/{issues,pulls,labels,
+milestones,assignees}). Resolved by calling collabV3() unchanged at the top of the router's v3() until collab-model
+moves issueRoutes/pullRoutes onto Route (contract sent to collab-model). tsc clean, vitest 46/46. Full gate running
+(with the full battery: only import-step failures may be quoted, per lead's temporary rule).
+
+Current: platform/api-6@7e72125 (router on main 6177a10); gate: full gate running; next: land, message SHAs to platform-lead, plat-events2, plat-accounts, ci-lead, search-lead, collab-model, code-lead, web-lead.
