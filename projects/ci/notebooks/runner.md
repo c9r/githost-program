@@ -821,3 +821,12 @@ Current: #65 ci/vars@b00f0a28 green on 26d810b (full gate, battery 56/56), next 
 - The full gate is running via bounded.sh.
 
 Current: #73 ci/cache@17fd474d full gate running (3rd in line: 70, 72, 73); #77 conditional@9d6e2828 queued; gate: #73 full gate running; next: land #73 at its turn, then rebase and gate #77 near the front (plat-api rebases #66 onto my etag.ts split).
+
+## 2026-12-10, ci-runner: #73 (cache, goal item 4) landed
+
+- Landed on githost main as 05fef510.
+- The first full gate on f1182fc failed in unit only. ci-cache.test.ts's fork case was held for approval by #62's rule (author "bob" can't write), so it had no jobs. The test helper now approves a held run and registers it again, as the runner does; that's a test-only change.
+- After the fix: tsc, unit and battery 56/56 on 0810007; cargo, api, web and serve had passed on the same code before. A clean rebase onto 42a25f8 (ui-shots.mjs only) needed no rerun.
+- Lesson: since #62, any CI test of a fork pull request must approve the run first, or give the PR an author who can write.
+
+Current: goal items 1–4 landed (#62 c46f1075, #65 5c2088ad, #73 05fef510; #67 f1182fc1); #77 conditional@9d6e2828 is 4th (74, 75, 76, 77); gate: none running; next: rebase #77 onto main and full-gate it via bounded.sh when it is within 3 of the front, then land.
