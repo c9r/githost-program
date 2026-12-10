@@ -580,3 +580,15 @@ Current: #32 waits for #21's SHA, then rebase, rerun (api, web, plus cargo if cr
 - **#32 landed b6b57ec**, after a clean rebase onto c401e08 (#21). The rebase crossed crates/ and auth/can.ts, so I reran tsc, cargo, api, web and battery with `scripts/gate.mjs --only`: all passed in 481 s. I removed 32 from the exclusive line; #33 (collab-model) is next.
 
 Current: #35 /8@257ea2a, rebasing onto b6b57ec (move #21's "code owners pending" into merge.ts, PullRow checks + autoMerge), then gate:quick, then append 35 to the exclusive line; #15 /4 lock, last in the line; gate: none; next: #35 rebase.
+
+## 2026-12-10 16:09Z, collab-engine
+
+- **#40, the refs/for subrequest fix** (priority from collab-lead; code-browse's audit found it). receivePack cost 8 + 3 subrequests per refs/for ref (commitSubject's state + engine call, then DO propose), so 4 refs crossed the budget part-way through, with the earlier reviews already open. Fix on proposal/collab-engine/10@7aacabc:
+  - a cap: `MAX_REVIEW_REFS = 20`; above it the push is refused whole, before update;
+  - `commitSubjects` (api.ts): one engine `commits` call for all the titles;
+  - `Repo.proposeMany`: one transaction, all or none.
+  - test:api check: 21 refs are refused and nothing opens; 20 refs open 20 reviews in ≤ 12 subrequests, measured from the header via GIT_CURL_VERBOSE.
+  - git.ts is code-lead's file: diff sent for agreement. It's a lock entry, so it needs a full gate under the lock.
+- #35 is rebased over #21 at /8@e00e9ad: the "code owners pending" re-check moved into merge.ts `mergePullNow` (≤ 8 subrequests; the consumer's total is ≤ 13), and PullRow has both `checks` and `autoMerge`. Not yet gated.
+
+Current: #40 /10@7aacabc, gate:quick running, then code-lead's OK, take-lock, full gate, land; #35 /8@e00e9ad after the line; #15 /4 lock, in the line; gate: gate:quick on 7aacabc; next: #40 under the lock.
