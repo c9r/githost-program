@@ -409,3 +409,17 @@ Current: #54 and #61 green and in the line (behind #53 and #60); gate: tsc, api,
 - SHAs: #54 189963b, #61 c0fd30e (with #60@5087cc5). tsc, api, web and cargo are green at c0fd30e.
 
 Current: #54 and #61 green and in line; collab-model asked to review the pullView include and the 7th orphan; gate: tsc, api, web and cargo on c0fd30e; next: land each at its turn (rebase, then api and web, plus cargo if crates/ moved).
+
+## 2026-12-10: restacked on /17@262bd5b, web budget ceilings, load rules (collab-web)
+
+- **Load rules** (lead):
+  - Never TaskStop a gate, serve or shots run. It's SIGKILL, so the traps don't run and workerd, serve and runner children are orphaned.
+  - Run every long run through the program's projects/web/tools/bounded.sh. collab-web-land.sh now fetches it from program main and gives install 600 s and the gate 1800 s.
+  - Gate only within three of the front of the line.
+  - I can't see or kill old orphans from my sandbox. I told collab-lead, and the owner is clearing them.
+- **#54 pr-batch@0a36cb8** is on /17@262bd5b. It now lowers the web budget audit's ceilings (tests/web/budget.mjs, docs/UI.md "Budget"): PR page 15 → 9, issue page 10 → 6, each with its reason. My ad-hoc page-count check in tests/web/run.mjs is gone; budget.mjs covers it.
+- **#61 files-hl@a0c7873** is on #54 plus #60. It lowers the Files tab ceiling 8 → 6.
+  - #60's tests/api/protection.mjs conflicts with #35's auto-merge check on main. I resolved it locally by keeping both and told collab-engine.
+- Neither is gated on this base yet. The last green was c0fd30e on /17@7c571b1 (tsc, api, web and cargo). The gateway typechecks on the new base.
+
+Current: #54 and #61 restacked, waiting in the line; gate: last green c0fd30e (old base), new base not gated yet; next: when within three of the front, rebase, then tsc, api, web and cargo through bounded.sh, then land.
