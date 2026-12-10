@@ -46,7 +46,7 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 17 | collab-web's page fixes | quick | landed 2e4f25a (with 9b) |
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick || green on 35453a6 (ci/joblog-polish@d375574: test:api 125, test:web 81; held for #5) |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | landed 35453a6 (collab-engine/6: rerun api, web on f20d7cd) |
-| 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | green on 35453a6 (97650ce: api, web); holding for #5 |
+| 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | green on 81a6700 (339935d: api, web, battery); exclusive hold after #9c |
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on f20d7cd (code/overview@1385799: api 125, web 83 after a clean rebase over f20d7cd, web-only; on 9710d18 also cargo 89, battery skip-large 46/46, web unit 14). Held for #5 |
 | 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | |
 | 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | |
