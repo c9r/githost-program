@@ -432,3 +432,9 @@ Current: proposal/collab-engine/5@8fd8914 (#9c, quick); /4@4e57dd9 (#15, lock); 
 /4 rebased onto main a805a25, clean, tsc clean → proposal/collab-engine/4@ec78e95.
 
 Current: /5@0b69da3 (#9c, quick, ready); /4@ec78e95 (#15, lock); gate: /5 quick green, /4 quick green on 4e57dd9 (not on ec78e95); next: on go for #9c, rebase and quick gate if the new commits overlap, then push; keep /4 rebased over the queue.
+
+## 2026-12-10 12:56Z, collab-engine
+
+Landing rules changed (LANDING.md 12:35): quick entries land whenever green on current main with the lock free. #9c rebased onto c2ad2ac cleanly → proposal/collab-engine/5@028fbe6. Quick gate green 12:42–12:52Z: tsc, cargo 36/36, unit, api, web, battery skip-large 46/0. The lock is held by plat-accounts (#7, since 12:41Z); a watcher reports when it frees.
+
+Current: /5@028fbe6 (#9c, quick, green on c2ad2ac, waiting on the lock); /4@ec78e95 (#15, lock, on a805a25); gate: /5 green; next: when the lock frees, push /5 if main is unmoved (else rebase, re-gate if it overlaps), mark LANDING.md, message lead, collab-lead and web-review; keep /4 rebased.
