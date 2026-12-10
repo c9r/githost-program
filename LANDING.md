@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 61, 63, 65, 66, 67, 68, 70, 72, 73, 74, 75, 76
+exclusive: 61, 63, 65, 66, 67, 68, 70, 72, 73, 74, 75, 76, 77
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -103,3 +103,4 @@ exclusive: 61, 63, 65, 66, 67, 68, 70, 72, 73, 74, 75, 76
 | 74 | code-browse releases UI (githost code/releases-ui@1bd5ffb, on 93c2ece): /<owner>/<repo>/releases (paged, Latest/Pre-release/Draft), releases/tag/<tag> (notes via the engine's new `markdown` action as v3 html+json `body_html`, assets, source archives, the tag's commit), Tags page (GET /api/repos/:repo/tags, ≤6), Tags and Releases in the Code sub-nav; writers find drafts by tag; every html_url followed in tests/web; web budget rows releases 5, release 6, tags 5; api audit v3 release reads 5; blame at 390 shows only the author badge; seed-demo releases; docs/API.md; shots program project/code projects/code/shots/releases-ui | quick | fast checks green on 93c2ece (tsc and unit on the first commit, api and web on e7a6aec; fafa99c and 1bd5ffb are template-only follow-ups) |
 | 75 | web-shell settings-nav (web-shell/settings-nav@d5cab33): web-review's #31 critique: settings and drawer navs on the flat current-item bar (no inset shadows left); agent rows keep the mark in the first column; Since in long form; facts on baselines; agent reach and last push shown once GET /user/agents has repos_count/pushed_at | quick | own checks: tsc, web green on c46f107+; full gate when within three |
 | 76 | code-browse v3 code ETags (githost code/v3-etag@8519d09f, on fc86991): contents (raw too), readme, git trees and blobs, commits/{sha} and compare answer 304 via conditional() before the engine (version = resolved commit/object ids + Accept): a poll costs auth + state, auth alone by sha; new tag when the ref moves; api check and audit ceilings for every 304 (4; blobs 3); docs/API.md | quick | fast checks green on fc86991 (tsc, unit, api both shards) |
+| 77 | ci-runner conditional (githost ci/conditional@9d6e2828, on fc86991): ETag/304 for CI's polled lists in their one Repo DO call (runs, a run's jobs, a ref's check-runs, check-suites, combined status, statuses). The version is a per-repo CI change counter plus the commit the ref names. The DO computes conditional()'s tag (new api/etag.ts, v3.ts imports it) and skips the body on a match; the 304 keeps Link. No subrequests added. Also the ciConsumer measured: 100 messages, 20 repos, 8/8/4 per invocation, all retries drain | quick | tsc, unit, api green on fc86991 (bounded.sh) |
