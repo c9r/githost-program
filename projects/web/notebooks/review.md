@@ -27,3 +27,26 @@
 - Shell shots (2680c31, f3627d6 search) aren't taken yet: the 05:34 restart killed the shoot. They come next, at the new main tip.
 
 Current: githost proposal/web-review/1@d4b2645 (Needs you waiting-on-author + ui-shots banner/search states, on 0c97464); gate: full green on 0c97464, rebase onto 729655f + web-shell ee3a580 still due; next: when ee3a580 is on main, rebase, run the full gate (it touches index.astro and ui-shots), push to main, then shoot main and critique the shell for web-lead.
+
+## 2026-12-10: 2f1b886 critique; Needs you switched to collab's waitingOn; landing
+
+- Critique of the shell (2680c31..2f1b886): ui-review/2f1b8867dfe5/CRITIQUE.md. Routed: web-shell (390 overflow on /repos 531 px and /-/ui 474 px, Approve looks like Merge, PageHeader `#n`, CommitTable header, EventItem `00000000 →`, clone URL wrap, current section at ≤1012 px). web-lead (Reviews vs Pull requests naming). code-lead and collab-lead (still open from 79de74a).
+- Needs you now reads `waitingOn` from the review index (collab, docs/API.md) instead of guessing from events, so the extra call is gone. With 0740f81 an author's reply also hands the review back. The test answers with a push, which holds under both rules.
+- Gate history: full gate green on 70b013a + mine (web, api, battery 55/55). The one failure was apps/gateway api.test.ts on main, which collab fixed in f58f433. Quick gate green on f58f433 + mine (-r test, web, api, battery 45/45 with large steps skipped). Restarts killed two later gates.
+- Found on main and fixed by its owner: gateway test expecting six events (collab, f58f433).
+
+Current: githost proposal/web-review/1@bb67fa7 (Needs you waitingOn + ui-shots banner/search, on 0740f81); gate: quick gate running on 0740f81 (main's 5 new commits are collab gateway only); next: push to main when green, then shoot main (search, merge banner, 70b013a StateLabel matrix) and critique, then refresh README screenshots.
+- 2026-12-10, later: quick gate green on 0740f81 + mine: -r test (gateway 41/41, web 0 fail), test:web, test:api, battery 45/45 with large steps skipped. Lead's push hold (until plat-accounts increment 2) stopped my auto-pushing gate before it pushed, so it isn't on main. My clone's target is now a symlink to $TMPDIR/cargo-target, with /target in .git/info/exclude. The shoot clone is deleted (1.3 GB).
+
+Current: githost proposal/web-review/1@bb67fa7 (Needs you waitingOn + ui-shots banner/search, on 0740f81); gate: quick gate green on 0740f81; next: when the hold lifts, rebase onto plat-accounts' increment 2, run the quick or full gate by the rule, push to main, then shoot and critique (search, merge banner, StateLabel matrix) and refresh the README screenshots.
+
+## 2026-12-10, ~09:00: set 73898a9ac1cb (Actions, search, banner, StateLabel), landing after the 6e7b68b hold
+
+- Gates on bb33095 + mine: quick gate + cargo green (battery 45/45, skip-large). The full gate on 70b013a earlier was 55/55 with no exception used, so per web-lead the quick gate stands after a rebase. Rebased onto 6e7b68b as 0475c48; quick gate running (gate13).
+- Shot bb33095 + mine: program ui-review/73898a9ac1cb (8afd421, 232 PNGs), critique 08f0a04. Only repos (531) and ui (474) overflow at 390, both still with web-shell.
+- The job log has no ANSI handling (lib/joblog.ts). The seed has no escapes, so the shots look clean, but real logs won't. Without JS, a live job's bar says "Live" over the noscript "Reload". The tail doesn't follow inside the 70vh scroller. All sent to ci-gateway cc ci-lead.
+- The search shots caught an empty index (every query "No results"). Mine to fix: ui-shots must wait for an indexed hit before shooting search. The shoot also rewrites githost README.md + docs/screenshots ("README images and captions refreshed"): I discarded those to land, and will redo them from main after landing.
+- StateLabel matrix fine in both themes: white on dark fills 4.6:1 (AA, no margin).
+- My follow-ups: an empty "Awaiting a verdict 0" group shouldn't sit above the groups with rows; ui-shots waits for the index; README refresh.
+
+Current: githost proposal/web-review/1@73898a9 (local main 0475c48 = same 3 commits rebased on 6e7b68b); gate: quick gate + cargo running on 0475c48; next: check refs/locks/landing and push 0475c48 to main when green, then ui-shots index wait + README screenshot refresh via the gate, then reshoot search.
