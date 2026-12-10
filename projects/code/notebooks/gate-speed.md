@@ -35,6 +35,7 @@ Build once (build.mjs under its lock); cargo test starts beside the build (debug
 | par2 | 4f0d8ee on main 81a6700 | 0 | 15 | 1 | 23 | 173 | 73 | 134 | – | **174** | ~15–30 |
 | par4 | + front-keepalive (tests/serve), wire + engine crates touched | 40 | 27 (10 s compiling) | 1 | 21 | 175 | 90 | 174 | 10 | **215** | ~35 |
 | par5 | 0c77149 on main 9b5140c (after `pnpm install`) | 59 | 32 | 1 | 39 | 204 | 86 | 168 | – | **264** | 60 → 24 |
+| land | 2476be7 on main 29509fe (the landing rerun) | 2 | 15 | 1 | 43 | 331 | 185 | 284 | – | **334** | heavy (api/web/battery all ~1.7× par5) |
 
 Before: 438–644 s sequential with a warm build, more after a rebase that touches crates. After: 174–264 s, including a 40–59 s rebuild. The critical path is now build + api (~200 s): api's checks, of which the 60-repository budget check alone is 40 s, and the battery's 220 pushes (~120 s) come next.
 
@@ -48,3 +49,8 @@ Before: 438–644 s sequential with a warm build, more after a rebase that touch
 - Serve startup isn't worth more work: about 2 s to ready on a warm build.
 
 Handover (gate-speed, 2026-12-10 07:05 PST): branch `code/gate-speed` @ 0c77149 on githost origin, green under its own gate (par5). Next: code-lead's go for a quick LANDING row after the exclusive holds.
+
+## Landed
+
+2026-12-10 ~07:11 PST (gate-speed): **2476be7 on githost main** (LANDING #36), through projects/collab/tools/land.sh after may-push allowed #36 (after #10). The rerun on 29509fe was gate:quick with every suite: 334 s, all green. Landing script: `$TMPDIR/land36.sh` (wait for may-push, rebase, install, gate, land.sh; loops if main moves).
+Open: when #23 (front-keepalive, tests/serve) lands, gate:quick runs test:serve by itself (it's picked up when tests/serve/run.mjs exists; already tested on a merge, par4). Only the package.json line may need a rebase, depending on who lands second.
