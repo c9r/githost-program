@@ -50,3 +50,35 @@ platform restart killed the dev server before I looked).
   null): tell collab-model.
 
 Current: githost proposal/collab-web/wip@9e8d133 (pages WIP on collab-model 9ae43b3 + main 7e4e0c0); gate: not run; next: serve + seed, look at every page in the platform browser, fix, then tests/web + ui-shots entries.
+
+## 2026-12-09 (later), collab-web: rendered, looked at, test:web green
+
+**Where it stands.** All pages rendered against a seeded host and looked at in the platform
+browser (1440 light, 390 dark; then ui-shots for 20 ids × light/dark × 1440/390). `pnpm test:web`
+green on proposal/collab-web/wip@24d91bb (still on collab-model 9ae43b3 rebased onto 7e4e0c0).
+Waiting for collab-model to land before rebasing onto main and running the full gate.
+
+### Since the last entry
+- **"Pull requests" everywhere** (web-lead via collab-lead): global nav label, global
+  `/pulls` page (cross-repository, from the review index; open = open/approved/rejected, closed =
+  merged/closed; waiting-on line; conflicts only on open ones, never "unknown"); `/reviews` → 301
+  `/pulls`. `pullsPath()` → `/pulls`. "Needs you" links follow.
+- Suggestions apply through collab-engine's `POST …/pulls/:n/suggestions {comments:[id]}` →
+  `{sha, applied, revision}` (proposal/collab-engine/2@37f7544). `diff_hunk` ends at the commented
+  line: the UI takes its last non-"-" lines as the suggestion's original lines; until the engine
+  lands, the files view supplies them from the patch.
+- MergeBox: on a conflict, the withheld-merge reason is replaced by "Ask <author> to rebase" (one
+  click posts a comment naming the conflicting paths), as the old review page had.
+- Body text: inline `code`, `#n` → issue URL (redirects to the PR page for a PR), `@name` →
+  profile. No HTML interpreted.
+- collab-model will record assignee/reviewer kinds in issue events and emit `merged` + `closed`
+  on merge (after its landing). Until then an agent assigned in an event shows a round mark.
+
+### Found
+- ui-shots' host died once on `EMFILE: too many open files, watch` (environment, same as
+  collab-model saw); a rerun went through.
+- jsdom axe catches heading order: Blankslate defaults to h3; under a page h1 pass `level={2}`.
+- `table.code tr.note td` (content.css) is a descendant selector, so it restyles any table nested
+  in a note row; scoped styles for nested tables need more specificity.
+
+Current: githost proposal/collab-web/wip@24d91bb (all pages, tests/web, ui-shots; on collab-model 9ae43b3); gate: test:web green, api/battery not run; next: rebase onto main when collab-model lands, full gate, ff push, tell collab-lead.
