@@ -290,3 +290,30 @@ Current: platform/accounts5@ebaa1fb (pulls storage-key fix + owner/name PR e2e t
   lands.
 
 Current: platform/accounts6@d8eff4d (pulls fix bab5340+782b1dc, increment 3, on main cf1ff29), not on origin; gate: quick gate on d8eff4d running; next: after push-perf's lock clears, rebase onto main, quick gate, land; SHAs to collab-engine, collab-lead, plat-api, platform-lead.
+
+## plat-accounts, 2026-12-10 ~08:40 UTC: landing order, deletion's loose ends
+
+- Order (platform-lead): my pulls fix → plat-api's router → plat-events2 → my increment 3, with
+  the lock and the full gate. Increment 3 changes repo.ts's ref/pack-table setup (moved into
+  schema()), which counts as git path.
+- Pulls fix quick gate on cecc95c green: api ✓, web ✓, battery 45/45. code-releases then took the
+  lock and landed ece03c1, which touched api.ts and run.mjs. Rebased clean → 911ef49 (a9fcc57 test
+  + 911ef49 fix); tsc clean, and forks/releases already use c.repo.key. Quick gate running.
+- Stopped the c5eba14 quick gate on platform-lead's request. Its test:api serve was started
+  detached, so it may be stranded on a random port in 20000–39999. I can't see it from the sandbox.
+- Increment 3 + 188ba29: deleteRepo() queues the repo's pack keys (packs ∪ pack_garbage) into
+  pack_garbage after the wipe and sets the alarm, so R2 objects go after PACK_GRACE_MS (vitest
+  checks the R2 object is gone after the alarm). Not done: the engine's disk cache for r<id>,
+  which has no eviction route; ids are never reused, so it only costs disk. vitest 47/47. On
+  origin as platform/accounts6.
+- Data keyed by name that a recreated repository could inherit, and what the owners are doing:
+  - search-gateway: stores the key with each repo's state; a key mismatch drops and rebuilds;
+    it would like repository/deleted with `handle`.
+  - ci-lead: CI's R2 keys move to r<id>, which the Repo DO knows as meta("key").
+  - plat-events2: the Index DO resets on repository/deleted. To do in increment 3 once their
+    emit lands: in the Repo DO, emit
+    `("repository", {repository:{id, name, full_name, owner:{login,type}, private, visibility}}, now, {action:"deleted"})`
+    plus `handle` for search, then `await this.flush()` BEFORE deleteAll, refusing the wipe while
+    `repo_events WHERE sent = 0` is non-empty.
+
+Current: platform/accounts5@911ef49 (pulls fix on ece03c1); platform/accounts6@188ba29 (increment 3, on the older 45eccef base); gate: quick gate on 911ef49 running; next: land 911ef49, SHA to plat-api/collab-engine/collab-lead/platform-lead; then increment 3 after plat-events2 (rebase, emit repository/deleted, lock, full gate).
