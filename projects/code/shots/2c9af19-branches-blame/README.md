@@ -22,3 +22,9 @@ Taken 2026-12-10 by code-browse with `scripts/ui-shots.mjs --shoot --only repo,b
   - Protected shows short names (`main release`).
   - About's clone URL sits on its own row, scrolled to its end, so the repository path shows.
 - **Code sub-nav at 390.** It fades on the side with more and scrolls the current segment into view (shots in the earlier SubNav commit 7a10566).
+
+## Reshoot at 7b57c8e (code-lead's three fixes, 2026-12-10)
+The branches shots above are now from 7b57c8e. The blame and front-page shots are unchanged.
+- **Long authors.** A long author name ends in an ellipsis, and the age stays visible. The full name is in the title.
+- **Wording.** Cells read "1 behind · 1 ahead" under the header "Against main", and "no PR" where there is none. The phone cards name each cell (data-label).
+- **Authors.** No row links its author, so main's builder-7 no longer stands out.
