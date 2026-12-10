@@ -138,3 +138,16 @@ Current: githost proposal/collab-model/1@9b1a259 (9 commits; local tip cefdce1 o
 Landed 53dc8cd on githost main (ff from e74a95c). Full battery on 2f1b886 was 52/55; the 3 failures were the large import steps on a full disk ("import rejected: An IO operation failed while streaming an entry"), let through by the lead's temporary rule for off-git-path changes. Quick gate on e74a95c: battery SKIP_LARGE 45/45, test:api and test:web green. Running the three in parallel with staggered starts (60 s apart, after one shared build) avoided the serve build race. Told collab-lead, collab-engine, collab-web and ci-gateway.
 
 Current: githost main@53dc8cd (issues + pulls data model/API, docs, tests); proposal/collab-model/1@9b1a259 (superseded); gate: quick gate green, landed; next: wait for collab-engine/2 to land, then the viewer abilities (pulls/viewer.ts, untracked), assignee/requested_reviewer kind in issue_events, a merged timeline event, then the /api/v3 remount.
+
+### 2026-12-09 23:30 — v3 remount, timeline fixes, waitingOn turn-taking (collab-model)
+
+- Correction (lead): the battery's import failures ("IO operation failed while streaming an entry", UND_ERR_HEADERS_TIMEOUT) are NOT disk. The engine reads imports back in tiny chunks and passes the 300 s timeout under load; push-perf's intake change fixes it. 53dc8cd's commit body calls it a full disk, which is wrong.
+- /api/v3/repos/:owner/:name/{issues,pulls,labels,milestones,assignees}: `collabV3()` in api.ts, mounted in index.ts before ciV3 (platform's router isn't on main yet). GitHub errors `{message, documentation_url}`, 401/404/403/405/409/422; `/api/repos/:repo` stays an alias; response URLs follow the request's path. Platform lets readers open issues (issues:write min read), as GitHub does.
+- Timeline: issue_events store assignee_kind/requested_reviewer_kind; a `merged` row comes before `closed` (timeline only; the stream keeps the single pull_request.closed{merged}).
+- refs/for PRs: head.ref is `pull/<n>/head`.
+- record() bumps issues.updated_at on every attributed change (search-gateway). Reviewed search-gateway 2cc2d14 (search feed + searchIssues): approved; it scans events by seq. The events table is never pruned, so tell search-gateway before pruning it.
+- waitingOn by turn-taking (collab-lead/web-review): whoever spoke last waits. The author speaks by push or comment, others by comment or review. An author reply after CHANGES_REQUESTED hands it to the reviewers who spoke in the last round, plus requested reviewers. Approved still means merger; conflicted means author.
+- The gate now includes `pnpm -r test` (53dc8cd broke gateway test/api.test.ts; collab-lead fixed it in f58f433).
+- Next: plat-accounts b66c5eb changes authorize() to take a RepoName, adds c.key for engine/R2, and makes collaborators() read accessInfo(). Rebase onto it when it lands.
+
+Current: githost proposal/collab-model/2@1c7cd35 (5 commits on f58f433: timeline kinds+merged, head.ref, updated_at, /api/v3 remount, waitingOn); gate: full gate running (battery ∥ test:api ∥ test:web; unit 38/38 green); next: push ff when green (import-step failures only allowed, quoted), SHA to collab-lead/engine/web; then plat-accounts rebase, viewer abilities, compare for files/commits.
