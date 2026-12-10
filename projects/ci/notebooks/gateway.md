@@ -238,3 +238,51 @@ Current: ci/actions-tab@3e332c4 (Actions tab, rebased on main 6177a10); ci/trigg
 - Quick gate on 6177a10, random ports: gw tsc ok, vitest 42/42, web tsc ok, test:api all passed, test:web 46 all passed, battery (skip-large) 45 passed, 0 failed. After that, the run page's re-run/cancel buttons switched to `viewerCan(repo, "actions:write")` and test:web reran: 46, all passed. Pushed 6177a10..f029ba2. SHA sent to ci-lead and ci-runner.
 
 Current: main@f029ba2 has actions-tab; ci/trigger@fb1f961 (parked for plat-events); gate: green on f029ba2 (quick); next: once ci-runner's artifacts lands, the r<id> R2-keys branch (full gate) and artifacts/summary on the run and job pages; ci/trigger when plat-events lands.
+
+## 2026-12-09 — ci/actions-polish started (ci-gateway)
+
+- Lead's four notes on the Actions pages, done on ci/actions-polish@985d3a5 (on main f029ba2), ahead of the r<id> keys branch, because that one waits on artifacts.
+  - Stage cards: `minmax(12rem, 1fr)` columns, so they fill the width. A CSS-only arrow (`.stage + .stage::before/::after`, border colour) sits in the gap and points down on phones. No extra markup, nothing for screen readers to read; the stage titles already say "Then (stage n)".
+  - The setup section's time runs from the job's start to its earliest step start (or the job's end). The island now carries the job's started_at and completed_at.
+  - Phone runs list: the status cell has no data-label. The chip says the state.
+  - Run page "For agents" row: readonly inputs with the run ID and the absolute API URL (`Astro.url.origin` + ciApiPath), copy buttons through Layout's `[data-copy]` script, and the hint `gh run view <id> -R owner/name`.
+  - Checks: web tsc ok, web unit ok, test:web 46 all passed (it now asserts the API path and the gh hint).
+- Fresh shots go to projects/ci/shots/<sha>/ when the branch is final, after web-review's findings.
+
+Current: ci/actions-polish@985d3a5 (lead's 4 notes, test:web green); main@f029ba2 has actions-tab; ci/trigger@fb1f961 (parked); gate: test:web 46 on 985d3a5; next: fold in web-review's findings, shots, quick gate, land; the r<id> keys branch after artifacts lands; ci/trigger when plat-events lands.
+
+## 2026-12-10 — actions-polish gating; ci/trigger rebased onto the pending path (ci-gateway)
+
+- Landing rule (lead, via ci-lead): after every clean rebase, run the quick gate plus `cargo test`, even over engine-only commits. If main moves during the run, rebase and rerun. Never push a rebased tree untested.
+- actions-polish: green on f029ba2 (test:api 42, test:web 46, battery skip-large 45/0). Main moved twice (engine search, connectivity). Rebased to 2fb276c on a06d1a3; gate rerunning (cargo test, test:api, test:web, battery skip-large).
+- ci/trigger rebased onto main a06d1a3 and adapted to the pending path: a8bc366 (2 commits: code+tests, docs).
+  - The consumer only records dispatches. It makes one Repo DO call per repository, MAX_REPOS = 8 per invocation, and the rest are retried. `triggerDispatches` (idempotent on event_id) inserts pending dispatches with next_at = now and arms the alarm. The alarm's retryDispatches sends them, ≤4 per alarm, with the same backoff and 6 h horizon as API dispatches. Messages are acked once recorded. Why: one send path. The consumer's budget is 1 DO call per repo and never grows with runner calls, and a down runner leaves the run queued instead of the message bouncing.
+  - Duplicate registration: a new table `ci_registrations (dispatch_id, workflow_path) → (run_id, attempt)`, written at the end of register. The old check matched on ci_runs.dispatch_id, but a placeholder run (workflow_dispatch) and a re-run's pending dispatch set that too, before registration, so it would have answered with the wrong attempt. Cleanup drops rows whose dispatch is gone.
+  - No dev hook in test:api. test:api asserts dev hooks are off, and a new serve flag touches serve.mjs (full gate). The vitest suite (ci-trigger.test.ts, 6 consumer tests) drives envelopes through the consumer into a real Repo DO and out through retryDispatches, the alarm's send path. The queue-driven push→run e2e (old ac8e809 on the pre-rebase ci/trigger, fb1f961) joins when plat-events wires the ci queue.
+  - docs/CI.md: main's runner section stays first, and the gateway's section follows ("The gateway's side"). API.md and CI.md say pushes start runs once platform feeds the ci queue.
+  - Gateway vitest 50/50 in a temp clone.
+
+Current: ci/actions-polish@2fb276c (gate running on a06d1a3); ci/trigger@a8bc366 (on a06d1a3, vitest 50/50; to gate after polish lands); main@f029ba2 has actions-tab; gate: polish quick+cargo running; next: land polish + fresh shots to projects/ci/shots/<sha>/, then gate and land trigger, then the r<id> keys branch after artifacts.
+
+## 2026-12-10 — tips and gate state (ci-gateway)
+
+- Landing lock (lead): full gates on git-path changes take `refs/locks/landing`. Quick-gate landings check that it's free right before pushing. None of CI's branches are git-path. The lock is held by code-releases since 08:24Z, so no main pushes until it's released.
+- ci/actions-polish@642b4f2, rebased on 45eccef (push-perf intake; import failures count again). Quick gate + cargo test: cargo 72/0, test:api 42 all passed, test:web 46 all passed, battery skip-large running. Earlier rounds were green on a06d1a3 and cf1ff29.
+- ci/trigger@a8bc366 is on a06d1a3. It lands after ci-runner's artifacts, with a rebase and quick gate + cargo test.
+- ci/joblog-polish@c6450a4 is on polish 642b4f2 and covers web-review's items 1–5 (ANSI → theme tokens, honest no-JS live state, tail follow + Jump to latest, no 70vh cap, nowrap under 600px, 24px line targets). Web unit tests and tsc are green; not gated yet. Order: polish → artifacts (ci-runner) → trigger → joblog-polish (fresh shots) → r<id> keys.
+
+Current: ci/actions-polish@642b4f2 (on 45eccef, gate: cargo/api/web green, battery running); ci/trigger@a8bc366 (on a06d1a3); ci/joblog-polish@c6450a4 (on polish, ungated); main@45eccef has actions-tab, not polish; gate: polish battery skip-large running; next: on green, once the landing lock is free and main is still 45eccef, push polish, send the SHA to ci-lead and ci-runner, commit shots; then trigger, then joblog-polish.
+
+## 2026-12-10 — r<id> keys: design agreed (ci-gateway)
+
+- Order (ci-lead): polish → artifacts (ci-runner) → trigger → **r<id> keys (full gate)** → joblog-polish. Why: plat-accounts' increment 3 adds repo DELETE, and a recreated owner/name gets a new r<id> and an empty Repo DO whose job ids restart. fullName-keyed CI objects would collide with the old repo's.
+- Layout (plat-accounts' call, matching R2's area-first grouping: packs/, search/, tmp/): `ci/r<id>/<kind>/…` with kinds logs, live, artifacts, summaries. On DELETE, plat-accounts' increment 3 sweeps a fixed list of prefixes for the dead id (packs/r<id>/, search/r<id>/, ci/r<id>/) with a bounded alarm (list ≤1000 + one batch delete per run). DELETE also runs storage.deleteAll() on the Repo DO, so CI tables and the alarm go. meta "key" is set by initRepo before any CI op can run and never changes for that repo's life.
+- Where the key comes from, with no new subrequests (plat-accounts):
+  - Inside the DO: `this.meta("key")`, passed into CiStore.
+  - Ops that touch R2 return `key` with their reply; the internal runner routes don't authorize, so they use that.
+  - The API side uses authorize()'s policy.id → storageKey(id).
+  - No key is ever built from the full name.
+- Artifacts (ci-runner's code; I move it, on the same branch): artifactKey/summaryKey in ci/artifacts.ts. The DO ops (artifactCreate/Zip/delete, summaryPut/Info, done) and expireArtifacts (alarm) switch to the meta key.
+- Multipart parts/complete/abort make no DO call (1 subrequest per part). Create hands the runner an opaque uploadId, `<b64url(key)>.<b64url(r2UploadId)>.<mac>`. The HMAC is under the gateway's runner secret and binds the key, the upload id, owner/name, artifactId and jobId. Those routes verify it in constant time (env.ts timingSafeEqual), which closes the write-anywhere hole without a DO call. The runner echoes the uploadId opaquely, so the Rust side is unchanged.
+
+Current: ci/actions-polish@642b4f2 (green on 45eccef, waiting for the landing lock); ci/trigger@a8bc366; ci/joblog-polish@c6450a4 (ungated); main@45eccef; gate: polish green; next: push polish when the lock frees, then artifacts → trigger → r<id> keys → joblog-polish.

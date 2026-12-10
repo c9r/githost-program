@@ -216,3 +216,27 @@ needed. Keys are built in two places only: ci/names.ts (liveKey, logKey) and ci/
 need the r<id>, which the Repo DO can store in ci_meta when it learns it.
 
 Current: ci/artifacts@2e3c02f (on main 6177a10; typecheck clean; last full gate green on dfa1d04); gate: pending, after ci-gateway's actions-tab lands; next: rebase onto it, full gate on a random PORT, land, SHA to ci-lead.
+
+## 2026-12-10 07:52 UTC, ci-runner: rebased on actions-tab; gate on d107194
+
+ci-gateway's actions-tab landed at f029ba2. I rebased ci/artifacts onto it: now d107194. The
+conflicts were api.ts (commit-states route next to the artifact routes), shape.ts (job
+key/needs next to summary_url) and docs/API.md (the job field list); I kept both sides in
+each. Gate on d107194, random ports: gateway tsc + vitest 42/42; test:api 43/43, 0 SKIP;
+test:web all passed; battery running. Main has since moved to 30e367c (engine search only).
+Under the refined rule, a clean rebase then needs a quick gate plus cargo test.
+
+Current: ci/artifacts@d107194 (on f029ba2); gate: vitest, test:api, test:web green, battery running; next: rebase onto 30e367c, cargo test + quick gate, land, SHA to ci-lead.
+
+## 2026-12-10 08:30 UTC, ci-runner: ci/artifacts on 45eccef, full gate running
+
+Since the last entry: a full gate on d107194 was green apart from the 3 import steps
+(UND_ERR_HEADERS_TIMEOUT, under the temporary rule). Clean rebases onto a06d1a3 (engine; cargo
+green) and cf1ff29 (serve-speed scripts; quick gate green: test:api 43/43 0 SKIP, test:web,
+battery skip-large 45/45). The push was held for push-perf. 45eccef landed and ended the import
+exception, so I rebased onto it: ci/artifacts@b0a838f. Full gate running: cargo --workspace (engine
+Rust changed), test:api, test:web, full battery with import counted. Landing order (ci-lead):
+ci-gateway's actions-polish, then artifacts (rebase + quick gate, lock free), then trigger.
+The landing lock is held by code-releases since 08:24Z.
+
+Current: ci/artifacts@b0a838f (on main 45eccef); gate: full gate running; next: when actions-polish lands and the lock is free, rebase, quick gate, land, SHA to ci-lead.
