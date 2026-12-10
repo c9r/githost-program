@@ -118,7 +118,7 @@ Battery commits rebased to f1876b9-era main and quick-gated (api, web) at 4805fd
 
 Current: githost main@f1876b9 (mine in it: a06d1a3 check, f72d06c store overlap, 45eccef slicing); proposal/push-perf/1@8f5ad02 (battery shape, exit codes, lock, web temp dir); gate: battery full gate green on d5d4250, quick gate green on 4805fd0; next: land battery commits when the landing lock is free; measure intake hops on Miniflare-direct with the csw counters.
 
-## 2026-12-10 01:20–02:30, push-perf: the cause is workerd reading a trickled body; a front on $PORT fixes it
+## 2026-12-10 01:00–01:40, push-perf: the cause is workerd reading a trickled body; a front on $PORT fixes it
 
 Experiments with a debug switch in the gateway (DEBUG_DISCARD: read the push body and discard it, no engine; patch kept at $TMPDIR/pp/debug-instrumentation.patch, never committed), owner-shaped pack (286 MB):
 
@@ -145,7 +145,7 @@ Production note: the front exists only in acceptance:serve. In production, Cloud
 
 Current: githost main@0fe4782; proposal/push-perf/1@a57dd91 (aac2752/3827deb/bc55d1d battery, bd95b0c web temp dir, a57dd91 front); gate: quick gate green on bd95b0c, full gate running on a57dd91; next: after web-review lands, land bd95b0c (quick gate), then landing lock + full gate on the front's exact tip, then 3 timed runs on main.
 
-## 2026-12-10 02:30, push-perf: does the front model production? (lead's three questions)
+## 2026-12-10 01:45, push-perf: does the front model production? (lead's three questions)
 
 (1) Production's front is Cloudflare's edge. Docs (read 2026-12-10): Configuration Rules "Request Body Buffering": Standard (default) "inspect a prefix of the request body", Full "Buffers the entire request body before sending the request to your origin server", None streams (https://developers.cloudflare.com/rules/configuration-rules/settings/). Described for origins; silent on Workers, and on whether deployed workerd pays the per-read cost for trickled bodies. **Not established**: told lead before landing; recommended landing as the local stand-in, marked unverified until a deploy (check: 90 MB push to the deployed gateway, Standard vs Full).
 (2) Body cap by zone plan (https://developers.cloudflare.com/workers/platform/limits/): Free/Pro 100 MB, Business 200 MB, Enterprise up to 5 GB; 413 over. DEPLOY.md proposes Free/Pro: a 283 MB git push is refused at the edge; large repos come in through import in parts. Containers only via Worker → DO (https://developers.cloudflare.com/containers/concepts/architecture/); Container outbound bodies 100 MiB (https://developers.cloudflare.com/containers/platform/limits/).
@@ -153,10 +153,16 @@ Current: githost main@0fe4782; proposal/push-perf/1@a57dd91 (aac2752/3827deb/bc5
 
 Current: githost proposal/push-perf/1 (front a57dd91 + STRICT cap/DEPLOY.md, pushed); gate: early full gate on a57dd91 running (working tree had the STRICT edits mid-run: not a gate of record); next: lead's decision on the front; land battery commits when main is open.
 
-## 2026-12-10 02:40, push-perf: the bigger finding — on Free/Pro, stock git can't push > 100 MB to us at all
+## 2026-12-10 01:52, push-perf: the bigger finding — on Free/Pro, stock git can't push > 100 MB to us at all
 
 Cloudflare caps Worker request bodies by the zone's plan (https://developers.cloudflare.com/workers/platform/limits/): Free/Pro 100 MB, Business 200 MB, Enterprise up to 5 GB (self-serve). A git push is one HTTP POST carrying the whole pack (git has no resumable or multi-request push), so on the plan DEPLOY.md proposes (Free/Pro) any push whose pack exceeds 100 MB is refused at the edge with 413, whatever we build behind it. The owner's timed 283 MB push works only on acceptance:serve without STRICT; in production it would need Enterprise (raise Maximum Upload Size) or the import path in parts (docs/AGENTS.md "Large pushes"), which stock git doesn't use. Lead is taking this to the owner.
 
-Lead's decision (02:35): land the front as the local stand-in for the edge, marked unverified until a deploy (front.mjs header, DEPLOY.md "Request bodies" + post-deploy check: 90 MB push, Standard vs Full buffering); STRICT=1 models the 100 MB cap. Full gate on the exact tip under the landing lock.
+Lead's decision (01:50): land the front as the local stand-in for the edge, marked unverified until a deploy (front.mjs header, DEPLOY.md "Request bodies" + post-deploy check: 90 MB push, Standard vs Full buffering); STRICT=1 models the 100 MB cap. Full gate on the exact tip under the landing lock.
 
 Current: githost proposal/push-perf/1@b108cec (battery aac2752/3827deb/bc55d1d, web temp dir bd95b0c, front b108cec); gate: quick gate green on bd95b0c; early full gate on a57dd91 running; next: when main opens, land bd95b0c (quick), then landing lock + full gate on the front's tip, land, 3 timed runs on main.
+
+## 2026-12-10 02:00, push-perf: early gate on the front; holding
+
+Early full gate on a57dd91 (front, before the STRICT-cap/docs edits, which landed in the working tree mid-run): battery 55/55, owner-shaped large push 49.9 s at load 100-170 (earlier gates on main: 111-230 s), clone 6.6 s; api and web green. Rebased on 8508af9: battery commits 95e3062..542882a, quick gate green; front c3aaa29 on top. Holding for lead's program-wide hold (web-review landing).
+
+Current: githost proposal/push-perf/1@c3aaa29 (542882a battery+web temp dir, c3aaa29 front); gate: quick green on 542882a; next: when the hold lifts, land 542882a, take the landing lock, full gate on the front's exact tip, land, 3 timed runs on main.
