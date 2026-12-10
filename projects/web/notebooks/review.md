@@ -82,3 +82,19 @@ Current: githost main 4aed0fa (mine all landed; proposal/web-review/1 = 4aed0fa)
   - Every command now traps TERM INT HUP as well as EXIT.
 
 Current: githost main 4aed0fa has all of mine; proposal/web-review/2@25f218d (README screenshots); gate: none; next: land the README refresh per web-lead (quick gate, or folded into web-shell's landing), then shoot web-shell's land2/profile landing.
+
+## 2026-12-10, evening: flake fix landed; Needs you checks (LANDING 9d)
+
+- **Flake fix landed:** daec62d (tests/web: Needs you polls the review index, which events now feed through a queue).
+  - The landing queue lives in program LANDING.md. Fetch it and read it before any push to githost main.
+  - The test runners pick their own ports now, so gate scripts set no PORT.
+  - TaskStop is SIGKILL, so delete the run dirs it printed.
+- **Needs you checks** (lead's walkthrough walk-8c2c22f/01: Approve offered on a PR whose required check failed):
+  - Page side at githost proposal/web-review/4@81dd104, stacked on web-shell/accounts (#4 touches index.astro).
+  - Signals shows a StateLabel kind="run".
+  - A failing required check goes under "Waiting on the author", named and linked, and out of Awaiting/Ready.
+  - The test protects main with "lint", then posts a failing status, then a passing one.
+  - It depends on collab-engine's index-row `checks` (9c; ci-gateway calls `headChecksChanged(sql, sha)` when checks settle).
+- **README refresh:** waits for web-shell's #4, then a slot from web-lead.
+
+Current: githost proposal/web-review/4@81dd104 (Needs you checks, on web-shell/accounts); gate: none yet; next: stack on collab-engine's 9c branch when it sends the SHA, run test:web, land as 9d after 9c (and #4) are marked landed; shoot web-shell's #4 tip and refresh the README.
