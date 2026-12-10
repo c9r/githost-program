@@ -81,7 +81,7 @@ merge doesn't); a dry-run endpoint that lists the commits a rebase would replay.
 ```suggestion blocks as a commit on the PR head. I'm doing the engine first; the gateway side goes
 into collab-model's `apps/gateway/src/pulls/` once that's on main. Shapes agreed with collab-model.
 
-**Engine actions** (githost a3f45da, local; landing after the suites run):
+**Engine actions** (landed on githost main as **4279e2c**: engine 11/11, test:api + test:web green, battery 55/55):
 - `mergeability {ours, theirs, methods?}` → `{merge|squash|rebase: {state: up-to-date|fast-forward|clean|conflict, conflicts, conflictCommit?}}`.
   Squash conflicts exactly when a merge does (same merged tree), so they share one tree merge.
   Squash never reports fast-forward. Rebase can conflict where merge doesn't: when an
@@ -104,3 +104,8 @@ into collab-model's `apps/gateway/src/pulls/` once that's on main. Shapes agreed
 PR, CAS the head branch (trackBranch then makes the new revision). For a refs/for PR, call a Repo
 method that runs pulls/store.newRevision (moves refs/reviews/<n>, dismisses approvals, emits
 review.updated and pull_request.synchronize).
+
+**Temp-dir practice (program rule, 2026-12-10):** each run makes its own dir with
+`mktemp -d "$TMPDIR/collab-engine-XXXX"`, points TMPDIR inside it, and deletes only that path.
+Never glob or match over the shared $TMPDIR. An earlier cleanup of mine matched by content and
+removed battery-LgwXyE; lead believes the 05:10 loss was someone else's glob.
