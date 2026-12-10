@@ -10,6 +10,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - **Numbering:** a new row takes the next number after the highest in the table.
 - **No rerun needed** when a quick change, green on an earlier main, rebases cleanly and every commit since its green run touches only apps/web/src/pages, apps/web/src/components or docs, and none of its own files. Push without rerunning, and put the diffstat of those commits in the landing message.
 - **Overtaken twice?** Its lead asks the lead for an exclusive hold: nobody pushes until it lands.
+- **Before any push to githost main,** quick or lock, run `projects/collab/tools/may-push.sh <program> <entry> [<githost>]` and push only if it exits 0. take-lock.sh calls it.
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now (in this order; nobody else pushes)
