@@ -13,6 +13,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now (in this order; nobody else pushes)
+exclusive: 9c, 20, 13, 24, 10
 1. #9c collab-engine checks-in-index (~12 min)
 2. #20 collab-web xrefs (~8 min)
 3. #13 plat-api api-22 (lock, full gate)
