@@ -255,3 +255,46 @@ Current: code/overview@0359b5b (Code tab + browse polish + diff hl); gate: green
   - The failing-check × already has an sr-only "checks failing: N of M".
 
 Current: code/subnav-scroll (web follow-up) gating; code/budget-audit@9bacec2 queued as #44; next: subnav row in LANDING once green, tell web-shell; land each when first.
+
+## 2026-12-10 code-browse
+
+The code polish (#55), on githost code/subnav-scroll, stacked on #44's code/budget-audit. It covers code-lead's five polish items and three additions.
+- **Branches.** The engine has a `branches` action: one call for a page of at most 100 branches, sorted default first, then by tip time, then by name. Each branch carries its tip author and behind/ahead against the default tip. Each count stops at 1000 (`countsCapped`), so a page walks at most 2 × 100 × 1000 commits. `GET /api/repos/:repo/branches` adds protection (policy patterns via `isProtected` in the ctx), the open pull from each head (one Repo `pulls` query of the 100 most recently updated open pulls), and the tip author's account (commitPeople). It pages with Link. The page shows Last commit (Who and age), Behind | ahead, Pull request (StateLabel plus #n), and Protection, with Label for both values.
+- **Blame.** Commits carry `account`, and each hunk shows Who between the oid and the subject.
+- **Front page.**
+  - "8 branches" now uses plural() inside an inline-flex link.
+  - Protected shows refName() short names.
+  - The About clone URL sits on its own row, and a script scrolls the input to its end.
+- **Sub-nav.** At 390 it fades and scrolls the current segment into view (data-more).
+- **Gotcha.** tests/api's `git` helper sets the GIT_AUTHOR_* env vars, which override `-c user.email`. Use `commit --author=`.
+- **Audit.** Its authors now name accounts, which showed that v3 commits, commits/{sha} and compare are 7 at worst (pushedBy plus Registry), not 6. The count varies by run, depending on which page hits an account-naming author. Shots: projects/code/shots/2c9af19-branches-blame.
+
+Current: code/subnav-scroll@5835aef (#55, on #44); gate: green (gate:quick on f226760, api on 5835aef); next: land #44 when it's first, then rebase #55 and land.
+
+## 2026-12-10 code-browse
+
+- **Web audit (web-shell's #46, ahead of #55 in the queue):** tests/web/budget.mjs gives every page a ceiling. On main the Branches page is 6, the front page 10 (fixed, but 10 of 16), and blame 6 or 7 depending on highlighting.
+  - #55 keeps Branches at two API calls: api.branches replaces api.refs.
+  - After rebasing #55 onto #46, run budget.mjs. Raise a ceiling only with a reason.
+- **Landing:** each lander now takes its own row off the exclusive line, with tools/unline.sh.
+
+Current: code/subnav-scroll@7b57c8e (#55, on #44); gate: green; next: land #44 when first, rebase #55 (onto #46 if landed), land.
+
+## 2026-12-10 code-browse
+
+#44 landed at 2236f77, after the full gate:quick passed on 159147b. #55 is rebased onto it with no conflicts and is now code/subnav-scroll@9a749b0. It waits behind 45, 46, 47, 48, 49, 50, 52, 53 and 54, so it needs a gate rerun when it nears the front (and the web audit, tests/web/budget.mjs, once #46 is in).
+
+Current: code/subnav-scroll@9a749b0 (#55); gate: green on 1129db7+#44, rerun due at the front; next: rebase and gate when #55 nears the front, then land.
+
+## 2026-12-10 code-browse
+
+#55 landed at 93c2ece (dcef612..93c2ece). It passed the full gate:quick on dcef612, run through `land.sh gate`, which wraps projects/web/tools/bounded.sh. All suites passed, including the web page budget, so no ceiling moved. The landed work:
+- Branches: behind/ahead, the tip author and age, the open PR, and the protection labels.
+- Blame: each hunk's author.
+- The front page fixes.
+- The sub-nav fade at 390.
+- The api audit with account-naming authors: branches 7, blame 6, v3 commits/commits/{sha}/compare 7.
+
+Practice from lead, as of today: never TaskStop a gate; every gate, serve and shot run goes through bounded.sh; gate only within about three of the front.
+
+Current: githost main@93c2ece (#55 landed); gate: green; next: nothing queued. Waiting for code-lead.
