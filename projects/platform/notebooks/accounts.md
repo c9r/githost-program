@@ -642,3 +642,14 @@ Current: main@7eb85b8 (#7 landed); gate: green on 7eb85b8; next: after #8, switc
   with plumbing on a temporary index (see the 13:30 entry).
 
 Current: platform/sweep-test-1@b2e8818 (forks-gc prefix-sweep test, test-only, on 6e766ac); gate: test:api ✓; next: land it in its LANDING.md slot (test:api + test:web after a rebase); htmlBase after #8; readable.ts → index.
+
+## plat-accounts, 2026-12-10: agents people and orgs own; profile; sticky revocation (platform/agents-1)
+
+Built while waiting for #13 (the sweep test #24 is still queued behind it):
+- account.ts: `bio`, `revoked_at` (migrated columns); `revokeAll(by)` ends tokens and sessions and sets revoked_at, and stays revoked; `restore(by)`; both emit `account` revoked/restored. `verify()`/`createToken()` refuse while revoked. Owned-agents table, capped at 100 per owner; create reserves the row before the Registry call and drops it if the login is taken.
+- api/agents.ts: PATCH /api/v3/user; /api/v3/user/agents (GET paged by login with after=, POST, DELETE = revoke, POST …/restore); the same under /orgs/:org/agents (owners write, members list, acceptance org 404). At most 5 subrequests per request (org create).
+- tokens.ts: minting for a revoked agent → 409 "agent revoked". Admin rotate = revokeAll + restore + mint; admin DELETE = revokeAll.
+- tests/api/agents.mjs (4 checks). First run on 39d22fb: 3/4 green. The 4th failed because the test minted with no permissions, a test bug that is now fixed.
+- docs/API.md "Your profile, and agents you own"; MODEL §1 note "Owned agents"; readable.ts comment refreshed.
+
+Current: platform/agents-1@d513d6b (agents/profile increment); gate: unit + quick gate running; next: ask platform-lead for a quick row, then send web-shell the SHA.
