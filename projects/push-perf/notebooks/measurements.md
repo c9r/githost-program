@@ -166,3 +166,15 @@ Current: githost proposal/push-perf/1@b108cec (battery aac2752/3827deb/bc55d1d, 
 Early full gate on a57dd91 (front, before the STRICT-cap/docs edits, which landed in the working tree mid-run): battery 55/55, owner-shaped large push 49.9 s at load 100-170 (earlier gates on main: 111-230 s), clone 6.6 s; api and web green. Rebased on 8508af9: battery commits 95e3062..542882a, quick gate green; front c3aaa29 on top. Holding for lead's program-wide hold (web-review landing).
 
 Current: githost proposal/push-perf/1@c3aaa29 (542882a battery+web temp dir, c3aaa29 front); gate: quick green on 542882a; next: when the hold lifts, land 542882a, take the landing lock, full gate on the front's exact tip, land, 3 timed runs on main.
+
+## 2026-12-10 02:20–02:35, push-perf: front landed (12bc932); early-request fix; what a large push really does here
+
+Landed 12bc932 (full gate under the landing lock: battery 55/55, owner-shaped large push 23.1 s at load ~100, clone 5.6 s; api, web green; no state dirs left): battery owner shape + exit codes + lock + TERM/HUP cleanup, tests/web temp dir, the front, serve state cleanup.
+
+Owner's battery on 12bc932 went red (early POSTs got 502 from the front before the gateway was up); the owner's side counted a 502 as serving. Fix anyway (a client may arrive early): 2440441, the front holds each request until the gateway is up (10 min, then 503); serve's probes go to the gateway port, then release the front, then check the front path. Battery check added: a request sent as soon as the port opens, before ready, must get 201. Quick gate: battery (skip large) 46/46 incl. the new check, api, web green. Waiting for the landing lock (held by someone else).
+
+**Lead asked what the receive path does in the owner's reported 565 ms large push.** On this machine that can't be the whole 286 MB push: `git pack-objects` alone takes 0.78 s, and git pushing the pack to a Node sink that does nothing takes 0.88 s (bench/sink.mjs). What a large push does here, every time (engine log, owner-shaped repo, fresh serve): receives 286,172,724 pack bytes; indexes 59,469 objects; traverses them and checks 59,468 references against the new pack's index (connectivity); stores 286,172,724 bytes in R2 (5 parts of 64 MiB + tail, streamed during intake); then the ref update. The battery then clones it (5-7 s) and fscks the clone.
+
+My timings on main 12bc932 (bench.mjs, 3 runs, stock git, fresh serve, load 35 -> 71): 99.7, 39.8, 12.4 s; the engine waited 94.3, 28.6, 9.9 s for the body. So with the front, the inbound read is fixed, but the gateway -> engine leg (workerd pumping the body into the engine fetch, ~26k reads of ~11 KB) is still load-sensitive. At load 18-35 earlier: 10.8-12.5 s.
+
+Current: githost main@12bc932; proposal 2440441 (front holds early requests) quick-gated, waiting for the landing lock; next: land 2440441; get the owner's 565 ms log line to check what it timed; work on the gateway -> engine leg under load.
