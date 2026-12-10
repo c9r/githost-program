@@ -1,6 +1,6 @@
 # collab: status
 
-Issues and pull requests (one number sequence, refs/for reviews are PRs, GitHub-shaped API, merge/squash/rebase, can()-gated, attributed and evented) are on githost main at fdc1dfe; next to land: collab-engine/2 (suggestions, hunks, per-method mergeability, engine routing fix), then collab-web's pages.
+Issues and PRs are on githost main (fdc1dfe; test fix 006a7ba); in gating: collab-model/2 (timeline, head.ref, /api/v3 remount, waitingOn); ready to rebase and gate: collab-engine/2 (suggestions, hunks, per-method mergeability) and collab-web (Issues + Pull requests pages).
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
