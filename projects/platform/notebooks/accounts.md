@@ -723,3 +723,12 @@ Current: platform/agents-5@426a7ed (#29 on #28 14878c8, line: …, 28, 29; #40 f
 - authorizeAs (collab-engine #35) isn't on main, so collab-engine adds the revokedAt → ANONYMOUS check when theirs lands.
 
 Current: platform/agents-6@7aee7a8 (#29, first in line); gate: full gate:quick running; next: on green, land.sh 29, remove 29 from the line, mark the row, tell #41's owner, platform-lead, web-shell and collab-engine.
+
+## plat-accounts, 2026-12-10: #29 landed 6d58b20
+
+- Full gate:quick on agents-6@7aee7a8 (over 6f4dcc7): every suite passed except api. The budget audit (tests/api/budget.mjs) failed on two #29 routes without ceilings: DELETE /api/v3/user/agents/{a} and POST …/{a}/restore, 5 each (the org forms at 6 were listed). Added both in 6d58b20, plus the same pins in accounts-budget.test.ts. Then gate:quick --only unit,api passed.
+- Pushed with land.sh (may-push OK), 6f4dcc7..6d58b20. 29 is off the exclusive line and the row is marked (program 35790e6). bin/landing-row.sh gained --remove-exclusive.
+- Told plat-events2 (#41 is next), platform-lead, lead, web-shell (flag flip), collab-engine (the authorizeAs revokedAt check is theirs, since #29 landed first) and ci-runner.
+- Open: plat-api's POST /api/orgs ceiling is 7, but only the person's create is driven. The admin create with 3 owners + baseRole is 8 (pinned in unit). I suggested they drive it and raise the ceiling to 8.
+
+Current: githost main 6d58b20 (#29 in); gate: n/a; next: nothing queued for me. Ask platform-lead for the next increment (e.g. account emails for commit attribution, or the remaining MODEL §3 token work).
