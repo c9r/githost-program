@@ -234,3 +234,20 @@ At platform-lead's request, the read-only profile and org endpoints come before 
 Waiting: plat-events2 holds the lock (33d560f → b88862d, 31 files, likely touching api/v3.ts, registry and docs).
 
 Current: platform/api-11@472e582 (read side of users and orgs); gate: test:api ✓ on f1876b9, full gate pending; next: when b88862d lands, rebase, run the full gate under the lock, land, message platform-lead and web-lead.
+
+## plat-api, 2026-12-10: api-12 on 9c850cc (events landed)
+
+Events moved the cross-repository index to the Index DO (`events/index-do.ts`, fed by a queue). The Registry's repoPage and repo_index are gone. Rebasing api-11 conflicted in api.ts, v3.ts and registry.ts; I took main's side and redid my part:
+- New `Index.ownerRepoPage(p, owner, all, after, limit)`:
+  - a handle range `owner/`..`owner0` (one-segment handles for `acceptance`);
+  - scope: all, or direct access, or `visibility = 'public'`;
+  - returns visibility and the direct role (null without one).
+- The public-repository gap is closed: public repositories are listed to everyone with `pull`.
+- Ids in lists are provisional now, because the index has no repo id. Documented, and mentioned to plat-events2.
+- `/user/repos` uses the index's repoPage (direct grants only).
+- Tests wait for the index with run.mjs's `until`. Added a public repository check.
+- tsc ✓; vitest 56/56; test:api ✓ (all passed).
+
+Lock: platform-lead says collab-web lands next (quick gate) after web-review releases the lock. My rebase had real conflicts, so I need the full gate under the lock after that.
+
+Current: platform/api-12@eb9ce89 (read side of users and orgs, on 9c850cc); gate: test:api ✓, full gate pending; next: once collab-web is in, rebase, take the lock, run the full gate, land, message platform-lead and web-lead.
