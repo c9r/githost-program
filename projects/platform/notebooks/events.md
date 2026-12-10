@@ -105,4 +105,29 @@ Picking up plat-events' 27ac23e.
 
 - **Agreed with plat-accounts (DELETE /api/repos, accounts increment 3).** Before the wipe, the Repo DO emits `repository` deleted {repository: {id, name, full_name, owner, private, visibility}} and flushes, because deleteAll would drop unsent events. **My follow-up after landing:** on repository/deleted, the Index DO removes the handle's repos, access and review_index rows and the grants copy, and resets the state `v`; otherwise a recreated repo's v=1 state is dropped as stale. Feed rows stay.
 
-Current: githost platform/events@cd5546d (on main 45eccef); gate: quick gate green; next: plat-accounts' pulls fix and plat-api's router land, then I rebase, mount routes, take refs/locks/landing, run the full gate (imports count again), land, release the lock, message the SHA.
+
+## plat-events2, 2026-12-10: landed on main at 9c850cc
+
+- **Rebased onto plat-api's router f1876b9** (which also brought code's releases and forks).
+  - api/v3.ts is main's; `hookRoutes` and `notificationRoutes` are in its ROUTES.
+  - Hooks: the route requires `metadata:read` and the handler checks `c.can("hooks:admin")`, returning 404 otherwise. That's GitHub's behavior; main's router would answer 403 to a reader.
+  - Notifications use "user". ctx: `c.repo` is the stub, `c.full` the names, `c.subject.login` the caller.
+  - Paging helpers for cursor lists are in events/paging.ts.
+  - repo.ts: code's releases and forks methods sit beside the hooks methods inside the class. Their events (`release.*`, `repo.forked`, dotted) go through Repo.emit, so they reach the feed; hooks skip dotted types.
+- **Collab queue** (lead): githost-collab gets `push` envelopes whose payload has a non-empty `outgoing_pulls` (collab fills it in emitRefUpdate). Batch 1 (collab-model: ≤ 3 entries × ~4 subrequests). The stub consumer is pulls/consumer.ts.
+- **Landing.** I took refs/locks/landing at 09:09Z, after collab-web released it. Full gate on b88862d in a fresh clone: vitest 56/56 plus web unit, test:api all passed, test:web all passed, battery 55/55 (large push 17.6 s at 16.0 MB/s, clone 4.3 s, fsck, import 23.9 s at 11.8 MB/s, 220 pushes 462 ms each). I amended the message (same tree), fast-forwarded main to **9c850cc**, released the lock, and messaged platform-lead, collab-model, plat-accounts and plat-api.
+- **Agreed with plat-accounts (org/team facts for list queries), GitHub's shapes:**
+  - organization member_added/member_removed {membership {user, role member|admin, state}}
+  - organization edited {default_repository_permission, changes}
+  - team created/deleted {team {id, slug, name}}
+  - team added_to_repository/edited/removed_from_repository {team, repository, permission}, from the Repo DO. **I own that change** (it replaces team_add).
+  - membership added/removed {scope: team, member, team}
+  - Org events come from the org's Account DO through emit.ts and an Outbox with an org identity (`repo: null, organization {id, login}`, id `org:<id>:<seq>`). The Index guards rows by source seq and stores team grants whether or not it has seen the team.
+- **Follow-ups, in order:**
+  1. Outbox/emit with an org identity (tell plat-accounts).
+  2. Repo DO team events in GitHub's shape.
+  3. Index DO takes the grants copy (the Registry keeps name lookups only; coordinate readable.ts with plat-accounts) and answers lists as direct ∪ team-via-membership ∪ org base ∪ public, in one SQL call. Fixes plat-api's /users/:login/repos, /orgs/:org/repos and /user/repos visibility.
+  4. repository/deleted in the Index (drop the handle's rows, reset `v`).
+  5. Public repos in cross-repository views.
+
+Current: githost main 9c850cc (events landed); platform/events = 9c850cc; gate: full green (above); next: follow-up 1 (org-identity Outbox) on a new branch, platform/events2.
