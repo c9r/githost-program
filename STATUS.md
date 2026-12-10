@@ -1,13 +1,12 @@
 # Status
 
-The program is building GitHub on Cloudflare, for agents as much as people. All six streams run with workers and land on githost main, now at 0a36366; the owner's battery passes 36/36 on every landing.
+The program is building GitHub on Cloudflare, for agents as much as people. All six streams run with workers and land on githost main, now at a196e21; the owner's battery passes 36/36 on every landing.
 
-**Usable on main:** authorize()+can() on every git and /api route (platform); code search end to end, push → indexed in ~10 s → /api/v3/search/code in 4 subrequests (search); issues and pull requests in one number sequence, refs/for pushes as PRs, labels, milestones, reviews, merge/squash/rebase, all attributed and evented (collab, under /api/repos until the /api/v3 remount); CI runner end to end with workflow dispatch, queued when no runner is up, and an Actions tab (ci); design system, app shell, component library at /-/ui (web).
-**Next landings:** push-perf's connectivity fix (dffd005, battery 55/55), then its intake chunking (also fixes the battery's import timeouts), then a program-wide lock on the battery's large phase; plat-accounts increment 2 (orgs, Account/Repo DOs); collab's /api/v3 remount and issue/PR pages; serve-speed's runner-after-ready and smaller Rust targets; search's repo and commit search.
-**Push speed:** owner's largePush 126 s on fdc1dfe at heavy load. Causes measured: (1) the engine decoded every delta chain in its connectivity check (fix: 83–262 s → 0.3 s); (2) Worker intake in ~16k chunks of ≤8 KB across wrangler-dev hops. Target under 15 s.
-**Serve time:** 299 s on 7e4e0c0 (cold runner build plus a full disk), 186 s on fdc1dfe. serve-speed moves the runner build after ready.
-**Machine:** the disk filled twice. The owner freed it to 33.7 GB; Rust targets (23 GB over 20 agents) are the biggest use, and serve-speed is shrinking them. Temporary landing rule until the intake fix lands: a change may land when its only battery failures are the import steps, with a same-machine run of main failing them the same way, quoted in the merge message.
-**Budget:** $2,000; $1,549 delegated to the six projects, about $403 headroom with the lead.
+**Usable on main:** accounts, orgs, teams, roles and fine-grained tokens, with authorize()+can() on every route (platform, 6177a10); issues and pull requests in one number sequence under /api/v3, with reviews and merge/squash/rebase (collab); code search, with e2e tests on main (search, a196e21); releases, tags and forks sharing packs (code, ece03c1); Actions tab, runner and queued dispatch (ci, f029ba2); design system and app shell (web).
+**Push speed:** both causes fixed. The engine's connectivity check (a06d1a3) and Worker intake (45eccef: store overlap, 1 MiB slices; also fixes import) are on main. Our full gate's large push was 112 s at load ~100; push-perf measured 15–19 s on the owner's shape at load 35–52. The owner's timing on 45eccef is awaited.
+**Serve:** the build moved into install (cf1ff29), so serve-to-ready is ~7 s and warm ~2–5 s; install plus serve is still ~2 min of native cargo. Next: the runner after ready, and dev targets 937 → 438 MB.
+**Next landings:** highlighting and browse (code); platform's v3 router and events; collab's suggestions, issue and PR pages, and the port fix; search across repos, commits, issues and PRs; ci artifacts.
+**Rules added:** one target per agent (symlinked); trap cleanup; one gate per agent; random test ports; the landing lock refs/locks/landing for full gates; the narrow git path; features count only with their e2e tests on main.
 
 *Kept by the program lead, rewritten whole. History is in git.*
 
