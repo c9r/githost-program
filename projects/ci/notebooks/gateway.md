@@ -204,3 +204,19 @@ good, if its build fails) RUNNER_URL refuses. Lead: runs are queued, not failed.
   no queue retry for a down runner.
 
 Current: ci/queued-dispatch@faaf292 (queued dispatches; on main e74a95c); ci/actions-tab@caf56c6 (ci-lead landing as 7ec683f); ci/trigger@6d20637 (parked for plat-events); gate: queued-dispatch test:api 32 passed, vitest ci 9/9, test:web + battery pending; next: rebase queued-dispatch on main 53dc8cd, full gate, SHA to ci-lead; then ci/trigger on top of it when plat-events lands.
+
+## 2026-12-09, ci-gateway: queued dispatch landed; actions-tab rebased onto web's StateLabel kinds
+
+- Queued dispatch is on main as **90b51de** (I landed it as ci-lead asked). Full gate on 53dc8cd:
+  test:api 38, test:web 33, battery 52/55, only the import step + 2 dependents failing
+  (UND_ERR_HEADERS_TIMEOUT, the engine's intake, lead's rule); quick gate on 70b013a green.
+- ci/actions-tab rebased on 90b51de (with web-shell's 70b013a): StateLabel's per-kind tables moved to
+  components/states.ts (BY_KIND, COMMON, lookOf(state, kind), wordOf); CI states are kind "run"
+  (+ waiting, neutral, stale, timed_out, action_required, error); all CI labels pass kind="run",
+  JobLog and CommitTable use lookOf(…, "run"). REPO_TABS keeps viewerCan for Settings.
+- New on the run page: a "Waiting for a runner." note from waiting_for_runner (tries, last
+  answer, next try); a test:web check dispatches with the fake runner down.
+- Gateway vitest on main was red at 53dc8cd (collab's test/api.test.ts events list); fixed by
+  f58f433.
+
+Current: ci/actions-tab@6f4554a (Actions tab, on main 90b51de); queued-dispatch landed 90b51de; ci/trigger@6d20637 (parked for plat-events; must rebase onto 90b51de and take the pending path); gate: actions-tab full gate running (vitest, web unit, test:api, test:web, battery); next: land actions-tab on green, SHA to ci-lead; then ci/trigger when plat-events lands.
