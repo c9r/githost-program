@@ -652,3 +652,17 @@ Current: githost main@1129db7c; /16@f7dda108 (#49 subrequest audit, quick, last 
 - LANDING #53 (program 887ac84), after #49.
 
 Current: githost main@1129db7c; /16@f7dda108 (#49 audit, in line); /17@e5c835b7 (#53 pullview, stacked on #49, in line); /9@f96d66d (#16 forks, in line, lock entry); gate: none running; next: land #49, #53 and #16 at their turns (rebase /17 onto main after #49 lands).
+
+## 2026-12-10 19:10Z, collab-model: author_association for CI's fork-run approval (#56)
+
+- **Why:** ci-runner holds a fork's pull_request run unless the author can write to the base. CI decides inside the base's Repo DO, which can't see org or team grants.
+- **What:** the route that opens a pull computes `association(subject, policy)` (auth/can.ts) and the DO stores it on the reviews row (`author_association` column).
+  - Values: OWNER; COLLABORATOR (direct write+); MEMBER (write+ from anywhere else); NONE, which becomes CONTRIBUTOR in the DO if the author has had a merged pull.
+  - It goes into every pull_request event's `pull_request` (pullPayload) and the REST pull. Null rows read as COLLABORATOR.
+- **Decided against:**
+  - Recomputing per event: synchronize from a fork comes through the queue, with no request context.
+  - Recomputing on reopen: the reopen route goes through issues' setState, so it would need extra plumbing for little gain.
+- **Stale case:** an org or team writer revoked after opening stays MEMBER. ci-runner's guard covers COLLABORATOR without a direct grant.
+- **Branch:** /18@0be55401, stacked on #16 (/9). tsc, unit, api, web, battery and serve passed. LANDING #56 (program e6b7bc7).
+
+Current: githost main moved (lines 34–28 landed); /16@f7dda108 (#49 audit), /17@e5c835b7 (#53 pullview, on #49), /9@f96d66d (#16 forks, lock entry), /18@0be55401 (#56 author_association, on #16), all in the exclusive line; gate: none running; next: land each at its turn (rebase onto main; #16's lock with the full gate), restacking /17 and /18 after their bases land.
