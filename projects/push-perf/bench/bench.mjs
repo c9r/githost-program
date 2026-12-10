@@ -68,6 +68,7 @@ for (let i = 0; i < runs; i++) {
     writeFileSync(gcfg, '');
     const credFile = path.join(tmp, 'cred');
     const u = new URL(repo.url, BASE);
+    if (process.env.VIA) u.port = process.env.VIA; // push through a front on another port
     writeFileSync(credFile, `http://${name}:${agent.token}@${u.host}\n`);
     const env = { PATH: process.env.PATH, HOME: tmp, GIT_CONFIG_GLOBAL: gcfg, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C', ...(process.env.GIT_TRACE_CURL ? { GIT_TRACE_CURL: process.env.GIT_TRACE_CURL, GIT_TRACE_CURL_NO_DATA: '1' } : {}), ...(process.env.GIT_TRACE2_PERF ? { GIT_TRACE2_PERF: process.env.GIT_TRACE2_PERF } : {}) };
     let url = u.toString();
@@ -101,7 +102,7 @@ for (let i = 0; i < runs; i++) {
     times.push(s);
     console.log(`run ${i + 1}: ${s.toFixed(2)} s`);
     if (process.env.VERBOSE) console.log(se);
-    if (process.env.KEEP_LOG) console.log(child.lines.filter((l) => /\[engine\]|timing|DEBUG|\bpush\b/i.test(l)).join('\n'));
+    if (process.env.KEEP_LOG) console.log(child.lines.filter((l) => /\[engine\]|timing|DEBUG|\bpush\b|front on/i.test(l)).join('\n'));
     // Remove the ref so the source can push again (it's a local repo; nothing changes there).
   } finally {
     await stop(child);

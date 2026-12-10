@@ -99,3 +99,135 @@ Full gate on eeb4275 (load 100–157): 55/55, large push 230.6 s, clone 11.9 s. 
 Owner-shaped repo on main 45eccef, bench.mjs (stock git, CRED=url, fresh serve each run), started at load 26, rose to 210 during the runs: 199.3, 160.3, 239.6 s. Not a verdict on the code: the earlier 15.2–18.6 s at load 35–52 vs ~200 s at load ~200 is the same push, whose wall time scales with load. The 15 s goal needs (a) a run at the owner's load (~17), and (b) intake made less sensitive to load: under contention every small read on every hop waits for a run slot.
 
 Current: githost main@45eccef (check a06d1a3, store overlap f72d06c, slicing 45eccef); proposal/push-perf/1@d5d4250 (battery shape, exit codes, lock); gate: full gate running on d5d4250; next: land battery commits, then owner-shaped timings at low load and intake under load.
+
+## 2026-12-10 00:40–01:20, push-perf: where intake's time goes, with load-independent counters
+
+Tools (bench/): `workerd-rusage.py` (MINIFLARE_WORKERD_PATH stand-in that runs the real workerd and logs its CPU, unix syscalls and context switches every second via libproc; the sandbox blocks ps), `cpu.py` (serve tree rusage, idle vs one stock push; PORT, VIA), `coalesce.mjs` (TCP front coalescing client->server bytes up to 1 MiB / 1 ms).
+
+Owner-shaped repo, main 45eccef, stock git:
+- 3 runs as the battery times it (bench.mjs) at load 26 -> 210: 199, 160, 240 s. Battery gate on d5d4250 (owner shape) at load 140-200: 59.2 s. At load 17-22: 19.6, 23.5 s. Wall time follows load; the code path is the same.
+- Serve tree CPU per push is small: ~4 s beyond idle (engine + node), gateway workerd 7 s (3 s of it sys), proxy workerd 0.8 s. At load 17 the machine has idle cores, yet the push takes ~20 s.
+- **The gateway workerd makes ~1.06-1.35 M unix syscalls and ~0.5-1.1 M context switches per push**, at ~65k/s steadily for the whole intake (per-second series), i.e. one switch per ~260 bytes of pack. Each is a wakeup that waits for a run slot: wall ~ switches x scheduling delay, which is why load multiplies it. The 3 R2 part uploads take 0.8 s each and aren't it.
+- **Inbound alone** (gateway reads and discards the push body, no engine): 72k reads of 4 KB, 8.3-9.4 s at load 13-19, ~550k context switches in workerd. Same with the coalescing front in between (8.6, 8.6 s vs direct 9.3, 8.3 s; same 72k reads): git's pacing is not the cause; workerd hands the body on in 4 KB reads whatever the sender does.
+- Engine side: tiny_http reads its socket through a 1 KiB BufReader; patched to 1 MiB (local [patch], not committed) the engine's reads halve (69,869 -> 34,935, 8 KB) but workerd's switches don't change. Not the cause.
+- 1 MiB slicing of the push body (in 45eccef): csw with 1.06-1.13 M vs 0.49-0.82 M without, wall equal within noise (load swung 38-105). It does not help the push; it does help /internal/imports (the import fix). Candidate to revert on the push body only.
+
+Reading: at the owner's load (~17) intake is ~9 s of workerd receiving 286 MB in 4 KB reads plus the hop to the engine through the same thread; at load 100+ the ~1M wakeups make it minutes. Not fixable by client settings, by a front proxy, or in the engine's reader. What's left inside our path: fewer workerd hops for the bytes (wrangler dev's ProxyWorker -> second workerd; measure with the same counters on Miniflare-direct), or the gateway not moving the bytes itself.
+
+Battery commits rebased to f1876b9-era main and quick-gated (api, web) at 4805fd0; plus 8f5ad02 tests/web temp-dir cleanup. Waiting for the landing lock (held since 01:0x by another lander).
+
+Current: githost main@f1876b9 (mine in it: a06d1a3 check, f72d06c store overlap, 45eccef slicing); proposal/push-perf/1@8f5ad02 (battery shape, exit codes, lock, web temp dir); gate: battery full gate green on d5d4250, quick gate green on 4805fd0; next: land battery commits when the landing lock is free; measure intake hops on Miniflare-direct with the csw counters.
+
+## 2026-12-10 01:00–01:40, push-perf: the cause is workerd reading a trickled body; a front on $PORT fixes it
+
+Experiments with a debug switch in the gateway (DEBUG_DISCARD: read the push body and discard it, no engine; patch kept at $TMPDIR/pp/debug-instrumentation.patch, never committed), owner-shaped pack (286 MB):
+
+| sender -> gateway (discarding) | time to read the body | load |
+|---|---|---|
+| stock git push, via wrangler's port | 8.3-9.4 s (low load), 34-52 s (load 55) | 13-55 |
+| stock git push, straight to the user worker (no ProxyWorker) | 7.9-13.9 s, 50 s once | 17-65 |
+| git via a coalescing TCP front (1 MiB / 1 ms) | 7.5-24 s, 77 s once (front paused 98% of the time waiting for workerd) | 17-65 |
+| curl --data-binary (Content-Length or chunked), fresh connection | 0.6-5 s | 15-80 |
+| git via a store-and-forward front (whole body, then one write) | **0.79, 0.83 s** | **~195** |
+
+And: git push to a minimal Node receive-pack sink (bench/sink.mjs): 0.88 s for the whole push, 34k reads of 8 KB. `git pack-objects` alone: 0.78 s. So git is not slow; workerd is slow at reading a body that arrives as it is sent: it reads in 4 KB reads either way (~71k per push), but when each read has to wait for the next bytes it is woken again (gateway workerd: ~1M context switches per push, ~550k for the read alone), and each wakeup waits for a CPU, which is why load multiplied it. When the bytes are all there, the same 71k reads take <1 s. Connection reuse looked like the trigger in one run and not in the next (bimodal); the store-and-forward result is the consistent one. The devtools inspector can't be turned off under wrangler dev (no "ready" without it), and Miniflare-direct earlier wasn't faster, so not that.
+
+**Fix** (githost a57dd91, proposal/push-perf/1): scripts/front.mjs, an HTTP server on $PORT standing in for Cloudflare's edge in front of wrangler dev (now on an internal port). Each request body is received in full (memory up to 8 MiB, then a file in the state dir; > 4 GiB refused), then handed to the gateway with a Content-Length; responses stream back. Engine and runner reach the gateway's /internal door directly. The push body goes to the engine as a native pipe again (slicing it made the engine's reads 4 KB; behind the front: ~25k reads of ~11 KB); STRICT's counting cap only for bodies without a declared length. /internal GETs keep slicing (import fix).
+
+Owner-shaped push, stock git, fresh serve per run, end to end (bench.mjs):
+- main 45eccef: 18.1-25.9 s at load 11-50; 160-240 s at load ~200.
+- front + sliced push body: 11.6 s, 47.1 s (load 19, 30).
+- **front + native pipe: 12.5, 11.0 s; with the engine's tiny_http socket buffer raised to 1 MiB (local [patch], not kept): 12.2, 10.8 s** (load 18-35). The buffer doesn't matter; not vendored.
+
+What remains in the ~11 s: the engine waits ~8-9 s for the body, i.e. workerd's pump from the gateway to the engine (fetch body) at ~33 MB/s. Next lever if needed.
+
+Production note: the front exists only in acceptance:serve. In production, Cloudflare's edge terminates the client's connection and the Worker hands the body to the Container binding; whether the deployed runtime shows the same per-read wakeup cost under trickle is to measure when deploying is approved.
+
+Current: githost main@0fe4782; proposal/push-perf/1@a57dd91 (aac2752/3827deb/bc55d1d battery, bd95b0c web temp dir, a57dd91 front); gate: quick gate green on bd95b0c, full gate running on a57dd91; next: after web-review lands, land bd95b0c (quick gate), then landing lock + full gate on the front's exact tip, then 3 timed runs on main.
+
+## 2026-12-10 01:45, push-perf: does the front model production? (lead's three questions)
+
+(1) Production's front is Cloudflare's edge. Docs (read 2026-12-10): Configuration Rules "Request Body Buffering": Standard (default) "inspect a prefix of the request body", Full "Buffers the entire request body before sending the request to your origin server", None streams (https://developers.cloudflare.com/rules/configuration-rules/settings/). Described for origins; silent on Workers, and on whether deployed workerd pays the per-read cost for trickled bodies. **Not established**: told lead before landing; recommended landing as the local stand-in, marked unverified until a deploy (check: 90 MB push to the deployed gateway, Standard vs Full).
+(2) Body cap by zone plan (https://developers.cloudflare.com/workers/platform/limits/): Free/Pro 100 MB, Business 200 MB, Enterprise up to 5 GB; 413 over. DEPLOY.md proposes Free/Pro: a 283 MB git push is refused at the edge; large repos come in through import in parts. Containers only via Worker → DO (https://developers.cloudflare.com/containers/concepts/architecture/); Container outbound bodies 100 MiB (https://developers.cloudflare.com/containers/platform/limits/).
+(3) Front with STRICT=1: 413 over 100,000,000 bytes before the gateway runs (declared length at once, chunked while counting). Without STRICT: 4 GiB disk guard only.
+
+Current: githost proposal/push-perf/1 (front a57dd91 + STRICT cap/DEPLOY.md, pushed); gate: early full gate on a57dd91 running (working tree had the STRICT edits mid-run: not a gate of record); next: lead's decision on the front; land battery commits when main is open.
+
+## 2026-12-10 01:52, push-perf: the bigger finding — on Free/Pro, stock git can't push > 100 MB to us at all
+
+Cloudflare caps Worker request bodies by the zone's plan (https://developers.cloudflare.com/workers/platform/limits/): Free/Pro 100 MB, Business 200 MB, Enterprise up to 5 GB (self-serve). A git push is one HTTP POST carrying the whole pack (git has no resumable or multi-request push), so on the plan DEPLOY.md proposes (Free/Pro) any push whose pack exceeds 100 MB is refused at the edge with 413, whatever we build behind it. The owner's timed 283 MB push works only on acceptance:serve without STRICT; in production it would need Enterprise (raise Maximum Upload Size) or the import path in parts (docs/AGENTS.md "Large pushes"), which stock git doesn't use. Lead is taking this to the owner.
+
+Lead's decision (01:50): land the front as the local stand-in for the edge, marked unverified until a deploy (front.mjs header, DEPLOY.md "Request bodies" + post-deploy check: 90 MB push, Standard vs Full buffering); STRICT=1 models the 100 MB cap. Full gate on the exact tip under the landing lock.
+
+Current: githost proposal/push-perf/1@b108cec (battery aac2752/3827deb/bc55d1d, web temp dir bd95b0c, front b108cec); gate: quick gate green on bd95b0c; early full gate on a57dd91 running; next: when main opens, land bd95b0c (quick), then landing lock + full gate on the front's tip, land, 3 timed runs on main.
+
+## 2026-12-10 02:00, push-perf: early gate on the front; holding
+
+Early full gate on a57dd91 (front, before the STRICT-cap/docs edits, which landed in the working tree mid-run): battery 55/55, owner-shaped large push 49.9 s at load 100-170 (earlier gates on main: 111-230 s), clone 6.6 s; api and web green. Rebased on 8508af9: battery commits 95e3062..542882a, quick gate green; front c3aaa29 on top. Holding for lead's program-wide hold (web-review landing).
+
+Current: githost proposal/push-perf/1@c3aaa29 (542882a battery+web temp dir, c3aaa29 front); gate: quick green on 542882a; next: when the hold lifts, land 542882a, take the landing lock, full gate on the front's exact tip, land, 3 timed runs on main.
+
+## 2026-12-10 02:20–02:35, push-perf: front landed (12bc932); early-request fix; what a large push really does here
+
+Landed 12bc932 (full gate under the landing lock: battery 55/55, owner-shaped large push 23.1 s at load ~100, clone 5.6 s; api, web green; no state dirs left): battery owner shape + exit codes + lock + TERM/HUP cleanup, tests/web temp dir, the front, serve state cleanup.
+
+Owner's battery on 12bc932 went red (early POSTs got 502 from the front before the gateway was up); the owner's side counted a 502 as serving. Fix anyway (a client may arrive early): 2440441, the front holds each request until the gateway is up (10 min, then 503); serve's probes go to the gateway port, then release the front, then check the front path. Battery check added: a request sent as soon as the port opens, before ready, must get 201. Quick gate: battery (skip large) 46/46 incl. the new check, api, web green. Waiting for the landing lock (held by someone else).
+
+**Lead asked what the receive path does in the owner's reported 565 ms large push.** On this machine that can't be the whole 286 MB push: `git pack-objects` alone takes 0.78 s, and git pushing the pack to a Node sink that does nothing takes 0.88 s (bench/sink.mjs). What a large push does here, every time (engine log, owner-shaped repo, fresh serve): receives 286,172,724 pack bytes; indexes 59,469 objects; traverses them and checks 59,468 references against the new pack's index (connectivity); stores 286,172,724 bytes in R2 (5 parts of 64 MiB + tail, streamed during intake); then the ref update. The battery then clones it (5-7 s) and fscks the clone.
+
+My timings on main 12bc932 (bench.mjs, 3 runs, stock git, fresh serve, load 35 -> 71): 99.7, 39.8, 12.4 s; the engine waited 94.3, 28.6, 9.9 s for the body. So with the front, the inbound read is fixed, but the gateway -> engine leg (workerd pumping the body into the engine fetch, ~26k reads of ~11 KB) is still load-sensitive. At load 18-35 earlier: 10.8-12.5 s.
+
+Current: githost main@12bc932; proposal 2440441 (front holds early requests) quick-gated, waiting for the landing lock; next: land 2440441; get the owner's 565 ms log line to check what it timed; work on the gateway -> engine leg under load.
+
+## 2026-12-10 02:35–03:05, push-perf: the store overlap is now the cost; revert it
+
+With the front (body arrives whole), the gateway -> engine pump alone (gateway's engine URL pointed at a Node sink, $TMPDIR/pp/esink.*) moves 286 MB in **0.37 s** (17k reads, Content-Length). Yet the engine waited 7.5-58 s for the body. Cause: the store overlap (f72d06c) uploads 64 MiB parts back through the same gateway workerd thread while the push is still coming in through it; the two alternate and intake crawls. Earlier, when intake was a trickle anyway, the overlap hid the store; now it's the bottleneck.
+
+Same body via curl (pkt-line command + pack, $TMPDIR/pp/push.body), real engine, load 15-21: with overlap 8.9-11.2 s (waiting 7.5-7.7 s); without (temporary XNOSTREAM switch) 4.2-4.6 s (store after the check 3.1-3.3 s).
+Stock git, owner-shaped repo, interleaved: overlap 62.5, 51.9, 16.9 s (load 55-69); no overlap **4.7, 24.3, 6.9 s** (load 14, 76, 65; engine waiting 0.03, 1.5, 0.04 s).
+Engine socket buffers at 4 MiB (SO_RCVBUF/SNDBUF on the listener): no difference (9.3-10.6 s vs 9.3-10.0 s at load 40-60); dropped.
+
+Changes (proposal/push-perf/3): d4204c1 revert of the store overlap; 6223efd serve closes the front (and its connections) first on shutdown, so $PORT is free at once (web-shell saw the next serve fail on it); 617c7d4 the front holds early requests. zsh trap from web-shell: `PORT=$((RANDOM...)) cmd | tail` draws in a forked child: the same port every line; my parallel quick gate earlier hit exactly that (EADDRINUSE). gate-check.sh now draws ports up front.
+
+Current: githost main@a47900d; proposal/push-perf/3@6223efd; gate: none yet on this tip (landing lock held by another lander); next: landing lock + full gate on 6223efd, land, 3 timed runs on main.
+
+## 2026-12-10 03:00–03:15, push-perf: landed dc7438f; the goal's measurement
+
+Full gate on dc7438f (landing lock 7c0b19e; load 12-30): battery 56/56, owner-shaped large push **5.4 s**, clone 4.5 s; api, web green; no state dirs left. Pushed to main, lock released, web-review told.
+
+Goal measurement on main dc7438f: bench/bench.mjs, stock git 2.50.1 (Apple Git-155), empty global config (GIT_CONFIG_GLOBAL, NOSYSTEM), fresh acceptance:serve per run, owner-shaped repo (3,000 commits, 59,469 objects, 286 MB pack):
+
+| run | total | load (1 min) | index | check | store |
+|---|---|---|---|---|---|
+| 1 | 9.31 s | 12 | 0.57 s | 0.14 s | 7.0 s |
+| 2 | 16.49 s | 18 | 2.32 s | 0.20 s | 8.4 s |
+| 3 | 28.87 s | 45 | 1.72 s | 0.22 s | 22.0 s |
+| 4 | 13.54 s | 46 | 2.16 s | 0.21 s | 5.2 s |
+| 5 | 6.39 s | 45 | 0.56 s | 0.14 s | 4.5 s |
+
+Before this work (githost 7c17170, same repo and bench): 137-191 s at load 70-96 (check 83-160 s, intake 50-68 s), 160-240 s at load ~200.
+
+Runs over 15 s (2, 3): the time is the R2 store after the check (8.4, 22.0 s): 5 parts of 64 MiB uploaded one after another by `upload_to` (main.rs:325) through the gateway's /internal door to local R2 (disk). Intake + index were 1.7-2.3 s, the check 0.2 s. Proposed follow-up: upload the parts in parallel (they're independent; R2 multipart allows it) and measure; the overlap with intake is not coming back (it starved intake).
+
+Current: githost main@dc7438f; gate: full gate green on dc7438f; next: lead's call on the parallel store follow-up.
+
+## 2026-12-10 03:20–03:40, push-perf: parallel part uploads — measured, marginal
+
+Lead's go, with constraints: isolate memory (parallel 64 MiB parts must not be buffered in one 128 MB isolate) and subrequests (fixed per gateway request; engine drives one part per request).
+
+The gateway already streams each part: `up.uploadPart(n, req.body)` with the request's declared length (internal.ts), no JS buffering. Engine change (githost proposal/push-perf/4@9d7d10f): `upload_to` uploads parts 3 at a time (UPLOADERS), each thread pread()ing its own part into its own buffer (engine memory 3 x 64 MiB, in the Container); one request and one R2 call per part, as before.
+
+Interleaved, owner-shaped push, stock git, fresh serve (XUPLOADERS=1 is main's serial behaviour; temporary switch, not committed). Peak RSS of the gateway's workerd process (all isolates), sampled every second by bench/workerd-rusage.py:
+
+| | push | store | peak workerd RSS | load |
+|---|---|---|---|---|
+| serial | 4.77 s | 3.02 s | 260 MiB | 46 |
+| parallel | 4.55 s | 2.82 s | 275 MiB | 44 |
+| serial | 4.73 s | 2.95 s | 283 MiB | 41 |
+| parallel | 4.50 s | 2.78 s | 273 MiB | 36 |
+| serial | 4.85 s | 3.06 s | 268 MiB | 34 |
+| parallel | 5.06 s | 3.00 s | 274 MiB | 31 |
+
+Parallel saves ~0.1-0.2 s; memory is the same (no per-part buffering). The store is bound by the gateway's single thread writing to local R2, not by the engine's loop. The 8.4 s and 22 s stores in the 03:00 runs were disturbance (load/disk), not structure: main's serial path does 4.7-4.9 s at load 33-46 here. Recommendation: don't land it (complexity for ~5%); kept on proposal/push-perf/4.
+
+Current: githost main@daec62d (mine up to dc7438f); proposal/push-perf/4@9d7d10f (not proposed for landing); gate: none needed; next: lead's call.

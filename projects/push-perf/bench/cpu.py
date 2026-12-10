@@ -5,7 +5,7 @@ stop, with or without one stock `git push` of <src>; load-independent, unlike wa
 import json, os, random, resource, signal, subprocess, sys, time, urllib.request
 root, mode = sys.argv[1], sys.argv[2]
 src = sys.argv[3] if len(sys.argv) > 3 else None
-port, tok = random.randint(30000, 50000), f"cpu{random.randint(0, 1 << 30)}"
+port, tok = int(os.environ.get("PORT") or random.randint(30000, 50000)), f"cpu{random.randint(0, 1 << 30)}"
 env = {**os.environ, "PORT": str(port), "ACCEPTANCE_TOKEN": tok}
 log = open(os.path.join(os.environ["TMPDIR"], "pp", f"cpu-{mode}.log"), "w")
 p = subprocess.Popen(["node", "scripts/serve.mjs"], cwd=root, env=env, stdout=subprocess.PIPE, stderr=log, text=True)
@@ -21,7 +21,7 @@ if mode == "push":
     a = admin("agents", {"name": "w"})
     admin("repos", {"name": "c1", "writers": ["w"], "readers": []})
     t = time.time()
-    subprocess.run(["git", "push", "-q", f"http://w:{a['token']}@127.0.0.1:{port}/c1.git", "main"], cwd=src, env={**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}, check=True)
+    subprocess.run(["git", "push", "-q", f"http://w:{a['token']}@127.0.0.1:{os.environ.get('VIA', port)}/c1.git", "main"], cwd=src, env={**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}, check=False, stderr=subprocess.DEVNULL)
     wall = time.time() - t
 time.sleep(3)
 p.send_signal(signal.SIGTERM)
