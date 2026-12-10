@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58
+exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -82,3 +82,4 @@ exclusive: 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 5
 | 56 | collab-model author_association (proposal/collab-model/18@0be55401, stacked on #16): pull requests keep GitHub's author_association from when they opened (OWNER, COLLABORATOR direct write, MEMBER write via org/team, CONTRIBUTOR, NONE; auth/can.ts association, a reviews column); every pull_request event's pull_request and the REST pull carry it, for ci-runner's fork-run approval | quick, after #16 | passed tsc, unit, api, web, battery, serve on b6b57ec+#16 |
 | 57 | web-shell describe (web-shell/describe@1d15ecc, stacked on #52): repository description on /new and General, default branch on General (admins; PATCH from #38); e2e; audit ceilings | quick, after #52 | green on 1dae17d (gate:quick all suites, 337 s) |
 | 58 | plat-api octo sweep (platform/octo-2@4476450, on 6f4dcc7; tests only): Octokit over every platform endpoint (error bodies on 401/403/404/422, paginate on 11 lists, Link rels, membership and team-repo removals, tokens via request, notifications, webhooks); 13 more audit ceilings; POST /api/orgs admin 3-owner case (8) | quick | green on 6f4dcc7 (gate:quick all 8 suites, api 276 s, 284 s) |
+| 59 | plat-accounts tokens-sweep-1 (bfcc17c): MODEL §3 e2e on git and the API (tests/api/tokens.mjs, tests only): ghp_/gho_ prefixes, expiry from the moment it lapses, revocation at once on git, permissions on fetch, last_used_at from git use | quick | green on 6d58b20 (test:api) |
