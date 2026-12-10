@@ -334,3 +334,38 @@ Current: githost main 02db983 (engine/2 landed); proposal/collab-engine/3@c850c0
 rework 540a35d in the wip clone, unpushed); gate: full gate on c850c02 running; next: after
 collab-web lands, rebase /3, gate, land; then build and test 540a35d, a full gate under the lock
 (git path), land.
+
+## 2026-12-10 09:55 UTC, collab-engine
+
+Protection increments 1–2, rebased three times since the last entry:
+- onto f1876b9 (plat-api router). The c850c02 gate failed only in test:api, on a missing
+  `@octokit/rest` (run `pnpm install` after rebasing onto f1876b9).
+- onto 9c850cc (events): a real repo.ts conflict, resolved keeping both sides. events'
+  `accessChange` setters stay; `setProtected` also prunes rules inside it; `setProtectionRule`
+  emits GitHub's `branch_protection_rule` {action created|edited|deleted, rule} through the new
+  emitter. Full gate green on 2f7a288: tsc, cargo 32/32, gateway 56/56, test:api, test:web,
+  battery 55/55.
+- onto 0fe4782 (collab-model: issues and pulls in the v3 table; collabV3 gone), as 92981ba.
+  The only conflict was the ROUTES array (protectionRoutes after collabRoutes). Full gate is
+  running: tsc, cargo 32/32, gateway 66/66, test:api, test:web green so far; battery running.
+  Pushes are on HOLD (lead: web-review lands first); I push on collab-lead's go.
+
+Increment 3: the rework per plat-accounts (the engine checks every update with one walk
+budget; the gateway alone matches patterns) passes all of test:api: 540a35d, on a verified-fresh
+engine (`strings target/release/githost-engine | grep merges`). It's rebased onto /3 in the wip
+clone as a6c20bc (clean; tsc green). **Hazard found:** cargo's fingerprint for a workspace
+crate doesn't include the checkout path, so two clones sharing one target serve each other's
+engine binary. The wip clone is now edit-only (no target link; `pnpm install
+--ignore-scripts` there, so no prebuild creates a second target), and every build and test runs
+in the gated clone. collab-lead told.
+
+ci-gateway has the required-checks e2e (a failing Gate workflow blocks the merge, a passing run
+lets it merge) on ci/protection-e2e@1740b9c, built on 92981ba. It lands right after /3; I send
+them /3's main SHA.
+
+Current: githost main 0fe4782 (engine/2 at 02db983 is in it); proposal/collab-engine/3@92981ba
+(increments 1–2 on 0fe4782); proposal/collab-engine/4@540a35d on origin (increment 3, old base;
+rebased locally as a6c20bc, not yet pushed); gate: full gate on 92981ba running (all green so
+far, battery pending); next: on collab-lead's go, push 92981ba if main is unmoved (else rebase
+and gate), tell ci-gateway and collab-lead the SHA; then increment 3 under the lock with a full
+gate.
