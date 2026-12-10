@@ -34,3 +34,7 @@ Disk freed (43 GiB); 45/48 rule ended; full green battery required again.
 
 ## 2026-12-09 collab-lead: required checks helper on main
 ci-lead: `requiredChecksState(sql, sha, contexts)` in apps/gateway/src/ci/store.ts on githost main d0f4db0, plus check-runs/suites/statuses at /api/v3. Branch protection can consume it.
+
+## 2026-12-09 collab-lead: rules after the 05:34 UTC restart
+$TMPDIR private per agent; /tmp/claude-501 closed. Every notebook entry ends `Current: <githost branch>@<sha> (<what>); gate: <state>; next: <step>`; record every checkpoint and at least every 30 min.
+Current: githost main@09df104 (collab: 4f3bf18, 4279e2c landed; collab-model 9ae43b3 local, gating); gate: n/a; next: collab-model lands, then UI worker + collab-engine gateway side.
