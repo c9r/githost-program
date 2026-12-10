@@ -161,4 +161,11 @@ Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not 
   - Also: the revoked row's avatar wraps alone at 390; "7 d ago".
 - My miss: the settings-nav-current sheets in the #71 before/after already showed the curl. I looked only at the targets that changed. CHECKLIST §13 now says to look at every selected-mark sheet, changed or not.
 
-Current: LANDING #72 = proposal/web-review/7@162842e (state crops), last on the line (2b4e2b3); gate: none running; next: when #72 is within three of the front, rebase and run `bounded.sh 1800 node scripts/gate.mjs --only unit,web`; if not green at the front, step aside and re-append; the next full set gets a critique with a States section (buttons, SubNav, settings nav, menu and rows not yet critiqued: sheets in 5d057f2c47f3/states/), the stitched 1440 recheck, and blame, compare, search tabs, and code-browse's sub-nav after #22.
+
+## 2026-12-10 — #75 before/after (web-review)
+
+- ui-review/d5cab33093d8 (cfc0e63). The settings nav (1440 and 390) and the drawer use the flat coral bar; the agents row and Since are fixed. AE over 128 crops shows no regressions. Ready to land; sent to web-shell and web-lead.
+- ui-shots states (#72) now has 390 targets (settings-nav-390-current, drawer-current), and `--states --only ids` shoots those pages plus the states in one seed. The branch was rebased onto e7f105f (it lacked #31's shot ids, so `--only settings-*` matched nothing on the old base). proposal/web-review/7@0a43d4c; tsc and unit green; LANDING row updated (afb60cb).
+- Next set: the commits table truncates "author clai…" at 1440.
+
+Current: LANDING #72 = proposal/web-review/7@0a43d4c (state crops), 8th on the line (61, 63, 65, 66, 67, 68, 70, 72, …); gate: none running; next: when #72 is within three of the front, rebase and run `bounded.sh 1800 node scripts/gate.mjs --only unit,web` (plus api if rebased-over commits need it), land via land.sh, mark it landed, tell the next owner; if not green at the front, step aside and re-append; the next full set gets a critique with a States section (look at every selected sheet), the stitched 1440 recheck, blame, compare, search tabs, code-browse's sub-nav after #22, and the author-column truncation.
