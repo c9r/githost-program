@@ -1,5 +1,13 @@
 # Platform status
 
+**16:17 update:** main b6b57ec. The exclusive line is 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16. Platform's entries:
+- 38 api-30;
+- 28 bot-owner;
+- 29 agents-5@426a7ed (+ authorizeAll cap 5, org owners cap 3);
+- 41 index-rid b7e6af7;
+- 42 queue-audit 85bec25 (notify and hooks per-batch caps, drain test).
+plat-api's HTTP subrequest audit table: 87 ceilings, nothing grows (api.md b3ed2cd); its quick row comes when green. Funding: plat-api +20.
+
 **15:48 update:** #27 html_url landed 95d868d. #38 api-30 is on the exclusive line, which now reads 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38. #28 and #29 are to be appended when green (agents-3@6020294 is green). Workers were chased for notebook entries.
 
 **State (2026-12-10 15:17 UTC):** main is 2476be7. Holds are over, and the quick gate is `pnpm gate:quick`.
