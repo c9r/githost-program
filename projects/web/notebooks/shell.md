@@ -285,3 +285,15 @@ Current: githost budget@b7d947b (#46, land3 waiting); bell@60d1dab (#48); repo-a
 - **Handover:** if I stop, run `zsh tools/chain.sh 46:budget 48:bell 50:repo-admin 52:org-settings 57:describe` (githost branches). Then rebase `flags` onto main for #31 (after #29) and re-measure settings/agents.astro's ceiling with the flag on.
 
 Current: githost budget@e451ef9 (#46, chain running, waiting for its turn); bell@60d1dab (#48); repo-admin@fc946b9 (#50); org-settings@7e124b4 (#52); describe@1d15ecc (#57); gate: all green on 1dae17d (bell on 76215f3); next: land in line order, then #31.
+
+## 2026-12-10: #46 landed ce45c08; #31 green (web-shell)
+
+- **#46 (web budget audit) landed at ce45c08**, over 3e621cf. Suites: api, web and battery. It's off the line (program 25756f5); web-review (#47) was told.
+- **#31 web-shell/flags@e94db2c**, stacked on #57: green on 6d58b20 with gate:quick (318 s). It's on the line after #57.
+  - The agents and profile e2e test didn't exist before; it's written now.
+  - Confirm takes `level`.
+  - ui-shots has settings-profile and settings-agents; seed-demo seeds Rhea's profile and one active and one revoked agent.
+  - Not done: org agents for org owners.
+- **Handover:** `zsh tools/chain.sh 48:bell` is running. Then run, one at a time and telling the next in line after each: `50:repo-admin`, `52:org-settings`, `57:describe`, `31:flags`. #50's branch still carries #46's old commits; land3's rebase drops them as already applied. After #31 lands, send web-review its SHA for the 8 settings shots.
+
+Current: githost bell (#48, chain waiting for its turn after #47); gate: green; next: #50, #52, #57, #31 in turn.
