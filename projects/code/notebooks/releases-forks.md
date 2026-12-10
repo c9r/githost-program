@@ -156,3 +156,7 @@ repo deletion (platform) must call for forks.
   merge-upstream's parent check use `authorize()` too. No new actions needed: forks use
   `contents:read` (POST) and `metadata:read` (list); the admin network view checks `siteAdmin`.
 - test:api green on e7658ce (45 PASS incl. releases, forks, forks-gc); full gate running.
+
+- 2026-12-10: rebased on main b15cba6 (runner/serve; no conflicts) → 922b311. Previous battery run on e7658ce failed only at "acceptance:serve prints ready" (serve log lost with the run dir); test:web and cargo test green there. Full gate rerunning on 922b311 (test:api first). Agreed with code-browse: whoever lands second keeps their v3mount.ts, adds the other's tables and a `principal` in ctx.
+
+Current: code/releases@922b311 (tags, releases+assets, forks+ledger+adopt+merge-upstream, on authorize()/can()), pushed copy on origin is older (f42b8cb); gate: running on 922b311; next: green → push fast-forward to main, tell code-lead and collab-lead the SHA.
