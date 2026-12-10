@@ -76,3 +76,15 @@ Current: githost local land@fd7bcf9 (icons, StateLabel kinds, viewerCan; over ma
 - Queued after bc9981e: rebase wip/profile (profile, org skeleton, settings split) and land it; then document ChecksSummary and CommitTable `checks` once ci-gateway lands.
 
 Current: githost main@ff07b23 (mine: icons/StateLabel/viewerCan), local land2@bc9981e (CloneUrl, 390, naming, Approve, markdown; not pushed), local wip/profile (not pushed); gate: full gate running on bc9981e; next: push bc9981e, tell web-lead + web-review + code-browse, then rebase wip/profile.
+
+## 08:22 UTC, web-shell: second landing ready (held), real-browser checks in test:web
+
+- **web-shell/land2@da6ec63** (githost; two commits over cf1ff29, held for push-perf's 45eccef):
+  - 14ca890 is the CloneUrl / 390 / naming / Approve / markdown landing, plus the owner as plain text (the API now sends owner "acceptance"; /<org> pages don't exist yet, so a link would 404) and the link-in-text-block fix.
+  - da6ec63 adds tests/web's real-browser section.
+- link-in-text-block, from collab-web's Chrome run: base.css exempted ul/ol/dl/.box from underlines, so repo names in meta lines, the agent page's repo list, the blob path nav and Markdown links had colour only. Fix: ul/ol/dl are no longer exempt, and :is(.muted, .small, .hint, .pathnav, .markdown) a keeps the underline. tools/axe.mjs (axe-core 4.14.1 in the platform Chrome, inside tools/serve.sh) is clean on 23 pages, light and dark.
+- tests/web now uses $PROGRAM_BROWSER when set: every listed page at 390 light and 1440 dark, scrollWidth ≤ viewport, axe WCAG A/AA in Chrome. It caught a README code block that scrolls at 390 without being focusable; the Layout script gives scrolling .markdown pre/table tabindex=0. This is the end-to-end test of the 390 rule that lead asked to be on main.
+- Rules in force: random PORT for every test; the cargo target is a symlink (githost/target → agents/web-shell/tmp/cargo-target, /target in .git/info/exclude; no CARGO_TARGET_DIR); servers start and stop in one command (tools/serve.sh PORT CMD); push via tools/push.sh, which checks refs/locks/landing; one gate at a time.
+- Gate results: the full gate on a587063 was green apart from the import steps (52/55, UND_ERR_HEADERS_TIMEOUT). Quick gate + cargo test on 14ca890 green. The quick gate on da6ec63 is running.
+
+Current: githost web-shell/land2@da6ec63 (CloneUrl/390/naming/markdown + real-browser tests; held), web-shell/wip-profile (profile/org/settings, needs rebase); main has my ff07b23; gate: quick gate running on da6ec63; next: push on web-lead's go, then rebase wip-profile (owner links via FEATURES.orgs), gate, land.
