@@ -105,3 +105,19 @@ Current: githost code/browse@2474b1c (everything so far, rebased on main 3df5655
 - **Disk.** target/ is now a symlink to $TMPDIR/cargo-target, with /target in .git/info/exclude. The gate scripts delete each step's state dir when the step ends.
 
 Current: githost code/browse@5169799 (all browse work, on main 0a36366; quick-gate green; the one to land, 4th in order); code/overview@f7ad577 (README rendering + Files front page + Branches; api/web green; lands after code/browse); gate: code/browse quick-gate green, code/overview api+web green; next: on my turn rebase code/browse on main (fold highlight), full gate, push, tell code-lead; then rebase code/overview (CloneUrl and Branches enabled once web-shell lands), full gate, propose.
+
+## 2026-12-10 code-browse
+
+- **Accounts (6177a10).**
+  - Repos are owner/name. The engine and R2 are keyed by `state().key` = `r<id>`.
+  - My code now passes `key` to the engine (code/engine.ts calls, archive R2 keys `<key>/archive-…`). `repo`, the handle, is kept for names and links.
+  - v3mount parses owner/name (`parseRepo`) and calls `authorize(env, req, repoName)`. The owner is no longer ignored, and `ctx.key` and `ctx.ref` were added. Main's local tokens `v3()` coexists: mine is imported as `codeV3` and runs first.
+  - authorize() is 3 DO calls, so my subrequest bounds rose by one: history ≤6, blame ≤5, archive ≤6; docs say max 7, 9 with an expired archive.
+  - Web pages are `/r/owner/name` in segments, while `/api/repos/<handle>` takes the handle as one %2F-encoded segment. readmeLinks and the v3 html link follow that.
+- **Gates.**
+  - 25ceef9 (on 6177a10): full gate green, battery 55/55.
+  - The tip on 30e367c: full gate green except the 3 import steps (UND_ERR_HEADERS_TIMEOUT, the known intake timeout push-perf is fixing).
+  - 755c06f (on serve-speed's cf1ff29): the rebase was clean, touching main.rs (another hunk) and ARCHITECTURE.md. Under the refined rule that means quick gate plus cargo test, and both are green (battery 45/45).
+- **Waiting.** The HOLD for push-perf's 45eccef is in force, and refs/locks/landing is held. Order: code-releases, then code-lead (highlight), then me.
+
+Current: githost code/browse@755c06f (all browse work, on main cf1ff29; quick gate + cargo test green; to land 3rd after code-releases and code-lead, folding highlight); code/overview (README + Files front page + Branches, rebased on 755c06f; api+web running); gate: code/browse green; next: when the lock is free and it's my turn, rebase, fold highlight, gate per the rule, push ff, release nothing (quick gate takes no lock), message the next one and code-lead.
