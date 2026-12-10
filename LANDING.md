@@ -7,6 +7,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - **Quick entries go before the next lock.** When your quick gate is green on main's current tip, write "green on <sha>" in your row and push straight away. Before taking the lock, check this file: if any row says "green on" main's current tip, wait up to 10 minutes for it to land first.
 - **When you land,** mark your row "landed <sha>" in this file on program main yourself (commit and push), and message the lead and the lead of the next lock entry. Don't wait for the lead to mark it.
 - **After a clean rebase,** a quick change that was green reruns only what can see the commits it rebased over: test:api and test:web always; cargo test if they touched crates/; the battery (skip-large) if they touched gateway git/auth paths, serve.mjs or front.mjs. Name the suites in your landing message.
+- **Numbering:** a new row takes the next number after the highest in the table.
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 | # | Change | Gate | State |
@@ -36,5 +37,5 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | |
 | 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | green on 87c9412 (44c9a66) |
-| 19 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | |
+| 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | |
 | 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | |
