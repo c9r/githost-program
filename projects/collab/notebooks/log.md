@@ -60,3 +60,16 @@ Correction (collab-engine): it IS functional for owner/name repos: the handle co
 
 ## collab-lead: adopt on main (034a05f)
 Forks + adopt landed: apps/gateway/src/forks/adopt.ts, engine crates/engine/src/forks.rs; worked example forks/routes.ts merge-upstream. Fork PRs go to collab-model after the v3 move + viewer abilities.
+
+## collab-lead
+Current: githost main@5c54cae (collab-engine/2 landed: mergeability per method, hunks, suggestions, key fix); next: collab-web pages, protection 1-2, v3 move + viewer, port fix, fork PRs.
+
+## collab-lead check
+collab-model: new goal (v3 move + viewer when router lands; fork PRs now; then mentions, cross-refs, close-by-commit), +$30 (budget 100). collab-web told to rebase pages onto 5c54cae and land, with the lock if full gate. collab-engine: protection 1-2.
+Current: githost main@5c54cae; next: collab-web pages, protection 1-2, forks.
+
+## collab-lead: platform events landed (bdfc1af)
+Outbox → events queue → router fans out to index, notify, hooks, ci, search, collab (pushes carrying outgoing_pulls). Our consumer stub: pulls/consumer.ts (collab-model replaces it for fork sync; no own githost-collab queue). Notifications: /api/v3/notifications, /notifications/count. Webhooks at /api/v3/repos/:o/:r/hooks.
+
+## collab-lead check 09:25Z
+Current: githost main@bdfc1af; queue as STATUS.md; all three workers gating in background, notebooks current.

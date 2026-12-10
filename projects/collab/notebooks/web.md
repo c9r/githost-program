@@ -134,3 +134,18 @@ Current: githost collab-web/dev@1c148fd (3 commits on 0740f81); gate: green; nex
 - `astro check` refuses TypeScript 7; the build and tests are the check.
 
 Current: githost collab-web/dev@5ed3e8a (4 commits on 8a19dab); gate: full gate running; next: if green and main unmoved, ff push, SHA to collab-lead; port fix after collab-model's v3 move.
+
+## 2026-12-10, collab-web: on 5c54cae (engine/2), quick gate running, pushes itself
+
+- Main moved under me three times while I gated: bb33095 (serve-speed), 6e7b68b (push-perf), 034a05f (code-releases), then 5c54cae (collab-engine/2). Every rebase was clean and touched none of my files except a search check in tests/web, which merged cleanly.
+  - The quick gate on 034a05f was green but didn't push, because main had moved.
+  - The current run pushes itself when green, main is unmoved and the lock is free.
+- Engine/2 is on main, so Apply suggestion now shows (pull JSON carries `mergeability`).
+  - New test:web check: post a ```suggestion line comment from the files tab, see the button, apply it, and read the new head and patch via the API.
+  - It found duplicate hunk region names when two threads sit on one line. The region name now includes the comment author and id.
+- Viewer abilities (collab-model/3, not on main):
+  - abilities() reads `viewer`.
+  - A false ability without a hint now shows the role rules' sentence instead of a bare code like "conflict".
+- web-lead's CRITIQUE item 8 (merged PRs never say "0 commits") already holds. The header shows a count only when it's known and above 0, and links the merge commit. The Commits tab lists the recorded base..head.
+
+Current: githost collab-web/dev@2e25af1-rebased (6 commits on 5c54cae); gate: quick gate running (auto-push); next: SHA to collab-lead and collab-engine; port fix after collab-model's v3 move.
