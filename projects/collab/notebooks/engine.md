@@ -658,3 +658,7 @@ Current: #51 gating on 159147b, then append; #60 and #63 in the line (rerun on t
 - #51 is green on 159147b (/11@20f3eaf) and appended to the line. Lead's rule now: no gate until within about 3 of the front; the load gate (#69) makes gates wait while the machine load is above 30.
 
 Current: #60 /12@5087cc5, #63 /13@fbabb64 (stacked) and #51 /11@20f3eaf are in the line, all green earlier; gate: none (no speculative gates); next: when one is within 3 of the front, rebase, rerun per the rule, land; Actor.id after #68.
+
+## 2026-12-10 19:15Z, collab-engine
+
+- Lead's rule: never TaskStop a gate (SIGKILL orphans workerd, serve and runner children); bound long runs from inside the command. macOS has no timeout(1), so projects/collab/tools/tt.sh does it: `tt.sh <s> cmd…` sends TERM after <s> seconds. Every gate of mine from now on runs as `tt.sh 1500 node scripts/gate.mjs …`.
