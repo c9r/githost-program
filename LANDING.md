@@ -54,7 +54,7 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | |
 | 24 | plat-accounts sweep-test-1 (5580be6): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | landed 9b5140c (test:api, test:web on 2cda04a after a clean rebase; tests only) |
 | 25 | web-shell tabs: overflowing tabs fade and centre the current one; bell aria-current (web only) | quick | landed f20d7cd |
-| 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick | holding for #24 (stack: settings, focus-ring and zero-oid checks, agents behind a flag) |
+| 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick, after #9d | stack: settings, focus-ring and zero-oid checks, agents behind a flag; gating on main |
 | 27 | plat-events2 html-url (c5a2758): webhook and notification repository.html_url is /<owner>/<name> via repoHtmlUrl, not /r/ | quick | waiting: after search #10 (lead's hold order) |
 | 28 | plat-events2 bot-owner (f2cd594): a Bot's User owner administers its repositories in the Index (repo lists, readers), as can() does; org-owned Bots give nobody reach | quick, after #27 | unit 99/99 on 81a6700; waiting for #27 |
 | 29 | plat-accounts agents-1 (b3a1c54): agents people and orgs own (/api/v3/user/agents, /orgs/:org/agents; cap 100, paged), PATCH /user {name, bio}, sticky revocation (mint 409, restore) | quick, after #28 | green on 81a6700 (unit 98/98, api, web, battery 46/0); platform-lead reviews before the push |
