@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42
+exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -39,7 +39,7 @@ exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42
 | 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | landed 021a95d (full gate under lock 6be3b8f on 5388dba, same tree: test:api 162 s, test:web 54 s, unit 35 s, battery 56/0 412 s; large push 5.6 s, clone 4.1 s) |
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | |
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
-| 16 | collab-model/9: pull requests from forks | lock | |
+| 16 | collab-model/9: pull requests from forks | lock | quick gate green on a3398a8 (76b464e: gate.mjs all suites); lock entry: full gate under the lock |
 | 17 | collab-web's page fixes | quick | landed 0b325dc (with 9b) |
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | landed ce7276e0 (gate.mjs api, web, battery on 3b6266c4; exclusive hold) |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | landed 76fee78 (collab-engine/6: rerun api, web on f08b408) |
