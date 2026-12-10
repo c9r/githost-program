@@ -258,7 +258,7 @@ unchanged.
 
 Current: ci/artifacts@3f1c1b5 (handed to ci-gateway's combined landing); gate: green (full battery on 45eccef; quick gate + cargo on 3f1c1b5); next: review ci-gateway's store.ts/internal.ts resolution and their r<id> keys branch.
 
-## 2026-12-10 ~10:00 UTC, ci-runner: concurrency groups, and a GITHUB_TOKEN design
+## 2026-12-10 09:28 UTC, ci-runner: concurrency groups, and a GITHUB_TOKEN design
 
 **Concurrency, built as githost `ci/concurrency@2b9b452`** (on ci/combined fa04ea6; not on main yet).
 - **Runner.** Parses `concurrency:` at workflow and job level, as a string or as
