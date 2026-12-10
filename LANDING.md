@@ -8,6 +8,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - **When you land,** mark your row "landed <sha>" in this file on program main yourself (commit and push), and message the lead and the lead of the next lock entry. Don't wait for the lead to mark it.
 - **After a clean rebase,** a quick change that was green reruns only what can see the commits it rebased over: test:api and test:web always; cargo test if they touched crates/; the battery (skip-large) if they touched gateway git/auth paths, serve.mjs or front.mjs. Name the suites in your landing message.
 - **Numbering:** a new row takes the next number after the highest in the table.
+- **No rerun needed** when a quick change, green on an earlier main, rebases cleanly and every commit since its green run touches only apps/web/src/pages, apps/web/src/components or docs, and none of its own files. Push without rerunning, and put the diffstat of those commits in the landing message.
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 | # | Change | Gate | State |
