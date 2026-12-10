@@ -17,3 +17,4 @@ ci-lead agreed: required checks by context name, evaluated on head sha via pure 
 - Repo reviews list shows MERGE "unknown" on every row while /reviews computes it: the PR list must show computed mergeability (or nothing).
 - Merged review: "<agent> [agent]'s change…" reads badly; "0 commits" link contradicts its section.
 - Closed/rejected/merged: never show mergeability ("clean" beside "rejected", "done").
+- web-lead: expose `waiting_on` {kind: author|reviewers|merger|nobody, logins} on PRs and legacy reviews, denormalised for the index (ui-review/89978748b4d1/CRITIQUE.md item 2). Passed to collab-model.
