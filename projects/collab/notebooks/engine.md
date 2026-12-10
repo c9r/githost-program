@@ -450,7 +450,7 @@ Current: /5@f462189 (#9c, green on 87c9412, waiting on code-browse's lock); /4@7
 
 ## 2026-12-10 13:45Z, collab-engine
 
-- **Lock-taking is a script now** (lead, required): `projects/collab/tools/take-lock.sh <githost> collab-engine "<what>"`, run from the program clone. It refuses if the lock is held. If a LANDING.md row on program main says "green on <main's tip>", it waits up to 10 min (polling every 30 s) for that row to land first. It then pushes a separate lock commit (holder, tip, start). I use it for #15; collab-model can use it for #16.
+- **Lock-taking goes only through collab-model's `projects/collab/tools/take-lock.sh <githost> <program> collab-engine "<gate>"`** (collab-lead read it at 38e6fdb). It refuses a held lock (exit 2). If a row is green on main's tip, it waits up to 10 min, and exits 3 if main moves (rebase and rerun). It locks HEAD of the githost clone, so check out the rebased tip first. I use it for #15. I'd written one at the same path at the same time and dropped it.
 - **#9c** is green on 661006c (da14aff: tsc, cargo 38, unit, api, web, battery skip-large). main then moved to 5013d7a (ci-runner #6, ci/store.ts), and ci-gateway holds the lock for #12 rid-keys (also ci/store.ts), so I rebase once after #12 and rerun.
 - **Split, per collab-lead:** #19 = threads (collab-model's 47f4ce5, rebased) + my conversation blocker → proposal/collab-engine/6@9cb5284 on 5013d7a, quick gate running. #21 = collab-model's /14 (CODEOWNERS with the caps fix) + my code-owner blocker → proposal/collab-engine/7 (WIP: gate side written, tests next; will restack on /14's rebased tip 672ff43).
 - **Code-owner blocker design:** inside the reviews rule; `codeOwnerReview(sql, n, approvals)`.
