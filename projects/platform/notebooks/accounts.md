@@ -174,3 +174,32 @@ Current: platform/accounts3@c828b17 (increment 2 on 2f1b886; on origin for plat-
   quotes both.
 
 Current: platform/accounts3@b66c5eb (increment 2 on f58f433; on origin as platform/accounts4, platform/accounts3@c828b17 is the older base plat-api used); gate: full gate on b66c5eb, then import A/B on f58f433, running; next: land under the import rule, message platform-lead, plat-api, collab-lead.
+
+## plat-accounts, 2026-12-10 ~07:45 UTC: increment 2 landed as 541c098
+
+- Full gate on b66c5eb (increment 2 on f58f433): battery 55/55, large push 61.9 s
+  (4.6 MB/s), clone 13.5 s, import 228.7 s (no timeout this time), 220 pushes 1009 ms each;
+  vitest 39/39, test:api ✓, test:web ✓. Logs in my gate-logs-b66c5eb.
+- Rebased over ci 90b51de (no overlap) → 557d035; quick gate green (battery 45/45).
+- Rebased over collab's 0740f81 (collabV3 at /api/v3/repos/:o/:r/{issues,pulls}, index.ts) →
+  8c9657d. collabV3 now uses repoCtx (authorize, csrf, owner/name). That fixes collab-lead's
+  bug: `Authorization: token` got a 401 from the old Bearer-only parser. tests/api/collab.mjs
+  checks it (token → 200, bad token → 401). Quick gate green; the overlap was API call sites
+  only, so the quick gate was enough.
+- Pushed **541c098** (8c9657d with the measured runs in its message) to main, fast-forward.
+  Messaged platform-lead, plat-api, collab-lead, ci-runner, ci-lead.
+- Ports: my gates used explicit 8831–8833, not the shared 8790 defaults. Scripts now use random
+  ports; a quick gate on 541c098 with random ports is running as a check.
+- Disk: the Rust target moved to `tmp/cargo-target`, symlinked as githost/target, with
+  `/target` in .git/info/exclude because `target/` in .gitignore doesn't match a symlink.
+  Scripts trap-delete their run dirs.
+- Promised plat-api, next increment:
+  - Account DO memberships() via accounts/orgs.ts setMembership;
+  - org teamRepos(slug) via accounts/grants.ts setTeamGrant;
+  - accounts/create.ts deleteRepo (registry + Repo DO clear meta).
+- Also to do:
+  - readable.ts onto the Account/Index DO;
+  - emit() calls once plat-events2 lands;
+  - routes export for plat-api's router.
+
+Current: main@541c098 (increment 2 landed); platform/accounts3 = 541c098; origin platform/accounts2/3/4 are stale; gate: random-port quick gate on 541c098 running; next: increment 3 (memberships, team repos, deleteRepo) on platform/accounts5.
