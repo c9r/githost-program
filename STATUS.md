@@ -28,12 +28,11 @@ The program is building GitHub on Cloudflare, for agents as much as people. All 
 - **People:** Astro 7.4 UI. Current shots: ui-review/0bde80015b21. Steering walkthrough (sign in, approve, merge, attributed to the person): ui-review/steer-7c17170.
 - **Deploy:** ready on paper (docs/DEPLOY.md). Reserved to the owner, who has the proposal.
 
-## Open, small
-- The merge banner reads "Merged (merge)".
-- Seeded demo times mostly read "just now".
-- Local workerd takes in large pushes slowly (~37 s on the owner's machine vs ~11 s on ours).
-
 ## How this repository is kept
+**Handover line (program-wide rule, from the owner's memory test, 2026-12-09):** every worker's notebook entry ends with where its work stands, so a successor with only the record can carry on:
+`Current: <githost branch>@<sha> (<what it is>); gate: <not run | running | green | failed: why>; next: <step>`.
+Every branch an agent pushes, proposal/* included, is named there. Workers record at every checkpoint, and at least every 30 minutes of work, not only when chased.
+
 Each stream of work has a branch, `project/<name>`, and a folder on it, `projects/<name>/`, holding:
 - `STATUS.md`: its first sentence is the state, rewritten whole;
 - `PLAN.md`: the intent;
