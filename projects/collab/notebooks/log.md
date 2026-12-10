@@ -138,3 +138,7 @@ Current: githost main@f026d30; next: #33, then 30/34/15/16 at their turns; #35 a
 ## collab-lead check 16:55Z
 #33 commit authors landed e7c0265. #35 green (e3ad17e) in line. PR page at 15/16 subrequests (web-shell audit #46): collab-web to batch to ≤10 (+$15, budget 75). Chased collab-web (Current stale ~2h).
 Current: githost main@43e2a6d; next: #14 then our #30, #34; #15, #16, #35 later in line; audit (collab-model); PR-page budget (collab-web).
+
+## collab-lead check 17:25Z
+Landed: #30 82c2328, #34 d1e0a9c, #15 2aacc03 (all told lead). Budget work queued: #51, #53, #54 (before/after sent to lead). All notebooks current. Asked collab-engine to review #54 gateway side. Spend: engine 61/97, model 75/125, web 54/75.
+Current: githost main@2aacc03; next: #16, #35, #49, #53, #54 at their turns; #51 appended after #35.
