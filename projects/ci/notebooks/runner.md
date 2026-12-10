@@ -197,3 +197,22 @@ repoDoName/fullName behave, not their signatures. artifacts.ts keys R2 by fullNa
 lowercased, so it needs no change.
 
 Current: ci/artifacts@dfa1d04 (artifacts + summaries, both sides, docs; on main 703b813); gate: full green (cargo on 8e19266, test:api, test:web, battery 55/55); next: hold until plat-accounts' increment 2 lands, rebase (internal.ts touched: full gate), land, SHA to ci-lead.
+
+## 2026-12-10 07:50 UTC, ci-runner: rebased on accounts increment 2; R2 key decision
+
+ci/artifacts rebased onto main 6177a10, plat-accounts' increment 2 (owner/name repos, r<id>
+storage keys for engine and packs). Now 2e3c02f. The only conflict was the imports in
+internal.ts; typecheck is clean. Subrequests with authorize's 3 DO calls: artifact zip,
+DELETE and summary at most 5; lists 4; the runner's internal routes use no authorize, ≤3.
+All under 16.
+
+Decision (ci-lead, 07:50): artifacts land with R2 keys from fullName (ci/artifacts/<owner/name>/<id>.zip,
+ci/summaries/<owner/name>/<job>), as CI logs and live parts do today. Follow-up after
+ci/artifacts and ci-gateway's actions-tab land: ci-gateway moves all CI R2 keys (logs, live
+parts, artifacts, summaries) to the repository's r<id>, as packs are, so renaming or
+transferring a repository doesn't orphan them. No deployed data exists, so no migration is
+needed. Keys are built in two places only: ci/names.ts (liveKey, logKey) and ci/artifacts.ts
+(artifactKey, summaryKey). The DO-side builders take `s.repo` (the full name). They will
+need the r<id>, which the Repo DO can store in ci_meta when it learns it.
+
+Current: ci/artifacts@2e3c02f (on main 6177a10; typecheck clean; last full gate green on dfa1d04); gate: pending, after ci-gateway's actions-tab lands; next: rebase onto it, full gate on a random PORT, land, SHA to ci-lead.
