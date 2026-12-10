@@ -73,3 +73,13 @@ Outbox → events queue → router fans out to index, notify, hooks, ci, search,
 
 ## collab-lead check 09:25Z
 Current: githost main@bdfc1af; queue as STATUS.md; all three workers gating in background, notebooks current.
+
+## collab-lead
+Landed: 8f4263a (collab-web Issues + PR pages; shots projects/collab/shots/8f4263a, lead: "reads like GitHub"), b3362a4 (collab-model: issues/pulls in plat-api v3 router table). Lead asks: cross-refs + close-on-merge (collab-model, before forks), agent-only badges, full-width threads, phone header order (collab-web c189d44 gating). ci: required checks ready via requiredChecksState; collab-engine/3 lands next; ci-gateway writes the failing-workflow merge-refused e2e.
+Current: githost main@b3362a4; next: collab-engine/3, collab-web fixes, viewer, cross-refs, protection push side, forks.
+
+## collab-lead check 10:55Z
+Current: githost main@d79e3a1; lock plat-api since 10:42Z; queue per STATUS.md. Index-fed tests made to poll (web-review 6005811; collab-web in its pages commit).
+
+## collab-lead check 11:25Z
+Current: githost main@27598c7; collab landings since last: 1732b28 (port fix). Queue per STATUS.md. Budget: me \$24 spent, \$225 delegated, \$76 headroom.
