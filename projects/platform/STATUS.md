@@ -1,6 +1,12 @@
 # Platform status
 
-**State (2026-12-10 ~15:00 UTC):** #5 org-facts landed 1a85844: team/org reach in lists and recipients, notify race fixed. Next lock: #13 plat-api. Quick rows queued: plat-accounts sweep test, then plat-events2 html_url (platform/html-url), then the bot-owner rank; then plat-accounts' agent owners and profile increment (approved, shapes sent to web-shell). Earlier state:
+**State (2026-12-10 14:47 UTC):** main is 0136020. Exclusive order: `9c ✓, 20 ✓, 13, 24, 10`; nobody else pushes until it's done, and every push goes through collab's may-push.sh/land.sh.
+- #13 plat-api api-28@5388dba holds the lock (6be3b8f), full gate running.
+- Then #24, plat-accounts' sweep test.
+- Then search's #10.
+- Then quick rows #27 plat-events2 html_url, #28 bot-owner (a4bafca/f2cd594, reviewed) and #29 plat-accounts agents-1@bca908f. #29 is reviewed and OK'd: agents owned by people and orgs, profile PATCH, sticky revocation with restore.
+- #5 org-facts landed 1a85844.
+Earlier state:
 
 On githost main:
 - authorize()+can();
