@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50
+exclusive: 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -75,3 +75,4 @@ exclusive: 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 5
 | 49 | collab-model collab subrequest audit (proposal/collab-model/16@f7dda108, on 1129db7c): every collab route (issues, pulls, reviews, threads, labels, milestones, assignees, protection, legacy /api/repos review routes, /api/reviews) held to a fixed per-route ceiling at the worst cases (full pages, 30 labels, 10 assignees, MAX_REFS bodies, 51 owner sets, 300 files, 120 commits, 100 threads), header required, unaudited route fails; collab queue job kinds (push 4, pull_request 3, cross_reference_out 3) from serve.log via GITHOST_AUDIT=1 (index.ts, env.ts, serve.mjs); table in projects/collab/notebooks/model.md | quick | passed full gate.mjs on 1129db7c |
 | 50 | web-shell repo-admin (web-shell/repo-admin@b1b264d, stacked on #46): /new creates a repository (you or an org you own; name; visibility; the + menu's New repository); repository Access editable for admins (add people or agents with a role and ref limits, change, remove via Confirm; teams for org owners); General: change visibility (Confirm); e2e + budget ceilings | quick, after #46 | green on 76215f3 (over #46; gate:quick all suites, 228 s) |
 | 51 | collab-engine merge-prepare (proposal/collab-engine/11@9cf2bc0, stacked on #35): merging is one Repo DO prepareMerge + engine merge + addPack + DO merge; mergePullNow ≤6 (was ≤8), collab.auto_merge job ≤10 (was 13); legacy PUT merge 9 → 8 measured (after #35) | quick | |
+| 52 | web-shell org-settings (web-shell/org-settings@85984d7, stacked on #50): organization Settings tab for owners: base role; people (add, owner/member, remove via Confirm); teams (create, members, grant a repository, delete via Confirm); e2e; audit ceiling | quick, after #50 | green on 76215f3 (over #46 and #50; gate:quick all suites, 243 s) |
