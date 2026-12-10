@@ -107,3 +107,70 @@ Temp dirs of the killed run removed.
   `gate-logs/`, and only that dir deleted afterwards. Earlier I deleted by glob (filtered by my
   workspace path in logs): disclosed to platform-lead.
 - Run 9: 1dc80ed (authorize()+can() on c040cca), full gate, running.
+
+## plat-accounts, 2026-12-10 ~05:50 UTC: increment 1 landed; increment 2 squashed onto main
+
+- Run 9 green (1dc80ed on c040cca): battery 55/55 (large push 43.1 s, 6.6 MB/s; clone 5.4 s,
+  52.0 MB/s; import 44.9 s; 220 pushes at 709 ms each), vitest 32/32, test:api with ci.mjs ✓,
+  test:web ✓. Rebased over 0c97464 (no overlap) and ran the quick gate (api ✓, web ✓, battery
+  with BATTERY_SKIP_LARGE 45/45), then pushed **729655f** to main.
+- Increment 2 squashed onto 729655f as `platform/accounts3` → **ba92c04**. Conflicts in
+  index.ts, repo.ts, api.ts (I kept collab's merge-method code, now using `c.key`), search/seam.ts
+  and wrangler.production.jsonc.
+- ci seam: increment 2 removes `registry.access`, so I changed ci in three places and left
+  its handlers alone: `names.ts` repoDoName returns the full name; `shim.ts` uses
+  authorize() and can(route.action); `internal.ts` git reads the repo id from the Repo DO
+  policy to build the r<id> storage key.
+  gateway vitest 36/36.
+- `platform/accounts2` (f6dc29c, old base) is pushed to origin for plat-api to read.
+- Restart at 05:34 UTC: $TMPDIR is now private (`plat-accounts/tmp`). gate.sh already uses
+  `mktemp -d "$TMPDIR/…"`, so it needed no change.
+- Running the full gate on ba92c04 now.
+- Still to do:
+  - add the emit() calls once plat-events lands src/events/emit.ts;
+  - move readable.ts (search-gateway writes the first version) onto the Account/Index DO;
+  - export `routes` for plat-api's v3 router.
+
+Current: platform/accounts3@ba92c04 (increment 2, local only; platform/accounts2@f6dc29c pushed to origin for reading); gate: full gate running on ba92c04; next: on green, rebase if main moved (quick gate if no overlap), push to main, message SHA.
+
+## plat-accounts, 2026-12-10 ~06:40 UTC: gate on ba92c04, rerun on c828b17
+
+Full gate on ba92c04 (on 729655f): vitest 36/36, test:api ✓, test:web ✓; battery 52/55, all 3 import checks failed. Upload complete got UND_ERR_HEADERS_TIMEOUT after 334 s (run 9 imported in 44.9 s). Large push 48.0 s, clone 7.4 s. The serve log was deleted with the run dir, so there is no cause yet. The import code keys (r<id>) look consistent. The battery-only rerun died in the platform restart. Rebased onto 2f1b886 → **c828b17**; full gate running with BATTERY_KEEP=1, serve log copied to gate-logs/serve.log. Landing order (platform-lead): me, then plat-api, then plat-events2.
+
+Current: platform/accounts3@c828b17 (increment 2 on 2f1b886, local; platform/accounts2@f6dc29c on origin, stale); gate: full gate running on c828b17; next: on green push to main and tell plat-api + platform-lead the SHA; if import fails again, read serve.log.
+
+## plat-accounts, 2026-12-10 ~07:15 UTC: c828b17 gates; the import timeout is the engine's index time
+
+- Full gate on c828b17: vitest 36/36, test:api ✓, test:web ✓; battery 45/48. Large generate
+  failed with ENOSPC in the client's `git add` (disk at 10 GiB free).
+- Battery-only rerun on c828b17: 52/55. The 3 import checks failed with UND_ERR_HEADERS_TIMEOUT
+  at 369 s. Serve log (kept this time in gate-logs/serve2.log):
+  `[engine] receive r6: received and indexed in 274.955824625s`, then check 6.4 s, then pack
+  upload. The gateway's side works: `/internal/imports/r6/<uuid>` → 200 in 1.4 s. In the same
+  run the engine indexed the large push (r3) in 179 s. The push took 204.6 s (1.4 MB/s) and the
+  clone 21.3 s, against 43 s and 5.4 s in run 9. So this host's engine is slow now; the
+  client's headers timeout is 300 s.
+- A/B running (bin/ab-import.sh: setup + large + import only, one commit after the other):
+  2f1b886 then c828b17.
+- Main moved to 70b013a. collab's 53dc8cd calls authorize() from api.ts for issues and pulls,
+  and web's 70b013a adds viewerCan(). Rebase and adapt after the A/B.
+
+Current: platform/accounts3@c828b17 (increment 2 on 2f1b886; on origin for plat-api, whose platform/api-3@5179860 sits on it); gate: A/B of import on 2f1b886 vs c828b17 running; next: rebase onto 70b013a, adapt collab's authorize() calls, tell collab-lead, full gate, land, SHA to plat-api/platform-lead.
+
+## plat-accounts, 2026-12-10 ~07:40 UTC: rebased onto f58f433 (collab's issues and pulls)
+
+- Stopped the A/B on 2f1b886. Lead's rule now compares against the main I'm landing onto. That
+  run only got as far as generation (121.9 s).
+- Rebased onto f58f433 → **b66c5eb**. Conflicts:
+  - repo.ts: ACCESS_SCHEMA plus migrateCollab in the constructor; my access methods follow
+    collab's db/tx; state() keeps the refs/pull union and adds `key`.
+  - api.ts: imports, and the issues/pulls dispatch.
+- collabCtx.collaborators() now reads the Repo DO's accessInfo() (registry.repoInfo is gone).
+- GET repo now also returns GitHub's `permissions` object, for web's viewerCan(); documented in
+  API.md.
+- vitest 39/39. collab-lead told.
+- Gate running, followed by an import-only run on main f58f433 (bin/ab-import.sh). Lead's rule:
+  the only failures may be the import steps, and main must fail the same way; the merge message
+  quotes both.
+
+Current: platform/accounts3@b66c5eb (increment 2 on f58f433; on origin as platform/accounts4, platform/accounts3@c828b17 is the older base plat-api used); gate: full gate on b66c5eb, then import A/B on f58f433, running; next: land under the import rule, message platform-lead, plat-api, collab-lead.

@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10):** authorize() + can() are on githost main (729655f), gating git and every /api/* repo handler, as an adapter over the Registry grants; announced to every lead. Next is plat-accounts' increment 2 (Account DO, owner/name, orgs/teams, fine-grained tokens) behind the same signature. Events work: plat-events2 (successor to plat-events) carries on from notebooks/events.md. The Registry is still on the hot path until increment 2 lands.
+**State (2026-12-10 ~06:45 UTC):** authorize() + can() are on githost main (729655f). Three candidates are in their full gates, landing in this order: plat-accounts' increment 2, c828b17 (Account DOs, owner/name, orgs/teams, tokens); plat-api's router on it, 5179860 (/api/v3, ci+search mounted, GET /user, GET /repos, UI permission fields); plat-events2's events on 2f1b886, 345a0af (outbox, queues, Index DO, hooks, inbox, CI events), which rebases onto both. Each notebook ends with a handover line. Watch: the battery's import checks timed out once on ba92c04 (A/B against main if it repeats).
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
