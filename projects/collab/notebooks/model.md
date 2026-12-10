@@ -839,3 +839,13 @@ Current: githost side branch etag (on main fc86991, local wip commits); gate: ts
 - LANDING #78 (quick), appended (program 45c879a). 13th in line; full gate when within three.
 
 Current: githost main@d5f0dbe; /19@fa505b09 (#78, 13th in line); gate: none; next: rebase and run the full gate through bounded.sh when #78 is within three of the front; land at its turn.
+
+## 2026-12-11 00:40Z, collab-model: queued: Actor.id after #68
+
+- collab-lead: when plat-api's #68 (platform/ids-1, `Actor.id?: number`) lands, set the id in collab's field-by-field Actors. This was collab-engine's one-liner; collab-engine is retiring.
+  - pulls/consumer.ts autoMerge: actor `{ repo, name: job.auto.by, kind: job.auto.byKind, id: job.auto.id ?? undefined }` (AutoMerge.id is the stored enabler id).
+  - actorOf(e): from the event's actor id if #68's events carry it.
+  - Grep pulls/ and issues/ for other `{ repo, name, kind }` literals.
+- If #68 lands before #78's turn, fold it into #78; otherwise a short quick row after #78.
+
+Current: githost main@d5f0dbe; /19@fa505b09 (#78, in line); gate: none; next: #78 full gate when within three; Actor.id once #68 lands.
