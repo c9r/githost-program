@@ -285,3 +285,16 @@ Current: code/subnav-scroll@7b57c8e (#55, on #44); gate: green; next: land #44 w
 #44 landed at 2236f77, after the full gate:quick passed on 159147b. #55 is rebased onto it with no conflicts and is now code/subnav-scroll@9a749b0. It waits behind 45, 46, 47, 48, 49, 50, 52, 53 and 54, so it needs a gate rerun when it nears the front (and the web audit, tests/web/budget.mjs, once #46 is in).
 
 Current: code/subnav-scroll@9a749b0 (#55); gate: green on 1129db7+#44, rerun due at the front; next: rebase and gate when #55 nears the front, then land.
+
+## 2026-12-10 code-browse
+
+#55 landed at 93c2ece (dcef612..93c2ece). It passed the full gate:quick on dcef612, run through `land.sh gate`, which wraps projects/web/tools/bounded.sh. All suites passed, including the web page budget, so no ceiling moved. The landed work:
+- Branches: behind/ahead, the tip author and age, the open PR, and the protection labels.
+- Blame: each hunk's author.
+- The front page fixes.
+- The sub-nav fade at 390.
+- The api audit with account-naming authors: branches 7, blame 6, v3 commits/commits/{sha}/compare 7.
+
+Practice from lead, as of today: never TaskStop a gate; every gate, serve and shot run goes through bounded.sh; gate only within about three of the front.
+
+Current: githost main@93c2ece (#55 landed); gate: green; next: nothing queued. Waiting for code-lead.
