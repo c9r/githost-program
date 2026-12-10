@@ -666,3 +666,14 @@ Measured on 2476be7 + api-32 (gate-logs/budget-measure-3.log). Columns: route, w
 The queue consumers (router, index, notify, notify-deliver, hooks delivery, redeliver) are plat-events2's, measured in test/queue-budget.test.ts (platform/queue-audit fbaccab; table in events.md, e448935). Two per-item shapes were found and fixed there.
 
 Current: platform/audit-2@0240777 (api-32 + audit, on b6b57ec; LANDING #38, program 8f8cefc); gate: gate:quick green on b6b57ec (all suites, 224 s); next: when #38 is first on the exclusive line, rebase to platform/audit-3, run gate:quick, then land.sh 38, remove 38 from the line, and tell the next owner, web-shell and platform-lead. Budget 45.5 of 70 spent.
+
+## 2026-12-10 — #38 landed 1dae17d (plat-api)
+- platform/audit-3@1dae17d: api-32 plus the subrequest audit, rebased cleanly onto 8292b2c (#15, push-side protection).
+- gate:quick on that exact tip passed all 8 suites in 327 s: api 232 s, web 88 s, battery skip-large 138 s.
+- The 50-ref push still equals the 1-ref push under the new push-side checks.
+- Pushed through land.sh 38. LANDING marked and 38 removed from the line (program f3b1953). Announced to ci-gateway (#39 next), platform-lead, web-shell and the leads.
+- Everything in my goal is on main: the v3 router, MODEL §4 endpoints, octokit and gh tests, and docs/API.md.
+- Deferred: rename (decisions edf68dd). plat-events2 has the index re-key (#41) and the queue audit (#42).
+- Budget: 46.2 of 70 spent.
+
+Current: main@1dae17d (#38 landed); gate: none running; next: nothing queued, waiting for platform-lead
