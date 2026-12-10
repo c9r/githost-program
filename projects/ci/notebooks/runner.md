@@ -412,3 +412,31 @@ Current: main@8508af9 (concurrency, landed); ci/job-token@2e05d80 (CI side + pla
 - **Now:** a hold until web-lead reports web-review's landing, relayed by ci-lead.
 
 Current: main@8508af9 (concurrency, quick gate green); ci/job-token@2e05d80 (not yet run); gate: green on 8508af9; HOLD on main pushes until ci-lead relays web-lead; next: rebase ci/job-token onto main and run test:api (no push), then full gate once increment 3 lands and the hold is lifted.
+
+## 2026-12-10 10:16 UTC, ci-runner: fork PRs and failure notifications (ci/fork-notify); disk
+
+ci-lead moved two items from ci-gateway's queue to me. Both are on githost `ci/fork-notify` (d9379cd, rebased onto main for the gate).
+
+- **Fork PRs get no secrets.**
+  - `fromFork(base, head.repo)` in ci/trigger.ts. collab's event payloads leave `head.repo` out for a same-repo head and give `{full_name, fork: true}` for a fork (ci-gateway's note). A REST `full_name` other than the base's counts as a fork too.
+  - The trigger sets `pr.fork` on the dispatch. Registration reads it from the run's dispatch and returns `secrets: {}`.
+  - **Not testable end to end yet:** main can't open a PR from a fork into a base, because a PR's head repo is always its own. So the rule is unit-tested: fromFork, dispatchFor, and registration with and without fork.
+  - The read-only GITHUB_TOKEN for forks belongs on ci/job-token: downgrade write to read when `fromFork(runId)`. I'll add it when I rebase that branch.
+- **ci_activity notify.**
+  - `CiEvent` gains `notify?: NotifySpec`, passed through to platform's emit.
+  - A `workflow_run` that completes as failure or timed_out carries subject `{type: CheckSuite, title: "<wf> #<n> failed on <branch|#PR>", url: html_url}`.
+  - Participants: the triggering actor (`self: true`) and, for a PR run, the PR's author. The author comes from collab's `reviews.author` in the same Repo DO (reviews.id is the PR number), read inside a try.
+  - Unit test on the emitted spec.
+  - A test:api e2e through platform's queues:
+    - alice's failing push reaches her inbox;
+    - bob's push to alice's PR reaches both of them;
+    - rita, a reader who did nothing, gets nothing.
+  - test:api all passed before the rebase.
+- **Disk (lead, urgent).**
+  - Before: agent folder 4.2G. After: 1.9G; $TMPDIR 694M.
+  - Deleted the debug cargo-target (2.3G) by path, keeping the link; there's no real ./target.
+  - Deleted 10 leftover test dirs.
+  - Leak sources I found: tests/web/run.mjs never removes its tmp (assigned to plat-events2), and serve's state dir survives normal exits, probably rmSync racing wrangler (sent to push-perf with evidence).
+  - Rule: the large battery runs only while holding the lock. Gate scripts trap TERM/INT/HUP next to EXIT.
+
+Current: main has concurrency (8508af9); ci/fork-notify@d9379cd rebased onto main, quick gate running; ci/job-token@3c55fc3 waits for increment 3 (+ fork read-only token to add); gate: fork-notify running; next: land fork-notify on green (no hold, lock free), SHA to ci-lead; then job-token.
