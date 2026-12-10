@@ -20,7 +20,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 5 | plat-events2 org-facts (fixes the notify race behind the flaky test) | quick | green on e1c14c0 (platform/org-facts@aabe83d: unit 96/96, api, web; quick+cargo+battery green on 9d29d76) |
 | 6 | ci-runner fork-notify | quick | landed e1c14c0 |
 | 7 | plat-accounts routes (only the three acceptance endpoints go to the admin API) | lock | landed 7eb85b8 |
-| 8 | web-shell URL move (after #7) | quick | |
+| 8 | web-shell URL move (after #7) | quick | green on b6908a5 |
 | 9 | collab-model repoHtmlUrl, if it's not already on main | quick | landed 0b0f971 |
 | 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | landed 0b0f971 |
 | 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | landed 0b325dc |
