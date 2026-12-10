@@ -15,6 +15,7 @@ Kept by the program lead. **Before pushing to githost main, read this file on pr
 | 8 | web-shell URL move (must follow 7) | quick | |
 | 9 | collab-model repoHtmlUrl, if it's not already on main | quick | |
 | 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | |
+| 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | |
 | 10 | search 4: owners beyond acceptance, html_url | quick | |
 | 11 | code-browse | lock | |
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | |
