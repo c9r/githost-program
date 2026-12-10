@@ -17,4 +17,11 @@ R=$?; rm -rf "$D"
 git fetch -q origin; M=$(git rev-parse --short origin/main); [ "$M" = "$BASE" ] || { echo "MAIN MOVED to $M: NOT PUSHING"; exit 1; }
 $P/projects/collab/tools/may-push.sh $P $ENTRY $G || { echo "may-push refused: NOT PUSHING"; exit 1; }
 cd $P && git checkout -q main && git pull -q --ff-only origin main && L=$(grep -n "^| $ENTRY " LANDING.md | cut -d: -f1) && sed -i '' -E "${L}s/\\| (quick[^|]*) \\| .*\\|\$/| \\1 | green on $BASE ($TIP: ${SUITES// /, }) |/" LANDING.md && git commit -qam "LANDING: #$ENTRY green on $BASE" && git push -q origin main; git checkout -q project/collab
-$P/projects/collab/tools/land.sh $G $P $ENTRY
+$P/projects/collab/tools/land.sh $G $P $ENTRY || { echo "land.sh refused: NOT LANDED"; exit 1; }
+# Landed: mark the row and take only our own number off the exclusive line.
+NEW=$(git -C $G rev-parse --short HEAD)
+cd $P && git checkout -q main && git pull -q --ff-only origin main \
+  && sed -i '' -E "/^\\| $ENTRY \\|/s/\\| (quick[^|]*) \\| .*\\|\$/| \\1 | landed $NEW (${SUITES// /, } on $BASE) |/" LANDING.md \
+  && sed -i '' -E "/^exclusive:/{s/, *$ENTRY(,|\$)/\\1/;s/: *$ENTRY, */: /;s/: *$ENTRY\$/:/;}" LANDING.md \
+  && grep -n "^| $ENTRY \\|\|^exclusive:" LANDING.md && git commit -qam "LANDING: #$ENTRY landed $NEW" && git push -q origin main; git checkout -q project/collab
+echo "LANDED #$ENTRY $NEW"
