@@ -702,4 +702,4 @@ Current: main@1dae17d (#38 landed); gate: none running; next: nothing queued, wa
 - Octokit treats a `url` parameter as the request's own URL, so `repos.updateWebhookConfigForRepo({url})` goes to that URL. The body goes through `request(…, {data})`.
 - The audit caught the 13 newly driven routes as unaudited, as intended. Their ceilings: notifications 2–4, hooks 4–5, the removals 5. `POST /api/orgs` is now driven as an admin with 3 owners and a baseRole, ceiling 8, plat-accounts' post-#29 worst case.
 
-Current: platform/octo-2@4476450 (on 6f4dcc7); gate: gate:quick running; next: when green, LANDING row and append to the line, then land
+Current: platform/octo-2@4476450 (on 6f4dcc7; LANDING #58, last on the line, program 31049c6); gate: gate:quick green on 6f4dcc7 (all 8 suites, 284 s); next: when #58 is first, rebase to platform/octo-3 (pick up #29's two agents ceilings in budget.mjs), gate:quick, land.sh 58, remove 58, tell the next owner and platform-lead. Budget 49.6 of 70 spent.
