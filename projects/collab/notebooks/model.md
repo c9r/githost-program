@@ -118,7 +118,11 @@ tree before the ff push.
   RANDOM % 40000))`), and a distinct `ACCEPTANCE_TOKEN` per run so a collision fails loudly.
 - **Shared $TMPDIR.** Runs go in my own `mktemp -d "$TMPDIR/collab-model-XXXX"` (path
   recorded in `../collab-model-tmpdir`, next to the clones) with `TMPDIR` pointed at it; I
-  delete only that, never by glob.
+  delete only that, never by glob. Since the 05:34 UTC restart $TMPDIR is private per agent
+  (`<agent folder>/tmp`); the old dir under /tmp/claude-501 is gone, recreated there.
+- **Don't start two `--serve` runs at once from one clone.** A battery and test:api started in
+  parallel: the battery's serve exited before "ready" (both build `build/` artifacts at the
+  same moment). Run the battery alone, then test:api → test:web.
 - Main moved twice during landing (collab-engine merge methods 4f3bf18, CI 2177052…). Both
   rebases conflicted only on additive imports/test hooks in repo.ts and tests/api/run.mjs;
   kept both sides.
