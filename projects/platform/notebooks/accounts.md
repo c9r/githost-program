@@ -130,3 +130,5 @@ Temp dirs of the killed run removed.
   - add the emit() calls once plat-events lands src/events/emit.ts;
   - move readable.ts (search-gateway writes the first version) onto the Account/Index DO;
   - export `routes` for plat-api's v3 router.
+
+Current: platform/accounts3@ba92c04 (increment 2, local only; platform/accounts2@8f62298 pushed to origin for reading); gate: full gate running on ba92c04; next: on green, rebase if main moved (quick gate if no overlap), push to main, message SHA.
