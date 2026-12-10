@@ -1,5 +1,15 @@
 # Platform status
 
+**21:17 update:** every item of platform's goal is on githost main:
+- accounts, orgs, teams, roles and can();
+- tokens;
+- the /api/v3 API driven by Octokit;
+- events, notifications and webhooks;
+- subrequest audits on HTTP and queues.
+Latest landings: #58 Octokit sweep 1d98915, #59 token sweep 7a0a749.
+Queued: plat-api's #64 ETag/304, #66 Last-Modified and poll interval, #68 ids off the Registry.
+plat-accounts and plat-events2 are retired; plat-api is the only active worker.
+
 **18:47 update:** no platform landings since #42. Platform's queued entries are #58, #59, #64 (ETag/304), #66 (Last-Modified, poll interval) and #68 (ids off the Registry; cross-stream lines OK'd). They sit at the back of a 27-entry line. plat-events2 is retired; plat-accounts waits on #59; plat-api waits on its four.
 
 **18:20 update:**
