@@ -795,3 +795,7 @@ Current: platform/etag-3@beb2b67 (#64, etag-1 rebased onto 1d98915, clean); gate
 
 ## 2026-12-10 — queued after #68: Agent repos_count / pushed_at (plat-api)
 Asked by web-shell (for lead via web-lead), assigned to me by platform-lead (plat-accounts retired); funded when #68 lands. GET /user/agents and /orgs/:org/agents add `repos_count` (direct grants, from the Index) and `pushed_at` (ISO max(at) over the Index feed by agent_id, or null). Plan: one Index query per page, an audit ceiling, an Octokit check, docs/API.md. web reads them as optional already.
+
+## 2026-12-10 — #64 landed; #66 rebased (plat-api)
+#64 landed fc86991 (etag-4 over e7f105f; LANDING 20d0d2f). Told collab-engine (#60 next), platform-lead and web-shell; sent collab-lead and ci-lead the conditional() signature and example. Rebasing a stacked branch after its base landed under rebased SHAs: use `git rebase --onto origin/main <old base> <branch>`, since plain rebase replays the base commits and conflicts.
+Current: platform/etag-5@c6c1d35 (#66, etag-2's two commits on fc86991, tsc clean); gate: not started, #66 is 5th; next: gate:quick when within 3, land, then #68 (ids-1 --onto etag-5).
