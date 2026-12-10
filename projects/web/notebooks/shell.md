@@ -217,3 +217,31 @@ Current: githost next@74e1738 (#26 stack); gate: test:web green, api+web on the 
 - **Plan:** land in this order: #26, then #31 (flags, after #29), then /new, Access and visibility as small rows, then org settings.
 
 Current: githost next@e9fff39 (#26, land2 running); newrepo in prep@c4ec265 (/new, Access, visibility; untested on main); gate: #26 api+web running; next: land #26, then rebase newrepo onto main and run test:web.
+
+## 2026-12-10, evening: #26 landed; the web budget audit (#46); bell (#48) (web-shell)
+
+- **#26 landed at 5885371**, over de32d2b. Suites: api and web through gate.mjs.
+  - It took two runs and 12 rounds: main moved under every gate while #26 waited its turn.
+  - That led to `tools/land3.sh`: land2 with its suites run through `scripts/gate.mjs --only`.
+  - land3 now gates only once our row is first on the `exclusive:` line, the queue since lead's rule. WAIT=0 skips that wait.
+  - Removing our number from the line after landing is still a manual step.
+- **The web subrequest audit**, LANDING #46, githost web-shell/budget@b7d947b. Green on 76215f3 with gate:quick (all suites, 205 s).
+  - `tests/web/budget.mjs` reads `x-githost-web-subrequests` on every request tests/web makes.
+  - Each page file maps to its route (Astro's priority order). A request to a page that rewrites to a 404 counts under that page.
+  - It fails on any of these:
+    - a missing header;
+    - a page file with no ceiling;
+    - a page never requested (404 and 500 excepted);
+    - a request over its page's ceiling;
+    - growth: after worst-case seeding, every URL is requested again, and none may cost more than before. The seeding is 105 repos, 105 issues, 60 comments on a pull request that @-mention ada, and a 120-commit branch.
+  - Measured: the shell costs 2, and nothing grew with data. The highest pages are pull/[n] at 15 (of BUDGET 16; collab-web told), issues at 10, and commits at 8.
+  - The table is in docs/UI.md "Budget".
+  - Fix found by the audit: the middleware's signed-out redirect lacked the header.
+- **Bell**, web-review's critique (4), LANDING #48, web-shell/bell@60d1dab, green on 76215f3. The current-page bell now uses the neutral selected style (bg-selected plus an inset accent underline) instead of the orange border-current.
+- **Still on deck:**
+  - #31 (flags): it's after #29 on the line, and its row isn't appended yet. The agents ceiling (2 with the flag off) needs re-measuring when the flag flips.
+  - Then /new, Access and visibility (prep `newrepo`). They need a rebase onto main.
+  - Description and default branch once plat-api's #38 lands.
+  - Org settings.
+
+Current: githost budget@b7d947b (#46, land3 waiting for its turn on the line); bell@60d1dab (#48, green on 76215f3); gate: both green on 76215f3; next: rebase newrepo onto main in prep, gate it, and queue it.
