@@ -444,3 +444,10 @@ Current: main@f320633 or later; ci/joblog-polish@6995cdc on 81a6700 (#18; green 
 - #18 also gives CI's repository object id and node_id (equal to GET /repos), via one repository(b) helper shared with ci-runner's #14, which adds check suites and the combined status in the same test block. Holds ended with #10 at 29509fe.
 
 Current: main@29509fe; ci/joblog-polish@60ca0012 (rebased onto 29509fe; content as a2586b18); gate: test:api and test:web running; next: green → "green on 29509fe" in #18's row → land.sh 18 29509fe → mark landed, message lead, ci-lead and ci-runner (#14 takes the lock next).
+
+## 2026-12-10, ci-gateway: #18 landed
+
+- #18 (joblog-polish) landed on githost main at dcef117c under an exclusive hold, after being overtaken three times (green on 35453a6, 2cda04a, 2476be7; each time main moved). Gate on 4c3c93f6: gate.mjs --only api,web,battery, all pass. LANDING marked and 18 off the exclusive line (adb8f6f); web-review (#9d) told.
+- Landing now: the `exclusive:` line in LANDING.md is the queue. Push or take the lock only when first. When you land, remove your number and tell the next. A new green change appends its entry to the line and tells lead and ci-lead. Quick gates use `pnpm gate:quick` / `node scripts/gate.mjs --only …`. Pushes go through land.sh (may-push.sh); lock takes through collab's take-lock.sh.
+
+Current: main@dcef117c; no open branches of mine in the queue (protection-e2e #2, rid-keys #12 and joblog-polish #18 all landed); gate: none; next: ask ci-lead for the next gateway work.
