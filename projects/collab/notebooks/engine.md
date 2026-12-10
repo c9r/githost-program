@@ -685,3 +685,10 @@ Current: #60 /12@330e138 and #63 /13@629598e in the line (positions 10 and 12 of
 ## 2026-12-10 21:25Z, collab-engine
 
 Current: #60 rebased onto e7f105f as /12@02124d7, gate.mjs (via bounded.sh) running; #63 restacked on it; gate: #60; next: land #60 at its turn, then gate #63.
+
+## 2026-12-10 21:53Z, collab-engine
+
+- **#60 landed 26d810b**: gate.mjs on e7f105f, then tsc, api and web on fc86991.
+- #63 at /13@09ab1e3, on 26d810b: gate.mjs passed all 9.
+
+Current: #63 /13@09ab1e3, 2nd in line behind collab-web's #61 (green on 26d810b); gate: none; next: when #61 lands, rebase and rerun per the rule (api, web; cargo if #61 crosses crates/), then land; Actor.id once #68 lands.
