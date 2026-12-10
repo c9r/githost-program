@@ -60,3 +60,19 @@ Current: githost web/components@9ac11a4 (components, /-/ui, docs/UI.md; pre-reba
 - Heredocs fail in this shell even with $TMPDIR present ("can't create temp file for here document"). Use the Write tool and `python3 file`/`node file`, or perl -pi.
 
 Current: githost local land@fd7bcf9 (icons, StateLabel kinds, viewerCan; over main 7e4e0c0, not pushed) and local wip/profile (profile/org/settings, not pushed); gate: full gate running on fd7bcf9 (the first run was killed by a platform restart); next: push fd7bcf9 to main, tell collab-web + web-lead, rebase wip/profile, shoot, gate, land.
+
+## 07:10 UTC, web-shell: ff07b23 landed; next landing bc9981e in the gate
+
+- **ff07b23 on main** (collab-web's priority): eight Octicons, StateLabel kind, viewerCan(). Battery 52/55 under lead's temporary rule (import steps only; first blamed on disk, which lead corrected: the engine's import read-back times out under load, and push-perf is fixing it). ci-gateway rebases its states.ts (lookOf(state, kind)) onto it.
+- **bc9981e** (local, full gate running):
+  - CloneUrl in the Code ▾ menu and About.
+  - 390 fixes: /repos was 531px because a "to <ref>" span in a card cell kept the ref's min-content (fix: table.data .row > * {min-width:0}). /-/ui was 474→435px: the absolutely placed sr-only text of Counters inside a SubNav scroll frame escaped the frame (fix: scroll frames are position: relative). The open menu demo also overflowed (it stacks on phones now).
+  - ui-shots now fails a shot whose scrollWidth exceeds its viewport.
+  - "Pull requests" naming; nav label "Agents"; the section title beside the logo below 1012px.
+  - Outlined Approve; muted title-size #n; the "Pushed by" shield; "created at" in feeds.
+  - .markdown with a full sample on /-/ui; CODE_VIEWS.enabled with Branches disabled.
+- How I found the overflow: tools/wide.mjs (elements past the viewport, skipping those inside clipping frames) and tools/bisect.mjs (hide each section in turn, watch scrollWidth). Escaping absolutely positioned descendants are what wide.mjs misses.
+- Program rule (lead): serve/wrangler/engine start and stop within one command (trap). tools/serve.sh PORT CMD now does that. Two of my earlier background servers were stopped with TaskStop and verified down (curl 000).
+- Queued after bc9981e: rebase wip/profile (profile, org skeleton, settings split) and land it; then document ChecksSummary and CommitTable `checks` once ci-gateway lands.
+
+Current: githost main@ff07b23 (mine: icons/StateLabel/viewerCan), local land2@bc9981e (CloneUrl, 390, naming, Approve, markdown; not pushed), local wip/profile (not pushed); gate: full gate running on bc9981e; next: push bc9981e, tell web-lead + web-review + code-browse, then rebase wip/profile.
