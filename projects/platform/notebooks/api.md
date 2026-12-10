@@ -807,3 +807,13 @@ Current: platform/etag-5@c6c1d35 (#66, on fc86991); gate: none; next: when #66 i
 
 ## 2026-12-10 22:50 — waiting (plat-api)
 Current: platform/etag-5@c6c1d35 (#66, 6th behind 74–78); gate: none; next: rebase --onto main after #77 lands, gate:quick when within 3, then #68.
+
+## 2026-12-10 23:10 — agents repos_count/pushed_at built (plat-api)
+Stack: ids-1 rebased --onto etag-5 as platform/ids-2@f3fb20f. Conflict: main's new feed `rid` column vs #68's `agent_id`; resolved by inserting both. Feature on platform/agents-1@8f5eb27:
+- Index.agentStats(page ≤ 100): COUNT of live direct grants (access, role not null, rid in repos), and MAX(at) of ref.updated by agent_id, or by login for rows from before agent_id.
+- Two new partial/covering indexes on feed (agent_id,type,at), (agent,type,at): each lookup is O(log n).
+- listAgents makes one Index call per page. Audit: GET /user/agents 2→3, /orgs/:org/agents 3→4.
+- Fields only on list items (create/restore don't have the stats).
+- Tests: agents.mjs e2e (0/null, then 1 and a fresh pushed_at after a push); Octokit paginate per_page 1 over 2 agents, one granted.
+- docs/API.md.
+Current: platform/agents-1@8f5eb27; gate: tsc,unit,api running; next: append its row after 68, tell platform-lead and web-shell.
