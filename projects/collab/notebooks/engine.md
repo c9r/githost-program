@@ -574,3 +574,9 @@ Current: /8@dafff82 (test:api green on 2cda04a; waits for #21); #32 /9@b3ec2f26 
 - The holds are over. Order from collab-lead: #21 → #32 → #33 → #30 → #34 → #35. /9 rebases cleanly onto 29509fe (pc9@46d5dbd; not yet rerun).
 
 Current: #32 waits for #21's SHA, then rebase, rerun (api, web, plus cargo if crossing crates/), land; #35 /8@257ea2a after #34 (rebase over #21: move "code owners pending" into merge.ts, PullRow checks, rerun with the battery); #15 lock after #14; gate: none; next: #32.
+
+## 2026-12-10 15:59Z, collab-engine
+
+- **#32 landed b6b57ec**, after a clean rebase onto c401e08 (#21). The rebase crossed crates/ and auth/can.ts, so I reran tsc, cargo, api, web and battery with `scripts/gate.mjs --only`: all passed in 481 s. I removed 32 from the exclusive line; #33 (collab-model) is next.
+
+Current: #35 /8@257ea2a, rebasing onto b6b57ec (move #21's "code owners pending" into merge.ts, PullRow checks + autoMerge), then gate:quick, then append 35 to the exclusive line; #15 /4 lock, last in the line; gate: none; next: #35 rebase.
