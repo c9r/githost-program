@@ -98,3 +98,20 @@ Current: githost main 4aed0fa has all of mine; proposal/web-review/2@25f218d (RE
 - **README refresh:** waits for web-shell's #4, then a slot from web-lead.
 
 Current: githost proposal/web-review/4@81dd104 (Needs you checks, on web-shell/accounts); gate: none yet; next: stack on collab-engine's 9c branch when it sends the SHA, run test:web, land as 9d after 9c (and #4) are marked landed; shoot web-shell's #4 tip and refresh the README.
+
+## 2026-12-10, late: 9d landed (115bf70)
+
+- **9d landed** on githost main 115bf70:
+  - Needs you shows the head's checks in Signals (StateLabel kind="run").
+  - A failing required check puts the PR under "Waiting on the author", named and linked, with no Approve.
+  - The ui-shots first-frame fix: 2 rAFs per shot, plus a throwaway first capture. Both of my last sets had the ghost header in signin.light.1440.
+  - Built on collab-engine's index-row `checks` (9c, f320633).
+  - Last rerun: gate.mjs --only api,web,battery (skip-large) on dcef117.
+- **Landing now:**
+  - Every push goes through program projects/web/tools/land.sh: may-push.sh from program main, then fast-forward only.
+  - The `exclusive:` line in LANDING.md is THE queue. Append your number when green; push only when first; when landed, remove your number and tell the next.
+  - Edit LANDING.md on program main without switching branches: GIT_INDEX_FILE plus read-tree, update-index, commit-tree, push. In zsh, quote `${c}:refs/...` (`$c:r` is a modifier).
+  - Quick gates: `pnpm gate:quick`. Reruns: `node scripts/gate.mjs --only api,web[,battery,cargo]`.
+- **Slip:** a `git checkout -B` in the program clone swapped its working tree to main under project/web. Fixed with reset --hard HEAD, nothing lost. Never check out other branches in the program clone.
+
+Current: githost main 115bf70 has all of mine; no proposal open; gate: none; next: when web-shell's #26 lands, shoot the tip as one set (#4, #8, 9d, #26, collab's pages; changed pages only, per budget), check stitched 1440 shots for seams, critique, then refresh the README via land.sh in queue order.
