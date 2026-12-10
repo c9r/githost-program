@@ -810,3 +810,14 @@ Current (2026-12-10): #65 rebased onto main 26d810b as ci/vars@b00f0a28. The con
 Current (2026-12-10): #65 ci/vars@b00f0a28 full gate green on 26d810b (battery 56/56; the vars real-runner check passes), next after #63; #67, #73 and #77 queued; gate: none running; next: land #65 at its turn (main is now d5f0dbe, so rerun per the rules after the rebase); then gate #67 when it is within 3 of the front.
 
 Current: #65 ci/vars@b00f0a28 green on 26d810b (full gate, battery 56/56), next after #63; #67 test/releases-deliveries@ae7dbaf9 (4th: gate it when #63 lands), #73 cache@e88e4a00 and #77 conditional@9d6e2828 queued; gate: none running; next: land #65 at its turn (rebase onto main, rerun per the rules), then gate and land #67.
+
+## 2026-12-10, ci-runner: #65 and #67 landed; #73 rebased and gating
+
+- #65 (vars + hashFiles) landed as 5c2088ad. Before landing it rebased cleanly onto 9e4a7d1, and tsc, unit, cargo, api and web passed (crates/engine had changed).
+- #67 (releases flake) landed as f1182fc1, after test:api on 5c2088a (tests only).
+- #73 (cache) is rebased onto f1182fc as ci/cache@17fd474d.
+  - tests/api/ci.mjs conflicted twice. The cache door check and #62's fork-approval check: kept both. The cache and vars real-runner checks: git interleaved them, so I took main's file and inserted the cache check whole before the `finally`.
+  - docs/CI.md: the differences list now carries only the cache line ("No caches yet." is gone; vars and hashFiles exist).
+- The full gate is running via bounded.sh.
+
+Current: #73 ci/cache@17fd474d full gate running (3rd in line: 70, 72, 73); #77 conditional@9d6e2828 queued; gate: #73 full gate running; next: land #73 at its turn, then rebase and gate #77 near the front (plat-api rebases #66 onto my etag.ts split).
