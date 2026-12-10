@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
+exclusive: 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -45,7 +45,7 @@ exclusive: 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | landed 76fee78 (collab-engine/6: rerun api, web on f08b408) |
 | 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | landed 0136020 (api, web, battery 46/0 on a4b971c) |
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on 3b6266c (code/overview@0359b5b: gate:quick all green on 562534b, then a clean rebase over #23 and --only api,web,battery green). 9th in the queue |
-| 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | |
+| 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | landed f2caab5 (quick gate on 021a95d incl. cargo; reruns: api, web, battery on 3b6266c; api, web on ad59216) |
 | 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | landed 3b6266c |
 | 24 | plat-accounts sweep-test-1 (b2e8818): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | landed 972f080 (test:api, test:web on 021a95d after a clean rebase; tests only) |
 | 25 | web-shell tabs: overflowing tabs fade and centre the current one; bell aria-current (web only) | quick | landed f08b408 |
