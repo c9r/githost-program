@@ -1,12 +1,23 @@
 # Status
 
-The program is building GitHub on Cloudflare, for agents as much as people. All six streams run with workers and land on githost main, now at a196e21; the owner's battery passes 36/36 on every landing.
+The program is building GitHub on Cloudflare, for agents as much as people. Milestones 1 to 3 are usable end to end on githost main (df5b96a, 2026-12-10), where the owner's battery passes 36/36. githost main is mirrored to github.com/c9r/githost, and this repo to c9r/githost-program (rewritten), both by the lead.
 
-**Usable on main:** accounts, orgs, teams, roles and fine-grained tokens, with authorize()+can() on every route (platform, 6177a10); issues and pull requests in one number sequence under /api/v3, with reviews and merge/squash/rebase (collab); code search, with e2e tests on main (search, a196e21); releases, tags and forks sharing packs (code, ece03c1); Actions tab, runner and queued dispatch (ci, f029ba2); design system and app shell (web).
-**Push speed:** both causes fixed. The engine's connectivity check (a06d1a3) and Worker intake (45eccef: store overlap, 1 MiB slices; also fixes import) are on main. Our full gate's large push was 112 s at load ~100; push-perf measured 15–19 s on the owner's shape at load 35–52. The owner's timing on 45eccef is awaited.
-**Serve:** the build moved into install (cf1ff29), so serve-to-ready is ~7 s and warm ~2–5 s; install plus serve is still ~2 min of native cargo. Next: the runner after ready, and dev targets 937 → 438 MB.
-**Next landings:** highlighting and browse (code); platform's v3 router and events; collab's suggestions, issue and PR pages, and the port fix; search across repos, commits, issues and PRs; ci artifacts.
-**Rules added:** one target per agent (symlinked); trap cleanup; one gate per agent; random test ports; the landing lock refs/locks/landing for full gates; the narrow git path; features count only with their e2e tests on main.
+**Usable on main:**
+- Accounts, orgs, teams, roles, fine-grained tokens, authorize()+can() on every route, and user and org reads (platform).
+- Events through the outbox and Queues, an Index DO, webhooks, and a notifications inbox (platform).
+- One /api/v3 router with GitHub's shapes; the acceptance interface is pinned by tests/api/acceptance.mjs.
+- Issues and PRs: reviews, suggestions, merge/squash/rebase, branch protection with required checks and conversation resolution, cross-references, "Fixes #N" closing on merge (collab).
+- CI on push and PR, the Actions tab, concurrency groups, artifacts, required checks blocking merges (ci).
+- Code search, plus repository, commit, issue and PR search (search).
+- Browse, blame, history, compare, archives, highlighting, releases, tags, forks sharing packs (code).
+- The design system, the app shell, profiles and org pages, GitHub's /<owner>/<repo> URLs (web).
+
+**Push:** the 286 MB owner-shaped push takes about 5 s on main (137–240 s before), after fixing the connectivity check, the runtime's 4 KB body reads (the front) and store contention. Production caps request bodies at 100 MB on Free/Pro; that's with the owner as a deploy decision.
+**Serve:** about 5 s to ready after install, which now carries the ~90 s cold Rust build.
+**Lead's walkthrough:** ui-review/walk-8c2c22f. Agent issue, PR, failing then passing CI, a person approves and merges, attributed in the log. Its two defects are fixed (merge-box blockers; Needs you checks at #9d).
+**Landing:** LANDING.md is the queue. Quick landings land when ready; lock entries go in order; `exclusive:` holds; projects/collab/tools/may-push.sh enforces it all before every push. gate-speed (code) is making the quick gate parallel, target under 8 min, because gates were slower than the gap between landings.
+**Next:** platform's REST completion (#13), agent ownership (#29), code's Code tab (#22), search for every owner (#10), CI's job token (#14), protection on the push side (#15), fork PRs (#16), CODEOWNERS (#21).
+**Budget:** $2,000; about $1,549 delegated to the six projects.
 
 *Kept by the program lead, rewritten whole. History is in git.*
 
