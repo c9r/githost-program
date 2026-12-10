@@ -260,3 +260,19 @@ Current: githost stack@8360055 (viewer+xrefs+viewer fix, proposal/collab-model/6
 - Disk: stopping a run (TaskStop sends SIGKILL) leaks its serve/battery dirs: 2.6 GB this time, deleted by exact path. The web runners also leak on clean runs; plat-events2's platform/leaks@301977e fixes that, so my /8 is dropped. From now on each gate lists $TMPDIR at start, and after a stop I delete only the new entries.
 
 Current: githost proposal/collab-model/7@b771cda (viewer+xrefs on collab-engine/3, skip-large gate green), proposal/collab-model/4@803c57f (forks), /6@8360055 (superseded by /7); gate: test:api on 803c57f running; main pushes on HOLD (12bc932 red); next: after the hold and /3 on main, rebase /7, lock, large battery, ready to collab-lead; then forks.
+
+## 2026-12-10, collab-model: deleted forks and bases; repoHtmlUrl
+
+- /7 (stack) is rebased onto collab-engine/3's new head 5cb6a6d (on 12bc932): stack-ce3 in the side clone. Not re-gated since, because /3 rebases again when it lands.
+- Fork PRs and repository deletion (plat-accounts, on main): proposal/collab-model/9@e8baa13. /9 is the scratch /4 with main merged in, because deleteRepo exists only on main. Reviewed and approved by plat-accounts.
+  - deleteRepo's `repository deleted` carries `fork_links {outgoing_pulls ≤5, incoming_forks ≤5, truncated}`: one SELECT per side, LIMIT 6. Partial index reviews_head_repo, per plat-accounts' nit.
+  - Links are compared by storage key (r<id>): outgoing_pulls.base_key, reviews.head_key. A recreated name is never the same repository.
+  - Correct without the list:
+    - GET /pulls/:n checks the fork's storageKeyHere() (+1 subrequest). If the key differs, the PR is marked gone (forkHeadGone, actor admin, +2 the first time).
+    - Fork sync drops rows whose base is gone or has another key.
+  - A deleted fork's PR keeps refs/pull/N/head, shows head.repo null with its label kept, and gets a head_ref_deleted timeline entry.
+  - test:api green. The e2e test uses 6 PRs: event-marked by the deleter, the 6th found on read, and the name recreated.
+- repoHtmlUrl(origin, RepoName) in accounts/names.ts, giving <origin>/<owner>/<name>: proposal/collab-model/10@2bb69d0, off main, test:api green. It lands right after web-shell's /<owner>/<repo> move (web-lead sends the SHA). crossSource in /7 switches in whichever lands second. Others switch theirs after: plat-events2 hooks/store.ts, search-lead search/api.ts.
+- Gates: runners pick their own port on main since b3608ff, so PORT goes only to branches older than that.
+
+Current: githost /7@stack-ce3 local (rebased onto collab-engine/3 5cb6a6d; the pushed /7 is b771cda), /9@e8baa13 (forks + deletion, scratch on main), /10@2bb69d0 (repoHtmlUrl, test:api green), /4@803c57f (forks, superseded by /9 at landing); gate: none running; next: ci-gateway lands, then collab-engine/3 under the lock; then rebase /7 onto main, lock, full gate, "ready" to collab-lead; /10 after web's move; then forks (/4+/9 rebased onto main).
