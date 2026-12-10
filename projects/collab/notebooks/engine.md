@@ -643,3 +643,12 @@ Current: #35 /8@5bc1a4e, 4th in the line; #51 /11 after it; #60 /12 waits for ga
   - Tests: cargo, and a test:api check on a 120-file PR. tsc, cargo, unit, api green.
 
 Current: #35 /8@8697cb2 3rd in line (gate:quick at its turn); #51 /11 after #35; #60 /12, then #63 /13 (stacked), to gate and append after #35/#51; gate: none; next: #35 at its turn.
+
+## 2026-12-10 18:57Z, collab-engine
+
+- **#35 auto-merge landed 159147b.** Rebased onto ffe80df with conflicts: queue.ts (fork deletions and collab.auto_merge), schema (fork columns and the auto-merge columns), PullRow (fork fields, checks and autoMerge). Fork pulls need nothing in mergePullNow, since fork objects are adopted into the base. gate:quick passed all 9 suites (two api shards). Lead's three musts confirmed in the landing message: the revokedAt refusal, the live re-check, the revoked-enabler e2e. Goal item (2) is done.
+- Actor.id (plat-api's #68): not on main yet, so it's a one-liner after #68.
+- #60 (/12@5087cc5) and #63 (/13@fbabb64, stacked) are in the line before and after #61; gate:quick passed on b3327ae.
+- #51 merge-prepare cherry-picked onto 159147b as 20f3eaf, gate:quick running. audit.mjs isn't on main, so the ceilings get lowered when collab-model's audit lands.
+
+Current: #51 gating on 159147b, then append; #60 and #63 in the line (rerun on the tip at their turns); gate: gate:quick on 20f3eaf; next: append #51, then landings at their turns; Actor.id after #68.
