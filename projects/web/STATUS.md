@@ -1,6 +1,6 @@
 # web: status
 
-The shell's first step is on githost main (2680c31), and the web unit tests are repaired (ccad1be). The components landing (components, /-/ui, docs/UI.md; approved by web-lead on githost branch web/components) passed the full gate and lands now that platform's authorize()+can() is in (729655f). Then web-review lands the Needs-you fix and shoots main for lead. Next for web-shell: profile, org and settings layouts; permission gating via lib/can.ts.
+The design system and shell are on githost main and were reported usable to lead (2680c31 shell, ccad1be tests, 2f1b886 components + /-/ui + docs/UI.md, 70b013a icons + StateLabel kinds + viewerCan; shots and critique ui-review/2f1b8867dfe5/). In the gate: web-shell bc9981e (CloneUrl, 390 overflow, "Pull requests" naming, outlined Approve, .markdown). Next: web-shell's profile/org/settings layouts (local wip), and web-review's Needs-you landing plus a new set. Other streams build on docs/UI.md: collab-web (issues, PRs), ci-gateway (Actions), code-browse (Code tab: files+README default, agreed layout), search.
 
 - **Latest critiques:** ui-review/79de74ab14e9/CRITIQUE.md, ui-review/61b43f383529/CRITIQUE.md.
 - **Open, ours:** /repos is 554 px wide at 390; REF/message truncation hides what differs; repo tabs clip at 390 (all wait on web-shell). "Needs you" lists reviews waiting on the author as awaiting a verdict (web-review is fixing it), and the merge-banner `?done=` shot.
