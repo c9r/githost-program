@@ -55,3 +55,9 @@
 Later: aa5d0b2 passed the full gate (battery 55/55), then the quick gate after rebasing over the CI runner (45/45 skip-large). web's design system (2f1b886) touched tests/web/run.mjs, so a full gate again; rebased and moved /search onto docs/UI.md in the same landing (Button, Flash, Box rows, Label, Ref, Oid, URL helpers, tokens; search pages added to scripts/ui-shots.mjs). A restart killed that gate; rerunning.
 
 Current: githost main@0c97464 (envelopes + waitUntil/delay, landed); proposal/search-gateway/1@e7d6897 on 2f1b886 (repo/commit search, can() switch, auth/readable.ts, /search on the design system; not on main); gate: full gate running on e7d6897; next: push e7d6897 to main if green, then land the held code-search e2e tests after search-engine is on main.
+
+## 2026-12-09 22:24 search-gateway
+
+search-engine landed e74a95c (no file overlap with mine). Stopped the e7d6897 gate, rebased onto e74a95c and added the held code-search e2e tests in the same landing (tests/api: queue indexing within budget, GitHub shape + text matches, 3/4 subrequests, Link paging, outsider 422/0/404, anonymous 401, incremental reindex; tests/web: Code tab with <mark> highlights, axe-clean). Touches tests, so one full gate on the combined change.
+
+Current: githost main@e74a95c; proposal/search-gateway/1@e7d6897 (superseded by local rebase + tests, not yet pushed); gate: full gate running on the combined change; next: push to main if green, report SHA to search-lead.
