@@ -1,0 +1,31 @@
+# Shell and design system: notebook
+
+*web-shell. Newest entries at the bottom.*
+
+## 2026-12-09: first landing in progress (tokens, header, repo header)
+
+**State.** Working tree on githost over fb4b3bb; test:web green locally (all passed, axe-clean on every page incl. the new `/r/<repo>/settings`). Not landed yet: rebasing over search's 56902a1 first.
+
+**Tokens.** `styles/global.css` is now only `@import`s, in cascade order: `tokens.css` (colour roles fg/bg/border × accent/success/danger/done/attention, surfaces canvas < subtle < inset, overlay, header; type scale of six steps 12/14/16/20/24/32 with body 14px on a 16px root; 4px spacing scale; radius; elevation; z-index; focus; control heights 28/32/40; page width 80rem), `base.css`, `shell.css`, `components.css`, `content.css`. All light-dark(). Today's variable names (`--bg`, `--surface`, `--accent` …) stay as aliases at the bottom of tokens.css, so page-scoped `<style>` blocks other streams wrote keep working. Primer is the reference for density (14px body, 32px controls, hairline rows, subtle header); colours are ours, picked for ≥ 4.5:1 text in both themes.
+- Primary button is green (success-emphasis), not accent blue: the action colour should differ from link colour, so "Merge"/"Approve" outrank links on the same row. White on #1a7f37 is 5.1:1; on dark #238636 4.6:1.
+- Current-tab underline gets its own token `--border-current` (coral, ≥ 3:1 on the header bg); bold + aria-current carry it too.
+- Links: underlined by default; not underlined inside nav, tables, lists, menus, headings, `.who`, `.box`, feeds (they stand alone there). Running text keeps the underline: link blue vs body text is only ~2.4:1, so colour alone would fail 1.4.1.
+
+**Global header** (`components/AppHeader.astro`). Brand · sections · search · + · bell · avatar.
+- *Where today's sections went:* at ≥ 1012px they stay inline beside the brand (Needs you, Repositories, Reviews, Agents and people, Activity); below that they move into a ☰ navigation drawer (a `<details>` panel). GitHub hides everything behind its drawer; we don't at desktop because these five are the product's main jobs (Needs you is the agent-steering inbox), and at 1440 there is room. One registry (`lib/nav.ts` SECTIONS) feeds both.
+- *Menus* are native `<details data-menu>`: keyboard-operable with no JS. A small script adds: one open at a time, Escape closes and refocuses the toggle, outside click closes, "/" focuses search, a close button in the drawer, copy buttons.
+- *Create (+)*: registry `createMenu()`, every entry disabled until its page exists (`/new`, `/settings/agents`, `/organizations/new`). Rather than hide the button, while nothing is creatable in the browser it explains how things are created today (git push to refs/for/<branch>; the API). Flip `enabled` when platform ships the pages.
+- *Avatar menu*: name + kind, Your profile (profilePath, today /agents/<name>), Your repositories, Notifications, Settings (registered, disabled until /settings exists), Sign out (a POST form).
+- *Notifications*: bell links /notifications; unread dot from `Astro.locals.unread`, set in middleware from platform's `GET /api/v3/notifications/count` in parallel with `/me` (missing or failing = no dot). Costs one subrequest per page.
+- *Search*: form GET /search?q=, `#global-search`, "/" hint; below 768px an icon link to /search.
+
+**Repository header** (`components/RepoHeader.astro`, via `Layout`'s `repo` prop): lock/repo icon, `owner / name` (owner shown when the API or the name carries one), Private/Public label, "you: <role>", a green "Code ▾" clone menu (readonly URL + copy). Tabs from `REPO_TABS` in lib/nav.ts: `{key,label,icon,href(repo),count?,enabled}`; Issues and Actions registered disabled; Settings shown to admins. The Code tab keeps today's Overview / Files / Commits / Ref log as a SubNav at the top of the page. The repo name is the h1 only on the Code front page (`primary`); elsewhere the page's own title is the h1. The header lives inside `<main>` (axe `region`: content outside landmarks; and skip-to-content landing above the repo tabs is right).
+- Pages that already load the repo pass `detail`/`openPulls`; otherwise the header makes two API calls (repo + open reviews). Measured on the review page: within the 16 budget (to record with numbers at landing).
+
+**URLs**: all helpers in lib/format.ts with the target scheme in each doc comment (`repoPath`, `profilePath`, `orgPath`, `teamPath`, `orgPeoplePath`, `settingsPath`, `notificationsPath`, `searchPath`, `pullsPath`, `repoPullsPath`, `pullPath`, `repoIssuesPath`, `issuePath`, `repoActionsPath`, `repoSettingsPath`, `commitsPath`, `repoLogPath`, `treePath`, `blobPath`, `commitPath`). `repoPath` encodes per segment so `owner/name` works when it arrives.
+
+**Icons**: Primer Octicons 19.43.0 16px paths, vendored (51 icons) in `components/icons.ts` with its MIT licence beside it; `Icon.astro` renders inline SVG, decorative unless labelled.
+
+**From web-review's 0bde800 critique, done here:** /r/<repo> at 390 now 390 wide (scrollWidth measured 390 and 1440); tabs no longer clip at 390 (UnderlineNav scrolls); provenance (push/review/merge) and roles are neutral labels, status colours only for states (Badge now routes states to StateLabel with an icon); clone copy button. Still open: LogTable/CommitTable column priorities, EventItem gap — next landing (components).
+
+**Dead ends.** `astro check` refuses TypeScript 7 (the repo's), so type-checking .astro files only happens at build; `tsc --noEmit` covers .ts. Shots: the Read tool can't open $TMPDIR, so I shoot into my agent folder.
