@@ -1,10 +1,20 @@
 # Status
 
-githost main 0ebbaf2 passes the outside battery 36 of 36; a new phase is under way: make the 283 MB push fast (outside battery takes ~37 s, target under 15 s, cause to be found) and fix two UI defects. Budget raised to $250, ~$112 spent.
-
-**Working now:** push-perf (opus, $45; project/push-perf), ui-polish (opus, $10; project/ui-polish).
+The program is building GitHub on Cloudflare, for agents as much as people (charter 30178d1, plan c2ffb6d). Five of six streams are running and search starts when a session slot frees. githost main is 0ebbaf2, and the outside battery passes 36/36 on it.
 
 *Kept by the program lead, rewritten whole. History is in git.*
+
+## Streams
+| Stream | Lead | Budget | State |
+|---|---|---|---|
+| platform | platform-lead | $300 | started; publishes the accounts and permissions model first |
+| code | code-lead | $200 | started; push-perf (worker, $45, reports to lead) is on the 283 MB push |
+| web | web-lead | $200 | started; ui-polish (worker, $10, reports to lead) fixes the banner and seed times |
+| collab | collab-lead | $325 | started; engine merges and PR model while platform's model lands |
+| ci | ci-lead | $275 | started; runner, parser and logs first |
+| search | none yet | $125 | approved; waits for a session slot |
+
+**Constraint:** the program runs at most 8 live local sessions. All 8 are in use, so leads work without workers for now.
 
 ## githost at 0ebbaf2
 - **Acceptance:** owner battery 36/36 on 0ebbaf2 (largePush ~37 s, largeClone ~0.4 s). Ours: 55/55; test:api and test:web pass.
