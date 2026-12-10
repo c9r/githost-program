@@ -265,3 +265,13 @@ Current: main@ece03c1 (code/releases landed; branch code/releases = ece03c1); ga
 - **Waiting.** ci-gateway has held `refs/locks/landing` since 09:28Z; a watcher waits for it.
 
 Current: code/events@1fdefd4 (guard + release/fork events, on main d329db4); gate: quick gate green; next: when the lock frees, push (rebase plus quick gate if main moved), then tell code-lead and plat-accounts the SHA.
+
+## 2026-12-10 10:35 UTC code-releases
+
+code/events (guard + release/fork events) has passed the quick gate four times, on 1fdefd4, 7a97755, 3321671 and 61060a0. Each time main moved first, or a hold or the lock blocked the push. The latest, 61060a0 on main e2a3007, was all green: battery-small 45/45, api, web, cargo.
+
+Main is now 12bc932 (push-perf: battery lock, serve front, cleanup). It's red in the owner's battery (the front returns 502 before the gateway is up), so there's a HOLD until push-perf's fix or revert. My files don't overlap.
+
+Disk: I deleted `$TMPDIR/cargo-target/debug` (3.2G) by path and kept the link; my folder is now 1.9G. Every gate now runs through `../gate.sh quick|full`: a random port, logs in ../logs, and EXIT/TERM/INT/HUP traps that delete the githost-, battery- and miniflare- dirs the run created (diffed against the listing at start).
+
+Current: code/events@61060a0 (guard + release/fork events, on main e2a3007); gate: quick gate green; next: after the hold lifts, rebase, `gate.sh quick`, push, confirm, tell code-lead and plat-accounts.
