@@ -31,3 +31,4 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
 | 16 | collab-model/9: pull requests from forks | lock | |
 | 17 | collab-web's page fixes | quick | folded into 9b |
+| 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | |
