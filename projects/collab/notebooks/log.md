@@ -42,3 +42,8 @@ Current: githost main@09df104 (collab: 4f3bf18, 4279e2c landed; collab-model 9ae
 ## 2026-12-09 collab-lead
 collab-engine found its 4279e2c engine actions were never routed in main.rs (404 on main until proposal/collab-engine/2 lands; fix e8c548c). Stack: main ← proposal/collab-model/1@9ae43b3 ← proposal/collab-engine/2@37f7544. collab-model lands first.
 Current: githost main@7e4e0c0; next: collab-model lands, then collab-engine/2.
+
+## 2026-12-09 collab-lead: issues + PRs landed (fdc1dfe)
+Smoke on a fresh serve (port 23688): agent bot-a pushes refs/for/main → PR #1 (head.ref shows "refs/reviews/1": no branch for refs/for PRs; GitHub shows a branch — consider `head.ref = "for/main/<topic>"`-like label later), issue #2 shares the sequence, bot-b approves + squash-merges via PUT /pulls/1/merge, acceptance log attributes the merge to bot-b, legacy /reviews/1 shows merged/mergedBy bot-b. Reported to lead.
+Couldn't stop my serve process (sandbox can't list processes); it lingers on port 23688.
+Current: githost main@fdc1dfe; next: collab-engine/2 rebase + full gate, then collab-web pages, then /api/v3 remount + viewer abilities, then branch protection.

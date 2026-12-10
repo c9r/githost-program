@@ -1,6 +1,6 @@
 # collab: status
 
-Nothing new on githost main since 4279e2c (main at 3df5655); landing stack waits on collab-model: main <- proposal/collab-model/1 (issues + PR model, API) <- proposal/collab-engine/2 (suggestions, hunks, per-method mergeability, engine routing fix); collab-web pages WIP on proposal/collab-web/wip.
+Issues and pull requests (one number sequence, refs/for reviews are PRs, GitHub-shaped API, merge/squash/rebase, can()-gated, attributed and evented) are on githost main at fdc1dfe; next to land: collab-engine/2 (suggestions, hunks, per-method mergeability, engine routing fix), then collab-web's pages.
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
