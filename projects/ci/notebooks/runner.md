@@ -707,3 +707,36 @@ Current: ci/fork-approval@e35f2df5 (LANDING #62, needs #16); ci/vars (hashFiles 
   - gate:quick all green, except one api flake in tests/api/releases.mjs "delete an asset, then the release": its delivery log is read before the delivery is recorded. That's a race in the test. It passed on rerun. code-releases isn't running, so I've told ci-lead.
 
 Current: #62 ci/fork-approval@837a20ae (needs #16; rerun api merged with dfbdb73f); #65 ci/vars@6b26e9ba (green); next: the conditional-requests row plus the consumer measurement once platform's conditional() lands; tell ci-lead before item 4 (cache).
+
+## 2026-12-10, ci-runner: #67 releases flake row; item 4 (actions/cache) in progress on ci/cache
+
+- **#67** (test/releases-deliveries@ae7dbaf9): tests/api/releases.mjs polls the hook's delivery log for up to 10 s until the deleted delivery shows. Passed `gate.mjs --only api`. Row 67 is on LANDING; code-lead has been told.
+- **Item 4, actions/cache, on githost `ci/cache`** (from main dfbdb73f, which includes #16). Three commits so far: gateway 9c8c5261, runner, tests/api; the tip is 29d6caa0.
+  - **Gateway (apps/gateway/src/ci/cache.ts).**
+    - Each entry is one R2 object at `ci/<r<id>>/cache/<id>`, with a row in the Repo DO's `ci_caches`.
+    - **Scopes, decided in the DO from the run row.** A run writes only its own ref; for a pull request, fork or not, that is `refs/pull/<n>/head`. It reads its own scope first, then a PR's base branch, then the default branch. The default branch is read live from the Repo DO's own `meta`/`refs` tables in the same call, with the same rule as repo.ts state().
+    - The run's ref comes from the runner's register body, as it already did. The runner is trusted with the secret.
+    - **Lookup works as in actions/cache.** The primary key must match exactly; each restore key matches as a prefix, newest first. Both go scope by scope, at the same version.
+    - **Entries are immutable.** Saving the same key and version in the same scope again gets 409.
+    - **The cap is per repository.** The default is 10 GiB. It is set with `PATCH actions/cache/usage-policy` (settings:write, so maintain or above) in GB, or in `repo_cache_size_limit_in_bytes`, which is our addition.
+      - It is checked at reservation, before any byte is sent. The least recently used ready entries are evicted with one R2 batch delete, or the reservation is refused with 413.
+      - Uploads in progress (younger than 6 h) hold their space.
+      - The sealed upload id carries maxParts = ceil(size / 64 MiB), so a part past the reservation gets 413. Complete verifies the size that arrived.
+    - **The API:** `GET/DELETE actions/caches` (filters ref, key prefix, sort), `DELETE actions/caches/{id}`, `GET actions/cache/usage`, `GET/PATCH actions/cache/usage-policy`.
+  - **Subrequests, measured in tests/api and added to CEILINGS.**
+    - The runner's door: lookup 1, download 2, reserve 3, part 1, complete 3, abort 2.
+    - The API routes measure 4. DELETE measures 5, because it adds an R2 delete.
+  - **Runner.** `actions/cache` restores, then saves as a post step if the job succeeded and there was no exact hit. `actions/cache/restore` and `actions/cache/save` are also built in.
+    - Outputs are actions/cache's: cache-hit (unset on a miss, as in v4), cache-primary-key and cache-matched-key.
+    - fail-on-cache-miss and lookup-only are supported.
+    - The version is sha256 of the paths plus "zip|githost-1".
+    - Files are stored relative to the job's directory (the workspace, ~, RUNNER_TEMP), so they restore in place. Modes are kept; symlinks are followed.
+    - Save problems are warnings, as in actions/cache.
+    - Tests: e2e `cache_restore_and_post_save`, which covers a miss then save, an exact hit with no save, a restore-key hit, and a failed job skipping its post save.
+  - **Tests so far:**
+    - Unit tests in apps/gateway/test/ci-cache.test.ts (7): scopes, the live default branch, PRs with and without a fork, restore keys, immutability, the cap and eviction, and the API.
+    - The tests/api door check: a PR writes only refs/pull/<n>/head and reads main; main never sees the PR's entries; upload bounds; the cap and eviction; the API with reader, writer and outsider.
+    - Results: `gate.mjs --only tsc,unit,api` green, and cargo runner tests green.
+  - **Lesson:** `cargo fmt` reformats the whole runner crate, because it isn't rustfmt-clean at the default width. Don't run it; I reverted it before committing.
+
+Current: ci/cache@29d6caa0 (item 4, WIP: gateway + runner + tests/api green); #62, #65 and #67 are on the LANDING line; gate: tsc/unit/api/cargo-runner green on dfbdb73f; next: a real-runner cache e2e in tests/api, docs (CI.md, API.md), the web full gate, then append the row; #62 still needs its api rerun on current main (which now includes #16).
