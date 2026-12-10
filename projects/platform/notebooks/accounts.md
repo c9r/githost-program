@@ -91,3 +91,19 @@ Run 5 on 4f3bf18, candidate **8269176** (authorize()+can()): vitest 26/26, test:
 test:web ✓; battery passed every phase through "large: generate" (282.6 MB in 82.9 s), then
 the platform restart killed it. main hasn't moved, so run 6 = battery only on 8269176.
 Temp dirs of the killed run removed.
+
+## plat-accounts, 2026-12-10 ~05:20 UTC: runs 6–8, and a mistake of mine
+
+- Run 6 (8269176 on 4f3bf18): stopped by me when ci landed (main moved).
+- Run 7 (on d0f4db0, ci): vitest 32/32, test:api (with ci.mjs) ✓, test:web ✓; battery 45/48,
+  the "large" generator's *local* git repo got "invalid object … Error building trees"
+  (client side, before the server is involved; disk churn or a deletion around 05:05–05:10).
+- Run 8 (d7bf979 on 4738654): invalid. I had started one gate with `&` in a foreground call; it
+  didn't die when the call returned, and a second gate ran over it in the same log dir and
+  ports (port in use, battery talking to the other run's server → 401). Lesson: background
+  runs only through run_in_background; one gate at a time.
+- Temp-dir rule (lead): each run now goes through `bin/gate.sh` in my folder: `mktemp -d
+  "$TMPDIR/plat-accounts-XXXX"`, TMPDIR pointed at it for serve/battery/tests, logs in
+  `gate-logs/`, and only that dir deleted afterwards. Earlier I deleted by glob (filtered by my
+  workspace path in logs): disclosed to platform-lead.
+- Run 9: 1dc80ed (authorize()+can() on 4279e2c), full gate, running.
