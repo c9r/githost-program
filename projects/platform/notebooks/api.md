@@ -78,3 +78,20 @@ Mistake: the f5de309 gate ran while I rebased the same tree (test:api exit 2, we
 stopped. Rule for me: never change the githost tree while a gate runs on it.
 
 Current: platform/api-3@9fa6a14 (router on accounts3 b00ac6a); gate: full gate running; next: land after plat-accounts lands (rebase if b00ac6a moves), then message SHAs; then orgs/teams/collaborators/user repos endpoints.
+
+## plat-api, 2026-12-10 ~06:40 UTC: pre-check on accounts3, disk
+
+Gate on platform/api-3@9fa6a14 (router on accounts3 b00ac6a): test:api ✓ (198 s, incl. v3 + gh), test:web ✓
+(59 s), unit ✓ (73 s). Full battery stopped on platform-lead's disk rule (9 GiB free): pre-checks now
+use BATTERY_SKIP_LARGE=1, full battery only on the commit I push. Deleted 3.2 GiB of my own gate dirs
+(killed runs leave them; gate.sh now traps EXIT/INT/TERM to remove its dir).
+
+Next increment drafted outside the tree (agents/plat-api/drafts/v3-accounts.ts, v3-repos.ts): users/:login,
+user/orgs, orgs/:org (GET/PATCH), members, memberships, teams CRUD, team memberships, team repos (+ PUT/DELETE
+team repo grants), user/repos GET/POST, orgs/:org/repos POST, PATCH/DELETE repo, collaborators (list, check,
+PUT with our ref_patterns, DELETE), collaborator permission, repo teams, repo events (GitHub event types from
+the feed rows, newest 300, our `githost` field). Written against plat-accounts' promised helpers:
+setMembership (accounts/orgs.ts), Account memberships()/teamRepos(slug), setTeamGrant (accounts/grants.ts),
+deleteRepo (accounts/create.ts).
+
+Current: platform/api-3@9fa6a14 (router on accounts3); gate: api/web/unit ✓, battery (skip-large) running; next: wait for plat-accounts to land, rebase, full gate with full battery, land, message SHAs; then the drafted endpoints.
