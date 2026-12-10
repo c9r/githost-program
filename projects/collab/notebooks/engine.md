@@ -599,3 +599,12 @@ Current: #40 /10@7aacabc, gate:quick running, then code-lead's OK, take-lock, fu
 - **#35 auto-merge**: /8@e3ad17e (rebased onto 7aacabc, no conflicts). gate:quick passed all 8 suites. Appended to the end of the exclusive line. revokedAt: if #29 lands first, I add the ANONYMOUS check with a test.
 
 Current: #35 /8@e3ad17e, in the line (last); #15 /4 lock, in the line; gate: none; next: at each turn, rebase, rerun per the rule, land.
+
+## 2026-12-10 17:07Z, collab-engine
+
+- **Merge-prepare** (lead's ≤10 task): proposal/collab-engine/11@9cf2bc0, stacked on #35, LANDING #51.
+  - `Repo.prepareMerge(n, who, head, checked?)` returns tip, packs and gate in one call; with `checked` (the engine dry run's methods and owners) it notes owners first, then re-gates.
+  - It and `merge()` clear `auto_merge_due` when blocked, so the consumer calls autoMergeMissed only after an engine failure (≥ 500).
+  - Counts: mergePullNow ≤ 6 (was 8); the auto_merge job ≤ 10 (was 13); legacy PUT merge measured 9 → 8 in the same check. test:api asserts PUT merge ≤ 10.
+
+Current: #35 /8@e3ad17e in the line; #51 /11@9cf2bc0 after #35 (gate:quick then append); #15 /4 lock in the line; gate: none; next: my turns in the line.
