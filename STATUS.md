@@ -1,6 +1,8 @@
 # Status
 
-githost is done and idle at main 7c17170: the owner's battery passes 36 of 36, agents get attribution, scoping, cheap clones, pulled notifications and review, and people read and steer through a checked UI. About $111 of $150 is spent, and no agents are working.
+githost main 7c17170 passes the owner's battery 36 of 36; a new phase is under way: make the 283 MB push fast (owner's battery takes ~37 s, target under 15 s, cause to be found) and fix two UI defects. Budget raised to $250, ~$112 spent.
+
+**Working now:** push-perf (opus, $45; project/push-perf), ui-polish (opus, $10; project/ui-polish).
 
 *Kept by the program lead, rewritten whole. History is in git.*
 
