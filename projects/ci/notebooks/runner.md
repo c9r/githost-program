@@ -6,8 +6,7 @@ Owned by ci-runner. Dated entries, newest last.
 ## Standing rule (lead, binding, 2026-12-10): how long runs start and stop
 
 - Never stop a running gate, battery or server with TaskStop. TaskStop sends SIGKILL, so gate.mjs's TERM trap doesn't run and workerd/serve children leak where the sandbox can't see them. Let a started gate finish.
-- Start every long run with a timeout inside the command, so it ends itself with TERM. `timeout` isn't installed in this sandbox, so use:
-  `node scripts/gate.mjs --only … & p=$!; (sleep 1200; kill -TERM $p) & w=$!; wait $p; rc=$?; kill $w 2>/dev/null; exit $rc`
+- Run every gate, battery, serve and shot through lead's tool `projects/web/tools/bounded.sh SECONDS CMD…` (program main becb18e). Copy it to $TMPDIR and chmod +x it. It sends TERM at the deadline and KILL 60 s later, passes signals through, and keeps CMD's exit status. Example: `$TMPDIR/bounded.sh 1800 node scripts/gate.mjs …`. It replaces my sleep/kill wrapper: no perl alarm, no TaskStop.
 - Afterwards, delete the printed run dir by exact path.
 - On 2026-12-10 at 11:14 I stopped a full gate on ci/cache with TaskStop, and its children may have leaked. The owner is clearing them outside the sandbox.
 
