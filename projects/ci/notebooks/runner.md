@@ -689,3 +689,21 @@ trigger.ts fromFork treats a pull_request event without head.repo as same-repo. 
 Item 3 has started on ci/vars: hashFiles() in the runner (workflow/hashfiles.rs; unit tests against GitHub's computation).
 
 Current: ci/fork-approval@e35f2df5 (LANDING #62, needs #16); ci/vars (hashFiles done; next: vars in the gateway and runner, then e2e).
+
+## 2026-12-10 18:33 UTC, ci-runner: item 3 ready (LANDING #65, ci/vars@6b26e9ba); #62 deleted-fork fix
+
+- **#62 (ci/fork-approval@837a20ae).** collab-model: in their events an absent head.repo means the same repository, and `head.repo: null` means a deleted fork. fromFork had read null as same-repo, so reopening a PR whose fork was gone would have run the fork's code with secrets. Now null counts as a fork (fail-closed; ci-lead agrees). It has a unit test and a docs/CI.md line. collab-model's #16 e2e pins head.repo on opened and synchronize. Still to do: rerun api merged with #16's new tip dfbdb73f before landing.
+- **Item 3 (ci/vars@6b26e9ba, on main 8a736c3a).**
+  - hashFiles(): crates/runner/src/workflow/hashfiles.rs. @actions/glob rules (`**`, `!`, a directory takes its files, dotfiles, comments). Result = SHA-256 over each file's SHA-256, hex; "" when nothing matches. Files go in path order (GitHub uses file-system order; documented). Cap: 100,000 files.
+  - vars:
+    - The gateway has ci_variables and v3 actions/variables GET/POST/GET one/PATCH (rename)/DELETE. Reads take actions:read (readers), writes actions:write. Limits as GitHub: 500 per repo, 48 KiB each, 256 KiB in all.
+    - newDispatch snapshots the variables into Dispatch.vars, because the runner evaluates the matrix and concurrency before it registers; the register reply would arrive too late. A re-run or approval takes a fresh snapshot.
+    - The runner sets the vars context in its plan, job-if and step scopes. Not masked, and forks get them (as GitHub).
+  - Tests:
+    - runner e2e vars_and_hash_files: vars in the matrix, env and steps; hashFiles against a hand computation.
+    - tests/api: the CRUD (reader, outsider, 409, 422, rename, Link) and the dispatch snapshot, using a push to a side branch so no runs are created.
+    - A real-runner check of vars plus hashFiles.
+    - The five routes measure 4 each and are in CEILINGS.
+  - gate:quick all green, except one api flake in tests/api/releases.mjs "delete an asset, then the release": its delivery log is read before the delivery is recorded. That's a race in the test. It passed on rerun. code-releases isn't running, so I've told ci-lead.
+
+Current: #62 ci/fork-approval@837a20ae (needs #16; rerun api merged with dfbdb73f); #65 ci/vars@6b26e9ba (green); next: the conditional-requests row plus the consumer measurement once platform's conditional() lands; tell ci-lead before item 4 (cache).
