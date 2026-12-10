@@ -824,3 +824,17 @@ I'd made the agents-reach work as a *local* branch named platform/agents-1 witho
 ## 2026-12-10 23:55 — #66 ready, #68 gating (plat-api)
 #66: etag-6 gate:quick all green (456 s); rebased onto #77 (8b1a212) as platform/etag-7@4f2ca3b, conflict at conditional() resolved: my (changedAt, extra) signature with #77's conditionalTag(); tsc+unit+api green (444 s).
 Current: #66 etag-7@4f2ca3b (2nd, behind 78); #68 ids-3@ee76461 (on etag-7, clean) gate:quick running; #79 agents-reach-1@1e33b35 (needs restack onto ids-3); next: land 66 when 78 lands, then 68, then restack and gate 79.
+
+## 2026-12-11 — all four landed, plus #79 (plat-api) — handover
+Landed on githost main, in order:
+- #58 1d98915 (Octokit sweep)
+- #64 fc86991 (ETag/304, HEAD)
+- #66 49e7aac (Last-Modified/IMS, polled versions; on top of #77's api/etag.ts)
+- #68 836762e (ids off the Registry: ownerId in access_meta, Actor.id → feed.agent_id)
+- #79 46e1bdb (agents repos_count/pushed_at, one Index call per page)
+LANDING rows marked; none of mine on the line.
+Open, not mine:
+- collab-model's proposal/collab-model/20 (Actor.id in consumer/forks) rebases onto 836762e.
+- The remaining Registry calls stay as recorded above (lead: no more work on them).
+- The docs/API.md "Conditional requests" paragraph has an awkward line break at "The feed routes add" (cosmetic).
+Current: none; gate: none; next: nothing queued. Awaiting platform-lead.
