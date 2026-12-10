@@ -477,3 +477,17 @@ Current: ci/fork-notify@2e5ed51 (gated green on main a47900d, waiting for the lo
 - **Once #16 (collab-model/9, PRs from forks) lands,** the fork rules (no secrets, read-only token) can get a real e2e. Until then they are unit-tested.
 
 Current: ci/fork-notify@90de552 (green on b1a1905; LANDING #6); ci/job-token@317c774 (green test:api; LANDING #14, lock); gate: both pre-gated; next: at #6, rebase, quick gate, push, SHA to lead + ci-lead; at #14, rebase, full gate under the lock, land; after #16, a fork-PR e2e.
+
+## 2026-12-10 12:53 UTC, ci-runner: checkpoint
+
+- **#6 fork-notify is 6396265** (on origin). Quick gate green on main 117d53a:
+  - cargo 83/0;
+  - test:api all passed, 0 SKIP;
+  - test:web all passed;
+  - battery skip-large 46/0;
+  - no leftovers.
+
+  Not pushed: #7 (plat-accounts routes) took the lock (b098244) as the gate finished. A background check tells me when it's released. Then: rebase onto #7's landing, quick gate, check the lock, push, mark row #6 in LANDING.md, and message lead, ci-lead and the next lock entry's lead.
+- **#14 job-token is 317c774** (on fork-notify 90de552). test:api green. Full gate under the lock in its turn.
+
+Current: ci/fork-notify@6396265 (green on 117d53a, waiting for #7's lock b098244); ci/job-token@317c774 (LANDING #14, lock); gate: fork-notify green; next: when #7 releases, rebase, quick gate, push, mark LANDING #6, messages.
