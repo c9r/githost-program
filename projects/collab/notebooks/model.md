@@ -69,3 +69,42 @@ re-running before pushing. API slices (issues, then pulls) next.
    `/api/repos/:repo/{issues,labels,milestones}` with today's grants mapped to actions.
 3. Pulls API slice: the same in `pulls/`; merge via collab-engine's `method` (its body:
    `{ours, theirs, method, fastForward?, message, name, email, author?}`).
+
+## 2026-12-09 (later), collab-model: issues and pulls API slices written, landing in progress
+
+**Where it stands.** Three githost commits on my clone, rebased on b69c791: data model
+(4efaeb6), issues API (d2eb59e), pulls API (dd9f172), plus docs (API.md, AGENTS.md).
+tests/api/collab.mjs: 6 checks, all green against a dev server, including the 16-subrequest
+budget on list/create/get/files. Full battery + test:api + test:web running on the final
+tree before the ff push.
+
+### Decisions
+- **Route modules** `issues/routes.ts`, `pulls/routes.ts` export `Route[] = {method, pattern,
+  action, handler(ctx)}` (platform's v3 contract). `issues/http.ts` holds `CollabCtx`
+  (`can(action, ref?)`, `isProtected(ref)`, `collaborators()`, `apiBase`, `htmlBase`),
+  `dispatch`, paging (`page`/`per_page` ≤ 100, Link next/last/first/prev) and GitHub errors.
+  `api.ts` mounts them under `/api/repos/:repo/{issues,labels,milestones,assignees,pulls}`
+  with today's grants → actions: readers read/open/comment; writers triage/review/merge in
+  their ref scope. Remount under v3 = build the ctx from `authorize()`.
+- **Assignees / reviewers** are validated against the repo's grants (one Registry
+  `repoInfo` call, cached per request) plus the caller. Admins outside the grants can't be
+  assigned yet; platform's policy table replaces this.
+- **User objects**: `{login, id, type: Bot|User, …}`, `id` = FNV-1a hash of the login until
+  platform allocates account ids. Issue/comment ids are per-repo (comment ids shared by issue
+  and review comments).
+- **Merge (new API)**: GitHub semantics (`merge` = always a merge commit, `fastForward:
+  false`; `rebase` may fast-forward; squash authored by the PR author). Unprotected bases
+  need only write access in scope; **protected** bases keep the reviews rule (approved at the
+  head, merger = an approver, never the author). The old `/reviews/:id/merge` is unchanged
+  and left in api.ts so collab-engine's edit to it doesn't collide; when it lands I'll move
+  both onto one helper. Until the engine knows `method`, squash/rebase answer 422 (detected:
+  the engine answered "merge").
+- **Pending reviews** (no `event`) are refused with 422: not supported yet.
+- `GET /pulls/:n` computes mergeability/size live (state + 3 engine calls + noteCheck ≈ 7
+  subrequests); lists use the stored check.
+
+### Not done yet / next
+- PR `diff_hunk` on review comments is "" (needs the engine); issue→PR conversion (`issue`
+  field) refused; `/timeline` = `/events` (no comments interleaved).
+- Remount on `/api/v3` when platform's router lands; emit through `events/emit.ts`.
+- UI rows for the new event types (web currently asks the feed for the six it renders).
