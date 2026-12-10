@@ -150,3 +150,7 @@ Current: githost main@6f4dcc7; next: #16 at its turn, then 35, 49, 53, 54, 56; #
 ## collab-lead check 18:25Z
 No collab landings. #16 first in line, lock free; chased collab-model (no Current on #16 or the /16+/17 restack that blocks #54/#61). #35 has revokedAt (5bc1a4e). #60 PR-files hl (engine) and #61 Files-tab hl (web) ready; diff paging next for engine (+$12, 109). Headroom ~$6.
 Current: githost main@b3327ae; next: #16, then 35, 49, 53, 54, 56; 51, 60, 61 to append.
+
+## collab-lead check 18:55Z
+#16 fork PRs landed dfbdb73 (told lead; push 24.9 s in that gate, collab-model re-measuring vs parent). #35 now first in line. #60, #61, #63 in line; #54 restacked; OK given for plat-api #68 (Actor.id).
+Current: githost main@ffe80df; next: #35, then 49, 53, 54, 56, 60, 61, 63; #51 to append after #35.
