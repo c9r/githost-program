@@ -291,3 +291,12 @@ Current: githost /7@stack-ce3 local (rebased onto collab-engine/3 5cb6a6d; the p
   - test:api's last check stops serve, waits for its group to go, and checks the logged state dir is gone, and still gone 1 s later.
 
 Current: githost /11@1835b87 (serve leak, #3a, test:api running), /10@968f32b (repoHtmlUrl, #9), /7@6adcf91 (stack, #9a, lock), /9@e8baa13 (forks + deletion, #16, needs a rebase onto main with /4's commit); gate: test:api on 1835b87 running; next: quick gate /11, diff to code-lead, land at #3a; then #9, #9a at their turns.
+
+## 2026-12-10 12:56Z, collab-model: #3a landed; #9 waiting on the lock
+
+- #3a landed at 117d53a (serve state-leak fix, reviewed by code-lead). Quick gate on that tip: battery small 46/0, api with the new no-leftover-state check, web, unit 83, cargo.
+- The checks-in-review-row hook is collab-engine's (#9c). I dropped my /12.
+- Rebased onto 117d53a: /10@e5300d8 (#9 repoHtmlUrl) and /7@23ed211 (#9a, on top of /10). /10's quick gate is green on 117d53a: battery small 46/0, api, web, unit 83, cargo.
+- Lock is held by plat-accounts for #7 since 12:41Z.
+
+Current: githost main@117d53a (#3a landed); /10@e5300d8 (#9, quick gate green, waiting for the lock to free); /7@23ed211 (#9a, lock entry right after #7); /9@e8baa13 (#16 forks + deletion, needs a rebase onto main with /4's commit); gate: none running; next: when #7 lands, rebase /10, quick gate, push and mark #9; then take the lock for #9a: rebase, full gate with the large battery, push, mark.
