@@ -46,7 +46,7 @@ exclusive:
 | 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | landed 0136020 (api, web, battery 46/0 on a4b971c) |
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on 1a85844 (code/overview@45ffe1f: api 127, web 83, battery skip-large 46/46; cargo 89 and web unit 14 on 758db6b, crates unchanged since). Held until #24 |
 | 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | |
-| 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | |
+| 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | landed 3b6266c |
 | 24 | plat-accounts sweep-test-1 (b2e8818): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | landed 972f080 (test:api, test:web on 021a95d after a clean rebase; tests only) |
 | 25 | web-shell tabs: overflowing tabs fade and centre the current one; bell aria-current (web only) | quick | landed f08b408 |
 | 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick, after #9d | green on 972f080 |
