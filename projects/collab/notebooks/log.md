@@ -126,3 +126,7 @@ Current: githost main@2cda04a; next: after #24 and #10, land #21, #30, #32, #33;
 ## collab-lead check 15:25Z
 Holds #9c..#10 done; then new holds 18, 9d, 27. Six collab quick entries ready, ordered 21,32,33,30,34,35; asked lead to add 21,32,33 to the exclusive line. Auto-merge approved by platform-lead (257ea2a: enabler id, null-id refusal). gate:quick (2476be7) relayed. All notebooks current within 30 min.
 Current: githost main@4c3c93f; next: our sequence once holds allow.
+
+## collab-lead check 15:55Z
+#21 CODEOWNERS landed c401e08 (told lead). Queue: 32, 33, 26, 37, 22, 14, 30, 34, 15, 38. #32 first; chased collab-engine and collab-model (Current lines pre-#21).
+Current: githost main@c401e08; next: #32, #33, then 30/34/15 at their turns; #35, #16 append when green.
