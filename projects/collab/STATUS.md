@@ -1,6 +1,6 @@
 # collab: status
 
-Issues and PRs are on githost main (53dc8cd; test fix f58f433); in gating: collab-model/2 (timeline, head.ref, /api/v3 remount, waitingOn); ready to rebase and gate: collab-engine/2 (suggestions, hunks, per-method mergeability) and collab-web (Issues + Pull requests pages).
+On githost main (0740f81): issues and PRs with one number sequence, refs/for reviews as PRs, GitHub-shaped API at /api/v3/repos/:owner/:name (alias /api/repos/:repo), merge/squash/rebase, waitingOn; gating behind lead's push hold for plat-accounts: collab-engine/2 (suggestions, hunks, per-method mergeability) and collab-web (Issues + Pull requests pages). Known: gh's `Authorization: token` gets 401 on v3 (platform fixing in increment 2).
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
