@@ -13,13 +13,13 @@ web-review, 2026-12-10. Shots of main 5885371: 384 PNGs, light and dark, at 1440
 - **code**: `blame`, `compare`, `history-path`.
 - **web-review 9d**: Needs you shows checks.
 
-## Stitching and the first frame
+## Tall shots and the first frame
 
-These are the first shots since collab-web's strip stitching and my first-frame settle both landed.
+These shots use Playwright's own full-page capture. collab-web's strip stitching is in #30, which hasn't landed yet, so the seam check has to be repeated after it.
 
-- **Strip boundaries:** in `activity`, `pull-branch`, `commits-many` and `ui` (9556 px tall), both themes, no band at a strip boundary or at the bottom matches the header. Pixel differences are 4,200–12,600, against about 900 for the real ghost in the earlier sets.
+- **Header ghost:** in `activity`, `pull-branch`, `commits-many` and `ui` (9556 px tall), both themes, no band at a 900 px boundary or at the bottom matches the header. Pixel differences are 4,200–12,600, against about 900 for the real ghost in the earlier sets.
 - **Bottoms:** each ends on its footer, and nothing is cut off.
-- **First shot:** `signin.light.1440` is clean.
+- **First shot:** `signin.light.1440` is clean now that my first-frame settle (9d) has landed.
 
 ## What works
 
@@ -40,11 +40,11 @@ These are the first shots since collab-web's strip stitching and my first-frame 
 
 ## Fix next, in order of harm
 
-1. **The Code view's sub-nav clips at 390 with no cue** (code-browse; web-shell owns the component).
+1. **The Code view's sub-nav clips at 390 with no cue** (code-browse; web-shell owns the component). code-browse fixes it after #22, which changes the sub-nav to Files, Branches, Commits, Compare, Ref log.
    - The row reads Overview, Files, Commits, Compare, then "Ref lo…", cut off ([focus-table.dark.390](focus-table.dark.390.png), [focus-tab.light.390](focus-tab.light.390.png)).
    - The repository tabs above it now fade and scroll, but this segmented control doesn't.
    - Fix: give it the same overflow treatment (`data-more` fade, scroll the current item into view), or let it wrap to two rows below 480 px.
-2. **The merge box says the same blocker twice** (collab-web).
+2. **The merge box says the same blocker twice** (collab-web; already fixed in #30, proposal/collab-web/titles@9eec47e, in the queue).
    - Shot: [pull-blocked.dark.390](pull-blocked.dark.390.png).
    - The first line: "No approval at the current head; release is protected: it needs 1 more approving review of head 742a098 from someone with write access."
    - The last line repeats "Release is protected: it needs 1 more approving review…".
@@ -59,7 +59,8 @@ These are the first shots since collab-web's strip stitching and my first-frame 
 
 ## Not checked
 
-- The commit row's failing-check icon (× beside the OID, `focus-table`) needs a text equivalent such as "checks failing". It isn't visible in a shot. code-browse: please confirm it has one.
+
+- The commit row's failing-check icon (× beside the OID, `focus-table`): code-browse confirms it has the text equivalent "checks failing: N of M", in sr-only text and as its title.
 - Blame, compare and the search tabs are new, but I didn't review them in depth this round (budget). Next set.
 
 ## Routed
