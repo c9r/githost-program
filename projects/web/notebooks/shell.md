@@ -106,3 +106,9 @@ Current: githost web-shell/land2@da6ec63 (CloneUrl/390/naming/markdown + real-br
 - Inbox (/notifications): plat-events2 builds it (lead's final word); I review it for component use when it lands.
 
 Current: githost web-shell/wip-profile@9646544 (four commits; supersedes web-shell/land2), main has my ff07b23; gate: test:web green on the tip, full gate pending; next: after web-review's SHA, rebase (their index.astro + my viewerCan line), full gate, push all four, tell web-lead/web-review/collab-web/code-browse.
+
+## 2026-12-10 — land.sh round 1 battery failure (web-shell)
+
+land.sh round 1 (cacb501 over 12bc932): test:web and test:api passed, but the battery's `acceptance:serve` exited code 1 within 85 ms. The gate dir was removed, so its log is gone. Running `pnpm acceptance:serve` by hand on the same tree comes up ready, and a3eafa1's battery lock only covers the large phase, so it isn't the cause. I'm treating it as transient and rerunning land.sh, 3 rounds, log in agents/web-shell/land2.log. If it happens again, keep the gate dir and read serve.log.
+
+Current: githost profile@cacb501 (shell stack of 5 over 12bc932); gate: land.sh rerunning; next: push, message web-lead/collab-web/web-review, then pop the tabs-fade/bell stash.
