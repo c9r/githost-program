@@ -134,3 +134,7 @@ Current: githost main@f2caab5; next: #32, #33, then 30/34/15 at their turns; #35
 ## collab-lead check 16:25Z
 Landed: #32 a3398a8, #40 refs/for charter fix f026d30 (found by code-browse audit; told lead+code-lead). take-lock.sh fixed (2a89733). Lead +$30; funded collab-engine +$12 (97), collab-model +$25 (125, subrequest audit). #33 first in line; chased collab-model.
 Current: githost main@f026d30; next: #33, then 30/34/15/16 at their turns; #35 append when gated; audit.
+
+## collab-lead check 16:55Z
+#33 commit authors landed e7c0265. #35 green (e3ad17e) in line. PR page at 15/16 subrequests (web-shell audit #46): collab-web to batch to ≤10 (+$15, budget 75). Chased collab-web (Current stale ~2h).
+Current: githost main@43e2a6d; next: #14 then our #30, #34; #15, #16, #35 later in line; audit (collab-model); PR-page budget (collab-web).
