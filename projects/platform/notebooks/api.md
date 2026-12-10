@@ -134,3 +134,11 @@ Main then moved (engine search, web Actions tab, ci actions/commit-states: touch
 rebased without conflicts as platform/api-7 (22ce0cd, 1ef13f5); vitest 46/46; full gate again (overlap in ci/api.ts).
 
 Current: platform/api-7@1ef13f5 (router on main 30e367c); gate: full gate running; next: land, message SHAs; then add `key` to V3Ctx for collab-model, then api-5.
+
+Full gate on platform/api-7@1ef13f5 ✓: test:api 216 s, test:web 26 s, unit 68 s, battery 55/55 1068 s (large push 129.1 s
+2.2 MB/s, large clone 11.1 s 25.4 MB/s, 220 pushes 321 s, import 283 MB in 350.1 s 0.8 MB/s). Main moved (serve/build
+scripts, .gitignore, package.json postinstall: no conflict, none of my modules) → platform/api-8@5c72992 on cf1ff29;
+landing check (refined rule: quick gate + cargo test) ✓: test:api 131 s, test:web 33 s, cargo test 18 s, battery
+45/45 skip-large 190 s. Holding: lead froze main pushes until push-perf 45eccef lands (landing lock held).
+
+Current: platform/api-8@5c72992 (router on cf1ff29); gate: landing check ✓; next: when the lock frees, rebase over 45eccef, quick or full gate by overlap, land, message SHAs.
