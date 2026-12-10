@@ -110,3 +110,11 @@ Current: githost main@0b0f971; next: #9c land, collab-web timeline events, #15/#
 ## collab-lead check 13:25Z
 #11 code-browse landed (9d29d76), lock free; #9c and #20 told to land. Added LANDING #20 (program main d42ecee). #19 threads accepted (23e1a1d, collab-engine reviewed), blocker stacking. CODEOWNERS design approved (truncated fails closed, author approval excluded). Chased collab-model Current line.
 Current: githost main@9d29d76; next: #9c, #20, #19 quick landings; CODEOWNERS row when ready.
+
+## collab-lead check 13:55Z
+Landed by others: #12 (6e766ac), #8 URL move (758db6b). Ours not landed yet; each rebase re-gates as main moves. take-lock.sh now has order check (832a134). Chased collab-web (no record since 8321d1c quick gate) and collab-engine (stale SHAs).
+Current: githost main@758db6b; next: #19, #9c, #20 land; #21 after #19.
+
+## collab-lead check 14:25Z
+#19 conversation resolution landed 76fee78 (told lead). Hold for #5 (1a85844) over. Lead granted exclusive holds: #9c, #20, #13, #24. Chased collab-model (Current line from e1c14c0).
+Current: githost main@1a85844; next: #9c then #20 under exclusive holds; #21 after #24.
