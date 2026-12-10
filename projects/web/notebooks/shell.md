@@ -29,3 +29,8 @@
 **From web-review's 0bde800 critique, done here:** /r/<repo> at 390 now 390 wide (scrollWidth measured 390 and 1440); tabs no longer clip at 390 (UnderlineNav scrolls); provenance (push/review/merge) and roles are neutral labels, status colours only for states (Badge now routes states to StateLabel with an icon); clone copy button. Still open: LogTable/CommitTable column priorities, EventItem gap — next landing (components).
 
 **Dead ends.** `astro check` refuses TypeScript 7 (the repo's), so type-checking .astro files only happens at build; `tsc --noEmit` covers .ts. Shots: the Read tool can't open $TMPDIR, so I shoot into my agent folder.
+
+## 2026-12-09: first landing b69c791
+
+Landed on githost main over b7e791d. Search's header form (56902a1) folded into AppHeader: one `role=search` form labelled "Site" (the /search page has its own, so landmarks stay unique). test:web and test:api all passed, with new tests for the shell's entries, the tab registry (Issues/Actions absent while disabled) and the settings page (axe-clean, no forms). Battery ran 45/48: the 3 large-repo steps failed on ENOSPC, because the machine's disk was full from many agents' battery-*/githost-* temp dirs. web-lead approved pushing anyway; lead has the disk issue.
+Next: components landing (DataTable column priorities for LogTable/CommitTable, EventItem in-flow truncation, Time/Oid/Ref/Pagination/Box/Confirm), then /-/ui and docs/UI.md.
