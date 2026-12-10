@@ -681,3 +681,7 @@ Current: #51 /11@630c7c0, 2nd in line behind #53 (rebase onto main and rerun per
 - **#51 landed 926a934**: tsc, api and web on 3e73245 after a clean rebase (gate.mjs earlier on fcec8bc). Audit: auto_merge 10, PUT merge 10/8.
 
 Current: #60 /12@330e138 and #63 /13@629598e in the line (positions 10 and 12 of 19); gate: none; next: gate #60 within 3 of the front; Actor.id once #68 lands.
+
+## 2026-12-10 21:25Z, collab-engine
+
+Current: #60 rebased onto e7f105f as /12@02124d7, gate.mjs (via bounded.sh) running; #63 restacked on it; gate: #60; next: land #60 at its turn, then gate #63.
