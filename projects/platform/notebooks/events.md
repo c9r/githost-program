@@ -151,3 +151,14 @@ Current: platform/inbox-page@f0c26c5 (/notifications); gate: quick running; next
 
 - **plat-accounts' org events (accounts13@9fa53a1, lands in their full gate):** organization member_added (also a role change) / member_removed {membership {user {login}, role, state}}; organization edited {default_repository_permission, changes}; team created/deleted {team {id, slug, name}}; membership added/removed {scope "team", member {login}, team}. Emitted only on change, actor = the changer. **Cascades the Index applies itself:** member_removed drops the login's team memberships in that org; team deleted drops its members and its grants by (org, slug). A new team with the same slug starts empty, and only a later Repo DO team event re-adds a grant.
 - **Update (plat-accounts, accounts13@175c971):** teams have a never-reused id (Account DO `teams.tid`), and the payloads' `team.id` is that tid. Repo DO team_grants store team_id; can() matches grants by id. **Index: key team grants and team members by (org, team id), not slug.** A recreated slug is then a different team, and the team-deleted cascade only needs to drop members (stale grants match no team).
+
+## plat-events2, 2026-12-10: /notifications landed (740e16c); index follow-ups 4 and 5 in gate
+
+- **/notifications on main at 740e16c** (lock empty; clean rebase onto d8bcaab). test:web green on f2fb00f; quick gate on f0c26c5 otherwise green (battery 45/45). Screenshots checked light/dark at 390/1440. Its first web failure was my own new check: the repo-scoped notifications API 404s for an unknown repo, so the inbox-zero check uses atlas before the mention.
+- **platform/index-follow@6d44eaf** (quick gate running):
+  - repository deleted: clears the handle's access, summary and reviews; `repos.gone_seq` guards against late events; a recreated repo starts state_v over.
+  - **Public repos (platform-lead: go):** the feed (/api/events, /activity) and the reviews index include public repos for everyone; /api/repos stays direct access. Visibility is read at query time, so going private hides the history again.
+  - tests/api outsider check is now "nothing from private repos" in every view. The public repo goes private and back, and olga's feed follows. A unit test covers both, plus deletion.
+- Still to do: Repo DO team events in GitHub's shape, and org facts in the Index, keyed by (org, team id). Both wait for plat-accounts' accounts13 to land, since it edits repo.ts team_grants.
+
+Current: platform/index-follow@6d44eaf; gate: quick running; next: land (lock empty first), then the team events and org facts after accounts13.
