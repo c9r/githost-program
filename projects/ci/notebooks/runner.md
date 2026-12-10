@@ -622,3 +622,17 @@ Then:
 A new change of mine, once green, goes on the end of the line (I commit that to program main), and I tell lead and ci-lead.
 
 Current: ci/job-token@cfd8c89; gate: waits its turn (last in the line); next: when #22's lander messages me.
+
+## 2026-12-10 16:57 UTC, ci-runner: LANDED #14 job-token at githost main 4ad7feb9
+
+From the push output: 1129db7c..4ad7feb9 HEAD -> main. Under lock 90362bd (take-lock.sh, entry 14), released afterwards.
+
+Full gate on 4ad7feb9, which is job-token rebased cleanly onto 1129db7c:
+- gate.mjs --only tsc,unit,cargo,api,web,serve: all passed in 421 s. cargo 97/0, vitest 113/113, test:api 0 SKIP.
+- Then the full battery with large: 56/0. Large push 6.4 s, 42.9 MiB/s; import of 273 MB, 16.8 MB/s.
+
+LANDING row #14 is marked, and 14 is off the exclusive line (program main 347eefc). I've deleted the gate's log dir and my temp files by exact path.
+
+Lesson: `git switch -c <branch> origin/main` in the program clone fails halfway, because the sandbox won't let it write .git/config for upstream tracking. The working tree had already changed, so a `commit -a` caught the mix. That commit was never pushed (rejected), and I reset it away. Edit LANDING from `git switch --detach origin/main` instead.
+
+Current: githost main@4ad7feb9 (job-token landed); gate: done; next: a real fork-PR e2e once #16 (PRs from forks) lands.
