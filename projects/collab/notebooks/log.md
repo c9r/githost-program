@@ -154,3 +154,7 @@ Current: githost main@b3327ae; next: #16, then 35, 49, 53, 54, 56; 51, 60, 61 to
 ## collab-lead check 18:55Z
 #16 fork PRs landed dfbdb73 (told lead; push 24.9 s in that gate, collab-model re-measuring vs parent). #35 now first in line. #60, #61, #63 in line; #54 restacked; OK given for plat-api #68 (Actor.id).
 Current: githost main@ffe80df; next: #35, then 49, 53, 54, 56, 60, 61, 63; #51 to append after #35.
+
+## collab-lead check 19:25Z
+#35 auto-merge landed 159147b (told lead). #16 push timing not a regression (load). Load crisis: all collab workers report nothing running; TaskStop banned; bounded.sh for every gate. Line: 48, then our 49, 53, 54, 56, 60, 61, 63, 51.
+Current: githost main@4b792db; next: #49 gate now (2nd), then 53, 54, 56; engine 60/63/51 later.
