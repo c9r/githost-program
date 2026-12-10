@@ -130,3 +130,5 @@ tree before the ff push.
   merge_commit_sha, draft, head{ref,sha}, base{ref,sha}}` (flattened into the feed event).
 
 Current: githost proposal/collab-model/1@9b1a259 (data model, issues + pulls API, docs, can() swap; 9 commits on 729655f); gate: test:api + test:web green, battery rerunning alone (port 51406); next: push ff to main when battery green, send SHA, then viewer abilities on GET /pulls/:n and /issues/:n, then /api/v3 remount.
+
+Current: githost proposal/collab-model/1@9b1a259 (9 commits; local tip cefdce1 on 2f1b886); gate: full gate on 2f1b886 — battery at the import step, all passed so far; next: rebase on e74a95c (engine only), quick gate (BATTERY_SKIP_LARGE battery ∥ test:api ∥ test:web), push ff, SHA to collab-lead/engine/web/ci-gateway; then viewer abilities on top of collab-engine/2.
