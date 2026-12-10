@@ -196,3 +196,24 @@ Current: githost urlmove@9710d18 (#8 over 084fece); gate: web unit, then land2.s
   - web-lead's relay that #24 is in, then rebase `next`, run api and web, and push as #26.
 
 Current: githost next@74e1738 (#26 stack); gate: test:web green, api+web on the rebase pending; next: after #24, land #26; then flip the agents and profile flags when plat-accounts lands.
+
+## 2026-12-10, later: #26 gating; /new, Access and visibility written (web-shell)
+
+- **#24 landed at 9b5140c** (web-lead). The exclusive order now waits only on #10. The #26 row now reads "after #9d" (web-lead's order: web-review's 9d lands first). `land2.sh 26 8` is running on `next`, rebased as e9fff39 over 9b5140c, with suites api and web (nothing it rebased over touches crates/ or gateway git/auth). It re-gates if main moves, and pushes only once push.sh's "after" check and may-push.sh both pass.
+- **/new** (githost branch `newrepo`, 60e5ae3 and 09901ac, over `flags`):
+  - The owner is you or an org you own. The form takes a name and a visibility, then POSTs /user/repos or /orgs/:org/repos and answers 303 to the repository.
+  - A 422 or 403 shows as a Flash on the form, with what was typed kept.
+  - The + menu's "New repository" is on, except for the admin kind (the acceptance administrator owns nothing).
+  - `/new` is added to TOP_LEVEL (already RESERVED). There's an e2e test.
+  - **It failed on the old base**, with a 405 from /user/repos: `flags` predates #13. It needs a rebase onto main before it can pass.
+- **Access editable** and **visibility** (prep clone, branch `newrepo`: ae5dc0e, 5e3b7ab, c4ec265). Not yet run.
+  - New `lib/access.ts` covers collaborators (with ref_patterns), repository teams, and PATCH visibility.
+  - Admins add, change and remove through Confirm, with "limited to <patterns>". Org owners manage teams.
+  - General's Danger zone gets "Change visibility…".
+  - The e2e tests use ada/e2e-new and ada-bot.
+- **API gaps** (web-lead: ask plat-api; UI stays read-only, no promises):
+  - plat-api is taking description on create, and description and default_branch on PATCH, as platform/api-29.
+  - A rename isn't quick: the Repo DO is keyed by name. plat-api proposed keying it by id, with Registry aliases, for platform-lead to decide.
+- **Plan:** land in this order: #26, then #31 (flags, after #29), then /new, Access and visibility as small rows, then org settings.
+
+Current: githost next@e9fff39 (#26, land2 running); newrepo in prep@c4ec265 (/new, Access, visibility; untested on main); gate: #26 api+web running; next: land #26, then rebase newrepo onto main and run test:web.
