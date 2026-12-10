@@ -102,3 +102,7 @@ Current: githost main@117d53a; next: #4–#8 other streams, then #9, #9a, #9b, #
 ## collab-lead check 12:55Z
 New landing rules: quick entries land any order when green + lock free. #9, #9b (after-9a dropped), #9c go; #9c green at 028fbe6 waiting on lock (plat-accounts #7 since 12:41Z). Chased all three for stale Current lines.
 Current: githost main@117d53a; next: #9/#9b/#9c land after #7 releases; #9a, #15, #16 at their lock turns.
+
+## 13:xxZ landings
+2e4f25a #9b Merge box blockers (+#17) - walk defect fixed, told lead. 87c9412 #9+#9a (repoHtmlUrl, viewer, cross-refs, Fixes #n close on merge), full gate 56/0 - told lead. collab-web assigned timeline rendering of cross-ref/closed-by.
+Current: githost main@87c9412; next: #9c land, collab-web timeline events, #15/#16 at lock turns.
