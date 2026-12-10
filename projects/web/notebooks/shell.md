@@ -88,3 +88,21 @@ Current: githost main@ff07b23 (mine: icons/StateLabel/viewerCan), local land2@bc
 - Gate results: the full gate on a587063 was green apart from the import steps (52/55, UND_ERR_HEADERS_TIMEOUT). Quick gate + cargo test on 14ca890 green. The quick gate on da6ec63 is running.
 
 Current: githost web-shell/land2@da6ec63 (CloneUrl/390/naming/markdown + real-browser tests; held), web-shell/wip-profile (profile/org/settings, needs rebase); main has my ff07b23; gate: quick gate running on da6ec63; next: push on web-lead's go, then rebase wip-profile (owner links via FEATURES.orgs), gate, land.
+
+## 09:33 UTC, web-shell: stack of four waiting behind collab-web and web-review
+
+- **web-shell/wip-profile@9646544**, over 9c850cc:
+  - 630477d: CloneUrl/390/naming/markdown.
+  - 9a7419d: real-browser tests/web.
+  - f820e38: profiles and settings on layouts; settings split; orgs and users adapters behind FEATURES; viewerCan in Needs you and Merge; reader test.
+  - 9646544: Who labels only agents.
+  - test:web is green on the tip, real-browser checks included.
+  - Order (lead/web-lead): collab-web, then web-review (quick gate), then my stack. I take web-review's pages/index.astro and re-apply the viewerCan line, then run one full gate on the tip (no lock: never git-path) and push all four.
+- Landing mechanics:
+  - tools/land.sh rebases, installs, runs cargo test and the quick gate, waits for refs/locks/landing to be free, and pushes if main hasn't moved; it repeats up to N rounds and stops on a rebase conflict.
+  - It was stopped once on web-lead's hold.
+  - Main moved four times under the land2 landing; each move cost a gate.
+- **Mistake, caught**: a perl s|…|…| whose pattern contained "|" split into alternatives and replaced the first "sh" on every line of pages/agents/[name].astro. tsc doesn't check .astro, so only the Astro build (test:web) caught it, after fe8cb66 was already pushed to my branch. Rule for me: no perl with "|" in a pattern; use the Edit tool or node scripts with exact strings, and run test:web (which builds) before any commit, not tsc alone.
+- Inbox (/notifications): plat-events2 builds it (lead's final word); I review it for component use when it lands.
+
+Current: githost web-shell/wip-profile@9646544 (four commits; supersedes web-shell/land2), main has my ff07b23; gate: test:web green on the tip, full gate pending; next: after web-review's SHA, rebase (their index.astro + my viewerCan line), full gate, push all four, tell web-lead/web-review/collab-web/code-browse.
