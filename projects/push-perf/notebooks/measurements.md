@@ -50,3 +50,18 @@ Machine: arm64 macOS, Apple git 2.50.1, githost 7c17170, `pnpm acceptance:serve`
 **Prototype** (bench/mfserve-proto.mjs): the gateway bundle (`wrangler deploy --dry-run` output) under Miniflare 5 directly (via `convertV4MiniflareOptions`; explicit module list, since v5 rejects `modulesRules`), with the same bindings, one workerd, no ProxyWorker. Serves /healthz and /acceptance. Interleaved comparison with wrangler dev running.
 
 Other notes: plat-accounts' gate measured our battery's (old-shape) large push at 43.1 s vs 21.1 s on an earlier green run: likely concurrent gates' load. Our gate on e4c195a: battery 55/55 with large push 70.9 s (old shape, load ~100), test:api and test:web pass.
+
+## 2026-12-09 21:30–22:00, push-perf: the dev proxy isn't the cost; landing round 1
+
+**Miniflare-direct vs wrangler dev, interleaved** (new check + store overlap, owner-shaped repo, stock git push, load 35–52):
+
+| path | run 1 | run 2 |
+|---|---|---|
+| Miniflare direct (one workerd, no ProxyWorker) | 17.7 s | 15.2 s |
+| `wrangler dev` (acceptance:serve as is) | 15.4 s | 18.6 s |
+
+No difference: the ProxyWorker hop and second workerd are not what costs. Dropped the prototype; acceptance:serve stays on wrangler dev. In every run: intake 14.7–18.1 s, check 0.15 s, store after the check 0.21–0.23 s. **Intake is all that's left**, and only git's sending pattern makes it slow (an 8 KB-chunk sender and a replay of git's own bytes both take ~2 s). Next: per-read instrumentation in the engine (reads, time blocked waiting for the body) to tell whether intake waits on upstream (git/workerd) or on the engine's own reading.
+
+**Sandbox change at the 05:34 UTC restart**: $TMPDIR is now private (agents/push-perf/tmp), and /tmp/claude-501 is unreadable, so the cached owner-shaped repo and bench inputs were lost. Regenerating under $TMPDIR/pp/owner. Here-docs fail in this sandbox now (no temp file for them); write files with the editor tools.
+
+**Landing round 1** (githost branch proposal/push-perf/1, rebased on 09df104): b9edd25 check, 241d914 store overlap, efba42a battery on the owner's shape plus temp-dir cleanup in battery and ui-shots (lead's ask). Gate running.
