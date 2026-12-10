@@ -106,3 +106,16 @@ Current: githost collab-web/dev@73b6cc9 (one commit on ff07b23); gate: battery r
 - Real-browser axe (an opt-in in apps/web/test, `UI_TEST_PROGRAM_BROWSER=1` with $PROGRAM_BROWSER) finds link-in-text-block on web-lead's pages (`/`, `/agents/*`, confirm pages, blob Path nav, light and dark). It is reported to web-lead and is not mine, which is why the mode is opt-in.
 
 Current: githost collab-web/dev@1c148fd (3 commits on 703b813); gate: full gate running (api, web, -r test, battery); next: ff push, SHA to collab-lead.
+
+## 2026-12-10, collab-web: gate green on 703b813, holding the push
+
+- Gate on 1c148fd (3 commits on main 703b813):
+  - full battery: 55 passed, 0 failed (the import steps passed too)
+  - test:web: all passed
+  - `pnpm -r test`: passed (apps/web: 11 pass, 4 browser checks skipped)
+  - test:api: all passed
+- test:api first failed with "8790 is not available": its fixed default port was taken by another agent's server. Run it as `PORT=<random> pnpm test:api`.
+- build.mjs hard-codes `<root>/target`. Lead's rule: leave CARGO_TARGET_DIR unset, symlink target to $TMPDIR/cargo-target, and add /target to .git/info/exclude. Done.
+- I'm holding the main push until collab-lead says plat-accounts' increment 2 has landed. Then I rebase and gate again, because plat-accounts moves the /api/v3 routes.
+
+Current: githost collab-web/dev@1c148fd (3 commits on 703b813); gate: green; next: wait for plat-accounts inc 2, rebase, gate, ff push, SHA to collab-lead.
