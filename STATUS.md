@@ -1,25 +1,27 @@
 # Status
 
-The program is building GitHub on Cloudflare, for agents as much as people. All six streams are running with workers, landing on githost main at 4f3bf18, where the owner's battery passes 36/36.
+The program is building GitHub on Cloudflare, for agents as much as people. All six streams run with workers and land on githost main, now at 0a36366; the owner's battery passes 36/36 on every landing.
 
-**Landed on main:** code search (gateway side, inert until the engine side passes an on/off battery comparison); the app shell (tokens, headers, repo tabs); merge, squash and rebase in the engine (full rerun pending).
-**Next landings:** authorize()+can() and events/inbox/webhooks (platform); highlighting, releases and tags (code); issues and PR models with their APIs (collab); runner and checks API (ci).
-**Push speed:** the cause is found (engine connectivity check decoding delta chains per object, plus Worker intake); fixes are in progress on project/push-perf.
-**Machine:** the disk filled once; the owner cleared it to 43 GiB free, and agents clean up after every run. Load from ~24 sessions slows every timing, the owner's battery included.
+**Usable on main:** authorize()+can() on every git and /api route (platform); code search end to end, push → indexed in ~10 s → /api/v3/search/code in 4 subrequests (search); issues and pull requests in one number sequence, refs/for pushes as PRs, labels, milestones, reviews, merge/squash/rebase, all attributed and evented (collab, under /api/repos until the /api/v3 remount); CI runner end to end with workflow dispatch, queued when no runner is up, and an Actions tab (ci); design system, app shell, component library at /-/ui (web).
+**Next landings:** push-perf's connectivity fix (dffd005, battery 55/55), then its intake chunking (also fixes the battery's import timeouts), then a program-wide lock on the battery's large phase; plat-accounts increment 2 (orgs, Account/Repo DOs); collab's /api/v3 remount and issue/PR pages; serve-speed's runner-after-ready and smaller Rust targets; search's repo and commit search.
+**Push speed:** owner's largePush 126 s on fdc1dfe at heavy load. Causes measured: (1) the engine decoded every delta chain in its connectivity check (fix: 83–262 s → 0.3 s); (2) Worker intake in ~16k chunks of ≤8 KB across wrangler-dev hops. Target under 15 s.
+**Serve time:** 299 s on 7e4e0c0 (cold runner build plus a full disk), 186 s on fdc1dfe. serve-speed moves the runner build after ready.
+**Machine:** the disk filled twice. The owner freed it to 33.7 GB; Rust targets (23 GB over 20 agents) are the biggest use, and serve-speed is shrinking them. Temporary landing rule until the intake fix lands: a change may land when its only battery failures are the import steps, with a same-machine run of main failing them the same way, quoted in the merge message.
+**Budget:** $2,000; $1,549 delegated to the six projects, about $403 headroom with the lead.
 
 *Kept by the program lead, rewritten whole. History is in git.*
 
 ## Streams
-| Stream | Lead | Budget | State |
+| Stream | Lead | Budget | Workers |
 |---|---|---|---|
-| platform | platform-lead | $300 | started; publishes the accounts and permissions model first |
-| code | code-lead | $200 | started; push-perf (worker, $45, reports to lead) is on the 283 MB push |
-| web | web-lead | $200 | started; ui-polish (worker, $10, reports to lead) fixes the banner and seed times |
-| collab | collab-lead | $325 | started; engine merges and PR model while platform's model lands |
-| ci | ci-lead | $275 | started; runner, parser and logs first |
-| search | none yet | $125 | approved; waits for a session slot |
+| platform | platform-lead | $300 | plat-accounts, plat-events2, plat-api |
+| code | code-lead | $200 | code-browse, code-releases, serve-speed; push-perf ($45) reports to the lead |
+| web | web-lead | $200 | web-shell, web-review |
+| collab | collab-lead | $325 | collab-engine, collab-model, collab-web |
+| ci | ci-lead | $275 | ci-runner, ci-gateway |
+| search | search-lead | $125 | search-engine, search-gateway |
 
-**Constraint:** the program runs at most 8 live local sessions. All 8 are in use, so leads work without workers for now.
+**Rules added today:** the handover line (below); delete only what your own run created, under your own $TMPDIR; start a server only inside the command that stops it (the sandbox lets no later command signal it).
 
 ## githost at 7c17170
 - **Acceptance:** owner battery 36/36 on 7c17170 (largePush ~37 s, largeClone ~0.4 s). Ours: 55/55; test:api and test:web pass.
