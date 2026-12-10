@@ -178,3 +178,15 @@ Owner's battery on 12bc932 went red (early POSTs got 502 from the front before t
 My timings on main 12bc932 (bench.mjs, 3 runs, stock git, fresh serve, load 35 -> 71): 99.7, 39.8, 12.4 s; the engine waited 94.3, 28.6, 9.9 s for the body. So with the front, the inbound read is fixed, but the gateway -> engine leg (workerd pumping the body into the engine fetch, ~26k reads of ~11 KB) is still load-sensitive. At load 18-35 earlier: 10.8-12.5 s.
 
 Current: githost main@12bc932; proposal 2440441 (front holds early requests) quick-gated, waiting for the landing lock; next: land 2440441; get the owner's 565 ms log line to check what it timed; work on the gateway -> engine leg under load.
+
+## 2026-12-10 02:35–03:05, push-perf: the store overlap is now the cost; revert it
+
+With the front (body arrives whole), the gateway -> engine pump alone (gateway's engine URL pointed at a Node sink, $TMPDIR/pp/esink.*) moves 286 MB in **0.37 s** (17k reads, Content-Length). Yet the engine waited 7.5-58 s for the body. Cause: the store overlap (f72d06c) uploads 64 MiB parts back through the same gateway workerd thread while the push is still coming in through it; the two alternate and intake crawls. Earlier, when intake was a trickle anyway, the overlap hid the store; now it's the bottleneck.
+
+Same body via curl (pkt-line command + pack, $TMPDIR/pp/push.body), real engine, load 15-21: with overlap 8.9-11.2 s (waiting 7.5-7.7 s); without (temporary XNOSTREAM switch) 4.2-4.6 s (store after the check 3.1-3.3 s).
+Stock git, owner-shaped repo, interleaved: overlap 62.5, 51.9, 16.9 s (load 55-69); no overlap **4.7, 24.3, 6.9 s** (load 14, 76, 65; engine waiting 0.03, 1.5, 0.04 s).
+Engine socket buffers at 4 MiB (SO_RCVBUF/SNDBUF on the listener): no difference (9.3-10.6 s vs 9.3-10.0 s at load 40-60); dropped.
+
+Changes (proposal/push-perf/3): d4204c1 revert of the store overlap; 6223efd serve closes the front (and its connections) first on shutdown, so $PORT is free at once (web-shell saw the next serve fail on it); 617c7d4 the front holds early requests. zsh trap from web-shell: `PORT=$((RANDOM...)) cmd | tail` draws in a forked child: the same port every line; my parallel quick gate earlier hit exactly that (EADDRINUSE). gate-check.sh now draws ports up front.
+
+Current: githost main@a47900d; proposal/push-perf/3@6223efd; gate: none yet on this tip (landing lock held by another lander); next: landing lock + full gate on 6223efd, land, 3 timed runs on main.
