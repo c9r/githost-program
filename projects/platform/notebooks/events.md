@@ -260,3 +260,17 @@ Groundwork for repository rename, from plat-api's design note (api.md, "Design n
   The alarm is scheduled on construction while any cursor is unfinished, and a `backfill_done` flag switches reads to rid-only.
 - **Tests (unit):** (1) name reuse with no gone_seq: delete, recreate under a new id; the old feed, access and reviews stay out, and late events for the old id don't touch the new row. (2) backfill: rows written without rid (simulated by NULLing it), run the alarm in steps of the cap, and every row ends up with the right rid, reads correct before, during and after.
 - **Subrequests:** none are added. The alarm makes no subrequests (SQL only), and reads stay one DO call.
+
+## plat-events2, 2026-12-10 (night): the Index re-key by repository id is built (platform/index-rid 256b34c)
+
+- **Different from the plan:** feed rows don't carry `repo.id` in their JSON (feedRow keeps only the action and payload), so the feed backfill can't read it. Instead it takes the handle's current id when `repo_seq > gone_seq`. Rows from before the handle's last deletion get none, so only admins see them. Before this, they leaked to the next repository under the name.
+  - access, team_grants and review_index rows only ever belong to the handle's current repository, so their id from the handle is exact.
+  - `repos.id` (plat-api's column) can't be backfilled. It fills from the next event or state carrying it. Every Repo DO since initRepo has an id.
+  - The byte bound (platform-lead's point) stays: ≤2000 rows and ≤1 MiB per table per step, by a running `SUM(length)` window. The test has three 600 KB rows and checks the work took several steps.
+- **Takeover:** an envelope with a larger id than `repos.id` is a new repository under the name. Its access, team_grants and review_index rows by handle go, and the summary resets. Envelopes for a smaller id, or for `gone_id` (the deleted one), apply nothing; they still enter the feed under their own rid. State messages are checked the same way. Before, an old repository's late state with a higher `v` could overwrite the new one's summary.
+- **gone_seq:** now used only for id-less envelopes (id 0, e.g. the truncation test's) and by the feed backfill. It can retire when the backfill is done everywhere and no id-less emitter remains. `repo.ts` still has two `setRepoIdentity` fallbacks without an id (emit and createHook, when identity is missing), which only apply to Repo DOs older than initRepo's identity.
+- **Reads:** `scope(p, col)` takes an id expression (`r.id`, `ridOf("review_index")`, `feedRid("feed")`). `rankSql` joins access and team_grants by id. Filters by repository resolve the handle to an id once (`idOf`). Before the backfill is done, `ridOf` and `feedRid` fall back to the handle.
+- **Tests:** "a repository recreated under a used name ... even with no deletion seen" and "the backfill ... a bounded step at a time". The deleted-repository test now recreates with a new id (10), since ids are never reused. Typecheck is clean; unit 102/102.
+- **Open:** feed output still names `feed.repo`, the handle at write time. After a rename it should show the current handle by rid. Left for the rename work.
+
+Handover: #27 is gating on 29509fe (old script). After it lands: #28 bot-owner (772cc8f, rebased on 29509fe) runs `pnpm gate:quick` (my qgate.sh), then index-rid goes to platform-lead for review before its row. Landing goes through land.sh, which runs may-push.sh.
