@@ -458,3 +458,38 @@ Current: main@dcef117c; no open branches of mine in the queue (protection-e2e #2
 - Found so far: ci.mjs caps api() at ≤10 and internal() at ≤4 on every call, but `Number(null)` is 0, so a missing header passes silently. Pages and the queue consumer aren't measured. runLogs is capped by LOG_ZIP_JOBS = 8, with 422 beyond.
 
 Current: main@dcef117c; ci/budget-audit (from main, nothing committed yet); gate: none; next: per-route max recording plus required headers in ci.mjs, a worst-case check (256-job run, 1 MiB live part, 50 artifacts, rerun all, cancel cascade, the run and job pages), then the table; land as a quick entry appended to the exclusive line.
+
+### CI subrequest audit (ci-gateway, 2026-12-10; githost ci/budget-audit@8ece2d0d)
+
+Measured with main's counter (`x-githost-subrequests`; for pages also `x-githost-web-subrequests`) on every CI request in tests/api/ci.mjs. A new check drives the worst cases:
+- a 256-job run (MAX_JOBS, a large matrix);
+- a 1 MiB live part (MAX_LOG_PART);
+- 50 artifacts on one job;
+- the run's logs ZIP past LOG_ZIP_JOBS;
+- the Actions pages over that run;
+- a cancel cascading to 256 jobs in progress, and a re-run of all 256.
+
+Each route is held to the ceiling below in `CEILINGS`, and a route not listed fails. Nothing grew with input: every count below is the same at 256 jobs and 50 artifacts as at one.
+
+| Route | Count | Why it's fixed |
+|---|---|---|
+| v3 reads: runs, run, jobs, attempts, artifacts list, workflows, events, commit-states, secrets list, public-key, check-runs, check-suites, status, statuses (GET) | 4 | Auth (Registry and Account lookups) plus one Repo DO call; lists are one SQL page (per_page ≤ 100, offset capped by MAX_OFFSET) inside that call. |
+| run logs ZIP `GET actions/runs/{id}/logs` | 5 (≤ 4 + LOG_ZIP_JOBS) | One DO call plus one R2 get per stored job, refused (422) past LOG_ZIP_JOBS = 8 jobs, so at most 8 gets. |
+| job log / live tail / summary / artifact zip (GET) | 5 | Auth, the DO (the key, and whether it's allowed), one R2 get or list (live parts are read as one R2 list plus ≤ 1 get per call; `after=` pages the tail). |
+| artifact tar (404) | 3 | Refused after auth. |
+| `DELETE actions/artifacts/{id}` | 5 | Auth, DO, one R2 delete. |
+| secrets PUT/DELETE/GET one | 4 | Auth plus one DO call; values are sealed in the DO and never returned. |
+| `POST …/dispatches`, `…/rerun`, `…/rerun-failed-jobs` | 6 | Auth, DO (records a pending dispatch), one send to the runner (RUNNER_URL / Runner DO). A failed send stays pending for the DO alarm, which retries at most 4 dispatches per alarm. |
+| `POST …/cancel` (256 jobs in progress) | 5 | Auth, DO marks every job inside one call, one cancel to the runner. |
+| check-runs POST/PATCH/GET, statuses POST | 4 | Auth plus one DO call; headChecksChanged (collab) is in-DO SQL. |
+| `/internal/ci/runs` (register, 256 jobs) | 1 | One DO call; the jobs go in its transaction. |
+| `/internal/ci/jobs/…` | 1 | One DO call. |
+| `/internal/ci/logs/…/{seq}` (live part ≤ 1 MiB) | 2 | DO check, plus one R2 put. |
+| `PUT /internal/ci/logs/…` (whole log ≤ 64 MiB) | 3 | DO check, one R2 put (streamed), DO record. |
+| `/internal/ci/summaries/…` | 2 | DO plus one R2 put. |
+| artifacts create / part / complete / abort / runs list / zip | 2 / 1 / 3 / 2 / 1 / 2 | The upload id is HMAC-sealed, so a part is one R2 call without the DO. |
+| Actions pages: list, run (256 jobs), job (live tail) | gateway 1, web Worker 6 / 7 / 7 | The web Worker's API calls through the gateway binding, each a fixed set; the run page reads one page of jobs. |
+| queue consumer (`ciConsumer`) | ≤ 8 per batch | One Repo DO call per repository, at most MAX_REPOS = 8 per batch; further repositories are retried. Not an HTTP route, so it's held by construction, not measured. |
+| Repo DO alarm | ≤ 4 sends + 1 R2 batch delete | retryDispatches sends ≤ 4 per alarm; artifact expiry deletes ≤ 1000 keys in one R2 call. |
+
+A gap closed: ci.mjs's old checks read `Number(header)`, so a missing header counted as 0 and passed. The header is now required.
