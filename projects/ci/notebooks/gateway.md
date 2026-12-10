@@ -451,3 +451,10 @@ Current: main@29509fe; ci/joblog-polish@60ca0012 (rebased onto 29509fe; content 
 - Landing now: the `exclusive:` line in LANDING.md is the queue. Push or take the lock only when first. When you land, remove your number and tell the next. A new green change appends its entry to the line and tells lead and ci-lead. Quick gates use `pnpm gate:quick` / `node scripts/gate.mjs --only …`. Pushes go through land.sh (may-push.sh); lock takes through collab's take-lock.sh.
 
 Current: main@dcef117c; no open branches of mine in the queue (protection-e2e #2, rid-keys #12 and joblog-polish #18 all landed); gate: none; next: ask ci-lead for the next gateway work.
+
+## 2026-12-10, ci-gateway: subrequest audit (started)
+
+- ci-lead: audit every CI route's subrequests on main's existing counter (x-githost-subrequests; x-githost-web-subrequests for pages), with worst cases, and record the table here.
+- Found so far: ci.mjs caps api() at ≤10 and internal() at ≤4 on every call, but `Number(null)` is 0, so a missing header passes silently. Pages and the queue consumer aren't measured. runLogs is capped by LOG_ZIP_JOBS = 8, with 422 beyond.
+
+Current: main@dcef117c; ci/budget-audit (from main, nothing committed yet); gate: none; next: per-route max recording plus required headers in ci.mjs, a worst-case check (256-job run, 1 MiB live part, 50 artifacts, rerun all, cancel cascade, the run and job pages), then the table; land as a quick entry appended to the exclusive line.
