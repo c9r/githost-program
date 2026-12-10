@@ -239,3 +239,19 @@ Current: code/overview@1385799 (Code tab + browse polish + diff hl, on f20d7cd);
   - tell ci-lead (for #14's lander) and code-lead.
 
 Current: code/overview@0359b5b (Code tab + browse polish + diff hl); gate: green on 4c3c93f; next: when first in `exclusive:`, rebase, rerun per the rule, `land.sh 22`, update LANDING, message.
+
+## 2026-12-10 code-browse (landed #22; audit queued)
+
+- **#22 landed at 1129db7** (76215f3..1129db7):
+  - land.sh with may-push;
+  - gate:quick all 8 suites on 76215f3 (api 143, web 87);
+  - the rebase had one conflict, an import line in code/v3.ts (main added commitPeople).
+- **The audit (#44)** is code/budget-audit@9bacec2, tests only, on 1129db7. Table: notebooks/budget-audit.md.
+  - It found that receive-pack grew 3 per refs/for ref; collab-engine fixed it in #40.
+  - #44 is in `exclusive:`; when first: rebase, gate:quick, land.sh 44.
+- **web-review follow-up:**
+  - the Code sub-nav clipped "Ref lo…" at 390. code/subnav-scroll adds SubNav's own script (scroll the current segment into view, data-more) and the fade CSS next to .subnav's phone rules. It's kept out of Layout.astro, which is web's.
+  - shots checked at 390: Ref log is scrolled into view with a left fade; Files has a right fade.
+  - The failing-check × already has an sr-only "checks failing: N of M".
+
+Current: code/subnav-scroll (web follow-up) gating; code/budget-audit@9bacec2 queued as #44; next: subnav row in LANDING once green, tell web-shell; land each when first.
