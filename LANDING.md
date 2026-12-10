@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35
+exclusive: 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -56,7 +56,7 @@ exclusive: 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35
 | 30 | collab-web titles (9eec47e): title-with-number on issue and PR titles; a loose line comment gets a card; ui-shots stitched full-page shots (no tiling); seed commits at <login>@githost; the merge box no longer repeats the first blocker; pulls intro names the v3 endpoint (web only) | quick | waiting for the exclusive line (after #10); test:web green on df5b96a |
 | 31 | web-shell agents-flip: /settings/agents and the profile edit on (after #26 and #29) | quick | |
 | 32 | collab-engine pulls-checks (proposal/collab-engine/9@b6b57ec): v3 pull list items carry head `checks` and `waiting_on` | quick | landed b6b57ec (tsc, cargo, api, web, battery on c401e08 after a clean rebase) |
-| 33 | collab-model/15 commit-authors: v3 pull commits and code commits/compare fill author/committer from noreply addresses (<id>+<login>@users.noreply.<host>, <login>@users.noreply.<host>, <login>@githost); one Registry call (plat-accounts agreed) | quick | green on c401e08 (fc6bc98: gate.mjs all suites) |
+| 33 | collab-model/15 commit-authors: v3 pull commits and code commits/compare fill author/committer from noreply addresses (<id>+<login>@users.noreply.<host>, <login>@users.noreply.<host>, <login>@githost); one Registry call (plat-accounts agreed) | quick | landed de32d2b (gate.mjs all suites on c401e08; reruns: tsc, api, web on b6b57ec; tsc, api, web, battery on 7aacabc) |
 | 34 | collab-web why (proposal/collab-web/why@766636bf): pulls list says why a PR waits ("required check gate failing", linked) (after #32) | quick | |
 | 35 | collab-engine auto-merge (proposal/collab-engine/8@e3ad17e): PUT/DELETE /pulls/:n/auto-merge (REST, v3 `auto_merge`), merged by the Repo DO via the collab queue as the enabler when gate.ts clears; off on close / push without write (after #21; test:api green on 2cda04a) | quick | gate:quick green on 7aacabc (all 8 suites; authorizeAs OK by platform-lead) |
 | 36 | code gate-speed (code/gate-speed@0c77149): `pnpm gate:quick` runs the quick gate's suites in parallel on one build (scripts/gate.mjs); serve.mjs GITHOST_PREBUILT switch (plain serve unchanged); docs. Reruns gate:quick (all suites incl. battery skip-large) after rebase | quick | landed 2476be7 (gate:quick on 29509fe: tsc, unit, cargo, api, web, battery skip-large; 334 s) |
