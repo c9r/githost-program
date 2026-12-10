@@ -50,3 +50,5 @@ Plan:
 Cost: about $4–5. I'll start once increment 2's SHA is on main and I've read its Repo DO addressing.
 
 Addendum (search-lead): the code index is in scope too: Search DO code_index keys, the engine call's repo path (/repos/<repo>/search/*, /log), segment keys search/<repo>/…, the engine's valid_repo and the /internal/search key regex (no slash today). Proposed to search-engine: percent-encoded owner%2Fname in the path, validated as two names; segments under search/<owner>/<name>/. To be matched with code-lead's pack key scheme once owner/name lands.
+
+search-engine agreed (00:55): percent-encoded repo segment, decoded and validated as owner and name; keys search/<owner>/<name>/<x>.seg. Engine touch points, which I make myself since their goal ends: main.rs `handle` dispatch (`["repos", repo, "search", op]`, decode), search.rs `key_name` and `cache_path` (`<data>/<repo>/search/`), apps/gateway/src/internal.ts `validSegmentKey` (one more level). Old segments: send `base: null` on the first index after the switch (full rebuild); old R2 keys become garbage through the usual swap.
