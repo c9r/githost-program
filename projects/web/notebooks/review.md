@@ -151,4 +151,6 @@ Current: githost proposal/web-review/5@f8cf1f5 (README refresh, LANDING #45, que
 - CHECKLIST.md §13 States added. Every critique now has a States section with 2x sheets, checked against UnderlineNav's current tab, with every crop AE-diffed against the last set.
 - #30 (stitching) is on main, so the stitched 1440 recheck is due in the next full set.
 
+Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not even my own rows, without lead or web-lead.
+
 Current: nothing of mine in the queue; proposal/web-review/7@162842e (state crops) waiting to gate; gate: none running; next: gate #7 (`bounded.sh 1800 node scripts/gate.mjs --only unit,web,api`) and queue it when within three of the front; on web-shell's #31 SHA, shoot settings-agents and settings-profile (8 PNGs, one active and one revoked agent seeded) and send the path to web-lead; the next full set gets a critique with a States section (buttons, SubNav, settings nav, menu and rows not yet critiqued: sheets in 5d057f2c47f3/states/), the stitched 1440 recheck, and blame, compare, search tabs, and code-browse's sub-nav after #22.
