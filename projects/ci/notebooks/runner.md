@@ -830,3 +830,7 @@ Current: #73 ci/cache@17fd474d full gate running (3rd in line: 70, 72, 73); #77 
 - Lesson: since #62, any CI test of a fork pull request must approve the run first, or give the PR an author who can write.
 
 Current: goal items 1–4 landed (#62 c46f1075, #65 5c2088ad, #73 05fef510; #67 f1182fc1); #77 conditional@9d6e2828 is 4th (74, 75, 76, 77); gate: none running; next: rebase #77 onto main and full-gate it via bounded.sh when it is within 3 of the front, then land.
+
+- #77 rebased onto 3bbaac8. The ci.mjs conflict was with the cache check: I took main's file and inserted the conditional check whole before the worst-cases check. The full gate is running via bounded.sh.
+
+Current: #77 ci/conditional@a166e1ee full gate running (2nd in line, after #76); goal items 1–4 landed; gate: #77 full gate running; next: land #77 at its turn.
