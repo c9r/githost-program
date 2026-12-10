@@ -41,7 +41,7 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | green on 81a6700 (1607eda: api, web, battery 46/0); exclusive hold 5 after #24 |
 | 11 | code-browse | lock | landed 661006c |
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | landed d43e022 |
-| 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | |
+| 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | landed 2cda04a (full gate under lock 6be3b8f on 7ddb797, same tree: test:api 162 s, test:web 54 s, unit 35 s, battery 56/0 412 s; large push 5.6 s, clone 4.1 s) |
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | |
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
 | 16 | collab-model/9: pull requests from forks | lock | |
