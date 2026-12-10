@@ -190,3 +190,5 @@ Current: githost main@703b813 (mine); proposal/collab-model/3@c58259a (viewer, u
 Decision (collab-lead): add a `githost-collab` queue, with producer COLLAB and consumer `syncForkPulls(env, msg)`, retries and a DLQ in production config like search. The fork's push path enqueues once when outgoing_pulls has rows for the ref. Platform's router will later feed the same function. platform-lead told.
 
 Current: githost main@703b813; proposal/collab-model/3@c58259a (viewer, ungated); gate: none; next: v3 move once plat-api router + key are on main, then viewer, then fork PRs.
+
+platform-lead: the router gets a `collab` downstream. The Repo DO adds `outgoing_pulls: [{base, number}]` to the `push` event payload for refs with outgoing fork PRs, filled in the same transaction; collab owns that hook. The router forwards only envelopes where it is non-empty, and the collab consumer in pulls/ calls syncForkPulls per entry. plat-events2 builds the queue and filter, with a stub consumer. Keep the direct enqueue until plat-events2 lands, then drop it. So syncForkPulls takes {fork, ref, head, base, number}.
