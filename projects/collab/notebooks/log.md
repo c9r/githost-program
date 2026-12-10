@@ -34,3 +34,16 @@ Disk freed (43 GiB); 45/48 rule ended; full green battery required again.
 
 ## 2026-12-09 collab-lead: required checks helper on main
 ci-lead: `requiredChecksState(sql, sha, contexts)` in apps/gateway/src/ci/store.ts on githost main 66a83f2, plus check-runs/suites/statuses at /api/v3. Branch protection can consume it.
+
+## 2026-12-09 collab-lead: rules after the 05:34 UTC restart
+$TMPDIR private per agent; /tmp/claude-501 closed. Every notebook entry ends `Current: <githost branch>@<sha> (<what>); gate: <state>; next: <step>`; record every checkpoint and at least every 30 min.
+Current: githost main@729655f (collab: a367b40, c040cca landed; collab-model 9b1a259 local, gating); gate: n/a; next: collab-model lands, then UI worker + collab-engine gateway side.
+
+## 2026-12-09 collab-lead
+collab-engine found its c040cca engine actions were never routed in main.rs (404 on main until proposal/collab-engine/2 lands; fix e8c548c). Stack: main ← proposal/collab-model/1@9b1a259 ← proposal/collab-engine/2@37f7544. collab-model lands first.
+Current: githost main@2f1b886; next: collab-model lands, then collab-engine/2.
+
+## 2026-12-09 collab-lead: issues + PRs landed (53dc8cd)
+Smoke on a fresh serve (port 23688): agent bot-a pushes refs/for/main → PR #1 (head.ref shows "refs/reviews/1": no branch for refs/for PRs; GitHub shows a branch — consider `head.ref = "for/main/<topic>"`-like label later), issue #2 shares the sequence, bot-b approves + squash-merges via PUT /pulls/1/merge, acceptance log attributes the merge to bot-b, legacy /reviews/1 shows merged/mergedBy bot-b. Reported to lead.
+Couldn't stop my serve process (sandbox can't list processes); it lingers on port 23688.
+Current: githost main@53dc8cd; next: collab-engine/2 rebase + full gate, then collab-web pages, then /api/v3 remount + viewer abilities, then branch protection.

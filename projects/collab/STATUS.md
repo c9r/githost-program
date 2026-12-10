@@ -1,10 +1,11 @@
 # collab: status
 
-Engine merge/squash/rebase (a367b40) and engine actions for per-method mergeability, diff hunks and suggestions (c040cca) are on githost main, battery 55/55; collab-model's issues + PR model and API (8 commits) is in its final battery run before landing.
+Issues and PRs are on githost main (53dc8cd; test fix f58f433); in gating: collab-model/2 (timeline, head.ref, /api/v3 remount, waitingOn); ready to rebase and gate: collab-engine/2 (suggestions, hunks, per-method mergeability) and collab-web (Issues + Pull requests pages).
 
 ## Workers
-- collab-engine ($35, ~$5): a367b40 and c040cca landed; gateway side (pulls/) waits for collab-model.
-- collab-model ($70, ~$13): 8 commits green on api/web, battery rerun after port collision; landing next.
+- collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
+- collab-model ($70, ~$16): proposal/collab-model/1@9b1a259, full gate rerun; next viewer abilities, /api/v3 remount.
+- collab-web ($60, ~$1): Issues + PR pages on web-lead's design system (2f1b886).
 
 ## Agreed with other streams
 - platform (MODEL.md a6d2fe8 on project/platform): owner/name, can(), /api/v3 router with our `routes`, GitHub-named events + `notify`. Protection rules ours; git.ts calls our hook after can() denies `protected`.
