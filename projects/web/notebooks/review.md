@@ -74,3 +74,11 @@ Current: githost local main 810b80f (my 4 commits on 2b074a2; proposal/web-revie
 - **Search:** under serve it never indexed ("invalid prefix": name vs r<id>), found while shooting. Fixed by search-gateway (0b0186a/2b074a2) with e2e tests.
 
 Current: githost main 8668e5e (mine all landed; proposal/web-review/1 = 8668e5e); gate: none running; next: shoot 8668e5e (issues/PRs 8f4263a, notifications 416e17a, search results, bell, Actions polish e2f229a), critique to collab-web / plat-events2 / ci-gateway / search-gateway, then land the README screenshots refresh.
+- 2026-12-10, afternoon: set 8668e5e22b2e: 308 shots (227a954), critique 34318c7.
+  - Routed: collab-web (sidebar order at 390, pill noise, suggestion tint), plat-events2 (notification rows at 390), search-gateway (scoped incomplete note, raw regex error), web-shell (tabs clipping, bell aria-current).
+  - The bell passes: dot, "Notifications, N unread", 32px.
+  - README refresh from 8668e5e is on githost proposal/web-review/2@dc16cfe.
+  - Disk: deleted cargo-target by path (2.2G). `cargo clean` with a symlinked target removes only the link.
+  - Every command now traps TERM INT HUP as well as EXIT.
+
+Current: githost main 8668e5e has all of mine; proposal/web-review/2@dc16cfe (README screenshots); gate: none; next: land the README refresh per web-lead (quick gate, or folded into web-shell's landing), then shoot web-shell's land2/profile landing.

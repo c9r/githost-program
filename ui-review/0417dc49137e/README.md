@@ -2,6 +2,15 @@
 
 Taken 2026-12-10T10:13Z by `scripts/ui-shots.mjs`: seeded with `scripts/seed-demo.mjs`, signed in as the seeded human administrator, full page, light and dark, 1440 and 390 wide. Critique: [CRITIQUE.md](CRITIQUE.md); checklist: [../CHECKLIST.md](../CHECKLIST.md).
 
+## New since 2f1b886
+
+- Issues and Pull requests tabs (collab-web, 8f4263a): `issues*`, `issue*`, `pulls`, `pull-*`; `review-*` now render the pull request page.
+- Notifications and the header bell's unread dot (plat-events2, 416e17a): `notifications*`.
+- Code search with results (f3627d6, index fixed in 0b0186a): `search*`.
+- Actions polish (ci-gateway, e2f229a): `actions*`, `run-*`, `job-*`.
+- Needs you's "Waiting on the author" and the merge banner (web-review, 8668e5e): `needs-you*`, `review-merged-done`.
+- StateLabel kinds and icons (web-shell, 70b013a): `ui`.
+
 | Page | URL | Shots |
 |---|---|---|
 | Sign in | `/signin` | [light 1440](signin.light.1440.png) · [light 390](signin.light.390.png) · [dark 1440](signin.dark.1440.png) · [dark 390](signin.dark.390.png) |
