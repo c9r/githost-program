@@ -242,3 +242,7 @@ Current: githost proposal/collab-web/blockers@ca22bdf (carries #17's 5596cb4), a
 Current (12:56Z): #9b is go (lead dropped "after #9a"). githost collab-web/blockers@b1dcf73: ca22bdf rebased onto main c2ad2ac (carries #17's fixes as 1744e02, 430a5d0); gate: quick gate green on c2ad2ac (cargo, api, web, -r, battery 46/0); next: push when plat-accounts frees the lock (#7, held since 12:41Z; a background watch is on it). If main has moved, rebase and gate again only on overlap. Then mark #9b and #17 landed in LANDING.md and send the SHA to lead and collab-lead.
 
 Current (landed): githost main@0b325dc = merge blockers (#9b) + phone fixes (#17), on 7eb85b8. #7's commits didn't touch my files, so no regate (quick gate was green on c2ad2ac). LANDING.md marked. gate: green; next: cross-reference and closed-by events after #9a; title-with-number and the agent-only Who after web-shell's stack; reshoot after the /<owner>/<repo> move.
+
+- Rule from lead (via collab-lead): after any rebase, run the quick gate on the new tip before pushing, even with no overlap. "No overlap" means quick instead of full, never no gate. I skipped it for #9b (rebased over #7's routing commits), so I'm running the quick gate on main@0b325dc now, after the fact.
+
+Current: githost main@0b325dc (#9b + #17 landed); gate: quick gate on 0b325dc running; next: report the result to collab-lead, then cross-refs after #9a.
