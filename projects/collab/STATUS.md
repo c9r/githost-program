@@ -1,6 +1,6 @@
 # collab: status
 
-Engine merge/squash/rebase (4f3bf18) and per-method mergeability, diff hunks, suggestions in the engine (4279e2c) are on githost main; collab-model's issues + PR model and API (9 commits, proposal/collab-model/1) is in a full gate rerun after main moved; collab-web started on the Issues and Pull requests UI.
+Nothing new on githost main since 4279e2c (main at 3df5655); landing stack waits on collab-model: main <- proposal/collab-model/1 (issues + PR model, API) <- proposal/collab-engine/2 (suggestions, hunks, per-method mergeability, engine routing fix); collab-web pages WIP on proposal/collab-web/wip.
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
