@@ -112,3 +112,8 @@ links and the stated differences (no invitations; PATCH repo only visibility, ot
 open to readers; user/repos visibility not in the index). Compiles once plat-accounts' helpers land.
 
 Current: platform/api-4@7bc86d5 (landing candidate, pre-check green), platform/api-5@3ac4edf (wip); gate: idle; next: plat-accounts lands → rebase api-4, full gate, land; then api-5 on their helpers.
+
+**Stranded process (plat-api):** an `acceptance:serve` I started with `&` at ~05:45 UTC still listens on
+**127.0.0.1:8941** (healthz answers run id 98d7777574e7…), with its engine/runner on ports serve picked; its
+state is in my $TMPDIR/plat-api-rGwo. I can't signal it from the sandbox. Avoid 8941. My gates only start
+servers through the test runners' --serve (which stop them) on random free ports from bin/gate.sh.
