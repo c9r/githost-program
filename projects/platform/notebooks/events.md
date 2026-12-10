@@ -87,4 +87,13 @@ Picking up plat-events' 27ac23e.
   - `/api/v3`: accounts' `v3()` (tokens) falls through to mine (hooks, notifications), which now checks authorize()/can(): hidden (404) without metadata:read, 403 without hooks:admin. ctx.repo has `auth` instead of `access`, and `name` is the full name.
   - wrangler migrations: v5 Account (main), v6 Index, v7 Inbox.
 
-Current: githost platform/events@8e580b5 (on main 6177a10); gate: quick gate running (random ports, clone deleted by trap); next: plat-api lands, then I rebase, move hooks/notifications `routes` into plat-api's ROUTES, run the full battery alone (git path), and land.
+- **Gate fixes after the accounts rebase (6492a66 → 79fe460).**
+  - notify: `readersOf` is keyed by handle, so `handleOf(full_name)`.
+  - Unit tests address Repo DOs as `acceptance/<name>`.
+  - Hooks without hooks:admin get 404, as on GitHub.
+  - The Index's cross-repository scope is direct access only (parity with main's Registry). An earlier test's public repository otherwise showed outsiders events. **Follow-up:** public repos in cross-repo views.
+  - test:api: hooks now need admin on the repository, not writer, so alice is granted admin for the hook steps (restored to write in `finally`), and a writer's POST is checked to be 404.
+- **Quick gate, all on main 6177a10.** 6492a66: unit 50/50, test:web passed, battery BATTERY_SKIP_LARGE 45/45. 79fe460 (a test-only change on top): test:api all passed. Lags: index median 56 ms / max 169; ping 0 ms after the write; 5xx push retried and delivered at 1037 ms (1 s test backoff); redelivery logged 20 ms; inbox 67 ms.
+- **Follow-ups after landing (lead):** move the grants copy from the Registry into the Index DO (with plat-accounts, who owns readable.ts), so the Registry is name lookups only; public repos in cross-repo views.
+
+Current: githost platform/events@79fe460 (on main 6177a10); gate: quick gate green (see above); full battery not run yet (git path; run alone before landing); next: plat-api lands, then I rebase, move hooks/notifications `routes` into plat-api's ROUTES, run the full gate, land, and message the SHA.
