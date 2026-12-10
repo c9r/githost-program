@@ -441,3 +441,11 @@ Pre-check gate without the lock, so the battery skipped its large part:
 Before landing, once #9 is in: switch html_url and the docs to collab-model's repoHtmlUrl, and rebase over the URL move (#8).
 
 Current: platform/api-23@35c16a7 (ids, /user/orgs, org writes, repo creation, repo admin); gate: pre-check ✓; next: keep rebased; at #13, take the lock, run the full gate, land, mark LANDING.md.
+
+## plat-api, 2026-12-10: api-25 on 6e766ac, next lock entry (#13)
+
+- api-24@b3b929d switches repositories' html_url to collab-model's repoHtmlUrl (/<owner>/<name>). Quick pre-check on it: test:api 213 s, test:web 35 s, battery (skip-large) 137 s, all green.
+- #12 landed at 6e766ac. Rebased clean as platform/api-25@15a2163 (5 commits); tsc ✓.
+- Locks are now taken only with collab's projects/collab/tools/take-lock.sh, which refuses while the lock is held and waits ≤ 10 min for any row "green on" main's tip. plat-events2's #5 is rebasing onto 6e766ac and gets its window first.
+
+Current: platform/api-25@15a2163 (ids, /user/orgs, org writes, repo creation, repo admin, repoHtmlUrl); gate: quick ✓ on b3b929d; next: when #5 lands (or its window passes), rebase, take-lock.sh, full gate, land, mark LANDING.md #13, message the next lock entry and platform-lead.
