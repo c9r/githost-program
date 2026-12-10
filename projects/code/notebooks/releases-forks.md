@@ -91,3 +91,28 @@ in the Container), stores it under the base's name, and the base DO records it w
 `refs/pull/<n>/head`, as GitHub does. From then on diffs, checks and merges run on the base
 alone; the fork can be deleted. Cost per PR update: fork DO state (1) + engine (1) + base DO (1).
 I build `adopt` in the engine with forks.
+
+## 2026-12-09 code-releases: forks built (githost `code/releases` f889b7d)
+
+**Built** as designed above, with two changes from the design:
+- `adopt` is general: `POST /repos/<target>/adopt {source, from, packs, head, have, key, ancestor?}`
+  (target = where the pack goes). It also counts duplicates against the target's live packs (so
+  an adopted pack doesn't force a repack) and, with `ancestor`, refuses non-fast-forwards before
+  storing anything. Gateway helper: `apps/gateway/src/forks/adopt.ts` (`adopt(env, {...})` →
+  `{pack, fastForward}`); record `pack` in the target even if the ref update loses, so the
+  engine cache never holds a pack the target doesn't list (the cache's odb sees every pack in
+  its directory; an unlisted one would let a later connectivity check pass on objects a clone
+  can't serve).
+- Added GitHub's `POST /repos/{o}/{fork}/merge-upstream {branch}` (fast-forward only): it is
+  `adopt` from parent to fork, so it tests the PR path end to end with real git.
+
+**Measured** (tests/api/forks.mjs): fork creation ≤8 subrequests, no engine or R2 call; clones of
+the fork, a fork of the fork, the fork after merge-upstream, and after 10 more pushes (13 packs →
+repack in the alarm, merging borrowed packs) all pass `git fsck --strict`; merge-upstream ≤10.
+
+**Not yet verified**: that the parent's pack survives its own repack + 15-minute grace while a
+fork lists it (the grace makes it slow to test end to end; the ledger logic is small:
+`Repo.borrowPacks/releasePacks`). **Known leak**: if fork creation fails after the ledger
+borrow (name raced), the ledger keeps holder rows for a fork that doesn't exist, so those packs
+are never deleted. Rare; a `releaseAll(holder)` on the failure path is the fix, and is also what
+repo deletion (platform) must call for forks.
