@@ -239,3 +239,9 @@ Handover: main is 81a6700 with #5 in. Next is html_url (branch platform/html-url
 - One caveat: the rank needs the owner's own `account created` in the Index; an owner created before the index existed has no type there, so it gets no Bot reach until a backfill. can() is the authority, and it isn't affected.
 
 Handover: wait for search #10, then rebase html_url and run api + web, push under LANDING rules. Then bot-owner (rebase, unit + api + web). Then owner.type (readMeta ownerType; owner_type in RepoRef).
+
+## plat-events2, 2026-12-10 (night): bot-owner review answers (platform-lead)
+
+- **Case:** every login the BOT_USER join compares is stored lowercased: `accounts.login` (`lc(a.login)`), `accounts.bot_owner` (`lc(a.owner)`), and `repos.owner` (`OWNER_OF`/`ownerOf`). `rankSql`/`scope` get `lc` = `name.toLowerCase()`. The test now uses Bot "Uma-Bot" owned by "UMA", with the User created as "Uma" and queried as "Uma". f2cd594, unit 99/99.
+- **Backfill gap:** nothing backfills `bot_owner`. `githost.state` messages carry repository state, not accounts, and the Index has no rebuild from the Account DOs. A Bot created before this lands gets no Bot-owner reach in lists or notifications until its account emits again. Today that is only the acceptance agents (org-owned, so no reach either way); user-owned Bots arrive with plat-accounts' POST /api/v3/user/agents, after this. If we ever need it, an Account DO "re-announce" (`account` `edited` carrying owner) would backfill it, and the upsert already keeps bot_owner via COALESCE.
+- LANDING row #28 is added (quick, after #27).
