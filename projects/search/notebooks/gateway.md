@@ -80,3 +80,9 @@ Issue/PR search is built on dev-clone branch `issues`, pushed as proposal/search
 Current: githost main@ff07b23; proposal/search-gateway/1@4d654ad (superseded by local f08575e: same content rebased, plus the test fix); proposal/search-gateway/2@dd4d0b2 (issue/PR search, on fcee853; local rebase fccf09e on f08575e); gate: full gate running on f08575e; next: land f08575e if only import-step failures, then test:api/test:web on the issue branch, then its full gate and landing.
 
 Current: githost main@ff07b23; proposal/search-gateway/1@f08575e (repo/commit search, can(), readable.ts, /search design system, code-search e2e tests; on ff07b23); proposal/search-gateway/2@fccf09e (issue/PR search, on f08575e); gate on f08575e: test:web green, test:api hit EADDRINUSE (rerun after battery), battery running; next: land f08575e, then gate and land proposal/search-gateway/2.
+
+## 2026-12-10 00:05 search-gateway
+
+Restarts killed two gates. Main moved to 703b813 (collab /api/v3 issues and pulls, updated_at bumped on every change), touching api.ts, index.ts and docs, so a full gate was needed anyway. I stacked issue/PR search on top. test:api on the stack (d386b89, before the push) is all green, including the 3 new issue-search checks (indexed ~10 s after create and after a close, qualifiers, 3 subrequests for one kind and 5 for both, outsider 0/422, anonymous 401). Disk request: one target (githost/target, 664 MB), CARGO_TARGET_DIR never set, dev clone removed.
+
+Current: githost main@703b813; proposal/search-gateway/1@263b4fa; proposal/search-gateway/2 = 1 + issue/PR search (d386b89); gate: test:api green on 2, test:web + full battery running; next: land proposal/search-gateway/2 on main if green (import-step-only failures allowed), report to search-lead.
