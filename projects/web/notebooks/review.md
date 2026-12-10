@@ -39,3 +39,14 @@ Current: githost proposal/web-review/1@bb67fa7 (Needs you waitingOn + ui-shots b
 - 2026-12-10, later: quick gate green on 703b813 + mine: -r test (gateway 41/41, web 0 fail), test:web, test:api, battery 45/45 with large steps skipped. Lead's push hold (until plat-accounts increment 2) stopped my auto-pushing gate before it pushed, so it isn't on main. My clone's target is now a symlink to $TMPDIR/cargo-target, with /target in .git/info/exclude. The shoot clone is deleted (1.3 GB).
 
 Current: githost proposal/web-review/1@bb67fa7 (Needs you waitingOn + ui-shots banner/search, on 703b813); gate: quick gate green on 703b813; next: when the hold lifts, rebase onto plat-accounts' increment 2, run the quick or full gate by the rule, push to main, then shoot and critique (search, merge banner, StateLabel matrix) and refresh the README screenshots.
+
+## 2026-12-10, ~09:00: set 73898a9ac1cb (Actions, search, banner, StateLabel), landing after the 45eccef hold
+
+- Gates on cf1ff29 + mine: quick gate + cargo green (battery 45/45, skip-large). The full gate on ff07b23 earlier was 55/55 with no exception used, so per web-lead the quick gate stands after a rebase. Rebased onto 45eccef as 0475c48; quick gate running (gate13).
+- Shot cf1ff29 + mine: program ui-review/73898a9ac1cb (999b503, 232 PNGs), critique e027f66. Only repos (531) and ui (474) overflow at 390, both still with web-shell.
+- The job log has no ANSI handling (lib/joblog.ts). The seed has no escapes, so the shots look clean, but real logs won't. Without JS, a live job's bar says "Live" over the noscript "Reload". The tail doesn't follow inside the 70vh scroller. All sent to ci-gateway cc ci-lead.
+- The search shots caught an empty index (every query "No results"). Mine to fix: ui-shots must wait for an indexed hit before shooting search. The shoot also rewrites githost README.md + docs/screenshots ("README images and captions refreshed"): I discarded those to land, and will redo them from main after landing.
+- StateLabel matrix fine in both themes: white on dark fills 4.6:1 (AA, no margin).
+- My follow-ups: an empty "Awaiting a verdict 0" group shouldn't sit above the groups with rows; ui-shots waits for the index; README refresh.
+
+Current: githost proposal/web-review/1@73898a9 (local main 0475c48 = same 3 commits rebased on 45eccef); gate: quick gate + cargo running on 0475c48; next: check refs/locks/landing and push 0475c48 to main when green, then ui-shots index wait + README screenshot refresh via the gate, then reshoot search.
