@@ -289,3 +289,14 @@ Current (hold): #20 is 97650ce on 76fee78. test:api and test:web are green there
   Lead's rule: may-push.sh before every push to main.
 
 Current: githost main@0136020 (all my work landed); gate: green; next: the title-with-number class (web-shell #4 is in), the `hl` tokens in thread hunks once code-browse ships them, reshoot the collab pages at /acceptance/atlas.
+
+## 2026-12-10, collab-web: reshoot at 0136020, #30 extended
+
+- Shots of every collab page (9 pages × light/dark × 390/1440), all looked at, in shots/0136020 with index.md. Findings and dispositions are listed there.
+- #30 is now proposal/collab-web/titles@166867f (2 commits on 0136020):
+  - title-with-number on the issue and PR h1s;
+  - the merge box no longer repeats the first blocker as its reason line (viewer.can_merge's reason has been the first blocker's hint since aae6ce1), with a test:web check that the hint appears once;
+  - the pulls intro names the v3 endpoint.
+  test:web green on 0136020. It waits for the exclusive line.
+
+Current: githost main@0136020; #30 at 166867f waiting for the exclusive line (9c, 20, 13, 24, 10); gate: test:web green on 0136020; next: land #30 via collab-web-land.sh (api, web) when may-push allows it, hl in thread hunks after code-browse, and the list's "why" once the v3 list carries checks.
