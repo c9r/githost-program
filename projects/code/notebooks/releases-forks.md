@@ -145,3 +145,36 @@ repo deletion (platform) must call for forks.
   `authorize()`+`can()` land. After that: rebase on platform's SHA, full gate (adopt is engine
   code), push, then move releases/forks routes onto platform's router and `can()` actions
   (v3mount.ts goes; code-browse merges TABLES after us).
+
+## 2026-12-10 code-releases: on authorize()/can() (githost `code/releases` e7658ce, on main 09df104)
+
+- Hold lifted. Rebased on platform's 09df104 (one conflict: index.ts imports, kept both).
+- `v3mount.ts` now calls `authorize(env, req, "acceptance", repo)` once per request and checks the
+  route's action with `can()` before the handler; ctx carries `auth` (and `principal` derived from
+  `auth.actor`). Releases creating a tag and merge-upstream ask `can("contents:write", ref)`, which
+  covers ref scope and protection, and return its reason and hint. Browser downloads and
+  merge-upstream's parent check use `authorize()` too. No new actions needed: forks use
+  `contents:read` (POST) and `metadata:read` (list); the admin network view checks `siteAdmin`.
+- test:api green on e7658ce (45 PASS incl. releases, forks, forks-gc); full gate running.
+
+- 2026-12-10: rebased on main b15cba6 (runner/serve; no conflicts) → 922b311. Previous battery run on e7658ce failed only at "acceptance:serve prints ready" (serve log lost with the run dir); test:web and cargo test green there. Full gate rerunning on 922b311 (test:api first). Agreed with code-browse: whoever lands second keeps their v3mount.ts, adds the other's tables and a `principal` in ctx.
+
+Current: code/releases@922b311 (tags, releases+assets, forks+ledger+adopt+merge-upstream, on authorize()/can()), pushed copy on origin is older (f42b8cb); gate: running on 922b311; next: green → push fast-forward to main, tell code-lead and collab-lead the SHA.
+
+- 2026-12-10: gate on 922b311: test:api, test:web, cargo green; battery 52/55, all three failures in the import step: `complete` got no response within 300 s (UND_ERR_HEADERS_TIMEOUT; 45 s on main per plat-accounts) with load average ~100 on the machine. I did not touch imports. Rebased on 7e4e0c0 (web only) → abaaba3; full gate rerunning (battery first).
+
+Current: code/releases@abaaba3 (tags, releases+assets, forks+ledger+adopt+merge-upstream, on authorize()/can()), origin copy older (f42b8cb); gate: running on abaaba3; next: green → push fast-forward to main, SHA to code-lead and collab-lead; if the import times out again under load, ask code-lead whether a rerun or a load-quiet slot.
+
+## 2026-12-10 06:32 UTC code-releases
+
+The 06:06 restart killed the gate on abaaba3. In the rerun on abaaba3 (main 7e4e0c0), test:api, test:web and cargo passed. The battery went 52/55: all three failures were the 283 MB import dying on disk ("fatal: sha1 file '<stdout>' write error. Out of diskspace error: pack-objects died"), plus that step's log and clone checks. Not landable: engine work needs a fully green battery. I deleted my own finished temp dirs (about 2.5 GB, exact names under my private TMPDIR).
+
+Main then moved to 3df5655 (engine code search), which touches engine main.rs. Rebased; the only conflict was the `mod` lines (keep both). Engine builds and gateway tsc is clean. Running the full gate on the new tip.
+
+Current: code/releases@b74e280 (tags+releases+forks+adopt on main 3df5655); gate: full gate running; next: if green and main unmoved, push fast-forward to main and tell code-lead and collab-lead.
+
+## 2026-12-10 07:05 UTC code-releases
+
+The full gate on b74e280 (main 3df5655) was fully green: battery 55/55, test:api, test:web and cargo. Before I could push, main moved to 006a7ba (collab's issues and pulls API), which touches repo.ts, api.ts, run.mjs and docs. Rebased with keep-both resolutions. One trap: git's auto-merge put my releases and forks methods after collab's new free function `collabOp`, at the file's end, because the class's closing `}` matched the function's. tsc caught it. Fix commit 92202dd moves them back inside `Repo`. My diff against main now removes only the `Reason` line and the `deletePacks` call. Collab mounts under `/api/repos/...`, my v3 routes under `/api/v3`, so the routing doesn't collide.
+
+Current: code/releases@92202dd (tags+releases+forks+adopt on main 006a7ba); gate: full gate running; next: if green and main unmoved, push fast-forward to main and tell code-lead and collab-lead.
