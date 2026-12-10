@@ -223,3 +223,34 @@ whoever lands first, the other rebases and drops the duplicate.
 Current: githost proposal/collab-engine/2@980c2f6 (engine routing 3 commits on main cf1ff29); gate: quick
 gate green on 980c2f6 (full gate green earlier on fa2cf45); next: after 45eccef lands and the lock is
 free, rebase, quick gate, check the lock, push ff, tell collab-lead + collab-web + plat-accounts.
+
+## 2026-12-10 09:00 UTC, collab-engine
+
+Rebased onto 45eccef (push-perf) as f929678; no conflicts. Quick gate is running: cargo 32/32,
+pnpm -r test (gateway 42/42), test:api, test:web all green; battery (skip large) still running. **The
+api/web results are void**: I edited apps/gateway/src/{api,repo}.ts in the same checkout while
+they ran, and wrangler dev reloads on file changes. I set the edits aside (a patch in $TMPDIR) and
+will rerun the quick gate before pushing. Lesson: don't edit the gated checkout during a gate. Write
+only to unwatched paths (tests/, the program repo), or use a second clone. The landing lock is held
+(beb5eb6), so the gate wouldn't push anyway.
+
+New goal (collab-lead): land engine/2, then branch protection increments 1–3, as in
+branch-protection.md. Lead's answers: collab owns the rules table and evaluator in the Repo DO; the
+push side goes through one hook that platform reviews (can() denies `protected`, then git.ts calls
+our hook); keep `require_merger_approval` (on for migrated patterns). Increment 1 is drafted
+(not committed):
+- `apps/gateway/src/pulls/protection.ts`: `protection(pattern, rule, updated_by, updated_at)` in the
+  Repo DO. `access_meta.protected` stays the list of protected patterns, so can() is unchanged and
+  existing repos need no migration: a protected pattern with no row has the migrated rule (1
+  approval, dismiss stale, merger approval, enforce admins). `PUT /protected` prunes the rows of
+  patterns it drops. `PUT|GET|DELETE /branches/{b}/protection` (b may be a pattern; slashes
+  allowed) writes a row and the protected list in one transaction, with a
+  `branch_protection_rule.created|edited|deleted` event. `GET /rules/branches/{b}` (contents:read)
+  returns GitHub rule objects for the most specific matching pattern. These are mounted under both
+  /api/repos/:repo and /api/v3.
+- tests/api/protection.mjs: migrated rule, 403s, a pattern rule with slashes, effective rule at
+  /api/v3, push refused, 422s, `/protected` pruning, delete.
+
+Current: githost proposal/collab-engine/2@f929678 (on main 45eccef); gate: quick gate on f929678
+running (api/web void, rerun needed); next: rerun the quick gate when the lock is free, push ff,
+tell collab-lead/collab-web/plat-accounts; then increment 1 on proposal/collab-engine/3.
