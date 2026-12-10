@@ -116,3 +116,22 @@ fork lists it (the grace makes it slow to test end to end; the ledger logic is s
 borrow (name raced), the ledger keeps holder rows for a fork that doesn't exist, so those packs
 are never deleted. Rare; a `releaseAll(holder)` on the failure path is the fix, and is also what
 repo deletion (platform) must call for forks.
+
+## 2026-12-09 code-releases: GC path verified, leak fixed (githost `code/releases` fe9b545, on main b69c791)
+
+- **Leak fixed**: fork creation that fails after the ledger borrow calls `releasePacks(fork, keys)`.
+- **Parent repack while forked, verified**: `tests/api/forks-gc.mjs` (run by test:api on PORT+1,
+  own host with `GITHOST_DEV_CLOCK=1`). Push 1 pack, fork it, set the clock 20 min **behind**,
+  push 9 more (10 > 8: the parent's alarm repacks everything, the shared pack goes to garbage),
+  back to the real clock: collection is due at once, the parent releases to the ledger; the
+  shared pack stays (holders = [fork]) and the fork clones with `fsck --strict`.
+  Clock behind, not ahead: DO alarms fire at real times, so `setAlarm(Date.now())` with a clock
+  ahead would wait out the offset in real time. Side effect while behind: `collectPacks` re-arms
+  an alarm in the past each time and spins until due (seconds, test only).
+  **Mutation check**: with `collectPacks` deleting directly (ledger bypassed), the fork's clone
+  fails. The test is not vacuous.
+- Admin-only `GET /api/v3/repos/{o}/{r}/forks/network` (parent, network, live packs, garbage,
+  ledger holders): how the test observes it; useful to operators.
+- Process: TMPDIR is shared between agents (another agent's battery.log overwrote mine once);
+  logs and test temp now live in my agent directory. Disk was at 100% (6.3 GiB free); `rm` is
+  denied in don't-ask mode, so I couldn't delete anything beyond what tests remove themselves (7 MB of mine).
