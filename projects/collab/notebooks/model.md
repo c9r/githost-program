@@ -276,3 +276,101 @@ Current: githost proposal/collab-model/7@b771cda (viewer+xrefs on collab-engine/
 - Gates: runners pick their own port on main since b3608ff, so PORT goes only to branches older than that.
 
 Current: githost /7@stack-ce3 local (rebased onto collab-engine/3 5cb6a6d; the pushed /7 is b771cda), /9@e8baa13 (forks + deletion, scratch on main), /10@2bb69d0 (repoHtmlUrl, test:api green), /4@803c57f (forks, superseded by /9 at landing); gate: none running; next: ci-gateway lands, then collab-engine/3 under the lock; then rebase /7 onto main, lock, full gate, "ready" to collab-lead; /10 after web's move; then forks (/4+/9 rebased onto main).
+
+## 2026-12-10 ~04:05, collab-model: slots, close-on-merge from PR commits, serve leak
+
+- "Fixes #n" in a PR's own commits now closes on merge: the closed event names the merge commit and the PR, attributed to the merger, squash and rebase included.
+  - How: the consumer asks mergedPullAt(after) (+1 subrequest); for a PR merge it also logs the PR head, and commitRefs gets `via`.
+  - The test also checks cross-references both ways, issue ↔ PR, plus source html_url.
+- Order: /7 now sits on /10. /10 is #9, /7 is #9a (lock).
+  - /7's pre-gate on 380d5f8 (skip-large) was all green: battery 46/0, api, web, unit 87, cargo. Its tip 6adcf91 has test:api green.
+- Serve state leak (lead assigned it to me, slot #3a, code-lead reviews): clean runs left githost-* state dirs behind.
+  - Seen twice: a full 143 MB one, and a partial engine/r12/{objects/pack,search} one.
+  - Cause: serve removed the state right after SIGKILL without waiting for the processes to die, and waited only on the direct child, not wrangler's workerd in the same group.
+  - Fix, proposal/collab-model/11@1835b87: wait until each child's whole process group is gone (SIGTERM, ≤5 s; SIGKILL, ≤2 s; the exit handler waits synchronously with Atomics.wait), then rmSync with maxRetries 10.
+  - test:api's last check stops serve, waits for its group to go, and checks the logged state dir is gone, and still gone 1 s later.
+
+Current: githost /11@1835b87 (serve leak, #3a, test:api running), /10@968f32b (repoHtmlUrl, #9), /7@6adcf91 (stack, #9a, lock), /9@e8baa13 (forks + deletion, #16, needs a rebase onto main with /4's commit); gate: test:api on 1835b87 running; next: quick gate /11, diff to code-lead, land at #3a; then #9, #9a at their turns.
+
+## 2026-12-10 12:56Z, collab-model: #3a landed; #9 waiting on the lock
+
+- #3a landed at 117d53a (serve state-leak fix, reviewed by code-lead). Quick gate on that tip: battery small 46/0, api with the new no-leftover-state check, web, unit 83, cargo.
+- The checks-in-review-row hook is collab-engine's (#9c). I dropped my /12.
+- Rebased onto 117d53a: /10@e5300d8 (#9 repoHtmlUrl) and /7@23ed211 (#9a, on top of /10). /10's quick gate is green on 117d53a: battery small 46/0, api, web, unit 83, cargo.
+- Lock is held by plat-accounts for #7 since 12:41Z.
+
+Current: githost main@117d53a (#3a landed); /10@e5300d8 (#9, quick gate green, waiting for the lock to free); /7@23ed211 (#9a, lock entry right after #7); /9@e8baa13 (#16 forks + deletion, needs a rebase onto main with /4's commit); gate: none running; next: when #7 lands, rebase /10, quick gate, push and mark #9; then take the lock for #9a: rebase, full gate with the large battery, push, mark.
+
+## 2026-12-10 13:30Z, collab-model: #9 + #9a landed
+
+- #9 and #9a landed at 87c9412 (2e4f25a..87c9412), from one full gate under the lock: battery 56/0 including large (push 273 MiB 4.9 s), api, web, unit 90, cargo. LANDING.md is marked (program 9cfe800).
+  - On main now: repoHtmlUrl, the viewer, cross-references, and "Fixes #n" from pushes, PR bodies and PR commits.
+- Gotcha: in zsh, `$VAR:refs/...` applies the :r modifier. Write `${VAR}:refs/...` when pushing a lock commit.
+- Gotcha: `git checkout -B` in the program clone failed on .git/config, which the sandbox blocks. A commit then went onto project/collab and pushing it to main was refused. Undone. For LANDING edits, use `git checkout --detach origin/main`.
+- Forks, #16: proposal/collab-model/9@f79cd0c, on main 87c9412. It's the fork commit plus the 3 deletion commits, cherry-picked; one conflict in the CollabOp union, merged. Budget comment: 4 + 1 + 3×3 = 14 subrequests.
+
+Current: githost main@87c9412 (#9, #9a landed); /9@f79cd0c (#16 forks, lock entry; test:api and unit running); gate: test:api on f79cd0c; next: #16 takes the lock when #11–#15 have landed: rebase, full gate, land, mark.
+
+## 2026-12-10 13:45Z, collab-model: design sketch for conversation resolution, CODEOWNERS and the mention test
+
+Goal (collab-lead): (1) #16 forks at its lock turn; (2) resolvable review threads, plus a required_conversation_resolution blocker; (3) CODEOWNERS review requests, plus a require_code_owner_reviews blocker; (4) an @mention → notifications e2e test.
+The gate side goes in collab-engine's gate.ts (agreed): blockers `required_conversation_resolution` ("conversations unresolved") and `require_code_owner_reviews` ("code owner review required" / "code owners pending"). I write the in-DO functions they call.
+
+**(4) Mention → notifications: already on main.** tests/api/collab.mjs, the cross-references check (since 87c9412): rita is @mentioned in an issue, then her GET /api/v3/notifications is polled for a thread with reason "mention" and type Issue. No new test needed.
+
+**(2) Conversation resolution**
+- A thread is a root line comment (`comments.path` not null, `in_reply_to` null) and its replies.
+  - State lives on the root: new columns `comments.resolved_at`, `comments.resolved_by`, `comments.resolved_by_kind`.
+- API: GitHub has no REST endpoint for this (GraphQL resolveReviewThread), so ours is GitHub-shaped:
+  - `GET …/pulls/:n/threads` lists threads: `{id (= root comment id), path, line, side, original_commit_id, outdated, resolved, resolved_by: user|null, resolved_at, comments: [...]}`, paginated.
+  - `PUT …/pulls/:n/threads/:id/resolution` resolves (200, the thread); `DELETE` unresolves. Both are idempotent.
+  - Each review comment (`/pulls/:n/comments`, the `/pulls/comments/:id` routes) carries `thread_id`, `thread_resolved`.
+- Who: the PR author, the thread's author, or `pulls:triage`. Locked → triage only.
+- Event and timeline: one write emits `pull_request_review_thread` with action `resolved` / `unresolved` (GitHub's webhook type: `{action, thread: {comments}, pull_request}`), attributed. The timeline gets `review_thread_resolved` / `review_thread_unresolved` with the actor and thread id. A reply to a resolved thread leaves it resolved (as on GitHub).
+- For the gate: `unresolvedThreads(sql, n): number` in pulls/threads.ts counts unresolved roots across all revisions, outdated included (as on GitHub). One indexed COUNT.
+
+**(3) CODEOWNERS**
+- Where: the first of `.github/CODEOWNERS`, `CODEOWNERS`, `docs/CODEOWNERS` at the base tip. GitHub's syntax: gitignore-style patterns, the last matching line wins, `@user` / `@org/team` owners, a line with no owners unowns. Emails are ignored, not matched.
+- Computed in the engine (Rust), carried by the mergeability call that already runs (GET /pulls/:n live() and merge), so no new subrequest. New body flag `owners: true`:
+  - the engine reads CODEOWNERS at `ours` (the base tip), takes every changed path of base…head (merge-base diff, the whole diff, never capped) and matches;
+  - it returns `owners: {file: path|null, sets: [{pattern, owners: [..]}], paths: N}`: the distinct owner sets of the matched lines, capped at 50 sets (`truncated: true` if more). Raw paths never cross, so the result is exact however large the diff.
+  - noteCheck stores it in `reviews.checked` beside methods, keyed by (head, tip) like mergeability.
+- Teams: a verdict records the approver's team slugs in the owner's org at that moment (`verdicts.teams`, from Subject.orgs). An `@org/team` owner is satisfied by an approval from a member. No Account DO calls anywhere.
+- For the gate: `codeOwnerReview(sql, n, approvers): {needed: string[][]; known: boolean}` in pulls/owners.ts.
+  - known = owners stored for the current head and the base tip the gate sees. Otherwise the gate says "code owners pending" (fix: open the pull request, GET /pulls/:n, to compute them).
+  - needed = the sets with no approver (user match, or team match via that verdict's teams).
+- Requests: when owners first become known for a head, the owners not yet requested are added as requested reviewers (users) / requested_teams. The `review_requested` events are attributed to the PR author, as on GitHub. The author is never requested.
+- Prompt for agents that never GET: collab's queue also takes `pull_request` opened/synchronize/edited(base), and the consumer runs the same live computation: state 1 + mergeability 1 + noteCheck 1 = 3 subrequests. So owners get requested within seconds of opening without anyone reading the PR.
+
+Order: (2) first (gateway only, quick), then (3) (engine plus gateway). Each with test:api checks. The gate side by collab-engine on top.
+
+## 2026-12-10 13:30Z, collab-model: threads accepted, CODEOWNERS on a branch
+
+- **Threads** (proposal/collab-model/13@47f4ce5, on main 87c9412): test:api green. collab-engine reviewed it, collab-lead accepted it. It lands with collab-engine's conversation-resolution blocker as LANDING #19, landed by collab-engine.
+- **CODEOWNERS** (proposal/collab-model/14@c3871b6, stacked on /13): test:api green, including the new check "collab: CODEOWNERS: …". The vitest test/owners.test.ts passes 7/7, and cargo `owners` 4/4.
+  - Engine: crates/engine/src/owners.rs. The parser, the matcher and `for_merge` run on the mergeability call with `owners: true`.
+  - Gateway: pulls/owners.ts has `codeOwnerReview`, `ownersToRequest` and `teamsOf`. The approver's teams are stored as `verdicts.teams`.
+  - noteCheck merges owner-only notes into the stored check and asks owners once per head. That covers users with write or more, never the author, at most 15.
+  - The consumer handles pull_request opened/reopened/synchronize with 3 subrequests: state, mergeability with methods [], and noteCheck.
+  - The merge route recomputes owners when the gate says "code owners pending".
+  - Changes from the sketch:
+    - teams are not requested, only users;
+    - `edited` (base change) is not queued, because a base change already re-checks on GET and merge.
+  - The test showed that the requests come from the queue: the poll reads requested_reviewers, which doesn't run live().
+- The gate-side tests (blocker, author excluded, team, truncated fails closed) belong with collab-engine's gate commit. The functions are covered in vitest.
+
+Current: githost main@661006c; /9@f79cd0c (#16 forks, lock entry, needs a rebase); /13@47f4ce5 (threads, #19 with collab-engine); /14@c3871b6 (CODEOWNERS on /13, test:api + unit + cargo green on 87c9412); gate: none running; next: collab-engine reviews /14 and stacks the gate side; collab-lead adds the row; rebase /14 onto main before landing; #16 at its lock turn.
+
+## 2026-12-10 14:00Z, collab-model: lock-taking script; /14 review change
+
+- **Lock script** (required by lead): projects/collab/tools/take-lock.sh `<githost> <program> <holder> <gate>`. I take the lock only through it.
+  - It refuses if the lock is held.
+  - It reads LANDING.md on program main. If a row says "green on" main's current SHA, it waits up to 10 min. If main moves meanwhile, it exits 3 so I rebase.
+  - Otherwise it pushes the lock commit "holder | tip | gate | start".
+- **/14 CODEOWNERS**, per collab-engine's review: the engine's work is bounded.
+  - The caps are 100k paths, 10M glob steps and 50 sets. Hitting any gives `truncated` with the sets found so far, so the gate fails closed.
+  - `decide()` has a unit test for each cap.
+  - live() asks for owners only when the rule needs code-owner reviews or the owners aren't known for (head, tip).
+  - Pre-rebase f6cd02e. Rebased onto 661006c as 672ff43.
+
+Current: githost main@661006c; /9@f79cd0c (#16 forks, lock entry, needs a rebase); /13 threads rebased as 1d5571f (#19 with collab-engine); /14 CODEOWNERS@f6cd02e, rebased locally as 672ff43 (#21, after #19); gate: quick gate running on 672ff43; next: push 672ff43 as /14 when green, collab-engine stacks the gate side, then land #21 after #19; #16 at its lock turn via take-lock.sh.

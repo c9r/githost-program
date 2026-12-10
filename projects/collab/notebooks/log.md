@@ -83,3 +83,30 @@ Current: githost main@a47900d; lock plat-api since 10:42Z; queue per STATUS.md. 
 
 ## collab-lead check 11:25Z
 Current: githost main@b1a1905; collab landings since last: b3608ff (port fix). Queue per STATUS.md. Budget: me \$24 spent, \$225 delegated, \$76 headroom.
+
+## collab-lead: landing slots (LANDING.md f16c554 on program main)
+#1 collab-engine/3 (lock, gating), #9 collab-model repoHtmlUrl, #9a collab-model/7 viewer+xrefs+close-on-merge (lock), #15 collab-engine/4 push-side protection (lock), #16 fork PRs (lock), #17 collab-web fixes (quick). Lead open asks: issue↔PR cross-refs + close on merge (top), agent-only pill on comment headers, no duplicated facts at 390.
+
+## collab-lead check 11:55Z
+Landed since last: 380d5f8 (branch protection, #1), 8c2c22f (ci protection e2e, #2), eea9e00 (page follow-ups). Ours queued: #3a serve leak fix (collab-model), #9 repoHtmlUrl, #9a stack, #15 push-side protection, #16 forks, #17 web fixes.
+Current: githost main@8c2c22f; next: #3 highlighting then our #3a.
+
+## collab-lead check 12:25Z
+Main unmoved (8c2c22f); #3 highlighting not yet landed. All workers current: #3a 1835b87 code-lead OK; #9b c065335 accepted (shots checked, #17 folded in); #9c 0b69da3 accepted (ci ok'd store lines; web-review #9d stacked). /4 now ec78e95 for #15.
+Current: githost main@8c2c22f; next: go for #3a once #3 lands.
+
+## 12:50Z
+#3 landed 5aaf976; our #3a serve leak fix landed 117d53a (quick gate green, no state dir left).
+Current: githost main@117d53a; next: #4–#8 other streams, then #9, #9a, #9b, #9c.
+
+## collab-lead check 12:55Z
+New landing rules: quick entries land any order when green + lock free. #9, #9b (after-9a dropped), #9c go; #9c green at 028fbe6 waiting on lock (plat-accounts #7 since 12:41Z). Chased all three for stale Current lines.
+Current: githost main@117d53a; next: #9/#9b/#9c land after #7 releases; #9a, #15, #16 at their lock turns.
+
+## 13:xxZ landings
+2e4f25a #9b Merge box blockers (+#17) - walk defect fixed, told lead. 87c9412 #9+#9a (repoHtmlUrl, viewer, cross-refs, Fixes #n close on merge), full gate 56/0 - told lead. collab-web assigned timeline rendering of cross-ref/closed-by.
+Current: githost main@87c9412; next: #9c land, collab-web timeline events, #15/#16 at lock turns.
+
+## collab-lead check 13:25Z
+#11 code-browse landed (661006c), lock free; #9c and #20 told to land. Added LANDING #20 (program main 36ee748). #19 threads accepted (47f4ce5, collab-engine reviewed), blocker stacking. CODEOWNERS design approved (truncated fails closed, author approval excluded). Chased collab-model Current line.
+Current: githost main@661006c; next: #9c, #20, #19 quick landings; CODEOWNERS row when ready.

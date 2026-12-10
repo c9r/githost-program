@@ -405,3 +405,45 @@ quick gate, "ready", push on the go, tell collab-lead + collab-model + ci-gatewa
 Gate scripts: zsh's nomatch on `"$RUN"-*.log` in the EXIT trap aborts the rm. Use `(N)` or list the files explicitly.
 
 Current: proposal/collab-engine/3@e1c82b6 (on 48b2590; /4@a6c20bc still on the old /3); gate: quick green on 3328e2e, full gate pending; next: on collab-web's SHA, take the lock, rebase, full gate with the large battery, push, release, send the SHA to collab-lead, collab-model and ci-gateway.
+
+## 2026-12-10 11:50Z, collab-engine
+
+**/3 landed: githost main = 380d5f8** (increments 1–2: protection rules + v3 endpoints, one evaluator for merge and GET pull). Rebased over 48b2590 (v3.ts import conflict), b3608ff (tests/api/run.mjs import conflict) and a45e6e2 (repo.ts import conflict); every resolution kept both imports. The final rebase onto eea9e00 was clean. Full gate under the lock (4e9da0f, 11:3xZ), PORT unset: tsc, cargo 32/32, unit, api, web, battery 56/0 including large (push 5.8 s, 46.9 MiB/s). Lock released. SHA sent to lead, collab-lead, collab-model, ci-gateway and code-lead.
+/4 (increment 3, push side) rebased onto 380d5f8 → 4e57dd9, clean, tsc clean. LANDING.md slot #15 (lock). Hazard: my local `main` was stale and a rebase `--onto main` produced bogus conflicts. Always rebase onto `origin/main`.
+
+Current: proposal/collab-engine/4@4e57dd9 (on 380d5f8); gate: quick gate check running; next: when #15 is first unlanded in LANDING.md, take the lock, rebase, full gate with the large battery, push, release, announce to lead and collab-lead.
+
+## 2026-12-10 12:25Z, collab-engine
+
+**Checks in the review index (#9c)**, from lead's walk ui-review/walk-8c2c22f/01: Needs you offered Approve on a PR whose required check failed. Branch proposal/collab-engine/5@8fd8914 on main 8c2c22f, independent of /4.
+- `pulls/checks.ts` `headChecks(sql, head, target)` → `{state, failing: [{name, required, url}]} | null`. It reads CI's tables inside the Repo DO through `requiredChecksState` over required ∪ reported contexts (≤50) and costs no subrequests.
+- `reviews.checks` column, stored with `waiting_on` by `refreshOne` (refreshWaiting and the hook). `waitingOn` = author while a required check fails, so v3 waiting_on and the index row agree.
+- Hook `headChecksChanged(sql, sha)` (pulls/store.ts) is called by ci/store.ts in the same transaction: top of `settle()` (every job change), createStatus, createCheck, updateCheck. It covers ≤20 open pulls per sha (new `reviews_head` index) and bumps dirty only when checks or waitingOn changed, so job step updates don't churn the index. No event, no updated_at.
+- A protection rule change dirties all open pulls (required contexts may change); rule changes are rare and the outbox drains the backlog in pages.
+- url: status target_url; check run page as an origin-relative path (`/<full>/actions/runs/R/job/J`, `/<full>/runs/id`).
+- e2e in tests/api/protection.mjs (statuses path); `until` added to run.mjs's `t`. The workflow-job path is covered by the settle hook, but nothing asserts it in the index yet.
+- Ownership agreed: collab-model dropped its version (0aff630 deleted), and ci-lead/ci-gateway agreed I own the CI-side calls; ci-gateway reviews them. web-review stacks #9d (proposal/web-review/4) on it.
+
+Current: proposal/collab-engine/5@8fd8914 (#9c, quick); /4@4e57dd9 (#15, lock); gate: quick gate on 8fd8914 running (test:api already green alone); next: "ready" to collab-lead, land at #9c on go; /4 at #15.
+
+## 2026-12-10 12:15Z, collab-engine
+
+#9c: the hook never throws (each pull's refresh in its own try, logged), per ci-lead/ci-gateway, who ok'd it → proposal/collab-engine/5@0b69da3. Quick gate green (12:06–12:11Z): tsc, cargo 32/32, unit, api, web, battery skip-large 46/0. "ready 0b69da3" sent, and collab-lead accepted it. web-review's #9d is stacked on it. Check-run urls resolve only after #8 (the URL move).
+/4 rebased onto main 8c2c22f, clean, tsc clean → proposal/collab-engine/4@ec78e95.
+
+Current: /5@0b69da3 (#9c, quick, ready); /4@ec78e95 (#15, lock); gate: /5 quick green, /4 quick green on 4e57dd9 (not on ec78e95); next: on go for #9c, rebase and quick gate if the new commits overlap, then push; keep /4 rebased over the queue.
+
+## 2026-12-10 12:56Z, collab-engine
+
+Landing rules changed (LANDING.md 12:35): quick entries land whenever green on current main with the lock free. #9c rebased onto 117d53a cleanly → proposal/collab-engine/5@028fbe6. Quick gate green 12:42–12:52Z: tsc, cargo 36/36, unit, api, web, battery skip-large 46/0. The lock is held by plat-accounts (#7, since 12:41Z); a watcher reports when it frees.
+
+Current: /5@028fbe6 (#9c, quick, green on 117d53a, waiting on the lock); /4@ec78e95 (#15, lock, on 8c2c22f); gate: /5 green; next: when the lock frees, push /5 if main is unmoved (else rebase, re-gate if it overlaps), mark LANDING.md, message lead, collab-lead and web-review; keep /4 rebased.
+
+## 2026-12-10 13:20Z, collab-engine
+
+#9c rebased onto 87c9412 (#7, #9b, #9, #9a landed) → proposal/collab-engine/5@f462189. Rerun per the lead's rule: tsc, unit, api, web, battery skip-large, all green 13:05–13:11Z. LANDING.md marked "green on 87c9412" (program main ba244e5). code-browse took the lock at 13:05Z (#11, about 45 min); a watcher reports the release.
+/4 (#15) rebased onto 87c9412, clean → 78168c0. Quick gate running so its lock turn needs only the full gate.
+Agreed with collab-model and collab-lead: conversation resolution and CODEOWNERS blockers go in gate.ts (mine). collab-model writes `unresolvedThreads(sql, n)` (all revisions) and `codeOwnerReview(sql, n, approvers) → {needed, known, truncated}` plus the Rust in api.rs (I review). truncated → block ("too many code-owner sets"), the author's approval never counts, team slugs captured at approval time (documented staleness).
+Sandbox note: `git checkout -B` in the program clone fails on the read-only .git/config and leaves the index at the target. Use `git checkout --detach origin/main` for LANDING.md edits.
+
+Current: /5@f462189 (#9c, green on 87c9412, waiting on code-browse's lock); /4@78168c0 (#15, quick gate running); gate: as above; next: push /5 when the lock frees (rerun if main moved); review collab-model's threads branch; then the gate side of threads/CODEOWNERS.

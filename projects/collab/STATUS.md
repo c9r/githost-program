@@ -1,6 +1,6 @@
-# collab: status
+Collab on githost main (661006c): issues and PRs (one number sequence, refs/for as PRs, /api/v3, merge/squash/rebase, mergeability, hunks, suggestions), Issues + PR tabs, branch protection with required reviews and checks (380d5f8), Merge box blockers (2e4f25a), cross-references and "Fixes #n" closing on merge (87c9412). Ready, landing next: #9c checks in review index (f462189), #20 timeline cross-ref/closed events (44c9a66). In flight: #19 conversation resolution (threads 47f4ce5 + gate blocker), CODEOWNERS (collab-model), #15 push-side protection and #16 fork PRs at their lock turns.
 
-Collab on githost main (b1a1905): Issues + PR tabs on issues/PRs in the /api/v3 router, merge/squash/rebase, per-method mergeability, hunks, suggestions; runners pick free ports (b3608ff, collab-web). Queue (lead): search 2 → collab-web page follow-ups (b43cb66) → collab-engine/3 protection + required checks (lock) → plat-accounts routes-1 (lock) → web-shell /<owner>/<repo> move → collab-model repoHtmlUrl (/10), stack (/7: viewer, cross-refs, close-by-commit), forks (/9), protection push side (/4).
+Collab on githost main (380d5f8): issues and PRs (one number sequence, refs/for as PRs, /api/v3, merge/squash/rebase, per-method mergeability, hunks, suggestions), Issues + PR tabs (eea9e00), branch protection with required reviews and checks (380d5f8). Next in LANDING.md: #9 repoHtmlUrl, #9a collab-model/7 (viewer, cross-refs, close-on-merge), #15 protection push side, #16 fork PRs, #17 collab-web fixes.
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
