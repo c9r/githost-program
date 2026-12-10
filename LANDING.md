@@ -32,7 +32,7 @@ exclusive: 18
 | 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | landed 0b0f971 |
 | 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | landed 0b325dc |
 | 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick | landed a4b971c (exclusive hold; tsc, unit, api, web, battery on 1a85844) |
-| 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | |
+| 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | green on 562534b (d1b7303: api, web, battery skip-large via gate.mjs) |
 | 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | landed 0d88903 |
 | 11 | code-browse | lock | landed 9d29d76 |
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | landed 6e766ac |
