@@ -245,3 +245,18 @@ Handover: wait for search #10, then rebase html_url and run api + web, push unde
 - **Case:** every login the BOT_USER join compares is stored lowercased: `accounts.login` (`lc(a.login)`), `accounts.bot_owner` (`lc(a.owner)`), and `repos.owner` (`OWNER_OF`/`ownerOf`). `rankSql`/`scope` get `lc` = `name.toLowerCase()`. The test now uses Bot "Uma-Bot" owned by "UMA", with the User created as "Uma" and queried as "Uma". f2cd594, unit 99/99.
 - **Backfill gap:** nothing backfills `bot_owner`. `githost.state` messages carry repository state, not accounts, and the Index has no rebuild from the Account DOs. A Bot created before this lands gets no Bot-owner reach in lists or notifications until its account emits again. Today that is only the acceptance agents (org-owned, so no reach either way); user-owned Bots arrive with plat-accounts' POST /api/v3/user/agents, after this. If we ever need it, an Account DO "re-announce" (`account` `edited` carrying owner) would backfill it, and the upsert already keeps bot_owner via COALESCE.
 - LANDING row #28 is added (quick, after #27).
+
+## plat-events2, 2026-12-10 (night): plan, re-keying the Index DO by repository id (after #27 and #28)
+
+Groundwork for repository rename, from plat-api's design note (api.md, "Design note: repository rename", 3956165). Lead approved it. It gets a quick row, and I ask platform-lead before adding it.
+
+- **Columns:** a `rid INTEGER` column (ALTER-guarded) on repos, access, feed, review_index and team_grants, with indexes `(rid)` / `(rid, seq)` where reads go by repository. Every write fills it from `ev.repo.id` (RepoEvent) or `m.repo.id` (StateMessage; RepoRef has the id). `repos` gets a unique index on rid where not null.
+- **Reads:** keep every public method's signature (handles in, handles out). Each read resolves handle → rid once (`SELECT rid FROM repos WHERE repo = ?`) and filters `COALESCE(rid = ?, repo = ?)`-style until the backfill is done. After that, rid only. Scope/rank subqueries join on rid where they now join on repo.
+- **Name reuse:** today a recreated name is told apart by `gone_seq` (a `repository deleted` with a seq above the old rows). With rids, a new repository under an old name has a new rid, so its rows never mix with the old ones. A `repository created` for a new rid on an existing handle replaces the `repos` row (the old rid's rows stay unreachable through the handle). gone_seq retires once no id-less event can arrive. All emitters carry `repo.id` since the outbox began, so the only rows without an id are old Index rows, which the backfill fills in.
+- **Backfill:** an alarm, ≤2000 rows per alarm per table, with a cursor per table in a `meta` row (`backfill:<table>` = last rowid). Sources:
+  - feed: `json_extract(data, '$.repo.id')` (each row has its own event, so this is exact even across name reuse);
+  - repos: the newest feed row for the handle, or the next StateMessage;
+  - access, review_index and team_grants: through `repos.rid` by handle.
+  The alarm is scheduled on construction while any cursor is unfinished, and a `backfill_done` flag switches reads to rid-only.
+- **Tests (unit):** (1) name reuse with no gone_seq: delete, recreate under a new id; the old feed, access and reviews stay out, and late events for the old id don't touch the new row. (2) backfill: rows written without rid (simulated by NULLing it), run the alarm in steps of the cap, and every row ends up with the right rid, reads correct before, during and after.
+- **Subrequests:** none are added. The alarm makes no subrequests (SQL only), and reads stay one DO call.
