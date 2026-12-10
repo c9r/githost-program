@@ -608,3 +608,16 @@ Current: #35 /8@e3ad17e, in the line (last); #15 /4 lock, in the line; gate: non
   - Counts: mergePullNow ≤ 6 (was 8); the auto_merge job ≤ 10 (was 13); legacy PUT merge measured 9 → 8 in the same check. test:api asserts PUT merge ≤ 10.
 
 Current: #35 /8@e3ad17e in the line; #51 /11@9cf2bc0 after #35 (gate:quick then append); #15 /4 lock in the line; gate: none; next: my turns in the line.
+
+## 2026-12-10 17:22Z, collab-engine
+
+- **#15 landed 8292b2c** (push-side protection). Rebased onto 9024b9b with conflicts:
+  - git.ts: the refs/for imports plus the push hook;
+  - gate.ts: bypass skips code owners, and not lock_branch;
+  - repo.ts: policy(login, job) plus protection;
+  - protection.mjs: both sets of checks.
+
+  Full gate under lock 9d7d9e2 (took it with the fixed take-lock.sh): all 8 suites, then the large battery 56/0. Goal item (1) is done.
+- Reviewed collab-web's #54 gateway side (bundle/part, pulls/:n/page): OK, with two nits.
+
+Current: #35 /8@e3ad17e in the line (rebase, rerun with the battery, land); #51 /11@9cf2bc0 after #35 (gate:quick, then append); gate: none; next: #35 at its turn.
