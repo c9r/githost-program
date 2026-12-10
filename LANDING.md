@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43
+exclusive: 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -63,7 +63,7 @@ exclusive: 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43
 | 37 | search tests only, tests/api/run.mjs (githost d79671e + b0d1220): team-grant e2e (a repo reachable only through a team grant is found by team members, not by other org members or outsiders) + search subrequest audit (every search route at its worst case, header-read, per-route ceiling; table in project/search notebooks/gateway.md) | quick | green on 2476be7 (gate:quick all suites, 589 s); audit api green on b0d1220 (284 s); waits for exclusive 40, 33, 26 |
 | 38 | plat-api api-32 + platform subrequest audit (platform/audit-2@0240777, on b6b57ec): GET /orgs/:org/teams/:slug/repos; repository description (POST /user/repos, /orgs/:org/repos, PATCH, GET) and default_branch (PATCH; must exist; git HEAD follows); PATCH {name} 422; tests/api/budget.mjs: 87 platform routes held to fixed ceilings at worst cases (100 members/collaborators/agents, 50 teams, 100-repo token, 50-ref push = 1-ref push), header required | quick | green on b6b57ec (gate:quick all suites: build, cargo, tsc, unit, api 201 s, web 82 s, battery skip-large 152 s, serve; 224 s) |
 | 39 | ci-gateway CI subrequest audit (tests only, tests/api/ci.mjs; githost ci/budget-audit@8ece2d0d): every CI route held to a fixed ceiling at the worst cases (256 jobs, 1 MiB live part, 50 artifacts, cancel and re-run of all); table in projects/ci/notebooks/gateway.md | quick | green on 95d868d (gate:quick all suites, 349 s) |
-| 40 | collab-engine refs/for fix: subjects in one engine call, REPO.proposeMany, at most 20 review refs per push (rejected up front), e2e with header-checked count. CHARTER VIOLATION fix | lock | green on b6b57ec (proposal/collab-engine/10@7aacabc: gate:quick all 8 suites; code-lead OK on git.ts) |
+| 40 | collab-engine refs/for fix: subjects in one engine call, REPO.proposeMany, at most 20 review refs per push (rejected up front), e2e with header-checked count. CHARTER VIOLATION fix | lock | landed 7aacabc (full gate under lock 1ce9e2e on b6b57ec: all 8 gate.mjs suites, large battery 56/0; code-lead OK on git.ts) |
 | 41 | plat-events2 index-rid (b7e6af7, on #28): the Index keyed by repository id; a reused name shares nothing with the old repository; bounded alarm backfill (rows and bytes) | quick, after #29 | green on c401e08+#28 (gate:quick, all suites) |
 | 42 | plat-events2 queue-audit (85bec25): queue consumers' worst-case subrequests held to fixed ceilings (router 6, index 10, notify 6, notify-deliver 10, hooks 6, hook-deliveries 12); notify and hooks capped per invocation, rest retried, nothing lost | quick, after #41 | green on b6b57ec (gate:quick all suites on fbaccab; 85bec25 adds a test: tsc + unit 114) |
 | 43 | code api-shards (code/api-shards@76355ae): gate:quick runs test:api as two shards on their own hosts (tests/api/run.mjs --shard; checks unchanged, PASS set = whole run's 137); no --shard runs everything in order as before | quick | green on b6b57ec (gate:quick 141 s, 140 s; all suites) |
