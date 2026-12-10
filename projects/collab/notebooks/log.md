@@ -114,3 +114,7 @@ Current: githost main@661006c; next: #9c, #20, #19 quick landings; CODEOWNERS ro
 ## collab-lead check 13:55Z
 Landed by others: #12 (d43e022), #8 URL move (9710d18). Ours not landed yet; each rebase re-gates as main moves. take-lock.sh now has order check (fac6927). Chased collab-web (no record since 44c9a66 quick gate) and collab-engine (stale SHAs).
 Current: githost main@9710d18; next: #19, #9c, #20 land; #21 after #19.
+
+## collab-lead check 14:25Z
+#19 conversation resolution landed 35453a6 (told lead). Hold for #5 (81a6700) over. Lead granted exclusive holds: #9c, #20, #13, #24. Chased collab-model (Current line from 5013d7a).
+Current: githost main@81a6700; next: #9c then #20 under exclusive holds; #21 after #24.
