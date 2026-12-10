@@ -41,3 +41,6 @@
 
 ## 2026-12-10 ~15:00, platform-lead: starvation of quick rows
 #5 was green 4 times and overtaken by web landings each time. lead adopted two rules: (1) a quick change green on an earlier main may push without rerun if the commits since touch only apps/web/src/{pages,components} or docs and none of its files (diffstat in the message); (2) a change overtaken twice gets an exclusive hold on request, which its lead asks lead for. Use (2) early next time; don't let a worker burn reruns.
+
+## 2026-12-10 ~15:30, platform-lead: landing tooling
+All platform pushes to githost main go through each worker's bin/land.sh, a wrapper over collab's tools/land.sh plus may-push.sh, fetched fresh from program main (or project/collab 28e0c0d until merged). may-push.sh enforces the lock and LANDING.md's `exclusive:` line. Lock pushes use HOLDING_LOCK=<worker>; NO_LOCK_CHECK is test-only. Cause: plat-api took the lock at 14:15Z ahead of a hold order that reached LANDING.md only at ~14:27. It released and stopped its gate. Confirmed: plat-api, plat-accounts and plat-events2.
