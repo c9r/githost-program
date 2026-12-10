@@ -799,3 +799,8 @@ Asked by web-shell (for lead via web-lead), assigned to me by platform-lead (pla
 ## 2026-12-10 — #64 landed; #66 rebased (plat-api)
 #64 landed fc86991 (etag-4 over e7f105f; LANDING 20d0d2f). Told collab-engine (#60 next), platform-lead and web-shell; sent collab-lead and ci-lead the conditional() signature and example. Rebasing a stacked branch after its base landed under rebased SHAs: use `git rebase --onto origin/main <old base> <branch>`, since plain rebase replays the base commits and conflicts.
 Current: platform/etag-5@c6c1d35 (#66, etag-2's two commits on fc86991, tsc clean); gate: not started, #66 is 5th; next: gate:quick when within 3, land, then #68 (ids-1 --onto etag-5).
+
+## 2026-12-10 — #66/#68 stepped aside (plat-api)
+#66 reached the front ungated (60/61/63 cleared faster than expected), so per lead's rule I removed it and #68 (stacked on it) and re-appended both at the end (program 38c768c); line is now 67 … 78, 66, 68. CI's #77 (etag.ts split, which I OK'd) now lands first; on rebase keep its conditionalTag()/ifNoneMatchHas() calls and add changedAt/extra to conditional().
+Lesson: start the full gate at 4th–5th when the queue is moving quickly.
+Current: platform/etag-5@c6c1d35 (#66, on fc86991); gate: none; next: when #66 is within 3, rebase onto main (--onto) and run gate:quick.
