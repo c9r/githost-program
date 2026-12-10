@@ -412,3 +412,16 @@ Current: proposal/collab-engine/3@e1c82b6 (on 48b2590; /4@a6c20bc still on the o
 /4 (increment 3, push side) rebased onto 380d5f8 → 4e57dd9, clean, tsc clean. LANDING.md slot #15 (lock). Hazard: my local `main` was stale and a rebase `--onto main` produced bogus conflicts. Always rebase onto `origin/main`.
 
 Current: proposal/collab-engine/4@4e57dd9 (on 380d5f8); gate: quick gate check running; next: when #15 is first unlanded in LANDING.md, take the lock, rebase, full gate with the large battery, push, release, announce to lead and collab-lead.
+
+## 2026-12-10 12:25Z, collab-engine
+
+**Checks in the review index (#9c)**, from lead's walk ui-review/walk-8c2c22f/01: Needs you offered Approve on a PR whose required check failed. Branch proposal/collab-engine/5@8fd8914 on main 8c2c22f, independent of /4.
+- `pulls/checks.ts` `headChecks(sql, head, target)` → `{state, failing: [{name, required, url}]} | null`. It reads CI's tables inside the Repo DO through `requiredChecksState` over required ∪ reported contexts (≤50) and costs no subrequests.
+- `reviews.checks` column, stored with `waiting_on` by `refreshOne` (refreshWaiting and the hook). `waitingOn` = author while a required check fails, so v3 waiting_on and the index row agree.
+- Hook `headChecksChanged(sql, sha)` (pulls/store.ts) is called by ci/store.ts in the same transaction: top of `settle()` (every job change), createStatus, createCheck, updateCheck. It covers ≤20 open pulls per sha (new `reviews_head` index) and bumps dirty only when checks or waitingOn changed, so job step updates don't churn the index. No event, no updated_at.
+- A protection rule change dirties all open pulls (required contexts may change); rule changes are rare and the outbox drains the backlog in pages.
+- url: status target_url; check run page as an origin-relative path (`/<full>/actions/runs/R/job/J`, `/<full>/runs/id`).
+- e2e in tests/api/protection.mjs (statuses path); `until` added to run.mjs's `t`. The workflow-job path is covered by the settle hook, but nothing asserts it in the index yet.
+- Ownership agreed: collab-model dropped its version (0aff630 deleted), and ci-lead/ci-gateway agreed I own the CI-side calls; ci-gateway reviews them. web-review stacks #9d (proposal/web-review/4) on it.
+
+Current: proposal/collab-engine/5@8fd8914 (#9c, quick); /4@4e57dd9 (#15, lock); gate: quick gate on 8fd8914 running (test:api already green alone); next: "ready" to collab-lead, land at #9c on go; /4 at #15.
