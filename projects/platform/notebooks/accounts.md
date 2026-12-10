@@ -677,3 +677,13 @@ Current: platform/agents-1@d302dd2 (#29, OK'd); gate: api ✓ on base 81a6700; n
 - On #29's rebase: if collab-engine's authorizeAs (proposal/collab-engine/8) is on main by then, make a revoked account (AccountInfo.revokedAt !== null, from the Account DO, not the Registry flag) → ANONYMOUS in authorizeAs, with a test that a revoked enabler's auto-merge doesn't merge. If #29 lands first, collab-engine adds it.
 
 Current: platform/agents-1@ca88cfa (#29); gate: unit 99/99, api ✓ on 81a6700; next: after #28, rebase (+ authorizeAs check if needed), then api, web, battery, land.sh 29.
+
+## plat-accounts, 2026-12-10 (15:50): #29 stacked on #28; gate:quick tooling; queue rule
+
+- Lead: the `exclusive:` line is the queue. Append when green on current main; push only when first. #29 has to follow #28, so I stack agents on plat-events2's bot-owner branch.
+- agents-3@6020294 (on bot-owner 0457160, main 4c3c93f): gate:quick all suites green in 490 s (build 15, cargo 94, tsc 7, unit 88, api 474, web 175, battery skip-large 365, serve 28). It includes the new bot-owner listing e2e: a person's agent's repo is listed for them as admin; an org-owned agent's for nobody. Row #29 updated (program 808d3ad).
+- #27 landed 95d868d. bot-owner was rebased to 5c2b875, and I restacked as agents-4@79f5ee1. Main's commits since 4c3c93f (#18, #27) touch no git/auth, crates/ or serve files, so per the rule I rerun api and web (plus tsc and unit), through bin/qgate.sh --only. Running.
+- Tooling: bin/qgate.sh wraps `pnpm gate:quick` (main 2476be7); quick.sh retired. bin/land.sh wraps program main's collab land.sh/may-push.sh (holder arg with --held).
+- collab-engine's authorizeAs (#35, proposal/collab-engine/8@257ea2a, pins the enabler's account id) isn't on main. Whoever lands second adds `revokedAt !== null → ANONYMOUS` and the revoked-enabler test.
+
+Current: platform/agents-4@79f5ee1 (#29 on #28 5c2b875); gate: api/web/tsc/unit rerun running (full gate:quick green on agents-3); next: append 29 after plat-events2 appends 28, then when first in line, land.sh 29.
