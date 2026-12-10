@@ -783,3 +783,12 @@ Current: githost main@e84372c; /16 (#49) cca75901, /17 (#53) 86e38585, /18 (#56)
 - **#53** (/17@b7274014, on b3f9981) is third in line; full gate running through bounded.sh.
 
 Current: githost main@b3f9981 (#49 landed); /17@b7274014 (#53, gate.mjs running); /18@c37c1ed4 (#56, on 8397e5a, gate when within 3); gate: gate.mjs on /17; next: land #53 at its turn; then #56; the ETag task after plat-api's helper.
+
+## 2026-12-10 21:50Z, collab-model: #53 ready
+
+- /17@7e552a02 adds a 7th orphan to collab.mjs's deleted-fork scenario, read through v3 GET pull, so v3's ceiling of 10 is measured, not assumed (collab-lead). Test-only. api passed: GET pull 10 legacy / 10 v3, reviews 9.
+- The full gate passed earlier on b7274014 (on b3f9981).
+- collab-web restacks #54, whose page-bundle orphan becomes the 8th.
+- Lead's rule: append only my own entries, and remove my own on landing; only lead moves entries.
+
+Current: githost main@f2c1891 (#50 landed); /17@7e552a02 (#53, third: 71, 52, 53); /18@c37c1ed4 (#56); gate: none; next: at #53's turn, rebase onto main, rerun per the rule (api and web at least) through bounded.sh, land.sh 53, tell the next in line.
