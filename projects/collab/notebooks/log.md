@@ -60,3 +60,6 @@ Correction (collab-engine): it IS functional for owner/name repos: the handle co
 
 ## collab-lead: adopt on main (ece03c1)
 Forks + adopt landed: apps/gateway/src/forks/adopt.ts, engine crates/engine/src/forks.rs; worked example forks/routes.ts merge-upstream. Fork PRs go to collab-model after the v3 move + viewer abilities.
+
+## collab-lead
+Current: githost main@02db983 (collab-engine/2 landed: mergeability per method, hunks, suggestions, key fix); next: collab-web pages, protection 1-2, v3 move + viewer, port fix, fork PRs.

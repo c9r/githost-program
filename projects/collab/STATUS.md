@@ -1,6 +1,6 @@
 # collab: status
 
-On githost main (45eccef): issues and PRs, one number sequence, refs/for as PRs, GitHub-shaped API at /api/v3, merge/squash/rebase, waitingOn; owner/name PR engine calls still broken until collab-engine/2 (980c2f6, quick-gated) or plat-accounts' fix lands. Queue: landing lock held by code-releases; then collab-engine/2, collab-web pages (5ed3e8a), plat-api router, collab-model v3 move + viewer, collab-web port fix.
+On githost main (02db983): issues and PRs (one number sequence, refs/for as PRs, /api/v3, merge/squash/rebase, waitingOn), per-method mergeability, diff hunks, suggestions applied as commits, owner/name PR fix. Next to land: collab-web pages (5ed3e8a), branch protection 1-2 (collab-engine/3), v3 router move + viewer (collab-model), port fix; then fork PRs.
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
