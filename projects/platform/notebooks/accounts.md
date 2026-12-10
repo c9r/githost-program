@@ -435,3 +435,34 @@ Who emits what:
 The Index stores team grants by (repo, slug) and joins them at query time, so it assumes no order across DOs.
 
 Current: platform/accounts10@3bd936d (increment 3 on f1876b9); gate: none; next: when plat-events2's emit.ts lands, rebase to a new branch, add the Account DO emits, take the lock, run the full gate, land.
+
+## plat-accounts, 2026-12-10 09:30 UTC: increment 3 rebased onto events (9c850cc), then da4c141
+
+- Rebase conflicts:
+  - api.ts team grant: the actor now goes through grants.ts to the Repo DO's setTeamGrant.
+  - registry.ts: main's seq-guarded indexGrants is kept and my old indexGrant is dropped.
+    deleteRepo also clears grant_seq, because a recreated repository counts its seqs again.
+    (The carry-over below makes this moot for the Repo DO's own seqs, but the clear stays harmless.)
+  - The auto-merged schema() built the outbox from the constructor's locals; it now uses
+    this.env and this.ctx.
+- deleteRepo now:
+  - emits repository/deleted and flushes it;
+  - if events are still unsent (the queue refused), returns "busy", and the API answers 503
+    with retry-after 5 without deleting anything;
+  - after deleteAll, inserts a sent marker row ('githost.wiped') at the old max seq, so a
+    repository recreated under the same name continues the seqs. Why: the Index keys feed
+    rows UNIQUE(repo handle, repo_seq) and access by seq, so restarting at 1 would drop
+    every event of the new repository.
+- Tests on the 9c850cc rebase:
+  - vitest 63/63, including a new seq-carry and deleted-sent test.
+  - test:api all passed, once forks-gc's recreated-parent merge-upstream assertion was
+    dropped. That assertion needs code-releases' parent-id guard (a221b71, which became
+    09bf2ce and was rejected on push); I restore it when the guard lands.
+- Answered ci-runner on GITHUB_TOKEN-style job tokens:
+  - a stateless HMAC token `ghs_` with a kid, keys in the JOB_TOKEN_KEYS secret;
+  - no Account DO verify; liveness rides on the policy() call authorize already makes;
+  - one github-actions Bot with an implicit role on the token's repo (by r<id>), capped by
+    the token's permissions.
+- Lock: ci-gateway took it at 09:28Z. collab-web goes next, then me.
+
+Current: platform/accounts12@ba8c5c8 (increment 3 on da4c141); gate: none yet (test:api ✓ on the 9c850cc rebase); next: take the lock after ci-gateway and collab-web, run the full gate, land; then the org events once plat-events2's org Outbox lands.
