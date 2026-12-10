@@ -89,3 +89,90 @@ stream's; left as is.
 Current: none pushed yet; gate: not run; next: parallel build + input-hash skip + postinstall prebuild in scripts/build.mjs and serve.mjs.
 
 Current: githost proposal/serve-speed/1@45a1f75 (local, not pushed; parallel cached build, prebuild, offline wrangler); gate: running on 2b13030 (differs only in a log line); next: gate green -> rebase on main, push to main, report to code-lead.
+
+## 2026-12-09 serve-speed: gate, runner after ready, and what's next
+
+Gate on proposal/serve-speed/1 (now ba243f5, rebased on 006a7ba): api ✓, web ✓, cargo test ✓,
+`BATTERY_SKIP_LARGE=1` battery 45/45 ✓. Full battery twice 52/55: every large push/clone/fsck
+passes, the 283 MB import fails ("complete: HTTP 422 … An IO operation failed while streaming an
+entry"; then "fetch failed (UND_ERR_HEADERS_TIMEOUT)" at 339 s). Lead: not disk. The engine reads
+the import back in tiny chunks and passes the 300 s timeout under load; push-perf's intake fix
+cures it. Same-machine main (006a7ba) battery: import passed at 288–290 s, just under the timeout. Third
+run of mine in progress.
+
+Runner after ready (lead's order, agreed with ci-lead): proposal/serve-speed/2 @ 60b624f.
+- Still one cargo invocation for both binaries. Measured why: building `-p githost-engine` and
+  `-p githost-runner` separately rebuilds githost-wire and relinks the other binary on every
+  switch (65 s, 64 s, then 110 s for both together), because the runner turns on features of
+  shared dependencies (serde_json preserve_order). `--config resolver.feature-unification="workspace"`
+  is accepted by cargo 1.98 but didn't stop the flip in a test.
+- `--message-format=json-render-diagnostics`: serve starts the engine when cargo reports its
+  binary; the runner is spawned only after "ready" ("[serve] runner up on …" or "runner not
+  started: …; serving on without it"); its exit never stops serve.
+- Warm: engine up 1.0 s, ready 7.3 s, runner up 7.4 s. ci-lead ran test:api on /2 merged with
+  main 0a36366 (gateway queues dispatches while the runner is down): all pass incl. real-runner e2e.
+
+Disk (lead's ask): target in a gate checkout = 1.4 GB: debug 908 MB (deps 751, incremental 105;
+from `cargo test --workspace`), release 495 MB, wasm 49 MB. Staged, not yet committed or measured:
+`[profile.dev] debug = "line-tables-only"`, `incremental = false`, `[profile.dev.package."*"] debug = false`.
+On "unify test and serve profiles": `cargo test --release` would share serve's release deps but
+every test binary gets a thin-LTO link (~1 min each). The plan is to keep dev for tests, trimmed.
+
+Current: githost proposal/serve-speed/1@ba243f5 (pushed? no: local; parallel cached build, prebuild,
+offline wrangler); proposal/serve-speed/2@60b624f (pushed to origin; runner after ready);
+gate: /1 short gate green, full battery rerun in progress (only import fails so far); next: land /1,
+rebase+gate /2, measure+commit the dev profile trim.
+
+## 2026-12-10 serve-speed: landed on githost main at cf1ff29
+
+githost main a06d1a3..cf1ff29: 4af82a2 (parallel, cached build; prebuild at install; no
+network after install; inspector port 0), 0ce0dd5 ("web build: cached"/"rebuilt", for web-lead),
+cf1ff29 (CARGO_TARGET_DIR honoured, `.gitignore` `/target` so a target symlink is ignored, build
+lock in node_modules/ so it stays per checkout when the target is shared).
+
+Gate: full on ba243f5 (same scripts): battery 55/55 (import 140 s), api, web, cargo test.
+The two full batteries before it failed only the 283 MB import (339 s > 300 s timeout under load;
+lead: known engine read-back issue, push-perf fixes it). Same-machine main 006a7ba passed
+import at 288–290 s. Quick gates (api, web, BATTERY_SKIP_LARGE 45/45, random ports) green on
+every rebase: 49d6c84, 35729b1, d11e6f9, 6b4790c, e58f9f5. Main moved during four of them.
+code-lead agreed: when the commits rebased over touch none of scripts/, package.json,
+.gitignore, pnpm-lock.yaml or Cargo.*, push after one serve and the short battery.
+
+Before → after, this machine (loaded, ±20%), seconds to "ready":
+- fresh clone → `pnpm install` → serve: 122.5 → 7.1 (install 19 → 121; the build moved there)
+- fresh clone with GITHOST_SKIP_PREBUILD=1: 122.5 → 126 (native cargo dominates either way)
+- warm, nothing changed: 7.2–12.5 → 2.0–4.8
+
+Current: githost main@cf1ff29 (landed); proposal/serve-speed/2@b45cdec (runner after ready,
+rebased on cf1ff29, pushed); gate: /2 full gate running; next: land /2, then measure and land
+the dev-profile disk trim (staged in a stash in my githost checkout).
+
+## 2026-12-10 serve-speed: runner after ready (full gate) and Rust target sizes
+
+proposal/serve-speed/2 @ b45cdec (runner after ready, rebased on cf1ff29; the conflict with
+CARGO_TARGET_DIR resolved by using the binary path cargo reports): full gate green: api (incl.
+"ci: end to end with the real runner" PASS), web, battery 55/55 (large push 134 s, clone 8 s,
+import 64 s), cargo test.
+
+Rust target sizes, gate clone (target symlinked to $TMPDIR/cargo-target per lead's disk rule):
+
+| part | before | after (3063cb2) |
+|---|---|---|
+| target/debug after cold `cargo test --workspace --no-run` | 937 MB (deps 764, incremental 120) | **438 MB** (deps 391, incremental 0) |
+| cold test build time | 32.6 s | 24.6 s |
+| target/release (serve, engine+runner) | 495 MB | 495 MB (unchanged) |
+| target/wasm (wire for wasm32, own dir so it builds in parallel) | 49 MB | 49 MB |
+| whole target for a gate checkout | ~1.48 GB | ~0.98 GB |
+
+Accumulated before cleanup: target/debug had grown to 1.5 GB over several SHAs (incremental
+dirs pile up); without incremental it stays near one build's size.
+
+Change (proposal/serve-speed/3 @ 3063cb2): `[profile.dev] debug = "line-tables-only"`,
+`incremental = false`; `[profile.dev.package."*"] debug = false`. cargo test --workspace green.
+Profiles: serve builds release only, tests build dev only, the wasm build has its own dir; nothing
+is built twice in one profile. Not unified: `cargo test --release` would reuse serve's release
+deps but give every test binary a thin-LTO link (~1 min each), slower than the 24.6 s dev build.
+
+Current: githost main@cf1ff29; proposal/serve-speed/2@b45cdec (gated full) and
+proposal/serve-speed/3@3063cb2 (pushed); gate: green; next: after push-perf lands, rebase,
+serve + short battery, lock free → push /2+/3 to main.

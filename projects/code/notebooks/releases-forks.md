@@ -178,3 +178,73 @@ Current: code/releases@b74e280 (tags+releases+forks+adopt on main 3df5655); gate
 The full gate on b74e280 (main 3df5655) was fully green: battery 55/55, test:api, test:web and cargo. Before I could push, main moved to 006a7ba (collab's issues and pulls API), which touches repo.ts, api.ts, run.mjs and docs. Rebased with keep-both resolutions. One trap: git's auto-merge put my releases and forks methods after collab's new free function `collabOp`, at the file's end, because the class's closing `}` matched the function's. tsc caught it. Fix commit 92202dd moves them back inside `Repo`. My diff against main now removes only the `Reason` line and the `deletePacks` call. Collab mounts under `/api/repos/...`, my v3 routes under `/api/v3`, so the routing doesn't collide.
 
 Current: code/releases@92202dd (tags+releases+forks+adopt on main 006a7ba); gate: full gate running; next: if green and main unmoved, push fast-forward to main and tell code-lead and collab-lead.
+
+## 2026-12-10 07:35 UTC code-releases
+
+- 92202dd (main 006a7ba): full battery 55/55. The 07:11 restart then killed test:api.
+- 8116529 (main 0a36366, CI only, docs overlap): test:api, test:web and the battery with BATTERY_SKIP_LARGE=1 (45/45) all green.
+- Main pushes are on HOLD until plat-accounts' increment 2. Landing order after it: serve-speed, me, code-lead, code-browse. I message the next one with my SHA.
+- Main moved to 703b813: collab put issues and pulls on /api/v3 with a path-specific matcher (`collabV3`, in index.ts before ciV3). It returns null for other paths, so my mount still gets tags, releases and forks. Clean rebase to 03e6d51.
+- Disk rules: my target now lives at $TMPDIR/cargo-target behind a `target` symlink, with /target in .git/info/exclude; one gate at a time.
+
+Current: code/releases@03e6d51 (tags+releases+forks+adopt on main 703b813); gate: full gate running; next: when the hold lifts and serve-speed has landed, rebase, gate per the rule, push, and message code-lead and collab-lead.
+
+## 2026-12-10 08:05 UTC code-releases: ported to accounts (6177a10)
+
+Main gained accounts: Repo DOs are named by the lowercased `owner/name`, and engine and R2 keys are `r<id>` (`RepoRef.key`). What changed on my side:
+
+- **v3 mount.** `parseRepo(owner/repo)` → `authorize(env, req, rn)` → a `RepoRef` built from `auth.policy` (`id`, `owner`, `name`).
+  - Handlers get `repo: RepoRef`: `full` for the DO and URLs, `handle` for events, `key` for R2 and the engine.
+  - main's api.ts now has its own `v3()` (tokens). Mine is imported as `codeV3` and runs first; unmatched paths fall through.
+- **Releases.** Assets live at `assets/r<id>/<release>/<asset>`, so renames move no bytes. `browserDownload` resolves `/<owner>/<name>/releases/download/…`.
+- **Forks.**
+  - The fork is `<organization or you>/<name>`, made with platform's `createRepo`. The owner rule matches repository creation: site admins fork anywhere, people into their own account, org owners into their org. The forker gets an admin grant on org forks.
+  - `name` defaults to the parent's name, or to `<name>-<you>` when forking into the parent's own owner.
+  - Ordering: claim the name (`createRepo`) before `forkSnapshot` records the fork in the parent's list, so a taken name records nothing.
+  - The ledger names holders by storage key (`r<id>`): renames don't disturb it, and `collectPacks` releases as `meta("key")`.
+  - The ledger's DO is `@network/<uuid>`. Since `@` is in no login, no repository can land on it; the old `network/<uuid>` could have collided with a repository named `network/<uuid>`.
+  - `adopt(...)` takes storage keys for `target` and `source`.
+  - Costs: fork ≤10 subrequests; merge-upstream is a fixed 11 (authorize() on fork and parent, 3 each). The budget is 16.
+- **Tests.** Forks are addressed as `rita/<name>`, with `remote()` at `/<owner>/<name>.git` and the acceptance log at `encodeURIComponent(owner/name)`. Holders are compared by key, and the network view now returns `key`.
+
+test:api on 554b219: 56 PASS and 1 FAIL (merge-upstream cost 11 > 10, the bound now fixed).
+
+Current: code/releases@47a0c00 (tags+releases+forks+adopt on main 6177a10, accounts); gate: full gate running (random port); next: when serve-speed has landed, rebase, gate per the rule, push to main, and message code-lead and collab-lead.
+
+## 2026-12-10 08:22 UTC code-releases
+
+- The full gate on 47a0c00 (main 6177a10) was green.
+- Rebased over 30e367c, then cf1ff29 (serve-speed). Both rebases were clean.
+- The full gate on **dc0d8a1** (main cf1ff29) is green: battery 55/55, test:api (releases, forks, forks-gc), test:web, cargo.
+- Main pushes are on HOLD until push-perf's 45eccef lands. push-perf holds `refs/locks/landing` (since 08:14Z).
+- New program lock: before a full gate on a git-path change, push a commit naming holder, tip and start time to `refs/locks/landing`; release it with `git push origin :refs/locks/landing` after landing or failing.
+- Forks change pack storage, so after the rebase over push-perf I take the lock and run the full gate.
+
+Current: code/releases@dc0d8a1 (tags+releases+forks+adopt on main cf1ff29); gate: full gate green on dc0d8a1; next: when push-perf lands or releases the lock, rebase, take the lock, full gate, push to main, release, and tell code-lead and collab-lead.
+
+## 2026-12-10 08:38 UTC code-releases: LANDED
+
+- Rebased onto 45eccef (push-perf's intake). The only conflict was the engine `mod` lines (store vs tags), resolved by keeping both.
+- Took `refs/locks/landing` at 08:24Z (lock commit beb5eb6).
+  - zsh trap: `git push origin $C:refs/...` reads `:r` as a modifier, so write `"${C}:refs/locks/landing"`.
+- Full gate on ece03c1: battery 55/55 (import included, now counting), test:api all passed (releases, forks, forks-gc), test:web all passed, cargo green.
+- Pushed fast-forward 45eccef..ece03c1 to main, then released the lock.
+- Told code-lead (next), collab-lead (adopt's final shape and file) and code-browse (TABLES merge).
+
+What's on main now:
+- **Tags:** list; git/refs/tags in its three modes; annotated tag details through the engine's `tags`.
+- **Releases:** CRUD, draft, prerelease, latest, by tag.
+- **Assets:** in R2 under assets/r<id>; single put up to 100 MB or multipart (5–64 MiB parts); streamed downloads, plus the browser_download_url route.
+- **Forks:**
+  - <you or org>/<name>, sharing packs, with the ledger on @network/<uuid> keyed by storage key.
+  - merge-upstream through the engine's `adopt`.
+  - An admin network view.
+  - forks-gc proves the parent's repack and collection keep shared packs.
+- **Docs:** docs/API.md and AGENTS.md.
+
+Possible follow-ups:
+- Move the v3 tables onto plat-api's router when it lands.
+- Releases' web UI (none yet).
+- Fork rename and delete: holders are already rename-proof; a delete must `releasePacks` everything it lists.
+
+Current: main@ece03c1 (code/releases landed; branch code/releases = ece03c1); gate: full gate green under the lock; next: v3 tables onto plat-api's router when it lands; otherwise as code-lead directs.
