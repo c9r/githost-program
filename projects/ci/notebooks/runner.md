@@ -440,3 +440,20 @@ ci-lead moved two items from ci-gateway's queue to me. Both are on githost `ci/f
   - Rule: the large battery runs only while holding the lock. Gate scripts trap TERM/INT/HUP next to EXIT.
 
 Current: main has concurrency (8508af9); ci/fork-notify@d9379cd rebased onto main, quick gate running; ci/job-token@3c55fc3 waits for increment 3 (+ fork read-only token to add); gate: fork-notify running; next: land fork-notify on green (no hold, lock free), SHA to ci-lead; then job-token.
+
+## 2026-12-10 10:53 UTC, ci-runner: checkpoint
+
+- **ci/fork-notify is 2e5ed51** (local), rebased onto main a47900d; it was feda780 on 3c05242. Quick gate green on 2e5ed51:
+  - cargo 79/0;
+  - test:api all passed, 0 SKIP;
+  - test:web all passed;
+  - battery skip-large 45/0;
+  - no leftover dirs.
+
+  It waits only for plat-api's landing lock (held since 10:42Z). It pushes when the lock frees if main hasn't moved; otherwise rebase and re-gate first.
+- **ci/job-token is 2356fac** (origin), stacked on fork-notify feda780.
+  - Contents: c1faf59 sign/verify, 8ba2868 CI side, 7f06793 plat-accounts' authorize/can, 856df5a checks, 78cf809 fork PRs get a read-only token (unit test on the minted claims), 2356fac docs.
+  - Next: after fork-notify lands, rebase, take the lock, run the full gate (serve.mjs changed), land.
+- **Ports:** each suite's port is assigned to a variable on its own line, never inside a pipeline, and never reused across consecutive runs.
+
+Current: ci/fork-notify@2e5ed51 (gated green on main a47900d, waiting for the lock); ci/job-token@2356fac (on fork-notify feda780); gate: fork-notify green; next: push fork-notify when the lock frees (main unchanged, no hold), SHA to ci-lead; then rebase job-token, full gate under the lock, land.
