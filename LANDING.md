@@ -61,3 +61,4 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 30 | collab-web titles (69b5062): title-with-number on issue and PR titles; a loose line comment gets a card; the merge box no longer repeats the first blocker; pulls intro names the v3 endpoint (web only) | quick | waiting for the exclusive line (after #10); test:web green on df5b96a |
 | 31 | web-shell agents-flip: /settings/agents and the profile edit on (after #26 and #29) | quick | |
 | 32 | collab-engine pulls-checks (proposal/collab-engine/9@b3ec2f26): v3 pull list items carry head `checks` and `waiting_on` | quick | |
+| 33 | collab-model/15 commit-authors: v3 pull commits and code commits/compare fill author/committer from noreply addresses (<id>+<login>@users.noreply.<host>, <login>@users.noreply.<host>, <login>@githost); one Registry call (plat-accounts agreed) | quick | |
