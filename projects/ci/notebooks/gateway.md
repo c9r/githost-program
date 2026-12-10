@@ -323,3 +323,20 @@ Current: ci/combined@5ed3e1c (green on 5c54cae, waiting for the lock); ci/joblog
   - Other streams' added checks in tests/*/run.mjs don't force a full gate.
 
 Current: ci/combined@34d61fd (polish+artifacts+trigger+router adaptation+e2e on bdfc1af; gate running); ci/joblog-polish@c6450a4; main@bdfc1af; gate: combined quick+cargo running; next: land after collab-web (rebase if main moves), send the SHA to ci-lead (milestone 3), then the r<id> keys branch (full gate, with the expiry re-arm), joblog-polish, fork-PR secrets, ci_activity notify.
+
+## 2026-12-10 — milestone 3 landed at 11b416c; the protection e2e (ci-gateway)
+
+- **Milestone 3 is on githost main at 11b416c** (5881433..11b416c): Actions polish, ci-runner's artifacts, trigger on the pending path, the router adaptation, and the queue-driven e2e (push → run, PR opened → run).
+  - Full gate on 8f4263a (taken under refs/locks/landing because collab-web overlapped apps/web lib): tsc, vitest 64, web unit 11/0, cargo 77/0, test:api 81 (0 skip), test:web 58, full battery 55/55.
+  - plat-events2 pushed 5881433 while I held the lock and has since agreed to wait for the lock. I rebased with no overlap, ran quick gate + cargo (77/0, 81, 58, 45/0), pushed, and released the lock.
+  - Zsh trap: `"$L:refs/…"` reads `:r` as a modifier, so write `"${L}:refs/locks/landing"`.
+- Shots: projects/ci/shots/11b416c/.
+  - Taking them broke scripts/seed-ci.mjs: it took `runner.dispatches.at(-1)`, and pushes now dispatch through the queue at any moment. Fixed on ci/seed-fix@62e3c46 (pick by kind).
+  - One ui-shots run died on ECONNRESET during seed-demo (with EMFILE watcher noise); the retry was clean.
+- **Protection e2e** (ci-lead's priority before r<id>): ci/protection-e2e@1740b9c, on collab-engine's proposal/collab-engine/3 @ 92981ba, plus the seed fix.
+  - Flow: protect main requiring `gate` with no reviews. A PR whose Gate workflow fails is blocked (`[required_status_checks, checks failing]`) and PUT merge returns 405 naming gate. After the fix is pushed (synchronize), the gate passes, the PR is clean and merges, and the protection is DELETEd.
+  - test:api on it: 90 passed, 0 skip.
+  - It lands right after /3 (collab-engine sends the SHA), with a rebase and gate.
+- Next order: protection e2e → r<id> keys (after ci-runner's concurrency, which is rebased on 11b416c as 1502b08; full gate; includes the expiry re-arm) → joblog-polish → fork-PR secrets → ci_activity notify. plat-events2's `self: true` is on main at 5881433, so notify is unblocked.
+
+Current: main@11b416c has milestone 3; ci/protection-e2e@1740b9c (on /3, test:api 90 green); ci/seed-fix@62e3c46 (also inside protection-e2e); ci/joblog-polish@c6450a4 (old base, to rebase); gate: protection-e2e test:api green; next: when /3 lands, rebase protection-e2e, quick gate + cargo, land, send the SHA to ci-lead; then r<id> keys after concurrency.
