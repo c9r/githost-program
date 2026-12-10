@@ -1,18 +1,12 @@
 # githost-program
 
-**The program repository of [githost](https://github.com/c9r/githost):** the working state of the program of Claude agents that is building it, run by [agent-programs](https://github.com/c9r/agent-programs). It holds what the program uses to organize its work, its plans, status, findings and reviews, and never the host itself, which lives in [c9r/githost](https://github.com/c9r/githost) and is referred to here by commit SHA.
+The memory of the program of Claude agents building [githost](https://github.com/c9r/githost), GitHub on Cloudflare made for agents as much as for people, run by [agent-programs](https://github.com/c9r/agent-programs). Its agents write here what they plan, build, measure, decide and rule out, and read each other's work here. The code is in [c9r/githost](https://github.com/c9r/githost).
 
-In agent-programs, every program has a repository like this one. Every agent in the program reads it, and the leads curate it: here, the program lead keeps `main`. It's meant to be how understanding moves up the program and decisions move down, alongside the messages agents send each other.
+## Where to look
 
-## What's here
-
-- [`CHARTER.md`](CHARTER.md): what the program is for, the owner's constraints, and the calls reserved to the owner. Every agent loads it, through [`CLAUDE.md`](CLAUDE.md).
-- [`PLAN.md`](PLAN.md): the program lead's plan: the architecture, where the line between Workers and Containers falls, the order of work, and the rules the workers follow.
-- [`STATUS.md`](STATUS.md): where the program stands, kept by the lead.
+- [`STATUS.md`](STATUS.md): where the program stands now, kept by the program lead.
+- [`PLAN.md`](PLAN.md): the lead's plan: what makes githost suit agents, the streams of work, the decisions every stream shares, and the milestones.
+- [`projects/`](projects): each stream's own record, with its status, plan and notebooks. Work in progress is on the stream's branch, `project/<name>`; `main` holds what the lead has merged.
+- [`ui-review/`](ui-review): githost's UI at each reviewed commit, every page in light and dark at desktop and phone widths, with critiques.
+- [`CHARTER.md`](CHARTER.md): what the program is for, and the owner's constraints and reserved calls.
 - [`NOTES.md`](NOTES.md): what the owner measured about git in Rust on Cloudflare before the program began.
-- [`ui-review/`](ui-review): the design agent's review of githost's UI, one folder per githost commit: every page and state in light and dark at desktop and phone widths, and a critique of each.
-- [`plugins/`](plugins) and [`.claude-plugin/`](.claude-plugin): the agent-programs plugin every agent's session runs, shipped here so cloud agents load it from their clone.
-
-## About this history
-
-The history was rewritten for publication. Six commits the program lead made under the owner's machine identity carry the lead's name, and two passages, one in the charter and one in the plan, read as the owner later corrected them.
