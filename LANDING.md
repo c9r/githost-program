@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 78, 66, 68, 79, 80, 81, 82
+exclusive: 78, 66, 68, 79, 80, 81, 82, 83
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -109,3 +109,4 @@ exclusive: 78, 66, 68, 79, 80, 81, 82
 | 80 | web-review README screenshots refreshed from main fb55836 (docs only: README.md + 3 webp; githost proposal/web-review/8@368213e) | quick | green on fb55836 (docs-only check) |
 | 81 | web-review commits pusher column (githost proposal/web-review/9@68e76a7, on fb55836): CommitTable's pusher column sizes to content (name ellipsis past ~16ch, claimed author past ~30ch), so "author claims …" isn't cut; ui-shots commit-row crops at 1024 and 390 | quick | fast checks pass on 68e76a7 (tsc, unit, web); full gate within three of the front |
 | 82 | web-review button states (githost proposal/web-review/10@08d6963, after #81, stacked on it): buttons get a pressed state (--bg-active and the emphasis -active steps, contrast ≥ 7.4:1); ui-shots' secondary-button crop targets a secondary button | quick, after 81 | fast checks pass on 08d6963 (tsc, unit, web); full gate within three of the front |
+| 83 | code-browse release-notes autolinks (githost code/release-autolink@bc70bbf, on 22b3d4c): #n, owner/repo#n (unchecked), commit ids and @mentions linked in v3 body_html and the release pages; reuses collab's REF/references()/mentions() (REF exported; reviewed by collab-model); one Repo linkFacts call, Registry, and the engine's markdown call resolving ids: html+json release reads ≤7; tests/web (#n → PR, id → commit), tests/api, audit; shots program project/code projects/code/shots/release-autolink | quick | fast checks green on 22b3d4c (tsc, unit, cargo, web on the first commit; api on bc70bbf after the lookup merge) |
