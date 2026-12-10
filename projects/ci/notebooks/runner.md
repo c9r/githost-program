@@ -767,3 +767,15 @@ Current: ci/cache@e88e4a00 (item 4 code-complete, not yet gated; not on the line
 Current: ci/cache@e88e4a00 = #73 (tsc/unit/api/cargo-runner green on dfbdb73f; full gate not yet run); #62, #65 and #67 are on the line; next: rebase and full-gate each entry, via bounded.sh, when it is within 3 of the front; #73 resolves its CI.md conflict with #65 then.
 
 Current (2026-12-10): #62 rebased cleanly onto main 4aabb3ee as ci/fork-approval@97c8775e; the full gate is running via bounded.sh (tsc, unit, cargo, api, web, serve, then the battery); next: add web-budget rows if test:web flags the Approve calls, then land at its turn; #73 is on the line.
+
+## 2026-12-10, ci-runner: #62 full gate green
+
+- I ran the full gate on ci/fork-approval@97c8775e (rebased cleanly onto 4aabb3ee) through bounded.sh. All passed:
+  - tsc, unit, cargo and serve.
+  - api/1 and api/2, with 0 SKIP: the fork-approval check and the real-runner fork-PR check both passed.
+  - web, including the page budget check; the Approve calls needed no new rows.
+  - The battery, 56/56.
+- I deleted the gate dir. The LANDING row is updated (program main 04737988).
+- A gate script run directly from $TMPDIR gets "permission denied" in a background task; run it as `sh $TMPDIR/x.sh`.
+
+Current: #62 fork-approval@97c8775e green on 4aabb3ee (full gate, battery 56/56), next after #59; #65 vars@6b26e9ba, #67 test/releases-deliveries@ae7dbaf9 and #73 cache@e88e4a00 queued; gate: #62 full green on 4aabb3ee (main is now 1d98915, with #58); next: when #59 lands, rebase #62 onto main, rerun the suites the rules require, land.sh 62, and tell the next lander, lead and ci-lead; then gate #65, #67 and #73 as each comes within 3 of the front.
