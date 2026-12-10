@@ -190,3 +190,7 @@ Current: githost main@830993a; next: #78 (collab-model), Actor.id; then retire c
 ## collab-lead check 22:25Z
 No collab landings. #78 is 8th in line (70..77, 78, 66, 68). collab-model current, idle until within three.
 Current: githost main@c6ba12c; next: #78, Actor.id after #68.
+
+## collab-lead check 22:55Z
+No collab landings. #78 4th (75, 76, 77, 78). collab-model gates when within three.
+Current: githost main@0a4f95a; next: #78.
