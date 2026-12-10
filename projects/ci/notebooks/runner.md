@@ -846,3 +846,34 @@ Current: #77 ci/conditional@a166e1ee full gate running (2nd in line, after #76);
   - #77 8b1a2127: the conditional row ci-lead queued.
 
 Current: no entries of mine on the line; goal items 1–4, the releases flake and the conditional row are on githost main (last 8b1a2127); gate: none running; next: whatever ci-lead assigns; open follow-ups: cache has no UI or webhook events yet, and stale-upload cleanup of R2 parts relies on abort/complete (uploads older than 6 h stop holding cap space but their R2 multipart isn't aborted).
+
+## 2026-12-10, ci-runner: check-run annotations (scope), and R2 multipart is docs only
+
+Goal (ci-lead, lead's last item for me): check-run annotations end to end, then stop.
+
+- **R2 multipart abort: docs only.** R2 buckets come with a default lifecycle rule that aborts incomplete multipart uploads 7 days after they start (developers.cloudflare.com/r2/buckets/object-lifecycles/ and r2/objects/multipart-objects/). So a stale cache upload's parts go away by themselves, and no sweep is needed. One catch: `wrangler r2 bucket lifecycle set` replaces every rule, so DEPLOY.md must say to keep the abort rule on the production bucket. This goes into docs/CI.md Caches and DEPLOY.md in the same entry.
+- **Shape (githost ci/annotations, WIP dee3af05):**
+  - Runner (job.rs `annotate`):
+    - `::error`/`::warning`/`::notice` become GitHub annotations (error→failure). The message, title and path are masked with the job's masker.
+    - A file under `$GITHUB_WORKSPACE` is made relative to it; with no file, the path is `.github`, as on GitHub.
+    - Messages are capped at 4 KiB. A job sends at most 1000; the rest are counted (`annotationsDropped`).
+    - Annotations are sent with the next job status, and at once when 50 are pending, so every request body stays bounded. Any not delivered are re-queued.
+  - Gateway (ci/annotations.ts):
+    - Table `ci_annotations`, plus `ci_checks.ann_stored` and `ann_dropped`. At most 1000 are stored per check run; the overflow is counted, not stored.
+    - `output.annotations_count` = stored + dropped. Ours: `output.annotations_dropped`.
+    - The v3 POST/PATCH check-runs take `output.annotations`: ≤50 per request, else 422, appended across updates.
+    - `GET check-runs/{id}/annotations` is GitHub's plain array, paged with a Link header.
+    - Extension (not a GitHub route; ci-lead said to document it as ours): `GET commits/{ref}/check-annotations?path=`. It returns the newest check run per name (a job's current attempt), sorted by path and line, paged at ≤100, with `total_count` and `dropped`. It is one DO call.
+- **Files tab (collab-web isn't running; collab-lead reviews).** collab-lead's conditions:
+  - Raise Files from 6 to 7 in tests/web/budget.mjs, with the reason.
+  - Place annotations at their diff line, as threads are placed. Escape the text, show nothing on lines outside the diff, and add an "N more annotations" summary when capped.
+  - Add a test:web check for one annotation, axe-clean.
+  - Keep changes to collab's components minimal, and reuse styles rather than add new ones.
+  - Before landing, send collab-lead the branch SHA plus pull-files shots (light and dark, 390 and 1440). Land only after their ok.
+  - Note: ReviewThread's `.thread` card styles are scoped (and notifications has its own `.thread`), so I'm using the shared Flash component (danger/attention/default, static) for each annotation, with no new CSS.
+- Tests so far:
+  - Unit (ci.test.ts "check-run annotations"): the cap and dropped count, paging, the commit view, a newer run of the same name replacing the older.
+  - Runner e2e `workflow_commands_make_annotations`: batching ≤50, a workspace-relative path, columns, escaped title, a masked secret.
+  - Both pass. Still to do: the tests/api checks plus CEILINGS rows, the real-runner e2e with the Files tab, the web page, docs.
+
+Current: ci/annotations@dee3af05 WIP (runner + gateway + unit/e2e done; tests/api, Files tab, docs to do); gate: none running; next: tests/api + CEILINGS, Files tab, docs, shots to collab-lead, then LANDING.
