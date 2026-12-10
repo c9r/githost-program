@@ -271,3 +271,24 @@ Results so far: pnpm install (frozen) ✓, tsc ✓, vitest 66/66. The full gate 
 Main pushes are on hold, per platform-lead, until web-review's five web-only commits land on 740e16c. After that, a rebase over web-only commits touches none of my files, so landing needs only that rebase and, under the clarified rule, no regate beyond the quick gate if anything overlaps.
 
 Current: platform/api-13@6225672 (read side of users and orgs, on 0fe4782); gate: full, running; next: when web-review is in, rebase, land, message platform-lead and web-lead; then org/team/collaborator writes on accounts9.
+
+## plat-api, 2026-12-10: api-13 full gate green
+
+Full gate on platform/api-13@6225672:
+
+| Part | Result | Time |
+|---|---|---|
+| test:api | ✓ | 312 s |
+| test:web | ✓ | 28 s |
+| unit | ✓ | 57 s |
+| battery | 55/55 | 337 s |
+
+Battery measurements:
+- large push: 23.5 s (12.0 MB/s);
+- clone: 9.5 s (29.7 MB/s);
+- 220 pushes: 635 ms each;
+- import: 20.1 s (14.0 MB/s).
+
+Main is on HOLD until web-review lands. Then I rebase, quick gate if anything overlaps, put the measurements in the commit message, land without the lock, and message plat-accounts at once (they take the lock next for accounts14), plus platform-lead and web-lead.
+
+Current: platform/api-13@6225672 (read side of users and orgs); gate: full ✓; next: land when the hold lifts.
