@@ -219,3 +219,23 @@ Current: code/overview@083a236 (Code tab + shot fixes + diff hl); gate: api/web 
 - HOLD from lead: nothing goes to main until #5 (org-facts) lands. code-lead relays platform-lead's SHA.
 
 Current: code/overview@1385799 (Code tab + browse polish + diff hl, on f20d7cd); gate: green on f20d7cd; next: on code-lead's relay that #5 landed, rebase, rerun what the rule asks, ask code-lead for a go, then land #22.
+
+## 2026-12-10 code-browse (queue)
+
+- **Gates now go through `scripts/gate.mjs`:** `pnpm gate:quick`, or `--only` for rule-based reruns.
+  - Its logs are kept in `$TMPDIR/githost-gate-*`; I delete each run's directory by the exact path it printed.
+- **Landing goes through `work/land.sh <entry>`:**
+  - it refuses unless HEAD is on current main;
+  - it runs collab's may-push.sh from program main;
+  - it pushes without force.
+  - may-push refused #22 correctly while the holds were open.
+- **Gate results:**
+  - gate:quick all green on 2476be7 (b1bd403): cargo, tsc, unit, api, web, battery.
+  - #23 (front keep-alive) landed during that gate, so I rebased cleanly and ran `--only api,web,battery`: green on 4c3c93f (0359b5b).
+- **Queue:** the `exclusive:` line is the landing queue; #22 is 8th.
+- **After landing:**
+  - remove only "22" from the line;
+  - mark the row landed;
+  - tell ci-lead (for #14's lander) and code-lead.
+
+Current: code/overview@0359b5b (Code tab + browse polish + diff hl); gate: green on 4c3c93f; next: when first in `exclusive:`, rebase, rerun per the rule, `land.sh 22`, update LANDING, message.
