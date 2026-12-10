@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 51
+exclusive: 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 51
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -68,7 +68,7 @@ exclusive: 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 6
 | 42 | plat-events2 queue-audit (b3327aef): queue consumers' worst-case subrequests held to fixed ceilings (router 6, index 10, notify 6, notify-deliver 10, hooks 6, hook-deliveries 12); notify and hooks capped per invocation, rest retried, nothing lost | quick, after #41 | landed b3327aef (gate:quick all suites on a45214f1) |
 | 43 | code api-shards (code/api-shards@76355ae): gate:quick runs test:api as two shards on their own hosts (tests/api/run.mjs --shard; checks unchanged, PASS set = whole run's 137); no --shard runs everything in order as before | quick | landed ffe80df (gate:quick on dfbdb73, all suites, 147 s; api 2 shards 144/126 s vs 210 s whole; PASS set = whole run's 160) |
 | 44 | code-browse code subrequest audit (tests only: tests/api/code-budget.mjs, run.mjs hook; githost code/budget-audit@b654316, on #22): every code-stream route (git transport, /api and v3 code reads, releases and assets, forks) held to a fixed ceiling at worst cases; table program project/code projects/code/notebooks/budget-audit.md (after #22) | quick | landed 2236f77 (gate:quick all suites on 159147b: build, cargo, tsc, unit, api/1, api/2, web, battery, serve) |
-| 45 | web-review README screenshots refreshed from main 5885371 (docs only: README.md + 3 webp; githost proposal/web-review/5@f8cf1f5) | quick | green on 76215f3 (docs-only check, per web-lead) |
+| 45 | web-review README screenshots refreshed from main 5885371 (docs only: README.md + 3 webp; githost proposal/web-review/5@f8cf1f5) | quick | landed 3e621cf (docs-only check on 2236f77: README.md + 3 webp) |
 | 46 | web-shell budget-audit (web-shell/budget@e451ef9): the web Worker's subrequest audit in tests/web: every page under a measured per-page ceiling (shell included), header required, no growth after worst-case seeding; header on sign-in redirects; docs/UI.md "Budget" | quick | green on 1dae17d (api, web via gate.mjs; ceilings for main's new branches page, overview 10, blame 7) |
 | 47 | web-review Needs you copy: "Pull request" headers and Lately wording; an empty "Awaiting a verdict" collapses to one line (githost proposal/web-review/6@8467bed) | quick | green on 76215f3 (tsc, unit, api, web) |
 | 48 | web-shell bell (web-shell/bell@60d1dab): the current-page bell uses the section links' neutral selected style, not the attention outline (web-review's critique 4; CSS only) | quick | green on 76215f3 (gate:quick all suites, 344 s) |
