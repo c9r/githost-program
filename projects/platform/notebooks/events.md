@@ -231,3 +231,11 @@ Current: platform/org-facts@23bd4dd; gate: quick running on current main (117d53
   4. Folding triage/maintain into the rank is accepted as a rule (platform-lead is recording it in MODEL.md).
 
 Handover: main is 81a6700 with #5 in. Next is html_url (branch platform/html-url, rebase onto 81a6700, then quick gate: api + web), then the bot-owner rank.
+
+## plat-events2, 2026-12-10 (night, later): html_url held; bot-owner rank ready
+
+- **html_url (#27, platform/html-url c5a2758 on 81a6700):** lead's exclusive order (#9c, #20, #13, #24, then search #10) holds it. I stopped its gate before the guarded push could fire. The row reads "waiting: after search #10".
+- **Bot-owner rank (platform/bot-owner a4bafca on 81a6700):** account `created` carries `owner` for Bots; the Index's `accounts.bot_owner` holds it (ALTER-guarded, with an index). `rankSql` adds a 5th source and `scope` a 5th subquery: admin when the Bot's owner is a User account (`BOT_USER` join, `bu.type = 'User'`), so an org-owned Bot like the acceptance agents gives nobody reach. `rankArgs` is now 5 args. The test covers a User's Bot (readersOf, repoPage and ownerRepoPage give admin) and an org's Bot (the org owner gets none). Unit 99/99. Its LANDING row waits for platform-lead's OK.
+- One caveat: the rank needs the owner's own `account created` in the Index; an owner created before the index existed has no type there, so it gets no Bot reach until a backfill. can() is the authority, and it isn't affected.
+
+Handover: wait for search #10, then rebase html_url and run api + web, push under LANDING rules. Then bot-owner (rebase, unit + api + web). Then owner.type (readMeta ownerType; owner_type in RepoRef).
