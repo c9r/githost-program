@@ -46,7 +46,7 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
 | 16 | collab-model/9: pull requests from forks | lock | |
 | 17 | collab-web's page fixes | quick | landed 0b325dc (with 9b) |
-| 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick || green on 76fee78 (ci/joblog-polish@d375574: test:api 125, test:web 81; held for #5) |
+| 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | green on 76fee78 (ci/joblog-polish@d375574: test:api 125, test:web 81); rebased onto 1a85844 as 6995cdc, held for the exclusive order |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | landed 76fee78 (collab-engine/6: rerun api, web on f08b408) |
 | 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | green on 1a85844 (339935d: api, web, battery); exclusive hold after #9c |
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on 1a85844 (code/overview@45ffe1f: api 127, web 83, battery skip-large 46/46; cargo 89 and web unit 14 on 758db6b, crates unchanged since). Held until #24 |
