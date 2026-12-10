@@ -52,3 +52,15 @@ Gates now go through `bin/gate.sh` in my folder (ports 18951-18953, own temp dir
 (c42ec82 → adfab2c, never on main); from now on the branch only moves forward.
 
 Current: platform/api@adfab2c (router + ci/search mounts + GET /user, /repos/:o/:r + UI permission fields, on main b15cba6); gate: full gate running, test:api green (262 s), web/unit/battery pending; next: land on main, send SHA to platform-lead/ci/search/web/code/collab leads, then org/team/collaborator endpoints on plat-accounts' accounts3.
+
+## plat-api, 2026-12-10 (after the restarts)
+
+First full gate on adfab2c: test:api ✓ (262 s, ci + v3 + gh), test:web ✓ (45 s), unit ✗ (2 of my
+own assertions: /api refs shape gained viewerCanPush; Link param order), battery ✗ in 1 s: port
+18953 was another agent's server. Fixed both tests (d95af55); gate.sh now picks random free ports
+(20000-39999, probed with curl). Unit then ✓; the battery was killed by the platform restart.
+Rebased onto 7e4e0c0 (web) as c846305+f5de309, pushed as platform/api-2 (new branch name so no
+branch is ever rewritten). Landing order (platform-lead): plat-accounts inc. 2, then me (rebased
+onto it, adapting to authorize(env, req, RepoName)), then plat-events2.
+
+Current: platform/api-2@f5de309 (router candidate on 7e4e0c0); gate: full gate running on f5de309 as a pre-check; next: rebase onto plat-accounts' landing, adapt, full gate, land, message SHAs.
