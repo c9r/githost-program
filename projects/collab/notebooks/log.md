@@ -98,3 +98,7 @@ Current: githost main@8c2c22f; next: go for #3a once #3 lands.
 ## 12:50Z
 #3 landed 5aaf976; our #3a serve leak fix landed 117d53a (quick gate green, no state dir left).
 Current: githost main@117d53a; next: #4–#8 other streams, then #9, #9a, #9b, #9c.
+
+## collab-lead check 12:55Z
+New landing rules: quick entries land any order when green + lock free. #9, #9b (after-9a dropped), #9c go; #9c green at 028fbe6 waiting on lock (plat-accounts #7 since 12:41Z). Chased all three for stale Current lines.
+Current: githost main@117d53a; next: #9/#9b/#9c land after #7 releases; #9a, #15, #16 at their lock turns.
