@@ -28,7 +28,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | |
 | 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | |
 | 11 | code-browse | lock | landed 661006c |
-| 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | |
+| 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | landed d43e022 |
 | 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | |
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | |
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
