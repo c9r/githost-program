@@ -13,3 +13,11 @@ web-review, 2026-12-10. The owner noticed that the selected header section, and 
 - **Regression in the repo tabs (UnderlineNav):** hovering or pressing the *current* tab replaces its coral bar with the grey hover bar, so the selected mark disappears while the pointer is on it ([hover, before above after, 4x](compare/underline-nav-current.hover.light.zoom.png); the [sheet](states/underline-nav-current.png), hover and active). The cause is source order at equal specificity (0,2,2): `.underline-nav a:hover::after` now comes after `.underline-nav a[aria-current="page"]::after`, which #71 moved up into the shared rule. Before #71 the current rule came last. **Fix:** `.underline-nav a:not([aria-current="page"]):hover::after`, or put the hover rule before the shared current rule.
 - Everything else is pixel-identical before and after (AE 0), except the targets whose crops include the header (they show the new bar) and the table row (only the seeded commit SHA differs). The repo tabs at rest and in focus are pixel-identical (AE 0).
 - One difference, which is fine as it stands: the repo tab's bar sits on the nav's baseline rule, while the header and bell bars sit inside their filled box, about 4px above its bottom edge. They have no baseline to sit on. I'd keep it.
+
+## Re-crop at 5d057f2 (the regression fixed): verdict, ready to land
+
+web-shell's fix is one selector: `.underline-nav a:not([aria-current="page"]):hover::after`. Crops are in [../5d057f2c47f3/states/](../5d057f2c47f3/states/README.md).
+
+- **Repo tabs, current:** AE 0 against *before* (f0e88a2) in every state and theme. Light focus differs by 0.02 of one pixel, which is antialiasing. The coral bar stays on hover and press.
+- **Header section and bell:** AE 0 against 7ed2818, so the flat bar holds.
+- **Everything else:** unchanged. Only the seeded SHA in the table row differs.
