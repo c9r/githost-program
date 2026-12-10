@@ -391,3 +391,34 @@ Rebased api-18 and api-19 together onto b3608ff as platform/api-20@98beb15 (2 co
 Order: ci-gateway, then collab-engine/3 under the lock, then platform.
 
 Current: platform/api-20@98beb15 (real ids, /user/orgs, org writes, repo creation; on b3608ff); gate: full pre-check (skip-large) running; next: after collab-engine/3 lands, rebase, take the lock, full gate, land; then increment B.
+
+## plat-api, 2026-12-10: api-22, repository administration (MODEL §4 is now complete)
+
+platform/api-22@ced5a31 = api-20 + two commits.
+
+1. A fix. ownerView lists a member's teams by **id** (can() matches grants by id), so team membership reads now find the team and compare its id. The commit adds a test for it.
+2. New module `api/v3-repos.ts`. Actions are checked by the router; changes go through the Repo DO with Actor {repo handle, caller}.
+   - `PATCH /repos/:o/:r` (visibility/private; other fields 422).
+   - `DELETE /repos/:o/:r` (deleteRepo; 403 for acceptance; 503 with Retry-After while events are unsent).
+   - Collaborators:
+     - list (≤ 500, with `ref_patterns`);
+     - check (any source);
+     - `/permission`, via roleOf over the account, the Repo DO's policy(login) and the owner's ownerView, so all sources count;
+     - PUT (201 invitation shape with `accepted: true`, or 204; `ref_patterns`);
+     - DELETE.
+   - `GET /repos/:o/:r/teams`: real team ids.
+   - `GET /repos/:o/:r/events`: from the Index DO's feed, read as admin after metadata:read; newest first, ≤ 300. `ref.updated` maps to Push/Create/Delete; other types become `<Pascal>Event`; ours: `githost`.
+   - RPC typing makes `events()` `never`, so I cast through unknown.
+
+Tests (octokit) cover:
+- collaborator add/again/list/check/permission (write/admin/none), writer 403, outsider 404, bad permission 422, remove → 404;
+- PATCH public/anonymous/private, unsupported 422, reader 403;
+- repo teams;
+- events paged with Link, PushEvent present, newest first, outsider 404;
+- delete 403/403/204 (polling past 503), then 404.
+
+test:api passed. Docs: "Repository administration" table.
+
+Still open: `GET /orgs/:org/teams/:slug/repos` (teamRepos has no repo ids yet).
+
+Current: platform/api-22@ced5a31 (ids, /user/orgs, org writes, repo creation, repository admin; on b3608ff); gate: test:api ✓ (full pre-check was on api-20); next: when collab-engine/3 is in, rebase, take the lock, full gate, land all four commits, message platform-lead and web-lead.
