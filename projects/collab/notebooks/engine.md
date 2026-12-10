@@ -254,3 +254,83 @@ our hook); keep `require_merger_approval` (on for migrated patterns). Increment 
 Current: githost proposal/collab-engine/2@f929678 (on main 45eccef); gate: quick gate on f929678
 running (api/web void, rerun needed); next: rerun the quick gate when the lock is free, push ff,
 tell collab-lead/collab-web/plat-accounts; then increment 1 on proposal/collab-engine/3.
+
+## 2026-12-10 08:50 UTC, collab-engine
+
+(The previous entry's "09:00" heading was wrong: it was written at 08:31.)
+
+engine/2 was overtaken three times: by ece03c1 (code-releases), where the rebase conflicted in
+the repo.ts Reason union and run.mjs ordering (resolved: union of both; pullsEngine before the
+releases/forks checks), and then by c4be42e and a196e21 (search; they overlap only run.mjs). On
+7e89c92 a full gate was green through tsc, cargo 32/32, gateway 42/42, test:api and test:web
+before main moved. One void run: an untracked protection.ts in the gated checkout broke tsc. I
+now keep work-in-progress in a second clone ($TMPDIR/collab-engine-wip-CdZu; that path is
+recorded in $TMPDIR/wip-path.txt), never in the gated checkout. With collab-lead's ok I hold
+refs/locks/landing (from 08:45Z, tip 02db983) for 02db983's full gate.
+
+Branch protection, in the wip clone on proposal/collab-engine/3:
+- a5bb5ba, increment 1: rules table, the v3 protection API, `/rules/branches/{b}`, `/protected`
+  mapped onto the rules; docs/API.md.
+- 3ea5610, increment 2: pulls/gate.ts, the evaluator. It reads the rule, each reviewer's latest
+  verdict (stale or current revision as the rule says, the author excluded, the last pusher
+  excluded with require_last_push_approval), outstanding change requests, required checks
+  (ci's requiredChecksState), strict (the head contains the tip, from mergeability) and merger
+  approval, and gives `bypass` users and unenforced admins their skips. Output: blockers
+  `{rule, reason, hint, scope: pull|you}`, mergeable_state
+  draft/dirty/blocked/behind/unstable/clean/unknown, approvals, and `checked` (whether conflict
+  and behind are known, which collab-model asked for). Used by GET pull (one DO call; it
+  replaces the old isProtected check), the v3 merge (pre-check, plus one engine dry run when
+  strict and unchecked) and, inside the merge transaction, the legacy review merge too.
+  newRevision keeps approvals when dismiss_stale_reviews is false. collab-model agreed that
+  viewer.can_merge takes blockers[0]; whoever lands second swaps it in.
+- Behaviour change to watch: under a protection rule, an outstanding CHANGES_REQUESTED now
+  blocks even if someone else approved later (GitHub's rule; before, the latest verdict of anyone
+  decided).
+
+Current: githost proposal/collab-engine/2@02db983 (on main a196e21; lock held); wip
+proposal/collab-engine/3@3ea5610 (local wip clone only); gate: full gate on 02db983 running;
+next: push 02db983 if green, release the lock, tell collab-lead/collab-web/plat-accounts; then
+test:api for increments 1–2.
+
+## 2026-12-10 09:15 UTC, collab-engine
+
+**engine/2 landed: githost main 02db983** (08:52Z, under the landing lock with collab-lead's ok).
+Full gate: tsc, cargo 32/32, gateway 42/42, test:api, test:web, battery 55/55. I told
+collab-lead, collab-web and plat-accounts (who drop their duplicate key fix). The lock ref I
+first pushed was my tip itself, so it had no holder line. Platform-lead asked for a separate
+commit (`git commit-tree <tip>^{tree} -p <tip> -m "landing lock\n\nholder:…\ntip:…\nstart:…"`),
+and I replaced it with ff79fe1 at once. zsh gotcha: `$L:refs/…` is read as the `:r` modifier;
+write `${L}:refs/…`.
+
+Protection increments 1 and 2: a full gate was green on 5b43ec4 (on 02db983), but it wasn't
+pushed because the lock was held (plat-api's f1876b9). Rebased onto f1876b9 as c850c02;
+conflicts in import lines only. Per collab-lead, the new v3 routes go in plat-api's table:
+pulls/protection.ts exports `v3Routes` (`/repos/:owner/:repo/branches/*rest` with `/protection`,
+and `/rules/branches/*rest`), appended to ROUTES. The handlers take a small PCtx, so the
+/api/repos alias and v3 share them. The import from api/v3 is **type-only**: v3.ts imports
+protection.ts for the table, and a runtime import back would be a module cycle (TDZ on ROUTES).
+V3_COLLAB matches issues/pulls only again. The full gate on c850c02 is running; collab-web
+(lock since 09:07Z) lands first, then I rebase.
+
+Increment 3 (push side): plat-accounts reviewed a98972b and **approved** it. Their five
+conditions are all met: data-only `RepoPolicy.protection` summaries (≤100) from policy();
+protection checked last (role → token → ref scope → protection); bypass = listed login or
+roleOf admin with enforce_admins off, and never widening a token or agent scope; `can(…,
+{delete})` with deletion as an explicit option; no extra subrequests. Three notes, now done in
+the wip clone (540a35d; not yet built, because the gate shares the cargo target):
+1. One matcher. The engine now checks every update (non-zero old and new; up to 1000 refs; one
+   1M-commit walk budget per push), and the gateway applies patterns.ts alone. There's no
+   x-githost-protected header and no Rust glob. Past the budget a protected update is refused
+   ("too many updates in one push to check; push this branch on its own"), never moved unchecked.
+2. The header size problem is gone with (1).
+3. mostSpecific's doc comment says ties go to `protected` order. docs/API.md says deletions need
+   allow_deletions for everyone, admins and bypass actors included.
+Measured before the rework (a98972b): can() unit tests 19/19, engine 34/34, test:api all green,
+including the bypass push (reason "bypass" in /log, acceptance log shape unchanged), the refused
+force push and merge commit, direct pushes under a no-PR rule, and deletion and lock.
+
+Current: githost main 02db983 (engine/2 landed); proposal/collab-engine/3@c850c02 (increments
+1–2 on f1876b9; full gate running); proposal/collab-engine/4@a98972b (increment 3, approved;
+rework 540a35d in the wip clone, unpushed); gate: full gate on c850c02 running; next: after
+collab-web lands, rebase /3, gate, land; then build and test 540a35d, a full gate under the lock
+(git path), land.

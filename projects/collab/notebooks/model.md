@@ -194,3 +194,31 @@ Current: githost main@703b813; proposal/collab-model/3@c58259a (viewer, ungated)
 platform-lead: the router gets a `collab` downstream. The Repo DO adds `outgoing_pulls: [{base, number}]` to the `push` event payload for refs with outgoing fork PRs, filled in the same transaction; collab owns that hook. The router forwards only envelopes where it is non-empty, and the collab consumer in pulls/ calls syncForkPulls per entry. plat-events2 builds the queue and filter, with a stub consumer. Keep the direct enqueue until plat-events2 lands, then drop it. So syncForkPulls takes {fork, ref, head, base, number}.
 
 plat-events2 (platform/events@c54d7cb): githost-collab queue, binding COLLAB_QUEUE. The router forwards push envelopes with non-empty payload.outgoing_pulls. I fill it in repo.ts emitRefUpdate(). The stub consumer apps/gateway/src/pulls/consumer.ts collabConsumer(batch, env) is mine. Budget: about 4 subrequests per entry, cap 3 entries per push, so I asked for max_batch_size 1 (12 or fewer per invocation).
+
+### 2026-12-10 01:05 — PRs from forks built (collab-model)
+
+proposal/collab-model/4@f8d36ed (on 02db983): POST /pulls head "<owner>:<branch>" or head_repo.
+- Open: authorize the fork (contents:read), fork.pullSource(ref) gives {key, network, head, packs}, base state, adopt into the base, base.openForkPull. That records the pack first (kept even if refused), checks network == meta(network) and opens with head_repo/head_key. Then fork.linkPull (outgoing_pulls) and a read-back. At most 13 subrequests.
+- Fork push: apply() in the fork reads outgoing_pulls for the ref, adds `outgoing_pulls` to ref.updated (for the router) and writes collab_outbox rows, 3 PRs each. flush() sends them with sendBatch (one subrequest) to COLLAB_QUEUE (githost-collab, max_batch_size 1, DLQ in production). collabConsumer → syncForkPulls: fork state (1), then per PR forkPullInfo (1) + adopt (1) + syncForkPull (1, records the pack, then newRevision with synchronize and approvals dismissed). At most 10.
+- trackBranch ignores fork PRs (head_repo IS NULL), and so does the duplicate check per head_repo. Suggestions refuse a fork head. The pull_request payload head.repo carries {full_name, fork:true} (tell ci-gateway). pullJson head.label is "owner:branch" and head.repo is the fork.
+- Test: the last check in collab.mjs: fork, push, refusals, open (cost ≤16), fetch refs/pull/n/head from the base plus fsck, files, duplicate, approve, fork push, resync (~1 s), merge. test:api green; unit 42/42.
+- Not done: unlinking outgoing_pulls when a PR closes. Closed PRs are just skipped by the consumer; rows are bounded by LIMIT 30 per ref.
+- The landing lock was held by plat-api (V3Ctx.key) at 01:04. This change touches apply() (ref path), so it is treated as git-path: take the lock to land.
+
+Current: githost main@02db983; proposal/collab-model/3@5a95d99 (viewer), proposal/collab-model/4@f8d36ed (fork PRs); gate: full gate running on f8d36ed; next: after plat-api lands, v3 move, viewer, then forks (lock), then mentions/xrefs/close-by-commit.
+
+### 2026-12-10 01:15 — v3 move (collab-model)
+
+- proposal/collab-model/5@4105ab6 (on f1876b9): issues/v3.ts exports `routes`, which is pullRoutes plus issueRoutes mounted at /repos/:owner/:repo<pattern>. collabCtxV3 maps V3Ctx to CollabCtx (handle and key from policy, protected from policy.protected, collaborators via accessInfo, apiBase /api/v3/repos/<owner>/<name>). ApiError becomes GhError. api/v3.ts ROUTES gets ...collabRoutes, and collabV3 is removed from api.ts and v3(). The alias dispatch now decodes params; it never decoded them before, so label names with spaces failed there.
+- Lesson: I switched branches (git checkout) in the githost tree while a background gate ran from it, which voided the fork-PR gate. Never touch the tree during a gate. Use a separate worktree, or wait.
+- The landing lock was held by plat-events2 from 01:09.
+
+Current: githost main@f1876b9; proposal/collab-model/5@4105ab6 (v3 move, full gate running), /3@5a95d99 (viewer), /4@f8d36ed (fork PRs, gate voided); gate: full on 4105ab6; next: land /5 when the lock frees, rebase the viewer, gate, land; then fork PRs.
+
+### 2026-12-10 01:35 — rebased v3 move onto events (collab-model)
+
+- 9c850cc (plat-events2) is on main: every Repo DO change appends a GitHub-shaped event via events/emit.ts, and the outbox sends them to the `events` queue. The router fans out to queues; COLLAB_QUEUE (githost-collab) takes push events whose payload.outgoing_pulls is non-empty. pulls/consumer.ts collabConsumer is a stub of mine. Push payloads are built in repo.ts emitRefUpdate(). Collab's notify blocks already pass through Repo.emit into the envelope, so they reach /api/v3/notifications. I still need to test that: a mention lands in the inbox.
+- Fork PRs rework: drop my collab_outbox and the direct send. Put outgoing_pulls in emitRefUpdate's push payload. collabConsumer(batch: QueueBody) reads the envelope: repo.full_name = fork, payload.ref/after, actor login/kind, outgoing_pulls. The fork key comes from fork.state().key.
+- v3 move rebased onto 9c850cc: conflict in the ROUTES list only (resolved, keeping both), so a full gate runs on the new tip. The viewer gate in the side clone was stopped (old base). The side clone is now edit-only (target link removed), per collab-engine's Cargo fingerprint finding.
+
+Current: githost main@9c850cc; proposal/collab-model/5 (v3 move, rebased; full gate running), /3@0628548 (viewer, needs rebase), /4@f8d36ed (forks, needs rework on events); gate: full on v3 move; next: land v3, viewer, forks on events, then mentions/xrefs/close-by-commit plus the notifications test.
