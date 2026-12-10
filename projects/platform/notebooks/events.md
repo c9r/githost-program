@@ -193,3 +193,19 @@ Current: githost main e2a3007; next: wait for accounts13 on main, then team gran
 - **Gaps:** Bot-owned repos (the bot's owner is admin per can()) aren't in the index; the account events carry no owner yet.
 
 Current: platform/org-facts@5e5c5e6; gate: unit only; next: drop rhea's/ada's direct grants (seed-demo, tests/web), quick gate, then land once plat-api's lock is released (index-do.ts overlap: rebase over api-16).
+
+## plat-events2, 2026-12-10: org facts ready; queued behind ci-gateway and collab-engine/3
+
+- platform/org-facts@f5f1e56, rebased onto b3608ff, quick gate running. Before the rebase: 057c28b had a quick gate fully green (unit 79/79, api, web, battery 45/45); 05d3014 had test:api green.
+- Contents: all the index follow-ups:
+  - team grants by (repo, team id);
+  - org facts, i.e. owners, members, base role, teams and team members, seq-guarded with cascades;
+  - readersOf = can(metadata:read) plus site admins;
+  - the @mentioned-org-owner test;
+  - the seed's and tests/web's direct-grant workarounds dropped;
+  - ownerRepoPage scope and role are the union (plat-api's team-reach gap; plat-api asked for the effective role).
+- plat-api's api-18 (repos.id) touches index-do.ts in separate hunks; whoever lands second rebases.
+- To do after web-shell's /<owner>/<repo> move and collab-model's repoHtmlUrl: hooks/store.ts repositoryObject html_url → repoHtmlUrl; owner.type is hardcoded "Organization" (fix it too); add a test:api check of repository.html_url.
+- Gate scripts: no PORT (the runners pick their own).
+
+Current: platform/org-facts@f5f1e56; gate: quick running on b3608ff; next: land after collab-engine/3 (lock empty, check-and-push in one command), then the html_url change.
