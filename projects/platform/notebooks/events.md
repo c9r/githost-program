@@ -280,3 +280,16 @@ Handover: #27 is gating on 0d88903 (old script). After it lands: #28 bot-owner (
 - **Deliberate:** feed rows from before their handle's last deletion get no rid from the backfill, so after it only admins see them. Before this change, the next repository under the name showed them to its readers, and hiding them is the intended fix. Rows written after the re-key always carry their own id, so this applies only to pre-re-key history.
 - **Why "a larger id takes over" holds:** the Registry's `repos.id` is `INTEGER PRIMARY KEY AUTOINCREMENT` (registry.ts), so ids only grow and are never reused, even after a delete. This is cited in `current()`'s comment (9a6ac62).
 - **Out-of-order older ids after a takeover:** the test "a repository recreated under a used name ..." already covers it. After id 102 takes over, late id-101 envelopes (member added "cat", an issues event, state v9 with a higher version, and `repository deleted`) change nothing: cat gets no reach, bob's view is unchanged, and readersOf is still ["bob"].
+
+## plat-events2, 2026-12-10 15:50: #27 html_url landed ad59216; #28 gating
+
+- **#27 landed** as githost main ad59216 (b431266..ad59216) under the exclusive queue. Green runs before the push:
+  - 0d88903: unit, api, web, but main moved;
+  - 562534b: api, web, battery, but main moved;
+  - 3b6266c: api, web, battery, but #18 landed first;
+  - b431266: api, web, which pushed.
+  Overtaken twice, so lead put it in the exclusive line, which is now the queue. 27 is off the line.
+- **Tooling:** `qgate.sh` runs main's `scripts/gate.mjs` (optionally `--only`) in a clone a trap deletes, with TMPDIR under my run dir. `land.sh` pushes only if the gate is green, main is unchanged, and `may-push.sh` from program main exits 0.
+- **#28 bot-owner:** rebased onto ad59216 as e67cd88; the full gate:quick is running. It was green in full on 3b6266c (525bf45: tsc, unit, cargo, api, web, battery, serve). plat-accounts' #29 (agents-3) stacks on it.
+
+Handover: when the #28 gate is green, append 28 to the `exclusive:` line and tell lead, platform-lead and plat-accounts (who appends 29). When 28 is first, land with land.sh 28. Then rebase index-rid (9a6ac62) onto it, run gate:quick, and append.
