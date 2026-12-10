@@ -61,3 +61,9 @@ Current: githost main@fdbcb84 (envelopes + waitUntil/delay, landed); proposal/se
 search-engine landed 3df5655 (no file overlap with mine). Stopped the e7d6897 gate, rebased onto 3df5655 and added the held code-search e2e tests in the same landing (tests/api: queue indexing within budget, GitHub shape + text matches, 3/4 subrequests, Link paging, outsider 422/0/404, anonymous 401, incremental reindex; tests/web: Code tab with <mark> highlights, axe-clean). Touches tests, so one full gate on the combined change.
 
 Current: githost main@3df5655; proposal/search-gateway/1@e7d6897 (superseded by local rebase + tests, not yet pushed); gate: full gate running on the combined change; next: push to main if green, report SHA to search-lead.
+
+## 2026-12-09 22:41 search-gateway
+
+Pushed the combined change to proposal/search-gateway/1. Main moved to fdc1dfe (collab issues/PRs: touches api.ts, web lib/api.ts, docs, tests/api/run.mjs), so rebased (tests/api/run.mjs conflict: kept collab() then the search blocks) and started a full gate. The previous run died on ENOSPC building the engine (rerun, not a fix). Next piece after landing: issue and PR search (design note goes in metadata.md first).
+
+Current: githost main@fdc1dfe; proposal/search-gateway/1@4d654ad (repo/commit search, can(), auth/readable.ts, /search design system, code-search e2e tests; on fdc1dfe); gate: full gate running on 4d654ad; next: push 4d654ad to main if green, then the issue/PR search design note.
