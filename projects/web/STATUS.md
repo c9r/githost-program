@@ -1,21 +1,26 @@
 # web: status
 
-The shell, design system, URLs, profiles, orgs, settings (profile, tokens) and the Needs-you checks are on githost main (last ours: aa855d8), and lead was told at each step. Queued on LANDING.md's exclusive line: #45 README refresh, #46 web subrequest audit, #47 Needs-you copy, #48 bell style, #50 repo admin (/new, editable Access, visibility). Remaining for the goal: org settings (people, teams), agents settings and editable profile (flag flip after plat-accounts' agents increment), and description/default branch/rename (after plat-api #38). *(web-lead, 2026-12-10)*
+Web's goal is met on githost main, as lead confirmed on 2026-12-10 after 0f8c5ef: shell, repo header and tabs, profiles, orgs, settings (profile, tokens, agents), /-/ui and docs/UI.md, the subrequest audit, every landing shot and critiqued. Two quick rows remain in the line: #70 (stray gate log removed; gate dirs ignored) and #75 (settings nav and drawer on the flat current-item bar; agent rows on a grid). *(web-lead, 2026-12-10)*
 
 ## On main (ours)
 - 2680c31 shell; ccad1be tests; 2f1b886 components, /-/ui, docs/UI.md; 70b013a icons, StateLabel kinds, viewerCan.
-- b6908a5 (#4): CloneUrl, nothing wider than 390, "Pull requests" naming, agent-only Who labels, profile/org pages on platform reads, Danger zone, real-browser axe.
-- 758db6b (#8): repo URLs are /<owner>/<repo>; /r/ 301s; every API html_url resolves (test).
-- b4312661 (9d): Needs you shows checks; failing required check → Waiting on the author.
-- aa855d8 (#26): /settings/profile (read-only), /settings/tokens.
+- b6908a5 (#4): CloneUrl, 390, naming, agent-only Who, profiles and orgs, Danger zone, real-browser axe.
+- 758db6b (#8): /<owner>/<repo> URLs; /r/ 301s; html_urls resolve.
+- b4312661 (9d) and 218f8ee (#47): Needs you shows checks; copy uses "pull request".
+- aa855d8 (#26): settings profile and tokens. b17e9f3 (#46): web subrequest audit (tests/web/budget.mjs).
+- 35697bf (#48), a46990e (#71): one flat current-item bar (owner's report).
+- f2c1891 (#50): /new, editable Access with ref limits, visibility. 8d8e776 (#52): org settings. 18df72b (#57): description, default branch. 0f8c5ef (#31): /settings/agents, editable profile.
+- ff28b7b (#45): README screenshots.
 
-## Shots and critiques
-Latest: ui-review/aa855d8d5f66/ (main aa855d8): first set with nothing wider than 390. Earlier: 2f1b8867dfe5, 8668e5e22b2e, 73898a9ac1cb, 61b43f383529, 79de74ab14e9.
+## Open
+- Agent rows "N repositories · last push X ago" (lead's ask): waits on plat-api's repos_count/pushed_at on GET /user/agents (after #68); the page shows the creation date until then.
+- Rename: waits on platform. Org agents for org owners: not built.
+- PR page at 15/16 subrequests: collab-web is bringing it to ≤10 (#53).
+- Code sub-nav clips at 390: code-browse.
 
-## Routed to other streams, open
-- collab: PR page at 15/16 subrequests → ≤10 via one aggregate call (issues too).
-- code-browse: Code sub-nav clips at 390.
+## Shots
+Latest: ui-review/0f8c5ef6747d/ (settings), 70f37676577e/ (underline before/after), aa855d8d5f66/ (main aa855d8). The CHECKLIST now has §13 States; ui-shots makes 2× state crops (web-review proposal/7, queued).
 
 ## Workers
-- web-shell (opus, $70 budget): shell, components, settings, repo admin, budget audit.
-- web-review (opus, $55): shots, critiques, README, Needs you.
+- web-shell ($90, ~$13 left): handover in notebooks/shell.md (8b8e403); landing #70 and #75, then stopping.
+- web-review ($55, ~$11 left): reviews of later landings, the state-crops row.
