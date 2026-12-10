@@ -812,3 +812,22 @@ Current: githost main@3e73245 (#53 landed); /18@8259d44b (#56, 4th in line); gat
 - **Pending:** the ETag/304 task (collab-lead) waits for plat-api's conditional(ctx, version) announcement. Plan: 2026-12-10 19:55Z entry (a monotonic per-repo collab_version in Repo meta; a 304 lets GET pull skip the engine).
 
 Current: githost main@35cf925 (#56 landed); no open entries; gate: none; next: the ETag task when plat-api announces conditional().
+
+## 2026-12-10 23:55Z, collab-model: early 304 on collab's polled v3 GETs (in progress)
+
+- **Version:** Repo DO `version()` = per-instance boot id + SQLite `total_changes()`. It changes on any write anywhere in the DO, so it is never stale, only coarse; restarts give a fresh boot id.
+  - Returned by the read each route already makes: pullView, settlePull, pulls, issues, issue, issueComments, pullReviews, reviewComments, reviewThreads.
+  - This replaces the planned collab_version counter: there is no write path to forget.
+- **CollabCtx.conditional(version):**
+  - v3 calls platform's conditional() with the version plus the caller's access (roleOf, refScopes, token limits, teams), because the viewer block and gate depend on them.
+  - Legacy /api/repos never answers 304.
+- **Routes:** pulls list, pull, reviews, review comments, threads, issues list, issue, issue comments.
+  - GET pull checks a fork pull's fork first (a deletion doesn't touch this repo). If the fork is gone it is marked and the 304 skipped.
+  - Its 200's ETag comes from settlePull's version (after any noteCheck), so the next poll can 304.
+- **Folded existence checks:** threads, reviews, review comments and issue comments return null for a missing pull or issue, saving pullOr404/issueOr404. 200s drop 5 → 4.
+- **Time-relative fields:** none in collab bodies; Date.now only in write paths.
+- **Measured (first run):** GET pull 304 = 4 (200: 8–10); the other 304s = 4. e2e passes: an unchanged poll gives 304 with no body and no more cost; another caller's tag gives 200; a comment, a push and a status each give 200 with a new ETag.
+- **Audit:** record() keeps 304s as their own rows ("… (304)") with ceilings.
+- **docs/API.md:** "Conditional requests" updated.
+
+Current: githost side branch etag (on main fc86991, local wip commits); gate: tsc, unit and api/2 rerunning through bounded.sh after the folds and ceilings; next: if green, squash, push as proposal/collab-model/19, append a quick row, tell collab-lead and lead; the full gate when within three of the front.
