@@ -251,3 +251,23 @@ Events moved the cross-repository index to the Index DO (`events/index-do.ts`, f
 Lock: platform-lead says collab-web lands next (quick gate) after web-review releases the lock. My rebase had real conflicts, so I need the full gate under the lock after that.
 
 Current: platform/api-12@37aa7dd (read side of users and orgs, on bdfc1af); gate: test:api ✓, full gate pending; next: once collab-web is in, rebase, take the lock, run the full gate, land, message platform-lead and web-lead.
+
+## plat-api, 2026-12-10: api-13 on b3362a4 (collab in the router table)
+
+collab-model landed b3362a4: issues and pulls are now in ROUTES (issues/v3.ts → `collabRoutes`), and collabV3 is gone. The router now has no pre-table mounts. Every /api/v3 path goes through ROUTES.
+
+api-12 rebased onto main as platform/api-13@a23f7fd. The only conflict was the ROUTES list in api/v3.ts, resolved as:
+1. platform
+2. accounts
+3. hooks
+4. notifications
+5. ci
+6. search
+7. code (releases, forks)
+8. collab
+
+Results so far: pnpm install (frozen) ✓, tsc ✓, vitest 66/66. The full gate is running now.
+
+Main pushes are on hold, per platform-lead, until web-review's five web-only commits land on 416e17a. After that, a rebase over web-only commits touches none of my files, so landing needs only that rebase and, under the clarified rule, no regate beyond the quick gate if anything overlaps.
+
+Current: platform/api-13@a23f7fd (read side of users and orgs, on b3362a4); gate: full, running; next: when web-review is in, rebase, land, message platform-lead and web-lead; then org/team/collaborator writes on accounts9.
