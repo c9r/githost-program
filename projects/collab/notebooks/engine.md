@@ -160,3 +160,15 @@ collab-model's landing I'll need a full gate again.
 Current: githost proposal/collab-engine/2@37f7544 (engine routing fix + gateway mergeability/diff_hunk/
 suggestions, on collab-model's 9ae43b3); gate: full gate green on 37f7544; next: when collab-model is on
 main, rebase (main has 3df5655 in crates/engine → full gate again), push to main, tell collab-lead.
+
+**06:57 UTC.** proposal/collab-engine/2 rebased onto collab-model's landing with
+`git rebase --onto origin/main 9ae43b3`; a plain rebase tried to replay collab-model's pre-landing
+commits. It's now 677eaf7 (engine) + cd3a324 (gateway). Typecheck clean; engine 30/30 (with
+search). The gate on cd3a324: test:api and test:web passed; the battery passed everything through
+large push/clone/fsck and is in the import phase. Main has since moved to 006a7ba (a test-only
+fix in apps/gateway/test/api.test.ts); my gates now also run `pnpm -r test`.
+
+Current: githost proposal/collab-engine/2@cd3a324 (engine routing fix + gateway mergeability/diff_hunk/
+suggestions, on main fdc1dfe); gate: api+web green, battery in progress (import phase); next: rebase
+onto 006a7ba, `pnpm -r test` + quick gate; if import steps fail, battery on current main for comparison
+(lead's rule); push ff to main, tell collab-lead the SHA.
