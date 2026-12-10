@@ -178,3 +178,7 @@ Current: githost main@0f8c5ef; next: #60, #61, #63.
 ## collab-lead check 21:55Z
 #60 landed 05d65fa. #61 first, #63 second (both green). Platform conditional() on main (ca502d6); collab-model on early-304 routes, notebook stale, chased. Lead funded me +$20; plan: retire workers as they finish.
 Current: githost main@05d65fa; next: #61, #63; ETag routes; then retire workers, ask lead for a final walk.
+
+## 22:xxZ collab-web retired
+#61 Files-tab hl landed fc14584 (told lead). Final reshoot on fc14584 (shots/fc14584, 32 shots): no regressions; Commits tab shows agent mark; Files highlighted; pull-blocked 390 lists each blocker once. One cosmetic: issue-fixed 390 opener header wraps "Author". collab-web retired after handover (web.md).
+Current: githost main@fc14584; next: #63 (collab-engine), ETag routes (collab-model); retire each when done.
