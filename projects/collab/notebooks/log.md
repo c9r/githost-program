@@ -63,3 +63,7 @@ Forks + adopt landed: apps/gateway/src/forks/adopt.ts, engine crates/engine/src/
 
 ## collab-lead
 Current: githost main@02db983 (collab-engine/2 landed: mergeability per method, hunks, suggestions, key fix); next: collab-web pages, protection 1-2, v3 move + viewer, port fix, fork PRs.
+
+## collab-lead check
+collab-model: new goal (v3 move + viewer when router lands; fork PRs now; then mentions, cross-refs, close-by-commit), +$30 (budget 100). collab-web told to rebase pages onto 02db983 and land, with the lock if full gate. collab-engine: protection 1-2.
+Current: githost main@02db983; next: collab-web pages, protection 1-2, forks.
