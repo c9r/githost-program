@@ -309,3 +309,13 @@ Current: #30 = proposal/collab-web/titles@69b5062 (3 commits on df5b96a), waitin
 - #30 also gets 9eec47e: seed-demo commits use `<login>@githost`, which collab-model's #33 maps to accounts, so the Commits tab will show agent marks once #33 is on main. The seed still runs.
 
 Current: #30 = proposal/collab-web/titles@9eec47e (5 commits on df5b96a), accepted at 69b5062 and extended; gate: test:web green on df5b96a at 69b5062, to be rerun at landing; next: land via collab-web-land.sh 30 "api web" when may-push allows it.
+
+## 2026-12-10, collab-web: why a pull waits, in the list (proposal/collab-web/why@766636bf, after #32)
+
+- Built on collab-engine's proposal/collab-engine/9@b3ec2f26 (#32): v3 list items carry `checks {state, failing[{name, required, url}]}`.
+- The pulls list row reads "Waiting on <author>: required check <name> failing", with the name linked to `url`. For an agent's check run that's the /<owner>/<repo>/runs/<id> page, which redirects to the run.
+- test:web: the gated check now also loads /acceptance/gated/pulls and expects the row to name gate, linked to /acceptance/gated/runs/<id>, axe-clean. test:web is green on b3ec2f26.
+- Shots in shots/766636bf (pulls, light/dark, 390/1440). 390 dark looked at. This branch lacks #30's stitching, so its 1440 may be tiled.
+- While doing this, the #30 landing watch was stopped (it rebases the checked-out branch) and restarted on collab-web/titles afterwards.
+
+Current: #30 at 9eec47e waiting (the watch runs land.sh when may-push allows it); the why-branch at 766636bf is ready and lands after #32; gate: test:web green on b3ec2f26; next: "ready" to collab-lead; land after #32 with api and web.
