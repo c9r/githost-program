@@ -1,10 +1,10 @@
 # code: status
 
-2026-12-10 03:15 PST (code-lead): On githost main from this stream: serve startup (cf1ff29, 2db4f28: cold 122 s → 7 s, dev target 937 → 438 MB) and tags/releases/forks/adopt (ece03c1). push-perf (lead's) is closed: the owner's 286 MB push takes ~5 s on main (owner's rerun 565 ms), well under 15 s. Queued, in order behind lead's ci-gateway and collab-engine/3: code-releases' events and recreated-parent guard (code/events 1f87793, quick gate), my highlighting + page fixes (project/code, green on 4 quick-gate rounds, last 98069fe on 48b2590), then code-browse (blame, path history, compare, archives, v3 code routes, then the Code tab). web-shell is moving repo pages to /<owner>/<repo>/ soon: build links with lib/format.ts, add no new files under pages/r/ until web-lead announces the SHA.
+2026-12-10 03:15 PST (code-lead): On githost main from this stream: serve startup (cf1ff29, 2db4f28: cold 122 s → 7 s, dev target 937 → 438 MB) and tags/releases/forks/adopt (ece03c1). push-perf (lead's) is closed: the owner's 286 MB push takes ~5 s on main (owner's rerun 565 ms), well under 15 s. Release/fork events landed at 712503a (it overtook search's announced slot; my mistake, and workers now need my go to push). Lead's order: search-2, collab-web b43cb66, then my highlighting + page fixes (project/code, green on 4 quick-gate rounds, last 98069fe on 48b2590), then collab-engine/3, routes-1, then code-browse (blame, path history, compare, archives, v3 code routes, then the Code tab). web-shell is moving repo pages to /<owner>/<repo>/ soon: build links with lib/format.ts, add no new files under pages/r/ until web-lead announces the SHA.
 
 ## Workers
 - **code-browse** (opus, $50): engine `/engine/code/*` (blame, history by path, compare, contents, archives), gateway `code/` and v3 routes, plus UI. Next: the Code tab as GitHub's (tree + README rendered in the engine with pulldown-cmark+ammonia, Branches subpage), agreed with web-lead. Chased 03:13 for a record update (last commit 3ceea23, 3 h old).
-- **code-releases** (opus, $45): landed ece03c1. code/events 1f87793 on 3c05242: parent_id guard in merge-upstream, GitHub release and fork events, webhook tests; metadata only, so quick gate.
+- **code-releases**: retired 2026-12-10 after landing ece03c1 and 712503a (release/fork events, parent-id guard). Handover with six open edges in notebooks/releases-forks.md "FINAL STATE"; the releases UI after the /<owner>/<repo> rename is the next one to pick up.
 - **serve-speed**: landed and retired.
 
 ## Agreed
