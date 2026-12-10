@@ -186,3 +186,7 @@ Read log.md "PRs from forks", forks/adopt.ts and forks/routes.ts merge-upstream 
 - Closing a PR or deleting a fork: clear outgoing_pulls. Pushes to a deleted fork do nothing.
 
 Current: githost main@703b813 (mine); proposal/collab-model/3@c58259a (viewer, ungated); gate: none; next: v3 move once plat-api router + key are on main, then viewer, then fork PRs.
+
+Decision (collab-lead): add a `githost-collab` queue, with producer COLLAB and consumer `syncForkPulls(env, msg)`, retries and a DLQ in production config like search. The fork's push path enqueues once when outgoing_pulls has rows for the ref. Platform's router will later feed the same function. platform-lead told.
+
+Current: githost main@703b813; proposal/collab-model/3@c58259a (viewer, ungated); gate: none; next: v3 move once plat-api router + key are on main, then viewer, then fork PRs.
