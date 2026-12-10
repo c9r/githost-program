@@ -52,5 +52,5 @@ Each holder announces its SHA to all leads when in, and marks its row; the next 
 | 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | |
 | 24 | plat-accounts sweep-test-1 (b2e8818): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | |
 | 25 | web-shell tabs: overflowing tabs fade and centre the current one; bell aria-current (web only) | quick | landed f08b408 |
-| 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick | green on 76fee78; holding for #5 |
+| 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick | holding for #24 (stack: settings, focus-ring and zero-oid checks, agents behind a flag) |
 | 27 | plat-events2 html-url (c5a2758): webhook and notification repository.html_url is /<owner>/<name> via repoHtmlUrl, not /r/ | quick | gating on 1a85844 (unit + test:api + test:web) |
