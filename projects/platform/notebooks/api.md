@@ -480,3 +480,62 @@ Current: platform/api-28@7ddb797 (MODEL §4 complete at /api/v3, repoHtmlUrl; on
 - Still open in the goal: GET /orgs/:org/teams/:slug/repos (needs repo ids in teamRepos).
 
 Current: main@2cda04a (#13 landed); gate: none running; next: teams/:slug/repos on a new branch off main, quick entry
+
+## 2026-12-10 — Design note: repository rename (plat-api, for platform-lead; no code)
+
+The question: `PATCH /repos/:o/:r {name}`, with old URLs redirecting (html, API, git) as GitHub's do.
+
+What the code has today (githost main 9b5140c):
+- `repoStub(env, full)` is `idFromName(full.toLowerCase())`. There are 32 call sites in 19 files: git.ts, api.ts, v3*, authorize, ci (trigger, artifacts, concurrency, internal), hooks/deliver, pulls/consumer, search/consumer, forks, releases, accounts (create, grants), the queue.
+- R2 storage is already keyed by id: packs/, assets/, tmp/imports/, search/, ci/ and ci/live/ all live under `r<id>` (meta `key`). A rename moves no objects.
+- Every repository request runs `authorizeAll()`: verify ∥ `Repo DO policy(login)` ∥ owner `Account DO ownerView(login)`. That is 2 DO calls plus verification, all in parallel: **one round trip on the critical path**.
+- The Index DO keys every table by the handle string: repos, access, feed, review_index, team_grants. Search keys documents by handle and shows `full_name` from it. Events carry `repo.full_name` and `repo.id`.
+
+### (a) Repo DO keyed by `r<id>`; name→id from the owner's Account DO
+- **Subrequests per request:** the same count when there is a login, since ownerView is already called; the call just also returns the id. Anonymous reads of public repositories add 1 (today they skip the Account DO).
+- **Extra serial hop:** policy() can't start until the id is known, so the critical path goes from 1 DO round trip to 2 on every repository request.
+  - git: info/refs, then the upload-pack or receive-pack POST. A clone or fetch is 2–3 requests, so +2–3 hops. A push is 2 requests, so +2 hops.
+  - API: +1 hop on every `/repos/:o/:r/...` call.
+  - In-colo DO round trips are a few ms. When the owner's DO and the repo's DO sit in different places, each hop costs tens of ms.
+  - A per-isolate name→id cache hides most of the cost. It is safe because ids are never reused: a stale entry after a rename only means the old name keeps resolving, which is the redirect we want. The one wrong case is an old name reused by a new repository, and the cache needs a short TTL to cover it.
+- **Rename:** one Account DO write (name row → id, old name kept as an alias row). The Repo DO, R2 and the CI/hook/pull state don't move. A rename is cheap and atomic, and any number of renames is fine.
+- **What each stream must change:** every `repoStub(full)` becomes `repoStub(id)`, all 32 sites.
+  - Event consumers (search, pulls, hooks, ci, the queue) already get `ev.repo.id`: mechanical.
+  - Request paths get the stub from `authorize()`, which now returns it.
+  - Creation and deletion (plat-accounts) write the Account DO row.
+  - Forks (code) keep parent ids, not names.
+  - Migration: existing DOs are named by full name, so it needs a one-time copy into id-keyed DOs, bounded and engine-driven per repository, plus a transitional "try id, else name". **This migration is the real cost:** every stream's tables live in the Repo DO's SQLite.
+  - Index: re-key by id (a new column plus a migration), or apply a `repository renamed` event that rewrites the handle. A rename rewrites rows in proportion to the history: feed and review_index can grow without bound, so the rewrite must be chunked. Re-keying the feed by id avoids that.
+  - Search: show the name through the id at query time (one index lookup per page), or re-index the names: bounded, in chunks.
+- **Also:** the Registry stays off the hot path, but the owner's Account DO becomes the name authority. Transfers between owners (later) need a two-DO handoff.
+
+### (b) Names stay keys; a rename is an engine-driven state move plus an alias
+- **Subrequests per request:** unchanged on every hit. On a miss (the Repo DO has no repository), today's 404 becomes a lookup, at most +1 call and only on misses.
+  - Better than a Registry alias: the old Repo DO keeps a **tombstone** `moved → <new full name>`, and `policy()` returns it, so the redirect costs **no** extra call. The Registry isn't consulted at all.
+  - Creating a repository under the old name replaces the tombstone, which ends the redirect, as on GitHub.
+- **No serial hop added.**
+- **Rename:** copy the whole Repo DO state (refs, ref_log, packs list, reviews, issues, comments, CI tables, hooks, releases, access) to the DO under the new name, in bounded pages driven by the engine or a Container, one request per page.
+  - Writes freeze for the duration: git push gets 503 with Retry-After, and the API answers 409.
+  - Then flip: the new DO goes live, the old one becomes a tombstone, and the Registry and the owner's Account DO name rows are updated.
+  - The cost grows with the repository's history (issues, CI logs, review threads), so it is minutes on a big repository, during which writes are frozen. GitHub renames instantly.
+- **What each stream must change:** every stream's DO tables must be copyable by a generic "dump table pages / load table pages" pair, so each stream registers its tables. That is a contract every stream must keep forever: a table someone forgets is lost on rename.
+  - In-flight queue messages and alarms (CI jobs, hook retries, pack sweeps) are addressed by name and land on the tombstone, which must forward or drop them.
+  - Index and search: the same re-keying as in (a), or a renamed event that rewrites the rows.
+- **Risk:** a partial move. A crash mid-copy must resume, and the move has to be idempotent by page cursor.
+
+### Git smart-HTTP and redirects (both options)
+- Since git 2.x the default `http.followRedirects=initial` follows redirects only on the first request (`GET …/info/refs?service=…`). The following POSTs go to the redirected base, and git prints `warning: redirecting to <new url>`. Clone, fetch and push all work through a 301/302/307 on info/refs. A redirect on the POST itself is refused, so redirect only info/refs, and answer the POSTs at the old URL with a 301 as well, for clients that kept the old base. That is what GitHub does.
+- Credentials: git resends Basic credentials to the redirected URL only on the same host. Ours is the same host, so it works.
+- Acceptance repositories (`/<name>.git`) never rename: PATCH {name} stays 422 for `acceptance`, and the battery is unaffected.
+- HTML: 301 from `/<o>/<old>/...` to `/<o>/<new>/...`. API: GitHub answers 301 with `Location` to `/repositories/:id/...`, which Octokit and gh follow for GETs. For writes GitHub answers 307, so the method is kept.
+
+### Recommendation
+**(a), done once and properly.**
+- Ids are already the storage key, the events carry ids, and renames (and later transfers) become a single row.
+- Its cost is one serial hop per repository request, and an isolate cache with a short TTL mostly hides it.
+- The one-time migration of Repo DOs is the expensive part, and it is the same kind of bounded move (b) would run on every rename.
+- (b) keeps the hot path untouched but makes renames slow and write-freezing. It also binds every stream to a table-copy contract forever.
+- If the extra hop is judged unacceptable, (b) with the tombstone (not a Registry alias) is the fallback.
+- Either way the index should move to id keys first. That is useful on its own: a deleted-then-recreated repository already has to work around name reuse (gone_seq).
+
+Current: platform/api-30@9ca4751 (teams/:slug/repos + description/default_branch, on 9b5140c); gate: quick running; next: LANDING row for api-30 when green, reply to web-shell
