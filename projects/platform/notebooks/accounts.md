@@ -496,3 +496,27 @@ Current: platform/accounts12@ba8c5c8 (increment 3 on da4c141); gate: none yet (t
 - Results on 9fa53a1: test:api all passed. On 175c971: vitest 67/67.
 
 Current: platform/accounts13@175c971 (increment 3 + org events + team-id fix on d329db4); gate: none (test:api ✓ on 9fa53a1); next: take the lock after ci-gateway and collab-web, run the full gate, land; then the job-token authorize/can work on ci/job-token.
+
+## plat-accounts, 2026-12-10 ~09:55 UTC: account event, job-token auth side, accounts14
+
+- Team-id fix (175c971) and org events: recorded above (f7cef87).
+- New: each Account DO emits `account created {account {id, login, type}, site_admin}` from
+  create(), using setOrgIdentity of the account itself. plat-events2 asked for it: notification
+  recipients include site admins, so the index needs them. site_admin is only set at creation
+  today, so there is no edited event yet. There is no backfill; a fresh serve has no older
+  accounts.
+- Increment 3 is rebased cleanly onto main 0fe4782 as platform/accounts14 (the new tip, pushed).
+  vitest 75/75, tsc clean. Lock: free. platform-lead asked everyone to hold main pushes until
+  web-review lands, so I take the lock and run the full gate after that.
+- Job tokens, authorize/can side, on githost platform/jobtoken-1@df22480 (on ci-runner's 66bd1e4):
+  - credentials: ghs_ in Bearer, `token`, or Basic (any username) is a job token.
+  - authorizeAll: verifyJobToken runs in the Worker, then one Repo DO policy(JOB_ACTOR, job)
+    call per repo, which answers jobLive. There are no Account DO calls.
+  - On its own repo, compared by r<id>: write, capped by perms, if the job is live; otherwise
+    401. On another repo: 404. authenticate(): 401.
+  - Sessions are now gho_. docs/API.md is updated.
+  - Tests: test/jobauth.test.ts (3).
+  ci-runner put its test:api checks and the runner e2e on top (ci/job-token@2e05d80) and lands
+  the combined branch with one full gate, after concurrency and after increment 3.
+
+Current: platform/accounts14@bc6e8e6 (increment 3 + org/account events + team-id fix on 0fe4782); gate: none yet (vitest 75/75; test:api ✓ on 9fa53a1); next: after web-review lands, take the lock, run the full gate, land, then tell ci-runner.
