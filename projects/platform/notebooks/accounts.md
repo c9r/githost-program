@@ -545,3 +545,21 @@ Current: platform/accounts14@cd2e2af (increment 3 + org/account events + team-id
   - readable.ts internals → index (plat-events2's index now has the events it needs).
 
 Current: main@c2091a3 (increment 3 landed); gate: full gate green on c2091a3; next: restore the forks-gc assertion after code-releases lands; support ci-runner's job-token landing; readable.ts onto the index.
+
+## plat-accounts, 2026-12-10 ~11:10 UTC: ports in the gate scripts
+
+- The landing of increment 3 (c2091a3) is recorded above, in 2c88063.
+- Lead's zsh trap: RANDOM in a pipeline expands in the forked child, so a script can give every
+  run the same port. My bin/*.sh are bash, and their test runs redirect to files rather than
+  going through pipelines, so their ports were always expanded in the parent. To make that
+  explicit, each script now sets one base, `PBASE=$((20000 + RANDOM % 18000))`, and each run
+  uses `PBASE + 331·k`. The A/B loops add one more step per iteration (PN), so no port is reused
+  right after a run (the front may still be listening). bash -n passes on all of them.
+- Waiting on:
+  - code-releases' guard (code/events@ecb2297), which waits for plat-api's lock and api-16 full
+    gate; then I restore forks-gc's recreated-parent assertion as a test-only change on a
+    quick gate;
+  - ci-runner rebasing ci/job-token (which contains my authorize/can, 2a2a6ae) onto c2091a3 or
+    later, and landing it with its full gate.
+
+Current: main@c2091a3 has increment 3 (mine; full gate green); gate: none running; next: restore the forks-gc assertion after code-releases lands; review ci-runner's rebase of the job-token side; readable.ts internals → index.
