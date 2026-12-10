@@ -193,3 +193,15 @@ Current: githost collab-web/dev@6885f37 (2 commits on e2a3007); gate: quick gate
 - **Landing order:** go right after search's second landing. Rebase, test:web, push, then announce to collab-lead and collab-engine. collab-engine takes the lock after me.
 
 Current: githost collab-web/dev@b43cb66 (3 commits on b3608ff); gate: quick gate green, ready; next: after search's second landing, rebase, test:web, push, announce.
+
+## 2026-12-10, collab-web: landed eea9e00
+
+- **Landed: githost main eea9e00**, the pages follow-ups, rebased cleanly onto a45e6e2 (search 2). test:web all passed. The full quick gate was green on b43cb66.
+- On main now, all from my goal: the Issues and Pull requests tabs (da4c141), the port fix (b3608ff), and the shot and critique fixes (eea9e00).
+- **Still open:**
+  - Render cross-reference timeline events once collab-model ships them.
+  - Adopt web-shell's title-with-number class and the agent-only Who when web-shell's stack lands.
+  - Adopt the API `viewer` when collab-model/3 lands (abilities() already reads it).
+  - Reshoot after the /<owner>/<repo> move.
+
+Current: githost main@eea9e00 (all my work landed); gate: green; next: the follow-ups above as their dependencies land.
