@@ -363,3 +363,21 @@ Current: main@8508af9; ci/protection-e2e@1740b9c (waiting for /3); ci/rid-keys@b
 - ci-runner took fork-PR secrets and the ci_activity notify (ci/fork-notify). It lands after run-cleanup.
 
 Current: main@12bc932; ci/run-cleanup@53449f5 (quick gate green on 12bc932: cargo 79, api 83, web 60, battery skip-large 45/0; waits for plat-accounts' lock); ci/protection-e2e@1740b9c (waits for /3); ci/rid-keys@4660ef0 (dry run green after the fix; real full gate under the lock after protection-e2e); ci/joblog-polish@c6450a4 (to rebase); gate: none running; next: lock free → push run-cleanup, SHA to ci-lead and ci-runner; then protection-e2e when /3 lands; then rid-keys under the lock.
+
+## 2026-12-10 (later), ci-gateway: seed-ci fix, delete/recreate check, schema cache
+
+- **seed-ci broke ui-shots on main.** rerun-failed-jobs answered 403 "no failed jobs". The cause was `dispatches.at(-1)`: pushes dispatch through the events queue at any moment, so the seed registered its "failed" run on a push's dispatch.
+  - The seed now waits for the dispatch it caused (by kind and workflow, or by the re-run's run id), and re-runs only after the run concludes failure.
+  - Every part is a `step()` that warns and goes on; ui-shots skips the shots whose ids are missing (web-lead: a seed step never aborts the shoot).
+  - It's on ci/run-cleanup together with the tests/api cleanup.
+  - `ui-shots --shoot`: 308 shots, no warnings.
+- **Deleting a repository, then recreating its name (ci-lead's ask).** The check is in tests/api/forks-gc.mjs, since it needs the demo clock for the sweep's 15-minute grace and now also starts a fake runner.
+  - A run stores a whole log, a summary, an artifact and a live part under r<id>.
+  - The repo is deleted and recreated. The new key differs, there are no runs or artifacts, the old job's log is 404, and both ci/r<id>/ and ci/live/r<id>/ are swept.
+  - The sweep is observed through a new `GET /api/dev/r2?prefix=`. It is behind DEV_CLOCK like the clock, admin-only, needs a prefix, makes one R2 list with limit 100, and returns keys only. test:api asserts it's 404 in plain serve.
+- **Bug it found, older than rid-keys.** `ensureSchema` cached "tables made" per SqlStorage in a WeakSet. After the wipe's deleteAll the same DO instance skipped recreating the CI tables, so a recreated repo's Actions answered 500 until eviction.
+  - The fix: `forgetSchema(sql)` in repo.ts's wipe, approved by plat-accounts.
+  - plat-accounts confirmed it's the only such cache. Lesson: any per-isolate "schema ready" cache must be invalidated by deleteAll.
+- **Landing order (lead):** push-perf → web-review → collab ea757b5 → ci-gateway run-cleanup → ci-runner fork-notify.
+
+Current: main@daec62d; ci/run-cleanup@4e9420c (seed fix + tests/api cleanup; quick gate green on 48b2590: cargo 79, api 90, web 60, battery skip-large 45/0); ci/rid-keys@ccb0cee (on a47900d; forks-gc 3/3; full gate under the lock after protection-e2e); ci/protection-e2e@1740b9c (waits for /3); ci/joblog-polish@c6450a4 (to rebase); gate: none running; next: collab announces ea757b5 → rebase run-cleanup, quick gate, lock free, push, announce to ci-lead, web-lead, platform-lead and ci-runner.
