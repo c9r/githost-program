@@ -580,3 +580,15 @@ I rebased job-token onto 2cda04a (#13) cleanly. ci-lead asked for two checks.
 Trial gate on 0a82a46: tsc ok, vitest 105/105, test:api all passed with 0 SKIP. Not yet run: cargo, test:web, battery. These are for the landing gate, which reruns everything anyway.
 
 Current: ci/job-token@0a82a46 (on 2cda04a); gate: tsc + vitest + test:api green; LANDING #14 waits for the exclusive order (24, 10); next: rebase after #10, then the full gate under the lock, then land.sh.
+
+## 2026-12-10 15:05 UTC, ci-runner: #14 rebased onto #18 (repository ids shared with ci-gateway)
+
+ci-gateway's #18 (ci/joblog-polish@a2586b18) now owns the repository-id change. It has Base.id, baseFor(origin, full, id), and shape.repository(b) = {id, node_id ("R", as GET /repos), name, full_name, owner, html_url, url}, used by runs. #14 keeps only two things on top: checkSuite's `repository: repository(b)`, and the combined status's `repoObject(this.b)`.
+
+Tests are now one set: #18's block after the first run check compares [id, node_id, full_name] with GET /repos for the run, the check suite, the combined status and the workflow_run payload. I removed my two separate blocks.
+
+"github-actions" is now reserved: plat-accounts' platform/agents-1@933f9da8, landing as #29.
+
+Trial on cfd8c89: tsc ok, vitest 105/105, test:api all passed with 0 SKIP.
+
+Current: ci/job-token@cfd8c89 (on #18 a2586b18, on 2cda04a); gate: tsc + vitest + test:api green; next: after #10 and #18 land, rebase onto main (should be trivial), then the full gate under the lock, then land.sh 14 ci-runner.
