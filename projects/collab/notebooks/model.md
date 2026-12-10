@@ -459,3 +459,163 @@ Current: githost main@c401e08 (#21 landed); /15 (#33) rebased locally as fc6bc98
   - The table goes here when measured. Coordinating auto-merge (≤10) with collab-engine.
 
 Current: githost main@de32d2b (#33 landed; #21 c401e08 earlier); /9@f96d66d (#16 forks, in the exclusive line, lock entry); audit: side clone branch `audit`, not yet pushed; gate: none running; next: build the audit (routes and ceilings, the worst-case check, queue costs), gate it, add a quick row, append it to the line; #16 at its turn.
+
+## 2026-12-10 17:30Z, collab-model: collab's subrequest audit, gated green
+
+- **Branch:** githost proposal/collab-model/16@f7dda108, on main 1129db7c. Full gate.mjs green (build, cargo, tsc, unit, api, web, battery, serve).
+- **What it checks:**
+  - tests/api/audit.mjs:
+    - run.mjs's call() records `x-githost-subrequests` on every collab response, keeping the most seen per normalized route (`{repo}` = /api/repos/o/n, `{v3}` = /api/v3/repos/o/n). A missing header fails.
+    - `ROUTES` lists every collab route; any it lists that was never measured fails.
+    - `CEILINGS` holds each route to a ceiling; a route without one fails ("audit the route").
+    - `QUEUE_CEILINGS` does the same for the collab queue's job kinds. Those are read from serve.log lines `audit queue <queue> <type.action> <n>`, which index.ts's queue() prints when serve runs with GITHOST_AUDIT=1 (test:api's serve does).
+  - tests/api/collab-audit.mjs drives the worst cases:
+    - full pages; 30 labels and 10 assignees per issue; bodies at MAX_REFS (20) references;
+    - every protection rule on (10 contexts, 6 approvals, code owners, last push, conversation resolution);
+    - 51 CODEOWNERS sets (over MAX_SETS, so truncated);
+    - a 120-commit, 300-file pull with 9 requested reviewers and 100 review threads (resolve and unresolve);
+    - a merge bringing 120 "Fixes #n" commits to main (the push job);
+    - a public issue naming 4 foreign repositories (cross_reference_out, capped at MAX_FOREIGN_REFS 3).
+- **Ceilings:** each route's ceiling is its measured worst case today, so any rise fails the audit and has to be raised deliberately in the same change, with its reason here. BUDGET is 16; the highest is 12 (GET pull: auth 3 + pull DO + head/base refs + checks + owners/rules + mergeability).
+- **Queue:**
+  - push 4 (commitRefs);
+  - pull_request.opened/reopened/synchronize 3 (codeOwners);
+  - collab.cross_reference_out 3 (≤ MAX_FOREIGN_REFS).
+  - collab.auto_merge (#35): agreed with collab-engine at 13 (job 1 + authorizeAs 3 + mergePullNow ≤ 8 + autoMergeMissed ≤ 1). It is one pull per message; the base-move scan is ≤20 pulls inside the DO with no subrequests. collab-engine adds the routes (PUT/DELETE pulls/{n}/auto-merge, legacy and v3), the kind and a worst-case drive on #35's rebase after this lands.
+  - #16's repository.deleted (forkDeleted) and fork sync get ceilings when #16 lands. Whichever of #16 and this lands second adds them.
+- **Note:** DELETE {v3}/issues/{n} is 0: no such route; the 404 comes before any subrequest.
+- **Measured (= ceilings), most seen per route:**
+
+```
+   2  DELETE {repo}/branches/{branch}/protection
+   5  DELETE {repo}/issues/{n}/assignees
+   5  DELETE {repo}/issues/{n}/labels/{name}
+   4  DELETE {repo}/issues/{n}/reactions/{id}
+   5  DELETE {repo}/issues/comments/{n}
+   6  DELETE {repo}/pulls/{n}/threads/{n}/resolution
+   2  DELETE {v3}/branches/{branch}/protection
+   0  DELETE {v3}/issues/{n}
+   4  DELETE {v3}/issues/{n}/labels
+   4  DELETE {v3}/issues/{n}/lock
+   4  DELETE {v3}/issues/comments/{n}/reactions/{id}
+   4  DELETE {v3}/labels/{name}
+   4  DELETE {v3}/milestones/{n}
+   6  DELETE {v3}/pulls/{n}/requested_reviewers
+   6  DELETE {v3}/pulls/{n}/threads/{n}/resolution
+   5  DELETE {v3}/pulls/comments/{n}
+   4  GET {repo}/assignees
+   4  GET {repo}/assignees/{login}
+   3  GET {repo}/branches/{branch}/protection
+   4  GET {repo}/issues
+   4  GET {repo}/issues/{n}
+   5  GET {repo}/issues/{n}/comments
+   5  GET {repo}/issues/{n}/events
+   5  GET {repo}/issues/{n}/timeline
+   4  GET {repo}/issues/comments
+   4  GET {repo}/issues/comments/{n}
+   4  GET {repo}/labels
+   4  GET {repo}/labels/{name}
+   4  GET {repo}/milestones
+   4  GET {repo}/milestones/{n}
+   4  GET {repo}/pulls
+  12  GET {repo}/pulls/{n}
+   5  GET {repo}/pulls/{n}/comments
+   6  GET {repo}/pulls/{n}/commits
+   6  GET {repo}/pulls/{n}/files
+   4  GET {repo}/pulls/{n}/merge
+   5  GET {repo}/pulls/{n}/requested_reviewers
+   5  GET {repo}/pulls/{n}/reviews
+   4  GET {repo}/pulls/{n}/reviews/{n}/comments
+   5  GET {repo}/pulls/{n}/threads
+   5  GET {repo}/pulls/{n}/threads/{n}
+   4  GET {repo}/pulls/comments
+   4  GET {repo}/reviews
+  10  GET {repo}/reviews/{n}
+   4  GET {repo}/rules/branches/{branch}
+   4  GET {v3}/assignees
+   2  GET {v3}/branches/{branch}/protection
+   4  GET {v3}/issues
+   4  GET {v3}/issues/{n}
+   5  GET {v3}/issues/{n}/comments
+   5  GET {v3}/issues/{n}/events
+   4  GET {v3}/issues/{n}/labels
+   5  GET {v3}/issues/{n}/reactions
+   5  GET {v3}/issues/{n}/timeline
+   4  GET {v3}/issues/comments
+   5  GET {v3}/issues/comments/{n}/reactions
+   4  GET {v3}/labels
+   4  GET {v3}/labels/{name}
+   4  GET {v3}/milestones
+   4  GET {v3}/pulls
+  12  GET {v3}/pulls/{n}
+   5  GET {v3}/pulls/{n}/comments
+   7  GET {v3}/pulls/{n}/commits
+   6  GET {v3}/pulls/{n}/files
+   5  GET {v3}/pulls/{n}/requested_reviewers
+   5  GET {v3}/pulls/{n}/reviews
+   4  GET {v3}/pulls/{n}/reviews/{n}
+   4  GET {v3}/pulls/{n}/reviews/{n}/comments
+   5  GET {v3}/pulls/{n}/threads
+   5  GET {v3}/pulls/{n}/threads/{n}
+   4  GET {v3}/pulls/comments
+   4  GET {v3}/pulls/comments/{n}
+   6  GET {v3}/pulls/comments/{n}/reactions
+   4  GET {v3}/rules/branches/{branch}
+   2  GET /api/reviews
+   6  PATCH {repo}/issues/{n}
+   6  PATCH {repo}/issues/comments/{n}
+   4  PATCH {repo}/labels/{name}
+   7  PATCH {repo}/pulls/{n}
+   7  PATCH {v3}/issues/{n}
+   4  PATCH {v3}/milestones/{n}
+   7  PATCH {v3}/pulls/{n}
+   6  PATCH {v3}/pulls/comments/{n}
+   6  POST {repo}/issues
+   6  POST {repo}/issues/{n}/assignees
+   5  POST {repo}/issues/{n}/comments
+   5  POST {repo}/issues/{n}/labels
+   6  POST {repo}/issues/{n}/reactions
+   6  POST {repo}/issues/comments/{n}/reactions
+   4  POST {repo}/labels
+   4  POST {repo}/milestones
+   6  POST {repo}/pulls
+   8  POST {repo}/pulls/{n}/comments
+   5  POST {repo}/pulls/{n}/comments/{n}/replies
+   7  POST {repo}/pulls/{n}/requested_reviewers
+   8  POST {repo}/pulls/{n}/reviews
+   9  POST {repo}/pulls/{n}/suggestions
+   4  POST {repo}/reviews/{n}/comments
+   7  POST {repo}/reviews/{n}/merge
+   5  POST {repo}/reviews/{n}/verdicts
+   6  POST {v3}/issues
+   5  POST {v3}/issues/{n}/comments
+   5  POST {v3}/issues/{n}/labels
+   6  POST {v3}/issues/comments/{n}/reactions
+   4  POST {v3}/labels
+   4  POST {v3}/milestones
+   6  POST {v3}/pulls
+   5  POST {v3}/pulls/{n}/comments/{n}/replies
+   7  POST {v3}/pulls/{n}/requested_reviewers
+   8  POST {v3}/pulls/{n}/reviews
+   7  POST {v3}/pulls/comments/{n}/reactions
+   3  PUT {repo}/branches/{branch}/protection
+   4  PUT {repo}/issues/{n}/lock
+   2  PUT {repo}/protected
+  11  PUT {repo}/pulls/{n}/merge
+   6  PUT {repo}/pulls/{n}/reviews/{n}/dismissals
+   6  PUT {repo}/pulls/{n}/threads/{n}/resolution
+   4  PUT {v3}/branches/{branch}/protection
+   5  PUT {v3}/issues/{n}/labels
+   4  PUT {v3}/issues/{n}/lock
+   9  PUT {v3}/pulls/{n}/merge
+   5  PUT {v3}/pulls/{n}/reviews/{n}
+   6  PUT {v3}/pulls/{n}/threads/{n}/resolution
+queue job kinds:
+   3  collab.cross_reference_out
+   3  pull_request.opened
+   3  pull_request.reopened
+   3  pull_request.synchronize
+   4  push
+```
+
+Current: githost main@1129db7c; /16@f7dda108 (subrequest audit, full gate green on 1129db7c; LANDING #49, quick, last in the exclusive line); /9@f96d66d (#16 forks, in the exclusive line, lock entry); gate: none running; next: land #49 at its turn (rerun per the rule); #16 at its turn.
