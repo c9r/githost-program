@@ -248,3 +248,7 @@ Current (landed): githost main@0b325dc = merge blockers (#9b) + phone fixes (#17
 Current: githost main@0b325dc (#9b + #17 landed); gate: quick gate on 0b325dc running; next: report the result to collab-lead, then cross-refs after #9a.
 
 Current: githost main@0b325dc (#9b + #17); gate: quick gate green on 0b325dc (cargo, api, web, -r, battery 46/0, run after landing); next: cross-reference and closed-by events after #9a; title-with-number and the agent-only Who after web-shell; reshoot after the /<owner>/<repo> move.
+
+- Rule from lead (via collab-lead), refining the one above. After a clean rebase of a quick-gated change, always rerun test:api and test:web. Add cargo test if the commits rebased over touched crates/. Add the battery (skip-large) if they touched gateway git/auth paths, scripts/serve.mjs or front.mjs. The landing message names the suites run. Lock entries still need the full gate.
+
+Current: githost main@0b325dc (#9b + #17); gate: green; next: cross-references after #9a; web-shell adoption; reshoot after the /<owner>/<repo> move.
