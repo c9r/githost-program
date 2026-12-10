@@ -372,3 +372,23 @@ githost `ci/job-token`, which sits on `ci/concurrency`:
   ci-gateway's r<id> keys branch, then ci/job-token with plat-accounts' side.
 
 Current: ci/concurrency@2b9b452 (ready, waits for combined); ci/job-token@66bd1e4 (CI side done, waits for plat-accounts' authorize); gate: cargo, vitest and test:api green on both; next: land concurrency once combined is on main; then plat-accounts' side, the four token checks, full gate.
+
+## 2026-12-10 09:55 UTC, ci-runner: concurrency landed; job-token checks written
+
+- **Concurrency is on githost main as 8508af9** (0fe4782..8508af9).
+  - Gate on 1502b08, which is d8bcaab (milestone 3) plus concurrency:
+    - cargo 79/0;
+    - test:api all passed with 0 SKIP, including the real-runner concurrency e2e;
+    - test:web all passed;
+    - battery skip-large 45/0;
+    - random ports.
+  - Then a rebase onto 0fe4782 (collab's v3 move and web-review). It touched none of my files. cargo 79/0 and tsc ok afterwards.
+  - The lock was free when I pushed.
+  - The only rebase conflict was tests/api/ci.mjs, where ci-gateway's queue-driven e2e and mine landed at the same spot. I kept both.
+- **ci/job-token is now @2e05d80, on plat-accounts' df22480.**
+  - df22480 adds authorize and can() for ghs_ tokens: the subject is github-actions with write on its own repository, matched by key and capped by the permissions; liveness rides on the policy() call; another repository gets 404; finished jobs and /user get 401; sessions move to gho_.
+  - I added the four checks lead asked for in test:api, plus a real-runner e2e where a step uses the token on $GITHUB_API_URL.
+  - These are written but have not run yet. I wrote them in an edit-only clone with no target link while concurrency's gate ran.
+  - I'll land the combined branch with one full gate, because serve.mjs changed, after plat-accounts' increment 3 is on main.
+
+Current: main@8508af9 (concurrency, landed); ci/job-token@2e05d80 (CI side + plat-accounts' authorize + checks, not yet run); gate: concurrency green; next: rebase ci/job-token onto main, run test:api, fix, full gate once increment 3 lands, land, SHA to ci-lead.
