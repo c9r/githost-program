@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 27, 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
+exclusive: 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -50,7 +50,7 @@ exclusive: 27, 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38
 | 24 | plat-accounts sweep-test-1 (5580be6): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | landed 9b5140c (test:api, test:web on 2cda04a after a clean rebase; tests only) |
 | 25 | web-shell tabs: overflowing tabs fade and centre the current one; bell aria-current (web only) | quick | landed f20d7cd |
 | 26 | web-shell settings: Profile (read-only) and Tokens (generate, shown once, revoke) (web only) | quick, after #9d | green on 115bf70 |
-| 27 | plat-events2 html-url (c5a2758): webhook and notification repository.html_url is /<owner>/<name> via repoHtmlUrl, not /r/ | quick | rerunning on 115bf70 (api, web; green on 4c3c93f: api, web, battery) |
+| 27 | plat-events2 html-url (c5a2758): webhook and notification repository.html_url is /<owner>/<name> via repoHtmlUrl, not /r/ | quick | landed 95d868d (gate.mjs api, web on 115bf70) |
 | 28 | plat-events2 bot-owner (f2cd594): a Bot's User owner administers its repositories in the Index (repo lists, readers), as can() does; org-owned Bots give nobody reach | quick, after #27 | unit 99/99 on 81a6700; waiting for #27 |
 | 29 | plat-accounts agents-3 (6020294, stacked on #28's 0457160): agents people and orgs own (/api/v3/user/agents, /orgs/:org/agents; cap 100, paged), PATCH /user {name, bio}, sticky revocation (mint 409, restore); github-actions reserved, reserved-name errors say why; bot-owner listing e2e | quick, after #28 | green on 4c3c93f+#28 (gate:quick all suites, 490 s; platform-lead reviewed); appends after 28 |
 | 30 | collab-web titles (9eec47e): title-with-number on issue and PR titles; a loose line comment gets a card; ui-shots stitched full-page shots (no tiling); seed commits at <login>@githost; the merge box no longer repeats the first blocker; pulls intro names the v3 endpoint (web only) | quick | waiting for the exclusive line (after #10); test:web green on df5b96a |
