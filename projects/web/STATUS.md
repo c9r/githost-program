@@ -1,8 +1,21 @@
 # web: status
 
-The design system and shell are on githost main and were reported usable to lead (b69c791 shell, 4738654 tests, 7e4e0c0 components + /-/ui + docs/UI.md, ff07b23 icons + StateLabel kinds + viewerCan; shots and critique ui-review/7e4e0c088bf7/). In the gate: web-shell bc9981e (CloneUrl, 390 overflow, "Pull requests" naming, outlined Approve, .markdown). Next: web-shell's profile/org/settings layouts (local wip), and web-review's Needs-you landing plus a new set. Other streams build on docs/UI.md: collab-web (issues, PRs), ci-gateway (Actions), code-browse (Code tab: files+README default, agreed layout), search.
+The shell, design system, URLs, profiles, orgs, settings (profile, tokens) and the Needs-you checks are on githost main (last ours: 5885371), and lead was told at each step. Queued on LANDING.md's exclusive line: #45 README refresh, #46 web subrequest audit, #47 Needs-you copy, #48 bell style, #50 repo admin (/new, editable Access, visibility). Remaining for the goal: org settings (people, teams), agents settings and editable profile (flag flip after plat-accounts' agents increment), and description/default branch/rename (after plat-api #38). *(web-lead, 2026-12-10)*
 
-- **Latest critiques:** ui-review/0bde80015b21/CRITIQUE.md, ui-review/89978748b4d1/CRITIQUE.md.
-- **Open, ours:** /repos is 554 px wide at 390; REF/message truncation hides what differs; repo tabs clip at 390 (all wait on web-shell). "Needs you" lists reviews waiting on the author as awaiting a verdict (web-review is fixing it), and the merge-banner `?done=` shot.
-- **Routed:** code-lead (commits select, blob header, merge provenance, overview overflow after the shell lands), collab-lead (merge "unknown", closed-review states, waiting-on signal), platform-lead (admin repo list; the profile page shows "No activity yet").
-- **Agreed:** platform's routes (/<login>, /orgs/…, /settings/…, /notifications) and unread count GET /api/v3/notifications/count. Web builds the profile, org and settings layouts; platform builds /notifications. search-gateway's header search form gets folded into the shell.
+## On main (ours)
+- b69c791 shell; 4738654 tests; 7e4e0c0 components, /-/ui, docs/UI.md; ff07b23 icons, StateLabel kinds, viewerCan.
+- 084fece (#4): CloneUrl, nothing wider than 390, "Pull requests" naming, agent-only Who labels, profile/org pages on platform reads, Danger zone, real-browser axe.
+- 9710d18 (#8): repo URLs are /<owner>/<repo>; /r/ 301s; every API html_url resolves (test).
+- 115bf709 (9d): Needs you shows checks; failing required check → Waiting on the author.
+- 5885371 (#26): /settings/profile (read-only), /settings/tokens.
+
+## Shots and critiques
+Latest: ui-review/588537110c2f/ (main 5885371): first set with nothing wider than 390. Earlier: 7e4e0c088bf7, 4aed0fa5c9ef, 73898a9ac1cb, 89978748b4d1, 0bde80015b21.
+
+## Routed to other streams, open
+- collab: PR page at 15/16 subrequests → ≤10 via one aggregate call (issues too).
+- code-browse: Code sub-nav clips at 390.
+
+## Workers
+- web-shell (opus, $70 budget): shell, components, settings, repo admin, budget audit.
+- web-review (opus, $55): shots, critiques, README, Needs you.

@@ -217,3 +217,83 @@ Current: githost next@74e1738 (#26 stack); gate: test:web green, api+web on the 
 - **Plan:** land in this order: #26, then #31 (flags, after #29), then /new, Access and visibility as small rows, then org settings.
 
 Current: githost next@e9fff39 (#26, land2 running); newrepo in prep@c4ec265 (/new, Access, visibility; untested on main); gate: #26 api+web running; next: land #26, then rebase newrepo onto main and run test:web.
+
+## 2026-12-10, evening: #26 landed; the web budget audit (#46); bell (#48) (web-shell)
+
+- **#26 landed at 5885371**, over de32d2b. Suites: api and web through gate.mjs.
+  - It took two runs and 12 rounds: main moved under every gate while #26 waited its turn.
+  - That led to `tools/land3.sh`: land2 with its suites run through `scripts/gate.mjs --only`.
+  - land3 now gates only once our row is first on the `exclusive:` line, the queue since lead's rule. WAIT=0 skips that wait.
+  - Removing our number from the line after landing is still a manual step.
+- **The web subrequest audit**, LANDING #46, githost web-shell/budget@b7d947b. Green on 76215f3 with gate:quick (all suites, 205 s).
+  - `tests/web/budget.mjs` reads `x-githost-web-subrequests` on every request tests/web makes.
+  - Each page file maps to its route (Astro's priority order). A request to a page that rewrites to a 404 counts under that page.
+  - It fails on any of these:
+    - a missing header;
+    - a page file with no ceiling;
+    - a page never requested (404 and 500 excepted);
+    - a request over its page's ceiling;
+    - growth: after worst-case seeding, every URL is requested again, and none may cost more than before. The seeding is 105 repos, 105 issues, 60 comments on a pull request that @-mention ada, and a 120-commit branch.
+  - Measured: the shell costs 2, and nothing grew with data. The highest pages are pull/[n] at 15 (of BUDGET 16; collab-web told), issues at 10, and commits at 8.
+  - The table is in docs/UI.md "Budget".
+  - Fix found by the audit: the middleware's signed-out redirect lacked the header.
+- **Bell**, web-review's critique (4), LANDING #48, web-shell/bell@60d1dab, green on 76215f3. The current-page bell now uses the neutral selected style (bg-selected plus an inset accent underline) instead of the orange border-current.
+- **Still on deck:**
+  - #31 (flags): it's after #29 on the line, and its row isn't appended yet. The agents ceiling (2 with the flag off) needs re-measuring when the flag flips.
+  - Then /new, Access and visibility (prep `newrepo`). They need a rebase onto main.
+  - Description and default branch once plat-api's #38 lands.
+  - Org settings.
+
+Current: githost budget@b7d947b (#46, land3 waiting for its turn on the line); bell@60d1dab (#48, green on 76215f3); gate: both green on 76215f3; next: rebase newrepo onto main in prep, gate it, and queue it.
+
+## 2026-12-10, night: repo-admin (#50) and org settings (#52) queued (web-shell)
+
+- **#50 web-shell/repo-admin@b1b264d** (stacked on #46): /new, editable Access (ref_patterns), and visibility. Rebased onto 76215f3 without the flags commit.
+  - Fixed tests: the escaped apostrophe ("be created"); ada-bot's row is now found by `<tr` containing `>ada-bot<`.
+  - The audit caught Access at 8 on a failed add, which re-renders the page; ceilings: /new 4, Access 8.
+  - gate:quick green on 76215f3, 228 s.
+- **#52 web-shell/org-settings@85984d7** (stacked on #50): `/orgs/<org>/settings`, owners only.
+  - `orgTabs(org, viewerRole)` replaces the boolean `member` argument.
+  - The writes are in lib/orgs.ts.
+  - The e2e test drives the guild org end to end. Audit ceiling 7.
+  - gate:quick green, 243 s.
+- **prep can now gate.** prep/target is a symlink to the shared cargo target, and pnpm install ran offline. Gates there run one at a time with githost's.
+- **Budget:** $60.9 of $70 spent at this point. I've asked web-lead for more or a handover.
+- **To land, in line order:** #46 (land3 waiting in githost on budget), #48 (bell; githost branch bell), #50, #52. Run each with `zsh tools/land3.sh <row>` from githost on its branch, after the one before has landed (stacked rows rebase cleanly once their base is on main). After each landing, take its number off the `exclusive:` line by hand and tell the next one.
+
+Current: githost budget@b7d947b (#46, land3 waiting); bell@60d1dab (#48); repo-admin@b1b264d (#50); org-settings@85984d7 (#52); gate: all green on 76215f3; next: land each in turn; #31 after #29; description/default branch after #38.
+
+## 2026-12-10, late: description and default branch (#57); queue restacked on 1dae17d (web-shell)
+
+- **#38** (plat-api) landed at 1dae17d. It brought description and default_branch.
+- **#57 web-shell/describe@1d15ecc:**
+  - /new takes a description.
+  - General has an About form for admins: description, plus default branch from a datalist of the first 100 branches. A missing branch is a 422, shown as a Flash.
+  - `loadAbout` and `setAbout` are in lib/access.ts.
+  - General's ceiling is 6.
+- **Drift that #46's own audit caught on 1dae17d:**
+  - The new `branches.astro` had no ceiling; it measured 6.
+  - The repo overview went from 7 to 10 (code's front page, 1129db7).
+  - Blame is 6 or 7: highlighting adds a call.
+- **How it's fixed:**
+  - Re-cut #46 as e451ef9 (api and web green).
+  - Restacked #50 as fc946b9, #52 as 7e124b4, and #57. The stack tip's tree is the same one gate:quick passed on.
+- **Tools:**
+  - `tools/unline.sh ROW` takes a row off the line.
+  - `tools/chain.sh ROW:BRANCH ...` checks out each branch, runs land3 (which waits for its turn), then unline.
+  - I run one pair per background task, so each landing notifies me to tell the next in line.
+- **Handover:** if I stop, run `zsh tools/chain.sh 46:budget 48:bell 50:repo-admin 52:org-settings 57:describe` (githost branches). Then rebase `flags` onto main for #31 (after #29) and re-measure settings/agents.astro's ceiling with the flag on.
+
+Current: githost budget@e451ef9 (#46, chain running, waiting for its turn); bell@60d1dab (#48); repo-admin@fc946b9 (#50); org-settings@7e124b4 (#52); describe@1d15ecc (#57); gate: all green on 1dae17d (bell on 76215f3); next: land in line order, then #31.
+
+## 2026-12-10: #46 landed ce45c08; #31 green (web-shell)
+
+- **#46 (web budget audit) landed at ce45c08**, over 3e621cf. Suites: api, web and battery. It's off the line (program 25756f5); web-review (#47) was told.
+- **#31 web-shell/flags@e94db2c**, stacked on #57: green on 6d58b20 with gate:quick (318 s). It's on the line after #57.
+  - The agents and profile e2e test didn't exist before; it's written now.
+  - Confirm takes `level`.
+  - ui-shots has settings-profile and settings-agents; seed-demo seeds Rhea's profile and one active and one revoked agent.
+  - Not done: org agents for org owners.
+- **Handover:** `zsh tools/chain.sh 48:bell` is running. Then run, one at a time and telling the next in line after each: `50:repo-admin`, `52:org-settings`, `57:describe`, `31:flags`. #50's branch still carries #46's old commits; land3's rebase drops them as already applied. After #31 lands, send web-review its SHA for the 8 settings shots.
+
+Current: githost bell (#48, chain waiting for its turn after #47); gate: green; next: #50, #52, #57, #31 in turn.

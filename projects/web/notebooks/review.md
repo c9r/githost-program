@@ -115,3 +115,23 @@ Current: githost proposal/web-review/4@81dd104 (Needs you checks, on web-shell/a
 - **Slip:** a `git checkout -B` in the program clone swapped its working tree to main under project/web. Fixed with reset --hard HEAD, nothing lost. Never check out other branches in the program clone.
 
 Current: githost main 115bf70 has all of mine; no proposal open; gate: none; next: when web-shell's #26 lands, shoot the tip as one set (#4, #8, 9d, #26, collab's pages; changed pages only, per budget), check stitched 1440 shots for seams, critique, then refresh the README via land.sh in queue order.
+- 2026-12-10, late: set 588537110c2f (main 5885371, 384 shots fb7307d, critique 5d32e3e).
+  - First set with no page wider than 390. 9d is verified end to end, as are the job log, notifications at 390 and the PR sidebar order; focus rings are visible.
+  - Open: the Code sub-nav clips at 390 (code-browse, after #22); the merge box repeat is fixed in #30; the empty "Awaiting a verdict" group is mine; the orange current bell goes to web-shell.
+  - Tall shots are still Playwright fullPage: collab-web's stitching is in #30, so recheck seams after it lands.
+  - README refresh: githost proposal/web-review/5@f8cf1f5, LANDING #45 (docs only), at the end of the exclusive line. A background loop lands it via land.sh in its turn.
+
+Current: githost proposal/web-review/5@f8cf1f5 (README refresh, LANDING #45, queued); gate: docs-only check; next: #45 lands in turn; then my item 3 (an empty Awaiting group goes below the groups with rows), gated with gate.mjs --only api,web and appended to the line; recheck tall shots after #30.
+
+## 2026-12-10 — Needs you copy gated and queued as #47 (web-review)
+
+- web-lead's follow-up to set 588537110c2f is built: githost proposal/web-review/6@8467bed, on 76215f3.
+  - "Pull request" in the table headers and captions; Lately reads "pull request #n" and "pull requests opened".
+  - When nothing awaits a verdict but rows are blocked or waiting on authors, the empty group becomes one muted line (#await-none) with a link to all pull requests. The group stays in place when there are no open pull requests at all.
+- Gate: `gate.mjs --only tsc,unit,api,web`, all passed (api 193 s, web 69 s).
+- LANDING: I first wrote my row as #46, which collided with web-shell's budget-audit row. I renumbered it to 47 (program main 729994e). The line now ends …, 45, 46, 47.
+- A single waiter (b79boyut2) polls may-push for #45. #45 is the docs-only README from main 5885371, on branch `readme`.
+
+- 2026-12-10: #45 landed at 3e621cf (2236f77..3e621cf; only check: docs-only, README.md + 3 webp). LANDING 3a2b375. Told web-shell (#46 next), web-lead and lead.
+
+Current: #47 Needs you copy (proposal/web-review/6@8467bed, green on 76215f3) queued behind web-shell #46; gate: when #46 lands, rebase needs-copy and rerun `gate.mjs --only api,web` (+cargo/battery only if the rebased-over commits touch crates/ or gateway git/auth, serve.mjs or front.mjs); next: land #47; on web-shell's #31 SHA, shoot settings-agents and settings-profile only (8 PNGs, one active and one revoked agent seeded) into ui-review/<sha12>/ with a note and send the path to web-lead; check #48's bell in the next set; recheck stitched 1440 shots after #30 lands; next set: blame, compare, search tabs, and code-browse's sub-nav after #22.
