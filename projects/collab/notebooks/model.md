@@ -343,3 +343,20 @@ The gate side goes in collab-engine's gate.ts (agreed): blockers `required_conve
 - Prompt for agents that never GET: collab's queue also takes `pull_request` opened/synchronize/edited(base), and the consumer runs the same live computation: state 1 + mergeability 1 + noteCheck 1 = 3 subrequests. So owners get requested within seconds of opening without anyone reading the PR.
 
 Order: (2) first (gateway only, quick), then (3) (engine plus gateway). Each with test:api checks. The gate side by collab-engine on top.
+
+## 2026-12-10 13:30Z, collab-model: threads accepted, CODEOWNERS on a branch
+
+- **Threads** (proposal/collab-model/13@47f4ce5, on main 87c9412): test:api green. collab-engine reviewed it, collab-lead accepted it. It lands with collab-engine's conversation-resolution blocker as LANDING #19, landed by collab-engine.
+- **CODEOWNERS** (proposal/collab-model/14@c3871b6, stacked on /13): test:api green, including the new check "collab: CODEOWNERS: …". The vitest test/owners.test.ts passes 7/7, and cargo `owners` 4/4.
+  - Engine: crates/engine/src/owners.rs. The parser, the matcher and `for_merge` run on the mergeability call with `owners: true`.
+  - Gateway: pulls/owners.ts has `codeOwnerReview`, `ownersToRequest` and `teamsOf`. The approver's teams are stored as `verdicts.teams`.
+  - noteCheck merges owner-only notes into the stored check and asks owners once per head. That covers users with write or more, never the author, at most 15.
+  - The consumer handles pull_request opened/reopened/synchronize with 3 subrequests: state, mergeability with methods [], and noteCheck.
+  - The merge route recomputes owners when the gate says "code owners pending".
+  - Changes from the sketch:
+    - teams are not requested, only users;
+    - `edited` (base change) is not queued, because a base change already re-checks on GET and merge.
+  - The test showed that the requests come from the queue: the poll reads requested_reviewers, which doesn't run live().
+- The gate-side tests (blocker, author excluded, team, truncated fails closed) belong with collab-engine's gate commit. The functions are covered in vitest.
+
+Current: githost main@661006c; /9@f79cd0c (#16 forks, lock entry, needs a rebase); /13@47f4ce5 (threads, #19 with collab-engine); /14@c3871b6 (CODEOWNERS on /13, test:api + unit + cargo green on 87c9412); gate: none running; next: collab-engine reviews /14 and stacks the gate side; collab-lead adds the row; rebase /14 onto main before landing; #16 at its lock turn.
