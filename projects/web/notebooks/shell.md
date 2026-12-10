@@ -112,3 +112,33 @@ Current: githost web-shell/wip-profile@9646544 (four commits; supersedes web-she
 land.sh round 1 (cacb501 over 12bc932): test:web and test:api passed, but the battery's `acceptance:serve` exited code 1 within 85 ms. The gate dir was removed, so its log is gone. Running `pnpm acceptance:serve` by hand on the same tree comes up ready, and a3eafa1's battery lock only covers the large phase, so it isn't the cause. I'm treating it as transient and rerunning land.sh, 3 rounds, log in agents/web-shell/land2.log. If it happens again, keep the gate dir and read serve.log.
 
 Current: githost profile@cacb501 (shell stack of 5 over 12bc932); gate: land.sh rerunning; next: push, message web-lead/collab-web/web-review, then pop the tabs-fade/bell stash.
+
+## 2026-12-10, later: the serve failure explained; accounts on; Danger zone; URL move queued (web-shell)
+
+**The battery's EADDRINUSE was my gate script, not the host.** tools/check.sh and land.sh are zsh. In zsh, `PORT=$((20000 + RANDOM % 20000)) cmd | tail` expands RANDOM in the forked pipeline child, so the parent's RANDOM never advances: test:web, test:api and the battery all got the SAME port. Meanwhile test:api's front still held its port for a moment after test:api returned (push-perf's dc7438f fixes that: close the front first). Check: `zsh -c 'for i in 1 2 3; do PORT=$((RANDOM)) sh -c "echo \$PORT" | cat; done'` prints one number. I told web-lead and push-perf. Since b3608ff the runners pick their own free port (tests/port.mjs), so check.sh passes no PORT now.
+
+**Accounts on (0f32cd6, on top of the stack).** plat-api's /api/v3 users and orgs reads are at 48b2590.
+- FEATURES.orgs and .users are on.
+- `/<login>` is one namespace: an org renders there, and people and agents redirect to /agents/<name>. The repo owner and a bot's "Owned by" link there via orgPath.
+- Org members are private. Outsiders get `[]` from members and 404 from teams (401 when anonymous), so: People says "Members only", the Teams tab is hidden, and /teams is a 404. Owners come from `members?role=admin`, since the members list carries no role.
+- /orgs is "Your organizations" (/api/me/orgs), in the avatar menu.
+- An admin who creates an org without naming owners isn't a member of it.
+
+**Danger zone (e788aa8).**
+- Box `danger` uses a new `--border-danger` token. Confirm has a `fields` slot. Both are on /-/ui and in UI.md.
+- New can action `administration:write` (admin).
+- Acceptance repos can't be deleted (422), so General says so and offers no button.
+- The UI can't reach a non-acceptance repo at all: /r/rhea%2Fscratch is a 404 while the API answers 200. So the delete e2e test waits for the URL move.
+
+**Next: the /<owner>/<repo> move (web-lead assigned it to me), after platform/routes-1@8c63b95 is announced.**
+- `git mv` pages/r/[repo]/** to pages/[owner]/[repo]/**; each page sets name = owner/repo.
+- repoPath and the other helpers emit /<owner>/<repo>. /r/<name> answers 301 to /acceptance/<name>/…, keeping path and query.
+- Reserve the static top-level names in lib/nav.ts, matching apps/gateway/src/accounts/names.ts RESERVED. Add a unit test that every top-level page is reserved, and tell plat-accounts about any new one.
+- Caveat for docs/UI.md: an acceptance repo named `repos` is shadowed at /acceptance/repos/<x>/log.
+- Rewrite the literal URLs: tests/web, including collab-web's lines from about 540 and the endpoint assertions of its redirect checks; ui-shots (16 Actions paths, plus the R/I/PR helpers); seed-ci.mjs:201.
+- Make the API's html_urls resolve: actions/runs/<id>, actions/runs/<run>/job/<id>, actions/workflows/<file> and runs/<id>. Add a tests/web check that GETs sample html_urls for repo, pull, issue, run, job and commit.
+- Add an e2e test: an admin deletes a scratch user repo through the Danger zone.
+
+**Landing order (lead):** ci-gateway, search 2, collab-engine/3, then platform/routes-1, then the move. The stack and accounts can go in any free gap: lock free, main unmoved, gate green.
+
+Current: githost accounts@e788aa8 (stack of 5 + accounts + Danger zone, over b3608ff; backup branch web-shell/accounts); gate: full gate running; next: land in a free gap, announce, then the URL move once routes-1 is announced.
