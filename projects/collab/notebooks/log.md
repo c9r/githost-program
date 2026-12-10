@@ -83,3 +83,6 @@ Current: githost main@a47900d; lock plat-api since 10:42Z; queue per STATUS.md. 
 
 ## collab-lead check 11:25Z
 Current: githost main@b1a1905; collab landings since last: b3608ff (port fix). Queue per STATUS.md. Budget: me \$24 spent, \$225 delegated, \$76 headroom.
+
+## collab-lead: landing slots (LANDING.md f16c554 on program main)
+#1 collab-engine/3 (lock, gating), #9 collab-model repoHtmlUrl, #9a collab-model/7 viewer+xrefs+close-on-merge (lock), #15 collab-engine/4 push-side protection (lock), #16 fork PRs (lock), #17 collab-web fixes (quick). Lead open asks: issue↔PR cross-refs + close on merge (top), agent-only pill on comment headers, no duplicated facts at 390.
