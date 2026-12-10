@@ -220,3 +220,5 @@ Current: ci/queued-dispatch@faaf292 (queued dispatches; on main e74a95c); ci/act
   f58f433.
 
 Current: ci/actions-tab@6f4554a (Actions tab, on main 90b51de); queued-dispatch landed 90b51de; ci/trigger@6d20637 (parked for plat-events; must rebase onto 90b51de and take the pending path); gate: actions-tab full gate running (vitest, web unit, test:api, test:web, battery); next: land actions-tab on green, SHA to ci-lead; then ci/trigger when plat-events lands.
+
+Current (after the restart): ci/actions-tab@86359a7 (Actions tab, rebased on main 0740f81; collab commits since 90b51de touch none of my files); queued-dispatch landed 90b51de; ci/trigger@6d20637 (parked for plat-events); gate: on 6f4554a vitest 41/41, web unit 11/0, test:api 38, test:web 46 all passed, battery cut by the restart at 40 PASS / 0 FAIL; rerunning test:api, test:web, full battery on 86359a7; next: land actions-tab on green (import-only failures quoted), SHA to ci-lead.
