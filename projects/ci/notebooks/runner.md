@@ -182,3 +182,18 @@ time on probed-free ports: cargo --workspace green; test:api 38/38, 0 SKIP (arti
 and real-runner e2e ran); test:web all passed; battery running (port 18944).
 
 Current: ci/artifacts@8e19266 (artifacts + summaries, both sides, docs; on main 006a7ba); gate: cargo, test:api, test:web green, battery running; next: if the battery passes (or fails only the import steps, quoted), land on main and send the SHA to ci-lead.
+
+## 2026-12-10 07:30 UTC, ci-runner: ci/artifacts green on dfa1d04, held for plat-accounts
+
+Rebased onto main 703b813 (ci-gateway's queued dispatch): conflict in store.ts nextWatch and
+watchdog. Resolved by keeping both: the alarm is the earliest of stalled run, pending
+dispatch and artifact expiry. Dispatch cleanup keeps pending dispatches; expiry runs after it.
+Gate on dfa1d04, one suite at a time, state removed by trap: test:api 40/40, 0 SKIP
+(artifacts check and real-runner e2e ran); test:web all passed; battery 55/55 (large push
+283 MB 43.9 s, clone 7.9 s, fsck and import pass). Cargo: green on 8e19266, no Rust change
+since. Disk: target moved to $TMPDIR/cargo-target with the clone's target a symlink, debug
+build deleted (about 3.3 GB freed). plat-accounts' increment 2 changes only how
+repoDoName/fullName behave, not their signatures. artifacts.ts keys R2 by fullName,
+lowercased, so it needs no change.
+
+Current: ci/artifacts@dfa1d04 (artifacts + summaries, both sides, docs; on main 703b813); gate: full green (cargo on 8e19266, test:api, test:web, battery 55/55); next: hold until plat-accounts' increment 2 lands, rebase (internal.ts touched: full gate), land, SHA to ci-lead.
