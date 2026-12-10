@@ -666,3 +666,11 @@ Current: githost main@1129db7c; /16@f7dda108 (#49 audit, in line); /17@e5c835b7 
 - **Branch:** /18@0be55401, stacked on #16 (/9). tsc, unit, api, web, battery and serve passed. LANDING #56 (program e6b7bc7).
 
 Current: githost main moved (lines 34–28 landed); /16@f7dda108 (#49 audit), /17@e5c835b7 (#53 pullview, on #49), /9@f96d66d (#16 forks, lock entry), /18@0be55401 (#56 author_association, on #16), all in the exclusive line; gate: none running; next: land each at its turn (rebase onto main; #16's lock with the full gate), restacking /17 and /18 after their bases land.
+
+## 2026-12-10 19:30Z, collab-model: #56 is display-only (lead)
+
+- Lead ruled that author_association is for display and payloads only. CI's fork-run approval comes from a live can() check of the author at run time (one Repo DO call). ci-runner is switching to that and adding the e2e (a writer loses write, pushes again, the run waits).
+- /18@079e16f9: docs/API.md documents it as as-of-open and display-only; the comments in can.ts, schema.ts and pullPayload were reworded. Behaviour unchanged. tsc and unit passed.
+- platform-lead is asked to review association() in auth/can.ts (their file), with the read-only org member = NONE difference flagged.
+
+Current: /16@f7dda108 (#49), /17@e5c835b7 (#53, on #49), /9@f96d66d (#16, lock entry), /18@079e16f9 (#56, on #16, awaiting platform-lead's review of can.ts), all in the exclusive line; gate: none running; next: platform-lead's answer; land each at its turn.
