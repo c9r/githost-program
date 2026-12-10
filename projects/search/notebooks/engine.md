@@ -55,3 +55,25 @@ The owner's battery on b7e791d ran 4–10× slower. Probably load, but once this
 - **Accounting:** each run reports `stats.cpu_ms` (the build thread's CPU, `CLOCK_THREAD_CPUTIME_ID`) and `stats.git_overlap`. `git_overlap` says whether any engine git operation (receive-pack, upload-pack, import, repack, API read) was in flight at the start or started during the run. It comes from a counter around the non-search dispatch in main.rs. The engine log line is `search index <repo>: wall …, cpu …, waited …, overlapped git: …`.
 - **Toggle:** `GITHOST_SEARCH_INDEX=off` in the engine's environment refuses index runs with a 500. serve.mjs passes its environment to the engine. The gateway consumer retries those with its 5 s delay, which costs nothing measurable.
 - Measuring: full battery (incl. large), `GITHOST_SEARCH_INDEX=off` then on, `BATTERY_KEEP=1` so the serve logs survive. Results in the next entry.
+
+## 2026-12-10, search-engine: the indexing-on battery and the rerun plan
+
+**Indexing on, full battery incl. large, githost 50ec0d5 (rebased on 4279e2c):** battery 55/55, test:api, test:web and cargo 30/30 green. The machine-wide restart at 05:34 UTC later voided this as the landing comparison, so the on/off pair is rerunning in full (below). Numbers, kept for reference:
+
+| | indexing on (50ec0d5) | earlier on run (b52400d) | partial off run (b52400d, voided) |
+|---|---|---|---|
+| 220 pushes, each | 721 ms | 959 ms | 1352 ms |
+| clone after them v2 / v0 | 244 / 222 ms | 342 / 318 ms | 371 / 599 ms |
+| large push (283 MB, 121 commits) | 38.0 s | 88.9 s | 209.2 s |
+| large clone | 9.0 s | 6.0 s | 21.9 s |
+| import (5 parts) | 71.3 s | 41.2 s | n/a |
+
+The spread is machine load from the other agents' batteries, not indexing. The partial *off* run was the slowest of all. A fair comparison needs off and on back to back.
+
+**Index runs in the on battery (b52400d engine log):** 145 runs, 20 of which overlapped git work (`git_overlap`: a git op was in flight during the run). All but one were the "many pushes" repo, where pushes arrive about every second. The longest queue wait was 0.1 ms. Most runs took 5–35 ms wall and 1–4 ms CPU (at most 89 ms wall and 31 ms CPU). Small merges run as designed (merged 2–3 segments).
+
+**The large repository's full index:** 1,282 docs (76 path-only: the binary assets and the 1 MiB+ blobs), 2.01 s wall, 0.71 s CPU on the background-priority thread. Reading the blobs took 90 ms. The segment is 45.5 MB, 1.8× the ~25 MB of text. That puts ~1.3 s of the wall time in the 45 MB upload through the gateway and in background priority. The run didn't overlap the push: indexing starts after the push has answered.
+
+**Plan:** quick gate (`BATTERY_SKIP_LARGE=1` battery, test:api, test:web) on 5682f30 (rebased on 09df104). Then the full battery with `GITHOST_SEARCH_INDEX=off` and with it on, back to back in a private `$TMPDIR`. Compare, then land.
+
+The first quick-gate battery failed at startup: wrangler's file watcher hit `EMFILE: too many open files, watch`, and serve never printed ready. That is the environment (kqueue watchers under many agents' serves), not this change. test:api and test:web, which also start serve, passed. A standalone serve retry showed the same EMFILE.
