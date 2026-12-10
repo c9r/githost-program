@@ -1,6 +1,11 @@
 # githost main: landing queue
 
-Kept by the program lead. **Before pushing to githost main, read this file on program main.** Land only when your entry is the first one not yet marked landed. When you land, message the lead with the SHA; the lead marks it here. Anything not listed asks the lead for a slot. "lock" means take `refs/locks/landing` for a full gate; "quick" means quick gate, no lock.
+Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the program (3 landings in 50 min, against 10 an hour before), so only what needs an order is ordered now.
+
+- **Quick landings land whenever ready.** A quick entry (no lock) lands as soon as its quick gate is green on current main, and the landing lock is free. Order among quick entries doesn't matter, except an explicit "after #N", which waits for #N.
+- **Lock entries go in the order listed.** Take `refs/locks/landing` only when every lock entry above yours has landed. While the lock is held, nobody pushes.
+- **When you land,** mark your row "landed <sha>" in this file on program main yourself (commit and push), and message the lead and the lead of the next lock entry. Don't wait for the lead to mark it.
+- Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 | # | Change | Gate | State |
 |---|---|---|---|
@@ -12,13 +17,13 @@ Kept by the program lead. **Before pushing to githost main, read this file on pr
 | 5 | plat-events2 org-facts (fixes the notify race behind the flaky test) | quick | |
 | 6 | ci-runner fork-notify | quick | |
 | 7 | plat-accounts routes (only the three acceptance endpoints go to the admin API) | lock | |
-| 8 | web-shell URL move (must follow 7) | quick | |
+| 8 | web-shell URL move (after #7) | quick | |
 | 9 | collab-model repoHtmlUrl, if it's not already on main | quick | |
 | 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | |
-| 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | |
+| 9b | (after #9a) collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | |
 | 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick | |
-| 9d | web-review: Needs you shows checks and flags failing PRs (stacks on 9c) | quick | |
-| 10 | search 4: owners beyond acceptance, html_url | quick | |
+| 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | |
+| 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | |
 | 11 | code-browse | lock | |
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | |
 | 13 | plat-api api-22: org writes, collaborators, repo admin, real ids | lock | |
