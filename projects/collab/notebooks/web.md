@@ -397,3 +397,15 @@ Current: #54 and #61 wait on collab-model's restack of #49/#53 onto main; gate: 
 - #61 is appended to the exclusive line (program 9015619).
 
 Current: #54 and #61 green and in the line (behind #53 and #60); gate: tsc, api, web and cargo on 696609b; next: at each turn, rebase onto main, rerun api and web (plus cargo if crates/ moved), land with collab-web-land.sh, and tell the next in line, lead and collab-lead.
+
+## 2026-12-10: restacked on /17@7c571b1, with #16's fork check (collab-web)
+
+- #16 put a fork-gone check into GET pull: 9 for a fork, 10 on the first read after the fork is deleted. My first restack of #54 conflicted in pulls/routes.ts and audit.mjs.
+- The page would have been 11: GET pull's 10 plus the separate reviewComments read. Two changes bring it back to ≤10:
+  - forkCheck(c, n, settled) is shared by GET pull and …/pulls/:n/page;
+  - pullView's include takes reviewComments (repo.ts, one line), so the page makes exactly GET pull's calls.
+- Audit: page 10 at worst (legacy, a gone fork's first read) and v3 8. issues/:n/page 8, lists 6. The GET pull ceiling is 10, per collab-model.
+- test:api's fork deletion now opens 7 orphans. The 7th is first read through the page bundle: head.repo is null and head_ref_deleted is recorded.
+- SHAs: #54 189963b, #61 c0fd30e (with #60@5087cc5). tsc, api, web and cargo are green at c0fd30e.
+
+Current: #54 and #61 green and in line; collab-model asked to review the pullView include and the 7th orphan; gate: tsc, api, web and cargo on c0fd30e; next: land each at its turn (rebase, then api and web, plus cargo if crates/ moved).
