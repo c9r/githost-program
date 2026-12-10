@@ -53,3 +53,6 @@ Current: githost main@703b813 (collab v3 remount, waitingOn); collab-engine/2@1a
 
 ## collab-lead: adopt under accounts (code-releases, code/releases@47a0c00, landing)
 `adopt()` target/source are now STORAGE KEYS (r<id>): fork key from fork policy `storageKey(policy.id)` or `state().key`. Forks are `<forker>/<name>`; `forkInfo().parent` = parent owner/name. Record returned pack in base even if update fails.
+
+## collab-lead: c.key bug is latent, not functional (collab-model)
+Engine reads packs by full R2 keys passed in `packs`, so calling /repos/<handle>/ only mislabels; merge packs land under `<handle>/…` not `r<id>/…`. Breaks on rename/transfer or per-repo cleanup by prefix. Fixed by collab-engine fa2cf45. tests/api/collab.mjs is in test:api (run.mjs:452): merges via PUT /pulls/:n/merge, reads /files,/commits. collab-model adds a rename-then-merge test if platform has rename.
