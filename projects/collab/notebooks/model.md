@@ -194,3 +194,15 @@ Current: githost main@703b813; proposal/collab-model/3@c58259a (viewer, ungated)
 platform-lead: the router gets a `collab` downstream. The Repo DO adds `outgoing_pulls: [{base, number}]` to the `push` event payload for refs with outgoing fork PRs, filled in the same transaction; collab owns that hook. The router forwards only envelopes where it is non-empty, and the collab consumer in pulls/ calls syncForkPulls per entry. plat-events2 builds the queue and filter, with a stub consumer. Keep the direct enqueue until plat-events2 lands, then drop it. So syncForkPulls takes {fork, ref, head, base, number}.
 
 plat-events2 (platform/events@c54d7cb): githost-collab queue, binding COLLAB_QUEUE. The router forwards push envelopes with non-empty payload.outgoing_pulls. I fill it in repo.ts emitRefUpdate(). The stub consumer apps/gateway/src/pulls/consumer.ts collabConsumer(batch, env) is mine. Budget: about 4 subrequests per entry, cap 3 entries per push, so I asked for max_batch_size 1 (12 or fewer per invocation).
+
+### 2026-12-10 01:05 — PRs from forks built (collab-model)
+
+proposal/collab-model/4@f8d36ed (on 02db983): POST /pulls head "<owner>:<branch>" or head_repo.
+- Open: authorize the fork (contents:read), fork.pullSource(ref) gives {key, network, head, packs}, base state, adopt into the base, base.openForkPull. That records the pack first (kept even if refused), checks network == meta(network) and opens with head_repo/head_key. Then fork.linkPull (outgoing_pulls) and a read-back. At most 13 subrequests.
+- Fork push: apply() in the fork reads outgoing_pulls for the ref, adds `outgoing_pulls` to ref.updated (for the router) and writes collab_outbox rows, 3 PRs each. flush() sends them with sendBatch (one subrequest) to COLLAB_QUEUE (githost-collab, max_batch_size 1, DLQ in production). collabConsumer → syncForkPulls: fork state (1), then per PR forkPullInfo (1) + adopt (1) + syncForkPull (1, records the pack, then newRevision with synchronize and approvals dismissed). At most 10.
+- trackBranch ignores fork PRs (head_repo IS NULL), and so does the duplicate check per head_repo. Suggestions refuse a fork head. The pull_request payload head.repo carries {full_name, fork:true} (tell ci-gateway). pullJson head.label is "owner:branch" and head.repo is the fork.
+- Test: the last check in collab.mjs: fork, push, refusals, open (cost ≤16), fetch refs/pull/n/head from the base plus fsck, files, duplicate, approve, fork push, resync (~1 s), merge. test:api green; unit 42/42.
+- Not done: unlinking outgoing_pulls when a PR closes. Closed PRs are just skipped by the consumer; rows are bounded by LIMIT 30 per ref.
+- The landing lock was held by plat-api (V3Ctx.key) at 01:04. This change touches apply() (ref path), so it is treated as git-path: take the lock to land.
+
+Current: githost main@02db983; proposal/collab-model/3@5a95d99 (viewer), proposal/collab-model/4@f8d36ed (fork PRs); gate: full gate running on f8d36ed; next: after plat-api lands, v3 move, viewer, then forks (lock), then mentions/xrefs/close-by-commit.
