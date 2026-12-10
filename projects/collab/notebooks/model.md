@@ -756,3 +756,18 @@ The large battery ran alone, alternating parent b3327ae and #16 dfbdb73. The mac
 - Gates next.
 
 Current: githost main@159147b; /16 (#49) 883949b9, /17 (#53) 93d2e92f, /18 (#56) 1c4c8296, rebased locally, not yet pushed; gate: starting on /17 (api for the auto-merge measurements); next: set the auto-merge ceilings (job 13; #51 lowers it to 10), gate, push, tell collab-web.
+
+## 2026-12-10 20:35Z, collab-model: load rules; auto-merge ceilings
+
+- **Lead's load rules (verbatim intent):**
+  - Never TaskStop a gate or server: it's SIGKILL and orphans workerd/serve.
+  - Run every gate, battery, serve and shoot through `projects/web/tools/bounded.sh SECONDS cmd…` (program main).
+  - No gate unless within about three of the front of the exclusive line.
+  - After #69, gates wait while load > 30. GATE_NO_WAIT=1 only for the lock holder or first in line.
+- **Leaks:** I can't see past processes from my sandbox. Two gates I TaskStopped earlier today, the half-rebased one and the apps/gateway one, may have orphaned children; reported to collab-lead for the owner's sweep. Nothing of mine is running; my gate dir is empty.
+- **Auto-merge ceilings in /16:**
+  - api on /17@93d2e92f measured PUT v3 auto-merge 7, DELETE 5, and the collab.auto_merge job 9.
+  - Ceilings: PUT/DELETE auto-merge 7/5 (legacy and v3; routes in ROUTES); collab.auto_merge 13 by count (collab-engine). #51 lowers the job to 10 and legacy PUT merge to 8 if it lands after #49.
+  - Commits: /16 is cca75901, /17 is 86e38585, local and not gated.
+
+Current: githost main@159147b; /16 (#49) cca75901, /17 (#53) 86e38585, /18 (#56) 1c4c8296, rebased locally, not pushed; gate: none (#49 is 4th: 47, 69, 48, 49); next: once #47 lands, run `bounded.sh 1800 node scripts/gate.mjs` on /17's tip (covers /16), push, tell collab-web; land #49 at its turn.
