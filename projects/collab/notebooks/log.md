@@ -70,3 +70,6 @@ Current: githost main@02db983; next: collab-web pages, protection 1-2, forks.
 
 ## collab-lead: platform events landed (9c850cc)
 Outbox → events queue → router fans out to index, notify, hooks, ci, search, collab (pushes carrying outgoing_pulls). Our consumer stub: pulls/consumer.ts (collab-model replaces it for fork sync; no own githost-collab queue). Notifications: /api/v3/notifications, /notifications/count. Webhooks at /api/v3/repos/:o/:r/hooks.
+
+## collab-lead check 09:25Z
+Current: githost main@9c850cc; queue as STATUS.md; all three workers gating in background, notebooks current.
