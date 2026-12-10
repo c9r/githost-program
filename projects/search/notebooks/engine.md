@@ -81,3 +81,27 @@ The first quick-gate battery failed at startup: wrangler's file watcher hit `EMF
 Update 06:05 UTC: test:api, test:web and cargo 30/30 are green on 5682f30. The first off run lost port 18951 to another agent's server (admin calls got 401). It reruns on port 27431 right after the on run, so the pair stays back to back.
 
 Current: githost proposal/search-engine/1@5682f30 (search index + query, indexing gate; rebased on 09df104); gate: test:api, test:web and cargo green, full on battery running, off battery queued; next: compare on/off, record here, land on main.
+
+## 2026-12-10, search-engine: indexing on vs off, back to back (githost 5682f30)
+
+Two full batteries (incl. large), one right after the other in a private `$TMPDIR`. The engine is the same; the only difference is `GITHOST_SEARCH_INDEX`. The on run finished at about 06:00 UTC and the off run started right after it. Each ran alone apart from the other agents' load on the machine.
+
+| | indexing **on** | indexing **off** |
+|---|---|---|
+| battery | 55/55 | push and clone phases all pass; killed at the import phase by the 06:05 platform restart |
+| 220 pushes, each | 1232 ms | 1159 ms |
+| clone after them, v2 / v0 | 941 / 554 ms | 294 / 343 ms |
+| large: generate | 206.5 s | 121.0 s |
+| large push (283 MB, 121 commits) | 126.6 s | 126.0 s |
+| large clone | 6.8 s | 28.4 s |
+| import (5 parts) | 115.8 s | (not reached) |
+
+Reading it:
+- Push times are the same: 1.23 s vs 1.16 s per push, and 126.6 s vs 126.0 s for the large push. Indexing runs after a push has answered (search-gateway's delayed send), at background priority, so it doesn't sit on the push path.
+- Clones vary both ways, more than any effect indexing could have. The large clone was *faster* with indexing on (6.8 s vs 28.4 s). The clone after 220 pushes was slower on (941 vs 294 ms), but its 220 index runs had finished long before. That is the machine's load from other agents (the "generate" step, which runs no githost at all, swings 121 → 206 s). There is no sign of a slowdown from indexing.
+- **Index runs, on battery** (engine log, `stats.py`): 159 runs, total 9.7 s wall and **2.4 s CPU** over the whole battery. 11 runs overlapped a git operation, all in the "many pushes" repo, where a push lands about every second. The longest queue wait was 3.7 ms. Runs took at most 125 ms wall and 26 ms CPU apart from the large repo.
+- **Large repo full index:** 1,282 docs (76 path-only), 4.86 s wall, **0.75 s CPU**, 90 ms reading blobs, a 45.5 MB segment. It did **not** overlap the push or the clone. Most of the wall time is the segment upload through the gateway at background priority.
+
+So: indexing costs about 2.4 s of engine CPU per full battery, all on a background-priority thread one run at a time, and the push and clone timings don't move beyond the machine's noise.
+
+Current: githost proposal/search-engine/1@3df5655 (rebased on 7e4e0c0, no files of mine moved); gate: quick gate (no-large battery, test:api, test:web, cargo) running; next: land on main, then the large-repo bench (build size, incremental update, query latencies, RSS).
