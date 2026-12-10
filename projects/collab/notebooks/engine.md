@@ -172,3 +172,14 @@ Current: githost proposal/collab-engine/2@cd3a324 (engine routing fix + gateway 
 suggestions, on main fdc1dfe); gate: api+web green, battery in progress (import phase); next: rebase
 onto 006a7ba, `pnpm -r test` + quick gate; if import steps fail, battery on current main for comparison
 (lead's rule); push ff to main, tell collab-lead the SHA.
+
+**07:15 UTC.** The quick gate on d97b97c (on 006a7ba) was green: pnpm -r test (gateway 38/38), test:api,
+test:web, battery with BATTERY_SKIP_LARGE=1 45/45. The comparison battery of main died in the 07:0x
+restart. Main then moved to 703b813 (collab-model: waitingOn), which touches pulls/store.ts,
+pulls/shape.ts and issues/store.ts, so after rebasing (clean) as 1a92eee it needs the full gate again.
+Running: typecheck, pnpm -r test, test:api, test:web, full battery; if the battery fails, a battery
+of main 703b813 on this machine for comparison (lead's import-step rule).
+
+Current: githost proposal/collab-engine/2@1a92eee (engine routing fix 0c92653 + gateway 1a92eee, on main
+703b813); gate: full gate running; next: push ff to main if green (or import-only failures matching
+main's), tell collab-lead the SHA.
