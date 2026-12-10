@@ -563,3 +563,30 @@ Current: main@3c05242 (increment 3 landed); gate: full gate green on 3c05242; ne
     later, and landing it with its full gate.
 
 Current: main@3c05242 has increment 3 (mine; full gate green); gate: none running; next: restore the forks-gc assertion after code-releases lands; review ci-runner's rebase of the job-token side; readable.ts internals → index.
+
+## plat-accounts, 2026-12-10 ~11:50 UTC: routing for /<owner>/<repo>; the acceptance interface pinned
+
+- web-shell will move repository pages to /<owner>/<repo>/…, with /r/<name> answering 301 to
+  /acceptance/<name>. Checking the gateway for it found two things:
+  - Git routes before the UI fallthrough: fine.
+  - Blocker: every /acceptance/* path went to the acceptance admin handler, which answers 401,
+    so /acceptance/<name> pages could never reach the UI.
+- The fix is platform/routes-3@f253d5e, on main b3608ff:
+  - 69ac3d1 (test only): tests/api/acceptance.mjs pins all three endpoints: status codes,
+    exact JSON bodies, 401 for no token, an agent's Bearer, an agent's Basic, or a bad token;
+    clone and push through the returned URL, with readers and outsiders refused; the exact log
+    shape. Run on main's behaviour first: all passed.
+  - 3badbc7: isAcceptanceApi(method, path) matches only the three endpoints; every other
+    /acceptance/… path reaches git (/acceptance/<name>.git works too) or the UI. RESERVED now
+    also lists the UI's top-level pages (pulls, seen, 404, 500, favicon.svg) and GitHub's
+    top-level paths. Test: apps/gateway/test/routes.test.ts (2 of 3 fail without the fix).
+  - f253d5e: API.md says the interface is exactly the three endpoints and records the `repos`
+    shadow (the UI path /acceptance/repos/<x>/log is the log endpoint).
+  - test:api on f253d5e: all passed. vitest: 80/80.
+- web-shell will test that every static top-level page is in RESERVED, and will tell me when
+  it adds new ones.
+- Gate scripts no longer set PORT; the runners pick a free port (b3608ff).
+- Queue: ci-gateway, search 2, collab-engine/3 (lock), then routes (lock, full gate), then
+  web-shell's URL move.
+
+Current: platform/routes-3@f253d5e (acceptance pin + routes fix + docs on b3608ff); gate: test:api ✓ on 69ac3d1 and f253d5e, no full gate yet; next: after collab-engine/3 releases the lock, rebase, lock, full gate, land, send the SHA to platform-lead and web-lead.
