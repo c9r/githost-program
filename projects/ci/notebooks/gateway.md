@@ -428,3 +428,7 @@ Current: main@5013d7a; I hold refs/locks/landing (3db7338, from 05:28Z) for #12;
 - Sandbox gotcha: `git switch -c <b> origin/main` in the program clone fails halfway (it can't write the upstream to .git/config), and the next commit lands on the current branch. Mark LANDING.md from a detached HEAD instead: `git switch --detach origin/main`, commit, `git push origin HEAD:main`, `git switch project/ci`.
 
 Current: main@d43e022; ci/joblog-polish@3b2fd60 (#18, quick, after #8); gate: none; next: #8 lands → rebase joblog-polish over the move, run test:api and test:web (plus what the new commits call for), write "green on <tip>", push, mark #18.
+
+- DEPLOY.md now says DEV_CLOCK must never be set in production (it turns on /api/dev/clock and /api/dev/r2), on #18's branch (ci-lead and lead asked).
+
+Current: main@d43e022 or later; ci/joblog-polish@b8d6a6f on d43e022 (#18, quick, after #8; includes the DEV_CLOCK line in DEPLOY.md); gate: none; next: #8 lands → rebase over the move, run test:api and test:web (plus what the new commits call for), write "green on <tip>", push, mark #18.
