@@ -303,3 +303,31 @@ Current: ci/artifacts@3f1c1b5 (handed to ci-gateway's combined landing); gate: g
 - **Why per job rather than per run.** A job ends, and its token dies with it. Matrix jobs get different `permissions:` only if the job sets them.
 
 Current: ci/concurrency@2b9b452 (on ci/combined fa04ea6, which is not on main yet); gate: cargo 36+7 green, test:api all passed (0 SKIP) on that base; next: when combined lands, rebase, quick gate (cargo, test:api, test:web, battery skip-large), check the lock is free, land, send SHA to ci-lead; then record plat-accounts' token answer.
+
+## 2026-12-10 09:29 UTC, ci-runner: GITHUB_TOKEN, plat-accounts' answer
+
+plat-accounts agrees with a stateless HMAC token and rejects a lookup row:
+- **No extra subrequests.** authorize checks the HMAC and `exp` in the Worker, with no call.
+  - It skips `verify` and `ownerView`.
+  - The liveness check rides on the `repo.policy()` call authorize already makes: it passes
+    `{run, job, attempt}`, and the Repo DO answers live or dead from its CI state. That is 1 call.
+  - The token is never verified through the bot's Account DO, which would be a hot spot.
+- **One Bot account, `github-actions`.** It shows as github-actions[bot] in the log and events.
+  - It gets an implicit role on exactly the repository in the token, like an installation token, with nothing stored per repository.
+  - can() gets `subject.job = {repo key, permissions}`. The role is write, capped by the token's permissions.
+  - The token is refused on any other repository, including through authorizeAll.
+  - The repository is compared by key (`r<id>`), not by name, so a repository deleted and recreated under the same name refuses old tokens.
+- **Key and format.** There is no signing key today. Add a secret binding `JOB_TOKEN_KEYS`.
+  - It holds a JSON list of `{kid, key}`: sign with the first, accept all. Rotation is add, deploy, then drop the old key.
+  - There is a dev default in `.dev.vars`.
+  - The format is `ghs_<b64url(payload)>.<b64url(mac)>`, with payload `{v, kid, r, run, job, att, perms, exp}`.
+  - Verification is HMAC-SHA256 through `crypto.subtle.verify`, which is constant-time.
+- **Increment 2 already fits.** Its `Verified` carries the token's `{permissions, repos, exp}`, and can() already intersects them. A job token is a `Verified` built in-process.
+- **Split of work.** plat-accounts takes authorize and can(). CI's part:
+  - the Repo DO mints the token in the reply to the job's first in_progress update;
+  - `policy()` answers whether the job is still live;
+  - the runner masks the token and exports `GITHUB_TOKEN`, `secrets.GITHUB_TOKEN` and `github.token`;
+  - pushes made with the token don't dispatch push workflows;
+  - `permissions:` is parsed instead of ignored.
+
+Current: ci/concurrency@2b9b452 (on ci/combined fa04ea6, which is not on main yet); gate: cargo green, test:api all passed (0 SKIP); next: when combined lands, rebase, quick gate, land, SHA to ci-lead; GITHUB_TOKEN waits for ci-lead and lead.
