@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35
+exclusive: 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -44,7 +44,7 @@ exclusive: 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | landed ce7276e0 (gate.mjs api, web, battery on 3b6266c4; exclusive hold) |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | landed 76fee78 (collab-engine/6: rerun api, web on f08b408) |
 | 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | landed 0136020 (api, web, battery 46/0 on a4b971c) |
-| 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on 3b6266c (code/overview@0359b5b: gate:quick all green on 562534b, then a clean rebase over #23 and --only api,web,battery green). 9th in the queue |
+| 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on f026d30 (code/overview@d94741a: gate:quick all 8 suites, run with #44's tests on top) |
 | 21 | collab-model/14 CODEOWNERS: owners requested on open/push, require_code_owner_reviews blocker (gate side by collab-engine; quick + cargo; after #19 collab conversation resolution) | quick | landed f2caab5 (quick gate on 021a95d incl. cargo; reruns: api, web, battery on 3b6266c; api, web on ad59216) |
 | 23 | code front-keepalive: front keeps idle sockets 65 s (fixes ui-shots seed ECONNRESET) | quick + short battery | landed 3b6266c |
 | 24 | plat-accounts sweep-test-1 (b2e8818): deleting a repo sweeps its packs, assets, imports and search under r<id>; other repos untouched (tests only) | quick | landed 972f080 (test:api, test:web on 021a95d after a clean rebase; tests only) |
@@ -67,3 +67,4 @@ exclusive: 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35
 | 41 | plat-events2 index-rid (b7e6af7, on #28): the Index keyed by repository id; a reused name shares nothing with the old repository; bounded alarm backfill (rows and bytes) | quick, after #29 | green on f2caab5+#28 (gate:quick, all suites) |
 | 42 | plat-events2 queue-audit (85bec25): queue consumers' worst-case subrequests held to fixed ceilings (router 6, index 10, notify 6, notify-deliver 10, hooks 6, hook-deliveries 12); notify and hooks capped per invocation, rest retried, nothing lost | quick, after #41 | green on a3398a8 (gate:quick all suites on fbaccab; 85bec25 adds a test: tsc + unit 114) |
 | 43 | code api-shards (code/api-shards@76355ae): gate:quick runs test:api as two shards on their own hosts (tests/api/run.mjs --shard; checks unchanged, PASS set = whole run's 137); no --shard runs everything in order as before | quick | green on a3398a8 (gate:quick 141 s, 140 s; all suites) |
+| 44 | code-browse code subrequest audit (tests only: tests/api/code-budget.mjs, run.mjs hook; githost code/budget-audit@b654316, on #22): every code-stream route (git transport, /api and v3 code reads, releases and assets, forks) held to a fixed ceiling at worst cases; table program project/code projects/code/notebooks/budget-audit.md (after #22) | quick | green on f026d30 (gate:quick all 8 suites) |
