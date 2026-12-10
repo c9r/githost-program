@@ -106,3 +106,7 @@ Current: githost main@117d53a; next: #9/#9b/#9c land after #7 releases; #9a, #15
 ## 13:xxZ landings
 2e4f25a #9b Merge box blockers (+#17) - walk defect fixed, told lead. 87c9412 #9+#9a (repoHtmlUrl, viewer, cross-refs, Fixes #n close on merge), full gate 56/0 - told lead. collab-web assigned timeline rendering of cross-ref/closed-by.
 Current: githost main@87c9412; next: #9c land, collab-web timeline events, #15/#16 at lock turns.
+
+## collab-lead check 13:25Z
+#11 code-browse landed (661006c), lock free; #9c and #20 told to land. Added LANDING #20 (program main 36ee748). #19 threads accepted (47f4ce5, collab-engine reviewed), blocker stacking. CODEOWNERS design approved (truncated fails closed, author approval excluded). Chased collab-model Current line.
+Current: githost main@661006c; next: #9c, #20, #19 quick landings; CODEOWNERS row when ready.
