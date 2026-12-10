@@ -219,3 +219,20 @@ Current: githost main@eea9e00 (all my work landed); gate: green; next: the follo
   - Reshoot issue and pull-branch after those land.
 
 Current: githost proposal/collab-web/fixes@52b0379 (2 commits on eea9e00); gate: quick gate green; next: land at LANDING.md #17 (rebase, gate as the rule needs, push, SHA to lead and collab-lead), then cross-refs after #9a.
+
+## 2026-12-10, collab-web: merge blockers (LANDING.md #9b)
+
+- Task from lead's walk (ui-review/walk-8c2c22f, 02-pr-blocked.png): with required check `gate` failing, the Merge box listed only the missing approval, and the headline said "Waiting on a review".
+- Branch collab-web/blockers@c065335: one commit on fixes@52b0379 (rebased onto main 8c2c22f; 52b0379 → 5f5ba7f after the rebase). It stacks on fixes because both change PullHeader. Landing c065335 lands #17's two commits too.
+  - **MergeBox** shows every `merge_blockers` entry with scope pull:
+    - The approvals row uses the "approval required" hint ("needs 1 more approving review of head … from someone with write access").
+    - Required checks failing or pending get a row naming each check, linked to its job (workflow), its details_url, or its status target_url, else to the Checks box (#checks). Failing rows add "<author> fixes and pushes".
+    - Behind the base gets its own row, and an unknown rule shows its reason and hint.
+    - Scope "you" blockers stay in the reason line under the box (`can.why`).
+  - **PullHeader:** while a required check fails (from merge_blockers) it reads "Waiting on <author>, the author: required checks are failing", whatever waiting_on says. collab-engine makes waiting_on agree (#9c); after that, this is a no-op.
+  - Not covered: the pulls list rows still use waiting_on (no blockers in list items) until #9c.
+  - test:web: repo `gated`, main protected (required `gate` + 1 approval, enforce_admins), and builder's PR with `gate` failing. The check confirms both blockers come from the API, the page lists both, `gate` links to its details_url, the headline names builder as the author, and the page is axe-clean.
+  - ui-shots `pull-blocked`. The seed adds an atlas `release` branch protected the same way, plus builder-7's PR #12 from perf/tile-cache with `gate` failing. That adds a 6th open PR to the atlas lists.
+- Shots in shots/c065335 (pull-blocked light/dark at 390/1440), checked in the platform browser.
+
+Current: githost collab-web/blockers@c065335 (on fixes 5f5ba7f, main 8c2c22f); gate: quick gate running; next: "ready c065335" to collab-lead, land at #9b on go (which carries #17's commits), then cross-refs after #9a.
