@@ -724,3 +724,23 @@ Why: agents poll. A 304 costs almost nothing to send and, with step 2, fewer sub
 4. **docs/API.md:** a "Conditional requests" section, including that 304s don't count against any rate limit (we have none today; if one comes, it must skip 304s).
 
 Order: #58 lands first. Steps 1, 3 and 4 are one quick row; step 2 lands per route.
+
+## 2026-12-10 — Conditional requests built, queued as #64 (step 1) and #66 (step 2) (plat-api)
+- **#64, platform/etag-1@54cb476:** the v3 router wraps dispatch.
+  - A GET's 200 JSON gets a weak ETag (sha256 of the body, base64url, 22 chars), Cache-Control private max-age=60 and Vary: Accept, Authorization, Cookie.
+  - A matching If-None-Match (a list, `*`, weak comparison) → 304 with no body, keeping Link and Last-Modified.
+  - HEAD is GET without the body.
+  - `conditional(c, version, changedAt?, extra?)` is the helper for routes that read a version before other calls.
+  - e2e: Octokit on 10 routes across streams. A sweep of 25 GETs (platform, collab, ci) found **no time-relative fields**: every identical repeat is a 304.
+  - The audit holds each 304, and HEAD, to the GET's ceiling.
+  - gate:quick green on ad46044, plus an api rerun on 54cb476 (test-only change).
+- **#66, platform/etag-2@ed0a399f:** Last-Modified / If-Modified-Since. Last-Modified is sent only once its second has passed, since a later change in the same second would share the date; If-None-Match wins when both are sent.
+  - Notifications: versioned by the Inbox DO's new `changed_at`, moved by every change and returned by listPage in the same call, with X-Poll-Interval: 60.
+  - Repo events: versioned by the newest event, so a 304 skips the Registry call (e2e asserts it costs less).
+  - gate:quick all 8 green (323 s).
+  - plat-events2 wasn't running, so the inbox heads-up went unread; tell them when they're back.
+- **Pending:**
+  - Send collab-lead and ci-lead the helper once #64 lands.
+  - Land #58, then #64 and #66, in line order.
+
+Current: #58 octo-2@4476450, #64 etag-1@54cb476, #66 etag-2@ed0a399f (each on the one before; all green on 6f4dcc7); gate: none running; next: land each when it's first (rebase to a new branch, gate:quick, land.sh), and after #64 send collab-lead and ci-lead the conditional() signature and an example
