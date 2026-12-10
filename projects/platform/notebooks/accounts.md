@@ -358,3 +358,22 @@ Current: platform/accounts6@d0d8a62 on origin (increment 3 + sweep, still on 45e
   work goes to a new branch name.
 
 Current: platform/accounts7@406237c (= accounts6; increment 3 + R2 sweep + ledger release, on main 02db983); gate: none running; next: after plat-api and plat-events2 land, rebase, add the repository/deleted emit (flush before deleteAll), take the lock, full gate, land.
+
+## plat-accounts, 2026-12-10 ~09:25 UTC: fork-deletion e2e, assets, protection review
+
+- code-releases: release assets live at `assets/r<id>/<release>/<asset>` and are never shared
+  between forks, so that prefix is swept for every deleted repository. Forks need nothing when
+  their parent goes. code-releases will store the parent's id at fork time, so merge-upstream
+  refuses an unrelated repository recreated under the parent's name.
+- E2E for platform-lead, in tests/api/forks-gc.mjs (its dev-clock host): a fork of a user repo;
+  delete the parent with the clock 20 min behind; on the real clock the ledger holds the shared
+  pack for the fork alone and the parent-only pack for nobody; the fork fsck-clones. Alone: both
+  checks PASS (0.7 s for mine). vitest 48/48.
+- collab-engine will write branch-protection rules into can() as a PR I review. My conditions:
+  - data, not functions, in RepoPolicy (`protection: [...]`, capped);
+  - check order role → token → agent scope → protection; bypass never widens a token;
+  - deletion as an explicit kind in can();
+  - can.test.ts cases and an e2e bypass push;
+  - no extra subrequests in git.ts.
+
+Current: platform/accounts8@953a325 (increment 3 + R2 sweep + ledger release + assets + fork e2e, on main 02db983); gate: none; next: after plat-api and plat-events2 land, rebase to a new branch, add the repository/deleted emit (flush before deleteAll), take the lock, full gate, land; review collab-engine's protection PR when it comes.
