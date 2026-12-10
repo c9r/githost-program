@@ -254,3 +254,40 @@ our hook); keep `require_merger_approval` (on for migrated patterns). Increment 
 Current: githost proposal/collab-engine/2@f929678 (on main 45eccef); gate: quick gate on f929678
 running (api/web void, rerun needed); next: rerun the quick gate when the lock is free, push ff,
 tell collab-lead/collab-web/plat-accounts; then increment 1 on proposal/collab-engine/3.
+
+## 2026-12-10 08:50 UTC, collab-engine
+
+(The previous entry's "09:00" heading was wrong: it was written at 08:31.)
+
+engine/2 was overtaken three times: by ece03c1 (code-releases), where the rebase conflicted in
+the repo.ts Reason union and run.mjs ordering (resolved: union of both; pullsEngine before the
+releases/forks checks), and then by c4be42e and a196e21 (search; they overlap only run.mjs). On
+7e89c92 a full gate was green through tsc, cargo 32/32, gateway 42/42, test:api and test:web
+before main moved. One void run: an untracked protection.ts in the gated checkout broke tsc. I
+now keep work-in-progress in a second clone ($TMPDIR/collab-engine-wip-CdZu; that path is
+recorded in $TMPDIR/wip-path.txt), never in the gated checkout. With collab-lead's ok I hold
+refs/locks/landing (from 08:45Z, tip 02db983) for 02db983's full gate.
+
+Branch protection, in the wip clone on proposal/collab-engine/3:
+- a5bb5ba, increment 1: rules table, the v3 protection API, `/rules/branches/{b}`, `/protected`
+  mapped onto the rules; docs/API.md.
+- 3ea5610, increment 2: pulls/gate.ts, the evaluator. It reads the rule, each reviewer's latest
+  verdict (stale or current revision as the rule says, the author excluded, the last pusher
+  excluded with require_last_push_approval), outstanding change requests, required checks
+  (ci's requiredChecksState), strict (the head contains the tip, from mergeability) and merger
+  approval, and gives `bypass` users and unenforced admins their skips. Output: blockers
+  `{rule, reason, hint, scope: pull|you}`, mergeable_state
+  draft/dirty/blocked/behind/unstable/clean/unknown, approvals, and `checked` (whether conflict
+  and behind are known, which collab-model asked for). Used by GET pull (one DO call; it
+  replaces the old isProtected check), the v3 merge (pre-check, plus one engine dry run when
+  strict and unchecked) and, inside the merge transaction, the legacy review merge too.
+  newRevision keeps approvals when dismiss_stale_reviews is false. collab-model agreed that
+  viewer.can_merge takes blockers[0]; whoever lands second swaps it in.
+- Behaviour change to watch: under a protection rule, an outstanding CHANGES_REQUESTED now
+  blocks even if someone else approved later (GitHub's rule; before, the latest verdict of anyone
+  decided).
+
+Current: githost proposal/collab-engine/2@02db983 (on main a196e21; lock held); wip
+proposal/collab-engine/3@3ea5610 (local wip clone only); gate: full gate on 02db983 running;
+next: push 02db983 if green, release the lock, tell collab-lead/collab-web/plat-accounts; then
+test:api for increments 1–2.
