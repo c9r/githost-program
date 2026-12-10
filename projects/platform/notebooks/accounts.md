@@ -217,3 +217,46 @@ Current: main@6177a10 (increment 2 landed); platform/accounts3 = 6177a10; origin
   few seconds and document how long a revoked token can keep working.
 
 Current: main@6177a10 (increment 2); platform/accounts3 = 6177a10; gate: push A/B (703b813 vs 6177a10) running; next: record the A/B, then increment 3 (memberships, team repos, deleteRepo), readable.ts, routes for plat-api's router, emit() after plat-events2.
+
+## plat-accounts, 2026-12-10 ~08:40 UTC: r<id> audit, the push A/B
+
+**The miss.** 6177a10 moved the engine's and R2's name for a repository from the handle to its
+storage key `r<id>`. Callers that sent the key in one place and the handle in another broke, and
+no test on main covered them. Search's e2e tests were on a held branch.
+
+**Audit of every engine call on main 30e367c** (`git grep ENGINE_URL|engineFetch`):
+
+| call site | path | keys/prefixes sent with it | status |
+|---|---|---|---|
+| git.ts upload-pack, receive-pack, ref actions | repo.key | pack key `${repo.key}/…` | ok |
+| imports.ts import, commit/discard | who.repo = r<id> | upload object `tmp/imports/r<id>/<uuid>`, pack key | ok (battery import) |
+| api.ts engine()/engineJson (blob, tree, legacy review merge) | c.key | merge pack `${c.key}/…` | ok |
+| repo.ts repack | meta("key") | `${key}/…` | ok |
+| ci/internal.ts git | RepoRef from policy(null).id | — | ok |
+| **pulls/routes.ts engine()** (mergeability, diff, log, merge) | **c.repo = handle** | **merge pack `${c.repo}/…`** | **broken** (see below) |
+| **search/consumer.ts index** | st.key | **prefix `search/<handle>/`** | **broken**: search-gateway fixes it (proposal/search-gateway/3, b56684f hunks) |
+| search/api.ts query | manifests[0].repo (handle) | segments | fixed in the same proposal |
+
+- **pulls:** on owner/name repos the engine refuses a handle with a slash, so pull requests have
+  no mergeability, diff, log or merge. On acceptance repos merge packs land under `<name>/`
+  instead of `r<id>/`. Fix on githost `platform/accounts5`:
+  - 9e1e81d adds the test: tests/api/run.mjs, a pull request on an owner/name repo via
+    /api/v3 (mergeability, files, commits, merge, clone of the merge).
+  - ebaa1fb is the fix: CollabCtx gets `key`, pulls/routes.ts uses it.
+  - A run of test:api at 9e1e81d (expected to fail), then the quick gate at ebaa1fb, is going.
+- **Review of search-gateway's b56684f:** correct. Nits, which they're taking in a follow-up:
+  store the key in the manifest instead of parsing segments[0].key, and skip indexing when
+  st.key is null.
+
+**Push A/B** (bin/ab-pushes.sh: setup + 220 sequential pushes, ABAB, random ports, back to back):
+
+| | round 1 | round 2 | mean |
+|---|---|---|---|
+| 703b813 (before) | 1173 ms | 797 ms | 985 ms |
+| 6177a10 (authorize, 3 parallel DO calls) | 894 ms | 1125 ms | 1010 ms |
+
+The difference (+2.5%) is far inside the round-to-round spread (±20%), so auth is no measurable
+share of a push here. No credential cache for now. Revisit with a production-like DO latency
+model if one appears. 709 ms on 1dc80ed was a quieter machine.
+
+Current: platform/accounts5@ebaa1fb (pulls storage-key fix + owner/name PR e2e test, on 30e367c); gate: test:api without the fix, then quick gate with it, running; next: land, tell collab-lead and platform-lead; then increment 3 (memberships, team repos, deleteRepo), readable.ts, routes for plat-api.
