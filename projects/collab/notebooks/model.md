@@ -206,3 +206,11 @@ proposal/collab-model/4@f8d36ed (on 02db983): POST /pulls head "<owner>:<branch>
 - The landing lock was held by plat-api (V3Ctx.key) at 01:04. This change touches apply() (ref path), so it is treated as git-path: take the lock to land.
 
 Current: githost main@02db983; proposal/collab-model/3@5a95d99 (viewer), proposal/collab-model/4@f8d36ed (fork PRs); gate: full gate running on f8d36ed; next: after plat-api lands, v3 move, viewer, then forks (lock), then mentions/xrefs/close-by-commit.
+
+### 2026-12-10 01:15 — v3 move (collab-model)
+
+- proposal/collab-model/5@4105ab6 (on f1876b9): issues/v3.ts exports `routes`, which is pullRoutes plus issueRoutes mounted at /repos/:owner/:repo<pattern>. collabCtxV3 maps V3Ctx to CollabCtx (handle and key from policy, protected from policy.protected, collaborators via accessInfo, apiBase /api/v3/repos/<owner>/<name>). ApiError becomes GhError. api/v3.ts ROUTES gets ...collabRoutes, and collabV3 is removed from api.ts and v3(). The alias dispatch now decodes params; it never decoded them before, so label names with spaces failed there.
+- Lesson: I switched branches (git checkout) in the githost tree while a background gate ran from it, which voided the fork-PR gate. Never touch the tree during a gate. Use a separate worktree, or wait.
+- The landing lock was held by plat-events2 from 01:09.
+
+Current: githost main@f1876b9; proposal/collab-model/5@4105ab6 (v3 move, full gate running), /3@5a95d99 (viewer), /4@f8d36ed (fork PRs, gate voided); gate: full on 4105ab6; next: land /5 when the lock frees, rebase the viewer, gate, land; then fork PRs.
