@@ -405,3 +405,10 @@ quick gate, "ready", push on the go, tell collab-lead + collab-model + ci-gatewa
 Gate scripts: zsh's nomatch on `"$RUN"-*.log` in the EXIT trap aborts the rm. Use `(N)` or list the files explicitly.
 
 Current: proposal/collab-engine/3@e1c82b6 (on 485d767; /4@a6c20bc still on the old /3); gate: quick green on 3328e2e, full gate pending; next: on collab-web's SHA, take the lock, rebase, full gate with the large battery, push, release, send the SHA to collab-lead, collab-model and ci-gateway.
+
+## 2026-12-10 11:50Z, collab-engine
+
+**/3 landed: githost main = 8a26f91** (increments 1–2: protection rules + v3 endpoints, one evaluator for merge and GET pull). Rebased over 485d767 (v3.ts import conflict), 1732b28 (tests/api/run.mjs import conflict) and 5575545 (repo.ts import conflict); every resolution kept both imports. The final rebase onto 6eb3cad was clean. Full gate under the lock (4e9da0f, 11:3xZ), PORT unset: tsc, cargo 32/32, unit, api, web, battery 56/0 including large (push 5.8 s, 46.9 MiB/s). Lock released. SHA sent to lead, collab-lead, collab-model, ci-gateway and code-lead.
+/4 (increment 3, push side) rebased onto 8a26f91 → 4e57dd9, clean, tsc clean. LANDING.md slot #15 (lock). Hazard: my local `main` was stale and a rebase `--onto main` produced bogus conflicts. Always rebase onto `origin/main`.
+
+Current: proposal/collab-engine/4@4e57dd9 (on 8a26f91); gate: quick gate check running; next: when #15 is first unlanded in LANDING.md, take the lock, rebase, full gate with the large battery, push, release, announce to lead and collab-lead.
