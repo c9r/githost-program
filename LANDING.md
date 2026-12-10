@@ -20,7 +20,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 8 | web-shell URL move (after #7) | quick | |
 | 9 | collab-model repoHtmlUrl, if it's not already on main | quick | |
 | 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | |
-| 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | |
+| 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | landed 2e4f25a |
 | 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick | |
 | 9d | web-review: Needs you shows checks and flags failing PRs (after #9c) | quick | |
 | 10 | search 4: owners beyond acceptance, html_url (after #8 and #9) | quick | |
@@ -30,5 +30,5 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | |
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
 | 16 | collab-model/9: pull requests from forks | lock | |
-| 17 | collab-web's page fixes | quick | folded into 9b |
+| 17 | collab-web's page fixes | quick | landed 2e4f25a (with 9b) |
 | 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | |
