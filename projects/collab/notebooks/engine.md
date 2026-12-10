@@ -633,3 +633,13 @@ Current: #35 /8@e3ad17e in the line (rebase, rerun with the battery, land); #51 
 - **#35** rebased onto 6d58b20 (#29) at /8@5bc1a4e: authorizeAs refuses `revokedAt != null`; the e2e covers a revoked enabler (check passes, nothing merges, disabled with a reason). tsc and api green.
 
 Current: #35 /8@5bc1a4e, 4th in the line; #51 /11 after it; #60 /12 waits for gate:quick on the tip, then append; gate: none; next: #35 at its turn.
+
+## 2026-12-10 18:25Z, collab-engine
+
+- **#35**: plat-accounts' review follow-up at /8@8697cb2: organizations are ANONYMOUS in authorizeAs, and a comment explains why admin → SITE_ADMIN is safe (RESERVED). platform-lead and plat-accounts OK'd it.
+- **Diff paging** (collab-lead assigned it; code-lead's memory finding): /13@12ee6d7, LANDING #63, stacked on #60.
+  - `api::diff_paged(range, stats)`: lists the changes, builds only the page (≤ 100), and sums every file's ± without keeping patches when `stats` is set.
+  - Callers: the files route pages in the engine; live() and the legacy review use the sums (perPage 0); the legacy review returns 100 files + totalFiles.
+  - Tests: cargo, and a test:api check on a 120-file PR. tsc, cargo, unit, api green.
+
+Current: #35 /8@8697cb2 3rd in line (gate:quick at its turn); #51 /11 after #35; #60 /12, then #63 /13 (stacked), to gate and append after #35/#51; gate: none; next: #35 at its turn.
