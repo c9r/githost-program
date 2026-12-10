@@ -178,3 +178,13 @@ Current: code/releases@b74e280 (tags+releases+forks+adopt on main 3df5655); gate
 The full gate on b74e280 (main 3df5655) was fully green: battery 55/55, test:api, test:web and cargo. Before I could push, main moved to 006a7ba (collab's issues and pulls API), which touches repo.ts, api.ts, run.mjs and docs. Rebased with keep-both resolutions. One trap: git's auto-merge put my releases and forks methods after collab's new free function `collabOp`, at the file's end, because the class's closing `}` matched the function's. tsc caught it. Fix commit 92202dd moves them back inside `Repo`. My diff against main now removes only the `Reason` line and the `deletePacks` call. Collab mounts under `/api/repos/...`, my v3 routes under `/api/v3`, so the routing doesn't collide.
 
 Current: code/releases@92202dd (tags+releases+forks+adopt on main 006a7ba); gate: full gate running; next: if green and main unmoved, push fast-forward to main and tell code-lead and collab-lead.
+
+## 2026-12-10 07:35 UTC code-releases
+
+- 92202dd (main 006a7ba): full battery 55/55. The 07:11 restart then killed test:api.
+- 8116529 (main 0a36366, CI only, docs overlap): test:api, test:web and the battery with BATTERY_SKIP_LARGE=1 (45/45) all green.
+- Main pushes are on HOLD until plat-accounts' increment 2. Landing order after it: serve-speed, me, code-lead, code-browse. I message the next one with my SHA.
+- Main moved to 703b813: collab put issues and pulls on /api/v3 with a path-specific matcher (`collabV3`, in index.ts before ciV3). It returns null for other paths, so my mount still gets tags, releases and forks. Clean rebase to 03e6d51.
+- Disk rules: my target now lives at $TMPDIR/cargo-target behind a `target` symlink, with /target in .git/info/exclude; one gate at a time.
+
+Current: code/releases@03e6d51 (tags+releases+forks+adopt on main 703b813); gate: full gate running; next: when the hold lifts and serve-speed has landed, rebase, gate per the rule, push, and message code-lead and collab-lead.
