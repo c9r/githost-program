@@ -210,3 +210,16 @@ test:api, test:web, battery 55/55.
 Current: githost proposal/collab-engine/2@7a2ffc0 (f4532ff engine routing, d6e2be6 gateway, 7a2ffc0 key fix +
 owner/name test; on main 30e367c); gate: full green on fa2cf45; quick gate + cargo running on 7a2ffc0;
 next: rebase onto a06d1a3 (check the overlap), quick gate, push ff, tell collab-lead and collab-web.
+
+**08:20 UTC.** Rebased onto cf1ff29 (serve-speed; no overlap with my files) as 980c2f6. Quick gate
+green: cargo 32/32, pnpm -r test (gateway 42/42), test:api, test:web, battery (skip large) 45/45. The
+previous attempt on c101d73 failed only because the battery's acceptance:serve exited before ready,
+with the log lost to my trap; gates now keep the serve log on a battery failure. Pushes are **held**
+(lead: until push-perf's 45eccef lands; it holds refs/locks/landing). This clone's push URL points
+nowhere until then (`git config --unset remote.origin.pushurl` restores it), so a gate can't
+auto-push during the hold. plat-accounts has the same storage-key fix (platform/accounts5 2486359):
+whoever lands first, the other rebases and drops the duplicate.
+
+Current: githost proposal/collab-engine/2@980c2f6 (engine routing 3 commits on main cf1ff29); gate: quick
+gate green on 980c2f6 (full gate green earlier on fa2cf45); next: after 45eccef lands and the lock is
+free, rebase, quick gate, check the lock, push ff, tell collab-lead + collab-web + plat-accounts.
