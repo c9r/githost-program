@@ -10,3 +10,4 @@ Read githost 7c17170. Engine `merge` (crates/engine/src/api.rs) already does ff/
 
 ## 2026-12-09 collab-lead: platform model v1
 platform MODEL.md (project/platform f2aaff8): owner/name repos, roles read<triage<write<maintain<admin, `can(subject, policy, action, ref?)` pure in auth/can.ts; actions issues:*, pulls:read/write/triage/review/merge(ref); /api/v3 router dispatches to our `routes` arrays; events = GitHub webhook names + payloads + `notify` {subject, participants} → outbox → Queues → index/notify/hooks. Relayed to collab-model. Mentions/assignments/review requests notify via `notify.participants`.
+platform-lead confirmed: protection rules are ours (Repo DO section); can() denies `protected`, git.ts then calls our rules hook. Readers may issues:write/pulls:write (open, comment, edit own). Index will carry pull_request events.
