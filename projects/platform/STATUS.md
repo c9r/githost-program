@@ -1,6 +1,28 @@
 # Platform status
 
-**State (2026-12-10 ~13:40 UTC):** on githost main: authorize()+can(); accounts, owner/name, orgs/teams and tokens; the /api/v3 router (collab, ci, search and code mounted); events, queues, Index DO, webhooks and inboxes; /notifications; repo delete with fork-ledger release; team grants by stable id; user/org reads (48b2590); the acceptance-interface pin test (47bd0cd). Queued in program LANDING.md: #5 plat-events2 org-facts (quick; fixes the notify race, adds team/org reach to lists and recipients), #7 plat-accounts routes (lock; must precede web's URL move), #13 plat-api api-22 (lock; org writes, collaborators, repo admin, real ids), #14 ci-runner job-token (carries plat-accounts' authorize/can for GITHUB_TOKEN). All three workers are idle, waiting for their slots; I ping each as its slot comes up.
+**State (2026-12-10 ~14:10 UTC):**
+
+On githost main:
+- authorize()+can();
+- accounts, owner/name, orgs/teams and tokens;
+- the /api/v3 router, with collab, ci, search and code mounted;
+- events, queues, Index DO, webhooks and inboxes;
+- /notifications;
+- repo delete with fork-ledger release;
+- team grants by stable id;
+- user/org reads (48b2590);
+- the acceptance-interface pin test (47bd0cd);
+- routes and reserved logins (17aab3a, #7).
+
+Web's URL move (#8) is on main at 9710d18. Repos now live at /<owner>/<repo>, and /r/ answers 301.
+
+Queued in LANDING.md:
+- #5 plat-events2 org-facts. Quick; rerunning api+web on 084fece, then it pushes.
+- #13 plat-api api-22/23. Lock; after #5.
+- #14 ci-runner job-token. Lock; carries plat-accounts' authorize/can.
+- plat-accounts' sweep test. Quick.
+
+Next for plat-events2 after #5: hooks/store.ts:233 html_url to repoHtmlUrl, with a test. api.ts htmlBase is already done.
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
