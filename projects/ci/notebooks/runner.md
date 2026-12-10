@@ -663,3 +663,18 @@ New goal (ci-lead), in order: (1) a real fork-PR e2e once #16 lands; (2) approva
 Still to do for item 2: Approve buttons on the Actions run page and the PR's checks; docs/CI.md and docs/API.md. Then it lands after #16 (it needs #16's forks for the e2e).
 
 Current: ci/fork-approval@69af915e (on main 8a736c3); gate: tsc + unit + api green merged with #16; next: the UI buttons and docs, then append to the line once #16 has landed.
+
+## 2026-12-10 18:18 UTC, ci-runner: items 1 and 2 ready as LANDING #62 (ci/fork-approval@57307311)
+
+- Since the last entry:
+  - The Approve buttons: on the run page, with a flash explaining the wait and "Approved by", and next to a held run's "Approval required" check in the PR's ChecksSummary (canApprove for actions:write writers). The PR's button posts to the run page's form. I left the commit page out, since it doesn't load the repo for viewerCan.
+  - Docs: CI.md "Approval for runs from forks" and the differences list; API.md, the approve endpoint and approved_by/approved_at.
+  - test:web: a reader's fork PR. The PR and run pages show Approve to the writer only and are axe-clean; the reader's POST is refused; the writer's approval dispatches.
+- Item 1 (real-runner e2e, a writer's fork PR) found the runner's pull_request event had no head.repo. I fixed it: the trigger sends pr.headRepo for forks, and the runner sets head.repo {full_name, fork} and pull_request.user.
+- Revoked agents (ci-lead, after #29): approve authorizes the approver live, so a revoked agent can't approve. A run approved before a revocation still runs, since the approval was valid when given.
+- Green on main 8a736c3 merged with #16 (f96d66d; the conflict was only in tests/api/collab.mjs, resolved for the scratch run): tsc, unit, cargo, api (0 SKIP: both fork checks PASS), web.
+- Queued for later:
+  - The conditional-requests row: ETag/304 on CI's polled GETs, once platform's step (1) lands.
+  - Measure ciConsumer: 100 messages over more than 8 repos, at most 8 DO calls per invocation, everything drains. Then change the audit row from "by construction" to "measured".
+
+Current: ci/fork-approval@57307311 (LANDING #62, on main 8a736c3; needs #16); gate: green merged with #16; next: rebase after #16 and rerun; meanwhile, item 3 (vars, hashFiles) on ci/vars.
