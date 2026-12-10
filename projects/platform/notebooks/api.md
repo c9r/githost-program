@@ -201,3 +201,36 @@ api-5 builds on plat-accounts' platform/accounts9@7c7b2ed. The signatures are th
 - teamRepos(slug, after, limit)
 
 Current: main@f1876b9 (router, code tables, key); gate: green, idle; next: api-5 (orgs/teams/collaborators/permission/repo events) on f1876b9 + accounts9, adapting drafts/v3-accounts.ts and v3-repos.ts; tests and docs.
+
+## plat-api, 2026-12-10: the read side for web-shell (api-11)
+
+At platform-lead's request, the read-only profile and org endpoints come before any writes, built on main. platform/api-11@472e582, on f1876b9:
+- New module `api/v3-accounts.ts`:
+  - `GET /users/:login` (User, Bot with `agent_owner`, or Organization);
+  - `GET /orgs/:org` (members also get `default_repository_permission` and `viewer_role`);
+  - `GET /orgs/:org/members` (members see all of them; everyone else gets `[]`, since nothing is public);
+  - `GET /orgs/:org/teams` (members only; 404 otherwise, 401 for anonymous callers);
+  - `GET /orgs/:org/repos`, `GET /users/:login/repos` and `GET /user/repos`.
+- New requirement `"any"`: optional authentication. A bad credential gets 401; with no credential the handler runs anonymously.
+- `registry.repoPage(p, after, limit, owner?: {login, all})` gains:
+  - an expression index `repos_owner(lower(owner), handle)`;
+  - `id`, `owner` and `repoName` on each row (stripped again in /api/repos so its shape stays the same).
+- `all` exists because the grants table holds only direct grants: an owner's own repositories and an org's base-role reach aren't in it. So the handler decides:
+  - self, or org owner: all repositories, as admin;
+  - org member with a base role: all repositories, at least at that role;
+  - anyone else: direct grants only.
+- Known gaps, documented in docs/API.md:
+  - repositories reached only through a team grant;
+  - other accounts' public repositories;
+  - `visibility` in lists reads "private".
+- Lists are keyset pages: Link `next` carries `after`; `page` alone reaches the first 1000.
+- Subrequests: the handlers make at most 3, plus 1 for authentication.
+- `GET /user/orgs` waits for plat-accounts' increment 3 (`memberships()` on the Account DO).
+- tests/api/v3.mjs:
+  - octokit: getByUsername ×3, orgs.get member/owner/outsider/anon, listForOrg with Link and `after`, paginate, listForUser, listForAuthenticatedUser, listMembers with role=admin, teams.list 404/401;
+  - gh: `gh api --paginate` over the org's repos (per_page=1), and `gh api users/<org>`.
+- test:api passed on the first run.
+
+Waiting: plat-events2 holds the lock (33d560f → b88862d, 31 files, likely touching api/v3.ts, registry and docs).
+
+Current: platform/api-11@472e582 (read side of users and orgs); gate: test:api ✓ on f1876b9, full gate pending; next: when b88862d lands, rebase, run the full gate under the lock, land, message platform-lead and web-lead.
