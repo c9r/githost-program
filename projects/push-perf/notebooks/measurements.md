@@ -81,3 +81,21 @@ Current: githost proposal/push-perf/1@6a75c2d (check b9edd25, store overlap 241d
 **Gate (1)** (connectivity check alone, proposal/push-perf/check@dffd005 = origin/main 006a7ba + check, separate clone githost-gate): battery through large phase green; large push 162.5 s (old-shape generator, load 100–140), clone 19.3 s; import running.
 
 Current: githost proposal/push-perf/check@dffd005 (connectivity check); gate: battery in import phase, api/web pending; next: land dffd005 on main, then (2) slicing + store overlap, then the battery lock 9a60999.
+
+## 2026-12-09 23:10–23:55, push-perf: (1) the check on main at a06d1a3
+
+Gates on the connectivity check, old-shape battery, random ports: dffd005 (on 006a7ba) 55/55, large push 162.5 s, clone 19.3 s, load 100–140; db8c943 (on 0a36366) 55/55, 181.1 s, 11.0 s; cd8147f (on 6177a10, accounts) 55/55, 169.0 s, 9.6 s, load 140–285; test:api and test:web green on each. Main moved under each gate (collab, accounts, search). Last rebase onto 30e367c (search, web; no conflicts; main.rs overlap is one visibility change) got cargo test + api + web only, and landed as a06d1a3. Lead: connectivity is on the narrow git path, so that should have been a full gate; the owner's battery on a06d1a3 decides, revert first if red. Lesson: on the git path, gate the exact tip pushed, and push immediately after.
+
+Large-push wall times in gates (160–180 s) are load (100–285), not code: the same push measured 15–19 s at load 35–52.
+
+Disk rules (lead, 23:15): one cargo target per agent ($TMPDIR/cargo-target, symlinked as each clone's `target`, `/target` in .git/info/exclude); githost-gate clone deleted; gates now run in the working clone, checked out at the tip under test.
+
+Current: githost main@a06d1a3 (check); proposal/push-perf/1@1a562c3 (680fe56 store overlap, eeb4275 slicing, then battery shape/exit codes/lock); gate: full gate running on eeb4275 (2); next: land eeb4275, then the battery commits under a full gate.
+
+## 2026-12-10 00:00–00:40, push-perf: (2) store overlap + slicing on main at 45eccef
+
+Full gate on eeb4275 (load 100–157): 55/55, large push 230.6 s, clone 11.9 s. Main moved (cf1ff29, serve-speed). Rebased without conflicts, gate result added to the commit message, gated the exact tip 45eccef under the new landing lock (refs/locks/landing, ff6117e): 55/55, large push 111.7 s (load ~100), clone 5.6 s, api and web pass. Pushed 45eccef to main, released the lock.
+
+Owner-shaped repo on main 45eccef, bench.mjs (stock git, CRED=url, fresh serve each run), started at load 26, rose to 210 during the runs: 199.3, 160.3, 239.6 s. Not a verdict on the code: the earlier 15.2–18.6 s at load 35–52 vs ~200 s at load ~200 is the same push, whose wall time scales with load. The 15 s goal needs (a) a run at the owner's load (~17), and (b) intake made less sensitive to load: under contention every small read on every hop waits for a run slot.
+
+Current: githost main@45eccef (check a06d1a3, store overlap f72d06c, slicing 45eccef); proposal/push-perf/1@d5d4250 (battery shape, exit codes, lock); gate: full gate running on d5d4250; next: land battery commits, then owner-shaped timings at low load and intake under load.
