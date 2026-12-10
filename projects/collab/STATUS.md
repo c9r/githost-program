@@ -1,6 +1,6 @@
 # collab: status
 
-Collab on githost main (0fe4782): Issues and Pull requests tabs (da4c141) on issues + PRs (one number sequence, refs/for as PRs, /api/v3 in plat-api's router, merge/squash/rebase, waitingOn, per-method mergeability, diff hunks, suggestions). Holding for web-review per lead; then: collab-engine/3 (protection 1+2 incl. required checks, 92981ba), collab-web shot fixes, viewer, cross-refs + close-on-merge (/6), protection push side (/4), fork PRs.
+Collab on githost main: Issues + PR tabs (da4c141) on issues/PRs in plat-api's /api/v3 router (0fe4782) with merge/squash/rebase, per-method mergeability, hunks, suggestions. Main is red (12bc932, push-perf) and on lead's HOLD; ready behind it: collab-engine/3@6a0c594 (protection 1+2 incl. required checks), collab-model/7@b771cda (viewer, cross-refs, close-by-commit; large battery under lock), collab-web shot/critique fixes; then protection push side (/4), fork PRs.
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
