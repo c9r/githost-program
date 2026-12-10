@@ -17,3 +17,7 @@ Read on githost web/components (9ac11a4): page structure, the repo tab registry,
 - One filled green per view: Merge is primary; Approve is outlined with ✓.
 - The Code tab opens on files and README at the default branch (lead's ask, agreed with code-lead and code-browse). Code subviews: Files (default) · Branches · Commits · Ref log. The side column has About (CloneUrl), Recent activity (last 5 ref updates → Ref log), and Who has access. README is rendered in the engine (pulldown-cmark + ammonia, 512 KiB cap); web-shell styles `.markdown`.
 - Shell reported usable to lead: b69c791, 4738654, 7e4e0c0; shots ui-review/7e4e0c088bf7/.
+
+## 2026-12-10, web-lead: repo URLs move to /<owner>/<repo>
+The UI can reach only acceptance repos: /r/[repo] is one segment, so /r/rhea%2Fscratch 404s while the API serves it. web-shell moves pages/r/[repo]/** to pages/[owner]/[repo]/** with git mv in one mechanical landing after its stack (each page derives name = owner/repo; helpers emit the new scheme; /r/<name> 301s to /acceptance/<name>; static top-level routes are reserved in lib/nav.ts). All leads were told to link through lib/format.ts and to add no new files under pages/r/ until the SHA is announced.
+Danger zone lands first, for admins, with "Acceptance repositories can't be deleted" in place of the button on acceptance repos (the API answers 422); its delete e2e comes with the move.

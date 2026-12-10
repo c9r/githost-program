@@ -88,3 +88,132 @@ Current: githost main@ff07b23 (mine: icons/StateLabel/viewerCan), local land2@bc
 - Gate results: the full gate on a587063 was green apart from the import steps (52/55, UND_ERR_HEADERS_TIMEOUT). Quick gate + cargo test on 14ca890 green. The quick gate on da6ec63 is running.
 
 Current: githost web-shell/land2@da6ec63 (CloneUrl/390/naming/markdown + real-browser tests; held), web-shell/wip-profile (profile/org/settings, needs rebase); main has my ff07b23; gate: quick gate running on da6ec63; next: push on web-lead's go, then rebase wip-profile (owner links via FEATURES.orgs), gate, land.
+
+## 09:33 UTC, web-shell: stack of four waiting behind collab-web and web-review
+
+- **web-shell/wip-profile@9646544**, over 9c850cc:
+  - 630477d: CloneUrl/390/naming/markdown.
+  - 9a7419d: real-browser tests/web.
+  - f820e38: profiles and settings on layouts; settings split; orgs and users adapters behind FEATURES; viewerCan in Needs you and Merge; reader test.
+  - 9646544: Who labels only agents.
+  - test:web is green on the tip, real-browser checks included.
+  - Order (lead/web-lead): collab-web, then web-review (quick gate), then my stack. I take web-review's pages/index.astro and re-apply the viewerCan line, then run one full gate on the tip (no lock: never git-path) and push all four.
+- Landing mechanics:
+  - tools/land.sh rebases, installs, runs cargo test and the quick gate, waits for refs/locks/landing to be free, and pushes if main hasn't moved; it repeats up to N rounds and stops on a rebase conflict.
+  - It was stopped once on web-lead's hold.
+  - Main moved four times under the land2 landing; each move cost a gate.
+- **Mistake, caught**: a perl s|…|…| whose pattern contained "|" split into alternatives and replaced the first "sh" on every line of pages/agents/[name].astro. tsc doesn't check .astro, so only the Astro build (test:web) caught it, after fe8cb66 was already pushed to my branch. Rule for me: no perl with "|" in a pattern; use the Edit tool or node scripts with exact strings, and run test:web (which builds) before any commit, not tsc alone.
+- Inbox (/notifications): plat-events2 builds it (lead's final word); I review it for component use when it lands.
+
+Current: githost web-shell/wip-profile@9646544 (four commits; supersedes web-shell/land2), main has my ff07b23; gate: test:web green on the tip, full gate pending; next: after web-review's SHA, rebase (their index.astro + my viewerCan line), full gate, push all four, tell web-lead/web-review/collab-web/code-browse.
+
+## 2026-12-10 — land.sh round 1 battery failure (web-shell)
+
+land.sh round 1 (cacb501 over 12bc932): test:web and test:api passed, but the battery's `acceptance:serve` exited code 1 within 85 ms. The gate dir was removed, so its log is gone. Running `pnpm acceptance:serve` by hand on the same tree comes up ready, and a3eafa1's battery lock only covers the large phase, so it isn't the cause. I'm treating it as transient and rerunning land.sh, 3 rounds, log in agents/web-shell/land2.log. If it happens again, keep the gate dir and read serve.log.
+
+Current: githost profile@cacb501 (shell stack of 5 over 12bc932); gate: land.sh rerunning; next: push, message web-lead/collab-web/web-review, then pop the tabs-fade/bell stash.
+
+## 2026-12-10, later: the serve failure explained; accounts on; Danger zone; URL move queued (web-shell)
+
+**The battery's EADDRINUSE was my gate script, not the host.** tools/check.sh and land.sh are zsh. In zsh, `PORT=$((20000 + RANDOM % 20000)) cmd | tail` expands RANDOM in the forked pipeline child, so the parent's RANDOM never advances: test:web, test:api and the battery all got the SAME port. Meanwhile test:api's front still held its port for a moment after test:api returned (push-perf's dc7438f fixes that: close the front first). Check: `zsh -c 'for i in 1 2 3; do PORT=$((RANDOM)) sh -c "echo \$PORT" | cat; done'` prints one number. I told web-lead and push-perf. Since b3608ff the runners pick their own free port (tests/port.mjs), so check.sh passes no PORT now.
+
+**Accounts on (0f32cd6, on top of the stack).** plat-api's /api/v3 users and orgs reads are at 48b2590.
+- FEATURES.orgs and .users are on.
+- `/<login>` is one namespace: an org renders there, and people and agents redirect to /agents/<name>. The repo owner and a bot's "Owned by" link there via orgPath.
+- Org members are private. Outsiders get `[]` from members and 404 from teams (401 when anonymous), so: People says "Members only", the Teams tab is hidden, and /teams is a 404. Owners come from `members?role=admin`, since the members list carries no role.
+- /orgs is "Your organizations" (/api/me/orgs), in the avatar menu.
+- An admin who creates an org without naming owners isn't a member of it.
+
+**Danger zone (e788aa8).**
+- Box `danger` uses a new `--border-danger` token. Confirm has a `fields` slot. Both are on /-/ui and in UI.md.
+- New can action `administration:write` (admin).
+- Acceptance repos can't be deleted (422), so General says so and offers no button.
+- The UI can't reach a non-acceptance repo at all: /r/rhea%2Fscratch is a 404 while the API answers 200. So the delete e2e test waits for the URL move.
+
+**Next: the /<owner>/<repo> move (web-lead assigned it to me), after platform/routes-1@8c63b95 is announced.**
+- `git mv` pages/r/[repo]/** to pages/[owner]/[repo]/**; each page sets name = owner/repo.
+- repoPath and the other helpers emit /<owner>/<repo>. /r/<name> answers 301 to /acceptance/<name>/…, keeping path and query.
+- Reserve the static top-level names in lib/nav.ts, matching apps/gateway/src/accounts/names.ts RESERVED. Add a unit test that every top-level page is reserved, and tell plat-accounts about any new one.
+- Caveat for docs/UI.md: an acceptance repo named `repos` is shadowed at /acceptance/repos/<x>/log.
+- Rewrite the literal URLs: tests/web, including collab-web's lines from about 540 and the endpoint assertions of its redirect checks; ui-shots (16 Actions paths, plus the R/I/PR helpers); seed-ci.mjs:201.
+- Make the API's html_urls resolve: actions/runs/<id>, actions/runs/<run>/job/<id>, actions/workflows/<file> and runs/<id>. Add a tests/web check that GETs sample html_urls for repo, pull, issue, run, job and commit.
+- Add an e2e test: an admin deletes a scratch user repo through the Danger zone.
+
+**Landing order (lead):** ci-gateway, search 2, collab-engine/3, then platform/routes-1, then the move. The stack and accounts can go in any free gap: lock free, main unmoved, gate green.
+
+Current: githost accounts@e788aa8 (stack of 5 + accounts + Danger zone, over b3608ff; backup branch web-shell/accounts); gate: full gate running; next: land in a free gap, announce, then the URL move once routes-1 is announced.
+
+## 2026-12-10, URL move built; landing queue in LANDING.md (web-shell)
+
+- **Landing queue:** it's LANDING.md on program main now. tools/push.sh refuses to push unless the first row not marked landed is web-shell's. I'm #4 (the 7 commits, quick gate) and #8 (the URL move, which must follow #7, plat-accounts' routes).
+- **Why land.sh missed:** it lost two rounds while racing (green quick gates, but main moved during each ~20 min round). Lead's rule is no lock for a quick gate, so the queue replaces racing.
+- **The URL move:** githost web-shell/urlmove@805ef40 = accounts + a merge of platform/routes-1@8c63b95 (so it can be tested) + the move.
+  - `git mv` pages/r/[repo] → pages/[owner]/[repo] (21 pages; same depth, so the relative imports hold). Each page uses repoParam(Astro.params), which gives the API handle: a bare name for acceptance.
+  - /r/[...path].ts answers 301 (308 for a POST). The html_url routes are job/<id>, workflows/<file> and runs/<id>.
+  - TOP_LEVEL in nav.ts, plus test/routes.test.mjs against the gateway's RESERVED. pages/ contains an untracked `.claude/` dir, which the test skips.
+  - The literal-path sweep used a regex over `/r/(?=[A-Za-z0-9$])`, `\/r\/` (regex literals) and `%2Fr%2F`.
+  - Lesson: when a test creates an issue, every later issue number shifts. New checks that create objects go last, before sign-out.
+  - Unit tests 14/14, test:web green.
+- **Landing it:** after #7 lands, rebase onto main (the merge commit drops out, since routes-1 will be on main), then the full gate, because the rebase of the move may conflict with others' pages under pages/r. Then push when #8 is first.
+
+Current: githost accounts@16a8fec (#4, full gate green on e788aa8, the same commits); urlmove@805ef40 (#8); gate: #4 needs a quick gate at its turn; next: wait for #1–#3 in LANDING.md, then rebase + quick gate + push.sh, and announce to web-lead, lead, collab-web and plat-accounts.
+
+## 2026-12-10, #4 landed (084fece); #8 gating (web-shell)
+
+- **#4 is on main at 084fece** (7 commits plus the blame .pathnav fix). Path to it:
+  - Two conflicted rebases. tests/web against search's check (kept both); nav.ts CODE_VIEWS against code-browse's Compare (merged into my registry with `enabled`).
+  - A full gate. My real-browser axe pass caught code-browse's blame breadcrumb (no .pathnav, so link-in-text-block).
+  - A green round lost to main moving under it, then a clean round (api, web) that pushed.
+- **Tools:**
+  - tools/land2.sh ROW: rebase, then only the suites the rebase can affect (api and web always; cargo for crates/; the battery for gateway git/auth and serve/front). Green on the tip: mark "green on <sha>", then push when the lock is free. Landed: mark "landed <sha>".
+  - tools/mark.sh edits LANDING.md on program main from the scratch clone `landing-clone`.
+  - tools/push.sh ROW checks the row and its "after #N".
+  - I never take the lock. If I ever do: projects/collab/tools/take-lock.sh only.
+- **Pitfalls:**
+  - FIRST overrides round 1's suites even after a rebase. Always include api and web.
+  - Don't edit a zsh script while it runs, unless the byte length stays the same.
+- **#8 (URL move):**
+  - Prepared in a `--shared` scratch clone (prep/) by cherry-picking 805ef40 onto #4's tip. Conflicts resolved mechanically: code-browse's pages taken as theirs, plus repoParam; tests and ui-shots taken as main's, plus the /r/ sweep; my checks reinserted. Blame and compare were added to the /r/ redirect check.
+  - Rebased onto main 9710d18: #4's commits skipped as already applied; only the move is ahead; pages/r holds only [...path].ts.
+
+Current: githost urlmove@9710d18 (#8 over 084fece); gate: web unit, then land2.sh 8 (api, web); next: announce #8 to web-lead; then the stashed tabs fade and bell aria-current; review /notifications for component use.
+
+## 2026-12-10, #8 and #25 landed; settings stack held (web-shell)
+
+- **Landed:** #8, the URL move, at 9710d18 (suites: web unit, api, web). #25, tabs fade and bell aria-current, at f20d7cd.
+- **#26, settings (githost `next`, 4 commits over a9d2b96):**
+  - Profile: read-only.
+  - Tokens: generate shown once, revoke behind Confirm, `?for=<agent>`.
+  - web-review's (a) zero-oid feed check and (d) focus rings: ui-shots focus-* shots, and a real-browser Tab-through check that every stop has an outline or box-shadow.
+  - /settings/agents and the profile edit, behind FEATURES.userAgents and .profileWrite until plat-accounts' agents increment lands. Shapes: sticky revoke plus POST …/restore; after a restore, old tokens and sessions both stay ended.
+  - test:web green on the stack; api and web green on 35453a6 for settings alone.
+  - Held for lead's exclusive holds: first #5 (now in, 81a6700), then 9c, #20, #13 and #24.
+- **Tools:**
+  - `prep/` is a `--shared` scratch clone for building while the gated clone is busy. Move work over with `git fetch ../prep <branch>:<name>` plus a cherry-pick.
+  - A privacy hook refuses commands that read git's user.email: commit plainly.
+- **Waiting on:**
+  - plat-accounts' SHA, then flip the two flags; the e2e test is already written (skips while off).
+  - web-lead's relay that #24 is in, then rebase `next`, run api and web, and push as #26.
+
+Current: githost next@74e1738 (#26 stack); gate: test:web green, api+web on the rebase pending; next: after #24, land #26; then flip the agents and profile flags when plat-accounts lands.
+
+## 2026-12-10, later: #26 gating; /new, Access and visibility written (web-shell)
+
+- **#24 landed at 9b5140c** (web-lead). The exclusive order now waits only on #10. The #26 row now reads "after #9d" (web-lead's order: web-review's 9d lands first). `land2.sh 26 8` is running on `next`, rebased as e9fff39 over 9b5140c, with suites api and web (nothing it rebased over touches crates/ or gateway git/auth). It re-gates if main moves, and pushes only once push.sh's "after" check and may-push.sh both pass.
+- **/new** (githost branch `newrepo`, 60e5ae3 and 09901ac, over `flags`):
+  - The owner is you or an org you own. The form takes a name and a visibility, then POSTs /user/repos or /orgs/:org/repos and answers 303 to the repository.
+  - A 422 or 403 shows as a Flash on the form, with what was typed kept.
+  - The + menu's "New repository" is on, except for the admin kind (the acceptance administrator owns nothing).
+  - `/new` is added to TOP_LEVEL (already RESERVED). There's an e2e test.
+  - **It failed on the old base**, with a 405 from /user/repos: `flags` predates #13. It needs a rebase onto main before it can pass.
+- **Access editable** and **visibility** (prep clone, branch `newrepo`: ae5dc0e, 5e3b7ab, c4ec265). Not yet run.
+  - New `lib/access.ts` covers collaborators (with ref_patterns), repository teams, and PATCH visibility.
+  - Admins add, change and remove through Confirm, with "limited to <patterns>". Org owners manage teams.
+  - General's Danger zone gets "Change visibility…".
+  - The e2e tests use ada/e2e-new and ada-bot.
+- **API gaps** (web-lead: ask plat-api; UI stays read-only, no promises):
+  - plat-api is taking description on create, and description and default_branch on PATCH, as platform/api-29.
+  - A rename isn't quick: the Repo DO is keyed by name. plat-api proposed keying it by id, with Registry aliases, for platform-lead to decide.
+- **Plan:** land in this order: #26, then #31 (flags, after #29), then /new, Access and visibility as small rows, then org settings.
+
+Current: githost next@e9fff39 (#26, land2 running); newrepo in prep@c4ec265 (/new, Access, visibility; untested on main); gate: #26 api+web running; next: land #26, then rebase newrepo onto main and run test:web.

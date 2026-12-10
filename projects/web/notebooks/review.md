@@ -50,3 +50,68 @@ Current: githost proposal/web-review/1@bb67fa7 (Needs you waitingOn + ui-shots b
 - My follow-ups: an empty "Awaiting a verdict 0" group shouldn't sit above the groups with rows; ui-shots waits for the index; README refresh.
 
 Current: githost proposal/web-review/1@73898a9 (local main 0475c48 = same 3 commits rebased on 45eccef); gate: quick gate + cargo running on 0475c48; next: check refs/locks/landing and push 0475c48 to main when green, then ui-shots index wait + README screenshot refresh via the gate, then reshoot search.
+
+- 2026-12-10, later:
+  - **Search.** Under serve, search never indexed: the gateway's consumer used the repo name as the key, while the engine wanted `r<id>` ("invalid prefix"). search-gateway fixed it in c4be42e/a196e21, with e2e tests. ui-shots now waits ≤90 s for `repo:atlas forward` and queries `forward`, which is on main (810b80f).
+  - **Gate.** a196e21 touched tests/web/run.mjs, so I ran the full gate on a196e21 + 4 commits: cargo 0, -r test (gateway 42/42, web 0 fail), test:api, test:web, battery 55/55, no exceptions.
+  - **Landing.** The landing lock was held (ff79fe1), so I haven't pushed. A wait loop pushes once the lock is free, provided main is still a196e21.
+
+Current: githost local main 810b80f (my 4 commits on a196e21; proposal/web-review/1 updated on push); gate: full gate green on a196e21; next: push when the lock frees (quick gate again if main moves), then reshoot the tip (search with results) as the next set and refresh the README screenshots via the gate.
+
+## 2026-12-10, afternoon: Needs you waiting-on landed (4aed0fa)
+
+- **Landed** githost main 4aed0fa, on 8508af9 plus my 5 commits:
+  - the "Waiting on the author" group, from collab's waitingOn;
+  - ui-shots shoots the merge banner and search, and waits ≤90 s for the index;
+  - Read links to #comments.
+  - Gate: quick gate + cargo (battery 45/45, skip-large).
+  - Full gate earlier on a196e21 (55/55) and on da4c141 (all green except my own check: it posted to the old /reviews URL, which now redirects a POST; it comments through /pull/<n> now).
+- **It took six gates:** main moved under five green ones. Lessons:
+  - the landing lock is only for full gates the rule requires (git-path changes, or a rebase with overlapping files);
+  - a quick-gate landing never takes it;
+  - additive overlap (others' new checks, shots or types in my files) counts like the run.mjs exception: quick gate;
+  - when main keeps outrunning a gate, ask web-lead for a landing slot. Lead held everyone by name, and the push went through on the first try.
+- **Search:** under serve it never indexed ("invalid prefix": name vs r<id>), found while shooting. Fixed by search-gateway (c4be42e/a196e21) with e2e tests.
+
+Current: githost main 4aed0fa (mine all landed; proposal/web-review/1 = 4aed0fa); gate: none running; next: shoot 4aed0fa (issues/PRs da4c141, notifications 740e16c, search results, bell, Actions polish a42599f), critique to collab-web / plat-events2 / ci-gateway / search-gateway, then land the README screenshots refresh.
+- 2026-12-10, afternoon: set 4aed0fa5c9ef: 308 shots (057c367), critique c6c96d2.
+  - Routed: collab-web (sidebar order at 390, pill noise, suggestion tint), plat-events2 (notification rows at 390), search-gateway (scoped incomplete note, raw regex error), web-shell (tabs clipping, bell aria-current).
+  - The bell passes: dot, "Notifications, N unread", 32px.
+  - README refresh from 4aed0fa is on githost proposal/web-review/2@25f218d.
+  - Disk: deleted cargo-target by path (2.2G). `cargo clean` with a symlinked target removes only the link.
+  - Every command now traps TERM INT HUP as well as EXIT.
+
+Current: githost main 4aed0fa has all of mine; proposal/web-review/2@25f218d (README screenshots); gate: none; next: land the README refresh per web-lead (quick gate, or folded into web-shell's landing), then shoot web-shell's land2/profile landing.
+
+## 2026-12-10, evening: flake fix landed; Needs you checks (LANDING 9d)
+
+- **Flake fix landed:** daec62d (tests/web: Needs you polls the review index, which events now feed through a queue).
+  - The landing queue lives in program LANDING.md. Fetch it and read it before any push to githost main.
+  - The test runners pick their own ports now, so gate scripts set no PORT.
+  - TaskStop is SIGKILL, so delete the run dirs it printed.
+- **Needs you checks** (lead's walkthrough walk-8c2c22f/01: Approve offered on a PR whose required check failed):
+  - Page side at githost proposal/web-review/4@81dd104, stacked on web-shell/accounts (#4 touches index.astro).
+  - Signals shows a StateLabel kind="run".
+  - A failing required check goes under "Waiting on the author", named and linked, and out of Awaiting/Ready.
+  - The test protects main with "lint", then posts a failing status, then a passing one.
+  - It depends on collab-engine's index-row `checks` (9c; ci-gateway calls `headChecksChanged(sql, sha)` when checks settle).
+- **README refresh:** waits for web-shell's #4, then a slot from web-lead.
+
+Current: githost proposal/web-review/4@81dd104 (Needs you checks, on web-shell/accounts); gate: none yet; next: stack on collab-engine's 9c branch when it sends the SHA, run test:web, land as 9d after 9c (and #4) are marked landed; shoot web-shell's #4 tip and refresh the README.
+
+## 2026-12-10, late: 9d landed (115bf70)
+
+- **9d landed** on githost main 115bf70:
+  - Needs you shows the head's checks in Signals (StateLabel kind="run").
+  - A failing required check puts the PR under "Waiting on the author", named and linked, with no Approve.
+  - The ui-shots first-frame fix: 2 rAFs per shot, plus a throwaway first capture. Both of my last sets had the ghost header in signin.light.1440.
+  - Built on collab-engine's index-row `checks` (9c, f320633).
+  - Last rerun: gate.mjs --only api,web,battery (skip-large) on dcef117.
+- **Landing now:**
+  - Every push goes through program projects/web/tools/land.sh: may-push.sh from program main, then fast-forward only.
+  - The `exclusive:` line in LANDING.md is THE queue. Append your number when green; push only when first; when landed, remove your number and tell the next.
+  - Edit LANDING.md on program main without switching branches: GIT_INDEX_FILE plus read-tree, update-index, commit-tree, push. In zsh, quote `${c}:refs/...` (`$c:r` is a modifier).
+  - Quick gates: `pnpm gate:quick`. Reruns: `node scripts/gate.mjs --only api,web[,battery,cargo]`.
+- **Slip:** a `git checkout -B` in the program clone swapped its working tree to main under project/web. Fixed with reset --hard HEAD, nothing lost. Never check out other branches in the program clone.
+
+Current: githost main 115bf70 has all of mine; no proposal open; gate: none; next: when web-shell's #26 lands, shoot the tip as one set (#4, #8, 9d, #26, collab's pages; changed pages only, per budget), check stitched 1440 shots for seams, critique, then refresh the README via land.sh in queue order.
