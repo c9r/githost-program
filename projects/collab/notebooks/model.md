@@ -867,3 +867,16 @@ Current: githost main@22b3d4c; /19@c398060d (#78, second in line: 77, 78); gate:
 - **Next:** Actor.id in collab's Actors once #68 lands (66 then 68 are first in line), as a short quick row.
 
 Current: githost main@005182a (#78 landed); no open entries; gate: none; next: Actor.id after #68; then the final handover.
+
+## 2026-12-11 02:30Z, collab-model: Actor.id (/20)
+
+- #66 landed as b8a8402 and #68 as a64a1d0 (plat-api).
+  - #68 sets Actor.id itself in issues/v3.ts and protection.ts.
+  - The id path: Repo DO Actor.id → the event's actor.id → the Index's feed.agent_id → v3's actor.id. 0 or missing is stored as null.
+- **/20@14dad2a** (on a64a1d0) adds the rest:
+  - pulls/consumer.ts: actorOf takes e.actor.id; the auto-merge actor takes the stored enabler id (AutoMerge.id).
+  - pulls/forks.ts: forkDeleted's actor takes the id; the fork-push sync message carries agentId into syncForkPull.
+  - protection.mjs: an auto-merged pull's closed event has agent_id equal to the enabler's /api/v3/user id.
+- **Checks:** tsc, unit and api/2 running through bounded.sh.
+
+Current: githost main@a64a1d0; /20@14dad2a (Actor.id; not yet in line); gate: tsc,unit,api/2 on 14dad2a; next: append to the line when green, full gate within three, land; then the final handover.
