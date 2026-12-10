@@ -637,3 +637,18 @@ Current: githost main@1129db7c; /16@f7dda108 (subrequest audit, full gate green 
   - This becomes a follow-up row that lowers the ceilings in audit.mjs.
 
 Current: githost main@1129db7c; /16@f7dda108 (#49 subrequest audit, quick, last in the exclusive line, serve side approved by code-lead); /9@f96d66d (#16 forks, in the exclusive line, lock entry); gate: none running; next: agree the pullView/settlePull shape with collab-web, build GET pull and GET reviews/{n} on it as a follow-up row (ceilings ≤10); land #49 and #16 at their turns.
+
+## 2026-12-10 18:20Z, collab-model: GET pull 12 → 8 (pullView/settlePull), #53
+
+- **Branch:** githost proposal/collab-model/17@e5c835b7, stacked on #49 (/16). Passed tsc, unit, api and web; cargo and battery not needed (no crates/ and no git/auth paths).
+- **New Repo DO methods** (repo.ts):
+  - `pullView(n, {reviews?})`: pull + base tip + packs + requested reviewers (+ a page of reviews for collab-web's PR page).
+  - `settlePull(n, check, who, methods)`: noteCheck + gate + read back.
+- **GET pull** in pulls/routes.ts: live(c, view) now makes 2 Repo DO calls instead of 6. Open pull: auth 3 + pullView 1 + engine 3 (mergeability, diff, log) + settlePull 1 = 8; closed: 4.
+- **Legacy GET reviews/{n}**: getReview(id, true) carries state(), seeding api.ts's per-request state cache: 9.
+- **Ceilings** lowered to 8, 8 and 9 in audit.mjs, measured exactly.
+- **Next lower:** fold diff size and the log count into the engine's mergeability action (collab-engine's), which would make 6.
+- **collab-web** stacks its PR-page bundles on /17. collab-lead set their conditions: a fixed parts allow-list, each bundle ≤10, and bundle ceilings in the audit.
+- LANDING #53 (program 887ac84), after #49.
+
+Current: githost main@1129db7c; /16@f7dda108 (#49 audit, in line); /17@e5c835b7 (#53 pullview, stacked on #49, in line); /9@f96d66d (#16 forks, in line, lock entry); gate: none running; next: land #49, #53 and #16 at their turns (rebase /17 onto main after #49 lands).
