@@ -331,3 +331,44 @@ plat-accounts agrees with a stateless HMAC token and rejects a lookup row:
   - `permissions:` is parsed instead of ignored.
 
 Current: ci/concurrency@2b9b452 (on ci/combined fa04ea6, which is not on main yet); gate: cargo green, test:api all passed (0 SKIP); next: when combined lands, rebase, quick gate, land, SHA to ci-lead; GITHUB_TOKEN waits for ci-lead and lead.
+
+## 2026-12-10 09:43 UTC, ci-runner: job tokens (GITHUB_TOKEN), the CI side
+
+Lead approved the design (d8fe2f4). After our messages crossed several times, the split is:
+- plat-accounts owns `apps/gateway/src/auth/jobtoken.ts`. I wrote the first version of it
+  (85c471c) and plat-accounts owns it from here.
+- plat-accounts builds authorize/can on top of that.
+- The CI side is mine.
+
+githost `ci/job-token`, which sits on `ci/concurrency`:
+- **85c471c, the token module.**
+  - `mintJobToken`, `verifyJobToken`, `isJobToken`, `capPerms`, `JOB_ACTOR`.
+  - HMAC-SHA256 under the JOB_TOKEN_KEYS secret: the first key signs, every key verifies.
+  - Permissions are capped at contents, issues, pull_requests, checks, actions and metadata, on both mint and verify.
+  - Expiry is at most 24 h. With no keys, no token is minted and none verifies.
+  - `test/jobtoken.test.ts`.
+- **66bd1e4, the CI side.**
+  - The runner parses `permissions:` (read-all, write-all, {}, or a scope map) into githost's scopes. `statuses` maps to checks, and GitHub-only scopes are dropped. The default is contents and metadata read.
+  - The runner sends each job's permissions in registration.
+  - The Repo DO stores them in `ci_checks.perms`, and `jobUpdate` replies `{cancel, token}` for a running, not-cancelled job of the current attempt.
+  - The runner keeps the first token, masks it at once, and exposes it as `secrets.GITHUB_TOKEN` and `github.token`. It is not put in the environment, as on GitHub; docs/CI.md says so.
+  - `server_url`, `api_url` and `GITHUB_API_URL` now come from `serverUrl` in the registration reply.
+  - `jobLive(sql, run, job, att)` is exported for plat-accounts' policy().
+  - The trigger drops pushes and PRs by `github-actions`.
+  - serve generates JOB_TOKEN_KEYS on each start. It passes through `--var` despite the colons; a minted token was checked.
+  - docs/DEPLOY.md lists the secret and how to rotate it.
+- **Tests.**
+  - cargo: 37 unit tests and 8 e2e, including `job_token_and_permissions`: the token is masked in every part and whole log, and the permissions reach registration.
+  - Gateway vitest: 58 passed.
+  - test:api: all passed, including the minting check (claims, permissions, no token once the job completes or is cancelled, bad permissions refused).
+- **Still to do, after plat-accounts' authorize/can.** The four test:api checks lead asked for:
+  - refused after the job completes;
+  - refused beyond its `permissions:`;
+  - refused for another repository;
+  - a push made with the token triggers no workflow.
+
+  Plus a real-runner e2e where a step uses the token against `$GITHUB_API_URL`. Then a full gate, required because serve.mjs changed.
+- **Landing order.** Combined (ci-gateway) lands first, then ci/concurrency (quick gate), then
+  ci-gateway's r<id> keys branch, then ci/job-token with plat-accounts' side.
+
+Current: ci/concurrency@2b9b452 (ready, waits for combined); ci/job-token@66bd1e4 (CI side done, waits for plat-accounts' authorize); gate: cargo, vitest and test:api green on both; next: land concurrency once combined is on main; then plat-accounts' side, the four token checks, full gate.
