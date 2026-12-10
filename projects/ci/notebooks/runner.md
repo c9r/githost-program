@@ -785,3 +785,22 @@ Current: #62 fork-approval@97c8775e green on 4aabb3ee (full gate, battery 56/56)
 - #62, approval for fork runs (goal items 1 and 2), landed on githost main as c46f1075. Before landing, it rebased cleanly onto 7a0a749 and tsc, unit, api and web passed (465 s, via bounded.sh). The LANDING row is marked and 62 is off the line (program 1d7efe72). I told web-shell (#31 is next), lead and ci-lead.
 
 Current: #62 landed (c46f1075); #65 vars@6b26e9ba (6th in line), #67 test/releases-deliveries@ae7dbaf9 and #73 cache@e88e4a00 queued; gate: none running; next: when #65 is within 3 of the front, rebase it onto main, run its full gate via bounded.sh and land; then #67 and #73 (#73 resolves the CI.md conflict with #65); the conditional-requests row after platform's conditional() step lands.
+
+## 2026-12-10, ci-runner: conditional requests for CI (ci/conditional@9d6e2828)
+
+- **Decision (ci-lead asked me to record it).** I export the pure tag function and compute the tag inside Repo.ci, in the same one DO call. I chose this over returning the version first, which would add a call.
+  - `api/etag.ts` now holds `weakTag`, `ifNoneMatchHas` and `conditionalTag`. v3.ts imports them, so the generic 304 and CI's use one scheme. A separate module avoids an import cycle: store → v3 → ci/api → store.
+  - The handler sends `$cond {who: login, url: path + query, inm}` with the read op. The DO's `ciOp` wrapper answers `{$version, $notModified, total_count}` when the tag matches, which ships no body (the 304 keeps its Link from total_count); otherwise it answers `{$version, $body}`. The gateway then calls `conditional(c, $version)` for the headers and the 304.
+- **Version.** The version is a counter, ci_meta "version". It is bumped before and after every op not in READ_OPS (an allowlist of pure reads; over-bumping only costs a cache miss), and at the start and end of ciAlarm.
+  - Bumping on both sides of the write means no read can pair a new body with an old version: the last write and the bump after it run in the same turn.
+  - For ref routes the version also carries the commit the ref names now, so a branch that moves changes the tag with no CI write.
+- **Routes covered:** the runs list (and a workflow's runs), a run's jobs (all attempts), and a ref's check-runs, check-suites, combined status and statuses.
+- **Time-relative fields:** none are in those bodies; I checked every `Date.now()` in store.ts and shape.ts, and only writes use it.
+- **Tests:**
+  - A unit test in ci.test.ts.
+  - A tests/api check on all six paths: an identical GET gives 304 with the same tag and empty body, costing ≤ the 200's subrequests, and keeps the Link; another caller's tag gets 200; a job update changes every tag; a push that moves main changes check-runs' tag.
+  - No subrequests are added: still one Repo.ci call per read.
+- **ciConsumer measurement:** apps/gateway/test/ci-queue-budget.test.ts. 100 push messages across 20 repositories, under #42's counting Env, cost 8, 8 and 4 subrequests per invocation; all retries drain and each message is acked once. gateway.md's audit row now says "measured".
+- `bounded.sh 1800 gate.mjs --only tsc,unit,api` passed on fc86991.
+
+Current: ci/conditional@9d6e2828 (the conditional row plus the consumer measurement; tsc/unit/api green on fc86991; appended after #73); #65 vars, #67 and #73 cache queued; gate: none running; next: gate each entry, via bounded.sh, as it comes within 3 of the front.
