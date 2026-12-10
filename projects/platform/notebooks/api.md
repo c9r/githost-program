@@ -804,3 +804,6 @@ Current: platform/etag-5@c6c1d35 (#66, etag-2's two commits on fc86991, tsc clea
 #66 reached the front ungated (60/61/63 cleared faster than expected), so per lead's rule I removed it and #68 (stacked on it) and re-appended both at the end (program 38c768c); line is now 67 … 78, 66, 68. CI's #77 (etag.ts split, which I OK'd) now lands first; on rebase keep its conditionalTag()/ifNoneMatchHas() calls and add changedAt/extra to conditional().
 Lesson: start the full gate at 4th–5th when the queue is moving quickly.
 Current: platform/etag-5@c6c1d35 (#66, on fc86991); gate: none; next: when #66 is within 3, rebase onto main (--onto) and run gate:quick.
+
+## 2026-12-10 22:50 — waiting (plat-api)
+Current: platform/etag-5@c6c1d35 (#66, 6th behind 74–78); gate: none; next: rebase --onto main after #77 lands, gate:quick when within 3, then #68.
