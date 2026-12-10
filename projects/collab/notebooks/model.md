@@ -734,3 +734,25 @@ Current: /9 (#16 forks) rebasing onto b3327ae, then lock + full gate; /16@b7c3f0
     Full gate.mjs running.
 
 Current: githost main@dfbdb73 (#16 landed); /16@dda93ccf (#49), /17@7c571b1d (#53, on #49), /18@8963ae1b (#56; gate.mjs running); gate: gate.mjs on /18; next: LANDING SHAs; land in line order; the push-time comparison when the machine is quiet; ETag task after plat-api's helper.
+
+## 2026-12-10 20:10Z, collab-model: #16 large push: no regression
+
+The large battery ran alone, alternating parent b3327ae and #16 dfbdb73. The machine wasn't quiet; the load average is after each run.
+
+| run | commit | large push | large clone | load (1 min) |
+|---|---|---|---|---|
+| 1 | b3327ae | 68.0 s | 6.4 s | 138 |
+| 2 | dfbdb73 | 8.0 s | 3.8 s | 44 |
+| 3 | b3327ae | 12.8 s | 4.6 s | 91 |
+| 4 | dfbdb73 | 8.7 s | 24.6 s | 280 |
+
+- #16 was faster in both pairs. The times follow load: the clone took 24.6 s at load 280.
+- By construction, #16 adds nothing to receive-pack. A push to a fork's branch with outgoing pulls is re-synced from the collab queue (pushes → events router → githost-collab), after the push returns.
+- So the 24.9 s at landing was load. Earlier landings' ~5.4 s were measured on a quieter machine.
+- Also: main is now 159147b (#43 api shards, #35 auto-merge). Rebased locally:
+  - /16 is 883949b9. collabAuditCheck moved to the end of run.mjs, guarded by part("collab"), before tmp is removed, so it sees collab routes from later parts. Auto-merge ceilings come next, measured.
+  - /17 is 93d2e92f.
+  - /18 is 1c4c8296 (shape and store merged with auto_merge).
+- Gates next.
+
+Current: githost main@159147b; /16 (#49) 883949b9, /17 (#53) 93d2e92f, /18 (#56) 1c4c8296, rebased locally, not yet pushed; gate: starting on /17 (api for the auto-merge measurements); next: set the auto-merge ceilings (job 13; #51 lowers it to 10), gate, push, tell collab-web.
