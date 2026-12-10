@@ -1,6 +1,6 @@
 # collab: status
 
-On githost main (703b813): issues and PRs with one number sequence, refs/for reviews as PRs, GitHub-shaped API at /api/v3/repos/:owner/:name (alias /api/repos/:repo), merge/squash/rebase, waitingOn; gating behind lead's push hold for plat-accounts: collab-engine/2 (suggestions, hunks, per-method mergeability) and collab-web (Issues + Pull requests pages). Known: gh's `Authorization: token` gets 401 on v3 (platform fixing in increment 2).
+On githost main (703b813 and since): issues and PRs, one number sequence, refs/for as PRs, GitHub-shaped API at /api/v3 (token auth works since 6177a10), merge/squash/rebase, waitingOn. Known bug on main: PR engine calls use the handle, so owner/name PRs fail mergeability/files/merge (fix: plat-accounts platform/accounts5 or collab-engine/2, whichever lands first). Gating: collab-engine/2@7a2ffc0, collab-web/dev@3733234 (pages), collab-web/port@5e662dd; collab-model/3@c58259a (viewer) after plat-api router + v3 move.
 
 ## Workers
 - collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
