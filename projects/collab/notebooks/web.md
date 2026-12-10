@@ -165,3 +165,15 @@ Current: githost collab-web/dev@2e25af1-rebased (6 commits on 5c54cae); gate: qu
 - **To do:** render the cross-reference timeline events (mentioned in, closed in a PR or commit) when collab-model ships them. Port fix (proposal/collab-web/port) after collab-model's v3 move.
 
 Current: githost collab-web/dev (shot fixes, 1 commit on 11b416c); gate: quick gate running (auto-push); next: SHA to collab-lead, reshoot into shots/<sha>, port fix.
+
+## 2026-12-10, collab-web: shot and critique fixes ready on 5638666, holding
+
+- collab-web/dev@6885f37 is two commits on main 5638666:
+  - bee6b82: the shot fixes (tab count, commented reviewers, two-column thread hunks, full-width threads, phone issue header).
+  - 6885f37: web-review's critique (program project/web ui-review/8668e5e22b2e/CRITIQUE.md): a facts row under the title below 63.25rem, no kind pill on one-line events, suggestion rows tinted like the diff.
+- Shots: program 3176eeb, projects/collab/shots/6885f37/ (20 PNGs plus index.md). Looked at in the platform browser.
+- Earlier quick gate on 5401ce5 (bee6b82's pre-rebase twin) was green. `-r test` hit one flake in events.test.ts (5 s timeout), which plat-events2 fixed at 5638666. Quick gate on 6885f37 is running, no auto-push.
+- Holds: no push without collab-lead's "go". Main is red at 5f94eda (front 502s before the gateway is up), and that commit is not in my base. Before the final gate I rebase onto push-perf's fix.
+- Port fix (proposal/collab-web/port@5e662dd) is unblocked, since collab-model's v3 move b3362a4 is on main. It needs a rebase over main's serve/tests changes (9229955 touches tests/web/run.mjs's exit handling).
+
+Current: githost collab-web/dev@6885f37 (2 commits on 5638666); gate: quick gate running (no push); next: rebase on push-perf's fix, gate, "ready" to collab-lead; then the port fix.
