@@ -27,3 +27,12 @@
 - Shell shots (b69c791, 56902a1 search) aren't taken yet: the 05:34 restart killed the shoot. They come next, at the new main tip.
 
 Current: githost proposal/web-review/1@d4b2645 (Needs you waiting-on-author + ui-shots banner/search states, on fdbcb84); gate: full green on fdbcb84, rebase onto 09df104 + web-shell 9ac11a4 still due; next: when 9ac11a4 is on main, rebase, run the full gate (it touches index.astro and ui-shots), push to main, then shoot main and critique the shell for web-lead.
+
+## 2026-12-10: 7e4e0c0 critique; Needs you switched to collab's waitingOn; landing
+
+- Critique of the shell (b69c791..7e4e0c0): ui-review/7e4e0c088bf7/CRITIQUE.md. Routed: web-shell (390 overflow on /repos 531 px and /-/ui 474 px, Approve looks like Merge, PageHeader `#n`, CommitTable header, EventItem `00000000 →`, clone URL wrap, current section at ≤1012 px). web-lead (Reviews vs Pull requests naming). code-lead and collab-lead (still open from 0bde800).
+- Needs you now reads `waitingOn` from the review index (collab, docs/API.md) instead of guessing from events, so the extra call is gone. With 703b813 an author's reply also hands the review back. The test answers with a push, which holds under both rules.
+- Gate history: full gate green on ff07b23 + mine (web, api, battery 55/55). The one failure was apps/gateway api.test.ts on main, which collab fixed in 006a7ba. Quick gate green on 006a7ba + mine (-r test, web, api, battery 45/45 with large steps skipped). Restarts killed two later gates.
+- Found on main and fixed by its owner: gateway test expecting six events (collab, 006a7ba).
+
+Current: githost proposal/web-review/1@bb67fa7 (Needs you waitingOn + ui-shots banner/search, on 703b813); gate: quick gate running on 703b813 (main's 5 new commits are collab gateway only); next: push to main when green, then shoot main (search, merge banner, ff07b23 StateLabel matrix) and critique, then refresh README screenshots.
