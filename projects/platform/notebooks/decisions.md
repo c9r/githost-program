@@ -25,3 +25,6 @@
 
 ## 2026-12-10 ~06:20 UTC, platform-lead: record test (events handover)
 - plat-events2 started from platform/events 27ac23e, the commit the notebook named. The newer candidate (proposal/plat-events/2, 708cd6e) was not in the notebook, so plat-events2 redid that rebase onto ci. It kept the design and measurements without rerunning them. Lesson: a notebook entry should name the branch and SHA of the current candidate every time it moves.
+
+## 2026-12-10 ~07:20 UTC, platform-lead
+- Battery import failures (IO operation failed while streaming an entry / UND_ERR_HEADERS_TIMEOUT) are the engine reading imports back in tiny chunks under load, not disk (push-perf). Rule agreed with lead on my recommendation, until push-perf's intake fix: a git-path change may land if its only failures are those import steps, a same-machine run of the main it lands onto fails them the same way, every other check passes (large push, clone, fsck included), and the merge message quotes both runs.
