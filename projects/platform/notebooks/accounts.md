@@ -785,3 +785,16 @@ Current: platform/tokens-sweep-1@bfcc17c (MODEL §3 e2e; tests only); gate: test
 - gate.sh: lock entries with the large battery.
 
 Current: platform/tokens-sweep-1@d419685 (#59, last in line); gate: gate:quick all green on 6d58b20; next: land #59 when first (steps above), then retire.
+
+## plat-accounts, 2026-12-10 (19:20): bounded runs; #59 waiting
+
+- Lead's process rules after the load ~300 incident:
+  - every gate, suite and battery runs under bin/bounded.sh, a verbatim copy of program main's projects/web/tools/bounded.sh (TERM at the deadline, KILL 60 s later);
+  - never TaskStop a gate;
+  - gate only within ~3 of the front of the line.
+- qgate.sh (gate:quick 1800 s, GATE_TIMEOUT), api.sh (1200) and gate.sh (unit 900, api 1200, web 900, battery 2400) all use it. My interim bin/tmo (perl; caught SIGALRM itself and sent the child TERM) is retired; it never ran a real gate.
+- Leak check at lead's request: none. All run dirs in run-dirs.log are gone; $TMPDIR holds only cargo-target. The sandbox's ps can't see earlier commands' processes, so this rests on every run exiting normally (no TaskStop since the morning).
+- Reviewed collab-engine's authorizeAs. Both of my notes (Organization → ANONYMOUS; "admin" must stay reserved) landed with #35 at 159147b.
+- Line now: 47, 69, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 51, 70. #59 (platform/tokens-sweep-1@d419685, green on 6d58b20) waits. No gate until it's within ~3 of the front.
+
+Current: platform/tokens-sweep-1@d419685 (#59, in line); gate: gate:quick all green on 6d58b20; next: when #59 is within ~3 of the front, rebase, bash bin/qgate.sh, land.sh 59, mark the row and remove 59 from the line, tell the next owner and platform-lead; then retire.
