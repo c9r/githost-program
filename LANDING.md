@@ -5,7 +5,7 @@ Kept by the program lead. **Before pushing to githost main, read this file on pr
 | # | Change | Gate | State |
 |---|---|---|---|
 | 1 | collab-engine/3: branch protection, required checks | lock | landed 380d5f8 |
-| 2 | ci-gateway protection-e2e (milestone 3 test, tests only) | quick | |
+| 2 | ci-gateway protection-e2e (milestone 3 test, tests only) | quick | landed 8c2c22f |
 | 3 | code-lead highlighting | quick | |
 | 4 | web-shell's 7 web-only commits | quick | |
 | 5 | plat-events2 org-facts (fixes the notify race behind the flaky test) | quick | |
