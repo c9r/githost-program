@@ -35,7 +35,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
 | 16 | collab-model/9: pull requests from forks | lock | |
 | 17 | collab-web's page fixes | quick | landed 0b325dc (with 9b) |
-| 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick | |
+| 18 | ci-gateway joblog-polish: ANSI colour, no-JS live state, live tail, no-wrap on phones, 24 px line targets (after #8) | quick || green on 76fee78 (ci/joblog-polish@d375574: test:api 125, test:web 81; held for #5) |
 | 19 | collab conversation resolution: resolvable review threads (v3 threads and resolution, events, timeline) and the required_conversation_resolution merge blocker | quick | landed 76fee78 (collab-engine/6: rerun api, web on f08b408) |
 | 20 | collab-web xrefs: issue/PR timelines show cross-references, "closed as completed in #n, merged as <commit>", commit references | quick | green on e1c14c0 (79e34ad: api, web; full quick gate on 9d29d76) |
 | 22 | code-browse code/overview: Code tab as GitHub's (tree + README via engine `readme`, Branches subpage; raw images with nosniff + sandbox CSP) (after #8) | quick | green on f08b408 (code/overview@1385799: api 125, web 83 after a clean rebase over f08b408, web-only; on 758db6b also cargo 89, battery skip-large 46/46, web unit 14). Held for #5 |
