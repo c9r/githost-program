@@ -108,4 +108,6 @@ review.updated and pull_request.synchronize).
 **Temp-dir practice (program rule, 2026-12-10):** each run makes its own dir with
 `mktemp -d "$TMPDIR/collab-engine-XXXX"`, points TMPDIR inside it, and deletes only that path.
 Never glob or match over the shared $TMPDIR. An earlier cleanup of mine matched by content and
-removed battery-LgwXyE; lead believes the 05:10 loss was someone else's glob.
+removed battery-LgwXyE; lead believes the 05:10 loss was someone else's glob. Since the 05:34 UTC
+restart $TMPDIR is private per agent (`<agent folder>/tmp`) and /tmp/claude-501 is closed. zsh
+heredocs fail in the sandbox now (they use TMPPREFIX=/tmp); write files with the editor instead.
