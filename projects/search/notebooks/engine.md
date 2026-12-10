@@ -142,3 +142,23 @@ Reading it:
 - The 6-file incremental update is the common case on push: 5 ms here, 5–35 ms wall in the battery including the R2 upload.
 
 Current: githost main@3df5655 (search engine landed); proposal/search-engine/1@3df5655 (same); local: bench `rss_mb` via getrusage (sandbox blocks `ps`), not pushed yet; gate: landed green; next: release build cost 7e4e0c0 vs 3df5655 (lead's ask), then land the bench fix.
+
+## 2026-12-10, search-engine: what search costs the release build (7e4e0c0 vs 3df5655)
+
+Lead asked after the owner's battery on 3df5655 died inside the release Rust build. I built each tree clean (`git archive` into my `$TMPDIR`, its own `target/`, shared cargo registry), with `cargo build --release -p githost-engine` under `/usr/bin/time -l`, one after the other, then deleted both trees.
+
+| | 7e4e0c0 (before) | 3df5655 (search) | Δ |
+|---|---|---|---|
+| crates compiled | 135 | 138 | +3: `regex-syntax`, `aho-corasick`, `regex` (`regex-automata`, `memchr` and `libc` were already in the tree through gix) |
+| CPU (user) | 172.6 s | 191.2 s | **+18.6 s (+11 %)** |
+| wall | 123.7 s | 68.9 s | load on the machine, not the build (the second build ran on a quieter machine) |
+| `target/` size | 283 MB | 303 MB | **+20 MB** |
+| engine binary | 7.5 MB | 9.4 MB | +1.9 MB |
+
+Peak rustc RSS: `/usr/bin/time -l` printed no maximum-RSS line under this sandbox, so it isn't measured. regex-syntax and regex-automata are among the larger crates here, but gix's own crates dominate.
+
+**Read:** search adds about 11 % of CPU and 20 MB of disk to a clean release build of the engine. That is enough to matter on a disk at 99 %, but it doesn't explain a build dying by itself. A truncated rustc line at 99 % disk points at the disk. If it recurs, the cheapest change is `regex` with `default-features = false, features = ["std", "perf", "unicode"]`. That drops little, since the Unicode tables are what `regex-syntax` is made of. Dropping `unicode` would make `\w` and case folding ASCII-only, which is wrong for code search.
+
+**Also:** githost proposal/search-engine/1@6ecb349 makes the bench report peak RSS through `getrusage`, because the sandbox blocks `ps`. It's only an ignored test, and it lands with my next change.
+
+Current: githost main@3df5655 (search engine landed); proposal/search-engine/1@6ecb349 (bench RSS via getrusage, ignored test only); gate: main landed green, 6ecb349 has cargo 30/30 only; next: whatever search-lead prioritizes. Candidates: segment build cost at 10× (per-segment trigram maps, merging postings without re-tokenizing), streamed writer, owner/name repo keys when packs move.
