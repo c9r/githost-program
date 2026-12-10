@@ -592,3 +592,16 @@ Tests are now one set: #18's block after the first run check compares [id, node_
 Trial on cfd8c89: tsc ok, vitest 105/105, test:api all passed with 0 SKIP.
 
 Current: ci/job-token@cfd8c89 (on #18 a2586b18, on 2cda04a); gate: tsc + vitest + test:api green; next: after #10 and #18 land, rebase onto main (should be trivial), then the full gate under the lock, then land.sh 14 ci-runner.
+
+## 2026-12-10 15:12 UTC, ci-runner: gates now go through scripts/gate.mjs (main 2476be7)
+
+Quick gates: `pnpm gate:quick`. Rule-based reruns after a clean rebase: `node scripts/gate.mjs --only api,web[,cargo,battery]`. gate.mjs has no full mode, and its battery suite is always BATTERY_SKIP_LARGE=1 (ARCHITECTURE.md "Gates").
+
+#14's full gate, under the lock, runs these one after the other, never at the same time:
+
+    node scripts/gate.mjs --only tsc,unit,cargo,api,web,serve      # prints its log dir: $TMPDIR/githost-gate-*/
+    ACCEPTANCE_TOKEN=$(openssl rand -hex 16) node tests/battery/run.mjs --serve   # full battery, large included
+
+Afterwards, delete the gate's kept log dir by the exact path it printed.
+
+Current: ci/job-token@cfd8c89 (trial on #18 60ca0012: cargo 87/0); gate: waits for #18; next: #18 lands, then take the lock, rebase, the two steps above, land.sh 14 ci-runner.
