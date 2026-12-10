@@ -32,3 +32,6 @@
 ## 2026-12-10 ~09:00 UTC, platform-lead
 - plat-accounts force-pushed its own proposal branch platform/accounts6 (d0d8a62 → 406237c) after a rebase and reported it. No harm: not main, nobody built on it. Practice from now on: each rebase goes to a new branch name (accounts7 = 406237c).
 - Landing order after collab-engine's 02db983: plat-api router, then plat-events2, then increment 3 (full gate under the lock; repo delete releases packs via the fork-network ledger, with a delete-parent/clone-fork test).
+
+## 2026-12-10 ~09:45 UTC, platform-lead
+- Found in review of increment 3: team grants keyed by slug let a recreated team inherit a deleted team's repo access (privilege resurrection). Fixed in platform/accounts13@175c971: teams get a never-reused id (tid), Repo DO team_grants store team_id, can() matches by id, and rows without an id grant nothing. Test: delete a granted team, recreate the slug, add a member → 404. MODEL rule from now on: grants reference principals and teams by stable id, never by a reusable name.
