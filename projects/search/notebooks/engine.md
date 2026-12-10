@@ -77,3 +77,7 @@ The spread is machine load from the other agents' batteries, not indexing. The p
 **Plan:** quick gate (`BATTERY_SKIP_LARGE=1` battery, test:api, test:web) on 5682f30 (rebased on 09df104). Then the full battery with `GITHOST_SEARCH_INDEX=off` and with it on, back to back in a private `$TMPDIR`. Compare, then land.
 
 The first quick-gate battery failed at startup: wrangler's file watcher hit `EMFILE: too many open files, watch`, and serve never printed ready. That is the environment (kqueue watchers under many agents' serves), not this change. test:api and test:web, which also start serve, passed. A standalone serve retry showed the same EMFILE.
+
+Update 06:05 UTC: test:api, test:web and cargo 30/30 are green on 5682f30. The first off run lost port 18951 to another agent's server (admin calls got 401). It reruns on port 27431 right after the on run, so the pair stays back to back.
+
+Current: githost proposal/search-engine/1@5682f30 (search index + query, indexing gate; rebased on 09df104); gate: test:api, test:web and cargo green, full on battery running, off battery queued; next: compare on/off, record here, land on main.
