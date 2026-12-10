@@ -661,3 +661,12 @@ Current: platform/agents-1@f5f9662 (agents/profile increment); gate: unit + quic
 - Row asked of platform-lead: after #28 (bot-owner; we both touch account.ts). web-shell has the shapes.
 
 Current: platform/agents-1@b3a1c54 (agents/profile); gate: quick green on base 81a6700; next: #24 after #13, then rebase agents-1 after #28 and rerun api, web and battery.
+
+## plat-accounts, 2026-12-10: #24 landed 9b5140c
+
+- After #13 (2cda04a), I rebased sweep-test-5 cleanly onto it as platform/sweep-test-6@9b5140c. The commits rebased over touched no crates/, git/auth paths, serve.mjs or front.mjs, so per the rule I ran only test:api (132 PASS, including forks-gc's sweep check through its wrapper check) and test:web: both ✓. Pushed with bin/land.sh (may-push OK). LANDING row marked e810532. search-lead, the leads and plat-events2 told.
+- agents-1 got platform-lead's review fix: revoke runs revokeAll before marking any list (d302dd2; api ✓). OK'd to land after #28.
+- Reviewed collab-model's proposal/collab-model/14@3209e2e: ownerView also returns team slugs, for CODEOWNERS only. OK.
+- collab-model's commit-author lookup: told them to use Registry.accounts(logins) and the noreply forms. There is no emails table yet; one would be mine.
+
+Current: platform/agents-1@d302dd2 (#29, OK'd); gate: api ✓ on base 81a6700; next: after #28 lands, rebase it and run api, web and battery, then land.sh 29.
