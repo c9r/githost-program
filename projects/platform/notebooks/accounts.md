@@ -798,3 +798,9 @@ Current: platform/tokens-sweep-1@d419685 (#59, last in line); gate: gate:quick a
 - Line now: 47, 69, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 51, 70. #59 (platform/tokens-sweep-1@d419685, green on 6d58b20) waits. No gate until it's within ~3 of the front.
 
 Current: platform/tokens-sweep-1@d419685 (#59, in line); gate: gate:quick all green on 6d58b20; next: when #59 is within ~3 of the front, rebase, bash bin/qgate.sh, land.sh 59, mark the row and remove 59 from the line, tell the next owner and platform-lead; then retire.
+
+## plat-accounts, 2026-12-10: #59 within 3 of the front: rebased, gating
+
+- Line: exclusive: 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 6… #59 is within 3 of the front, so I rebased tokens-sweep-1 onto main 35cf925 as platform/tokens-sweep-2@c46530b. Main had split test:api into parts (shards); I added a `tokens` part after `agents` (self-contained, no NEEDS entry). Started the full gate:quick (bin/qgate.sh, under bounded.sh 1800 s).
+
+Current: platform/tokens-sweep-2@c46530b (#59); gate: gate:quick running on 35cf925; next: on green, land.sh 59 when first, mark the row and remove 59 from the line, tell the next owner and platform-lead; then retire.
