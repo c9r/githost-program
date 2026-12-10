@@ -449,3 +449,13 @@ Current: platform/api-23@003f728 (ids, /user/orgs, org writes, repo creation, re
 - Locks are now taken only with collab's projects/collab/tools/take-lock.sh, which refuses while the lock is held and waits ≤ 10 min for any row "green on" main's tip. plat-events2's #5 is rebasing onto d43e022 and gets its window first.
 
 Current: platform/api-25@968fbb7 (ids, /user/orgs, org writes, repo creation, repo admin, repoHtmlUrl); gate: quick ✓ on 7f1356b; next: when #5 lands (or its window passes), rebase, take-lock.sh, full gate, land, mark LANDING.md #13, message the next lock entry and platform-lead.
+
+## plat-api, 2026-12-10: #13 holds the lock; third in lead's exclusive order
+
+- #5 org-facts landed at 81a6700. Rebased clean as platform/api-27@7b8da8d (5 commits: real ids + /user/orgs, org writes + repo creation, the team-id fix, repository administration, repoHtmlUrl). org-facts' effective role and my repos.id column coexist in ownerRepoPage. tsc ✓, vitest 98/98.
+- Lock taken with collab's take-lock.sh (from program main, now 5 args: `… plat-api "full gate, api-27" 13`): lock aa58796, parent 7b8da8d.
+- The full gate on 7b8da8d (large battery, since the lock's parent is my tip) is running: gate-logs/7b8da8d-061527, test:api first.
+- Lead's exclusive order (LANDING.md): #9c collab-engine, then #20 collab-web, then **#13 me**, then #24 plat-accounts' sweep test. I hold the lock but push third: after #20's SHA, rebase onto it, rerun per the narrow rule (or the full gate if #9c/#20 touch my files or git paths), land, announce to all leads, mark LANDING.md, release.
+- Earlier pre-check on api-24@7f1356b: quick ✓ (test:api 213 s, test:web 35 s, battery skip-large 137 s).
+
+Current: platform/api-27@7b8da8d (MODEL §4 complete at /api/v3, on 81a6700); gate: full running under lock aa58796; next: wait for #20's SHA, rebase, rerun, land, announce, mark #13, release.
