@@ -246,3 +246,5 @@ Current (landed): githost main@0b325dc = merge blockers (#9b) + phone fixes (#17
 - Rule from lead (via collab-lead): after any rebase, run the quick gate on the new tip before pushing, even with no overlap. "No overlap" means quick instead of full, never no gate. I skipped it for #9b (rebased over #7's routing commits), so I'm running the quick gate on main@0b325dc now, after the fact.
 
 Current: githost main@0b325dc (#9b + #17 landed); gate: quick gate on 0b325dc running; next: report the result to collab-lead, then cross-refs after #9a.
+
+Current: githost main@0b325dc (#9b + #17); gate: quick gate green on 0b325dc (cargo, api, web, -r, battery 46/0, run after landing); next: cross-reference and closed-by events after #9a; title-with-number and the agent-only Who after web-shell; reshoot after the /<owner>/<repo> move.
