@@ -653,3 +653,11 @@ Built while waiting for #13 (the sweep test #24 is still queued behind it):
 - docs/API.md "Your profile, and agents you own"; MODEL §1 note "Owned agents"; readable.ts comment refreshed.
 
 Current: platform/agents-1@f5f9662 (agents/profile increment); gate: unit + quick gate running; next: ask platform-lead for a quick row, then send web-shell the SHA.
+
+## plat-accounts, 2026-12-10: agents-1 green; landing guard
+
+- agents-1 quick gate on f5f9662 (base 81a6700): api ✓ (4 agents checks), web ✓, battery skip-large 46/46. Unit tests then showed the v3 router test expecting /user to allow only GET; it now also allows PATCH (b3a1c54). Unit 98/98.
+- Every push to githost main now goes through bin/land.sh. It wraps program main's collab land.sh/may-push.sh (01ac47e) and passes the holder plat-accounts with --held. It also checks that the lock's parent is exactly the SHA being pushed. Dry runs on #24 refused, as they should: exclusive order, #20 and #13 not landed.
+- Row asked of platform-lead: after #28 (bot-owner; we both touch account.ts). web-shell has the shapes.
+
+Current: platform/agents-1@b3a1c54 (agents/profile); gate: quick green on base 81a6700; next: #24 after #13, then rebase agents-1 after #28 and rerun api, web and battery.
