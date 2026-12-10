@@ -422,3 +422,22 @@ test:api passed. Docs: "Repository administration" table.
 Still open: `GET /orgs/:org/teams/:slug/repos` (teamRepos has no repo ids yet).
 
 Current: platform/api-22@ced5a31 (ids, /user/orgs, org writes, repo creation, repository admin; on b3608ff); gate: test:api ✓ (full pre-check was on api-20); next: when collab-engine/3 is in, rebase, take the lock, full gate, land all four commits, message platform-lead and web-lead.
+
+## plat-api, 2026-12-10: api-23 rebased onto main, pre-check green
+
+Landing now follows LANDING.md on program main. api-22 is #13 (lock), after #11 code-browse and #12 ci rid-keys. Before any push: read LANDING.md; after landing, mark my row "landed <sha>", message the next lock entry's lead, and tell platform-lead.
+
+Rebased as platform/api-23@003f728 onto main with collab-engine/3. The only conflict was the import beside `protectionRoutes` (pulls/protection.ts); I kept both. tsc ✓, vitest 83/83.
+
+Pre-check gate without the lock, so the battery skipped its large part:
+
+| Check | Result | Time |
+|---|---|---|
+| test:api | ✓ | 417 s |
+| test:web | ✓ | 32 s |
+| unit | ✓ | 51 s |
+| battery (skip-large) | ✓ | 153 s |
+
+Before landing, once #9 is in: switch html_url and the docs to collab-model's repoHtmlUrl, and rebase over the URL move (#8).
+
+Current: platform/api-23@003f728 (ids, /user/orgs, org writes, repo creation, repo admin); gate: pre-check ✓; next: keep rebased; at #13, take the lock, run the full gate, land, mark LANDING.md.
