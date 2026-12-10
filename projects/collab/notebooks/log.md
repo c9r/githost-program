@@ -170,3 +170,7 @@ Current: githost main@26d8d87; next: #56, then #60, #61, #63.
 ## collab-lead check 20:55Z
 #56 author_association landed be44c7c. Line: #60 is 6th, then 61, 63. Workers idle waiting (no gates until within 3). collab-model waits for platform conditional() for ETag task.
 Current: githost main@18df72b; next: #60, #61, #63 at their turns.
+
+## collab-lead check 21:25Z
+No collab landings. Line 64, 60, 61, 63: told collab-engine and collab-web to gate #60, #61, #63 now.
+Current: githost main@0f8c5ef; next: #60, #61, #63.
