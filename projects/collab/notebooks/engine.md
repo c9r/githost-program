@@ -74,3 +74,33 @@ their serve.log.
 
 **Possible follow-ups:** per-method mergeability on the review/PR page (rebase can conflict where
 merge doesn't); a dry-run endpoint that lists the commits a rebase would replay.
+
+## 2026-12-10, collab-engine: mergeability per method, diff_hunk, suggestions (engine)
+
+**Goal:** per-method PR mergeability, GitHub's `diff_hunk` on review comments, and applying
+```suggestion blocks as a commit on the PR head. I'm doing the engine first; the gateway side goes
+into collab-model's `apps/gateway/src/pulls/` once that's on main. Shapes agreed with collab-model.
+
+**Engine actions** (githost a3f45da, local; landing after the suites run):
+- `mergeability {ours, theirs, methods?}` → `{merge|squash|rebase: {state: up-to-date|fast-forward|clean|conflict, conflicts, conflictCommit?}}`.
+  Squash conflicts exactly when a merge does (same merged tree), so they share one tree merge.
+  Squash never reports fast-forward. Rebase can conflict where merge doesn't: when an
+  intermediate commit touches what the target changed, even if the head's net change doesn't.
+  The test covers that case.
+- `hunks {base?, head, comments: [{path, line, side}]}` (≤ 300) → `[{diffHunk, position}|null]`.
+  diffHunk runs from the containing hunk's `@@` header through the commented line. position
+  counts lines below the file's first header, with later headers counting as lines (GitHub's
+  rule). gix writes an empty side as `-1,0`; git and GitHub write `-0,0`, so headers are
+  normalised to git's form. collab-model: base = merge-base(target tip at that revision,
+  commit_id).
+- `suggest {key, head, edits: [{path, startLine, endLine, replacement, expected?}], name, email, coAuthors}`
+  → `{oid, pack}`, or 409 `{error: conflict, path, reason}` when `expected` no longer matches, the
+  range is outside the file, the file is gone, or two edits overlap. Edits to one file apply
+  bottom-up. File mode is kept, and CRLF files stay CRLF. Author = committer = applier, with a
+  `Co-authored-by:` trailer per suggester (deduplicated; the applier is left out).
+- The pack-storing code moved out of `merge` into `store_pack`; behaviour is unchanged.
+
+**Gateway plan (from collab-model):** refs/pull/<n>/head is derived, so never CAS it. For a branch
+PR, CAS the head branch (trackBranch then makes the new revision). For a refs/for PR, call a Repo
+method that runs pulls/store.newRevision (moves refs/reviews/<n>, dismisses approvals, emits
+review.updated and pull_request.synchronize).
