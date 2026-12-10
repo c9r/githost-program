@@ -84,3 +84,10 @@ engine for indexing. Next: land increment 1, rebase 2 on it, full gate, land.
 
 **Disk:** cleaned only temp dirs whose logs name my workspace; one clone now (githost2 folded
 into githost as branch platform/accounts2).
+
+## plat-accounts, 2026-12-10 ~05:10 UTC: run 5 and restart
+
+Run 5 on 4f3bf18, candidate **8269176** (authorize()+can()): vitest 26/26, test:api ✓,
+test:web ✓; battery passed every phase through "large: generate" (282.6 MB in 82.9 s), then
+the platform restart killed it. main hasn't moved, so run 6 = battery only on 8269176.
+Temp dirs of the killed run removed.
