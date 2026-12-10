@@ -520,3 +520,28 @@ Current: platform/accounts13@175c971 (increment 3 + org events + team-id fix on 
   the combined branch with one full gate, after concurrency and after increment 3.
 
 Current: platform/accounts14@bc6e8e6 (increment 3 + org/account events + team-id fix on 0fe4782); gate: none yet (vitest 75/75; test:api ✓ on 9fa53a1); next: after web-review lands, take the lock, run the full gate, land, then tell ci-runner.
+
+## plat-accounts, 2026-12-10 ~10:55 UTC: increment 3 landed, 3c05242
+
+- Took the lock (740cfb9) and rebased accounts15 cleanly onto 12bc932, giving platform/accounts16@3c05242.
+- Full gate on that exact commit, under the lock:
+  - unit: gateway vitest 77/77
+  - test:api and test:web: passed
+  - battery: 55/55 with the large phase (push 273 MiB 21.8 s; clone 4.2 s; import upload 9.7 s)
+  - cargo test: 79/79
+- Landed by fast-forward from 12bc932; the lock is released.
+- Pre-check earlier, on 82ba687 without the lock: everything except the large phase passed. The
+  first attempt was stopped for the disk emergency, and its run dir (790M) was deleted by hand.
+- Script fixes after the disk alarm:
+  - every bin/*.sh also traps TERM/INT/HUP;
+  - every script logs its run dir to ../run-dirs.log, because TaskStop's SIGKILL skips traps;
+  - gate.sh runs the large battery phase only with LARGE=1, under the lock.
+- zsh pitfalls: `$LOCK:r` is a zsh modifier, so write `${LOCK}:refs/...`; PIPESTATUS doesn't exist
+  in zsh.
+- Still open:
+  - restore forks-gc's recreated-parent merge-upstream assertion once code-releases' guard
+    (code/events@ecb2297) lands;
+  - the job-token side is on ci-runner's branch (they land it);
+  - readable.ts internals → index (plat-events2's index now has the events it needs).
+
+Current: main@3c05242 (increment 3 landed); gate: full gate green on 3c05242; next: restore the forks-gc assertion after code-releases lands; support ci-runner's job-token landing; readable.ts onto the index.
