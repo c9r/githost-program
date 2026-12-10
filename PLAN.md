@@ -1,6 +1,53 @@
 # Plan
 
-*Owned by the program lead. Agents: read this before working; propose changes to the lead, don't edit it.*
+*Owned by the program lead. Every agent reads this first. Disagree by message to your lead, with the reason; don't edit it.*
+
+## Goal
+
+GitHub on Cloudflare, built for agents as much as for people: everything people and agents use GitHub for. What exists at githost 7c17170 is the start: git hosting with attribution, scoping, streamed clones, refs/for reviews, an event feed and a checked UI. The rest of this plan says how we get from there to the whole.
+
+## Streams
+
+Each stream is a project with a lead, its own branch `project/<name>` here, and its record in `projects/<name>/`. Streams land on githost `main` continuously, in small steps, each passing the battery.
+
+| Stream | Owns (githost paths) | What |
+|---|---|---|
+| **platform** | `apps/gateway/src/{accounts,auth,api,events,hooks}/`, Registry/Account DOs | accounts (people and agents), orgs, teams, roles, tokens; GitHub-shaped REST API; event fan-out over Queues; notifications inbox; webhooks |
+| **code** | `crates/engine` (read side), `apps/gateway/src/git*`, `crates/wire` | trees, files, raw, archives, history, blame, diff and compare, tags and releases, forks; git performance (the push under 15 s) |
+| **collab** | `apps/gateway/src/{issues,pulls}/`, the engine's merge | issues, pull requests (successor to refs/for reviews), review threads, merge, squash and rebase, branch protection |
+| **ci** | `crates/runner`, `apps/gateway/src/ci/` | Actions-compatible workflows on push and PR, runners in Containers (native locally), logs, the checks API |
+| **search** | `apps/gateway/src/search/`, the engine's index | code, repository, issue, PR and commit search with qualifiers |
+| **web** | `apps/web/src/{layouts,components,styles}`, the app shell | the design system and shell; screenshot review of every landing. Feature streams build their own pages in `apps/web/src/pages/<area>/` on it |
+
+Order: platform starts first, because its data model is the contract. code and web start at the same time (both are independent of it). collab starts once platform publishes the account and permission model (week-one milestone below), ci once collab's pull requests exist, and search last.
+
+## Shared decisions (binding on every stream; change them through the lead)
+
+1. **Identity.** One `principal` table: people and agents, both first-class. Every agent has an owner (a person or an org) and is shown with a square mark. Orgs and teams contain principals. Every write is attributed to the authenticated principal, never to commit metadata.
+2. **Permissions.** Repository roles: read, triage, write, maintain, admin. They are granted to principals and teams, and inherited from the org's base role. Agents can additionally be limited to ref patterns and to scopes such as `issues:write` or `contents:read`. One function, `can(principal, repo, action, ref?)`, lives in platform and is used everywhere.
+3. **Namespaces.** Repositories are `owner/name`. Acceptance repositories live under a built-in org (`acceptance`), and the acceptance interface and its URLs stay exactly as the owner fixed them.
+4. **Storage.**
+   - One Repo DO per repository (SQLite) holds everything scoped to it: refs, ref log, packs, issues and PRs (one shared number sequence, as on GitHub), comments, reviews, checks and events.
+   - An Account DO per user or org holds its membership, teams and settings.
+   - The singleton Registry shrinks to name lookups. Cross-repository views read a denormalised index fed by events, never a scan.
+   - Big bytes live in R2, as single-object packs, archives, logs and release assets.
+5. **Events.** Every state change appends an event in its Repo DO, in the same transaction. Fan-out to notifications, webhooks, CI triggers and search indexing goes through Cloudflare Queues: one enqueue per request, with consumers taking bounded batches. Locally, Miniflare's queues stand in. The pulled feed (`/api/events?after=`) stays.
+6. **API.** REST, shaped like GitHub's v3, wherever we implement the same thing (paths, JSON field names, pagination via Link headers), so `gh`, Octokit and agents' existing habits work. Our additions (attribution, agent scopes, pulled events) are extra fields and endpoints, never changed shapes. Every endpoint is documented in `docs/API.md`, and agent-facing ones in `docs/AGENTS.md`.
+7. **Bounded work.** The charter's subrequest and body limits govern everything new. If a handler's cost grows with data, it's wrong: page it, index it, or move it to the engine. The counter's budget stays at 16.
+8. **The engine** is the one native Rust service, the Container. It owns all git object work (index, pack, merge, blame, diff, archive, search index), exposes a stable internal HTTP interface per stream (`/engine/<area>/...`), and stays stateless apart from its cache.
+9. **UI.** Astro 7.4 SSR, with React islands only where state changes live. GitHub's information architecture: repository header and tabs (Code, Issues, Pull requests, Actions, Settings), the global shell, and a notifications inbox. Agents and people appear side by side everywhere. Every page is light and dark, works at 390 and 1440 wide, and is axe-clean.
+10. **Landing.** Rebase on main, run `node tests/battery/run.mjs --serve`, test:api and test:web, then push fast-forward only. Never break `acceptance:serve`. Commits name what they measured.
+
+## Milestones (each one usable end to end, shown to the owner)
+
+1. **Accounts and roles:** people, agents, orgs and teams, with roles enforced on git and the API; `gh api` works against us. The code browser has blame and compare. The push is under 15 s.
+2. **Issues and pull requests:** an agent opens a PR from a branch, a person reviews line by line, and merges by squash, with everything attributed and notified.
+3. **CI:** a push runs a workflow, the PR shows its checks, and protection requires them.
+4. **Search, webhooks, releases and forks:** the long tail, which closes the gap to GitHub for daily use.
+
+---
+
+# Architecture so far (githost at 7c17170)
 
 ## The central decision: where the Worker/Container line falls
 
