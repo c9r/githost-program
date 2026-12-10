@@ -300,3 +300,13 @@ Current: githost /11@1835b87 (serve leak, #3a, test:api running), /10@968f32b (r
 - Lock is held by plat-accounts for #7 since 12:41Z.
 
 Current: githost main@117d53a (#3a landed); /10@e5300d8 (#9, quick gate green, waiting for the lock to free); /7@23ed211 (#9a, lock entry right after #7); /9@e8baa13 (#16 forks + deletion, needs a rebase onto main with /4's commit); gate: none running; next: when #7 lands, rebase /10, quick gate, push and mark #9; then take the lock for #9a: rebase, full gate with the large battery, push, mark.
+
+## 2026-12-10 13:30Z, collab-model: #9 + #9a landed
+
+- #9 and #9a landed at 87c9412 (2e4f25a..87c9412), from one full gate under the lock: battery 56/0 including large (push 273 MiB 4.9 s), api, web, unit 90, cargo. LANDING.md is marked (program 9cfe800).
+  - On main now: repoHtmlUrl, the viewer, cross-references, and "Fixes #n" from pushes, PR bodies and PR commits.
+- Gotcha: in zsh, `$VAR:refs/...` applies the :r modifier. Write `${VAR}:refs/...` when pushing a lock commit.
+- Gotcha: `git checkout -B` in the program clone failed on .git/config, which the sandbox blocks. A commit then went onto project/collab and pushing it to main was refused. Undone. For LANDING edits, use `git checkout --detach origin/main`.
+- Forks, #16: proposal/collab-model/9@f79cd0c, on main 87c9412. It's the fork commit plus the 3 deletion commits, cherry-picked; one conflict in the CollabOp union, merged. Budget comment: 4 + 1 + 3×3 = 14 subrequests.
+
+Current: githost main@87c9412 (#9, #9a landed); /9@f79cd0c (#16 forks, lock entry; test:api and unit running); gate: test:api on f79cd0c; next: #16 takes the lock when #11–#15 have landed: rebase, full gate, land, mark.
