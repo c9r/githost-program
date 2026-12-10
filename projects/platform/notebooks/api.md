@@ -820,3 +820,7 @@ Current: platform/agents-1@8f5eb27; gate: tsc,unit,api running; next: append its
 
 ## 2026-12-10 23:35 — branch name clash: agents-1 (plat-api)
 I'd made the agents-reach work as a *local* branch named platform/agents-1 without checking the remote, where plat-accounts' platform/agents-1 (ca88cfa) exists. Nothing was pushed to it: no force-push; `git ls-remote` shows origin's agents-1 still at ca88cfa. The work is pushed as platform/agents-reach-1@1e33b35, and the local branch is renamed; LANDING #79 points there. Check `git ls-remote` before naming a branch.
+
+## 2026-12-10 23:55 — #66 ready, #68 gating (plat-api)
+#66: etag-6 gate:quick all green (456 s); rebased onto #77 (8b1a212) as platform/etag-7@4f2ca3b, conflict at conditional() resolved: my (changedAt, extra) signature with #77's conditionalTag(); tsc+unit+api green (444 s).
+Current: #66 etag-7@4f2ca3b (2nd, behind 78); #68 ids-3@ee76461 (on etag-7, clean) gate:quick running; #79 agents-reach-1@1e33b35 (needs restack onto ids-3); next: land 66 when 78 lands, then 68, then restack and gate 79.
