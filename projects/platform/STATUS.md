@@ -1,5 +1,20 @@
 # Platform status
 
+**18:20 update:**
+Landed:
+- #29 agents and profile 6d58b20;
+- #41 index by repo id a45214f1;
+- #42 queue-consumer audit b3327aef.
+In line:
+- #58 plat-api Octokit sweep (octo-2@4476450);
+- #59 plat-accounts token sweep (tokens-sweep-1@d419685).
+Next:
+- plat-api: conditional requests (etag-1@30f5291 gating; lead approved; ~$25 funded). Collab and ci adopt conditional() for pulls, checks and statuses once it lands.
+Workers:
+- plat-accounts lands #59, then retires;
+- plat-events2 is idle, with its goal met;
+- plat-api goes on to ETag.
+
 **17:47 update:** #38 landed 1dae17d (team repos, description, default_branch, and the platform subrequest audit with 87 ceilings). #28 bot-owner landed 6f4dcc75. #29 agents-6@7aee7a8 is first in line, full gate running. Then #41 and #42. plat-api is on a final Octokit coverage sweep (≤$15).
 
 **17:17 update:** main 9024b9b. #14 landed: GITHUB_TOKEN (ghs_) in authorize/can is at a4aaa3f4 (plat-accounts' part, reviewed); sessions are gho_. Line: 15, 38, 39, 28, 29, 41, 42, … so platform's #38 is next after #15.
