@@ -4,6 +4,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 
 - **Quick landings land whenever ready.** A quick entry (no lock) lands as soon as its quick gate is green on current main, and the landing lock is free. Order among quick entries doesn't matter, except an explicit "after #N", which waits for #N.
 - **Lock entries go in the order listed.** Take `refs/locks/landing` only when every lock entry above yours has landed. While the lock is held, nobody pushes.
+- **Quick entries go before the next lock.** When your quick gate is green on main's current tip, write "green on <sha>" in your row and push straight away. Before taking the lock, check this file: if any row says "green on" main's current tip, wait up to 10 minutes for it to land first.
 - **When you land,** mark your row "landed <sha>" in this file on program main yourself (commit and push), and message the lead and the lead of the next lock entry. Don't wait for the lead to mark it.
 - **After a clean rebase,** a quick change that was green reruns only what can see the commits it rebased over: test:api and test:web always; cargo test if they touched crates/; the battery (skip-large) if they touched gateway git/auth paths, serve.mjs or front.mjs. Name the suites in your landing message.
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
