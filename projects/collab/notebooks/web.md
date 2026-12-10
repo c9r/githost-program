@@ -119,3 +119,18 @@ Current: githost collab-web/dev@1c148fd (3 commits on 703b813); gate: full gate 
 - I'm holding the main push until collab-lead says plat-accounts' increment 2 has landed. Then I rebase and gate again, because plat-accounts moves the /api/v3 routes.
 
 Current: githost collab-web/dev@1c148fd (3 commits on 703b813); gate: green; next: wait for plat-accounts inc 2, rebase, gate, ff push, SHA to collab-lead.
+
+## 2026-12-10, collab-web: gated on 6177a10, rebased over the Actions tab, gating again
+
+- Port fix (lead asked for it): proposal/collab-web/port@5e662dd on 6177a10.
+  - tests/port.mjs: with --serve and no PORT, the test runners listen on port 0 and take a free port. A PORT that's already taken exits 2 before serve starts.
+  - The battery with --serve also makes its own token.
+  - Quick gate green: api, web, and a skip-large battery 45/45. The taken-port case was checked by hand.
+  - Lands after collab-model's v3 move.
+- Pages: the full gate was green on collab-web/dev@3733234, on 6177a10.
+  - Results: battery 55/0, plus api, web and `-r test`.
+  - Then main moved to 30e367c (ci-gateway's Actions tab, checks on the review page). The rebase conflicted in api.ts (ci + collab clients, kept both), the old review page (kept my redirect), and the tabs check in tests/web (all five tabs now enabled).
+  - The old review page had just gained ChecksSummary, so the PR page now shows the head's checks above the merge box. That is 2 more calls, about 15 of 16 subrequests: watch this.
+- `astro check` refuses TypeScript 7; the build and tests are the check.
+
+Current: githost collab-web/dev@5ed3e8a (4 commits on 30e367c); gate: full gate running; next: if green and main unmoved, ff push, SHA to collab-lead; port fix after collab-model's v3 move.
