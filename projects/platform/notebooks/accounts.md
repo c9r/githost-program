@@ -377,3 +377,21 @@ Current: platform/accounts7@406237c (= accounts6; increment 3 + R2 sweep + ledge
   - no extra subrequests in git.ts.
 
 Current: platform/accounts8@953a325 (increment 3 + R2 sweep + ledger release + assets + fork e2e, on main 02db983); gate: none; next: after plat-api and plat-events2 land, rebase to a new branch, add the repository/deleted emit (flush before deleteAll), take the lock, full gate, land; review collab-engine's protection PR when it comes.
+
+## plat-accounts, 2026-12-10 ~09:50 UTC: on the router; protection review
+
+- plat-api's router landed (f1876b9: api/v3.ts, V3Ctx.key; ci/shim.ts gone; token routes
+  mounted). Increment 3 rebased clean onto it as **platform/accounts10** (on origin); tsc clean,
+  vitest 53/53. code-releases' parent-id guard (a221b71) isn't on main yet: forks-gc's last
+  assertion depends on it.
+- Reviewed collab-engine's protection push side (proposal/collab-engine/4 @ a98972b; touches
+  can.ts, authorize.ts, policy.ts, git.ts, patterns.ts). Approved: all five conditions met.
+  Notes:
+  - (1) The engine matches the raw patterns from x-githost-protected with its own glob. If that
+    glob differs from patterns.ts, protectedPush refuses a protected ref every time ("couldn't be
+    checked"). Recommended: the engine returns forced/merges for every updated ref, and the
+    gateway matches with patterns.ts only.
+  - (2) Header size up to ~25 KB: cap it, or move it to the body.
+  - (3) Ties in mostSpecific go by list order: document it.
+
+Current: platform/accounts10@3bd936d (increment 3 on router main f1876b9); gate: none; next: after plat-events2 lands, rebase to a new branch, add the repository/deleted emit (flush before deleteAll), take the lock, full gate, land.
