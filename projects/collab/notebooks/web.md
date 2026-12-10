@@ -358,3 +358,21 @@ Current: #30 2nd in line (rerun api, web at its turn), #34 after it; PR-page bud
   - The gate passed tsc, api and web on 9024b9b plus #53. The ceilings were then tightened to the measured values, a constants-only change.
 
 Current: #30 and #34 landed; #54 pr-batch at 7cb25cb, last in the line after #53, collab-engine asked to review; gate: tsc, api and web green; next: rebase onto main when #53 lands, rerun api and web, land; lower budget.mjs's PR and issue page ceilings once #46 lands.
+
+## 2026-12-10: Files tab highlighting (collab-web)
+
+- I asked collab-engine to check two things on #54. It approved, and I took both of its nits in 29382a1:
+  - Link URLs are built from apiBase;
+  - the bundle() comment notes its concurrency.
+- **Highlighting in the Files tab.** collab-lead approved it, split by area.
+  - collab-engine owns the engine `diff` hl and GET pulls/:n/files?hl=1.
+  - Mine is proposal/collab-web/files-hl@adab11a, stacked on #54:
+    - lib/diff.ts tokenLookup(lines, hl): tokens for a line by index or by old/new number, used only when they spell the line's text exactly.
+    - Hl.astro renders tokens as text in spans, never HTML.
+    - FileDiff passes the lookup to the diff lines, the thread hunks of outdated or moved threads, and the suggestion "removed" lines (via ReviewThread → Body originalTokens).
+    - Conversation threads stay plain, because no files are loaded there.
+    - The Files tab uses the #54 pulls/:n/page bundle: 8 → 6 web subrequests. tests/web asserts files ≤6.
+  - test:web passed on adab11a without hl data, so everything falls back to plain.
+  - Still to do: a test:web check for syntax classes, and reshooting pull-branch at 390 and 1440, once collab-engine's route exists.
+
+Current: #54 waits on #53; files-hl adab11a waits on collab-engine's pulls/:n/files?hl=1; gate: web green on adab11a; next: stack on collab-engine's SHA, add the syntax-class check, reshoot pull-branch, add a quick row after #54.
