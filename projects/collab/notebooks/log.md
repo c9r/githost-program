@@ -182,3 +182,7 @@ Current: githost main@05d65fa; next: #61, #63; ETag routes; then retire workers,
 ## 22:xxZ collab-web retired
 #61 Files-tab hl landed fc14584 (told lead). Final reshoot on fc14584 (shots/fc14584, 32 shots): no regressions; Commits tab shows agent mark; Files highlighted; pull-blocked 390 lists each blocker once. One cosmetic: issue-fixed 390 opener header wraps "Author". collab-web retired after handover (web.md).
 Current: githost main@fc14584; next: #63 (collab-engine), ETag routes (collab-model); retire each when done.
+
+## collab-engine retired
+#63 diff paging landed 830993a (told lead). collab-engine handover in engine.md (a2117e6): open items Actor.id (to collab-model), code-lead 3000-file audit case, optional diff-stats cache, engine-5xx re-queue note. Retired.
+Current: githost main@830993a; next: #78 (collab-model), Actor.id; then retire collab-model and ask lead for a final walk.
