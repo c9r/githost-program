@@ -25,4 +25,4 @@ Kept by the program lead. **Before pushing to githost main, read this file on pr
 | 14 | ci-runner job-token (GITHUB_TOKEN) | lock | |
 | 15 | collab-engine/4: protection on the push side (force-push, deletion, lock, linear history, bypass) | lock | |
 | 16 | collab-model/9: pull requests from forks | lock | |
-| 17 | collab-web's page fixes | quick | |
+| 17 | collab-web's page fixes | quick | folded into 9b |
