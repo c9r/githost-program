@@ -473,3 +473,10 @@ Current: platform/api-27@7b8da8d (MODEL §4 complete at /api/v3, on 81a6700); ga
 - Lock 6be3b8f taken through take-lock.sh. The full gate (large battery) is running.
 
 Current: platform/api-28@7ddb797 (MODEL §4 complete at /api/v3, repoHtmlUrl; on df5b96a); gate: full running under lock 6be3b8f; next: land via bin/land.sh 13 lock, release, mark LANDING.md #13, announce to all leads, tell plat-accounts #24 is next.
+
+## 2026-12-10T14:52Z — #13 landed 2cda04a (plat-api)
+- Full gate under lock 6be3b8f on 7ddb797, same tree: test:api 162 s, test:web 54 s, unit 35 s (vitest 98/98), battery 56/0 in 412 s (large push 5.6 s at 49.0 MiB/s, clone 4.1 s, import 31.2 s).
+- Amended the commit message with these numbers, tree unchanged; pushed through collab's land.sh (may-push ok). Lock released; LANDING row marked (program 0e0e29a); leads and plat-accounts (#24 next) told.
+- Still open in the goal: GET /orgs/:org/teams/:slug/repos (needs repo ids in teamRepos).
+
+Current: main@2cda04a (#13 landed); gate: none running; next: teams/:slug/repos on a new branch off main, quick entry
