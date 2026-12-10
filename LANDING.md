@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48
+exclusive: 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -72,3 +72,4 @@ exclusive: 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48
 | 46 | web-shell budget-audit (web-shell/budget@b7d947b): the web Worker's subrequest audit in tests/web: every page under a measured per-page ceiling (shell included), header required, no growth after worst-case seeding; header on sign-in redirects; docs/UI.md "Budget" | quick | green on 76215f3 (gate:quick all suites, 205 s) |
 | 47 | web-review Needs you copy: "Pull request" headers and Lately wording; an empty "Awaiting a verdict" collapses to one line (githost proposal/web-review/6@8467bed) | quick | green on 76215f3 (tsc, unit, api, web) |
 | 48 | web-shell bell (web-shell/bell@60d1dab): the current-page bell uses the section links' neutral selected style, not the attention outline (web-review's critique 4; CSS only) | quick | green on 76215f3 (gate:quick all suites, 344 s) |
+| 49 | collab-model collab subrequest audit (proposal/collab-model/16@f7dda108, on 1129db7c): every collab route (issues, pulls, reviews, threads, labels, milestones, assignees, protection, legacy /api/repos review routes, /api/reviews) held to a fixed per-route ceiling at the worst cases (full pages, 30 labels, 10 assignees, MAX_REFS bodies, 51 owner sets, 300 files, 120 commits, 100 threads), header required, unaudited route fails; collab queue job kinds (push 4, pull_request 3, cross_reference_out 3) from serve.log via GITHOST_AUDIT=1 (index.ts, env.ts, serve.mjs); table in projects/collab/notebooks/model.md | quick | passed full gate.mjs on 1129db7c |
