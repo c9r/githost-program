@@ -95,3 +95,9 @@ setMembership (accounts/orgs.ts), Account memberships()/teamRepos(slug), setTeam
 deleteRepo (accounts/create.ts).
 
 Current: platform/api-3@5179860 (router on accounts3); gate: api/web/unit ✓, battery (skip-large) running; next: wait for plat-accounts to land, rebase, full gate with full battery, land, message SHAs; then the drafted endpoints.
+
+Rebased onto plat-accounts' accounts4 b66c5eb (on main f58f433: collab issues/pulls) as platform/api-4 (ad4d8ea, 4fce4ef).
+Conflicts: api.ts (plat-accounts added its own permissionsOf: dropped in favour of api/permissions.ts; refs list
+now filters refs/pull/* and adds viewerCanPush), docs/API.md, tests/api/run.mjs (collab.mjs + v3.mjs). vitest 43/43.
+
+Current: platform/api-4@4fce4ef (router on accounts4); gate: quick pre-check running; next: when plat-accounts lands, rebase if needed, full gate (import-step failures allowed if quoted), land, message SHAs.
