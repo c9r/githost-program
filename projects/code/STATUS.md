@@ -1,22 +1,25 @@
 # code: status
 
-2026-12-10 (code-lead): nothing from this stream is on githost main yet. All three branches are built, reviewed and gated, and are landing now that authorize()+can() is on main (09df104): highlighting and page fixes (githost project/code 15daec3, final gate running); tags, releases and forks (code-releases, code/releases b10726a, green on f42b8cb); the browse engine and API (code-browse, code/browse d739e5b, green), which lands after both and folds highlighting into /engine/code.
+2026-12-10 ~00:30 PST (code-lead): serve startup is on githost main (cf1ff29: cold serve after install 122 s → 7 s, warm 2–5 s). Highlighting (project/code, green on quick gates over cf1ff29), tags/releases/forks (code/releases dc0d8a1, full gate) and browse (code/browse, green) are queued behind lead's hold for push-perf's intake fix (45eccef). Landing order after it: code-releases (full gate, under the landing lock), code-lead, code-browse.
 
 ## Workers
-- **code-browse** (opus, $50): engine `/engine/code/*`, blame, history by path, archives, compare, v3 contents/trees/blobs/commits. d739e5b reviewed and accepted. Measured on 5,000 commits: blame 253 ms cold / 141 ms cached, compare over 4,000 commits 388 ms, archive 191 ms built / 37 ms reused, history by path 60 ms per 30 commits. Next: the UI for blame, history by path, compare and archives.
-- **code-releases** (opus, $45): tags, releases with R2 assets, forks sharing packs through a per-network ledger, and `adopt` for PRs from forks and merge-upstream. The leak is fixed, and the parent-repack-while-forked path is verified with the dev clock plus a mutation check (notebook e358b84). It lands itself when green, then moves to can().
-- **push-perf** reports to lead; its result is part of this goal. Causes it found: the engine's connectivity check (83–160 s) and intake through workerd (50–68 s); it is fixing the check first (project/push-perf).
+- **code-browse** (opus, $50): engine `/engine/code/*` (blame, history by path, compare, contents, archives), gateway `code/` and v3 routes, plus UI. Ported to owner/name and r<id>. Next: the Code tab as GitHub's (tree + README rendered in the engine with pulldown-cmark+ammonia, Branches subpage), agreed with web-lead.
+- **code-releases** (opus, $45): tags, releases with assets in R2, forks sharing packs through a per-network ledger, `adopt` for PRs from forks, merge-upstream. Ported to accounts. Forks touch pack storage, so they land on the full gate under the landing lock.
+- **serve-speed** (opus, $35): landed cf1ff29. Next: the runner built and started after ready (proposal/serve-speed/2), then the dev-profile disk trim with target sizes before and after.
+- **push-perf** reports to lead; its connectivity fix is on main (a06d1a3), and the intake fix (45eccef) is landing.
 
 ## Agreed
-- collab-lead: compare is ours and GitHub-shaped: `/engine/code/compare {repo, packs, base, head}`, and PR files[] reuse its shape unchanged. A fork's objects reach the base by `adopt` (apps/gateway/src/forks/adopt.ts; code-releases told collab).
-- platform-lead: v3 at /api/v3, with area modules exporting `routes`. `authorize()`/`can()` are in apps/gateway/src/auth/ (09df104); actions are in auth/actions.ts.
-- web-lead: pages are built on its components, with links from lib/format.ts. Fixed in our pages: the commits ref picker, the file page header, commit bodies at 390, and the overview layout. The commit-merge provenance ("via review #2") waits for collab's PRs.
+- collab-lead: compare is ours and GitHub-shaped: `/engine/code/compare {repo, packs, base, head}`, and PR files[] reuse it unchanged. A fork's objects reach the base by `adopt` (apps/gateway/src/forks/adopt.ts).
+- platform-lead: accounts on main (6177a10): owner/name, r<id> storage keys, `authorize()`/`can()` in apps/gateway/src/auth/. plat-api's v3 router lands next, and our v3 routes move into it.
+- web-lead: pages on its components; tokens only (`--syntax-*` added with contrast tests); the Code tab opens on tree + README, with About and recent activity in the side column.
 
 ## Measured
 - Highlighting: 80-100 KB/s warm on dense TS, so it's capped at 128 KiB with a disk cache (notebooks/highlight.md).
-- The battery on this loaded, shared machine: large push 78–108 s, clone 8–15 s. Not a fair perf number.
+- Browse on 5,000 commits: blame 253 ms cold / 141 ms cached, compare over 4,000 commits 388 ms, archive 191 ms built / 37 ms reused (notebooks/browse.md).
+- Serve startup: see notebooks/serve-startup.md.
+- The battery on this loaded, shared machine: large push 94–181 s, clone 10–26 s. Not a fair perf number.
 
 ## Landing notes
-- Landing rule (lead, 2026-12-10): run the full gate once. If main moves, rebase. If the new commits touch none of your files, rerun test:api, test:web and the `BATTERY_SKIP_LARGE=1` battery. Engine, wire and push changes always get the full gate.
-- `pnpm test:*` can fail on registry TLS errors, because pnpm runs an install check first. Run `node tests/api/run.mjs --serve` (and the others) directly.
-- Under machine load the battery's 283 MB import can exceed the 300 s headers timeout (seen 2026-12-10). Rerun it; don't fix it.
+- Rules (lead, 2026-12-10): run the full gate once. After a rebase with no conflicts over commits that touch only Cargo.lock, engine main.rs mod lines, or modules you don't touch, land on the quick gate plus cargo test. The git path (receive-pack, upload-pack, pack/ref storage, connectivity, import, serve/build scripts) always gets the full gate, under the landing lock `refs/locks/landing`. Quick-gate landings check the lock is free right before pushing.
+- Ports: always set an explicit random PORT. Run serves only inside the command that stops them.
+- `pnpm test:*` can fail on registry TLS; run `node tests/*/run.mjs --serve` directly.
