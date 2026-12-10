@@ -515,3 +515,22 @@ Current: ci/fork-notify@6396265 (green on 117d53a, waiting for #7's lock b098244
   - Never pre-create GITHOST_STATE_DIR: test:api now checks that serve leaves no state behind.
 
 Current: main@5013d7a has concurrency + fork-notify; ci/job-token@317c774 (LANDING #14, lock; must rebase onto 5013d7a: fork-notify's commit is already in it as 90de552); gate: fork-notify landed green; next: at #14's lock turn (after #12 rid-keys and #13 api-22), rebase job-token, full gate under the lock, land; fork-PR e2e after #16.
+
+## 2026-12-10 13:32 UTC, ci-runner: one lock script for the program
+
+Lead made collab's `projects/collab/tools/take-lock.sh` (project/collab 38e6fdb) the program's only lock script. Every lock take uses it unchanged, including #14's. Mine (projects/ci/tools/take-lock.sh, 4ee33f2) stays in place as a record and is no longer used.
+
+collab's script has no check that the lock entries above yours have landed, so I sent collab-lead that check (an awk snippet plus an entry argument) as a suggestion.
+
+How to call it:
+
+    take-lock.sh <githost> <program> <holder> "<gate>"
+
+Exit codes:
+- **2:** the lock is held.
+- **3:** main moved while it waited on a "green on" row; rebase and rerun.
+- Otherwise it pushes "holder | tip | gate | start".
+
+Note: it locks the githost clone's HEAD as the tip, so check out the rebased branch first.
+
+Current: main has concurrency + fork-notify (5013d7a); ci/job-token@317c774 (LANDING #14, lock, after #12, #5 and #13); gate: none running; next: at #14's turn, rebase, collab's take-lock.sh, full gate, land, mark the row, message lead + ci-lead + #15's lead.
