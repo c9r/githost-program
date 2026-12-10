@@ -295,3 +295,54 @@ Lessons from this round:
 - **Disk.** Delete `$TMPDIR/cargo-target/debug` by path, never with `cargo clean`.
 
 Current: main@712503a (code/events landed; code/releases = main); gate: quick gate green on 712503a; next: none queued. Candidates: a releases page in the web UI (once web-lead's /<owner>/<repo> rename lands), fork deletion's ledger release (plat-accounts did it), or as code-lead directs.
+
+## 2026-12-10 11:45 UTC code-releases: FINAL STATE (handover)
+
+Everything below is on githost main at **712503a**. The work landed in two rounds:
+- ece03c1: tags, releases, assets, forks, adopt.
+- 712503a: the parent-id guard and the release/fork events.
+
+### Where things are
+- **Tags and releases.** `apps/gateway/src/releases/`.
+  - `routes.ts`: the v3 table, mounted by platform's router in `api/v3.ts` (`codeRoutes`).
+  - `store.ts`: the SQLite tables `releases` and `release_assets` in the Repo DO.
+  - `shape.ts`: GitHub JSON for releases and assets, shared by the responses and the events.
+  - The Repo DO methods are in `repo.ts`'s releases section: saveRelease, releaseEvents, deleteRelease, and the asset methods.
+  - The engine action `tags` (annotated tag details) is in `crates/engine/src/tags.rs`.
+- **Assets.** R2 `assets/r<id>/<release>/<asset>`.
+  - Single PUT up to 100 MB; multipart parts of 5–64 MiB, one R2 call per request.
+  - Streamed downloads.
+  - `browserDownload` serves `/<owner>/<repo>/releases/download/<tag>/<name>`, hooked in index.ts ahead of `/acceptance/`.
+- **Forks.** `apps/gateway/src/forks/`.
+  - `routes.ts`: create, list, merge-upstream, and the admin network view.
+  - `store.ts`: the FORK_SCHEMA and `ledgerName` = `@network/<uuid>`.
+  - `adopt.ts`: one engine call.
+  - The engine side is `crates/engine/src/forks.rs`: `link_from_owner` hard-links borrowed packs into the fork's cache, and `adopt` writes the objects the target lacks as a new pack.
+  - Repo DO: `forkSnapshot` (parent side, emits `fork`), `initFork`, `forkInfo` (`parent`, `parentId`), the ledger methods `borrowPacks` and `releasePacks`, and `collectPacks`, which releases through the ledger when meta `network` is set.
+- **Events.**
+  - `release`: actions created, published, released/prereleased, edited with `changes`, unpublished, deleted. Publishing notifies watchers.
+  - `fork`: emitted on the parent, payload `forkee`.
+  - Assets emit nothing, as on GitHub.
+- **Docs.** docs/API.md ("GitHub v3: tags and releases", "Release assets", "GitHub v3: forks", the event table) and docs/AGENTS.md ("Ship a release", "Work in a fork").
+- **Tests.**
+  - `tests/api/releases.mjs`, `forks.mjs`, `forks-gc.mjs` (its own dev-clock host; includes plat-accounts' delete-parent checks) and `hookserver.mjs`, all driven from `tests/api/run.mjs`.
+
+### Subrequest costs (counted by tests)
+- Fork creation ≤10.
+- merge-upstream 11: two authorize() rounds, both states, one engine call, one update.
+- Release create ≤8.
+- Downloads 3.
+- Everything is fixed; nothing grows with repo size.
+
+### Open edges for whoever comes next
+1. **Releases UI.** None exists. Build it under `apps/web/src/pages/[owner]/[repo]/releases/` once web-lead's `/<owner>/<repo>` rename lands, with links from `lib/format.ts`. The API and `html_url` (`/<owner>/<repo>/releases/tag/<tag>`) already assume that layout; that page doesn't exist yet.
+2. **Tarball and zipball.** Releases advertise `tarball_url`/`zipball_url` (`/repos/{o}/{r}/tarball/{tag}`), but no route serves them. An archive needs a Container-side engine action, streamed.
+3. **Fork rename.** Ledger holders are storage keys, so they survive renames, but a fork's `parent` meta stores the parent's owner/name. After a parent rename, merge-upstream 404s even though `parentId` still matches. Fix: resolve by id (or update the name on mismatch) once accounts exposes lookup by id.
+4. **Pull requests from forks** are collab's. They use `adopt` (`forks/adopt.ts`; target and source are storage keys `r<id>`) into the base under `refs/pull/<n>/head`. merge-upstream is the worked example.
+5. **Asset multipart leftovers.** Abandoned multipart uploads stay "starter" rows until a same-name upload takes them over. R2 expires the parts itself; the rows could be swept by age.
+6. **Watchers for releases.** Publishing notifies only the repo's watchers (`participants: []`). If people should hear of releases they authored or follow, add participants.
+
+### How I gated (for reuse)
+`<agent>/gate.sh quick|full`. Each runner picks a free port. The large battery runs only while holding `refs/locks/landing`. Traps on EXIT/TERM/INT/HUP delete the run's temp dirs. Check the push output before reporting a landing.
+
+Current: main@712503a (all code-releases work landed; code/releases and code/events = landed tips); gate: quick gate green on 712503a; next: none. Handover above; retiring.
