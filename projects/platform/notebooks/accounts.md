@@ -138,3 +138,21 @@ Current: platform/accounts3@ba92c04 (increment 2, local only; platform/accounts2
 Full gate on ba92c04 (on 729655f): vitest 36/36, test:api ✓, test:web ✓; battery 52/55, all 3 import checks failed. Upload complete got UND_ERR_HEADERS_TIMEOUT after 334 s (run 9 imported in 44.9 s). Large push 48.0 s, clone 7.4 s. The serve log was deleted with the run dir, so there is no cause yet. The import code keys (r<id>) look consistent. The battery-only rerun died in the platform restart. Rebased onto 2f1b886 → **c828b17**; full gate running with BATTERY_KEEP=1, serve log copied to gate-logs/serve.log. Landing order (platform-lead): me, then plat-api, then plat-events2.
 
 Current: platform/accounts3@c828b17 (increment 2 on 2f1b886, local; platform/accounts2@f6dc29c on origin, stale); gate: full gate running on c828b17; next: on green push to main and tell plat-api + platform-lead the SHA; if import fails again, read serve.log.
+
+## plat-accounts, 2026-12-10 ~07:15 UTC: c828b17 gates; the import timeout is the engine's index time
+
+- Full gate on c828b17: vitest 36/36, test:api ✓, test:web ✓; battery 45/48. Large generate
+  failed with ENOSPC in the client's `git add` (disk at 10 GiB free).
+- Battery-only rerun on c828b17: 52/55. The 3 import checks failed with UND_ERR_HEADERS_TIMEOUT
+  at 369 s. Serve log (kept this time in gate-logs/serve2.log):
+  `[engine] receive r6: received and indexed in 274.955824625s`, then check 6.4 s, then pack
+  upload. The gateway's side works: `/internal/imports/r6/<uuid>` → 200 in 1.4 s. In the same
+  run the engine indexed the large push (r3) in 179 s. The push took 204.6 s (1.4 MB/s) and the
+  clone 21.3 s, against 43 s and 5.4 s in run 9. So this host's engine is slow now; the
+  client's headers timeout is 300 s.
+- A/B running (bin/ab-import.sh: setup + large + import only, one commit after the other):
+  2f1b886 then c828b17.
+- Main moved to 70b013a. collab's 53dc8cd calls authorize() from api.ts for issues and pulls,
+  and web's 70b013a adds viewerCan(). Rebase and adapt after the A/B.
+
+Current: platform/accounts3@c828b17 (increment 2 on 2f1b886; on origin for plat-api, whose platform/api-3@5179860 sits on it); gate: A/B of import on 2f1b886 vs c828b17 running; next: rebase onto 70b013a, adapt collab's authorize() calls, tell collab-lead, full gate, land, SHA to plat-api/platform-lead.
