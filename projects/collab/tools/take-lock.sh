@@ -22,6 +22,7 @@ green_on_main() {
   git -C "$P" show origin/main:LANDING.md | grep -E "green on ($m|$s)" || return 1
 }
 
+if held; then echo "lock held: $(git -C "$G" ls-remote origin refs/locks/landing)"; exit 2; fi
 "$(dirname "$0")/may-push.sh" "$P" "$ENTRY" "$G" || exit 1
 
 # Lock entries above ours must have landed (rows: | # | change | gate | state |).
