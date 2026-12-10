@@ -711,3 +711,26 @@ Current: unchanged (#49, #53, #16, #56 in line); next: wait for plat-api's condi
 - ci-runner's contract: head.repo is required on fork pull_request events (opened, synchronize, reopened, ready_for_review). I'll pin it in collab.mjs's fork e2e.
 
 Current: /9 (#16 forks) rebasing onto b3327ae, then lock + full gate; /16@b7c3f0ae (#49), /17@911636a0 (#53), /18@079e16f9 (#56, restack after #16); gate: none yet (starting #16's); next: land #16, tell gate-speed (#43), lead and collab-lead; then the batch-size assertion and head.repo pins.
+
+## 2026-12-10 19:20Z, collab-model: #16 landed; restacks
+
+- **#16 forks landed** on githost main as dfbdb73 (b3327ae..dfbdb73).
+  - Gated under lock ee0b54f after a rebase with one conflict in collab.mjs (main's commit-authors test and the fork test, kept both).
+  - All 8 gate.mjs suites, large battery 56/0, push 24.9 s, clone 8.3 s.
+  - It also pins `pull_request.head.repo` on fork events for ci-runner. Their #62 now reads head.repo null as a fork (deleted) and absent as same-repo, after I flagged it.
+  - Lock released; row marked (program 3edb908); gate-speed (#43), lead and collab-lead told.
+- **The push time is worth checking** (5.4 s in earlier landings). collab-lead asked for a quiet-machine comparison: the large battery alone on dfbdb73 and b3327ae, back to back. If #16 is slower, find the receive-pack step (fork-sync lookups on push?). Still to do.
+- **Restacked on dfbdb73:**
+  - /16 (audit) is dda93ccf:
+    - the max_batch_size 1 assertion on githost-collab, read from both wrangler configs;
+    - #16's routes are now audited: POST pulls 12 from a fork (6 from a branch);
+    - queue repository.deleted is 10, the code's bound (2 × FORK_LINKS_ON_DELETE). test:api measures 5; not driven at the worst case.
+  - /17 (pullview) is 7c571b1d. GET pull keeps #16's fork-gone check after settlePull. forkHeadGone returns the pull, saving a re-read. Fork pull: 9; 10 on the first read after deletion. Ceilings 10 (v3 measured 8).
+  - Since /16 and /17: api, battery and serve passed on 7c571b1d; tsc, unit and web passed on cec68f2d (only audit.mjs changed since).
+  - /18 (author_association) is 8963ae1b, rebased onto main. Conflicts:
+    - git.ts: refs/for now goes through proposeMany, which takes association per item;
+    - can.test.ts imports;
+    - collab.mjs: kept both assertions.
+    Full gate.mjs running.
+
+Current: githost main@dfbdb73 (#16 landed); /16@dda93ccf (#49), /17@7c571b1d (#53, on #49), /18@8963ae1b (#56; gate.mjs running); gate: gate.mjs on /18; next: LANDING SHAs; land in line order; the push-time comparison when the machine is quiet; ETag task after plat-api's helper.
