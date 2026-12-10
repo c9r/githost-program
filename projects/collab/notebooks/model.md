@@ -128,3 +128,5 @@ tree before the ff push.
   kept both sides.
 - Added for ci-gateway: `pull_request` events carry `pull_request {number, state, merged,
   merge_commit_sha, draft, head{ref,sha}, base{ref,sha}}` (flattened into the feed event).
+
+Current: githost proposal/collab-model/1@9ae43b3 (data model, issues + pulls API, docs, can() swap; 9 commits on 09df104); gate: test:api + test:web green, battery rerunning alone (port 51406); next: push ff to main when battery green, send SHA, then viewer abilities on GET /pulls/:n and /issues/:n, then /api/v3 remount.
