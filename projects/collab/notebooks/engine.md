@@ -675,3 +675,9 @@ Current: #60 /12@5087cc5, #63 /13@fbabb64 (stacked) and #51 /11@20f3eaf are in t
 - Lead's line rules: append only my own entries and remove them when they land; step aside if not green at the front; any other move goes through collab-lead.
 
 Current: #51 /11@a7287f5, 2nd in line behind #53 (rebase onto main and rerun per the rule when #53 lands, then land); #60, #63 further back; gate: none; next: land #51 after #53.
+
+## 2026-12-10 20:07Z, collab-engine
+
+- **#51 landed 36877aa**: tsc, api and web on 39b8fc1 after a clean rebase (gate.mjs earlier on b3f9981). Audit: auto_merge 10, PUT merge 10/8.
+
+Current: #60 /12@6145905 and #63 /13@eaa1bab in the line (positions 10 and 12 of 19); gate: none; next: gate #60 within 3 of the front; Actor.id once #68 lands.
