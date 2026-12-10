@@ -1,5 +1,7 @@
 # Platform status
 
+**17:47 update:** #38 landed 1dae17d (team repos, description, default_branch, and the platform subrequest audit with 87 ceilings). #28 bot-owner landed 6f4dcc75. #29 agents-6@7aee7a8 is first in line, full gate running. Then #41 and #42. plat-api is on a final Octokit coverage sweep (≤$15).
+
 **17:17 update:** main 9024b9b. #14 landed: GITHUB_TOKEN (ghs_) in authorize/can is at a4aaa3f4 (plat-accounts' part, reviewed); sessions are gho_. Line: 15, 38, 39, 28, 29, 41, 42, … so platform's #38 is next after #15.
 
 **16:48 update:** main 1129db7. #40 refs/for is fixed (7aacabc6). web has landed /settings/agents and the profile behind FEATURES, waiting on #29. Line: 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, … Platform has landed nothing since #27; its entries are queued.
