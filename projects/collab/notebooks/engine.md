@@ -108,4 +108,67 @@ review.updated and pull_request.synchronize).
 **Temp-dir practice (program rule, 2026-12-10):** each run makes its own dir with
 `mktemp -d "$TMPDIR/collab-engine-XXXX"`, points TMPDIR inside it, and deletes only that path.
 Never glob or match over the shared $TMPDIR. An earlier cleanup of mine matched by content and
-removed battery-LgwXyE; lead believes the 05:10 loss was someone else's glob.
+removed battery-LgwXyE; lead believes the 05:10 loss was someone else's glob. Since the 05:34 UTC
+restart $TMPDIR is private per agent (`<agent folder>/tmp`) and /tmp/claude-501 is closed. zsh
+heredocs fail in the sandbox now (they use TMPPREFIX=/tmp); write files with the editor instead.
+
+Current: githost main@4279e2c (engine: mergeability per method, hunks, suggest; merge/squash/rebase
+landed earlier at 4f3bf18); no other githost branches pushed; gate: full gate green on a3f45da (=4279e2c
+before a web-only rebase), engine 11/11 after it; next: when collab-model's pulls/ is on main, wire
+(a) mergeability into pulls/routes.ts live(), (b) diff_hunk in pulls/shape.ts, (c) the suggestion-apply
+route + Repo newRevision method, each with tests/api coverage, landed separately.
+
+## 2026-12-10, collab-engine: gateway side of mergeability, diff_hunk, suggestions
+
+Built on collab-model's proposal/collab-model/1 (9ae43b3), on my branch **proposal/collab-engine/2**:
+- **e8c548c engine.** The three actions from 4279e2c were **unreachable on main**: the engine's HTTP
+  dispatch (`main.rs`) lists api actions by name, so they answered 404. The Rust tests call the
+  functions directly, so they didn't catch it; tests/api did. Lesson: an engine action needs a test
+  that goes through HTTP. Also added: `hunks` takes `mergeBase: true`, and suggest edits take
+  `expectedAt` (the commit the suggestion was made on).
+- **37f7544 gateway.** (a) `live()` makes one `mergeability` call. The pull carries
+  `mergeability {merge, squash, rebase}`, rebaseable comes from rebase, and mergeable_state can be
+  `blocked`. The per-method result is stored with the check for list views. (b) `diff_hunk` is
+  computed once, when the comment is made, and stored in a new `comments.diff_hunk` column; replies
+  inherit their thread's. That is GitHub's semantics: the hunk is immutable. It also means list
+  views make no engine calls. Batching per page would have needed each PR's base, which is
+  unbounded for the repo-wide list. The base is merge-base(the pull's `base`, i.e. the target tip
+  at the current revision, commit); for comments on older revisions that's an approximation. (c)
+  `POST /pulls/:n/suggestions {comments, commit_message?}` reads the comments in one batch
+  (`lineCommentsById`, a new Repo read), makes one engine `suggest` call (expectedAt = the
+  comment's commit), adds the pack, then runs the collab op `applySuggestions`. For a branch PR
+  that op does `db.apply` on head_ref with reason `suggestion`; trackBranch then makes the new
+  revision and dismisses approvals. For a refs/for PR it calls newRevision. It emits
+  `review.suggestions_applied`. Permissions: `contents:write` on head_ref for branch PRs; for
+  refs/for PRs, the author or `pulls:review` on the target. GitHub has no REST endpoint for this
+  (UI only), so the route is ours.
+- Measured: engine 11/11; test:api all passed (new tests/api/pulls-engine.mjs, 4 checks); typecheck
+  clean. The battery and test:web haven't been run on it yet.
+
+Current: githost proposal/collab-engine/2@37f7544 (engine routing fix + gateway mergeability/diff_hunk/
+suggestions, on collab-model's 9ae43b3); main@4279e2c (engine actions, unrouted until e8c548c lands);
+gate: engine 11/11 + test:api green on 37f7544, battery/test:web not yet; next: full gate on 37f7544,
+then rebase onto main once collab-model lands and push.
+
+**06:32 UTC.** Full gate green on proposal/collab-engine/2@37f7544, run alone: test:api all passed,
+test:web all passed, battery 55/55 (06:12–06:32 UTC). An earlier gate overlapped the 06:06
+restart; I deleted its run dir while it turned out to still be running, so its test:web/battery
+failures were self-inflicted. Lesson: check the task's output for completion before deleting its dir.
+Main has since gained 3df5655 (engine search index, touches crates/engine), so after rebasing onto
+collab-model's landing I'll need a full gate again.
+
+Current: githost proposal/collab-engine/2@37f7544 (engine routing fix + gateway mergeability/diff_hunk/
+suggestions, on collab-model's 9ae43b3); gate: full gate green on 37f7544; next: when collab-model is on
+main, rebase (main has 3df5655 in crates/engine → full gate again), push to main, tell collab-lead.
+
+**06:57 UTC.** proposal/collab-engine/2 rebased onto collab-model's landing with
+`git rebase --onto origin/main 9ae43b3`; a plain rebase tried to replay collab-model's pre-landing
+commits. It's now 677eaf7 (engine) + cd3a324 (gateway). Typecheck clean; engine 30/30 (with
+search). The gate on cd3a324: test:api and test:web passed; the battery passed everything through
+large push/clone/fsck and is in the import phase. Main has since moved to 006a7ba (a test-only
+fix in apps/gateway/test/api.test.ts); my gates now also run `pnpm -r test`.
+
+Current: githost proposal/collab-engine/2@cd3a324 (engine routing fix + gateway mergeability/diff_hunk/
+suggestions, on main fdc1dfe); gate: api+web green, battery in progress (import phase); next: rebase
+onto 006a7ba, `pnpm -r test` + quick gate; if import steps fail, battery on current main for comparison
+(lead's rule); push ff to main, tell collab-lead the SHA.

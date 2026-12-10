@@ -118,9 +118,36 @@ tree before the ff push.
   RANDOM % 40000))`), and a distinct `ACCEPTANCE_TOKEN` per run so a collision fails loudly.
 - **Shared $TMPDIR.** Runs go in my own `mktemp -d "$TMPDIR/collab-model-XXXX"` (path
   recorded in `../collab-model-tmpdir`, next to the clones) with `TMPDIR` pointed at it; I
-  delete only that, never by glob.
+  delete only that, never by glob. Since the 05:34 UTC restart $TMPDIR is private per agent
+  (`<agent folder>/tmp`); the old dir under /tmp/claude-501 is gone, recreated there.
+- **Don't start two `--serve` runs at once from one clone.** A battery and test:api started in
+  parallel: the battery's serve exited before "ready" (both build `build/` artifacts at the
+  same moment). Run the battery alone, then test:api → test:web.
 - Main moved twice during landing (collab-engine merge methods 4f3bf18, CI 2177052…). Both
   rebases conflicted only on additive imports/test hooks in repo.ts and tests/api/run.mjs;
   kept both sides.
 - Added for ci-gateway: `pull_request` events carry `pull_request {number, state, merged,
   merge_commit_sha, draft, head{ref,sha}, base{ref,sha}}` (flattened into the feed event).
+
+Current: githost proposal/collab-model/1@9ae43b3 (data model, issues + pulls API, docs, can() swap; 9 commits on 09df104); gate: test:api + test:web green, battery rerunning alone (port 51406); next: push ff to main when battery green, send SHA, then viewer abilities on GET /pulls/:n and /issues/:n, then /api/v3 remount.
+
+Current: githost proposal/collab-model/1@9ae43b3 (9 commits; local tip cefdce1 on 7e4e0c0); gate: full gate on 7e4e0c0 — battery at the import step, all passed so far; next: rebase on 3df5655 (engine only), quick gate (BATTERY_SKIP_LARGE battery ∥ test:api ∥ test:web), push ff, SHA to collab-lead/engine/web/ci-gateway; then viewer abilities on top of collab-engine/2.
+
+### 2026-12-09 22:45 — landed (collab-model)
+
+Landed fdc1dfe on githost main (ff from 3df5655). Full battery on 7e4e0c0 was 52/55; the 3 failures were the large import steps on a full disk ("import rejected: An IO operation failed while streaming an entry"), let through by the lead's temporary rule for off-git-path changes. Quick gate on 3df5655: battery SKIP_LARGE 45/45, test:api and test:web green. Running the three in parallel with staggered starts (60 s apart, after one shared build) avoided the serve build race. Told collab-lead, collab-engine, collab-web and ci-gateway.
+
+Current: githost main@fdc1dfe (issues + pulls data model/API, docs, tests); proposal/collab-model/1@9ae43b3 (superseded); gate: quick gate green, landed; next: wait for collab-engine/2 to land, then the viewer abilities (pulls/viewer.ts, untracked), assignee/requested_reviewer kind in issue_events, a merged timeline event, then the /api/v3 remount.
+
+### 2026-12-09 23:30 — v3 remount, timeline fixes, waitingOn turn-taking (collab-model)
+
+- Correction (lead): the battery's import failures ("IO operation failed while streaming an entry", UND_ERR_HEADERS_TIMEOUT) are NOT disk. The engine reads imports back in tiny chunks and passes the 300 s timeout under load; push-perf's intake change fixes it. fdc1dfe's commit body calls it a full disk, which is wrong.
+- /api/v3/repos/:owner/:name/{issues,pulls,labels,milestones,assignees}: `collabV3()` in api.ts, mounted in index.ts before ciV3 (platform's router isn't on main yet). GitHub errors `{message, documentation_url}`, 401/404/403/405/409/422; `/api/repos/:repo` stays an alias; response URLs follow the request's path. Platform lets readers open issues (issues:write min read), as GitHub does.
+- Timeline: issue_events store assignee_kind/requested_reviewer_kind; a `merged` row comes before `closed` (timeline only; the stream keeps the single pull_request.closed{merged}).
+- refs/for PRs: head.ref is `pull/<n>/head`.
+- record() bumps issues.updated_at on every attributed change (search-gateway). Reviewed search-gateway 2cc2d14 (search feed + searchIssues): approved; it scans events by seq. The events table is never pruned, so tell search-gateway before pruning it.
+- waitingOn by turn-taking (collab-lead/web-review): whoever spoke last waits. The author speaks by push or comment, others by comment or review. An author reply after CHANGES_REQUESTED hands it to the reviewers who spoke in the last round, plus requested reviewers. Approved still means merger; conflicted means author.
+- The gate now includes `pnpm -r test` (fdc1dfe broke gateway test/api.test.ts; collab-lead fixed it in 006a7ba).
+- Next: plat-accounts 067a9ed changes authorize() to take a RepoName, adds c.key for engine/R2, and makes collaborators() read accessInfo(). Rebase onto it when it lands.
+
+Current: githost proposal/collab-model/2@1c7cd35 (5 commits on 006a7ba: timeline kinds+merged, head.ref, updated_at, /api/v3 remount, waitingOn); gate: full gate running (battery ∥ test:api ∥ test:web; unit 38/38 green); next: push ff when green (import-step failures only allowed, quoted), SHA to collab-lead/engine/web; then plat-accounts rebase, viewer abilities, compare for files/commits.
