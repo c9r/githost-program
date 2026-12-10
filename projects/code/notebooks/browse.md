@@ -121,3 +121,21 @@ Current: githost code/browse@5169799 (all browse work, on main 0a36366; quick-ga
 - **Waiting.** The HOLD for push-perf's 45eccef is in force, and refs/locks/landing is held. Order: code-releases, then code-lead (highlight), then me.
 
 Current: githost code/browse@755c06f (all browse work, on main cf1ff29; quick gate + cargo test green; to land 3rd after code-releases and code-lead, folding highlight); code/overview (README + Files front page + Branches, rebased on 755c06f; api+web running); gate: code/browse green; next: when the lock is free and it's my turn, rebase, fold highlight, gate per the rule, push ff, release nothing (quick gate takes no lock), message the next one and code-lead.
+
+## 2026-12-10 code-browse (afternoon)
+
+- **Squashed.** code/browse is now one commit, rebased through main's moves. The old history is on the local branch code/browse-unsquashed.
+  - **Router.** The v3 code reads mount in platform's /api/v3 router: `...codeRoutes(codeReadRoutes)` in api/v3.ts ROUTES, after collab's routes. Order matters: ci's `commits/:ref/...` routes come before my `commits/*ref`.
+  - **Context.** v3mount.ts is upstream's (types only). code/v3.ts reads ctx.repo as a RepoRef (.key, .handle, .full) and throws the router's GhError via `ghFail`.
+  - **Web API client.** The web api client's `send` returns `{data, headers}` (main's), and `history()` reads the Link cursor from headers.
+- **Gates.** 929debd on main 4aed0fa: cargo test, test:api and test:web green; the battery hasn't run since the rebase. The earlier full gate on e2a27e4's line was green, and the import timeouts are fixed on main.
+- **Disk.**
+  - `cargo clean --profile dev` through the target link freed about 4 GB, and the link is intact.
+  - Gate scripts have EXIT plus TERM/INT/HUP traps that delete g-api, g-web and g-bat. PORT is dropped, since the runners pick free ports (b3608ff).
+- **Code tab (code/overview, cca1553).** README rendering (engine `readme` with pulldown-cmark plus a two-pass ammonia sanitize), /api/repos/:repo/readme, v3 readme, raw image types, the Files front page, the Branches page and labelled task-list checkboxes. api and web are green on the old base. Waiting for:
+  - code/browse to land;
+  - web-shell's rename of pages/r/[repo] to pages/[owner]/[repo] (move index and branches with it);
+  - web-shell's CloneUrl and CODE_VIEWS `enabled`.
+- **Blocking.** Only the landing order: ci-gateway, collab-engine/3, code-releases, code-lead's highlight, then me. After highlight lands: rebase, fold highlight into /engine/code and code/routes.ts, take refs/locks/landing (engine plus packstore change), full gate, push, release, message code-lead.
+
+Current: githost code/browse@929debd (browse, squashed, on main 4aed0fa; cargo/api/web green); code/overview@cca1553 (README + Files front page + Branches; on the older code/browse); gate: green except battery pending at landing; next: after code-lead's highlight lands, rebase + fold highlight + full gate under the lock + push; then rebase code/overview onto the web-shell rename and propose it.
