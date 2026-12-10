@@ -393,3 +393,10 @@ Current: githost main@e1c14c0; /9@f79cd0c (#16 forks, lock entry, needs a rebase
 - My own slip: I started a gate with `cd apps/gateway`, so the root scripts weren't found. I stopped it (TaskStop) and deleted its leftover githost-web-test-94333 by path.
 
 Current: githost main@1a85844; /14@7492635 pushed, rebased locally as bcc3c49 on 1a85844 (#21, after #24 and collab-engine's /7 blocker); /9@183a598 (#16 forks, rebased on 1a85844, lock entry after #13–#15); gate: quick gate running on bcc3c49; next: push bcc3c49 as /14 when green, take /7 when it's handed over, land #21 after #24; #16 at its lock turn via take-lock.sh with a full gate.
+
+## 2026-12-10 14:50Z, collab-model: push only through may-push.sh
+
+Lead's rule: before any push to githost main, quick or lock, run `projects/collab/tools/may-push.sh <program> <entry> [<githost>]`, and push only if it exits 0.
+- take-lock.sh runs it first.
+- For pushes to main I use only projects/collab/tools/land.sh `<githost> <program> <entry>`. It runs may-push.sh, checks that HEAD fast-forwards origin/main, then pushes.
+- When I hold the lock myself (a lock entry), I set HOLDING_LOCK=1 so may-push.sh skips the lock check. The exclusive check still runs.
