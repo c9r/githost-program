@@ -54,3 +54,15 @@ Blame responses are large for files touched often (124 KB for `hot.txt`, because
 - tarball/zipball answer 200 with the bytes, not GitHub's 302 to codeload: same bytes, one fewer round trip.
 
 **Dead ends:** `rm -rf` is refused by this session's permissions. `cargo clean --profile dev` frees build space. Test runs get fresh `TMPDIR` and `GITHOST_STATE_DIR` subfolders instead of deleting.
+
+## 2026-12-10 code-browse (third checkpoint: auth and UI)
+
+**State:** code-lead accepted d739e5b. Pushes to main were held until platform's authorize()/can() landed. The branch is now rebased on main b15cba6 as `code/browse` 87d8d23, and the full gate is running on it.
+
+- **can():** `v3mount.ts` calls `authorize(env, req, "acceptance", repo)` once per request and checks the route's `action` with `can()`. ctx now carries `auth, subject, policy, can(action, ref) → bool, decide(action, ref) → Decision` instead of the old `principal, access` (code-releases: adapt when you merge TABLES). The `/api/repos/:repo` code areas now require `contents:read`; the repo context only checked `metadata:read`.
+- **A fix found while rebasing:** api.ts's `engine()` had redirected every action except `merge` to `/engine/code`. Main has since added collab's engine actions (`mergeability`, `hunks`, `suggest`), so the redirect is now an explicit list (log, commits, tree, blob, diff).
+- **UI** (on the same branch, 87d8d23): `/r/<repo>/blame` (one line per hunk: id, subject, age, in the first row of each hunk; a rowspan layout broke under `table.code`'s styles, so each row has its own cell), history by path on `/r/<repo>/commits?path=` (cursor paging), `/r/<repo>/compare` (ahead/behind/diverged, merge base, commits oldest first, diff, downloads), and tar.gz/zip download links on the tree. Blame and History are linked from files. Compare is in the Code sub-navigation, with icons `download` and `git-compare` vendored from Octicons 19.43.0. tests/web: the 5 new pages render real data and are axe-clean. ui-shots has 4 new shots, checked by eye in light and dark at 1440 and 390.
+- **Open for web-lead:** with 5 entries, the Code sub-navigation scrolls sideways at 390 wide ("Ref log" is cut at the edge).
+- **Still waiting:** code-lead's highlighting (to move into `/engine/code/highlight`) and code-releases' TABLES. Neither is on main yet.
+
+**Environment:** since 05:34 UTC `$TMPDIR` is private per agent and heredocs fail in the shell ("can't create temp file"). Use `git commit -m` and the Edit tool.
