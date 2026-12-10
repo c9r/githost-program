@@ -447,3 +447,17 @@ Agreed with collab-model and collab-lead: conversation resolution and CODEOWNERS
 Sandbox note: `git checkout -B` in the program clone fails on the read-only .git/config and leaves the index at the target. Use `git checkout --detach origin/main` for LANDING.md edits.
 
 Current: /5@f462189 (#9c, green on 87c9412, waiting on code-browse's lock); /4@78168c0 (#15, quick gate running); gate: as above; next: push /5 when the lock frees (rerun if main moved); review collab-model's threads branch; then the gate side of threads/CODEOWNERS.
+
+## 2026-12-10 13:45Z, collab-engine
+
+- **Lock-taking goes only through collab-model's `projects/collab/tools/take-lock.sh <githost> <program> collab-engine "<gate>"`** (collab-lead read it at 38e6fdb). It refuses a held lock (exit 2). If a row is green on main's tip, it waits up to 10 min, and exits 3 if main moves (rebase and rerun). It locks HEAD of the githost clone, so check out the rebased tip first. I use it for #15. I'd written one at the same path at the same time and dropped it.
+- **#9c** is green on 661006c (da14aff: tsc, cargo 38, unit, api, web, battery skip-large). main then moved to 5013d7a (ci-runner #6, ci/store.ts), and ci-gateway holds the lock for #12 rid-keys (also ci/store.ts), so I rebase once after #12 and rerun.
+- **Split, per collab-lead:** #19 = threads (collab-model's 47f4ce5, rebased) + my conversation blocker → proposal/collab-engine/6@9cb5284 on 5013d7a, quick gate running. #21 = collab-model's /14 (CODEOWNERS with the caps fix) + my code-owner blocker → proposal/collab-engine/7 (WIP: gate side written, tests next; will restack on /14's rebased tip 672ff43).
+- **Code-owner blocker design:** inside the reviews rule; `codeOwnerReview(sql, n, approvals)`.
+  - `known: false` → "code owners pending" (the merge route recomputes on that exact rule and reason).
+  - `truncated` → "too many code-owner sets" (fails closed).
+  - `needed` → "code owner review required" with `@a or @b; …` hints.
+  - Bypass-listed actors skip it like the other review rules.
+- **Review of /14:** ok, after I asked for caps (100k paths, 10M glob steps → truncated) and owners on GET pull only when needed. collab-model did both (f6cd02e).
+
+Current: #9c /5@da14aff (green on 661006c, waiting on #12); #19 /6@9cb5284 (quick gate running on 5013d7a); #21 /7 WIP; #15 /4@78168c0 (green on 87c9412, lock entry); gate: as above; next: land #19 when green and the lock is free; rebase #9c after #12; tests for the code-owner blocker.
