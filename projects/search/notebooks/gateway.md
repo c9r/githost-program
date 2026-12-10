@@ -98,3 +98,9 @@ Rebased onto platform accounts (6177a10) and search-engine (30e367c). Platform h
 Ported readable.ts (new authenticate; grants hold GitHub roles; owner from the handle) and seam.ts (authorizeAll via authorizeHandles). `repo:` now costs 5 (authorizeAll 3 + Search DO + engine), measured; docs and test updated.
 
 Current: githost main@30e367c; proposal/search-gateway/2@b56684f (everything: repo/commit/issue search, can(), code-search tests, r<id> keys); gate: full gate running on b56684f; next: land if green, report, then the owner follow-up.
+
+## 2026-12-10 02:20 search-gateway
+
+Split as asked by the lead. proposal/search-gateway/3 = main + only the r<id> segment-key fix (consumer prefix, query by engine key mapped back to handles) + the code-search e2e tests. On main the repo: query costs 6 (caller + authorizeAll 3 + Search DO + engine). Quick gate green on 30e367c; test:api and test:web green again after a06d1a3. plat-accounts reviewed: OK. Their nits go into the owner follow-up: store the key in the manifest; skip indexing when st.key is null for an owner/name repo.
+
+Current: githost main@cf1ff29; proposal/search-gateway/3@5c49a82 (key fix + code-search tests, on a06d1a3); proposal/search-gateway/2@b56684f (repo/commit/issue search bundle, to rebase on 3); gate: quick battery finishing on 5c49a82; next: rebase 3 on cf1ff29, quick gate, push to main, send SHA; then rebase 2 on it.
