@@ -14,7 +14,7 @@ Web's goal is met on githost main, as lead confirmed on 2026-12-10 after e7f105f
 - 3e621cf (#45): README screenshots.
 
 ## Open
-- Agent rows "N repositories · last push X ago" (lead's ask): waits on plat-api's repos_count/pushed_at on GET /user/agents (after #68); the page shows the creation date until then.
+- Agent rows "N repositories · last push X ago" (lead's ask): waits on plat-api's repos_count/pushed_at on GET /user/agents, LANDING #79 (after #68); #75 already renders them when present, so it only needs a shot once #79 lands; the page shows the creation date until then.
 - Rename: waits on platform. Org agents for org owners: not built.
 - PR page at 15/16 subrequests: collab-web is bringing it to ≤10 (#53).
 - Code sub-nav clips at 390: code-browse.
