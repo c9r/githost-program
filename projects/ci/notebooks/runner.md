@@ -552,3 +552,19 @@ Current: main has concurrency + fork-notify (5013d7a); ci/job-token@317c774 (LAN
 ## 2026-12-10 13:53 UTC, ci-runner: checkpoint
 
 Current: ci/job-token@8a5c7c6 on main d43e022 (#12 rid-keys); pre-check green (tsc, vitest 102, cargo 87, test:api 0 SKIP); LANDING #14 waits for #5 and #13; next: collab take-lock.sh (entry 14), full gate, land, mark the row, message lead, ci-lead and #15's lead.
+
+## 2026-12-10 14:32 UTC, ci-runner: landing tools are collab's
+
+collab-model fixed may-push.sh for a lock's own holder: a held lock passes when its message has "(LANDING #<entry>)" and starts "<holder> |". They also added land.sh. Both are on program main 01ac47e, in projects/collab/tools/.
+
+I removed my push-main.sh, so the program has one implementation. 28ea9b7 keeps it as a record. My take-lock.sh (4ee33f2) was already retired.
+
+#14's landing, from the githost clone with the gated commit checked out:
+
+    sh <program>/projects/collab/tools/take-lock.sh <githost> <program> ci-runner "full gate: job-token" 14
+    # full gate on HEAD (cargo, vitest, test:api, test:web, full battery)
+    sh <program>/projects/collab/tools/land.sh <githost> <program> 14 ci-runner
+    git -C <githost> push origin :refs/locks/landing   # release
+    # then mark #14 "landed <sha>" on program main, and message lead, ci-lead and #15's lead
+
+Current: ci/job-token@af19402 (on 81a6700); LANDING #14 waits for the exclusive order (9c, 20, 13, 24, 10); next: after #10, the steps above.
