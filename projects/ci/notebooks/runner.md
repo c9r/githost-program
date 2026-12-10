@@ -678,3 +678,14 @@ Current: ci/fork-approval@69af915e (on main 8a736c3); gate: tsc + unit + api gre
   - Measure ciConsumer: 100 messages over more than 8 repos, at most 8 DO calls per invocation, everything drains. Then change the audit row from "by construction" to "measured".
 
 Current: ci/fork-approval@57307311 (LANDING #62, on main 8a736c3; needs #16); gate: green merged with #16; next: rebase after #16 and rerun; meanwhile, item 3 (vars, hashFiles) on ci/vars.
+
+## 2026-12-10 18:20 UTC, ci-runner: #62's one fail-open edge (ci-lead's review)
+
+trigger.ts fromFork treats a pull_request event without head.repo as same-repo. If collab's event ever dropped head.repo for a fork, that fork would run with secrets and without approval. Per ci-lead, the code in #62 stays as it is. Instead:
+- the fork checks in tests/api pin the shape;
+- docs/CI.md says fork detection relies on it (ci/fork-approval@e35f2df5, docs only, so the gate still holds);
+- collab-model is asked to treat head.repo on fork events as required.
+
+Item 3 has started on ci/vars: hashFiles() in the runner (workflow/hashfiles.rs; unit tests against GitHub's computation).
+
+Current: ci/fork-approval@e35f2df5 (LANDING #62, needs #16); ci/vars (hashFiles done; next: vars in the gateway and runner, then e2e).
