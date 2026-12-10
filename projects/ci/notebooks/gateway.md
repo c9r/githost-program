@@ -286,3 +286,15 @@ Current: ci/actions-polish@642b4f2 (on 45eccef, gate: cargo/api/web green, batte
 - Multipart parts/complete/abort make no DO call (1 subrequest per part). Create hands the runner an opaque uploadId, `<b64url(key)>.<b64url(r2UploadId)>.<mac>`. The HMAC is under the gateway's runner secret and binds the key, the upload id, owner/name, artifactId and jobId. Those routes verify it in constant time (env.ts timingSafeEqual), which closes the write-anywhere hole without a DO call. The runner echoes the uploadId opaquely, so the Rust side is unchanged.
 
 Current: ci/actions-polish@642b4f2 (green on 45eccef, waiting for the landing lock); ci/trigger@a8bc366; ci/joblog-polish@c6450a4 (ungated); main@45eccef; gate: polish green; next: push polish when the lock frees, then artifacts → trigger → r<id> keys → joblog-polish.
+
+## 2026-12-10 — one combined landing (ci-gateway)
+
+- Each branch kept losing the race to main, one gate per branch, so ci-lead switched to one combined landing. ci/combined@5ed3e1c is on main 02db983, in this order:
+  - polish (cb3abc5)
+  - ci-runner's artifacts (3 commits from 3f1c1b5; full battery 55/55 on 45eccef as b0a838f)
+  - trigger (2 commits)
+- One conflict, in store.ts's watchdog cleanup: I kept both trigger's ci_registrations sweep and artifacts' `moreExpired` re-arm. nextWatch stays one min over [stall, pending dispatch, expiry]. The dispatch cleanup keeps `state != 'pending'`. ciOp's default stays artifactOp, since trigger adds a case, not a default.
+- Before the gate: gw tsc + vitest 50/50, web tsc. Gate on top: cargo, test:api, test:web, battery skip-large. Then check the lock is free and push all at once.
+- Earlier polish-only rounds were all green: on 45eccef (cargo 72, api 42, web 46, bat 45/0), ece03c1 (api 57, web 46, bat 45/0) and a196e21 (api 62, web 47, bat 45/0). Main moved each time.
+
+Current: ci/combined@5ed3e1c (polish+artifacts+trigger on 02db983, gate running); ci/joblog-polish@c6450a4 (to rebase after); main@02db983; gate: combined quick+cargo running; next: push the combined stack to main and send SHAs, shots, then the r<id> keys branch (full gate), then joblog-polish.
