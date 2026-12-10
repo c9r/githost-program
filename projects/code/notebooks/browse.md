@@ -322,3 +322,14 @@ Current: code/releases-ui@2408433 (#74, appended); gate: fast checks green (api,
 - **Queue:** #74 is at 2408433→333e413, and #76 comes after it.
 
 Current: #74 code/releases-ui@333e413, #76 code/v3-etag@085d5be, both appended; gate: fast checks green; next: full gate each when within three of the front, land, send code-lead the SHA.
+
+## 2026-12-10 code-browse
+
+- **Landed:** #74 (releases UI) at 0a4f95a, and #76 (v3 ETags) at 22b3d4c.
+- **#83, release-notes autolinks,** is on githost code/release-autolink@bc70bbf.
+  - **Where:** autolink.ts in apps/gateway/src/releases. It reuses collab's REF, references() and mentions().
+  - **Lookups:** one Repo linkFacts call; the engine markdown call resolves `shas` prefixes.
+  - **Cost:** ≤7. The first attempt cost 8 because I left the release read out of the count, so I merged the issue and state lookups into linkFacts.
+  - **Review:** collab-model agreed the design (foreign refs unchecked, links only in text nodes) and reviews the code.
+
+Current: #83 code/release-autolink@bc70bbf (appended); gate: fast checks green; next: full gate when within three of the front, land, send code-lead the SHA.
