@@ -493,3 +493,5 @@ Each route is held to the ceiling below in `CEILINGS`, and a route not listed fa
 | Repo DO alarm | ≤ 4 sends + 1 R2 batch delete | retryDispatches sends ≤ 4 per alarm; artifact expiry deletes ≤ 1000 keys in one R2 call. |
 
 A gap closed: ci.mjs's old checks read `Number(header)`, so a missing header counted as 0 and passed. The header is now required.
+
+For streams reusing this: the **counts** in the table are measured (test:api, every run). The **reasons** were read in the code for these: the run logs ZIP (api.ts runLogs, LOG_ZIP_JOBS), register and jobs (one DO op), sealed artifact upload ids (artifacts.ts), the queue consumer (trigger.ts, MAX_REPOS) and the alarm (retryDispatches ≤4; R2 batch delete). For the other rows (the auth share of 3 in reads, the live tail as list plus get, the pages' 6–7 web calls) the reason is inferred from the counts and the route's shape. If you build on one of those, check it with `Budget.log` (apps/gateway/src/budget.ts), which names every subrequest. The pattern to copy: tests/api/ci.mjs' `cost()` / `routeOf()` / `CEILINGS`.
