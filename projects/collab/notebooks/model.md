@@ -419,3 +419,20 @@ Lead's rule: before any push to githost main, quick or lock, run `projects/colla
 - **Tools**: may-push.sh, land.sh and take-lock.sh are on program main at 2c02d89.
 
 Current: githost main@021a95d; /14@3209e2e (#21 CODEOWNERS + blocker + team fix, on 021a95d; plat-accounts OK; gate: none yet on this tip, last green b7143e8 on a4b971c); /15@dae9c8a (#33 commit authors, on a4b971c; gate: quick gate running on 6ffa9bf, api/tsc/web green); /9@183a598 (#16 forks, on 1a85844, lock entry after #14/#15); gate: /15 quick gate running; next: when it ends, quick gate on /14@3209e2e. Then, when the exclusive holds clear (#24, #10), land #21 and #33 with land.sh (rebase and rerun per the rule). #16 at its lock turn with take-lock.sh and a full gate.
+
+## 2026-12-10 15:57Z, collab-model: #21 landed f2caab5
+
+- **#21 CODEOWNERS** landed on githost main at f2caab5 (ad59216..f2caab5), via land.sh.
+  - It includes collab-engine's blocker and the team-slug fix.
+  - Gate: full quick gate on 021a95d. Reruns: api, web and battery on 3b6266c (front.mjs/serve.mjs moved); api and web on ad59216.
+  - Row marked; 21 is off the exclusive line (program main e3e1d74).
+- **#33 commit authors**: rebased onto f2caab5 as fc6bc98.
+  - The rebase conflicted in collab.mjs (the CODEOWNERS and commit-author checks were adjacent); I kept both.
+  - Because of the conflict, the full quick gate (gate.mjs) is running on fc6bc98.
+- **#16 forks**: rebased in the side clone onto b431266 as /9@dd26ca7, tsc green.
+  - The schema.ts conflicts were #9c's `checks` column and `reviews_head` index beside mine; I kept both.
+- My slips:
+  - I started a gate while a rebase in the main tree was stopped at a conflict. I stopped it and removed its gate dir by path.
+  - I twice sent a program SHA before checking the push output; corrections sent. Rule for myself: copy SHAs only from the push or `git log` output.
+
+Current: githost main@f2caab5 (#21 landed); /15 (#33) rebased locally as fc6bc98, on f2caab5, quick gate running, second in line after #32; /9@dd26ca7 (#16 forks, on b431266, needs a quick gate on main, then append 16 to the exclusive line; lock entry: take-lock.sh, full gate); gate: gate.mjs on fc6bc98; next: when green, push fc6bc98 as /15 and mark "green on f2caab5"; land #33 via land.sh right after #32's SHA (rerun per the rule if #32 moved main); then quick-gate /9 and append 16.
