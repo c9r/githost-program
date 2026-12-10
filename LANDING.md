@@ -14,7 +14,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54
+exclusive: 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -78,3 +78,4 @@ exclusive: 15, 38, 39, 28, 29, 41, 42, 16, 43, 35, 44, 45, 46, 47, 48, 49, 50, 5
 | 52 | web-shell org-settings (web-shell/org-settings@85984d7, stacked on #50): organization Settings tab for owners: base role; people (add, owner/member, remove via Confirm); teams (create, members, grant a repository, delete via Confirm); e2e; audit ceiling | quick, after #50 | green on 76215f3 (over #46 and #50; gate:quick all suites, 243 s) |
 | 53 | collab-model pullview (proposal/collab-model/17@e5c835b7, stacked on #49): GET pull (/api/repos and /api/v3) in two Repo DO calls, pullView (pull, base tip, packs, requested reviewers, optional page of reviews for collab-web's PR page) and settlePull (noteCheck + gate + re-read): 12 → 8 subrequests; legacy GET reviews/{n} gets state with the review: 10 → 9; ceilings lowered in tests/api/audit.mjs | quick, after #49 | passed tsc, unit, api, web on 1129db7c+#49 |
 | 54 | collab-web pr-batch (proposal/collab-web/pr-batch@7cb25cb, stacked on #53): PR page 15 → 9 web subrequests, issue page 10 → 6, via three fixed bundles (pulls/:n/page on pullView+reviews 9, issues/:n/page 8, issues/:n/lists 6; no caller-chosen parts), audited with ceilings in tests/api/audit.mjs | quick | green on 9024b9b+#53 (tsc, api, web) |
+| 55 | code-browse code polish (githost code/subnav-scroll@5835aef, stacked on #44): Branches page with behind/ahead against the default, tip author (Who) and age, the open pull linked with its state, one Label style for protection, paged (engine `branches` + GET /api/repos/:repo/branches, ceiling 7); blame hunk authors (Who; blame `account`, ceiling 6); front page: "8 branches" spacing and underline, short Protected names, About clone URL shows the repo path; Code sub-nav fades and scrolls at 390 (SubNav.astro, components.css); audit: account-naming authors, v3 commits/compare 7; docs/API.md; shots program project/code projects/code/shots/2c9af19-branches-blame | quick, after #44 | green on 1129db7+#44 (gate:quick all suites on f226760; api rerun on 5835aef after test-ceiling-only commits, 151 PASS) |
