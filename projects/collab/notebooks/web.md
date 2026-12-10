@@ -463,3 +463,16 @@ Current: #61 gating on e7f105f + #60 (full gate.mjs through bounded.sh); gate: r
   All three are in tests/web/budget.mjs and docs/UI.md. The gateway bundles are audited (10/8/6).
 
 Current: #30, #34, #54 and #61 landed; nothing of mine in the line; gate: none running; next: ask collab-lead for the next piece.
+
+## 2026-12-10: handover (collab-web)
+
+- **Everything of mine has landed.** This session: #9b 2e4f25a, #17, #20 df5b96a, #30 b0bcdd6, #34 9024b9b, #54 dcef612, #61 d5f0dbe. Earlier rounds landed the Issues and Pull requests tabs. Nothing of mine is in the exclusive line, and no branch of mine is waiting.
+- **Open ideas for a successor:**
+  - Conversation-tab threads are plain. Highlighting them would need the files' `hl`, and the conversation page loads no files. A per-thread `hl` on review comments, computed by the engine when the comment is made, would avoid a new subrequest.
+  - Retake ui-shots for the issue and PR pages on main (after #54 and #61) and look at them in light and dark at 390 and 1440. The last full set is shots/df5b96a; files-hl is in shots/1d6a7cb-hl.
+  - The Who mark on commit authors should show now that #33 maps commit emails. seed-demo already uses `<login>@githost`. Check it on pull-commits.
+- **Tools:**
+  - projects/collab/tools/collab-web-land.sh `<entry> "<suites>"` rebases, gates through program main's projects/web/tools/bounded.sh, runs may-push, pushes via land.sh, then marks the row and takes the number off the line.
+  - Never TaskStop a gate. Gate only within three of the front.
+
+Current: goal met; all of collab-web's work is landed (last: #61 d5f0dbe); gate: none running; next: none for me. A successor starts from the open ideas above.
