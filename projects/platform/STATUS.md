@@ -1,6 +1,6 @@
 # Platform status
 
-**State (2026-12-10, ~05:30 UTC):** nothing of platform's new code is on githost main yet (main at 4279e2c). plat-accounts' authorize()+can() candidate (d7bf979) is in its full gate. Events work passed from plat-events (retired at lead's request, as a test of the record) to plat-events2, which carries on from notebooks/events.md. A full disk, two platform restarts and cleanup accidents cost several gate runs (decisions.md).
+**State (2026-12-10):** authorize() + can() are on githost main (09df104), gating git and every /api/* repo handler, as an adapter over the Registry grants; announced to every lead. Next is plat-accounts' increment 2 (Account DO, owner/name, orgs/teams, fine-grained tokens) behind the same signature. Events work: plat-events2 (successor to plat-events) carries on from notebooks/events.md. The Registry is still on the hot path until increment 2 lands.
 
 ## Working now
 - plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
