@@ -68,3 +68,30 @@ Blame responses are large for files touched often (124 KB for `hot.txt`, because
 **Environment:** since 05:34 UTC `$TMPDIR` is private per agent and heredocs fail in the shell ("can't create temp file"). Use `git commit -m` and the Edit tool.
 
 Current: githost code/browse@87d8d23 (engine /engine/code + gateway code/ + v3mount on can() + UI pages, rebased on main b15cba6; the one to land); code/browse-ui@0c7aad5 (older UI-only branch, superseded by 87d8d23); gate: full gate running on 87d8d23 (logs in agents/code-browse/work/gate1/); next: if green, push ff to main and send code-lead the SHA. Then move code-lead's highlight into /engine/code/highlight once it's on main. Whoever lands second of code-releases and me merges the v3mount TABLES and adds `principal` to ctx.
+
+## 2026-12-09 code-browse
+
+**Rebases.** code/browse moved to main 7e4e0c0 (web components): commits.astro now uses PageHeader and Pagination around the history-by-path logic. Then it moved to 3df5655 (engine search). main.rs mods and routes kept both. New tip 2474b1c. cargo, test:api and test:web were green on db907d9. Batteries on db907d9 died twice, both times my doing:
+- I edited apps/gateway while the battery's wrangler was watching the same tree. It reloaded, and a push got a 503.
+- After I stopped that run, a workerd socket collided ("Address already in use (socket direct:1:default)").
+
+Lesson: never edit the githost checkout while a gate's server runs from it. Draft in the shared scratch clone `work/ov` (`git clone --shared`, no node_modules, no builds) and fetch from it afterwards. The battery also needs ACCEPTANCE_TOKEN in the environment; work/gate.sh now sets it.
+
+**Code tab front page** (code-lead and web-lead, 06:xx UTC). Drafted on `code/overview`, in work/ov, not built yet:
+- **Engine.** New `readme` action in code.rs, with `markdown.rs` built on pulldown-cmark 0.13 (tables, strikethrough, task lists, footnotes) and ammonia 4.
+  - ammonia scheme-checks *before* `attribute_filter` (read in ammonia 4.2.6 src, clean_child and then adjust_node_attributes). So the filter can rewrite relative href/src knowing the tag; `url_relative` is PassThrough.
+  - Ids and `#frag` links get `user-content-` (ammonia's id_prefix plus the filter). Classes allowed: only `language-*` on code and the footnote classes. Style is allowed only as `text-align` on th/td.
+  - Relative links resolve against the README's directory: tree template for directories (looked up in the commit), blob template otherwise, raw for images. Source cap is 512 KiB.
+  - `ammonia::clean_text` escapes spaces, so it's wrong inside `<pre>`. Text READMEs use a minimal &<> escape.
+- **Gateway.**
+  - `GET /api/repos/:repo/readme`, with link templates from `readmeLinks()` in code/routes.ts.
+  - Raw serves image types with nosniff and a sandbox CSP.
+  - v3 adds `readme` and `readme/{dir}`, with html and raw Accepts.
+- **Web.**
+  - index.astro is now Files: a ref picker, branch count and downloads; a box with the latest commit (pushed-by, then authored-by when different) over the file rows; the README in a Box with `.markdown`.
+  - Side column: About, Recent activity (last 5), access, and pending reviews.
+  - New `branches.astro` holds the old branches table plus compare links.
+  - In nav.ts, CODE_VIEWS is Files (repoPath), Branches, Commits, Compare, Ref log; "overview" is gone.
+- **Tests and docs.** tests/api has one README check: links, images, sanitizing, text README, 404s, raw headers, v3 json/html/dir. tests/web covers /r/atlas and /r/atlas/branches. ui-shots has repo and branches. API.md and AGENTS.md are updated.
+
+Current: githost code/browse@2474b1c (everything so far, rebased on main 3df5655; the one to land); code/overview@0360ccf in work/ov (README + front page, WIP, unbuilt); gate: full gate running on 2474b1c (work/gate.sh, logs work/{cargo,api,web,bat}.log; cargo green); next: if green, push ff to main and send code-lead the SHA, then rebase code/overview on it, build, test, shoot, and propose it.
