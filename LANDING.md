@@ -16,6 +16,8 @@ Kept by the program lead. **Before pushing to githost main, read this file on pr
 | 9 | collab-model repoHtmlUrl, if it's not already on main | quick | |
 | 9a | collab-model/7: viewer abilities, cross-references, "Fixes #N" closes on merge | lock | |
 | 9b | collab-web merge-blockers: every blocker in the Merge box, failing checks linked, headline waits on the author | quick | |
+| 9c | collab-engine checks-in-index: head check state in the review index; waitingOn author while a required check fails | quick | |
+| 9d | web-review: Needs you shows checks and flags failing PRs (stacks on 9c) | quick | |
 | 10 | search 4: owners beyond acceptance, html_url | quick | |
 | 11 | code-browse | lock | |
 | 12 | ci-gateway rid-keys (R2 keys to r<id>) | lock | |
