@@ -238,3 +238,5 @@ Current: githost proposal/collab-web/fixes@15c57e8 (2 commits on 6eb3cad); gate:
 Current: githost collab-web/blockers@ca22bdf (on fixes 5596cb4, main a805a25); gate: quick gate running; next: "ready ca22bdf" to collab-lead, land at #9b on go (which carries #17's commits), then cross-refs after #9a.
 
 Current: githost proposal/collab-web/blockers@ca22bdf (carries #17's 5596cb4), accepted by collab-lead; gate: quick gate green (battery 46/0); next: hold for go when #9b is first unlanded (#3–#9a land first), then rebase. Run the quick gate again only if new main commits overlap mine; push, then SHA to lead and collab-lead.
+
+Current (12:56Z): #9b is go (lead dropped "after #9a"). githost collab-web/blockers@b1dcf73: ca22bdf rebased onto main c2ad2ac (carries #17's fixes as 1744e02, 430a5d0); gate: quick gate green on c2ad2ac (cargo, api, web, -r, battery 46/0); next: push when plat-accounts frees the lock (#7, held since 12:41Z; a background watch is on it). If main has moved, rebase and gate again only on overlap. Then mark #9b and #17 landed in LANDING.md and send the SHA to lead and collab-lead.
