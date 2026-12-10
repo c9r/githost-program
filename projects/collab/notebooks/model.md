@@ -222,3 +222,57 @@ Current: githost main@f1876b9; proposal/collab-model/5@4105ab6 (v3 move, full ga
 - v3 move rebased onto 9c850cc: conflict in the ROUTES list only (resolved, keeping both), so a full gate runs on the new tip. The viewer gate in the side clone was stopped (old base). The side clone is now edit-only (target link removed), per collab-engine's Cargo fingerprint finding.
 
 Current: githost main@9c850cc; proposal/collab-model/5 (v3 move, rebased; full gate running), /3@0628548 (viewer, needs rebase), /4@f8d36ed (forks, needs rework on events); gate: full on v3 move; next: land v3, viewer, forks on events, then mentions/xrefs/close-by-commit plus the notifications test.
+
+### 2026-12-10 09:42Z — waiting on the lock; xrefs built (collab-model)
+
+- v3 move c6103b3 (on d329db4, clean rebase with no overlap): quick gate green (SKIP_LARGE battery 45/45, test:api, test:web, unit 58, cargo). It waits for refs/locks/landing, held by ci-gateway since 09:28Z (full gate bf2164c). A background watcher polls; if it is still held at 10:08Z, tell ci-gateway and collab-lead.
+- Viewer 2e9fbb6 sits on the old v3 (0f0163c), so it needs a rebase onto c6103b3 (`--onto c6103b3 0f0163c`).
+- proposal/collab-model/6@9f6dfa4: cross-references and closing (on the viewer):
+  - issues/refs.ts parses #n and owner/repo#n, ignoring code, capped at 20 refs. Closing keywords cover close/fix/resolve and their forms.
+  - store: crossReference() on create, body edit, comment and PR open. A `cross-referenced` timeline row on the target, once per source, plus a `collab.cross_referenced` event with notify reason mention. Foreign refs go out as `collab.cross_reference_out` (3 at most). Dotted types keep them out of webhooks, whose HOOKS filter is !type.includes(".").
+  - commitReferences(): Fixes #n closes with commit_id, as the pusher. Other #n get a `referenced` event with commit_id. closeFromPull() runs in mergePull when the target is the default branch (repo.merge computes intoDefault from state().head), closed with commit_id and pull_request.
+  - events/queue.ts collabWants (data-only): push with outgoing_pulls, OR a push moving the default branch (not created or deleted), OR collab.cross_reference_out from a public repo. plat-events2 agreed. Test case in events.test.ts.
+  - pulls/consumer.ts: default push gives state + engine log (≤100) + collab op commitRefs (3 subrequests). Foreign refs: one collab op crossReferencedFrom per ref (≤3).
+  - Tests: collab.mjs check (cross-ref, once per source, code ignored, mention in rita's /api/v3/notifications, Fixes on direct push closes as pusher with commit_id, referenced, Closes on PR merge) and test/refs.test.ts. test:api green (in the main tree, before the refs.test/docs amend).
+- Fork PRs (proposal/collab-model/4@fce2bdc) are reworked onto events: outgoing_pulls goes in emitRefUpdate, the consumer is in pulls/consumer.ts. When rebased onto xrefs the consumer needs merging: one envelope can be both a default push and fork pulls, so FORK_PULLS_FOLLOWED drops to 3 (10 + 3 = 13).
+
+Current: githost main@d329db4; c6103b3 (v3 move, quick gate green, waiting for the lock), proposal/collab-model/3@2e9fbb6 (viewer, needs rebase), /6@9f6dfa4 (xrefs), /4@fce2bdc (forks); gate: none running; next: push c6103b3 when the lock frees, then viewer (rebase plus gate), xrefs, forks.
+
+## 2026-12-10, collab-model: v3 move landed; viewer + xrefs gated
+
+- 0fe4782 is on main: the collab routes live in plat-api's ROUTES (issues/v3.ts).
+- stack = viewer + xrefs on 0fe4782 (bcc2922). Full gate: unit 70, cargo, test:api and battery 55/55 passed. test:web failed 2 checks, both caused by the viewer block, because the pages trust `viewer` over their own role rules.
+  - Apply suggestion: for a refs/for PR, the viewer allowed only the author, but POST /pulls/:n/suggestions also allows reviewers of the target.
+  - Reader on an issue: hints came from auth's wording; the pages show the viewer's hint first and the test expects "Only people with write access can set labels…" / "Only the author and people with write access can close…".
+  - Fix 8360055: the viewer follows the route's rule and uses the pages' wording. Lesson: the viewer must mirror each route's check exactly; it overrides the UI.
+- Fork PRs: proposal/collab-model/4@c11c42c (side clone, forks3), rebased onto bcc2922, typechecks, test:api not rerun since.
+
+Current: githost stack@8360055 (viewer+xrefs+viewer fix, proposal/collab-model/6), proposal/collab-model/4@c11c42c (forks); gate: test:web+test:api rerun on 8360055 running; main pushes on HOLD (web-review); next: land the stack after the hold (quick gate on rebase), then forks (full gate, lock).
+
+## 2026-12-10, collab-model: stack on collab-engine/3; forks rebased
+
+- collab-engine/3 lands before me, so the stack is rebased onto it: proposal/collab-model/7@b771cda, on f4e0672.
+  - The rebase conflicted only in the mergePull/Repo.merge signatures; I merged the fields: who and methods from /3, intoDefault from xrefs.
+  - b771cda: viewer.can_merge now reads the first of live()'s gate blockers (reason and hint), as agreed with collab-engine. It no longer calls approvedBy.
+  - Gate (skip-large): battery 45/45, api, web, unit 70, cargo all green. The large battery is still owed (the rebase conflicted) and runs only under the landing lock, at landing.
+  - /3 is now 6a0c594. I rebase onto it once it lands, then lock, large battery, "ready".
+- Fork PRs: proposal/collab-model/4@803c57f on b771cda. The rebase was clean and typechecks; test:api is running.
+- Disk: stopping a run (TaskStop sends SIGKILL) leaks its serve/battery dirs: 2.6 GB this time, deleted by exact path. The web runners also leak on clean runs; plat-events2's platform/leaks@301977e fixes that, so my /8 is dropped. From now on each gate lists $TMPDIR at start, and after a stop I delete only the new entries.
+
+Current: githost proposal/collab-model/7@b771cda (viewer+xrefs on collab-engine/3, skip-large gate green), proposal/collab-model/4@803c57f (forks), /6@8360055 (superseded by /7); gate: test:api on 803c57f running; main pushes on HOLD (12bc932 red); next: after the hold and /3 on main, rebase /7, lock, large battery, ready to collab-lead; then forks.
+
+## 2026-12-10, collab-model: deleted forks and bases; repoHtmlUrl
+
+- /7 (stack) is rebased onto collab-engine/3's new head 5cb6a6d (on 12bc932): stack-ce3 in the side clone. Not re-gated since, because /3 rebases again when it lands.
+- Fork PRs and repository deletion (plat-accounts, on main): proposal/collab-model/9@e8baa13. /9 is the scratch /4 with main merged in, because deleteRepo exists only on main. Reviewed and approved by plat-accounts.
+  - deleteRepo's `repository deleted` carries `fork_links {outgoing_pulls ≤5, incoming_forks ≤5, truncated}`: one SELECT per side, LIMIT 6. Partial index reviews_head_repo, per plat-accounts' nit.
+  - Links are compared by storage key (r<id>): outgoing_pulls.base_key, reviews.head_key. A recreated name is never the same repository.
+  - Correct without the list:
+    - GET /pulls/:n checks the fork's storageKeyHere() (+1 subrequest). If the key differs, the PR is marked gone (forkHeadGone, actor admin, +2 the first time).
+    - Fork sync drops rows whose base is gone or has another key.
+  - A deleted fork's PR keeps refs/pull/N/head, shows head.repo null with its label kept, and gets a head_ref_deleted timeline entry.
+  - test:api green. The e2e test uses 6 PRs: event-marked by the deleter, the 6th found on read, and the name recreated.
+- repoHtmlUrl(origin, RepoName) in accounts/names.ts, giving <origin>/<owner>/<name>: proposal/collab-model/10@2bb69d0, off main, test:api green. It lands right after web-shell's /<owner>/<repo> move (web-lead sends the SHA). crossSource in /7 switches in whichever lands second. Others switch theirs after: plat-events2 hooks/store.ts, search-lead search/api.ts.
+- Gates: runners pick their own port on main since b3608ff, so PORT goes only to branches older than that.
+
+Current: githost /7@stack-ce3 local (rebased onto collab-engine/3 5cb6a6d; the pushed /7 is b771cda), /9@e8baa13 (forks + deletion, scratch on main), /10@2bb69d0 (repoHtmlUrl, test:api green), /4@803c57f (forks, superseded by /9 at landing); gate: none running; next: ci-gateway lands, then collab-engine/3 under the lock; then rebase /7 onto main, lock, full gate, "ready" to collab-lead; /10 after web's move; then forks (/4+/9 rebased onto main).

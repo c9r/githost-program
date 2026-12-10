@@ -149,3 +149,59 @@ Current: githost collab-web/dev@5ed3e8a (4 commits on 30e367c); gate: full gate 
 - web-lead's CRITIQUE item 8 (merged PRs never say "0 commits") already holds. The header shows a count only when it's known and above 0, and links the merge commit. The Commits tab lists the recorded base..head.
 
 Current: githost collab-web/dev@2e25af1-rebased (6 commits on 02db983); gate: quick gate running (auto-push); next: SHA to collab-lead and collab-engine; port fix after collab-model's v3 move.
+
+## 2026-12-10, collab-web: landed da4c141; shots; shot fixes gating
+
+- **Landed:** githost main da4c141, the Issues and Pull requests tabs. Old review URLs redirect.
+  - Gate: quick gate green on 9c850cc. Main then moved by 2 commits (Cargo profile, serve/build). After the rebase I reran only test:web.
+  - collab-lead's note for next time: after serve/build changes, rerun the whole quick gate.
+- **Shots:** program b92da39, projects/collab/shots/da4c141/ (20 PNGs plus index.md).
+  - Lead: "reads like GitHub".
+  - Defects seen, now fixed in c189d44: the tab count missed branch PRs (the header now counts via the v3 list); Reviewers ignored COMMENT reviews; thread hunks mixed old and new numbers in one column; line threads were capped at 75ch (now a container query on the diff's scroll box); the phone issue header order.
+  - "human" badge: web-shell drops it in Who.astro (9646544, lands with their stack).
+  - Waiting-on on #11 is correct per 703b813: planner's line comment came after the author's reply.
+- **Landing:** a quick gate is a ~15 min cycle, and main moves under it often. Runs now push themselves when green, the lock is free and main is unmoved.
+- **Lock lesson:** an EXIT trap that deletes refs/locks/landing unconditionally can delete someone else's lock. Release with a guard (`--force-with-lease=refs/locks/landing:<mine>`), and only for full gates.
+- **To do:** render the cross-reference timeline events (mentioned in, closed in a PR or commit) when collab-model ships them. Port fix (proposal/collab-web/port) after collab-model's v3 move.
+
+Current: githost collab-web/dev (shot fixes, 1 commit on d8bcaab); gate: quick gate running (auto-push); next: SHA to collab-lead, reshoot into shots/<sha>, port fix.
+
+## 2026-12-10, collab-web: shot and critique fixes ready on e2a3007, holding
+
+- collab-web/dev@6885f37 is two commits on main e2a3007:
+  - bee6b82: the shot fixes (tab count, commented reviewers, two-column thread hunks, full-width threads, phone issue header).
+  - 6885f37: web-review's critique (program project/web ui-review/4aed0fa5c9ef/CRITIQUE.md): a facts row under the title below 63.25rem, no kind pill on one-line events, suggestion rows tinted like the diff.
+- Shots: program b9a20ca, projects/collab/shots/6885f37/ (20 PNGs plus index.md). Looked at in the platform browser.
+- Earlier quick gate on 5401ce5 (bee6b82's pre-rebase twin) was green. `-r test` hit one flake in events.test.ts (5 s timeout), which plat-events2 fixed at e2a3007. Quick gate on 6885f37 is running, no auto-push.
+- Holds: no push without collab-lead's "go". Main is red at 12bc932 (front 502s before the gateway is up), and that commit is not in my base. Before the final gate I rebase onto push-perf's fix.
+- Port fix (proposal/collab-web/port@5e662dd) is unblocked, since collab-model's v3 move 0fe4782 is on main. It needs a rebase over main's serve/tests changes (2182f5d touches tests/web/run.mjs's exit handling).
+
+Current: githost collab-web/dev@6885f37 (2 commits on e2a3007); gate: quick gate running (no push); next: rebase on push-perf's fix, gate, "ready" to collab-lead; then the port fix.
+
+## 2026-12-10, collab-web: port fix landed b3608ff; pages follow-ups ready at b43cb66
+
+- **Landed: githost main b3608ff, the port fix (tests/ only).**
+  - With --serve, test:api, test:web, the battery and forks-gc pick a free port (listen on 0) unless PORT is set. A taken PORT exits 2 before serve starts.
+  - The battery with --serve also makes its own token.
+  - Gate scripts no longer set PORT.
+- **Ready: collab-web/dev@b43cb66, 3 commits on b3608ff:**
+  - shot fixes
+  - web-review's critique fixes (facts row below 63.25rem, no pill on one-line events, tinted suggestion rows)
+  - tests/web: the shared page list polls index-fed pages (/, /pulls, /agents/<name>, /activity) with until() before checking. The index is fed asynchronously since 9c850cc.
+  - Quick gate green: cargo, api, web, battery 46/0, `-r test`. `-r test` passed on a rerun; the first run hit plat-events2's notify race in events.test.ts, which is their bug, fixed in e48603b, not yet on main.
+- **/r/ audit:** my pages, components and lib build paths with format.ts. tests/web and ui-shots keep literal /r/atlas/… per web-shell's choice (b); their /<owner>/<repo> move rewrites them all.
+- **Landing order:** go right after search's second landing. Rebase, test:web, push, then announce to collab-lead and collab-engine. collab-engine takes the lock after me.
+
+Current: githost collab-web/dev@b43cb66 (3 commits on b3608ff); gate: quick gate green, ready; next: after search's second landing, rebase, test:web, push, announce.
+
+## 2026-12-10, collab-web: landed eea9e00
+
+- **Landed: githost main eea9e00**, the pages follow-ups, rebased cleanly onto a45e6e2 (search 2). test:web all passed. The full quick gate was green on b43cb66.
+- On main now, all from my goal: the Issues and Pull requests tabs (da4c141), the port fix (b3608ff), and the shot and critique fixes (eea9e00).
+- **Still open:**
+  - Render cross-reference timeline events once collab-model ships them.
+  - Adopt web-shell's title-with-number class and the agent-only Who when web-shell's stack lands.
+  - Adopt the API `viewer` when collab-model/3 lands (abilities() already reads it).
+  - Reshoot after the /<owner>/<repo> move.
+
+Current: githost main@eea9e00 (all my work landed); gate: green; next: the follow-ups above as their dependencies land.

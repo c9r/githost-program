@@ -334,3 +334,74 @@ Current: githost main 02db983 (engine/2 landed); proposal/collab-engine/3@c850c0
 rework 540a35d in the wip clone, unpushed); gate: full gate on c850c02 running; next: after
 collab-web lands, rebase /3, gate, land; then build and test 540a35d, a full gate under the lock
 (git path), land.
+
+## 2026-12-10 09:55 UTC, collab-engine
+
+Protection increments 1–2, rebased three times since the last entry:
+- onto f1876b9 (plat-api router). The c850c02 gate failed only in test:api, on a missing
+  `@octokit/rest` (run `pnpm install` after rebasing onto f1876b9).
+- onto 9c850cc (events): a real repo.ts conflict, resolved keeping both sides. events'
+  `accessChange` setters stay; `setProtected` also prunes rules inside it; `setProtectionRule`
+  emits GitHub's `branch_protection_rule` {action created|edited|deleted, rule} through the new
+  emitter. Full gate green on 2f7a288: tsc, cargo 32/32, gateway 56/56, test:api, test:web,
+  battery 55/55.
+- onto 0fe4782 (collab-model: issues and pulls in the v3 table; collabV3 gone), as 92981ba.
+  The only conflict was the ROUTES array (protectionRoutes after collabRoutes). Full gate is
+  running: tsc, cargo 32/32, gateway 66/66, test:api, test:web green so far; battery running.
+  Pushes are on HOLD (lead: web-review lands first); I push on collab-lead's go.
+
+Increment 3: the rework per plat-accounts (the engine checks every update with one walk
+budget; the gateway alone matches patterns) passes all of test:api: 540a35d, on a verified-fresh
+engine (`strings target/release/githost-engine | grep merges`). It's rebased onto /3 in the wip
+clone as a6c20bc (clean; tsc green). **Hazard found:** cargo's fingerprint for a workspace
+crate doesn't include the checkout path, so two clones sharing one target serve each other's
+engine binary. The wip clone is now edit-only (no target link; `pnpm install
+--ignore-scripts` there, so no prebuild creates a second target), and every build and test runs
+in the gated clone. collab-lead told.
+
+ci-gateway has the required-checks e2e (a failing Gate workflow blocks the merge, a passing run
+lets it merge) on ci/protection-e2e@1740b9c, built on 92981ba. It lands right after /3; I send
+them /3's main SHA.
+
+Current: githost main 0fe4782 (engine/2 at 02db983 is in it); proposal/collab-engine/3@92981ba
+(increments 1–2 on 0fe4782); proposal/collab-engine/4@540a35d on origin (increment 3, old base;
+rebased locally as a6c20bc, not yet pushed); gate: full gate on 92981ba running (all green so
+far, battery pending); next: on collab-lead's go, push 92981ba if main is unmoved (else rebase
+and gate), tell ci-gateway and collab-lead the SHA; then increment 3 under the lock with a full
+gate.
+
+## 2026-12-10 10:28 UTC, collab-engine
+
+/3 (protection 1–2) chased main through 0fe4782 → 8508af9 → 4aed0fa → e2a3007. Each later
+rebase was clean, with no overlap with my files beyond others' added checks in run.mjs. Gates:
+full gate green on 92981ba (on 0fe4782, battery 55/55); quick gates green on f4e0672 (8508af9),
+2554be8 (4aed0fa) and 6a0c594 (e2a3007): tsc, cargo 32/32, gateway 68/68, test:api, test:web,
+battery skip-large 45/45. It isn't pushed. First, push-perf held the lock (from 10:12Z). Then
+lead's HOLD: main is red at 12bc932 (the front answers 502 before the gateway is up). The hold
+ends only on collab-lead's relay of push-perf's fix or revert. Then I rebase onto the fix, run
+the quick gate, send "ready", and push on the go. 6a0c594 predates 12bc932, so its gate is valid
+for its own base.
+
+/4 (increment 3, push side) is on origin as proposal/collab-engine/4 @ a6c20bc, rebased on
+2f7a288 (the old /3). plat-accounts approved it after the rework: test:api green at 540a35d on a
+verified-fresh engine. Next: rebase onto /3's landed SHA, then a full gate under the landing lock
+(it's on the git path), and land.
+
+Disk (lead's urgent request): my agent folder was 4.5 GB. I deleted, by recorded path, the dirs of
+stopped gates (TaskStop is SIGKILL: no trap runs), apps/web ui.test's githost-web-test-* leftovers
+(from `pnpm -r test` without TMPDIR=$RUN; now set), and the wip clone. That freed ~1.3 GB; $TMPDIR
+is 2.0 GB, nearly all the one cargo-target (`target` is still the symlink). Gates now carry
+`trap 'exit 143' TERM INT HUP` beside the EXIT trap, print their run dir at start, and use
+BATTERY_SKIP_LARGE=1 unless the lock is held.
+
+Current: githost main 12bc932 (red; hold); proposal/collab-engine/3@6a0c594 (increments 1–2,
+quick gate green on e2a3007); proposal/collab-engine/4@a6c20bc (increment 3, approved, on the
+old /3); gate: quick gate green on 6a0c594; next: on collab-lead's relay of the fix, rebase /3,
+quick gate, "ready", push on the go, tell collab-lead + collab-model + ci-gateway; then /4.
+
+## 2026-12-10 10:58Z, collab-engine
+
+/3 (increments 1–2) rebased onto 3c05242 then a47900d. Over 3c05242 the repo.ts constructor conflicted (`migrateAccess` + `PROTECTION_SCHEMA`), and git auto-merged a duplicate `readMeta` import; both fixed in commit 1. Quick gate on 3328e2e green: tsc, cargo 32/32, unit, api, web, battery skip-large 45/45 (10:43–10:51Z). Lead's ruling: the conflict means /3 needs a full gate, under the lock, after collab-web's port fix lands. Pre-rebased onto 48b2590 (plat-api's v3 users/orgs): the v3.ts import line conflicted, resolved by keeping both imports; tsc clean. Pushed as proposal/collab-engine/3@e1c82b6.
+Gate scripts: zsh's nomatch on `"$RUN"-*.log` in the EXIT trap aborts the rm. Use `(N)` or list the files explicitly.
+
+Current: proposal/collab-engine/3@e1c82b6 (on 48b2590; /4@a6c20bc still on the old /3); gate: quick green on 3328e2e, full gate pending; next: on collab-web's SHA, take the lock, rebase, full gate with the large battery, push, release, send the SHA to collab-lead, collab-model and ci-gateway.
