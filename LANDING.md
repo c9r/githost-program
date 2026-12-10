@@ -15,7 +15,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 51, 70
+exclusive: 71, 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 51, 70
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -95,3 +95,4 @@ exclusive: 50, 52, 53, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 6
 | 68 | plat-api ids off the Registry (platform/ids-1@2793531e, on #66's etag-2; lands after #66): owner id in the Repo DO's access_meta (written at create, lazy backfill), GET/PATCH /repos/:o/:r without the Registry; Actor.id → events → Index feed agent_id, repo events ask the Registry only for older rows; touches Actor sites in forks, issues v3, pulls protection (one field each) | quick | green on 6f4dcc7 (gate:quick all 8 suites on 2793531e, 249 s) |
 | 69 | code load-gate: gate:quick and the battery wait while the 1-min load > 30 (GATE_NO_WAIT=1 skips) | quick | landed 4b792db |
 | 70 | web-shell stray-log (web-shell/stray-log, one commit): remove the gate wrangler log #46 committed (apps/gate.sFkChg/…); gate.mjs resolves TMPDIR so a relative one can't create run dirs in the checkout; .gitignore gate.*/ and githost-gate-*/ | quick | green on ce45c08 (gate:quick all suites, 495 s) |
+| 71 | web-shell underline (web-shell/underline@7ed2818): one flat current-item bar (::after border) for underline-nav, header sections and the bell; forced colours kept; /-/ui sample (owner's priority, via lead) | quick | green on f0e88a2 (gate:quick all suites, 218 s); web-review shoots before/after |
