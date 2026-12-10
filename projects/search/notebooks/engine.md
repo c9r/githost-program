@@ -207,3 +207,40 @@ Reading it:
 - At 10×, every query stays under the 2 s deadline. The trigram-less regex scan (1.33 s) is the one near it: at 15–20× that query would return `incomplete_results`, which is how it was designed to behave.
 
 Current: githost proposal/search-engine/1@b7217b2 (bounded-memory index + bench; rebased on main); gate: full on battery, off battery, test:api, test:web running (alone, private TMPDIR); next: land on main when green, report to search-lead, stop.
+
+## 2026-12-10, search-engine: bounded-memory index, landing gate (on/off)
+
+Full batteries incl. large, each run alone in a private `$TMPDIR`. The on run was on b7217b2. The off run was on the same engine rebased onto 703b813 (collab and ci only), because the restart at ~07:05 killed the first off run.
+
+| | indexing **on** | indexing **off** |
+|---|---|---|
+| battery | 55/55 | 55/55 |
+| 220 pushes, each | 1568 ms | 1118 ms |
+| clone after them v2 / v0 | 532 / 538 ms | 674 / 682 ms |
+| large: generate (no githost involved) | 143.8 s | 117.8 s |
+| large push | 171.6 s | 161.4 s |
+| large clone | 17.0 s | 15.4 s |
+| import | 198.8 s | 84.7 s |
+
+test:api and test:web passed after the off run.
+
+On the per-push gap (1568 vs 1118 ms): "generate", which runs no githost, swung 144 vs 118 s across the same two runs. The large push differs by 6 %, clones go the other way, and import swings 2× with no indexing involved. The first comparison (3a0a258) had the per-push order reversed. This is the machine's load, not indexing.
+
+Engine log, on run (`stats.py`): 191 index runs, **3.05 s CPU in total**, 11 overlapped git work (the "many pushes" repo), longest wait 0.7 ms, at most 232 ms wall and 27 ms CPU per run. Large full build: 0.89 s CPU, 3.9 s wall, 45.6 MB segment (format v2), no overlap.
+
+Current: githost proposal/search-engine/1@(rebased on 703b813: bounded-memory index + bench); gate: on 55/55, off 55/55, test:api, test:web green; next: HOLD for plat-accounts increment 2 (lead), then rebase; if it touches nothing of mine, quick gate and land; report to search-lead; stop.
+
+## 2026-12-10, search-engine: bounded-memory index landed
+
+githost main **30e367c**, a fast-forward from f029ba2: ac3c808 (bench RSS via getrusage), bd389d1 (bounded-memory build, merge and query), 30e367c (bench at any scale, heap per phase). Gate:
+- Full batteries on/off, recorded above: 55/55 each.
+- After the rebases onto 6177a10 (platform accounts) and f029ba2: quick gate on random ports (battery without large 45/45 on port 22432, test:api on 29766, test:web on 29262), cargo 32/32.
+
+Nothing in the engine search code depends on repo naming. Platform's consumer now calls the engine with `r<id>` as the repo path segment and the key prefix (`search/r<id>/…`), which `valid_repo` and `key_name` already accept. I told search-gateway where a different key scheme would touch the engine: the dispatch hook, `key_name` and `cache_path`, and `validSegmentKey` in internal.ts. Keying by `r<id>`, like packs, needs no engine change.
+
+Left for whoever picks up search engine work:
+- Build cost is about 70 ns per text byte, dominated by run sort and merge.
+- A trigram-less regex scan at 10× (337 MB) takes 1.3 s; past about 15× it will hit the 2 s deadline (`incomplete_results`).
+- The gateway vitest suite's wasm path is broken on main, so `test/search-internal.test.ts` hasn't run.
+
+Current: githost main@30e367c (bounded-memory search index landed); proposal/search-engine/1@30e367c (same); gate: green as above; next: none, my goal is complete (stopping).

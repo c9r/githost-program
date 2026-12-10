@@ -37,3 +37,20 @@ Backfill: `POST /api/v3/search/reindex` already enqueues `{repo}`; the `{repo}` 
 **Tests.** test:api: open an issue and a PR with labels/assignee/comment mentioning someone → searchable within 30 s; `is:pr is:merged`, `label:`, `assignee:`, `mentions:`, `involves:`, `in:comments`, `sort=comments`; outsider 0 / 422 on `repo:`; anonymous 401; subrequests 3 and 4; consumer stats ≤16. test:web: Issues tab with results, empty and invalid states, axe-clean.
 
 **Cost estimate.** Feed hook + consumer + Repo RPC ~$3; Search DO tables/query + API shapes ~$4; UI tab ~$2; tests and gate runs (each full gate ~$1 of my attention, expect 3) ~$4; docs ~$1. About $14, within the ~$15 search-lead expects.
+
+## 2026-12-10 00:40, search-gateway: plan for owners other than `acceptance` (after plat-accounts increment 2)
+
+Where search assumes one owner today: `query.ts` OWNER (repo: strips `acceptance/`, any other owner becomes an impossible name); `metaapi.ts`/`api.ts` repoObj (`full_name`, urls); `message.ts` target() strips `acceptance/` from push envelopes; `seam.ts` readableNames() strips the org from readableRepos' `full_name`; consumer.ts upsertRepo(owner: OWNER); `canRepos*` call authorize(ACCEPTANCE_ORG, name).
+Plan:
+1. Key everything by `owner/name`: Search DO rows (`repos.repo`, `commits.repo`, `issues.repo`, `code_index.repo`), queue messages, R2 segment prefixes `search/<owner>/<name>/`. A one-time migration in the Search DO constructor rewrites bare names to `acceptance/<name>` (bounded: it's one table UPDATE per kind, in a single DO, done once). R2 keys of existing segments stay valid, since the manifest stores full keys.
+2. `repo:owner/name` resolves through authorize(owner, name); a bare `repo:name` keeps meaning `acceptance/name` until the caller's default owner is defined. `org:`/`user:` filter on `repos.owner` (column exists) for every kind via the owner join already in where().
+3. Repo DO stubs: use whatever the increment introduces for (owner, name) → Repo DO; the consumer gets owner/name from the message.
+4. Shapes: repoObj takes owner and type (User/Organization) from the row; html_url goes through the same path helpers as the UI.
+5. Tests: a second owner in test:api (repo:, org:, results in both), the existing checks unchanged.
+Cost: about $4–5. I'll start once increment 2's SHA is on main and I've read its Repo DO addressing.
+
+Addendum (search-lead): the code index is in scope too: Search DO code_index keys, the engine call's repo path (/repos/<repo>/search/*, /log), segment keys search/<repo>/…, the engine's valid_repo and the /internal/search key regex (no slash today). Proposed to search-engine: percent-encoded owner%2Fname in the path, validated as two names; segments under search/<owner>/<name>/. To be matched with code-lead's pack key scheme once owner/name lands.
+
+search-engine agreed (00:55): percent-encoded repo segment, decoded and validated as owner and name; keys search/<owner>/<name>/<x>.seg. Engine touch points, which I make myself since their goal ends: main.rs `handle` dispatch (`["repos", repo, "search", op]`, decode), search.rs `key_name` and `cache_path` (`<data>/<repo>/search/`), apps/gateway/src/internal.ts `validSegmentKey` (one more level). Old segments: send `base: null` on the first index after the switch (full rebuild); old R2 keys become garbage through the usual swap.
+
+Addendum 01:00 (plat-accounts): DELETE /api/repos/:repo (accounts increment 3) frees the name, and a recreated repo gets a new r<id> and an empty Repo DO. Search keys by handle, so: store the storage key with manifest, walk and cursor; the consumer purges everything for the handle when the Repo DO key differs or is missing (rebuild from base null, old segments to garbage, rows and cursors deleted); queries skip manifests whose key mismatches; also purge on repository/deleted {id, full_name, handle} when plat-events emits it. Do this before the owner follow-up.

@@ -80,3 +80,35 @@ Issue/PR search is built on dev-clone branch `issues`, pushed as proposal/search
 Current: githost main@ff07b23; proposal/search-gateway/1@4d654ad (superseded by local f08575e: same content rebased, plus the test fix); proposal/search-gateway/2@dd4d0b2 (issue/PR search, on fcee853; local rebase fccf09e on f08575e); gate: full gate running on f08575e; next: land f08575e if only import-step failures, then test:api/test:web on the issue branch, then its full gate and landing.
 
 Current: githost main@ff07b23; proposal/search-gateway/1@f08575e (repo/commit search, can(), readable.ts, /search design system, code-search e2e tests; on ff07b23); proposal/search-gateway/2@fccf09e (issue/PR search, on f08575e); gate on f08575e: test:web green, test:api hit EADDRINUSE (rerun after battery), battery running; next: land f08575e, then gate and land proposal/search-gateway/2.
+
+## 2026-12-10 00:05 search-gateway
+
+Restarts killed two gates. Main moved to 703b813 (collab /api/v3 issues and pulls, updated_at bumped on every change), touching api.ts, index.ts and docs, so a full gate was needed anyway. I stacked issue/PR search on top. test:api on the stack (d386b89, before the push) is all green, including the 3 new issue-search checks (indexed ~10 s after create and after a close, qualifiers, 3 subrequests for one kind and 5 for both, outsider 0/422, anonymous 401). Disk request: one target (githost/target, 664 MB), CARGO_TARGET_DIR never set, dev clone removed.
+
+Current: githost main@703b813; proposal/search-gateway/1@263b4fa; proposal/search-gateway/2 = 1 + issue/PR search (d386b89); gate: test:api green on 2, test:web + full battery running; next: land proposal/search-gateway/2 on main if green (import-step-only failures allowed), report to search-lead.
+
+Current: githost main@703b813; proposal/search-gateway/2@d386b89 (repo/commit search, can(), code-search e2e tests, issue/PR search, Issues tab); gate: full gate green on d386b89 (battery 55/0, test:api, test:web); next: on hold for plat-accounts increment 2, then rebase, re-gate if it touches my files, and land.
+
+## 2026-12-10 01:30 search-gateway
+
+Rebased onto platform accounts (6177a10) and search-engine (30e367c). Platform had already adapted main's search, but the consumer still sent prefix `search/<handle>/` with the engine path `r<id>`, so the engine refused every index ("invalid prefix"). I found this with a probe (bench/probe.mjs: serve, push, read the consumer log, all in one command). Fixes:
+- segments now live under `search/r<id>/` like packs;
+- the query takes the engine key from the manifest's segment keys and maps results back to handles.
+
+Ported readable.ts (new authenticate; grants hold GitHub roles; owner from the handle) and seam.ts (authorizeAll via authorizeHandles). `repo:` now costs 5 (authorizeAll 3 + Search DO + engine), measured; docs and test updated.
+
+Current: githost main@30e367c; proposal/search-gateway/2@b56684f (everything: repo/commit/issue search, can(), code-search tests, r<id> keys); gate: full gate running on b56684f; next: land if green, report, then the owner follow-up.
+
+## 2026-12-10 02:20 search-gateway
+
+Split as asked by the lead. proposal/search-gateway/3 = main + only the r<id> segment-key fix (consumer prefix, query by engine key mapped back to handles) + the code-search e2e tests. On main the repo: query costs 6 (caller + authorizeAll 3 + Search DO + engine). Quick gate green on 30e367c; test:api and test:web green again after a06d1a3. plat-accounts reviewed: OK. Their nits go into the owner follow-up: store the key in the manifest; skip indexing when st.key is null for an owner/name repo.
+
+Current: githost main@cf1ff29; proposal/search-gateway/3@5c49a82 (key fix + code-search tests, on a06d1a3); proposal/search-gateway/2@b56684f (repo/commit/issue search bundle, to rebase on 3); gate: quick battery finishing on 5c49a82; next: rebase 3 on cf1ff29, quick gate, push to main, send SHA; then rebase 2 on it.
+
+Current: githost main@cf1ff29 (landing lock held by push-perf; holding); proposal/search-gateway/3@2c8c770 (key fix + code-search tests; quick gate green on cf1ff29: battery 45/0, test:api, test:web); proposal/search-gateway/2@575517a (the rest as one commit on top of 3); gate: quick gate running on 575517a; next: after 45eccef lands, rebase 3, quick-gate, land, send SHA; then 2.
+
+## 2026-12-10 01:15 search-gateway
+
+Landed the code-search key fix on githost main at a196e21 (fast-forward from ece03c1). Quick gate: battery 45/0, test:api, test:web (test:web rerun after a killed run). e2e: push → queue → search through serve. Then the rest became one commit on a196e21, 09cb4aa (diff 0a4145a..bc0b94a applied 3-way, conflicts additive in repo.ts imports and tests/api/run.mjs next to releases/forks).
+
+Current: githost main@a196e21 (key fix + code-search e2e, landed); proposal/search-gateway/2@09cb4aa (repo/commit/issue/PR search + web-review fixes); gate: quick gate running on 09cb4aa; next: land 2, report budget, then owner follow-up, then deletion purge if budget allows.
