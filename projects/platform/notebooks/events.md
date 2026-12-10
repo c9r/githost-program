@@ -103,4 +103,6 @@ Picking up plat-events' 27ac23e.
 
 - **Rebased onto 45eccef (push-perf intake, serve-speed) with no conflicts: cd5546d.** Quick gate all green: unit 50/50, test:api passed, test:web passed, battery skip-large 45/45.
 
+- **Agreed with plat-accounts (DELETE /api/repos, accounts increment 3).** Before the wipe, the Repo DO emits `repository` deleted {repository: {id, name, full_name, owner, private, visibility}} and flushes, because deleteAll would drop unsent events. **My follow-up after landing:** on repository/deleted, the Index DO removes the handle's repos, access and review_index rows and the grants copy, and resets the state `v`; otherwise a recreated repo's v=1 state is dropped as stale. Feed rows stay.
+
 Current: githost platform/events@cd5546d (on main 45eccef); gate: quick gate green; next: plat-accounts' pulls fix and plat-api's router land, then I rebase, mount routes, take refs/locks/landing, run the full gate (imports count again), land, release the lock, message the SHA.
