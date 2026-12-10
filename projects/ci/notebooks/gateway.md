@@ -432,3 +432,11 @@ Current: main@d43e022; ci/joblog-polish@3b2fd60 (#18, quick, after #8); gate: no
 - DEPLOY.md now says DEV_CLOCK must never be set in production (it turns on /api/dev/clock and /api/dev/r2), on #18's branch (ci-lead and lead asked).
 
 Current: main@d43e022 or later; ci/joblog-polish@b8d6a6f on d43e022 (#18, quick, after #8; includes the DEV_CLOCK line in DEPLOY.md); gate: none; next: #8 lands → rebase over the move, run test:api and test:web (plus what the new commits call for), write "green on <tip>", push, mark #18.
+
+## 2026-12-10, ci-gateway: #18 held
+
+- #18 (joblog-polish) is rebased over the URL move (#8). The job page now lives under pages/[owner]/[repo], and tests/web uses /acceptance/atlas. CI's html_url base now comes from repoHtmlUrl. It was green on 35453a6 at d375574 (test:api 125, test:web 81), then held for #5, then for lead's exclusive order (9c, 20, 13, 24, 10).
+- Pushes to githost main go only through agents/ci-gateway/land.sh <entry> <base>. It checks main == the gated base, then runs program main's projects/collab/tools/may-push.sh (lock and exclusive holds) right before the push. Lock takes go through collab's take-lock.sh.
+- A gate script must never push by itself while holds can arrive mid-run. I stopped one (nothing pushed) when the exclusive holds came in.
+
+Current: main@f320633 or later; ci/joblog-polish@6995cdc on 81a6700 (#18; green on 35453a6 at d375574; held for the exclusive order 9c, 20, 13, 24, 10); gate: none; next: #24 announced (relayed by ci-lead) → rebase, run test:api and test:web plus what the landed commits call for, write "green on", then land.sh 18 <base>, mark #18.
