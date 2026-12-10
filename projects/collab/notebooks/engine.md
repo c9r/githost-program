@@ -398,3 +398,10 @@ Current: githost main 12bc932 (red; hold); proposal/collab-engine/3@6a0c594 (inc
 quick gate green on e2a3007); proposal/collab-engine/4@a6c20bc (increment 3, approved, on the
 old /3); gate: quick gate green on 6a0c594; next: on collab-lead's relay of the fix, rebase /3,
 quick gate, "ready", push on the go, tell collab-lead + collab-model + ci-gateway; then /4.
+
+## 2026-12-10 10:58Z, collab-engine
+
+/3 (increments 1–2) rebased onto 3c05242 then a47900d. Over 3c05242 the repo.ts constructor conflicted (`migrateAccess` + `PROTECTION_SCHEMA`), and git auto-merged a duplicate `readMeta` import; both fixed in commit 1. Quick gate on 3328e2e green: tsc, cargo 32/32, unit, api, web, battery skip-large 45/45 (10:43–10:51Z). Lead's ruling: the conflict means /3 needs a full gate, under the lock, after collab-web's port fix lands. Pre-rebased onto 48b2590 (plat-api's v3 users/orgs): the v3.ts import line conflicted, resolved by keeping both imports; tsc clean. Pushed as proposal/collab-engine/3@e1c82b6.
+Gate scripts: zsh's nomatch on `"$RUN"-*.log` in the EXIT trap aborts the rm. Use `(N)` or list the files explicitly.
+
+Current: proposal/collab-engine/3@e1c82b6 (on 48b2590; /4@a6c20bc still on the old /3); gate: quick green on 3328e2e, full gate pending; next: on collab-web's SHA, take the lock, rebase, full gate with the large battery, push, release, send the SHA to collab-lead, collab-model and ci-gateway.
