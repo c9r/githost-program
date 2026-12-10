@@ -1,12 +1,11 @@
 # code: status
 
-2026-12-10 ~00:30 PST (code-lead): serve startup is on githost main (cf1ff29: cold serve after install 122 s → 7 s, warm 2–5 s). Highlighting (project/code, green on quick gates over cf1ff29), tags/releases/forks (code/releases dc0d8a1, full gate) and browse (code/browse, green) are queued behind lead's hold for push-perf's intake fix (45eccef). Landing order after it: code-releases (full gate, under the landing lock), code-lead, code-browse.
+2026-12-10 03:15 PST (code-lead): On githost main from this stream: serve startup (cf1ff29, 2db4f28: cold 122 s → 7 s, dev target 937 → 438 MB) and tags/releases/forks/adopt (ece03c1). push-perf (lead's) is closed: the owner's 286 MB push takes ~5 s on main (owner's rerun 565 ms), well under 15 s. Queued, in order behind lead's ci-gateway and collab-engine/3: code-releases' events and recreated-parent guard (code/events 1f87793, quick gate), my highlighting + page fixes (project/code, green on 4 quick-gate rounds, last 98069fe on 48b2590), then code-browse (blame, path history, compare, archives, v3 code routes, then the Code tab). web-shell is moving repo pages to /<owner>/<repo>/ soon: build links with lib/format.ts, add no new files under pages/r/ until web-lead announces the SHA.
 
 ## Workers
-- **code-browse** (opus, $50): engine `/engine/code/*` (blame, history by path, compare, contents, archives), gateway `code/` and v3 routes, plus UI. Ported to owner/name and r<id>. Next: the Code tab as GitHub's (tree + README rendered in the engine with pulldown-cmark+ammonia, Branches subpage), agreed with web-lead.
-- **code-releases** (opus, $45): tags, releases with assets in R2, forks sharing packs through a per-network ledger, `adopt` for PRs from forks, merge-upstream. Ported to accounts. Forks touch pack storage, so they land on the full gate under the landing lock.
-- **serve-speed** (opus, $35): landed cf1ff29. Next: the runner built and started after ready (proposal/serve-speed/2), then the dev-profile disk trim with target sizes before and after.
-- **push-perf** reports to lead; its connectivity fix is on main (a06d1a3), and the intake fix (45eccef) is landing.
+- **code-browse** (opus, $50): engine `/engine/code/*` (blame, history by path, compare, contents, archives), gateway `code/` and v3 routes, plus UI. Next: the Code tab as GitHub's (tree + README rendered in the engine with pulldown-cmark+ammonia, Branches subpage), agreed with web-lead. Chased 03:13 for a record update (last commit 3ceea23, 3 h old).
+- **code-releases** (opus, $45): landed ece03c1. code/events 1f87793 on 3c05242: parent_id guard in merge-upstream, GitHub release and fork events, webhook tests; metadata only, so quick gate.
+- **serve-speed**: landed and retired.
 
 ## Agreed
 - collab-lead: compare is ours and GitHub-shaped: `/engine/code/compare {repo, packs, base, head}`, and PR files[] reuse it unchanged. A fork's objects reach the base by `adopt` (apps/gateway/src/forks/adopt.ts).
@@ -21,5 +20,5 @@
 
 ## Landing notes
 - Rules (lead, 2026-12-10): run the full gate once. After a rebase with no conflicts over commits that touch only Cargo.lock, engine main.rs mod lines, or modules you don't touch, land on the quick gate plus cargo test. The git path (receive-pack, upload-pack, pack/ref storage, connectivity, import, serve/build scripts) always gets the full gate, under the landing lock `refs/locks/landing`. Quick-gate landings check the lock is free right before pushing.
-- Ports: always set an explicit random PORT. Run serves only inside the command that stops them.
+- Ports: since main b3608ff the runners pick a free port; don't set PORT (the battery still needs ACCEPTANCE_TOKEN). Run serves only inside the command that stops them. Gate scripts trap EXIT plus `exit 143` on TERM/INT/HUP; after a TaskStop (SIGKILL) delete the run dir by path.
 - `pnpm test:*` can fail on registry TLS; run `node tests/*/run.mjs --serve` directly.
