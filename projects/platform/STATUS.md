@@ -1,11 +1,20 @@
 # Platform status
 
-**State (2026-12-10 14:47 UTC):** main is 0136020. Exclusive order: `9c ✓, 20 ✓, 13, 24, 10`; nobody else pushes until it's done, and every push goes through collab's may-push.sh/land.sh.
-- #13 plat-api api-28@5388dba holds the lock (6be3b8f), full gate running.
-- Then #24, plat-accounts' sweep test.
-- Then search's #10.
-- Then quick rows #27 plat-events2 html_url, #28 bot-owner (a4bafca/f2cd594, reviewed) and #29 plat-accounts agents-1@bca908f. #29 is reviewed and OK'd: agents owned by people and orgs, profile PATCH, sticky revocation with restore.
-- #5 org-facts landed 1a85844.
+**State (2026-12-10 15:17 UTC):** main is 562534b. Holds are over, and the quick gate is `pnpm gate:quick`.
+Landed today:
+- #5 org-facts 1a85844;
+- #13 api-22..28 021a95d (org writes, collaborators, repo admin, real ids);
+- #24 sweep test 972f080.
+Platform queue, in order:
+- #27 plat-events2 html_url (gating);
+- #28 bot-owner rank 772cc8f;
+- #29 plat-accounts agents-1 (people/org-owned agents, profile PATCH, sticky revoke + restore, reserved-name reasons; reviewed);
+- plat-events2 index-rid 256b34c/9a6ac62 (Index DO keyed by repo id, bounded backfill; reviewed);
+- plat-api api-30 (team repos, description, default_branch) when green.
+Also:
+- collab's authorizeAs (#35, reviewed). Whichever of #29 and #35 lands second adds the revokedAt check.
+- Rename is deferred (decisions 5af689d).
+- Budget: plat-events2 funded +18; plat-api ~$8 left.
 Earlier state:
 
 On githost main:
