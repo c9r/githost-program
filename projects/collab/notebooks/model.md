@@ -849,3 +849,12 @@ Current: githost main@d5f0dbe; /19@fa505b09 (#78, 13th in line); gate: none; nex
 - If #68 lands before #78's turn, fold it into #78; otherwise a short quick row after #78.
 
 Current: githost main@d5f0dbe; /19@fa505b09 (#78, in line); gate: none; next: #78 full gate when within three; Actor.id once #68 lands.
+
+## 2026-12-11 00:55Z, collab-model: #78 gating
+
+- Goal (collab-lead): land #78 at its turn; then Actor.id after #68 (#68 is behind #78 in the line, so a short quick row after #78); then a final handover here.
+- /19 rebased onto 46f884f as f378373f. One conflict in docs/API.md "Conditional requests", resolved by keeping both: code's content-addressed 304s and collab's routes. Last-Modified is the feed routes' only.
+- Clash check with 46f884f: code's content reads use the same conditional(), but the tag hashes login, URL and version, so code's and collab's tags can't collide. run.mjs merged cleanly.
+- Full gate.mjs running through bounded.sh (2700 s deadline).
+
+Current: githost main@46f884f; /19@f378373f (#78, second in line: 77, 78); gate: gate.mjs on f378373f; next: land #78 when first (rerun per the rule if main moves); then Actor.id after #68; final handover.
