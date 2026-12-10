@@ -499,3 +499,7 @@ For streams reusing this: the **counts** in the table are measured (test:api, ev
 - Pushes cost CI nothing inline (checked on main f2caab5 for ci-lead). The git path (git.ts) imports nothing from ci/, and repo.ts's `update` makes no CI call; repo.ts reaches CI only through `ci(op)`, the alarm and the wipe. CI hears of a push only from the events queue: a push of N refs is N messages, and `ciConsumer` makes one Repo DO call per repository (≤ MAX_REPOS = 8 per batch of ≤ 10). The DO records N pending dispatches in that one call, and its alarm sends ≤ 4 per alarm. So N branches, tags or refs/for refs add nothing to the push's subrequests.
 
 Current: main@f2caab5 or later; ci/budget-audit@8ece2d0d (#39, green on ad59216, behind #40 and the rest of the exclusive line); gate: quick green (gate:quick all suites); next: at #39's turn, rebase, rerun what the new commits call for, land.sh 39 <base>, mark the row, remove 39 from the line, tell the next.
+
+- default_branch (#38: PATCH, git HEAD follows): CI never reads it, so nothing can go stale. workflow_dispatch requires `ref` (api.ts, as GitHub does); CI's repository objects carry no default_branch; push and PR triggers take refs from the event. Checked by reading code on main 52cfd03.
+
+Current: main@52cfd03; ci/budget-audit@73a1f236 (#39, first in the exclusive line, rebased onto 52cfd03); gate: gate:quick running (the rebased-over commits touched crates/, auth, git, serve and tests/api/ci.mjs); next: green → land.sh 39 52cfd03, mark the row, remove 39, tell platform (#28) and ci-lead; then stop (budget).
