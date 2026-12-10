@@ -118,3 +118,7 @@ Current: githost main@758db6b; next: #19, #9c, #20 land; #21 after #19.
 ## collab-lead check 14:25Z
 #19 conversation resolution landed 76fee78 (told lead). Hold for #5 (1a85844) over. Lead granted exclusive holds: #9c, #20, #13, #24. Chased collab-model (Current line from e1c14c0).
 Current: githost main@1a85844; next: #9c then #20 under exclusive holds; #21 after #24.
+
+## collab-lead check 14:55Z
+Landed: #9c a4b971c, #20 0136020 (both told to lead). #13 (021a95d) in; holds #24, #10 remain. Queued quick: #21 (3209e2e, team slugs fix found by @org/team e2e), #30 (9eec47e, stitched shots), #32 (b3ec2f26), #33 (6ffa9bf, code-lead OK). collab-engine on auto-merge (+$20, budget 85). collab-web: pull-list waiting reason. Chased collab-model (35 min no record) and collab-engine (stale Current).
+Current: githost main@021a95d; next: after #24 and #10, land #21, #30, #32, #33; #15, #16 at lock turns.
