@@ -369,3 +369,32 @@ rebased locally as a6c20bc, not yet pushed); gate: full gate on 92981ba running 
 far, battery pending); next: on collab-lead's go, push 92981ba if main is unmoved (else rebase
 and gate), tell ci-gateway and collab-lead the SHA; then increment 3 under the lock with a full
 gate.
+
+## 2026-12-10 10:28 UTC, collab-engine
+
+/3 (protection 1–2) chased main through 0fe4782 → 8508af9 → 4aed0fa → e2a3007. Each later
+rebase was clean, with no overlap with my files beyond others' added checks in run.mjs. Gates:
+full gate green on 92981ba (on 0fe4782, battery 55/55); quick gates green on f4e0672 (8508af9),
+2554be8 (4aed0fa) and 6a0c594 (e2a3007): tsc, cargo 32/32, gateway 68/68, test:api, test:web,
+battery skip-large 45/45. It isn't pushed. First, push-perf held the lock (from 10:12Z). Then
+lead's HOLD: main is red at 12bc932 (the front answers 502 before the gateway is up). The hold
+ends only on collab-lead's relay of push-perf's fix or revert. Then I rebase onto the fix, run
+the quick gate, send "ready", and push on the go. 6a0c594 predates 12bc932, so its gate is valid
+for its own base.
+
+/4 (increment 3, push side) is on origin as proposal/collab-engine/4 @ a6c20bc, rebased on
+2f7a288 (the old /3). plat-accounts approved it after the rework: test:api green at 540a35d on a
+verified-fresh engine. Next: rebase onto /3's landed SHA, then a full gate under the landing lock
+(it's on the git path), and land.
+
+Disk (lead's urgent request): my agent folder was 4.5 GB. I deleted, by recorded path, the dirs of
+stopped gates (TaskStop is SIGKILL: no trap runs), apps/web ui.test's githost-web-test-* leftovers
+(from `pnpm -r test` without TMPDIR=$RUN; now set), and the wip clone. That freed ~1.3 GB; $TMPDIR
+is 2.0 GB, nearly all the one cargo-target (`target` is still the symlink). Gates now carry
+`trap 'exit 143' TERM INT HUP` beside the EXIT trap, print their run dir at start, and use
+BATTERY_SKIP_LARGE=1 unless the lock is held.
+
+Current: githost main 12bc932 (red; hold); proposal/collab-engine/3@6a0c594 (increments 1–2,
+quick gate green on e2a3007); proposal/collab-engine/4@a6c20bc (increment 3, approved, on the
+old /3); gate: quick gate green on 6a0c594; next: on collab-lead's relay of the fix, rebase /3,
+quick gate, "ready", push on the go, tell collab-lead + collab-model + ci-gateway; then /4.
