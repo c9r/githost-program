@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 52, 53, 51, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 70
+exclusive: 52, 53, 51, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 67, 68, 70, 72
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -98,3 +98,4 @@ exclusive: 52, 53, 51, 54, 55, 56, 57, 58, 59, 62, 31, 64, 60, 61, 63, 65, 66, 6
 | 69 | code load-gate: gate:quick and the battery wait while the 1-min load > 30 (GATE_NO_WAIT=1 skips) | quick | landed 8397e5a |
 | 70 | web-shell gate-dirs (web-shell/gate-dirs, one commit): gate.mjs resolves TMPDIR so a relative one can't create run dirs in the checkout; .gitignore gate.*/ and githost-gate-*/ | quick | green on b17e9f3 (gate:quick all suites, 495 s) |
 | 71 | web-shell underline (web-shell/underline@a10a8c5): one flat current-item bar (::after border) for underline-nav, header sections and the bell; forced colours kept; /-/ui sample (owner's priority, via lead) | quick | landed a46990e |
+| 72 | web-review state crops: ui-shots makes 2x crops of rest, hover, focus and active (light, dark) for header sections, bell, UnderlineNav, SubNav, settings nav, buttons, a menu item and a table row, with a sheet per target; --states alone (scripts/ui-shots.mjs only; githost proposal/web-review/7@fbf4339) | quick | gates when within three of the front (unit, web), per web-lead; steps aside and re-appends if not green at the front |
