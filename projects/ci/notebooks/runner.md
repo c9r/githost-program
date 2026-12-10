@@ -457,3 +457,23 @@ Current: main has concurrency (8508af9); ci/fork-notify@d9379cd rebased onto mai
 - **Ports:** each suite's port is assigned to a variable on its own line, never inside a pipeline, and never reused across consecutive runs.
 
 Current: ci/fork-notify@2e5ed51 (gated green on main a47900d, waiting for the lock); ci/job-token@2356fac (on fork-notify feda780); gate: fork-notify green; next: push fork-notify when the lock frees (main unchanged, no hold), SHA to ci-lead; then rebase job-token, full gate under the lock, land.
+
+## 2026-12-10 11:40 UTC, ci-runner: queued in LANDING.md; both branches pre-gated
+
+- **The landing queue now lives in program main's LANDING.md.** Before any githost main push, read it. Land only when mine is the first entry not marked landed, then message lead and ci-lead the SHA.
+  - Mine: **#6 fork-notify** (quick) and **#14 job-token** (lock, full gate).
+- **ci/fork-notify@90de552**, on main b1a1905, quick gate green with PORT unset (the runners pick a free port since b3608ff):
+  - cargo 79/0;
+  - test:api all passed, 0 SKIP;
+  - test:web all passed;
+  - battery skip-large 46/0.
+- **ci/job-token@317c774**, on fork-notify 90de552:
+  - tsc ok;
+  - gateway vitest 87/87;
+  - runner 45/0;
+  - test:api all passed, 0 SKIP.
+
+  It needs the full gate under the lock in its slot.
+- **Once #16 (collab-model/9, PRs from forks) lands,** the fork rules (no secrets, read-only token) can get a real e2e. Until then they are unit-tested.
+
+Current: ci/fork-notify@90de552 (green on b1a1905; LANDING #6); ci/job-token@317c774 (green test:api; LANDING #14, lock); gate: both pre-gated; next: at #6, rebase, quick gate, push, SHA to lead + ci-lead; at #14, rebase, full gate under the lock, land; after #16, a fork-PR e2e.
