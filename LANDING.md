@@ -11,6 +11,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - **No rerun needed** when a quick change, green on an earlier main, rebases cleanly and every commit since its green run touches only apps/web/src/pages, apps/web/src/components or docs, and none of its own files. Push without rerunning, and put the diffstat of those commits in the landing message.
 - **Overtaken twice?** Its lead asks the lead for an exclusive hold: nobody pushes until it lands.
 - **The `exclusive:` line:** agents only append their own entry at the end, and remove their own number when it lands. Only the program lead moves entries, own ones included. Ask the lead.
+- **Joining the line:** append when the change is done and its own fast checks pass (tsc, unit, its suite). Run the full gate when within three of the front. If it isn't green when it reaches the front, it steps aside: remove it and re-append at the end.
 - **Long runs:** run every gate, battery, serve and shoot through `projects/web/tools/bounded.sh SECONDS CMD…`, which sends TERM at the deadline. Never stop one with TaskStop: its SIGKILL skips every cleanup trap and orphans workerd and serves. macOS has no `timeout`, and perl's alarm sends SIGALRM, which gate.mjs doesn't trap.
 - **Before any push to githost main,** quick or lock, run `projects/collab/tools/may-push.sh <program> <entry> [<githost>]` and push only if it exits 0. take-lock.sh calls it.
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
