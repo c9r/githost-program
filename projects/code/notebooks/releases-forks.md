@@ -210,3 +210,14 @@ Main gained accounts: Repo DOs are named by the lowercased `owner/name`, and eng
 test:api on 554b219: 56 PASS and 1 FAIL (merge-upstream cost 11 > 10, the bound now fixed).
 
 Current: code/releases@47a0c00 (tags+releases+forks+adopt on main 6177a10, accounts); gate: full gate running (random port); next: when serve-speed has landed, rebase, gate per the rule, push to main, and message code-lead and collab-lead.
+
+## 2026-12-10 08:22 UTC code-releases
+
+- The full gate on 47a0c00 (main 6177a10) was green.
+- Rebased over 30e367c, then cf1ff29 (serve-speed). Both rebases were clean.
+- The full gate on **dc0d8a1** (main cf1ff29) is green: battery 55/55, test:api (releases, forks, forks-gc), test:web, cargo.
+- Main pushes are on HOLD until push-perf's 45eccef lands. push-perf holds `refs/locks/landing` (since 08:14Z).
+- New program lock: before a full gate on a git-path change, push a commit naming holder, tip and start time to `refs/locks/landing`; release it with `git push origin :refs/locks/landing` after landing or failing.
+- Forks change pack storage, so after the rebase over push-perf I take the lock and run the full gate.
+
+Current: code/releases@dc0d8a1 (tags+releases+forks+adopt on main cf1ff29); gate: full gate green on dc0d8a1; next: when push-perf lands or releases the lock, rebase, take the lock, full gate, push to main, release, and tell code-lead and collab-lead.
