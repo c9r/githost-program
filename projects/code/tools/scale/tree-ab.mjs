@@ -133,7 +133,7 @@ try {
   const get = async (p) => {
     const r = await fetch(ORIGIN + p, { headers: { authorization: auth } });
     const buf = Buffer.from(await r.arrayBuffer());
-    return { status: r.status, bytes: buf.length, sha256: createHash("sha256").update(buf).digest("hex").slice(0, 16), subrequests: r.headers.get("x-githost-subrequests"), contentType: r.headers.get("content-type"), etag: !!r.headers.get("etag"), contentLength: r.headers.get("content-length") };
+    return { status: r.status, bytes: buf.length, sha256: createHash("sha256").update(buf.toString("latin1").replaceAll(ORIGIN, "ORIGIN"), "latin1").digest("hex").slice(0, 16) /* origin out: each serve has its own port */, subrequests: r.headers.get("x-githost-subrequests"), contentType: r.headers.get("content-type"), etag: !!r.headers.get("etag"), contentLength: r.headers.get("content-length") };
   };
   for (let i = 0; i < RUNS; i++) {
     await stop();

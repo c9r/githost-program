@@ -4,6 +4,12 @@
 
 ## Handover (latest first)
 
+- 2026-12-11 ~03:30 PST, scale-trees: **measured**: v3 git/trees recursive at the 100k cap,
+  workerd **+131–136 MB cold / +73–75 warm (main 96c3e2fc) → +0.6–1.2 cold / +0.8–2.5 warm
+  (03677d7f)**, 7 runs each; same 22,997,998 bytes (sha256 079eda4209a1feb3 on both, origin
+  removed), subrequests 5 → 5, headers alike. Shape deleted. Next: LANDING row after #124 on the
+  exclusive line, full gate when within three of the front, may-push, land.
+
 - 2026-12-11 ~03:25 PST, scale-trees: change **03677d7f** on code/scale-trees (on main
   96c3e2fc), approved by code-lead pending figures. Fast checks green: gateway tsc, unit
   202/202, engine cargo 65, test:api `--shard code` (the new byte-identity checks). Before/after
@@ -50,4 +56,31 @@ measuring only; disk guard 21 GB (the program's 25 GB guard can't hold while the
 
 ## Results
 
-(pending)
+Raw: `scale-trees-data/{before,after,before-hash,after-hash}.json` (`tree-ab-both.sh` ran them
+back to back: main 96c3e2fc, then code/scale-trees 03677d7f, same shape, same machine minutes).
+120,000-file shape, `git/trees/main?recursive=1`: 200, truncated at 100,000, 22,997,998 bytes,
+`content-type: application/json; charset=utf-8`, ETag set, no content-length (chunked) on both.
+
+| run | before (96c3e2fc) workerd Δ cold / warm | after (03677d7f) cold / warm | load before / after |
+|---|---|---|---|
+| 1 | +134.9 / +72.8 MB | +1.0 / +1.0 MB | 132 / 131 |
+| 2 | +135.0 / +73.6 | +0.6 / +0.8 | 137 / 126 |
+| 3 | +133.5 / +74.4 | +1.0 / +2.5 | 138 / 124 |
+| 4 | +134.9 / +74.7 | +1.0 / +1.2 | 125 / 118 |
+| 5 | +135.5 / +73.2 | +1.2 / +1.5 | 118 / 110 |
+| 6 (hash) | +133.1 / +74.6 | +0.8 / +1.4 | 107 / 71 |
+| 7 (hash) | +130.8 / +73.4 | +1.0 / +1.4 | 100 / 66 |
+
+- **workerd per-request RSS Δ: +131–136 MB cold → +0.6–1.2 MB** (footprint the same within
+  0.3 MB); warm +73–75 → +0.8–2.5. Target ≤ 10 MB: met. workerd's level before each request
+  ~204–207 MB on both.
+- The before figure is higher than scale-search's +34–99 MB on shape (d): there the 1M-file
+  repo's heap was already grown by the load and earlier cases; here each run is a fresh serve, so
+  the whole 23 MB parse/map/stringify shows. Either way it was at or past 128 MB.
+- **Bytes identical:** the hash runs remove the serve's origin (each serve has its own port) and
+  hash the body: 079eda4209a1feb3 on main and on the branch, both runs.
+- **Subrequests:** `x-githost-subrequests` 5 on every request, before and after.
+- **Engine** (the Container's stand-in) Δ: +219 → +37 MB, since it no longer builds a serde
+  Value per entry.
+- Wall time at load 66–138: 0.6–5.6 s before, 0.7–6.4 s after; dominated by the load, no change
+  claimed either way.
