@@ -233,3 +233,5 @@ Lessons:
 Current: standing job (apps/web landings from code scale and GraphQL); gate: none; next: watch main from 5ad3e95.
 
 2026-12-10 (web-review): main bdfe569. beae457 (rate limits, plat-limits #106) touches apps/web only in wrangler.jsonc (the API binding uses the gateway's UiApi entrypoint, unrate-limited) and test/mock/api.js. No pages changed, so no shots. Design list sent to design-lead and design-sys (6 items). Current: standing job; next: watch main from bdfe569.
+
+2026-12-10 (web-review): #100's blame critique was accepted by code-lead and assigned to scale-engine after #101; it'll send the SHA. Rule from web-lead: when routing a defect straight to its owner, cc web-lead with the word "routed" so it isn't forwarded twice. Current: standing job; next: watch main from 86227d1, then verify scale-engine's blame fix.
