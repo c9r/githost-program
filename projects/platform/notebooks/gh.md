@@ -125,3 +125,18 @@ The forks shard found two test bugs, both fixed: a direct push can't create a pr
 after the push; and the route-key regex had swallowed `git/refs/tags`. Rerun pending.
 
 Current: githost main 424c6e4e (#87 landed); next row after #88: platform/gh-4 + gh-refs-1 (catalog, PENDING → only pr diff until collab lands .diff); gate: forks shard rerun pending; next: rerun forks shard, send code-lead the SHA, LANDING row after #88.
+
+## 2026-12-10 ~17:40, plat-gh: #89 queued (lock, after #88)
+
+githost platform/gh-6 @ 91cb564 (on main 424c6e4e) has the wire catalog, the un-pended groups (only `pr:diff` pending, on collab's
+v3.diff), GIT_ASKPASS, and code's branch/ref routes. code-lead approved a249f5b. collab-lead approved, adding a parity
+check: a protected branch with allow_deletions can be deleted over REST as by push. There's no "bypass deletion" case:
+allow_deletions binds everyone. platform-lead's pins: an API deletion is logged {agent, ref, old, 0…}; a reader or an
+out-of-scope scoped writer gets 403/404 with nothing logged (a pushCheck refusal on an unprotected ref is now 403, not 422);
+a protected branch gets 422 "Cannot delete this protected branch".
+Measured ceilings: GET branches 4, GET branches/:b 4, DELETE git/refs/heads/* 5.
+gh-6 merged with gql-2: 48 gh checks pass; the one failure is pr diff (pending).
+Note from code-lead: listBranches sorts all of state().refs in the Worker, as every state() reader does today. scale-line
+is measuring the 100k-ref shape.
+
+Current: githost platform/gh-6@91cb564 (#89, lock, after #88); gate: fast checks green, full gate after #88 lands + rebase; next: gate, land, then pr diff once collab-model's media type lands.
