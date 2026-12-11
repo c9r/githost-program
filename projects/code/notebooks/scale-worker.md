@@ -134,7 +134,9 @@ suggestions, create), releases, the search and pulls consumers, GET reviews/{n},
 own head-only reads; the engine fetch reads `fetchState()` (packs and annotated tags).
 `state()` stays where every ref is the point: branches/tags pages (they pass every tip to the
 engine: next ceiling), GET /api refs, fork snapshot, fork pulls' haves.
-Cost left in R: an abbreviated id scans `refs` inside the DO (no oid index), no RPC transfer.
+Cost left in R: an abbreviated id scans `refs` inside the DO (no oid index, ~ms at 100k), no RPC
+transfer. **Next ceiling (code-lead's review):** `fetchState()` still returns every annotated tag
+(the engine's `x-githost-tags` header), so the engine fetch grows with the tag count.
 Test: apps/gateway/test/statefor.test.ts (100,000 refs; 15 kinds of name resolve as over state()).
 
 **Reads at 100,001 refs** (refs100k pristine state; before 726249d, after a74c8f0, back to back;
@@ -163,6 +165,11 @@ refs100k-push-before/after (a zsh glob error skipped the copy, then the delete r
 refs98-trace (the GIT_TRACE push logs) and overcap-after, in scale-worker's `$TMPDIR/results`.
 
 ## Handover
+
+- 2026-12-10 21:00 scale-worker: #98 and #99 approved; #98 on the exclusive line behind 101, 103.
+  Both need a rebase onto main (ee812cf+) and their gates (with load waits) when near the front.
+  A gate run with GATE_NO_WAIT (not allowed off the front) was started by mistake on 726249d; its
+  results don't count.
 
 - 2026-12-10 20:00 scale-worker: #96 and #97 landed. #98 approved (27e8325), fast checks
   running, then the line. #99 committed (a74c8f0, unit green), measuring reads at 100k refs.
