@@ -113,6 +113,36 @@ Read on githost 48821d3 (a subagent's sweep, then spot-checked by me at the line
 
 **Breaks at 1M commits:** blame (#100); deep compare at 8–26 s and +0.5 GB (engine time; new, see below); `log?after=` deep at 3 s (and search's walk on top of it); repack memory; protect per commit pushed (#100).
 
+### Shape (d): monorepo, 1,000,000 files, 50,000 in `big/` (1.0M objects, 103 MB source pack)
+
+Loaded as 12 pushes (11 of ~100k files, then 20 small edits). The rest of the tree is `m/dNNN/eN/` at 1,000 files a directory.
+
+**Load:** each push took 0.3–5 s, subrequests 1,4,6,7. Engine RSS climbed 66 MB → 1.66 GB over the load; the receive, the search index of each new tree and the repack all share it. Repack of 9 packs → 0.9M objects, 68 MB in 3.5 s. After the load: 5 live packs, 9 in garbage (15-minute grace), R2 26 objects.
+
+**Reads at 1M files:**
+
+| path | subreq | bytes | ms cold / warm | workerd Δ (fp) | engine Δ |
+|---|---|---|---|---|---|
+| clone (streamed, 5 packs) | 4 (+5 R2) | 77 MB | 682 / 602 | +2 / +4 | 0 |
+| fetch incremental, push, ff, refs-only | 5–7 | small | 75–101 | 0–1 | 0–8 |
+| tree root | 5 | 0.5 KB | 48 / 12 | 0 | 0 |
+| tree `big/` (50k entries) | 5 | 6.75 MB | 398 / 502 | +29 / +8 | +90 / +27 |
+| **tree `recursive=1` (1M entries)** | 5 | **502** "tree too large" | 273 / 153 | 0 | 0–20 |
+| **v3 contents `big/` (50k)** | 5 | **44 MB** | 3,155 / 3,447 | **+212 / +141 (fp +213 / +141)** | +43 / +30 |
+| v3 git/trees recursive (truncated at 100k) | 5 | 23 MB | 7,529 / 5,131 | +53 / +4 | +62 / +17 |
+| blob, raw, history, log, blame (small files) | 5–6 | ≤ 11 KB | 10–32 | 0 | 0 |
+| compare 31 commits (1M files added) | 6 | 86 KB; v3 234 KB | 818–848 | 0 | +153–374 |
+| archive tar.gz (1M files) | 6 | 35 MB | **5,221 built** / 151 stored | +2 | +183 |
+| search/code | 5 | 23 KB | 363 / 300 | +1 | +85 |
+
+- **Break, Worker (code): v3 `contents` on a directory has no entry cap in the Worker's answer.** The engine stops at MAX_TREE = 100,000 entries with no `truncated` flag. The Worker maps every entry through `contentEntry`, which adds six URLs (~880 B an entry). 50k entries = 44 MB of JSON and +212 MB workerd, so **~25–30k entries in one directory reach 128 MB**. GitHub caps this listing at 1,000 entries and points at git/trees.
+- **Break, function (code): `/api/…/tree?recursive=1` answers 502 past 100k entries** instead of truncating like v3 git/trees. The web UI and agents lose the whole listing at once.
+- v3 git/trees recursive at 100k entries: 23 MB of JSON and 5–7.5 s; +53 MB cold. It holds, but it is the largest Worker JSON at this shape. Past ~250k entries a page of it can't be held twice in 128 MB, so the 100k cap is what protects it.
+- `tree big/` (6.75 MB) is fine at 50k (+29 MB); the entry is ~135 B. It reaches 128 MB at ~400k entries, but the engine's 100k cap comes first (and then 502s).
+- Archive: 1M files in a 35 MB tar.gz took 5.2 s to build, engine +183 MB; reused after.
+- Search code: the indexer ran per push during the load. Its stats keep only the last run (21 docs). I couldn't separate its RSS from the receive and repack, which shared the engine: engine peak 1.3–1.66 GB during the load.
+- Disk: state 1.6 GB, source 99 MB (deleted after measuring).
+
 ### Shape (c): refs, 100,000 branches (1,000 commits; 1.2 MB pack)
 
 **Loading refs is the first break.** With real git pushes of new branches (refs only, the
