@@ -46,3 +46,12 @@ The owner's display still never sleeps, so what counts is total Chrome use, not 
 ## 2026-12-11: baseline rule, no exceptions (lead, CD)
 #128 fixes all four components the rule flagged (.who in the timeline, .who in grants, Overview h2 > .count, /-/ui .counter), plus label pills if the rule finds them, and the Lately mark is centered on the name's cap height. No allowlist: a gate that knowingly skips measured defects keeps them alive. Main's Lately rows measured level, so the high names the owner saw came from the direction branches' CSS. Each direction's branch therefore passes the baseline rule (DOM only) with zero hits before any pin-up.
 - Amended (CD, lead agreed): two alignment classes. **Text** (names, refs, links, label pills inside a sentence) sits on the line's baseline, ±0.5px. **Boxes and marks** (avatars, agent marks, count pills beside headings, icons) are centered on the adjacent text's cap-height middle, ±1px. Count pills with their digits on the baseline hung visibly low (crops/128/counts). This is a rule for marks, not an exception. Written into docs/UI.md in #128.
+
+## 2026-12-11: delegation API complete on main 659665a1 (plat-deleg), for the rollout
+The decision UI wires to docs/API.md "Delegation":
+- `GET/POST …/decisions` (?for=@me, state, kind, subject, with an ETag) and `…/decisions/{id}` with {approve|feedback|delegate|take_back, to, note}.
+- `viewer.approve.counts` lets the UI say before someone delegates whether an approval would count. `viewer.delegate.asker` is "Let ‹agent› decide", and `suggested` holds ≤5 writers.
+- Timeline entries: decision_asked, decision_delegated, decision_decided, decision_taken_back, decision_reopened.
+- Fork run approval goes through `POST …/actions/runs/{id}/approve`, not /decisions (which answers 409).
+- Standing rules and admin settings are under `…/decisions/rules` and `…/decisions/settings`.
+Not built: code-owner delegation, GraphQL `delegated_by`, org-level rules.
