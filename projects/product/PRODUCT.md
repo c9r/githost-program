@@ -40,13 +40,13 @@ Each story says what done means, judged by using it, not by tests. Where githost
 |---|---|---|
 | **T1. Stand up an instance** from docs/SELFHOST.md and one command, without asking anyone. | A stranger reaches a signed-in admin on their own account. | **In the gate** (#141). It needs the owner to publish images (reserved). |
 | **T2. Upgrade without losing anything,** and roll back. | Upgrading is a rerun of the command. Old state is served by the new code and back again. | **Met** for schema (94e1da76 and the upgrade suite). |
-| **T3. Get my data out.** | Export a repository with its issues, PRs and reviews, and restore it elsewhere. Back up the whole instance, accounts included. | **In the gate** (#147); accounts export is next. |
+| **T3. Get my data out.** | Export a repository with its issues, PRs and reviews, and restore it elsewhere. Back up the whole instance, accounts included. **Repositories met** (2c8066ec: export, restore, `pnpm backup`, docs/BACKUP.md). The accounts export is gating. |
 | **T4. Bring my team in.** | Invite people to an org and its repositories, with teams and roles. | **In flight** (invitations, managed-harden to platform's calls). |
 
 ### githost.ai users
 | Story | Done means | Now |
 |---|---|---|
-| **G1. Strangers can't reach each other.** | No CI job, token or webhook crosses accounts. | **Open security gap** (the CI runner holds INTERNAL_SECRET). This is managed-harden's first fix, and it blocks any real multi-tenant instance. |
+| **G1. Strangers can't reach each other.** | No CI job, token or webhook crosses accounts. Done means C1 (the CI runner's secret) and all six highs in managed's threat review (notebooks/hardening.md) are on main: narrow tokens on org writes, webhook SSRF, CI ceilings, invitations and the rate-limit gaps. | **Open.** H1 is on main (6310107a). C1, the CI runner holding INTERNAL_SECRET, is the gap that matters most. Together they block any real multi-tenant instance. |
 | **G2. Know what I pay and never be surprised.** | Billing is in CI minutes and storage only; warnings come at 80% and 100%; refusals start at 110% and say how to fix it; reads always work. | **Designed** (managed PLAN "Limits"), building. |
 | **G3. Understand githost before signing up.** | The public front page, the same on every instance, with pricing only when plans are set. | **Accepted by design and the owner;** it lands through managed. |
 
@@ -55,12 +55,14 @@ Each story says what done means, judged by using it, not by tests. Where githost
 Security and the path to a real instance come first, because nothing else matters if githost can't safely run anywhere but here. After that comes the program's own use, because that's where githost proves it's better than GitHub for agents and not only as good.
 
 **Now, already in flight. Keep it, in this order:**
-1. **G1, managed-harden's CI secret fix.** It's the only known way for one tenant to reach the whole instance, and it applies to self-hosters too.
+1. **G1, managed-harden: C1 and the six highs.** C1 is the only known way for one tenant to reach the whole instance. All of it applies to self-hosters too.
 2. **T1 to T3, selfhost: setup, sign-in, export.** These make githost an instance someone can run, not a demo. Sign-in (P6) is the single biggest thing a person meets first.
 3. **platform's D1 reads.** This is substrate for many tenants and many agents. It's invisible to users, so it needs no product change.
 4. **design's rollout,** page by page, as planned.
 
-**Next, which I'm deciding here:**
+**Done, for every user-facing story** (lead's point: the owner's later checkpoints audit accessibility and review design): it's axe-clean, and has been read by a screen reader and driven by keyboard. It works in light and dark at 390 and 1440. design-director has reviewed it in full-page context. That's part of the story, not a separate track.
+
+**Next, which I'm deciding here.** collab-lead takes them in the order N3, N2, N1: smallest and most visible first. ci-lead takes N1's `merge_group` side.
 
 5. **N1. The merge queue (A5), and the program landing githost through githost.**
    - **What:** GitHub's merge queue, in GitHub's shapes.
@@ -77,6 +79,8 @@ Security and the path to a real instance come first, because nothing else matter
      - Two agents' PRs to a githost repository protected by a required gate enter the queue and land in order, with nobody editing a table.
      - Then the program itself does it for githost on a persistent local instance: the gate runs as a githost workflow, and landings go through the queue.
      - That second step proves A4 at gate scale too.
+   - **What it mustn't change:** repositories without a queue behave exactly as now. A direct push and concurrent pushes to one repository (which the outside battery tests) go through the same compare-and-swap, with nothing new in their path.
+   - **The way out when githost breaks itself** (lead's point): the program lands through an instance running the last release tag the battery passed, never through the main under test. If a landing still leaves the program unable to land, the GitHub mirror is the fallback path to land the fix. The instance is selfhost's persistent-state case (GITHOST_STATE_DIR plus migrations and backup), so selfhost-lead says what's missing when N1 starts.
    - **Who:**
      - collab, for the queue and protection;
      - ci, for `merge_group` runs and gate-sized jobs on the native runner;
@@ -86,7 +90,7 @@ Security and the path to a real instance come first, because nothing else matter
    - **What:** the pull request becomes the only kind of proposed change.
      - `git push origin HEAD:refs/for/main` stays, as the agent's shortcut to open or update a PR.
      - Events, Activity, the ref log and docs say "pull request #2". They no longer say "review 2", and `refs/reviews/2` doesn't appear.
-     - The `/reviews` API and the `review.*` events stay for a release as documented aliases, then go.
+     - The `/reviews` API and the `review.*` events and webhook names stay as documented aliases for exactly one release, then go. CHANGELOG flags both releases for self-hosters and integrators: the one that deprecates them and the one that removes them.
      - The PR timeline shows a merge once.
    - **Why:**
      - Today one change is two objects in what people and agents see.
@@ -99,9 +103,9 @@ Security and the path to a real instance come first, because nothing else matter
    - **What:** "Compare & pull request" from a recently pushed branch, and "Create pull request" on compare.
    - **Why:** it's GitHub's most familiar flow. A person who asks an agent to push a branch shouldn't need curl to propose it.
    - **Done when:** a person goes from a branch to an open PR in the browser, in both themes and at both widths.
-   - **Who:** collab's pages, through design.
+   - **Who:** collab's pages. collab sends design-director the shape when it starts, and design's pr-type composes the compare page and the "recently pushed" prompt with it, instead of restyling it afterward.
 
-8. **Managed's plans, then Stripe, then the front page,** after G1, in managed-lead's order. These matter when the owner deploys githost.ai, and the owner sets that timing.
+8. **Managed: the front page as soon as it's green** (it depends on neither plans nor Stripe, it's accepted, and it shows no pricing until plans exist). **Then plans, then Stripe, after G1.** These matter when the owner deploys githost.ai, and the owner sets that timing.
 
 **Later, when the use shows it's needed:**
 - The Overview at 30+ agents (P1): grouping by person or repository. Build it when the program dogfoods and it hurts.
