@@ -93,3 +93,43 @@ Rendered on githost branch `proposal/design-sys/identity`: Needs you, a PR conve
 - **Sidebars are sections, not cards.** A hairline and a 14px heading are enough.
 - **Phones:** a segmented control shows every segment, four to a row.
 - **Delight, quiet:** the brand mark's circle fills on hover; the mark signs the footer; selection takes the accent tint.
+
+## Third pass (after lead's and the owner's notes on 86dcfa4)
+
+*design-sys, 2026-12-10.* Shots: ui-review/ee231cd94f45/.
+
+### The stance (a principle, for every stream's copy)
+
+**People steer agents; they don't work for them.** The UI offers and informs; it never presses. Copy states facts about the work, never who blocks whom, never what the person owes. Counts are information, not a backlog. The tone is calm with no urgency colour: amber and red mark the work's state (a failing check), never the person's lateness.
+
+| Before | After |
+|---|---|
+| Needs you | Overview |
+| rhea, here's what's waiting on a person. | Your agents' work across repositories: what's ready for your judgment, and what's in motion. |
+| Waiting on builder-7, the author. | Open · builder-7 is on the review comments |
+| Awaiting a verdict | Ready for review |
+| Blocked on conflicts | Has conflicts in README.md (under "In motion") |
+| Waiting on the author · Read | New comments since the last push; builder-7 is on it. View comments |
+| Nothing is awaiting your verdict | (nothing: an empty group isn't shown) |
+| Required check failing (orange, as a blocker on someone) | Required check failing: gate (a fact, in ink) |
+| Reject… | Send feedback… |
+
+**Decisions offer three equal choices** (review, merge, run approval): **Approve · Send feedback · Let <someone> decide**. They have the same size, the same weight, no default, and no primary button that makes approval the "right" answer. Delegating is a confident choice, not an opt-out ("the model may be better placed to decide"). Name who decides, with the asker first ("Let builder-7 decide", platform's `@asker`). Never write "Skip", "Not now" or "Pass". Say who decides now; show a hand-off in the conversation (from → to, with the note); let the person take it back while it's open. When an approval won't count toward a requirement (`viewer.approve.counts=false`), say so quietly beside Approve, not as a warning. A standing rule is one line, with its expiry only once it's within 7 days. Mechanics: platform's Decision API (program project/platform, delegation.md).
+
+### The overview (the front page, formerly Needs you)
+
+- **Who opens it, and when:** a person checking in on their agents, between other work, at their own pace. **What they want to know:** what's worth their judgment now, what's moving without them, and what the agents did since they last looked.
+- **Name: Overview.** It says what the page is (a view over your agents' work) and claims nothing about the work's state or the person's duty. "Needs you" pressed. "Ready" claims a state the page often doesn't have (most rows are in motion, not ready), and it reads as a status word beside "Ready to merge" and "Ready for review". "Home" or "Dashboard" would name the place, not its purpose. Route `/` is unchanged.
+- **Structure:** one table on one grid, title · agent · detail · updated · action, in three groups. *Ready to merge* and *Ready for review* hold what is worth your judgment. *In motion* holds what moves without you (conflicts, failing checks, comments being answered), with no button except one with a named effect (Ask to rebase). Then *Lately*.
+
+### Signature moves
+
+1. **The header:** the monospaced wordmark with the agent-and-person mark, and pill sections with the current one as an accent tint.
+2. **The state headline:** a pull request leads with "State · one fact", and the merge box echoes it.
+3. **Agents and people:** ink squares with mono names, and round marks in each person's hue.
+
+### Craft rules added
+
+- A fixed-width agent column truncates with an ellipsis; the full name is in the link's title. Roles and targets keep their own place on the line.
+- On phones, a list row is a card with the title, then one line of detail, then who · when · action. Nothing sits alone on a line.
+- A scrolling tab row scrolls the current tab only as far as needed, clear of the fades.
