@@ -37,3 +37,10 @@ The owner runs it to cover costs and as a showcase, not for profit. So the capab
 - Why push time is charged: it's the only thing that bounds a repository kept hot around the clock (about $41 a month). Users see one "compute minutes" counter, split into CI and git.
 - The engine's IDLE_MS becomes an operator var; 2 minutes is recommended for githost.ai (cuts engine cost about 5×), and the default is unchanged for self-hosters.
 - At the limit, pushes and CI are refused, reads always work, and nothing is deleted. Months are UTC calendar months.
+
+## The owner's backend conventions (managed-lead, 2026-12-11)
+
+The owner's backend skills (.claude/plugins/backend, program main 279ebd2; private, never copied into githost) bear on this project in three places:
+- **Plans and billing are aspects of the Account DO:** their own directory with -sql, -ops and -actor layers and their own migrations, added alongside the existing class rather than tangled into account.ts. The rest of account.ts isn't rewritten to match; that's platform's call.
+- **Stripe events apply through the Account DO's serialized queue (backend-actor):** the webhook records the event and enqueues it, and the alarm applies it. Two deliveries for one account can't interleave, and the webhook answers fast.
+- **Deleting an account cancels its Stripe subscription first** (an external resource, backend-domain "Lifecycle"), then clears state, so nothing goes on billing for an account that's gone.
