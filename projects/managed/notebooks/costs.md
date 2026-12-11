@@ -66,7 +66,32 @@ What the table says:
   - I recommend both before launch. Neither is in the plans mechanism.
 - **Repositories and agents cost nothing by themselves.** An idle repository is a DO row and some R2 bytes, and an agent is an Account DO with a few rows. Each costs money only through the pushes, CI and storage it causes, which are metered anyway. They don't need plan limits. The existing guard (`MAX_AGENTS` = 10,000 per owner) and step 4's hardening (sign-up abuse) cover runaways.
 
-## Proposed limits
+## Decided limits (managed-lead, from the owner, 2026-12-11)
+
+My first proposal (below, kept for the reasoning) charged pushes by engine time. The owner turned that down: it passes our cost structure straight to customers, and nobody can predict it. Billing units must be ones people understand. So:
+
+- **Plan units are CI minutes and storage.** A CI minute is one minute of one job running, from its start to its end, rounded up per job, as GitHub counts Actions minutes. The runner's idle tail (`RUNNER_IDLE_MS`, 5 minutes) is the operator's to absorb. Storage is GB of live packs. Repositories and agents are unlimited (the mechanism supports counts).
+- **githost.ai:** Free, $0, 500 CI minutes and 1 GB. Paid, $10 a month, 3,000 CI minutes and 25 GB.
+- **Pushes are never charged or refused for time,** only for storage. Engine wake-minutes are still recorded per account, but as an operator-only figure (admin API), never a limit or something shown to the account. It's how the operator spots the rare repository that keeps an engine up around the clock, and the fair-use answer is to talk to that account. No throttling. `ENGINE_IDLE_MS` stays, with 2 minutes recommended for githost.ai.
+- **Grace, not a wall.** A plan's numbers are where warnings start, at 80% and at 100%: an inbox notice each, the Plan page, the repository header from 100%, and a `remote:` line on every push past 80%. Refusal comes only at 110% (`grace`, default 1.1). A running CI job always finishes.
+- **Refusals agents can act on:** what's over, the numbers, and the fixes (the largest repositories, the upgrade URL, the UTC reset date). The same text appears in git's `remote:` lines, in the API's JSON (stable `plan_limit.code`), and in a CI run's failed check run.
+
+What it costs the owner at the refusal points (110%). CI minutes are busy ($0.00215). Each dispatch also leaves a 5-minute runner tail at the idle rate ($0.00095 × 5 = $0.0048), which is the operator's. Its weight depends on run length: about +44% on 5-minute single-job runs, less when one dispatch runs several jobs, and 3.2× in the worst case, a 1-minute job per run.
+
+| | Free | Paid |
+|---|---|---|
+| CI minutes refused at | 550 | 3,300 |
+| CI, busy only | $1.18 | $7.10 |
+| with tails, 5-minute runs (+44%) | $1.70 | $10.22 |
+| with tails, worst case (1-minute runs, ×3.2) | $3.79 | $22.80 |
+| Storage refused at | 1.1 GB: $0.02 | 27.5 GB: $0.51 |
+| Engine time (not limited; a typical account's) | ~$0.30 | ~$1.15 |
+
+Two things to watch:
+- **Paid at its refusal point can exceed $10** once tails count. That's at 110%, and the worst case needs a run per minute of CI. A typical paid account (2,700 minutes in multi-job runs, tails about +20%) costs about $7 in CI. The lever is the operator's: `RUNNER_IDLE_MS` (now a var) can drop to 1 minute, which cuts the worst case to about ×1.4, since a dispatch is one run and a long tail mostly serves re-runs. I recommend 60000 for githost.ai once the operator's figures confirm it; DEPLOY.md documents the var.
+- **Engine time is now the operator's,** unbounded per account. On the light and typical profiles it's $0.30 to $1.15 a month. Only an account that keeps an engine up around the clock is expensive ($40 a month at a 2-minute idle), and that's what the admin figure finds.
+
+## First proposal (superseded above)
 
 What gets a limit is only what costs the owner money:
 1. **Container minutes**, which is what Cloudflare bills. One counter per account, shown split as CI and git engine:
