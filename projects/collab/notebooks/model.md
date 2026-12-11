@@ -888,3 +888,32 @@ Current: githost main@836762e; /20@d9d4fa1 (#85, last: 79..85); gate: none; next
 - 03:20Z: rebased cleanly onto 48821d3 (#83), now /20@a54579d. Full gate.mjs passed all 9 suites (build, cargo, tsc, unit, api/1, api/2, web, battery, serve; 431 s).
 
 Current: githost main@48821d3; /20@a54579d (#85, second: 84, 85, 86); gate: full pass on a54579d; next: land when first (rerun per the rule if main moves); then the final handover.
+
+## 2026-12-11 04:10Z, collab-model: #85 landed; .diff/.patch (/21)
+
+- **#85 (Actor.id)** landed as d4782c8 (5c4c13b..d4782c8); program f5c8bcb.
+  - Gates: full gate.mjs, all 9 suites, on a54579d; tsc, cargo, api and web on d4782c8 after a clean rebase over #84 (which touched crates/runner).
+- **New goal (collab-lead, for plat-gh's `gh pr diff`):** GET pull honours `Accept: application/vnd.github.v3.diff` and `.patch`.
+- **Design, proposal/collab-model/21@2aa38e3:**
+  - Engine action `rawdiff` (crates/engine/src/rawdiff.rs).
+    - `diff`: merge-base(base, head)..head as `git diff` writes it: diff --git, new/deleted/old/new mode, rename from/to, index, ---/+++, gix's UnifiedDiff hunks, "Binary files … differ".
+    - `patch`: each non-merge commit in base..head, oldest first, as format-patch writes it: From <sha> Mon Sep 17…, From, Date (RFC 2822, computed by hand), Subject: [PATCH i/n], body, ---, diff, "-- ".
+  - Caps:
+    - 300 files: counted before any patch is built.
+    - 250 commits.
+    - 3 MB of output: stops appending.
+    - A text blob over 4× the cap is never diffed.
+    - Past any cap: 406 `{error: too_large, files}`. Memory follows the cap, not the pull.
+  - Gateway (pulls/routes.ts): GET pull checks Accept (vnd.github[.v3].diff|patch) before pullView, so there is no 304 path for text.
+    - pullText: pull, state, engine = 3 subrequests after auth; `res.body` streams through as text/plain; charset=utf-8.
+    - 406: GitHub's "Sorry, the diff exceeded the maximum number of files (300)…" (bytes variant for the byte cap), errors [{resource PullRequest, field diff, code too_large}].
+  - Audit: record() keys GET pull text answers (text/plain or 406) as "<route> (text)"; ceiling 6 for v3 and legacy.
+  - test:api (collab.mjs):
+    - the diff equals `git diff --no-renames base..head`;
+    - the patch has two mails, with subjects, body, From and Date;
+    - `git am` of the patch gives head's tree;
+    - JSON stays the default;
+    - an outsider is refused;
+    - 301 files gives 406 for v3.diff, diff and v3.patch.
+
+Current: githost main@d4782c8; /21@2aa38e3 (.diff/.patch; not in line); gate: tsc,unit,cargo,api/2 on 2aa38e3; next: append when green, tell plat-gh the SHA, land at its turn; final handover.
