@@ -1,6 +1,6 @@
 # ci: status
 
-CI is complete on githost main as of 5c4c13b, reopened for one item (2026-12-10 evening, ci-lead): LANDING #107, the runner reads `.github/workflows` through the engine and fetches no blobs at dispatch (ci-runner resumed, $35). Rate limits (e17666b5) need no CI change: the runner uses unmetered /internal/ci; GITHUB_TOKEN is metered per job at 1000/h.
+CI is complete on githost main as of fdcde16 (2026-12-11, ci-lead); no CI workers are running. Since 5c4c13b: #107, the runner reads `.github/workflows` through the engine before fetching (a push with no workflows fetches nothing; 300 MiB → 0, 235 B, ~8 KB; measurements in notebooks/runner.md). Rate limits (e17666b5) needed no CI change: the runner uses unmetered /internal/ci; GITHUB_TOKEN is metered per job at 1000/h. The runner e2e gate flake is code's (gate.mjs), with ci-lead reviewing any e2e.rs change.
 
 ## What's on main
 
