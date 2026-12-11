@@ -204,4 +204,6 @@ Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is becau
 - seed-demo: org routing (owner Rhea) with routing-triage and revoked routing-deploy; ui-shots org-agents and org-agents-new. Shots and critique in ui-review/df41e629dc27-dirty/.
 - proposal/web-review/12, LANDING #92, rebased to 4f97e70 on 208ffd6. The full gate is running (tsc, unit, api, web, battery skip-large; the range touched auth, front.mjs and the lockfile).
 
-Current: LANDING #92 (org agents; branch org-agents@4f97e70) second on the line (90, 92); gate: running (b3uvk3611); next: when green, mark the row, land via land.sh when first (rebase and rerun if main moved), shoot org-agents on main into ui-review/<sha12>/, and send web-lead the SHA.
+- 2026-12-10: #92 landed at 9bf81d0 (a036881..9bf81d0), after cargo, api and web on a036881 (#90 touched crates/engine). The line is now empty. Shots on main are in ui-review/9bf81d073690/.
+
+Current: nothing of mine in the queue; the line is empty; gate: none running; next: the next set and critique when the UI changes on main.
