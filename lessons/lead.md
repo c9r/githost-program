@@ -237,3 +237,9 @@ What failed is that STATUS.md was updated by edits, not rewritten, so stale sect
 
 ## Added 2026-12-10, late: what eyes at 1x miss
 The owner found the Lately rows' names riding ~3px above their text after several passes I had reviewed. The cause was one shared rule (`.who { vertical-align: bottom }` on an inline-flex box). Reviewing whole pages at 1x can't see a 3px baseline error. Detail-level defects need measuring, not looking: a gate rule that measures them, and 2x crops of dense rows in every review. When the owner has to find a defect twice, the check is what's missing, not the effort.
+
+## Judge the whole page, not the parts (2026-12-11)
+Round 3: I recommended warm for its small places (the agent slug, the icons, one accent) and never asked whether each page, taken whole, was better than main. It wasn't: white, bold everywhere, nothing guiding the eye. The owner called it "the absence of a design" and "cowardly". The brief I wrote turned restraint into rules ("structure is felt, not seen", "no box per section"), and my own crits pushed further toward it. Restraint taken as a rule removes design rather than making it. Now:
+- main is the floor;
+- every proposal is judged whole, at 1x and at 25% zoom, beside main;
+- the first question is "is this clearly better at a glance?", before any detail.
