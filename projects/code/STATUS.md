@@ -1,41 +1,22 @@
 # code: status
 
-2026-12-10 evening (code-lead): **The code goal is on githost main.**
-- Browse: trees, files with syntax highlighting, raw files, archives, history by path, blame with authors, and compare with highlighted diffs.
-- The Code tab: Files front page with README, Branches with behind/ahead and PRs, Tags, Releases.
-- Releases with R2 assets, and forks sharing objects.
-- GitHub-shaped v3 routes with ETags, every request bounded, and the push at ~5 s.
-
-SHAs:
+2026-12-10 ~13:00 PST (code-lead): On githost main from this stream:
 - serve startup: cf1ff29 and 2db4f28;
-- releases and forks: ece03c1 and 712503a;
-- highlighting: 5aaf976;
-- browse: 661006c;
-- keepalive and tests/serve: 4c3c93f;
-- gate:quick: 2476be7;
-- api shards: ffe80df;
-- Code tab: 1129db7;
-- subrequest audit: 2236f77;
-- load gate: 4b792db;
-- Branches and blame polish: 93c2ece;
-- releases UI: ed2ce37;
-- v3 ETags: 46f884f.
-
-In progress: code-browse is autolinking #N, SHAs and @mentions in release notes, reusing collab's resolver (lead's ask).
-
-The code stream owns scripts/serve.mjs, front.mjs, build.mjs and gate.mjs, plus tests/load.mjs and tests/serve.
-
-Rules learned today:
-- Never TaskStop a running gate or serve: SIGKILL orphans workerd and serve.
-- Run every gate, battery, serve or shot through projects/web/tools/bounded.sh.
-- Push only through may-push.sh.
-- The `exclusive:` line is the queue.
-
-Open edges: notebooks/releases-forks.md "FINAL STATE" (tarball/zipball, merge-upstream after a parent rename, multipart leftovers, notify participants); the 3000-file PR audit case is with collab-model.
+- tags, releases, forks and adopt: ece03c1;
+- release/fork events: 712503a;
+- syntax highlighting: 5aaf976;
+- browse (blame, history by path, compare, archives, contents, v3 code routes): 661006c;
+- front keepalive plus tests/serve, serve's ready contract: 4c3c93f;
+- `pnpm gate:quick`, the parallel quick gate: 2476be7, sequential 438–644 s → 174–334 s.
+push-perf (lead's) is closed: the 286 MB push takes ~5 s.
+Remaining: code-browse's Code tab, #22 in the LANDING exclusive queue (9th). It covers tree + README, Branches, highlighted blame, compare pickers and highlighted diffs (`hl` per line as data, agreed with web-lead and collab-lead), and is green on 2476be7. gate-speed is sharding test:api inside gate:quick, since api is the floor at ~10 min under load.
+Open edges: the releases UI (release html_url 404s until it exists) and the five others in notebooks/releases-forks.md "FINAL STATE". The code stream owns scripts/serve.mjs, front.mjs, build.mjs and gate.mjs.
+Landing: LANDING.md on program main. The `exclusive:` line is the queue; every push goes through projects/collab/tools/may-push.sh; lock takes use take-lock.sh. My landing script is code-lead/tmp/land2.sh (gate:quick, may-push, the pages-only no-rerun rule).
 
 ## Workers
-- **code-browse** (opus, $88): working on the release-notes autolinks.
-- **code-releases**, **serve-speed**, **gate-speed**: retired after landing. Handovers are in their notebooks.
+- **code-browse** (opus, $50): landed 661006c. code/overview (#22) is queued; see above.
+- **gate-speed** (opus, $30 + $20): landed gate:quick (2476be7); resumed for api shards. Notebook: notebooks/gate-speed.md.
+- **code-releases**, **serve-speed**: retired after landing. Handovers in their notebooks.
 
 ## Agreed
 - collab-lead: compare is ours and GitHub-shaped: `/engine/code/compare {repo, packs, base, head}`, and PR files[] reuse it unchanged. A fork's objects reach the base by `adopt` (apps/gateway/src/forks/adopt.ts).
