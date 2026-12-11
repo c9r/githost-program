@@ -30,3 +30,10 @@ platform-lead reads the diff before it lands (lead's ask). Then selfhost-lead's 
 - No "managed mode" (owner via lead): one product, and the plans block is the only switch. See PLAN.md.
 - selfhost's migration runner is on main (githost 94e1da76). githost project/managed is fast-forwarded to it, and every branch moves its tables into src/migrate.ts's lists.
 - Reviewed so far: managed/plans 6266b688 (push path; rework under way for the new limits, the limit experience and the rename to src/plans), and managed/stripe ea694884 (billing core is good; it moves onto migrate.ts and shows failed payments).
+
+## Landed on githost main
+- 6310107a: H1, a fine-grained token can't rotate itself into a full-access token.
+- ae80e6f1: C1. The CI runner never holds INTERNAL_SECRET, runners without a sandbox refuse jobs, and /internal isn't public in production. Operators rotate INTERNAL_SECRET (wording sent to selfhost-lead). The web suite still needs a rerun on ae80e6f1 once load allows.
+
+## Queue (one heavy process for managed at a time, lead's rule while load is high)
+harden-3 (narrow tokens; platform-lead approved), then front (e8cb9969; owner and design-director accepted), plans (694f0ea6), stripe (e0349d67), storage (2f43bf3c), then harden-4, -5, -6 and H6 invitations.
