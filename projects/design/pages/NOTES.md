@@ -212,3 +212,19 @@ divider before name + token, linked identities as set rows, unlink confirmed at 
 tsc clean. Shots: light/dark × 1440/390, screencast frames. The own-repository Delete and
 visibility Confirms were shot on a scratch rhea/sandbox (deleted after), since every seeded
 repository belongs to acceptance.
+
+### After acceptance (githost c9f65676)
+- A row's Remove…/Revoke… is a plain secondary button (Access, Tokens, Agents, org People and
+  team members): seven red buttons made the page look alarmed. The red belongs to the Confirm that
+  follows (its danger head and "Yes, remove"). Danger zone rows keep their danger outline: the whole
+  sheet is about irreversible things.
+- Last activity beside "joined November 24, 2026" is spelled out ("10 days ago"): `Time
+  format="words"` (lib/format.ts `relativeWords`), new and additive. "10 d ago" stays where it
+  sits alone in a dense meta line.
+- Links in a set row's meta line (`.set-row-d a`, e.g. "1 repository") are ink with a hairline
+  underline, clay on hover; row titles (`.set-name`) are ink.
+- General: Default branch only as the About field for those who can change it; the fact row shows
+  only to those who can't.
+- Pending, once on main: sh-signin's flows (signin/1) and managed/plans' /settings/plan + org Plan
+  box (dl facts, a thin neutral usage bar where there's a limit, closing paragraph muted; shoot with
+  GITHOST_PLANS set).
