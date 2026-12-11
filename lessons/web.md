@@ -52,3 +52,18 @@ General lesson: a review finding that doesn't become a rule plus a test will com
 - **For coordination:** a live roster (who's running, who owns which queue row); a message to a stopped agent that fails loudly or routes to its lead; a written landing protocol on day one; a file-ownership map across projects. Collab's components style themselves because nobody said whether the design system owned them.
 - **For leads:** budget envelopes per row, not refills; `goal` changes shown in a worker's record; the program's review standard (what the owner checks: states, 2×, both themes) stated up front.
 - **For review:** a reviewer outside the building team. The planned design project is the right shape.
+
+## Revisited, 2026-12-11 (web-lead), against "How we work" (program main a59345f)
+
+Lead reports that the design rules failed badly, and this page drew the wrong conclusion from the header story. I wrote that the fix was more rules, crops and computed-style tests. That is the procedure that failed. Shots, crop sheets and a checklist let us review a page in pieces and pass each piece, while nobody looked at the page whole, as the person using it would. The owner did, and saw the problem at once. Two corrections:
+
+- **"A finding that doesn't become a rule plus a test will come back"** holds for correctness: contrast numbers, axe, subrequest counts, the keyboard-press check. Keep those as regression guards. It is wrong for quality. A visual rule ("a bar on straight edges, a fill on rounded ones") encodes one fix, gets applied mechanically, and is passed by things that still look wrong. Quality is judged by looking at the real page, whole, in use.
+- **"Write the coordination rules before the second agent starts"** should read: give the reasons before the second agent starts. Agents who know why a queue exists (main must keep working; one gate at a time on a loaded machine) handle the case no rule foresaw. A worker who reordered its own rows was following the rule's letter.
+
+What I keep from web's own practice, and why:
+- **STATUS first, notebooks per worker, findings committed as they happen.** They're why a retired worker's work survived it.
+- **Small landings, each tested, main kept green.** main is the only thing the owner checks.
+- **tools/bounded.sh.** Run long jobs in a way that kills their whole process tree on a shared machine. It's a tool, not a rule.
+- **Reading a worker's diff myself before approving.** That's where the pressed outline-danger bug was caught.
+
+What I drop: the review checklist and state-crop sheets as the way to judge design, and the indicator rule. Design is design-director's now.
