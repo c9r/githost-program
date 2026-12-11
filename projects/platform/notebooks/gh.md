@@ -150,3 +150,11 @@ platform/gh-8 @ 53596453 (on d0263b03) empties PENDING and updates the docs, and
 That is the last piece of the goal.
 
 Current: githost main d0263b03; platform/gh-8@53596453 ready (after #90); gate: n/a until #90 lands; next: rebase over #90, gh + api + web, land, tell platform-lead.
+
+## 2026-12-10, plat-gh: #91 green, queued behind #93
+
+#90 landed (83b2a71), so I rebased gh-8 → platform/gh-9 (cfda1dcf). gate.mjs gh, api, web: all passed, gh 53 s, 0 PENDING.
+#92 landed first (8a883cc), so I rebased → platform/gh-10 (a6d75fc8). gh, api, web: all passed again (gh 29 s).
+The exclusive order is now `93 91`; I appended 91 after collab-model's fork pull. Once #93 lands I rebase again, rerun, and land.
+
+Current: githost platform/gh-10@a6d75fc8 (gh pr diff out of PENDING, docs); gate: gh, api, web green on 8a883ccb; next: land after #93
