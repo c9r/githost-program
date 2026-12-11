@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 92
+exclusive:
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -118,4 +118,4 @@ exclusive: 92
 | 89 | platform/gh-6: gh steps 2-4: tests/gh query catalog from the wire (33 GraphQL, 25 REST), repo/issue/pr/api graphql out of PENDING (pr diff stays pending on collab's v3.diff), GIT_ASKPASS; code's v3 GET branches, branches/:b, DELETE git/refs/* (pushCheck + Repo.update; code-lead and collab-lead approved; router: *name before literals, protection patterns narrowed) (githost platform/gh-6, on 424c6e4e; plat-gh) | lock, after #88 | landed 208ffd63 (f6651784..208ffd63; full gate under lock 9e36d17 on gh-7 208ffd63: build, cargo, tsc, unit, api/1, api/2, web, battery, gh 48 checks, serve all passed) |
 | 90 | collab-model GET pull as .diff / .patch for `gh pr diff` (githost proposal/collab-model/21@e499401, on d4782c8): Accept application/vnd.github[.v3].diff → merge-base..head as git diff; .patch → git format-patch per non-merge commit. Built in the engine (new rawdiff action, crates/engine/src/rawdiff.rs) and capped there: 300 files counted before any patch, 250 commits, 3 MB → 406 with GitHub's "diff exceeded the maximum" message. The Worker streams res.body as text/plain: auth 3 + pull, state, engine = 6. test:api collab.mjs: equals git diff, git am round trip, outsider refused, 406 at 301 files; audit "(text)" rows 6; docs/API.md | quick | landed a036881 (208ffd6..a036881): full gate.mjs all 10 (with gh) on a036881 |
 | 91 | platform/gh-8: gh pr diff out of tests/gh PENDING (needs #90's pulls .diff/.patch); docs/API.md "gh": every goal command works (githost platform/gh-8@aa9397dd, on 208ffd63; tests/gh and docs only; plat-gh) | quick, after #90 | waiting on #90; verified against gh on a merge with e499401 |
-| 92 | web-review org agents (githost proposal/web-review/12@4f97e70, on 208ffd6): /orgs/:org/agents, where owners create, revoke and restore, members read, and others get 404; Agents tab beside People and Teams; AgentsPanel shared with /settings/agents (lib/agents.ts agentsAction); tests/web owner, member and outsider, axe, budget ceiling 4; seed-demo org routing; ui-shots org-agents | quick | green on 208ffd6 (tsc, unit, api, web, battery skip-large) |
+| 92 | web-review org agents (githost proposal/web-review/12@4f97e70, on 208ffd6): /orgs/:org/agents, where owners create, revoke and restore, members read, and others get 404; Agents tab beside People and Teams; AgentsPanel shared with /settings/agents (lib/agents.ts agentsAction); tests/web owner, member and outsider, axe, budget ceiling 4; seed-demo org routing; ui-shots org-agents | quick | landed 9bf81d0 (cargo, api, web on a036881) |
