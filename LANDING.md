@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 101, 103, 98
+exclusive: 101, 103, 98, 110
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -136,3 +136,4 @@ exclusive: 101, 103, 98
 | 107 | code scale/runner: CI runner reads .github/workflows through the engine's tree/blob reads first and dispatches nothing when there are none; with workflows, fetches blob:none or sparse (today crates/runner/src/dispatch.rs:99 fetches the whole tip tree at depth 1–2 before looking at :130: a 2.4 GB tip = 2.4 GB engine-built pack per push, 4–5 s, most of the disk growth in scale-line's 5 GiB load); test that a push to a repo without workflows makes no runner fetch (CI finished; code owns by lead's decision) | quick | open: owner code |
 | 108 | code scale/9: the engine's pack cache never drops merged packs: repack writes a new pack but no engine call removes the merged ones from <state>/engine/<repo>/objects/pack (nor their keys/ markers), and the engine reads them all (live_indexes, odb). Disk = every byte ever pushed + every repack output: 8.3 GB cache for 2.35 GB live after 33 pushes of a 5 GiB load (Σ repack outputs 6.8 GB); a Container's disk is 20 GB at most. Without repacks the state is exactly 2× pushed (R2 + cache; wrangler's R2 overhead 0). Fix: the repack swap (or the garbage alarm) tells the engine to drop merged keys. (scale-line, project/code notebooks/scale-line.md, "Disk growth") | quick | open: Container disk break, owner code |
 | 109 | design-gate UI gate (githost proposal/design-gate/1): tests/ui suite `ui` in gate.mjs: /-/ui + 7 key pages × light/dark × 1440/390 diffed exactly against tests/ui/baselines (32 PNGs, 4.1 MB), state rule in the DOM (fill+bar, bar on rounded box, rounded bar ends) at rest/hover/focus/active, self-test with planted violations; seeds take SEED_NOW; square focus ring and square bar ends on underline-nav/sections; pnpm test:ui, pnpm ui:baselines; docs/UI.md. design-lead approved | quick | open: gate:quick running on 031e8c39 |
+| 110 | plat-deleg delegation/1 (githost platform/deleg-1@f9d21eb): Decisions + canDecide (author rule on the final decider, allow_delegated_self_approval patterns, no role raised), /decisions API (9 routes at 4 + ≤1 in-DO call), standing rules with 7d/1d warnings, decision events → webhooks/notify/timeline, docs Delegation; repo.ts pack-collection alarm min-merge (code-lead OK) | lock + battery | unit, api/1, api/2 green on f99b087; waiting for the front
