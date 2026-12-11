@@ -125,4 +125,4 @@ Current: platform/gql-4@6ee5f188 (view bundle + ≤10 planner; reviews OK from a
 - **Docs:** the gh section no longer lists the gap.
 - **Landing:** gql-6 was green (api, web, gh on ee0fc02) but held behind exclusive 94. platform-lead asked to fold the fork change in, so #95 is now gql-7.
 
-Current: platform/gql-7 (on 1488857e); gate: tsc, unit, api, web, gh running; next: collab-lead's review of the fork part, wait for #94, then land #95 and message platform-lead.
+Current: githost main 4d807afd (#95 landed: ≤10 planner, view bundle, fork createPullRequest, gh fork test); gate: tsc, unit, api, web, gh green on gql-7, api, web on gql-8; next: none pending; goal met.
