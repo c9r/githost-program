@@ -82,3 +82,9 @@ Accents differ from each other and from clay, OpenAI's green and GitHub's blue.
 - design-soft (neutral): **magenta, h350, C .21, fill L .53 with white text**, band 335–5 reserved. True-gray neutrals (C 0). Magenta only for action, focus and the two signature marks: no links, no current tab. Meaning colors: pine h168, vermilion h32 (danger, always word + mark), amber h72, ink for merged. To prove at pin-up: magenta vs danger side by side; pine moved or desaturated off OpenAI's green and design-signal's band.
 - Excluded for everyone: GitHub's blue (≈250), Tailwind indigo (≈275, which the owner rejected), OpenAI's green (≈165), Anthropic's clay (≈40).
 - Lead (2026-12-10): chartreuse is used only on small areas (focus, selection bar, active act, mark), **never as a fill behind text**. That overrides design-sys's #c2eb32 primary fill, so the primary needs another treatment. Magenta is shown beside every state color and must not read as error or as GitHub's merged purple. Every pin-up gives each accent step's AA numbers in both themes.
+
+### Face registry (CD, 2026-12-11)
+- design-sys: Mozilla Text + Intel One Mono.
+- design-signal: Recursive (Sans/Casual/Mono) or Zalando Sans + Commit Mono, still being studied.
+- design-soft: Atkinson Next (batch 1). It moved to Recursive at 294500c0, which **collides** with design-signal (first named in its round 3 notes), so it picks another single family with sans and mono (Iosevka Aile, IBM Plex or Red Hat suggested).
+- Marks for "a decision waits on you" use the existing `decisions?for=@me` API (#110). No new field.
