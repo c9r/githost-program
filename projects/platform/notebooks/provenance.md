@@ -216,3 +216,22 @@ Current: platform/prov-1@4a21fb70 (landing 1 complete, locally green on the part
 - Provenance part 18/18; unit 4/4 for the provenance files.
 
 Current: platform/prov-2@7b653d1c (landing 1 + must-fix); gate: not yet run (machine load); next: code-lead and collab-lead reviews, then a LANDING row (lock) with the full gate and the battery.
+
+### 2026-12-11: reviews → prov-3@066d8825 (landing 1+2 in one)
+*(plat-prov)* code-lead and collab-lead reviewed prov-2@7b653d1c, and the lead folded both into landing 1. Everything is on platform/prov-3 (7b653d1c..066d8825):
+- **00fb1669** (was landing 2):
+  - merge.ts sends the pull's stored sessions (prepareMerge returns pullSessionUrls: +0 calls) and reads `rewritten`;
+  - the push event/webhook `provenance: {pushed_by, on_behalf_of, session, sessions, sessions_truncated}`;
+  - feed `ref.updated` rows gain on_behalf_of/session/sessions; /api log rows gain agent_id/on_behalf_of/session;
+  - attach emits a `provenance` event (feed and webhooks).
+- **8815e141** (review fixes):
+  - session::Distinct keeps receive's trailer set ≤21 (code-lead: O(commits × trailers) before);
+  - squash orders the pull's sessions first, then walk order;
+  - pull provenance on getPull only (not lists), with the ref_log(ref, seq) index and a ≤200-row scan (EXPLAIN QUERY PLAN unit test);
+  - blame past 2000 drops raw sessions;
+  - docs: last `-o session` wins.
+- **066d8825:** rebase rewrites and the squash mark are recorded inside Repo.merge's transaction (the one that moves the base), not in addPack.
+- Green: tsc, unit 219/219, cargo engine 74/74, api provenance 24/24, core+collab 62/62. Invariant 5's rows are now covered by e2e (squash trailer in plain git log + via squash; rebase origin + via rebase; merge-commit blame; local rebase + force push).
+- Design delta: the push event's `sessions` lists the push's trailer sessions (≤20 URLs ≤2 KB each, so ≤~41 KB per event); queue messages stay under 128 KB.
+
+Current: platform/prov-3@066d8825 (all of the goal's code); gate: not yet (load); next: re-review of the delta by code-lead and collab-lead (both stopped again; asked the lead), full gate, then a LANDING lock row.
