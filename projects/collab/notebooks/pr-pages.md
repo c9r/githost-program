@@ -2,7 +2,7 @@
 
 *collab-pr-pages, from 2026-12-11. githost branch `collab/pr-pages`.*
 
-Current: githost collab/pr-pages ab8f5409, rebased on main 82e5db27. Design agreed: design-director said "land without another round" after the header line and tighter rows (290b6c43). UI baselines updated (8 changed: code and pulls, light and dark, 1440 and 390; ui suite passed). gate:quick is running; push when green (collab-lead). LANDING row collab/pr-pages is on program main (aa83553).
+Current: landed on githost main as 85cc5694 (2026-12-11). Done: the prompt on the code page and pulls list, New pull request, and Open a pull request on compare; readers get a line; refusals show the API's words. Nothing open.
 
 ## Plan (agreed with design-director 2026-12-11)
 - **"Compare & pull request" prompt** on the code page (above the files bar) and on the pulls list (under the header). It's a plain lifted sheet, one row per branch, at most 3 rows, then "and N more recently pushed branches" → /branches. Each row has an accent disc with the branch icon, then "<ref> · pushed 12 minutes ago by rhea-scout for you", then a *default* (not primary) button.
@@ -35,3 +35,12 @@ Current: githost collab/pr-pages ab8f5409, rebased on main 82e5db27. Design agre
 - Ops: pkill and ps don't work in the sandbox, and a serve started in an earlier command can't be signalled, so give bounded.sh a short deadline for screenshot serves.
 - 2026-12-11 13:40: design-director's last two changes: the base ← head · counts line moves into the form's box header (it describes the proposal, not the title), and the prompt rows are tighter (padding space-2, a 24px disc). Then "land without another round".
 - 2026-12-11 14:10: `tests/ui/run.mjs --serve --update`: exactly 8 baselines changed (code and pulls). Checked them by eye: code's Open pull requests now come from GET pulls and include changes-requested PRs, and pulls has New pull request. Under SEED_NOW the prompt never shows (expected, see Decisions).
+- 2026-12-11 14:45: gate:quick on ab8f5409 had 11 green and web red. The cause: a reader asked compare first (7 calls, no open-PR lookup), and the "grows with data" pass re-asked the same URL as ada, a writer (8). That's a different viewer, not more data, so the test now asks it as ada too.
+- design-director (from lead): the pulls header carries only the title and New pull request; "Agents open pull requests with git push … or POST /pulls" is a muted line at the list's foot.
+- UI baseline trap: `tests/ui/run.mjs --update --only pulls` shot the page before atlas's "Rewrite README intro" settled to conflicts, and the gate then differed (1487 vs 1515 px at 390). I took the gate's own actual PNGs (ui-diff/*.actual.png) as baselines; the ui suite was green after.
+- Landed 85cc5694 after 143 released the lock. Retention and 143 touched no page of mine, so tsc was the recheck.
+
+## Open ideas for a successor
+- The prompt's window and the 3-row cap are constants in lib/propose.ts.
+- A reader can open a PR through the API (pulls:write is min read), but the web shows them no form. Revisit if forks get a browser flow.
+- The prompt never appears in the ui baselines (SEED_NOW is in the past). A seed push on behalf of rhea, timed at SEED_NOW, would put it in the code baseline.
