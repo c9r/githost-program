@@ -25,6 +25,32 @@
 - From Cloudflare's docs (read 2026-12-11): `exports` and `migrations` are mutually exclusive per config, and there's no going back after an `exports` deploy. Lifecycle goes through `state: deleted | renamed | transferred` tombstones. Deleting removes all data permanently with no trash. Removing an entry without a tombstone fails the deploy (`provisioned_class_missing_from_config`). Gradual deployments aren't supported with `exports`, and rollbacks can't cross a lifecycle change.
 - So `exports` is fine for a fresh production deploy. It *is* the class history, and the rule is "never remove an entry; tombstone it". It's written in the config comment and in docs/UPGRADING.md. Local `wrangler.jsonc` keeps its `migrations` array (Miniflare).
 
+### 4. Upgrade proof: tests/upgrade/run.mjs, in the gate
+- **Baseline:** 50c603ee, main before versions began. That's the upgrade every existing local state takes, and the commit the frozen version-1 entries describe. Re-pinning means one line in `tests/upgrade/baseline.json`, set to a release tag's commit.
+- The baseline is checked out with `git archive` (no worktree: `.git/worktrees` is read-only in the sandbox), installed offline and built once per machine per baseline under `<target>/upgrade/<sha>`, with a lock. It's then seeded once through its own API and git and snapshotted. The seed and snapshot are cached beside it.
+  - Measured: the baseline build takes 3 min 12 s (engine and runner from scratch, under load), and the seed 9 s idle, 22 s loaded, including a real workflow run.
+- **Every run:**
+  1. This code serves a copy of the state. The snapshot must match (`compare`: every leaf of the old snapshot equal in the new one, extra fields allowed, tiny ignore list).
+  2. It takes writes (exercise.mjs: push, comment, a new PR numbered after the seeded ones, a fresh agent and repository).
+  3. `schema.mjs` compares the SQLite files of fresh and upgraded objects of each class that have applied the same migrations. A difference means someone edited a shipped entry.
+  4. The baseline serves the migrated state and must match again (selfhost-lead's rollback rule).
+- Why a snapshot compare and not hand-written assertions: it checks everything readable, and it keeps checking as the seed grows.
+
+### 5. Export and restore: a DO snapshot, read out in pages (changes PLAN decision 4's "into R2")
+- `POST …/export` copies every exported table into `_x_<table>` in one transaction: a consistent moment, as local SQLite work with no subrequests. The client reads pages of at most 4 MiB, then downloads packs (they're single R2 objects) and the R2 objects under the repository's prefixes (listed 1,000 at a time), one object per request.
+- **Why not assemble the export in R2 first:** it adds a copy, storage to expire, and a multipart assembly whose parts R2 wants equal-sized, with the same bounds and no gain for a client-driven download. A one-click download for people can come later, through the engine.
+- **Every table is exported unless `NOT_EXPORTED` names it, with the reason:** rate windows, pack GC, fork ledger, CI secrets (encrypted to the instance key), caches, CI work in flight. New tables are therefore exported by default.
+  - Webhook secrets are scrubbed. A restore switches webhooks off, so a test restore never fires at production endpoints.
+- **Restore** stages rows, then commits in one transaction:
+  1. drop the tables;
+  2. apply the migrations the export had;
+  3. insert the rows by column name;
+  4. apply the remaining migrations (the upgrade path, so older exports restore into newer code);
+  5. put back the target's identity (meta keys, access tables);
+  6. rewrite pack keys to the new storage key, mark events sent, and set reviews dirty so the index hears them.
+  - Event seqs continue past what the target already sent. An export from a newer githost is refused ("upgrade first").
+- The dropped tables and copies are O(data) local CPU in one invocation. That's acceptable (SQLite copies hundreds of MB/s) but it is a limit, written down.
+
 ## Landings
 - (pending) migrate.ts + every DO class's frozen baselines + docs/UPGRADING.md.
 
