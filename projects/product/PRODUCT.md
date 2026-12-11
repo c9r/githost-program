@@ -114,6 +114,28 @@ Security and the path to a real instance come first, because nothing else matter
 - Repository rename and transfer (PLAN "Later").
 - Projects, Discussions, Packages: GitHub has them and some teams will ask. Each waits for a real user's need.
 
+## What githost holds globally (owner's question, product-lead's call, 2026-12-11)
+
+**The principle.** githost holds globally only what is truly global and small per entry: names (accounts and repositories), identities and sessions, and instance settings. Anything that grows with content lives with the repository that owns it: code, commits, issues and comments. Any view of "mine across repositories" lives with the person or org it's for, fed by events and bounded by what that principal takes part in. There is never a global index over content.
+**Why:** a repository or an account in its own Durable Object scales without limit on Cloudflare, while shared global state is narrow. Global search over content needs a purpose-built cluster, which GitHub runs and no self-hoster should have to. And when I check users' needs against it, little is lost.
+
+**What users get, by kind of search:**
+| Search | Scope | Why that's enough |
+|---|---|---|
+| **Code** | **Per repository.** `repo:` is required, and a query may name up to a few repositories (platform sets the cap; a fixed, small fan-out). The repository header's search box and `/search/code?q=… repo:x` are the ways in. Without `repo:`, the answer is 422 with a hint saying to add one, or to clone and `git grep`. | An agent works in one repository, sometimes two or three, and names them. "Where is this used across all our code" is a Sourcegraph-shaped need, and cloning plus `git grep` answers it today. Forks: the rule above stands, and naming a fork with `repo:` searches it. |
+| **Commits** | Per repository (`repo:` required), from the repository's own index. | Same reason. |
+| **Issues and pull requests, full text** | Per repository (`repo:` required), from the Repo DO's own index. | Wanting to find text in issues across every repository is rare. Finding *mine* is common, and that's the next row. |
+| **Issues and pull requests that involve me** (`author:`, `assignee:`, `mentions:`, `review-requested:`, `involves:` for @me, `is:open`, `org:`) | Global per principal: served from the person's or agent's own index, fed by events. | This is what the Overview, /pulls and "my open PRs everywhere" need. It grows with what one principal takes part in, not with everything ever written. |
+| **Repositories by name and description** | Global, from the accounts and repositories catalog. | Names are genuinely global and small. |
+| **People, agents and orgs** | Global, from accounts. | Same. |
+
+**What we give up, deliberately:** code search across every repository a principal can read; full-text issue search across repositories; and `org:`-wide code search, until a real user needs it. If that happens, the answer is org-scoped, driven by the engine (bounded in the Worker, with growth in the Container), and never global.
+
+**Who builds it:**
+- platform-lead decides the design in reads.md: which D1 tables stay global (accounts and the repository catalog), and which move to a Repo DO or a principal's own index (DB_SEARCH's code manifests, DB_ISSUES).
+- plat-search builds it.
+- docs/AGENTS.md "Find code" changes from "every repository you can read" to "the repository you name".
+
 ## What we deliberately won't build, and why
 
 - **Consultation, standing delegation rules, or any new kind of "ask" object.** The conversation, review, delegation as landed and the repository's policy carry it (PLAN "Steering"). Each new object is one more rule to learn.
