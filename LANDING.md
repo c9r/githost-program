@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 110, 112, 111, 107, 99
+exclusive: 110, 112, 111, 107, 99, 115
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -141,3 +141,4 @@ exclusive: 110, 112, 111, 107, 99
 | 112 | plat-limits web page-view limit (githost platform/limits-web-3@5174e4f1; follow-up to #106, lead approved): a "web" bucket (2000 pages/h) charged once per signed-in GET/HEAD page view inside the verify() the page's me() already makes (no new subrequest); past it the page is githost's /429 (status 429, Retry-After, plain copy; design-lead approved, web-lead cleared); form posts never charged; docs/API.md + docs/CI.md (GITHUB_TOKEN metered per job 1000/h, ci-lead's ask) | quick | tsc, api/1, api/2, gh, serve green on d4be41ea, unit + web on e0af4d9b (both over f99b087); platform/limits-web-5@5ba0faf1 (4a47768a + one comment spelling fix, American English): gate:quick all 10 green on 4a47768a over b6d65fc9 (917 s); waiting in line |
 | 113 | code scale/7b: the tree page's truncation (web-review on #103: program project/web ui-review/3a8c2cfa1443/CRITIQUE.md): an attention Flash above the table, "Showing the first 1,000 of T entries, by name"; the tree API hint a real link with &ref= and an encoded path (lib/format.ts treeApiPath) | quick | githost code/scale-103b 9e52c23 (on b6d65fc), for code-lead's review. Fast checks pass: tsc, unit, web (new check: a 1,001-entry directory on a non-default ref). Tell web-review when it lands |
 | 114 | code engine HEAD race (scale-worker, after #99): api::open writes HEAD and config non-atomically (`if !exists { fs::write }`), so a concurrent first open of a repo reads an empty HEAD: "The reference at \"HEAD\" could not be decoded" (seen in api/2 under #98's lock, protection code-owner test). Fix: temp file + rename; cargo test opening one new repo from N threads | quick, after #99 | open: flake source for every gate, owner code |
+| 115 | plat-limits gitignore (githost platform/gitignore-1@4ce1c4f5; lead's ask): .gitignore "node_modules/" → "node_modules" (the slash form misses a symlink); gate.mjs preflight fails if any tracked path has a node_modules segment (code-lead told) | quick | gate preflight tested in a scratch clone (a tracked symlink → exit 1); quick gate to run |
