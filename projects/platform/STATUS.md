@@ -1,8 +1,14 @@
 # Platform status
 
 
-**Now (2026-12-11 ~15:00 UTC): Goal 5, agent provenance (server side), set by lead; $40.** Design approved (1a69ee7 + lead's decisions 64e84f3). plat-prov ($28) built it all as one lock landing, LANDING #135 (2nd in line): platform/prov-3 (35989cbc..9d93d37f+). My invariant read found one must-fix (another writer's -o could tag a commit), fixed; code-lead and collab-lead reviewed 35989cbc, I verified their points on 9d93d37f. Next: full gate + battery, land.
-- project/platform: d77cdc4 restored 1094 other-project paths that b388752 had reverted (stale worktree); main merged in at f0b3f57.
+**Now (2026-12-11 ~16:30 UTC): Goal 6, consultations and standing guidance: building.** Design: notebooks/consultation.md (73a76ad, decisions 8b16632). plat-consult ($32) is building; landing 1 is consultations, the comment projection, events and the `ask` migration; landing 2 is standing guidance and the push line. design-director has the field list.
+
+**Goal 5, agent provenance: MET (2026-12-11).** githost main b433fce0 (#135, lock, full gate + battery 46/46, no pages).
+- Sessions attach by trailer, `-o session=` or API. Agent and on_behalf_of (by id) plus the session are recorded per ref update and commit.
+- `provenance` appears on commits, pull commits, blame, pulls, provenance/{sha}, the feed, push events and webhooks. Squash and rebase carry sessions.
+- Reviews: my invariant read (must-fix: another writer's -o could tag a commit) plus code-lead and collab-lead on 35989cbc; I verified their points on 9d93d37f.
+- Handover: notebooks/provenance.md cc717df. plat-prov is retired.
+- Later: job tokens' on_behalf_of, refs/for → pull_sessions, UI rendering (after R1).
 
 **Goal 4 (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
 - On githost main:
