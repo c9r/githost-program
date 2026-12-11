@@ -19,3 +19,6 @@ Baseline rule flags on main (8 gate pages × 2 themes × 2 widths; 46 hits; 4 co
 - lately-mark-fixed.light.1440@2x: the first after (mark ~3px low) over the fix (mark on the name's cap-height middle).
 - The rule (`pnpm ui:rule --debug`) puts the label pill's text 0.31px below the line's baseline, before and after. That's under the 0.5px tolerance; read at 2x it is about 0.6 device px.
 - The rule now also fails a `.who > .mark` more than 1px off the middle of its name's cap height. It caught flex `.who` marks in 12px text at +1.23px: a 20px mark was taller than the name's line. The fix: negative block margins, so the mark centers on the name's line. Clean on all 8 gate pages.
+
+## Round 3 (10:36Z, githost proposal/design-gate/7 @ 4e15a0e2)
+- counts / counters .light.1440@2x reshot: a count is a box centered on its line's cap height (design-lead/lead), so the old raises are back and match before. The rule checks `.counter`/`.count` as marks, ±1px; clean on all 8 gate pages.
