@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 91
+exclusive: 91, 94
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -120,3 +120,4 @@ exclusive: 91
 | 91 | platform/gh-8: gh pr diff out of tests/gh PENDING (needs #90's pulls .diff/.patch); docs/API.md "gh": every goal command works (githost platform/gh-8@53596453, on d0263b03; tests/gh and docs only; plat-gh) | quick, after #90 | green on 8a883ccb (platform/gh-10@a6d75fc8: gate.mjs gh, api, web; gh 0 PENDING) |
 | 92 | web-review org agents (githost proposal/web-review/12@d2eaa7e, on d0263b0): /orgs/:org/agents, where owners create, revoke and restore, members read, and others get 404; Agents tab beside People and Teams; AgentsPanel shared with /settings/agents (lib/agents.ts agentsAction); tests/web owner, member and outsider, axe, budget ceiling 4; seed-demo org routing; ui-shots org-agents | quick | landed 8a883cc (cargo, api, web on 83b2a71) |
 | 93 | collab-model POST /pulls from a fork in 10 subrequests, authorize included (githost proposal/collab-model/22@cbc4193, on 83b2a71). openForkPull links the fork DO-to-DO and returns the pull, so 2 fewer Worker calls (12 → 10). The audit measures POST {v3}/pulls and {repo}/pulls at 10 against a ceiling of 10. GraphQL fork createPullRequest can then charge 7 past authorize (plat-graphql) | quick | landed 5a297bb (8a883cc..5a297bb): full gate.mjs all 10 on 5a297bb |
+| 94 | web-review org pages mark no global section (githost proposal/web-review/13@ab535ff, on 8a883cc): ProfileLayout defaults section to none for an Organization (people and agents keep Agents); tests/web asserts no aria-current in the header on /orgs/:org/agents | quick | fast checks pass on ab535ff (tsc, unit, web) |
