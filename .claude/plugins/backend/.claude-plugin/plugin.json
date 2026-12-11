@@ -1,0 +1,7 @@
+{
+  "name": "backend",
+  "description": "Backend development skills for Cloudflare Workers codebases using aspect-based Durable Object decomposition, plus general-purpose skills for CLAUDE.md, README, and documentation authoring.",
+  "author": {
+    "name": "Example League"
+  }
+}
