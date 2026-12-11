@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-githost branch `managed/front`, 7775d834, on top of sh-signin's `signin/1` (54d2573d, which brings
+githost branch `managed/front` (round 2 of design review), on top of sh-signin's `signin/1` (54d2573d, which brings
 the instance name and `GET /api/instance`). Waiting on design-director's acceptance, then signin/1
 reaching main, then a rebase and the gate. Shots of the first render (instance "Acme Git", Open
 policy with one provider, githost.ai's two plans): `front-shots/`.
