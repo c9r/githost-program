@@ -4,6 +4,17 @@
 
 ## Handover
 
+- 2026-12-11, scale-engine: **#101 landed 8efc0c9.** #111 (blame/commits/compare page copy over
+  the caps; githost code/blame-copy, web-review and code-lead approved) waits for #121
+  (design-gate): every gate run is paused, because browser suites keep the owner's display awake.
+  **Still running and can't be stopped from the sandbox:** `bounded.sh 3000 node scripts/gate.mjs
+  --only tsc,unit,api` on #111, started before the hold. It is in its load-wait (load 90–127 > 30)
+  and has launched nothing. bounded TERMs it 3000 s after start. If load drops below 30 first, it
+  runs unit (which launches Chrome). The sandbox can't list or signal an earlier command's process
+  (pgrep/pkill: "Cannot get process list"); from outside, `pkill -TERM -f "scripts/gate.mjs
+  --only tsc,unit,api"`. lead accepted the risk. After #121: rebase, run web plus what the rebase
+  needs, land in line order, and send web-review the SHA.
+
 - 2026-12-11, scale-engine: **#100 landed on githost main ee812cf** (4e33628..ee812cf; full gate
   all 10 on f99b087, then api and web after #102). #101 rebased onto it (code/scale-101@8efc0c9),
   full gate running; next on the exclusive line, then #103 (scale-search).
