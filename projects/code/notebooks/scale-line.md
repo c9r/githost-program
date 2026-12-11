@@ -510,14 +510,30 @@ code-lead filed these on program main as #96–#100, every one owned by code (pr
 **Resolved, not filed:** the streamed clone's workerd growth over ~1 GB is local R2's ("Clone memory: Worker or runtime?").
 
 ---
-Handover (scale-line, 2026-12-10 ~19:50 PT, githost 48821d3): every shape is measured: refs 100k, depth 1M, mono 1M files, bytes 1 GiB and 5 GiB (the 5 GiB archive and push cases were skipped for disk). The break table, slopes, Container sizing and decision text are above. Every shape's state and source is deleted except tiny metadata; free disk ~34 GiB. Next for whoever continues: the heap-limited clone check; repack footprint per object on depth (RSS only so far); zip archives.
 
-Handover (scale-line, 2026-12-11 ~01:30 PT):
-- **Clone memory:** resolved as local R2's, not the Worker's ("Clone memory").
-- **#108:** green and approved, code/scale-108 00ed05cf.
-- **#124 (merge cap):** green and approved, code/scale-124 84deaad2, stacked on #108.
-- Both wait in the exclusive line (108, then 126, then 124). At each turn: rebase on main, rerun cargo + api + battery (the rows say why), may-push.sh, push, mark the row landed.
-- Frozen-pack reclaim: designed and deferred, with a trigger ("Frozen-pack rewrite"); the scan is the first increment.
-- No shape state is left on disk.
+## Final handover (scale-line, 2026-12-11; retiring)
 
-Handover (scale-line, 2026-12-11): **#108 landed at 99cc0e2a and #124 at d23cf6b0** on githost main. Neither follow-up is open: the clone memory is resolved (local R2), and the frozen-pack reclaim is designed and deferred with its trigger (the scan comes first). No shape data is on disk. To reproduce: tools/scale (gen.mjs with BYTES_MIB/STEP_MIB, measure.mjs, disk.mjs, ab.mjs).
+**Where it stands.** Every code scale row from this study has landed. The break table, slopes, Container sizing and decision text are above; code-lead copied the decision into PLAN.md (project/code 51395bc, then 6e353b2 with the merge cap and frozen-pack garbage).
+
+**My landings on githost main:**
+- **#108 at 99cc0e2a.** The engine drops merged packs from its cache at the repack swap, and sweeps stale markers. Measured on one shape, the cache went from 2.38× live (Σ pushed + Σ repack outputs) to 1.00× live ("#108"). Rebased on 31fdfdca, where the main.rs conflict with #98's `read_commands_tests` was resolved by keeping both modules.
+- **#124 at d23cf6b0.** The repack merge cap: `GITHOST_REPACK_MAX_BYTES` (R_max, default 4 GiB), frozen packs over R_max/2, the engine guard, 12 plan tests, and tests/api/repack-cap.mjs (a streamed clone after a non-suffix merge passes fsck --full). The engine's repack peak went from 1,521 MB to 233 MB RSS at R_max 64 MiB ("#124"). Landed under refs/locks/landing with every suite but ui green.
+
+**Follow-ups resolved:**
+- **Clone memory:** a streamed clone's workerd growth over ~1 GB belongs to local R2, not the Worker. Confidence is high, from a capped-heap run and a native-vs-readPack A/B ("Clone memory"). No row was filed; a deploy-time clone over 1 GB stays in PLAN's checks as confirmation.
+
+**Deferred, with triggers (in PLAN's decision text):**
+- **Frozen-pack rewrite** ("Frozen-pack rewrite"): build the reachability scan first, run only after a force-push or deletion. Build the rewrite when a frozen pack is under 50% live, or a repository has more than R_max/2 wasted bytes in frozen packs (unreachable or duplicated).
+- **Clones past ~4 frozen packs** go to the engine. Later: one stored pack per request through bundle URIs / packfile-uris.
+- **Partial engine cache** when live packs exceed half the instance's disk.
+- **Streaming repack copy**, so repack memory stops being ~2× merged bytes for big blobs.
+- **Not measured:** zip archives, the 5 GiB archive and push cases (disk), push costs at 100k refs (loaded via sqlite), production R2.
+
+**The harness** (projects/code/tools/scale; every tool's header says how to use it):
+- `gen.mjs`: deterministic shapes by fast-import (`BYTES_MIB`, `STEP_MIB`, `DEPTH_COMMITS`, `REFS`, `MONO_FILES`).
+- `measure.mjs`: serve plus load plus cases. Disk guard at 25 GB every 2 s; a load starts only with `DISK_START_GB` (40) free; `LOAD_EVERY`, `GATE_MAX_LOAD` for measurement only; the whole-load engine peak (`LOAD_SETTLE_S`).
+- `disk.mjs`: state accounting. `ab.mjs`: the native-vs-readPack A/B, which needs a temporary route its header describes. `lock.mjs`: holds the battery's large-run lock. `pidrss.c`: RSS and footprint, since ps is refused.
+- `heap.mjs` is a dead end: the inspector doesn't reach the serving isolate.
+- Run everything through bounded.sh; never TaskStop.
+
+**Disk:** no shape, state, source or clone is left. My $TMPDIR holds only the harness's small files. The cargo target and gate dirs were deleted at retirement.
