@@ -26,3 +26,11 @@ githost's design: beautiful, readable, layered and clearly led; GitHub's familia
 
 ## Fixed (decided elsewhere)
 Decision rows (approve / send feedback / delegate, from `viewer` fields); page subrequest ceilings (tests/web/budget.mjs); WCAG 2.2 AA; screenshots via the gate's screencast capture().
+
+## Next: consultation (proposed to lead 2026-12-11; program PLAN.md "Guidance, not only decisions")
+- Compose it from seeded fixture data first, on a proposal branch; hand platform what the pages need (asker, asked, anchor, stance, reasons, open questions, guidance answers, closing note), wire to their API when it lands.
+- PR page: two possible centers by viewer: 'asks for your input' under the title when you're consulted; 'Your call' only when a decision is genuinely yours.
+- In the timeline a consultation reads as the agent's thinking (Decided / Why / What am I missing?), guidance threaded beneath without verdict colours, the closing note ends it.
+- Unasked guidance: a sidebar card on PRs in that area; written on the repository.
+- Overview: asked for your input, your calls, in motion, worth knowing.
+- In parallel: the rollout of milestone 1's system (tokens, shell, components) to the other pages.
