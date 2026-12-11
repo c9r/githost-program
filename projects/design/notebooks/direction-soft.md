@@ -7,6 +7,13 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## Batches 2 and 3 (2026-12-11): pinned up at `ui-review/8e569cd5947f/`
+- The baseline rule was at 0 hits before each batch. The chip's baseline and a label's vertical-align were fixed on the way.
+- Batch 2 (16 captures, on Iosevka Aile + JetBrains Mono) showed that **Aile made the whole UI read as code**. The system face separated code from talk better.
+  - The face is now **Red Hat Text** for talk and people, with JetBrains Mono for code and agents.
+  - Also fixed: nav links had been underlined by my prose-link rule; chip points are now paper white (not the agent's hue, which competed with the magenta square); neutral checks use the dash frame; "View comments" stays with its sentence.
+- Batch 3 (9 captures, 0 screenshots) confirms these. The README has the before and after table and AA per accent step.
+
 ## Lead's notes on design-signal's pin-up, applied (githost `e8164d83` → `424b84ba`, 2026-12-11, not yet shot)
 The test: is a 400px square recognizably githost, not GitHub with a new palette?
 - **Code apart from talk.** Lead found that a sans and a mono of one texture blur code into conversation. That rules out a same-family pair (Iosevka Aile + Iosevka had the same flaw as Recursive).
