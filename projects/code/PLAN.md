@@ -19,3 +19,29 @@ Engine reads (`crates/engine/src/api.rs`): log, commits, tree, blob, diff, merge
 - code-browse (opus): engine + gateway API for blame, path history, archives, compare, GitHub shapes.
 - code-releases (opus): tags, releases with R2 assets, then forks.
 - code-lead: UI pages (highlighted file view, blame, history, compare), review, landing, record.
+
+## Next: where the Worker/Container line falls (approved by lead 2026-12-10, +$10)
+The charter's central decision. **Question:** as repositories grow, which served paths break the Worker's limits first (128 MB, 16 subrequests, or time that matters), and what moves to the Container, and when?
+
+**Paths:** clone, incremental fetch, push, ref advertisement, tree/blob/contents, history, blame, compare/diff, archive, and search indexing (measured here; search's fixes are search-lead's).
+
+**Shapes,** one axis at a time:
+- 1 GB and 5 GB of blobs;
+- 1M commits;
+- 100k refs;
+- a 1M-file tree with 50k files in one directory.
+
+20 GB is extrapolated from the slopes.
+
+**Measures:**
+- subrequests, from the counter header;
+- the Worker per-request RSS delta, with its confidence stated, plus a code read for input-proportional buffering;
+- engine time and RSS;
+- R2 object and pack counts.
+
+**Lead's conditions:**
+1. Free disk never drops below 20 GB. Delete each shape's copies by path once it's measured, and record their sizes.
+2. Report per-request deltas, not raw RSS, and say how confident each one is.
+3. File each break that exists today as a LANDING row naming the path's owner.
+
+**Staff:** scale-line (opus, $32), recording in notebooks/scale-line.md. The decision text lands here when measured.

@@ -19,9 +19,12 @@ SHAs:
 - load gate: 8397e5a;
 - Branches and blame polish: 871826c;
 - releases UI: 0a4f95a;
-- v3 ETags: 22b3d4c.
+- v3 ETags: 22b3d4c;
+- autolinks: c80defc.
 
-In progress: code-browse is autolinking #N, SHAs and @mentions in release notes, reusing collab's resolver (lead's ask).
+Autolinks landed: c80defc. Lead declared the code goal fully met; code-browse is retired (handover d8e964f).
+
+Now (2026-12-10): the Worker/Container line study (PLAN.md, "Next"). scale-line (opus, $32) is measuring paths × shapes; its record is in notebooks/scale-line.md.
 
 The code stream owns scripts/serve.mjs, front.mjs, build.mjs and gate.mjs, plus tests/load.mjs and tests/serve.
 
