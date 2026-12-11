@@ -44,3 +44,23 @@ Usable steps to report:
 3. pr commands;
 4. run commands;
 5. the full suite in gate:quick.
+
+## Goal 3 (2026-12-11): rate limits. Approved by lead, +$40.
+- Counting: in the credential's Account DO inside verify(), per token and per account, with zero extra subrequests. Job tokens in the Repo DO policy() call. The admin token is exempt.
+- Anonymous: the Workers rate-limiting binding, or a DEPLOY.md deploy-time item.
+- Conditional requests: charged 0 at verify; +1 via waitUntil only on a 200. The audit includes that +1.
+- Limits: core 5000/h; graphql in points equal to the planner's cost.
+- Responses: X-RateLimit-* headers and GET /rate_limit; 403 (primary) and 429 (secondary) with Retry-After.
+- Secondary: a sliding window on content-creating writes.
+- Owners set per-agent limits.
+- Git and /acceptance/* stay unthrottled.
+- Worker: plat-limits ($30). Reserve $10.
+
+## Goal 4 (2026-12-11): delegation. Approved by lead.
+- Design: notebooks/delegation.md (ed729fe).
+- Worker: plat-deleg ($30, from my headroom; the program has none to give).
+Lead's notes:
+- a test that a chain can't launder authorship (A→B→author doesn't count);
+- standing-rule expiry warns before it lapses;
+- collab-lead is stopped, so tell lead with the branch and SHA when step 2's hooks are ready, and lead resumes collab-lead to review them.
+- design-lead owns the UI; it has the note and gets the JSON shape from plat-deleg.
