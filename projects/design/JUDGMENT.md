@@ -10,3 +10,8 @@ All three are clearly warmer and calmer than main, keep its structure, and put a
 - **pr-layers** (22bcb08e): the spine and the Next pill are good; the top is heavy (ink band + khaki band), dark loses its planes, per-name pastel tints read random, blue Open is the only cold thing on the page.
 
 Sent all three back for round 2 with these notes.
+
+## Between rounds: the direction (2026-12-11)
+- **pr-layers round 2** (7799ec3a): the amber 'Merging is blocked' region (headline in the state's words, conditions as rows) is the clearest lead on any page; the sidebar as one card with Edit on the right is the first composed sidebar. White sheet top beats ink + khaki. On hold.
+- **Lead's read of round 1**, which I share: pr-type's ink + clay palette and dark are the most coherent; green across Open and three actions means nothing; the serif title reads as an affectation on agent-written titles; all three dropped the decision.
+- **Decided:** pr-type carries the page. Sans title, lead from size and position. pr-layers' merge region and sidebar folded in, in pr-type's palette. The decision (Approve / Send feedback / Ask ‹who› to decide, from the decisions API's `viewer` fields) composed as the page's signature; behavior ported from githost 8eed329a, styling new.
