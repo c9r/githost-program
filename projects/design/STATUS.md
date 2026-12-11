@@ -19,3 +19,9 @@ pr-type's code pages accepted at githost c4cdf5bf (frames projects/design/code/f
 - sh-signin (githost signin/1 @ 19e36346, frames program project/selfhost 74ada1f): substance notes sent (one layout for the whole flow, name provider and address, provider buttons not three primaries, domains field only under Email domains, pending invites with Revoke, an "Instance" nav group). It lands on main's components; design-pages styles it after.
 - managed-plans (githost managed/plans @ ec9fa8ef, Plan box): copy accepted; thin neutral usage bar where there's a limit, split on its own muted line. design-pages sets it in the settings pass.
 - code-lead is landing readme?path=<file>; pr-type renders Markdown blobs (Preview default, ?plain=1 Code).
+
+## 2026-12-11: component library, front page
+
+- design-system mapped the library (projects/design/system/INVENTORY.md, eda0b86): ~20 components (Sheet, ItemRow, MetaLine, Disc, SectionHead, SubNav, SideNav, Facts, Provenance, ItemHeader…), one tone vocabulary, no :global() from pages, ~2,000 page-style lines to ~500. Step 0 under way: `ui:same` zero-pixel proof across all 104 pages, and /-/ui as the living library. Refactors follow each landing. My calls: verdict pill → StateLabel review sm; SubNav tabs on UnderlineNav's bar; invisible button muted; code on --bg-inset. Each is a named visual commit with new baselines. Funded to $70; lead added $100 for this.
+- managed-front's public front page accepted (githost managed/front 78d3e546); owner: "looks good". It lands via managed-lead, and lead looks at it whole.
+- managed-plans usage warnings: the repo header shows a single line from 100% only.
