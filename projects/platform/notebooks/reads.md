@@ -230,3 +230,15 @@ Current: project/platform@(this commit) (design note); gate: n/a; next: plat-d1 
 - Search (`readableRepos`) reads DB_INDEX now. Its catalog moving to DB_SEARCH is plat-search's.
 
 **Measured:** gateway vitest 244/244 on plat-d1/c, tsc clean. Gates are below.
+
+### platform-lead's read of a/b/c (2026-12-11; a d2df5dd4, b 47733ee3, c d705c46a)
+Accepted:
+- the mirror (triggers; a new outbox rowid per change, so an in-flight drain never clears a later change; serialized drains; current-row upserts);
+- the d1.ts sessions and bookmark ALS;
+- idempotent, bounded migrateD1;
+- `wait=` as ≤3 probes with ceilings 4 and 6;
+- readersOf on the Index DO (notify consumer only, no request path).
+
+One change before b gates: write paths that validate an earlier request's write (PUT collaborator, org owners) ask the writer DO, folded into the write RPC where possible. The freshness rule above keeps *reads* off singletons. Writes are infrequent and already call a DO. Without this, create-then-grant without a bookmark (gh, git, the battery) 404s under replica lag, which nothing local shows.
+
+Current: proposal/plat-d1/c@d705c46a (all three built); gate: a waiting for load; next: land a, fix b's write checks, land b, then c.
