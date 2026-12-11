@@ -1,0 +1,1731 @@
+[
+  {
+    "command": "gh repo view OWNER/REPO",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "RepositoryInfo",
+    "query": "query RepositoryInfo($owner: String!, $name: String!) {\n\t\trepository(owner: $owner, name: $name) {name,owner{id,login},description}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "name": "REPO"
+    },
+    "responseFields": [
+      "repository.name",
+      "repository.owner.login",
+      "repository.owner.id",
+      "repository.description"
+    ],
+    "notes": "FetchRepository with defaultFields name,owner,description (RepositoryGraphQL expansion). Dynamic: with --json the selection is RepositoryGraphQL(<json fields>). A null repository is reported as NOT_FOUND. If the argument has no '/', a UserCurrent query runs first to prefix the viewer login.",
+    "source": "api/queries_repo.go:287"
+  },
+  {
+    "command": "gh repo view OWNER/REPO",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/readme",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "name",
+      "content (base64, std encoding)",
+      "html_url"
+    ],
+    "notes": "Skipped with --web/--json. ?ref=BRANCH added with --branch. 404 => 'This repository does not have a README' (not an error); other errors fail the command.",
+    "source": "pkg/cmd/repo/view/http.go:39"
+  },
+  {
+    "command": "gh repo clone OWNER/REPO",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "RepositoryInfo",
+    "query": "\n\tfragment repo on Repository {\n\t\tid\n\t\tdatabaseId\n\t\tname\n\t\towner { login }\n\t\tsshUrl\n\t\thasIssuesEnabled\n\t\tdescription\n\t\thasWikiEnabled\n\t\tviewerPermission\n\t\tdefaultBranchRef {\n\t\t\tname\n\t\t}\n\t}\n\n\tquery RepositoryInfo($owner: String!, $name: String!) {\n\t\trepository(owner: $owner, name: $name) {\n\t\t\t...repo\n\t\t\tparent {\n\t\t\t\t...repo\n\t\t\t}\n\t\t\tmergeCommitAllowed\n\t\t\trebaseMergeAllowed\n\t\t\tsquashMergeAllowed\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "name": "REPO"
+    },
+    "responseFields": [
+      "repository.owner.login",
+      "repository.name",
+      "repository.sshUrl (ssh protocol only)",
+      "repository.hasWikiEnabled (only for OWNER/REPO.wiki)",
+      "repository.parent (null or {owner.login,name,defaultBranchRef.name})"
+    ],
+    "notes": "api.GitHubRepo: canonical capitalization. Same operation name RepositoryInfo as `repo view` but different text (fragment repo + parent + merge-allowed flags). If the argument has no '/', UserCurrent runs first. [Non-API step after this call, pkg/cmd/repo/clone/clone.go:193]: Then `git clone <url>` with `-c credential.<pattern>.helper= -c credential.<pattern>.helper=!\"<gh>\" auth git-credential`. URL = ghinstance.HostPrefix(host)+OWNER/REPO.git: http://github.localhost/OWNER/REPO.git for GH_HOST=github.localhost (plain http), https://HOST/OWNER/REPO.git otherwise. If parent != null: git remote add upstream <parent url> -t <parent default branch>; git fetch upstream; set remote resolution. Git smart-HTTP traffic is outside the API catalog.",
+    "source": "api/queries_repo.go:361"
+  },
+  {
+    "command": "gh repo create NAME --private",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "RepositoryCreate",
+    "query": "\n\tmutation RepositoryCreate($input: CreateRepositoryInput!) {\n\t\tcreateRepository(input: $input) {\n\t\t\trepository {\n\t\t\t\tid\n\t\t\t\tname\n\t\t\t\towner { login }\n\t\t\t\turl\n\t\t\t}\n\t\t}\n\t}\n\t",
+    "variables": {
+      "input": {
+        "name": "NAME",
+        "visibility": "PRIVATE",
+        "hasIssuesEnabled": true,
+        "hasWikiEnabled": true
+      }
+    },
+    "responseFields": [
+      "createRepository.repository.id",
+      "createRepository.repository.name",
+      "createRepository.repository.owner.login",
+      "createRepository.repository.url (printed)"
+    ],
+    "notes": "createRepositoryInput JSON: description/homepageUrl/ownerId/teamId omitted when empty (omitempty). With NAME as OWNER/NAME: first GET /users/{owner} (reads node_id, type) and ownerId is set; org owner + --team => GET /orgs/{org}/teams/{slug}. With --add-readme/--license/--gitignore/--hash-algorithm the REST POST /user/repos (or /orgs/{org}/repos) is used instead; with --template, CloneTemplateRepository (+UpdateRepository) mutations.",
+    "source": "pkg/cmd/repo/create/http.go:249"
+  },
+  {
+    "command": "gh repo create NAME --private --clone",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "RepositoryCreate",
+    "query": "\n\tmutation RepositoryCreate($input: CreateRepositoryInput!) {\n\t\tcreateRepository(input: $input) {\n\t\t\trepository {\n\t\t\t\tid\n\t\t\t\tname\n\t\t\t\towner { login }\n\t\t\t\turl\n\t\t\t}\n\t\t}\n\t}\n\t",
+    "variables": {
+      "input": {
+        "name": "NAME",
+        "visibility": "PRIVATE",
+        "hasIssuesEnabled": true,
+        "hasWikiEnabled": true
+      }
+    },
+    "responseFields": [
+      "createRepository.repository.id",
+      "createRepository.repository.name",
+      "createRepository.repository.owner.login",
+      "createRepository.repository.url (printed)"
+    ],
+    "notes": "createRepositoryInput JSON: description/homepageUrl/ownerId/teamId omitted when empty (omitempty). With NAME as OWNER/NAME: first GET /users/{owner} (reads node_id, type) and ownerId is set; org owner + --team => GET /orgs/{org}/teams/{slug}. With --add-readme/--license/--gitignore/--hash-algorithm the REST POST /user/repos (or /orgs/{org}/repos) is used instead; with --template, CloneTemplateRepository (+UpdateRepository) mutations. [Non-API step after this call, pkg/cmd/repo/create/create.go:450]: --clone on an empty new repo: local `git init NAME` + `git remote add origin <url>` only (localInit) - no network. URL from ghinstance.HostPrefix: http://github.localhost/OWNER/NAME.git for github.localhost. With readme/license/gitignore/template it instead runs `git clone` with retries.",
+    "source": "pkg/cmd/repo/create/http.go:249"
+  },
+  {
+    "command": "gh issue create -t T -b B",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/meta",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "installed_version"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. ProjectsV1() (projects v1 support check; GHES < 3.17). Errors are swallowed by ProjectsV1() (treated as unsupported). Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:661"
+  },
+  {
+    "command": "gh issue create -t T -b B",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "Issue_fields",
+    "query": "query Issue_fields{Issue: __type(name: \"Issue\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "Issue.fields[].name (looks for blockedBy)"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. IssueFeatures(); on github.com/github.localhost returns all-true without a request. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Body has no variables key. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:240"
+  },
+  {
+    "command": "gh issue create -t T -b B",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueRepositoryInfo",
+    "query": "\n\tquery IssueRepositoryInfo($owner: String!, $name: String!) {\n\t\trepository(owner: $owner, name: $name) {\n\t\t\tid\n\t\t\tdatabaseId\n\t\t\tname\n\t\t\towner { login }\n\t\t\thasIssuesEnabled\n\t\t\tviewerPermission\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "name": "REPO"
+    },
+    "responseFields": [
+      "repository.id",
+      "repository.hasIssuesEnabled (false => error)",
+      "repository.databaseId",
+      "repository.viewerPermission",
+      "repository.name",
+      "repository.owner.login"
+    ],
+    "notes": "Base repo comes from -R/GH_REPO or the first git remote matching GH_HOST (no API call when prompting is disabled).",
+    "source": "api/queries_repo.go:322"
+  },
+  {
+    "command": "gh issue create -t T -b B",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueCreate",
+    "query": "\n\tmutation IssueCreate($input: CreateIssueInput!) {\n\t\tcreateIssue(input: $input) {\n\t\t\tissue {\n\t\t\t\tid\n\t\t\t\turl\n\t\t\t}\n\t\t}\n\t}",
+    "variables": {
+      "input": {
+        "repositoryId": "<repository.id>",
+        "title": "T",
+        "body": "B"
+      }
+    },
+    "responseFields": [
+      "createIssue.issue.id",
+      "createIssue.issue.url (printed)"
+    ],
+    "notes": "Input may also carry assigneeIds/labelIds/milestoneId/projectIds/issueTemplate when those flags are used (which adds RepoMetadata queries first). Nothing deferred runs by default (no --type/--parent/--blocked-by).",
+    "source": "api/queries_issue.go:327"
+  },
+  {
+    "command": "gh issue list",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueList",
+    "query": "fragment issue on Issue {number,title,url,state,updatedAt,labels(first:100){nodes{id,name,description,color},totalCount},stateReason}\n\tquery IssueList($owner: String!, $repo: String!, $limit: Int, $endCursor: String, $states: [IssueState!] = OPEN, $assignee: String, $author: String, $mention: String) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\thasIssuesEnabled\n\t\t\tissues(first: $limit, after: $endCursor, orderBy: {field: CREATED_AT, direction: DESC}, states: $states, filterBy: {assignee: $assignee, createdBy: $author, mentioned: $mention}) {\n\t\t\t\ttotalCount\n\t\t\t\tnodes {\n\t\t\t\t\t...issue\n\t\t\t\t}\n\t\t\t\tpageInfo {\n\t\t\t\t\thasNextPage\n\t\t\t\t\tendCursor\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "states": [
+        "OPEN"
+      ],
+      "limit": 30
+    },
+    "responseFields": [
+      "repository.hasIssuesEnabled",
+      "repository.issues.totalCount",
+      "repository.issues.nodes[] (number,title,url,state,updatedAt,labels.nodes[].name/color,stateReason)",
+      "repository.issues.pageInfo.hasNextPage",
+      "repository.issues.pageInfo.endCursor"
+    ],
+    "notes": "Fragment = IssueGraphQL(number,title,url,state,updatedAt,labels,stateReason). Pagination: limit = min(-L (default 30), 100); while hasNextPage, endCursor variable added and limit = min(pageLimit, remaining). assignee/author/mention variables only with -a/-A/--mention. With --search/--label/--milestone/--type the search path (IssueSearch + SearchType_enumValues feature detection) is used instead. --json changes the fragment.",
+    "source": "pkg/cmd/issue/list/http.go:28"
+  },
+  {
+    "command": "gh issue view N",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/meta",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "installed_version"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. ProjectsV1(): on GHES < 3.17 'projectCards' is added to the field list. Errors are swallowed by ProjectsV1() (treated as unsupported). Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:661"
+  },
+  {
+    "command": "gh issue view N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "Issue_fields",
+    "query": "query Issue_fields{Issue: __type(name: \"Issue\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "Issue.fields[].name (looks for blockedBy)"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. IssueFeatures(); on github.com/github.localhost returns all-true without a request. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Body has no variables key. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:240"
+  },
+  {
+    "command": "gh issue view N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueByNumber",
+    "query": "\n\tquery IssueByNumber($owner: String!, $repo: String!, $number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\thasIssuesEnabled\n\t\t\tissue: issueOrPullRequest(number: $number) {\n\t\t\t\t__typename\n\t\t\t\t...on Issue{number,url,state,createdAt,title,body,author{login,...on User{id,name}},milestone{number,title,description,dueOn},assignees(first:100){nodes{id,login,name,databaseId},totalCount},labels(first:100){nodes{id,name,description,color},totalCount},reactionGroups{content,users{totalCount}},comments(last: 1) {nodes {author{login,...on User{id,name}},authorAssociation,body,createdAt,includesCreatedEdit,isMinimized,minimizedReason,reactionGroups{content,users{totalCount}}},totalCount},stateReason,issueType{id,name,description,color},parent{id,number,title,url,state,repository{nameWithOwner}},subIssues(first:100){nodes{id,number,title,url,state,repository{nameWithOwner}},totalCount},subIssuesSummary{total,completed,percentCompleted},blockedBy(first:50){nodes{id,number,title,url,state,repository{nameWithOwner}},totalCount},blocking(first:50){nodes{id,number,title,url,state,repository{nameWithOwner}},totalCount},id}\n\t\t\t\t...on PullRequest{number,url,state,createdAt,title,body,author{login,...on User{id,name}},milestone{number,title,description,dueOn},assignees(first:100){nodes{id,login,name,databaseId},totalCount},labels(first:100){nodes{id,name,description,color},totalCount},reactionGroups{content,users{totalCount}},comments(last: 1) {nodes {author{login,...on User{id,name}},authorAssociation,body,createdAt,includesCreatedEdit,isMinimized,minimizedReason,reactionGroups{content,users{totalCount}}},totalCount},id}\n\t\t\t}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "number": 1
+    },
+    "responseFields": [
+      "repository.hasIssuesEnabled",
+      "repository.issue.__typename",
+      "repository.issue.* (every selected field is printed/used)"
+    ],
+    "notes": "Fields (in order): number,url,state,createdAt,title,body,author,milestone,assignees,labels,reactionGroups,lastComment,stateReason,issueType,parent,subIssues,subIssuesSummary,blockedBy,blocking,id. Dynamic: on github.com/github.localhost IssueFeatures is all-true so blockedBy/blocking are always requested; on GHES they are only requested if Issue_fields lists blockedBy, and projectCards is added on GHES < 3.17. The ...on PullRequest branch is PullRequestGraphQL(fields) (issue-only fields removed) so `issue view` also works on PR numbers. NOT_FOUND on repository.issue with hasIssuesEnabled=false => 'repository has disabled issues'.",
+    "source": "pkg/cmd/issue/shared/lookup.go:156"
+  },
+  {
+    "command": "gh issue view N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueProjectItems",
+    "query": "query IssueProjectItems($endCursor:String$name:String!$number:Int!$owner:String!){repository(owner: $owner, name: $name){issue(number: $number){projectItems(first: 100, after: $endCursor){totalCount,nodes{id,project{id,title},status:fieldValueByName(name: \"Status\"){... on ProjectV2ItemFieldSingleSelectValue{optionId,name}}},pageInfo{hasNextPage,endCursor}}}}}",
+    "variables": {
+      "owner": "OWNER",
+      "name": "REPO",
+      "number": 1,
+      "endCursor": null
+    },
+    "responseFields": [
+      "repository.issue.projectItems.nodes[].id",
+      ".project.id",
+      ".project.title",
+      ".status.optionId",
+      ".status.name",
+      ".pageInfo.hasNextPage",
+      ".pageInfo.endCursor"
+    ],
+    "notes": "Always sent after IssueByNumber because 'projectItems' is in the view fields. Paginates (endCursor) while hasNextPage. Errors are ignored if they match ProjectsV2IgnorableError (missing read:project scope, field not found on Issue/Repository etc.). Uses repository.issue(number:) - so fails for PR numbers unless the error is ignorable. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "api/queries_projects_v2.go:105"
+  },
+  {
+    "command": "gh issue view N --comments",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/meta",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "installed_version"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. ProjectsV1(): on GHES < 3.17 'projectCards' is added to the field list. Errors are swallowed by ProjectsV1() (treated as unsupported). Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:661"
+  },
+  {
+    "command": "gh issue view N --comments",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "Issue_fields",
+    "query": "query Issue_fields{Issue: __type(name: \"Issue\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "Issue.fields[].name (looks for blockedBy)"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. IssueFeatures(); on github.com/github.localhost returns all-true without a request. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Body has no variables key. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:240"
+  },
+  {
+    "command": "gh issue view N --comments",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueByNumber",
+    "query": "\n\tquery IssueByNumber($owner: String!, $repo: String!, $number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\thasIssuesEnabled\n\t\t\tissue: issueOrPullRequest(number: $number) {\n\t\t\t\t__typename\n\t\t\t\t...on Issue{number,url,state,createdAt,title,body,author{login,...on User{id,name}},milestone{number,title,description,dueOn},assignees(first:100){nodes{id,login,name,databaseId},totalCount},labels(first:100){nodes{id,name,description,color},totalCount},reactionGroups{content,users{totalCount}},stateReason,issueType{id,name,description,color},parent{id,number,title,url,state,repository{nameWithOwner}},subIssues(first:100){nodes{id,number,title,url,state,repository{nameWithOwner}},totalCount},subIssuesSummary{total,completed,percentCompleted},comments(first: 100) {nodes {id,author{login,...on User{id,name}},authorAssociation,body,createdAt,includesCreatedEdit,isMinimized,minimizedReason,reactionGroups{content,users{totalCount}},url,viewerDidAuthor},pageInfo{hasNextPage,endCursor},totalCount},blockedBy(first:50){nodes{id,number,title,url,state,repository{nameWithOwner}},totalCount},blocking(first:50){nodes{id,number,title,url,state,repository{nameWithOwner}},totalCount},id}\n\t\t\t\t...on PullRequest{number,url,state,createdAt,title,body,author{login,...on User{id,name}},milestone{number,title,description,dueOn},assignees(first:100){nodes{id,login,name,databaseId},totalCount},labels(first:100){nodes{id,name,description,color},totalCount},reactionGroups{content,users{totalCount}},comments(first: 100) {nodes {id,author{login,...on User{id,name}},authorAssociation,body,createdAt,includesCreatedEdit,isMinimized,minimizedReason,reactionGroups{content,users{totalCount}},url,viewerDidAuthor},pageInfo{hasNextPage,endCursor},totalCount},id}\n\t\t\t}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "number": 1
+    },
+    "responseFields": [
+      "repository.hasIssuesEnabled",
+      "repository.issue.__typename",
+      "repository.issue.* (every selected field is printed/used)"
+    ],
+    "notes": "Fields (in order): number,url,state,createdAt,title,body,author,milestone,assignees,labels,reactionGroups,stateReason,issueType,parent,subIssues,subIssuesSummary,comments,blockedBy,blocking,id. Dynamic: on github.com/github.localhost IssueFeatures is all-true so blockedBy/blocking are always requested; on GHES they are only requested if Issue_fields lists blockedBy, and projectCards is added on GHES < 3.17. The ...on PullRequest branch is PullRequestGraphQL(fields) (issue-only fields removed) so `issue view` also works on PR numbers. 'comments' replaces 'lastComment'. NOT_FOUND on repository.issue with hasIssuesEnabled=false => 'repository has disabled issues'.",
+    "source": "pkg/cmd/issue/shared/lookup.go:156"
+  },
+  {
+    "command": "gh issue view N --comments",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueProjectItems",
+    "query": "query IssueProjectItems($endCursor:String$name:String!$number:Int!$owner:String!){repository(owner: $owner, name: $name){issue(number: $number){projectItems(first: 100, after: $endCursor){totalCount,nodes{id,project{id,title},status:fieldValueByName(name: \"Status\"){... on ProjectV2ItemFieldSingleSelectValue{optionId,name}}},pageInfo{hasNextPage,endCursor}}}}}",
+    "variables": {
+      "owner": "OWNER",
+      "name": "REPO",
+      "number": 1,
+      "endCursor": null
+    },
+    "responseFields": [
+      "repository.issue.projectItems.nodes[].id",
+      ".project.id",
+      ".project.title",
+      ".status.optionId",
+      ".status.name",
+      ".pageInfo.hasNextPage",
+      ".pageInfo.endCursor"
+    ],
+    "notes": "Always sent after IssueByNumber because 'projectItems' is in the view fields. Paginates (endCursor) while hasNextPage. Errors are ignored if they match ProjectsV2IgnorableError (missing read:project scope, field not found on Issue/Repository etc.). Uses repository.issue(number:) - so fails for PR numbers unless the error is ignorable. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "api/queries_projects_v2.go:105"
+  },
+  {
+    "command": "gh issue view N --comments",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "CommentsForIssue",
+    "query": "query CommentsForIssue($endCursor:String!$id:ID!){node(id: $id){...on Issue{comments(first: 100, after: $endCursor){nodes{id,author{login},authorAssociation,body,createdAt,includesCreatedEdit,isMinimized,minimizedReason,reactionGroups{content,users{totalCount}},url,viewerDidAuthor},totalCount,pageInfo{hasNextPage,endCursor}}},...on PullRequest{comments(first: 100, after: $endCursor){nodes{id,author{login},authorAssociation,body,createdAt,includesCreatedEdit,isMinimized,minimizedReason,reactionGroups{content,users{totalCount}},url,viewerDidAuthor},totalCount,pageInfo{hasNextPage,endCursor}}}}}",
+    "variables": {
+      "id": "<issue.id>",
+      "endCursor": "<comments.pageInfo.endCursor>"
+    },
+    "responseFields": [
+      "node.comments.nodes[]",
+      "node.comments.pageInfo"
+    ],
+    "notes": "Conditional: only if the first page (comments(first: 100)) reported pageInfo.hasNextPage. Loops until hasNextPage=false. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "pkg/cmd/issue/view/http.go:35"
+  },
+  {
+    "command": "gh issue comment N -b B",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueByNumber",
+    "query": "\n\tquery IssueByNumber($owner: String!, $repo: String!, $number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\thasIssuesEnabled\n\t\t\tissue: issueOrPullRequest(number: $number) {\n\t\t\t\t__typename\n\t\t\t\t...on Issue{id,url}\n\t\t\t\t...on PullRequest{id,url}\n\t\t\t}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "number": 1
+    },
+    "responseFields": [
+      "repository.hasIssuesEnabled",
+      "repository.issue.__typename",
+      "repository.issue.id",
+      "repository.issue.url"
+    ],
+    "notes": "No feature detection. Fields id,url (+comments with --edit-last/--delete-last, +repository with --attach).",
+    "source": "pkg/cmd/issue/shared/lookup.go:156"
+  },
+  {
+    "command": "gh issue comment N -b B",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "CommentCreate",
+    "query": "mutation CommentCreate($input:AddCommentInput!){addComment(input: $input){commentEdge{node{url}}}}",
+    "variables": {
+      "input": {
+        "subjectId": "<issue.id>",
+        "body": "B"
+      }
+    },
+    "responseFields": [
+      "addComment.commentEdge.node.url (printed)"
+    ],
+    "notes": "Variables are githubv4.AddCommentInput: JSON keys subjectId, body (clientMutationId omitted). Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "api/queries_comments.go:74"
+  },
+  {
+    "command": "gh issue close N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueByNumber",
+    "query": "\n\tquery IssueByNumber($owner: String!, $repo: String!, $number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\thasIssuesEnabled\n\t\t\tissue: issueOrPullRequest(number: $number) {\n\t\t\t\t__typename\n\t\t\t\t...on Issue{id,number,title,state}\n\t\t\t\t...on PullRequest{id,number,title,state}\n\t\t\t}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "number": 1
+    },
+    "responseFields": [
+      "repository.issue.__typename",
+      "repository.issue.id",
+      "repository.issue.number",
+      "repository.issue.title",
+      "repository.issue.state (CLOSED => prints 'already closed' and stops)"
+    ],
+    "notes": "",
+    "source": "pkg/cmd/issue/shared/lookup.go:156"
+  },
+  {
+    "command": "gh issue close N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "IssueClose",
+    "query": "mutation IssueClose($input:CloseIssueInput!){closeIssue(input: $input){issue{id}}}",
+    "variables": {
+      "input": {
+        "issueId": "<issue.id>"
+      }
+    },
+    "responseFields": [
+      "closeIssue.issue.id (not used)"
+    ],
+    "notes": "Input type is the local Go struct CloseIssueInput {issueId, stateReason?, duplicateIssueId?}; stateReason omitted by default; --reason completed|'not planned'|duplicate => COMPLETED|NOT_PLANNED|DUPLICATE. If __typename is PullRequest, PullRequestClose mutation is sent instead. With -c COMMENT, CommentCreate is sent first. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "pkg/cmd/issue/close/close.go:207"
+  },
+  {
+    "command": "gh pr create -t T -b B -H head -B base",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "RepositoryInfo",
+    "query": "\n\tfragment repo on Repository {\n\t\tid\n\t\tdatabaseId\n\t\tname\n\t\towner { login }\n\t\tsshUrl\n\t\thasIssuesEnabled\n\t\tdescription\n\t\thasWikiEnabled\n\t\tviewerPermission\n\t\tdefaultBranchRef {\n\t\t\tname\n\t\t}\n\t}\n\n\tquery RepositoryInfo($owner: String!, $name: String!) {\n\t\trepository(owner: $owner, name: $name) {\n\t\t\t...repo\n\t\t\tparent {\n\t\t\t\t...repo\n\t\t\t}\n\t\t\tmergeCommitAllowed\n\t\t\trebaseMergeAllowed\n\t\t\tsquashMergeAllowed\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "name": "REPO"
+    },
+    "responseFields": [
+      "repository.id (repositoryId)",
+      "repository.owner.login",
+      "repository.name",
+      "repository.defaultBranchRef.name (base when -B absent and no branch merge-base config)",
+      "repository.viewerPermission"
+    ],
+    "notes": "NewCreateContext -> api.GitHubRepo for the base repo (first git remote matching GH_HOST, or -R). With -H, the head is not pushed and git is only consulted for branch config (git config, no network).",
+    "source": "api/queries_repo.go:361"
+  },
+  {
+    "command": "gh pr create -t T -b B -H head -B base",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/meta",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "installed_version"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. ProjectsV1(). Errors are swallowed by ProjectsV1() (treated as unsupported). Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:661"
+  },
+  {
+    "command": "gh pr create -t T -b B -H head -B base",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "Issue_fields",
+    "query": "query Issue_fields{Issue: __type(name: \"Issue\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "Issue.fields[].name (looks for blockedBy)"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. IssueFeatures(); on github.com/github.localhost returns all-true without a request. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Body has no variables key. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:240"
+  },
+  {
+    "command": "gh pr create -t T -b B -H head -B base",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestForBranch",
+    "query": "\n\tquery PullRequestForBranch($owner: String!, $repo: String!, $headRefName: String!, $states: [PullRequestState!]) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequests(headRefName: $headRefName, states: $states, first: 30, orderBy: { field: CREATED_AT, direction: DESC }) {\n\t\t\t\tnodes {url,id,number,state,baseRefName,headRefName,isCrossRepository,headRepositoryOwner{id,login,...on User{name}}}\n\t\t\t}\n\t\t\tdefaultBranchRef { name }\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "headRefName": "head",
+      "states": [
+        "OPEN"
+      ]
+    },
+    "responseFields": [
+      "repository.pullRequests.nodes[].url",
+      ".state",
+      ".baseRefName",
+      ".headRefName",
+      ".isCrossRepository",
+      ".headRepositoryOwner.login",
+      "repository.defaultBranchRef.name"
+    ],
+    "notes": "Existing-PR check: Finder.Find{Selector: qualified head ref, BaseBranch: base, States: [OPEN], Fields: [url]} + id,number + filter fields. A match (baseRefName==base and head label matches) aborts with 'a pull request ... already exists'. headRefName variable is the unqualified branch (owner: prefix stripped).",
+    "source": "pkg/cmd/pr/shared/finder.go:401"
+  },
+  {
+    "command": "gh pr create -t T -b B -H head -B base",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestCreate",
+    "query": "\n\t\tmutation PullRequestCreate($input: CreatePullRequestInput!) {\n\t\t\tcreatePullRequest(input: $input) {\n\t\t\t\tpullRequest {\n\t\t\t\t\tid\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t}",
+    "variables": {
+      "input": {
+        "repositoryId": "<repository.id>",
+        "title": "T",
+        "body": "B",
+        "draft": false,
+        "baseRefName": "base",
+        "headRefName": "head",
+        "maintainerCanModify": true
+      }
+    },
+    "responseFields": [
+      "createPullRequest.pullRequest.id",
+      "createPullRequest.pullRequest.url (printed)"
+    ],
+    "notes": "headRefName is 'owner:branch' when -H owner:branch. Follow-up mutations only with metadata flags: PullRequestCreateMetadata (updatePullRequest), ReplaceActorsForAssignable/RequestReviewsByLogin (github.com-type) or PullRequestCreateRequestReviews (GHES), UpdateProjectV2Items.",
+    "source": "api/queries_pr.go:491"
+  },
+  {
+    "command": "gh pr create -t T -b B -H head -B base",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/event-subscriptions?per_page=1",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "status code only (2xx => subscriptions enabled; 403/404 => disabled; other errors => no hint)"
+    ],
+    "notes": "Only when gh detects it is run by an AI agent (AI_AGENT, CLAUDECODE, CLAUDE_CODE, CODEX_*, ... env => InvokingAgent) and the PR was created (pr.URL host). Only for github.com / github.localhost / non-enterprise hosts (never GHES or *.ghe.com). Header gh-feature-detection: true; 3s timeout; 403/404 cached 24h like success. Prints a `gh event listen` hint to stderr if 2xx.",
+    "source": "internal/featuredetection/feature_detection.go:647"
+  },
+  {
+    "command": "gh pr list",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestList",
+    "query": "fragment pr on PullRequest{number,title,state,url,headRefName,headRepositoryOwner{id,login,...on User{name}},isCrossRepository,isDraft,createdAt}\n\t\tquery PullRequestList(\n\t\t\t$owner: String!,\n\t\t\t$repo: String!,\n\t\t\t$limit: Int!,\n\t\t\t$endCursor: String,\n\t\t\t$baseBranch: String,\n\t\t\t$headBranch: String,\n\t\t\t$state: [PullRequestState!] = OPEN\n\t\t) {\n\t\t\trepository(owner: $owner, name: $repo) {\n\t\t\t\tpullRequests(\n\t\t\t\t\tstates: $state,\n\t\t\t\t\tbaseRefName: $baseBranch,\n\t\t\t\t\theadRefName: $headBranch,\n\t\t\t\t\tfirst: $limit,\n\t\t\t\t\tafter: $endCursor,\n\t\t\t\t\torderBy: {field: CREATED_AT, direction: DESC}\n\t\t\t\t) {\n\t\t\t\t\ttotalCount\n\t\t\t\t\tnodes {\n\t\t\t\t\t\t...pr\n\t\t\t\t\t}\n\t\t\t\t\tpageInfo {\n\t\t\t\t\t\thasNextPage\n\t\t\t\t\t\tendCursor\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "state": [
+        "OPEN"
+      ],
+      "limit": 30
+    },
+    "responseFields": [
+      "repository.pullRequests.totalCount",
+      "repository.pullRequests.nodes[] (number,title,state,url,headRefName,headRepositoryOwner.login,isCrossRepository,isDraft,createdAt)",
+      "repository.pullRequests.pageInfo"
+    ],
+    "notes": "Pagination: limit=min(-L default 30,100), endCursor while hasNextPage. baseBranch/headBranch only with -B/-H. --author/--assignee/--label/--search/--draft switch to PullRequestSearch (search(type: ISSUE|ISSUE_ADVANCED)) + SearchType_enumValues detection. No feature detection by default.",
+    "source": "pkg/cmd/pr/shared/lister.go:52"
+  },
+  {
+    "command": "gh pr view N",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/meta",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "installed_version"
+    ],
+    "notes": "GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost. Finder: projectCards is in pr view defaultFields; it is removed unless ProjectsV1() says supported (GHES < 3.17). Errors are swallowed by ProjectsV1() (treated as unsupported). Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:661"
+  },
+  {
+    "command": "gh pr view N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestByNumber",
+    "query": "\n\tquery PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequest(number: $pr_number) {url,number,title,state,body,author{login,...on User{id,name}},autoMergeRequest {authorEmail,commitBody,commitHeadline,mergeMethod,enabledAt,enabledBy{login,...on User{id,name}}},isDraft,maintainerCanModify,mergeable,additions,deletions,commits{totalCount},baseRefName,headRefName,headRepositoryOwner{id,login,...on User{name}},headRepository{id,name,nameWithOwner},isCrossRepository,reviewRequests(first: 100) {nodes {requestedReviewer {__typename,...on User{login,name},...on Bot{login},...on Team{organization{login}name,slug}}}},reviews(first: 100) {nodes {id,author{login},authorAssociation,submittedAt,body,state,commit{oid},reactionGroups{content,users{totalCount}}}pageInfo{hasNextPage,endCursor}totalCount},assignees(first:100){nodes{id,login,name,databaseId},totalCount},labels(first:100){nodes{id,name,description,color},totalCount},milestone{number,title,description,dueOn},comments(first: 100) {nodes {id,author{login,...on User{id,name}},authorAssociation,body,createdAt,includesCreatedEdit,isMinimized,minimizedReason,reactionGroups{content,users{totalCount}},url,viewerDidAuthor},pageInfo{hasNextPage,endCursor},totalCount},reactionGroups{content,users{totalCount}},createdAt,statusCheckRollup: commits(last: 1) {nodes {commit {statusCheckRollup {contexts(first:100) {nodes {__typename...on StatusContext {context,state,targetUrl,createdAt,description},...on CheckRun {name,checkSuite{workflowRun{workflow{name}}},status,conclusion,startedAt,completedAt,detailsUrl}},pageInfo{hasNextPage,endCursor}}}}}},id}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "pr_number": 1
+    },
+    "responseFields": [
+      "repository.pullRequest.* (all selected fields are rendered)"
+    ],
+    "notes": "Fields (in order): url,number,title,state,body,author,autoMergeRequest,isDraft,maintainerCanModify,mergeable,additions,deletions,commitsCount,baseRefName,headRefName,headRepositoryOwner,headRepository,isCrossRepository,reviewRequests,reviews,assignees,labels,milestone,comments,reactionGroups,createdAt,statusCheckRollup,id. projectItems is removed from the selection and fetched separately; projectCards removed on github.com/github.localhost and GHES>=3.17. 'statusCheckRollup' uses the first:100 contexts page (no isRequired). Dynamic: --json changes fields.",
+    "source": "pkg/cmd/pr/shared/finder.go:361"
+  },
+  {
+    "command": "gh pr view N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestProjectItems",
+    "query": "query PullRequestProjectItems($endCursor:String$name:String!$number:Int!$owner:String!){repository(owner: $owner, name: $name){pullRequest(number: $number){projectItems(first: 100, after: $endCursor){totalCount,nodes{id,project{id,title},status:fieldValueByName(name: \"Status\"){... on ProjectV2ItemFieldSingleSelectValue{optionId,name}}},pageInfo{hasNextPage,endCursor}}}}}",
+    "variables": {
+      "owner": "OWNER",
+      "name": "REPO",
+      "number": 1,
+      "endCursor": null
+    },
+    "responseFields": [
+      "repository.pullRequest.projectItems.nodes[] (id, project.id, project.title, status.optionId, status.name)",
+      "pageInfo"
+    ],
+    "notes": "Always sent (concurrently with other preloads) after PullRequestByNumber. Ignorable project errors are swallowed. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "api/queries_projects_v2.go:176"
+  },
+  {
+    "command": "gh pr view N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "ReviewsForPullRequest",
+    "query": "query ReviewsForPullRequest($endCursor:String!$id:ID!){node(id: $id){...on PullRequest{reviews(first: 100, after: $endCursor){nodes{id,author{login},authorAssociation,body,submittedAt,includesCreatedEdit,reactionGroups{content,users{totalCount}},state,url,commit{oid}},pageInfo{hasNextPage,endCursor},totalCount}}}}",
+    "variables": {
+      "id": "<pr.id>",
+      "endCursor": "<reviews.pageInfo.endCursor>"
+    },
+    "responseFields": [
+      "node.reviews.nodes[]",
+      "node.reviews.pageInfo"
+    ],
+    "notes": "Conditional: only if reviews(first:100).pageInfo.hasNextPage. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "pkg/cmd/pr/shared/finder.go:464"
+  },
+  {
+    "command": "gh pr view N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "CommentsForPullRequest",
+    "query": "query CommentsForPullRequest($endCursor:String!$id:ID!){node(id: $id){...on PullRequest{comments(first: 100, after: $endCursor){nodes{id,author{login},authorAssociation,body,createdAt,includesCreatedEdit,isMinimized,minimizedReason,reactionGroups{content,users{totalCount}},url,viewerDidAuthor},totalCount,pageInfo{hasNextPage,endCursor}}}}}",
+    "variables": {
+      "id": "<pr.id>",
+      "endCursor": "<comments.pageInfo.endCursor>"
+    },
+    "responseFields": [
+      "node.comments.nodes[]",
+      "node.comments.pageInfo"
+    ],
+    "notes": "Conditional: only if comments(first:100).pageInfo.hasNextPage. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "pkg/cmd/pr/shared/finder.go:504"
+  },
+  {
+    "command": "gh pr view N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestStatusChecks",
+    "query": "\n\tquery PullRequestStatusChecks($id: ID!, $endCursor: String!) {\n\t\tnode(id: $id) {\n\t\t\t...on PullRequest {\n\t\t\t\tstatusCheckRollup: commits(last: 1) {nodes {commit {statusCheckRollup {contexts(first:100,after:$endCursor) {nodes {__typename...on StatusContext {context,state,targetUrl,createdAt,description},...on CheckRun {name,checkSuite{workflowRun{workflow{name}}},status,conclusion,startedAt,completedAt,detailsUrl}},pageInfo{hasNextPage,endCursor}}}}}}\n\t\t\t}\n\t\t}\n\t}",
+    "variables": {
+      "id": "<pr.id>",
+      "endCursor": "<contexts.pageInfo.endCursor>"
+    },
+    "responseFields": [
+      "node.statusCheckRollup.nodes[0].commit.statusCheckRollup.contexts.nodes[]",
+      "...pageInfo"
+    ],
+    "notes": "Conditional: only if the first 100 status contexts had pageInfo.hasNextPage. Same operation name as `pr checks` but different text ($endCursor: String!, no isRequired).",
+    "source": "pkg/cmd/pr/shared/finder.go:576"
+  },
+  {
+    "command": "gh pr view N",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/event-subscriptions?per_page=1",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "status code only (2xx => subscriptions enabled; 403/404 => disabled; other errors => no hint)"
+    ],
+    "notes": "Only when gh detects it is run by an AI agent (AI_AGENT, CLAUDECODE, CLAUDE_CODE, CODEX_*, ... env => InvokingAgent) and the PR state is not MERGED/CLOSED. Only for github.com / github.localhost / non-enterprise hosts (never GHES or *.ghe.com). Header gh-feature-detection: true; 3s timeout; 403/404 cached 24h like success. Prints a `gh event listen` hint to stderr if 2xx.",
+    "source": "internal/featuredetection/feature_detection.go:647"
+  },
+  {
+    "command": "gh pr checks N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestByNumber",
+    "query": "\n\tquery PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequest(number: $pr_number) {number,headRefName,id}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "pr_number": 1
+    },
+    "responseFields": [
+      "repository.pullRequest.id",
+      ".number",
+      ".headRefName"
+    ],
+    "notes": "",
+    "source": "pkg/cmd/pr/shared/finder.go:361"
+  },
+  {
+    "command": "gh pr checks N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields",
+    "query": "query PullRequest_fields{PullRequest: __type(name: \"PullRequest\"){fields(includeDeprecated: true){name}},StatusCheckRollupContextConnection: __type(name: \"StatusCheckRollupContextConnection\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "PullRequest.fields[].name (isInMergeQueue)",
+      "StatusCheckRollupContextConnection.fields[].name (checkRunCount)"
+    ],
+    "notes": "Sent on ALL host types, including github.localhost (short-circuit is commented out). Runs concurrently with PullRequest_fields2. includeEvent = WorkflowRun has field 'event' (adds `event,` inside workflowRun{...}). Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:299"
+  },
+  {
+    "command": "gh pr checks N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields2",
+    "query": "query PullRequest_fields2{WorkflowRun: __type(name: \"WorkflowRun\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "WorkflowRun.fields[].name (event)"
+    ],
+    "notes": "Sent on ALL host types. includeEvent = WorkflowRun has field 'event' (adds `event,` inside workflowRun{...}). Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:302"
+  },
+  {
+    "command": "gh pr checks N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestStatusChecks",
+    "query": "\n\tquery PullRequestStatusChecks($id: ID!, $endCursor: String) {\n\t\tnode(id: $id) {\n\t\t\t...on PullRequest {\n\t\t\t\tstatusCheckRollup: commits(last: 1) {nodes {commit {statusCheckRollup {contexts(first:100,after:$endCursor) {nodes {__typename...on StatusContext {context,state,targetUrl,createdAt,description,isRequired(pullRequestId: $id)},...on CheckRun {name,checkSuite{workflowRun{event,workflow{name}}},status,conclusion,startedAt,completedAt,detailsUrl,isRequired(pullRequestId: $id)}},pageInfo{hasNextPage,endCursor}}}}}}\n\t\t\t}\n\t\t}\n\t}",
+    "variables": {
+      "id": "<pr.id>"
+    },
+    "responseFields": [
+      "node.statusCheckRollup.nodes[0].commit.statusCheckRollup.contexts.nodes[] (__typename; StatusContext: context,state,targetUrl,createdAt,description,isRequired; CheckRun: name,checkSuite.workflowRun.event,checkSuite.workflowRun.workflow.name,status,conclusion,startedAt,completedAt,detailsUrl,isRequired)",
+      "...contexts.pageInfo.hasNextPage/endCursor"
+    ],
+    "notes": "Dynamic: 'event,' present only if PullRequest_fields2 reported WorkflowRun.event (shown with it). First request sends only {id}; endCursor is added for subsequent pages (nullable $endCursor: String). Zero commits => 'no commit found'; zero contexts => 'no checks reported' error. Exit code 8 if any pending, 1 if any failed. --watch repeats every 10s.",
+    "source": "pkg/cmd/pr/checks/checks.go:263"
+  },
+  {
+    "command": "gh pr diff N",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestByNumber",
+    "query": "\n\tquery PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequest(number: $pr_number) {number,id}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "pr_number": 1
+    },
+    "responseFields": [
+      "repository.pullRequest.number",
+      ".id"
+    ],
+    "notes": "",
+    "source": "pkg/cmd/pr/shared/finder.go:361"
+  },
+  {
+    "command": "gh pr diff N",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/pulls/{number}",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "raw body (unified diff text)",
+      "status must be exactly 200"
+    ],
+    "notes": "Request header Accept: application/vnd.github.v3.diff (application/vnd.github.v3.patch with --patch). Body streamed verbatim; non-TTY output refuses diffs containing terminal escape sequences.",
+    "source": "pkg/cmd/pr/diff/diff.go:225"
+  },
+  {
+    "command": "gh pr review N --approve",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestByNumber",
+    "query": "\n\tquery PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequest(number: $pr_number) {id,number}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "pr_number": 1
+    },
+    "responseFields": [
+      "repository.pullRequest.id",
+      ".number"
+    ],
+    "notes": "",
+    "source": "pkg/cmd/pr/shared/finder.go:361"
+  },
+  {
+    "command": "gh pr review N --approve",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestReviewAdd",
+    "query": "mutation PullRequestReviewAdd($input:AddPullRequestReviewInput!){addPullRequestReview(input:$input){clientMutationId}}",
+    "variables": {
+      "input": {
+        "pullRequestId": "<pr.id>",
+        "body": "",
+        "event": "APPROVE"
+      }
+    },
+    "responseFields": [
+      "addPullRequestReview.clientMutationId (unused)"
+    ],
+    "notes": "githubv4.AddPullRequestReviewInput; body is a non-nil pointer so \"body\":\"\" is always sent. --comment => COMMENT, --request-changes => REQUEST_CHANGES. Note: no space in addPullRequestReview(input:$input). Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "api/queries_pr_review.go:273"
+  },
+  {
+    "command": "gh pr merge N --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields",
+    "query": "query PullRequest_fields{PullRequest: __type(name: \"PullRequest\"){fields(includeDeprecated: true){name}},StatusCheckRollupContextConnection: __type(name: \"StatusCheckRollupContextConnection\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "PullRequest.fields[].name (isInMergeQueue)",
+      "StatusCheckRollupContextConnection.fields[].name (checkRunCount)"
+    ],
+    "notes": "Sent on ALL host types, including github.localhost (short-circuit is commented out). Runs concurrently with PullRequest_fields2. MergeQueue = PullRequest has field 'isInMergeQueue'. Sent BEFORE PullRequestByNumber because the merge field list contains isInMergeQueue. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:299"
+  },
+  {
+    "command": "gh pr merge N --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields2",
+    "query": "query PullRequest_fields2{WorkflowRun: __type(name: \"WorkflowRun\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "WorkflowRun.fields[].name (event)"
+    ],
+    "notes": "Sent on ALL host types. MergeQueue = PullRequest has field 'isInMergeQueue'. Sent BEFORE PullRequestByNumber because the merge field list contains isInMergeQueue. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:302"
+  },
+  {
+    "command": "gh pr merge N --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestByNumber",
+    "query": "\n\tquery PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequest(number: $pr_number) {id,number,state,title,commits(last:1){nodes{commit{oid}}},mergeStateStatus,headRefName,baseRefName,headRefOid,isCrossRepository,isInMergeQueue,isMergeQueueEnabled}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "pr_number": 1
+    },
+    "responseFields": [
+      "repository.pullRequest.id",
+      ".number",
+      ".state (MERGED => already merged)",
+      ".title",
+      ".commits.nodes[].commit.oid",
+      ".mergeStateStatus",
+      ".headRefName",
+      ".baseRefName",
+      ".headRefOid",
+      ".isCrossRepository",
+      ".isInMergeQueue",
+      ".isMergeQueueEnabled"
+    ],
+    "notes": "Dynamic: if PullRequest_fields does not list isInMergeQueue, both isInMergeQueue and isMergeQueueEnabled are dropped: query PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) { \t\trepository(owner: $owner, name: $repo) { \t\t\tpullRequest(number: $pr_number) {id,number,state,title,commits(last:1){nodes{commit{oid}}},mergeStateStatus,headRefName,baseRefName,headRefOid,isCrossRepository} \t\t} \t} ; isInMergeQueue=true => 'already queued' and exit 0. mergeStateStatus BLOCKED/BEHIND/DIRTY blocks a direct merge (unless --auto/--admin).",
+    "source": "pkg/cmd/pr/shared/finder.go:361"
+  },
+  {
+    "command": "gh pr merge N --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestMerge",
+    "query": "mutation PullRequestMerge($input:MergePullRequestInput!){mergePullRequest(input: $input){clientMutationId}}",
+    "variables": {
+      "input": {
+        "pullRequestId": "<pr.id>",
+        "mergeMethod": "MERGE"
+      }
+    },
+    "responseFields": [
+      "mergePullRequest.clientMutationId (unused)"
+    ],
+    "notes": "githubv4.MergePullRequestInput JSON: pullRequestId, mergeMethod (MERGE|SQUASH|REBASE); commitHeadline (--subject), commitBody (--body/-F), expectedHeadOid (--match-head-commit), authorEmail (-A) only when given. Non-interactive requires one of --merge/--squash/--rebase. Skipped if the PR state is already MERGED. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "pkg/cmd/pr/merge/http.go:103"
+  },
+  {
+    "command": "gh pr merge N --squash",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields",
+    "query": "query PullRequest_fields{PullRequest: __type(name: \"PullRequest\"){fields(includeDeprecated: true){name}},StatusCheckRollupContextConnection: __type(name: \"StatusCheckRollupContextConnection\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "PullRequest.fields[].name (isInMergeQueue)",
+      "StatusCheckRollupContextConnection.fields[].name (checkRunCount)"
+    ],
+    "notes": "Sent on ALL host types, including github.localhost (short-circuit is commented out). Runs concurrently with PullRequest_fields2. MergeQueue = PullRequest has field 'isInMergeQueue'. Sent BEFORE PullRequestByNumber because the merge field list contains isInMergeQueue. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:299"
+  },
+  {
+    "command": "gh pr merge N --squash",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields2",
+    "query": "query PullRequest_fields2{WorkflowRun: __type(name: \"WorkflowRun\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "WorkflowRun.fields[].name (event)"
+    ],
+    "notes": "Sent on ALL host types. MergeQueue = PullRequest has field 'isInMergeQueue'. Sent BEFORE PullRequestByNumber because the merge field list contains isInMergeQueue. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:302"
+  },
+  {
+    "command": "gh pr merge N --squash",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestByNumber",
+    "query": "\n\tquery PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequest(number: $pr_number) {id,number,state,title,commits(last:1){nodes{commit{oid}}},mergeStateStatus,headRefName,baseRefName,headRefOid,isCrossRepository,isInMergeQueue,isMergeQueueEnabled}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "pr_number": 1
+    },
+    "responseFields": [
+      "repository.pullRequest.id",
+      ".number",
+      ".state (MERGED => already merged)",
+      ".title",
+      ".commits.nodes[].commit.oid",
+      ".mergeStateStatus",
+      ".headRefName",
+      ".baseRefName",
+      ".headRefOid",
+      ".isCrossRepository",
+      ".isInMergeQueue",
+      ".isMergeQueueEnabled"
+    ],
+    "notes": "Dynamic: if PullRequest_fields does not list isInMergeQueue, both isInMergeQueue and isMergeQueueEnabled are dropped: query PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) { \t\trepository(owner: $owner, name: $repo) { \t\t\tpullRequest(number: $pr_number) {id,number,state,title,commits(last:1){nodes{commit{oid}}},mergeStateStatus,headRefName,baseRefName,headRefOid,isCrossRepository} \t\t} \t} ; isInMergeQueue=true => 'already queued' and exit 0. mergeStateStatus BLOCKED/BEHIND/DIRTY blocks a direct merge (unless --auto/--admin).",
+    "source": "pkg/cmd/pr/shared/finder.go:361"
+  },
+  {
+    "command": "gh pr merge N --squash",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestMerge",
+    "query": "mutation PullRequestMerge($input:MergePullRequestInput!){mergePullRequest(input: $input){clientMutationId}}",
+    "variables": {
+      "input": {
+        "pullRequestId": "<pr.id>",
+        "mergeMethod": "SQUASH"
+      }
+    },
+    "responseFields": [
+      "mergePullRequest.clientMutationId (unused)"
+    ],
+    "notes": "githubv4.MergePullRequestInput JSON: pullRequestId, mergeMethod (MERGE|SQUASH|REBASE); commitHeadline (--subject), commitBody (--body/-F), expectedHeadOid (--match-head-commit), authorEmail (-A) only when given. Non-interactive requires one of --merge/--squash/--rebase. Skipped if the PR state is already MERGED. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "pkg/cmd/pr/merge/http.go:103"
+  },
+  {
+    "command": "gh pr merge N --auto --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields",
+    "query": "query PullRequest_fields{PullRequest: __type(name: \"PullRequest\"){fields(includeDeprecated: true){name}},StatusCheckRollupContextConnection: __type(name: \"StatusCheckRollupContextConnection\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "PullRequest.fields[].name (isInMergeQueue)",
+      "StatusCheckRollupContextConnection.fields[].name (checkRunCount)"
+    ],
+    "notes": "Sent on ALL host types, including github.localhost (short-circuit is commented out). Runs concurrently with PullRequest_fields2. MergeQueue = PullRequest has field 'isInMergeQueue'. Sent BEFORE PullRequestByNumber because the merge field list contains isInMergeQueue. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:299"
+  },
+  {
+    "command": "gh pr merge N --auto --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields2",
+    "query": "query PullRequest_fields2{WorkflowRun: __type(name: \"WorkflowRun\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "WorkflowRun.fields[].name (event)"
+    ],
+    "notes": "Sent on ALL host types. MergeQueue = PullRequest has field 'isInMergeQueue'. Sent BEFORE PullRequestByNumber because the merge field list contains isInMergeQueue. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:302"
+  },
+  {
+    "command": "gh pr merge N --auto --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestByNumber",
+    "query": "\n\tquery PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequest(number: $pr_number) {id,number,state,title,commits(last:1){nodes{commit{oid}}},mergeStateStatus,headRefName,baseRefName,headRefOid,isCrossRepository,isInMergeQueue,isMergeQueueEnabled}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "pr_number": 1
+    },
+    "responseFields": [
+      "repository.pullRequest.id",
+      ".number",
+      ".state (MERGED => already merged)",
+      ".title",
+      ".commits.nodes[].commit.oid",
+      ".mergeStateStatus",
+      ".headRefName",
+      ".baseRefName",
+      ".headRefOid",
+      ".isCrossRepository",
+      ".isInMergeQueue",
+      ".isMergeQueueEnabled"
+    ],
+    "notes": "Dynamic: if PullRequest_fields does not list isInMergeQueue, both isInMergeQueue and isMergeQueueEnabled are dropped: query PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) { \t\trepository(owner: $owner, name: $repo) { \t\t\tpullRequest(number: $pr_number) {id,number,state,title,commits(last:1){nodes{commit{oid}}},mergeStateStatus,headRefName,baseRefName,headRefOid,isCrossRepository} \t\t} \t} ; isInMergeQueue=true => 'already queued' and exit 0. mergeStateStatus BLOCKED/BEHIND/DIRTY blocks a direct merge (unless --auto/--admin).",
+    "source": "pkg/cmd/pr/shared/finder.go:361"
+  },
+  {
+    "command": "gh pr merge N --auto --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestAutoMerge",
+    "query": "mutation PullRequestAutoMerge($input:EnablePullRequestAutoMergeInput!){enablePullRequestAutoMerge(input: $input){clientMutationId}}",
+    "variables": {
+      "input": {
+        "pullRequestId": "<pr.id>",
+        "mergeMethod": "MERGE"
+      }
+    },
+    "responseFields": [
+      "enablePullRequestAutoMerge.clientMutationId (unused)"
+    ],
+    "notes": "Sent when --auto and mergeStateStatus is NOT one of CLEAN/HAS_HOOKS/UNSTABLE, or when isMergeQueueEnabled (merge queue => auto, even without --auto). Input type name is the local wrapper EnablePullRequestAutoMergeInput (embeds githubv4.MergePullRequestInput; JSON identical). If --auto and the PR is immediately mergeable (CLEAN/HAS_HOOKS/UNSTABLE), PullRequestMerge is sent instead. --auto still needs --merge/--squash/--rebase when non-interactive. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "pkg/cmd/pr/merge/http.go:95"
+  },
+  {
+    "command": "gh pr merge N --auto --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestMerge",
+    "query": "mutation PullRequestMerge($input:MergePullRequestInput!){mergePullRequest(input: $input){clientMutationId}}",
+    "variables": {
+      "input": {
+        "pullRequestId": "<pr.id>",
+        "mergeMethod": "MERGE"
+      }
+    },
+    "responseFields": [
+      "mergePullRequest.clientMutationId (unused)"
+    ],
+    "notes": "Alternative to PullRequestAutoMerge when --auto and mergeStateStatus is CLEAN/HAS_HOOKS/UNSTABLE. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "pkg/cmd/pr/merge/http.go:103"
+  },
+  {
+    "command": "gh pr merge N --delete-branch --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields",
+    "query": "query PullRequest_fields{PullRequest: __type(name: \"PullRequest\"){fields(includeDeprecated: true){name}},StatusCheckRollupContextConnection: __type(name: \"StatusCheckRollupContextConnection\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "PullRequest.fields[].name (isInMergeQueue)",
+      "StatusCheckRollupContextConnection.fields[].name (checkRunCount)"
+    ],
+    "notes": "Sent on ALL host types, including github.localhost (short-circuit is commented out). Runs concurrently with PullRequest_fields2. MergeQueue = PullRequest has field 'isInMergeQueue'. Sent BEFORE PullRequestByNumber because the merge field list contains isInMergeQueue. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:299"
+  },
+  {
+    "command": "gh pr merge N --delete-branch --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequest_fields2",
+    "query": "query PullRequest_fields2{WorkflowRun: __type(name: \"WorkflowRun\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "WorkflowRun.fields[].name (event)"
+    ],
+    "notes": "Sent on ALL host types. MergeQueue = PullRequest has field 'isInMergeQueue'. Sent BEFORE PullRequestByNumber because the merge field list contains isInMergeQueue. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. Feature detection via fd.NewCachedDetector: request carries X-GH-CACHE-TTL: 24h and the response is cached on disk under $XDG_CACHE_HOME/gh (key = method+URL+Accept+Authorization+body), so it is NOT re-sent within 24h unless the cache dir is fresh.",
+    "source": "internal/featuredetection/feature_detection.go:302"
+  },
+  {
+    "command": "gh pr merge N --delete-branch --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestByNumber",
+    "query": "\n\tquery PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) {\n\t\trepository(owner: $owner, name: $repo) {\n\t\t\tpullRequest(number: $pr_number) {id,number,state,title,commits(last:1){nodes{commit{oid}}},mergeStateStatus,headRefName,baseRefName,headRefOid,isCrossRepository,isInMergeQueue,isMergeQueueEnabled}\n\t\t}\n\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "pr_number": 1
+    },
+    "responseFields": [
+      "repository.pullRequest.id",
+      ".number",
+      ".state (MERGED => already merged)",
+      ".title",
+      ".commits.nodes[].commit.oid",
+      ".mergeStateStatus",
+      ".headRefName",
+      ".baseRefName",
+      ".headRefOid",
+      ".isCrossRepository",
+      ".isInMergeQueue",
+      ".isMergeQueueEnabled"
+    ],
+    "notes": "Dynamic: if PullRequest_fields does not list isInMergeQueue, both isInMergeQueue and isMergeQueueEnabled are dropped: query PullRequestByNumber($owner: String!, $repo: String!, $pr_number: Int!) { \t\trepository(owner: $owner, name: $repo) { \t\t\tpullRequest(number: $pr_number) {id,number,state,title,commits(last:1){nodes{commit{oid}}},mergeStateStatus,headRefName,baseRefName,headRefOid,isCrossRepository} \t\t} \t} ; isInMergeQueue=true => 'already queued' and exit 0. mergeStateStatus BLOCKED/BEHIND/DIRTY blocks a direct merge (unless --auto/--admin).",
+    "source": "pkg/cmd/pr/shared/finder.go:361"
+  },
+  {
+    "command": "gh pr merge N --delete-branch --merge",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestMerge",
+    "query": "mutation PullRequestMerge($input:MergePullRequestInput!){mergePullRequest(input: $input){clientMutationId}}",
+    "variables": {
+      "input": {
+        "pullRequestId": "<pr.id>",
+        "mergeMethod": "MERGE"
+      }
+    },
+    "responseFields": [
+      "mergePullRequest.clientMutationId (unused)"
+    ],
+    "notes": "githubv4.MergePullRequestInput JSON: pullRequestId, mergeMethod (MERGE|SQUASH|REBASE); commitHeadline (--subject), commitBody (--body/-F), expectedHeadOid (--match-head-commit), authorEmail (-A) only when given. Non-interactive requires one of --merge/--squash/--rebase. Skipped if the PR state is already MERGED. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture. [Non-API step after this call, pkg/cmd/pr/merge/merge.go:380]: Local branch cleanup only if a local branch named headRefName exists and -R was not given: git worktree list, rev-parse --show-toplevel, checkout base (or checkout -b base --track <remote>/base), `git pull <remote> base` (git network), git branch -D head.",
+    "source": "pkg/cmd/pr/merge/http.go:103"
+  },
+  {
+    "command": "gh pr merge N --delete-branch --merge",
+    "kind": "rest",
+    "method": "DELETE",
+    "path": "/repos/{owner}/{repo}/git/refs/heads%2F{branch}",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "status only (2xx ok; 422 and 404 treated as already deleted)"
+    ],
+    "notes": "Sent after a successful merge unless the PR is cross-repo, --auto produced auto-merge, or the PR was already MERGED before the command. The ref component is built with url.PathEscape(\"heads/\"+branch) so the slash is sent percent-encoded: /git/refs/heads%2Ffeature (a branch 'a/b' becomes heads%2Fa%2Fb). The server must decode %2F.",
+    "source": "api/queries_pr.go:872"
+  },
+  {
+    "command": "gh run list",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/runs?exclude_pull_requests=true&per_page=20",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "total_count",
+      "workflow_runs[]: id, name, display_title, created_at, updated_at, run_started_at, status, conclusion, event, workflow_id, run_number, run_attempt, head_branch, jobs_url, head_commit.message, head_sha, html_url, head_repository.owner.login, head_repository.name"
+    ],
+    "notes": "per_page=min(-L default 20,100); query keys sorted by url.Values.Encode. Follows Link rel=\"next\" (absolute URL, used verbatim) until limit. -b/-u/-s/-e/--created/-c add branch/actor/status/event/created/head_sha. -w switches to /actions/workflows/{id}/runs.",
+    "source": "pkg/cmd/run/shared/shared.go:411"
+  },
+  {
+    "command": "gh run list",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/workflows?page=1&per_page=100",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "workflows[]: id, name, path, state"
+    ],
+    "notes": "preloadWorkflowNames (only if at least one run). Pages page=2,3... while a page returns exactly 100 workflows.",
+    "source": "pkg/cmd/workflow/shared/shared.go:80"
+  },
+  {
+    "command": "gh run list",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/workflows/{workflow_id}",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "name",
+      "id",
+      "path",
+      "state"
+    ],
+    "notes": "Conditional: once per run whose workflow_id is not in the workflows list. 404 => empty workflow name (tolerated).",
+    "source": "pkg/cmd/workflow/shared/shared.go:168"
+  },
+  {
+    "command": "gh run view ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}?exclude_pull_requests=true",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "id",
+      "name",
+      "display_title",
+      "status",
+      "conclusion",
+      "event",
+      "workflow_id",
+      "run_number",
+      "run_attempt",
+      "head_branch",
+      "head_sha",
+      "head_commit.message",
+      "jobs_url",
+      "html_url",
+      "created_at",
+      "updated_at",
+      "run_started_at",
+      "head_repository.owner.login",
+      "head_repository.name"
+    ],
+    "notes": "shared.GetRun. --attempt N => /actions/runs/{id}/attempts/{N}. ",
+    "source": "pkg/cmd/run/shared/shared.go:575"
+  },
+  {
+    "command": "gh run view ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/workflows/{workflow_id}",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "name"
+    ],
+    "notes": "Always follows GetRun (workflow name). Any error (including 404) fails the command here.",
+    "source": "pkg/cmd/workflow/shared/shared.go:168"
+  },
+  {
+    "command": "gh run view ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "{jobs_url}?per_page=100",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "total_count",
+      "jobs[]: id, status, conclusion, name, steps[] (name,status,conclusion,number,started_at,completed_at), started_at, completed_at, html_url, run_id"
+    ],
+    "notes": "URL is the run's jobs_url taken verbatim from the server (absolute; must point at the same API host, e.g. http://api.github.localhost/repos/O/R/actions/runs/ID/jobs) with its query replaced by per_page=100. Follows Link rel=next. Sent here because no --job/--json.",
+    "source": "pkg/cmd/run/shared/shared.go:512"
+  },
+  {
+    "command": "gh run view ID",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestForRun",
+    "query": "\n\t\tquery PullRequestForRun($owner: String!, $repo: String!, $headRefName: String!) {\n\t\t\trepository(owner: $owner, name: $repo) {\n\t\t\t\tpullRequests(headRefName: $headRefName, first: 1, orderBy: { field: CREATED_AT, direction: DESC }) {\n\t\t\t\t\tnodes {\n\t\t\t\t\t\tnumber\n\t\t\t\t\t\theadRepository {\n\t\t\t\t\t\t\towner {\n\t\t\t\t\t\t\t\tlogin\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tname\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "headRefName": "<run.head_branch>"
+    },
+    "responseFields": [
+      "repository.pullRequests.nodes[].number",
+      ".headRepository.owner.login",
+      ".headRepository.name"
+    ],
+    "notes": "Matches head_repository owner/name of the run. Any error (or no match) is swallowed: header just omits the PR. ",
+    "source": "pkg/cmd/run/shared/shared.go:640"
+  },
+  {
+    "command": "gh run view ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/event-subscriptions?per_page=1",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "status code only (2xx => subscriptions enabled; 403/404 => disabled; other errors => no hint)"
+    ],
+    "notes": "Only when gh detects it is run by an AI agent (AI_AGENT, CLAUDECODE, CLAUDE_CODE, CODEX_*, ... env => InvokingAgent) and the run is not completed and a PR was found (hint uses .../pull/N). Only for github.com / github.localhost / non-enterprise hosts (never GHES or *.ghe.com). Header gh-feature-detection: true; 3s timeout; 403/404 cached 24h like success. Prints a `gh event listen` hint to stderr if 2xx.",
+    "source": "internal/featuredetection/feature_detection.go:647"
+  },
+  {
+    "command": "gh run view ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/artifacts?per_page=100",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "artifacts[]: name, size_in_bytes, archive_download_url, expired"
+    ],
+    "notes": "Follows Link rel=next. Skipped with --job.",
+    "source": "pkg/cmd/run/shared/artifacts.go:47"
+  },
+  {
+    "command": "gh run view ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/check-runs/{job_id}/annotations",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "[]: message, path, annotation_level, start_line"
+    ],
+    "notes": "Once per job (job id used as check-run id). 404 => no annotations; 403 => stops and prints a permissions note; other errors fail.",
+    "source": "pkg/cmd/run/shared/shared.go:290"
+  },
+  {
+    "command": "gh run view ID --log",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}?exclude_pull_requests=true",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "id",
+      "name",
+      "display_title",
+      "status",
+      "conclusion",
+      "event",
+      "workflow_id",
+      "run_number",
+      "run_attempt",
+      "head_branch",
+      "head_sha",
+      "head_commit.message",
+      "jobs_url",
+      "html_url",
+      "created_at",
+      "updated_at",
+      "run_started_at",
+      "head_repository.owner.login",
+      "head_repository.name"
+    ],
+    "notes": "shared.GetRun. --attempt N => /actions/runs/{id}/attempts/{N}. ",
+    "source": "pkg/cmd/run/shared/shared.go:575"
+  },
+  {
+    "command": "gh run view ID --log",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/workflows/{workflow_id}",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "name"
+    ],
+    "notes": "Always follows GetRun (workflow name). Any error (including 404) fails the command here.",
+    "source": "pkg/cmd/workflow/shared/shared.go:168"
+  },
+  {
+    "command": "gh run view ID --log",
+    "kind": "rest",
+    "method": "GET",
+    "path": "{jobs_url}?per_page=100",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "total_count",
+      "jobs[]: id, status, conclusion, name, steps[] (name,status,conclusion,number,started_at,completed_at), started_at, completed_at, html_url, run_id"
+    ],
+    "notes": "URL is the run's jobs_url taken verbatim from the server (absolute; must point at the same API host, e.g. http://api.github.localhost/repos/O/R/actions/runs/ID/jobs) with its query replaced by per_page=100. Follows Link rel=next. ",
+    "source": "pkg/cmd/run/shared/shared.go:512"
+  },
+  {
+    "command": "gh run view ID --log",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/logs",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "raw body: ZIP archive (must be status 200 after redirects; must parse as zip)"
+    ],
+    "notes": "Only if run.status == completed (else error 'run ID is still in progress'). Go follows 3xx redirects (GitHub returns 302 to blob storage; Authorization is only re-sent to the same host). Cached on disk as $XDG_CACHE_HOME/gh/run-log-<id>-<startedUnix>.zip, so a second invocation for the same run sends no request. Zip layout matched: top-level '<n>_<job name>.txt' and '<job name>/<step number>_<anything>.txt' (job name with '/' and ':' removed, truncated to 90 UTF-16 units). --attempt => /attempts/N/logs.",
+    "source": "pkg/cmd/run/view/view.go:511"
+  },
+  {
+    "command": "gh run view ID --log",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/jobs/{job_id}/logs",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "raw body: plain-text job log (status 200)"
+    ],
+    "notes": "Conditional: once per non-skipped job that has neither a step log nor a job log in the zip (at most 25, else error). 404 => 'log not found'.",
+    "source": "pkg/cmd/run/view/logs.go:41"
+  },
+  {
+    "command": "gh run watch ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}?exclude_pull_requests=true",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "id",
+      "name",
+      "display_title",
+      "status",
+      "conclusion",
+      "event",
+      "workflow_id",
+      "run_number",
+      "run_attempt",
+      "head_branch",
+      "head_sha",
+      "head_commit.message",
+      "jobs_url",
+      "html_url",
+      "created_at",
+      "updated_at",
+      "run_started_at",
+      "head_repository.owner.login",
+      "head_repository.name"
+    ],
+    "notes": "shared.GetRun. --attempt N => /actions/runs/{id}/attempts/{N}. If status is already completed: prints and exits (exit 0, or 1 with --exit-status on non-success).",
+    "source": "pkg/cmd/run/shared/shared.go:575"
+  },
+  {
+    "command": "gh run watch ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/workflows/{workflow_id}",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "name"
+    ],
+    "notes": "Always follows GetRun (workflow name). Any error (including 404) fails the command here.",
+    "source": "pkg/cmd/workflow/shared/shared.go:168"
+  },
+  {
+    "command": "gh run watch ID",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "PullRequestForRun",
+    "query": "\n\t\tquery PullRequestForRun($owner: String!, $repo: String!, $headRefName: String!) {\n\t\t\trepository(owner: $owner, name: $repo) {\n\t\t\t\tpullRequests(headRefName: $headRefName, first: 1, orderBy: { field: CREATED_AT, direction: DESC }) {\n\t\t\t\t\tnodes {\n\t\t\t\t\t\tnumber\n\t\t\t\t\t\theadRepository {\n\t\t\t\t\t\t\towner {\n\t\t\t\t\t\t\t\tlogin\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tname\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}",
+    "variables": {
+      "owner": "OWNER",
+      "repo": "REPO",
+      "headRefName": "<run.head_branch>"
+    },
+    "responseFields": [
+      "repository.pullRequests.nodes[].number",
+      ".headRepository.owner.login",
+      ".headRepository.name"
+    ],
+    "notes": "Matches head_repository owner/name of the run. Any error (or no match) is swallowed: header just omits the PR. Only when the run is not completed.",
+    "source": "pkg/cmd/run/shared/shared.go:640"
+  },
+  {
+    "command": "gh run watch ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/event-subscriptions?per_page=1",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "status code only (2xx => subscriptions enabled; 403/404 => disabled; other errors => no hint)"
+    ],
+    "notes": "Only when gh detects it is run by an AI agent (AI_AGENT, CLAUDECODE, CLAUDE_CODE, CODEX_*, ... env => InvokingAgent) and a PR was found for the run. Only for github.com / github.localhost / non-enterprise hosts (never GHES or *.ghe.com). Header gh-feature-detection: true; 3s timeout; 403/404 cached 24h like success. Prints a `gh event listen` hint to stderr if 2xx.",
+    "source": "internal/featuredetection/feature_detection.go:647"
+  },
+  {
+    "command": "gh run watch ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}?exclude_pull_requests=true",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "id",
+      "name",
+      "display_title",
+      "status",
+      "conclusion",
+      "event",
+      "workflow_id",
+      "run_number",
+      "run_attempt",
+      "head_branch",
+      "head_sha",
+      "head_commit.message",
+      "jobs_url",
+      "html_url",
+      "created_at",
+      "updated_at",
+      "run_started_at",
+      "head_repository.owner.login",
+      "head_repository.name"
+    ],
+    "notes": "shared.GetRun. --attempt N => /actions/runs/{id}/attempts/{N}. (watch loop) renderRun re-fetches the run every -i seconds (default 3) until status == completed; each iteration also re-fetches the workflow.",
+    "source": "pkg/cmd/run/shared/shared.go:575"
+  },
+  {
+    "command": "gh run watch ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/workflows/{workflow_id}",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "name"
+    ],
+    "notes": "Always follows GetRun (workflow name). Any error (including 404) fails the command here.",
+    "source": "pkg/cmd/workflow/shared/shared.go:168"
+  },
+  {
+    "command": "gh run watch ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "{jobs_url}?per_page=100",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "total_count",
+      "jobs[]: id, status, conclusion, name, steps[] (name,status,conclusion,number,started_at,completed_at), started_at, completed_at, html_url, run_id"
+    ],
+    "notes": "URL is the run's jobs_url taken verbatim from the server (absolute; must point at the same API host, e.g. http://api.github.localhost/repos/O/R/actions/runs/ID/jobs) with its query replaced by per_page=100. Follows Link rel=next. (watch loop) every iteration.",
+    "source": "pkg/cmd/run/shared/shared.go:512"
+  },
+  {
+    "command": "gh run watch ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/check-runs/{job_id}/annotations",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "[]: message, path, annotation_level, start_line"
+    ],
+    "notes": "(watch loop) per job, until that job is no longer in_progress (then cached in memory). 404 => none; 403 => permissions note. Works non-interactively when ID is given.",
+    "source": "pkg/cmd/run/shared/shared.go:290"
+  },
+  {
+    "command": "gh run rerun ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}?exclude_pull_requests=true",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "id",
+      "name",
+      "display_title",
+      "status",
+      "conclusion",
+      "event",
+      "workflow_id",
+      "run_number",
+      "run_attempt",
+      "head_branch",
+      "head_sha",
+      "head_commit.message",
+      "jobs_url",
+      "html_url",
+      "created_at",
+      "updated_at",
+      "run_started_at",
+      "head_repository.owner.login",
+      "head_repository.name"
+    ],
+    "notes": "shared.GetRun. --attempt N => /actions/runs/{id}/attempts/{N}. ",
+    "source": "pkg/cmd/run/shared/shared.go:575"
+  },
+  {
+    "command": "gh run rerun ID",
+    "kind": "rest",
+    "method": "GET",
+    "path": "/repos/{owner}/{repo}/actions/workflows/{workflow_id}",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "name"
+    ],
+    "notes": "Always follows GetRun (workflow name). Any error (including 404) fails the command here.",
+    "source": "pkg/cmd/workflow/shared/shared.go:168"
+  },
+  {
+    "command": "gh run rerun ID",
+    "kind": "rest",
+    "method": "POST",
+    "path": "/repos/{owner}/{repo}/actions/runs/{run_id}/rerun",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "status only (2xx; GitHub returns 201 with empty body); 403 => 'run ID cannot be rerun; <message>'"
+    ],
+    "notes": "No request body (nil) unless --debug => {\"enable_debug_logging\":true}. --failed => /rerun-failed-jobs. --job JOB => GET /actions/jobs/{id} then POST /actions/jobs/{id}/rerun.",
+    "source": "pkg/cmd/run/rerun/rerun.go:206"
+  },
+  {
+    "command": "gh api <path> (REST)",
+    "kind": "rest",
+    "method": "GET (default; POST when -f/-F/--input given and no -X)",
+    "path": "/<path as given>",
+    "operationName": null,
+    "query": null,
+    "variables": null,
+    "responseFields": [
+      "body printed verbatim (JSON pretty-printed/colored on TTY); headers with -i"
+    ],
+    "notes": "URL = ghinstance.RESTPrefix(host) + path (leading '/' trimmed, path NOT escaped): http://api.github.localhost/<path> for github.localhost, https://HOST/api/v3/<path> for GHES. GET: -f/-F become query params (arrays key[]); other methods: JSON body with Content-Type application/json; charset=utf-8. Accept: */* unless -H/--preview. {owner}/{repo}/{branch} placeholders use base-repo resolution (git remotes; no API call when prompting is disabled). --paginate adds per_page=100 and follows Link rel=next. Agent hint (event-subscriptions) only for GET repos/O/R/pulls/N.",
+    "source": "pkg/cmd/api/http.go:16"
+  },
+  {
+    "command": "gh api graphql -f query=...",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "(caller-defined)",
+    "query": "<verbatim -f query value>",
+    "variables": {
+      "(other -f/-F fields)": "..."
+    },
+    "responseFields": [
+      "body printed verbatim; exit 1 if the JSON has a non-empty 'errors' array"
+    ],
+    "notes": "Body is {\"query\": Q} plus \"variables\" for every other field and top-level \"operationName\" if passed as a field. URL = ghinstance.GraphQLEndpoint(host): http://api.github.localhost/graphql (localhost) or https://HOST/api/graphql (GHES). Any query the test passes here must itself be in the committed catalog. --paginate injects $endCursor and requires pageInfo{hasNextPage,endCursor} in the response.",
+    "source": "pkg/cmd/api/http.go:16"
+  },
+  {
+    "command": "(conditional) any command taking NAME without OWNER/ (repo view/clone NAME)",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "UserCurrent",
+    "query": "query UserCurrent{viewer{login}}",
+    "variables": null,
+    "responseFields": [
+      "viewer.login"
+    ],
+    "notes": "api.CurrentLoginName; also used for @me replacement in issue/pr flags. Query text rendered from a Go struct by cli/shurcooL-graphql v0.0.4 (minified; variable list sorted by name; Go string-typed variables render as ID!, githubv4.String as String!, pointer types as nullable). Rendered by hand from the struct; verify byte-for-byte against a capture.",
+    "source": "api/queries_user.go:13"
+  },
+  {
+    "command": "(conditional) SmartBaseRepo / pr create head resolution, only when stdin+stdout are TTYs and prompting is enabled",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "RepositoryNetwork",
+    "query": "\n\tfragment repo on Repository {\n\t\tid\n\t\tdatabaseId\n\t\tname\n\t\towner { login }\n\t\tviewerPermission\n\t\tdefaultBranchRef {\n\t\t\tname\n\t\t}\n\t\tisPrivate\n\t}\n\tquery RepositoryNetwork {\n\t\tviewer { login }\n\t\t\n\t\trepo_000: repository(owner: \"OWNER\", name: \"REPO\") {\n\t\t\t...repo\n\t\t\tparent {\n\t\t\t\t...repo\n\t\t\t}\n\t\t}\n\t\t\n\t}\n\t",
+    "variables": null,
+    "responseFields": [
+      "viewer.login",
+      "repo_NNN.{id,databaseId,name,owner.login,viewerPermission,defaultBranchRef.name,isPrivate,parent{...}}"
+    ],
+    "notes": "NOT sent with GH_PROMPT_DISABLED=1 (CanPrompt() is false, BaseRepo falls back to the first remote) and not sent when -R is given or a remote has gh-resolved config. Dynamic: one aliased repo_%03d entry per git remote (max 5), owner/name inlined via Go %q (no variables; body has \"variables\":null). NOT_FOUND errors are tolerated.",
+    "source": "api/queries_repo.go:501"
+  },
+  {
+    "command": "(reference) GHES only: Repository_fields",
+    "kind": "graphql",
+    "method": "POST",
+    "path": "/graphql",
+    "operationName": "Repository_fields",
+    "query": "query Repository_fields{Repository: __type(name: \"Repository\"){fields(includeDeprecated: true){name}}}",
+    "variables": null,
+    "responseFields": [
+      "Repository.fields[].name (pullRequestTemplates, visibility, autoMergeAllowed)"
+    ],
+    "notes": "RepositoryFeatures(); not reached by any listed default invocation (only PR template selection in interactive/editor pr create, repo edit, etc.). GHES-type host only (ghauth.IsEnterprise: not github.com, not *.github.localhost, not *.ghe.com). Not sent for GH_HOST=github.localhost.",
+    "source": "internal/featuredetection/feature_detection.go:350"
+  }
+]
