@@ -59,7 +59,8 @@ Existing flows keep their GitHub APIs; delegation is added beside them:
 - **How it applies:** when a Decision is asked of the delegator and a standing row matches its kind and ref, it is created already delegated and attributed to the rule. The delegator is still notified ("decided by builder-7 under your standing delegation"), and can take it back while it is open.
 - **Bounds:** ≤20 rows per repo per delegator.
 - **Where it lives:** the policy() call that authorize already makes, so applying it costs no extra subrequest.
-- **Later, not now:** org-level standing delegation.
+  - **Amended (plat-deleg, 2026-12-10, lead's decision):** as built, the rules live in the Repo DO's `decision_rules` table, beside the grants (repo/access.ts), and are matched inside the Repo DO call that asks the decision (review request, run hold, merge ask). That is 0 extra subrequests, as intended, without widening authorize's policy() read.
+- **Later, not now:** org-level standing delegation; GraphQL `delegated_by` on reviews (REST has it); the CODEOWNERS slot via delegation (§3, LANDING row 118).
 
 **Amendment (platform-lead, 2026-12-11, after collab-lead's review of step 2):**
 - A standing rule may never name the author's side, or anyone without read, as delegate. Such rules are refused at creation and skipped at ask time.
@@ -250,3 +251,15 @@ Current: githost platform/deleg-2d@0fbb19ef (step 2 final); gate: delegation e2e
   Recommended: (b) + (f).
 
 Current: githost platform/deleg-2d@0fbb19ef (#117, in line) and platform/deleg-3b@46fff558 (step 3, lead's review); gate: 2d tsc/unit/api green, 3b ci part + unit green; next: full gate for #117 when within 3 of the front.
+
+### Steps 3 + 4 ready (plat-deleg, 2026-12-10)
+- Lead's review of deleg-3b: OK, with one consistency change, now made: approveRun refuses through canDecide (kind run_approval, the PR's base, the approver as a synthetic holder, no allowSelf: a run's author never lets its own code run). The R1–R4 unit asserts are unchanged and pass.
+- Step 4, as the lead scoped it:
+  - (b) gate.ts reasons cite the chain. "approval required" lists counted delegated approvals ("kim (delegated by lee)") and the ones that don't count on this base ("not counted on main: …"); a self-approver's require_merger_approval hint says why.
+  - (f) decision events reach the index feed (feedRow excludes nothing of theirs); an e2e polls /api/repos/:r/events?types=decision.
+  - (d) design text amended above.
+  - (c) GraphQL delegated_by and (e) org-level rules are recorded as later items here and in docs/API.md.
+  - (a) CODEOWNERS stays row 118.
+- delegation.mjs 22/22; ci part 36/36 (before the canDecide change, which is unit-covered); unit 35/35.
+
+Current: githost platform/deleg-2d@0fbb19ef (#117, in line) and platform/deleg-3b@c7f875a6 (steps 3+4, on deleg-2d); gate: 3b tsc/unit/api running; next: ask the lead for the quick row after 117.
