@@ -196,3 +196,7 @@ githost `proposal/design-signal/2` @ 60130663. Pin-up: `ui-review/6013066386b6/`
 - **390 reshoot:** githost 2b5d265d460b fixed all five CD 390 notes (pencil, line breaks between items, checks took, Edit, "Let builder-7…"). 4 captures, 0 screenshots, 12:18:35Z.
 
 - **Side-by-side fixes (githost 7cbbb30f7330):** reactions reserve no space; Reviewers at the top at 390; the decision row follows lead's ruling via decisionRow() and the decision's viewer fields. Delegate used to 422 and now posts a merge decision. 2 captures, 0 screenshots, 12:28:28Z.
+
+## Stopped 2026-12-11 (lead's order)
+
+PR-from-main study state: `studies-crafted/pr-from-main-2026-12-11/README.md`. Nothing is pushed to githost for it.
