@@ -169,7 +169,8 @@ refs98-trace (the GIT_TRACE push logs) and overcap-after, in scale-worker's `$TM
 - 2026-12-10 21:00 scale-worker: #98 and #99 approved; #98 on the exclusive line behind 101, 103.
   Both need a rebase onto main (86227d1+) and their gates (with load waits) when near the front.
   A gate run with GATE_NO_WAIT (not allowed off the front) was started by mistake on c980455; its
-  results don't count.
+  results don't count. For information only, it passed: #98 api/1 + api/2 (the earlier api/2
+  failure was load); #99 tsc, unit, cargo, api/1, api/2, battery.
 
 - 2026-12-10 20:00 scale-worker: #96 and #97 landed. #98 approved (4da9630), fast checks
   running, then the line. #99 committed (af1a5a5, unit green), measuring reads at 100k refs.
