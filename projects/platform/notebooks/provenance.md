@@ -182,7 +182,7 @@ Invariant → test (tests/api/provenance.mjs unless noted):
 | # | Invariant | Test(s) |
 |---|---|---|
 | 1 | Identity from the principal only | "forged author=rhea + trailer": an agent with an owner pushes a commit authored as another login, with an Agent-Session trailer; commit/blame/provenance show pushed_by=agent (id), on_behalf_of=owner (id); the trailer appears only as via=trailer |
-| 2 | First push wins, sessions write-once | re-push the same commit to a 2nd branch with another `-o session`: session unchanged; API attach to a commit with a session → 422 naming it, nothing applied (all-or-nothing with a mixed list) |
+| 2 | First push wins, sessions write-once | re-push the same commit to a 2nd branch with another `-o session`: session unchanged; API attach to a commit with a session → 422 naming it, nothing applied (all-or-nothing with a mixed list) | **+ (lead's must-fix, 7b653d1c):** a pack can carry commits already here, so a push option sets a session only on rows that push inserted or rows its own pusher (same agent_id) recorded; e2e "provenance 1+2": B's `-o` on a pack carrying A's X leaves X unchanged, A's own re-push (X under a new Z) sets it
 | 3 | Untrusted URLs | invalid `-o session` (ftp:, credentials, secret query, 2049 bytes) refuses the push, ref unmoved; invalid trailer ignored, `sessions_ignored` counted; shared vector file `crates/engine/tests/session-urls.json` run by `cargo test` and the gateway unit test |
 | 4 | Access | outsider 404 on commits, blame, provenance/{sha}, attach, pulls; reader reads, attach 403; writer not pusher 403; owner and admin attach OK |
 | 5 | Rewrites | squash: squash commit message has Agent-Session trailers (plain `git log` after fetch); rebase: rewritten commits show the original's session, via=rebase, origin=old; merge commit: blame range still names the original commit; local rebase + force push keeps trailer sessions |
@@ -208,3 +208,11 @@ Current: githost platform/prov-1 (branched at f3282f8b, nothing yet); gate: n/a;
 Left for landing 1: full gate (machine load ~150 at the last try; the gate waits) and the battery; lead's read; code-lead review (git.ts; blame join in code/routes.ts + code/v3.ts); collab-lead review (merge.rs; pulls/store.ts pullData; pulls/routes.ts commits).
 
 Current: platform/prov-1@4a21fb70 (landing 1 complete, locally green on the parts above); gate: not yet run (machine load); next: lead reads the diff, then reviews, then a LANDING row (lock).
+
+### 2026-12-11: lead's read of prov-1 → prov-2@7b653d1c
+*(plat-prov)* Must-fix done: `recordCommits` (also addPack's path) inserts a row or, only when the row's agent_id is the pusher's, fills a null session. Before, `UPDATE … WHERE session IS NULL` ran for every commit in the pack, so writer B's `-o session` could tag A's commit (B could get A's X into a pack by building on X after A's branch with X was deleted). A re-push of objects githost fully has stores no pack and records nothing (unchanged behavior); the owner's way to add a session then is the API.
+- (a) Pull summary agents now start at the ref_log update that made the pull's first head (revisions revision 1, indexed by `new`), falling back to created_at; no "1 hour" window.
+- (b) docs/API.md "Squash merges": trailer sessions only in landing 1; stored sessions join in landing 2.
+- Provenance part 18/18; unit 4/4 for the provenance files.
+
+Current: platform/prov-2@7b653d1c (landing 1 + must-fix); gate: not yet run (machine load); next: code-lead and collab-lead reviews, then a LANDING row (lock) with the full gate and the battery.
