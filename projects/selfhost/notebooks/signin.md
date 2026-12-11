@@ -3,7 +3,7 @@
 *(sh-signin, started 2026-12-11. githost references are to branch signin/1 off main 50c603ee unless a SHA is given.)*
 
 ## Where it stands
-- Built on githost `signin/1` (not landed yet): gateway flow, store, API, pages, mock IdP, e2e suite, docs/SIGNIN.md. The e2e suite is being brought green, then a security review, then design review, then landing.
+- githost `signin/1` @ 19e36346 (pushed, not landed): gateway flow, store, API, pages, mock IdP, e2e suite (tests/signin, all passing, real browser + axe), docs/SIGNIN.md, a `signin` gate step. Security review done and fixed (below). Gate running. Landing waits for sh-durability's migrate.ts (then: drop my Text rule and sql.d.ts, 0001 as plain CREATE TABLE, append to REGISTRY_MIGRATIONS) and design-director's word on the frames.
 
 ## Decisions, and why
 1. **The flow lives in the gateway**, at `POST /signin/<github|google|oidc>` (start), `GET /signin/<p>/callback` and `POST /signin/join` (a new person's username). Everything else under /signin is the web UI's pages. Why: the gateway has the secrets and the DOs, and /signin is already a reserved login, so there's no new reserved word. The callback URLs operators register are `${PUBLIC_ORIGIN}/signin/<p>/callback`.
@@ -28,6 +28,13 @@ AUTH_SECRET, ADMIN_CLAIM (secrets); AUTH_GITHUB_CLIENT_ID/_SECRET, AUTH_GITHUB_U
 
 ## What only a real provider can prove
 - github.com's PKCE acceptance and error shapes; Google's consent and `hd`; Entra's lack of email_verified (docs say: use Open + Entra assignment); Okta's org vs custom authorization server issuers.
+
+## Security review (independent agent, 2026-12-11, on be089271), and what changed (19e36346)
+- **Open redirect (medium, fixed):** `next=/\t/evil.com` passed the `//` and `/\` checks; browsers strip tabs, so it became `//evil.com`. Now one shared helper (gateway src/signin/next.ts, used by web too) refuses any control character or backslash and requires the path to resolve to our origin. Tested with tab, newline, `/\`, `//`.
+- **Claim not bound to its code (low, fixed):** rotating ADMIN_CLAIM didn't stop a claim already started. The flow and join cookies now carry sha256(code), compared with the current secret at callback and join. Codes under 32 characters never claim; claim starts go through ANON_LIMITER.
+- **Pending cookie could exceed 4 KB (low, fixed):** name, suggest and emails truncated before sealing.
+- **Hardening applied:** identities keyed by (provider, issuer, subject), so repointing a provider doesn't sign anyone in as an old account. For Google, company-domain addresses count only with a matching `hd` (gmail.com as is). Providers must be https (http only on loopback). ASCII-only emails. ID tokens with `crit` refused. Referer fallback when Origin and Sec-Fetch-Site are both absent. Linked identities capped at 10. The unlink guard counts only identities whose provider is still enabled at the same issuer.
+- **Not done, recorded:** the `__Host-` prefix for the session cookie (it would change the existing cookie shared with web and every test; worth doing as its own change); the claim code in the GET URL reaches logs (single use; the page's Referrer-Policy is same-origin and the redirect's no-referrer); GitHub keeps an address verified after someone leaves a company, which is documented as a caveat of Email domains with GitHub.
 
 ## Dead ends / notes
 - First test run died with exit 137: the platform restarted mid-run, not a code failure.
