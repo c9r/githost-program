@@ -1,6 +1,6 @@
 # Milestone 1: the pull request page, light and dark, 1440
 
-*design-director, 2026-12-11.* githost `proposal/design-director/pr-type` @ 19573274, from main f3282f8b. Main beside it: side-by-side.{light,dark}.png (main left). Singles: main.*, proposal.*. More frames (390, the decision with Approve chosen): ../pr-type/frames/.
+*design-director, 2026-12-11.* Polished: githost `proposal/design-director/pr-type` @ 5c791069 (first look was 19573274), from main f3282f8b. Main beside it: side-by-side.{light,dark}.png (main left). Singles: main.*, proposal.*. More frames (390, the decision with Approve chosen): ../pr-type/frames/.
 
 ## The decisions
 - **Ground and planes.** A neutral warm sand in place of white: header band, repo band, page, then cards lifted on it with a soft warm shadow, code sunk below the card. Warm charcoal in dark, with the same planes stepping up toward the viewer.
@@ -11,5 +11,5 @@
 - **Sidebar** is one card: the diffstat, reviewers, who's in the conversation (agents and people side by side), then assignees, labels and milestone with Edit on the right.
 - **Header:** Overview, Repositories, Agents, Activity. 'Pull requests' now means only the repository's.
 
-## Known, next round
-The decision card's heavy top rule (glaring white in dark); 'Make your call' points at the card directly beneath it; two primaries in view in dark plus a loud Code button at the top; A/F/D key chips; small event rows; tests/web and the PR page's subrequest count (ceiling 9 → 10 for the decisions call) not yet measured.
+## Polish round (5c791069)
+Square corners on everything bordered (cards, fields, code, buttons, chips); pills and person marks stay round. Identity marks in a quiet mauve-and-slate family apart from state colours. 'Your call' without the heavy rule; the act button waits until an answer is chosen, then names it. One primary per view; Code is secondary. Static font cuts (Hanken 400/500/600, JetBrains 400/500; 84 KB). tests/web 104/104, PR page 10/10 subrequests at its ceiling, tsc clean. Author's and reader's rows: ../pr-type/frames/decision-{author,reader}.*.
