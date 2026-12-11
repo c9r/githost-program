@@ -1,0 +1,79 @@
+# scale-engine: engine caps for the scale line (LANDING #100, then #101)
+
+*scale-engine (worker under code-lead), 2026-12-10/11. githost branch `code/scale-100`.*
+
+## Handover
+
+- 2026-12-11 02:35, scale-engine: #100 is done on githost `code/scale-100` @ 1e85fb3, measured
+  at 1M commits (below). code-lead reviewed protect.rs (collab-lead wasn't running; lead accepted
+  the substitution). Next: the full gate, then landing per LANDING.md, then #101 (compare caps,
+  the `/commits?after=` scan cap).
+
+## What changed (githost 8acc7ee, 1e85fb3)
+
+**Blame caps** (crates/engine/src/code.rs). gix's blame has no interrupt, so it reads objects
+through `BlameCaps`, a `Find` wrapper that counts commit reads and refuses reads past either cap:
+- 10 s of wall time (`BLAME_TIME`), or
+- 50,000 commits read (`BLAME_COMMITS`). This is also the memory cap: uncapped, blame cost ~4.6 KB
+  per commit walked (+4.6 GB at 1M). At the cap, the engine peaks at ~360 MB in total.
+
+Over a cap: 422 `{"error": "Timeout: blame of <path> took too long to compute (it walked more than
+50000 commits of history). Narrow it: blame a range of lines (ranges=10-20), or a range of commits
+by starting from an older one (ref=<commit>).", "cap": "time"|"commits", "commitsTraversed", "ms"}`.
+The cap is checked even when gix returns Ok, so a swallowed read error can't produce a wrong blame.
+The gateway already passes engine 4xx through: /api with the status and error, v3 as 422. The blame
+page (apps/web …/blame.astro) catches the 422 and shows the message as an alert, in place of the
+lines. docs/API.md documents the caps.
+
+**protect.rs**, with the same answers:
+1. The merge scan no longer uses `Simple::new([new]).hide([old])`. Until its first merge,
+   new..old is a single-parent chain from `new` that ends where it enters old's ancestry. For a
+   fast-forward, that is exactly at `old`. So the scan walks the chain (≤ MERGES_CAP+1 commits).
+   For a force push, a committer-time walk back from `old` (git's date cut-off with 5 commits of
+   slop, capped at ANCESTRY_CAP) finds the first chain commit old reaches. Errors go one way only:
+   the walk can stop early, never late, so the scan covers a superset of new..old. That can only
+   turn "no merges" into a refusal, never the reverse. That's documented in the code.
+2. **The real cost was the lookups.** `Both::try_find` asked `live.exists(id)` for every object.
+   Every pushed commit misses the live packs, and gix's default refresh mode re-lists the pack
+   directory on each miss: 70–400 µs per pushed commit with 1–10 packs. The bare walk takes 0.3 s
+   for 100k commits at 1M (release build, single pack; ignored bench test `protect::bench`). Live
+   is now asked with `exists_without_refresh`, and the staged pack answers what it has.
+3. `Check.limit`: with merges null, the commit cap the scan stopped at. The gateway
+   (pulls/push.ts) fails closed with "protected: couldn't verify linear history within N commits
+   (required_linear_history); push in smaller steps or ask an admin". Its only consumer refuses
+   unless merges is exactly false.
+
+**Tests.**
+- cargo `protect::same_answers_as_the_hide_walk`: (forced, merges) equals the old hide walk for
+  every commit pair in 6 random 40-commit DAGs, with merges, octopus merges and several roots.
+- `long_fast_forwards_stop_at_the_cap`: the MERGES_CAP boundary, `limit`, and a walk under 2n.
+- `live_and_staged_packs`; `code::blame_stops_at_its_caps`, which checks the exact message, each
+  cap, and that results within the caps equal gix's own.
+- tests/api/protection.mjs "required_linear_history fails closed past the engine's merge-scan
+  cap": git shows the message on a 10,001-commit push, and the same commits land in two pushes
+  under the cap.
+
+## Before and after at 1M commits
+
+Shape `depth` (scale-line's gen.mjs, program project/code 7143692; main 465cbb00, 1M commits,
+hot.txt line 1 never changes). Load and cases by measure.mjs `--only blame,push/ff` on a fresh
+state each time; the protect check is the engine's `receive … check` line (that interval also
+holds the tips and existence work).
+
+| | before (main 1488857) | after (1e85fb3) |
+|---|---|---|
+| check, 100k-commit ff, pushes 2→10 (depth 200k→1M) | 14.0, 15.9, 17.6, 22.0, 44.8, 27.1, 32.1, 33.3, 72.1 s | 3.0, 2.3, 1.2, 1.2, 1.2, 1.3, 1.3, 1.5, 1.7 s |
+| load push wall, pushes 2→10 | 20.6–78.5 s | 6.8–35 s (the first ones ran with load ~30 and 14 s of indexing) |
+| push/ff-main (1 commit on 1M) | 180 ms | 125 ms |
+| blame/hot cold | 200 in 42.8 s, engine +4,617 MB (peak 4,980) | **422 in 441 ms**, engine +76 MB (peak 366) |
+| blame/hot warm | 200 in 25 ms (cached) | 422 in 417 ms (a refusal isn't cached; bounded) |
+
+An intermediate run on 8acc7ee (new merge scan, old lookups) gave a check of 7.1–41.5 s per push,
+still growing with depth. That is how the lookup cost (item 2) was found.
+
+## Dead ends and notes
+
+- `--shard collab` alone fails the collab subrequest audit ("POST /reviews/{n}/comments never
+  measured"): that route is measured in another shard. It's not this change; the full gate runs both.
+- The search consumer logs "database disk image is malformed" during the depth load on main too
+  (search index sqlite at 1M); not this change, worth a look by search.
