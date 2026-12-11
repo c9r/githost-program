@@ -87,6 +87,13 @@ request changes: the decision reads as one control.
 was noise). Thread replies' "Reply…" is muted, not link blue. Brand mark and current-tab bars
 are ember (`--brand`, #c4501f / #f0875a).
 
+## Open after round 2 (design-director, 2026-12-11)
+- The ember "Code" button in the repo header is the loudest thing at the top and pulls the eye
+  before the title. Likely answer: make it a default (secondary) button; keep ember for the page's
+  own primary acts.
+- rhea and planner land on the same olive: eight hues over `hue(name) % 8` can collide. Options: more
+  hues at the same lightness and chroma, or pick from a hash that spreads the names on one page.
+
 ## Tried and set aside
 - *Instrument Sans*: lovely in a title, too tight for long reading at 14-15px.
 - *Onest*: very readable, the runner-up; more neutral than Figtree. Swap `--font-sans` and the
