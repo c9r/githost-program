@@ -55,6 +55,19 @@ const mark = (v, who, kind, size = 20) => {
   const hue = { ada: 20, kim: 300, rui: 200, builder: 0, scout: 0 }[who.split("-")[0]] ?? 100;
   const fill = isAgent ? "var(--agent-fill)" : `oklch(var(--person-l) var(--person-c) ${hue})`;
   const fg = isAgent ? "var(--agent-fg)" : "var(--person-fg)";
+  if (!isAgent && v.personStyle) {
+    const I = who.slice(0, 2).toUpperCase(), i1 = who[0].toUpperCase(), h2 = (hue + 70) % 360;
+    const SG = "font-family=\"'Science Gothic Variable'\" style=\"font-variation-settings:'wdth' 60\" font-weight=\"800\"";
+    const body = {
+      deep: `<circle cx="12" cy="12" r="11" fill="oklch(0.5 0.16 ${hue})"/><text x="12" y="12.8" text-anchor="middle" dominant-baseline="middle" font-size="11" ${SG} fill="#fff">${I}</text>`,
+      ring: `<circle cx="12" cy="12" r="10" fill="none" stroke="oklch(0.55 0.17 ${hue})" stroke-width="2.6"/><text x="12" y="12.8" text-anchor="middle" dominant-baseline="middle" font-size="10" ${SG} fill="oklch(0.42 0.15 ${hue})">${I}</text>`,
+      split: `<clipPath id="c${who}"><circle cx="12" cy="12" r="11"/></clipPath><g clip-path="url(#c${who})"><rect width="24" height="24" fill="oklch(0.62 0.16 ${hue})"/><path d="M0 24L24 0V24Z" fill="oklch(0.45 0.15 ${h2})"/></g><text x="12" y="12.8" text-anchor="middle" dominant-baseline="middle" font-size="11" ${SG} fill="#fff">${i1}</text>`,
+      sun: `<circle cx="12" cy="12" r="11" fill="oklch(0.86 0.09 ${hue})"/><circle cx="12" cy="12" r="6.5" fill="oklch(0.48 0.17 ${hue})"/>`,
+      initials: `<circle cx="12" cy="12" r="11.5" fill="var(--ink)"/><text x="12" y="12.8" text-anchor="middle" dominant-baseline="middle" font-size="10.5" ${SG} fill="oklch(0.85 0.12 ${hue})">${I}</text>`,
+      moon: `<circle cx="12" cy="12" r="11" fill="oklch(0.55 0.16 ${hue})"/><circle cx="16" cy="9" r="8" fill="oklch(0.8 0.11 ${hue})"/><text x="10" y="14" text-anchor="middle" dominant-baseline="middle" font-size="10" ${SG} fill="#fff">${i1}</text>`,
+    }[v.personStyle];
+    return `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+  }
   return `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${shape}" fill="${fill}"/><text x="12" y="12.5" text-anchor="middle" dominant-baseline="middle" font-size="${isAgent ? 11 : 12}" font-family="${isAgent ? "var(--font-mono)" : "var(--font-text)"}" font-weight="700" fill="${fg}">${who[0].toUpperCase()}</text></svg>`;
 };
 const who = (v, name, kind) => `<span class="who ${kind}">${mark(v, name, kind)}<span class="${kind === "agent" ? "agent-name" : "person-name"}">${name}</span></span>`;
@@ -74,11 +87,12 @@ const diffLines = [
   ["ctx", 116, 119, "    pub fn extent<D: Dimension<T::Summary>>(&self) -> D {"],
 ];
 
+const H = ["Records your approval of a41c9e2", "Sends your notes to builder-7", "Hands the call to builder-7"];
 function page(v) {
   return `<section class="v" data-id="${v.id}" data-theme="${v.theme ?? "light"}" style="${Object.entries(v.vars ?? {}).map(([k, x]) => `--${k}:${x}`).join(";")}">
   <div class="label">${v.id} · ${v.note}</div>
   <div class="pr-head">
-    <h1 class="title">Cache SumTree node summaries <span class="num">#214</span></h1>
+    <h1 class="title">${v.title ?? "Cache SumTree node summaries"} <span class="num">#214</span></h1>
     <div class="meta">${chip(v, "open", "Open")} ${who(v, "builder-7", "agent")} wants to merge 3 commits into <code class="ref">main</code> from <code class="ref">feat/sumtree-cache</code></div>
     <div class="headline"><span class="hl-fact">Ready for review</span><span class="hl-rest">1 approval required · checks passed at <code>a41c9e2</code></span></div>
   </div>
@@ -88,11 +102,11 @@ function page(v) {
         <div class="dec-title">Your call on <code>a41c9e2</code></div>
         <div class="dec-sub">${who(v, "builder-7", "agent")} asked ${who(v, "ada", "person")} to decide.</div>
         <div class="choices">
-          <label class="choice on"><span class="c-name">Approve</span><span class="c-hint">Merges once checks pass</span></label>
-          <label class="choice"><span class="c-name">Send feedback</span><span class="c-hint">builder-7 revises</span></label>
-          <label class="choice"><span class="c-name">Let builder-7 decide</span><span class="c-hint">Hand the call back</span></label>
+          <label class="choice${v.chosen === 0 ? " on" : ""}"><span class="c-name">Approve</span><span class="c-hint">${(v.hints ?? H)[0]}</span></label>
+          <label class="choice${v.chosen === 1 ? " on" : ""}"><span class="c-name">Send feedback</span><span class="c-hint">${(v.hints ?? H)[1]}</span></label>
+          <label class="choice${v.chosen === 2 ? " on" : ""}"><span class="c-name">Let builder-7 decide</span><span class="c-hint">${(v.hints ?? H)[2]}</span></label>
         </div>
-        <div class="dec-act"><button class="btn-key">Approve a41c9e2</button><button class="btn">Cancel</button></div>
+        <div class="dec-act"><button class="btn-key">${["Approve a41c9e2", "Send feedback", "Let builder-7 decide"][v.chosen ?? 0] ?? "Choose one"}</button><button class="btn">Cancel</button></div>
       </div>
       <div class="diff">
         <div class="file-head"><code>crates/sum_tree/src/sum_tree.rs</code><span class="adds">+5</span><span class="dels">−1</span></div>

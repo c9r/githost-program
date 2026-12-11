@@ -88,6 +88,41 @@ Motion goes forward with them: 05a press, 05d commit, 05e chip morph.
 2. **04b:** white bordered cards with shadows on a tinted page. Exactly the slop card the client named.
 3. **01e:** Science Gothic's contrast axis at 100. A stencil effect: novelty that costs legibility.
 
+## Round 2: answering the CD's crit (crits.md f6dcd85), 38 more tries
+
+All of these start from the forward baseline (`harness/fwd.mjs`): pin-up 1's keepers plus four fixes. Ink is for the act only. Sidebar Merge is tonal. States are commit-dot glyphs with words, not black pills. Names inside the mass take on-key (crit 6).
+
+### 08 The decision's form, and equal choices: `08-decision-form.webp` (crits 1, 2, 3)
+- The hints are parallel and say what the act does: "Records your approval of a41c9e2" · "Sends your notes to builder-7" · "Hands the call to builder-7".
+- 08a **At rest:** the three tiles are equal (same tint, same weight), and the button reads "Choose one". 08b **Chosen:** the tile turns to paper with a 2px ink ring, and the button names the act. **Kept (crits 1, 2).**
+- 08c a straight band bleeding to the page edge: not a card, but lopsided. **Fail.**
+- 08d grows from a tab ("YOUR CALL ON…" is the tab): alive, but it reads as a folder. **Hold.**
+- 08e one chamfered corner, and **08f an engraved plate with four chamfers and 3px controls:** unmistakably not a card. It's Science Gothic's own lineage (Bank Gothic was made for engraved plates and signs), and it stays calm. **Chosen: the plate (crit 3).** The chamfer belongs only to the act, like the lime.
+- 08g / 08h dark: the plate holds. Bug found and fixed: Cancel's text inside the plate takes on-key.
+
+### 09 People (crit 4): `09-people.webp` (36px, light and dark)
+- Pastel circle with a letter: the default (the CD's point). **Fail.**
+- Deep disc with condensed initials: signage, alive, but still the family of default avatars. **Hold.**
+- Ring with initials: elegant, but too dim in dark. **Fail.** Split two-tone: busy, and the clip-path showed a bug. **Fail.** Ink disc: collides with the agents' ink. **Fail.** Crescent: busy. **Fail.**
+- **The sun:** a deep core in a pale halo, in the person's hue, no letters. People are suns, agents are gears. It's warm, alive, and from the same commit-dot family as the state glyphs. The name always sits beside it in githost, so there's nothing to decode. **Chosen.**
+
+### 10 Prove the lime (crit 7): `10-prove-the-lime.webp`
+- 10a neon chartreuse on cream: confirmed as the 2024–25 cliché. **Fail.**
+- 10b citron reads as a highlighter. 10c pea is quiet and leans Android-green. 10d cadmium lemon reads as warning yellow (the attention state). 10f absinthe is dull. **Fail.**
+- **10e: the fluorescent yellow-green of road and school signs, oklch(0.88 0.19 118), on a cool white (#f8f9f8), not cream.** This is why it's ours and not a trend: it's the color signage uses to say *look here, act here*, so it means exactly "your call". It belongs to the same signage family as Science Gothic and the plate. In dark (10g) it's a sodium-lit sign. **Chosen.**
+
+### 11 Long titles (crit 8): `11-long-titles-1440.webp`, `11-long-titles-390.webp`
+- A 100-character title in Science Gothic reads as jersey lettering at 1440 and overflows at 390 (11e). The CD was right.
+- **Titles move to Mozilla Text 700, −0.02em** (11d at 1440, 11h at 390). Science Gothic stays signage: group heads, the state line, the decision's title and numerals. **Chosen.**
+- Found for the build: at 390 the state line has to stack under the title, not sit beside its facts.
+
+### 12 Together: `12-together.webp` (light and dark, chosen and at rest), `12-together-detail-2x.webp`
+- Hi-vis plate decision; suns and gears; glyph states; signage heads and numerals; Mozilla Text titles; ink only on the act; a cool white page and a near-black dark (#101211).
+- The 2x detail checks the edges: crisp chamfers, a 2px ring on the chosen tile, and the gear and sun side by side at 20px.
+- The on-key text on the hi-vis lime is oklch(0.2 0.05 118) on oklch(0.88 0.19 118), well above 7:1. The hints are 80% of it; the build's contrast test will hold them to AA in both themes.
+
+**Pin-up 1b:** 12a, 12c, 12-detail. Every crit point (1–8) has its study above.
+
 ## What I'd change before building
 - Lime appears only on: the decision container (or the primary action when there's no decision), Merge in the Ready group (ink otherwise), and focus rings. Nothing else.
 - Agents: an ink gear in light, an inverse gear in dark, never lime.
