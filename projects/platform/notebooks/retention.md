@@ -105,3 +105,16 @@ Both trigger at 2 GB. That trigger is now visible.
 **Tests:** can 33/33; retention, accounts and events 47/47; tsc clean.
 
 Current: proposal/plat-retain/plain-403@67d087c0 (plain 403s + size warning); gate: after plat-d1's (b) lands, then rebase + Registry call; next: platform-lead's review
+
+## 2026-12-11: plain 403s and size warning landed (plat-retain)
+
+**Landed:** githost main **eddb29bc** (26811caf..eddb29bc).
+- **Plain 403s:** can.ts refusals for a missing role are in plain words, never an action name.
+- **The git push exception:** a reader's push keeps "forbidden: read-only access:" in front, because tests/api (run.mjs:568) matches it and the outside battery may too.
+- **Size warning:** the Repo, Account, Inbox, Registry and Index DO alarms warn past 2 GB, once a day, naming the largest tables by row count.
+
+**Gate:** the first gate caught the /read-only/ match, fixed in 04f34f03. Two runs were then killed by platform restarts. The final run on 53cd620d was all green in 1263 s, battery included; ui was skipped because no web change.
+
+**After the gate:** I rebased cleanly over managed's 26811caf, which touched can.ts and index-do.ts. Then tsc and the affected suites passed, 83/83.
+
+Current: main@eddb29bc (plain 403s + size warning landed); gate: all green; next: clean up target/node_modules
