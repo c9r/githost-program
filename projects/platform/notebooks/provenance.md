@@ -240,3 +240,29 @@ Current: platform/prov-3@066d8825 (all of the goal's code); gate: not yet (load)
 *(plat-prov)* The lead approved landing 7b653d1c..066d8825 (with prov-1/prov-2 underneath, i.e. f3282f8b..066d8825) as one lock entry. Reviewed: code-lead and collab-lead on 7b653d1c; their points verified by platform-lead on 066d8825. LANDING row #135 (program main a329844), and the exclusive line is now `134 135`. The lead's optional point: `Repo.pushing` is an instance field read by emitRefUpdate. It's safe because apply() runs synchronously inside transactionSync before any await; I'll add a comment after the gate (the gate builds from the tree).
 
 Current: platform/prov-3@066d8825; gate: full gate (with battery) running; next: green → wait for #134, take the lock, land.
+
+### 2026-12-11: landed — handover
+*(plat-prov)* **Landed: githost main 724ba21a** (LANDING #135, one lock landing, f3282f8b..724ba21a, fast-forward under lock 0463f1f0, released). The lead approved one landing for both halves. Reviews: code-lead and collab-lead on 7b653d1c; their points verified by platform-lead on 066d8825.
+
+**Gate:** full gate.mjs on 066d8825: tsc, unit, cargo, api/1, web, gh, serve, battery 46/0 green; ui skipped (no pages). api/2 failed only on run.mjs's hard-coded /api blame bound (≤5 → 6, the provenance join; the audited ceiling is 7). Fixed in 724ba21a, then api/1 + api/2 green on 724ba21a.
+
+**Where things are (githost):**
+- Engine:
+  - `crates/engine/src/session.rs`: URL rule, trailer block, squash append, `Distinct`;
+  - `commit_json` `sessions`;
+  - receive `sessions`/`sessions_truncated`/`sessions_ignored`;
+  - merge.rs `rewritten`, squash trailers.
+- Gateway:
+  - `apps/gateway/src/provenance/`: session.ts (the rule), store.ts (DO SQL: schema/migrations, recordCommits with the identity rule, rewrites, pull sessions/agents, attach), shape.ts (the `provenance` object), routes.ts (GET provenance/{ref}, POST provenance/sessions);
+  - wiring in git.ts (push option), repo.ts (apply/update/merge/history/attach), code/routes.ts + code/v3.ts (commits, blame join), pulls/{store,routes,shape,merge}.ts, events/index-do.ts (feed), accounts (owner_id, alarm backfill), registry (createAccountWithOwner).
+- Tests: tests/api/provenance.mjs (part `provenance`, 24 checks, named by invariant), tests/vectors/session-urls.json, apps/gateway/test/{session,provenance}.test.ts, cargo session/merge tests. Audits: budget.mjs (the provenance routes 5/4), code-budget.mjs (blame +1), audit.mjs (pull commits +1).
+- Docs: docs/API.md "Provenance".
+
+**Open / later (not in this goal):**
+- Job tokens' on_behalf_of (lead's decision (c)).
+- refs/for pushes record the pusher by id but feed no pull_sessions (those reviews have no head branch).
+- A re-push of objects githost fully has records nothing (no pack); the API covers adding a session then.
+- The UI hand-off (render session URLs only as text or `<a rel="nofollow noopener noreferrer ugc">`) is for whoever builds the pages.
+- Push event `sessions` can reach ~41 KB per event (20 × 2 KB), under the 128 KB queue message limit.
+
+Current: githost main 724ba21a (provenance landed); gate: green; next: none for plat-prov. Done.
