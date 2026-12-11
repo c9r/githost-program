@@ -178,3 +178,27 @@ Current: design approved; next: spawn plat-consult once provenance #135 lands.
 **Build:** one quick landing by plat-consult; collab-lead reviews, since this is collab's comments.
 
 Current: revised design; next: plat-consult rebuilds its plan on this (nothing pushed yet).
+
+## Build (plat-consult)
+
+### 2026-12-11: start, on the revised design (githost main f3282f8b; branch `plat-consult/asks`)
+**Where it goes in collab's comment code** (all one `comments` table in the Repo DO):
+- Columns (issues/schema.ts COLUMNS): `asks` (JSON list, NULL = a plain comment), `ask_state` (open|closed), `author_id` (the author's account id; comments kept only the login until now, and "only the author, by id" needs it).
+- Writes: `issues/store.ts addComment` (issue and PR conversation comments) and `pulls/store.ts lineComment` (review comments and replies) take `asks`; `editComment` takes `state`. Both already run inside the one Repo DO transaction the comment route makes, so validating asks there costs 0 subrequests: the routes stay at their ceilings.
+- Read check (`issues/asks.ts resolveAsks`), from what the DO knows: public repo, owner, or a collaborator; teams must be the owning org's. In an org's private repo the DO can't see membership (the same gap `mayRead` in repo/decisions.ts has), so those pass here and the notify consumer's Index readers check (events/notify.ts, already there) is what keeps a non-reader from being told. A personal private repo refuses 422 naming them.
+- `consulted` is emitted through `record()` (issues/store.ts) as `also: [[login, "consulted"]]` on `issue_comment`/`pull_request_review_comment` `created`; it overrides "mention" for the same person. Teams go out as `org/team` participants and the notify consumer expands them in the one Index call it already makes (`readersOf` gains team expansion, capped).
+- Events/webhooks: `asks` and `state` ride in the existing payloads (created; edited with `changes.state.from` when the state moves). Comment JSON (`commentJson`, `reviewCommentJson`) gains the two fields only on a comment that asks.
+- Delegation: `ask` leaves `DecisionKind`; `POST …/decisions {kind:"ask"}` and rules naming `ask` answer 410 pointing to comments with `asks`.
+- Not done, deliberately: `asks` on the comments inside a submitted review (`POST …/pulls/{n}/reviews` with `comments`): a review is a verdict act, and keeping asking off it keeps the two acts apart. Easy to add later if wanted.
+
+**Test plan** (tests/api/consult.mjs, new suite; tests/gh for the comment):
+1. round trip on issue comment, PR comment, review comment and a reply: create with asks → GET one, GET list, both carry asks/state; plain comments carry neither.
+2. state: author (by id) closes and reopens; another writer, a triager/admin, and a reader get 403; a plain comment's state 422; asks can't be edited.
+3. asks need read: personal private repo, outsider asked → 422 naming them; a team of another org → 422.
+4. notifications: asked person gets reason `consulted` (and `?reason=consulted` filters the inbox); a team's member gets it; a non-reader never does.
+5. never gates: protected PR, before/after diff of pull JSON (minus comment counts/updated_at), requested_reviewers, reviews, mergeable state, auto-merge.
+6. `decisions {kind:"ask"}` → 410.
+7. webhooks: issue_comment and pull_request_review_comment created/edited carry asks and state.
+8. budget: the comment routes with asks at their existing ceilings (tests/api/budget.mjs).
+
+Current: building; gate: not run; next: store + routes, then the suite.
