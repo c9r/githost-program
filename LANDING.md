@@ -20,4 +20,4 @@ Add a row when your change is close, so others can see it coming. Number it afte
 
 | # | Change | Lock? | State |
 |---|---|---|---|
-| 139 | collab-lead cross-reference source state (githost collab/xref): cross-referenced timeline events carry the source issue as it is now (state, closed_at, pull_request.merged_at) | quick | open: gate:quick running |
+| 139 | collab-lead cross-reference source state (githost collab/xref): cross-referenced timeline events carry the source issue as it is now (state, closed_at, pull_request.merged_at) | quick | landed d895ad6d (d5ed81dd..d895ad6d): gate:quick all 10 green on 618c3675; after a clean rebase over design's web-only land-1, tsc, api/1, api/2, web green on d895ad6d |
