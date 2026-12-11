@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 88
+exclusive: 88, 89
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -115,3 +115,4 @@ exclusive: 88
 | 86 | web-review agents reach (githost proposal/web-review/11@d572302, on 48821d3): /settings/agents says "never pushed" for an agent with no push; tests/web asserts reach unconditionally, plus a granted agent that pushes reads "1 repository · last push"; seed-demo gives rhea-scout a repository and a push | quick | landed df41e62 (cargo, api, web on d4782c8) |
 | 87 | platform/gh-2: gh step 1: front.mjs github.localhost mapping (code-lead approved; logs refused hosts), pinned gh 2.107.0 (tests/gh/fetch-gh.mjs), Basic x-access-token (tests/api tokens), tests/gh (api, run groups; issue/pr/repo PENDING on /api/graphql) with query-catalog and no-egress enforcement, gate suite gh, docs/API.md "gh" (githost platform/gh-2@f18dbc4e, on 48821d39; plat-gh) | lock | landed 424c6e4e (df41e62..424c6e4e; full gate under lock 8f14801 on gh-5 424c6e4e: build, cargo, tsc, unit, api/1, api/2, web, battery, gh, serve all passed) |
 | 88 | plat-graphql /api/graphql (githost platform/gql-2, rebase of gql-1@179a221): POST /api/graphql serves gh 2.107.0's GraphQL (repo, issue, pr incl. --auto and checks, run's PR lookup) in GitHub's shapes; cost planned from the query before any call (first/last ≤100, nodes, depth, ≤3 repos, worst-case subrequests ≤16 from the audits' ceilings); resolvers dispatch in process to the v3 routes with one authorizeAll(); tests/api/graphql.mjs (part graphql: e2e + audit measured ≤ plan ≤ ceiling); issues/http.ts x-total-count (collab-lead OK); ci job check runs carry workflow_name/event (ci-lead OK); docs/API.md. Reviewed OK: collab-lead, ci-lead | quick | tsc, unit, api green on 179a221 (on 3d128c2); full gate:quick next on main |
+| 89 | platform/gh-6: gh steps 2-4: tests/gh query catalog from the wire (33 GraphQL, 25 REST), repo/issue/pr/api graphql out of PENDING (pr diff stays pending on collab's v3.diff), GIT_ASKPASS; code's v3 GET branches, branches/:b, DELETE git/refs/* (pushCheck + Repo.update; code-lead and collab-lead approved; router: *name before literals, protection patterns narrowed) (githost platform/gh-6, on 424c6e4e; plat-gh) | lock, after #88 | fast checks green (tsc, unit 159, forks shard with code-budget, gh 48/48 on gh-6+gql-2 except pending pr diff) |
