@@ -242,3 +242,11 @@ Accepted:
 One change before b gates: write paths that validate an earlier request's write (PUT collaborator, org owners) ask the writer DO, folded into the write RPC where possible. The freshness rule above keeps *reads* off singletons. Writes are infrequent and already call a DO. Without this, create-then-grant without a bookmark (gh, git, the battery) 404s under replica lag, which nothing local shows.
 
 Current: proposal/plat-d1/c@d705c46a (all three built); gate: a waiting for load; next: land a, fix b's write checks, land b, then c.
+
+### State and owed ports, 2026-12-11 13:20 (plat-d1)
+- a = 0c0c454d (rebased on main 84adc801; migrate.test filters `d1:` records). Gate re-running tsc,unit,web (earlier full gate on 70e46b0d: all else green; unit timed out under load, web hit the known flaky search landmark-unique). b and c still need rebasing onto landed a.
+- When rebasing (c), port into events/index-reads.ts whatever has landed on main by then:
+  - managed/harden-3 (5324198f): the Index Reader's `repos: string[] | null` (a fine-grained token's handles) narrows repoPage, events and reviewPage. Add `repo IN (SELECT value FROM json_each(?))` when it's non-null, and keep harden-finegrained.test.ts passing.
+  - collab/names: events with no `types=` leave out `review.%`. agentStats counts the agent's pull_request opened and synchronize rows alongside ref.updated.
+- Before the next full gate: `cargo clean -p githost-runner` in cache/target-plat-d1 (a stale CARGO_BIN_EXE path makes binary_serves_the_contract fail NotFound).
+- Queued after (a), not blocking b/c: can.ts:185's 403 names an internal action. Each ACTIONS row gets a human `does` phrase (members:admin → "administering this repository (its settings, access or deletion)").
