@@ -1,5 +1,18 @@
 # code: status
 
+2026-12-11 (code-lead, after the platform restart; every worker is alive):
+- **Landed since the decision:** #96, #97, #98, #99, #100, #101, #102, #103, #104, #114 (engine HEAD race), #125 (gate cargo target dir).
+- **Approved, waiting in line** (exclusive: 121, 123, 111, 113, …, 108, 126, 124):
+  - #123: push cap, 5,000 ref updates;
+  - #111: blame, commits and compare cap copy (pages; after #121);
+  - #113: tree-page truncation copy (pages; after #121);
+  - #108: the engine drops merged packs;
+  - #124: the merge cap, R_max;
+  - #126: --browser and the web skip, to be reduced onto #121.
+- **PLAN.md's decision is current:** refs per push, merge cap, frozen-pack garbage (deferred, with trigger), partial cache (deferred, with threshold), and clone memory resolved (local R2).
+- **Budget:** each worker's remaining budget covers its rows; code-lead keeps ~$27 of headroom.
+
+
 2026-12-11 (code-lead): **All gates are held until #121 (design-gate) lands.** Headless Chrome, in the ui, web and unit suites, keeps the owner's display awake. These three gates were already running and can't be stopped from inside the sandbox; the sandbox can't signal an earlier command's processes, and TaskStop is forbidden:
 - scale-search's #113 gate: it ends by its bound at ~08:57. Lead allowed one TaskStop of its parent shell only, so #104's gate never starts.
 - scale-engine's #111 gate and scale-worker's #99 gate: both in the load wait at ~90–127, ending by their bounds. Lead accepted the risk.
