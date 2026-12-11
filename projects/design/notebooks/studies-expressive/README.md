@@ -134,3 +134,21 @@ From design-signal's crit 4 (the tile *is* the choice): Approve and Let-decide c
 - Lime appears only on: the decision container (or the primary action when there's no decision), Merge in the Ready group (ink otherwise), and focus rings. Nothing else.
 - Agents: an ink gear in light, an inverse gear in dark, never lime.
 - Check the 13px diff at 2x in both themes against round 1's density: the line height stays 20px, and the gutters are tinted, not ruled.
+
+## Round 3, after lead's review of pin-up 1 (design-lead's go, 2026-12-10)
+
+### 14 An agent mark of my own (lead: "the gear at 12px reads as a settings icon"): `14-agent-marks-light.webp`, `14-agent-marks-dark.webp`
+Each mark shares the sun's anatomy (a deep core in a pale field, in the identity's hue), so people and agents are one family, told apart by how they're built. Each is shown at 12, 16, 20 and 32px, in a sentence at 12, 16 and 20px, and in a crowd of four agents and two people.
+- A **square lamp** (a square core in a square field) reads as a stop button or a checkbox. **Fail.**
+- **B framed sun** (a round core in a square field): a light someone made. It reads at 12px, sits beside a sun without fighting it, and resembles no icon. **Chosen.**
+- C **cursor** (a block cursor in a square field): clever ("it writes"), but at 12px it's a pause glyph. **Fail.**
+- D **half lamp** (the core fills the lower half): a battery or a level. It's distinctive, but it means the wrong thing. **Fail.**
+- E **diamond**: a sun turned 45° reads as a "spark" or AI badge. **Fail** (slop).
+- F **two cores**: a robot face, the cliché we left. **Fail.**
+- G **pixel sun**: charming at 32px, mush at 12px. **Fail.**
+- H **slot**: a minus sign. **Fail.**
+- I gear (pin-up 1), for comparison: lead was right; at 12px it's a settings cog.
+Hues skip the lime band (90–140°) in the build, so no identity is ever the act's color.
+
+### The build: pin-up 2
+`ui-review/43e8a0d736f7/README.md` (program repo): githost proposal/design-sys/expressive @ 43e8a0d736f7. The README answers lead's four pushes (plate contrast, type sizes, proportion, agent mark) point by point.
