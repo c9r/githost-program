@@ -4,6 +4,10 @@
 
 ## Handover
 
+- 2026-12-11 03:30, scale-engine: #100 rebased onto f99b087 (code/scale-100@8f71ca4), full gate
+  running, then may-push and land. #101 committed and measured (code/scale-101@ca6f849, stacked on
+  #100), waiting on code-lead's review.
+
 - 2026-12-11 03:05, scale-engine: #100 green on main f167695e (githost code/scale-100@a336557;
   LANDING row says so), held by the exclusive holds 105 and 97. #101 under way: baseline
   measuring on scale-100; changes stashed in the githost clone (stash@{0}, branch code/scale-101).
@@ -75,19 +79,36 @@ holds the tips and existence work).
 An intermediate run on 8acc7ee (new merge scan, old lookups) gave a check of 7.1–41.5 s per push,
 still growing with depth. That is how the lookup cost (item 2) was found.
 
-## #101 (in progress): compare and log caps
+## #101: compare and log caps (githost code/scale-101 @ ca6f849, stacked on #100)
 
-Plan (githost `code/scale-101`, stacked on scale-100): `code::Caps` (the blame cap, generalized:
-a `Find` that counts commit reads and refuses them past a time or commit cap) under every walk:
-- compare: merge base (gix_revision::merge_base over a Graph on Caps) and the ahead/behind
-  walks; caps of 10 s and 300k commits read; 422 "Timeout: comparing … took too long to compute
-  (…). Compare commits closer together, …". MAX_COUNT (100k, countsCapped) unchanged.
-- log: Simple ByCommitTime over Caps (same order as rev_walk); caps of 10 s and 100k commits read,
-  counting what `after` skips and the hidden paint; 422 "… Start nearer: list from an older
-  commit (ref=<commit id>) rather than paging deep with after."
-- search's commit walk pages through that log: on a 422 it marks the walk done at what it has
-  (no retry loop). #102 resumes by commit.
-- web: the commits page shows the 422 as an alert (the compare page already shows 4xx).
+`code::Caps` (blame's cap, generalized: a `Find` that counts commit reads and refuses reads past a
+time or commit cap) now sits under:
+- **compare**: the merge base (gix_revision::merge_base over a Graph on Caps) and the ahead/behind
+  walks. Caps: 10 s, 300k commits read. Over a cap, a 422 "Timeout: comparing <base>...<head> took
+  too long to compute (…). Compare commits closer together, or fewer of them: …".
+  MAX_COUNT (100k, countsCapped) is unchanged.
+- **log**: Simple ByCommitTime over Caps (rev_walk's order: the test compares them). Caps: 10 s,
+  100k commits read, counting what `after` skips and the hidden paint. Over a cap, a 422 "… Start
+  nearer: list from an older commit (ref=<commit id>) rather than paging deep with after."
+- The gateway passes these 4xx through unchanged. The web commits page shows the 422 as an alert;
+  the compare page already showed 4xx. docs/API.md.
+- Search: dropped my consumer.ts guard at scale-search's request. #102 pages from the walk's
+  frontier (≤ 500 commits per call), never `after`. If #101 lands first, repos deeper than ~100k
+  commits see search's old walk retry on the 422 until #102 lands.
+
+Before and after at 1M commits (measure.mjs `--only log,compare,v3/compare`). Before: code/scale-100
+(the same as main on these paths), with a fresh load. After: ca6f849, `--skip-load` on the same state.
+
+| case | before | after |
+|---|---|---|
+| log first page | 200, 68–71 ms | 200, 94–108 ms |
+| log `after=` 900k deep | 200 in 3.1–3.6 s, engine +202–307 MB | **422 in 0.23–0.48 s**, +38–53 MB |
+| compare 900k (/api) | 200 in 10.8–12.4 s, +203–359 MB | **422 in 2.5–3.0 s**, +208–280 MB |
+| compare 900k (v3) | 200 in 16.4–21.2 s | **422 in 0.86–0.89 s**, +138–197 MB |
+
+The compare refusal still costs ~2.5 s and ~0.3 GB: the merge base reads 300k commits before the
+cap stops it. Lowering COMPARE_COMMITS to 100k would make the refusal ~1 s and ~0.1 GB, but would
+refuse compares more than ~30–50k commits apart. I kept 300k: lead or code-lead can tune it.
 
 ## Dead ends and notes
 
