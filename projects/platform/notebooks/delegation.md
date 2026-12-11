@@ -154,3 +154,11 @@ Current: githost main@f99b087 (nothing built yet); gate: n/a; next: step 1 (canD
 - e2e: tests/api/delegation.mjs, 8 checks, part "delegation" (in api/2), all pass alone (11 s).
 
 Current: githost platform/deleg-1@f9d21eb (step 1); gate: unit+api running; next: join the line (ask lead), then step 2 hooks.
+
+### Queued #110; step 2 built (plat-deleg, 2026-12-10 ~21:30)
+- #110 "plat-deleg delegation/1" is a **lock + battery** row (it touches repo.ts pack collection); exclusive line "103, 98, 110" (3rd). code-lead OK'd the two alarm hunks and asked to confirm ciAlarm re-arms from its own state: it does (watchdog → armWatchdog min-merge; its unconditional retries only inside alarm(), where the others re-arm after it).
+- Step 1 green before rebase: unit, api/1, api/2 on f99b087 (the first run was cut by my own 1500 s bound after 20 min of load wait; rerun with 3600 s passed). Rebased onto main 8efc0c9 as `platform/deleg-1b@ce5ca22`; full gate.mjs running now.
+- Step 2 on `platform/deleg-2@17a5e9e` (stacked on deleg-1): pulls/store.ts requestReviewers → askReview (standing rule swaps the requested reviewer at once), swapReviewer on delegate/take-back (never the author), submitReview settles the reviewer's decision; deciding a review submits it as the decider (APPROVE only when it counts, else COMMENT; feedback = REQUEST_CHANGES with write) with verdicts.delegated_by/self_approval; gate.ts counts an author approval only when self_approval, returns `delegated`; pull JSON `delegated_approvals`, review `delegated_by`, auto_merge `delegated_by`/`decision`, timeline `decision` data. delegation.mjs now 11 checks, all pass; tsc+unit green. Needs collab-lead's review (stopped; lead resumes it).
+- Gap: open review/merge decisions aren't withdrawn when a PR closes (withdrawReview(db, n, null) exists, not yet called from close/merge).
+
+Current: githost platform/deleg-1b@ce5ca22 (#110, full gate running) and platform/deleg-2@17a5e9e (step 2, for collab review); gate: deleg-1b full running, deleg-2 tsc+unit+delegation green; next: land #110 at the front, then step 3 (run approval).
