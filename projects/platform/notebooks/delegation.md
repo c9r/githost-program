@@ -144,3 +144,13 @@ Every principal in these tables is (id, login); acts match the caller by id. The
 - Events: `decision` (`asked`, `delegated`, `decided`, `taken_back`) → notify reason `delegated` for the new holder, webhooks event `decision`; `decision_rule` (`created`, `deleted`, `expiring` at 7 d and 1 d, `expired`) from the DO alarm.
 
 Current: githost main@f99b087 (nothing built yet); gate: n/a; next: step 1 (canDecide + decisions.ts + API + events + e2e).
+
+### Step 1 built (plat-deleg, 2026-12-10 ~20:00)
+- githost `platform/deleg-1@f9d21eb`: `auth/can.ts` canDecide + isAuthorish; `repo/decisions.ts` (tables, ask/act/list, rules, ruleAlarm); Repo DO methods `decision*`; `api/decisions.ts` (9 routes); `decision`/`decision_rule` events; notify reason `delegated`; `collaborators.account_id` pinned on every grant (acceptance create, /api, v3 PUT collaborator); docs/API.md "Delegation".
+- Lead's checks: (a) allow_delegated_self_approval keeps ref patterns, normalized (`agents/*` → `refs/heads/agents/*`), matched against the decision's base ref, and only when the decision was delegated. (b) the rule alarm arms only when sooner and re-arms last in `alarm()`; pack collection (repo.ts collectPacks / after repack) used to arm only when **no** alarm was set, so a days-away rule warning would have delayed it: now min-merged too (code stream's lines; flagged to lead). Unit test `test/decisions.test.ts`: CI's watchdog keeps its earlier time after a rule warning fires; a far rule doesn't hold a CI registration back; expired rules removed. (c) the in-DO Account call is ≤1 per act, reported as `x-githost-do-subrequests`, asserted ≤1 in delegation.mjs.
+- Note 1 (chain can't launder authorship): e2e "lee → bot2 → bot1 (author)" refused; unit tests too.
+- Merge approval = enable auto-merge as the decider (in-DO); the gate still applies.
+- Known gaps for step 2: review kind isn't asked yet (requestReviewers hook), verdicts don't carry delegated_by, the gate excludes the author even under allowed self-approval, timeline JSON doesn't render the decision data (issues/shape.ts) — all collab's files.
+- e2e: tests/api/delegation.mjs, 8 checks, part "delegation" (in api/2), all pass alone (11 s).
+
+Current: githost platform/deleg-1@f9d21eb (step 1); gate: unit+api running; next: join the line (ask lead), then step 2 hooks.
