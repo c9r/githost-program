@@ -915,3 +915,45 @@ Current: #84 ci/annotations@dd839db8 full gate running (2nd in line, after #83);
   - cache still has no UI.
 
 Current: no entries of mine on the line; annotations, its Files tab and the R2 docs note are on githost main at 5c4c13b; gate: none running; next: stopped (lead's last item done).
+
+## 2026-12-10, ci-runner: LANDING #107: the runner reads workflow files before it fetches
+
+Goal (ci-lead, resumed with $35): #107, which was code's scale/runner item and is now CI's.
+Before this change, `crates/runner/src/dispatch.rs` fetched the pushed tip's whole tree with every blob, then looked for `.github/workflows`.
+
+- **Shape (githost ci/workflows-first@d013ee6, on f99b087):**
+  - Engine: a code action `workflows`. It reads `.github/workflows/*.yml|yaml` at a commit, sorted. Caps: 100 files, 512 KiB each, 4 MiB in all, with sizes read from object headers before any blob is loaded (code-lead). Past the caps it answers `truncated`.
+  - Gateway: `GET /internal/ci/workflows/<o>/<n>/<sha>`. It makes 3 subrequests: policy, packList (not state(), which reads every ref; code-lead), and one engine call. It is in CEILINGS at 3.
+  - Runner:
+    - It asks the gateway first. No files means no fetch and no dispatch.
+    - `truncated` means no workflow runs and nothing is fetched; a failed run named `.github/workflows` says why (code-lead: never a silent subset).
+    - Otherwise the dispatch fetches `filter tree:0` (the commit only). When a workflow has a `paths` filter, it fetches `filter blob:none` with the base or parent, for the diff.
+    - `actions/checkout` at depth 1 fetches the commit's whole tree once per dispatch, on the first job that asks (`git::Snapshot::full`), shared after.
+- **Tests:**
+  - Runner e2e `dispatch_reads_workflows_before_fetching`: the fake counts upload-pack calls and their filters. It covers no workflows (none), a paths miss (`blob:none`), a run with checkout (`tree:0` then one full), and past the caps (none, plus a failed run).
+  - tests/api: the real runner reaches the gateway through a counting proxy. Check: a push without workflows gives one workflow read and zero upload-pack calls; the route's cost is asserted against CEILINGS.
+- **Measured** with program `projects/ci/tools/dispatch-fetch.mjs`, as scale-line does, through a real `scripts/serve.mjs`:
+  - A shim learns the internal secret from the first dispatch and starts the runner under test behind a counting proxy.
+  - Each case is a 300 MiB tip (incompressible 1 MiB files, pushed ≤64 MiB at a time), then a one-file push.
+  - "Before" is main's runner at f99b087; "after" is ci/workflows-first.
+  - Bytes are upload-pack answer bytes on the wire. Fetch time is the sum of those answers' wall time.
+
+| runner | case | workflow reads | fetches | bytes fetched | fetch time | push time |
+|---|---|---|---|---|---|---|
+| before | no workflows | 0 | 1 | 300.1 MiB | 9.63 s | 0.29 s |
+| before | job without checkout | 0 | 1 | 300.1 MiB | 16.84 s | 0.23 s |
+| before | paths filter missed | 0 | 1 | 300.1 MiB | 5.81 s | 0.11 s |
+| before | job with checkout | 0 | 1 | 300.1 MiB | 34.96 s | 0.56 s |
+| after | no workflows | 1 | 0 | 0 | 0 | 0.11 s |
+| after | job without checkout | 1 | 1 | 235 B (`tree:0`) | <0.01 s | 0.19 s |
+| after | paths filter missed | 1 | 1 | ~8 KB (`blob:none`: commits + trees) | 0.06 s | 0.10 s |
+| after | job with checkout | 1 | 2 | 300.1 MiB (the job's checkout) | 21.16 s | 0.37 s |
+
+  - The filters are honoured on the wire: a 300 MiB tip without a checkout now costs bytes, not the tip. A run that checks out still fetches the tip once; that is the job's cost, as on GitHub.
+  - Fetch times are noisy: the engine is shared with the load's own dispatches and the search indexer. Bytes are exact.
+  - Push time is the `git push` of one small commit; dispatch runs after the push answers.
+  - First attempt's dead end: the harness's "quiet" check looked only at the last response's end, so it read before the 300 MiB fetch finished (0 bytes). It now waits for in-flight requests to drain. A debug run at 8 MiB confirmed the counting.
+- Docs: CI.md "What starts a run" (workflows first, filters, lazy checkout) and GITHUB_TOKEN (rate-limited per job at 1,000/h). API.md's token paragraph says the same. The table already had the row.
+- Reviews: code-lead approved the engine and gateway parts (d013ee6).
+
+Current: #107 ci/workflows-first@d013ee6 ready to append (code-lead ok; runner cargo 12/12 green; measured); gate: next, cargo, api, web, battery; next: append to LANDING, full gate, land, report the SHA to ci-lead, stop.
