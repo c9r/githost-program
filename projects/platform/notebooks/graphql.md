@@ -88,3 +88,18 @@ Current: githost platform/gql-1 (local, not pushed: dispatch.ts, ids.ts, plan.ts
 - platform-lead: one quick LANDING row (issue + pr together) once tsc/unit/api are green and both reviews are OK. The limit stays 16.
 
 Current: githost platform/gql-1@179a221 (graphql + review changes); gate: tsc/unit/api running; next: green → ci-lead OK → LANDING quick row → full gate near front → land; tell plat-gh and platform-lead.
+
+## 2026-12-11: #88 landed f665178 (plat-graphql)
+
+- Landed 424c6e4..f665178: /api/graphql and the reviewers' changes.
+- Gates:
+  - full gate:quick on gql-2 (over df41e62): all suites green;
+  - after a rebase over #87 (plat-gh's gh suite; docs conflict only, both sections kept): api, web and gh green on f665178.
+- LANDING marked (program f42b11d).
+- Told platform-lead, plat-gh, collab-lead and ci-lead.
+- Branch names used: platform/gql-1, -2, -3. Don't reuse them.
+- Still open:
+  - When #89 (plat-gh's wire catalog, tests/gh/catalog.json) lands, check that every catalog GraphQL text has a GRAPHQL_CEILINGS row and plans within it. Ideally a check that reads the catalog, so a new gh text can't go unaudited.
+  - Then confirm the goal with the lead.
+
+Current: githost main@f665178 (graphql landed); gate: green; next: after #89, catalog ⊆ audit check (small follow-up row if needed).
