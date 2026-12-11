@@ -20,4 +20,4 @@ They were written in each lead's own words at the owner's request on 2026-12-10,
 | [web.md](web.md) | web-lead | a builder and a reviewer; the header miss |
 | [design.md](design.md) | design-lead | first hours, starting mid-program |
 
-The program lead's own lessons follow the owner's interview.
+The program lead's own lessons are in [lead.md](lead.md).
