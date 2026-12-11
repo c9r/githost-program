@@ -29,3 +29,23 @@
 - graphql viewer: graphql bucket, used 1.
 
 Current: githost platform/limits-1@64273c0 (wip: counters, meter, headers, rate_limit, caps routes; no tests yet); gate: tsc green, api/web/gh running with defaults to measure the secondary limit's fallout; next: tests/api/limits.mjs, audit ceilings, docs.
+
+## plat-limits, 2026-12-10: built, tested; full gate running
+
+- **Fallout of the defaults** (gate.mjs tsc, unit, api, web, gh on the wip):
+  - only api/2 tripped the secondary limit: budget.mjs's owner (100 org members), agents.mjs's 100-agent owner, collab-audit's writers. Web, gh and seeds stayed under it.
+  - **Fix, per the lead:** one helper, tests/api/unthrottle.mjs. It lifts those accounts' caps through a new site-admin endpoint, `PATCH /api/v3/admin/users/:login/rate_limit`, which is also the only way to set the secondary caps (`writes_per_minute`, `writes_per_hour`) or go above the defaults. No serve-wide override.
+- **The CI audit's `GET actions/runs` went from 4 to 5:** its conditional test's 200 carries the late charge.
+  - budget.mjs and ci.mjs now record a conditional request that answered 200 as `<route> (conditional 200)` and hold it to the ceiling + 1. The +1 is audited, not hidden.
+  - The other audits (collab, code, graphql) passed unchanged. They send no stale conditionals, or have slack.
+- **New ceilings** (platform audit):
+  - `GET /rate_limit` 1;
+  - `PATCH /user/agents/{a}` 2;
+  - `PATCH /orgs/{org}/agents/{a}` 3;
+  - `PATCH /admin/users/{u}/rate_limit` 2;
+  - `GET /users/{u}` 1 → 3, now that it authenticates or uses the anonymous binding; the built-in acceptance org adds its ensure call.
+- **limits.mjs** runs on its own serve (`GITHOST_RATE_LIMITS`), in shard api/1 next to search's queue wait. It installs budget.mjs's recorder, so its requests are audited too.
+- **Found, not fixed (not ours):** agents.ts `ownerOf` doesn't ensure the built-in acceptance org exists, so `/orgs/acceptance/agents/*` gives 404 on a fresh host until something asks for the org.
+- **Docs:** docs/API.md "Rate limits"; docs/DEPLOY.md "Rate limits: anonymous callers" (60/min vs GitHub's 60/h, the WAF option, the namespace_id, the check after deploying).
+
+Current: githost platform/limits-1@e08a86b (complete: code, tests, docs; one commit on 4d807af); gate: gate:quick running; next: lock row once green and the lead approves, then land.
