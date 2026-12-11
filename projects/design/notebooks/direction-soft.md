@@ -17,7 +17,7 @@ The test: is a 400px square recognizably githost, not GitHub with a new palette?
   - People keep their initial on a pale disc: a person signs, an agent is stamped.
   - The at-work mark is that point alone, in magenta.
   - Lead stopped the first attempt (a mirrored 3×3 grid), because it's GitHub's identicon idea made smaller. githost `424b84ba`.
-- **An icon family with its own character.** All of Lucide is re-cut in one hand: a 1.5 stroke, square caps, mitred joins.
+- **An icon family with its own character.** All of Lucide is re-cut in one hand: a 1.5 stroke, square caps, mitered joins.
   - Git's nodes (commit, branch, merge, the PR family, compare) are redrawn with **square nodes**.
   - Status glyphs (approved, failed, issue open or closed, skipped, cancelled) are **square frames with their sign inside**.
   - Running is a filled square. Only time (the clock) stays round. Alert keeps the triangle, since a diamond would mean "decision waiting".

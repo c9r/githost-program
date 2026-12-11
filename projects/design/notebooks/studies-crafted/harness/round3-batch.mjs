@@ -7,11 +7,12 @@
 // every page this batch opens, so capture()'s screenshot fallback stops the batch instead of taking
 // one. The browser is closed on every path.
 //
-// Budget, 28 captures (hard stop at CRAFTED_BUDGET; revision 2, face c only):
+// Budget, 30 captures (hard stop at CRAFTED_BUDGET; revision 2, face c only):
 //   14 for 12 pages at 1x: Overview, PR conversation, Files × light, dark × 1440, 390 (Files at
 //      390 is two strips).
 //    2 the study sheet (/-/study-warm) at 1440, light and dark.
-//    8 dense rows at 2x: Lately, Overview rows, the PR timeline, the PR head with the decision row.
+//   10 dense rows at 2x: Lately, Overview rows, the PR timeline, the PR head with the decision row,
+//      and the row of githost's icons (lead: show the octagon / no-curve cut at 2x).
 //    4 states at 2x: the decision chosen with F (the note and the named submit open), the merge box.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +24,7 @@ const FACES = [""];
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
 const THEMES = ["light", "dark"];
 const BUDGET = Number(process.env.CRAFTED_BUDGET ?? 50);
-const DENSE = { "needs-you": [[".lately", "lately"], [".overview tbody:nth-of-type(2)", "overview-rows"]], "pull-branch": [["ol.tl", "timeline"], [[".pull-header", ".review-form"], "pr-head"]] };
+const DENSE = { "needs-you": [[".lately", "lately"], [".overview tbody:nth-of-type(2)", "overview-rows"]], "pull-branch": [["ol.tl", "timeline"], [[".pull-header", ".review-form"], "pr-head"]], study: [[".iconrow", "icons"]] };
 
 export default async function ({ BASE, session, seed }) {
   const out = process.env.CRAFTED_OUT;

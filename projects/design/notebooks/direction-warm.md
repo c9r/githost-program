@@ -157,10 +157,10 @@ Built in code; nothing in it has been seen yet. The dry run (serve, seed, the fo
 - **Code** is secondary, so there is one fill per view.
 - **Icons:** Phosphor duotone, the regular outline over a brass wash, the same in every icon (`--icon-wash`). That's the family character. `?i=tone` gives Phosphor's own wash, `?i=none` the outline only; both are on the study sheet. Forced colors hide the wash.
 - **Study sheet:** `/-/study-warm` shows the marks, the caret and ring, the washes and the checks side by side.
-- **Batch 3 plan: 28 captures.** 12 pages (14 captures), the study sheet at 1440 in both themes (2), 8 dense crops at 2x (Lately, Overview rows, timeline, and the PR head with the decision row), and 4 states. ui:rule must show 0 hits first.
+- **Batch 3 plan: 30 captures** (28, plus a 2x crop of the icon row in each theme, lead 2026-12-11). 12 pages (14 captures), the study sheet at 1440 in both themes (2), 8 dense crops at 2x (Lately, Overview rows, timeline, and the PR head with the decision row), and 4 states. ui:rule must show 0 hits first.
 
 ### Revision 2b (githost ed5ca6b5), after lead's two stops
 
 - **Stamp dropped.** A pattern generated from the name is GitHub's identicon idea. The agent's mark is now the **nicked slug**: its two letters in the mono, ink on paper, with the nick a piece of metal type has on its body cut into the right edge (clip-path, depth 0.16 × size). Agents print; people sign with the copper disc.
-- **Brass wash dropped.** A decorative color on every icon broke "color for meaning only", and duotone is Phosphor's stock look. githost now draws its own icons (`components/icons-warm.ts`, 52 names): a 16 grid, a 1.5px stroke, square terminals, mitred joins and no curves. A circle is an octagon and a node is a small square, the same cut vocabulary as the slug's nick. They're monochrome. Phosphor regular stands in for the few names not drawn yet.
+- **Brass wash dropped.** A decorative color on every icon broke "color for meaning only", and duotone is Phosphor's stock look. githost now draws its own icons (`components/icons-warm.ts`, 52 names): a 16 grid, a 1.5px stroke, square terminals, mitered joins and no curves. A circle is an octagon and a node is a small square, the same cut vocabulary as the slug's nick. They're monochrome. Phosphor regular stands in for the few names not drawn yet.
 - **Study sheet:** `/-/study-warm` shows the slug at 16–32 beside people, the caret and the ring, and every drawn icon at 20 and 16 beside Phosphor's for the same names.
