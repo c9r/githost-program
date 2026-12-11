@@ -227,6 +227,28 @@ and the outbox sends ≤ 100 per flush, so no per-ref queue or CI fan-out in the
   in the pack, and the DO inserts one commit_pushes row each. That is #100 (scale-line's table:
   linear in commits pushed).
 
+### Decision and #123 (2026-12-11 00:00)
+
+code-lead's call: keep the 1 MiB cap for memory, and add a CPU cap of **5,000 ref updates per push**.
+GitHub documents no per-push ref limit, so the number and wording are ours. Its 5,000 is the
+Actions "Events will not be created if more than 5,000 branches are pushed at once". Its push
+policy is unlimited by default, and admins can set a maximum.
+
+Building it turned up a second cost: the engine's `read_commands` re-parsed the whole buffer after
+every pkt-line, which is O(n²). 9,000 commands took **51 s** in a native release build. Much of the
+9–18 s above was probably this, not the DO. It now parses at a flush only.
+
+githost `code/scale-123` c6de593, raw receive-pack on the new engine:
+
+| refs, into | 5,000, 1k | 5,000, 100k | 5,001, 1k | 1,000, 1k |
+|---|---|---|---|---|
+| result | 200, unpack ok | 200, unpack ok | 200, `unpack too many ref updates: over 5000 in one push; push fewer refs at a time` | 200, ok |
+| receive-pack ms | 1,526 | 6,942 | 78 | 1,561 |
+| workerd Δ MB | +78 | +104 | +4 | +65 |
+| subrequests | 6 | 6 | 5 | 6 |
+
+Modeled isolate JS at 5,000 refs is about 8 MB (between 6.0 MB at 3k and 13.8 MB at 9k).
+
 ## Raw results
 
 The figures above were read from each run's results.json and serve.log as it finished. A
