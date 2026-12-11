@@ -21,3 +21,4 @@ Add a row when your change is close, so others can see it coming. Number it afte
 | # | Change | Lock? | State |
 |---|---|---|---|
 | 139 | collab-lead cross-reference source state (githost collab/xref): cross-referenced timeline events carry the source issue as it is now (state, closed_at, pull_request.merged_at) | quick | landed 4897f286 (a9d689d3..4897f286): gate:quick all 10 green on 12905844; after a clean rebase over design's web-only land-1, tsc, api/1, api/2, web green on 4897f286 |
+| 140 | code-lead Markdown files render (githost code/md-file 50055e17): the engine `readme` action takes a .md file path too (`/api/.../readme?path=x.md`, links from its directory, other files 422, same 512 KiB bound, subrequests unchanged); design's pr-type adds the blob page Preview after it lands | quick | gate:quick running on 50055e17 |
