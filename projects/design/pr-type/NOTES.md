@@ -159,3 +159,31 @@ as a route, reached from the Overview's "All pull requests", and marks Overview 
   ReviewForm (also on Files changed, by role only, with no extra call), Composer, Sidebar, Reactions, Who, the
   open state's color, btn-primary, and nav. The issue page and others inherit them unreviewed. The UI gate's
   baselines will all differ.
+
+## Set aside (2026-12-11): consult and review-form
+
+Two pieces started after the polish round and stopped by changes of direction. Both are pushed as a record;
+neither was shot or run through tests/web.
+
+**Consult**, githost `proposal/design-director/consult` at `f64f5e1d`, stopped by "Conversation, not decision
+machinery". It was built from fixtures (`apps/web/src/lib/fixtures/consult.ts`) on platform's revised shape: an
+asking comment is a comment with `asks` and `state`. What it tried:
+- **The asking comment:** the same sheet as any comment, edged in a counsel tone (`--fg-ask`, a quiet
+  blue-slate that belongs to no state and no verdict). It has an "Asking for input" or "Closed" chip and a foot
+  that lists who's asked and who replied, linking each person's first comment after it. The author gets "Close
+  question".
+- **The Next band:** the header's "Next" pill becomes a full-width band at reading size. It says whose move it
+  is, and that it's the viewer's when it is: their review (clay), or a question to them (the counsel tone).
+  Lead asked for this; it carries over to any later version.
+- **The composer:** it becomes "Reply to ‹asker›" when the viewer is asked.
+- **AGENTS.md:** the file that applies sits in the sidebar as "Guidance for agents". Wiring it costs one
+  contents read, and the PR page is already at its ceiling of 10.
+
+**Review-form**, githost `proposal/design-director/review-form` at `2f650594`, from land-1 60bce391. It was set
+aside when lead kept delegation. It recomposes GitHub's review (Comment / Approve / Request changes) as the three
+cards, with C/A/R keys:
+- The head says what the base's policy asks: "main needs an approving review from a writer before it merges.
+  Yours would count." for a writer, "You can't approve your own change; you can comment" for the author, and
+  the reason for a reader.
+- The merge region says "Your approval would count."
+- The decisions wiring is removed, and the PR page's ceiling goes back to 9.
