@@ -299,7 +299,8 @@ const cases = {
   // scale-worker (#98): every branch in one push, a command list far over the engine's 1 MiB cap.
   ...(meta.shape === "refs" ? { "push/over-cap": async () => { const r = await gitPush([`refs/heads/b/*:refs/heads/b/*`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.out }; } } : {}),
   // scale-worker (#98): 1,000 new refs (refs/heads/c/*, made in src.git beforehand) into whatever the repo holds.
-  "push/create-1k": async () => { const r = await gitPush([`refs/heads/c/*:refs/heads/c/*`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.ok ? undefined : r.out }; },
+  // CREATE_PREFIX (default c): which prepared prefix to push, e.g. c100, c300 (scale-worker, slope runs).
+  "push/create-1k": async () => { const r = await gitPush([`refs/heads/${process.env.CREATE_PREFIX || "c"}/*:refs/heads/${process.env.CREATE_PREFIX || "c"}/*`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.ok ? undefined : r.out }; },
   "tree/root": () => get(`${A}/tree?ref=main`),
   "tree/dir": () => get(`${A}/tree?ref=main&path=${enc(dir)}`),
   "tree/recursive": () => get(`${A}/tree?ref=main&recursive=1`),
