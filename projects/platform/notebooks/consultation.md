@@ -131,3 +131,50 @@ Current: design only; gate: n/a; next: lead's review (after provenance #135 land
 - design-director is composing the pages from fixtures. The field list I sent it (2026-12-11) is the contract. Any change to a field is told to design-director before it lands.
 
 Current: design approved; next: spawn plat-consult once provenance #135 lands.
+
+## Revised: the smallest primitive (platform-lead, 2026-12-11, after lead's breadth input)
+**This supersedes everything above.** The earlier design kept to its invariant, but it built a parallel object model next to things githost already has: positions, subjects, closings, a migration, permission tiers, caps, expiry, summaries, a new event type, and a new index. Each piece was defensible; together they're the growing set of special cases the owner warned about. The question is what's missing from a comment that asks named people a question. The answer is almost nothing.
+
+**Decision: a consultation is a comment that asks.**
+- **Shape:** any issue comment or pull review comment (wherever comments already live, line comments included) may carry `asks: [login | org/team]` (≤10) and then has `state: "open" | "closed"`.
+  - Created through the existing comment routes, with one optional field.
+  - Only its author (by id) may set `state`, through the existing PATCH comment route.
+  - That's the whole API surface: two fields on GitHub's comment shape.
+- **Content is the body:** what the asker decided, why, and what it wants input on. It's text, judged by whoever reads it, not split into fields.
+- **Answers are replies:** ordinary comments in the thread. Closing is the asker setting `state: "closed"`, usually with a reply saying what it took and decided. That's convention, written in docs/API.md, not enforced.
+- **Never gates:** comments already gate nothing, so the invariant holds by construction. One test still pins it: on a protected PR, an open asking comment changes nothing in the pull, gate, requested reviewers or mergeability.
+- **Notifications:** the people asked are notified the way mentions are, with reason `consulted` so their inbox can tell "asked for input" from a passing mention. "What I've been asked" is the existing notifications inbox filtered by that reason: no new index or list route.
+  - Closing notifies the thread's participants through the existing rules for a comment edit or reply. No special rule.
+- **Events and webhooks:** the existing `issue_comment` and `pull_request_review_comment` events (created, edited) carry the two fields. No new event type.
+- **Plan and line subjects:** a plan is an issue. A line in a pull is a review comment. A line outside a pull gets an issue that quotes it. Nothing new.
+- **Subrequests:** unchanged routes, unchanged ceilings. `asks` is validated in the Repo DO call the comment route already makes: each asked principal must have read, otherwise 422 naming them, so asking can't leak a private repo into a notification. Team expansion happens in the existing notify consumer.
+
+**Delegation's `ask` kind:** it's the same act framed as a decision, so it goes. `POST …/decisions {kind:"ask"}` answers 410, pointing to "a comment with `asks`". There's no migration: githost isn't deployed, so there's no data to keep, and the local fixtures are rebuilt. design-director has been told that the card shows only review, merge and run_approval.
+
+**Standing guidance: no API.** Guidance is text in the repository: `AGENTS.md` at the root or in any directory, scoped by where it lives.
+- It's versioned, reviewed and protected the same way as code, which also settles who may write it: whoever the repository's protection allows. It's read by agents that already look for it, and visible to any git client.
+- githost adds nothing to the model. docs/API.md recommends the convention.
+- The UI may later show the `AGENTS.md` that applies beside a file or PR (design's call). That's a read of a file the code pages already read.
+
+**Kept from before:** the never-gates test, read checks on `asks`, the `consulted` reason.
+**Dropped:**
+- the `consultations` and `guidance` tables;
+- position, reasoning and closing fields;
+- the new event type, the timeline types, and `/user/consultations`;
+- pull JSON summary fields;
+- per-asker caps and expiry warnings;
+- the push `remote:` line;
+- the `ask` migration.
+
+**Tests:**
+1. **asks round trip:** create with `asks`, then GET, then list. Also through gh, which ignores the fields but sees the comment.
+2. **Only the author sets state:** by id. A reader or another writer gets 403.
+3. **Asks need read:** asking someone without read gets 422.
+4. **Notification reason:** asked people get `consulted`, and teams are expanded in the consumer.
+5. **Never gates:** the before/after diff of the pull.
+6. **`ask` is gone:** `decisions kind=ask` answers 410.
+7. **Events:** webhook `issue_comment` and the review-comment event carry `asks` and `state`.
+
+**Build:** one quick landing by plat-consult; collab-lead reviews, since this is collab's comments.
+
+Current: revised design; next: plat-consult rebuilds its plan on this (nothing pushed yet).
