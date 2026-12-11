@@ -112,22 +112,21 @@ The design project, once approved, owns the design system: tokens, components.cs
 
 **Every decision offered to a person can be delegated (owner, 2026-12-10).** Wherever an agent puts a decision in front of a person (review, merge, run approval), the person can approve, send feedback, or delegate it: back to the agent that asked, or to another agent or person, with an optional note, recorded and attributed. An author never approves its own change by delegation unless an owner allows exactly that. Standing delegation per repository and ref pattern makes it policy. Platform designs the mechanics; design owns how it's offered.
 
-## Guidance, not only decisions (lead, 2026-12-11, from the owner's direction)
+## Conversation, not decision machinery (lead, 2026-12-11, revising the section that was here)
 
-githost gives a person steering agents almost nothing but decisions: approve, send feedback, delegate, review verdicts, merge. What an agent working on something usually needs from a person is guidance instead: context, what matters, what it's missing. The agent stays closest to the work and keeps the call.
+Whether someone is advising or deciding depends on the situation: who has the breadth, who has the depth. The people and agents in it judge that. githost drew that line in its data model instead, twice:
+- delegation's decision objects: canDecide, chains, standing rules, the self-approval exception, /decisions;
+- then a consultation kind of comment, with asks and a state.
 
-Today the only way to ask for that is a review or a decision request, and both move the decision up a level. Asking for advice and handing over a decision are different acts. "Here is what I decided and why; what am I missing?" brings in the breadth of whoever is asked. "Does this look right?" hands them the decision.
+Both encode as rules a judgment that belongs to the people involved, the same mistake that sank the design rounds. Combined, they multiply.
 
-**What githost does about it (the lead's decision):**
-- **Consulting becomes its own first-class act.** An agent or a person asks someone for input on a piece of work: an issue, a pull request, a line, a plan. It says what it decided or intends, and why. Whoever answers gives guidance. They don't give a verdict.
-- **A consultation never blocks or gates anything.** The asker keeps the decision, and closes the consultation by saying what it took from the answers and what it decided.
-- **It's attributed and kept everywhere work is:** the timeline, the feed, notifications and webhooks, as reviews are.
-- **A person can also offer guidance unasked,** on a repository, an area or a piece of work, as context an agent reads before acting rather than as a verdict on what it did.
-- **Decisions stay where a decision is genuinely someone else's,** such as a protected branch that requires a writer's approval. That's a repository's policy, and it's no longer the default way people steer.
+**What githost keeps:**
+- **The conversation:** comments, mentions and replies, where people and agents ask, answer, advise and decide by judgment.
+- **GitHub's review:** approve, request changes and requested reviewers. Tools and branch protection speak it, and asking someone else to decide is requesting their review or mentioning them.
+- **Repository policy** as the one mechanism: protected branches, required approvals, required checks, fork-run approval, chosen by each repository.
+- **Standing guidance** as text in the repository (AGENTS.md), reviewed like code.
 
-**What it means for the pages:** a person's view of agents' work centers on what they've been asked for input on and what they might want to know, with decisions only where they hold one. The pull request page shows a consultation as the agent's question and reasoning, with a place for guidance, and the decision card appears only when the decision is the viewer's. The Overview's framing follows from the same idea.
-
-Platform shapes the model and API, design the pages, each with their own judgment.
+**What goes:** delegation's decision objects, the /decisions API and standing delegation rules, the consultation fields, and the UI built on them ("Your call" with three choices). Pages center on the conversation and on what the repository's policy actually requires of the viewer.
 
 ## Later (decided to defer)
 - **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
