@@ -39,7 +39,7 @@ Fast checks on 02f2950: tsc, unit, cargo, api/1, api/2 green (gate.mjs --only, 6
 A first run failed api/1 (search team-grant timeout, load) and api/2 (the serve reloaded my
 in-progress #97 edits from the same tree): gates now run in a separate clone (`agents/scale-worker/gate`).
 
-## #97: ref advertisement streamed from the Repo DO (githost `code/scale-97` @ 681a04f, on #96)
+## #97: ref advertisement streamed from the Repo DO — **landed 726249d** (full gate on 13b12e7; api, web, battery on 726249d)
 
 **Change.** `Repo.advertisement({service, capabilities} | {lsRefs})` returns a ReadableStream over
 DO RPC: each pull reads 2,000 refs by keyset on the refs primary key (`name > ?`), pull heads
@@ -75,16 +75,56 @@ work. code-lead's review notes (approved 32895c5):
    Fine today; with many thousands of pull requests, index a stored head-ref name or page pulls
    by id range.
 
-## #98: pushes creating many refs
+## #98: pushes creating many refs (githost `code/scale-98` @ 27e8325, on 726249d; code-lead approved)
 
-Before (main 1488857, refs shape, fresh state, two pushes of 1,000 new refs by glob):
+**Change.** `emitRefUpdate` reads `headRef()` (indexed) instead of `state()` twice per updated
+ref; receivePack reads `packList()` for the pack keys instead of `state()`. Over the engine's
+1 MiB command-list cap, the engine returns the first command's capabilities with its refusal
+(`TooManyCommands`), and the gateway answers 200 with report-status
+`unpack command list too long: ...; push fewer refs at a time`, side-band framed as the client
+asked. The cap stays.
 
-| push | refs after | wall | subrequests | workerd Δ |
+**1,000 new refs into the 100,001-ref repo** (refs100k state; `refs/heads/c/*` made in src.git;
+harness case `push/create-1k`):
+
+| | receive-pack (server, wrangler log) | git wall | subrequests | workerd Δ |
 |---|---|---|---|---|
-| b/000* (1,000 new) | 1,002 | 36.9 s | 1,4,6 | +64 MB |
-| b/001* (1,000 new) | 2,002 | 38.6 s | 1,4,6 | +195 MB |
+| before (main 726249d) | **255,517 ms** | 353.6 s | 1,4,6 | +168 MB |
+| after (27e8325) | **493 ms** | 99.9 s | 1,4,6 | +95 MB |
+
+Before, 2,000 `state()` reads of 100k rows inside one DO transaction: production's DO CPU limit
+would kill it. **The rest of git's wall time is git's own client**, not githost: traced with
+`GIT_TRACE` (harness `PUSH_TRACE=1`), a 1k-ref push at 1k refs spends 36.2 s inside
+`git send-pack --stateless-rpc` before it sends a byte (explicit refspecs through the remote
+helper; matching is quadratic in refspecs × advertised refs), and the server answers in 358 ms.
+A `file://` push of the same 1,000 refs takes 0.96 s. At 1–2k refs (refs shape, fresh state)
+server time went 1,254 / 3,029 ms → 603 / 359 ms; git wall stayed 37–45 s (client).
+
+**Over the cap** (shape `overcap`: 1,200 refs with ~970-byte names in a reftable repo, 1.26 MB
+of commands, so git's client stays fast):
+
+| | git says | subrequests | workerd Δ |
+|---|---|---|---|
+| before (main) | `error: RPC failed; HTTP 400 curl 22` / `send-pack: unexpected disconnect while reading sideband packet` / `fatal: the remote end hung up unexpectedly` | 5 | +4 MB |
+| after | `error: remote unpack failed: command list too long: over 1024 KiB of ref updates (about 10,000 refs); push fewer refs at a time` | 5 | +2 MB |
+
+Dead end: the first over-cap probe pushed all 100k `refs/heads/b/*` by glob; git's client never
+got past refspec matching (quadratic, see above) and bounded.sh stopped the harness at 1,500 s.
+Its `git` child may have outlived the harness (the sandbox doesn't let a later command signal it).
+
+### For ci-lead (from #98's runs; #107 is ci's)
+
+After a push that creates 1,000 branches, the serve log shows **one CI upload-pack per created
+branch**: ~1,000 `POST /internal/ci/git/<repo>/git-upload-pack` (40–50 ms each) and ~1,000
+`githost-ci` queue messages (batches of 10), in a repo with **no workflows**. The runner fetches
+before it looks for `.github/workflows` (LANDING #107: crates/runner/src/dispatch.rs:99 vs :130).
+Reading workflows through the engine first, and dispatching nothing without them, removes all
+1,000 fetches. Evidence: `$TMPDIR/shapes/refs98-before/serve.log` (scale-worker's), lines 404–2990.
 
 ## Handover
+
+- 2026-12-10 20:00 scale-worker: #96 and #97 landed. #98 approved (27e8325), fast checks
+  running, then the line. #99 committed (a74c8f0, unit green), measuring reads at 100k refs.
 
 - 2026-12-10 18:20 scale-worker: #96 ready for review (02f2950, fast checks green). #97 committed
   (681a04f), unit green, measuring at 100k refs next. #98 before measured.
