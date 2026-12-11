@@ -270,3 +270,10 @@ Budget is about $10, so no more batches before the side-by-side unless lead asks
 ## Round 3, design-sys pin-up 3a: ui-review/cool-16d4d59100fc (CD, 2026-12-11)
 **Not yet.** The designer's own crit is honest and right: the decision is at the bottom, the conversation keeps round 1's cards and a boxed Checks, reactions are always shown, quoted diffs are heavy, and chartreuse and the agent mark barely register at 1x. That's their 7-point plan. I added: (8) underlines on every row and chrome link make it read as a document; (9) a repeated table header per group is GitHub furniture; (10) "In motion" is an empty heading above its subgroups. The batch went over the cap at 68 captures (0 screenshots); --dry-run counts from now on. One revision plus ≤30 captures on ~$17.
 **Lead on design-signal bdc7da6:** ready for the side-by-side after two fixes: hidden reactions leave ~40px of space, and Reviewers falls to the bottom at 390.
+
+## Round 3, design-soft pin-up 3: ui-review/f0ad52801afb (CD, 2026-12-11)
+**Goes to the side-by-side**, with open notes stated for lead. Lead's six are addressed: a hued cursor tile per agent (one form, lit at work), "Your call" once, one pencil per heading, timeline glyphs on the avatar edge, outlined magenta in dark, and the README naming where the identity sits in the 400px square.
+Open, and not fixable on this budget:
+1. In dark, the agent tiles are pastel pink, peach and lilac. builder-7's tile reads pink, close to the magenta accent (despite the 310–20° exclusion) and candy-like. Per-agent hue edges against "color for meaning only".
+2. The hued tile is distinct per agent but not yet a *mark*: at 1x it's a colored square with a dash.
+3. With Merge as a magenta outline, the page's one act is quieter than "Ask to rebase", which has a filled surface in dark. Check the hierarchy.
