@@ -7,6 +7,13 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## After the revision passed to the side-by-side (2026-12-11, githost `5b7a024b`, code only, not shot)
+- **The chip is deliberately identical across agents.** Every agent wears the same ink tile with its socket: no hue, no pattern, no initial. An agent is told apart by its name, set in the mono, and the chip says only "this is an agent". Patterns per agent were tried and dropped: a mirrored 3×3 grid read as GitHub's identicon, and an off-center pin-one dot read as a missing image at 16px 1x. Identity-by-name matches the stance: agents are many and interchangeable in form, and their work and names carry them. Only state changes the chip: lit while at work.
+- **Lit wherever the agent is at work:** Lately (active within 15 minutes), Overview In motion rows (the author's chip when the agent is on the feedback), the PR lists (waiting on the agent), and the PR's state line. The loose magenta square has left the sentences; it remains only on a running check (no chip there).
+- **Lit = the point inside the socket fills magenta and the frame stays,** so a lit chip in dark is still a paper tile, not a pink one.
+- **Decision band:** `--space-3` of air under the tabs.
+- **All three choices in every reviewable state:** Approve, Send feedback, and Ask {author} to decide (renamed from "Let {author} decide"), with a field for someone else. They show whenever the viewer may review: open, not the author, write access. This doesn't depend on a review request. The author and read-only viewers get the comment form with the reason.
+
 ## Pin-up 2 revision (2026-12-11): `ui-review/e098a5a13468/`, githost `e098a5a1`
 The CD's crit on pin-up 2: the identity wasn't carrying at 1x. The changes:
 - **The chip** is an ink tile with a centered square socket. While the agent works, the socket lights magenta: one mark, never a square beside the chip. In dark it inverts (paper tile, ink socket).
