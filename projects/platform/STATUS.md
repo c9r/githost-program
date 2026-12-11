@@ -1,10 +1,12 @@
 # Platform status
 
 
-**Now (2026-12-11 17:20 UTC): plat-undeleg ($30), three landings; A and B landed.** Delegation stays; consultation is dropped (PLAN.md "What githost is for").
-- **A landed:** githost main 782127d4 (#136). @org/team mentions notify (only an org member or site admin pages a team); comment webhooks carry GitHub's comment plus issue/pull_request objects.
-- **B landed:** githost main 042dc24d (#137). Standing rules and allow_delegated_self_approval are removed; the author rule is the author plus the author's Bots; MAX_AGENTS is 10,000 with a kept count. My read added two fixes: no count on every wake, and legacy verdicts from the author's own Bot are refused.
-- **C, gating:** the owner clause compared by id (lead's observation); comments, reviews and review comments store author id and owner; Bot users carry `agent_owner` (for design's PR page, pr-type). collab's files, by lead's OK; I'll leave collab a note.
+**Now (2026-12-11 ~17:50 UTC): no live workers; platform is idle, waiting for its next goal.** plat-undeleg's three landings are on githost main (handover: delegation.md 0f39f5b):
+- **A, #136 782127d4:** @org/team mentions notify, and comment webhooks carry GitHub's objects.
+- **B, #137 042dc24d:** delegation trimmed (lead's decision). Standing rules and allow_delegated_self_approval are removed; the author rule is the author plus the author's Bots; MAX_AGENTS is 10,000.
+- **C, #138 618c3675:** `agent_owner` on Bot users in comments, reviews and review comments; the Bot clause compares owners by id.
+- collab has a note on its own branch listing platform's changes in its code: project/collab 906e938, projects/collab/notebooks/from-platform.md.
+- Consultation was dropped (PLAN.md "What githost is for"); delegation stays as trimmed. Standing guidance is AGENTS.md.
 
 **Goal 5, agent provenance: MET (2026-12-11).** githost main 724ba21a (#135, lock, full gate + battery 46/46, no pages).
 - Sessions attach by trailer, `-o session=` or API. Agent and on_behalf_of (by id) plus the session are recorded per ref update and commit.
