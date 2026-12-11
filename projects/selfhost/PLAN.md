@@ -29,3 +29,10 @@ Someone who has never seen githost follows `docs/SELFHOST.md` and ends up with t
 - Real provider round-trips (GitHub, Google, Okta, Entra) beyond the mock.
 - wrangler creating real resources, image pull from the registry, Container startup.
 - Point-in-time recovery of D1 and DOs.
+
+## Added after the program lead's review (selfhost-lead, 2026-12-11)
+7. **Images:** if a deploy can't pull a public prebuilt image, setup gets the CI-built image into the operator's account registry without local Docker. sh-setup reads the docs and decides.
+8. **Upgrades:** release tags, `git pull`, rerun `pnpm setup`. The way back is `wrangler rollback` for code, made safe by expand-then-contract migrations: a release leaves data the previous release can still serve, and destructive steps wait a release. The upgrade test also checks that the previous commit serves migrated state. PITR is the last resort.
+9. **/acceptance/\*** stays off on a real instance: setup sets no ACCEPTANCE_TOKEN unless explicitly asked, and the routes answer 404 when it's unset.
+10. **SELFHOST.md opens with the plan and cost:** Workers Paid, the 100 MB body cap below Enterprise, and a rough monthly cost.
+11. **One hostname**, from which git URLs, PUBLIC_ORIGIN, the route and OAuth callbacks are derived.
