@@ -12,4 +12,5 @@
   - A goal is an issue. A PR rolls up to the issues it references, then to their topmost parent through sub-issues, which V6 adds in GitHub's shapes. PRs that reference no issue group by repository.
   - V5 keeps the description as the first comment, with a "What githost saw" strip in the band above it. That's design's approach, and I agree.
 - **PRODUCT.md** keeps the stories, where each stands, and the standing calls. Its order runs N1–N3, then V2–V6.
-- Next: review platform-lead's V2 note when it comes. Re-run the use pass when N1 lands. Fold in the owner's arguments.
+- **V2's design is agreed** (project/platform agents-tree.md 1a316c87): three bends accepted, and both additions are in (orphaned org agents explain themselves; a cascade shows until done). The build is after N1, in three steps, with retire last (it needs plat-search's involvement index).
+- Next: Re-run the use pass when N1 lands. Fold in the owner's arguments.
