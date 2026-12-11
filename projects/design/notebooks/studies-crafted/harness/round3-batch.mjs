@@ -6,19 +6,21 @@
 // every page this batch opens, so capture()'s screenshot fallback stops the batch instead of taking
 // one. The browser is closed on every path.
 //
-// Budget, 48 captures (hard stop at 50):
-//   24 pages at 1x: faces a and c × Overview, PR conversation, Files × light, dark × 1440, 390.
-//      One capture each: the viewport is set to the page's height (no strips).
+// Budget, 50 captures (hard stop at 50):
+//   28 captures for 24 pages at 1x: faces a and c × Overview, PR conversation, Files × light, dark ×
+//      1440, 390. One capture each, the viewport set to the page's height; a page over 4000px (the
+//      Files tab at 390, ~4400) is two screencast strips through fullShot(), the viewport half its height.
 //   12 dense rows at 2x: Lately, Overview rows, the PR timeline, per face and theme.
 //    4 names at 12px at 1x: the Lately list set at 12px, per face and theme (lead's check that
 //      Recursive Casual names still read as names).
-//    8 states at 2x, face a, light and dark: the decision (hovered, chosen with F), the header
-//      focused, the primary button focused, the merge box blocked.
+//    6 states at 2x, face a, light and dark: the decision (hovered, chosen with F), the header
+//      focused, the merge box blocked. (The focused button was cut for the strips; the focus ring
+//      shows in the decision and the header.)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { PNG } from "pngjs";
-import { capture, captures, settle } from "../tests/ui/shoot-clip.mjs";
+import { capture, captures, fullShot, settle } from "../tests/ui/shoot-clip.mjs";
 
 const FACES = (process.env.CRAFTED_FACES ?? "a,c").split(",");
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
@@ -52,9 +54,9 @@ export default async function ({ BASE, session, seed }) {
       await settle(page);
       return page;
     };
-    const save = async (page, file, opts) => {
-      if (captures.n >= BUDGET) throw new Error(`budget of ${BUDGET} captures reached`);
-      const png = await capture(page, opts);
+    const save = async (page, file, opts, { strips = 1 } = {}) => {
+      if (captures.n + strips > BUDGET) throw new Error(`budget of ${BUDGET} captures reached`);
+      const png = strips > 1 ? await fullShot(page) : await capture(page, opts);
       writeFileSync(join(out, file), png);
       log.push(file);
       return png;
@@ -79,10 +81,11 @@ export default async function ({ BASE, session, seed }) {
         for (const [id, path] of PAGES) {
           const page = await open(ctx, path, face);
           const h = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
-          await page.setViewportSize({ width, height: h });
+          const strips = h > 4000 ? 2 : 1;
+          await page.setViewportSize({ width, height: Math.ceil(h / strips) });
           await settle(page);
-          const png = await save(page, `${face}.${id}.${theme}.${width}.png`);
-          tiled(png, 900, `${face}.${id}.${theme}.${width}`);
+          const png = await save(page, `${face}.${id}.${theme}.${width}.png`, {}, { strips });
+          if (strips === 1) tiled(png, 900, `${face}.${id}.${theme}.${width}`);
           if (id === "needs-you" && width === 1440) {
             // Lead's check: people's names at 12px meta size, at 1x.
             await page.addStyleTag({ content: ".lately, .lately .who { font-size: 12px !important; }" });
@@ -125,9 +128,6 @@ export default async function ({ BASE, session, seed }) {
       await page.locator("nav.sections li:nth-child(1) a").focus();
       clip = await boxOf(page, ".app-header", 0);
       if (clip) await save(page, `states/${theme}-header-focus.png`, { clip });
-      await page.locator("form .btn-primary").last().focus();
-      clip = await boxOf(page, "form .btn-primary >> nth=-1", 10);
-      if (clip) await save(page, `states/${theme}-button-focus.png`, { clip });
       await page.close();
       const gated = await open(ctx, GATED, face);
       clip = await boxOf(gated, ".merge-box", 10);
