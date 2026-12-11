@@ -15,6 +15,26 @@ backend only), then merged in: gate-audit dca85848 (the UI gate without its tast
 96e172f7 (the decision card's copy, "Weigh in"), provenance 1c6820bb (session links, `for ines`,
 a new seed person). On top: the reaction control, the page-pass fixes below, and docs/UI.md.
 
+## Clay round (githost d0e5d8ea), the director's decisions
+
+Seen whole, clay was everywhere off the PR page (every PR title and Lately count on the Overview,
+every file name and a solid clay Files segment on the repo page). Now:
+- Titles and names that stand as a list's, table's, feed's or sidebar's item are ink, and turn
+  clay with their underline on hover and focus. One zero-specificity rule in base.css over the
+  containers that already counted as "standalone links" (plus `aside` and `.panel`), excluding
+  prose (`.markdown`, `.body-text`), so "Fixes #6" in a comment and README links stay clay.
+- SubNav's current segment and the settings nav: `--bg-selected`, ink, medium weight.
+- Folder icons muted, not clay.
+- Merged is a warm plum (light #7c3b77, dark #d9a3d3; fills #7c3b77 / #864a81; tints #f6ebf2 /
+  #2e1f2c), 6.7–8.9:1 on every surface, white on the fill 7.6 / 6.3.
+- Dark Danger-zone border: the danger color mixed 50% into the hairline; the button keeps full red.
+- A flash focused after a post rings in its own state's color.
+- Identity tones 55/85 (umber, stone: read olive and tan) are now 200 and 345 (teal-slate,
+  rose-mauve).
+- Left: syntax colors (code-page rollout). Remaining clay that is meta-line links (the repo
+  toolbar's "8 branches", "tar.gz"/"zip", oids in event sentences) is running text and stays.
+Frames: `frames/clay/`.
+
 ## How the pages were checked
 
 Every page in `scripts/ui-pages.mjs` (101 ids), light and dark, 1440 and 390, shot against one
@@ -61,7 +81,7 @@ source before acting, and reshot the fixed pages.
 Checked and fine: dark holds on every page (sheets keep their step on charcoal, hairlines show,
 no light-theme color left behind, no GitHub blue in the chrome); no page is wider than 390.
 
-## For the director: colors worth a decision (not changed)
+## For the director: colors raised in the first pass (since decided, see the clay round)
 
 - **Done violet** (`--fg-done` #7343c4, filled Merged/Closed pills, the merged station) is the
   one saturated cool color left; every reviewer flagged it. It's GitHub's merged purple.
