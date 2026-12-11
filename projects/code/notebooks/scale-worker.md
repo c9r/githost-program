@@ -11,7 +11,7 @@ and `REFS_PUSHES=N` (load only the first N pushes of 1,000 refs on the refs shap
 The machine is shared: load average 25–40 during these runs. Wall times move with it (one raw
 run took 13–16 s, then 2.2 s on a rerun of the same code); RSS deltas don't.
 
-## #96: v3 git/blobs streams (githost `code/scale-96` @ 02f2950, on main 1488857)
+## #96: v3 git/blobs streams — **landed f167695** (full gate.mjs all 10 on f167695)
 
 **Change.** The engine's `object` action answers a blob as bytes, base64 text when asked
 (`encoding: "base64"`), with `x-githost-oid` and `x-githost-size`; the Worker streams it through:
@@ -53,7 +53,27 @@ crashed the instance on an ls-refs page with no matching ref.
 Test: apps/gateway/test/advertise.test.ts — 100,000 refs + 3 pull heads, both services and three
 ls-refs argument sets, byte for byte against the whole-list encoders; page-boundary and empty cases.
 
-Measurement at 100k refs: pending.
+**Shape:** `REFS=100000 gen.mjs refs`, loaded with real pushes to 2,002 refs (main + 2×1,000),
+then the rest of the 100,000 `refs/heads/b/*` written into the Repo DO's sqlite with the serve
+stopped (scale-line's method): 100,001 refs. Same state (a pristine copy) for before and after.
+
+| case | | subreq | bytes | ms | workerd Δ |
+|---|---|---|---|---|---|
+| info/refs v0, before (main 1488857) | cold / warm | 4 / 4 | 6,500,368 | 290 / 266 | **+157 / +71 MB** |
+| info/refs v0, after (681a04f) | cold / warm | 4 / 4 | 6,500,368 | 278 / 210 | **+11 / +1 MB** |
+| ls-refs v2 (heads, tags), before | cold / warm | 4 / 4 | 6,500,145 | 256 / 314 | +44 / +55 MB |
+| ls-refs v2, after | cold / warm | 4 / 4 | 6,500,145 | 253 / 242 | **+1 / +1 MB** |
+| clone v2 (streamed), after | cold / warm | 4 / 4 | 1,222,021 | 292 / 255 | +2 / +2 MB |
+
+Memory is now flat in R (the DO holds one 2,000-ref page; the Worker passes bytes through), so
+there's no ref-count ceiling from memory. Time stays linear (~2.5 µs/ref) and the DO does the
+work. code-lead's review notes (approved 32895c5):
+1. Not a snapshot across pages: fine, since receive-pack's CAS catches a stale old value and fetch
+   tolerates the race.
+2. **Next ceiling:** each page's reviews arm filters on a computed name
+   (`'refs/pull/' || id || '/head' > ?`), so it scans all of `reviews`: O(pages × reviews).
+   Fine today; with many thousands of pull requests, index a stored head-ref name or page pulls
+   by id range.
 
 ## #98: pushes creating many refs
 
