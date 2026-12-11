@@ -265,3 +265,8 @@ Current: proposal/plat-d1/c@d705c46a (all three built); gate: a waiting for load
 After a writer DO is recovered to an earlier moment (sh-durability's POST /api/admin/pitr), D1 still holds rows created after that moment, and an upsert-only remirror never deletes them: a deleted account would stay readable. So `remirror({ prune: true })` runs in two phases, driven by the alarm and returning at once: first it re-sends every row, then for each table it pages D1's keys (keyset, ≤500 per query), checks them against the DO's SQLite and deletes the ones that are absent. `mirrorStatus()` → `{ pending, pruning, done_at }` is what the recovery CLI polls. It lives in mirror.ts, so the Index and Search mirrors get it too.
 
 Current: proposal/plat-d1/b (prune to add); gate: queued behind managed and selfhost; next: plat-d1 adds prune to b or a follow-up.
+
+### Forks out of code search (product-lead's call, 2026-12-11)
+Following GitHub, forks stay out of code search unless the query says `fork:true` or `fork:only`, or names the fork with `repo:`. There's no stars exception, since githost has no stars. The qualifiers get documented in docs/API.md and in AGENTS.md's search section. plat-search takes it, since it's rewriting the search read paths anyway. When it lands, tests/web/run.mjs's "both README.md results" check (from proposal/plat-d1/reds) changes to expect the fork only with `fork:true`.
+
+Current: plat-search not yet started (waits for (b) and lead's release); next: include in its brief.
