@@ -4,6 +4,9 @@
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
 **Handover (latest first):**
+- 2026-12-11 03:50, scale-search: #102 measured (1M of 1M indexed), on the exclusive line
+  first; full gate on c980455 nearly done, then rebase onto bdfe569 + test:api/test:web, land,
+  tell scale-engine (#100, #101 follow). #103 rebased (b6454a7), measured, lands after.
 - 2026-12-11 ~02:50, scale-search: #102 at githost code/scale-102 4990b5f and #103 at
   code/scale-103 de27a48, both approved by code-lead pending figures. Depth after-run (4990b5f)
   and mono before-run (main e614cdc) in progress. Next: mono after-run, rows, the line.
@@ -59,7 +62,23 @@ generated history and counts): 100k commits with merges, 10 pushes landing mid-w
 Also: a push walks only its new commits (one page); a force push; two consumers on one walk;
 a stalled legacy index marked done is reset and fully walked.
 
-**After at shape (b):** (pending: depth run on 4990b5f)
+**After at shape (b)** (1M commits, same SHAs as scale-line's; loaded as 10 pushes of 100k on
+4990b5f, the walk running from the first push, as before):
+
+| | before (c80defc, scale-line) | after (4990b5f) |
+|---|---|---|
+| commits indexed | **421k of 1M, then marked done** | **1,000,000 of 1,000,000**, indexed_tip = main |
+| time | 174 s after the load, then stopped | 18.3 min after the last push (03:19:15 → 03:37:34); ~25 min from the first |
+| queue invocations | — | 1,002 (~1,000 commits each, 0.5–1.7 s each) |
+| workerd Δ / engine Δ during the wait | +8 / +182 MB | +3 / +35 MB (engine peak 477 MB) |
+| subrequests per invocation | ≤ 7 | ≤ 7 (unit test: held at 1M) |
+
+- Rate ~700–900 commits/s, flat from 100k to 1M (sampled 119k at 03:14:56, 537k at 03:23,
+  1M at 03:37), i.e. linear. Wall time is mostly the local queue (one message per batch, a 1 s
+  batch timeout, then the re-enqueue) plus FTS inserts; the machine was at load 30–250 (another
+  run's full gate from 03:28), so the time is an upper bound.
+- An earlier attempt (c20ed73 code, 02:45) was stopped by the harness's disk guard at 788k
+  (another agent's dip to 19 GB free); same rate, no errors in its serve log.
 
 ## #103: big directories
 
