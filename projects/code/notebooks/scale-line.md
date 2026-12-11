@@ -74,7 +74,56 @@ Read on githost 48821d3 (a subagent's sweep, then spot-checked by me at the line
 
 ## Results
 
-(Filled per shape below.)
+### Shape (c): refs, 100,000 branches (1,000 commits; 1.2 MB pack)
 
----
-Handover (scale-line, 2026-12-10 16:35 PT): harness built and smoke-tested on a 200 MiB shape; the 100k-refs shape is being measured, the 1M-commit shape generating. Next: refs numbers to code-lead.
+**Loading refs is the first break.** With real git pushes of new branches (refs only, the
+objects already there), measured at 48821d3:
+
+| push | refs in repo after | wall | subrequests | workerd peak Δ | workerd before |
+|---|---|---|---|---|---|
+| 10,000 explicit refspecs | — | 1,406 s, then **HTTP 400** | 1,4,6,5 | +24 MB | — |
+| 1,000 (glob `b/000*`) | 1,001 | 48.9 s | 1,4,6 | +68 MB | 222 MB |
+| 1,000 | 2,001 | 74.5 s | 1,4,6 | **+213 MB** | 346 MB |
+| 1,000 | 3,001 | 55.5 s | 1,4,6 | +2 MB | 568 MB |
+
+- The 23 minutes of the 10k push were git's own client-side refspec matching (quadratic in
+  explicit refspecs); the server then answered 400 in 7.8 s: **the engine refuses a command list
+  over 1 MiB** (main.rs `read_commands`, "command list too long", ~10k refs), and git shows only
+  "RPC failed; HTTP 400". A bound is right; the message should reach the client (report-status
+  `unpack` / an `ERR` pkt-line).
+- 1,000 new refs cost 49–75 s in the Worker + Repo DO, and workerd stayed ~350 MB higher
+  afterwards. The code read explains the shape: every created ref runs `emitRefUpdate`, which
+  calls `state()` (all refs, all packs) twice and emits two events, inside one transaction.
+  Subrequests stay flat (6): it's time and memory, not the budget. In production a DO request
+  over 30 s of CPU, or an isolate over 128 MB, fails. **Break: pushes that create ~1,000 refs,
+  at any repository size; worse with R.**
+- So 100k refs can't be loaded by pushing. The remaining 97,000 refs were written into the Repo
+  DO's `refs` table with sqlite while the serve was stopped (dead end recorded; the read paths
+  are what matter at 100k), every one pointing at a real commit.
+
+**Read paths at 100,003 refs** (serve restarted on that state; cold / warm; header subrequests):
+
+| path | subreq | bytes | ms cold/warm | workerd Δ cold/warm | engine |
+|---|---|---|---|---|---|
+| info/refs v0 | 4 | 6.5 MB | 270 / 207 | **+153 / +63 MB** | — |
+| ls-refs v2 (heads, tags) | 4 | 6.5 MB | 257 / 231 | +57 / +20 MB | — |
+| clone (v2, 3,002 distinct wants; streamed) | 4 (+1 R2) | 1.2 MB | 274 / 236 | +18 / +34 MB | — |
+| fetch, incremental (engine) | 5 | 0.6 KB | 160 / 148 | +9 / +10 MB | +0 |
+| push, 1 new ref | 6 | — | 1,188 | +44 MB | +0 |
+| push, fast-forward main | 6 | — | 1,116 | +45 MB | +0 |
+| tree, blob, raw, contents, git/trees | 5 | ≤ 17 KB | 140–180 | +0–36 MB | +0 |
+| history, log | 6 | 17 KB | 165–225 | +0–8 MB | +0 |
+| blame | 5 | 25 KB | 190 / 968 | +29 / +3 MB | +0 |
+| compare (main...next) | 6 | 0.9 KB | 350 | +0–2 MB | +0 |
+| archive (stored) | 6 | 1.9 KB | 175 / 276 | +8 / +29 MB | +0 |
+| branches page 1 | 6 | 8.5 KB | 386 / 311 | +19 / +16 MB | +63 MB (100k tips) |
+| tags page 1 | 6 | 43 B | 178 | +31 / +11 MB | +0 |
+| search/code | 5 | 1.6 KB | 13 | +0 | +0 |
+
+The same reads at 3,003 refs took 9–25 ms, so **`state()` with 100k refs costs ~140 ms and
+~10 MB of RPC on every request that calls it**: every read above except search. Confidence in
+the Worker deltas: medium. The control (healthz) reads +0; repeats of the same request vary by
+±20–30 MB because V8 grows its heap in steps and doesn't return it at once. A delta over
+~100 MB, though, like info/refs v0 (cold), is the request's own. The advertisement is built
+four times over (RPC result, JSON, wasm copy, output), and it grows linearly: about 1.5 KB of
+workerd per ref at cold, so **~85k refs reach 128 MB**.
