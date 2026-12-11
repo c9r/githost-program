@@ -418,3 +418,26 @@ plat-consult's two gaps (consultation.md "stopped"):
 - Tests: unit (parser, Index expansion incl. outsider and leaving the team, consumer precedence + one Index call) and `tests/api/conversation.mjs` (part `conversation`, 3 checks, all pass alone in ~2 s).
 
 Current: githost platform/conversation@02dee924 (on main 724ba21a); gate: full gate.mjs running; next: send range to lead, land A, then B (Trimmed + MAX_AGENTS 10k).
+
+### A landed; B built (plat-undeleg, 2026-12-11)
+- **A landed: githost main 782127d4** (LANDING #136). Full gate green on 02dee924 except api/2, which failed only on the collab audit. The `{v3}` forms of PATCH/DELETE `issues/comments/{n}` and POST `pulls/{n}/comments` had never been called in a gated run, and the audit fails on any unseen route. Their `{repo}` forms (same handlers) are audited at 5/6/8; I added the `{v3}` keys at those values, which match what I measured. api/2 reran green.
+- **B: "Trimmed", plus MAX_AGENTS** (githost `platform/deleg-trim`, 635db730 on 782127d4):
+  - **Out:**
+    - Standing rules: tables dropped with DROP TABLE IF EXISTS, plus matching, the 5 routes, the alarm part, `decision_rule` events and `mayRead`.
+    - `allow_delegated_self_approval`, `self_approval`/`selfApproval`, the `rule` flag on chain hops, `standing_rule` fields, the gate's `selfApproved`, and its hint.
+  - **The approve-time Account lookup of a Bot author's owner** (repo.ts decisionAct) is gone with the clause it served. `POST …/decisions/{id}` approve now makes 0 in-DO calls.
+  - **isAuthorish:** the author, or a Bot whose owner is the author. `legacyVerdictCounts` drops its owner clause the same way.
+    - **Kept:** `DecisionFacts.author` loses `owner` (unused now). `decisions.author_owner` and `reviews.author_owner` stay as data, since provenance and display may want them, and dropping columns buys nothing.
+    - **Kept as is:** the gate's `refusedDelegated` ("not counted on main: …"). It's now reachable only in edge cases (the last-pusher rule), but it's still correct, and the lead said everything else stays.
+  - **The shared alarm:** `alarm()` no longer calls the rules part. CI's watchdog, pack collection and sweeps keep their min-merge arming. The unit test now checks that a far alarm doesn't hold CI back and that the alarm re-arms the watchdog.
+  - **MAX_AGENTS 10,000:**
+    - The count is kept in `counters` (`agents`), so adding no longer runs COUNT(*). It is filled once for older owners by `AGENTS_COUNT_INIT`.
+    - `page=` pages by SQL OFFSET, so at most 101 rows cross the call. Before, it shipped skip+page rows.
+    - The cursor (`after`) is a primary-key seek; an EXPLAIN test shows SEARCH and no temp b-tree.
+    - **Bug I made and caught:** `INSERT … SELECT COUNT(*) … WHERE NOT EXISTS` still yields a row, because an aggregate always does. So every Account DO construction after the first threw a duplicate key, and the ci part went 500 from its 15th check on. The fix is INSERT OR IGNORE, and the unit test now runs the statement repeatedly. Lesson: a constructor statement needs a test that constructs twice.
+  - **Tests:**
+    - delegation.mjs: the owner approves its agent's PR, delegated or direct, and it counts toward required reviews; a sibling agent's approval counts; the author's own Bot is refused by direct review, by /decisions (review and merge) and by run approval (unit R1/R1'); under require_merger_approval the owner who approved merges and the agent gets 405; the gate cites "ana (delegated by lee)"; the removed routes answer 404.
+    - agents.mjs: page=. budget.mjs: drops 5 routes.
+    - delegation, agents, ci and budget parts: 63/63.
+
+Current: githost main 782127d4 (A landed); platform/deleg-trim@635db730 (B, full gate running); platform/agent-owner@a85bc5a5 (C WIP: comments.author_id/author_owner, VERDICT_COLS by_id/by_owner, authorUser → agent_owner; unit + docs done, e2e next); next: B's range to lead, land B, finish C.
