@@ -1,6 +1,10 @@
 # Platform status
 
-**Now (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
+
+**Now (2026-12-11 ~15:00 UTC): Goal 5, agent provenance (server side), set by lead; $40.** Design for lead's review: notebooks/provenance.md (5fcd885). No workers are live. The build waits on lead's review, then plat-prov.
+- project/platform: 8e6f69e restored 1094 other-project paths that d76a0c5 had reverted (stale worktree); main merged in at 2f66b33.
+
+**Goal 4 (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
 - On githost main:
   - step 1, #110 7725b20: Decisions, canDecide, /decisions API, standing rules with expiry warnings, events, notifications, webhooks, ?for=@me;
   - step 2, #117 2e861750: review requests as decisions, every review and merge settle through canDecide, merge decisions bound to the head, close and merge withdraw;
