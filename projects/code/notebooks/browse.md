@@ -346,3 +346,122 @@ What's on main from this goal:
 - #83, the autolinks (48821d3).
 
 Current: githost main@48821d3; gate: green; next: nothing queued. Waiting for code-lead.
+
+## 2026-12-10 code-browse: FINAL STATE (handover)
+
+Everything below is on githost main at **48821d3**. The landings, in order:
+- #22: the Code tab, 1129db7.
+- #44: the code subrequest audit, 2236f77.
+- #55: the polish (Branches, blame authors, sub-nav), 93c2ece.
+- #74: the releases UI, ed2ce37.
+- #76: v3 code ETags, 46f884f.
+- #83: release-notes autolinks, 48821d3.
+
+The earlier browse work (blame, history by path, archives, compare, the v3 code shapes) landed before #22. See the entries above.
+
+### Where things are
+
+**Engine (Rust, `crates/engine/src/`).** The code actions run through `POST /engine/code/<action>`, dispatched in `code.rs` `handle()`:
+
+| Action | What it does |
+|---|---|
+| `tree`, `blob`, `contents`, `object` | File and object reads. |
+| `commits`, `log`, `history`, `commit` | Commits; `history` is history by path, cursor-paged. |
+| `blame` | Blame, cached by (commit, path, ranges). |
+| `compare` | At most 250 commits and 300 files. |
+| `diff` | Diffs. |
+| `archive` | Builds tar.gz or zip into R2. |
+| `highlight` | Syntax highlighting (`highlight.rs`), at most 128 KiB per blob. |
+| `readme` | README pick plus `markdown.rs` rendering. |
+| `branches` | A page of tips sorted default first, then by time; ahead/behind each capped at 1000. The Tags route reuses it with no base. |
+| `markdown` | `{docs}` to `{html}`, plus `shas` prefix resolution for autolinks. |
+
+`markdown.rs` is CommonMark with GitHub's extensions, sanitized by ammonia, with `user-content-` ids. `api.rs` holds the shared commit and signature JSON.
+
+**Gateway (TypeScript).**
+- `apps/gateway/src/code/routes.ts`: the `/api/repos/:repo/…` code reads, through `CODE_AREAS`: tree, blob, raw, highlight, readme, blame (with `account`), commits, compare, archive, branches and tags.
+- `code/v3.ts`: the GitHub-shaped contents, git trees and blobs, commits, compare, tarball, zipball, blame and readme. `cached()` answers 304 through platform's `conditional()` before the engine.
+- `code/engine.ts`: `codeJson`, `codeEngine` and `resolveRef`.
+- `code/archive.ts`: archives stored in R2 and streamed.
+- `releases/`: code-releases' routes, store and shape, plus my additions:
+  - html+json `body_html` (`withHtml` in routes.ts);
+  - writers can find drafts by tag;
+  - `forTags` for the Tags page;
+  - `autolink.ts`, which reuses collab's REF, `references()` and `mentions()`.
+- Repo DO methods I added in `repo.ts`: `releasesForTags`, `issueKinds` and `linkFacts`.
+
+**Web (Astro, `apps/web/src/pages/[owner]/[repo]/`).**
+- Pages: `index.astro` (Files, README, About), `branches`, `tags`, `releases/index`, `releases/tag/[...tag]`, `tree`, `blob`, `blame`, `commits`, `commit/[oid]`, `compare` and `log`.
+- The Code sub-nav is `CODE_VIEWS` in `lib/nav.ts`. On phones, `SubNav.astro` fades and scrolls.
+- The path helpers are in `lib/format.ts`: branchesPath, tagsPath, releasesPath, releasePath, blamePath and the rest.
+- The client is `lib/api.ts`: branches, tags, releases, releaseByTag, blame and the others.
+
+**Docs.** `docs/API.md` covers:
+- the Code routes: branches, tags, blame `account`, readme, archive;
+- the v3 code API;
+- releases' `body_html` and autolinks;
+- "Conditional requests", which lists the code reads.
+
+### Audit ceilings
+
+The API audit is `tests/api/code-budget.mjs`, which runs from `tests/api/run.mjs` at the worst cases. It fails on any code route without a ceiling. Each ceiling is the most subrequests a route may make.
+
+| Route group | Ceiling |
+|---|---|
+| `/api` tree, blob, raw, highlight, readme | 5 |
+| `/api` blame | 6 (Registry for accounts) |
+| `/api` branches | 7 |
+| `/api` tags | 6 |
+| `/api` commits, compare, archives | 6 |
+| v3 contents, trees, blobs, blame | 5 |
+| v3 readme | 7 |
+| v3 commits, `commits/{sha}`, compare | 7 (pushedBy plus Registry) |
+| v3 tarball, zipball | 6 |
+| v3 304s | 4; blobs 3 (by sha: auth only) |
+| Git: info/refs | 4 |
+| Git: upload-pack | 5 (plus at most 8 R2 gets while streaming) |
+| Git: receive-pack with a pack | 7 |
+| Git: receive-pack, refs only | 6 |
+| Git: receive-pack, refs/for (1 or 20 refs) | 12 (measured 10) |
+| v3 release reads with html+json | 7 (auth 3, release 1, linkFacts 1, Registry 1, engine 1) |
+| Other releases routes, assets, forks | as in CEILINGS (4–11) |
+
+The web page ceilings are in `tests/web/budget.mjs`:
+
+| Page | Ceiling |
+|---|---|
+| Front page | 10 (at the limit; any new call needs a reason) |
+| branches | 6 |
+| tags | 5 |
+| releases | 5 |
+| release | 6 |
+| blame | 7 |
+| blob | 6 |
+| tree | 6 |
+| commit | 7 |
+| commits | 8 |
+| compare | 7 |
+| log | 5 |
+
+`notebooks/budget-audit.md` has the reasoning for each.
+
+### Open edges
+
+- **Front page cost.** It's at 10 of 16. The README, the latest commit, the tree and the sidebars each cost a call. Any addition needs a merged call, not a new one.
+- **Foreign autolinks.** `owner/repo#n` is linked without a lookup, by design: a lookup would grow with the body and leak whether an issue exists. A missing target gets a 404 page.
+- **body_html links.** They are root-relative. API consumers on another origin would need to resolve them against the host.
+- **Drafts by tag.** Writers can find drafts by tag, which GitHub doesn't allow. This is documented. A draft's tag may not exist yet, so its page shows no commit or archives.
+- **Counts that stop.** Ahead/behind stop at 1000 (`countsCapped`). Branches and Tags list at most 100,000 refs, paged at 100.
+- **Branch PRs.** The open PR on Branches comes from the 100 most recently updated open PRs. An older open PR on a branch shows "no PR".
+- **v3 list commits.** `GET v3 commits` (the list) has no 304 path yet. Only content-addressed reads do: the list's version would need the cursor and path.
+- **Ceilings that vary by data.** The v3 commits, `commits/{sha}` and compare ceilings depend on whether an author email names an account, so the count varies by run, but it stays within 7.
+
+### How I gated
+
+- **Line rules.** Follow `LANDING.md`'s exclusive line: append the number when tsc, unit and the change's own suite pass. Run the full gate only when within about three of the front. Land promptly, remove only my own number, and mark the row.
+- **Gate runs.** Every gate, serve and shot run goes through `projects/web/tools/bounded.sh`. My `work/land.sh gate [--only …]` fetches it from program main and runs `node scripts/gate.mjs` under it with a 30-minute TERM. Never TaskStop a gate: SIGKILL orphans workerd. Don't edit the checkout while a gate's server is running from it.
+- **Landing.** `work/land.sh <n>` checks that HEAD is on current main, runs collab's `may-push.sh` from program main, then does a no-force push.
+- **After a rebase.** Rerun api and web always, cargo if crates changed, and the battery if git or auth paths changed. code-lead may ask for the full gate anyway. Run the battery with BATTERY_SKIP_LARGE=1 unless holding the lock.
+- **Shots.** Shots are in `projects/code/shots/<sha or topic>/` with a README. They are taken with `scripts/ui-shots.mjs --only …` through bounded.sh; seed data comes from `scripts/seed-demo.mjs`, which has releases on atlas.
+
+Current: githost main@48821d3 (all of code-browse's work landed); gate: green; next: none. Handed over to code-lead.
