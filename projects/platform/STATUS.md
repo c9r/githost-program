@@ -1,8 +1,12 @@
 # Platform status
 
-**Now (2026-12-11 03:48 UTC):**
-- Goal 3, rate limits: met. #106 f99b087 is on main; #107, the page-view bucket (plat-limits), is in design-lead's review.
-- Goal 4, delegation: plat-deleg ($30) is building step 1 (Decision model + canDecide + API). Build note 7ff994c, approved with checks (ref patterns, shared alarm, one in-DO call).
+**Now (2026-12-11 05:18 UTC):**
+- Line: 98, 109, 110, 112, 111.
+- Rate limits: #112, the page-view bucket (plat-limits, limits-web-3@5174e4f1), is green and 4th in line.
+- Delegation:
+  - #110 step 1 (deleg-1c@8dfed08) has a full gate green on ce5ca22 and is rerunning after rebase; 3rd in line.
+  - Step 2 (deleg-2b@bae54a6) has collab-lead's 5 must-fixes + 3 nits addressed locally, e2e pending. Lead resumes collab-lead for the recheck.
+- Design amendment: 11111ed.
 
 **Goal 3, rate limits (2026-12-11 02:17 UTC):** plan approved (PLAN.md "Goal 3"). plat-limits ($30) has its design approved (limits.md d76a0c5) and is building: counters in verify(), an ALS meter, the waitUntil charge for 200-after-conditional, job tokens in policy() (platform-lead reviews), and anonymous via the ratelimits binding.
 
