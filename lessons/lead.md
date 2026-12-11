@@ -234,3 +234,6 @@ What failed is that STATUS.md was updated by edits, not rewritten, so stale sect
 5. **Set my own routine:**
    - at the end of every round, rewrite STATUS and look at the product as a person and as an agent;
    - before telling the owner anything is done, look at what they will look at.
+
+## Added 2026-12-10, late: what eyes at 1x miss
+The owner found the Lately rows' names riding ~3px above their text after several passes I had reviewed. The cause was one shared rule (`.who { vertical-align: bottom }` on an inline-flex box). Reviewing whole pages at 1x can't see a 3px baseline error. Detail-level defects need measuring, not looking: a gate rule that measures them, and 2x crops of dense rows in every review. When the owner has to find a defect twice, the check is what's missing, not the effort.
