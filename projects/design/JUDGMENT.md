@@ -23,3 +23,7 @@ Sent all three back for round 2 with these notes.
 - **Clay off the PR page was everywhere** (every list title, file name, solid clay segments). Decided: names and titles in lists take the text colour, clay on hover; clay for links in prose and a few accents only; selected segments and sub-nav use one quiet selected treatment.
 - Merged stays purple (familiar) but warmed to a plum; dark Danger-zone border at border strength; flash focus ring in the flash's colour; two identity tones moved off olive/tan; syntax waits for the code page.
 - The body face is being tested before baselines (type-trial: ~14 faces, judged whole at 1x first).
+
+## The body face (type-trial, 2026-12-11)
+15 faces set on the PR page, judged whole at 1x first, then crops and ink per px on a 15px line. **Red Hat Text** chosen: the lightest and evenest Regular (1.32 vs Hanken's 1.51), open, least bloom in dark, sits well beside JetBrains Mono, 45 KB. Runner-ups Albert Sans (Hanken's character, lighter) and IBM Plex Sans (crisp, heavier at 600).
+**Weights by role matter more than the face:** names were Semibold in 13+ places and made the page blotchy. Now: Regular for reading and the interface; Medium for names, controls, current tab, row titles and Next; Semibold for page and section heads only.
