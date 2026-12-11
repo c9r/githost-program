@@ -141,3 +141,20 @@ The others on canvas, light / dark:
 - **Seen in the frames:**
   - Merge and "Your call" were still boxed, because the crafted.css override lost to the components' scoped styles. Fixed in the components at 63f85f67; not in these frames.
   - The chosen decision tile shows both a fill and a border. Next revision: drop the border.
+
+## Revision 2, 2026-12-11 (design-signal; githost e22f6815), after the CD's crit and lead's read
+
+Built in code; nothing in it has been seen yet. The dry run (serve, seed, the four pages over HTTP) is green, as are contrast, tokens and tsc.
+
+- **Face c only.** Zalando Sans with Commit Mono; Recursive and the `?s=` switch are removed.
+- **Agent mark: the stamp.** An ink square punched with a 3×3 pattern of its own, read from the agent's name (FNV hash), mirrored left to right, with at least 3 holes and never 9 (`lib/format.ts agentCells`). Agents are instances, so their marks are generated; people sign with a copper initial. Alternatives sit beside it on the study sheet: `?m=tag` is the printed slug with one corner cut, `?m=slug` is round 2's.
+- **At work:** a verdigris block caret after the agent's name, blinking at 1.1s and solid under reduced motion. It appears on the Overview rows, in Lately for the same agents, and in the PR header when the move is the author's (`waiting_on.kind === "author"`).
+- **Decision waiting:** a 1em ring with a 2px verdigris stroke and a center dot. It appears on the decision row, as "Your call" in the PR state line (linking to the row), on the Overview's "Ready to merge" and "Ready for review" heads, and as the bell's unread mark.
+- **The decision:** a sticky row under the tabs, on Conversation and Files (sticky from 48rem). It holds three equal buttons on the tone, with keys and no default. A choice is required; it opens the note and a submit that names the act ("Approve 5bfafb7", "Send feedback to builder-7", "Hand the decision off"). The chosen button takes a fill only, with no border change.
+- **No boxes:** Merge and "Your call" are unboxed in their components. The composer is a writing ground on the tone, edged below by the control line (3.5:1 light, 4.0:1 dark).
+- **Checks:** first-class status. The name leads at body size and 600, then the state as word and 16px mark in its color. A roll-up ("Checks ◦ neutral") sits in the PR header's state line and links to them.
+- **Added files:** the quiet wash by default. Lines sit on the page and the gutter carries the add. "Strong wash on added files" on the Files tab brings the tint back. Dark diff grounds are lighter: bg chroma 0.016, gutter lightness 0.27 at chroma 0.045.
+- **Code** is secondary, so there is one fill per view.
+- **Icons:** Phosphor duotone, the regular outline over a brass wash, the same in every icon (`--icon-wash`). That's the family character. `?i=tone` gives Phosphor's own wash, `?i=none` the outline only; both are on the study sheet. Forced colors hide the wash.
+- **Study sheet:** `/-/study-warm` shows the marks, the caret and ring, the washes and the checks side by side.
+- **Batch 3 plan: 28 captures.** 12 pages (14 captures), the study sheet at 1440 in both themes (2), 8 dense crops at 2x (Lately, Overview rows, timeline, and the PR head with the decision row), and 4 states. ui:rule must show 0 hits first.
