@@ -69,3 +69,13 @@ Current: githost platform/limits-1@e08a86b (complete: code, tests, docs; one com
 - **LANDING:** row #106 (lock), `exclusive: 97, 106`. #105 (web styles) landed since, so a rebase plus api and web reruns will follow once #97 lands.
 
 Current: githost platform/limits-2@a670913 (complete; green over f167695); gate: tsc, unit, cargo, api, web green after rebase; next: wait for #97 to land, rebase, rerun api and web (plus battery if #97 touches git paths; it does: info/refs), take the lock, land.
+
+## plat-limits, 2026-12-10: lead's two asks before landing
+
+- **web-lead told** about the binding change in apps/web/wrangler.jsonc (UiApi). They're fine with it.
+  - **Their point, open for platform-lead:** an agent could scrape the HTML pages to get around its API limits, since each page costs up to ~10 gateway calls, all unmetered.
+  - **Options:** a per-identity page-request counter at the web entry, or UiApi charging a separate, looser bucket in the same verify() call (still no new subrequest).
+  - Not built. A follow-up if limits are meant to bind agents through the UI too.
+- **The defaults stay tested in the main suite:** run.mjs's "limits" part first checks an agent made directly with /acceptance/agents, not mk(), on the main host. It sees X-RateLimit-Limit 5000 (core and graphql, headers and GET /rate_limit), and its 81st write in a minute gets 429 with Retry-After. Passed (with limits.mjs) via `run.mjs --serve --shard limits`.
+
+Current: githost platform/limits-3@(this commit, on f167695) (+ defaults check); gate: suites green as before, plus the limits shard; next: wait for #97, rebase, rerun api, web and the battery, take the lock, land.
