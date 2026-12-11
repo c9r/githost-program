@@ -146,4 +146,5 @@ Both now pass with margin.
 1. Run ui-shots for pull-branch, pull-files and needs-you into `ui-review/<sha12>/`.
 2. Shoot reduced-transparency and forced-colors views of the dock and menus, by hand, in one batch.
 3. Write the README (the owner's words; the lead's brief point by point beside the references; 13px legibility; the AA table above; the slop test; all three directions side by side; compare/; links to the study boards).
-4. Report pin-up 2 to design-lead.
+4. Add 2x crops of the dense text rows beside the full pages: Lately, the PR timeline and an Overview row (lead's rule, 2026-12-10). Check there that names sit on the baseline: githost `8f07d1b` sets `.who` to baseline alignment with the mark centered on its own, and gives truncating names their text's baseline with `baseline-source: first`. It isn't verified in a browser yet.
+5. Report pin-up 2 to design-lead.
