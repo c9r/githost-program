@@ -71,7 +71,7 @@ scale-line's recommended text, with code-lead's corrections for what has landed 
 > - **Refs**: no Worker threshold after #97 (streamed, one call). The cost that remains is the git client's own refspec matching (~100 s for a 1k-ref push into 100k refs), not ours. Past ~1M refs, revisit the DO's SQLite scan time per page.
 > - **Refs per push**: ≤ 1,000 ref updates per push until ref updates are O(1) each (#98); the 1 MiB command-list cap stays, with a report-status reason.
 > - **Commits per push > 100k** → the DO records `commit_pushes` in bounded batches (an import does it in steps), and protection walks are budgeted per push.
-> - **Directory > 1,000 entries** → v3 contents answers 1,000 and points at git/trees. **Tree > 100k entries** → truncated, never an error.
+> - **Directory > 1,000 entries** → v3 contents answers 1,000 and points at git/trees. **Tree > 100k entries** → v3 git/trees truncates at 100k, as GitHub does (measured +53 MB of Worker memory at the cap: within bound). githost's own UI endpoint `/api/repos/…/tree?recursive=1` truncates at 10k instead (#103), because it measured +62 MB cold at 100k. That's a memory bound in the Worker, and the UI never needs more. Never an error.
 > - **Blob > 1 MiB** → v3 contents sends no inline content (GitHub's rule). v3 git/blobs streams base64 JSON or raw through the Worker (#96, landed f167695: 64 MiB at +5 MB); > 100 MB is refused `too_large`, as GitHub does.
 > - **History depth**: every walk is capped per call and resumable with a cursor; no call walks unbounded depth.
 > - **Container size**: choose the instance per repository from its live pack bytes and object count (the sizing table). Repositories past standard-4's disk need the partial cache first.
