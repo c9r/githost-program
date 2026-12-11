@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 94
+exclusive:
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -120,7 +120,7 @@ exclusive: 94
 | 91 | platform/gh-8: gh pr diff out of tests/gh PENDING (needs #90's pulls .diff/.patch); docs/API.md "gh": every goal command works (githost platform/gh-8@53596453, on d0263b03; tests/gh and docs only; plat-gh) | quick, after #90 | landed c47159e (5a297bb..c47159e): gate.mjs gh, api, web on platform/gh-11; gh 0 PENDING |
 | 92 | web-review org agents (githost proposal/web-review/12@d2eaa7e, on d0263b0): /orgs/:org/agents, where owners create, revoke and restore, members read, and others get 404; Agents tab beside People and Teams; AgentsPanel shared with /settings/agents (lib/agents.ts agentsAction); tests/web owner, member and outsider, axe, budget ceiling 4; seed-demo org routing; ui-shots org-agents | quick | landed 8a883cc (cargo, api, web on 83b2a71) |
 | 93 | collab-model POST /pulls from a fork in 10 subrequests, authorize included (githost proposal/collab-model/22@cbc4193, on 83b2a71). openForkPull links the fork DO-to-DO and returns the pull, so 2 fewer Worker calls (12 → 10). The audit measures POST {v3}/pulls and {repo}/pulls at 10 against a ceiling of 10. GraphQL fork createPullRequest can then charge 7 past authorize (plat-graphql) | quick | landed 5a297bb (8a883cc..5a297bb): full gate.mjs all 10 on 5a297bb |
-| 94 | web-review org pages mark no global section (githost proposal/web-review/13@ab535ff, on 8a883cc): ProfileLayout defaults section to none for an Organization (people and agents keep Agents); tests/web asserts no aria-current in the header on /orgs/:org/agents | quick | fast checks pass on ab535ff (tsc, unit, web) |
+| 94 | web-review org pages mark no global section (githost proposal/web-review/13@ab535ff, on 8a883cc): ProfileLayout defaults section to none for an Organization (people and agents keep Agents); tests/web asserts no aria-current in the header on /orgs/:org/agents | quick | landed c55dd16 (api, web on c47159e) |
 | 95 | plat-graphql GraphQL ≤10 per request + fork createPullRequest (githost platform/gql-7, on c47159ef): GET …/pulls/:n/view bundle (pull, reviews, comments, head checks, required contexts; collab-model, ci-lead, collab-lead OK); pr view/checks plan 10 (were 13); planner refuses >10; createPullRequest from a fork via #93's path (plans 10; collab-lead reviewing); gh pr create from a fork in tests/gh | quick | gating tsc, unit, api, web, gh on gql-7 (gql-6 green: api, web, gh on 5a297bb) |
 | 96 | code scale/1: v3 git/blobs streams (no whole-blob buffer; >100 MB refused like GitHub, contents >1 MB as raw); 64 MiB blob measured +442 MB workerd today (scale-line, project/code notebooks/scale-line.md) | quick | open: Worker break, owner code |
 | 97 | code scale/2: info/refs v0 + ls-refs streamed or paged from the Repo DO, test at 100k refs (+153 MB at 100k today, ~85k refs reach 128 MB) | lock | open: Worker break, owner code |
