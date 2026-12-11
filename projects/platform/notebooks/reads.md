@@ -192,3 +192,8 @@ Local D1 is itself a DO inside miniflare, so a D1 call and a DO call cost the sa
 Only the request that wrote reads its writer DO for freshness: the DO's write RPC returns the rows the response needs. Every other read, including auth, the Overview, lists, feeds and the next request from the same client, reads D1. A client that needs to see its own write carries `x-githost-bookmark` from the write's response, which is the Sessions API's answer. No read path may fall back to the Registry, Index or Search DO "to be safe". That would bring back the singleton hot spot by another door. In review: any DO call on a GET path that isn't per-repo or per-account is a finding.
 
 Current: project/platform@(this commit) (design note); gate: n/a; next: plat-d1 landing (a).
+
+### Deploy-time migrate (with selfhost-lead, 2026-12-11)
+Workers read D1 directly, so after a deploy, new code can query a schema that a quiet writer DO hasn't migrated yet. Each writer DO therefore exposes an admin-only `migrate()` RPC that wakes it, applies its pending D1 migrations and returns the versions, and `pnpm setup` calls it for each writer after deploy (sh-setup wires it; sh-durability tests it in the upgrade test). Releases expand before they use, as written practice in the docs, not a mechanism: the setup call closes the window. Missing tables read as empty; a missing column fails loudly.
+
+Current: project/platform@(this commit) (design note); gate: n/a; next: plat-d1 landing (a).
