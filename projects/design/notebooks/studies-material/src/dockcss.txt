@@ -1,0 +1,9 @@
+
+.page{max-width:72rem!important}
+section.review-form{position:sticky;bottom:14px;z-index:5;margin:0 -8px;padding:14px 18px 16px;border:0;border-radius:26px;background:${bg};-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:${shadow}}
+section.review-form .hint{display:none}
+section.review-form .rf-title{font-size:14px;margin:0 0 8px}
+.rf-choices{display:flex!important;gap:8px;border:0;padding:0;margin:0}
+.rf-choice{flex:1;border:0!important;border-radius:999px!important;padding:10px 16px!important;background:rgb(255 255 255 / .55);box-shadow:inset 0 1px 0 rgb(255 255 255 / .9),0 0 0 1px rgb(0 0 0 / .06),0 2px 6px -2px rgb(0 0 0 / .15)}
+section.review-form textarea{min-height:38px!important;height:38px;border-radius:19px!important;background:rgb(255 255 255 / .6)}
+${extra}
