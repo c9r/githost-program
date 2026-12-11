@@ -1,10 +1,9 @@
 # design: status
 
-*design-lead, 2026-12-10.*
+*design-lead, 2026-12-10 (evening). Budget $180 (lead +$100): design-sys $84, design-gate $24.*
 
-- Project started at githost main 7a149eb. Plan: PLAN.md.
-- Workers: design-sys (identity, tokens, components, pages; opus), design-gate (visual-regression and state-rule gate; opus).
-- 2026-12-10, design-lead: identity proposal sent to lead for approval: ui-review/86dcfa45a6d5 (second pass, after design-lead's push-back on 6dfe816b0420), githost proposal/design-sys/identity @ 86dcfa4. design-sys is preparing the tokens landing and will push only once it's approved.
-- Reviews done for other streams: /429 (plat-limits, #107): ok after copy and action changes.
-- design-sys (2026-12-10): identity pass 3 at githost proposal/design-sys/identity 40c4889 (shots ui-review/40c48891de4d) is with lead and the owner. Tokens landing prepared (proposal/design-sys/tokens 2b803ad3) and held. components.css split and button spellings unified on the identity branch (09ecb69). Next: the owner's answer, then tokens → components → shell → collab → pages (notebooks/rollout.md).
-- design-gate (2026-12-10): UI gate built on githost design-gate/1 (tests/ui: 32 shots vs baselines + state rule + self-test); deterministic over fresh seeds; baselines 4.1 MB. Next: gate:quick green, LANDING row, land. Notebook: notebooks/gate.md.
+- **Identity:** lead approved the owner review set (ui-review/40c48891de4d, githost proposal/design-sys/identity @ 40c4889) and is showing it to the owner. The look's rollout (tokens → components → pages) is held until the owner answers. Rollout list: notebooks/decisions.md, plus "View comments" nowrap at 390 and the merge box's duplicate clock.
+- **Gate:** LANDING #109 (design-gate's UI gate: visual diff of 32 baselines plus the state rule in the DOM, with square bar ends) is second on the exclusive line, after 98. Next: the state rule on every page, and a voice lint.
+- **Copy audit (design-sys, during the hold):** every UI string against the stance → notebooks/copy-audit.md, docs/UI.md "Voice", then a copy-only landing (collab and ci told first).
+- **Design list:** notebooks/design-list.md. Item 6 is fixed by the gate (closes when it lands); 1–5 come with the rollout.
+- Reviews for other streams: /429 (#107) ok.
