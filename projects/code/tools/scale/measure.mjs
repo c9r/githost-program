@@ -102,15 +102,17 @@ await new Promise((ok, bad) => {
   setTimeout(() => bad(new Error("serve not ready in 300 s")), 300_000);
 });
 let P = await findPids(serve.pid);
-// Disk guard (brief: free space never below 20 GB): every 10 s; under DISK_MIN_GB (21) stop all.
-const DISK_MIN = Number(process.env.DISK_MIN_GB || 21) * 1e9;
+// Disk guard (brief: free never below 20 GB): every DISK_POLL_MS (2 s); under DISK_MIN_GB (25) stop all; a load starts only with DISK_START_GB (40) free.
+const DISK_MIN = Number(process.env.DISK_MIN_GB || 25) * 1e9;
+const DISK_START = Number(process.env.DISK_START_GB || 40) * 1e9;
 const freeBytes = () => Number(execFileSync("df", ["-k", shapeDir], { encoding: "utf8" }).trim().split("\n")[1].split(/\s+/)[3]) * 1024;
 results.minFreeGB = Math.min(results.minFreeGB ?? Infinity, freeBytes() / 1e9);
+if (!flag("--skip-load") && freeBytes() < DISK_START) { say(`only ${(freeBytes() / 1e9).toFixed(1)} GB free < ${DISK_START / 1e9} to start a load: stopping`); await stop(); process.exit(4); }
 setInterval(async () => {
   const f = freeBytes();
   results.minFreeGB = Math.min(results.minFreeGB, f / 1e9);
   if (f < DISK_MIN) { say(`DISK GUARD: ${(f / 1e9).toFixed(1)} GB free < ${DISK_MIN / 1e9}: stopping`); results.diskGuard = new Date().toISOString(); save(); await stop(); process.exit(3); }
-}, 10_000).unref();
+}, Number(process.env.DISK_POLL_MS || 2000)).unref();
 say(`ready; workerd ${P.workerd}, engine ${P.engine}`);
 
 const admin = async (method, p, body) => {
@@ -224,11 +226,14 @@ const A = `/api/repos/${NAME}`, V = `/api/v3/repos/acceptance/${NAME}`;
 if (!flag("--skip-load")) {
   results.load = { pushes: [], started: new Date().toISOString() };
   let i = 0;
-  for (const sha of meta.steps) {
+  // LOAD_EVERY=k pushes every k-th step (and the last): fewer, larger pushes (needs STRICT=0 past 100 MB).
+  const every = Number(process.env.LOAD_EVERY || 1);
+  const steps = meta.steps.filter((_, k) => (k + 1) % every === 0 || k === meta.steps.length - 1);
+  for (const sha of steps) {
     i++;
     const r = await sampled(P, () => gitPush([`${sha}:refs/heads/main`]));
-    say(`load push ${i}/${meta.steps.length}: ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, engine peak ${r.enginePeakMB} MB`);
-    results.load.pushes.push({ i, sha, ok: r.ok, ms: r.ms, subrequests: r.subrequests, workerdDeltaMB: r.workerdDeltaMB, enginePeakMB: r.enginePeakMB, out: r.ok ? undefined : r.out });
+    say(`load push ${i}/${steps.length}: ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, engine peak ${r.enginePeakMB} MB (fp ${r.engineFootprintPeakMB})`);
+    results.load.pushes.push({ i, sha, ok: r.ok, ms: r.ms, subrequests: r.subrequests, workerdDeltaMB: r.workerdDeltaMB, enginePeakMB: r.enginePeakMB, engineFootprintPeakMB: r.engineFootprintPeakMB, out: r.ok ? undefined : r.out });
     save();
     if (!r.ok) throw new Error(`load push ${i} failed: ${r.out}`);
   }

@@ -100,6 +100,23 @@ Loaded as 13 pushes of ≤ 88 MiB under STRICT=1, holding refs/locks/battery-lar
 - v3 git/blobs: as at 200 MiB (#96), +427 MB.
 - The clone stays flat with bytes: +18–49 MB footprint for 1.07 GB.
 
+### Disk growth: server state ≈ 9× the bytes pushed (5 GiB shape, first try)
+
+The first 5 GiB load (64 pushes of ≤ 88 MiB, STRICT=1, CI on) was stopped by my disk guard at push 33. **Free space had fallen to 19.1 GB, below the 20 GB floor**: the guard polled every 10 s with a 21 GB threshold, and the drop outran it. I told code-lead at once and deleted the state. The guard now polls every 2 s at 25 GB, and a load starts only with ≥ 40 GB free.
+
+At the stop, ~2.6 GB had been pushed (live packs 2.35 GB in 8 rows) and the state was **24 GB**:
+
+| part | size | what |
+|---|---|---|
+| R2 (local) | 7.6 GB | live packs 2.35 GB; 21 merged packs in `pack_garbage` (15-min grace before the R2 delete); CI's fetch packs under `tmp/` |
+| engine `objects/` | 8.3 GB | the engine's pack cache: the live packs plus merged-away packs not yet dropped (3.5× live) |
+| engine `tmp/` | 8.0 GB | four CI fetch packs of 0.85–2.4 GB each, in flight (deleted on drop: `RemoveOnDrop`) |
+| engine staging, DOs | < 0.1 GB | |
+
+- **CI's per-push fetch** (ci's; reported via code-lead): each push dispatches the runner, which fetches the pushed commit at depth 1–2, the whole tip tree with every blob, before looking for `.github/workflows` (crates/runner/src/dispatch.rs:99, :130). That's 28 engine-built fetch packs during the load, each the size of the tip (up to 2.4 GB), each written to the engine's disk and to R2 `tmp/`. On disk this is the largest transient, and it grows with tip bytes × push rate.
+- **Repack garbage** doubles R2 and the engine cache for 15 minutes after each merge. Geometric merges re-copy the big packs (2.43 GB merged at push 31), so the transient after a big merge is ~2× live.
+- For the Container this means the disk, not memory, sets the largest repository an engine instance can hold. Live packs ×2 (cache + one merge's output) plus garbage plus fetch temps (one per concurrent engine fetch, each up to the tip size): **~3–4× live pack bytes**, or ~9× while CI fetches every push. On standard-4's 20 GB disk that is a ~5 GB repository today, ~2 GB with CI's fetches.
+
 ### Shape (b): depth, 1,000,000 commits (3.0M objects, 340 MB source pack)
 
 `hot.txt` changes every commit, but its line 1 is set in the first commit and never changes (worst-case blame); `README.md` changes only in the first commit (sparse history). Loaded as 10 pushes of 100k commits.
