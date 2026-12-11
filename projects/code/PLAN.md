@@ -76,7 +76,7 @@ scale-line's recommended text, with code-lead's corrections for what has landed 
 > - **History depth**: every walk is capped per call and resumable with a cursor; no call walks unbounded depth.
 > - **Container size**: choose the instance per repository from its live pack bytes and object count (the sizing table). Repositories past standard-4's disk need the partial cache first.
 >
-> **Checks before relying on this in production:** a heap-limited run of a streamed clone over 1 GB (local workerd showed +1.5 GB at 5 GB that the code says can't be the Worker's), and a deploy-time run of the subrequest audits (#44 and the others) against real R2.
+> **Checks before relying on this in production:** the clone check is done (scale-line, notebooks/scale-line.md "Clone memory: Worker or runtime?", 167a843). With V8 capped at 128 MB, a 2.15 GB clone completed. The same growth appears when R2's body is returned natively with no JS in the path (+1,722 MB vs +1,819 MB through readPack), so it's local R2's, not the Worker's (which holds O(1 MiB)); confidence high. Still to do: a deploy-time run of the subrequest audits (#44 and the others) against real R2.
 
 ## Deferred: the partial engine cache (agreed with lead 2026-12-10)
 **Designed, not built.** The engine caches every live pack of a repository on its Container disk, and while it repacks, the cache briefly holds 2× live. With #108 (merged packs dropped at the swap), the largest repository an instance can serve whole is about disk ÷ 2: **~9.5 GB live on standard-4** (20 GB disk). The other instance types are in notebooks/scale-line.md, "Container sizing".
