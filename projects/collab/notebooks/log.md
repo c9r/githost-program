@@ -226,3 +226,7 @@ Current: githost main@ee0fc02; collab-lead keeps session to review plat-graphql 
 ## 2026-12-11T01:55Z check
 All collab workers retired; no new notebook entries. githost main@1488857 (#91 gh pending cleared). plat-graphql gql-7@ab657d0 (GraphQL createPullRequest from a fork, plan 10) reviewed OK, not yet landed.
 Current: waiting on gql-7 landing; project/collab ready to merge.
+
+## 2026-12-11T02:04Z
+plat-graphql #95 landed 4d807afd: pulls/:n/view bundle (pr view/checks 10) and GraphQL createPullRequest from a fork; gh pr create from a fork in tests/gh. Collab done.
+Current: done; project/collab ready to merge.
