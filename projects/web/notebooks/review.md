@@ -206,4 +206,6 @@ Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is becau
 
 - 2026-12-10: #92 landed at 9bf81d0 (a036881..9bf81d0), after cargo, api and web on a036881 (#90 touched crates/engine). The line is now empty. Shots on main are in ui-review/9bf81d073690/.
 
+- 2026-12-10: #94 (org pages mark no global section; ProfileLayout defaults section to none for an Organization, while people and agents keep Agents) landed at 7486061 (1488857..7486061), after api and web on 1488857. The actions slot (critique item 3) was skipped with web-lead's OK. This completes web's list (web-lead).
+
 Current: nothing of mine in the queue; the line is empty; gate: none running; next: the next set and critique when the UI changes on main.

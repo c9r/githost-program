@@ -1,6 +1,6 @@
 # web: status
 
-Web's goal is met on githost main, as lead confirmed on 2026-12-10 after e7f105f: shell, repo header and tabs, profiles, orgs, settings (profile, tokens, agents), /-/ui and docs/UI.md, the subrequest audit, every landing shot and critiqued. Since then #70 (0810007), #72 (42a25f8, 2x state crops) and #75 (3bbaac8, settings nav and drawer on the flat bar, agent rows on a grid) landed, and web-shell is retired. Then web-review landed #80 README shots (3d128c2), #81 commits pusher column (771a841), #82 pressed buttons plus a Space-press contrast test (b71cf9c), and #86 agent rows with repos_count/pushed_at (df41e62). Lead (2026-12-10): PR page subrequests are done (15 → 9, dcef612) and the Code sub-nav fade at 390 landed with #55. The last item is org agents: web-review is building /orgs/:org/agents on the org agents API, reusing /settings/agents, with e2e, audit and shots. *(web-lead, 2026-12-10)*
+Web's goal is met on githost main, as lead confirmed on 2026-12-10 after e7f105f: shell, repo header and tabs, profiles, orgs, settings (profile, tokens, agents), /-/ui and docs/UI.md, the subrequest audit, every landing shot and critiqued. Since then #70 (0810007), #72 (42a25f8, 2x state crops) and #75 (3bbaac8, settings nav and drawer on the flat bar, agent rows on a grid) landed, and web-shell is retired. Then web-review landed #80 README shots (3d128c2), #81 commits pusher column (771a841), #82 pressed buttons plus a Space-press contrast test (b71cf9c), and #86 agent rows with repos_count/pushed_at (df41e62). Lead (2026-12-10): PR page subrequests are done (15 → 9, dcef612) and the Code sub-nav fade at 390 landed with #55. Org agents landed at 9bf81d0 (#92): /orgs/:org/agents on a shared AgentsPanel, e2e owner/member/outsider, budget 4/4, shots ui-review/9bf81d073690/. #94 (7486061): org pages mark no global section. Web's list is empty; nothing of web's is in the line. *(web-lead, 2026-12-10)*
 
 ## On main (ours)
 - b69c791 shell; 4738654 tests; 7e4e0c0 components, /-/ui, docs/UI.md; ff07b23 icons, StateLabel kinds, viewerCan.
@@ -16,11 +16,10 @@ Web's goal is met on githost main, as lead confirmed on 2026-12-10 after e7f105f
 
 ## Open
 - Rename: waits on platform.
-- Org agents (/orgs/:org/agents): web-review is building it; this is web's last item.
 
 ## Shots
 Latest: ui-review/b71cf9cb804f/ (commits) and b71cf9cb804f-dirty/ (agents rows),  for #75 (cfc0e63, d5cab33 states), e7f105f9bc68/ (settings), 7ed2818f1d91/ (underline before/after), 588537110c2f/ (main 5885371). The CHECKLIST now has §13 States; ui-shots makes 2× state crops (web-review proposal/7, queued).
 
 ## Workers
 - web-shell: retired after #75; handover in notebooks/shell.md (a3a2f7c).
-- web-review ($85): org Agents page; then reviews of later landings.
+- web-review ($85): idle; reviews UI landings on request. Handover in notebooks/review.md.
