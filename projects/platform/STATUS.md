@@ -1,7 +1,16 @@
 # Platform status
 
-**Goal 2, gh compatibility (2026-12-11 01:47 UTC):** every goal command runs against real gh 2.107.0 in gate:quick (#87 ee61ab8f, #88 928a0b4, #89 d0263b03, #91 c47159e), with 0 PENDING. plat-gh is retired (handover in gh.md d8a3713).
-Left (plat-graphql, gql-4): the planner ceiling at 10 (pulls/:n/view bundle; pr view 8), plus fork `gh pr create` (collab's #93 made it fit) with a tests/gh case. Then a quick row, after collab-lead's review.
+**Goal 2, gh compatibility: MET (2026-12-11 ~02:10 UTC).** Real gh 2.107.0 (pinned, sha256) runs every goal command against `pnpm acceptance:serve` in gate:quick (suite "gh", 0 pending):
+- gh api (REST and graphql);
+- repo view/clone/create;
+- issue create/list/view/comment/close;
+- pr create (incl. from a fork)/list/view/checks/diff/review --approve/merge (incl. --auto, --delete-branch);
+- run list/view/watch/rerun.
+The query catalog is enforced, and egress fails the suite. /api/graphql plans ≤10 subrequests before execution.
+Landings: #87 ee61ab8f, #88 928a0b4, #89 d0263b03, #91 c47159e, #95 ce423115.
+Docs: docs/API.md "gh" and "GraphQL".
+Handovers: notebooks gh.md (d8a3713) and graphql.md (301751b).
+All workers are retired.
 
 **Goal 1 (closed) — State (2026-12-11 ~00:30 UTC): platform's goal is met and its workers are retired.** Everything is on githost main:
 - accounts (User, Bot, Org) in Account DOs, with orgs, teams and the five roles through one can();
