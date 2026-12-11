@@ -199,7 +199,7 @@ up to the cap: 1k-base 65 → 78 → 109, and 100k-base 82 → 117. The cap is 1
   ~1 KB per ref on disk.
 - V8's heap steps, which local workerd does not return (scale-line, notebook ±20–30 MB).
 
-**What the isolates hold per ref**, modeled in V8 (Node, `--expose-gc`, `$TMPDIR/jsmodel.mjs`):
+**What the isolates hold per ref**, modeled in V8 (Node, `--expose-gc`, `tools/scale/push-jsmodel.mjs N`):
 - the engine's commands JSON (text and parsed);
 - `updates`;
 - the RPC structured clone into the DO, and results back;
