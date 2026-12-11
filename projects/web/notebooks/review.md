@@ -191,4 +191,6 @@ Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not 
 
 Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is because seed-demo pushes in real time; clock() could set it back 30 min like the commit. Not done in #86 because it would cost a rerun.
 
-Current: LANDING #86 (agents reach; branch agents-reach@dfcbdd0) third on the line (84, 85, 86); gate: cargo, api, web running in the background (bx2inqqnz, bounded 3000 s); next: when green, write "green on c80defcd" in row 86; land via land.sh when first (rebase again if main moved, and rerun what the rule asks); then the Needs you Agent column (size to content, as #81).
+- 2026-12-10: #86 landed at 5ed1296 (b1b24f0..5ed1296), after cargo, api and web on b1b24f0 (a rebase over #84 and #85, which touched crates/runner). LANDING ba920ab; told platform (#87 next).
+
+Current: nothing of mine in the queue; gate: none running; next: the Needs you Agent column (size to content, as #81; check 1440, 1024 and 390 with state crops); after that, the next set when the UI changes again.
