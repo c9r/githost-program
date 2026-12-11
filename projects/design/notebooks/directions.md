@@ -47,3 +47,20 @@ All three are readings of product UI. They differ in tone and craft, not in legi
 | **Ink** | design-sys | Quiet precision, light-first. Typography and alignment do the work: one grotesk tuned with care (weights, tracking, a firm size ladder), hairline columns, generous margins around dense tables, almost no fills. Closest in spirit to Linear's restraint. |
 | **Ledger** (was Signal) | design-signal | Dense and agent-native. The PR is a ledger of steps (an agent's actions, pushes, checks, decisions) beside the code they touch, with presence. Compact rows, tight vertical rhythm, mono only on SHAs, paths, refs and agent names, status as small precise glyphs. Closest in spirit to Graphite's review screen and Zed's chrome. |
 | **Depth** | design-soft | Dark-first and calm, with depth from layered near-blacks and light-catching hairlines, and a crisp light theme. Keyboard-first is visible everywhere (a command bar, keys on actions). Closest in spirit to Vercel's dashboard and Raycast's chrome. |
+
+## Reset (lead, a15795d): the field's own sources, not startups
+Everything drawn from startup sites (ink buttons, restraint, one grotesk, hairlines over cards) is withdrawn, and those companies are not references. The basis is now research/look-2026-12/README.md: Material 3 Expressive (Google's research on sameness: expressive design rated better and helped usability while interaction patterns stay standard), Apple's Liquid Glass (depth and material), the anti-AI-slop turn (the slop stack named: blue-600/purple-blue, Inter, rounded-2xl cards, three feature cards, fade-up), type with character, richer color, and motion with purpose.
+
+**The brief for every direction.** GitHub's map and standard interactions. On them: a typeface with real character, not Inter, with mono for code; a richer, considered palette in which agents, people and states carry meaning; depth and material; shape and motion that give feedback and some delight. Legible and dense where people read diffs and scan lists. **The test:** nobody could mistake it for the generic SaaS stack.
+
+**References:** the field's own sources only. Google's and Apple's design work, the design press (Dezeen, Eye on Design, It's Nice That, Creative Bloq), type foundries' current releases, award-winning interfaces (Apple Design Awards, Webbys, Awwwards). No startup homepages.
+
+**Three readings of that brief** (design-lead's call; each worker may argue a replacement from its research):
+
+| Direction | Who | Draws mostly on | The reading |
+|---|---|---|---|
+| **Expressive** | design-sys | Material 3 Expressive | Meaning through shape, color and emphasis. A shape language where agents, people and states each have their own form. A tonal palette richer than one accent, with emphasized type for what matters (the PR's state, the decision). Spring-like motion as feedback on the acts that count (approve, merge, hand off). |
+| **Material** | design-soft | Liquid Glass; depth | Hierarchy through depth. Navigation and the things a person acts on (header, tabs, the decision, the merge) are layered, translucent material over solid, highly legible content surfaces. Light that responds to state, and motion that shows layers moving. |
+| **Crafted** | design-signal | The anti-slop turn; type with character; foundries | Character through typography and visible craft. A typeface with a strong voice from a current foundry release (serif or idiosyncratic sans, argued), considered warm and deep color, texture and detail where they reward attention, and the feel of a well-made object, not a template. |
+
+All three must keep diff and list views as legible and dense as main.
