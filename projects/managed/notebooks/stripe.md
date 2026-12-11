@@ -4,10 +4,11 @@
 
 ## Where it stands
 
-- githost `managed/stripe` 2481db15 (on STUB 38bda5c9, which stands in for managed-plans' `src/managed/plans` index until managed/plans lands; drop it on rebase).
-- Gateway done: Checkout, the portal, the webhook, the account's queue, migrations. Docs in docs/DEPLOY.md "Billing with Stripe" and docs/API.md "Billing". The owner's check is scripts/stripe-check.mjs.
-- Measured: apps/gateway/test/billing.test.ts passes 12 of 12. tests/billing/run.mjs passes 26 of 26 against a real serve and stripe-mock 0.207.0. tsc is clean.
-- Not yet: the billing settings pages (web), the full gate, design-director's review, and a run of stripe-check.mjs with a real key. That run is the owner's, because we have no test-mode account.
+- githost `managed/stripe` ebad4ec6, rebased onto managed-plans' `managed/plans` ec9fa8ef (the stub is gone; it builds against the real `src/managed/plans` index).
+- Gateway, UI, docs and the owner's check script are done. The UI is a Billing box under the plan, in Settings → Plan and in the org's settings for its owners. design-director was asked to review it on 2026-12-11.
+- Measured on ebad4ec6: billing.test.ts and plans.test.ts pass 15 of 15. tests/billing/run.mjs passes 28 of 28 (the API, webhooks, and the pages and their redirects). Both tscs are clean. The full gate (now including the `billing` suite) is running.
+- Billing and queue tables exist only where Stripe is configured (managed-plans' rule: no tables without config).
+- Still open: design-director's verdict, and a run of scripts/stripe-check.mjs with a real test-mode key, which is the owner's.
 
 ## Decisions and why
 
