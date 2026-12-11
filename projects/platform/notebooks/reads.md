@@ -197,3 +197,36 @@ Current: project/platform@(this commit) (design note); gate: n/a; next: plat-d1 
 Workers read D1 directly, so after a deploy, new code can query a schema that a quiet writer DO hasn't migrated yet. Each writer DO therefore exposes an admin-only `migrate()` RPC that wakes it, applies its pending D1 migrations and returns the versions, and `pnpm setup` calls it for each writer after deploy (sh-setup wires it; sh-durability tests it in the upgrade test). Releases expand before they use, as written practice in the docs, not a mechanism: the setup call closes the window. Missing tables read as empty; a missing column fails loudly.
 
 Current: project/platform@(this commit) (design note); gate: n/a; next: plat-d1 landing (a).
+
+### (b) and (c) built, 2026-12-11 (plat-d1; githost branches plat-d1/b 47733ee3 and plat-d1/c d705c46a, on plat-d1/a d2df5dd4)
+**The mirror** (`apps/gateway/src/mirror.ts`, shared by the Registry and the Index):
+- **Change capture is by triggers.** Each mirrored table gets AFTER INSERT/UPDATE/DELETE triggers that write the row's key (JSON array of the PK) into `mirror_outbox(n AUTOINCREMENT, tbl, k, UNIQUE(tbl, k))`.
+- **Dead end:** `INSERT OR REPLACE` inside a trigger. SQLite applies the *firing* statement's conflict policy to a trigger's statements, so an outer `INSERT OR IGNORE INTO feed …` made the trigger's insert abort or ignore. That surfaced as "UNIQUE constraint failed: mirror_outbox" in events.test.ts. Triggers now do `DELETE` and then a plain `INSERT`. The fresh `n` is also what keeps a drain in flight from clearing a newer change: a drain deletes only the `n`s it read.
+- **Drain:** a page of up to 500 keys and 512 KB, sent as one `batch()` with one statement per table. An `INSERT OR REPLACE … SELECT value->>0, … FROM json_each(?)` carries the current rows as one JSON parameter, and a `DELETE … WHERE (k…) IN (json_each)` handles keys whose rows are gone. D1 always gets the DO's current row, so retries and replays converge.
+- **Drains are serialized** by an in-memory promise chain. Two concurrent drains could otherwise land an older row after a newer one.
+- **A write's RPC awaits up to 8 pages before returning.** One page wasn't enough: a backlog from earlier writes, or a few large feed rows, left the caller's own change behind. The alarm takes the rest and retries failures (5 s).
+- **`remirror(filter?)`** pages keys into the outbox with local SQL, and the alarm drains them. Tested: wipe D1, remirror, and D1 equals the DO table by table (registry-mirror.test.ts, index-mirror.test.ts).
+- **The first start after the mirror** runs remirror() once (version `mirror:<db>` in `_migrations`), for kept state directories.
+- **Subrequests** are the DO's own, never the Worker request's. A Worker's write is still one DO call.
+
+**Reads** (`src/d1.ts`):
+- `Query<T>` builders, run via `query()` or `batch()` through the request's session per database. Sessions live in an AsyncLocalStorage set by `index.ts`'s fetch.
+- **Bookmark header:** `x-githost-bookmark: accounts=…,index=…`. Requests honor it, and responses carry the newest bookmark the request read or wrote. Registry writes return `{value, bookmark}`, and `registryWrite()` records it.
+- **"no such table" means empty.** That's the window before the writer DO first wakes. Selfhost's setup calls `migrate()` after a deploy to close it.
+
+**Registry (b):**
+- Reads: `lookupAccounts`, `principals` (`src/registry-client.ts`).
+- **Write paths that check an earlier request's write read D1, by the lead's rule:** PUT collaborator, org owners, an agent's owner, org member PUT. In production, a client that creates an account and references it in the next request without sending the bookmark can see a 404 for the length of the replica lag. The battery is unaffected: `/acceptance/repos` resolves writers inside the Registry DO.
+- The DO's in-class `accounts()` remains for its own write paths (createRepo's owner and grantees).
+
+**Index (c):**
+- Reads: `src/events/index-reads.ts`. It's the DO's own SQL with `done = true` (rid as is). Rows the rid backfill hasn't reached are hidden, not looked up by handle, and appear once the backfill's updates mirror.
+- **`readersOf` stays on the DO.** It's the notify consumer's fresh-grant check, with no request path. Its `behind` logic needs the DO's seen_seq and grants from the same snapshot, which a paged mirror can't promise.
+- **`wait=`:** up to 3 probes, each a batch of rows + `MAX(seq)` (one subrequest), at 0, step and 2·step, where step = min(8 s, wait/3). `/api/events` ceiling 2 → 4, `/api/repos/{r}/events` 4 → 6 (tests/api/budget.mjs).
+- `agentStats` is now one query per page (json_each), where it was 2 statements per agent.
+
+**Not done, recorded:**
+- The feed's 90-day retention window (decision 1). Nothing prunes `feed` yet, in the DO or in D1.
+- Search (`readableRepos`) reads DB_INDEX now. Its catalog moving to DB_SEARCH is plat-search's.
+
+**Measured:** gateway vitest 244/244 on plat-d1/c, tsc clean. Gates are below.
