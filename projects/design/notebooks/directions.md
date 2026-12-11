@@ -64,3 +64,14 @@ Everything drawn from startup sites (ink buttons, restraint, one grotesk, hairli
 | **Crafted** | design-signal | The anti-slop turn; type with character; foundries | Character through typography and visible craft. A typeface with a strong voice from a current foundry release (serif or idiosyncratic sans, argued), considered warm and deep color, texture and detail where they reward attention, and the feel of a well-made object, not a template. |
 
 All three must keep diff and list views as legible and dense as main.
+
+## Round 3: applications in use (lead, research/apps-2026-12/README.md, 1e319ed)
+The earlier sections are superseded. The grammar is fixed for all directions (content first, a 13–14px UI type range, tone over boxes, color for meaning, status as word + mark + color, fixed panels, visible labels and keys, tunable diffs). Identity lives in seven small places: the neutral's temperature, a UI face at 13px plus a mono, one signature accent, a signature mark for "agent at work" and "decision waiting", agent vs person in name and mark only, an icon family, and motion on state change. The test: you'd work in it all day, and any 400px square is recognizably githost.
+
+The CD sets a pole per designer so the three don't converge:
+| Designer | Pole | Note |
+|---|---|---|
+| design-sys | **cool** | a cool neutral that isn't GitHub's blue-gray |
+| design-signal | **warm** | not Anthropic's clay or paper; the copper/verdigris pigments are a start |
+| design-soft | **true neutral, the restraint pole** | closest to OpenAI's method; identity from the mark, the face and one accent |
+Accents differ from each other and from clay, OpenAI's green and GitHub's blue.
