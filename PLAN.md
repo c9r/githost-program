@@ -138,7 +138,7 @@ The design project, once approved, owns the design system: tokens, components.cs
 - **Cloudflare, Astro and gix move fast.** Read their current documentation rather than trusting memory.
 - **Reports are for the reader:** what landed (SHA), what's measured, what's blocking, briefly.
 - **Quality is judged by looking at the real thing whole,** as the person or agent who'll use it would. Tests protect correctness and catch regressions; they never stand in for that judgment.
-- **The owner's calls:** deploying, publishing, spending. The owner also asked for American English everywhere (GitHub's own wire values excepted).
+- **The owner's calls** are the charter's reserved ones: deploying to Cloudflare or spending there, publishing outside this machine, anything billed to API keys or usage credits, the acceptance interface, the charter. The owner decides them, and can decide one by handing it to the lead: publishing githost and this repository to GitHub is the lead's by the owner's delegation. They come to the lead first, not straight to the owner. The program's own budget is the lead's to spend. The owner also asked for American English everywhere (GitHub's own wire values excepted).
 
 ## Bounded subrequests (charter, 2c6c7b7)
 
