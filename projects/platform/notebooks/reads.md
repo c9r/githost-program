@@ -299,3 +299,81 @@ Current: plat-search not started; gate: n/a; next: rewrite plat-search's brief; 
    - An involvement qualifier naming someone else without `repo:` or `org:` gets the same 422.
 
 Current: plat-search not started; next: brief with steps (1) per-repo search + principal index, (2) org index.
+
+## Storage audit: every store against the 10 GB cap (platform-lead, 2026-12-11)
+Each D1 database and each DO's storage caps at 10 GB. Bulk bytes belong in R2. Retention windows are product-lead's (PRODUCT.md "How long githost keeps things", project/product 3176515): who-did-what and the work itself are kept forever; notifications, logs, feed and delivery detail expire. The inventory (main 127ce622) was taken by an explorer and checked against the code; file:line references are in its report, summarized here. Rates are "busy" figures for an agent-heavy repo or instance, chosen to find the first wall, not averages.
+
+**One rule found on the way:** `repo/export.ts` snapshots by `CREATE TABLE _x_t AS SELECT *`, so during an export a DO briefly holds its exported data twice. Until that changes, a Repo DO's usable cap is ~5 GB, not 10. → sh-durability: snapshot without a full copy (page by a consistent high-water seq or rowid instead), or every bound below halves.
+
+### Repo DO (one per repository)
+| table | row | grows per | busy rate | today | bound or split |
+|---|---|---|---|---|---|
+| ref_log | ~200 B | ref update | 10k/day → 0.7 GB/yr | forever, no prune | **Kept forever, stays in SQL.** About 25M updates fit in 5 GB, roughly 7 years at the busy rate. The acceptance /log returns every update in one response, so archiving to R2 would make that endpoint's reads grow; SQL keeps it one DO call. Revisit at 2 GB (an alarm logs it). |
+| commit_pushes | ~200 B | commit pushed | 30k/day → 2 GB/yr | forever | **Kept forever** (provenance). The same bound and the same 2 GB revisit. This is the first Repo table to reach a wall at extreme rates. Its archive path is R2 segments by seq past 1 year, with a manifest. Not built now. |
+| repo_events | 1–10 KB (≤120 KB) | event | 10k/day × 5 KB → **50 MB/day: 10 GB in ~200 days** | sent rows flagged, never deleted | **The urgent one.** It's an outbox, not a record: the feed and webhooks have their own. Delete sent rows older than 7 days (the queue's redelivery horizon) in bounded alarm pages. |
+| ci_events | event + payload | CI event | like repo_events | never deleted | **Same outbox treatment:** delete sent rows after 7 days. |
+| hook_deliveries | ≤256 KB | event × hook | 20 hooks × 500 × 256 KB = **2.5 GB worst** | 500 per hook | **30-day window** (product), plus the 500 per hook cap, and stored bodies cut at 64 KB, so the worst case is 640 MB. |
+| issues, comments, reviews, verdicts, revisions, issue_events, releases, decisions | 0.2–5 KB, bodies inline | issue/PR activity | 2k comments/day × 2 KB → 1.5 GB/yr | forever | **Kept forever** (product). About 3 years at a rate no human repo reaches. Archive path when a repo reaches 2 GB here: closed items older than 1 year move to R2 segments under `archive/{key}/`, served through the same paged API, exported (sh-durability's prefixes). Not built now. |
+| ci_runs, ci_suites, ci_statuses | ~200–500 B | run / sha | 1k runs/day → 0.2 GB/yr | forever | **Kept forever** (run records). Small. |
+| ci_checks (steps, output inline) | ≤1 MB each (MAX_JSON) | job | 3k jobs/day × 20 KB → **22 GB/yr** | forever | **Kept forever, made small.** Cap `output.summary` and `output.text` at GitHub's 65,535 characters each, and steps at 1,000 × name/status/times. Past 90 days, move `output.text` and `steps` to R2 with the log, keeping title, summary, conclusion and times in the row. Then a check row is ≤2 KB after 90 days: 3k/day → 2 GB/yr. → ci-lead. |
+| ci_annotations | ≤1 KB, 1000 per check | check | heavy with lint | forever | **Follow the log window (90 days).** They point into a log that expires. *Product call asked* (they're part of a check run, which is kept forever). If kept, the cap is 50 per check, GitHub's per-request figure. |
+| ci_artifacts, ci_caches, ci_summaries | metadata | upload | | rows kept after expiry | Bytes in R2 already expire (90 days, LRU). **Delete expired and evicted rows** 90 days after expiry. → ci-lead. |
+| CI full logs (R2 `ci/{key}/logs/`) | ≤64 MB | job | | **never deleted** | **90 days from the job's `completed_at` row time** (not lifecycle), with a repository setting to shorten it. Not counted toward plan storage. → ci-lead. Live parts keep their 7-day lifecycle rule: they're never exported. |
+| packs (R2), release assets (R2) | bytes | push / upload | | | R2. Unbounded by design; counted toward plan storage (managed). |
+| commits FTS (moving here from Search) | | commit | 1.3M commits (linux) | | **External-content FTS5:** store oid, time and author id. Display fields for a result page come from git in one engine call. About 0.3 KB per commit, so 1.3M commits is 0.4 GB. → plat-search. |
+| issue/PR FTS (moving here) | | issue/PR | | | **External-content FTS5 over the issues/reviews tables** (`content=`), so text isn't stored twice. The index is about the size of the text it covers. → plat-search. |
+| code search | manifest ≤8 segments | push to default | | | Manifest in SQL (small); segments stay in R2. Segments aren't exported: they're rebuildable from git, and BACKUP.md says so. → plat-search. |
+
+### Account DO (one per account)
+- Small everywhere: tokens, members, teams, and agents (≤10,000).
+- The org `repo_events` outbox gets the same 7-day prune as the Repo DO's.
+- Revoked and expired PATs: delete 90 days after revocation or expiry, or they accumulate for agents that rotate daily.
+- Bound: under 100 MB for any realistic org.
+
+### Registry DO and DB_ACCOUNTS (instance-wide)
+- Accounts, repos and grants are ~150 B each, plus repos_fts (~300 B per repo with description).
+- 10M repos + 10M accounts + 30M grants is about 9 GB, near the cap at a GitHub-like scale, far beyond githost's for years.
+- **Split, recorded and not built:** shard by account-id hash into a fixed number of databases (the owner's DO-owned D1 path). Reads touch one shard by name, or a fixed number for lists, so the subrequest count stays fixed. Trigger: 2 GB.
+
+### Index DO and DB_INDEX (instance-wide)
+- **The feed has no 90-day window today,** in the DO or in D1. It's the instance's fastest-growing store.
+- **Bound with the window:** events/day × 90 × row size ≤ ~5 GB. At today's ~1 KB rows that's ≤55k events a day instance-wide.
+- So, three changes:
+  - **(1)** Prune past 90 days, in bounded alarm pages, by the row's `at`. The mirror deletes follow automatically.
+  - **(2)** Slim feed rows to ~300 B: ids, type, seq and a small summary. Full payloads stay with the repo's own event APIs. That raises the ceiling to ~180k events a day.
+  - **(3)** A cursor older than the window gets **410** with a resync hint (product).
+  - Beyond ~180k events a day, the recorded split is the feed sharded by repo-id hash into a fixed number (4) of D1 databases. A read probes all 4 in one request each, a fixed count.
+- review_index (~1 KB per PR, instance-wide): **drop items closed more than 90 days ago.** The Overview shows active work; "my closed PRs" comes from the involvement index. The bound is then active PRs × 1 KB.
+- access, team_grants, repos, accounts and org tables: rows per grant or person, the same scale as DB_ACCOUNTS. Same split path.
+- → plat-d1, as part of (c) or right after it. The DO and the D1 share the bound because the DO is the source of truth.
+
+### Inbox DO (one per principal)
+- threads (~500 B) have no retention today. **Window (product):** everything gone 5 months after its last update. A busy agent at 10k threads a day is ~750 MB at steady state, which fits.
+- seen: already pruned at 7 days.
+- **Involvement index** (new, plat-search): ~300 B per issue or PR involved in, kept forever. That's 3.65M a year for an extreme agent, ~1 GB a year. Split if ever needed: by year, into R2 segments for closed items. Not built.
+- → platform (Inbox prune).
+
+### OrgIndex DO (new, plat-search step two)
+- Metadata only, ~0.5 KB per issue or PR in the org: ~10M items in 5 GB. Kept forever.
+- Split if an org ever nears it: closed items older than 1 year move to R2 segments. Not built.
+
+### Search DO
+- Removed (amendment above). Its global `commits` table was the instance's largest unbounded store, every commit of every repo, and it goes with it.
+
+### What this asks of whom
+- **plat-d1:** the feed 90-day prune, slim rows, the 410 for old cursors, and the review_index closed-item prune, with (c).
+- **platform (a worker after plat-d1):**
+  - repo_events, ci_events and the Account outbox: a 7-day prune of sent rows;
+  - hook_deliveries: 30 days, 64 KB bodies;
+  - Inbox: 5 months;
+  - revoked PATs: 90 days.
+- **ci-lead:**
+  - CI logs: 90 days from completed_at, with a per-repo setting;
+  - check output and steps: capped, then moved to R2 past 90 days;
+  - expired artifact and cache rows: deleted;
+  - annotations: per product's answer.
+- **plat-search:** external-content FTS, commits and issues per repo, manifest in the Repo DO.
+- **sh-durability:** export without a full-table copy; `archive/{key}/` added to the export prefixes for whenever the archive is built.
+- **Not built now:** R2 archiving of kept-forever tables, and sharding. Each has a trigger at 2 GB, and an alarm-time size check logs when a store crosses it, so we learn before the wall.
+
+Current: audit recorded; gate: n/a; next: tell lead, product-lead (annotations), ci-lead, sh-durability, plat-d1.
