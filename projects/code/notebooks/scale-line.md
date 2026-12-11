@@ -290,6 +290,30 @@ The shape is bytes, 2 GiB (BYTES_MIB=2048), loaded in 26 pushes. The repacks lef
 
 So the Worker's own clone memory is O(1 MiB). In production R2 is a separate service, so this growth has no counterpart there. A deploy-time clone over 1 GB against real R2 remains in the decision text's checks, as a confirmation, not as an open risk. Tools: tools/scale/ab.mjs (A/B, needs the temporary route; its comment says how), heap.mjs (a dead end, see "Dead ends"). All runs were measured with `GATE_MAX_LOAD=150` (code-lead), load as listed. Deleted: the 2 GiB state (4.0 GB after R2 collection; 7.3 GB before it) and its source (2.0 GB).
 
+### #124: the merge cap (githost code/scale-124 a98b6f4a, on #108; 2026-12-11 00:20–00:27 PT)
+
+**The change:**
+- `repackPlan(packs, max, rMax)` returns the indexes to merge. A pack over rMax/2 is frozen. The geometric plan runs over the unfrozen packs wherever they sit, shrunk to fit rMax. The unfrozen packs' share of MAX_STREAM_PACKS is what the frozen packs leave, and never under 4.
+- `REPACK_MAX_BYTES` (gateway var) and `GITHOST_REPACK_MAX_BYTES` (serve's env, read by both the gateway and the engine) set the cap. The default is 4 GiB.
+- The engine refuses a merge over its own cap before doing any work. Uncapped, the plan is the old one, and the old tests pass unchanged in substance.
+- Unit tests:
+  - the cap holds;
+  - frozen packs are left out;
+  - **new small packs keep merging geometrically beside a frozen one** (200 pushes; lead's test);
+  - unfrozen packs between frozen ones aren't stranded;
+  - the plan stops when only frozen packs exceed the limit;
+  - overlap in unfrozen vs. frozen packs;
+  - the env parse.
+
+**e2e on the 512 MiB shape** (20 pushes of ~27 MB, CI off, back to back, load 25–48). The engine peak is over the whole load plus 30 s, so it includes the repacks; this is new in measure.mjs.
+
+| | merges | largest merge | engine peak RSS (fp) over the load | live packs after | full clone |
+|---|---|---|---|---|---|
+| default cap (4 GiB = uncapped here) | 9→269 MB, 1→25 MB, 9→470 MB | 470 MB | **1,521 MB (527)** | 4 | streamed (earlier runs; this run's clone cases were cut by the disk guard at 25.0 GB free) |
+| R_max = 64 MiB | 8 × (2 → ~50 MB) | 50 MB | **233 MB (181)** | 12 (11 frozen) | **engine** (12 > 8): 537 MB in 10.4 s, 6 subrequests, engine +961 MB cold, workerd +843 MB cold (local R2, see "Clone memory") |
+
+The cap bounds repack memory as designed: 527 → 181 MB of footprint, and every merge reads ≤ 64 MiB. The price is the pack count. At a cap small relative to the repository, clones move to the engine, as the decision text says, at about 4 frozen packs. The engine cache equals live in both runs (#108). Deleted: both states (1.8 and 1.4 GB on disk) and the source (528 MB).
+
 ### #108: the engine cache drops merged packs (githost code/scale-108 4a0f945b; 2026-12-10/11 PT)
 
 **The change** (crates/engine/src/main.rs `drop_merged`, called at the end of `repack`): once the merged output is indexed and recorded, the repack removes each merged key's marker, then its `.idx` and `.pack`. It leaves the files alone when a kept pack or the output has the same checksum: a 1-pack repack reproduces the input byte for byte. It also sweeps any other marker that is not in the live list and is over a minute old. A fetch that raced an earlier swap refills such a pack from R2, and the sweep drops it again.
