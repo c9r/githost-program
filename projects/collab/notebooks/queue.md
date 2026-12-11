@@ -1,0 +1,190 @@
+# Merge queue (collab-queue)
+
+Current: design v1 sent to collab-lead (2026-12-11). No code yet: the machine is overloaded, so this round is paper design only. Branch collab/queue in githost isn't created yet.
+
+Brief: PRODUCT.md N1 (project/product). Goal: a merge queue in GitHub's shapes, at ≤10 subrequests per Worker invocation and per queue job, and with no change for repositories without a queue.
+
+## GitHub's shapes (checked 2026-12-11)
+
+Sources: octokit/graphql-schema schema.graphql, github/rest-api-description, octokit/webhooks merge_group schemas and example, cli/cli pkg/cmd/pr/merge. The sandbox refused docs.github.com.
+
+- **Ruleset rule `{type: "merge_queue", parameters}`.** All seven parameters are required:
+  - check_response_timeout_minutes 1–360
+  - grouping_strategy ALLGREEN|HEADGREEN
+  - max_entries_to_build, max_entries_to_merge, min_entries_to_merge 0–100
+  - min_entries_to_merge_wait_minutes 0–360
+  - merge_method MERGE|SQUASH|REBASE
+- **Rulesets REST:** `GET|POST /repos/{o}/{r}/rulesets`, `GET|PUT|DELETE …/rulesets/{id}`. The body is `{name, enforcement, target, conditions.ref_name.include/exclude, rules, bypass_actors}`.
+- **The `merge_group` webhook:**
+  - action is checks_requested or destroyed; destroyed adds `reason`: merged | invalidated | dequeued.
+  - Payload: `{action, merge_group, repository, sender}`.
+  - `merge_group` = `{head_sha, head_ref, base_sha, base_ref, head_commit{id, tree_id, message, timestamp, author{name,email}, committer{name,email}}}`. All fields are required.
+  - head_ref looks like `refs/heads/gh-readonly-queue/main/pr-104-<pr head sha>`.
+- **`pull_request` webhook actions `enqueued` and `dequeued`.** dequeued carries `reason`: UNKNOWN_REMOVAL_REASON, MANUAL, MERGE, MERGE_CONFLICT, CI_FAILURE, CI_TIMEOUT, ALREADY_MERGED, QUEUE_CLEARED, ROLL_BACK, BRANCH_PROTECTIONS, GIT_TREE_INVALID or INVALID_MERGE_COMMIT.
+- **GraphQL:**
+  - Mutations:
+    - `enqueuePullRequest(pullRequestId, expectedHeadOid, jump)` returns `{mergeQueueEntry}`.
+    - `dequeuePullRequest(id)` returns `{mergeQueueEntry}`.
+    - `enablePullRequestAutoMerge`: "when merging with a merge queue any input value for merge method is ignored".
+  - Objects:
+    - `MergeQueue{configuration, entries, id, nextEntryEstimatedTimeToMerge, repository, resourcePath, url}`.
+    - `MergeQueueConfiguration{checkResponseTimeout, maximumEntriesToBuild, maximumEntriesToMerge, mergeMethod, mergingStrategy, minimumEntriesToMerge, minimumEntriesToMergeWaitTime}`.
+    - `MergeQueueEntry{baseCommit, enqueuedAt, enqueuer, estimatedTimeToMerge, headCommit, id, jump, mergeQueue, position, pullRequest, solo, state}`.
+    - `MergeQueueEntryState`: AWAITING_CHECKS, LOCKED, MERGEABLE, QUEUED, UNMERGEABLE.
+  - Where they hang: `Repository.mergeQueue(branch)`, and on PullRequest `isInMergeQueue`, `isMergeQueueEnabled`, `mergeQueue` and `mergeQueueEntry`.
+  - Timeline: `AddedToMergeQueueEvent` and `RemovedFromMergeQueueEvent{reason, beforeCommit}`.
+- **`gh pr merge`:**
+  - It reads `isInMergeQueue` and `isMergeQueueEnabled`. On a queue base without `--admin` it always calls `enablePullRequestAutoMerge`. It never calls enqueuePullRequest.
+  - It prints "will be added to the merge queue for main when ready", or "is already queued to merge" (exit 0).
+  - So **enablePullRequestAutoMerge on a queue base must enqueue**: at once if the pull request is ready, otherwise when it becomes ready.
+- **REST pull request:** it has no queue field, and the REST timeline doesn't define the queue events.
+
+## Design v1
+
+### Where the setting lives
+
+The protection rule gets `mergeQueue: {timeout, grouping, maxBuild, maxMerge, minMerge, minWait, method} | null`.
+- **Configuring it:** `PUT …/branches/{b}/protection` accepts `merge_queue: {<the seven ruleset parameters, verbatim>}` (a githost extension of the classic body).
+- **Showing it:** `GET /rules/branches/{b}` reports it as GitHub's `{type: "merge_queue", parameters}`.
+- **Rulesets:** a `POST /repos/{o}/{r}/rulesets` that accepts merge_queue rules and maps them onto the same storage is increment 3, not 1. One store and one evaluator, not two rule systems.
+
+### Tables
+
+One new Repo DO migration, `{aspect: "queue", version: 1}`. repo/export.ts carries the table too.
+
+```
+queue_entries(
+  pull INTEGER PRIMARY KEY,       -- one entry per pull request
+  base TEXT NOT NULL,             -- refs/heads/main
+  seq INTEGER NOT NULL,           -- order (jump: min(seq) - 1)
+  head TEXT NOT NULL,             -- pull head when enqueued
+  state TEXT NOT NULL,            -- queued | building | awaiting_checks | mergeable | failed | locked
+  enqueuer TEXT, enqueuer_kind TEXT, enqueuer_id INTEGER, admin INTEGER,
+  jump INTEGER, enqueued_at INTEGER,
+  gen INTEGER NOT NULL DEFAULT 0, -- build generation; every invalidation bumps it
+  attempts INTEGER NOT NULL DEFAULT 0,
+  group_base TEXT, group_head TEXT, group_ref TEXT, checks_at INTEGER
+)
+INDEX (base, seq); INDEX (group_head)
+```
+
+An entry that leaves (merged or removed) is deleted. Its history is in the timeline (added_to_merge_queue, removed_from_merge_queue {reason, before_commit}) and in the events.
+
+### State machine (one entry)
+
+```
+QUEUED ──build job──▶ building ──engine merge ok, ref created, checks_requested──▶ AWAITING_CHECKS
+AWAITING_CHECKS ──required checks green at group_head──▶ MERGEABLE
+MERGEABLE (first in line) ──land job──▶ LOCKED ──base CAS group_base→group_head──▶ gone (destroyed merged; pull merged)
+building ──conflict──▶ gone (MERGE_CONFLICT)
+AWAITING_CHECKS ──a required check fails──▶ gone (CI_FAILURE; destroyed dequeued)
+AWAITING_CHECKS ──check_response_timeout──▶ gone (CI_TIMEOUT)
+any ──head pushed / closed / retargeted / dequeue / auto-merge off──▶ gone (MANUAL etc.)
+```
+
+When an entry leaves for any reason other than merged:
+- every built entry behind it is invalidated: its ref is deleted, destroyed{invalidated} emitted, gen bumped, and the entry goes back to QUEUED;
+- the entry ahead of it, or the base tip, becomes the group_base of the first one rebuilt.
+
+The base moving outside the queue (a bypass push, or an admin merge) invalidates every built entry. A queue removed from the rule dequeues everything (QUEUE_CLEARED).
+
+Displayed state: building shows as QUEUED, failed as UNMERGEABLE, and the other states map one to one.
+
+### The driver
+
+`advance(sql, base, now)` runs at the end of every transaction that touches the queue: enqueue, dequeue, a build result, a check at a group_head, the base moving, a land result, the alarm. It reads at most max_entries_to_build + 2 rows and emits at most two jobs.
+1. **Land:** if the first entry is MERGEABLE, mark it LOCKED and emit `collab.queue {op: "land", pull, gen}`.
+2. **Build:** start a build only if no build is in flight, fewer than max_entries_to_build entries are built, and the next QUEUED entry follows a built one (or is first). Then mark it building and emit `collab.queue {op: "build", pull, gen}`.
+   - min_entries_to_merge: hold the first build while fewer entries wait and the oldest is younger than the wait. The alarm fires at oldest + wait.
+3. **Alarm:** the earliest of the timeout deadlines (checks_at + timeout) and the min-wait deadline. It uses the earliest-wins setAlarm pattern that repo.ts already has.
+
+Builds form a chain: entry k merges onto entry k−1's group_head. That makes one build in flight per base, which is also the brief's "one entry per envelope". Landing k entries takes k land jobs, and each fast-forwards from its group_base to its group_head. Each group_head descends from the previous one, so every land is a fast-forward and the base history is exactly the groups.
+
+HEADGREEN (increment 2): a failing entry j waits as `failed` while a built entry behind it can still pass. If one passes, j lands with it, base first through j's group, then through k's. If none can, j leaves.
+
+### Jobs (collab consumer, `collab.queue`; one envelope = one entry)
+
+**build, 3 subrequests (4 on the last engine failure).**
+1. `stub.queueBuildJob(pull, gen)` returns `{key, packs, ours: group_base, theirs: head, method, message, author}`, or null when stale.
+2. Engine `merge`. It must also return the commit's tree id and timestamp for `head_commit`, a small change in merge.rs.
+3. `stub.queueBuilt(pull, gen, result)`, one transaction:
+   - insert the pack;
+   - CAS-create `refs/heads/gh-readonly-queue/<base>/pr-<n>-<pr head sha>` from zero, attributed to the enqueuer, as reason `queue`;
+   - set AWAITING_CHECKS and checks_at;
+   - emit `merge_group checks_requested`;
+   - run advance.
+
+  On a conflict, the same call removes the entry instead.
+
+On an engine 5xx the message retries. After 3 attempts, `queueBuilt(error)` removes the entry (UNKNOWN_REMOVAL_REASON, "the engine failed to build the group").
+
+**land, 5 subrequests.**
+1. `stub.queueLandJob(pull, gen)` ‖ `authorizeAs(enqueuer)` (1 + 3).
+2. `stub.queueLand(pull, gen, mayMerge)`, one transaction. It checks:
+   - the gen;
+   - LOCKED;
+   - cur(base) == group_base;
+   - the pull's head is unchanged;
+   - the gate for the enqueuer, without merge_queue, strict or the head's required checks (the group's checks stand in for those three).
+
+  Then it:
+   - fast-forwards the base (CAS group_base→group_head), with reason `merge`, attributed to the enqueuer;
+   - marks the pull merged (merged_oid = group_head, the queue's method, merged_by = enqueuer), through mergePull's tail, so the closed event, Fixes and timeline are unchanged;
+   - deletes the group ref;
+   - emits destroyed{merged};
+   - runs advance.
+
+  If the enqueuer may no longer merge, the entry is removed (BRANCH_PROTECTIONS).
+
+No job ever loops over the queue. The Repo DO's transactions do the bookkeeping (at most max_entries_to_build ref deletes on an invalidation, all local and with no subrequests).
+
+### How things enter and leave
+
+- **Ready to enqueue:** the gate shows nothing blocking the enqueuer except `merge_queue` and `strict`. The head's required checks are still needed, as gh's help says.
+- **`PUT /pulls/:n/auto-merge` (enablePullRequestAutoMerge, gh pr merge --auto) on a queue base:**
+  - it stores the enabler as now, and the method is ignored;
+  - `autoMergeDue`, once ready, enqueues inside the same DO transaction instead of emitting `collab.auto_merge`. No subrequests are added to the CI write path.
+- **`PUT /pulls/:n/queue {expected_head_sha?, jump?}` (enqueuePullRequest):** enqueues now if ready, else 422 with the blockers. It needs `pulls:merge` on the base. Subrequests: authorize 3 + DO 1 + pull read 1 = 5.
+- **`DELETE /pulls/:n/queue` (dequeuePullRequest):** allowed for the enqueuer, the author, or a merger. Subrequests: 4.
+- **`GET /queue/{branch}`:** githost's own REST for `Repository.mergeQueue` and the entries. Subrequests: 4.
+- **`GET /pulls/:n`** gains `merge_queue_entry: {position, state, enqueued_at, enqueuer, base_sha, head_sha, head_ref}`, or null. It's read inside the existing DO call, so it costs nothing extra.
+- **GraphQL:** isInMergeQueue, isMergeQueueEnabled, mergeQueueEntry, mergeQueue, Repository.mergeQueue, and the two mutations, all routed through the REST above (sources.ts costs).
+- **The gate:** a `merge_queue` blocker of scope `you` on a direct merge into a queue base, with the hint "add it to the merge queue: gh pr merge --auto". It doesn't change mergeable_state, so gh sees CLEAN and enqueues. Admins skip it when admins aren't enforced (gh --admin), as GitHub does.
+- **Pushes:** `can()` refuses every push to `refs/heads/gh-readonly-queue/<base>/*` when \<base\>'s rule has a queue. This needs a `queue` flag on ProtectionSummary, one line for platform to review. Without a queue, nothing changes.
+
+### Events
+
+- `merge_group` checks_requested and destroyed{merged|invalidated|dequeued}, in ci-lead's contract shape. Webhooks get it (the type has no dot), and CI_QUEUE once ci-lead's route lands.
+- `pull_request` enqueued and dequeued{reason}.
+- push/create/delete for the temporary refs, as GitHub has them. A `push` workflow on `gh-readonly-queue/**` runs, as on GitHub.
+- `collab.queue` is internal and goes to COLLAB_QUEUE (collabWants).
+
+### Checks
+
+`headChecksChanged(sql, sha)` gains `queueChecksChanged`: `SELECT … FROM queue_entries WHERE group_head = ?` (indexed, ≤1 row), then `requiredChecksState(sql, sha, rule.checks.contexts)`:
+- success → MERGEABLE;
+- failing → leaves;
+- then advance.
+
+With no required contexts, a built group is MERGEABLE at once.
+
+### No queue, no change
+
+On every ref update, `apply()` gains one indexed `SELECT 1 FROM queue_entries WHERE base = ? LIMIT 1`. Nothing else runs without entries. The CAS path, the push hook and the battery's paths are otherwise untouched.
+
+### Tests
+
+- **tests/api/queue.mjs (e2e):**
+  - Setup: protection {reviews: null, required check `ci`, merge_queue}.
+  - Two agents' PRs, each with `ci` green on its head, are each enqueued by `enablePullRequestAutoMerge` (GraphQL).
+  - The test plays CI: it reads checks_requested, from the hook server or from GET /queue, and posts `ci` success at each head_sha.
+  - Both land in order. The log shows base→group1→group2, attributed to the enqueuers.
+  - Failure case: three PRs; `ci` fails on #2's group, so #2 leaves (dequeued CI_FAILURE), #3 is rebuilt on group1 (a new head_sha), passes, and lands.
+  - The rest: direct merge refused with `merge_queue`; a push to gh-readonly-queue refused; a head push dequeues.
+- **Audits:** collab-audit.mjs measures the build and land jobs, and audit.mjs the new routes, against the ceilings above.
+
+### Increments
+
+1. The rule field, the table and migration, enqueue and dequeue, build, land (ALLGREEN), invalidation and failure, check timeouts, events, REST and GraphQL, gh --auto, the push refusal, the e2e and the audits. This is the goal.
+2. HEADGREEN, min_entries wait, and jump.
+3. The rulesets REST endpoint, and the PR page (Queued · position n, through design-director).
