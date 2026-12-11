@@ -7,6 +7,7 @@ Landing: managed-lead lands on githost main per LANDING.md and tells lead the SH
 Started. Branches: program `project/managed`, githost `project/managed` (from main 50c603ee). Plan and decisions in PLAN.md.
 
 ## In flight
+- managed-front: the public front page, the same on every instance, pricing only with plans; composed with design-director.
 - managed-plans: cost study, then plans, metering and enforcement (off by default).
 - managed-stripe: Stripe Checkout, portal and webhooks, proven with stripe-mock and signed fixtures.
 - managed-harden: threat review of cross-account isolation and abuse; sign-up rate limit in signin join() (sh-signin adds 'require verified email' under Open itself).
@@ -24,3 +25,8 @@ A CI job could likely read INTERNAL_SECRET: it's in the runner's environment, th
 - production doesn't route /internal publicly;
 - a test job tries /proc, inherited file descriptors, the runner's endpoints and /internal/packs, and each is refused.
 platform-lead reads the diff before it lands (lead's ask). Then selfhost-lead's docs/SELFHOST.md tells operators to rotate INTERNAL_SECRET.
+
+## 2026-12-11, later
+- No "managed mode" (owner via lead): one product, and the plans block is the only switch. See PLAN.md.
+- selfhost's migration runner is on main (githost 94e1da76). githost project/managed is fast-forwarded to it, and every branch moves its tables into src/migrate.ts's lists.
+- Reviewed so far: managed/plans 6266b688 (push path; rework under way for the new limits, the limit experience and the rename to src/plans), and managed/stripe ea694884 (billing core is good; it moves onto migrate.ts and shows failed payments).
