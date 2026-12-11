@@ -34,3 +34,16 @@ Lead's baseline binds all three directions: (1) color leaves the chrome: ink pri
 | **Ink** (Swiss grid) | design-sys | Light-first, typographic. A large, tightly tracked grotesk display with character (not Inter, not Geist), a strict column grid in hairlines, generous margins, mono metadata. Black and white with state color only. The page reads like a well-set schedule. |
 | **Signal** (instrument / ledger) | design-signal | Mono-led and dense, built around agent-native structure: the PR as a ledger of steps (an agent's actions, pushes, checks, decisions) beside the code it touches, with presence of who's working. State color is the only color: glyphs and small marks, no vivid brand color in the chrome. |
 | **Depth** (luminous dark) | design-soft | Dark-first, near-black, depth from light: layered blacks, a faint top light, hairlines that catch light, and a crisp white light theme. Keyboard-first is front and center (a command bar, shortcuts on every action). A contemporary grotesk display. Raycast/Resend territory, made our own. |
+
+## Revised again: the bar is product UI (lead, research/look-2026-12/README.md revised)
+githost is a tool people and agents work in for hours, so the references are product screens: Linear's issue views, Vercel's dashboard, Graphite's review screen, Zed's editor chrome. They come from docs, changelogs, app-store shots and the products' own screenshots, never homepages.
+- **Out:** serif display titles, paper texture, decorative grid lines, monospace body text.
+- **In:** restraint; density where people scan; one well-tuned grotesk, with mono only where it carries meaning (SHAs, paths, refs, agent names); fast keyboard paths with their keys shown; ink actions and color for state; near-black dark; agent-native content. GitHub's familiarity stays.
+
+All three are readings of product UI. They differ in tone and craft, not in legibility:
+
+| Direction | Who | Tone |
+|---|---|---|
+| **Ink** | design-sys | Quiet precision, light-first. Typography and alignment do the work: one grotesk tuned with care (weights, tracking, a firm size ladder), hairline columns, generous margins around dense tables, almost no fills. Closest in spirit to Linear's restraint. |
+| **Ledger** (was Signal) | design-signal | Dense and agent-native. The PR is a ledger of steps (an agent's actions, pushes, checks, decisions) beside the code they touch, with presence. Compact rows, tight vertical rhythm, mono only on SHAs, paths, refs and agent names, status as small precise glyphs. Closest in spirit to Graphite's review screen and Zed's chrome. |
+| **Depth** | design-soft | Dark-first and calm, with depth from layered near-blacks and light-catching hairlines, and a crisp light theme. Keyboard-first is visible everywhere (a command bar, keys on actions). Closest in spirit to Vercel's dashboard and Raycast's chrome. |
