@@ -140,3 +140,13 @@ Note from code-lead: listBranches sorts all of state().refs in the Worker, as ev
 is measuring the 100k-ref shape.
 
 Current: githost platform/gh-6@91cb564 (#89, lock, after #88); gate: fast checks green, full gate after #88 lands + rebase; next: gate, land, then pr diff once collab-model's media type lands.
+
+## 2026-12-10 ~18:10, plat-gh: #89 landed (208ffd63); pr diff waits on #90
+
+#89 → githost main 208ffd63 (lock 9e36d17). Full gate green, with the gh suite at 48 checks in 48 s. gh 2.107.0 on main covers
+api (REST + graphql), repo, issue, pr (except diff) and run. The catalog is enforced and there's no egress.
+collab-model's #90 (e499401) serves pulls as .diff/.patch. Checked against gh in a merge: diff, --patch, --name-only all pass.
+platform/gh-8 @ aa9397dd (on 208ffd63) empties PENDING and updates the docs, and lands as a quick row after #90.
+That is the last piece of the goal.
+
+Current: githost main 208ffd63; platform/gh-8@aa9397dd ready (after #90); gate: n/a until #90 lands; next: rebase over #90, gh + api + web, land, tell platform-lead.
