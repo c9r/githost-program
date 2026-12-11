@@ -1,3 +1,6 @@
+// Retired (lead, 2026-12-11): this round 1–2 harness took page.screenshot(), which keeps the owner's
+// display awake. It must not run again; studio captures go through design-gate's capture() only.
+throw new Error("retired: page.screenshot() harness; use design-gate's capture()");
 // Study harness: renders githost's real content (PR head, decision, Overview rows, marks, a diff
 // with a comment thread) under a list of variants, one <section> per variant, and shoots each.
 // node harness.mjs <pw dir> <sharp dir> <study.mjs> <outdir> [scale]

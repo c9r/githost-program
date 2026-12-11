@@ -1,3 +1,6 @@
+// Retired (lead, 2026-12-11): this round 1–2 harness took page.screenshot(), which keeps the owner's
+// display awake. It must not run again; studio captures go through design-gate's capture() only.
+throw new Error("retired: page.screenshot() harness; use design-gate's capture()");
 // Study 14: an agent mark of my own (lead: "the gear at 12px reads as a settings icon").
 // Each candidate shares the sun's anatomy (a deep core in a pale field, in the agent's hue) so
 // people and agents are one family, told apart by construction: suns are grown, agents are made.
