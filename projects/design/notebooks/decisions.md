@@ -26,3 +26,8 @@
 4. I look at the references myself, not only at workers' summaries of them.
 5. I don't recommend approval of anything I wouldn't put beside Vercel, Zed or Raycast today. If I'm not sure, I say so and show why.
 - 2026-12-10, platform-lead: delegation step 1 landed, githost 7725b20 (#110), documented in docs/API.md "Delegation". The "Your call" tiles (three equal choices) get wired to it during the rollout, replacing the sketch. Step 2 (review and merge hooks) is platform's, with collab.
+
+## 2026-12-10 ~23:00, design-lead: browser captures kept the owner's display awake
+Lead saw ~3,500 Chrome captures an hour in the owner's power log, which kept their monitor on for hours. The cause is our UI gate (#109): every gate:quick in every stream runs the `ui` suite, which makes ~132 captures, because each full-page shot is stitched from viewport strips (/-/ui alone is 12–19 per view). design-gate's own runs made ~2,200 captures in 2.5 h, and other streams' gates add to that. There was no loop; it was volume we didn't count.
+**Fix:** `ui` runs only on changes to apps/web/** or tests/ui/**; one capture per page (viewport set to the page's height); the browser always closes; each run prints its capture count. Review shoots happen in batches, by hand, never on a timer.
+**Lesson:** a gate in everyone's path multiplies its cost by every landing. Count its side effects (captures, CPU, display wake) before adding it to gate:quick, not only its wall time.
