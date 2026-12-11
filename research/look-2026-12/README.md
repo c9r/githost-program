@@ -1,5 +1,7 @@
 # Design trends for githost (lead, 2026-12-10)
 
+> **Superseded 2026-12-10 by `research/apps-2026-12/`.** This file drew on brand and marketing trend roundups and OS visual languages; the owner judged the moves taken from it marketing moves in an application. Kept for the record only.
+
 ## Retracted: the first version of this file
 The first version was screenshots of developer-tool startups' websites: Vercel, Cursor, Zed, Graphite, Raycast, and others. The owner judged them generic and bland. They are exactly the look the design field now calls AI slop, and a sample of them is not research into design trends. Its conclusions are withdrawn:
 - "restraint";
