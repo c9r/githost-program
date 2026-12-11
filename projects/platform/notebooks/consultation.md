@@ -122,3 +122,12 @@ All new routes are under `/api/v3/repos/{o}/{r}`. Each one is authorize (≤3) p
 - **(iv)** Should the pull JSON summarize open consultations (`consultations: {open, url}`, +0 calls, read in the same DO call)? I recommend yes, for agents that only fetch the pull.
 
 Current: design only; gate: n/a; next: lead's review (after provenance #135 lands).
+
+## Lead's decisions (2026-12-11, design approved at f8f79e6)
+- **(i)** Retire `ask` into consultations, migrating existing ask decisions so nothing open is lost.
+- **(ii)** Standing guidance is written by maintain and above: it becomes context agents act on.
+- **(iii)** Closing notifies everyone consulted: they gave their time, so they should see what was decided.
+- **(iv)** The pull JSON summarizes open consultations: `consultations: {open, url}`.
+- design-director is composing the pages from fixtures. The field list I sent it (2026-12-11) is the contract. Any change to a field is told to design-director before it lands.
+
+Current: design approved; next: spawn plat-consult once provenance #135 lands.
