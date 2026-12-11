@@ -157,6 +157,76 @@ comparable to each other, RSS deltas as usual):
 
 The ~140 ms per read scale-line found is gone: reads at 100k refs cost what they cost at 10.
 
+## #98 follow-up: push memory against refs pushed (2026-12-10 23:20–23:45, githost main 7096da0)
+
+The question (lead, via code-lead): what a ref-creating push's workerd delta grows with, and
+whether to bound the per-ref work or lower the command cap so an accepted push stays ≤ 50 MB.
+
+**Instruments.** workerd's peak RSS delta (pidrss) during the request. Every run uses a fresh
+copy of the state, cold, STRICT=1. **GATE_NO_WAIT=1 throughout (disclosed):** load stayed at
+80–200, and the first pass spent its whole 2 h in measure's load wait. The memory figure is a
+per-process delta and load hardly moves it, but timings under this load aren't comparable.
+scale-line's heap.mjs (inspector) is a dead end: the one target it sees never serves a request.
+It stays flat at 2.4 MB, and scale-line found the same.
+
+**1. Through git** (`push/create-1k`, `CREATE_PREFIX=c<n>`; the window is the whole `git push`):
+
+| refs pushed, into | 1, 100k | 10, 100k | 100, 100k | 300, 100k | 1,000, 100k | 1,000, 1k |
+|---|---|---|---|---|---|---|
+| workerd Δ (footprint) | +48 (+45) | +108 (+105) | +91 (+75) | +133 (+130) | +15 (+103) | +66 (+63) |
+
+There is no order in n. That window also holds info/refs (the 100k advertisement), git's
+client-side matching (minutes, #98) and the queue consumers the push wakes. scale-line's table
+has +44 MB for a 1-ref, 1-commit push.
+
+**2. Raw receive-pack** (new case `push/raw`, measure.mjs: RAW_REFS new refs at a commit the repo
+has, built as one request with an empty pack, so the window is receive-pack alone):
+
+| refs, into | 1, 1k | 1,000, 1k | 3,000, 1k | 9,000, 1k (×2) | 1, 100k | 1,000, 100k | 9,000, 100k |
+|---|---|---|---|---|---|---|---|
+| body | 186 B | 110 KB | 330 KB | 990 KB | 186 B | 110 KB | 990 KB |
+| workerd Δ MB (fp) | +4 (+3) | +65 (+62) | +78 (+76) | +109 (+106), +109 (+107) | +32 (+31) | +82 (+79) | +117 (+94) |
+| receive-pack ms | 92 | 884 | 3,244 | 18,479; 8,769 | 275 | 855 | 9,371 |
+
+Every run: status 200, 6 subrequests, unpack ok. All 9,000 refs exist after the 9k run. The
+case's count of 8,999 "ok" lines is a side-band frame split in the regex, not a refusal.
+
+**Reading.** There is a step of ~60 MB between 1 and 1,000 refs, then **~5 MB per 1,000 refs**
+up to the cap: 1k-base 65 → 78 → 109, and 100k-base 82 → 117. The cap is 1 MiB of commands, about
+9,000 refs with 26-byte names. This is the whole local workerd process, not the isolate:
+- The Repo DO's SQLite, which local workerd runs in-process. The 9k push grew the DB by 9.2 MB and
+  the WAL by 9.4 MB: 9,000 refs and ref_log rows plus 18,000 repo_events with JSON payloads,
+  ~1 KB per ref on disk.
+- V8's heap steps, which local workerd does not return (scale-line, notebook ±20–30 MB).
+
+**What the isolates hold per ref**, modeled in V8 (Node, `--expose-gc`, `$TMPDIR/jsmodel.mjs`):
+- the engine's commands JSON (text and parsed);
+- `updates`;
+- the RPC structured clone into the DO, and results back;
+- 2 event payload strings per ref;
+- the report-status lines.
+
+Everything held live at once, both isolates together (an overcount): 1.9 MB at 1,000 refs, 6.0 at
+3,000, **13.8 MB at 9,000 (the cap)**, 29.8 at 20,000, about 1.5 KB per ref. Events go to SQLite
+and the outbox sends ≤ 100 per flush, so no per-ref queue or CI fan-out in the request.
+
+**Recommendation (for code-lead and PLAN's decision): keep the cap at 1 MiB, with no code change.**
+- Per-ref work is linear but bounded by the cap: ≤ ~14 MB of isolate memory at the cap, well
+  under 50 MB. Past the cap, git prints "remote unpack failed: command list too long… push fewer
+  refs at a time" (#98).
+- The ~110 MB local process delta at the cap is mostly in-process SQLite plus V8's steps. Production
+  keeps DO storage outside the isolate's 128 MB, and the RSS instrument can't separate the two.
+- If the PLAN wants the 50 MB bound to hold on this instrument too, the cap would have to be under
+  ~1,000 refs (+65–82 MB at 1,000, and +32 at 1 ref into 100k). That refuses ordinary mirror pushes
+  and tag imports, and buys nothing the isolate needs.
+- **The real cost at the cap is time:** 9,000 refs took 8.8–18.5 s in one DO `transactionSync`
+  under load 100+. That's ~1 ms per ref: 2 events, trackBranch, autoMergeDueWhere and the dirty
+  UPDATE for each. It is under the DO's 30 s CPU default, but not by a wide margin. If a bound is
+  wanted, it is CPU, and the measure is the same cap.
+- The growth that is unbounded is **commits** per push, not refs. The engine returns every commit
+  in the pack, and the DO inserts one commit_pushes row each. That is #100 (scale-line's table:
+  linear in commits pushed).
+
 ## Raw results
 
 The figures above were read from each run's results.json and serve.log as it finished. A

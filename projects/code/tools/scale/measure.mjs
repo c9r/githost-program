@@ -10,7 +10,7 @@ import { spawn, execFile, execFileSync } from "node:child_process";
 import { createServer } from "node:net";
 import { readFileSync, writeFileSync, openSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { promisify } from "node:util";
 
 const execFileP = promisify(execFile);
@@ -297,6 +297,18 @@ const cases = {
   "fetch/incremental": () => fetchPack([meta.next], [meta.main]),
   "push/refs-only-1": async () => { const r = await gitPush([`${meta.main}:refs/heads/scale-probe-${Date.now()}`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.ok ? undefined : r.out }; },
   // scale-worker (#98): every branch in one push, a command list far over the engine's 1 MiB cap.
+  // scale-worker (#98 slope): RAW_REFS new refs (refs/heads/r<RAW_REFS>/<i>, at RAW_OID, which the repo
+  // already has) in one receive-pack request built here with an empty pack. Skips git's client-side
+  // refspec matching, which is quadratic and takes minutes at 1k refs and longer at 10k.
+  "push/raw": async () => {
+    const n = Number(process.env.RAW_REFS || 1000), oid = process.env.RAW_OID, zero = "0".repeat(40);
+    const lines = Array.from({ length: n }, (_, i) => pkt(`${zero} ${oid} refs/heads/r${n}/${String(i).padStart(6, "0")}${i ? "" : "\0report-status side-band-64k agent=git/2.50"}\n`));
+    const head = Buffer.from([0x50, 0x41, 0x43, 0x4b, 0, 0, 0, 2, 0, 0, 0, 0]);
+    const body = Buffer.concat([...lines, FLUSH, head, createHash("sha1").update(head).digest()]);
+    const r = await fetch(`${repoUrl}/git-receive-pack`, { method: "POST", headers: { authorization: basic, "content-type": "application/x-git-receive-pack-request" }, body });
+    const text = Buffer.from(await r.arrayBuffer()).toString("latin1");
+    return { status: r.status, subrequests: +(r.headers.get("x-githost-subrequests") ?? -1), bytes: body.length, refs: n, ok: (text.match(/ok refs\//g) ?? []).length, unpack: /unpack ([^\n]*)/.exec(text)?.[1] };
+  },
   ...(meta.shape === "refs" ? { "push/over-cap": async () => { const r = await gitPush([`refs/heads/b/*:refs/heads/b/*`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.out }; } } : {}),
   // scale-worker (#98): 1,000 new refs (refs/heads/c/*, made in src.git beforehand) into whatever the repo holds.
   // CREATE_PREFIX (default c): which prepared prefix to push, e.g. c100, c300 (scale-worker, slope runs).
