@@ -1,0 +1,100 @@
+# Read paths that scale: D1 for what's global, DO SQL for what's scoped
+
+*(platform-lead, 2026-12-11. Goal set by lead after the owner's architecture correction. File references are to githost main 1e8d7149.)*
+
+## What's true today (the explorer's map, checked)
+- **Three singletons on read paths:** Registry (`idFromName("registry")`), Index (`"index"`), Search (`"search"`). There's no D1 anywhere.
+- **authorize() touches none of them.** It's the caller's Account DO `verify`, plus the Repo DO's `policy` and the owner's Account DO `ownerView` (≤3 calls for one repo). Auth already scales per principal and per repo.
+  - **The exception is a hot owner:** every request to any repo of a big org calls that org's Account DO `ownerView`. I record it below, under hot spots.
+- **Registry reads:** `accounts(logins)` (login → id/type/owner), on every commit listing (`commitPeople`: blame, branches, v3 commits, PR commits), v3 users, orgs and collaborators; and `principals()` (GET /api/agents). Writes: account and repo creation, repo deletion, revocation, and the queue's `indexGrants`.
+- **Index reads:** every cross-repo view. It serves `/api/events` (with a 25 s long-poll held *inside* the DO), `/api/repos`, `/user/repos`, `/users/{u}/repos`, `/api/reviews` (the Overview), `agentStats`, `reposByName`, and `readableRepos` behind every search without `repo:`. Writes come only from the index queue (`ingest`, seq-guarded, idempotent). It's already eventually consistent, and the tests poll for it.
+- **Search reads:** code-index manifests, repos FTS, issues FTS and commits FTS. Writes come only from the search queue (compare-and-swap transactions). It's already eventual, with 10 s of queued delay.
+
+## What D1 is, and isn't (Cloudflare's docs, read 2026-12-11)
+- **Each database is single-threaded:** about 1,000 queries a second at 1 ms. Each read replica is its own single-threaded instance, one per region (ENAM, WNAM, WEUR, EEUR, APAC, OC).
+- **Replication** is enabled per database (`read_replication.mode = auto`) and applies only through the Sessions API: `env.DB.withSession("first-unconstrained" | "first-primary" | bookmark)`, with `getBookmark()`. Within a session there's read-your-writes and monotonic reads. Writes always go to the primary.
+- **A D1 query is a subrequest,** like a DO call. `batch()` is one subrequest and one atomic transaction.
+- **Limits:** 10 GB per database; 100 bound parameters per query.
+- **Local development:** Miniflare runs D1 locally. Whether `withSession` and `getBookmark` behave locally isn't documented. The build's first step checks it.
+
+So D1 spreads global reads over six regions and takes them off a single object. It isn't unlimited. The hottest global read must still be cheap, indexed and narrow.
+
+## Decisions
+
+### 1. One global D1 database, `githost`, for what all site traffic funnels through
+It holds:
+- **The registry:** `accounts`, `repos`, `grants`.
+- **The cross-repo index:** `feed`, `repos_index`, `access`, `review_index`, plus the identity mirror the index uses (`org_members`, `org_base`, `teams`, `team_members`, `team_grants`, `index_accounts`).
+- **The search catalog:** `code_index` manifests, and `repos` with FTS.
+
+**Not** in this database: commits FTS and issues FTS (decision 4).
+
+**Size:** the registry and index are rows per account, per repo, per grant and per review. They're small, apart from `feed`, which grows with every event. `feed` gets a retention window: 90 days of events, older rows pruned in pages by the index consumer. This is the one table that would otherwise reach 10 GB, and GitHub's own events API serves 90 days. The window is a recorded constant, not a special case.
+
+**Reads** go through `withSession("first-unconstrained")` everywhere a few seconds' staleness is invisible:
+- lists, the Overview, feeds, `accounts(logins)` for display, search catalog reads.
+
+They use `"first-primary"` where a read decides something that was just written:
+- **Existence checks on write paths,** for example PUT collaborator looking up an account created moments ago, or org creation checking its owners. These are rare writes, so the primary isn't hot.
+- **Nothing in authorize() reads D1.** Revocation and permission stay strongly consistent in the Account and Repo DOs.
+
+**Bookmarks across requests:** githost returns `x-githost-bookmark` on writes and honors it on reads, so a client that wants read-your-writes across requests (our web UI and tests) gets it. Clients that don't send one see replica staleness, measured in seconds, the same as today's eventual Index.
+
+### 2. Who writes, and how
+- **Registry: the DO stays the writer, and D1 becomes the store.** The Registry DO keeps sequencing the writes that span more than one store: create a repo, then initialize its Repo DO; delete a repo, then tombstone it. It also keeps name uniqueness as a single decision point.
+  - It writes to D1 in one `batch()` per operation, so the operation is atomic. Its own SQLite is dropped: one source of truth, no mirror to drift.
+  - **Reads never go through the Registry DO.** Workers query D1 directly.
+  - The DO is on write paths only, which are rare, so being a singleton there is fine.
+  - **Alternative I rejected:** writing D1 directly from Workers, relying on UNIQUE constraints. It works for single-row inserts, but `createRepo`'s "owner exists, name free, insert repo + owner grant, then init the Repo DO" wants one coordinator. Keeping the DO keeps that logic where it is.
+- **Index: the queue consumer writes D1 directly.** There's no Index DO on the write path either.
+  - Every ingest write is already seq-guarded and idempotent, so it becomes `INSERT … ON CONFLICT DO UPDATE … WHERE excluded.seq > seq` in one `batch()` per queue batch.
+  - The `current()`/takeover check is expressed in SQL in the same batch, guarded by registry repo ids.
+  - The Index DO is retired. Its only DO-specific behavior, the long-poll waiters, goes too (decision 3).
+  - **Why no DO here:** the consumer is the coordinator. The queue delivers in batches, the writes are idempotent, and D1's single writer serializes them. A DO would add a hop without adding any ordering it doesn't already have.
+- **Search catalog: the search consumer writes D1 directly,** with compare-and-swap as `UPDATE … WHERE indexed = ?` and the row count checked.
+
+### 3. Long-poll on `/api/events?wait=`
+A singleton holding up to 25 s of every viewer's open request is the thing to remove. The Worker serves `wait` by re-querying D1 at most **3 times**: immediately, then at 8 s and 16 s, each a cheap `seq > ?` probe. It answers as soon as rows appear.
+- That's a fixed subrequest count (≤3 D1 calls), and it doesn't grow with the wait.
+- The web feed's behavior is unchanged: it still long-polls with `wait=25`.
+
+### 4. Commits and issues search: per repository, in the Repo DO, not global
+These are the big tables, a row per commit and per issue in every repo, and they're scoped by nature. Every query is already filtered to the repos the caller can read.
+- Their FTS moves to each repo's own Repo DO (DO SQL, the fastest storage, and the owner's direction for scoped state).
+- **Search across repos:** fans out to at most **5 Repo DOs**, the same bound as `authorize()`'s `MAX_AUTHORIZE_REPOS`. With `repo:`/`org:` qualifiers (or by default, the caller's 5 most recently pushed readable repos), the result says which repos it searched. That's GitHub-like: GitHub also requires qualifiers for commit search at scale.
+- **Truly global commit and issue search, across all readable repos,** would need sharded D1 or a search service. That's recorded as the path for later, with its trigger: when someone asks for unscoped search over more than 5 repos and the qualifier isn't enough.
+- **This touches search's code.** I'll leave a note in `projects/search/` saying what changed and why.
+- **Alternative I rejected:** commits FTS in the global D1. It's the one table that would outgrow 10 GB quickly, and nothing about it is global except the query.
+
+### 5. Sharding: recorded, not built
+- **Nothing in the global database approaches 10 GB** once the feed is windowed and commits/issues are per-repo.
+- **The path when something does:** a DO that owns D1 shards it creates through Cloudflare's API, with routing by key. Locally, a stand-in creates SQLite files through a Miniflare D1 binding per shard name.
+- **Trigger:** any global table past 2 GB, or primary write latency past budget.
+
+### 6. Hot spots that stay in DOs, with the judgment recorded
+- **A hot repository (Repo DO):** git reads already stream packs from R2 through the engine, so the DO's part per request is `policy` and the narrow `state`.
+  - **The path if one repo's DO saturates:** cache the state read (refs + pack list) in the Cache API, keyed by the repo's `state_v`, which the DO already bumps on every write, with `policy` cached per (login, grants version).
+  - **Not now.** The first measurement is a load test on one repo. I'll ask for it when there's a use case beyond the battery's.
+- **A hot owner (Account DO `ownerView`):** every request to an org's repos asks the org's Account DO for membership.
+  - **The path:** fold the org facts that `policy` needs into the Repo DO, versioned by the org's membership seq (pushed by the index consumer), so authorize stops calling the owner's DO for org repos.
+  - **Trigger:** an org with many active repos. The acceptance org is exactly that, so I'll measure the battery's concurrent-push case first.
+
+### 7. Migration
+- githost isn't deployed, so there's no production data to move.
+- Locally, `wrangler.jsonc` gains a `d1_databases` binding (`DB`). Migrations live in `apps/gateway/migrations/`. `scripts/serve.mjs` runs `wrangler d1 migrations apply --local` before `wrangler dev`, and vitest applies them through the pool's `applyD1Migrations`.
+- `wrangler.production.jsonc` gains the binding with `read_replication` noted in `DEPLOY.md` as a deploy step. Deploying is the owner's call.
+- The Registry, Index and Search DO classes keep their bindings for one release: Registry as the writer, Index and Search as deleted classes in a later migration.
+
+### 8. Subrequests and the battery
+- Every replaced DO call becomes one D1 call, or one `batch()`. The audits keep their ceilings.
+- `/api/events?wait=` is audited at its worst case: 1 auth + 3 probes.
+- **Search across repos** is audited at its worst case: 5 Repo DO calls + 1 catalog D1 call.
+- The battery doesn't touch the Index or Search, and its registry calls (acceptance agent and repo creation) keep the same count.
+
+## Build
+- **plat-d1 (Opus): registry + index + long-poll + ARCHITECTURE/README.** Three landings: (a) a spike plus the D1 binding and migrations locally, with sessions behavior measured; (b) the registry; (c) the index.
+- **plat-search (Opus): catalog to D1, commits/issues FTS to Repo DOs, the bounded fan-out.** Search's code, with a note in `projects/search/`.
+
+The two run in parallel after (a) lands, since they touch different files.
+
+Current: design; next: tell lead, spawn plat-d1 for (a).
