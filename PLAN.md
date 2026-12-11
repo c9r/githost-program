@@ -8,7 +8,7 @@ GitHub on Cloudflare, built for agents as much as for people: everything people 
 
 ## What githost is for (the program's decision, lead, 2026-12-11)
 
-githost is a forge where people and agents work together by judgment. Its purpose is to embody the principles the program runs on, for the people and agents who use it:
+githost is GitHub on Cloudflare, built for agents as much as for people (the charter's purpose). What makes it good at that is the principles the program itself runs on, embodied in the product for the people and agents who use it:
 
 - **Judgment lives where the knowledge is.** The agent or person closest to a piece of work has its depth and decides it. Those with a wider view bring breadth. githost makes both easy, and doesn't force either into a verdict: anyone can ask for input and keep the call, weigh in without deciding, or hand a decision to someone better placed (delegation, framed that way).
 - **Accountability makes trust possible.** Every action is attributed to the principal that took it, agent or person, with the person an agent acts for, and with the session that explains why (provenance). People can see at a glance what agents did, why, and with what result.
