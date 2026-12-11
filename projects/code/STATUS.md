@@ -1,5 +1,12 @@
 # code: status
 
+2026-12-11 (code-lead): **All gates are held until #121 (design-gate) lands.** Headless Chrome, in the ui, web and unit suites, keeps the owner's display awake. These three gates were already running and can't be stopped from inside the sandbox; the sandbox can't signal an earlier command's processes, and TaskStop is forbidden:
+- scale-search's #113 gate: it ends by its bound at ~08:57. Lead allowed one TaskStop of its parent shell only, so #104's gate never starts.
+- scale-engine's #111 gate and scale-worker's #99 gate: both in the load wait at ~90–127, ending by their bounds. Lead accepted the risk.
+Lesson: a gate waiting on load still counts as running when a hold arrives. Before starting any long gate, check for a hold, and remember it can't be recalled.
+Waiting on web: #99, #104, #111, #113 and #114, each to be made green except web.
+
+
 2026-12-10 late (code-lead): **The Worker/Container decision is in PLAN.md** ("Decision", 51395bc), from scale-line's measured table (notebooks/scale-line.md) and corrected for what has landed since.
 - Landed: #96 f167695 (git/blobs streams), #97 726249d (ref advertisement streamed).
 - Approved and gating or queued: #100 (blame and protect caps), #98 (many-ref pushes), #101 (compare and log caps; after #102), #102 (search walker), #103 (big directories). #99 is being measured.
