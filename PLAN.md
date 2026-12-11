@@ -114,6 +114,13 @@ The design project, once approved, owns the design system: tokens, components.cs
 
 ## Later (decided to defer)
 - **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
+- **CI work per created branch:** a push creating N branches puts N messages on CI_QUEUE, and each consumer invocation reads workflows once through the engine (#107).
+  - **Why it's deferred:** every invocation stays bounded (one sendBatch per batch), so the subrequest rule holds. Only the total work grows with N.
+  - **Build it when:** a real push creates hundreds of branches.
+  - **The fix:** skip CI for created refs whose commit is already on another ref, or read workflows once per commit rather than per ref.
+  - **Source:** found by scale-worker, projects/code/notebooks/scale-worker.md "#98", 673d1c4.
+
+  *(lead, 2026-12-11)*
 
 ## Order
 
