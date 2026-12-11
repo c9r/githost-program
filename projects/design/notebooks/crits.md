@@ -258,3 +258,11 @@ Overview in dark has warm ink and one verdigris act; the slugs and carets carry 
 5. The same notes lead gave design-signal apply here: reactions on hover, focus or once per thread; diff tints in comments lighter; the state line with checks as word + mark + color (it has no checks).
 6. Restraint is the pole, but restraint has to be authored, not default. Red Hat Text with magenta is competent and close to generic. Show what makes a 400px square of the PR page yours: the diamond and chip in the state line, the decision row as the signature surface.
 One more batch (≤25) after 1–5, rule at 0, then it joins the side-by-side.
+
+## Round 3, design-soft pin-up 2 revision: ui-review/e098a5a13468 (CD, 2026-12-11)
+**Passes to the side-by-side, with open notes.** The fixes land: bare chrome links, one mark per agent, mono cap height matched, checks in the state line, reactions on hover, lighter quoted diffs. square400.pr shows authored restraint: the state line with ◇ Your call, the toned decision row, and the square glyph geometry.
+Open:
+1. Every agent's chip is identical, an ink tile with a centered socket, and at 1x it reads close to a media "stop" glyph. It's acceptable for restraint (the name identifies the agent), but say so in the write-up.
+2. The lit chip in dark is a pink tile (the designer noted it too). In In motion rows the at-work sign is still a loose magenta square inside the sentence, while the chip beside it is unlit, so the mark is inconsistent. Light the chip wherever that agent is at work, and drop the in-sentence square.
+3. The decision band sits tight under the tabs.
+Budget is about $10, so no more batches before the side-by-side unless lead asks.
