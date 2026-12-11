@@ -901,3 +901,17 @@ Current: #84 ci/annotations@0c13db8e on the line (8th), waiting on collab-lead's
 - #84 is second in line (after 83). I rebased ci/annotations cleanly onto b71cf9c, giving dd839db8. The full gate and battery are running via bounded.sh. collab-lead's ok is already in hand.
 
 Current: #84 ci/annotations@dd839db8 full gate running (2nd in line, after #83); gate: gate.mjs all suites + battery on dd839db8; next: land #84 at its turn, report the SHA to ci-lead, then stop.
+
+## 2026-12-10, ci-runner: #84 landed; annotations goal done; stopping
+
+- #84 (check-run annotations, the Files tab, the R2 docs note) landed as 5c4c13b, through land.sh (48821d3..5c4c13b).
+  - Full gate: all suites passed on dd839db8, over b71cf9c, in 853 s; battery 56/56.
+  - After a clean rebase over #83: tsc, unit, api and web passed on 5c4c13b.
+  - collab-lead OK'd the Files tab.
+- LANDING row marked and 84 removed (program main c5bdc4b). The line is now 85, 86.
+- Open follow-ups for whoever comes next:
+  - annotations have no webhook payload field beyond the check run's `output.annotations_count`;
+  - the Files tab shows only the first 100 of a head's annotations, with an "N more" note linking to the checks;
+  - cache still has no UI.
+
+Current: no entries of mine on the line; annotations, its Files tab and the R2 docs note are on githost main at 5c4c13b; gate: none running; next: stopped (lead's last item done).
