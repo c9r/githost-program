@@ -1,6 +1,6 @@
 # code: status
 
-2026-12-11 (code-lead, resumed): **Markdown files render.** Lead asked that any .md file render as on GitHub, mermaid included, not only directory READMEs. Engine and gateway are on githost code/md-file 50055e17 (LANDING #140): `readme` takes a file path with `file: true`, which /api passes and v3 does not, so v3 stays directory-only as on GitHub. The page side (blob.astro: Preview by default, `?plain=1` for Code, `article.markdown` for design's mermaid island) is design's, done by pr-type once this lands.
+2026-12-11 (code-lead, resumed): **Markdown files render.** Lead asked that any .md file render as on GitHub, mermaid included, not only directory READMEs. Engine and gateway are on githost code/md-file 50055e17 (LANDING row code/md-file, rebased f5030c69): `readme` takes a file path with `file: true`, which /api passes and v3 does not, so v3 stays directory-only as on GitHub. The page side (blob.astro: Preview by default, `?plain=1` for Code, `article.markdown` for design's mermaid island) is design's, done by pr-type once this lands.
 
 2026-12-11 (code-lead): **The Worker/Container scale work is complete on githost main.** Every row code filed has landed:
 - #96 e614cdc: git/blobs streams.
