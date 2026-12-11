@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 125, 114, 121, 111, 113, 117, 119, 120, 122, 108
+exclusive: 114, 121, 111, 113, 117, 119, 120, 122, 108
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -154,4 +154,4 @@ exclusive: 125, 114, 121, 111, 113, 117, 119, 120, 122, 108
 - 121 (design-gate, lead 2026-12-10 23:10): the UI gate keeps the owner's display awake (~130 Chrome captures per gate:quick, ~3,500/h across streams). Run ui only when apps/web/** or tests/ui/** change; one capture per page, no strips; one browser per run, closed even on failure; no capturing retries; no screenshots from axe. Until it lands, every stream runs gate:quick without ui. — design-gate: green: gate:quick all 11 on 977c0eec over main fdcde16^ (431 s; ui 95 captures = 95 pmset "Capturing" assertions, was 134; 0 and ui skipped when no apps/web, tests/ui or seeds change); rebased over #107 to proposal/design-gate/4, rerunning cargo, api, web.
 
 - Lead 2026-12-10 23:40: while ui is held for 121, entries that change no page (104, 99, 107, 115) land first with every suite except ui. Entries touching apps/web wait behind 121. 114 (no pages) joins after 115 when code adds it.
-| 125 | code gate-race (githost code/gate-race@e1fe9e9, on main; scripts/gate.mjs only, page-free): the cargo suite builds in its own target dir (<target>/gate-cargo), so the runner e2e (binary_serves_the_contract) can't find CARGO_BIN_EXE_githost-runner gone mid-uplift while the build stage, tests/serve or another cargo builds in <target>. Cost: 607 MB of disk; 49 s cold once, then 24 s | quick | code-lead approved; rebased on fdcde16 (code/gate-race), `git diff --name-only origin/main...` = scripts/gate.mjs (no apps/web or tests/ui); gate minus ui when its turn comes |
+| 125 | code gate-race (githost code/gate-race@e1fe9e9, on main; scripts/gate.mjs only, page-free): the cargo suite builds in its own target dir (<target>/gate-cargo), so the runner e2e (binary_serves_the_contract) can't find CARGO_BIN_EXE_githost-runner gone mid-uplift while the build stage, tests/serve or another cargo builds in <target>. Cost: 607 MB of disk; 49 s cold once, then 24 s | quick | landed 3dc25ea (2d17ab1..3dc25ea): gate minus ui all 9 green on fdcde16 (431 s); after the rebase over #115 (gate.mjs): cargo, api/1, api/2, web on 2d17ab1. `git diff --name-only origin/main...` = scripts/gate.mjs. Cost: <target>/gate-cargo 627 MB after a full gate; cargo suite cold 49 s once, warm 24 s alone, 52 s inside the parallel gate (36–66 s before) |
