@@ -1,5 +1,12 @@
 # code: status
 
+2026-12-10 late (code-lead): **The Worker/Container decision is in PLAN.md** ("Decision", 51395bc), from scale-line's measured table (notebooks/scale-line.md) and corrected for what has landed since.
+- Landed: #96 f167695 (git/blobs streams), #97 726249d (ref advertisement streamed).
+- Approved and gating or queued: #100 (blame and protect caps), #98 (many-ref pushes), #101 (compare and log caps; after #102), #102 (search walker), #103 (big directories). #99 is being measured.
+- CI's #107 (runner reads workflows first) is reviewed for its engine and gateway parts; CI lands it.
+- Open: #104 (archive and /api blob streaming) waits for funds. #108 (the engine cache drops merged packs) and the heap-limited clone check are with scale-line.
+
+
 2026-12-10 evening (code-lead): **The code goal is on githost main.**
 - Browse: trees, files with syntax highlighting, raw files, archives, history by path, blame with authors, and compare with highlighted diffs.
 - The Code tab: Files front page with README, Branches with behind/ahead and PRs, Tags, Releases.
