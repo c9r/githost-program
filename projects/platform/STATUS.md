@@ -9,6 +9,10 @@
 - **(a) landed: githost main ad75426e.** It adds the DB_ACCOUNTS and DB_INDEX bindings, D1 migrations owned by their writer DOs, migrate() and the d1 budget kind. No reads have moved yet.
 - (b) (Registry mirror and reads) and (c) (Index) are read by platform-lead and rebase onto main next. They gate after managed and selfhost, per lead's order.
 - When (c) rebases, it ports harden-3's token filter and collab-names' feed changes.
+- **The reds fix landed: githost main 82e5db27** (limits test made load-independent, search results labeled by repository).
+- **The storage audit is recorded** (reads.md 2762f0f2). plat-retain (Opus, $40, lead-funded) builds the retention windows: outbox prune first, then hooks, inbox and PATs, then CI logs, checks and annotations. plat-d1 adds the feed's 90-day window with (c).
+- Search scope (with product-lead): per repository, an involvement index per principal, an org index per org. DB_SEARCH, DB_ISSUES and the Search DO go.
+- The org-facts fold is built after (c), with a 60 s bound and immediate revocation.
 - plat-search's spawn was refused at the program's 24-session limit; it retries when a slot frees.
 - Product-lead's wording fix (can.ts:185 shows internal action names) is plat-d1's small next branch.
 - Auth hardening in platform's area, built by managed-harden and read by platform-lead:
