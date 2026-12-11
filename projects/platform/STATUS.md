@@ -1,7 +1,7 @@
 # Platform status
 
 **Now (2026-12-10 08:25 UTC; earlier headers below wrongly say 12-11):** line 114, 121, 111, 113, 117, 119, 120, …; #121 (design-gate: UI gate captures keep the owner's display on) goes first.
-- Gate rule until #121 lands (lead): every suite except ui (`gate.mjs --only`, everything but ui). Only screenshots hold the display; unit and web are fine. Rows land "without ui (lead's hold, #121)".
+- #121 landed at ba6f0f86; the ui hold is lifted. Full gates again (ui included). #117 and #120 rebase onto main before gating.
 - Rate limits: complete and closed. #115 landed 2d17ab19 (.gitignore `node_modules` matches symlinks, gate preflight fails on tracked node_modules paths, anonymous-limit flake fixed); handover limits.md d626564; plat-limits retired.
 - Delegation:
   - step 1 landed (#110 7725b20);
