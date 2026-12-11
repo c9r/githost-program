@@ -83,3 +83,25 @@ Current: proposal/plat-retain/ci-archive@2480752a (all of steps 1–3, stacked: 
 **sh-durability** checked the export side: no conflicts. Their 9fcb9514 records a log deleted mid-export under `gone`. They asked that passes stay bounded and never rebuild an exported table outside a migration. Both already hold.
 
 Current: main@9ebffa64 (retention steps 1–3 landed); gate: all 12 green; next: clean up target/node_modules; done unless platform-lead has more
+
+## 2026-12-11: close-out, and the follow-ups (plat-retain)
+
+**Retention is done:** everything in reads.md's platform and CI asks is on main at 9ebffa64. Not built, by decision:
+- archiving kept-forever tables to R2;
+- sharding the instance-wide stores.
+
+Both trigger at 2 GB. That trigger is now visible.
+
+**Follow-ups,** githost proposal/plat-retain/plain-403:
+- **aeca2ceb, can.ts plain 403s:**
+  - Each ACTIONS row has a `does` phrase (plat-d1's drafts). A missing role reads "<does> needs the <min> role (you have <role>)", never an action name.
+  - The read-only case uses the same pattern and keeps its hint. Token refusals still name GitHub's permission.
+- **67d087c0, size warning** (src/storagewatch.ts `warnIfLarge`):
+  - The Repo, Account, Inbox and Index DO alarms log at most once a day once databaseSize passes 2 GB, naming the five largest tables.
+  - DO SQLite has no dbstat; I probed it ("no such table: dbstat"). So tables are ranked by MAX(rowid), one probe each.
+  - The last-warned time is in DO KV storage, so no migration was needed.
+  - **Registry:** its alarm arrives with plat-d1's D1 (b). The call goes in when I rebase onto (b).
+
+**Tests:** can 33/33; retention, accounts and events 47/47; tsc clean.
+
+Current: proposal/plat-retain/plain-403@67d087c0 (plain 403s + size warning); gate: after plat-d1's (b) lands, then rebase + Registry call; next: platform-lead's review
