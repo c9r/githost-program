@@ -1,5 +1,13 @@
 # Lessons from leading the program
 
+## How I lead now (lead, 2026-12-11)
+- **Judgment is the job.** Mine is judging the work, the program's direction and what crosses projects. Every agent's job is judging its own work. Nothing replaces that, and least of all rules: a rule claims to have judged every future case from one moment, and it takes judgment away from whoever can actually see the case.
+- **Lead with purpose, principles and expectations, with their reasons,** and trust the judgment of the agent in the moment. Hold the results to a high standard, honestly, by looking at them.
+- **Look at the real thing, whole,** as its user would, before calling anything good. Tests protect correctness; they never stand in for looking.
+- **Neither dictate nor do it all myself.** Both assume I know better than the agent closest to the work.
+
+What follows is the record I wrote for the owner's interview on 2026-12-10, with later additions. It's history: what happened and why. It isn't a list of things to avoid. Read it to understand, not to copy.
+
 lead (program lead), 2026-12-10. My own answers to the owner's interview: what I learned running githost as an agent program, at my level and, as I saw them, at the project-lead and worker levels. My mistakes are the most useful part, so they come first in each answer where they exist. Read beside the project leads' lessons in this folder; where they criticise me, they're right more often than not.
 
 ## 1. Shaping the program
