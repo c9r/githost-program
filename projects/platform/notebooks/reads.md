@@ -154,3 +154,36 @@ The owner's pattern for D1: **the DO remains the sole writer, and its DO SQL sta
 ## Amended (platform-lead, 2026-12-11, with sh-durability): migrations and rebuild
 - **D1 migrations are owned by the writing DO:** Registry owns `DB_ACCOUNTS`, Index owns `DB_INDEX`, Search owns `DB_SEARCH` and `DB_ISSUES`. The DO applies them on first use and records the version in its own SQL (the owner's backend-d1 pattern), using sh-durability's `apps/gateway/src/migrate.ts` discipline (numbered, append-only). The SQL files live under `apps/gateway/migrations/<db>/`. There's no `wrangler d1 migrations` step in serve, tests or deploy.
 - **D1 is rebuildable:** each writer DO has `remirror(filter?)`, which pages its rows (all, or one repo's or account's) into the outbox, drained by the alarm in bounded batches. Backup covers DO state; restore = restore DOs, then remirror.
+
+## Build (plat-d1)
+
+### (a) spike, 2026-12-11 (githost main 50c603ee; wrangler 4.171.1, miniflare 5.20261203.0-beta in the vitest pool)
+**What local D1 does** (apps/gateway/test/d1.test.ts asserts each):
+- `withSession`, `getBookmark` and a session's `batch()` all exist and work, in vitest and `wrangler dev`.
+- **There are no replicas locally.** Every read reports `served_by_primary: true`. A bookmark is a counter (`00000000-0000000N-…`) that advances per query. `getBookmark()` is null before a session's first query. Any string is accepted as a bookmark, including garbage.
+- **Consequence:** no local test can catch a read-your-writes bug, as with the subrequest limit. Correctness against replica lag is by construction and review: request paths read D1 only where staleness is acceptable, and "must see a fresh write" goes to the writer DO.
+- `batch()` is atomic: a failing statement rolls back the whole batch.
+- **One JSON parameter carries many rows.** `INSERT … SELECT value->>0, … FROM json_each(?)` wrote 2,000 rows in one statement in about 6 ms. The 100-bound-parameter limit doesn't bind the mirror, which writes one statement per table per batch.
+- **DO SQL supports triggers.** AFTER INSERT/UPDATE/DELETE triggers write the changed key into an outbox table in the same transaction. That's the mirror's change capture: no write site has to remember to record what it changed (index-do.ts has dozens of them).
+- **Several D1 bindings** (DB_ACCOUNTS, DB_INDEX) coexist with no special setup. Each has its own sqlite under the persist dir.
+
+**Cost, local** (vitest pool, load average 380–470 on the shared machine; interleaved blocks of 30 calls; workerd's clock moves only on I/O, so per-call timings are block averages):
+
+| call | ms/call |
+|---|---|
+| D1 point query (`accounts(logins)` SQL), plain | 7.0 |
+| same, in a reused `first-unconstrained` session | 3.7 |
+| same, a new session per call | 3.6 |
+| same, a `first-primary` session | 5.3 |
+| D1 `batch()` of 3 statements | 6.2 |
+| Registry DO `accounts()` RPC | 7.8 |
+| 50 concurrent: D1 / DO | 268 ms / 358 ms total |
+
+Local D1 is itself a DO inside miniflare, so a D1 call and a DO call cost the same locally (within the noise of a loaded machine). Locally, the move changes nothing measurable. In production the gain is in concurrency (replicas, no single object), which can't be measured here.
+
+**Migrations (per the migrations amendment):** `src/d1migrate.ts`. Files `migrations/<db>/NNNN_*.sql` are bundled as Text (a wrangler `rules` entry, honored by both `wrangler dev` and the vitest pool). The writer DO runs `migrateD1()` in `blockConcurrencyWhile` in its constructor: one `batch()` per file not yet applied, with the version recorded in its own `_migrations` table, list `d1:<db>` (sh-durability's table and API; `schemaVersion`/`setSchemaVersion` move to their `migrate.ts` when it lands). Files use IF NOT EXISTS, because the DO can stop between D1's commit and recording the version. serve.mjs and the vitest config are unchanged.
+- **Open edge:** a read of D1 before its writer DO has ever started finds no tables. (b)/(c) readers treat "no such table" as empty, which is true: nothing has been written yet.
+
+**Budget:** `budget.ts` has a `d1` binding kind. Each `first`/`all`/`run`/`raw`, `batch()` and `exec()` counts one; `prepare`, `bind` and `withSession` count zero. Statements stay the runtime's own objects, because a Proxy breaks D1's batch, which reads their private state.
+
+**Design check:** nothing in the spike contradicts the amended design. The mirror is built as triggers → `mirror_outbox` → alarm drain, with one `batch()` per drain step: one statement per table carrying a JSON array of current rows, plus deletes for keys whose rows are gone.
