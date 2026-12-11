@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 96
+exclusive:
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -122,7 +122,7 @@ exclusive: 96
 | 93 | collab-model POST /pulls from a fork in 10 subrequests, authorize included (githost proposal/collab-model/22@cbc4193, on 83b2a71). openForkPull links the fork DO-to-DO and returns the pull, so 2 fewer Worker calls (12 → 10). The audit measures POST {v3}/pulls and {repo}/pulls at 10 against a ceiling of 10. GraphQL fork createPullRequest can then charge 7 past authorize (plat-graphql) | quick | landed 5a297bb (8a883cc..5a297bb): full gate.mjs all 10 on 5a297bb |
 | 94 | web-review org pages mark no global section (githost proposal/web-review/13@ab535ff, on 8a883cc): ProfileLayout defaults section to none for an Organization (people and agents keep Agents); tests/web asserts no aria-current in the header on /orgs/:org/agents | quick | landed c55dd16 (api, web on c47159e) |
 | 95 | plat-graphql GraphQL ≤10 per request + fork createPullRequest (githost platform/gql-7, on c47159ef): GET …/pulls/:n/view bundle (pull, reviews, comments, head checks, required contexts; collab-model, ci-lead, collab-lead OK); pr view/checks plan 10 (were 13); planner refuses >10; createPullRequest from a fork via #93's path (plans 10; collab-lead reviewing); gh pr create from a fork in tests/gh | quick | landed ce42311 (c55dd16..ce42311; tsc, unit, api, web, gh on gql-7 over c47159e; api, web on gql-8 over c55dd16) |
-| 96 | code scale/1: v3 git/blobs streams (no whole-blob buffer; >100 MB refused like GitHub, contents >1 MB as raw); 64 MiB blob measured +442 MB workerd today (scale-line, project/code notebooks/scale-line.md) | quick | fast checks pass on 69c62e8 (tsc, unit, cargo, api; githost code/scale-96, code-lead approved; +7ee8c97 comment): 64 MiB blob, git/blobs JSON workerd +475/+258 → +5/+2 MB, raw +300/+236 → +1/+1 MB, subrequests 5 → 5 (project/code notebooks/scale-worker.md) |
+| 96 | code scale/1: v3 git/blobs streams (no whole-blob buffer; >100 MB refused like GitHub, contents >1 MB as raw); 64 MiB blob measured +442 MB workerd today (scale-line, project/code notebooks/scale-line.md) | quick | landed e614cdc (ce42311..e614cdc): full gate.mjs all 10 on e614cdc; 64 MiB blob, git/blobs JSON workerd +475/+258 → +5/+2 MB, raw +300/+236 → +1/+1 MB, subrequests 5 → 5 (project/code notebooks/scale-worker.md) |
 | 97 | code scale/2: info/refs v0 + ls-refs streamed or paged from the Repo DO, test at 100k refs (+153 MB at 100k today, ~85k refs reach 128 MB) | lock | open: Worker break, owner code |
 | 98 | code scale/3: ref-creating pushes: emitRefUpdate's two state() calls per ref (1k new refs = 49–75 s, +68–213 MB) and a clear error instead of a bare HTTP 400 at the engine's 1 MiB command-list cap | lock | open: Worker break, owner code |
 | 99 | code scale/4: reads stop pulling every ref through state() (+140 ms per request at 100k refs) | lock | open: Worker break, owner code |
