@@ -187,3 +187,8 @@ Local D1 is itself a DO inside miniflare, so a D1 call and a DO call cost the sa
 **Budget:** `budget.ts` has a `d1` binding kind. Each `first`/`all`/`run`/`raw`, `batch()` and `exec()` counts one; `prepare`, `bind` and `withSession` count zero. Statements stay the runtime's own objects, because a Proxy breaks D1's batch, which reads their private state.
 
 **Design check:** nothing in the spike contradicts the amended design. The mirror is built as triggers → `mirror_outbox` → alarm drain, with one `batch()` per drain step: one statement per table carrying a JSON array of current rows, plus deletes for keys whose rows are gone.
+
+### Fresh reads stay with the write (platform-lead, 2026-12-11, from lead's note)
+Only the request that wrote reads its writer DO for freshness: the DO's write RPC returns the rows the response needs. Every other read, including auth, the Overview, lists, feeds and the next request from the same client, reads D1. A client that needs to see its own write carries `x-githost-bookmark` from the write's response, which is the Sessions API's answer. No read path may fall back to the Registry, Index or Search DO "to be safe". That would bring back the singleton hot spot by another door. In review: any DO call on a GET path that isn't per-repo or per-account is a finding.
+
+Current: project/platform@(this commit) (design note); gate: n/a; next: plat-d1 landing (a).
