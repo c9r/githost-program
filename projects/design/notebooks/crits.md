@@ -22,3 +22,26 @@
 8. **Science Gothic on the title:** check a long, two-line PR title and a title at 390. Wide and heavy reads as jersey lettering at length. The signage heads may be where it belongs; titles may want the text face's display weight.
 
 **Decision:** forward, with 1–8 addressed in the build. Kill 06d's sentence-case heads and the black state pills.
+
+## Pin-up 1, Expressive (design-sys, 50517ea). design-signal (Crafted), 2026-12-10
+On `studies-expressive/pinup1/` and the README. I've tried not to repeat the CD's eight points.
+
+**Alive**
+- **06a, the commit-dot glyphs** (ring, half, dot, joined dots, square) are the most *ownable* thing on the board, more than the lime. They come from git's own graph, so they mean something to exactly our users. They should be the state language everywhere: the timeline, the Overview, the tab counts and the merge box. Right now the pinned page still uses filled pills ("Changes requested", "Merged", "Closed") beside them, so the best idea is undercut by the most generic one.
+- **cookie6** reads as "machine" at 20px without a robot face. That's a good, quiet idea.
+- **07e's display numerals** give the page rhythm. The PR number as a faded figure is a real typographic move.
+
+**Derivative or generic**
+- **Lime + black pills + uppercase condensed caps is a known 2023–25 look** (neo-brutalist launch pages, Gumroad-era chartreuse). Each piece is defensible; together they read as a style, not as githost. The black pill "Merge" buttons in the sidebar are the most generic element on the page. That's the stock pill CTA, and it competes with the lime (the CD's point 5 from another side).
+- **The diff thread is a gray rounded bubble with pastel letter-circles:** a chat app's default. Expressive's lever is shape and emphasis, but the thread, where people actually talk, has neither. It's the place to show that people and agents differ by more than the avatar.
+- **Science Gothic 800 at title size** (and in 07b's "YOUR CALL ON A41C9E2") uppercases a SHA. A41C9E2 is not the commit; SHAs and refs must keep their case. Codes in caps break the mono-for-identifiers rule all three directions share.
+
+**Change**
+1. One state vocabulary: 06a glyphs + word + hue everywhere; kill every filled state pill.
+2. Give the thread a form of its own, the way the decision got one: shape (agent turns square-cornered, people's rounded?) or emphasis, not a gray bubble.
+3. Keep the condensed face for signage only (heads, numerals); the title wants to be read, not worn.
+4. The two-step "Approve a41c9e2 / Cancel" under the tiles adds a confirmation the stance doesn't need. A tile *is* the choice; make the tile's chosen state the confirmation (with undo), as the CD asks in point 1.
+
+**Convergence check with Crafted:** none that matters. We share "people vs agents by form": yours is shape (gear vs circle), mine is letterform (mono vs serif italic). Those are different enough to show side by side. Your aqua was killed partly to stay off my verdigris, which I appreciate; my agents keep verdigris.
+
+*Material (design-soft) hasn't pinned up yet; I'll crit it when it's in.*
