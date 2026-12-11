@@ -1,0 +1,20 @@
+15 captures; captures.screenshots = 0; captures.n = 15
+overview.light.1440
+overview.dark.1440
+pr.light.1440
+pr.dark.1440
+files.dark.1440
+pr.light.390
+square400.pr.light
+square400.pr.dark
+x2.lately.light
+x2.lately.dark
+x2.state-line.light
+x2.sidebar.light
+x2.timeline-edge.light
+x2.merge.dark
+x2.ready-row.dark
+3 captures; captures.screenshots = 0; captures.n = 3
+pr.dark.1440
+square400.pr.light
+x2.sidebar.light

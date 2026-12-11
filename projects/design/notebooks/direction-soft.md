@@ -7,6 +7,14 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## Lead's notes on e098a5a (2026-12-11): `ui-review/f0ad52801afb/`, githost `f0ad5280`
+- **The agent mark changed again.** The identical hollow-socket chip read as a stop button or checkbox and didn't tell agents apart, which supersedes "deliberately identical" below. An agent is now a **tile in its own hue with a cursor bar** at its foot (a terminal waiting on its next line). The cursor lights magenta at work. Agent hues are kept out of 310–20°.
+- **"Your call" appears once:** in the state line. The row is now titled "Decide on ‹sha›".
+- **Sidebar:** one quiet pencil per heading.
+- **Timeline:** event glyphs sit on the avatar edge.
+- **Dark acts are magenta outlines,** so they offer instead of press.
+- **The run:** rule at 0, then 18 captures with 0 screenshots. The README says where the identity lives in the 400px square.
+
 ## The decision row, per lead's ruling (2026-12-11, githost `8eed329a`, code only)
 - **Writers who aren't the author:** Approve, Send feedback, Ask ‹who› to decide.
 - **The author:** "You opened this, so someone else decides." plus Ask ‹who› to decide. This asks a merge decision of that person (`POST …/decisions`). There are no disabled buttons.
