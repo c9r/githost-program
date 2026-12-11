@@ -277,3 +277,14 @@ Open, and not fixable on this budget:
 1. In dark, the agent tiles are pastel pink, peach and lilac. builder-7's tile reads pink, close to the magenta accent (despite the 310–20° exclusion) and candy-like. Per-agent hue edges against "color for meaning only".
 2. The hued tile is distinct per agent but not yet a *mark*: at 1x it's a colored square with a dash.
 3. With Merge as a magenta outline, the page's one act is quieter than "Ask to rebase", which has a filled surface in dark. Check the hierarchy.
+
+## Lead's verdict: warm (2026-12-11), and a defect that got through
+Lead agreed with warm and has taken it to the owner. Nothing lands until the owner answers.
+**A defect I passed:** in neutral's f0ad528 pr.light.1440, the sidebar's "Edit assignees / labels / milestone" links wrap onto two lines and overhang the column's right edge by ~28px.
+**How it got through:**
+- I reviewed neutral's pin-up from overview.dark.1440 and square400.pr.light only, not every full-page frame at 1x. That breaks my own brief: "look at full-width pages, not only crops, at 1x".
+- The designer's checklist (lead's six) asked for "one pencil per heading", and the README claimed it done, but only the x2.sidebar crop showed it. The full page still had the old links, and nobody compared the two.
+- ui:rule measures baselines and states, not overflow.
+**Fixes:**
+1. Pin-up checklist: the CD opens **every** full-page frame of a pin-up at 1x before passing it, and a designer's claim counts only against a full-page frame, not a crop.
+2. Gate: an overflow rule in ui:rule (DOM only): an element whose border box extends past its container's content box, or horizontal scroll on the page, fails. design-gate takes it as a row after #130/#132, once the rollout is funded.
