@@ -103,3 +103,15 @@ Current: githost platform/gql-1@179a221 (graphql + review changes); gate: tsc/un
   - Then confirm the goal with the lead.
 
 Current: githost main@f665178 (graphql landed); gate: green; next: after #89, catalog ⊆ audit check (small follow-up row if needed).
+
+## 2026-12-10: ceiling 10 (plat-graphql)
+
+platform-lead lowered the per-request ceiling from 16 to 10, superseding the earlier "keep 16".
+- **The bundle:** `GET …/pulls/:n/view` (collab's files, written by us and reviewed by collab-model, ci-lead and collab-lead). pullView gains the include options comments (the first page plus the last two pages), checks (CiStore on the same sql: checksForRef latest 100 and combinedStatus 100, named by the route's owner/name) and required (ruleFor). The route reuses GET pull's order: fork check, 304, live.
+- **Audit:** 10 per variant; measures 8.
+- **Planner:** PullRequest by number or id loads the view. FREE_WITH: PullRequest.comments (prView), Commit.statusCheckRollup and isRequired (prHead, sticky under PullRequest.commits). CALLS_AFTER: comments when there is a cursor. MAX_PLAN = 10.
+- **Results:** pr view and pr checks plan 10 and measure 8; issue view of a PR is 3+1+1+1. Every GRAPHQL_CEILINGS row is ≤10; PullRequestCreate is 6.
+- **Dead end:** loading the view for any PR (issueOrPullRequest included) made issue view 12. Comments go through the view only when the PR was asked for by number or id.
+- **Gap:** GraphQL createPullRequest from a fork costs 12, so it is refused; REST opens it. This is raised with platform-lead, and plat-gh is asked to mark `gh pr create` from a fork PENDING.
+
+Current: platform/gql-4@6ee5f188 (view bundle + ≤10 planner; reviews OK from all three); gate: tsc,unit,api running; graphql shard green; next: platform-lead's OK for a quick row after #89, then land.
