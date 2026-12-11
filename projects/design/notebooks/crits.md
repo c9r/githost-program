@@ -214,3 +214,21 @@ Bring it back as pin-up 2b: Overview, Files changed and conversation, one theme 
 7. **390:** "View comments" orphans onto its own line, so keep the act on one line. The rest is already fixed in 40993638 (links ink, Code secondary, baseline, sticky row, space).
 
 Batch 2 (~14) is approved, and it goes after design-signal and design-sys have had their first batches. Use the wait to push 1–2 above in code.
+
+## Round 3, design-signal batch 2: ui-review/9c9271564212 (CD, 2026-12-11)
+**The strongest round-3 work so far.** The light Overview at 1440 passes the 400px test without its button:
+- warm paper that isn't yellow;
+- ink slugs for agents ("b7", with the caret when at work) against copper discs for people;
+- plain counts and a single verdigris act;
+- the git/host wordmark.
+It reads as a tool someone would work in all day. Face **c** (Zalando Sans + Commit Mono) is agreed: mono names separate from the sentence at 1x.
+
+**Revise:**
+1. **Where the decision sits:** on a long PR, "Your call" is the last thing on the page, and on Files it comes after the whole diff. The grammar asks for fixed panels and a visible act. Put the decision under the tabs, on both Conversation and Files, as a solid row that stays reachable. design-sys and design-soft already do this.
+2. **The boxes:** Merge and Your call are still boxed (63f85f67 has the fix but isn't shot), and the three choice tiles are bordered boxes. The tiles should be equal buttons on the tone. "Choose above" is not an act. The submit should name the chosen act, and nothing should be submittable until a choice is made.
+3. **Checks:** a bare 11px "neutral" in front of each row is too weak. Use word + mark + color, at body size, with the check name leading.
+4. **Wash on added files:** a 39-line added file becomes a solid green slab, and in dark the add rows are heavy. Default to the quiet wash: a gutter-led tint for added files, with the stronger tint behind the diff setting.
+5. **Dark:** the PR page in warm dark is good. Check that the verdigris Code button and the Comment button aren't two fills in one view (they are at 1440 dark). Make Code secondary.
+**Main defect, not the direction's:** the Files file list splits into two columns with a dead gap, in design-soft's frames too. Added to design-list.md for the rollout.
+
+Revision round approved: one batch (≤30) after code fixes 1–5, ui:rule at 0.
