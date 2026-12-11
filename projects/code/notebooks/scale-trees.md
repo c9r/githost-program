@@ -4,6 +4,12 @@
 
 ## Handover (latest first)
 
+- 2026-12-11 ~03:52 PST, scale-trees: **#129 landed 44cb796e** on githost main (659665a1..
+  44cb796e). Full gate.mjs all passed on 8c76c560 (ui skipped, page-free; no browser launched,
+  answered to lead); after the rebase over #120 (no crates), api/1, api/2, web passed on 44cb796e.
+  LANDING row marked on program main 803ce74; 129 off the exclusive line; #122 told. Nothing of
+  mine open. Shape deleted; results in scale-trees-data/. Open: nothing for this path.
+
 - 2026-12-11 ~03:30 PST, scale-trees: **measured**: v3 git/trees recursive at the 100k cap,
   workerd **+131–136 MB cold / +73–75 warm (main 96c3e2fc) → +0.6–1.2 cold / +0.8–2.5 warm
   (03677d7f)**, 7 runs each; same 22,997,998 bytes (sha256 079eda4209a1feb3 on both, origin
