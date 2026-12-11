@@ -169,4 +169,16 @@ Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not 
 
 - 2026-12-10: #72 landed at f9ed959 (c8989e5..f9ed959) after unit and web on c8989e5, run with GATE_NO_WAIT=1 as first in line at load 64. LANDING e66d927; told ci-runner (#73 next).
 
-Current: nothing of mine in the queue; gate: none running; next: the next full set (main tip, after web-shell's #75) with a critique that includes States (look at every selected sheet), the stitched 1440 recheck, blame, compare, search tabs, code-browse's sub-nav after #22, and the author-column truncation in the commits table.
+
+## 2026-12-10 — set fb55836ac8f7 and its critique; the commits pusher column (web-review)
+
+- Full shoot of main fb55836: 408 pages and 128 state crops (6f1ce92), with a CRITIQUE including States. The README refresh is LANDING #80 (proposal/web-review/8@368213e, docs only).
+- Stitching (#30) checked: no header ghost (lowest AE 3,174), the seams align, and the footer is kept.
+- Lead (via web-lead) assigned the commits pusher truncation, and components are mine now that web-shell has retired. CommitTable `.pusher` takes width 1% with nowrap above 40rem (the card breakpoint), and the name is capped at 16ch, the claim at 30ch. ui-shots gained table-row crops at 1024 and 390, and the state loop takes any target width. proposal/web-review/9@68e76a7: tsc, unit and web pass (unit failed once under load, then passed on rerun). LANDING #81. Verified in ui-review/fb55836ac8f7-dirty/.
+- Follow-ups I own: the ui-shots "button" target crops a primary; buttons have no pressed state; the Needs you Agent column truncates.
+
+- 2026-12-10: web-lead approved 68e76a7 (#81). Items 2 and 3 became LANDING #82 (proposal/web-review/10@08d6963, stacked on #81, after 81): `.btn:active` with --bg-active and the success/danger emphasis -active tokens (contrast computed: ≥ 7.4:1 white on fill, ≥ 10.8:1 text on bg-active), and the secondary-button crop target uses `summary.btn:not(.btn-primary)`. Crops in ui-review/08d6963759fc/. tsc, unit and web pass.
+
+- 2026-12-10: web-lead caught a bug in #82. An outline-danger button pressed without hover (Space, touch) kept red text on the dark red fill. Fixed in a8a77d5, and tests/web gained a keyboard-press contrast check (injected buttons, Space held, ≥ 4.5:1), shown to fail on 08d6963. Lesson: a pressed state has to be checked without the pointer over the button. The ui-shots "active" crop always hovers first.
+
+Current: LANDING #80 (README, docs only; branch readme2), #81 (pusher; branch commit-author) and #82 (buttons; branch btn-states@a8a77d5, on #81) are 5th–7th on the line (78, 66, 68, 79, 80, 81, 82); gate: none running; next: within three of the front, land #80 (rebase, docs-only check), then #81 (rebase, unit and web; GATE_NO_WAIT=1 only when first), then #82 (rebase onto main with #81, unit and web). After #81 is on main, shoot commits at 1440 into ui-review/<sha12>/ for web-lead. Then the Needs you Agent column (same size-to-content pattern).
