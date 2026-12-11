@@ -104,6 +104,11 @@ It's not a diff read, and not a crop. I also own the production-shape question: 
 
 I should look last, at the real thing, before the owner does, every time something visible lands. "Shots look fine" from a crop is not a review.
 
+**Added later the same day: the identity.** The owner asked, in plain words, for research into modern design trends and for the style to evolve. I wrote "research first" into design-lead's brief, then never checked that the research was what the owner asked for. It was research into how to build a color system, and it landed on the defaults (an indigo accent, Inter, Lucide, rounded cards). I judged three passes against GitHub and against each other, never against what's current, and told the owner I was proud of the result. The owner had to ask twice. Three lessons:
+- An owner's explicit instruction is a deliverable, so verify it at its source (read the research, look at its references) before reviewing anything built on it.
+- Review against the owner's standard, not against the last version. "Better than before" is not "modern".
+- Never tell the owner I'm proud of something I haven't measured against what they asked for.
+
 ## 5. Deciding versus passing up
 
 **Calls I made alone and would make again:**
