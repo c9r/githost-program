@@ -15,13 +15,13 @@ Every project's goal is met or within a row of it on githost main (836762e, 2026
 - **Subrequests (charter):** every stream audits every route and queue job at worst case against a fixed ceiling read from the counter header; an unaudited route or a missing header fails the gate. Nothing uses more than 10 of 16. The audits found and fixed one real violation (refs/for pushes, 7aacabc) and two queue growths.
 
 ## Open, by project (queued in LANDING.md unless noted)
-- **platform** (platform-lead, plat-api): #79 agents' repos_count and pushed_at (then web shows each agent's reach). Remaining ≤1-per-request Registry calls listed with fixes in projects/platform api.md (60c0f28), not scheduled.
+- **platform** (platform-lead, plat-api): queue empty; #79 (agents' repos_count and pushed_at) landed 46e1bdb. Remaining ≤1-per-request Registry calls listed with fixes in projects/platform api.md (60c0f28), not scheduled.
 - **collab** (collab-lead, collab-model): Actor.id on auto-merge events, now unblocked by #68; then retire. A final walkthrough by the lead.
 - **code** (code-lead, code-browse): #83 release-notes autolinks.
 - **ci** (ci-lead, ci-runner): #84 check-run annotations (`::error file=,line=` → annotations API and the PR's Files tab); then ci-runner stops.
 - **web** (web-lead, web-review): #80 README shots, #81 commits pusher column, #82 button pressed states; agent rows' reach once #79 lands.
 - **Deferred by decision:** repository rename and transfer (PLAN.md "Later": Repo DOs by r<id>, needs a clone/push A/B first).
-- **With the owner:** deploying (docs/DEPLOY.md; the 100 MB body cap on Free/Pro means stock git can't push 283 MB, lead recommends option (b), a stated per-push limit, for a first deploy); the program repo's GitHub copy is stuck at 6542214 until the owner OKs `--preserve-commit-hashes` in publish-program.sh and one force-push.
+- **With the owner:** deploying (docs/DEPLOY.md; the 100 MB body cap on Free/Pro means stock git can't push 283 MB, lead recommends option (b), a stated per-push limit, for a first deploy).
 
 ## What comes next (lead's judgment)
 1. **The lead's end-to-end walkthrough** of everything above, as a person and as agents, in the browser and through Octokit, fixing what it finds. Every project leads into it.
