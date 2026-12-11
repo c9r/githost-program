@@ -166,6 +166,22 @@ refs98-trace (the GIT_TRACE push logs) and overcap-after, in scale-worker's `$TM
 
 ## Handover
 
+- 2026-12-10 23:20 scale-worker: browser hold (all gates paused until #121 lands). #98 landed
+  f2e0116. #99 is rebased onto main 7096da0 as **39fa7f7** (pushed to code/scale-99; main's new code
+  adds no state() callers). #114 (e95edcc) is not yet rebased. **Still running, which I can't stop
+  from the sandbox:** a #99 gate (`bounded.sh 9000 node scripts/gate.mjs --only
+  tsc,unit,cargo,api/1,api/2,battery,gh,serve`, started 23:12, log `$TMPDIR/gate99c.log`). It was
+  launched minutes before the stricter hold arrived. Sandboxed commands can only signal their own
+  children, pkill can't list processes, and TaskStop is not allowed. It was in the load wait (load
+  ~90) when the hold arrived. bounded.sh TERMs it at 9,000 s, and the harness stops it at 2 h
+  (~01:12). The lead accepted that risk. Results from it don't count. To stop it from outside:
+  `pkill -TERM -f 'gate.mjs --only tsc,unit,cargo,api/1,api/2,battery,gh,serve'`. Also running,
+  with no browser: the push-memory slope (`$TMPDIR/slope.sh`, measure.mjs push/create-1k at 100,
+  300 and 1,000 refs into 100k, and 1,000 into 1k). The first point is 100 refs into 100k: workerd
+  +91 MB (footprint +75), receive-pack 1,362 ms, 6 subrequests. Queue consumers (index, events,
+  CI, hooks) ran inside the window, so the cost may be fixed per push, not per ref. The rest is
+  pending. After #121: rebase, the non-web suites plus web, then land #99 and #114 in line order.
+
 - 2026-12-10 21:00 scale-worker: #98 and #99 approved; #98 on the exclusive line behind 101, 103.
   Both need a rebase onto main (ee812cf+) and their gates (with load waits) when near the front.
   A gate run with GATE_NO_WAIT (not allowed off the front) was started by mistake on 726249d; its
