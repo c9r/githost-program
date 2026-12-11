@@ -915,3 +915,34 @@ Current: #84 ci/annotations@e95c50c1 full gate running (2nd in line, after #83);
   - cache still has no UI.
 
 Current: no entries of mine on the line; annotations, its Files tab and the R2 docs note are on githost main at a247501; gate: none running; next: stopped (lead's last item done).
+
+## 2026-12-11: the runner never holds INTERNAL_SECRET; fail closed without a sandbox (managed-harden)
+
+*For ci's lead, on return. Asked for by managed-lead while ci-lead was stopped; githost `managed/harden-2`. Threat review: projects/managed/notebooks/hardening.md, C1.*
+
+**What was wrong.** The runner had the gateway's INTERNAL_SECRET in its environment, and jobs fell back silently to no sandbox when bubblewrap didn't start (`auto`). So a step running `cat /proc/1/environ` got the key to every repository, CI secret and R2 object, and to every /internal route, which were also routed publicly.
+
+**What changed.**
+- **Dispatch tokens** (`apps/gateway/src/ci/dispatchtoken.ts`): `ghr_<claims>.<HMAC>`, with a key derived from INTERNAL_SECRET. The claims are {repo (DO name), dispatch id, exp ≤ 24 h}.
+  - Minted in `runner.ts` when a dispatch is sent (never stored), and carried as `Dispatch.token`.
+  - `internal()` takes a token only on `/internal/ci/*`; the routes check that the path's repository is the token's (`scopeCovers`).
+  - Every Repo DO `ci()` call from a scoped request carries `$dispatch` plus `$job`, `$run`, `$artifact` or `$register` (`scopeArgs`). `dispatchScope` in `store.ts` refuses:
+    - anything outside the dispatch;
+    - a re-run of a run that isn't the dispatch's;
+    - a dispatch it doesn't know;
+    - a dispatch that has ended: all runs completed more than SCOPE_GRACE_MS (15 min) ago;
+    - a request that names nothing.
+  - The git and workflows routes are scoped by repository only (no DO ci call there), within the 24 h expiry.
+- **The runner's own door** takes GITHOST_RUNNER_SECRET, derived (HMAC of INTERNAL_SECRET with the label "githost/ci/runner-inbound/v1"; serve.mjs derives it the same way). The runner refuses to start with GITHOST_INTERNAL_SECRET set.
+- **The runner's Http client** is scoped per dispatch (`Gateway::scoped`): `dispatch::handle` builds a per-dispatch `Shared` (runs and cancelled are now `Arc<Mutex<…>>`, shared across dispatches). The token is added to each job's masker.
+- **Fail closed:**
+  - `Sandbox::probe(allow_unisolated, …)`: no sandbox means `Kind::Refused`, and `handle_inner` registers one failed run per workflow, job "No sandbox on this runner", whose log says why. Nothing is fetched.
+  - `GITHOST_RUNNER_ALLOW_UNISOLATED=1` is the only way to run unisolated. It is loud at start and in every job log. `GITHOST_RUNNER_SANDBOX` is no longer read (it warns).
+  - bwrap now puts a tmpfs over the whole data dir and binds back the job's own directory. The probe uses the same shape, so if it doesn't work the runner refuses rather than half-sandboxing.
+- **RunnerEgress** serves only `/internal/ci/*` with a dispatch token.
+- **No public /internal in production:** `index.ts` doesn't route `/internal/*` on the public handler when the ENGINE binding exists.
+- **Tests and tools:** `tests/api/fake-runner.mjs` now makes the gateway's secret (callers pass it to serve as INTERNAL_SECRET) and takes the derived runner secret. serve.mjs accepts INTERNAL_SECRET from its environment (≥ 32 characters).
+
+**Not verified here.** That bubblewrap works in Cloudflare Containers (user namespaces). If it doesn't, CI on Cloudflare refuses jobs visibly instead of running them unisolated. That is deliberate (lead: fail closed), but it needs checking on the first deploy. bwrap's tmpfs-then-bind shape can't run on this macOS machine; only the Linux probe exercises it.
+
+**Left for ci.** Clamp `timeout-minutes` (unbounded; a huge value panics), a per-owner limit on concurrent dispatches, and no triggers for pushes with very many refs (hardening.md H5, M2).
