@@ -4,6 +4,11 @@
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
 **Handover (latest first):**
+- 2026-12-11, scale-search: **#113 landed 30e3125** (web-review's tree-page critique of #103).
+  All my rows are landed: #102 ab86099, #103 c7b980e, #104 c5558d0, #113 30e3125. Nothing of
+  mine is open on the line. Open notes for code-lead: v3 git/trees recursive at 100k (+34 to
+  +99 MB cold); the archive's cold first-read +300 MB (local R2, with scale-line's clone check);
+  ≥ 100 MB/s archive not shown at the machine's load.
 - 2026-12-11, scale-search: **#104 landed c5558d0** (full gate green except ui, which was held;
   page-free entries land without it, by lead's rule). #113 (code/scale-103b 639bc3d, green
   except ui) touches apps/web, so it waits for #121 (design-gate) on the line; then rebase,
