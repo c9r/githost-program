@@ -108,3 +108,9 @@ The study shows each page beside main and beside round 3 warm. Every verdict ans
   - mono only for code, SHAs, paths and refs; agent names in the UI face, with the slug as their mark;
   - no heavy weights in running text;
   - the read-aloud test at 1x on one comment thread and one Overview row.
+- The owner again: "It looks like no app I've ever seen… at every turn, the path of maximum cowardice was taken… fuck you to aesthetics… layering… visual hierarchy… typography." **The process changes (lead):**
+  1. Anchor on real apps screen for screen: our PR page beside GitHub's current PR page and 1–2 dense work tools with excellent layering and type, at the same size, naming what each does that ours doesn't.
+  2. Annotate on the frame: layering, hierarchy, type numbers, color, grid.
+  3. The designer's own test: would a daily user of those apps call ours modern at a glance? If not, it isn't pinned up.
+  4. One page first: the PR page, light, 1440. Nothing else until it clears the bar.
+  Lead reviews it whole beside its references before the owner sees anything.
