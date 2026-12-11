@@ -12,3 +12,4 @@
 - The overview at 390: "View comments" no longer breaks (nowrap). The merge box shows one clock (a waiting box shows the merge glyph).
 - web-review's design list: 1 (current fill), 2–3 (segmented), 4 (tab scroll cue) are fixed on the identity branch; 5 (ProfileLayout actions slot) is still open; 6 is the seed clock (design-gate).
 - /-/ui must show every component, and docs/UI.md must cover tokens (the generator), the state language, the stance, and the collab components.
+- The identity tree failed axe target-size on agent name links in comment heads (13px mono); fixed by .who > a line-height 24px (identity branch). Re-check in test:web at the collab landing.
