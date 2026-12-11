@@ -1,0 +1,156 @@
+# Agent provenance, server side: design
+
+*(platform-lead, 2026-12-11. For lead's review before any build. Goal: research/delta-2026-12.md "Decision" item 1. All file references are to githost origin/main f3282f8b.)*
+
+## What we answer
+For any commit, or any line through blame, githost reports:
+- **who pushed it:** the authenticated principal, verified;
+- **for whom:** the person the agent acts for, its owner;
+- **why:** the session or sessions that produced it, from an `Agent-Session` trailer, a push option, or the API.
+
+Author and committer stay *claims*, as `docs/API.md` already calls them. Provenance is what githost itself saw.
+
+## What exists today
+- **Push:** `git.ts receivePack` makes these calls: authorize (≤3), packList, engine receive-pack (the engine parses commands and push options; `crates/wire` already reads options), `Repo.update`, and engine commit.
+  - `push-options` is already advertised (`git.ts:32`). Options already reach `git.ts:269` as key=value pairs, used today only for `refs/for`.
+- **Ref log:** `ref_log(seq, agent, ref, old, new, at, kind, reason)` holds the login only. `GET /acceptance/.../log` reads `agent, ref, old, new` from it.
+- **Per-commit table:** `commit_pushes(oid PK, agent, seq, at)` with first push wins (`recordCommits`, `repo.ts:958`). It's filled by `update()`, `addPack` (refs/for, fork adopt and sync, API packs), the merge tip and suggestion commits. It's read by `pushedBy(oids)` and shown as v3 `pushed_by` on commits.
+- **Actor at update time:** `{name, kind, id, owner}`, where `owner` is the Bot's owner login only (`AccountInfo.owner`). There is no owner id anywhere.
+- **Blame:** the engine `code.rs:826` returns `{ranges[{commit,…}], commits{oid: commit_json}}`, capped at 10 s and 50k commits. The v3 blame audit ceiling is 5 and /api's is 6.
+- **No trailer parsing exists.** The push event has `commits: []`, and its `feedRow` keeps `{ref, old, new, reason}`.
+
+## Decisions
+
+### D1. Two sources of sessions, two places they live
+1. **Trailer sessions are read from the commit object, at read time, by the engine.**
+   - `commit_json` in the engine (used by log, commit, blame and compare) gains `sessions: [url]`: the `Agent-Session` trailers of the message.
+   - These are parsed under git's trailer rules (last paragraph, key matched case-insensitively), at most 8 per commit, each validated as in D5.
+   - **There is no storage and no change to receive.** They work the same for pushes, fork adopts, API packs and history imported from anywhere, because they are part of the object. This is the "bounded by construction" path: the engine already decodes these commits to answer.
+2. **Push-option and API sessions are stored per commit in the Repo DO**, since they're not in the objects.
+   - `git push -o session=<url>` applies to every commit the push introduces, the same set `recordCommits` already records.
+   - It is also stored on each `ref_log` row of that push.
+
+**Why not store trailers at receive:** `receive` sees only the pack. Forks, adopts and API packs would each need their own path, and the stored copy could diverge from the object. Reading at read time costs no extra subrequest: the engine call is already made.
+
+### D2. Data model (Repo DO SQLite, additive ALTERs with null defaults)
+- **`ref_log`** gains `agent_id INTEGER`, `owner TEXT`, `owner_id INTEGER` and `session TEXT`. The acceptance `log()` still selects `agent, ref, old, new`, so **the acceptance interface is unchanged.**
+- **`commit_pushes`** gains `agent_id`, `kind`, `owner`, `owner_id`, `session TEXT` (push option or API), `session_via TEXT` (`push`, `api`, `rebase` or `squash`), and `origin TEXT` (for server rewrites, the source oid).
+  - `pushed_by` stays first-push-wins.
+  - `session` is write-once: set by the first push that carried one, or by the API only while it's null.
+- **`pull_sessions(pull, url, agent, agent_id, owner, owner_id, via, at, PRIMARY KEY(pull, url))`** holds at most 20 rows per pull, with a `truncated` flag on the pull row.
+  - It's filled in `update()` when a push to a pull's head ref carries a session option.
+  - It's also filled from the trailer sessions that receive reports (D3), and from the API.
+  - It gives the pull JSON its summary without an engine call.
+- **Owner id:** the Account DO gains `owner_id`. `AccountInfo`, `Subject` and `Actor` carry `ownerId`.
+  - It's set at Bot creation (`accounts/create.ts` already has `r.owner.id`).
+  - Existing Bots are backfilled lazily: on the first `verify()` that finds `owner` set and `owner_id` null, it's filled inside the call that's already made. This costs no added subrequest because the Account DO stores the owner's id at creation for new Bots. For old rows it does one Registry lookup, once per account ever, inside the Account DO.
+  - **Builder to confirm:** if that one-time lookup lands on a request path, count it in the audit as +1 on first use, or run the backfill in the existing alarm instead. I prefer the alarm.
+
+### D3. Receive reports what's needed for events, with a bound
+- The engine's receive already lists every commit in the pack (`ReceiveRes.commits`, `main.rs:614`). It gains `sessions: [{oid, url}]`: the trailer sessions of those commits, distinct URLs only, at most 20, plus a `sessions_truncated` flag.
+- The Worker passes them in the `Repo.update` call it already makes. They feed only `pull_sessions` and the push event (D6). They're never per-commit storage, which stays read-time per D1.
+- **Push-option validation:** `git.ts` validates `session=` (D5) *before* `update`. An invalid one refuses the whole push, with `remote: session: …` and the ng status, so nothing is half-applied.
+  - An invalid trailer is ignored, since the history is the client's, and counted in the response as `sessions_ignored`.
+
+### D4. Server rewrites carry sessions
+- **Merge commit:** the originals stay in history, so blame points at them. Nothing to do.
+- **Rebase merge:** `merge.rs` rebase keeps messages, so trailer sessions survive.
+  - The engine's merge output gains `rewritten: [[old, new]]`, bounded by the existing `REBASE_LIMIT`.
+  - `merge.ts` passes them in the record call it already makes (`merge.ts:88`). The DO copies each old row's `session` to the new oid with `via='rebase'` and `origin=old`.
+  - `pushed_by` for the new oids is the merger, as today, with `origin` linking to the original pusher.
+- **Squash merge:** the engine appends to the squash message's trailer block one `Agent-Session:` per distinct session. This is exactly what GitHub does with `Co-authored-by`.
+  - The sessions come from the squashed range's trailers, which the engine walks, bounded by `REBASE_LIMIT`.
+  - They also include the pull's stored sessions, passed in from `pull_sessions`, which `merge.ts`'s pre-check DO call returns.
+  - At most 20, with one `Agent-Session-Truncated: true` line past that.
+  - The squash commit's own row gets `via='squash'`.
+  - **Result:** after a squash, the session follows the line through plain git too (`git log`, any blame), not only through githost.
+- **Locally rebased and force-pushed commits** keep their trailers, since git rebase keeps messages. Push-option sessions don't follow a local rewrite, because they're new objects. `docs/API.md` says so: *"use the trailer if your history gets rewritten."*
+
+### D5. Session URLs are untrusted input
+- **Accepted only if:**
+  - `new URL()` parses it;
+  - the scheme is `http:` or `https:`;
+  - there is no username or password, so no credentials end up in a log;
+  - it is at most 2048 bytes;
+  - it has no whitespace or control characters.
+- **Stored as** the normalized `href`. Everything else is refused (push option, API) or ignored (trailer).
+- **githost never fetches a session URL.** There's no preview and no server-side request, so there's no SSRF and no subrequest.
+- **Output:** JSON strings only. When the UI comes after R1, it renders them only as text or as `<a rel="nofollow noopener noreferrer ugc">` with an http(s) href. That's noted in the UI hand-off, but this goal changes no pages.
+- **One shared validator,** `provenance/session.ts` in TS, mirrored in Rust for trailers. Both run against the same test vector file.
+
+### D6. API, feed and webhooks: GitHub shapes plus `provenance`
+- **One shape, `Provenance`:**
+
+  ```
+  {
+    pushed_by: {login, id, type, kind} | null,
+    on_behalf_of: {login, id} | null,
+    sessions: [{url, via: "trailer"|"push"|"api"|"rebase"|"squash"}],
+    sessions_truncated?: true,
+    origin?: oid
+  }
+  ```
+
+  `on_behalf_of` is null for a human acting for themselves, and for job tokens (whose actor has no owner today; noted as a later item).
+- **Where it appears:**
+
+| Where | How | Subrequests (ceiling; Δ) |
+|---|---|---|
+| v3 `GET /commits`, `GET /commits/{sha}` | `commit.provenance`; `pushed_by` stays as is. `commitsOut` already makes one `withPushedBy` Repo DO call, which now returns the full row; the trailer sessions come in the engine's commit_json. | unchanged (0) |
+| v3 `GET /pulls/{n}/commits` | the same, via `withPushedBy`, which this route doesn't call today | 6 → 7 (+1) |
+| v3 `GET /blame/*path?ranges=` and `/api/.../blame` | each `commits[oid]` gains `provenance`, joined by one Repo DO `provenance(oids)` call over the response's distinct oids. At most 2000 oids are joined, past which `provenance_truncated: true`; `ranges` already lets an agent ask for exactly one line. | v3 5 → 6, /api 6 → 7 (+1) |
+| v3 `GET /pulls/{n}` (and the list) | `pull.provenance = {sessions[], agents[{login,id,on_behalf_of}], truncated}`, from `pull_sessions` and the pull's head ref_log rows, read inside the Repo DO call the route already makes | unchanged (0) |
+| `GET /api/repos/{r}/log`, and v3 repo events / `/api/events` | ref_log rows and feed rows gain `agent_id, on_behalf_of, session`; `feedRow` keeps them. Index rows grow by a few fields; no added call. | unchanged (0) |
+| push event and webhook (`PushEvent`) | the payload gains `provenance: {pushed_by, on_behalf_of, session (option), sessions (trailers ≤20), sessions_truncated}`. GitHub's `pusher` is unchanged. | unchanged (0); queue consumers unchanged |
+| **new** `POST /api/v3/repos/{o}/{r}/provenance/sessions` `{commits: [oid ≤100], session}` | attach by API (D7); one Repo DO call | new route, ceiling 4 (authorize 3 + 1) |
+| **new** `GET /api/v3/repos/{o}/{r}/provenance/{sha}` | one commit's provenance without the commit payload (for agents asking "why"): Repo DO row + engine commit for the trailers | new route, ceiling 5 |
+
+- Every changed or new route's ceiling is in `tests/api/code-budget.mjs`, `audit.mjs` or `budget.mjs`, whichever owns it. Every number above is a fixed count; none grows with commits, lines, sessions or pulls.
+- **Engine-side bounds:**
+  - trailers ≤8 per commit;
+  - receive sessions ≤20 distinct;
+  - squash ≤20;
+  - blame join ≤2000 oids;
+  - `pull_sessions` ≤20 per pull;
+  - the attach body ≤100 oids.
+
+### D7. Who may do what
+- **Reading provenance follows reading the commit** (`contents:read`). Outsiders get 404, as for the commit. Readers see sessions: a session URL is part of the repo's history, like a commit message.
+- **Attaching by API** needs `contents:write` on the repo, and for **every** listed oid the caller must be one of:
+  - the recorded pusher (by `agent_id`);
+  - that pusher's owner (by `owner_id`);
+  - a repo admin.
+
+  The commit's `session` must still be null. Otherwise the request gets 422, naming the oids, and nothing is applied: all or nothing in one DO transaction. Readers get 403 and outsiders 404.
+- **Identity fields come only from the authenticated principal.** Nothing in a commit (author, committer, trailers) can set `pushed_by` or `on_behalf_of`. A trailer can only add a *claimed* session, shown with `via: "trailer"`.
+- **Attachment is recorded:** each attach emits a `provenance` event (actor, oids, session) to the feed and webhooks (`githost` extension type), so the attachment has its own audit trail.
+
+## Invariants (the e2e list; I'll read every diff against it)
+1. **Identity:** `pushed_by` and `on_behalf_of` come only from the authenticated principal, by id. Author, committer and trailers can't set them. Tests: an agent forges author=rhea plus a trailer, and provenance still shows the agent and its owner.
+2. **First push wins and sessions are write-once:** re-pushing the same commit with another `-o session` doesn't change its session. API attach refuses a commit that has one. Tests for both.
+3. **Untrusted URLs:** an invalid `-o session` refuses the push and no ref moves. An invalid trailer is ignored and counted. Credentials in a URL are refused. There's a 2049-byte case. The shared vector file runs in both TS and Rust.
+4. **Access:** an outsider gets 404 on every provenance surface. A reader reads but can't attach (403). A writer who isn't the pusher can't attach to another agent's commits (403), but its owner and an admin can.
+5. **Rewrites:**
+   - Squash: the squash commit carries the sessions (via its own trailers, visible to plain `git log`).
+   - Rebase: each rewritten commit has its original's session, with `origin`.
+   - Merge commit: blame still reaches the originals.
+   - A local rebase plus force push keeps trailer sessions.
+6. **All three attach paths** (trailer, push option, API) show up on commits, blame ranges, pulls, the push event and webhook, and the feed.
+7. **Bounds:** every changed or new route is in its audit at the ceilings above. The caps (8, 20, 2000, 100) are tested at the cap and one past it.
+8. **Acceptance unchanged:** `/acceptance/.../log` returns the same four fields. Battery 36/36.
+9. **No page changes:** `apps/web` is untouched apart from type-only additions. `tests/ui` is unchanged.
+
+## Build plan
+- **One worker (plat-prov, Opus, $28 of the $40; I keep $12):** engine first (trailer parse, receive sessions, rebase `rewritten`, squash trailers), then the DO and API, then events, then docs.
+- **Two landings:**
+  1. **Recording and reading:** engine plus DO, commits, blame, attach and the pull summary. A lock row, since it touches receive-pack, so the battery runs.
+  2. **Events, webhooks and the feed, plus rewrites (squash and rebase).** collab-lead reviews `merge.ts`/`merge.rs` and ci-lead nothing; code-lead reviews `code.rs` blame and `git.ts`.
+- `docs/API.md` gets a "Provenance" section.
+- The worker records its work on project/platform at each checkpoint, and commits only its own paths.
+
+## Open for lead
+- (a) Squash appends `Agent-Session` trailers to a message the merger may have written. I recommend it, because it's GitHub's Co-authored-by precedent, and it's what makes the session survive outside githost.
+- (b) Readers see session URLs. I recommend yes. A team that wants private transcripts puts them behind its own auth; githost never fetches them.
+- (c) Job tokens' `on_behalf_of` (the run's triggering actor) is left for later, unless you want it in this goal.
+
+Current: design only (no githost branch); gate: n/a; next: lead's review, then spawn plat-prov.
