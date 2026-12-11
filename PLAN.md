@@ -130,14 +130,15 @@ The design project, once approved, owns the design system: tokens, components.cs
 4. **Review, notifications, ref scoping** in the gateway; **UI** in parallel once the gateway API exists.
 5. Accessibility and design pass on the UI.
 
-## Rules for every agent
+## How we work
 
-- Work in your own clone of `githost`; land small commits on `main`; rebase, never force-push. Before pushing, `pnpm install --frozen-lockfile && pnpm acceptance:serve` must still print `ready`, and `tests/battery` must not regress.
-- In the program repository, commit only your own paths: `git add <path>`, never `-a` or `.`, and check `git diff --cached --stat` before committing. A stale checkout committed whole once reverted 13 shared files and deleted 1,081 others on a project branch (plat-limits d76a0c5, restored in 8e6f69e).
-- Read current Cloudflare, Astro and gix documentation rather than trusting memory.
-- Report to your lead by message: what landed (SHA), what's measured, what's blocked. Keep it short.
-- Never deploy, publish, or spend on API keys: those are the owner's calls, through the lead.
-- Write American English everywhere (owner, 2026-12-10): githost's UI copy, docs, code comments and errors, and this repository. Color, gray, behavior, organize, center, canceled. The exception is wire values GitHub itself defines, which stay exactly as GitHub spells them (a check run's `cancelled` conclusion, for one). Existing British spellings are fixed as files are touched; UI copy is fixed in design's rollout.
+- **Judgment over procedure.** Whoever is closest to the work sees it best. What's written here gives the reasons behind what tends to work, so you can judge your own case, including when it calls for something different. When it does, do that, and record why.
+- **main has to keep working,** because it's the only thing the owner checks and everyone builds on it. Small, tested increments, landed often, keep it that way.
+- **The program repository is shared memory.** Commit what's yours, and look at what you're committing.
+- **Cloudflare, Astro and gix move fast.** Read their current documentation rather than trusting memory.
+- **Reports are for the reader:** what landed (SHA), what's measured, what's blocking, briefly.
+- **Quality is judged by looking at the real thing whole,** as the person or agent who'll use it would. Tests protect correctness and catch regressions; they never stand in for that judgment.
+- **The owner's calls:** deploying, publishing, spending. The owner also asked for American English everywhere (GitHub's own wire values excepted).
 
 ## Bounded subrequests (charter, 2c6c7b7)
 
