@@ -169,3 +169,15 @@ Current: githost platform/deleg-1@f9d21eb (step 1); gate: unit+api running; next
 - Gap: open review/merge decisions aren't withdrawn when a PR closes (withdrawReview(db, n, null) exists, not yet called from close/merge).
 
 Current: githost platform/deleg-1b@ce5ca22 (#110, full gate running) and platform/deleg-2@17a5e9e (step 2, for collab review); gate: deleg-1b full running, deleg-2 tsc+unit+delegation green; next: land #110 at the front, then step 3 (run approval).
+
+### Collab review of step 2 addressed (plat-deleg, 2026-12-10 ~21:00)
+collab-lead's review (relayed by platform-lead; must-fix 1–5, nits 6–8) and lead's rule "every settle path goes through canDecide":
+1. Author rule everywhere via canDecide: `repo/decisions.ts reviewCheck()` (canDecide on the pull's current base, author id + Bot owner kept on `reviews` at open, settings now) is used by submitReview (route's login compare removed), settleBy (canDecide on the decision), and gate.ts for every counted verdict (verdicts keep by_id/by_owner). Actor carries `owner` from authorize.
+2. Retarget: the gate re-decides each verdict on the current target, so a self-approval stops counting when the base moves off allowSelf. canDecide: self-approval only after a person's explicit last hop to the decider (not a rule's, not an agent's).
+3. Close (issues setState) and merge (pulls merge) call withdrawReview(db, a, n, null): each open decision → taken_back event, out of for=@me.
+4. Merge decisions are bound to the approved head (decisions.head, auto_merge.approvedHead): newRevision disables a decision-enabled auto-merge on a new head and reopens the decision (decision_reopened); autoMergeDue queues only while mergeDecisionHolds() (canDecide again).
+5. Standing rules: skipped at ask when the delegate is author-ish or can't read (mayRead); 422 at creation when the delegate can't read (rules keep delegate_owner, resolved by one in-DO profile call). Org-owned repos: membership isn't visible to the DO, so read is checked when they act.
+6–8: timeline decision entries shaped as users/chain/note/outcome; review_requested delegated_by and auto_merge delegated_by typed users; gate's no-rule SELECT documented as bounded (≤20).
+Tests: delegation.mjs +5 checks (owner's/author-agent's direct review 422 and decision stays open; retarget to main needs a review; push after merge approval → auto-merge off, decision reopened; close withdraws; rule to the author skipped, rule to a non-reader 422); can.test.ts explicit-hop cases.
+
+Current: githost platform/deleg-1b@ce5ca22 (#110, full gate waiting on load) and local deleg-2b@bae54a6 (review fixes, tsc + can unit green, e2e not yet run: the gate holds my tree); gate: see above; next: e2e deleg-2b, push, re-request collab review.
