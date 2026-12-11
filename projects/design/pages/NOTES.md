@@ -232,3 +232,54 @@ repository belongs to acceptance.
   Plan box in Settings → Plan and org settings; only when Stripe is configured
   (`BILLING_HOLD=1 node tests/billing/run.mjs --serve` gives paying, free and org-owner people).
   Offers as set rows with the price stated; Upgrade primary only when there's a single offer.
+
+## Plan: search per repository (on paper; build after plat-search's API is on main)
+design-pages, 2026-12-11. Source: project/platform notebooks/reads.md "Amendment: what githost
+holds globally" (a49282d9). Code, commit and issue/PR text need `repo:` (≤5), so code search lives on a
+repository's pages. Global search keeps repositories, accounts, and the issues and PRs that involve
+you.
+
+**1. The header's field, scoped.** On any page inside a repository shell, the field carries a
+scope chip ("atlas ×") before the caret, and its placeholder reads "Search atlas". It works
+without JS: the chip is a checkbox `repo=acceptance/atlas`, checked, labelled "Search only in
+acceptance/atlas". The form still posts to /search, and /search with `repo=` answers 303 to
+/:owner/:repo/search?q=…. Unchecking the chip (click, Space, or Backspace in an empty field
+through a few lines of inline script) drops the param, so the same form searches all of githost and
+the placeholder goes back to "Search or jump to…". It's GitHub's behavior, one form, no island. On a
+phone the header's search icon links to the repository's search page inside a repo.
+
+**2. /:owner/:repo/search, in the repository shell** (header and RepoTabs, no tab current, as on
+GitHub). Same composition as /search, so the two read as one family:
+- The field first (40px, icon, primary Search), with "in acceptance/atlas" stated beside it, and
+  a quiet "Search all of githost" link carrying the query.
+- One sheet with tabs **Code · Commits · Issues · Pull requests** (SubNav as in lists) and the count
+  at right, for the current tab only. Counting every tab would cost a Repo DO call each. The ceiling
+  is the shell + repo + 1 search call, fixed.
+- Rows reuse /search's: code as one file per hit, with path in mono, the match lines with the term
+  marked, and a region labelled "Matches in <path>". Within one repository the path is unique.
+  When the query names other repositories (`repo:ledger`, up to 5), the label becomes repo/path and
+  the row shows the repository. Commits are .sr-hit rows (message, author with provenance, oid,
+  when). Issues and pull requests are pr-type's ListRow, so a hit reads exactly like the list.
+- No query yet: what is searched, and three example qualifiers per tab (`path:src/ language:ts`,
+  `author:builder-7`, `is:open label:bug`), plus the API form an agent would use, in mono:
+  `GET /api/search/code?q=repo:acceptance/atlas+…`.
+- Errors in words. The 422 for more than 5 `repo:` says "Search names up to 5 repositories at a
+  time." and keeps the query in the field.
+
+**3. Global /search** loses Code and Commits. Its tabs are **Repositories · Accounts · Issues and pull
+requests** (the last one: "that involve you", stated in the tab's sub-line; `involves:@me` is
+implied). Where a query looks like code (`path:`, `language:`, `extension:`, `repo:` with text,
+symbols such as `(` `::` `=>` `.`), or an old link says `type=code`/`commits`, the sheet opens
+with one muted note above the results: "Code and commits are searched per repository. Search for
+`parseCsv` in **atlas** · **ledger** · **scout-notes**." Each link goes to that repository's search with
+the query carried over.
+
+**"Repositories you visited most recently"** has no data today. Recommended: a first-party cookie
+`recent-repos` holding the last 5 owner/name opened in a repository shell. Middleware writes it on
+repository pages. It costs no subrequest and no storage, and it's per browser, which is what
+"visited" means. With no cookie (an agent's first request), it falls back to the repositories the
+viewer pushed to most recently, or else omits the links and keeps the sentence. If a cookie is too
+much mechanism, the fallback alone is acceptable.
+
+**Accessibility.** The chip is a real checkbox, so it's focusable and its state is announced. Result
+regions keep unique labels. The tabs are links with aria-current. Counts sit in the h2 as on /search.
