@@ -27,11 +27,8 @@ githost's design: beautiful, readable, layered and clearly led; GitHub's familia
 ## Fixed (decided elsewhere)
 Decision rows (approve / send feedback / delegate, from `viewer` fields); page subrequest ceilings (tests/web/budget.mjs); WCAG 2.2 AA; screenshots via the gate's screencast capture().
 
-## Next: consultation (program PLAN.md "Guidance, not only decisions")
-- **The data (platform, revised, project/platform d71de62):** a consultation is a comment with `asks: [user|team]` and `state: open|closed` set by its author. The decision and reasons are the body; answers are replies. 'Asked of me' is the notifications inbox, reason `consulted`. Standing guidance is AGENTS.md files scoped by directory.
-- Compose from fixtures in that shape first (pr-type, proposal/design-director/consult); wire when it lands. Guidance never reads as approve/reject; nothing implies a consultation gates anything.
-- PR page: the line under the title says whose move it is and that it's yours when you're asked; 'Your call' only when a decision is genuinely the viewer's.
-- An asking comment reads differently from an ordinary one: who's asked, who's replied, open or closed, closing by its author.
-- AGENTS.md that applies, shown beside a PR or file where it earns its place.
-- Overview: asked for your input, your calls, in motion, worth knowing.
-- In parallel: milestone 1 lands (design-land, land-1), then the rollout page by page.
+## Conversation, not decision machinery (lead, 2026-12-11; program PLAN.md)
+githost drops delegation's decisions, the three-choice 'Your call', and consultation as its own kind. Asking and advising live in the conversation (comments, mentions); reviews are GitHub's, with requested reviewers; the merge region and review card speak to what the repository's policy asks of the viewer.
+- **Milestone 1 lands with GitHub's review form** composed in the new system (pr-type, proposal/design-director/review-form, merged into land-1 by design-land). The three-choice card and its wiring don't land.
+- The consultation designs (projects/design/consult/, if any) are a record of what was tried, not a plan.
+- Then the rollout page by page; the Overview's framing is reconsidered then.
