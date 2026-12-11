@@ -103,3 +103,44 @@ Every route goes into tests/api/budget.mjs. Nothing grows with the number of dec
 4. standing delegation.
 
 Plus $5 of my reserve for reviews. Total **$35**.
+
+---
+
+## Build note (plat-deleg, 2026-12-10)
+
+### Where it lives
+- `apps/gateway/src/auth/can.ts`: `canDecide()` (pure) and its types.
+- `apps/gateway/src/repo/decisions.ts` (new, platform): the tables, `ask/act/list`, standing rules, all synchronous inside the Repo DO's transaction. Repo DO gets thin methods `decisions(op)`; collab's and ci's stores call `askDecision(db, …)` in their own transactions (0 calls).
+- `apps/gateway/src/api/decisions.ts` (new): the v3 routes.
+
+### Schema (Repo DO SQLite)
+- `decisions(id PK, kind, subject INT, ref, title, asked_by_id, asked_by_login, asked_of_id, asked_of_login, holder_id, holder_login, author_login, author_kind, state, outcome, decided_by_id, decided_by_login, note, question, rule_id, self_approval INT, created_at, updated_at)`. `holder` = who decides now (asked_of, or the last hop's delegate).
+- `decision_hops(decision, seq, from_id, from_login, to_id, to_login, note, rule_id, at)`: ≤3 per decision.
+- `decision_rules(id PK, delegator_id, delegator_login, delegate_id, delegate_login, kinds JSON, refs JSON, expires_at, note, warned INT, created_at)`: the standing rows, next to the grants in repo/access.ts; ≤20 per delegator.
+- `decision_settings`: `allow_delegated_self_approval` (ref patterns, admin-set) and `standing` (on/off). A repo-level admin setting in the access policy, not a protection field, so it stays in platform's code; the protection page can show it.
+
+### canDecide
+```ts
+canDecide(d: DecisionFacts, who: Decider, act: "approve" | "feedback" | "delegate" | "take_back", opts: { allowSelf: string[]; to?: Principal })
+  : { ok: true; counts: boolean; selfApproval: boolean } | { ok: false; status: 403 | 409 | 422; reason: string }
+```
+- `DecisionFacts`: kind, ref, state, asked_of, holder, chain (ids), author {login, id?, owner?}.
+- `Decider`: {id, login, type, owner, role} from authorize() (role from roleOf, so no role is ever raised).
+- Rules: only the holder acts (by **id**), take-back only by someone earlier in the chain while open; delegate: chain < 3, no one already in the chain, not to oneself. Approve: the *final decider* is checked against the author rule regardless of the chain (decider is author; decider is a Bot owned by the author; author is a Bot owned by the decider). Author-ish → 403 unless `ref` matches allowSelf **and** the decision was delegated (then counts, `selfApproval: true`, audited). Role below what the kind needs (write for review/merge/run_approval) → review: allowed, `counts: false`; merge/run_approval: 403.
+
+### Ids
+Every principal in these tables is (id, login); acts match the caller by id. The delegate's id (and a Bot author's owner) come from **one Account DO `profile()` call made inside the Repo DO** on a delegate act (or an approve when the author is a Bot). The Worker route stays at 4 (authorize 3 + Repo DO 1); the DO's own call is fixed at ≤1 per act.
+
+### Hooks
+- review: `pulls.requestReviewers` → `askDecision(kind review)` in the same tx; delegate swaps `pull_reviewers` (remove holder, add delegate) in the act's tx; approve = a review APPROVE with `delegated_by`; a normal review by the holder resolves the decision. Gate's approvals carry the chain. (collab review)
+- merge: `POST …/decisions {kind: "merge", subject: n, asked_of}` by an agent; approve = enable auto-merge **as the decider** (in-DO op; automerge's authorizeAs re-checks the decider's write at merge time). The merge record carries `delegated_by`. (collab review)
+- run_approval: the ci store asks one when a fork run goes `action_required`; approve = ci's `approve` op with the decider as actor; `POST actions/runs/{id}/approve` runs canDecide's author rule too. (platform-lead review)
+- ask: `POST …/decisions {kind: "ask", subject: n, asked_of, question}`; approve/feedback answer it with a note.
+
+### API
+- `GET /api/v3/repos/{o}/{r}/decisions?state=open|all&for=@me|<login>&kind=` (ETag; ≤100 per page) — 4.
+- `GET …/decisions/{id}` — 4. `POST …/decisions` (ask/merge) — 4. `POST …/decisions/{id}` `{action: approve|feedback|delegate|take_back, to?: login|"@asker", note?}` — 4.
+- `GET|POST …/decisions/rules`, `DELETE …/decisions/rules/{id}` — 4. `PUT …/decisions/settings` (admin) — 4.
+- Events: `decision` (`asked`, `delegated`, `decided`, `taken_back`) → notify reason `delegated` for the new holder, webhooks event `decision`; `decision_rule` (`created`, `deleted`, `expiring` at 7 d and 1 d, `expired`) from the DO alarm.
+
+Current: githost main@f99b087 (nothing built yet); gate: n/a; next: step 1 (canDecide + decisions.ts + API + events + e2e).
