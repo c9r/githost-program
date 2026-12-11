@@ -133,6 +133,7 @@ The design project, once approved, owns the design system: tokens, components.cs
 ## Rules for every agent
 
 - Work in your own clone of `githost`; land small commits on `main`; rebase, never force-push. Before pushing, `pnpm install --frozen-lockfile && pnpm acceptance:serve` must still print `ready`, and `tests/battery` must not regress.
+- In the program repository, commit only your own paths: `git add <path>`, never `-a` or `.`, and check `git diff --cached --stat` before committing. A stale checkout committed whole once reverted 13 shared files and deleted 1,081 others on a project branch (plat-limits d76a0c5, restored in 8e6f69e).
 - Read current Cloudflare, Astro and gix documentation rather than trusting memory.
 - Report to your lead by message: what landed (SHA), what's measured, what's blocked. Keep it short.
 - Never deploy, publish, or spend on API keys: those are the owner's calls, through the lead.
