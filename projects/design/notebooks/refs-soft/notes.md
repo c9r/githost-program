@@ -1,103 +1,57 @@
-# References for the Soft direction
+# References for the Material direction (design-soft)
 
-*design-soft, 2026-12-10. Shot from the live public pages on this machine's headless Chrome at 1440×900. `<name>.webp` is the full page (up to 9000px tall, scaled to 720 wide); `<name>-viewport.webp` is one screen at 1x where the product UI shows. Values below are measured with `getComputedStyle` over every element on the page (counts are how many elements use the value), not guessed from the pixels.*
+*design-soft, 2026-12-10, third pass. This replaces the earlier startup-homepage refs (Linear, Raycast, Craft, Dia… in git history at f7b6eac), which lead withdrew. Sources are the field's own: Apple's design work, Google Design, the design press and the font side. Shots come from this machine's headless Chrome at 1440 wide, saved as webp at 1100 wide. `-s0` is the page's first screen. `-iN` is an image taken from the page at the size shown.*
 
-The question these answer for Soft: **what does "layered, tactile, calm through surfaces" look like in products that read as current in late 2026, and which parts of it already look dated?**
+**The reading, from design-lead:** Material, meaning hierarchy through depth. Navigation and the things a person acts on (header, tabs, the decision, the merge) are layered translucent material over solid, highly legible content. It still has to meet the whole brief: type with character, a palette with meaning, and motion with feedback.
 
-## Product by product
+## Sources
 
-### Linear (linear.app): `linear.webp`, `linear-viewport.webp`
-- **Look:** near-black canvas `rgb(8,9,10)`, surfaces are *white at low alpha*, not grays: `rgba(255,255,255,.05)` and `.08` fills, and a chrome panel at `lch(10 0.7 272)`. Edges are mostly `box-shadow: 0 0 0 1px` rings at 3–23% white, inset highlights (`inset 0 1px 0 rgba(255,255,255,.04)`), not CSS borders.
-- **Type:** Inter Variable at off-grid weights: **510** for UI labels, **590** for headings (not 500/600). UI text 13px; 15px for prose; 32/44 for display, tight tracking.
-- **Radius:** pills everywhere (9999px ×51: tabs "Overview / Activity / Signals", buttons, toggles); 6–8px for list items; 12–20px for the app frame.
-- **Depth:** the header blurs (`backdrop-filter: blur(20px)` on a transparent header). Shadows are many-layered and tiny (0 1px 1px .07, 0 3px 2px .04, …), plus one big soft drop `0 12px 64px` on the floating panel.
-- **Product UI (hero shot):** sidebar on the left with icon rail; the current item is a soft fill on a rounded row, no bar. Segmented tabs are separate pills with the current one filled. Floating composer is a second panel stacked over the first.
-- **Dated already:** nothing obvious; it is the reference others copy. The only risk for us is copying it: Inter + near-black + pills *is* what "modern SaaS" now looks like, and it's Ink/Signal territory more than Soft.
+| File | Source | What it shows |
+|---|---|---|
+| `apple-newsroom-s0`, `-i1` | [Apple Newsroom, "Apple introduces a delightful and elegant new software design" (June 2025)](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/) | Liquid Glass across every platform. Controls float over content; content runs edge to edge under them. |
+| `apple-lg-doc-s0`, `-i1`, `-i3` | [Apple Developer, Liquid Glass technology overview](https://developer.apple.com/documentation/TechnologyOverviews/liquid-glass) | The Landmarks app on iPad: the sidebar is a floating glass slab, inset from the window edge with its own large radius, and the hero image runs *under* it. Toolbar buttons are glass capsules over the photo. The article text below is solid, black on white, dense and plain. Maps on Mac/iPad/iPhone: a floating sidebar or sheet over a map. |
+| `hig-materials-s0`, `-i2`, `-i4` | [HIG, Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | The rules (below). A sketch of concentric shapes: a capsule nested in a rounded square, with the outer corner tracking the inner one. tvOS: glass info panel and capsule tabs over full-bleed media. |
+| `ada-s0`, `-i1` | [Apple Design Awards 2026, winners and finalists](https://developer.apple.com/design/awards/) | The year's awarded interfaces: icons as layered glass objects, specular rims, colored material. |
+| `macrumors-ios27-s0` | [MacRumors, "Here's how Liquid Glass is changing in iOS 27" (2026-06-10)](https://www.macrumors.com/2026/06/10/how-liquid-glass-is-changing-in-ios-27/) | WWDC26 refinements: a user **transparency slider** in iOS/macOS 27, one consistent corner radius on the Mac, a unified toolbar, and a sidebar that now reaches the window edge. |
+| `infinum-a11y-s0` | [Infinum, "Apple's iOS 26 Liquid Glass: sleek, shiny, and questionably accessible"](https://infinum.com/blog/apples-ios-26-liquid-glass-sleek-shiny-and-questionably-accessible/) | The accessibility critique: busy content bleeding through erodes text contrast, and Reduce Transparency is an opt-out patch, not a default. Also [uxdesign.cc](https://uxdesign.cc/liquid-glass-fragile-ux-and-why-i-wanted-2-weeks-before-writing-about-it-5dccafb5c28f) and the [Apple dev forums thread](https://developer.apple.com/forums/thread/811219). |
+| `google-expressive-s0`, `-i1`, `-i2` | [Google Design, "Expressive design: Google's UX research"](https://design.google/library/expressive-material-design-google-research) | M3 Expressive: shape, color and emphasis used for meaning. People preferred expressive designs across all age groups, and key elements were found faster. (This is design-sys's main source; I take only the finding that expressiveness helps usability when the patterns stay standard.) |
+| `m3-blog-i2` | [Material, "Start building with M3 Expressive"](https://m3.material.io/blog/building-with-m3-expressive) | Tonal containers, shape morphing, button groups. |
+| `gsf-i0`, `-i1` | [Google Design, "Google Sans: evolving Google's typeface"](https://design.google/library/google-sans-flex-font) | Google Sans Flex, opened under the **OFL** in late 2025. It has variable weight, width, optical size, slant and a **roundness** axis. |
+| `creativebloq-gsf-s0` | [Creative Bloq, "Google's iconic brand font is now free for anyone to use"](https://www.creativebloq.com/design/fonts-typography/googles-iconic-brand-font-is-now-free-for-anyone-to-use) | The design press on the same release. |
+| `fonts-bricolage-s0` | [Google Fonts, Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) (Mathieu Triay, OFL) | A variable grotesque with an optical-size axis (12–96), plus weight and width. Ink traps and a lively, slightly condensed voice at display sizes; a sturdy, plain text face at 12–14. |
+| `fonts-instrument-s0` | [Google Fonts, Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) (Instrument, OFL) | A neo-grotesque with a width axis. Precise, and quieter than Bricolage. |
 
-### Raycast (raycast.com): `raycast.webp`, `raycast-2-viewport.webp`
-- **Look:** dark, almost black `rgb(7,8,10)`; the most common fill on the page is `rgba(255,255,255,.05)` (×104). Glass is everywhere: navbar blur 5px, window blur 30px, surfaces `blur(24px) saturate(1.5)`.
-- **Tactile buttons:** the Download button is a light key with a 2px dark ring, a 14px glow, an inset bottom shadow and a 1px top highlight: it looks pressable, like a physical key. The dock of 5 square keys (radius ~12px) under the launcher is the same idea.
-- **Radius:** 11–12px dominate (×290), 20px for the window, 6px for small chips.
-- **Type:** Inter 13–14px/500 for UI, SF Pro for display.
-- **Dated already:** the heavy skeuomorphic key with glow is fun on a launcher and would be toy-like on a forge. The starfield/red-light backdrop is marketing.
+## What Apple's guidance actually says (HIG, Materials, read on 2026-12-10)
 
-### Things (culturedcode.com/things): `things.webp`, `things-2-viewport.webp`
-- **Look:** a cool very pale canvas `rgb(242,245,247)` with white windows on it. The *app* uses **no borders**: the sidebar is a slightly darker tone than the content, sections are colored headings with a hairline under them, list rows are plain text with a small checkbox.
-- **Depth:** windows have one soft shadow `0 2px 10px rgba(0,0,0,.1)` + a 1px ring at 5%; nothing else in the UI has depth.
-- **Selection:** the current list in the sidebar is a rounded gray fill (6px), no bar. Tags are tiny outline pills.
-- **Type:** the system font (SF) at 13–15px in the app; headings bold.
-- **Dated already:** the blue-on-gray palette and the illustrated app icon read 2015 Apple. What still reads current is the restraint: tone, not lines, separates the sidebar from the page.
+- "Liquid Glass forms a **distinct functional layer for controls and navigation** … that floats above the content layer."
+- "**Don't use Liquid Glass in the content layer.**" The one exception is a transient control (a slider or toggle) while it's being used.
+- "**Use Liquid Glass effects sparingly** … limit these effects to the most important functional elements."
+- There are two variants. *Regular* "blurs and adjusts the luminosity of background content to maintain legibility". Use it where there's a lot of text (sidebars, popovers, alerts). *Clear* is only for components over rich media, with "a dark dimming layer of 35% opacity" if the content beneath is bright.
+- "Scroll edge effects further enhance legibility by blurring and reducing the opacity of background content." Content fades as it passes under a bar.
+- "Thicker materials … provide better contrast for text and other elements with fine features." Use vibrant (high-contrast) label colors on materials, never the lowest tier on thin materials.
+- Reduce Transparency and Increase Contrast change the material. As of iOS/macOS 27 a user slider does too.
 
-### Craft (craft.do): `craft.webp`, `craft-viewport.webp`
-- **Look:** warm paper canvas `rgb(252,249,247)`, near-black ink `rgb(3,3,2)` (warm, not blue-black). Collage art (torn paper, clouds) around the product.
-- **Header:** a floating pill (radius 26px) with `backdrop-filter: blur(4px)` and a white 80–90% fill, inset from the page edges; it shrinks on scroll.
-- **Radius:** large: **24px ×49**, 14px ×36, 32px ×13. Cards in the app shot have thick colored rims and pastel fills.
-- **Type:** Untitled Sans 14–16px/400–500 for UI; **Untitled Serif** for display (66px, −0.03em). The serif + sans pair is what makes it feel humane.
-- **Shadows:** stacked, long and faint: `0 50px 40px .01, 0 50px 40px .02, 0 20px 40px .05, 0 3px 10px .08`.
-- **Dated already:** the collage is very 2024–25 "craft" marketing; pastel cards with thick rims lean toy-like.
+## What makes it read as current (late 2026)
 
-### Dia (diabrowser.com): `dia.webp`, `dia-viewport.webp`
-- **Look:** warm: saturated yellow backdrop, cream canvas `rgb(251,250,246)`, sidebar in a warm translucent tone. Nav is a small floating pill, `blur(12px)`, radius ~12px.
-- **Type:** **ABC Oracle** (a characterful grotesk with a humanist touch) for UI, **Exposure** (a variable serif) for display, **ABC Favorit Mono** for small data. Light weights (350) used confidently.
-- **Radius:** 20px ×37 and pills ×32; 12–16px for UI.
-- **Shadows:** warm-tinted: `rgba(45,35,24,.09) 0 -1px 2px -1px, rgba(73,54,34,.09) 0 -7px 18px -8px`. Shadows take the hue of the canvas, not pure black.
-- **Product UI:** sidebar rows have a white raised fill for the current tab, no bar; app icons sit in rounded tiles.
-- **Dated already:** nothing yet; this is the most 2026 page in the set. It's also the most "lifestyle"; for a forge we take the warmth and the shadows, not the art.
+1. **Two layers, plainly told apart.** Content is opaque and calm. The controls float on it: inset from the edges, rounded and translucent, with the content visibly passing beneath. That makes the hierarchy physical. You can *see* what is chrome and what is work.
+2. **Floating, inset navigation.** Sidebars and tab bars are slabs inset by about 8–12px from the window edge, each with its own large radius. They no longer run full-bleed with a ruled edge. (macOS 27 moved the sidebar back to the edge on the Mac. The floating inset survives on iPad and iPhone, and in toolbars.)
+3. **Capsules for controls.** Buttons, tabs and segmented groups are capsules. A group of them shares one glass slab.
+4. **Concentric geometry.** Every inner radius equals the outer radius minus the inset. One consistent corner system (macOS 27 made it uniform).
+5. **Light as a material property.** A specular top rim (a 1px light edge), luminosity that adapts to what's beneath, and color *tinting* from content. These replace borders and drop shadows as the way edges are drawn.
+6. **Scroll-edge effects.** Content blurs and fades as it slides under a bar, instead of being cut by a hairline.
+7. **Motion that shows the layers.** Controls morph and lift as they're touched, and sheets grow from the control that opened them. Nothing fades up from nowhere.
+8. **Contrast as the live issue.** The year's critique, and Apple's own 27 fixes (the slider, more frosting behind toolbar buttons), say the same thing: glass must stay legible by default. That is a design requirement, not an accessibility toggle.
 
-### Arc (arc.net): `arc.webp`
-- **Now a farewell page** ("Arc is shutting down in 12 days", Dec 22 2026). Still instructive: **Exposure** serif display at 76px/600 with −0.057em tracking, ABC Oracle UI at weight 350, pill buttons with 12% white fill on black.
-- **Takeaway:** Arc's playful sidebar browser is being retired in favor of Dia's calmer one: the same company moved from bold color and gradient chrome toward warm, quieter surfaces. That is the direction Soft bets on.
+## What I take into githost, and the risks
 
-### Family (family.co): `family.webp`, `family-viewport.webp`
-- **Look:** white `display-p3` surfaces on a warm off-white `p3(.984 .980 .976)` and a warmer stone `p3(.949 .941 .929)` for secondary buttons ("Log In", "Watch the Video" are stone pills, no border).
-- **Radius:** big and varied: 40px ×30, **72px** ×27, 10–12px for small things.
-- **Shadows:** soft, single, neutral: `0 3px 16px rgba(0,0,0,.1)`, `0 0 24px .15`; a 1px ring at 4%.
-- **Type:** Inter 14–17px for text, a custom rounded display face (Family) at 44–68px/500 with tight tracking.
-- **Dated already / not for us:** the mascot illustrations and the bouncy character art are exactly the "bubbly, toy-like" the brief rules out. What we keep: **secondary actions as tonal pills, not outlined buttons**.
+- **What goes in glass (the functional layer):** the global header, the repo header + tabs when they stick, the PR's state bar when it sticks, the decision/merge action bar, menus, popovers and the 390 drawer. **What stays solid (the content layer):** the conversation, diffs, the Overview table, the file tree. This matches HIG's rule and the brief ("legible and dense for diffs and lists").
+- **Legibility is designed in.** Only the *regular* variant: a thick tint (about 72–82% surface alpha), `blur(20px) saturate(1.6)` and a scroll-edge fade. Contrast is computed against the *worst* content that can pass under the glass (a diff's deletion gutter, an avatar, a status color, solid black or white text), not against the canvas, and it has to be AA in both themes. Under `prefers-reduced-transparency: reduce`, `prefers-contrast: more` and `forced-colors: active`, the glass becomes solid. I'll show shots with the fallback on.
+- **Depth is drawn with light, not lines:** a 1px inner specular rim on top, a soft two-layer shadow beneath, and tonal content surfaces (canvas → raised → sunken). No gray borders around cards.
+- **Type:** an OFL variable face with an **optical-size axis**, the way SF Text/Display splits, so 13px list text and the 32px state headline are each drawn for their size. The front-runner is **Bricolage Grotesque**: real character at headline sizes, calm at text sizes, OFL, vendorable through `@fontsource-variable/bricolage-grotesque`. The alternative is **Google Sans Flex**, the newest (late 2025), whose roundness axis could echo the glass capsules, but it reads as Google's own brand voice and sits next to design-sys's M3 Expressive reading. Mono for code, SHAs, refs and agent names (to be argued in the build).
+- **Color with meaning:** the glass picks up tint from what's under it, so the chrome stays clear and colorless, and color lives in the content. That means states, agents (one hue family) and people (their own hues). The accent is not blue or violet.
+- **Motion:** capsules lift and brighten their rim on press, menus grow from their trigger, and the merge bar settles as a layer when it sticks, all at 160–240ms. Reduced motion cuts it to a crossfade.
+- **Risk:** web glass is just `backdrop-filter` and can look like a 2021 frosted-glass Dribbble trend if it's used everywhere. Apple's discipline is "sparingly, and only on the functional layer". The second risk is cost: `backdrop-filter` on large sticky areas is heavy on low-end phones. I'll keep the glass areas small and measure.
 
-### Attio (attio.com): `attio.webp`, `attio-viewport.webp`
-- **Look:** white `rgb(255,255,255)` with a very pale `rgb(250,250,251)` section tone; product shots are a window with a light-gray frame and a white inner panel (panel-in-panel, 8–12px radius).
-- **Depth:** layered hairline shadows: `0 0 0 1px rgba(11,13,24,.06), 0 1px 2px .024, 0 3px 6px .03, 0 8px 14px .035`, which reads as an edge without a border.
-- **Type:** Inter 14px/**500** as the default text weight (×218), Inter Display for headlines, Tiempos serif for accents. Body at 500 makes the whole page feel a touch denser and warmer than 400.
-- **Glass:** popovers at `oklab(.967 …/.8)` with `blur(12px)`.
-- **Dated already:** the blue send button and the bordered "Sign in" outline button are 2020 SaaS.
+## Do I argue a different reading?
 
-### Notion (notion.com): `notion.webp`, `notion-viewport.webp`
-- **Look:** warm neutrals defined in OKLCH: `oklch(.98 .0016 67)`, `oklch(.92 .0028 85)`, text `oklch(.29 .0018 107)`, and a warm brown tint `oklch(.25 .07 46 / .05)` for hover. Warm, low chroma, never blue-gray.
-- **Type:** system-ui at **450** and **550** (variable in-between weights), Die Grotesk for marketing, a custom Inter for the app.
-- **Depth:** a five-layer shadow from 0.175px to 4px with 1–4% alpha, plus `inset 0 0 0 1px rgba(255,255,255,.5)`: an edge you feel rather than see. The dock is glass: `blur(30px) saturate(1.8)` on 75% white.
-- **Buttons:** primary black pill; secondary a stone pill (`rgb(246,245,244)`), no border.
-- **Dated already:** the outlined cookie-banner buttons (stock OneTrust) next to Notion's own pills show the difference: outlined rectangles look old beside tonal pills.
-
-### Apple macOS (apple.com/macos): `apple-macos.webp`
-- **Look:** a black hero, then light sections; the sub-nav is a row of **pills** with the current one a white fill (no underline). Device UI shows macOS 27's translucent, layered "glass" materials: sidebars and widgets float over content with blur and large continuous corners.
-- **Type:** SF Pro Text 17px with −0.022em tracking; SF Pro Display for headlines.
-- **Takeaway:** the platform people use all day now *is* the Soft vocabulary (materials, large concentric radii, floating sidebars). A forge that looks like it belongs on that desktop will read as current; one with ruled tables and boxed cards reads as a 2012 web app.
-
-## What they share (what reads as current in 2026)
-
-1. **Surfaces, not borders.** Separation comes from tone (a sidebar a step darker, a panel a step lighter) and from rings made of shadow (`0 0 0 1px` at 4–8%). Visible 1px gray CSS borders around cards are the most dated thing on any of these pages.
-2. **Warm neutrals.** Notion, Craft, Dia, Family all moved off cool blue-gray to warm paper/stone (hue 60–90, chroma 0.002–0.01). Shadows take a warm hue too (Dia).
-3. **Pills for actions and tabs; current = filled.** Primary is an ink (near-black) pill; secondary a tonal stone pill with no outline. Sub-navs are pill rows with the current one filled (Apple, Linear). No underlines in the products themselves.
-4. **Larger, concentric radii.** 12–16px for panels, 20–24px for big surfaces, 6–8px for rows inside them; nested radius = outer − padding.
-5. **Glass only where something floats.** Header/nav/dock/popover: `blur(12–30px)`, often with `saturate(1.5–1.8)`, on 75–90% fill. Content itself is opaque.
-6. **Layered micro-shadows.** 3–5 stacked shadows at 1–8% alpha instead of one 20% drop.
-7. **In-between weights and characterful type.** 450/510/550/590 instead of 400/500/600; a sans with personality (Untitled Sans, ABC Oracle, Die Grotesk) and often a serif for display (Craft, Dia, Arc, Attio's Tiempos).
-8. **Color is scarce.** Chrome is neutral; color lives in content, avatars and small status marks. The only "accent" on Notion, Craft, Dia and Family is black.
-
-## What already reads as dated
-- Indigo/blue accent buttons and links in the chrome (Attio's blue send, Things' blue link): the owner's "Tailwind Indigo".
-- Outlined secondary buttons and bordered cards with gray header bands.
-- Tables with ruled rows inside a bordered box.
-- Underline tabs as the main navigation cue (the products themselves use filled pills or side lists).
-- Single heavy drop shadows; pure-black shadows on light warm canvases.
-- Bouncy, mascot-led "friendliness" (Family): the line Soft must not cross.
-
-## What I'd take into Soft (for the build round, pending design-lead and lead)
-- Warm stone neutrals (hue ~70, very low chroma) in both themes; shadows tinted with that hue.
-- Tonal layers: canvas → sunken sidebar → raised panel, with shadow-rings instead of borders.
-- A translucent, blurred header (and the 390 drawer), with contrast checked against the worst content behind it.
-- Radii 8 (controls) / 14 (panels) / pill (tabs, segmented, actions), concentric.
-- A characterful OFL sans that isn't Inter; candidates to argue: **Instrument Sans**, **Bricolage Grotesque**, **Figtree**, **Onest**, **Hanken Grotesk**, **Schibsted Grotesk**; a serif accent for display only is worth testing (**Instrument Serif**, **Fraunces**).
-- A warm accent that isn't blue/violet (terracotta, ochre or moss), used scarcely; primary actions in ink.
-- Motion: 160–220ms ease-out on fills and lifts, no springs; reduced-motion off.
+No. The research supports it, with one sharpening: **Material means two layers with a rule about which is which**, not "translucency as a look". Applied to a forge, the rule is that *the work is solid and the controls float*. That is also what keeps diffs legible.
