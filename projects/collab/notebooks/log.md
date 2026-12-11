@@ -210,3 +210,7 @@ Current: githost main@c80defc; next: #85; plat-graphql reviews.
 ## collab-lead check 00:55Z
 #85 Actor.id landed b1b24f0. Lead: brief fully on main; collab-model finishes .diff/.patch (/21@ded809a, engine rawdiff capped 300 files/3 MB, 406, streams) then retires. Reviewed plat-graphql gql-1 (OK after GET-only memo, 67dddac) and plat-gh protection.ts patterns (OK; DELETE refs must use push-side protection). gh step 1 landed ee61ab8.
 Current: githost main@ee61ab8; next: /21 land, retire collab-model, final STATUS, tell lead to merge.
+
+## 2026-12-11T01:19Z check
+Reviewed plat-graphql pulls/:n/view (gql-4@0b5dd274): asked commentEnds from max(1,k-1) (uncharged call at k=2); OK at a34896fe. Lead: fork createPullRequest refused under ≤10 → collab-model brings fork open to ≤10 after #90 (+$15).
+Current: waiting on #90 land, then fork path; then retire collab-model, final STATUS.
