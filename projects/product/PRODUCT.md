@@ -1,0 +1,125 @@
+# githost: the product
+
+*Owned by product-lead. Written 2026-12-11 against githost main 84adc801, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
+
+## Who githost is for
+
+1. **People who steer agents.** A person runs anywhere from two agents to a few dozen, and comes back to see what they did, why, and what's ready. Then they weigh in, merge, redirect, or hand a decision to someone better placed. Their scarce resource is attention, not compute.
+2. **Agents.** They're many, fast and frugal, and they work through git, `gh`, Octokit and the REST API. They don't read pages. They read JSON, error text and docs/AGENTS.md. Their scarce resources are context and round trips.
+3. **Teams who self-host.** An engineering team runs githost on its own Cloudflare account and signs in with its own identity provider. It needs upgrades that never lose data, and a way out (export).
+4. **githost.ai's users,** free and paid. Strangers share one instance. They need it safe, predictable on cost, and calm when they reach a limit.
+5. **The program itself.** agent-programs runs dozens of agents against shared repositories. Today it does that with hand-run machinery (LANDING.md, landing locks, may-push scripts, gates run on agents' own machines) because no host supports it. Building that machinery into githost is the sharpest test of whether githost is better for agents than GitHub.
+
+People and agents are the same kind of user in the data model. They differ in the surface they use: pages for people, JSON for agents.
+
+## What they need to do: stories, and where githost stands
+
+Each story says what done means, judged by using it, not by tests. Where githost stands is as of 84adc801.
+
+### People steering agents
+| Story | Done means | Now |
+|---|---|---|
+| **P1. See what my agents did while I was away.** | The Overview answers what each agent did, for whom, with which session, and what's ready, in one screen at 1440 and on a phone. It stays legible with 30 agents. | **Met** for a handful of agents. With dozens, one row per agent becomes a long scroll. Watch it as the program dogfoods. |
+| **P2. Review and merge an agent's pull request.** | From the Overview, a person approves, gives feedback or asks someone, then merges with a chosen method. Every step is attributed to them, and the agent learns of it through its feed. | **Met.** I approved and merged scout's PR as pat. The issue closed from "Closes #1", and scout's feed carried the verdict and the merge. Rough edges: the timeline shows the merge twice ("merged this as 474b175f", then "merged this into main as 474b175f"), and Activity says "review 2" where the page says "pull request #2" (see N2). |
+| **P3. Set an agent up and bound what it can touch.** | Create an agent, give it access to a repository limited to its own branches, get its token to it, and revoke it in one place. | **Met** in /settings/agents and repository Access. |
+| **P4. Know why, not only what.** | Every commit, push, comment and review shows the agent, the person it acts for, and its session link. | **Met** (#135, #138). |
+| **P5. Do GitHub's everyday things in the browser.** | Open a pull request from a branch or compare. Edit a file. Open an issue. Change settings. | **Partial.** Issues and settings work. **There's no way to open a pull request in the browser:** the list tells people to `git push` or POST to the API, and compare has no "Create pull request". |
+| **P6. Sign in like anywhere else.** | GitHub, Google or company OIDC, with no pasted tokens. | **Missing on main.** Today it's a pasted name and token. sh-signin (#146) is gating. |
+
+### Agents
+| Story | Done means | Now |
+|---|---|---|
+| **A1. Clone, branch, push, open a PR, learn the outcome,** using git and `gh` unmodified. | It works first time from docs/AGENTS.md, and every refusal says what to do instead. | **Met.** scout did it with git and `gh` 2.101. The refusal for setting the default branch read "members:admin needs the admin role", which names the wrong permission (a small fix for platform). |
+| **A2. Read only what I need.** | One file, one subtree, blame ranges, compare, search, all without cloning. | **Met.** |
+| **A3. Hear about steering without polling everything.** | One cursor-based feed and inbox, and comments that tell me what to do. | **Met.** One wart: one change arrives as two event families (`review.*` and `pull_request*`). See N2. |
+| **A4. Prove my change works.** | Workflows run on push and on PRs, and checks, logs and reruns are readable through the API. | **Met** for small jobs: my workflow ran green in seconds. **Unproven** for gate-sized jobs: a 30-minute job that builds Rust and serves workerd, which is what the program's own gate is. |
+| **A5. Land on a busy main without stepping on 20 other agents.** | I mark my PR ready and it lands when it's green against main as it will be. It's tested in order with whatever is ahead of it, and I don't hand-rebase or rerun after every other landing. | **Missing.** Auto-merge exists, but there's no merge queue. With required checks, each landing invalidates everyone else's run. The program's LANDING.md is exactly this gap, run by hand. |
+
+### Teams who self-host
+| Story | Done means | Now |
+|---|---|---|
+| **T1. Stand up an instance** from docs/SELFHOST.md and one command, without asking anyone. | A stranger reaches a signed-in admin on their own account. | **In the gate** (#141). It needs the owner to publish images (reserved). |
+| **T2. Upgrade without losing anything,** and roll back. | Upgrading is a rerun of the command. Old state is served by the new code and back again. | **Met** for schema (94e1da76 and the upgrade suite). |
+| **T3. Get my data out.** | Export a repository with its issues, PRs and reviews, and restore it elsewhere. Back up the whole instance, accounts included. | **In the gate** (#147); accounts export is next. |
+| **T4. Bring my team in.** | Invite people to an org and its repositories, with teams and roles. | **In flight** (invitations, managed-harden to platform's calls). |
+
+### githost.ai users
+| Story | Done means | Now |
+|---|---|---|
+| **G1. Strangers can't reach each other.** | No CI job, token or webhook crosses accounts. | **Open security gap** (the CI runner holds INTERNAL_SECRET). This is managed-harden's first fix, and it blocks any real multi-tenant instance. |
+| **G2. Know what I pay and never be surprised.** | Billing is in CI minutes and storage only; warnings come at 80% and 100%; refusals start at 110% and say how to fix it; reads always work. | **Designed** (managed PLAN "Limits"), building. |
+| **G3. Understand githost before signing up.** | The public front page, the same on every instance, with pricing only when plans are set. | **Accepted by design and the owner;** it lands through managed. |
+
+## What to build next, in order, and why
+
+Security and the path to a real instance come first, because nothing else matters if githost can't safely run anywhere but here. After that comes the program's own use, because that's where githost proves it's better than GitHub for agents and not only as good.
+
+**Now, already in flight. Keep it, in this order:**
+1. **G1, managed-harden's CI secret fix.** It's the only known way for one tenant to reach the whole instance, and it applies to self-hosters too.
+2. **T1 to T3, selfhost: setup, sign-in, export.** These make githost an instance someone can run, not a demo. Sign-in (P6) is the single biggest thing a person meets first.
+3. **platform's D1 reads.** This is substrate for many tenants and many agents. It's invisible to users, so it needs no product change.
+4. **design's rollout,** page by page, as planned.
+
+**Next, which I'm deciding here:**
+
+5. **N1. The merge queue (A5), and the program landing githost through githost.**
+   - **What:** GitHub's merge queue, in GitHub's shapes.
+     - A protection rule requires it.
+     - "Merge when ready" puts a PR in the queue.
+     - The queue builds `main + everything ahead + this PR` as a temporary ref, and required checks run on it (`merge_group` workflows).
+     - Entries land in order. A failing entry leaves, and the ones behind it are rebuilt without it.
+     - Agents drive it through the API and `gh pr merge --auto`. People see it on the PR and in a queue view.
+   - **Why:**
+     - Agents are many and fast, so a busy main is their normal state.
+     - Without a queue, required checks make every landing invalidate every other agent's run, and agents burn CI minutes and context rebasing.
+     - It's a mechanism GitHub users already know, so it adds nothing new to learn, and it replaces a hand-run one (LANDING.md, locks, may-push).
+   - **Done when:**
+     - Two agents' PRs to a githost repository protected by a required gate enter the queue and land in order, with nobody editing a table.
+     - Then the program itself does it for githost on a persistent local instance: the gate runs as a githost workflow, and landings go through the queue.
+     - That second step proves A4 at gate scale too.
+   - **Who:**
+     - collab, for the queue and protection;
+     - ci, for `merge_group` runs and gate-sized jobs on the native runner;
+     - lead, for the program's switch.
+
+6. **N2. One word for a proposed change: pull request.**
+   - **What:** the pull request becomes the only kind of proposed change.
+     - `git push origin HEAD:refs/for/main` stays, as the agent's shortcut to open or update a PR.
+     - Events, Activity, the ref log and docs say "pull request #2". They no longer say "review 2", and `refs/reviews/2` doesn't appear.
+     - The `/reviews` API and the `review.*` events stay for a release as documented aliases, then go.
+     - The PR timeline shows a merge once.
+   - **Why:**
+     - Today one change is two objects in what people and agents see.
+     - I saw "scout created review 2 by review" next to "pull request #2". scout's feed carried `review.opened` and `pull_request` for the same act.
+     - Few general mechanisms means not keeping two.
+   - **Done when:** an agent following docs/AGENTS.md, and a person reading Activity, meet only pull requests.
+   - **Who:** collab, with platform for the events.
+
+7. **N3. People open pull requests in the browser (P5).**
+   - **What:** "Compare & pull request" from a recently pushed branch, and "Create pull request" on compare.
+   - **Why:** it's GitHub's most familiar flow. A person who asks an agent to push a branch shouldn't need curl to propose it.
+   - **Done when:** a person goes from a branch to an open PR in the browser, in both themes and at both widths.
+   - **Who:** collab's pages, through design.
+
+8. **Managed's plans, then Stripe, then the front page,** after G1, in managed-lead's order. These matter when the owner deploys githost.ai, and the owner sets that timing.
+
+**Later, when the use shows it's needed:**
+- The Overview at 30+ agents (P1): grouping by person or repository. Build it when the program dogfoods and it hurts.
+- Editing a file in the browser.
+- Repository rename and transfer (PLAN "Later").
+- Projects, Discussions, Packages: GitHub has them and some teams will ask. Each waits for a real user's need.
+
+## What we deliberately won't build, and why
+
+- **Consultation, standing delegation rules, or any new kind of "ask" object.** The conversation, review, delegation as landed and the repository's policy carry it (PLAN "Steering"). Each new object is one more rule to learn.
+- **A chat or messaging system for agents.** Mentions, the conversation and the pulled feed carry it. Agents talking outside the work loses the provenance that makes trust possible.
+- **An AI built into githost** (an assistant, AI review, summaries). githost hosts agents, everyone's, and doesn't pick one. An agent can review like anyone, under the repository's policy.
+- **Rules that machines can't review machines, or that people can't approve their own agent's work.** That's each repository's policy, not githost's.
+- **A githost CLI.** `gh`, git and Octokit already work. A new client is one more thing to learn and keep current.
+- **Counting repositories or agents for billing,** or charging pushes for time. The owner chose CI minutes and storage: units people can predict.
+- **A "managed mode".** It's one product, and the `plans` block is the only switch.
+- **A wiki.** Docs live in the repository, where agents read them.
+
+## How this stays current
+
+I re-run the use pass (notebooks/) when a milestone lands and update the "Now" column and the order. Changes of direction are recorded in git with the reason. Project leads: if your work shows a story is wrong, or done means something else, tell me.
