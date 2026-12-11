@@ -28,3 +28,63 @@
   - ci-lead: runs and checks. Reuse Repo.ci ops (new ones in ci/store.ts with a CEILINGS row in tests/api/ci.mjs); ci/shape.ts; the #77 ETags.
 
 Current: githost platform/gql-1 (local, not pushed: dispatch.ts, ids.ts, plan.ts, index.ts skeleton; graphql dep added); gate: none yet; next: the schema, sources and resolvers from the gh query inventory (gh 2.107.0 source), then core + repo + issue tests.
+
+## 2026-12-11: built, reviewed; gate pending (plat-graphql)
+
+**What exists** (githost platform/gql-1, on main 3d128c2):
+- bff3f5a: /api/graphql.
+- 179a221: reviewers' changes.
+- apps/gateway/src/api/graphql/:
+  - schema.ts: static SDL in GitHub's names;
+  - plan.ts;
+  - sources.ts: per-field costs and levels;
+  - dispatch.ts: in-process v3 routes;
+  - resolvers.ts: one class per type;
+  - ids.ts;
+  - index.ts: HTTP.
+- tests: tests/api/graphql.mjs (part `graphql`) and apps/gateway/test/graphql-plan.test.ts.
+- docs: docs/API.md "GraphQL".
+
+**The plan model** (worth knowing before extending it):
+- A field may *need* a data level from its object (NEEDS: `repo`, `issue`, `pullBase`, `pull`), may *make* its own call (CALLS), and may *provide* levels to the objects it returns (PROVIDES).
+- The plan charges each missing level's source once per object and each call once per (object, args).
+- Batched sources (rules) are charged once per list.
+- On a PullRequest, every level loads through the page source (7).
+- A connection's nodes/edges inherit the connection's levels.
+- Static-empty fields (parent, subIssues, blockedBy, blocking, Repository.parent) provide every level, so they cost nothing.
+- Resolvers must load only what NEEDS/CALLS name. tests/api/graphql.mjs catches drift, failing on measured > plan on any request.
+
+**Measured / planned** at worst cases (100 issues × 3 labels, 100 comments, 20 reviews, 40 check runs + 20 statuses):
+
+| Command | Measured / planned |
+|---|---|
+| pr view | 11/13 |
+| pr checks | 11/13 |
+| pr merge | 8/8 |
+| --auto | 7/7 |
+| pr create | 6/12 |
+| review | 6/8 |
+| pr list | 4/4 |
+| issue list | 4/4 |
+| issue view | 5/5 |
+| issue create | 5/6 |
+| comment | 5/5 |
+| close | 6/7 |
+| RepositoryInfo | 5/6 |
+| repo create | 3/4 |
+| viewer | 1/1 |
+
+**Findings:**
+- graphql-js's OverlappingFieldsCanBeMerged rule refuses gh's issue view (`...on Issue{state} ...on PullRequest{state}`, IssueState vs PullRequestState). GitHub accepts it. The rule is dropped from validation (index.ts RULES).
+- gh pages connections with `after: endCursor` and page size min(limit-left, 100), so offsets aren't always multiples of `first`. listConnection picks the largest per_page ≤ first that divides the offset (it can return fewer items; hasNextPage stays true).
+- `commits { totalCount }` with no first/last is legal: first/last are only required when nodes/edges are selected.
+- Agents (Bots) own repositories here, so Bot implements RepositoryOwner.
+- Bundle: graphql-js adds 91 KiB gzip (gateway 1677 KiB raw).
+- The node limit is 100,000 (GitHub's is 500,000); gh's issue list is 100 × 100 labels.
+
+**Reviews:**
+- collab-lead: OK with one change (memoize GETs only; done in 179a221).
+- ci-lead: CI side OK. They asked for workflow_name/event on job check runs (done in 179a221, their design). Awaiting their OK on the SHA.
+- platform-lead: one quick LANDING row (issue + pr together) once tsc/unit/api are green and both reviews are OK. The limit stays 16.
+
+Current: githost platform/gql-1@179a221 (graphql + review changes); gate: tsc/unit/api running; next: green → ci-lead OK → LANDING quick row → full gate near front → land; tell plat-gh and platform-lead.
