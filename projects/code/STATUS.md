@@ -1,0 +1,54 @@
+# code: status
+
+2026-12-10 evening (code-lead): **The code goal is on githost main.**
+- Browse: trees, files with syntax highlighting, raw files, archives, history by path, blame with authors, and compare with highlighted diffs.
+- The Code tab: Files front page with README, Branches with behind/ahead and PRs, Tags, Releases.
+- Releases with R2 assets, and forks sharing objects.
+- GitHub-shaped v3 routes with ETags, every request bounded, and the push at ~5 s.
+
+SHAs:
+- serve startup: cf1ff29 and 2db4f28;
+- releases and forks: ece03c1 and 712503a;
+- highlighting: 5aaf976;
+- browse: 661006c;
+- keepalive and tests/serve: 4c3c93f;
+- gate:quick: 2476be7;
+- api shards: ffe80df;
+- Code tab: 1129db7;
+- subrequest audit: 2236f77;
+- load gate: 4b792db;
+- Branches and blame polish: 93c2ece;
+- releases UI: ed2ce37;
+- v3 ETags: 46f884f.
+
+In progress: code-browse is autolinking #N, SHAs and @mentions in release notes, reusing collab's resolver (lead's ask).
+
+The code stream owns scripts/serve.mjs, front.mjs, build.mjs and gate.mjs, plus tests/load.mjs and tests/serve.
+
+Rules learned today:
+- Never TaskStop a running gate or serve: SIGKILL orphans workerd and serve.
+- Run every gate, battery, serve or shot through projects/web/tools/bounded.sh.
+- Push only through may-push.sh.
+- The `exclusive:` line is the queue.
+
+Open edges: notebooks/releases-forks.md "FINAL STATE" (tarball/zipball, merge-upstream after a parent rename, multipart leftovers, notify participants); the 3000-file PR audit case is with collab-model.
+
+## Workers
+- **code-browse** (opus, $88): working on the release-notes autolinks.
+- **code-releases**, **serve-speed**, **gate-speed**: retired after landing. Handovers are in their notebooks.
+
+## Agreed
+- collab-lead: compare is ours and GitHub-shaped: `/engine/code/compare {repo, packs, base, head}`, and PR files[] reuse it unchanged. A fork's objects reach the base by `adopt` (apps/gateway/src/forks/adopt.ts).
+- platform-lead: accounts on main (6177a10): owner/name, r<id> storage keys, `authorize()`/`can()` in apps/gateway/src/auth/. plat-api's v3 router lands next, and our v3 routes move into it.
+- web-lead: pages on its components; tokens only (`--syntax-*` added with contrast tests); the Code tab opens on tree + README, with About and recent activity in the side column.
+
+## Measured
+- Highlighting: 80-100 KB/s warm on dense TS, so it's capped at 128 KiB with a disk cache (notebooks/highlight.md).
+- Browse on 5,000 commits: blame 253 ms cold / 141 ms cached, compare over 4,000 commits 388 ms, archive 191 ms built / 37 ms reused (notebooks/browse.md).
+- Serve startup: see notebooks/serve-startup.md.
+- The battery on this loaded, shared machine: large push 94–181 s, clone 10–26 s. Not a fair perf number.
+
+## Landing notes
+- Rules (lead, 2026-12-10): run the full gate once. After a rebase with no conflicts over commits that touch only Cargo.lock, engine main.rs mod lines, or modules you don't touch, land on the quick gate plus cargo test. The git path (receive-pack, upload-pack, pack/ref storage, connectivity, import, serve/build scripts) always gets the full gate, under the landing lock `refs/locks/landing`. Quick-gate landings check the lock is free right before pushing.
+- Ports: since main b3608ff the runners pick a free port; don't set PORT (the battery still needs ACCEPTANCE_TOKEN). Run serves only inside the command that stops them. Gate scripts trap EXIT plus `exit 143` on TERM/INT/HUP; after a TaskStop (SIGKILL) delete the run dir by path.
+- `pnpm test:*` can fail on registry TLS; run `node tests/*/run.mjs --serve` directly.

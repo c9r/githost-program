@@ -96,6 +96,9 @@ tests/battery/          our stand-in for the owner's battery (real git clients)
 - **Pulled notifications:** `GET /api/events?after=<cursor>` per agent, across every repo it can read: ref updates, reviews, comments, verdicts. Cursor-based, optional long-poll, no push delivery.
 - **Review:** `git push origin HEAD:refs/for/<branch>` (or the API) opens a review; people and permitted agents approve, reject, or comment to redirect; merging is a server-side ref update attributed to the approver; protected branches merge only this way.
 
+## Later (decided to defer)
+- **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
+
 ## Order
 
 1. **Core to green** (Opus): skeleton, acceptance endpoints, receive-pack and upload-pack v0 through the engine, attribution log, concurrent-push CAS, serve script. Skeleton lands first, then each working step.
@@ -119,7 +122,7 @@ Every Worker invocation makes a fixed number of subrequests, whatever the reposi
 - **Streamed clone:** one DO call (the pack list, with the invariant that no two packs overlap), then at most K R2 `get`s, streamed one after another. If the list is longer than K (a repack is pending) or packs overlap, the clone goes to the engine in one subrequest. Each of those paths is bounded on its own.
 - **Push and merge:** the Worker pipes the body to the engine (1). The engine indexes it in staging and streams the accepted pack back with its length. The Worker does one R2 `put` (1) and one DO CAS (1), then the engine commit or discard (1). Nothing is held in Worker memory, and nothing is base64.
 - **Engine reads (`/internal/packs/<key>`):** one R2 `get` per request, since a pack is one object. The engine drives a loop of requests, one per pack it lacks, and caches on disk.
-- **Cross-repository views** (`/api/repos`, `/api/events`, "Needs you", agent activity): served from one index, the Registry DO, which holds denormalised repo summaries, the open-review index and the event log keyed by repo, filtered by grants in SQL. A Repo DO writes its change to the Registry in the same request that made it (one call). Each view is then one DO call, cursor-paginated with a page cap.
+- **Cross-repository views** (`/api/repos`, `/api/events`, "Needs you", agent activity): served from the Index DO, fed by the `index` queue from each Repo DO's outbox (githost 9c850cc). Each view is one DO call, cursor-paginated with a page cap. The Registry DO is no longer on git or per-repo API paths; it holds name lookups and is written only on account and repo creation. *(Updated 2026-12-10 by lead; until 9c850cc the Registry held this index and each Repo DO wrote to it in the request.)*
 - **Anything else that would grow** runs in the engine, or as bounded pages the client drives.
 
 Known limit: a single R2 `put` caps one pack at 5 GiB. Past that, the engine splits the repack output, and K counts objects of at most 5 GiB each. It stays bounded, but it's a later step.
