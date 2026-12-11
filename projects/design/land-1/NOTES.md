@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-githost land-1 holds milestone 1 with every page checked, the director's clay and weight rounds,
+Landed on githost main as d5ed81dd (LANDING #140). land-1 holds milestone 1 with every page checked, the director's clay and weight rounds,
 Red Hat Text, the README current, and the UI baselines retaken, at githost 51ada655, which contains main 618c3675. The full gate's results are at the
 end of this file. Frames in `frames/` are after all fixes: `overview.*` and `pull-branch.*` are
 the Overview and PR page on Red Hat Text, and `clay/` holds the clay round.
@@ -167,3 +167,10 @@ clean on 396 page views, baseline rule clean. The commits after ed39c1b2 changed
 
 The README's PR images predate that sidebar line (one "for ines" more); the next whole shoot
 (`scripts/ui-shots.mjs`) regenerates them.
+
+## Landed (githost d5ed81dd)
+
+The README's PR images were reshot from a fresh seed on 51ada655 (planner's "for ines" in the
+sidebar) in d5ed81dd. Then, on the director's go: main was still 618c3675, which land-1 already
+contained, so no rebase was needed; LANDING #140 (quick); may-push.sh 0; fast-forward push
+618c3675..d5ed81dd. No rerun, since the only commit after the green ui run was README/docs.
