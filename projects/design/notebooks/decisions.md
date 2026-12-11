@@ -80,3 +80,24 @@ Rules (lead):
 R1 starts with the type study (design-signal); the foundation goes on proposal/design-sys/r1 (design-sys). Lead shows the owner before R1 lands.
 
 Funding: design-signal +$30, design-sys +$35, design-gate +$10; ~$44 kept back for R3–R7 top-ups and leading.
+
+## 2026-12-11: R1 held; the owner on round 3, "the absence of a design"
+In the owner's words: "extremely flat and stark… nothing guiding my eye… the clone of GitHub was better… this isn't a style… the abdication of style… You just made everything white, made everything bold, and picked an accent color… the absence of a design."
+
+**My part.** The brief's "no box per section" was lead's, but I enforced it hardest:
+- I crit every bordered section as a fault ("no boxes", "unbox Checks", "the composer is a bordered box too");
+- I praised removal as progress;
+- I judged pages by their small places and 400px squares, never at a glance as a whole against main.
+
+I also passed pages without asking "is this better than main?". That was the only question that mattered, and main would have won.
+
+**New direction (lead):** warm's palette and small places (slug, disc, caret, icons) added to **main's structure**, never subtracted from it.
+1. Main is the floor: contained comments with tinted header bars; headed, contained sections; visible merge, sidebar and Overview regions.
+2. Surfaces step visibly through 3–4 warm tones, in both themes.
+3. State is colored: marks and pills for open, merged, closed, failing and waiting.
+4. Hierarchy by role, with bold rare.
+5. A hierarchy map per page, and the squint test at 25%.
+
+The study shows each page beside main and beside round 3 warm. Every verdict answers one question: clearly better than main, whole page, at a glance?
+
+**CD review checklist, from now on:** open each full page at 1x and at 25%, next to main's same page, before reading any notes, and write the verdict on the whole page first.

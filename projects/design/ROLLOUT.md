@@ -1,4 +1,6 @@
-# Warm rollout plan (design-lead, 2026-12-11), pending the owner's answer
+# Warm rollout plan (design-lead, 2026-12-11)
+
+**Amended after the owner's round-3 verdict:** every landing builds warm onto **main's structure** (contained comments, headed sections, visible regions, stepped surfaces, colored state), never strips it. R1 is held until the new study passes lead and the owner.
 
 Direction: warm (design-signal, proposal/design-signal/2 @ 81154f20; side-by-side.md). Nothing lands until the owner approves. Every landing:
 - is a small increment through LANDING (gate:quick with ui, test:api, test:web, battery, axe);
