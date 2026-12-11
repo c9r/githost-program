@@ -1,7 +1,29 @@
 # ci: status
 
-Every item of CI's goal is on githost main as of 4ad7feb9 (2026-12-10, ci-lead): pushes and PRs run `.github/workflows` in the documented subset from platform's events; jobs run in the native runner (Container in production); live and stored logs in R2 under r<id>; GitHub-shaped checks/statuses that collab's PRs and branch protection consume (pinned by e2e); re-run and cancel; the Actions tab; artifacts, summaries, concurrency, fork-PR safety, failure notifications, since 4ad7feb9 a per-job GITHUB_TOKEN, and since c46f1075 fork-run approval (live permission check) with a real fork-PR e2e, since 5c2088ad repository variables and hashFiles(), and since 05fef510 actions/cache (scoped, no cache poisoning). Since 8a736c3 every CI route is held to a fixed subrequest ceiling at its worst case in test:api. Round 2 (ci-runner only): landed f1182fc1 releases-flake fix (tests); since 8b1a2127 conditional requests (ETag/304 in one DO call) on CI's polled lists and the queue consumer measured, and since 5c4c13b check-run annotations (API and on the PR Files tab). Round 2 complete; no CI workers running (ci-runner and ci-gateway stopped); ci-lead reviews plat-graphql's run/check resolvers.
+CI is complete and on githost main as of 5c4c13b (2026-12-10, ci-lead); no CI workers are running, and ci-lead stays on only as reviewer of plat-graphql's run/check resolvers until lead stops the session.
 
-- Agreed with platform: routes at /api/v3 (plat-api mounts ci's `routes`), `ci` downstream queue (push, pull_request) consumed by apps/gateway/src/ci/consumer.ts; plat-accounts' owner/name change lands before our next branches.
-- Agreed with collab-lead: protection calls `requiredChecksState(sql, headSha, contexts)` in the Repo DO; we emit check_run/check_suite with head sha.
-- Landing record: notebooks/landing.md.
+## What's on main
+
+- **Triggers:** pushes and pull requests run `.github/workflows/*.yml` in the documented subset (docs/CI.md), from platform's events through the `ci` queue (apps/gateway/src/ci/trigger.ts consumer). Invalid workflows show as a failing "(workflow)" job.
+- **Runner:** crates/runner, native Rust; a Container per dispatch in production, a sandboxed local process started by `acceptance:serve` after `ready`. What local sandboxing does and doesn't do: notebooks/runner.md.
+- **State and logs:** CI state in the Repo DO through one `Repo.ci` method (ci/store.ts); live log parts (≤1 MiB) and whole logs (≤64 MiB) in R2 under `ci/r<id>/` and `ci/live/r<id>/`; a deleted repository's CI objects are swept.
+- **API:** GitHub-shaped actions runs/jobs/logs/artifacts/rerun/cancel/dispatch/secrets/variables, check runs and suites, statuses and combined status, annotations (docs/API.md). Conditional requests (ETag/304 inside the one DO call) on the polled lists (8b1a2127).
+- **Consumers:** collab's PRs show checks, branch protection requires them (e2e, 8c2c22f), the review index carries head check state (#9c).
+- **Actions tab:** runs, run, job log (ANSI colour, live tail, no-JS state), artifacts, summaries, approve; annotations at their line on the PR Files tab (5c4c13b).
+- **Security:** secrets masked in every log byte and never returned; per-job `GITHUB_TOKEN` (HMAC, `permissions:`-capped, dies with the job; 4ad7feb9); fork PRs get no secrets and a read-only token; fork runs by non-writers wait for a writer's approval, decided by a live permission check (c46f1075); a deleted fork (head.repo null) counts as a fork; cache writes scoped to the run's own ref, so no cache poisoning (05fef510).
+- **Also:** artifacts, step summaries, concurrency groups, queued dispatch, failure notifications, `vars` and `hashFiles()` (5c2088ad), actions/cache (05fef510).
+- **Subrequests:** every CI route held to a fixed ceiling at its worst case in tests/api/ci.mjs `CEILINGS` (8a736c3); the queue consumer measured (≤8 DO calls per invocation); table in notebooks/gateway.md.
+
+## For the owner (deploy is the owner's call)
+
+docs/DEPLOY.md lists what CI needs in production: the Runner Container, `JOB_TOKEN_KEYS`, never `DEV_CLOCK`, and R2's default abort-incomplete-multipart lifecycle rule kept on the bucket.
+
+## Open, not started
+
+`on: workflow_run`; a caches page in the UI; cache webhook events; `Last-Modified` on CI's lists (ETags already work).
+
+## Records
+
+- Plan and contract: PLAN.md. Landing record: notebooks/landing.md. Workers' notebooks: notebooks/runner.md (ci-runner), notebooks/gateway.md (ci-gateway).
+- Screenshots: shots/f029ba2, shots/d8bcaab (Actions), ui-review/annotations-0c13db8e (PR Files tab with an annotation).
+- Agreed with platform: routes at /api/v3, the `ci` downstream queue. Agreed with collab: `requiredChecksState(sql, headSha, contexts)` in the Repo DO; `headChecksChanged` never throws into CI's writes; fork PR events carry `head.repo`.
