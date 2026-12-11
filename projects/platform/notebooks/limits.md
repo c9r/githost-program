@@ -116,3 +116,23 @@ Current: githost main@f99b087 (#106 landed); gate: green as above; next: web pag
 - **Capture note:** headless Chrome's first light 1440 shot painted a stray copy of the header at the bottom. The markup has exactly one header. Fixed by a reload before shooting and viewport-only capture.
 
 Current: githost platform/limits-web-1@c30c1244 (#107 built); gate: tsc,unit,api,web,gh,serve running; next: design-lead's review, then quick row #107.
+
+## plat-limits, 2026-12-10 04:20: #107 reviews done; suites rerunning
+
+- **design-lead approved /429** after three changes, all made:
+  - no primary "Try again"; a secondary one appears only when Retry-After < 120 s, and it returns to the refused page;
+  - no link to the raw JSON; the copy names `GET /api/v3/rate_limit` in code formatting;
+  - its copy: "This account has opened a lot of pages… paused until HH:MM UTC (about …)".
+- **web-lead cleared it** after:
+  - (1) page views are charged only for GET/HEAD; me(pageView) is sent from the middleware, so a form post past the limit still goes through, and nothing typed is lost;
+  - (2) with me null, AppHeader shows only the brand, so no sign-in prompt (no change);
+  - (3) "Try again" returns to locals.retryPath;
+  - (4) not a link.
+  - Test: tests/api/limits.mjs checks that past the limit a GET gets the HTML 429 and POST /settings/tokens gets its form answer (200).
+- **Gate on d4be41ea:** tsc, api/1, api/2, gh, serve passed; unit and web failed, for two reasons:
+  - the new page wasn't registered: nav.ts TOP_LEVEL "429", names.ts RESERVED "429", and the tests/web/budget.mjs ceiling 2 (rewrite-only, like 404/500);
+  - a direct GET /429 now rewrites to /404.
+  - The web unit tests pass locally (20/20).
+- **Process note:** the first gate attempt ran into the tool's 600 s background limit, not bounded's own limit; reruns use a longer timeout. Load was above 30 for about 25 min, and gate.mjs waited through it.
+
+Current: githost platform/limits-web-1@e0af4d9b (#107, both reviews done); gate: unit,web rerunning (tsc, api, gh, serve green on d4be41ea); next: all green → quick row #107 → land.
