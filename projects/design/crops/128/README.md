@@ -13,3 +13,9 @@ Baseline rule flags on main (8 gate pages × 2 themes × 2 widths; 46 hits; 4 co
 - `.who` in repo grants (`ul.grants div.small.muted span.who`): -1px (high). Fixed by #128.
 - `span.counter` on /-/ui (Counters section): -1.19px (raised). Not fixed: outside the three fixes.
 - `h2 > span.count` on Overview section headings: -2.39px (raised). Not fixed: outside the three fixes.
+
+## Round 2 (10:21–10:30Z, githost proposal/design-gate/7 @ 1c0f6da4)
+- counts / counters / labels .light.1440@2x: before (main CSS) over after.
+- lately-mark-fixed.light.1440@2x: the first after (mark ~3px low) over the fix (mark on the name's cap-height middle).
+- The rule (`pnpm ui:rule --debug`) puts the label pill's text 0.31px below the line's baseline, before and after. That's under the 0.5px tolerance; read at 2x it is about 0.6 device px.
+- The rule now also fails a `.who > .mark` more than 1px off the middle of its name's cap height. It caught flex `.who` marks in 12px text at +1.23px: a 20px mark was taller than the name's line. The fix: negative block margins, so the mark centers on the name's line. Clean on all 8 gate pages.
