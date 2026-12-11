@@ -248,3 +248,13 @@ Overview in dark has warm ink and one verdigris act; the slugs and carets carry 
 3. Bring main's Overview structure (Ready to merge / Ready for review / In motion with Has conflicts and Being revised) in from e0396bc before the rollout. The branch's one-table version is the study, main's grouping is the product.
 4. The 16px open-PR and merge icons are busy, and the decision row is tall at 390 (both known).
 **Lead's verdict (2026-12-11):** keep face c, the nicked slug with the caret, the copper disc, the toned decision row and unboxed Merge and comment. The dark Overview is the strongest screen in the set. Fix before the side-by-side: "Your call" once; the checks grid; "Checks ▫ neutral" as word + mark + color. Push (below the fold it's still GitHub on warm paper): reactions on hover, focus or once per thread; one quiet sidebar control per heading; lighter diff tints in comments; a 1x octagon icon row in context, redrawing round ones that read as low-res. It joins the other two at the side-by-side once those are done.
+
+## Round 3, design-soft pin-up 2: ui-review/8e569cd5947f (CD, 2026-12-11)
+**Not yet to lead.** The process was good: the rule ran before each batch, Iosevka Aile was dropped when the frames showed it reading as code, and the self-correcting batches came in at 25 captures. But the identity isn't carrying yet:
+1. **Agent chip at 1x:** a gray tile with an off-center white dot reads as a missing-image glyph (dark Overview, Lately). The idea (a chip's pin-one dot) works at 2x and fails at the size people see it. It needs to read at 16px 1x as deliberate: more contrast, a larger point, or a different form.
+2. **Doubled marks:** in Lately the magenta at-work square sits beside the chip, so there are two marks for one agent. Either the chip's point turns magenta when the agent is at work (one mark), or the square replaces the chip.
+3. **Mono names:** a step too large; your own note says so. Match the cap height to Red Hat Text.
+4. **Prose-link underline** still leaks into the breadcrumb ("acceptance / atlas"), so links in chrome are underlined.
+5. The same notes lead gave design-signal apply here: reactions on hover, focus or once per thread; diff tints in comments lighter; the state line with checks as word + mark + color (it has no checks).
+6. Restraint is the pole, but restraint has to be authored, not default. Red Hat Text with magenta is competent and close to generic. Show what makes a 400px square of the PR page yours: the diamond and chip in the state line, the decision row as the signature surface.
+One more batch (≤25) after 1–5, rule at 0, then it joins the side-by-side.
