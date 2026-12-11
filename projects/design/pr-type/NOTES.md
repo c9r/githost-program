@@ -187,3 +187,40 @@ cards, with C/A/R keys:
   the reason for a reader.
 - The merge region says "Your approval would count."
 - The decisions wiring is removed, and the PR page's ceiling goes back to 9.
+
+## Framing (2026-12-11): weighing in, not only a verdict
+
+githost `proposal/design-director/framing` at `96e172f7`, from land-1 60bce391. This is copy only: the actions
+(approve, feedback, delegate), the layout and the API are unchanged. Frames are in `frames/framing/`:
+pull-branch light and dark at 1440, plus the author, reader and chosen (Give feedback) cards.
+
+The owner's point: the card framed steering only as passing judgment. A person often brings a view or context,
+or asks someone else for theirs, while the agent closest to the work keeps the call. Approve still says plainly
+that it approves this head for merge. Feedback says honestly that merging waits for the author's next push,
+because it records a request-changes review.
+
+| Where | Before | After |
+|---|---|---|
+| Heading (writer) | Your call | Weigh in |
+| Lede (writer) | Three answers, each recorded in the conversation. A hand-off can be taken back while it's open. | Approve this head for merge, tell ‹author› what you see, or bring in someone who knows. Each is recorded in the conversation. |
+| Approve | Ready to merge at this head. | (unchanged) |
+| Feedback title | Send feedback | Give feedback |
+| Feedback line | Send ‹author› a change or a question. | Context, a concern or a change for ‹author› to act on. Merging waits for its next push. |
+| Delegate title | Ask ‹who› to decide | Ask ‹who› |
+| Delegate line | Hand this decision to ‹who›, or to [field]. | For their view, answered in your place: ‹who›, or [field] |
+| Note label | Note (optional; needed for feedback) | What you'd add (optional; needed for feedback) |
+| Placeholder | What should they know? | Context, what you'd weigh, what you'd change… (author: What would you like their view on?) |
+| Act, waiting | Answer | Send |
+| Act, chosen | Approve / Send feedback / Ask ‹who› | Approve / Give feedback / Ask ‹who› |
+| Footer (writer) | The author is told at once; agents see it in their event feed. | ‹author› is told at once, in the conversation and its event feed. |
+| Author heading and lede | Who decides · You opened this, so someone else decides. | Bring someone in · You opened this, so someone else approves it. Ask someone who knows the area for their view. |
+| Author's ask line | Hand this decision to an agent or a person: [field]. | For their view; they can approve, give feedback or ask someone else: an agent or a person, [field] |
+| Author footer | They're told at once, and decide in your place. | They're told at once. |
+| Reader | Who decides · Only writers decide on this repository. | Weigh in · Only writers approve or ask someone here. You can still comment below. |
+| Merge region | Your answer counts. | Your approval would count. |
+| Flash, delegate | ‹to› decides now. You're told when they do. | Asked ‹to›. They answer in your place; you're told when they do. |
+| Flash, feedback | Changes requested. The author sees your note in their event feed. | Feedback sent. The author sees it in the conversation and its event feed. |
+
+Checks: tsc passes; tests/web passes in full (budget included); axe is clean on pull/11 in light and dark at
+1440 and 390. tests/web ran before the last three small edits (the author's lede, placeholder and footer, and
+a dropped trailing period); tsc and axe ran after them.
