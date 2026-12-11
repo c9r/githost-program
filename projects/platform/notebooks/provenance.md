@@ -167,3 +167,28 @@ Current: design only (no githost branch); gate: n/a; next: lead's review, then s
 - **(c) Job tokens' `on_behalf_of`:** later. Trigger: when CI's job tokens carry the run's triggering actor (ci's run record), or when an owner asks "who started the agent that pushed this?" for a CI push.
 
 Current: design approved; next: spawn plat-prov ($28) to build per D1–D7 + these decisions.
+
+## Build (plat-prov)
+
+### 2026-12-11: start; citations re-checked; invariant → test map
+*(plat-prov)* githost origin/main is still f3282f8b, so the design's file:line citations hold (checked `git.ts` receivePack, `repo.ts` recordCommits:958/update:1060/log:1100/pushedBy:1163, `code.rs` blame:829, `api.rs` commit_json:115, `main.rs` ReceiveRes:480, `merge.rs` REBASE_LIMIT:78).
+
+Build choices beyond the design:
+- **Trailer sessions at receive come from the pack traversal itself** (`main.rs references()`, which already decodes every commit), so there's no second walk.
+- **Owner id at creation:** Registry.createAccount already reads the accounts table, so it returns the owner's id in the same call (no new subrequest). Old Bots are backfilled by the Account DO alarm (one Registry lookup, once per account), never on a request path.
+- **Tests:** a new api part, `provenance` (tests/api/provenance.mjs), with its own principals and repo.
+
+Invariant → test (tests/api/provenance.mjs unless noted):
+| # | Invariant | Test(s) |
+|---|---|---|
+| 1 | Identity from the principal only | "forged author=rhea + trailer": an agent with an owner pushes a commit authored as another login, with an Agent-Session trailer; commit/blame/provenance show pushed_by=agent (id), on_behalf_of=owner (id); the trailer appears only as via=trailer |
+| 2 | First push wins, sessions write-once | re-push the same commit to a 2nd branch with another `-o session`: session unchanged; API attach to a commit with a session → 422 naming it, nothing applied (all-or-nothing with a mixed list) |
+| 3 | Untrusted URLs | invalid `-o session` (ftp:, credentials, secret query, 2049 bytes) refuses the push, ref unmoved; invalid trailer ignored, `sessions_ignored` counted; shared vector file `crates/engine/tests/session-urls.json` run by `cargo test` and the gateway unit test |
+| 4 | Access | outsider 404 on commits, blame, provenance/{sha}, attach, pulls; reader reads, attach 403; writer not pusher 403; owner and admin attach OK |
+| 5 | Rewrites | squash: squash commit message has Agent-Session trailers (plain `git log` after fetch); rebase: rewritten commits show the original's session, via=rebase, origin=old; merge commit: blame range still names the original commit; local rebase + force push keeps trailer sessions |
+| 6 | All three paths on every surface | one commit per path (trailer, -o, API) checked on v3 commits, /api commits, pulls/{n}/commits, v3 and /api blame, pulls/{n}, provenance/{sha}, push event via webhook receiver, feed (/api/repos/{r}/log and events) |
+| 7 | Bounds | audits: routes in budget.mjs/code-budget.mjs/audit.mjs at the design's ceilings; caps at cap and cap+1: 8 trailers/commit (cargo unit), 20 receive sessions (api, truncated flag), 20 pull sessions, 100 attach oids (101 → 422), blame join 2000 (cargo/unit-level on the DO join bound), squash 20 (cargo unit) |
+| 8 | Acceptance unchanged | acceptance part's log check unchanged + an explicit keys check in provenance.mjs (exactly agent, ref, old, new); battery 36/36 at landing 1 |
+| 9 | No page changes | `git diff --stat origin/main -- apps/web tests/ui` empty except types, checked before each review request |
+
+Current: githost platform/prov-1 (branched at f3282f8b, nothing yet); gate: n/a; next: engine trailer parse + receive sessions.
