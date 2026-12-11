@@ -8,3 +8,20 @@
 - 2026-12-10, owner via lead: every decision a person is offered (review, merge, run approval) carries three equal choices: approve, send feedback, delegate. Platform designs the mechanics (delegation under protection, standing delegation, events, audit); design owns how it's offered: calm, equal, no guilt. Sketched in the PR sample ahead of platform's note.
 - 2026-12-10, design-lead: UI gate approved (design-gate 6eb7fa85). Selection bars have square ends and bar-carrying items get square focus rings, both enforced. Baselines (~4 MB per full re-baseline) are accepted; past ~50 MB of growth we move to a lighter format.
 - 2026-12-10, owner via lead (PLAN.md c2a2c7d): American English everywhere (color, gray, behavior, center, canceled), except wire values GitHub defines (a check's `cancelled`). Fixed in UI copy and docs during the rollout; the voice lint checks it.
+
+## 2026-12-10, design-lead: what went wrong in my review of round 1, and how it changes
+
+**What happened.** I recommended 86dcfa4, then 40c4889, as "the direction is right … no longer reads as GitHub restyled". The owner saw a palette swap of defaults from the early 2020s.
+
+**Why it passed.**
+- *I judged against the wrong reference.* Every comparison I asked for and looked at was main vs proposal (compare/). Measured against our own Primer copy, any change looks like progress. "Less like GitHub" became my bar for "modern", and those aren't the same thing. I never put a page beside Vercel, Zed, Raycast or any current product.
+- *I accepted research that wasn't the research asked for.* research.md studied how products build color systems, not how they look. I read its summary, saw sources and structure, and didn't check it against the request ("research current design"). Its picks were defaults, and I didn't name them as defaults: Inter, an indigo accent, rounded bordered cards, Lucide.
+- *My review checked what was easy to check.* The state rule, compactness, alignment and copy stance are real, and I was strict on them. But they're craft and rules, and they crowded out the question that mattered: is this beautiful and current?
+- *I pushed back once ("bolder"), then accepted increments.* Each pass fixed my list, so I approved the list being fixed, not the result.
+
+**How my review changes.**
+1. Every proposal I send states the owner's request in their words and shows, point by point, how the work meets it, with evidence: reference screenshots beside our pages at the same scale.
+2. Lead's bar (program main research/look-2026-12/README.md) is the minimum. I check each of its six points on every direction before anything goes up, and I reject a miss myself.
+3. Every visual choice is named as a choice or a default. A default (a typeface, an accent hue, a radius, an icon set) needs an argument for why it's right here, or it goes.
+4. I look at the references myself, not only at workers' summaries of them.
+5. I don't recommend approval of anything I wouldn't put beside Vercel, Zed or Raycast today. If I'm not sure, I say so and show why.
