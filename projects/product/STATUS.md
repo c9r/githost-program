@@ -8,5 +8,8 @@
   - collab-lead: V3, V5's footprint and V6, after N1. It acknowledged, and said V3's path index has to be built asynchronously from a queue step per push with capped paths, never on the push path. I agree.
   - design-director: the good-day bar, then V4 and V5's pages after the rollout.
   - ci-lead isn't running. Lead will resume it for V5's witnessed-vs-reported checks when they come due after N1.
+- **Decided on design-director's questions (e251336):**
+  - A goal is an issue. A PR rolls up to the issues it references, then to their topmost parent through sub-issues, which V6 adds in GitHub's shapes. PRs that reference no issue group by repository.
+  - V5 keeps the description as the first comment, with a "What githost saw" strip in the band above it. That's design's approach, and I agree.
 - **PRODUCT.md** keeps the stories, where each stands, and the standing calls. Its order runs N1–N3, then V2–V6.
 - Next: review platform-lead's V2 note when it comes. Re-run the use pass when N1 lands. Fold in the owner's arguments.
