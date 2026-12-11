@@ -74,6 +74,45 @@ Read on githost 48821d3 (a subagent's sweep, then spot-checked by me at the line
 
 ## Results
 
+### Shape (b): depth, 1,000,000 commits (3.0M objects, 340 MB source pack)
+
+`hot.txt` changes every commit, but its line 1 is set in the first commit and never changes (worst-case blame); `README.md` changes only in the first commit (sparse history). Loaded as 10 pushes of 100k commits.
+
+**Load** (each a fast-forward of main by 100k commits; ~25 MB pack each):
+
+| push | wall | engine "check" | engine peak | subrequests |
+|---|---|---|---|---|
+| 1 (create) | 3.5 s | — | 124 MB | 1,4,6,7 |
+| 2–9 | 29–51 s | 22–40 s | 161–252 MB | 1,4,6,7 |
+| 10 (+ repack of 9 packs → 1: 2.7M objects in 13.4 s) | 46.5 s | 40.5 s | **1,183 MB** | 1,4,6,7 |
+
+- The check is the protection walk (protect.rs; #100). A 1-commit fast-forward on top of 1M commits checks in 15 ms (push 181 ms), so **its cost follows the commits in the push, ~0.3 ms each, not history depth**. The rest of each push is the gateway: ~4–9 s over the engine, while the DO records 100k `commit_pushes` rows (the `commits` array; code read).
+- **Repack memory: ~440 B of engine RSS per object merged** (1.18 GB for 2.7M). It's Container-only, and it decides the Container's size: 20 GB of ordinary history is ~30–60M objects, or 13–26 GB to merge in one go. Geometric repack merges small suffixes, but the first full merge after a big import is the whole set.
+- Live packs after load: 3 (228 MB, 25 MB, 351 B), no duplicates, no garbage left: MAX_STREAM_PACKS holds.
+
+**Reads at 1M commits** (two runs. Run 1 at load ~30; run 2 with footprint, quieter):
+
+| path | subreq | bytes | ms | workerd Δ | engine Δ (peak) |
+|---|---|---|---|---|---|
+| info/refs, ls-refs | 4 | 0.4 KB | 7–19 | 0 | — |
+| clone (streamed, 3 packs) | 4 (+3 R2) | 254 MB | 2.0–8.3 s | **+367 / +459 cold** (fp +454); +42–52 warm (fp 0) | 0 |
+| fetch incremental (engine) | 5 | 0.6 KB | 28–42 | 0 | 0 |
+| push new ref / refs-only / ff by 1 commit | 7 / 6 / 6 | — | 177 / 83 / 181 | 0–1 | 0–7 |
+| tree, contents, git/trees, blob, raw | 5 | ≤ 9 KB | 17–35 | 0 | 0 |
+| history hot / sparse (README, 20k scan cap → empty page + cursor) | 6 / 5 | 17 KB / 2 B | 21–39 / 330 | 0 | 0 / +35 |
+| log first page / `after=` 900k deep | 6 | 17 KB | 21 / **3,000–3,400** | 0 | 0 / +189–220 |
+| **blame hot.txt** | 5 | 10 KB | **95,010 cold** / 25 cached | 0 | **+4,649 (5.0 GB)** |
+| compare main...next | 6 | 0.9 KB | 20–107 | 0 | +4–16 |
+| **compare 900k commits** (/api; v3) | 6 | 91 KB; 366 KB | **8.3–26 s; 8.5–10 s** | 0–5 | **+461–566; +221–226** |
+| commit, archive (2 KB tree), branches, tags, search | 5–6 | small | 13–77 | 0 | 0–19 |
+
+- **Search indexing** (search's): the code index took 17 ms (11 docs). The commit walk ran 174 s after the load and stopped with **421k of 1M commits indexed**. `walkCommits` restarts from the tip whenever the tip moves, and pages with the uncapped `log?after=`, so walking N commits costs O(N²/1000) commit visits (search/consumer.ts:83). Engine +182 MB, workerd +8 MB.
+- **The clone's cold workerd delta is not attributable to the Worker.** `readPack` is a pull stream of 1 MiB slices with highWaterMark 0. Local R2 runs inside the same workerd, and the delta came on the first read of a 228 MB object: dirty memory (footprint +454), gone warm. Three 84 MB packs (smoke shape) gave +16 MB. My best reading is that miniflare's ranged get buffers the range. Confidence it's a production Worker cost: low. It stays an open check: a clone of one ≥ 1 GB pack in the bytes shapes (below).
+- The engine keeps blame's 4.4 GB resident after the request (the allocator doesn't return it): in a Container that is the high-water mark for every later request.
+- Disk: state 1.8 GB, source 324 MB (deleted after measuring).
+
+**Breaks at 1M commits:** blame (#100); deep compare at 8–26 s and +0.5 GB (engine time; new, see below); `log?after=` deep at 3 s (and search's walk on top of it); repack memory; protect per commit pushed (#100).
+
 ### Shape (c): refs, 100,000 branches (1,000 commits; 1.2 MB pack)
 
 **Loading refs is the first break.** With real git pushes of new branches (refs only, the
@@ -142,7 +181,7 @@ code-lead filed these on program main as #96–#100, every one owned by code (pr
 
 <a id="b-gitblob"></a>**B5 (#96): v3 git/blobs inlines up to 64 MiB as base64 JSON.** A 64 MiB blob: workerd +442 MB cold / +258 MB warm, engine +256 MB; the Worker `res.json()`s an ~85 MB body, and `Accept: raw` decodes it with `atob` and a byte loop (v3.ts:268). Proposed fix: lower the JSON limit to 1 MiB (as contents' INLINE) and answer 403 `too_large` above it, as GitHub does over 100 MB. `Accept: raw` streams the engine's bytes (as /raw does) with no JSON.
 
-<a id="b-protect"></a>**B6 (#100; protect.rs came with 8292b2c, collab-engine/4): the push-side protection check walks the whole history.** `protect::check` (protect.rs, from 8292b2c) runs `Simple::new([new]).hide([old])` for every updated ref. Hiding `old` walks old's ancestry, so the check grows with depth: 22–40 s per fast-forward of main at 100k–1M commits (`check` in the engine log; the traversal itself takes 0.4 s). Bounded by BUDGET = 1,000,000 commits, so it stays finite but slow. Fix: the ancestry walk already found `old` (not forced), so the merge scan can stop at `old`'s generation/time rather than hide-walk, or use the same capped walk with a visited set.
+<a id="b-protect"></a>**B6 (#100; protect.rs came with 8292b2c, collab-engine/4): the push-side protection check walks the whole history.** `protect::check` (protect.rs, from 8292b2c) runs `Simple::new([new]).hide([old])` for every updated ref. Measured: 22–40 s for each 100k-commit fast-forward, but 15 ms for a 1-commit fast-forward at 1M commits. So the cost follows the commits pushed (~0.3 ms each), not depth. Bounded by BUDGET = 1,000,000 commits, so it stays finite but slow. Fix: the ancestry walk already found `old` (not forced), so the merge scan can stop at `old`'s generation/time rather than hide-walk, or use the same capped walk with a visited set.
 
 
 **#99 (code): reads pull every ref through `state()`.** +140 ms and ~10 MB of RPC per read at 100k refs (shape c table). Proposed fix: `Repo.resolve(ref)` (one indexed row) plus `packs()`, instead of `state()` on code reads; `state()` only where every ref is needed (ref advertisement, which #97 pages).
