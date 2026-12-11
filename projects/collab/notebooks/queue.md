@@ -1,6 +1,13 @@
 # Merge queue (collab-queue)
 
-Current: design v1 sent to collab-lead (2026-12-11). No code yet: the machine is overloaded, so this round is paper design only. Branch collab/queue in githost isn't created yet.
+Current (2026-12-11 13:30, collab-queue): increment 1's code is on githost collab/queue a7ea22d3. It typechecks, and test/queue.test.ts passes (8 tests), as do the neighbouring unit suites. Still to do:
+- docs/API.md and BACKUP.md;
+- the audit entries (audit.mjs and collab-audit.mjs);
+- tests/api/queue.mjs (e2e);
+- cargo check of the engine's api.rs change;
+- gate:quick, which waits for collab's heavy turn (pr-pages, then names, then me).
+
+Design v1 was approved by collab-lead with notes. Those notes are folded in below under "Built".
 
 Brief: PRODUCT.md N1 (project/product). Goal: a merge queue in GitHub's shapes, at ≤10 subrequests per Worker invocation and per queue job, and with no change for repositories without a queue.
 
@@ -188,3 +195,25 @@ On every ref update, `apply()` gains one indexed `SELECT 1 FROM queue_entries WH
 1. The rule field, the table and migration, enqueue and dequeue, build, land (ALLGREEN), invalidation and failure, check timeouts, events, REST and GraphQL, gh --auto, the push refusal, the e2e and the audits. This is the goal.
 2. HEADGREEN, min_entries wait, and jump.
 3. The rulesets REST endpoint, and the PR page (Queued · position n, through design-director).
+
+
+## Built (increment 1, collab/queue)
+
+- **Code:**
+  - `pulls/queue.ts` is the state machine.
+  - The Repo DO methods `queueEnqueue`, `queueDequeue`, `queueStepEnqueue`, `queueTick`, `queueBuildJob`/`queueBuilt`, `queueLandJob`/`queueLand` and `mergeQueue`.
+  - The consumer's `queueStep`.
+- **REST:**
+  - `PUT|DELETE /pulls/:n/queue` and `GET /merge-queue?branch=`.
+  - `merge_queue_required` and `merge_queue_entry` on pull JSON, lists included: one indexed read per pull, and one rule lookup per base.
+- **GraphQL:**
+  - `enqueuePullRequest` and `dequeuePullRequest`.
+  - On PullRequest: `isInMergeQueue`, `isMergeQueueEnabled`, `mergeQueue` and `mergeQueueEntry`.
+  - `Repository.mergeQueue(branch)`; MergeQueue, its configuration and entries, and MergeQueueEntry.
+- **Decisions made while building:**
+  - **Steps need the full Repo DO context.** CI's hook and autoMergeDue only have `sql`, so the steps that write refs go out as events: `tick` when a group fails, and `enqueue` from auto-merge. Each step is 1 subrequest.
+  - **Stalled steps are resent.** A build or land step not heard back from in 10 minutes (lost, or dead-lettered after the queue's 10 retries) goes out again from the alarm. This uses the `step_at` column.
+  - **Removals and auto-merge.** Every removal except a new head or a retarget also turns auto-merge off, so a failing entry doesn't re-enter at once. A new head keeps auto-merge on, and the new head enters once it's ready.
+  - **Export** carries `queue_entries` (and the refs, which every export carries). After a restore, `restored()` destroys every group and rebuilds it, because no step survives a restore.
+  - **The temporary refs are in the acceptance log**, attributed to the enqueuer, as is the base's fast-forward (unit test).
+- **Not yet:** HEADGREEN (treated as ALLGREEN), jump's position semantics beyond "front", min-entries as more than a first-build wait, and pages.
