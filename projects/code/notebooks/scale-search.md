@@ -4,6 +4,17 @@
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
 **Handover (latest first):**
+- 2026-12-11 07:16 PST (23:16 local log time Dec 10), scale-search: **one TaskStop, allowed by
+  lead via code-lead**, of background task b87fehri7: the parent shell that ran #113's non-web
+  gate and would then have started #104's. Why: lead's stricter hold (no gate runs at all until
+  #121 lands, because unit and web launch Chrome and keep the owner's display awake), and the
+  sandbox can't list or signal processes from an earlier command (pkill: "Cannot get process
+  list"), so TERM wasn't possible. Lead's instruction was to stop only the parent and let the
+  #113 gate end by its bound. **What happened:** the stop also reached the running #113 gate.
+  It printed its summary at 249 s (tsc, unit, cargo, gh and serve passed; api/1, api/2 and battery
+  cut off), so its cleanup trap ran (a catchable signal, not SIGKILL). #104's gate never started.
+  Nothing of mine runs now. Next, after #121: rebase both, rerun everything including web, land
+  in line order.
 - 2026-12-11 ~07:40, scale-search: #104 approved, code/scale-104 5c213ac (on 7096da0; the
   first squash reverted #98 and was rebuilt as a diff, see memory note), fast checks green, on
   the exclusive line after #119. #113 (code/scale-103b 9cca73b) green, on the line after #115.
