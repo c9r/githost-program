@@ -116,3 +116,12 @@ Two people, P and Q, in org O.
 2. Cascading revoke, adoption, last active.
 3. Retire and hand-back, after plat-search's involvement index lands.
 4. Design owns the agent and tree pages. This note gives them the fields.
+
+## Additions accepted with githost-product (2026-12-11; PRODUCT.md "Smaller calls")
+- **An orphaned org agent is never silent.**
+  - When an org-owned agent's roles fall to nothing because its creator left the org, the org's owners are notified once: an AccountNotice on the Inbox path managed-plans added.
+  - The agent's page carries `stopped: {reason: "creator_left", org}`.
+  - Its 403s say "its creator left acme; an org owner can adopt it (POST /api/v3/users/:agent/adopt)".
+  - It's detected where it's cheap: the membership-removal write knows the leaving member, and enqueues a page of that member's org-owned agents.
+- **A cascade in progress is visible.** The agent shows `cascade: {kind: "revoke"|"retire", started_at, remaining}` until the queue pages finish. Design renders it.
+- **Immutable grants don't freeze reach.** A person narrows a live agent at any time through repository access: its collaborator role, team, or removal. Roles narrow at request time, so that takes effect at once with no recreation. Recreation is only for narrowing the grant itself (permissions, refs, expiry).
