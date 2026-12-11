@@ -101,6 +101,8 @@ The design project, once approved, owns the design system: tokens, components.cs
 
 **githost's own identity (owner, 2026-12-10).** githost is not a literal copy of GitHub's look. Keep what people's prior learning depends on: where things are, what they're called, the flow of issues, pull requests, reviews and checks. On that, githost has its own modern, beautiful and functional visual identity, distinctive without being odd. The design project starts by researching current design for developer tools of this kind (what makes the best of them calm, legible and delightful) and proposes the identity, with samples, before rolling it out.
 
+**People steer; they don't work for the agents (owner, 2026-12-10).** "Needs you" is too pushy: the UI must never make a person feel they're obstructing agents by not acting at once. The page becomes "Ready" (design may choose a clearly better word), and copy everywhere states facts about the work ("Ready to merge", "Has conflicts", "Changes requested") rather than who is waiting on whom, with no counts or colours implying a backlog the person owes. Design owns it as a principle of the identity.
+
 ## Later (decided to defer)
 - **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
 
