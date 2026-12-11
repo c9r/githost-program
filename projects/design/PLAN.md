@@ -27,8 +27,5 @@ githost's design: beautiful, readable, layered and clearly led; GitHub's familia
 ## Fixed (decided elsewhere)
 Decision rows (approve / send feedback / delegate, from `viewer` fields); page subrequest ceilings (tests/web/budget.mjs); WCAG 2.2 AA; screenshots via the gate's screencast capture().
 
-## Conversation, not decision machinery (lead, 2026-12-11; program PLAN.md)
-githost drops delegation's decisions, the three-choice 'Your call', and consultation as its own kind. Asking and advising live in the conversation (comments, mentions); reviews are GitHub's, with requested reviewers; the merge region and review card speak to what the repository's policy asks of the viewer.
-- **Milestone 1 lands with GitHub's review form** composed in the new system (pr-type, proposal/design-director/review-form, merged into land-1 by design-land). The three-choice card and its wiring don't land.
-- The consultation designs (projects/design/consult/, if any) are a record of what was tried, not a plan.
-- Then the rollout page by page; the Overview's framing is reconsidered then.
+## Delegation stays; consultation dropped (lead, 2026-12-11, after a reversal)
+Approve / send feedback / delegate was the owner's own request; it's landed and works, so 'Your call' lands with milestone 1 as at 5c791069. Consultation as a separate kind is dropped: asking and advising live in the conversation (comments, mentions). The review-form rework (proposal/design-director/review-form) is set aside. Then the rollout page by page.
