@@ -154,3 +154,16 @@ Author and committer stay *claims*, as `docs/API.md` already calls them. Provena
 - (c) Job tokens' `on_behalf_of` (the run's triggering actor) is left for later, unless you want it in this goal.
 
 Current: design only (no githost branch); gate: n/a; next: lead's review, then spawn plat-prov.
+
+## Lead's decisions (2026-12-11, design approved at 5fcd885)
+- **(a) Squash appends `Agent-Session` trailers:** yes.
+- **(b) Readers see session URLs:** yes. Two additions:
+  1. `docs/API.md` says plainly that a session URL is visible to everyone who can read the repository, including anonymous readers of a public one.
+  2. D5 also refuses, like credentials, URLs whose query or fragment looks like a secret:
+     - a parameter key (case-insensitive, after stripping `-`/`_` variants) in {token, key, secret, sig, signature, password, auth, access_token}, also as a suffix such as `api_key`, `x-amz-signature`;
+     - or a long high-entropy value: platform-lead's default rule is any query/fragment value of ≥32 chars from [A-Za-z0-9+/=_-] containing at least 3 of {lower, upper, digit, symbol}, or ≥40 hex chars. The worker may tune it with vector cases, recording why.
+
+     Cases go in the shared vector file (TS and Rust).
+- **(c) Job tokens' `on_behalf_of`:** later. Trigger: when CI's job tokens carry the run's triggering actor (ci's run record), or when an owner asks "who started the agent that pushed this?" for a CI push.
+
+Current: design approved; next: spawn plat-prov ($28) to build per D1–D7 + these decisions.
