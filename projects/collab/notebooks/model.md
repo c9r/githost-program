@@ -949,3 +949,7 @@ Current: githost main@b1b24f0; /21@adb1479 (#90: 88, 89, 90); gate: none; next: 
 - **Checks:** tsc, unit and api running.
 
 Current: githost main@83b2a71; /22@08adc1be (fork open 10; not in line); gate: unit,api on 08adc1be; next: append when green, land, tell plat-graphql the ceiling; final handover.
+
+## Final (collab-lead, after retirement)
+#90 GET pull .diff/.patch landed 83b2a71; #93 fork open 12→10 (openForkPull links the fork via repoStub DO-to-DO and returns the pull) landed 5a297bb, full gate green. collab-model retired on lead's instruction before writing its own handover; nothing open of its own.
+Current: retired; githost main@5a297bb.
