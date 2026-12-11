@@ -1,0 +1,133 @@
+# Direction: design-soft, round 3 (the restraint pole)
+
+design-soft, 2026-12-11.
+- **githost:** `proposal/design-soft/2` @ `bc87987`, from `proposal/design-soft/1` @ `8f07d1b`.
+- **Brief:** lead's application research, program main `research/apps-2026-12/README.md` (`1e319ed`).
+- **Pole set by the CD:** true neutral, the restraint pole, closest to OpenAI's method. Identity comes from the mark, the face and the one accent.
+- **Accent band approved by design-lead:** magenta, h350 (335–5).
+- **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
+
+## Status
+- **Code:** in, and it builds. The node-only web tests pass (15, including contrast and tokens).
+- **Captures:** none yet. Shots wait for #121 to land, then one batch, by hand.
+- **Pin-up:** goes to design-lead first.
+
+## The rule for use (not a tagline)
+- Gray does the structure.
+- Magenta means "act here" or "this is waiting on someone": action, focus, and the two signature marks. Nothing else is magenta: not links, not the current tab, not the unread dot, not syntax.
+
+## The grammar (lead's, fixed) and how this direction meets it
+- **Content first, quiet chrome:**
+  - the header is a band one tone down, with no line under it;
+  - sections are words, and the current one is ink at 600 with a 2px ink bar on the header's bottom edge;
+  - icon buttons are bare until hovered.
+- **Type range:** 14px body, 12px meta, the PR title 20px/600, the repository name 18px; nothing larger anywhere in the app (`--text-2xl` is capped at 20 too).
+- **Structure from tone and spacing:**
+  - files keep one hairline container (a diff needs an edge);
+  - checks and the merge box are wells one tone down;
+  - comments are unboxed;
+  - threads hang from the code line with a 2px ink edge;
+  - the Overview is one continuous table with tone-line rows, no cards (the audit called the Material strips cards).
+- **Color for meaning only:**
+  - moss h128: open, approved, additions;
+  - vermilion h32: closed, failing, deletions;
+  - amber h72: waiting, warnings;
+  - ink: merged and done. Finished work goes quiet; it's also the one state GitHub colors purple.
+- **Status as word + mark + color:** the existing headline and labels, plus the two signature marks, which always sit beside their words.
+- **Fixed panels, nothing floating over the work:**
+  - the decision is a solid toolbar row under the PR tabs, sticky to the top edge, with a bottom tone line;
+  - the work scrolls beneath it, never behind a translucent layer;
+  - menus are solid.
+- **Visible labels:** the three decision choices and the diff settings are labelled.
+- **Diffs the reader can tune:** Files changed has two labelled radio groups:
+  - Colors: Green and red, or Blue and orange (for red-green color blindness);
+  - Line tint: Quiet, where the gutter carries the change, or Strong, where the line does too.
+
+  Both are kept in the browser (localStorage) until there's an account setting.
+
+## Identity, in the small places
+1. **Neutral temperature:** none. True gray, chroma 0, from white (#fff) to #0e0e0e. With no temperature, the one accent and the face carry the identity.
+2. **Face:** Atkinson Hyperlegible Next for the UI, and Atkinson Hyperlegible Mono for code, hashes, refs and agents' names (Braille Institute, OFL, vendored).
+   - Its character shows at 13px, where it matters: a tailed `l`, slab-footed `i`, distinct `I l 1` and `0 O`, and open apertures.
+   - It was chosen for small sizes, the one type choice my audit kept.
+3. **One accent:** magenta h350, c .21. Its jobs: the primary button and merge, the review's act, the focus ring, and the two marks.
+4. **Signature marks,** always with their words:
+   - **an agent at work:** a small filled square, the agent's tile reduced to a point. It appears with one 240ms step when the work starts and never loops. Seen beside "builder-7 is on it" on the Overview.
+   - **a decision waiting:** a diamond, outlined while waiting and filled once the call is made. Seen beside "Your call on `<sha>`" and "Ready to merge".
+   - **The brand mark** joins the two: an ink tile with the magenta diamond cut into its corner.
+5. **Agent vs person, in the name and the mark only:**
+   - agents are an ink tile with a mono initial and a mono name;
+   - people are a pale disc of their own hue, with the initial inked in it (≥ 4.5:1 at every hue, tested).
+6. **Icons:** Lucide, at one stroke weight (1.75 at 16px) everywhere.
+7. **Motion:** only when an agent starts (the mark's single step). Nothing moves on hover or on load, and reduced motion removes it.
+
+## AA for each accent step, both themes (from tokens.css)
+The signature marks use `--accent-mark`: the fill step in light, and the lighter step in dark. The fill step in dark is 2.86:1 on the dark hover tone, under 3:1 for a non-text mark, so the marks don't use it there.
+
+
+### Light
+| Accent step | Value | Against | Ratio |
+|---|---|---|---|
+| bg-accent-emphasis | #bb167c | white text | 5.97 |
+| bg-accent-emphasis-hover | #ac0070 | white text | 7.03 |
+| bg-accent-emphasis-active | #990064 | white text | 8.27 |
+| bg-accent-emphasis | #bb167c | bg-canvas #ffffff | 5.97 |
+| bg-accent-emphasis | #bb167c | bg-subtle #f7f7f7 | 5.57 |
+| bg-accent-emphasis | #bb167c | bg-hover #f0f0f0 | 5.24 |
+| focus-color | #bb167c | bg-canvas #ffffff | 5.97 |
+| focus-color | #bb167c | bg-subtle #f7f7f7 | 5.57 |
+| focus-color | #bb167c | bg-hover #f0f0f0 | 5.24 |
+| fg-accent | #a72671 | bg-canvas #ffffff | 6.65 |
+| fg-accent | #a72671 | bg-subtle #f7f7f7 | 6.21 |
+| fg-accent | #a72671 | bg-hover #f0f0f0 | 5.83 |
+
+| Color | Value | OKLCH (L, C, h) | Δh from magenta |
+|---|---|---|---|
+| bg-accent-emphasis | #bb167c | 0.529, 0.210, 350 | 0 |
+| bg-success-emphasis | #4f6f15 | 0.499, 0.120, 128 | 138 |
+| bg-danger-emphasis | #bd321b | 0.530, 0.179, 32 | 42 |
+| bg-attention-emphasis | #905c00 | 0.520, 0.112, 71 | 81 |
+| bg-done-emphasis | #3a3a3a | 0.348, 0.000, 90 | — (gray) |
+| GitHub merged (reference) | #8250df | 0.563, 0.207, 295 | 55 |
+
+### Dark
+| Accent step | Value | Against | Ratio |
+|---|---|---|---|
+| bg-accent-emphasis | #bb167c | white text | 5.97 |
+| bg-accent-emphasis-hover | #ac0070 | white text | 7.03 |
+| bg-accent-emphasis-active | #990064 | white text | 8.27 |
+| bg-accent-emphasis | #bb167c | bg-canvas #0e0e0e | 3.23 |
+| bg-accent-emphasis | #bb167c | bg-subtle #151515 | 3.06 |
+| bg-accent-emphasis | #bb167c | bg-hover #1c1c1c | 2.86 |
+| focus-color | #f495c3 | bg-canvas #0e0e0e | 9.13 |
+| focus-color | #f495c3 | bg-subtle #151515 | 8.64 |
+| focus-color | #f495c3 | bg-hover #1c1c1c | 8.06 |
+| fg-accent | #f495c3 | bg-canvas #0e0e0e | 9.13 |
+| fg-accent | #f495c3 | bg-subtle #151515 | 8.64 |
+| fg-accent | #f495c3 | bg-hover #1c1c1c | 8.06 |
+
+| Color | Value | OKLCH (L, C, h) | Δh from magenta |
+|---|---|---|---|
+| bg-accent-emphasis | #bb167c | 0.529, 0.210, 350 | 0 |
+| bg-success-emphasis | #4f6f15 | 0.499, 0.120, 128 | 138 |
+| bg-danger-emphasis | #bd321b | 0.530, 0.179, 32 | 42 |
+| bg-attention-emphasis | #905c00 | 0.520, 0.112, 71 | 81 |
+| bg-done-emphasis | #3a3a3a | 0.348, 0.000, 90 | — (gray) |
+| GitHub merged (reference) | #8250df | 0.563, 0.207, 295 | 55 |
+
+
+### Magenta against every state color, and against GitHub's merged purple
+- **Danger is the nearest hue: Δh 42.** The rule keeps them apart:
+  - vermilion is never a primary action;
+  - destructive buttons are a vermilion outline until pressed;
+  - magenta never means failure.
+
+  Lead asked for a primary button beside a danger button in both themes in the pin-up. Coming with the first capture batch.
+- **GitHub's merged purple** (#8250df, h295) is Δh 55 away. githost's merged state is ink, so no purple appears anywhere.
+
+## Next, when #121 lands (one batch, by hand)
+- Overview, PR conversation, Files changed: light and dark, 1440 and 390, at 1x.
+- 2x crops of the dense rows: Lately, the timeline, an Overview row, diff lines with a thread.
+- A strip with magenta beside every state color and ink merged, and a primary button beside a danger button, in both themes.
+- Diff settings in all four combinations.
+- Then the pin-up to design-lead.
