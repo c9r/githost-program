@@ -129,6 +129,7 @@ The design project, once approved, owns the design system: tokens, components.cs
 - Read current Cloudflare, Astro and gix documentation rather than trusting memory.
 - Report to your lead by message: what landed (SHA), what's measured, what's blocked. Keep it short.
 - Never deploy, publish, or spend on API keys: those are the owner's calls, through the lead.
+- Write American English everywhere (owner, 2026-12-10): githost's UI copy, docs, code comments and errors, and this repository. Color, gray, behavior, organize, center, canceled. Existing British spellings are fixed as files are touched; UI copy is fixed in design's rollout.
 
 ## Bounded subrequests (charter, 2c6c7b7)
 
