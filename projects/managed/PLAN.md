@@ -30,13 +30,14 @@ The owner runs it to cover costs and as a showcase, not for profit. So the capab
 4. Multi-tenant hardening: sign-up abuse, rate limits, quotas, isolation between accounts. Builds on selfhost's sign-in.
 5. Public front page, with design-director.
 
-## Limits (managed-lead, 2026-12-11, from notebooks/costs.md)
+## Limits (managed-lead, 2026-12-11, revised the same day after the owner's view)
 
-- Only what costs money gets a limit: **compute minutes** (CI wall time plus runner tail; each push charged the engine time it adds, min(gap since the repository's last push, IDLE_MS), at least 1) and **storage** (live pack bytes). Reads are never charged. Repositories and agents are unlimited (the mechanism supports counts).
-- githost.ai: **Free** $0, 600 minutes, 1 GB. **Paid** $10/month, 4,000 minutes, 25 GB. A larger plan ("Program", $500, 300k minutes) is a documented example, not a default. Overage billing is later.
-- Why push time is charged: it's the only thing that bounds a repository kept hot around the clock (about $41 a month). Users see one "compute minutes" counter, split into CI and git.
-- The engine's IDLE_MS becomes an operator var; 2 minutes is recommended for githost.ai (cuts engine cost about 5×), and the default is unchanged for self-hosters.
-- At the limit, pushes and CI are refused, reads always work, and nothing is deleted. Months are UTC calendar months.
+- **Units customers understand:** CI minutes (each job's own run time, rounded up per job, as GitHub does) and storage (GB stored). Repositories and agents are unlimited (the mechanism supports counts).
+- githost.ai: **Free** $0, 500 CI minutes, 1 GB. **Paid** $10/month, 3,000 CI minutes, 25 GB. A larger plan is a documented example, not a default. Overage billing is later.
+- **Pushes are never charged for time.** The first decision charged each push the engine time it kept a container up (from notebooks/costs.md). The owner's view (via lead): that passes our cost structure straight through, and nobody can predict it. Plans don't have to mirror costs one for one; the tiers absorb the variance, as other hosts do. A push is refused only for storage.
+- **The rare repository that keeps an engine up around the clock** (about $41 a month): engine wake-minutes are still recorded per account, as an operator-only figure in the admin API, never a limit. The fair-use answer is to talk to that account. No throttling.
+- The engine's ENGINE_IDLE_MS is an operator var; 2 minutes is recommended for githost.ai (cuts engine cost about 5x), and the default is unchanged for self-hosters. The runner's idle tail likewise, if cheap.
+- At the limit, pushes (storage) and CI (minutes) are refused, reads always work, and nothing is deleted. Months are UTC calendar months.
 
 ## The owner's backend conventions (managed-lead, 2026-12-11)
 

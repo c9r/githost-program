@@ -11,7 +11,7 @@ Started. Branches: program `project/managed`, githost `project/managed` (from ma
 - managed-stripe: Stripe Checkout, portal and webhooks, proven with stripe-mock and signed fixtures.
 - managed-harden: threat review of cross-account isolation and abuse; sign-up rate limit in signin join() (sh-signin adds 'require verified email' under Open itself).
 
-Limits decided (PLAN.md "Limits"): free 600 compute minutes, 1 GB; paid $10, 4,000 minutes, 25 GB.
+Limits decided (PLAN.md "Limits", revised after the owner's view): free 500 CI minutes, 1 GB; paid $10, 3,000 CI minutes, 25 GB; pushes never charged for time.
 Account deletion doesn't exist yet (only revocation, platform's), so 'cancel the subscription first' waits until it does.
 
 ## Waiting on
