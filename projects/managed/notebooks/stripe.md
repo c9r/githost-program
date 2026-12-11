@@ -4,11 +4,11 @@
 
 ## Where it stands
 
-- githost `managed/stripe` ebad4ec6, rebased onto managed-plans' `managed/plans` ec9fa8ef (the stub is gone; it builds against the real `src/managed/plans` index).
-- Gateway, UI, docs and the owner's check script are done. The UI is a Billing box under the plan, in Settings → Plan and in the org's settings for its owners. design-director was asked to review it on 2026-12-11.
-- Measured on ebad4ec6: billing.test.ts and plans.test.ts pass 15 of 15. tests/billing/run.mjs passes 28 of 28 (the API, webhooks, and the pages and their redirects). Both tscs are clean. The full gate (now including the `billing` suite) is running.
-- Billing and queue tables exist only where Stripe is configured (managed-plans' rule: no tables without config).
-- Still open: design-director's verdict, and a run of scripts/stripe-check.mjs with a real test-mode key, which is the owner's.
+- githost `managed/stripe` e0349d67 (one commit). It sits on managed-plans' `managed/plans` 58c4ef15, rebased onto main 6310107a (H1). It builds against the real `src/plans` and main's migration runner (`src/migrate.ts`).
+- design-director accepted the Billing box at ea694884. Since then it has only gained the plan's `price` (managed-plans' field).
+- A failed payment shows in the Billing box (past_due flash, portal button) and as an inbox notice (managed-plans' `accountNotice`, deduped by `billing:<login>:<event id>`). It is listed by `GET /api/v3/user/notices`. A lapse to the default plan sends a notice too. A late event that changes nothing sends none.
+- Measured on e0349d67: billing.test.ts and plans.test.ts pass 15 of 15. tests/billing/run.mjs passes all checks, including both notices in the inbox. Gateway and web tsc are clean. The full gate is running.
+- Still open: landing (security first, then plans, then this), and the owner's run of scripts/stripe-check.mjs with a test-mode key.
 
 ## Decisions and why
 
@@ -26,7 +26,7 @@
 
 - Aspect directory, -sql/-ops/-actor layers, `.sql` migration files, namespace imports, string-concatenated SQL with explicit columns and RETURNING: all followed in `src/billing/` and `src/accounts/queue/`.
 - **No Context/ContextAccess in Account.** account.ts is a classic monolithic DO with private `sql`. Billing's ops take a `Billing.Access` {env, sql, storage, account, stripe} that the DO builds. That's the nearest fit without rewriting account.ts, which is platform's.
-- **Migrations:** the Account DO had none. I added `accounts/migrations.ts` (per-aspect versions, table `aspect_migrations` matching managed-plans' schema) and call it from the constructor. The older tables keep `CREATE TABLE IF NOT EXISTS`. Every Account DO, bots included, gets the empty billing and queue tables on wake. That's harmless, and cheaper than gating.
+- **Migrations:** main's runner (sh-durability, `src/migrate.ts`). `billing/1` and `queue/1` go into `ACCOUNT_MIGRATIONS` unconditionally (managed-lead: empty tables everywhere are fine), as `.sql` files under `apps/gateway/migrations/<aspect>/`. My own `accounts/migrations.ts` is gone.
 - **The actor queue is generic** (`accounts/queue`, dispatch by `<aspect>/` prefix in `accounts/account-actor.ts`), but only billing uses it. managed-plans doesn't need it.
 - **The fetch handler's `finally` scheduling** doesn't exist in Account, which is RPC-only. `acceptStripeEvent` arms the alarm itself after enqueueing.
 - **Ops naming:** -sql functions are aspect-prefixed and renamed on export. -ops functions are plain (`startCheckout`), because call sites read `BillingOps.startCheckout` anyway.
