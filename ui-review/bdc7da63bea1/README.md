@@ -77,3 +77,10 @@ Frames are in `side-by-side-81154f20ca2a/`: the PR at 1440 and 390, light. ui:ru
 - **Delegate now works:** before this, submitting it was refused with a 422. "Ask ‹who› to decide" posts a merge decision (`POST …/decisions {kind: "merge", asked_of}`). A dry run created decision 1, and the page redirected with "Asked rhea to decide."
 - **Copy:** the tile reads "Ask someone to decide" (390: "Ask to decide", with the full name kept as the accessible name). The field reads "Ask [who] to decide", and the submit reads "Ask ‹who› to decide".
 - **Not yet in frames:** the author and reader rows. They need another signed-in identity in the shooter, so they come in the next batch.
+
+## Overview actions (CD's fix before the owner), githost 9f550c456058
+
+Frames are in `overview-actions-9f550c456058/`: needs-you, light and dark, at 1440 and 390. ui:rule had 0 hits. One connection from 12:55:08Z: 4 captures, 0 screenshot fallbacks, browser closed.
+
+- **Actions:** one action column in every group, 9.5rem wide and right-aligned. Single actions (Merge, Ask to rebase, View comments, View check) share an 8.5rem minimum width, so the right edge and the widths line up across groups. At 390 they line up too.
+- **Overflow (DOM check in the batch, no captures):** scrollWidth equals the viewport in all four views, and no element passes the right edge.
