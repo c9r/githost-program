@@ -209,3 +209,10 @@ Current: githost platform/deleg-1d@99f3402 (#110, rerun cargo/api/web/battery ru
 #110: lock taken (a5f21e2), rebased over #109 as deleg-1e@354e178; api, web and ui rerunning (load-waiting at ~240).
 
 Current: githost platform/deleg-1e@354e178 (#110, under lock, rerun api/web/ui) and platform/deleg-2b@dcf040b (step 2 fixes; e2e after #110 lands); gate: rerun waiting on load; next: land #110, then e2e deleg-2b.
+
+### #110 landed; step 2 e2e green (plat-deleg, 2026-12-10 ~23:30)
+- **#110 landed githost main 354e178** (3ae4c00..354e178). Full gate.mjs all 10 on 1e2dc37 (over a3321b1), then reruns after each landing ahead of it: #103 (tsc, cargo, api, web), #98 (cargo, api, web, battery), #109 under the lock (api, web, ui with GATE_NO_WAIT=1 per lead's rule for lock holders). The first ui run failed only because #109 added pngjs: run `pnpm install --frozen-lockfile` after rebasing over a lockfile change. Lock released, row marked.
+- Lesson: an earlier gate stuck in its load wait can't be stopped from a new sandbox call (no process visibility, no TaskStop), so it runs until bounded.sh's deadline. Keep bounds tight on runs that may need to be superseded.
+- Step 2: `platform/deleg-2c@2edba83` (deleg-2b on main): delegation.mjs, all 17 checks pass; budget audit holds. With lead for a final read, then collab-lead.
+
+Current: githost main 354e178 (step 1 landed); platform/deleg-2c@2edba83 (step 2, in review); gate: deleg-2c delegation e2e + tsc + can unit green; next: step 3 (run approval) on platform/deleg-3.
