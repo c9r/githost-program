@@ -258,6 +258,12 @@ refs98-trace (the GIT_TRACE push logs) and overcap-after, in scale-worker's `$TM
 
 ## Handover
 
+- 2026-12-11 scale-worker: **all my rows have landed**: #96 f167695, #97 726249d, #98 f2e0116, #99
+  aa23988, #114 2710eeb, #123 d1168a1 (5,000-ref cap; linear command read). Nothing pending. For
+  ci-lead, the runner findings are in the #98 section (CI fan-out per created branch). Open ceilings
+  noted under #99: fetchState lists every annotated tag; branches and tags pages pass every tip;
+  refsAfter's reviews arm is O(pages × reviews); commits per push is #100.
+
 - 2026-12-11 00:00 scale-worker: **#99 landed aa23988.** The unit failure on 60bb32b was #102's
   search-walk mock (state → stateFor), fixed in the landing commit. Next, in line order: #114
   (code/scale-114 6c46cf2, after 115) and #123 (code/scale-123 1bb8e66, approved, after #114; rerun
