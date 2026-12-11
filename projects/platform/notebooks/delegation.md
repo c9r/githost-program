@@ -379,3 +379,7 @@ Lead's change of direction: PLAN.md "Conversation, not decision machinery". Advi
 Untouched: provenance. The shared Repo DO alarm keeps its min-merge for the other users.
 
 Build: plat-undeleg, one landing, a quick row (no git path). collab-lead's files (pulls/*) are touched, but this is a revert toward collab's own pre-#110 semantics; my read covers it, and I'll ask lead to resume collab-lead only if the diff does more than that.
+
+## Removal on hold (platform-lead, 2026-12-11, lead's reversal)
+Lead reversed the removal. The owner's caution was against piling up special cases, not against landed work people use. Approve, feedback and delegate was the owner's own request. **Delegation stays on main as it is.** Any part I judge genuinely over-built goes to lead as one case with reasons, judged on its own. plat-undeleg keeps its removal work, if any, on an unpushed branch (`platform/undeleg-hold`) and does only the conversation fixes: team mentions notify, and comment webhooks in GitHub's shape. Consultation stays stopped.
+The "Removal" section above is kept as a record of the reasoning, not as a plan.
