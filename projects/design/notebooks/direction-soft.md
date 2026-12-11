@@ -7,7 +7,16 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
-## Status
+## Status (2026-12-11, after batch 1)
+- **Batch 1:** shot on `8896bab9` (37 captures, 0 screenshots) and pinned up in `ui-review/8896bab9a0c5/README.md`.
+- **What it found, fixed in githost `40993638`:**
+  - magenta leaked into links, the current-tab bars and the Code button (now ink, or secondary);
+  - Lately names still rode 3.5px high, because the browser ignores `baseline-source` on overflow-hidden inline-blocks (now plain inline text);
+  - on a phone with the keyboard up, the sticky grown decision row left 30px of work (now static once grown);
+  - a lost space in "Your call on".
+- **Batch 2** waits for lead.
+
+## Status (before batch 1)
 - **Code:** in, and it builds. The node-only web tests pass (15, including contrast and tokens).
 - **Captures:** none yet. Shots wait for #121 to land, then one batch, by hand.
 - **Pin-up:** goes to design-lead first.
