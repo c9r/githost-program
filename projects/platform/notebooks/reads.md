@@ -150,3 +150,7 @@ The owner's pattern for D1: **the DO remains the sole writer, and its DO SQL sta
 - the long-poll as ≤3 D1 probes;
 - commit FTS per repo in the Repo DO;
 - sharding recorded, not built. When it's built, it'll be per-Domain D1 provisioned through the REST API, with ids in DO SQL and a local stand-in for that API.
+
+## Amended (platform-lead, 2026-12-11, with sh-durability): migrations and rebuild
+- **D1 migrations are owned by the writing DO:** Registry owns `DB_ACCOUNTS`, Index owns `DB_INDEX`, Search owns `DB_SEARCH` and `DB_ISSUES`. The DO applies them on first use and records the version in its own SQL (the owner's backend-d1 pattern), using sh-durability's `apps/gateway/src/migrate.ts` discipline (numbered, append-only). The SQL files live under `apps/gateway/migrations/<db>/`. There's no `wrangler d1 migrations` step in serve, tests or deploy.
+- **D1 is rebuildable:** each writer DO has `remirror(filter?)`, which pages its rows (all, or one repo's or account's) into the outbox, drained by the alarm in bounded batches. Backup covers DO state; restore = restore DOs, then remirror.
