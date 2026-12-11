@@ -4,7 +4,7 @@
 
 - Round 1: githost `3b8ce470`, then `21f28762` with a serif title (frames in `frames/round-1/`)
 - Round 2: githost `19573274` (frames in `frames/round-2/`)
-- Polish round: githost `POLISH_SHA` (frames in `frames/`); see "Polish round" below
+- Polish round: githost `a976cb3a` (frames in `frames/`); see "Polish round" below
 
 ## Where it stands
 
@@ -75,7 +75,7 @@ cut ships. Glyphs outside latin (latin-ext) fall back to the system face; add th
 - `tsc --noEmit` passes.
 - `apps/web` `node --test test/`: 23 pass, 0 fail. The sandbox denies a connection to workers.cloudflare.com
   during it; nothing failed because of that.
-- `tests/web/run.mjs --serve`: TESTWEB_RESULT
+- `tests/web/run.mjs --serve`: all 104 pass, including the budget audit and the real-browser axe sweep (390 and 1440, light and dark). The first run caught the contrast and landmark failures fixed below; the rerun after them is clean.
 - Fixed on the way: dark `--bg-accent-emphasis` #c75a30 → #b24f29 (white text was 4.26:1, now 5.19), light
   `--fg-accent` #a8431f → #a3401d (4.50:1 on the pressed fill, rounding under 4.5), and the sidebar's copy under
   the title on narrow screens no longer repeats the sidebar's landmarks (axe landmark-unique).
