@@ -123,3 +123,9 @@ The others on canvas, light / dark:
   - **Wordmark:** "git" and "host" look nearly the same at 16px; the hand half doesn't show.
   - **Against the grammar:** the PR page's Checks, Merge and "Your call" sections are still bordered boxes (a box per section), and the neutral check chips are noisy. These are the first things to change in the revision.
   - **Calm, as intended:** the Overview reads as content first, with quiet chrome, mono slugs and a single verdigris action (Merge). The diff greens are soft and the 390 Files tab holds.
+
+## Revision 1, 2026-12-11 (design-signal; githost d19e1159), before batch 2
+
+- **PR sections unboxed.** Checks and Merge are now headed runs of rows under one hairline, with no border, ground or radius. "Your call", the one place a decision waits, sits on a quiet tinted ground (bg-subtle) with no border. Small states in lists (check rows) are a word plus a mark in the state's color, not a chip.
+- **People's names plain.** Casual didn't read at 12px at 1x, so it wasn't earning its place. Names are the face's sans at 600. Persons and agents are told apart by face (sans or mono) and by mark (round copper or the ink slug). The wordmark is "git" in mono and "host" in sans.
+- **Batch 2 plan: 46 captures.** 24 pages, which take 28 captures because Files at 390 is two strips; 12 dense crops at 2x; 6 states. Batch 1's frames predate the revision and are kept apart (tmp/r3-batch1-stale), not reused. The 12px names check went with Casual.

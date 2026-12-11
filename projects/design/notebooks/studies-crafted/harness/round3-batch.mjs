@@ -2,21 +2,21 @@
 // the time:
 //   CRAFTED_HOOK=$PWD/scripts/crafted-batch.mjs CRAFTED_OUT=<dir> node scripts/crafted-shots.mjs --shoot --only none
 // Every image goes through design-gate's screencast capture() (tests/ui/shoot-clip.mjs is
-// tests/ui/shoot.mjs from 0141f391, for its clip, until #127 lands). page.screenshot is disabled on
+// tests/ui/shoot.mjs from proposal/design-gate/7 @ 60d275cb: clips, and 2x regions in tiles).
+// A file already in CRAFTED_OUT is kept and not taken again (batch 1 stopped at 9; this resumes). page.screenshot is disabled on
 // every page this batch opens, so capture()'s screenshot fallback stops the batch instead of taking
 // one. The browser is closed on every path.
 //
-// Budget, 50 captures (hard stop at 50):
+// Budget, 46 captures (hard stop at CRAFTED_BUDGET, default 50). The names-at-12px check went with
+// Casual names (revision d19e1159); batch 1's frames predate the revision and are not kept.
 //   28 captures for 24 pages at 1x: faces a and c × Overview, PR conversation, Files × light, dark ×
 //      1440, 390. One capture each, the viewport set to the page's height; a page over 4000px (the
 //      Files tab at 390, ~4400) is two screencast strips through fullShot(), the viewport half its height.
 //   12 dense rows at 2x: Lately, Overview rows, the PR timeline, per face and theme.
-//    4 names at 12px at 1x: the Lately list set at 12px, per face and theme (lead's check that
-//      Recursive Casual names still read as names).
 //    6 states at 2x, face a, light and dark: the decision (hovered, chosen with F), the header
 //      focused, the merge box blocked. (The focused button was cut for the strips; the focus ring
 //      shows in the decision and the header.)
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { PNG } from "pngjs";
@@ -25,7 +25,7 @@ import { capture, captures, fullShot, settle } from "../tests/ui/shoot-clip.mjs"
 const FACES = (process.env.CRAFTED_FACES ?? "a,c").split(",");
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
 const THEMES = ["light", "dark"];
-const BUDGET = 50;
+const BUDGET = Number(process.env.CRAFTED_BUDGET ?? 50);
 const DENSE = { "needs-you": [[".lately", "lately"], [".overview tbody:nth-of-type(2)", "overview-rows"]], "pull-branch": [["ol.tl", "timeline"]] };
 
 export default async function ({ BASE, session, seed }) {
@@ -37,6 +37,10 @@ export default async function ({ BASE, session, seed }) {
   const PAGES = [["needs-you", "/"], ["pull-branch", PR], ["pull-files", `${PR}/files`]];
   const url = (path, face) => `${BASE}${path}${path.includes("?") ? "&" : "?"}s=${face}`;
 
+  // Lead names the slot: no connection before CRAFTED_NOT_BEFORE (one wait, then one connection).
+  const notBefore = Date.parse(process.env.CRAFTED_NOT_BEFORE ?? "") - Date.now();
+  if (notBefore > 0) { console.error(`waiting ${Math.round(notBefore / 1000)} s for the slot`); await new Promise((r) => setTimeout(r, notBefore)); }
+  console.error(`connecting at ${new Date().toISOString()}`);
   const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER);
   const log = [];
   try {
@@ -55,6 +59,7 @@ export default async function ({ BASE, session, seed }) {
       return page;
     };
     const save = async (page, file, opts, { strips = 1 } = {}) => {
+      if (existsSync(join(out, file))) { console.error(`kept ${file}`); return null; }
       if (captures.n + strips > BUDGET) throw new Error(`budget of ${BUDGET} captures reached`);
       const png = strips > 1 ? await fullShot(page) : await capture(page, opts);
       writeFileSync(join(out, file), png);
@@ -85,14 +90,7 @@ export default async function ({ BASE, session, seed }) {
           await page.setViewportSize({ width, height: Math.ceil(h / strips) });
           await settle(page);
           const png = await save(page, `${face}.${id}.${theme}.${width}.png`, {}, { strips });
-          if (strips === 1) tiled(png, 900, `${face}.${id}.${theme}.${width}`);
-          if (id === "needs-you" && width === 1440) {
-            // Lead's check: people's names at 12px meta size, at 1x.
-            await page.addStyleTag({ content: ".lately, .lately .who { font-size: 12px !important; }" });
-            await settle(page);
-            const clip = await boxOf(page, ".lately", 8, 400);
-            if (clip) await save(page, `dense/${face}.names-at-12px.${theme}.1x.png`, { clip });
-          }
+          if (png && strips === 1) tiled(png, 900, `${face}.${id}.${theme}.${width}`);
           await page.close();
         }
         await ctx.close();
