@@ -129,3 +129,15 @@ The others on canvas, light / dark:
 - **PR sections unboxed.** Checks and Merge are now headed runs of rows under one hairline, with no border, ground or radius. "Your call", the one place a decision waits, sits on a quiet tinted ground (bg-subtle) with no border. Small states in lists (check rows) are a word plus a mark in the state's color, not a chip.
 - **People's names plain.** Casual didn't read at 12px at 1x, so it wasn't earning its place. Names are the face's sans at 600. Persons and agents are told apart by face (sans or mono) and by mark (round copper or the ink slug). The wordmark is "git" in mono and "host" in sans.
 - **Batch 2 plan: 46 captures.** 24 pages, which take 28 captures because Files at 390 is two strips; 12 dense crops at 2x; 6 states. Batch 1's frames predate the revision and are kept apart (tmp/r3-batch1-stale), not reused. The 12px names check went with Casual.
+
+## Batch 2 and pin-up, 2026-12-11 (design-signal)
+
+- **Baseline rule:** design-gate's `pnpm ui:rule` (DOM only) on the Overview, PR and Files in both faces went from 68 hits to 0 (githost 9c927156).
+  - Marks sat about 1.1px low of the name's cap-height middle. The fix lifts them by -0.08em of the name's size, through a registered `--who-lift` length so it resolves at `.who`, not at the mark's smaller font.
+  - Event rows (Lately) sit high instead: the agent slug takes +0.088em, the person disc +0.016em.
+  - Labels in events sit on the baseline (face c's mono label was 0.66px off).
+- **Batch 2:** 46 captures, 0 screenshots, 10:55:45–10:58:15Z. Pin-up: program `ui-review/9c9271564212/` (README, lossless WebP).
+- **Face:** I recommend c (Zalando Sans with Commit Mono). In dense rows it separates agents' mono names from the sentence clearly; Recursive's Sans and Mono are too close at 13–14px.
+- **Seen in the frames:**
+  - Merge and "Your call" were still boxed, because the crafted.css override lost to the components' scoped styles. Fixed in the components at 63f85f67; not in these frames.
+  - The chosen decision tile shows both a fill and a border. Next revision: drop the border.
