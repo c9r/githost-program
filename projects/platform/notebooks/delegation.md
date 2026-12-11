@@ -294,3 +294,43 @@ Current: githost platform/deleg-2f@210cef8c (#117, 4th) and platform/deleg-3d@17
 - #120 (steps 3+4) rebased onto 2e861750 as platform/deleg-3e@026ea530; its full gate is running.
 
 Current: githost main 2e861750 (steps 1+2 landed); platform/deleg-3e@026ea530 (#120); gate: full gate running on 3e; next: land #120 (quick, after 117) when green.
+
+## Handover: delegation complete (plat-deleg, 2026-12-11)
+
+**State: delegation as designed is on githost main.**
+- Step 1, model + canDecide + /decisions API + standing rules + events: **7725b20** (#110).
+- Step 2, review and merge hooks: **2e861750** (#117).
+- Steps 3+4, run approval, gate reasons citing the chain, feed: **659665a1** (#120).
+Each landed with gate.mjs green (full gate, then the LANDING-rule reruns after each rebase).
+
+**Where things are (githost):**
+- `apps/gateway/src/auth/can.ts`: `canDecide`, pure; the only author-rule check. `isAuthorish` covers the author, the author's Bots, and a Bot author's owner.
+- `apps/gateway/src/repo/decisions.ts`: the tables, ask/act/list, standing rules and their alarm, settings, plus the hooks below. Every hook settles through canDecide:
+  - review: askReview, withdrawReview, reviewCheck, legacyVerdictCounts;
+  - merge: mergeDecisionHolds, reopenMerge;
+  - run: askRunApproval, approveRun.
+- `apps/gateway/src/api/decisions.ts`: 9 routes, all at ceiling 4 (tests/api/budget.mjs).
+- pulls: store.ts (requestReviewers, submitReview, newRevision, mergePull's `Who.auto` re-check), gate.ts (verdicts by reviewCheck, self-approval excluded from merger approval, hints cite the chain), automerge.ts, shape.ts.
+- ci/store.ts: hold() asks the decision; approve() goes through approveRun.
+- Tests:
+  - tests/api/delegation.mjs, 22 checks;
+  - tests/api/ci.mjs, the fork-approval delegation path;
+  - apps/gateway/test/can.test.ts, canDecide;
+  - apps/gateway/test/decisions.test.ts: the alarms, the merge transaction's re-check, run-approval R1–R4.
+- docs/API.md "Delegation".
+
+**Invariants and their tests:** the list in "root cause and invariant list" above (860053a), plus run approval R1–R6 (test/decisions.test.ts header).
+
+**Not built (decided):**
+- (a) The CODEOWNERS slot via delegation (design §3): LANDING row 118 is the placeholder. Today a delegated code owner's review never satisfies the owner set, which is the safe direction.
+- (c) GraphQL `delegated_by` on reviews.
+- (e) Org-level standing rules.
+All three are stated in docs/API.md and the design text.
+
+**Lessons:**
+- Write the invariant list before the fixes. Every settle path must go through the same pure check, and every path needs a test (collab-lead's review of step 2 found five bypasses that had none).
+- Run state outside the repo can vanish: node_modules went missing after the platform restart. Run `pnpm install --frozen-lockfile` after any restart or rebase over a lockfile change.
+- A gate stuck in its load wait can't be stopped from a later sandbox call, so keep bounded.sh bounds tight.
+- Check `git ls-remote` and the table before numbering a LANDING row: 119 was taken.
+
+Current: githost main 659665a1 (delegation steps 1–4 landed); gate: green at each landing; next: nothing. plat-deleg stops here. Open item for the lead: row 118 (CODEOWNERS via delegation), later.
