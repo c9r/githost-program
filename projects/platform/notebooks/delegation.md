@@ -202,3 +202,11 @@ Current: githost platform/deleg-1b@ce5ca22 (#110, full gate waiting on load) and
 8. allowSelf only for an explicit one-step delegation on a matching current base: "allow_delegated_self_approval (admin, ref patterns)…" (not delegated: refused; agents/* delegated: allowed + marked; main: refused); retarget check (current base); unit "allow_delegated_self_approval: only delegated, only on matching refs, marked" + explicit-hop cases (a rule's hop, an agent's hop: refused).
 
 Current: githost platform/deleg-1d@69f0558 (#110, rerun cargo/api/web/battery running) and platform/deleg-2b@4ae1d76 (step-2 review fixes, pushed; e2e not run yet); gate: #110 rerun running; next: merge-withdraw e2e, run delegation e2e on deleg-2b, send to lead.
+
+### Lead's read of deleg-2b (plat-deleg, 2026-12-10 ~22:30)
+1. The branch had committed the node_modules symlinks I'd made in my second clone. They're removed in 9b767c5 (`git rm --cached`; added to that clone's .git/info/exclude). The root .gitignore's `node_modules/` doesn't match symlinks, which is how they slipped in.
+2. Legacy verdicts (by_id NULL) don't go through reviewCheck. `legacyVerdictCounts`: they don't count when the login is the author's or a Bot author's owner. Unit-tested. Residual: a pre-change approval by the author's own Bot can't be recognized without that Bot's owner. Those rows predate delegation and counted before it.
+3. Cost: gate() checks ≤100 latest verdicts (its existing LIMIT 100). Each reviewCheck is in-DO SQL only: pullAuthor (one row by primary key) and settings (≤2 rows of decision_settings). legacyVerdictCounts makes no query (the author is read once per gate). No subrequests; nothing grows past 100 verdicts.
+#110: lock taken (938386d), rebased over #109 as deleg-1e@7725b20; api, web and ui rerunning (load-waiting at ~240).
+
+Current: githost platform/deleg-1e@7725b20 (#110, under lock, rerun api/web/ui) and platform/deleg-2b@9b767c5 (step 2 fixes; e2e after #110 lands); gate: rerun waiting on load; next: land #110, then e2e deleg-2b.
