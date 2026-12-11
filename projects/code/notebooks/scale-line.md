@@ -74,6 +74,32 @@ Read on githost 48821d3 (a subagent's sweep, then spot-checked by me at the line
 
 ## Results
 
+### Shape (a1): bytes, 1 GiB of blobs (1,024 × 1 MiB random + one 64 MiB blob; 121 commits)
+
+Loaded as 13 pushes of ≤ 88 MiB under STRICT=1, holding refs/locks/battery-large.
+
+**Load:** each push took 1.3–32 s, subrequests 1,4,6,7. Engine RSS climbed 230 MB → 2.76 GB. Repacks: 9 packs → 755 MB (1,155 objects) in 10.9 s, then 1–2-pack merges of 84–168 MB in 1–6 s. After: 5 live packs (755, 168, 84, 67 MB, 375 B), no duplicates, no garbage. MAX_STREAM_PACKS holds. R2 2.15 GB; engine cache 2.0 GB; state 3.9 GB; source 1.0 GB.
+
+**Engine RSS is not engine memory here.** The engine mmaps its packs, so RSS counts clean pack pages. The footprint (dirty, the Container's real cost) was much lower: archive build 2,422 MB RSS against 322 MB footprint; blob 1,279 against 211; clone 1,086 against 122. The repack and blame RSS figures in shapes (b) and (d) are upper bounds for the same reason; the 5 GiB load records the footprint per push.
+
+| path | subreq | bytes | ms cold / warm | workerd Δ (fp) | engine Δ / fp peak |
+|---|---|---|---|---|---|
+| clone (streamed, 5 packs) | 4 (+5 R2) | 1.07 GB | 8,399 / 15,667 | +83 (+18) / +49 (+49) | 0 / 122 |
+| fetch incremental (engine) | 5 | 0.7 KB | 44 / 200 | 0–1 | 0 |
+| push new ref, refs-only, ff | 6–7 | — | 169–239 | 0–1 | 0 |
+| tree, contents, git/trees (1k files) | 5 | ≤ 246 KB | 16–106 | 0–1 | 0–2 |
+| **blob `big/huge.bin` (64 MiB)** | 5 | 136 B | **25,533 / 19,604** | +7 / +2 | +128 / 211 |
+| raw `big/huge.bin` | 5 | 64 MiB | 1,813 / 1,769 | 0 | 0 |
+| **v3 git/blobs (64 MiB)** | 5 | 89 MB | 4,978 / 4,746 | **+427 / +255** | +256 / +64 |
+| history, log, blame, compare (121 commits) | 5–6 | ≤ 337 KB | 11–89 | 0 | 0–292 |
+| **archive tar.gz** | 6 | 1.07 GB | **105,104 built / 126,505 stored** | 0 / +31 | +1,321 / 322 |
+| branches, tags, search | 5–6 | small | 8–121 | 0–1 | 0 |
+
+- **Break, time (code): a stored archive streams at ~8.5 MB/s.** archive.ts hands `obj.body` (R2's small chunks) straight to the Response, while the clone re-slices R2 bodies into 1 MiB BYOB reads (packstore.ts `readPack`/`sliced`: "R2 bodies arrive in small chunks"). A 1 GB clone took 8–16 s; the same-size stored archive took 126 s. Building it took 105 s (engine gzip of incompressible data, then a multipart upload). Fix: `sliced(obj.body)`; build zip/tar with store-only compression for binary entries, or stream the build.
+- **Break, time (code): `/api/blob` on a large file reads the whole engine body to count it.** `readCapped` cancels after 1 MiB only when the engine declares a content-length, and the engine's blob answer doesn't. So a 64 MiB file is walked in small JS chunks: 20–25 s, linear in blob size (raw streams the same bytes in 1.8 s). Fix: the engine sends `x-githost-size` (or content-length) and the Worker cancels at INLINE + 1. Better still, the engine returns only the first INLINE + 1 bytes plus the size.
+- v3 git/blobs: as at 200 MiB (#96), +427 MB.
+- The clone stays flat with bytes: +18–49 MB footprint for 1.07 GB.
+
 ### Shape (b): depth, 1,000,000 commits (3.0M objects, 340 MB source pack)
 
 `hot.txt` changes every commit, but its line 1 is set in the first commit and never changes (worst-case blame); `README.md` changes only in the first commit (sparse history). Loaded as 10 pushes of 100k commits.

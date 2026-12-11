@@ -17,8 +17,9 @@ const execFileP = promisify(execFile);
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const opt = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
-const [githost, shapeDir] = args.filter((a) => !a.startsWith("--") && a !== opt("--only")).map((p) => resolve(p));
+const [githost, shapeDir] = args.filter((a) => !a.startsWith("--") && a !== opt("--only") && a !== opt("--skip")).map((p) => resolve(p));
 const only = opt("--only")?.split(",");
+const skip = opt("--skip")?.split(",") ?? [];
 const meta = JSON.parse(readFileSync(join(shapeDir, "meta.json"), "utf8"));
 const NAME = meta.shape.replace(/[^a-z0-9]/g, "");
 const stateDir = join(shapeDir, "state");
@@ -227,8 +228,8 @@ if (!flag("--skip-load")) {
   for (const sha of meta.steps) {
     i++;
     const r = await sampled(P, () => gitPush([`${sha}:refs/heads/main`]));
-    say(`load push ${i}/${meta.steps.length}: ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, engine peak ${r.enginePeakMB} MB`);
-    results.load.pushes.push({ i, sha, ok: r.ok, ms: r.ms, subrequests: r.subrequests, workerdDeltaMB: r.workerdDeltaMB, enginePeakMB: r.enginePeakMB, out: r.ok ? undefined : r.out });
+    say(`load push ${i}/${meta.steps.length}: ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, engine peak ${r.enginePeakMB} MB (fp ${r.engineFootprintPeakMB})`);
+    results.load.pushes.push({ i, sha, ok: r.ok, ms: r.ms, subrequests: r.subrequests, workerdDeltaMB: r.workerdDeltaMB, enginePeakMB: r.enginePeakMB, engineFootprintPeakMB: r.engineFootprintPeakMB, out: r.ok ? undefined : r.out });
     save();
     if (!r.ok) throw new Error(`load push ${i} failed: ${r.out}`);
   }
@@ -316,6 +317,7 @@ results.storageBefore = storage();
 save();
 for (const [name, fn] of Object.entries(cases)) {
   if (only && !only.some((o) => name.startsWith(o))) continue;
+  if (skip.some((o) => name.startsWith(o))) continue;
   P = await findPids(serve.pid);
   await waitForLoad((s) => say(s));
   const runs = [];
