@@ -152,3 +152,9 @@ kept between runs.
   measured"): that route is measured in another shard. It's not this change; the full gate runs both.
 - The search consumer logs "database disk image is malformed" during the depth load on main too
   (search index sqlite at 1M); not this change, worth a look by search.
+
+## 2026-12-11: #111 landed; #126 withdrawn (scale-engine)
+
+- #111 (page copy for blame, commits and compare over the caps) landed as githost b566d7e9. Full gate with ui on b7ec515c: 11/11 in 1957 s. After rebasing over #123: cargo, api/1, api/2 and web on d6770e5. Lead swapped it ahead of #128, with design-gate's agreement.
+- #126 browser-skip is withdrawn. #121 (b7ec515c) already runs page-free web without a browser, and gates unit's in-browser checks on PAGE_PATHS. Skipping web outright would lose coverage: web's HTTP checks render pages against the gateway, so engine and gateway changes can break pages. `--browser` alone was too thin for a row. The branch code/browser-skip@3130f440 is kept for reference.
+- Handover: everything I own has landed (#100 86227d1, #101 a3321b1, #125 59ee72e, #111 b566d7e9). Nothing is open.
