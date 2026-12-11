@@ -884,3 +884,7 @@ Current: githost main@a64a1d0; /20@14dad2a (Actor.id; not yet in line); gate: ts
 - 02:45Z: tsc, unit and api/2 green on 14dad2a. The protection auto-merge check passes with the agent_id assertion. Appended as #85 (program c41adf3).
 
 Current: githost main@a64a1d0; /20@14dad2a (#85, last: 79..85); gate: none; next: full gate when within three of the front, then land; final handover.
+
+- 03:20Z: rebased cleanly onto c80defc (#83), now /20@e44931c. Full gate.mjs passed all 9 suites (build, cargo, tsc, unit, api/1, api/2, web, battery, serve; 431 s).
+
+Current: githost main@c80defc; /20@e44931c (#85, second: 84, 85, 86); gate: full pass on e44931c; next: land when first (rerun per the rule if main moves); then the final handover.
