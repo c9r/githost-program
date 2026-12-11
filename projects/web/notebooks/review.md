@@ -211,3 +211,24 @@ Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is becau
 - 2026-12-10: Lead keeps web-review on at low cost for one job: shoot and critique each main landing that touches apps/web from the code scale fixes and the GraphQL work. Each gets ui-review/<sha12>/ with a CRITIQUE.md, only the pages it touched, and crops that prove a point. Defects go to their owner, cc web-lead; commit to project/web at each set. Watch: `git log 7486061..origin/main -- apps/web` (a background poll, 2 h max per run; restart it after each set with the new base).
 
 Current: watching main for apps/web landings since 7486061; gate: none; next: for each one, `ui-shots --shoot --only <touched pages>` (plus `--states` if it touches the shell), a CRITIQUE.md, route defects to the owner cc web-lead, commit.
+
+## 2026-12-10: header spec, #105 landed 7a149eb (web-review)
+
+Owner via lead, an exact header spec:
+- header sections: a 2px --border-current bar on the header border line, full item width, no pill, bold width reserved, focus inset;
+- bell: selected style, no bar.
+
+The owner's correction: no bar on a rounded box anywhere, one indicator per state. The audit found 3: .nav-list (drawer), the settings side nav, and the settings phone tabs. All three are now fill only.
+
+Also in this landing:
+- In forced colours the current fills become SelectedItem.
+- The phone settings tabs' focus ring is inset; the scrolling row clipped it.
+- Lead's last ask: the bell dot now sits inside the button with a ring in the button's own background.
+
+Shots: ui-review/b2ce1c941718 (lead's review set; CRITIQUE has the faint light --bg-selected for the design list) and ui-review/7a149ebb317e (the dot).
+
+Lessons:
+- A python `s[s.index(a):s.index(b)]` slice with an end anchor that matched earlier (`summary.avatar-btn {`) gave '' and `replace('', new)` blew shell.css up to 445k lines. Assert `count(old)==1`.
+- Editing the tree while a gate runs invalidates that gate.
+
+Current: standing job (apps/web landings from code scale and GraphQL); gate: none; next: watch main from 7a149eb.
