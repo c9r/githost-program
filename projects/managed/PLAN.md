@@ -8,6 +8,15 @@ githost can run as githost.ai: a managed multi-tenant service with a free tier a
 
 The owner runs it to cover costs and as a showcase, not for profit. So the capability has to be there and correct; the prices don't have to be clever.
 
+## No "managed mode" (owner via lead, 2026-12-11; this overrides anything below that says otherwise)
+
+githost.ai and a self-hosted instance are the exact same product. The only difference is whether a `plans` block is configured.
+- Hardening, abuse limits and keeping accounts apart apply to every instance, because any instance can have strangers on it. Where a self-hoster needs to relax a safe default, that's a general admin setting.
+- Sign-up and join policy is one admin setting everywhere (selfhost's).
+- The public front page is the same page on every instance, with the instance's own name and settings, and pricing shown only when plans are configured.
+- Plans, limits and Stripe sit behind the `plans` block. Quotas without billing are plans with no Stripe prices.
+- No "managed" in code, docs or UI: plans live in src/plans and billing in src/billing.
+
 ## Decisions (mine; say so if you see one is wrong)
 
 1. **One switch, off by default.** Managed behavior is on only when the operator sets configuration (`PLANS` with plan definitions; Stripe secrets for billing). With none set, githost behaves exactly as today: no limits beyond the existing guards, no billing routes, no front page change. Someone else can run their own paid instance with their own plans and Stripe account: nothing names githost.ai in code.
