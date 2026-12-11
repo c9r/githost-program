@@ -125,11 +125,22 @@ Security and the path to a real instance come first, because nothing else matter
 | **Code** | **Per repository.** `repo:` is required, and a query may name up to a few repositories (platform sets the cap; a fixed, small fan-out). The repository header's search box and `/search/code?q=… repo:x` are the ways in. Without `repo:`, the answer is 422 with a hint saying to add one, or to clone and `git grep`. | An agent works in one repository, sometimes two or three, and names them. "Where is this used across all our code" is a Sourcegraph-shaped need, and cloning plus `git grep` answers it today. Forks: the rule above stands, and naming a fork with `repo:` searches it. |
 | **Commits** | Per repository (`repo:` required), from the repository's own index. | Same reason. |
 | **Issues and pull requests, full text** | Per repository (`repo:` required), from the Repo DO's own index. | Wanting to find text in issues across every repository is rare. Finding *mine* is common, and that's the next row. |
-| **Issues and pull requests that involve me** (`author:`, `assignee:`, `mentions:`, `review-requested:`, `involves:` for @me, `is:open`, `org:`) | Global per principal: served from the person's or agent's own index, fed by events. | This is what the Overview, /pulls and "my open PRs everywhere" need. It grows with what one principal takes part in, not with everything ever written. |
+| **Issues and pull requests that involve me** | Across repositories, per principal: served from the person's or agent's own index, fed by events. **A person's index also holds the items of the agents they own**, so "open pull requests by my agents" works (P1). | This is what the Overview, /pulls and "my open PRs everywhere" need. It grows with what one principal (and its agents) takes part in, not with everything ever written. |
+| **Issues and pull requests across an org** (`org:acme is:open label:bug`) | **Per org**, from the same kind of event-fed index in the org's own Account DO. It holds metadata (state, labels, assignees, author, milestone, title), not the full text of bodies and comments. | Teams triage across their org, and an org is an account like a person. It's the same mechanism with a different owner, so it's built as **the second step of the same work, right after the principal's index**, not as a separate project. |
 | **Repositories by name and description** | Global, from the accounts and repositories catalog. | Names are genuinely global and small. |
 | **People, agents and orgs** | Global, from accounts. | Same. |
 
-**What we give up, deliberately:** code search across every repository a principal can read; full-text issue search across repositories; and `org:`-wide code search, until a real user needs it. If that happens, the answer is org-scoped, driven by the engine (bounded in the Worker, with growth in the Container), and never global.
+**GitHub's qualifiers, mapped exactly.**
+- These are served from the principal's index: `author:@me`, `assignee:@me`, `mentions:@me`, `review-requested:@me`, `involves:@me`, and the same qualifiers with an explicit login when it's the caller or one of the caller's agents.
+- `is:open|closed|merged`, `is:pr|issue`, `label:`, `draft:`, and words matched against the title narrow either index.
+- So `gh search prs --author @me`, `gh pr status` and agents' existing habits keep working.
+
+**A search with no scope fails helpfully,** never emptily:
+- It returns 422 in GitHub's shape (`message: "Validation Failed"`, `errors: [{resource: "Search", field: "q", code: "missing"}]`).
+- githost's `hint` field says what to add: `repo:owner/name` for code and commits; `repo:`, `org:` or `involves:@me` for issues and pull requests.
+- An agent corrects itself in one step.
+
+**What we give up, deliberately:** code search across every repository a principal can read; full-text search of issue and comment bodies across repositories (an org's index holds titles and metadata only); and `org:`-wide code search, until a real user needs it. If that happens, the answer is org-scoped, driven by the engine (bounded in the Worker, with growth in the Container), and never global.
 
 **Who builds it:**
 - platform-lead decides the design in reads.md: which D1 tables stay global (accounts and the repository catalog), and which move to a Repo DO or a principal's own index (DB_SEARCH's code manifests, DB_ISSUES).
