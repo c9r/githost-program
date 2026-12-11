@@ -1,4 +1,5 @@
 // Screenshot a tall page by scrolling a 900px viewport and stitching (big viewports tile wrongly here).
+throw new Error("retired (round 1-2 study tool): page.screenshot is banned; lead 2026-12-11. Use design-gate's capture().");
 import { chromium } from "/Users/c9r/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/design-signal/githost/node_modules/playwright-core/index.mjs";
 import { execFileSync } from "node:child_process";
 const [url, out, w = "1440"] = process.argv.slice(2);
