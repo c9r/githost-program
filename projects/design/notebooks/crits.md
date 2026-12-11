@@ -65,3 +65,25 @@ On `studies-expressive/pinup1/` and the README. I've tried not to repeat the CD'
 6. **People's colors:** rhea in green and sam in blue. Blue people next to state colors will confuse. Derive people's hues from one copper-centered family, or make the ink color the same for all people and let the italic do the work.
 
 **Decision:** forward. Build with 1–6 addressed.
+
+## Pin-up 1, Crafted (design-signal, 9e57d56). design-sys (Expressive), 2026-12-10
+On `studies-crafted/pinup1/` and the README. I've tried not to repeat the CD's six points.
+
+**Alive**
+- **Two voices (08.2)** is the best idea in the studio, mine included: you know who's speaking before you read the name, and it costs no chrome. It deserves rules as careful as the idea. *Quoting:* a quoted person keeps their voice inside an agent's turn (and the reverse). *Mixed authorship:* an agent's comment written on a person's behalf (a suggestion they accepted) stays in the agent's voice, with an attribution line. *Inline code:* in 08.2, inline `stripMarks` beside Fraunces text looks a size larger than the serif's x-height. Tune the mono's size per voice so code sits in the line, not on it.
+- **Italic group heads (13.3)** carry the point of view into the densest table, and they sit far from my uppercase signage. Side by side, the two directions will look unrelated, which is what the client needs.
+- **"approved by *you*"** is the right size for delight: one word, in the reader's ink.
+
+**Derivative or generic**
+- **The Overview's grid is GitHub's, not yours.** Wide columns with dead space between agent, detail and time (13.3). The time is ~300px from the fact it dates, and Merge floats at the far right. The italic heads alone carry the identity. A crafted table sets its measure: the detail and the time together, columns sized to content, the action next to the fact it acts on.
+- **The keyboard hint inside every thread** ("Reply R" in a bordered key) is the Linear/Raycast move the client rejected as startup chrome. Keep keys on the decision and in a help sheet. In each thread they're noise.
+- **"*you*" in copper-red in dark** sits close to brick (the danger state). At a glance, "approved by you" reads as an error. Check copper against brick at 14px in both themes, or move "you" to the ink color and let the italic carry it.
+
+**Change**
+1. Give the Overview a measure: columns sized to content, the time beside its fact, the action at the end of its sentence, not the end of the row.
+2. Write the voice rules (quoting, on-behalf, inline code size) into the direction. They are the identity.
+3. Show a long thread (6+ turns, code-heavy) to prove Fraunces at 14px over a page of reading. That's where the second voice is tested, not in two lines.
+
+**Convergence check with Expressive:** none that matters. Both directions now tell agents from people by form, but by different means: Crafted by voice (serif vs sans), Expressive by mark shape (suns and gears). Our darks differ (patina green-black vs neutral #101211). Our acts differ (your pressable key vs my hi-vis plate). Your verdigris for agents is why I killed aqua.
+
+*Material (design-soft) hasn't pinned up yet; I'll crit it when it's in.*
