@@ -127,3 +127,19 @@ the Worker deltas: medium. The control (healthz) reads +0; repeats of the same r
 ~100 MB, though, like info/refs v0 (cold), is the request's own. The advertisement is built
 four times over (RPC result, JSON, wasm copy, output), and it grows linearly: about 1.5 KB of
 workerd per ref at cold, so **~85k refs reach 128 MB**.
+
+## Breaks filed (LANDING rows 86–91)
+
+Filed 2026-12-10 at code-lead's ask, as each is confirmed. Code-stream fixes are proposals only; code-lead picks them with the lead.
+
+<a id="b-refs-create"></a>**B1 (row 86, platform): creating refs is O(N·R) in the Repo DO.** `emitRefUpdate` (repo.ts:903, :915; from 9c850cc, plat-events) calls `state()` (every ref, review head and pack) once per updated ref for `default_branch`, and again per created ref for `master_branch`. Measured: 1,000 new refs take 49–75 s at 1–3k refs, workerd +68–213 MB. Fix (platform's): read the default branch once per `update()` (or `meta("default_branch")` plus an indexed lookup), not `state()` per ref.
+
+<a id="b-cmd-400"></a>**B2 (row 87, code): a push over the 1 MiB command list gets a bare HTTP 400.** The engine's `read_commands` refuses it (main.rs:515, "command list too long", ~10k refs) and the gateway answers `400 bad request: …`, which git shows as "RPC failed; HTTP 400" with no reason. Proposed fix: answer 200 with report-status (`unpack command list too long: push at most N refs at a time`, every ref `ng`) or a side-band ERR, as for other refusals; document the per-push ref limit in docs/AGENTS.md. Keep the cap.
+
+<a id="b-adv"></a>**B3 (row 88, code): info/refs v0 and ls-refs hold the ref list ~4× over.** +153 MB cold at 100k refs (6.5 MB advertisement; ~1.5 KB of workerd per ref), so ~85k refs reach 128 MB; ls-refs +57 MB. Proposed fix: a Repo DO `refsPage(after, limit)` (an index range on `refs.name`) and an advertisement built in pages of ~5k refs into a `ReadableStream`, each page encoded through wire and released. Memory is then flat in R. Subrequests: one DO call per page, so ≤ 16 pages = 80k refs inside the budget. Beyond that, the ref advertisement is Container work (the engine reads refs from an R2 snapshot the DO writes), or ls-refs only with a `ref-prefix`. Trigger: refs > 50k.
+
+<a id="b-blame"></a>**B4 (row 89, code): blame has no walk cap.** On the 1M-commit shape, blaming hot.txt (line 1 set in the first commit, the rest changing every commit) took 95 s and +4.6 GB of engine RSS (cold). Proposed fix: a commit budget per call (e.g. 50k commits, like history's 20k scan) and the stats it already returns (`commitsTraversed`). A capped blame returns the unattributed lines as `{"commit": null, "boundary": true}` (git's `--incremental` boundary idea), and the result is cached so a repeat is free. Or blame in steps, resumable from the frontier like history's cursor.
+
+<a id="b-gitblob"></a>**B5 (row 90, code): v3 git/blobs inlines up to 64 MiB as base64 JSON.** A 64 MiB blob: workerd +442 MB cold / +258 MB warm, engine +256 MB; the Worker `res.json()`s an ~85 MB body, and `Accept: raw` decodes it with `atob` and a byte loop (v3.ts:268). Proposed fix: lower the JSON limit to 1 MiB (as contents' INLINE) and answer 403 `too_large` above it, as GitHub does over 100 MB. `Accept: raw` streams the engine's bytes (as /raw does) with no JSON.
+
+<a id="b-protect"></a>**B6 (row 91, collab): the push-side protection check walks the whole history.** `protect::check` (protect.rs, from 8292b2c) runs `Simple::new([new]).hide([old])` for every updated ref. Hiding `old` walks old's ancestry, so the check grows with depth: 22–40 s per fast-forward of main at 100k–1M commits (`check` in the engine log; the traversal itself takes 0.4 s). Bounded by BUDGET = 1,000,000 commits, so it stays finite but slow. Fix (collab's): the ancestry walk already found `old` (not forced), so the merge scan can stop at `old`'s generation/time rather than hide-walk, or use the same capped walk with a visited set.
