@@ -32,3 +32,11 @@ Approve / send feedback / delegate was the owner's own request; it's landed and 
 
 ## Every visual landing keeps the README current (owner, 2026-12-11)
 githost's README screenshots show main as it looks now: the PR page and the Overview in light and dark at 1440, and the PR page at 390. Any landing that changes how pages look updates them and their captions in the same landing. Work in flight needs none.
+
+## The rollout: every page (goal from lead, 2026-12-11, after milestone 1 landed at d5ed81dd)
+Bar: milestone 1 on main, which the owner called "extremely good". Each page composed, not just restyled; judged whole at 1x beside the PR page and Overview, light and dark; by PLAN.md 'What githost is for'.
+- **land-2:** PR and issue lists, issue page, Files changed, lead's three notes on milestone 1 (pr-type, proposal/design-director/lists).
+- **land-3:** code pages: tree, file view, blame with provenance, commits, commit, compare, branches, tags, releases (pr-type).
+- **land-4:** Actions (pr-type) + account pages: notifications, activity, agents, profiles and orgs, repositories, search (design-pages, proposal/design-director/pages).
+- **land-5:** settings (user and repository), new repository, sign-in, error pages, /-/ui (design-pages).
+Each landing (design-land): merge, reshoot every page for breakage, baselines, full gate incl. battery, README if its pages changed, LANDING.md.
