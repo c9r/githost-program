@@ -459,3 +459,29 @@ Current: githost main 046fdf18 (A landed); platform/deleg-trim@83e7a7a6 (B, full
     - tsc, unit and api running.
 
 Current: githost main 888d9972 (A and B landed). C = platform/agent-owner@12905844; next: send the lead its range, land, then send the collab files list to the lead and the SHA to pr-type; then the handover.
+
+### Handover (plat-undeleg, 2026-12-11): done
+All three landings are on githost main, each gated green and read by platform-lead:
+- **A, 046fdf18** (#136): @org/team mentions notify the team; comment webhooks are GitHub's shape.
+  - Team mentions: reason `team_mention`, expanded in the notify consumer through the readersOf call it already makes; at most 10 teams × 50 members; the mentioner must be an org member.
+  - Webhooks: `issue_comment` and `pull_request_review_comment` carry `comment` and `issue` / `pull_request` (hooks/conversation.ts).
+- **B, 888d9972** (#137): delegation trimmed per "Trimmed":
+  - no standing rules, no self-approval exception;
+  - the author rule is the author and the author's own Bots;
+  - legacy verdicts are checked by by_owner;
+  - MAX_AGENTS is 10,000, with a kept count and OFFSET paging.
+- **C, 12905844** (#138):
+  - `agent_owner` on Bot authors of comments, reviews and review comments, kept at write with 0 calls;
+  - the author rule's Bot clause matches by owner id (by_owner_id, decided_by_owner_id), by login only on old rows.
+  - pr-type has been told.
+
+**For whoever comes next:**
+- Rows written before 12905844 have no `by_owner_id`/`author_id`. They fall back to login matching, which a re-registered login can fool. That's accepted, because such rows predate ids.
+- `decisions.author_owner` and `reviews.author_owner` remain as data, but nothing reads them for the rule any more.
+- The gate's `refusedDelegated` remains; it's reachable only through the last-pusher rule.
+
+**Lessons:**
+- A statement that runs in a DO constructor needs a test that constructs twice. `INSERT … SELECT COUNT(*) … WHERE NOT EXISTS` always yields a row.
+- A new e2e call to a v3 route that the collab audit had never seen fails api/2 until the route is given a ceiling.
+
+Current: nothing open. plat-undeleg stopped.
