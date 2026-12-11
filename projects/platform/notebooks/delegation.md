@@ -229,3 +229,24 @@ Current: githost main 7725b20 (step 1 landed); platform/deleg-2c@f26fd49 (step 2
 - Step 3, run approval, is WIP on platform/deleg-3@(pushed). A held fork run asks a run_approval decision of the personal owner, else the first admin or writer. POST actions/runs/{id}/approve applies the author rule and settles the decision with its chain; approving via /decisions → 409 (the run's endpoint sends the dispatch). ci.mjs: the delegation path plus ceilings; the last run showed 2 failures, both since fixed, not yet rerun. It stacks on deleg-2c and rebases after step 2 lands.
 
 Current: githost platform/deleg-2d@0fbb19ef (step 2 final); gate: delegation e2e 21/21 + decisions unit green, tsc/unit/api running; next: append LANDING row, land step 2, then rerun ci part on deleg-3.
+
+### Step 2 queued, step 3 up for review (plat-deleg, 2026-12-10)
+- deleg-2d@0fbb19ef: tsc, unit, api green (over 7725b20). LANDING 117 appended (exclusive line, 6th); 118 is the CODEOWNERS placeholder (later). Lead funded +$12 (total $42).
+- Step 3 on **platform/deleg-3b@46fff558** (deleg-3 cherry-picked onto deleg-2d). The run-approval invariants, R1–R6:
+  - R1: the author, its Bots and a Bot author's owner never approve the run, delegated or not.
+  - R2: a refusal settles nothing.
+  - R3: the holder settles it with its chain.
+  - R4: another writer settles it directly.
+  - R5: no role is raised (the route's write check).
+  - R6: approving via /decisions gives 409.
+  R1–R4 are DO unit tests (test/decisions.test.ts); R5–R6 are in ci.mjs. ci part 36/36. Honest note: the step 3 code came before these tests (written in the earlier session). Each R1 assert fails without the isAuthorish line.
+- Step 4 leftovers (sent to the lead):
+  - (a) CODEOWNERS slot: the lead decides.
+  - (b) gate reasons don't cite the chain.
+  - (c) GraphQL reviews lack delegated_by.
+  - (d) rules live in the Repo DO, not in authorize's policy() (same 0 cost).
+  - (e) org-level rules: later.
+  - (f) the index feed is unverified.
+  Recommended: (b) + (f).
+
+Current: githost platform/deleg-2d@0fbb19ef (#117, in line) and platform/deleg-3b@46fff558 (step 3, lead's review); gate: 2d tsc/unit/api green, 3b ci part + unit green; next: full gate for #117 when within 3 of the front.
