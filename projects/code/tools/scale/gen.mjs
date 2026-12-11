@@ -38,7 +38,7 @@ const write = (b) => (fi.stdin.write(b) ? undefined : new Promise((r) => fi.stdi
 let mark = 0, when = 1_600_000_000;
 const stepMarks = [];
 let sinceStep = 0;
-const STEP = 80 * 1048576; // a step ends once it reaches 80 MiB; with ≤ 8 MiB commits it stays under the 100 MB cap
+const STEP = Number(process.env.STEP_MIB || 80) * 1048576; // a step ends once it reaches STEP_MIB (80) MiB; with ≤ 8 MiB commits it stays under the 100 MB cap
 
 /** One commit on `ref` with `files` = [[path, Buffer]] (and `deletes`); returns its mark. */
 async function commit(ref, files, msg, { from, approx } = {}) {
