@@ -1,11 +1,13 @@
 # Merge queue (collab-queue)
 
-Current (2026-12-11 13:30, collab-queue): increment 1's code is on githost collab/queue a7ea22d3. It typechecks, and test/queue.test.ts passes (8 tests), as do the neighbouring unit suites. Still to do:
-- docs/API.md and BACKUP.md;
-- the audit entries (audit.mjs and collab-audit.mjs);
-- tests/api/queue.mjs (e2e);
-- cargo check of the engine's api.rs change;
-- gate:quick, which waits for collab's heavy turn (pr-pages, then names, then me).
+Current (2026-12-11 13:45, collab-queue): githost collab/queue 85cbf919.
+- **Done:**
+  - code, docs (API, BACKUP, UPGRADING) and unit tests (8 pass);
+  - an e2e in test:api (tests/api/queue.mjs), plus a gh check (tests/gh cmd-pr.mjs, `gh pr merge --auto` on a queue base, with the repository's own CI);
+  - audit ceilings: routes 4–5, and steps build 3, land 5, enqueue and tick 1 each.
+- **Platform-lead approved can.ts.**
+- **Local branch queue-e2e** = collab/queue + ci/merge-group f13e72b3 (schema.ts conflict resolved by keeping both).
+- **Waiting** for collab's heavy slot (pr-pages, then names, then me) to build, run the e2e, and run gate:quick.
 
 Design v1 was approved by collab-lead with notes. Those notes are folded in below under "Built".
 
