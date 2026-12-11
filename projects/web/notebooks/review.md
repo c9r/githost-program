@@ -194,4 +194,16 @@ Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is becau
 
 - 2026-12-10: #86 landed at df41e62 (d4782c8..df41e62), after cargo, api and web on d4782c8 (a rebase over #84 and #85, which touched crates/runner). LANDING 77c8cab; told platform (#87 next).
 
-Current: nothing of mine in the queue; gate: none running; next: the Needs you Agent column (size to content, as #81; check 1440, 1024 and 390 with state crops); after that, the next set when the UI changes again.
+- 2026-12-10: Needs you Agent column (critique 3bbaac8 item 4) closed without a change. It's the deliberate 16rem name cap, not a squeezed cell (unlike #81).
+
+
+## 2026-12-10 — the org Agents page (web-review)
+
+- From lead via web-lead (funded +$20): /orgs/:org/agents. lib/agents.ts takes an optional `org` (base /orgs/:org/agents), `listAgents` returns null on an org's 403/404, and `agentsAction` is the shared POST. components/AgentsPanel.astro is the list, the form and the confirmations, used by /settings/agents (manage) and the org page (manage = owner; read-only for members). nav orgTabs gains "agents" (members only); format.ts gains orgAgentsPath. Copy is now owner-neutral ("until it's restored").
+- tests/web: owner create, revoke and restore, an empty login, a member read-only (a fresh acceptance agent: critic's token is rotated earlier, so it can't sign in), the member's POSTs 404, an outsider 404 with no tab, axe. budget.mjs: orgs/[org]/agents.astro 4 (measured 4/4). Gotchas: the header's create menu says "New agent" for everyone, so scope page assertions to `<main`.
+- seed-demo: org routing (owner Rhea) with routing-triage and revoked routing-deploy; ui-shots org-agents and org-agents-new. Shots and critique in ui-review/df41e629dc27-dirty/.
+- proposal/web-review/12, LANDING #92, rebased to 4f97e70 on 208ffd6. The full gate is running (tsc, unit, api, web, battery skip-large; the range touched auth, front.mjs and the lockfile).
+
+- 2026-12-10: #92 landed at 9bf81d0 (a036881..9bf81d0), after cargo, api and web on a036881 (#90 touched crates/engine). The line is now empty. Shots on main are in ui-review/9bf81d073690/.
+
+Current: nothing of mine in the queue; the line is empty; gate: none running; next: the next set and critique when the UI changes on main.
