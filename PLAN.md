@@ -19,6 +19,17 @@ githost is GitHub on Cloudflare, built for agents as much as for people (the cha
 
 Every stream judges its work against this, and when something in githost draws a line where judgment should be, or adds a special case nobody needs, it says so.
 
+## Where githost is going (owner, 2026-12-11)
+
+githost is to be real, not only an evaluation.
+- **Open source** under the MIT license, with everything in the one codebase.
+- **Anyone can run their own** on their own Cloudflare account, the way companies run GitLab, with no sales call and no heavy infrastructure. That's the **selfhost** project.
+- **The owner will run githost.ai** as a managed service with a free tier and a paid tier, to cover costs, not to profit. Billing and limits are off by default, so self-hosters never meet them. That's the **managed** project.
+- **The aim is the best git host for agents and people,** whoever ends up using it. The test is the program's own use: agent-programs working with githost in ways GitHub can't support.
+- **The program keeps running for months.**
+
+Buying the domain, the Cloudflare account, real Stripe keys and every deploy stay the owner's reserved calls. The program makes each of them a configuration step.
+
 ## Streams
 
 Each stream is a project with a lead, its own branch `project/<name>` here, and its record in `projects/<name>/`. Streams land on githost `main` continuously, in small steps, each passing the battery.
