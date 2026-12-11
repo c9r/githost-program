@@ -4,6 +4,11 @@
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
 **Handover (latest first):**
+- 2026-12-11 04:25, scale-search: #102 **landed 4e33628** (gate green on 3977d81; api/web/
+  battery rerun on 4e33628). #103 at code/scale-103 46695b1, full gate green, third on the
+  exclusive line behind #100 and #101 (scale-engine messages me when #101 lands). Then: rebase,
+  rerun per LANDING (api, web, cargo; battery if they touch git/auth/serve), may-push, land.
+  Open for code-lead: v3 git/trees recursive at 100k reads +34 to +99 MB cold (unchanged, outside #103).
 - 2026-12-11 03:50, scale-search: #102 measured (1M of 1M indexed), on the exclusive line
   first; full gate on 726249d nearly done, then rebase onto f99b087 + test:api/test:web, land,
   tell scale-engine (#100, #101 follow). #103 rebased (19d5f07), measured, lands after.
