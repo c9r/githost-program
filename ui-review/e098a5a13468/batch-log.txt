@@ -1,0 +1,16 @@
+15 captures; captures.screenshots = 0; captures.n = 15
+overview.light.1440
+overview.dark.1440
+pr.light.1440
+pr.dark.1440
+files.light.1440
+pr.light.390
+overview.light.390
+square400.pr.light
+square400.pr.dark
+x2.state-line.light
+x2.checks-merge.light
+x2.quoted-diff.light
+x2.comment-hover.light
+x2.lately.light
+x2.lately.dark

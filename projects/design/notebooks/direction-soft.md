@@ -7,6 +7,15 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## Pin-up 2 revision (2026-12-11): `ui-review/e098a5a13468/`, githost `e098a5a1`
+The CD's crit on pin-up 2: the identity wasn't carrying at 1x. The changes:
+- **The chip** is an ink tile with a centered square socket. While the agent works, the socket lights magenta: one mark, never a square beside the chip. In dark it inverts (paper tile, ink socket).
+- **Mono names** use `font-size-adjust: cap-height 0.7`; the earlier `ex-height from-font` was a no-op.
+- **Bare links and quieter reactions:** chrome links are bare, and the add-reaction control shows on hover or focus.
+- **Quoted diffs** in the conversation get a lighter tint.
+- **The state line** is the signature: state, checks as word + mark + color, and ◇ Your call linking to the decision row, which is now a toned band.
+- **The run:** rule at 0, then 15 captures with 0 screenshots, including the 400px PR squares.
+
 ## Batches 2 and 3 (2026-12-11): pinned up at `ui-review/8e569cd5947f/`
 - The baseline rule was at 0 hits before each batch. The chip's baseline and a label's vertical-align were fixed on the way.
 - Batch 2 (16 captures, on Iosevka Aile + JetBrains Mono) showed that **Aile made the whole UI read as code**. The system face separated code from talk better.
