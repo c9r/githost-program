@@ -35,7 +35,7 @@ After that: 2 consecutive check runs on fresh seeds, 0 differing pixels on all 3
 
 ## Repo-size growth (design-lead asked, 2026-12-10)
 - A full re-baseline (every page moves, e.g. design-sys's tokens landing) adds ~4 MB to githost's history: PNG deltas poorly, so each changed baseline counts in full. A landing that moves a few pages adds only those (~50–550 KB each; /-/ui is the largest at ~0.5 MB per variant).
-- Budget: lead's line is ~50 MB over the rollout, about 12 full re-baselines. Track it with `git rev-list --objects --all -- tests/ui/baselines | git cat-file --batch-check='%(objectsize)' --batch-all-objects`-style sums when re-baselining.
+- Budget: lead's line is ~50 MB over the rollout, about 12 full re-baselines. Track it: `git rev-list --objects origin/main -- tests/ui/baselines | git cat-file --batch-check='%(objectsize)' | awk '{s+=$1} END {print s}'` (bytes of every baseline version on main).
 - If it nears 50 MB, the option I'd use: **keep the PNGs out of git history, and commit a manifest of per-shot hashes (pixel SHA-256 of the decoded RGBA) plus a small downscaled preview**. The gate compares hashes. On a mismatch, it diffs against the full baseline, fetched from the last green run's artifact dir on this machine; failing that, it reshoots the base commit. Cost: KBs per re-baseline. It loses the ability to diff offline against a fresh clone without the base build. Cheaper intermediate step: drop /-/ui at 390 (≈1/4 of the bytes) and crop /-/ui at 1440 to its component sections that changed.
 - Dead ends already measured: lossless WebP (larger), RGB deflate 9 alone (8.9 MB).
 
