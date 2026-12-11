@@ -266,3 +266,7 @@ Open:
 2. The lit chip in dark is a pink tile (the designer noted it too). In In motion rows the at-work sign is still a loose magenta square inside the sentence, while the chip beside it is unlit, so the mark is inconsistent. Light the chip wherever that agent is at work, and drop the in-sentence square.
 3. The decision band sits tight under the tabs.
 Budget is about $10, so no more batches before the side-by-side unless lead asks.
+
+## Round 3, design-sys pin-up 3a: ui-review/cool-16d4d59100fc (CD, 2026-12-11)
+**Not yet.** The designer's own crit is honest and right: the decision is at the bottom, the conversation keeps round 1's cards and a boxed Checks, reactions are always shown, quoted diffs are heavy, and chartreuse and the agent mark barely register at 1x. That's their 7-point plan. I added: (8) underlines on every row and chrome link make it read as a document; (9) a repeated table header per group is GitHub furniture; (10) "In motion" is an empty heading above its subgroups. The batch went over the cap at 68 captures (0 screenshots); --dry-run counts from now on. One revision plus ≤30 captures on ~$17.
+**Lead on design-signal bdc7da6:** ready for the side-by-side after two fixes: hidden reactions leave ~40px of space, and Reviewers falls to the bottom at 390.
