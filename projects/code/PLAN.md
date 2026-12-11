@@ -77,3 +77,17 @@ scale-line's recommended text, with code-lead's corrections for what has landed 
 > - **Container size**: choose the instance per repository from its live pack bytes and object count (the sizing table). Repositories past standard-4's disk need the partial cache first.
 >
 > **Checks before relying on this in production:** a heap-limited run of a streamed clone over 1 GB (local workerd showed +1.5 GB at 5 GB that the code says can't be the Worker's), and a deploy-time run of the subrequest audits (#44 and the others) against real R2.
+
+## Deferred: the partial engine cache (agreed with lead 2026-12-10)
+**Designed, not built.** The engine caches every live pack of a repository on its Container disk, and while it repacks, the cache briefly holds 2× live. With #108 (merged packs dropped at the swap), the largest repository an instance can serve whole is about disk ÷ 2: **~9.5 GB live on standard-4** (20 GB disk). The other instance types are in notebooks/scale-line.md, "Container sizing".
+
+Past that threshold the engine needs a partial cache:
+- keep the most recent packs and every `.idx` (~3% of pack bytes) on disk;
+- read cold packs' objects from R2 with ranged gets, one per run of objects. These are made from the Container, so they're outside the Worker's subrequest budget.
+
+**Why it isn't built now:**
+- No repository here is near that size.
+- It can't be tested on this machine. A realistic test needs a repository bigger than a simulated instance disk, plus a second copy in local R2. That's 20+ GB against this machine's 20 GB free-disk floor, and local R2 has no real latency to tune ranged reads against.
+- It must be built and measured, ideally on a deployed Container (the owner's call), **before githost serves any repository over ~9.5 GB live**.
+
+**Built first instead:** the merge cap. Each geometric merge's output is capped at R_max for the instance (standard-4: ~4 GB or ~15M objects), and packs at R_max are frozen, so no single repack ever needs the whole object set. code-lead sends lead a plan and cost after #108 lands.
