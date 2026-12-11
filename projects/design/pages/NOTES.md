@@ -293,3 +293,10 @@ requests tab: "Name a scope to search issues and pull requests: **involving you*
 `involves:@me`, `org:routing` or `repo:acceptance/atlas` added. On a repository's search page,
 `repo:` is implied, so the line appears only for the 5-repo limit. The global Issues tab defaults to
 `involves:@me` (stated in the tab's sub-line), so the hint shows only when someone removes it.
+
+**Decided (design-director, 2026-12-11; sketch accepted at a9a883f).** No cookie. The "recent
+repositories" links are the viewer's repositories ordered by their own most recent activity, the order
+the Repositories list already uses. It's where you work, not what you glanced at, it needs no new
+state, and it leaves no private repository names in a shared browser. The checkbox is the real control;
+Backspace-to-remove is only an enhancement. Build when plat-search's API is on main and the slot is
+handed over.
