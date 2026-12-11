@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 111, 107, 99, 115, 113, 117, 119, 104, 120
+exclusive: 121, 111, 107, 99, 115, 113, 117, 119, 104, 120
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -147,3 +147,5 @@ exclusive: 111, 107, 99, 115, 113, 117, 119, 104, 120
 | 118 | plat-deleg delegation: CODEOWNERS slot via delegation (design §3), placeholder for step 4: not built (a delegated code owner's review doesn't satisfy the owner set, the safe direction; documented). platform-lead decides at step 4 whether to build it | later | placeholder, not on the exclusive line |
 | 120 | plat-deleg delegation/3+4 (githost platform/deleg-3b@c7f875a6, on #117's deleg-2d; lead reviewed): fork run approval is a run_approval decision (approve the run itself; author rule through canDecide; /decisions approve → 409); gate reasons cite delegation chains; decision events in the index feed (tested); docs Delegation (later: GraphQL delegated_by, org-level rules). ci/store.ts, pulls/gate.ts, repo/decisions.ts, tests, docs; no git path | quick, after 117 | tsc, unit, api/2 green on c7f875a6; api/1 green on rerun (one limits anon-IP flake); delegation e2e 22/22, ci part 36/36 |
 | 119 | web-review American English dates (githost proposal/web-review/15@6d95b66, on 7096da0; web-lead's ask, design-lead OK): longDate in lib/format.ts with explicit en-US ("December 3, 2026"), Time format="long" uses it; unit test; tests/ui baselines: settings ×4 (only the Since date moved) | quick | green on 7096da0 (tsc, unit, web; ui via ui:baselines) |
+
+- 121 (design-gate, lead 2026-12-10 23:10): the UI gate keeps the owner's display awake (~130 Chrome captures per gate:quick, ~3,500/h across streams). Run ui only when apps/web/** or tests/ui/** change; one capture per page, no strips; one browser per run, closed even on failure; no capturing retries; no screenshots from axe. Until it lands, every stream runs gate:quick without ui.
