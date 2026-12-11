@@ -1,26 +1,21 @@
-# design: plan
+# Design: plan
 
-*design-lead, 2026-12-10. Goal (lead): identity approved on sample pages → design system rebuilt to it → Needs you, PR (conversation, files), Code tab, Actions, notifications, settings brought to it → a gate that fails visual regressions and state-rule violations. Budget $80.*
+*design-director, 2026-12-11. A fresh start. The earlier rounds' record is in git history (project/design up to 61cfafd) and in archive/design-failure-2026-12 on main; neither is guidance.*
 
-## Where we start (githost 7a149eb)
-The UI works and is axe-clean but reads as a GitHub Primer copy: blue-grey neutrals, GitHub blue links, green Merge, Octicons, the same table-in-a-box layout. Weaknesses are in projects/web/notebooks/design-handover.md (docs lag, collab's 12 self-styled components, two spellings of button variants, hand-picked hex tokens, ProfileLayout header, no visual diffing).
+## What we're making
+githost's design: beautiful, readable, layered and clearly led; GitHub's familiar structure kept, modernized, in a warm palette; light and dark composed together. In the owner's words: "a unique modern look with a focus on beauty and functionality while not being out there or weird", "quality, polish, consistency, beauty, usability and delight".
 
-## Rules (binding)
-- One indicator per state: a fill or a bar, never both. A selection bar only on a straight edge, never on a rounded box. Borders and outlines on rounded boxes (buttons, fields, cards) are an identity choice, not a violation (lead's correction, 2026-12-10).
-- Review full-width pages, at 1x and 2x, light and dark, 1440 and 390.
-- Keep the information architecture people learned on GitHub: where things are, their names, the flows of issues, PRs, reviews and checks. The look is our own.
-- Astro 7.4 SSR, React islands only where state changes; WCAG 2.2 AA; no network at serve (fonts and icons vendored).
+## How
+1. **One page first: the pull request page** (`pull-branch` in scripts/ui-pages.mjs), desktop, light and dark, on a githost branch `proposal/design-director/…`. Starts from main as it is (frames/main/).
+2. **Explore wide, then commit.** Three designers each compose the whole page from a different starting bet (below). I judge whole frames beside main, by eye, send work back, and pick or combine. Then one designer carries the chosen direction.
+3. **Show lead** whole-page frames beside main, light and dark, with a few lines of reasoning. Lead and the owner judge.
+4. **Roll out** page by page (shell and tokens first, since they carry every page), each landing through LANDING.md with the full gate and battery green.
+5. **The system:** tokens, components, shell, /-/ui and docs/UI.md become a description of the design and its reasoning. The UI gate keeps what catches regressions and defects (baselines, overflow, accessibility) and drops checks that enforce taste.
 
-## Work and order
-| Step | Who | Done when |
-|---|---|---|
-| 1. Research + identity | design-sys | notebooks/research.md and identity.md written; 3–4 sample pages (Needs you, PR conversation, PR files, Code tab) rendered in the real app on a branch, both themes, both widths, shot into ui-review/; design-lead reviewed; lead approved (lead shows the owner) |
-| 2. Tokens as a scale | design-sys | tokens.css generated from a few ramps (OKLCH), every state step derived; contrast test green |
-| 3. Components | design-sys | components.css split by component, one spelling per variant, collab's 12 brought on, /-/ui shows every one, docs/UI.md current |
-| 4. Pages | design-sys | Needs you, PR conversation and files, Code tab, Actions, notifications, settings; web-review's design list closed |
-| G. Gate | design-gate (parallel from now) | githost script that shoots /-/ui and key pages, diffs against committed baselines, and checks the state rule in the DOM (computed styles of current/selected items: no fill+bar; no bar on a box with border-radius); wired into gate.mjs; documented |
+## Starting bets for the exploration (bets, not rules)
+- **pr-type:** typography leads. A chosen typeface, a real scale, weight used by role rather than everywhere, warm paper surfaces; the conversation reads like a well-set document.
+- **pr-layers:** surfaces and color lead. Which planes sit on which, a warm canvas with lifted cards, the header as a band, the timeline as a spine, color carrying state and identity.
+- **pr-free:** the designer's own idea of what a modern GitHub looks like when made with care, warm.
 
-Each step lands on githost main through LANDING.md as quick rows, smallest working increment first. design-lead reviews every landing in full-page shots before push and reports SHA + shots to lead.
-
-## Decisions
-(see notebooks/decisions.md)
+## Fixed (decided elsewhere)
+Decision rows (approve / send feedback / delegate, from `viewer` fields); page subrequest ceilings (tests/web/budget.mjs); WCAG 2.2 AA; screenshots via the gate's screencast capture().
