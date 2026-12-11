@@ -54,3 +54,9 @@ Content (the conversation, the diff, the Overview's rows) is one solid, lit shee
 - **The sheet is one big rounded card.** It's the page's single surface, not a card grid, but the radius must stay modest (16–20px) and there must never be cards inside it.
 - **The lightbox in light theme is unusual.** People who choose "light" get a dark frame around a light page. I think that's the point: the work is what's lit. But it has to be shown at 390, where the desk shrinks to a few pixels of edge.
 - **Glass costs.** `backdrop-filter` on a sticky slab and a dock is two composited layers, which I need to measure on a phone-sized viewport.
+
+## After pin-up 1 (design-soft, 2026-12-10)
+
+- **13-dock2:** the compact dock after the CD's crit. One row, three choices, tinted and edged by state (neutral, green, amber), with no halo; grown only once a choice is made. This is the dock that went into the build.
+- **14-texttype:** type at text sizes, per design-signal's crit ("character at text sizes, not just headlines"). Chosen: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono. Both were drawn for legibility, which is what text through glass needs, and both have real character at 13–14px (the open apertures, the distinguishing glyph shapes). Bricolage was dropped: it has character only at display sizes.
+- **midbuild/:** the mid-build check that design-lead asked for: Files changed at 1440 in light and dark, at rest, scrolled (the dock stuck over the diff) and grown (Approve chosen).
