@@ -1,3 +1,6 @@
+// Retired (lead, 2026-12-11): this round 1–2 harness took page.screenshot(), which keeps the owner's
+// display awake. It must not run again; studio captures go through design-gate's capture() only.
+throw new Error("retired: page.screenshot() harness; use design-gate's capture()");
 // Study 05: motion as frame strips. Each row is one candidate press/commit feedback, sampled at
 // fixed times along its curve via the Web Animations API (currentTime), so the strip is exact.
 // node s05-motion.mjs <pw dir> <sharp dir> <out.webp>
