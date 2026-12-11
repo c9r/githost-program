@@ -202,3 +202,15 @@ Current: revised design; next: plat-consult rebuilds its plan on this (nothing p
 8. budget: the comment routes with asks at their existing ceilings (tests/api/budget.mjs).
 
 Current: building; gate: not run; next: store + routes, then the suite.
+
+### 2026-12-11: stopped (lead's change of direction: PLAN.md "Conversation, not decision machinery")
+Nothing pushed to githost. A local WIP commit (asks/state on comments: store, schema, routes) is on branch `plat-consult/asks` in plat-consult's clone only; it isn't tested and isn't meant to land. What I found in the code that's still useful to whoever touches comments or notifications next:
+- **Comments live in one table** (`comments`, Repo DO). Writes: `issues/store.ts addComment` (issue and PR conversation), `pulls/store.ts lineComment` (review comments, replies, and the comments of a submitted review), `editComment`/`deleteComment` (issues/store.ts, both kinds). All emit through `record()`, which builds the notify participants (author, assignees, @mentions, then `opts.also`).
+- **Comments keep only the author's login, not its id.** Anything that later needs "the author, by id" (a re-registered login is someone else) needs an `author_id` column first.
+- **`team_mention` is declared but never emitted or expanded.** It's in `NotifySpec` reasons and the inbox's participating list, but the notify consumer (events/notify.ts) delivers to logins only. An `@org/team` mention today notifies nobody. The Index DO already has `teams`/`team_members`, so expansion fits in the one `readersOf` call the consumer already makes.
+- **Webhook comment payloads aren't GitHub's shape:** `issue_comment` and `pull_request_review_comment` deliveries carry `comment: <id>` and `body` at the top level (hooks/store.ts `deliveryBody` spreads the raw event payload), not GitHub's `comment` and `issue` objects. A GitHub-native webhook consumer reading `payload.comment.body` gets undefined. Worth a collab or platform row.
+- **In an org's private repo the Repo DO can't tell who reads** (`mayRead` in repo/decisions.ts returns true for any org-owned repo). Only the notify consumer's Index `readersOf` check keeps a non-member from being notified. It works, but it's the only line of defense.
+- **PATCH comment** emits `edited` even when the body is unchanged.
+- **Delegation's `ask` kind** is used only by api/decisions.ts, auth/can.ts (`DECISION_ROLE.ask = null`), repo/decisions.ts (the Issue subject type), and tests/api/delegation.mjs (lines ~159 and ~189). No page uses it. Retiring it is a small, self-contained change.
+
+Current: stopped by lead; nothing on githost; no gate run.
