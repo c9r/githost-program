@@ -10,7 +10,7 @@
 - (b) (Registry mirror and reads) and (c) (Index) are read by platform-lead and rebase onto main next. They gate after managed and selfhost, per lead's order.
 - When (c) rebases, it ports harden-3's token filter and collab-names' feed changes.
 - **Now (2026-12-11 ~15:00 PT):**
-  - plat-retain is gating its four-step stack: outbox prune, windows, CI logs, CI archive (proposal/plat-retain/stack 9ebffa64).
+  - **Retention landed: githost main 9ebffa64** (outbox prune, windows, CI logs, CI archive; full gate green). plat-retain is now on the can.ts 403 wording and a 2 GB size warning per store.
   - plat-d1's (b) is approved at 084262c6, with the post-deploy sync and an admin door POST /api/admin/mirror/sync. It re-gates after plat-retain.
   - harden-2, the CI secret fix read by platform-lead, landed on main (e6cfc3fc..4630b663).
 - **The reds fix landed: githost main 82e5db27** (limits test made load-independent, search results labeled by repository).
