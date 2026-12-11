@@ -1,12 +1,12 @@
 # Platform status
 
-**Now (2026-12-10 08:25 UTC; earlier headers below wrongly say 12-11):** line 114, 121, 111, 113, 117, 119, 120, …; #121 (design-gate: UI gate captures keep the owner's display on) goes first.
-- #121 landed at b7ec515c; the ui hold is lifted. Full gates again (ui included). #117 and #120 rebase onto main before gating.
+**Now (2026-12-10 11:25 UTC; earlier headers below wrongly say 12-11):** line 119, 120, …; #120 is next for platform.
+- #121 landed at b7ec515c; the ui hold is lifted. Full gates again (ui included).
 - Rate limits: complete and closed. #115 landed d10669f6 (.gitignore `node_modules` matches symlinks, gate preflight fails on tracked node_modules paths, anonymous-limit flake fixed); handover limits.md e4691b9; plat-limits retired.
 - Delegation:
   - step 1 landed (#110 354e178);
-  - step 2 is #117 (deleg-2d@7d547622, lock + battery), collab-lead OK'd;
-  - steps 3+4 are #120 (deleg-3b@c0e7744c, quick): approveRun through canDecide, gate hints cite the chain, decision events in the index feed. Later: CODEOWNERS (#118), GraphQL delegated_by, org rules.
+  - step 2 landed: #117 991d0f86 (11:2xZ, lock + battery green);
+  - steps 3+4 are #120 (deleg-3d@17b094b8, quick): approveRun through canDecide, gate hints cite the chain, decision events in the index feed. Later: CODEOWNERS (#118), GraphQL delegated_by, org rules.
   - After #117 and #120 land: plat-deleg hands over, I retire it and report goal 4 to lead.
 
 **Goal 3, rate limits (2026-12-11 02:17 UTC):** plan approved (PLAN.md "Goal 3"). plat-limits ($30) has its design approved (limits.md b388752) and is building: counters in verify(), an ALS meter, the waitUntil charge for 200-after-conditional, job tokens in policy() (platform-lead reviews), and anonymous via the ratelimits binding.
