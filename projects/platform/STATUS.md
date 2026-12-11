@@ -9,6 +9,10 @@
 - **(a) landed: githost main ad75426e.** It adds the DB_ACCOUNTS and DB_INDEX bindings, D1 migrations owned by their writer DOs, migrate() and the d1 budget kind. No reads have moved yet.
 - (b) (Registry mirror and reads) and (c) (Index) are read by platform-lead and rebase onto main next. They gate after managed and selfhost, per lead's order.
 - When (c) rebases, it ports harden-3's token filter and collab-names' feed changes.
+- **Now (2026-12-11 ~15:00 PT):**
+  - plat-retain is gating its four-step stack: outbox prune, windows, CI logs, CI archive (proposal/plat-retain/stack 9ebffa64).
+  - plat-d1's (b) is approved at 084262c6, with the post-deploy sync and an admin door POST /api/admin/mirror/sync. It re-gates after plat-retain.
+  - harden-2, the CI secret fix read by platform-lead, landed on main (e6cfc3fc..4630b663).
 - **The reds fix landed: githost main 82e5db27** (limits test made load-independent, search results labeled by repository).
 - **The storage audit is recorded** (reads.md 2762f0f2). plat-retain (Opus, $40, lead-funded) builds the retention windows: outbox prune first, then hooks, inbox and PATs, then CI logs, checks and annotations. plat-d1 adds the feed's 90-day window with (c).
 - Search scope (with product-lead): per repository, an involvement index per principal, an org index per org. DB_SEARCH, DB_ISSUES and the Search DO go.
