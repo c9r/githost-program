@@ -24,6 +24,8 @@ SHAs:
 
 Autolinks landed: 48821d3. Lead declared the code goal fully met; code-browse is retired (handover f747da9).
 
+Landed: #96 f167695 (v3 git/blobs streams; a 64 MiB blob at +475 → +5 MB of workerd). Approved and gating: #97 (ref advertisement streamed from the DO, 100k refs at +157 → +11 MB), #100 (blame caps; protect 14–72 s → 1.2–3.0 s). scale-search (opus, $20) has #102 (search indexer) and #103 (monorepo contents/tree caps).
+
 Now (2026-12-10): fixing the first scale breaks, LANDING #96–#100 (lead funded +$56). scale-worker (opus, $30) has #96–#99, the Worker breaks: blobs, info/refs, ref-creating pushes, state(). scale-engine (opus, $18) has #100, caps on blame and protect.rs. Each row records before and after at the shape that broke it.
 
 Also: the Worker/Container line study (PLAN.md, "Next"). scale-line (opus, $32) is measuring paths × shapes; its record is in notebooks/scale-line.md.
