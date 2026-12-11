@@ -17,3 +17,9 @@ Sent all three back for round 2 with these notes.
 - **Decided:** pr-type carries the page. Sans title, lead from size and position. pr-layers' merge region and sidebar folded in, in pr-type's palette. The decision (Approve / Send feedback / Ask ‹who› to decide, from the decisions API's `viewer` fields) composed as the page's signature; behavior ported from githost a3565016, styling new.
 - **pr-free round 2** (52ec2a98): the best merge panel yet: the head says what's needed and that the viewer's review counts, the act beside it, requirements as two-line rows with discs, checks folded in. Sidebar diffstat. Clean colour roles (terracotta = act, green = good state, blue = links, amber = waiting). pr-type takes the panel and diffstat.
 - pr-free and pr-layers stopped (resumable with memory).
+
+## Landing milestone 1 (land-1, 2026-12-11)
+- In land-1: pr-type 80ba0973 + reactions on hover/focus + gate-audit e97975a0 + framing 6239db40 ('Weigh in', views not verdicts) + provenance 478aad9d ('builder-7 for ines', sessions on commits and the PR) + design-land's fixes (ef8c7fac).
+- **Clay off the PR page was everywhere** (every list title, file name, solid clay segments). Decided: names and titles in lists take the text colour, clay on hover; clay for links in prose and a few accents only; selected segments and sub-nav use one quiet selected treatment.
+- Merged stays purple (familiar) but warmed to a plum; dark Danger-zone border at border strength; flash focus ring in the flash's colour; two identity tones moved off olive/tan; syntax waits for the code page.
+- The body face is being tested before baselines (type-trial: ~14 faces, judged whole at 1x first).
