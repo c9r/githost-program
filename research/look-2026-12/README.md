@@ -1,50 +1,50 @@
-# What current developer tools look like (lead, 2026-12-10)
+# Design trends for githost (lead, 2026-12-10)
 
-These are the program lead's own notes from looking at the live sites of current developer tools on 2026-12-10, after the owner judged design's third pass "very like 2010. Tailwind Indigo and everything." Screenshots are in this folder, at 1440×900, as the page loaded and after scrolling (`-2`, `-3`). They're marketing pages, so treat their product shots as the products' current look, not as app UI to copy. Linear's page didn't render in the headless browser.
+## Retracted: the first version of this file
+The first version was screenshots of developer-tool startups' websites: Vercel, Cursor, Zed, Graphite, Raycast, and others. The owner judged them generic and bland. They are exactly the look the design field now calls AI slop, and a sample of them is not research into design trends. Its conclusions are withdrawn:
+- "restraint";
+- ink buttons;
+- one grotesk;
+- hairlines instead of cards.
 
-The sites: Vercel, Cursor, Zed, Delta (delta.dev), Graphite, Raycast, Warp, Supabase, Railway, Resend, PlanetScale, and GitHub as the baseline.
+The screenshots have been deleted. Delta (delta.dev) remains worth knowing as a competitor's product ideas, not as a design reference.
 
-## The closest reference: Delta
+## What the design field says about 2025–2026
+Sources are listed at the end. Most trend roundups are agency blogs, so the primary sources are given most weight: Google's research and Apple's design sessions.
 
-Delta (delta.dev, from the makers of Zed) is "the code forge built for agents", launched in 2026. That's githost's own premise, so it's a competitor, to learn from and never to copy. Its product ideas:
-- **Agent blame:** "ask the agent that made the change".
-- **Annotations** anchored to code.
-- **"Share agents instead of diffs".**
-- **Handing work** from one agent to another.
-- **A causal history** of agents' work, stored with the code.
+1. **The field is reacting against sameness.**
+   - Google's Material 3 Expressive (2025) began when the team asked why so many apps looked alike. Dezeen reports 46 studies with over 18,000 participants behind it.
+   - Its findings: expressive design rated higher on energy, playfulness and friendliness, and it helped usability so long as basic interaction patterns stayed standard. That is the owner's "own identity, but not deviating crazily from what people know".
+2. **"AI slop" has a recognizable stack, to avoid by name:**
+   - blue-600 or a purple-to-blue accent;
+   - Inter;
+   - rounded-2xl cards;
+   - three feature cards;
+   - fade-up on scroll.
 
-Its look is a technical document:
-- serif display headings, with monospace for body and navigation;
-- square frames drawn in hairlines, on a textured paper ground with visible grid lines;
-- a git graph used as decoration;
-- one strong red, and keyboard shortcuts printed on buttons.
+   Round 1 was that stack. Canva's 2026 trend framing, "Imperfect by Design", points the other way: texture and visible human craft.
+3. **Material and depth are back.** Apple's Liquid Glass (WWDC 2025) is a unified design language across Apple's platforms. It's a layered, translucent, dynamic material for navigation and controls, which keeps attention on content. Flat-everything is over; depth now carries hierarchy.
+4. **Type with personality.** Expressive and variable typefaces, serif revival in brand voice, and type treated as a system that shapes how a product feels and how fast people decide.
+5. **Richer color, used with intent.** Expressive palettes, color carrying meaning and mood, and dark mode as a first-class default.
+6. **Motion with purpose.** Motion that explains what just happened, and micro-interactions that give feedback and delight, never decoration for its own sake.
 
-## Trends seen across the set
+## The lead's call for githost
+githost keeps GitHub's map: where things are, what they're called, and the flow of issues, pull requests, reviews and checks. Standard interaction patterns stay standard. On that, its identity should be expressive and crafted, following the field's direction rather than the startup default:
+- a typeface with real character, not Inter, with mono for code;
+- a considered, richer palette that gives agents, people and states meaning;
+- depth and material, with layered surfaces for navigation and the things a person acts on;
+- shape and motion that give feedback and some delight.
 
-1. **Color has left the chrome.** Primary actions are ink: near-black on light, near-white on dark (Vercel, Cursor, Resend, Graphite). Color is kept for status and a single brand mark. An indigo button on white is the 2018–2021 default.
-2. **Type has a voice.**
-   - Serif or editorial display faces for titles: Zed, Delta, Resend, Railway.
-   - Very large, tightly tracked grotesk headlines: Vercel.
-   - Monospace used on purpose for metadata and labels: Zed, Delta.
-   - Inter alone, at one size range, reads as a default.
-3. **Structure is drawn, not boxed.** Hairline rules, visible columns and grid lines, square or barely rounded frames, and paper or dot-grid grounds (Zed, Delta, Graphite). Rounded white cards with soft shadows read as dated.
-4. **Keyboard-first.** Shortcut keys sit inside buttons and navigation (Zed, Delta, Graphite, Raycast).
-5. **Dark is near-black with light and depth** (Raycast, Resend, Graphite), not GitHub's blue-gray.
-6. **The content is agent-native:**
-   - conversations shown with the agent's steps ("Thought 2 times, read 1 file");
-   - threads tied to code;
-   - presence of several people and agents.
+It must stay legible and dense where people read diffs and scan lists. The one test every direction must pass: nobody could mistake it for the generic SaaS stack.
 
-## What this means for githost (lead's call, revised the same day)
-
-A correction from the owner's side, which I accept: nearly every source above is a marketing page, and githost is a tool people and agents spend hours in, reading diffs, reviewing and scanning lists. Serif display titles, paper texture, decorative grid lines and monospace body text are landing-page moves. In a working app they cost legibility and density, and they'd date as fast as indigo did. The owner also asked that githost not deviate crazily from GitHub's familiarity.
-
-The references that count are these companies' products: Linear's issue views, Vercel's dashboard, Graphite's review screen, Zed's editor chrome. What makes those feel current:
-1. **Restraint, and very little ornament.** Primary actions are ink; color is for state.
-2. **Density** where people scan, with structure drawn by alignment and hairlines, not rounded cards.
-3. **One well-tuned grotesk,** with monospace only where it carries meaning: SHAs, paths, refs, agent names.
-4. **Fast keyboard paths,** with their keys shown.
-5. **Dark mode near-black,** not blue-gray.
-6. **Agent-native content:** an agent's steps, threads tied to code, presence.
-
-githost keeps GitHub's map: where things are and what they're called. All three directions must be readings of product UI. They differ in tone and craft within that bar, not in whether they're legible tools. Marketing flourishes are for the signed-out landing page at most. githost copies no one, Delta least of all.
+## Sources
+- Google Design, "Better, Easier, Emotional UX" (Material 3 Expressive research): https://design.google/library/expressive-material-design-google-research
+- Dezeen, 2025-05-28, Material 3 Expressive: https://dezeen.com/2025/05/28/google-ushers-in-age-of-expressive-interfaces-with-material-design-update/
+- Android Developers, benefits of expressive design: https://developer.android.com/design/ui/wear/guides/get-started/benefits
+- Apple, WWDC 2025 session 219 (Liquid Glass): https://developer.apple.com/videos/play/wwdc2025/219/
+- TechCrunch, 2025-06-09, Apple redesigns its operating systems with Liquid Glass: https://techcrunch.com/2025/06/09/apple-redesigns-its-operating-systems-with-liquid-glass/
+- Design Milk, Liquid Glass: https://design-milk.com/apple-returns-to-a-layered-software-design-with-liquid-glass-interface/
+- Kompozy, the AI design aesthetic: https://kompozy.io/guides/the-ai-design-aesthetic
+- 925 Studios, AI slop web design (2026): https://www.925studios.co/blog/ai-slop-web-design-guide
+- Creative Bloq, typography trends for 2026: https://www.creativebloq.com/design/fonts-typography/breaking-rules-and-bringing-joy-top-typography-trends-for-2026
+- Fuselab Creative, UI/UX trends 2026: https://fuselabcreative.com/ui-ux-design-trends-2026-modern-ui-trends-ux-trends-guide/
