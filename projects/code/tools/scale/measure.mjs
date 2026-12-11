@@ -37,7 +37,7 @@ const freePort = () => new Promise((r) => { const s = createServer(); s.listen(0
 const PIDRSS = process.env.PIDRSS || join(process.env.TMPDIR, "pidrss");
 async function procs() {
   const { stdout } = await execFileP(PIDRSS, [], { maxBuffer: 1 << 24 });
-  return stdout.trim().split("\n").map((l) => { const [pid, ppid, rss, fp, ...name] = l.split(" "); return { pid: +pid, ppid: +ppid, rss: +rss, cmd: name.join(" ") }; });
+  return stdout.trim().split("\n").map((l) => { const [pid, ppid, rss, fp, ...name] = l.split(" "); return { pid: +pid, ppid: +ppid, rss: +rss, fp: +fp, cmd: name.join(" ") }; });
 }
 async function findPids(root) {
   const all = await procs();
@@ -51,7 +51,7 @@ async function findPids(root) {
 async function rssOf(pids) {
   const want = new Set(pids.filter(Boolean));
   const out = {};
-  for (const p of await procs()) if (want.has(p.pid)) out[p.pid] = p.rss;
+  for (const p of await procs()) if (want.has(p.pid)) { out[p.pid] = p.rss; out[`fp${p.pid}`] = p.fp; }
   return out;
 }
 /** Run fn while sampling RSS; returns fn's result plus RSS before/peak/after (bytes). */
@@ -72,6 +72,7 @@ async function sampled(P, fn) {
   return {
     ...res, error, ms,
     workerdBeforeMB: mb(before[P.workerd]), workerdDeltaMB: mb(peak[P.workerd] - before[P.workerd]), workerdAfterMB: mb(after[P.workerd]),
+    workerdFootprintDeltaMB: mb(peak[`fp${P.workerd}`] - before[`fp${P.workerd}`]), engineFootprintPeakMB: mb(peak[`fp${P.engine}`]),
     engineBeforeMB: mb(before[P.engine]), engineDeltaMB: mb(peak[P.engine] - before[P.engine]), enginePeakMB: mb(peak[P.engine]),
   };
 }
@@ -232,14 +233,15 @@ if (!flag("--skip-load")) {
     if (!r.ok) throw new Error(`load push ${i} failed: ${r.out}`);
   }
   if (meta.shape === "refs") {
-    // Every branch b/* in pushes of 10,000 ref updates (refs-only: the objects are there).
-    const names = execFileSync("git", ["for-each-ref", "--format=%(refname)", "refs/heads/b/"], { cwd: src, encoding: "utf8", maxBuffer: 1 << 26 }).trim().split("\n");
-    const BATCH = Number(process.env.REF_BATCH || 10_000);
-    for (let k = 0; k < names.length; k += BATCH) {
-      const specs = names.slice(k, k + BATCH).map((n) => `${n}:${n}`);
-      const r = await sampled(P, () => gitPush(specs));
-      say(`refs push ${k / BATCH + 1}: ${specs.length} refs ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, workerd +${r.workerdDeltaMB} MB`);
-      results.load.pushes.push({ refs: specs.length, ok: r.ok, ms: r.ms, subrequests: r.subrequests, workerdDeltaMB: r.workerdDeltaMB, enginePeakMB: r.enginePeakMB, error: r.error, out: r.ok ? undefined : r.out });
+    // Every branch b/* in pushes of 1,000 ref updates (refs only: the objects are there), as glob
+    // refspecs: git's matching of explicit refspecs is quadratic (10,000 took 23 min client-side),
+    // and the engine refuses a command list over 1 MiB (main.rs read_commands, ~10k refs) with 400.
+    const R = meta.refs - 2;
+    for (let k = 0; k < R / 1000; k++) {
+      const pre = String(k).padStart(3, "0");
+      const r = await sampled(P, () => gitPush([`refs/heads/b/${pre}*:refs/heads/b/${pre}*`]));
+      say(`refs push ${k + 1}: b/${pre}* ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, workerd +${r.workerdDeltaMB} MB`);
+      results.load.pushes.push({ refs: 1000, total: (k + 1) * 1000, ok: r.ok, ms: r.ms, subrequests: r.subrequests, workerdDeltaMB: r.workerdDeltaMB, workerdBeforeMB: r.workerdBeforeMB, enginePeakMB: r.enginePeakMB, error: r.error, out: r.ok ? undefined : r.out });
       save();
       if (!r.ok) { say(`refs push failed: ${r.out}`); break; }
     }
@@ -302,6 +304,8 @@ const cases = {
   "archive/tar.gz": () => get(`${A}/archive/main.tar.gz`),
   "branches/page1": () => get(`${A}/branches?page=1&per_page=30`),
   "tags/page1": () => get(`${A}/tags?page=1&per_page=30`),
+  // Last: fast-forwards main by one commit (an update, so the push-side protection walk runs).
+  "push/ff-main": async () => { const r = await gitPush([`${meta.next}:refs/heads/main`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.ok ? undefined : r.out }; },
   "search/code": () => get(`/api/v3/search/code?q=${enc(`w1y repo:acceptance/${NAME}`)}`),
 };
 
@@ -315,7 +319,7 @@ for (const [name, fn] of Object.entries(cases)) {
   for (const pass of ["cold", "warm"]) {
     const r = await sampled(P, fn);
     runs.push({ pass, ...r });
-    say(`${name} ${pass}: ${r.status ?? "-"} sub ${r.subrequests} path ${r.path ?? "-"} ${r.bytes ?? "-"} B ${r.ms} ms workerd +${r.workerdDeltaMB} MB engine +${r.engineDeltaMB} MB (peak ${r.enginePeakMB})${r.error ? " ERR " + r.error : ""}`);
+    say(`${name} ${pass}: ${r.status ?? "-"} sub ${r.subrequests} path ${r.path ?? "-"} ${r.bytes ?? "-"} B ${r.ms} ms workerd +${r.workerdDeltaMB} MB (fp +${r.workerdFootprintDeltaMB}) engine +${r.engineDeltaMB} MB (peak ${r.enginePeakMB})${r.error ? " ERR " + r.error : ""}`);
     if (name.startsWith("push/")) break; // a second push would be a no-op
   }
   results.cases[name] = runs;
