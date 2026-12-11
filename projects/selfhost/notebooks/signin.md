@@ -3,7 +3,18 @@
 *(sh-signin, started 2026-12-11. githost references are to branch signin/1 off main 50c603ee unless a SHA is given.)*
 
 ## Where it stands
-- githost `signin/1` @ 19e36346 (pushed, not landed): gateway flow, store, API, pages, mock IdP, e2e suite (tests/signin, all passing, real browser + axe), docs/SIGNIN.md, a `signin` gate step. Security review done and fixed (below). Gate running. Landing waits for sh-durability's migrate.ts (then: drop my Text rule and sql.d.ts, 0001 as plain CREATE TABLE, append to REGISTRY_MIGRATIONS) and design-director's word on the frames.
+- githost `signin/1` @ 64da06a3, rebased on main 84adc801, pushed; LANDING #146. It's waiting to gate: selfhost runs one heavy process at a time (sh-setup's gate first, then mine, then sh-durability's). The last full gate (on 94e1da76) passed signin, battery, upgrade, api, gh, cargo and serve. Its failures:
+  - unit: sh-durability's migrate test, since fixed on main (84adc801);
+  - web: my instance page wasn't requested (fixed), plus a search-page landmark failure (code-lead is checking it on plain main);
+  - ui: a 28 px diff on the Actions page (not mine, to be checked on main).
+- Since the last record:
+  - design-director's notes;
+  - the verified-email option under Open;
+  - per-address rate limits on every start;
+  - the instance name (runtime setting) and the public `GET /api/instance` (managed-front adds `plans` to it);
+  - `/signin?join=1` copy;
+  - API.md section;
+  - the tables are signin aspect version 1 in REGISTRY_MIGRATIONS.
 
 ## Decisions, and why
 1. **The flow lives in the gateway**, at `POST /signin/<github|google|oidc>` (start), `GET /signin/<p>/callback` and `POST /signin/join` (a new person's username). Everything else under /signin is the web UI's pages. Why: the gateway has the secrets and the DOs, and /signin is already a reserved login, so there's no new reserved word. The callback URLs operators register are `${PUBLIC_ORIGIN}/signin/<p>/callback`.
@@ -36,5 +47,13 @@ AUTH_SECRET, ADMIN_CLAIM (secrets); AUTH_GITHUB_CLIENT_ID/_SECRET, AUTH_GITHUB_U
 - **Hardening applied:** identities keyed by (provider, issuer, subject), so repointing a provider doesn't sign anyone in as an old account. For Google, company-domain addresses count only with a matching `hd` (gmail.com as is). Providers must be https (http only on loopback). ASCII-only emails. ID tokens with `crit` refused. Referer fallback when Origin and Sec-Fetch-Site are both absent. Linked identities capped at 10. The unlink guard counts only identities whose provider is still enabled at the same issuer.
 - **Not done, recorded:** the `__Host-` prefix for the session cookie (it would change the existing cookie shared with web and every test; worth doing as its own change); the claim code in the GET URL reaches logs (single use; the page's Referrer-Policy is same-origin and the redirect's no-referrer); GitHub keeps an address verified after someone leaves a company, which is documented as a caveat of Email domains with GitHub.
 
+## Decisions since (2026-12-11, later)
+11. **One product (owner via lead):** githost.ai and self-hosted instances differ only in billing. Join policy is one admin setting everywhere. Anti-abuse applies to every instance: sign-in starts go through ANON_LIMITER per address, and managed-harden is adding a per-address join limit inside Registry.signinJoin (SIGNUP_LIMIT, default 10/hour, as signin migration 2).
+12. **Runtime instance settings live in the signin settings table** (selfhost-lead): `name` (default "githost"), edited at /settings/instance/sign-in. The public read is `GET /api/instance`, the same one Registry read as `/api/signin`, which answers `{name, join, providers, claim}`. The domain list stays private.
+13. **Under Open, an option requires a provider-verified email** (managed asked; it's general).
+14. **Export/restore (sh-durability):** identities, settings and invites are exported. Restore relinks through `signinRestoreIdentity` (theirs, on top of #146), which reuses `SignInOps.link`'s refusals ("other", "full"). No provider tokens are stored anywhere.
+
 ## Dead ends / notes
+- My frame helper's first versions hung or failed on screencast frames that never came. Frames are now taken from a fresh CDP session per size, with a timeout, and never fail the run.
+- Test runs killed by a signal left `acceptance:serve` running; tests/signin now kills the serve's process group on exit.
 - First test run died with exit 137: the platform restarted mid-run, not a code failure.
