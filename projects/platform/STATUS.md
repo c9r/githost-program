@@ -1,7 +1,7 @@
 # Platform status
 
 
-**Now (2026-12-11 ~15:00 UTC): Goal 5, agent provenance (server side), set by lead; $40.** Design for lead's review: notebooks/provenance.md (1a69ee7). No workers are live. The build waits on lead's review, then plat-prov.
+**Now (2026-12-11 ~15:00 UTC): Goal 5, agent provenance (server side), set by lead; $40.** Design approved (1a69ee7 + lead's decisions 64e84f3). plat-prov ($28) is building; its invariant-to-test map is aadaf0c (reviewed OK). Next: engine trailer parse + receive sessions on platform/prov-1.
 - project/platform: d77cdc4 restored 1094 other-project paths that b388752 had reverted (stale worktree); main merged in at f0b3f57.
 
 **Goal 4 (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
