@@ -1,0 +1,527 @@
+{
+ "shape": {
+  "shape": "mono",
+  "generatedAt": "2026-12-11T02:38:27.634Z",
+  "commits": 31,
+  "files": 1000000,
+  "bigDir": "big",
+  "hotFile": "README.md",
+  "dir": "big",
+  "genSeconds": 43,
+  "main": "ab45cb61f593b1258d8244b71d855c8e3eee3842",
+  "next": "3583760e4d5ff0f97a4351a6a6488fd7f1186822",
+  "steps": [
+   "82a93a5b0fbdcf88e94f4fd5905ff5c2583c7967",
+   "0b03b7c0e52f5df5fde536c562c371f28286125f",
+   "a608c97e747b9f87ee27b339d662e8a8b252e03e",
+   "8918a1faa0f39cc6542a6e8abfa38c12c85a92ff",
+   "350ba9e5f5b57716fb1a8ff05553a63ed0c3999c",
+   "f289e703f2d037fcfb2e0034dc97ba9d9b242fe9",
+   "e9660064c8900131faad54af7949915e1f6f66f1",
+   "ef2d79d585c33ba57e1406b90c07ea43d8ff003a",
+   "570ec06c346fd56f941e1693c6859b66779cbf97",
+   "15e8797018578b1f10eb5fc309bc8e37ba429873",
+   "7fda70a42b11ea23bdb4a6067e1bac6c6e8261d4",
+   "ab45cb61f593b1258d8244b71d855c8e3eee3842"
+  ],
+  "packBytes": 103401472,
+  "objects": 1001203,
+  "diskBytes": 112140288
+ },
+ "cases": {
+  "control/healthz": [
+   {
+    "pass": "cold",
+    "status": 200,
+    "subrequests": 0,
+    "bytes": 36,
+    "ms": 30,
+    "workerdBeforeMB": 199,
+    "workerdDeltaMB": 0,
+    "workerdAfterMB": 199,
+    "workerdFootprintDeltaMB": 0,
+    "engineFootprintPeakMB": 4,
+    "engineBeforeMB": 6,
+    "engineDeltaMB": 0,
+    "enginePeakMB": 6
+   },
+   {
+    "pass": "warm",
+    "status": 200,
+    "subrequests": 0,
+    "bytes": 36,
+    "ms": 6,
+    "workerdBeforeMB": 199,
+    "workerdDeltaMB": 0,
+    "workerdAfterMB": 199,
+    "workerdFootprintDeltaMB": 0,
+    "engineFootprintPeakMB": 4,
+    "engineBeforeMB": 6,
+    "engineDeltaMB": 0,
+    "enginePeakMB": 6
+   }
+  ],
+  "tree/root": [
+   {
+    "pass": "cold",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 490,
+    "ms": 59,
+    "workerdBeforeMB": 199,
+    "workerdDeltaMB": 2,
+    "workerdAfterMB": 201,
+    "workerdFootprintDeltaMB": 2,
+    "engineFootprintPeakMB": 4,
+    "engineBeforeMB": 6,
+    "engineDeltaMB": 6,
+    "enginePeakMB": 12
+   },
+   {
+    "pass": "warm",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 490,
+    "ms": 19,
+    "workerdBeforeMB": 201,
+    "workerdDeltaMB": 0,
+    "workerdAfterMB": 201,
+    "workerdFootprintDeltaMB": 0,
+    "engineFootprintPeakMB": 4,
+    "engineBeforeMB": 8,
+    "engineDeltaMB": 0,
+    "enginePeakMB": 8
+   }
+  ],
+  "tree/dir": [
+   {
+    "pass": "cold",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 6750134,
+    "ms": 1800,
+    "workerdBeforeMB": 201,
+    "workerdDeltaMB": 42,
+    "workerdAfterMB": 244,
+    "workerdFootprintDeltaMB": 42,
+    "engineFootprintPeakMB": 95,
+    "engineBeforeMB": 9,
+    "engineDeltaMB": 121,
+    "enginePeakMB": 129
+   },
+   {
+    "pass": "warm",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 6750134,
+    "ms": 2459,
+    "workerdBeforeMB": 244,
+    "workerdDeltaMB": 30,
+    "workerdAfterMB": 274,
+    "workerdFootprintDeltaMB": 30,
+    "engineFootprintPeakMB": 87,
+    "engineBeforeMB": 129,
+    "engineDeltaMB": 32,
+    "enginePeakMB": 161
+   }
+  ],
+  "tree/recursive": [
+   {
+    "pass": "cold",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 14296263,
+    "ms": 1472,
+    "workerdBeforeMB": 274,
+    "workerdDeltaMB": 62,
+    "workerdAfterMB": 309,
+    "workerdFootprintDeltaMB": 62,
+    "engineFootprintPeakMB": 173,
+    "engineBeforeMB": 123,
+    "engineDeltaMB": 133,
+    "enginePeakMB": 256
+   },
+   {
+    "pass": "warm",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 14296263,
+    "ms": 1114,
+    "workerdBeforeMB": 309,
+    "workerdDeltaMB": 24,
+    "workerdAfterMB": 333,
+    "workerdFootprintDeltaMB": 24,
+    "engineFootprintPeakMB": 101,
+    "engineBeforeMB": 227,
+    "engineDeltaMB": 25,
+    "enginePeakMB": 252
+   }
+  ],
+  "v3/contents-dir": [
+   {
+    "pass": "cold",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 880001,
+    "ms": 35,
+    "workerdBeforeMB": 333,
+    "workerdDeltaMB": 1,
+    "workerdAfterMB": 334,
+    "workerdFootprintDeltaMB": 1,
+    "engineFootprintPeakMB": 106,
+    "engineBeforeMB": 248,
+    "engineDeltaMB": 5,
+    "enginePeakMB": 253
+   },
+   {
+    "pass": "warm",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 880001,
+    "ms": 35,
+    "workerdBeforeMB": 334,
+    "workerdDeltaMB": 1,
+    "workerdAfterMB": 336,
+    "workerdFootprintDeltaMB": 1,
+    "engineFootprintPeakMB": 106,
+    "engineBeforeMB": 253,
+    "engineDeltaMB": 0,
+    "enginePeakMB": 253
+   }
+  ],
+  "web/tree-dir": [
+   {
+    "pass": "cold",
+    "status": 200,
+    "subrequests": 6,
+    "bytes": 332933,
+    "rows": 0,
+    "more": true,
+    "ms": 70,
+    "workerdBeforeMB": 336,
+    "workerdDeltaMB": 6,
+    "workerdAfterMB": 342,
+    "workerdFootprintDeltaMB": 6,
+    "engineFootprintPeakMB": 106,
+    "engineBeforeMB": 253,
+    "engineDeltaMB": 21,
+    "enginePeakMB": 274
+   },
+   {
+    "pass": "warm",
+    "status": 200,
+    "subrequests": 6,
+    "bytes": 332933,
+    "rows": 0,
+    "more": true,
+    "ms": 54,
+    "workerdBeforeMB": 342,
+    "workerdDeltaMB": 2,
+    "workerdAfterMB": 345,
+    "workerdFootprintDeltaMB": 2,
+    "engineFootprintPeakMB": 108,
+    "engineBeforeMB": 253,
+    "engineDeltaMB": 2,
+    "enginePeakMB": 255
+   }
+  ],
+  "v3/git-trees-recursive": [
+   {
+    "pass": "cold",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 23295542,
+    "ms": 3856,
+    "workerdBeforeMB": 345,
+    "workerdDeltaMB": 99,
+    "workerdAfterMB": 443,
+    "workerdFootprintDeltaMB": 99,
+    "engineFootprintPeakMB": 134,
+    "engineBeforeMB": 255,
+    "engineDeltaMB": 31,
+    "enginePeakMB": 287
+   },
+   {
+    "pass": "warm",
+    "status": 200,
+    "subrequests": 5,
+    "bytes": 23295542,
+    "ms": 3938,
+    "workerdBeforeMB": 443,
+    "workerdDeltaMB": 25,
+    "workerdAfterMB": 468,
+    "workerdFootprintDeltaMB": 25,
+    "engineFootprintPeakMB": 152,
+    "engineBeforeMB": 281,
+    "engineDeltaMB": 24,
+    "enginePeakMB": 305
+   }
+  ]
+ },
+ "search": {
+  "index": {
+   "status": 200,
+   "indexed": "ab45cb61f593b1258d8244b71d855c8e3eee3842",
+   "stats": {
+    "docs": 21,
+    "skipped": 0,
+    "bytes": 7920,
+    "ms": 40,
+    "wait_ms": 0,
+    "cpu_ms": 34,
+    "git_overlap": false,
+    "subrequests": 4
+   },
+   "walkTip": "ab45cb61f593b1258d8244b71d855c8e3eee3842",
+   "commitsIndexed": 31,
+   "waitedS": 22,
+   "ms": 22131,
+   "workerdBeforeMB": 548,
+   "workerdDeltaMB": 5,
+   "workerdAfterMB": 551,
+   "workerdFootprintDeltaMB": 5,
+   "engineFootprintPeakMB": 704,
+   "engineBeforeMB": 1195,
+   "engineDeltaMB": 0,
+   "enginePeakMB": 1195
+  }
+ },
+ "minFreeGB": 27.070656512,
+ "load": {
+  "pushes": [
+   {
+    "i": 1,
+    "sha": "82a93a5b0fbdcf88e94f4fd5905ff5c2583c7967",
+    "ok": true,
+    "ms": 700,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 23,
+    "enginePeakMB": 69
+   },
+   {
+    "i": 2,
+    "sha": "0b03b7c0e52f5df5fde536c562c371f28286125f",
+    "ok": true,
+    "ms": 549,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 16,
+    "enginePeakMB": 104
+   },
+   {
+    "i": 3,
+    "sha": "a608c97e747b9f87ee27b339d662e8a8b252e03e",
+    "ok": true,
+    "ms": 718,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 2,
+    "enginePeakMB": 135
+   },
+   {
+    "i": 4,
+    "sha": "8918a1faa0f39cc6542a6e8abfa38c12c85a92ff",
+    "ok": true,
+    "ms": 645,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 1,
+    "enginePeakMB": 198
+   },
+   {
+    "i": 5,
+    "sha": "350ba9e5f5b57716fb1a8ff05553a63ed0c3999c",
+    "ok": true,
+    "ms": 631,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 1,
+    "enginePeakMB": 178
+   },
+   {
+    "i": 6,
+    "sha": "f289e703f2d037fcfb2e0034dc97ba9d9b242fe9",
+    "ok": true,
+    "ms": 1666,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 5,
+    "enginePeakMB": 437
+   },
+   {
+    "i": 7,
+    "sha": "e9660064c8900131faad54af7949915e1f6f66f1",
+    "ok": true,
+    "ms": 745,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 1,
+    "enginePeakMB": 382
+   },
+   {
+    "i": 8,
+    "sha": "ef2d79d585c33ba57e1406b90c07ea43d8ff003a",
+    "ok": true,
+    "ms": 1269,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 18,
+    "enginePeakMB": 496
+   },
+   {
+    "i": 9,
+    "sha": "570ec06c346fd56f941e1693c6859b66779cbf97",
+    "ok": true,
+    "ms": 1183,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 14,
+    "enginePeakMB": 650
+   },
+   {
+    "i": 10,
+    "sha": "15e8797018578b1f10eb5fc309bc8e37ba429873",
+    "ok": true,
+    "ms": 9486,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 83,
+    "enginePeakMB": 1130
+   },
+   {
+    "i": 11,
+    "sha": "7fda70a42b11ea23bdb4a6067e1bac6c6e8261d4",
+    "ok": true,
+    "ms": 490,
+    "subrequests": [
+     1,
+     4,
+     7
+    ],
+    "workerdDeltaMB": 0,
+    "enginePeakMB": 1211
+   },
+   {
+    "i": 12,
+    "sha": "ab45cb61f593b1258d8244b71d855c8e3eee3842",
+    "ok": true,
+    "ms": 2282,
+    "subrequests": [
+     1,
+     4,
+     6,
+     7
+    ],
+    "workerdDeltaMB": 66,
+    "enginePeakMB": 1201
+   }
+  ],
+  "started": "2026-12-11T02:49:36.627Z",
+  "finished": "2026-12-11T02:50:15.457Z",
+  "storage": {
+   "r2Blobs": 28,
+   "r2Bytes": 555597490,
+   "engineFiles": 50,
+   "enginePacks": 27,
+   "engineBytes": 601296842,
+   "stateBytes": 563434370,
+   "r2Objects": 22,
+   "r2Packs": 14,
+   "r2Tmp": 0,
+   "r2Search": 8,
+   "livePacks": 4,
+   "livePackBytes": [
+    68008443,
+    7576226,
+    26827,
+    1203723
+   ],
+   "dupPacks": 0,
+   "garbage": 10
+  }
+ },
+ "storageBefore": {
+  "r2Blobs": 28,
+  "r2Bytes": 555597490,
+  "engineFiles": 50,
+  "enginePacks": 27,
+  "engineBytes": 601296842,
+  "stateBytes": 564212898,
+  "r2Objects": 22,
+  "r2Packs": 14,
+  "r2Tmp": 0,
+  "r2Search": 8,
+  "livePacks": 4,
+  "livePackBytes": [
+   68008443,
+   7576226,
+   26827,
+   1203723
+  ],
+  "dupPacks": 0,
+  "garbage": 10
+ },
+ "storageAfter": {
+  "r2Blobs": 18,
+  "r2Bytes": 480012565,
+  "engineFiles": 50,
+  "enginePacks": 27,
+  "engineBytes": 601296842,
+  "stateBytes": 489365469,
+  "r2Objects": 12,
+  "r2Packs": 4,
+  "r2Tmp": 0,
+  "r2Search": 8,
+  "livePacks": 4,
+  "livePackBytes": [
+   68008443,
+   7576226,
+   26827,
+   1203723
+  ],
+  "dupPacks": 0,
+  "garbage": 0
+ },
+ "finished": "2026-12-11T03:07:14.649Z"
+}
