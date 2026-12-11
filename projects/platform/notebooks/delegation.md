@@ -271,3 +271,7 @@ Current: githost platform/deleg-2d@0fbb19ef (#117, in line) and platform/deleg-3
 - Row numbering: step 3+4 is **#120** (119 was web-review's). The exclusive line is "…, 117, 119, 104, 120" until the lead moves it.
 
 Current: githost platform/deleg-2d@0fbb19ef (#117) and platform/deleg-3b@c7f875a6 (#120); gate: tsc/unit/api green on both; next: full gate (no ui/web) for #117 when within 3 of the front.
+
+- 2026-12-11 (plat-deleg): waiting in line. #117 is 6th; full gate (all suites but ui, battery on) once it is within 3 of the front. Gate rule now: every suite except ui until #121 lands (the lead corrected the earlier hold); rows say "landed without ui (lead's hold, #121)".
+
+Current: githost platform/deleg-2d@0fbb19ef (#117) and platform/deleg-3b@c7f875a6 (#120); gate: tsc/unit/api green on both; next: full gate for #117 when within 3.
