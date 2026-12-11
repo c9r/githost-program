@@ -3,9 +3,10 @@
 *pr-type, 2026-12-11. githost branch `proposal/design-director/pr-type`, from main f3282f8.*
 
 - Round 1: githost `3b8ce470`, then `21f28762` with a serif title (frames in `frames/round-1/`)
-- Round 2: githost `19573274` (frames in `frames/`)
+- Round 2: githost `19573274` (frames in `frames/round-2/`)
+- Polish round: githost `POLISH_SHA` (frames in `frames/`); see "Polish round" below
 
-## Where it stands (round 2)
+## Where it stands
 
 The pull request page (Conversation tab) is composed in light and dark from main's structure, which is kept:
 header, repo header and tabs, title and state, Conversation/Commits/Files tabs, timeline with review threads,
@@ -15,19 +16,71 @@ sidebar, checks, merge box, the decision, comment form.
   the author), so the decision shows all three answers.
 - `frames/decision-chosen.{light,dark}.png`: the decision with Approve chosen. This is the state a
   full-page shot can't show.
-- `frames/round-1/`: round 1, including its all-sans alternate.
+- `frames/decision-author.{light,dark}.png`: the decision as the author sees it (rhea's own PR #15: only Ask).
+- `frames/decision-reader.{light,dark}.png`: the decision as a reader agent sees it (`watcher`: the reason, no form).
+- `frames/round-1/`, `frames/round-2/`: earlier rounds.
 
 Checks: axe-core (WCAG 2.x A/AA) is clean at 1440 and 390 in both themes. tsc passes.
 
-Subrequests: the page adds one call, the viewer's held decision (`decisionsOn`). The ceiling in
-tests/web/budget.mjs goes from 9 to 10, which is the director's limit. I couldn't measure it locally: the
-`x-githost-web-subrequests` header reads 2 on every page, so it isn't a real count here. tests/web should confirm
-it.
+Subrequests: the page adds one call, the viewer's held decision (`decisionsOn`), so the ceiling in
+tests/web/budget.mjs goes from 9 to 10, the director's limit. tests/web's audit measures the page at **10 of 10**
+(the most it saw across its scenarios): at the limit, with no room left. Anything more this page wants must
+come from an existing call. (The `x-githost-web-subrequests` header reads 2 under a plain serve; use the audit.)
 
-`apps/web`'s `node --test` printed nothing. The sandbox refused a connection to workers.cloudflare.com (an
-`astro build` inside it, I think), so I couldn't run those tests here.
+## Polish round (2026-12-11), and why
 
-## Decisions, and why
+Round 2 was accepted ("this is the page"). This round answers the director's, lead's and owner's notes.
+
+- **The decision reads as yours without a heavy rule.** The 3px ink top rule (heavy in light, a white bar in
+  dark) is gone. The sheet has a firmer edge than the conversation's (border mixed 30% toward ink) and its head
+  sits on `--bg-subtle` with a hairline under it, so it reads as a different kind of surface, not a louder one.
+- **The merge head offers nothing.** "Make your call" pointed at the card right beneath it. The head says the
+  state and what's needed, and "Your answer counts." when the viewer can answer; the decision itself is the act.
+  The `act` slot stays in MergeBox for pages that need one; this page doesn't use it.
+- **One primary per view.** The Code button is secondary (it was the loudest thing above the title in dark, and
+  heavy ink in light). Comment steps back to secondary while the decision is on the page (`Composer quiet`),
+  so the decision's act is the one primary.
+- **The act waits, then names the act.** Before a choice the button reads "Answer", muted and not clickable.
+  Once chosen it reads Approve / Send feedback / Ask ‹who› in the primary. `decision-chosen.*` shows it.
+- **Keys on demand.** The A/F/D chips appear on hover or focus in the decision; at rest a card is its name and
+  effect.
+- **Events and Reply.** Event rows went from 13px to 14px, so they're a quieter line of the same document, not
+  fine print. Reply has a gap between its icon and the word, and darkens on hover.
+- **Identity, not status.** Marks take one of eight hues that never meet a state color: slate, steel, indigo,
+  iris, plum, mauve, umber, stone (`IdentityMark.astro` TONES). No greens, reds or ambers, so a mark never
+  looks like "passing" or "blocked", and the family sits quietly beside the clay.
+- **Author and reader.** The author's note says just "optional" (they can't send feedback) and the footer says
+  the person asked "is told at once, and decides in your place". The reader's card is the head alone, with no
+  empty footer.
+
+**Square corners where there's a border** (owner's note). Square (0): sheets and cards, the merge panel, the
+decision and its answer cards, the sidebar card, inputs and textareas, code blocks and diffs, buttons, labels,
+bordered reactions, the small state chip, focus rings. Kept rounded, and why:
+- The PR's state pill ("Open") and counters: they're pills by shape and name, filled, with no border.
+- Discs (event icons, requirement discs) and people's marks: round is meaning (a person is round, an agent
+  square), not decoration.
+- 2px (`--radius-sm`): small filled chips with no border (kbd keys, the agent tag), agent tiles and the
+  station icon on the rail. At 12–20px a hard 0 looked chipped; 2px reads as square at that size.
+
+**Static fonts only** (owner's note). The `@fontsource-variable/*` packages are gone (figtree, instrument-sans,
+onest, newsreader, source-serif-4, hanken-grotesk, jetbrains-mono, all leftovers of trials). Shipped: Hanken
+Grotesk 400, 500, 600 and JetBrains Mono 400, 500, latin subset, woff2 (`Layout.astro`). Every weight in the CSS
+maps to one of those: `--fw-*` are 400/500/600, bold elements (`b, strong, th`) are 600, and `font-synthesis:
+none` makes a missing cut fall back rather than fake one. Bytes (latin woff2): before, variable Hanken 34,704 +
+JetBrains 40,404 = 75,108 (plus 42,964 for JetBrains italic once an italic comment loaded it, about 118 KB);
+after, 13,460 + 13,796 + 13,780 + 21,168 + 21,832 = **84,036**. Code comments are no longer italic, so no italic
+cut ships. Glyphs outside latin (latin-ext) fall back to the system face; add the latin-ext files if that shows.
+
+**Tests.**
+- `tsc --noEmit` passes.
+- `apps/web` `node --test test/`: 23 pass, 0 fail. The sandbox denies a connection to workers.cloudflare.com
+  during it; nothing failed because of that.
+- `tests/web/run.mjs --serve`: TESTWEB_RESULT
+- Fixed on the way: dark `--bg-accent-emphasis` #c75a30 → #b24f29 (white text was 4.26:1, now 5.19), light
+  `--fg-accent` #a8431f → #a3401d (4.50:1 on the pressed fill, rounding under 4.5), and the sidebar's copy under
+  the title on narrow screens no longer repeats the sidebar's landmarks (axe landmark-unique).
+
+## Decisions, and why (rounds 1–2)
 
 **Planes.** Light has four: the app header (`--bg-chrome` #e7e3dc), the repo band (`--bg-header` #eeebe5), the
 page (`--bg-page` #f5f3ef) and sheets (`--bg-canvas` #fefdfb, hairline #dfd9d0, a warm two-step shadow). In
@@ -88,7 +141,7 @@ as a route, reached from the Overview's "All pull requests", and marks Overview 
 `Layout.astro`).
 
 **Color.**
-- Clay (#a8431f / #f39a74) is the accent.
+- Clay (#a3401d / #f39a74) is the accent.
 - Open is green, as on GitHub.
 - Primary is warm ink in light and clay in dark. Round 1's paper-white primary glared in dark.
 - Merge is the only green button.
@@ -100,8 +153,8 @@ as a route, reached from the Overview's "All pull requests", and marks Overview 
   hashes. `work/hold.mjs` (outside the repos) serves with a fixed state directory, seeds once, and restarts on a
   STOP file, so restart plus shoot takes about 1 minute. `work/chosen.mjs` shoots the decision with an answer
   chosen.
-- The author's and the reader's decision rows aren't shot. Their logic is 8eed329a's unchanged, which was
-  checked against a live host there.
+- The author's view uses rhea's PR #15 and the reader is an agent `watcher` added with pull permission; both are
+  made by hand on the hold's state (`work/`), not by the seed.
 - Shared pieces changed globally: tokens, Comment, EventRow, ReviewThread, MergeBox, ChecksSummary,
   ReviewForm (also on Files changed, by role only, with no extra call), Composer, Sidebar, Reactions, Who, the
   open state's color, btn-primary, and nav. The issue page and others inherit them unreviewed. The UI gate's
