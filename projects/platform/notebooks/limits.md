@@ -221,6 +221,7 @@ Current: githost platform/limits-web-6@7096da0d (#112, first); gate: scratch gat
 **Known, not fixed**
 - agents.ts ownerOf doesn't ensure the built-in acceptance org, so the org form needs a GET /users/acceptance first.
 - /settings/agents gives 500 for a Bot (pre-existing).
+- web-review nit, non-blocking (ui-review/7096da0d18a3/CRITIQUE.md): 429 copy could lead with the relative wait ("paused for about 12 minutes (until 14:05 UTC)"). Current copy is design-lead's approved wording; design/web's call, one line in pages/429.astro.
 
 **Lessons**
 - Background Bash calls have their own timeout (max 600 s by default, up to 7200 s if set). Set it above bounded.sh's deadline, or the call dies first.
