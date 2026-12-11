@@ -29,3 +29,11 @@ The owner runs it to cover costs and as a showcase, not for profit. So the capab
 3. Stripe: Checkout, customer portal, webhooks.
 4. Multi-tenant hardening: sign-up abuse, rate limits, quotas, isolation between accounts. Builds on selfhost's sign-in.
 5. Public front page, with design-director.
+
+## Limits (managed-lead, 2026-12-11, from notebooks/costs.md)
+
+- Only what costs money gets a limit: **compute minutes** (CI wall time plus runner tail; each push charged the engine time it adds, min(gap since the repository's last push, IDLE_MS), at least 1) and **storage** (live pack bytes). Reads are never charged. Repositories and agents are unlimited (the mechanism supports counts).
+- githost.ai: **Free** $0, 600 minutes, 1 GB. **Paid** $10/month, 4,000 minutes, 25 GB. A larger plan ("Program", $500, 300k minutes) is a documented example, not a default. Overage billing is later.
+- Why push time is charged: it's the only thing that bounds a repository kept hot around the clock (about $41 a month). Users see one "compute minutes" counter, split into CI and git.
+- The engine's IDLE_MS becomes an operator var; 2 minutes is recommended for githost.ai (cuts engine cost about 5×), and the default is unchanged for self-hosters.
+- At the limit, pushes and CI are refused, reads always work, and nothing is deleted. Months are UTC calendar months.
