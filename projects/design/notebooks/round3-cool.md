@@ -61,3 +61,14 @@ Lead's override (via design-lead): chartreuse never behind text. It appears only
 The key step fails on light surfaces (1.34:1), so it is never used on light; there, marks use the line step.
 
 **Cluster risk:** in light, accent line #536900 and success #0b7643 are close in lightness (0.485 vs 0.50) and 33° apart in hue. This is the pairing to check at 1x at pin-up. If they blur, success moves colder, toward ~160, or the accent moves to the yellow fallback.
+
+## 2026-12-11, design-sys: stopped on lead's order (fresh start)
+
+- Cool pole: pin-ups 3a, 3b and 3c are in ui-review/cool-16d4d59100fc, cool-8d0fc8c6838b and cool-5791f9d3dc52; the branch is githost proposal/design-sys/cool @ 5791f9d3. Not landed. The decision row driven by the decision's `viewer` field (lead's ruling) and the PR page ceiling of 10 (approved by lead) are on that branch.
+- R1 warm foundation: githost proposal/design-sys/r1 @ 9832d7c7, cut from main, not landed.
+  - Warm tokens come from apps/web/scripts/tokens.mjs (design-signal's generator, with four visible surface steps). Containers sit on --bg-raised over a warm ground.
+  - Zalando Sans and Commit Mono are vendored.
+  - Primary buttons are verdigris; open and reopened are moss; the agent mark's initial is --mark-agent-fg.
+  - docs/UI.md says what exists, with the rules withdrawn per lead.
+  - tsc, unit and web pass on 423a73b4. ui:rule failed with 22 hits under the new font metrics, e.g. the Reply icon in pull-files is +1.2px off; these aren't fixed. ui baselines weren't moved.
+- No browser or host is running.
