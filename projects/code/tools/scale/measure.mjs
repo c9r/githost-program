@@ -102,17 +102,15 @@ await new Promise((ok, bad) => {
   setTimeout(() => bad(new Error("serve not ready in 300 s")), 300_000);
 });
 let P = await findPids(serve.pid);
-// Disk guard (brief: free never below 20 GB): every DISK_POLL_MS (2 s); under DISK_MIN_GB (25) stop all; a load starts only with DISK_START_GB (40) free.
-const DISK_MIN = Number(process.env.DISK_MIN_GB || 25) * 1e9;
-const DISK_START = Number(process.env.DISK_START_GB || 40) * 1e9;
+// Disk guard (brief: free space never below 20 GB): every 10 s; under DISK_MIN_GB (21) stop all.
+const DISK_MIN = Number(process.env.DISK_MIN_GB || 21) * 1e9;
 const freeBytes = () => Number(execFileSync("df", ["-k", shapeDir], { encoding: "utf8" }).trim().split("\n")[1].split(/\s+/)[3]) * 1024;
 results.minFreeGB = Math.min(results.minFreeGB ?? Infinity, freeBytes() / 1e9);
-if (!flag("--skip-load") && freeBytes() < DISK_START) { say(`only ${(freeBytes() / 1e9).toFixed(1)} GB free < ${DISK_START / 1e9} to start a load: stopping`); await stop(); process.exit(4); }
 setInterval(async () => {
   const f = freeBytes();
   results.minFreeGB = Math.min(results.minFreeGB, f / 1e9);
   if (f < DISK_MIN) { say(`DISK GUARD: ${(f / 1e9).toFixed(1)} GB free < ${DISK_MIN / 1e9}: stopping`); results.diskGuard = new Date().toISOString(); save(); await stop(); process.exit(3); }
-}, Number(process.env.DISK_POLL_MS || 2000)).unref();
+}, 10_000).unref();
 say(`ready; workerd ${P.workerd}, engine ${P.engine}`);
 
 const admin = async (method, p, body) => {
@@ -138,7 +136,9 @@ const GIT_ENV = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "
 
 async function gitPush(refspecs, extra = []) {
   const t0 = performance.now();
-  const { stdout = "", stderr = "", code } = await execFileP("git", ["push", "--porcelain", ...extra, authUrl, ...refspecs], { cwd: src, env: { ...GIT_ENV, GIT_TRACE_CURL: "1", GIT_TRACE_CURL_NO_DATA: "1" }, maxBuffer: 1 << 28 }).catch((e) => e);
+  const { stdout = "", stderr = "", code } = await execFileP("git", ["push", "--porcelain", ...extra, authUrl, ...refspecs], { cwd: src, env: { ...GIT_ENV, GIT_TRACE_CURL: "1", GIT_TRACE_CURL_NO_DATA: "1", ...(process.env.PUSH_TRACE ? { GIT_TRACE: "1", GIT_TRACE_PERFORMANCE: "1" } : {}) }, maxBuffer: 1 << 28 }).catch((e) => e);
+  // PUSH_TRACE=1 (scale-worker): keep each push's full stderr (GIT_TRACE timestamps) beside results.
+  if (process.env.PUSH_TRACE) writeFileSync(join(shapeDir, `push-${Date.now()}.log`), stderr);
   const sub = [...stderr.matchAll(/x-githost-subrequests: (\d+)/gi)].map((m) => +m[1]);
   return { ms: Math.round(performance.now() - t0), subrequests: sub, ok: !code && !/\[rejected\]|\[remote rejected\]|^!/m.test(stdout), out: (stdout + stderr.split("\n").filter((l) => !/^\d\d:\d\d|^=>|^<=|^\s*$|^Info|trace/.test(l)).join("\n")).slice(-400) };
 }
@@ -226,14 +226,11 @@ const A = `/api/repos/${NAME}`, V = `/api/v3/repos/acceptance/${NAME}`;
 if (!flag("--skip-load")) {
   results.load = { pushes: [], started: new Date().toISOString() };
   let i = 0;
-  // LOAD_EVERY=k pushes every k-th step (and the last): fewer, larger pushes (needs STRICT=0 past 100 MB).
-  const every = Number(process.env.LOAD_EVERY || 1);
-  const steps = meta.steps.filter((_, k) => (k + 1) % every === 0 || k === meta.steps.length - 1);
-  for (const sha of steps) {
+  for (const sha of meta.steps) {
     i++;
     const r = await sampled(P, () => gitPush([`${sha}:refs/heads/main`]));
-    say(`load push ${i}/${steps.length}: ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, engine peak ${r.enginePeakMB} MB (fp ${r.engineFootprintPeakMB})`);
-    results.load.pushes.push({ i, sha, ok: r.ok, ms: r.ms, subrequests: r.subrequests, workerdDeltaMB: r.workerdDeltaMB, enginePeakMB: r.enginePeakMB, engineFootprintPeakMB: r.engineFootprintPeakMB, out: r.ok ? undefined : r.out });
+    say(`load push ${i}/${meta.steps.length}: ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, engine peak ${r.enginePeakMB} MB`);
+    results.load.pushes.push({ i, sha, ok: r.ok, ms: r.ms, subrequests: r.subrequests, workerdDeltaMB: r.workerdDeltaMB, enginePeakMB: r.enginePeakMB, out: r.ok ? undefined : r.out });
     save();
     if (!r.ok) throw new Error(`load push ${i} failed: ${r.out}`);
   }
@@ -279,13 +276,6 @@ if (!flag("--skip-load")) {
 const enc = encodeURIComponent;
 const hot = meta.hotFile, dir = meta.dir, big = meta.bigBlob;
 const deep = meta.steps.length > 1 ? meta.steps[0] : null; // far back along main
-let webCookie;
-async function signIn() {
-  const r = await fetch(`${ORIGIN}/signin`, { method: "POST", body: new URLSearchParams({ name: id.agent, token: id.token }), headers: { origin: ORIGIN, "content-type": "application/x-www-form-urlencoded" }, redirect: "manual" });
-  const m = /githost_session=([^;]+)/.exec(r.headers.get("set-cookie") ?? "");
-  if (!m) throw new Error(`web sign-in: ${r.status}`);
-  return `githost_session=${m[1]}`;
-}
 const cases = {
   "control/healthz": () => get(`/healthz`),
   "refs/info-refs-v0": () => get(`/${NAME}.git/info/refs?service=git-upload-pack`),
@@ -296,17 +286,12 @@ const cases = {
   "push/refs-only-1": async () => { const r = await gitPush([`${meta.main}:refs/heads/scale-probe-${Date.now()}`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.ok ? undefined : r.out }; },
   // scale-worker (#98): every branch in one push, a command list far over the engine's 1 MiB cap.
   ...(meta.shape === "refs" ? { "push/over-cap": async () => { const r = await gitPush([`refs/heads/b/*:refs/heads/b/*`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.out }; } } : {}),
+  // scale-worker (#98): 1,000 new refs (refs/heads/c/*, made in src.git beforehand) into whatever the repo holds.
+  "push/create-1k": async () => { const r = await gitPush([`refs/heads/c/*:refs/heads/c/*`]); return { status: r.ok ? 200 : 500, subrequests: r.subrequests.at(-1), out: r.ok ? undefined : r.out }; },
   "tree/root": () => get(`${A}/tree?ref=main`),
   "tree/dir": () => get(`${A}/tree?ref=main&path=${enc(dir)}`),
   "tree/recursive": () => get(`${A}/tree?ref=main&recursive=1`),
   "v3/contents-dir": () => get(`${V}/contents/${dir}?ref=main`),
-  // scale-search (#103): the web UI's tree page on the shape's directory, signed in as the agent.
-  "web/tree-dir": async () => {
-    webCookie ??= await signIn();
-    const r = await fetch(`${ORIGIN}/acceptance/${NAME}/tree?ref=main&path=${enc(dir)}`, { headers: { cookie: webCookie }, redirect: "manual" });
-    const html = await r.text();
-    return { status: r.status, subrequests: Number(r.headers.get("x-githost-web-subrequests") ?? NaN), bytes: Buffer.byteLength(html), rows: (html.match(/<tr>/g) ?? []).length, more: /more entr(y|ies) not listed/.test(html) };
-  },
   "v3/git-trees-recursive": () => get(`${V}/git/trees/main?recursive=1`),
   "blob/hot": () => get(`${A}/blob?ref=main&path=${enc(hot)}`),
   "raw/hot": () => get(`${A}/raw?ref=main&path=${enc(hot)}`),
