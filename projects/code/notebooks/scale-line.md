@@ -100,6 +100,40 @@ Loaded as 13 pushes of ≤ 88 MiB under STRICT=1, holding refs/locks/battery-lar
 - v3 git/blobs: as at 200 MiB (#96), +427 MB.
 - The clone stays flat with bytes: +18–49 MB footprint for 1.07 GB.
 
+### Shape (a5): bytes, 5 GiB of blobs (5,120 × 1 MiB random + one 64 MiB blob; 633 commits)
+
+Second try: 5 pushes of ~1.07 GB (STRICT=0, beyond production's 100 MB body cap; the slope from the first try's 33 pushes of ≤ 88 MiB is above). CI's runner was unreachable (`RUNNER_URL=http://127.0.0.1:9`), the guard polled every 2 s at 25 GB, and the battery-large lock was held. Free space at the start was 42 GB; the lowest point was 24 GiB (25.8 GB), with other agents writing. Then I deleted the state mid-run (push cases fail after that: the source was deleted first, see below).
+
+**Load:** each push of ~1.07 GB took 25–95 s, subrequests 1,4,6,7, engine RSS ~1.15 GB but footprint 71–160 MB (receive streams). No repack: 5 packs ≤ 8. Search: code index 288 ms (961 docs), commit walk 633 commits, done 22 s after the load.
+
+**Disk after the load, no CI, no repack: exactly 2× the bytes pushed** (disk.mjs: R2 live packs 5.373 GB, engine cache 5.373 GB, wrangler's R2 overhead 0, DOs 2 MB). So the first try's ~9× was CI's fetch temps plus the engine cache keeping merged packs (#108) plus R2 garbage in its 15-minute grace.
+
+**Repack, from the first try** (merges of 1 MiB random blobs, footprint per push): 1.34 GB merged in 64 s → footprint 1.74 GB; 2.43 GB merged in 86 s → **footprint 4.86 GB (2.0× the merged bytes)**, RSS 13.8–16.3 GB. Rate ~20–35 MB/s.
+
+| path | subreq | bytes | ms cold / warm | workerd Δ (fp) | engine Δ |
+|---|---|---|---|---|---|
+| **clone (streamed, 5 packs of ~1.07 GB)** | 4 (+5 R2) | 5.37 GB | 74,826 / 70,776 | **+1,592 (+1,477) / +152 (+152)**; workerd 314 → 1,779 → 1,903 MB and kept | 0 |
+| info/refs, ls-refs | 4 | small | 8–18 | 0 | 0 |
+| tree, contents, git/trees (5k files) | 5 | ≤ 1.2 MB | 36–822 | 0–3 | 0–16 |
+| blob big (64 MiB) | 5 | 136 B | 2,677 / 30,823 (load ~170) | 0 | +197 / +64 |
+| raw big | 5 | 64 MiB | 2,314 / 5,619 | 0 | +128 |
+| **v3 git/blobs big** (JSON; raw) | 5 | 89 MB; 64 MiB | 37,099 / 31,062; 2,583 / 2,567 | **+451 / +259; +366 / +261** | +256 |
+| history, log, blame, compare (633 commits) | 5–6 | ≤ 527 KB | 16–398 | 0–3 | 0–343 |
+
+- **The streamed clone's workerd growth is the open question of this study.** The code holds one 1 MiB slice at a time (`readPack`, highWaterMark 0). Here are the measurements:
+
+  | shape | packs | clone | cold Δ (fp) | warm Δ |
+  |---|---|---|---|---|
+  | 200 MiB | 3 × 84 MB | 210 MB | +16 | +13 |
+  | 1 GiB | 5, largest 755 MB | 1.07 GB | +18 | +49 |
+  | depth | 3, largest 228 MB | 254 MB | +454 | 0 (fp) |
+  | 5 GiB | 5 × 1.07 GB | 5.37 GB | +1,477 | +152 |
+
+  workerd kept the memory afterwards, and a second clone added little, so it plateaus. It doesn't leak per request. Local workerd enforces no 128 MB isolate limit, so V8 has no pressure to collect the per-slice `Uint8Array`s, and miniflare's R2 (in the same process) may cache ranges. I can't attribute it from outside, so my confidence that this is a production Worker cost is low to medium. **Before relying on streamed clones over ~1 GB, run one under a heap limit** (workerd's `--v8-flags=--max-old-space-size=128`, or the Workers vitest pool) and take a heap snapshot. That is a code-stream check, not a filed break.
+- v3 git/blobs at 64 MiB: +451 MB (#96, as before). The new raw variant still holds +366 MB at 48821d3 (atob path).
+- The 5 GiB archive was not built (disk). Extrapolated from 1 GiB: build ~105 s/GB → ~9 min, the stored stream ~126 s/GB → ~11 min until #104. Disk: the archive is the size of the tip (5 GB) twice, in the engine's tmp and in R2.
+- Deleted: state 10.76 GB, source 5.0 GB (deleted after push 5, before the cases, to stay off the floor).
+
 ### Disk growth: server state ≈ 9× the bytes pushed (5 GiB shape, first try)
 
 The first 5 GiB load (64 pushes of ≤ 88 MiB, STRICT=1, CI on) was stopped by my disk guard at push 33. **Free space had fallen to 19.1 GB, below the 20 GB floor**: the guard polled every 10 s with a 21 GB threshold, and the drop outran it. I told code-lead at once and deleted the state. The guard now polls every 2 s at 25 GB, and a load starts only with ≥ 40 GB free.
