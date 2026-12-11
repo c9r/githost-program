@@ -9,4 +9,4 @@
 | 3 | /notifications at 390: the two filters stack as two heavy blue blocks (current = --bg-accent-emphasis) | b2ce1c941718 item 3 | open |
 | 4 | Org tabs (UnderlineNav) scroll at 390 with five; "People" cut at left when Agents is current, no scroll cue | df41e629dc27-dirty "Fix next" 1; org-agents.dark.390.png | open |
 | 5 | ProfileLayout has no page-header actions slot; org Agents' New agent floats beside a two-line intro | df41e629dc27-dirty item 3 | open |
-| 6 | Seed realism: "last push just now" because the seed pushes in real time; clock() could set it back (also helps design-gate's deterministic shots) | projects/web/notebooks/review.md ~193 | open (design-gate may take it for determinism) |
+| 6 | Seed realism: "last push just now" because the seed pushes in real time; clock() could set it back (also helps design-gate's deterministic shots) | projects/web/notebooks/review.md ~193 | fixed by design-gate's SEED_NOW (proposal/design-gate/1 @ 6eb7fa85); mark closed with the landed SHA |
