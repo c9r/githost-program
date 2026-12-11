@@ -1,13 +1,17 @@
 # Platform status
 
-**Now (2026-12-10 11:25 UTC; earlier headers below wrongly say 12-11):** line 119, 120, …; #120 is next for platform.
-- #121 landed at ba6f0f86; the ui hold is lifted. Full gates again (ui included).
-- Rate limits: complete and closed. #115 landed 2d17ab19 (.gitignore `node_modules` matches symlinks, gate preflight fails on tracked node_modules paths, anonymous-limit flake fixed); handover limits.md d626564; plat-limits retired.
-- Delegation:
-  - step 1 landed (#110 7725b20);
-  - step 2 landed: #117 2e861750 (11:2xZ, lock + battery green);
-  - steps 3+4 are #120 (deleg-3d@17af5962, quick): approveRun through canDecide, gate hints cite the chain, decision events in the index feed. Later: CODEOWNERS (#118), GraphQL delegated_by, org rules.
-  - After #117 and #120 land: plat-deleg hands over, I retire it and report goal 4 to lead.
+**Now (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
+- On githost main:
+  - step 1, #110 7725b20: Decisions, canDecide, /decisions API, standing rules with expiry warnings, events, notifications, webhooks, ?for=@me;
+  - step 2, #117 2e861750: review requests as decisions, every review and merge settle through canDecide, merge decisions bound to the head, close and merge withdraw;
+  - steps 3+4, #120 659665a1: run approval through canDecide, gate reasons citing the chain, decision events in the index feed.
+- Each landed with the full gate green, battery and gh included; ui was skipped by the gate (no UI changes).
+- 9 /decisions routes are held at ceiling 4 (tests/api/budget.mjs). e2e: tests/api/delegation.mjs (22 checks) plus ci.mjs; unit: can.test.ts, decisions.test.ts.
+- Docs: docs/API.md "Delegation".
+- Handover: notebooks/delegation.md b3bec2f, covering invariants, warnings and pointers.
+- Later, not built: CODEOWNERS via delegation (#118 placeholder), GraphQL delegated_by, org-level rules.
+- Rate limits: closed. #115 landed 2d17ab19.
+- Note: the 2026-12-10 headers in commits 84596d1..221f726 were misdated; those entries were 2026-12-11 UTC.
 
 **Goal 3, rate limits (2026-12-11 02:17 UTC):** plan approved (PLAN.md "Goal 3"). plat-limits ($30) has its design approved (limits.md d76a0c5) and is building: counters in verify(), an ALS meter, the waitUntil charge for 200-after-conditional, job tokens in policy() (platform-lead reviews), and anonymous via the ratelimits binding.
 
