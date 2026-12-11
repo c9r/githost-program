@@ -58,3 +58,6 @@ Not built: code-owner delegation, GraphQL `delegated_by`, org-level rules.
 
 ## 2026-12-11: ui is always required for page changes (lead; CD miss)
 #122 (copy) landed on e0396bc without ui. I had approved "lands without ui" while #121 held the suite paused, and didn't withdraw it when #121 landed, so main's baselines drifted. Rule: the gate's ui suite always runs for page changes, and holds on studio batches never apply to it. design-sys fixes main's baselines as a front-of-line row. I checked #122's ci/store.ts conflict: copy only; approveRun and the #120 run-approval path are intact.
+
+## 2026-12-11: browser queue lifted (lead)
+Screencast captures take no display lock (design-gate's probe), so the one-at-a-time queue and the 5-minute gaps are lifted for capture() and ui:rule. Still in force: capture() only, 0 screenshots, ≤50 per batch, browser closed in a finally. Gaps apply only to anything that still calls page.screenshot().
