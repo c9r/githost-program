@@ -194,4 +194,6 @@ Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is becau
 
 - 2026-12-10: #86 landed at df41e62 (d4782c8..df41e62), after cargo, api and web on d4782c8 (a rebase over #84 and #85, which touched crates/runner). LANDING 77c8cab; told platform (#87 next).
 
-Current: nothing of mine in the queue; gate: none running; next: the Needs you Agent column (size to content, as #81; check 1440, 1024 and 390 with state crops); after that, the next set when the UI changes again.
+- 2026-12-10: Needs you Agent column (critique 3bbaac8 item 4) closed without a change. It's the deliberate 16rem name cap, not a squeezed cell (unlike #81).
+
+Current: nothing of mine in the queue; gate: none running; budget about $12.8 left; next: the next set and critique when the UI changes on main (critique with States, every selected sheet); README refresh with it.
