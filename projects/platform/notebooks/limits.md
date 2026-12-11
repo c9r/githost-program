@@ -95,3 +95,24 @@ Current: githost platform/limits-3@(this commit, on f167695) (+ defaults check);
 - **Next, approved by the lead as a follow-up:** a "web" page-view bucket (2000 pages/h, charged once per page by the first UiApi call, the middleware's GET /api/me, in its verify(); 429 HTML page with Retry-After). The gateway side is on local branch platform/limits-web-1 (wip). Still to do: the web middleware marking and rendering, tests (an agent scraping hits it, browsing doesn't), docs. Asking the lead for a quick row once green.
 
 Current: githost main@f99b087 (#106 landed); gate: green as above; next: web page-view bucket on platform/limits-web-N.
+
+## plat-limits, 2026-12-10: #107 built (web page-view bucket), in review
+
+- **Branch:** platform/limits-web-1 @ c30c1244, pushed, one commit on f99b087.
+  - *Gateway.*
+    - Resource "web" (default 2000/h); owner caps don't apply to it.
+    - UiApi charges PAGE_VIEW only when the call carries `x-githost-page-view: 1`, which only the web's me() sends, once per page. It is charged in the same verify(), so no new subrequest.
+    - Past the limit, UiApi returns 429 JSON {message, retry_after}. Every other UiApi call stays unmetered.
+  - *Web.*
+    - The middleware turns me()'s 429 into `next("/429")`.
+    - pages/429.astro is a Layout + Blankslate page with status 429, Retry-After and no-store.
+  - *Tests.*
+    - limits.mjs: an agent scraping /settings/tokens meets the limit, gets the HTML 429, and its API still works.
+    - The run.mjs defaults check: 60 page views on the defaults are all 200.
+  - *Docs.*
+    - API.md: the web bucket, and the jobs row points to CI.md.
+    - CI.md: GITHUB_TOKEN calls from workflow steps are metered per job at 1000/h (ci-lead's ask).
+- **Design review:** shots are in ui-review/c30c12444363/. design-lead was messaged. web-lead got an FYI on the middleware part.
+- **Capture note:** headless Chrome's first light 1440 shot painted a stray copy of the header at the bottom. The markup has exactly one header. Fixed by a reload before shooting and viewport-only capture.
+
+Current: githost platform/limits-web-1@c30c1244 (#107 built); gate: tsc,unit,api,web,gh,serve running; next: design-lead's review, then quick row #107.
