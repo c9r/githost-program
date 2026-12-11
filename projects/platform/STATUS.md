@@ -1,0 +1,143 @@
+# Platform status
+
+**Now (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
+- On githost main:
+  - step 1, #110 7725b20: Decisions, canDecide, /decisions API, standing rules with expiry warnings, events, notifications, webhooks, ?for=@me;
+  - step 2, #117 2e861750: review requests as decisions, every review and merge settle through canDecide, merge decisions bound to the head, close and merge withdraw;
+  - steps 3+4, #120 659665a1: run approval through canDecide, gate reasons citing the chain, decision events in the index feed.
+- Each landed with the full gate green, battery and gh included; ui was skipped by the gate (no UI changes).
+- 9 /decisions routes are held at ceiling 4 (tests/api/budget.mjs). e2e: tests/api/delegation.mjs (22 checks) plus ci.mjs; unit: can.test.ts, decisions.test.ts.
+- Docs: docs/API.md "Delegation".
+- Handover: notebooks/delegation.md b3bec2f, covering invariants, warnings and pointers.
+- Later, not built: CODEOWNERS via delegation (#118 placeholder), GraphQL delegated_by, org-level rules.
+- Rate limits: closed. #115 landed 2d17ab19.
+- Note: the 2026-12-10 headers in commits 84596d1..221f726 were misdated; those entries were 2026-12-11 UTC.
+
+**Goal 3, rate limits (2026-12-11 02:17 UTC):** plan approved (PLAN.md "Goal 3"). plat-limits ($30) has its design approved (limits.md d76a0c5) and is building: counters in verify(), an ALS meter, the waitUntil charge for 200-after-conditional, job tokens in policy() (platform-lead reviews), and anonymous via the ratelimits binding.
+
+**Goal 2, gh compatibility: MET (2026-12-11 ~02:10 UTC).** Real gh 2.107.0 (pinned, sha256) runs every goal command against `pnpm acceptance:serve` in gate:quick (suite "gh", 0 pending):
+- gh api (REST and graphql);
+- repo view/clone/create;
+- issue create/list/view/comment/close;
+- pr create (incl. from a fork)/list/view/checks/diff/review --approve/merge (incl. --auto, --delete-branch);
+- run list/view/watch/rerun.
+The query catalog is enforced, and egress fails the suite. /api/graphql plans ≤10 subrequests before execution.
+Landings: #87 424c6e4e, #88 f665178, #89 208ffd63, #91 1488857, #95 4d807afd.
+Docs: docs/API.md "gh" and "GraphQL".
+Handovers: notebooks gh.md (cbfbab2) and graphql.md (eca5c9e).
+All workers are retired.
+
+**Goal 1 (closed) — State (2026-12-11 ~00:30 UTC): platform's goal is met and its workers are retired.** Everything is on githost main:
+- accounts (User, Bot, Org) in Account DOs, with orgs, teams and the five roles through one can();
+- owner/name repositories, with the acceptance interface unchanged;
+- fine-grained, expiring, revocable tokens (ghp, gho, ghs job tokens);
+- agents owned by people and orgs, with sticky revocation;
+- the GitHub-shaped /api/v3, driven by Octokit and documented in docs/API.md;
+- events through Queues to the Index, notifications and signed webhooks;
+- worst-case subrequest audits on every platform HTTP route and queue consumer;
+- conditional requests (ETag, Last-Modified) on every v3 GET;
+- the Registry off the hot read paths.
+Final landings: #64 fc86991, #66 49e7aac, #68 836762e, #79 46e1bdb.
+Open for later, unowned (see notebooks/api.md 255bf41, events.md, accounts.md):
+- rename (design (a), needs the clone and push A/B first);
+- the remaining ≤1-per-request Registry calls;
+- account emails;
+- the feed handle by rid;
+- retiring gone_seq.
+
+**23:48 update:** #64 ETag/304 landed fc86991 and #66 Last-Modified/poll interval landed 49e7aac. collab (a35fb80) and ci (8b1a212) adopted conditional() for their polled routes. #68 (ids off the Registry) is first in line, then #79 (agents' repos_count and pushed_at, platform/agents-reach-1@1e33b35). plat-api is the only worker.
+
+**21:17 update:** every item of platform's goal is on githost main:
+- accounts, orgs, teams, roles and can();
+- tokens;
+- the /api/v3 API driven by Octokit;
+- events, notifications and webhooks;
+- subrequest audits on HTTP and queues.
+Latest landings: #58 Octokit sweep 1d98915, #59 token sweep 7a0a749.
+Queued: plat-api's #64 ETag/304, #66 Last-Modified and poll interval, #68 ids off the Registry.
+plat-accounts and plat-events2 are retired; plat-api is the only active worker.
+
+**18:47 update:** no platform landings since #42. Platform's queued entries are #58, #59, #64 (ETag/304), #66 (Last-Modified, poll interval) and #68 (ids off the Registry; cross-stream lines OK'd). They sit at the back of a 27-entry line. plat-events2 is retired; plat-accounts waits on #59; plat-api waits on its four.
+
+**18:20 update:**
+Landed:
+- #29 agents and profile 6d58b20;
+- #41 index by repo id a45214f1;
+- #42 queue-consumer audit b3327aef.
+In line:
+- #58 plat-api Octokit sweep (octo-2@4476450);
+- #59 plat-accounts token sweep (tokens-sweep-1@d419685).
+Next:
+- plat-api: conditional requests (etag-1@30f5291 gating; lead approved; ~$25 funded). Collab and ci adopt conditional() for pulls, checks and statuses once it lands.
+Workers:
+- plat-accounts lands #59, then retires;
+- plat-events2 is idle, with its goal met;
+- plat-api goes on to ETag.
+
+**17:47 update:** #38 landed 1dae17d (team repos, description, default_branch, and the platform subrequest audit with 87 ceilings). #28 bot-owner landed 6f4dcc75. #29 agents-6@7aee7a8 is first in line, full gate running. Then #41 and #42. plat-api is on a final Octokit coverage sweep (≤$15).
+
+**17:17 update:** main 9024b9b. #14 landed: GITHUB_TOKEN (ghs_) in authorize/can is at a4aaa3f4 (plat-accounts' part, reviewed); sessions are gho_. Line: 15, 38, 39, 28, 29, 41, 42, … so platform's #38 is next after #15.
+
+**16:48 update:** main 1129db7. #40 refs/for is fixed (7aacabc6). web has landed /settings/agents and the profile behind FEATURES, waiting on #29. Line: 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, … Platform has landed nothing since #27; its entries are queued.
+
+**16:17 update:** main b6b57ec. The exclusive line is 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16. Platform's entries:
+- 38 api-30;
+- 28 bot-owner;
+- 29 agents-5@426a7ed (+ authorizeAll cap 5, org owners cap 3);
+- 41 index-rid b7e6af7;
+- 42 queue-audit 85bec25 (notify and hooks per-batch caps, drain test).
+plat-api's HTTP subrequest audit table: 87 ceilings, nothing grows (api.md b3ed2cd); its quick row comes when green. Funding: plat-api +20.
+
+**15:48 update:** #27 html_url landed 95d868d. #38 api-30 is on the exclusive line, which now reads 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38. #28 and #29 are to be appended when green (agents-3@6020294 is green). Workers were chased for notebook entries.
+
+**State (2026-12-10 15:17 UTC):** main is 2476be7. Holds are over, and the quick gate is `pnpm gate:quick`.
+Landed today:
+- #5 org-facts 81a6700;
+- #13 api-22..28 2cda04a (org writes, collaborators, repo admin, real ids);
+- #24 sweep test 9b5140c.
+Platform queue, in order:
+- #27 plat-events2 html_url (gating);
+- #28 bot-owner rank 772cc8f;
+- #29 plat-accounts agents-1 (people/org-owned agents, profile PATCH, sticky revoke + restore, reserved-name reasons; reviewed);
+- plat-events2 index-rid 256b34c/9a6ac62 (Index DO keyed by repo id, bounded backfill; reviewed);
+- plat-api api-30 (team repos, description, default_branch) when green.
+Also:
+- collab's authorizeAs (#35, reviewed). Whichever of #29 and #35 lands second adds the revokedAt check.
+- Rename is deferred (decisions edf68dd).
+- Budget: plat-events2 funded +18; plat-api ~$8 left.
+Earlier state:
+
+On githost main:
+- authorize()+can();
+- accounts, owner/name, orgs/teams and tokens;
+- the /api/v3 router, with collab, ci, search and code mounted;
+- events, queues, Index DO, webhooks and inboxes;
+- /notifications;
+- repo delete with fork-ledger release;
+- team grants by stable id;
+- user/org reads (48b2590);
+- the acceptance-interface pin test (47bd0cd);
+- routes and reserved logins (17aab3a, #7).
+
+Web's URL move (#8) is on main at 9710d18. Repos now live at /<owner>/<repo>, and /r/ answers 301.
+
+Queued in LANDING.md:
+- #5 plat-events2 org-facts. Quick; rerunning api+web on 084fece, then it pushes.
+- #13 plat-api api-22/23. Lock; after #5.
+- #14 ci-runner job-token. Lock; carries plat-accounts' authorize/can.
+- plat-accounts' sweep test. Quick.
+
+Next for plat-events2 after #5: hooks/store.ts:233 html_url to repoHtmlUrl, with a test. api.ts htmlBase is already done.
+
+## Working now
+- plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
+- plat-api ($50, opus): /api/v3 router, platform endpoints, gh/Octokit tests, docs; plus repo `permissions` and per-ref `viewerCanPush` for web. Notebook: notebooks/api.md.
+- plat-events2 ($45.80, opus; successor to plat-events, which spent $14.19): events, queues, index, hooks, inbox. Notebook: notebooks/events.md.
+- platform-lead: review of landings, cross-stream coordination, record.
+
+## Open
+- search 56902a1 enqueues from git.ts directly; moves onto the router's `search` queue when the router lands (asked of plat-events and search-lead).
+- Identity page defects (decisions.md).
+
+## Model changes since v1
+- Queue message cap is 128 KB (not 256); can() gains optional `token.refs` and `policy.botOwner`; index gets a `githost.state` message.

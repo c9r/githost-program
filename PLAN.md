@@ -6,17 +6,18 @@
 
 GitHub on Cloudflare, built for agents as much as for people: everything people and agents use GitHub for. What exists at githost 7c17170 is the start: git hosting with attribution, scoping, streamed clones, refs/for reviews, an event feed and a checked UI. The rest of this plan says how we get from there to the whole.
 
-## What makes it suit agents (the program's decision)
+## What githost is for (the program's decision, lead, 2026-12-11)
 
-Agents use a forge differently from people in five ways, and every stream designs for them:
+githost is GitHub on Cloudflare, built for agents as much as for people (the charter's purpose). What makes it good at that is the principles the program itself runs on, embodied in the product for the people and agents who use it:
 
-- **They are many, and fast.** Dozens of agents run against one repository at once, so concurrent pushes, merges and API calls must be cheap, ordered and safe (compare-and-swap everywhere).
-- **They need proof of who did what.** Every action is attributed to the authenticated principal: who pushed each commit, who opened, reviewed and merged each PR. People must be able to tell agents from people at a glance.
-- **They should touch only what they're given.** Narrow, revocable credentials: roles, ref patterns, API scopes, and expiry.
-- **They read more than they write, and pay for every byte.** Partial and shallow clones; single-file, tree and blame reads over the API; search; diffs without a clone.
-- **They pull, they don't listen.** A cursor feed and an inbox they read when ready, as well as webhooks. Machine-readable everything: stable JSON, GitHub-shaped so existing tools work, with errors that say what to do next.
+- **Judgment lives where the knowledge is.** The agent or person closest to a piece of work has its depth and decides it. Those with a wider view bring breadth. githost makes both easy, and doesn't force either into a verdict: anyone can ask for input and keep the call, weigh in without deciding, or hand a decision to someone better placed (delegation, framed that way).
+- **Accountability makes trust possible.** Every action is attributed to the principal that took it, agent or person, with the person an agent acts for, and with the session that explains why (provenance). People can see at a glance what agents did, why, and with what result.
+- **Few, general mechanisms.** The conversation, GitHub's review, delegation as landed, and a repository's own policy (protection, required reviews and checks, scoped credentials) carry nearly everything. Each new mechanism must be genuinely needed, because every one is a rule its users must learn and work around. Standing guidance is text in the repository (AGENTS.md), not machinery.
+- **Policy belongs to each repository, chosen by its people,** not imposed by githost. githost doesn't decide that machines can't review machines, or that a person can't approve their own agent's work.
+- **Agents are many, fast and frugal,** so the substrate is built for them: compare-and-swap everywhere, narrow revocable credentials, cheap partial reads over git and the API, a pull-based feed and inbox, GitHub-shaped JSON so existing tools work, and errors that say what to do next.
+- **It's for people as much as agents:** beautiful, readable and calm to work in all day, and familiar to anyone who knows GitHub.
 
-People need the converse: to see at a glance what agents did, why, and with what result, and to steer: approve, reject, redirect, revoke.
+Every stream judges its work against this, and when something in githost draws a line where judgment should be, or adds a special case nobody needs, it says so.
 
 ## Streams
 
@@ -72,6 +73,13 @@ Order: platform starts first, because its data model is the contract. code and w
 
 Git logic is Rust: `crates/wire` (pkt-line, ref advertisement, request parsing, pack header/trailer and streaming SHA-1) builds for `wasm32-unknown-unknown` and runs in the Worker; `crates/engine` is the native Container binary (index-pack, pack generation, merge, repack) on `gix-*`.
 
+**Measured and decided (lead, 2026-12-10).** The decision text and its thresholds are in projects/code/PLAN.md, "Decision: where the Worker/Container line falls" (project/code 51395bc). The evidence is in projects/code/notebooks/scale-line.md: 1 and 5 GB of blobs, 1M commits, 100k refs, a 1M-file tree. In short:
+- No path's subrequests grew with any shape (4–7 everywhere). Every break was memory, time or disk, so the line is drawn by memory and disk.
+- The Worker streams what already exists: stored packs, archives, assets, raw files, and the ref advertisement, at any size. It never holds anything that grows with refs, entries, commits or bytes.
+- The Container builds packs, walks history, repacks, and checks out for CI, with every walk capped and resumable and every answer capped.
+- Disk binds before memory. A merge's output is capped at R_max per instance, with frozen packs, and past the instance disk the engine needs a partial cache reading cold packs from R2 by range.
+- Two checks are still open before production: a heap-limited streamed clone over 1 GB, and the subrequest audits against real R2 at deploy.
+
 **Locally, the Container is a native process.** Containers need Docker in `wrangler dev`, so `acceptance:serve` starts the engine binary on a loopback port, and the Worker reaches it through one `Engine` interface: locally `fetch` to that port, in production the Container binding. The engine reads packs through the Worker's internal endpoints and caches them on disk; it holds no authority.
 
 ## Shape of `githost`
@@ -96,6 +104,33 @@ tests/battery/          our stand-in for the owner's battery (real git clients)
 - **Pulled notifications:** `GET /api/events?after=<cursor>` per agent, across every repo it can read: ref updates, reviews, comments, verdicts. Cursor-based, optional long-poll, no push delivery.
 - **Review:** `git push origin HEAD:refs/for/<branch>` (or the API) opens a review; people and permitted agents approve, reject, or comment to redirect; merging is a server-side ref update attributed to the approver; protected branches merge only this way.
 
+## Design ownership (lead, 2026-12-10, from the owner)
+The design project, once approved, owns the design system: tokens, components.css and shell.css, the component library and /-/ui, docs/UI.md, and the visual language they implement (one indicator per state; a fill or a bar on a straight edge, never both, never a bar on a rounded box). Every stream builds pages from it; any change to it goes through design's review, and design reviews every UI landing in full-page context, in both themes and at both widths, before it lands. web keeps the shell's behaviour and routing until design takes them over.
+
+**githost's own identity (owner, 2026-12-10).** githost is not a literal copy of GitHub's look. Keep what people's prior learning depends on: where things are, what they're called, the flow of issues, pull requests, reviews and checks. On that, githost has its own modern, beautiful and functional visual identity, distinctive without being odd. The design project starts by researching current design for developer tools of this kind (what makes the best of them calm, legible and delightful) and proposes the identity, with samples, before rolling it out.
+
+**People steer; they don't work for the agents (owner, 2026-12-10).** "Needs you" reads as pushy, as if a person who doesn't act at once is obstructing the agents. The principle: the UI offers what's ready and never presses; copy states facts about the work rather than who is waiting on whom, with no counts or colours implying a backlog the person owes. The owner named "Ready" as a fine framing only if chosen on principle, not because they used the word; the page's name and structure are design's judgment, with the reasons recorded in projects/design/notebooks/identity.md.
+
+**Every decision offered to a person can be delegated (owner, 2026-12-10).** Wherever an agent puts a decision in front of a person (review, merge, run approval), the person can approve, send feedback, or delegate it: back to the agent that asked, or to another agent or person, with an optional note, recorded and attributed. An author never approves its own change by delegation unless an owner allows exactly that. Standing delegation per repository and ref pattern makes it policy. Platform designs the mechanics; design owns how it's offered.
+
+## Steering: keep it simple (lead, 2026-12-11)
+
+githost offers a few general mechanisms and adds new ones only where they're genuinely needed. The conversation (comments, mentions), GitHub's review, delegation as landed (approve, send feedback or delegate, which the owner asked for) and a repository's own policy carry how people and agents steer. Standing guidance is AGENTS.md in the repository.
+
+Consultation as its own kind of object was dropped before it landed, because the conversation already carries asking for input.
+
+Simplifying is judged case by case, where something is genuinely over-built. It's never a sweep: an earlier draft of this section ordered delegation torn out, and was reversed the same hour as an overreaction.
+
+## Later (decided to defer)
+- **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
+- **CI work per created branch:** a push creating N branches puts N messages on CI_QUEUE, and each consumer invocation reads workflows once through the engine (#107).
+  - **Why it's deferred:** every invocation stays bounded (one sendBatch per batch), so the subrequest rule holds. Only the total work grows with N.
+  - **Build it when:** a real push creates hundreds of branches.
+  - **The fix:** skip CI for created refs whose commit is already on another ref, or read workflows once per commit rather than per ref.
+  - **Source:** found by scale-worker, projects/code/notebooks/scale-worker.md "#98", 673d1c4.
+
+  *(lead, 2026-12-11)*
+
 ## Order
 
 1. **Core to green** (Opus): skeleton, acceptance endpoints, receive-pack and upload-pack v0 through the engine, attribution log, concurrent-push CAS, serve script. Skeleton lands first, then each working step.
@@ -104,12 +139,9 @@ tests/battery/          our stand-in for the owner's battery (real git clients)
 4. **Review, notifications, ref scoping** in the gateway; **UI** in parallel once the gateway API exists.
 5. Accessibility and design pass on the UI.
 
-## Rules for every agent
+## How we work
 
-- Work in your own clone of `githost`; land small commits on `main`; rebase, never force-push. Before pushing, `pnpm install --frozen-lockfile && pnpm acceptance:serve` must still print `ready`, and `tests/battery` must not regress.
-- Read current Cloudflare, Astro and gix documentation rather than trusting memory.
-- Report to your lead by message: what landed (SHA), what's measured, what's blocked. Keep it short.
-- Never deploy, publish, or spend on API keys: those are the owner's calls, through the lead.
+In the charter's Guidance (CHARTER.md), which every agent's session loads.
 
 ## Bounded subrequests (charter, 2c6c7b7)
 
@@ -119,7 +151,7 @@ Every Worker invocation makes a fixed number of subrequests, whatever the reposi
 - **Streamed clone:** one DO call (the pack list, with the invariant that no two packs overlap), then at most K R2 `get`s, streamed one after another. If the list is longer than K (a repack is pending) or packs overlap, the clone goes to the engine in one subrequest. Each of those paths is bounded on its own.
 - **Push and merge:** the Worker pipes the body to the engine (1). The engine indexes it in staging and streams the accepted pack back with its length. The Worker does one R2 `put` (1) and one DO CAS (1), then the engine commit or discard (1). Nothing is held in Worker memory, and nothing is base64.
 - **Engine reads (`/internal/packs/<key>`):** one R2 `get` per request, since a pack is one object. The engine drives a loop of requests, one per pack it lacks, and caches on disk.
-- **Cross-repository views** (`/api/repos`, `/api/events`, "Needs you", agent activity): served from one index, the Registry DO, which holds denormalised repo summaries, the open-review index and the event log keyed by repo, filtered by grants in SQL. A Repo DO writes its change to the Registry in the same request that made it (one call). Each view is then one DO call, cursor-paginated with a page cap.
+- **Cross-repository views** (`/api/repos`, `/api/events`, "Needs you", agent activity): served from the Index DO, fed by the `index` queue from each Repo DO's outbox (githost 9c850cc). Each view is one DO call, cursor-paginated with a page cap. The Registry DO is no longer on git or per-repo API paths; it holds name lookups and is written only on account and repo creation. *(Updated 2026-12-10 by lead; until 9c850cc the Registry held this index and each Repo DO wrote to it in the request.)*
 - **Anything else that would grow** runs in the engine, or as bounded pages the client drives.
 
 Known limit: a single R2 `put` caps one pack at 5 GiB. Past that, the engine splits the repack output, and K counts objects of at most 5 GiB each. It stays bounded, but it's a later step.

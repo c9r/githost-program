@@ -12,7 +12,7 @@ This repository is the program repository: the program's memory, which every age
 
 - **Git operations are in Rust wherever possible:** compiled to WebAssembly in Workers and Durable Objects, native in Containers. The `gix` crates (gitoxide) are the starting point; see `NOTES.md`.
 - **The binding limit in a Worker is memory for delta compression, not storage.** The window of objects a delta search keeps outgrows a Worker's 128 MB on any real repository. Workers suit work that needs no delta search: streaming stored packs, reusing their deltas, refs. Delta compression, repacking, and any pack that can't be served from existing ones belong in Containers. Where that line falls, and how it moves as repositories grow, is this program's central design decision.
-- **Every Worker invocation stays comfortably within the subrequest limit, by construction.** A subrequest is any `fetch()`, any call through a service binding, and any call to a Cloudflare service such as R2, KV or D1. Count Durable Object calls too. Local development doesn't enforce the limit; production does, and nothing works around it there. So no request may make a number of subrequests that grows with anything: repository size, history, number of pushes, packs, objects, refs, repositories or agents. Each Worker request makes a small, fixed number of subrequests, comfortably within the Workers Paid limit. Where work would grow, it belongs in a Container, or in bounded pieces the client or the engine drives one request at a time. Because local development can't catch a violation, the Worker counts its own subrequests per invocation and fails past a small budget in development and tests, so a design that would fail in production fails here first.
+- **Every Worker invocation stays comfortably within the subrequest limit, by construction.** A subrequest is any `fetch()`, any call through a service binding, and any call to a Cloudflare service such as R2, KV or D1. Count Durable Object calls too. Local development doesn't enforce the limit; production does, and nothing works around it there. So no request may make a number of subrequests that grows with anything: repository size, history, number of pushes, packs, objects, refs, repositories or agents. Each Worker request makes a small, fixed number of subrequests, comfortably within the Workers Paid limit. Where work would grow, it belongs in a Container, or in bounded pieces the client or the engine drives one request at a time. Local development can't catch a violation, so a design that would fail in production passes every test here; how to catch one before it ships is this program's to decide.
 - **Application functionality is TypeScript** in Workers and Durable Objects.
 - **The UI is Astro 7.4**, rendered on the server, with islands of React where it has to be dynamic.
 - **Current best practice throughout:** in Rust, in TypeScript, on Cloudflare, and in accessibility.
@@ -39,13 +39,13 @@ The battery clones, fetches and pushes. It checks that readers and outsiders are
 
 ## Reserved calls
 
-Only the owner decides these. Bring them to the owner with your recommendation:
+These are the owner's to decide. The owner decides one by asking for it or by handing it to the lead, as with publishing githost and this repository to GitHub; anything the owner asks for is the owner's decision made.
 
-- Deploying anything to Cloudflare, and any spending there: propose what and the budget, and the owner approves.
+- Deploying anything to Cloudflare, and any spending there.
 - Changing the acceptance interface.
 - Publishing anything outside this machine.
 - Anything billed to an API key or to usage credits.
-- Changing this charter.
+- Changing the spirit of this charter.
 
 ## Guidance
 
@@ -53,3 +53,11 @@ What tends to work here, and why. Where the work calls for something else, do th
 
 - Land working increments on `githost`'s `main` early and often. Only `main` is checked, and an agent that runs out of budget lands nothing.
 - Keep `main` building and serving. Measure before and after a change lands.
+- **Judgment over procedure.** Whoever is closest to the work sees it best and decides. This guidance gives reasons, not rules: a rule claims to have judged every future case from one past moment, and it takes judgment away from the agent who can actually see the case. Lead with purpose, principles and expectations, with their reasons, and trust the judgment of the agent doing the work. Hold the results to a high standard by looking at them.
+- **Own what's yours.** Taking ownership means making the decisions in your scope and answering for them. Feedback, including the owner's, comes when someone disagrees; it doesn't need to be invited by deferring.
+- **Quality is judged by looking at the real thing whole,** as the person or agent who'll use it would. githost is for people as much as for agents: beautiful, readable and a pleasure to use, as well as correct. Tests protect correctness and catch regressions; they never stand in for that judgment.
+- **githost offers simple, general mechanisms, and only where they're genuinely needed.** Each mechanism is one more thing people and agents must learn and work around, and one more line drawn where their judgment should be. The conversation, GitHub's review and a repository's own policy carry most of what a special case would.
+- **The program repository is shared memory.** Commit what's yours, look at what you're committing, and write for whoever comes next.
+- **Cloudflare, Astro and gix move fast.** Read their current documentation rather than trusting memory.
+- **Reports are for the reader:** what landed (with its SHA), what's measured, what's blocking, briefly.
+- **Reserved calls** are listed above, with how the owner decides them. The owner asked for American English everywhere, with GitHub's own wire values kept as GitHub spells them.

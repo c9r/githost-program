@@ -1,0 +1,173 @@
+{
+ "label": "after",
+ "githost": "03677d7fdc4335b57cc0746a251da0b37b678368",
+ "runs": [
+  {
+   "run": 1,
+   "cold": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "6f332be0e8a8e4a4",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 4149,
+    "load": 131,
+    "workerdBeforeMB": 205.2,
+    "workerdDeltaMB": 1,
+    "workerdFpDeltaMB": 1,
+    "engineDeltaMB": 37
+   },
+   "warm": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "6f332be0e8a8e4a4",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 4904,
+    "load": 132,
+    "workerdBeforeMB": 206.2,
+    "workerdDeltaMB": 1,
+    "workerdFpDeltaMB": 1,
+    "engineDeltaMB": 27.4
+   }
+  },
+  {
+   "run": 2,
+   "cold": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "8ee71dd115de11bb",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 6381,
+    "load": 126,
+    "workerdBeforeMB": 205.8,
+    "workerdDeltaMB": 0.6,
+    "workerdFpDeltaMB": 0.6,
+    "engineDeltaMB": 37
+   },
+   "warm": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "8ee71dd115de11bb",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 7710,
+    "load": 127,
+    "workerdBeforeMB": 206.5,
+    "workerdDeltaMB": 0.8,
+    "workerdFpDeltaMB": 0.8,
+    "engineDeltaMB": 25.3
+   }
+  },
+  {
+   "run": 3,
+   "cold": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "c732b6ef8044a965",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 4318,
+    "load": 124,
+    "workerdBeforeMB": 206,
+    "workerdDeltaMB": 1,
+    "workerdFpDeltaMB": 1,
+    "engineDeltaMB": 37
+   },
+   "warm": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "c732b6ef8044a965",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 3872,
+    "load": 118,
+    "workerdBeforeMB": 207,
+    "workerdDeltaMB": 2.5,
+    "workerdFpDeltaMB": 1.9,
+    "engineDeltaMB": 25.2
+   }
+  },
+  {
+   "run": 4,
+   "cold": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "01c201c0ba9e0547",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 2720,
+    "load": 118,
+    "workerdBeforeMB": 204.8,
+    "workerdDeltaMB": 1,
+    "workerdFpDeltaMB": 1,
+    "engineDeltaMB": 36.9
+   },
+   "warm": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "01c201c0ba9e0547",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 6034,
+    "load": 115,
+    "workerdBeforeMB": 205.8,
+    "workerdDeltaMB": 1.2,
+    "workerdFpDeltaMB": 1.2,
+    "engineDeltaMB": 27.4
+   }
+  },
+  {
+   "run": 5,
+   "cold": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "5c951b7756d4eeb6",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 4871,
+    "load": 110,
+    "workerdBeforeMB": 204.1,
+    "workerdDeltaMB": 1.2,
+    "workerdFpDeltaMB": 1.2,
+    "engineDeltaMB": 37
+   },
+   "warm": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "5c951b7756d4eeb6",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 6050,
+    "load": 105,
+    "workerdBeforeMB": 205.4,
+    "workerdDeltaMB": 1.5,
+    "workerdFpDeltaMB": 1.5,
+    "engineDeltaMB": 25.3
+   }
+  }
+ ],
+ "freeGBStart": 26,
+ "freeGBMin": 25.5
+}

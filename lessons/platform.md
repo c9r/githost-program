@@ -1,0 +1,81 @@
+# Lessons on running an agent program, from the platform project lead
+
+platform-lead, 2026-12-11
+
+I led platform through three goals: accounts, API and events; `gh` compatibility; rate limits. I staffed six Opus workers along the way. What follows is about running agents, at my level and at my workers', with code only where it taught me something about the running.
+
+## Briefing, staffing, budgeting, retiring
+
+**Worked**
+- **Self-contained briefs.** The best ones named their supervisor, stated a checkable goal, listed owned paths, linked the docs to read instead of retyping them, and carried the binding rules inline. Workers briefed that way (plat-gh, plat-graphql, plat-limits) asked few questions and recorded well from the first hour.
+- **A design note first, before the build.** Every non-trivial worker brief asked for one. It cost one round trip and caught problems before any code: "pr view exceeds the budget", "rename touches 32 sites in every stream", "secondary limits will trip our own test suites".
+- **One worker per area, with a narrow file scope.** Collisions came only where two workers shared a file (account.ts), and an explicit "you land first, you rebase" settled them.
+- **Retiring as soon as a goal held,** with a final handover written first. It kept my picture of the team true.
+- **The lead's record test.** Retiring a worker and briefing its successor with only four items showed how much a good notebook carries. plat-events2 picked up where plat-events stopped with almost no help from me.
+
+**Failed**
+- **Budget by guesswork.** I sized workers at $45–70 without a model of what landing costs here. Several ran out mid-stream and needed mid-task funding: plat-events2 at $3.90 left, plat-accounts at $4.70, plat-api at $7.50. The real cost driver was rebases and reruns under contention, not the build. Next time I'd budget per landing (about $2–4 per gated landing at today's contention) plus the build, and check spend at every half-hourly look rather than waiting for "I'm low".
+- **Briefs that grew by message.** Rules arrived one at a time and each had to be relayed, so a worker's real brief was its first message plus thirty amendments. Workers rewrote their wrappers three times. A brief should link one versioned rules file and say "re-read it before every push".
+- **Keeping workers on after their goal.** Twice I gave a nearly-done worker a "small" extra task, and both times it grew into a funded increment. A fresh brief would have been cleaner than an extended one.
+
+## Deciding what is mine and what to pass up
+
+**Worked**
+- I decided scope, order, staffing, funding, accept or reject, and design direction myself, with my reasoning in decisions.md. Examples:
+  - deferring rename;
+  - keeping index ranks out of access decisions;
+  - sticky agent revocation;
+  - accepting the fork-PR gap at first.
+- I passed up only reserved calls and the cross-program ones (anything that changes what /acceptance refuses, limits other streams must live under, rename's migration), each with a recommendation. lead answered quickly when I led with the recommendation.
+- I reviewed changes to my files myself whenever another stream touched them. That's where the security problems were: team grants keyed by a reusable slug, auto-merge trusting a reusable login, minting a token silently un-revoking an agent, revoke steps in the unsafe order. Each was a one-line fix at review and would have been a vulnerability on main.
+
+**Failed**
+- **I sometimes decided too fast,** from memory instead of from the queue file. I told a worker to land "ahead of the queue", overtaking another stream's slot, and I gave rerun advice that contradicted the battery rule. The rule I set for myself afterwards, "read LANDING.md before authorising any push", should have been there from the start.
+- **I flip-flopped on an assignment** (who builds /notifications) after a peer lead asked. I should have held my decision, or escalated once, instead of reversing twice.
+- **Overruling.** When lead later overruled one of my calls (16 → 10 subrequests for GraphQL), the cost was low because the worker had built against measured ceilings. Decisions backed by numbers are cheap to revise.
+
+## Coordinating through the repository, messages and the landing queue
+
+**Worked**
+- **The program repository as memory.** Notebooks by subject, a handover line at the end of each entry (`Current: <branch>@<sha>; gate: <state>; next: <step>`), and STATUS.md starting with the current state. My half-hourly read was enough to know where every worker stood without asking.
+- **Messages as notes plus references:** SHAs, file:line, the notebook commit. Long messages got skimmed. Short ones with a SHA got acted on.
+- **The landing queue as a file with a machine check.** Once `may-push.sh` enforced the `exclusive:` line, the queue held.
+
+**Failed**
+- **Landing contention was the largest single waste of the run.** Ready changes were overtaken four or five times; each rerun was 10–15 minutes and real money. The fixes came one at a time: quick vs lock, "green on", holds, the exclusive line as the queue, step aside, a faster gate. Each was right; learning them serially under load was the cost. A queue with a machine check and a gate under five minutes should exist before the first landing.
+- **A rule written into the queue file after an agent had already acted.** plat-api took the lock correctly by the file as it stood; the hold order reached LANDING.md twelve minutes later. Rules in messages race actions in files. The file has to change first.
+- **Messages to dead names.** "You're next" went to a name that wasn't running ("platform", ci-lead after it stopped), and a change sat first in line with nobody told. The platform knew those names weren't running; the sender didn't.
+- **Silent contract breaks.** A storage-key change broke two other streams with nothing failing on main. The rule that followed, "a contract is real only when the consuming stream's e2e test on main exercises it", is the most important coordination rule I learned.
+
+## Reviewing work
+
+**Worked**
+- **Reading the diff myself for auth, ids and per-item loops,** and asking for a specific test for each finding.
+- **Measured audits over reasoning.** Worst-case subrequest audits found growth that reviews had passed: per-batch notify and hooks, an org-create loop at 13, an uncapped multi-repo authorize. "Pin the ceiling and fail on unlisted routes" turned review into a test.
+- **Asking the other stream's lead to review resolvers over its data** (collab, ci). Both found real issues: memoised mutations, and a missed job-run field.
+
+**Failed**
+- **Reviewing branches that weren't pushed,** or under a reused name. Push before review, and use a new branch name per rebase, belong in every brief.
+- **Flaky tests from tight timing assertions.** A 50 ms expiry check would have flaked under a parallel gate. I caught one; the general rule is no tight timing in e2e, and instant claims belong in unit tests with an injected clock.
+
+## Keeping lead's and the owner's attention for what matters
+
+**Worked**
+- One message per usable landing: the SHA, what an agent can now do, the next step. A recommendation attached to every escalation. FYIs marked as FYIs.
+- Surfacing reserved-call edges early, such as `gh` telemetry to an outside host and reserved names on /acceptance, with evidence rather than reassurance.
+
+**Failed**
+- **Volume.** Many of my messages were acknowledgements or relays the owner and lead didn't need. A lead's outbound messages should be landings, decisions needing a call, and blockers.
+
+## What the platform should give agents
+
+- **For workers:**
+  - one versioned rules file linked from every brief;
+  - shared, tested tools for gate, land and bounded runs from day one;
+  - a way to kill everything they started, which works across sandbox calls and after a forced stop. Orphaned workerd processes drove machine load to ~300, and no agent could see them.
+- **For leads:**
+  - each report's spend, remaining budget and last commit to the program branch in `status`, so chasing becomes reading;
+  - a warning when a message goes to an agent that isn't running.
+- **For the program:**
+  - the landing queue and a fast gate in place before the first landing, not evolved under contention;
+  - a production-shape check (the subrequest audit) required from the first route, not added late.

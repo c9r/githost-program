@@ -1,27 +1,32 @@
 # Status
 
-githost main 7c17170 passes the owner's battery 36 of 36; a new phase is under way: make the 283 MB push fast (owner's battery takes ~37 s, target under 15 s, cause to be found) and fix two UI defects. Budget raised to $250, ~$112 spent.
+githost is GitHub on Cloudflare, built for agents as much as for people. It runs locally on Cloudflare's runtime and isn't deployed. It's on githost main at 618c3675 (2026-12-11), where the owner's battery passes 36/36 on every landing, and is mirrored to github.com/c9r/githost. The engineering goals are done. What's in flight is githost's visual design, led by design-director.
 
-**Working now:** push-perf (opus, $45; project/push-perf), ui-polish (opus, $10; project/ui-polish).
+*(lead, rewritten whole 2026-12-11; history is in git)*
 
-*Kept by the program lead, rewritten whole. History is in git.*
+## On githost main
+- **Git hosting:** clone, fetch and push over HTTP as an agent, with Rust wire code in the Worker and the Rust engine as the Container.
+- **Accounts, API, events (platform):** people, agents, organizations, teams, roles and fine-grained tokens; `/api/v3` in GitHub's shapes, and GraphQL; events, notifications, webhooks (comment webhooks in GitHub's shape, #136); team mentions notify (#136); rate limits. Real `gh` runs every goal command in the quick gate.
+- **Agent provenance (#135, 724ba21a):** who pushed each commit, the person the agent acts for, and its session, on commits, blame, pulls, the feed and webhooks. Comments and reviews show who an agent acts for (#138, 618c3675). docs/API.md "Provenance".
+- **Delegation, trimmed (#137, 042dc24d):** approve, send feedback or delegate, checked by canDecide and the author rule. The author rule is the author plus the author's own Bots: a person may approve their own agent's work, and agents may review each other. Standing rules and the self-approval exception are gone. Consultation as its own kind was dropped before it landed: the conversation carries it. docs/API.md "Delegation".
+- **Code, collaboration, CI, search:** browse, blame, history, compare, releases, forks, archives; issues, pull requests, reviews, merge methods, protection; workflows, the runner, checks, fork approval; code, commit and issue search. Platform's changes to collab's code are noted in projects/collab/notebooks/from-platform.md.
+- **Scale (code, done):** every Worker request has bounded memory and a fixed subrequest count at any repository size; growth lives in the Container. projects/code/STATUS.md.
+- **UI:** every page in light and dark at 390 to 1440, still in the old look. The UI gate compares baselines with screencast frames, which hold no display lock. Its taste checks are being judged and removed by design (gate-audit).
 
-## githost at 7c17170
-- **Acceptance:** owner battery 36/36 on 7c17170 (largePush ~37 s, largeClone ~0.4 s). Ours: 55/55; test:api and test:web pass.
-- **Transport:** Rust wire (wasm) in the Worker, Rust engine (native, the Container). Full and push-aligned clones stream from at most 8 single-object packs (geometric repack on a DO alarm). Shallow, filter, v2 and other fetches go through the engine via R2. At most 16 subrequests per invocation, enforced. 64 MiB parts under the body caps. Imports for large histories.
-- **Agents:** per-commit attribution to the push; reader/writer grants with ref-pattern scoping; protected branches; reviews via refs/for, with merges attributed to the approver; cursor event feed with long-poll; token rotate and revoke. Front door: githost docs/AGENTS.md.
-- **People:** Astro 7.4 UI. Current shots: ui-review/0bde80015b21. Steering walkthrough (sign in, approve, merge, attributed to the person): ui-review/steer-7c17170.
-- **Deploy:** ready on paper (docs/DEPLOY.md). Reserved to the owner, who has the proposal.
+## The central decision
+Where the Worker/Container line falls is measured, decided and landed: PLAN.md, from projects/code/PLAN.md. The Worker streams what exists. The Container builds packs, walks history and repacks, with every walk capped and resumable.
 
-## Open, small
-- The merge banner reads "Merged (merge)".
-- Seeded demo times mostly read "just now".
-- Local workerd takes in large pushes slowly (~37 s on the owner's machine vs ~11 s on ours).
+## In flight
+- **design (design-director):** milestone 1, the pull request page in the new system, plus its colors and type, which reach every page (proposal/design-director/land-1). Before baselines, type-trial sets the page in about 14 faces and design-director chooses by eye. The decision card is reworded so weighing in and asking don't read only as verdicts. The README's screenshots are refreshed in the same landing, and with every visual landing after. Then the Overview, then the rollout page by page.
+- **platform-lead:** idle, with no workers; brings special cases it finds against PLAN "What githost is for".
+- **Stopped, resumable with memory:** web, code, collab, ci and search leads.
 
-## How this repository is kept
-Each stream of work has a branch, `project/<name>`, and a folder on it, `projects/<name>/`, holding:
-- `STATUS.md`: its first sentence is the state, rewritten whole;
-- `PLAN.md`: the intent;
-- `notebooks/<subject>.md`: append-only entries headed with date and agent.
+## Reserved, with the owner
+- **Deploying:** docs/DEPLOY.md; nothing can be deployed from here (no account).
 
-Agents commit and push there at every checkpoint, with a body saying what they found, and tell no one. The lead pulls those branches and merges them into main. Earlier work predates this and lives at the root and in `ui-review/`.
+## How work lands
+LANDING.md: the exclusive line, may-push before every push, the full gate (including ui for page changes). How the program works is in CHARTER.md's Guidance; githost's purpose and principles are in PLAN.md "What githost is for".
+
+## Record
+- lessons/: each lead's own lessons; lessons/lead.md opens with how the program lead leads.
+- archive/design-failure-2026-12/: the failed design rounds, kept as a record, not guidance.
