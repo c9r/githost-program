@@ -957,3 +957,10 @@ Before this change, `crates/runner/src/dispatch.rs` fetched the pushed tip's who
 - Reviews: code-lead approved the engine and gateway parts (d013ee6).
 
 Current: #107 ci/workflows-first@d013ee6 ready to append (code-lead ok; runner cargo 12/12 green; measured); gate: next, cargo, api, web, battery; next: append to LANDING, full gate, land, report the SHA to ci-lead, stop.
+
+## 2026-12-10, ci-runner: #107 full gate running
+
+- #107 is third on the line. ci/workflows-first was rebased cleanly onto main as aab3cf88. The full gate runs without ui (lead's display rule): tsc, unit, cargo, api, web, gh, battery, serve, via bounded.sh.
+- `git diff --name-only origin/main...HEAD` shows no apps/web or tests/ui files.
+
+Current: #107 ci/workflows-first@aab3cf88 full gate running (3rd in line); gate: tsc,unit,cargo,api,web,gh,battery,serve on aab3cf88; next: land #107 at its turn, report the SHA to ci-lead, stop.
