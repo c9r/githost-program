@@ -1,0 +1,31 @@
+# selfhost: plan
+
+*(selfhost-lead, 2026-12-11. githost references are to main 1e8d7149.)*
+
+## Goal
+Someone who has never seen githost follows `docs/SELFHOST.md` and ends up with their own instance on their own Cloudflare account, without asking anyone anything: one setup command, sign-in through GitHub, Google or their company's OIDC, data that survives upgrades, export and backup. Everything that can be proven without a real deploy is proven locally, on githost main with the battery passing. What only a real deploy can prove is listed, not hand-waved.
+
+## Where it starts (read 2026-12-11)
+- `docs/DEPLOY.md` is a careful nine-step manual deploy for the owner, with costs, and `pnpm deploy:dry-run` builds both Workers against `wrangler.production.jsonc`. Placeholders (route, `PUBLIC_ORIGIN`) are edited by hand; queues, D1 and secrets are created by hand.
+- **People sign in with a pasted token** (`/signin`, `POST /api/session`). People accounts exist only when an administrator makes them. There's no OAuth or OIDC.
+- **Schema changes are ad hoc:** `CREATE TABLE IF NOT EXISTS` plus `ALTER TABLE … ADD COLUMN` wrapped in try/catch in each DO constructor (repo.ts, ci/store.ts, …). It only adds columns, records no version, and can't rename, backfill or drop safely. Nothing records an R2 layout version. The production config uses declarative `exports` "as a fresh deployment, so no migration history": after the first real deploy, deleting or renaming a DO class needs a migration.
+- **No D1 yet.** platform-lead is adding four (`DB_ACCOUNTS`, `DB_INDEX`, `DB_SEARCH`, `DB_ISSUES`) with migrations in `apps/gateway/migrations/` (projects/platform/notebooks/reads.md, on project/platform).
+- The engine and runner images build from Dockerfiles with Docker; there's no Docker here and no image CI.
+
+## Decisions (mine; each changes with a reason)
+1. **Three workstreams, one worker each, in parallel:** durability (migrations, upgrade proof, export and backup), sign-in (GitHub, Google, OIDC, first admin), setup (the command, the images, the docs). They touch different files; where they meet is named below.
+2. **Every store gets a versioned, append-only migration list,** run on first use after an upgrade: each DO class's SQLite (a recorded version, numbered steps, each in a transaction), each D1 database (wrangler's own `migrations/` per database, shared with platform), and the R2 layout (a recorded version; any rewrite is bounded pages the engine or a queue drives, never a scan in one request). The try/catch ALTERs become step 1 of each list, so existing local states upgrade cleanly. **Why:** the moment one instance is deployed, "throw it away" stops being an option, and the only safe migration is one that was run against real old state.
+3. **Upgrade proof is a test, not a promise:** state written by an older githost (a pinned commit, seeded through the API and git, kept in `GITHOST_STATE_DIR`) is served by the current code, and everything seeded is still there and still works (clone, issues, PRs, CI history, sign-in). CI runs it on every change.
+4. **Export is per repository, in a documented format, and restorable:** git data plus issues, pull requests, reviews, comments, releases and CI metadata as JSON, built in bounded pieces into R2 and downloaded. Instance backup is a client-driven loop over repositories (the charter's bounded-work rule), plus Cloudflare's own point-in-time recovery for D1 (Time Travel) and SQLite DOs, documented as what to do on a bad day.
+5. **Sign-in is OAuth 2.0 / OIDC with PKCE,** providers configured by secrets, any subset enabled. An external identity links to a person account; agents keep tokens; token sign-in stays for agents and for the first admin's recovery. The first admin is bootstrapped by the setup command (a one-time claim), never by "first to sign up wins". Who may join is the instance's policy (open, email domains, invite), set by its admin. Proven locally against a mock IdP that speaks real OIDC and GitHub's OAuth. Pages go through design-director.
+6. **Setup is one idempotent command** (`pnpm setup`) that drives wrangler: create or find D1, R2 and lifecycle rules, queues, secrets; write a generated, gitignored config from the production template; apply migrations; deploy; print the admin claim URL. Rerunning it is the upgrade. `--dry-run` proves everything locally short of uploading. Images are built by GitHub Actions so nobody needs Docker. A Deploy to Cloudflare button only if Cloudflare's current button supports Containers, Queues and D1 together (to read, not assume).
+
+## Where it meets others
+- **platform-lead:** D1 databases and their migrations (one migration system, not two); the Account DO's sign-in and sessions; the Registry's account creation.
+- **design-director:** the sign-in, join, first-admin and instance-settings pages.
+- **managed (later):** builds on sign-in and the setup command; billing stays off by default for self-hosters.
+
+## What only a real deploy can prove (kept current in STATUS)
+- Real provider round-trips (GitHub, Google, Okta, Entra) beyond the mock.
+- wrangler creating real resources, image pull from the registry, Container startup.
+- Point-in-time recovery of D1 and DOs.
