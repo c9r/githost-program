@@ -218,3 +218,7 @@ Current: waiting on #90 land, then fork path; then retire collab-model, final ST
 ## 2026-12-11T01:25Z check
 collab-model: #90 landed a036881 (gh pr diff); /22@5a2f1430 fork open 12→10 via DO-to-DO linkPull, reviewed OK (nit: repoStub). Goal reset to the fork work. Told lead #90.
 Current: githost main@a036881; next: /22 land, plat-graphql lifts refusal, retire collab-model, final STATUS.
+
+## 2026-12-11T01:38Z
+#93 landed ee0fc02. collab-model retired (lead). STATUS final; told lead project/collab ready to merge.
+Current: githost main@ee0fc02; collab-lead keeps session to review plat-graphql fork createPullRequest.
