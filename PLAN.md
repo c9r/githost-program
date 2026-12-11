@@ -72,6 +72,13 @@ Order: platform starts first, because its data model is the contract. code and w
 
 Git logic is Rust: `crates/wire` (pkt-line, ref advertisement, request parsing, pack header/trailer and streaming SHA-1) builds for `wasm32-unknown-unknown` and runs in the Worker; `crates/engine` is the native Container binary (index-pack, pack generation, merge, repack) on `gix-*`.
 
+**Measured and decided (lead, 2026-12-10).** The decision text and its thresholds are in projects/code/PLAN.md, "Decision: where the Worker/Container line falls" (project/code 51395bc). The evidence is in projects/code/notebooks/scale-line.md: 1 and 5 GB of blobs, 1M commits, 100k refs, a 1M-file tree. In short:
+- No path's subrequests grew with any shape (4–7 everywhere). Every break was memory, time or disk, so the line is drawn by memory and disk.
+- The Worker streams what already exists: stored packs, archives, assets, raw files, and the ref advertisement, at any size. It never holds anything that grows with refs, entries, commits or bytes.
+- The Container builds packs, walks history, repacks, and checks out for CI, with every walk capped and resumable and every answer capped.
+- Disk binds before memory. A merge's output is capped at R_max per instance, with frozen packs, and past the instance disk the engine needs a partial cache reading cold packs from R2 by range.
+- Two checks are still open before production: a heap-limited streamed clone over 1 GB, and the subrequest audits against real R2 at deploy.
+
 **Locally, the Container is a native process.** Containers need Docker in `wrangler dev`, so `acceptance:serve` starts the engine binary on a loopback port, and the Worker reaches it through one `Engine` interface: locally `fetch` to that port, in production the Container binding. The engine reads packs through the Worker's internal endpoints and caches them on disk; it holds no authority.
 
 ## Shape of `githost`
