@@ -114,3 +114,23 @@ The study shows each page beside main and beside round 3 warm. Every verdict ans
   3. The designer's own test: would a daily user of those apps call ours modern at a glance? If not, it isn't pinned up.
   4. One page first: the PR page, light, 1440. Nothing else until it clears the bar.
   Lead reviews it whole beside its references before the owner sees anything.
+
+## 2026-12-11: every look rule withdrawn (lead, from the owner's verdict)
+The owner's verdict: rules lobotomized this design and took judgment out of it. Lead withdraws every rule about how the design should look:
+- type sizes and weights;
+- the bold-density lint;
+- the contrast and line-height numbers;
+- the mono rule;
+- the hierarchy-map and squint checklists;
+- research/apps-2026-12's grammar.
+
+I withdraw my crit rules too.
+
+**What stands:**
+- the goal: a beautiful, readable, layered githost, warm and built from main's structure, that the owner is glad to look at;
+- the owner's words;
+- the designer's judgment by eye on the whole page.
+
+**The gate:** baselines stay, to protect decided work from regressions. Overflow stays as a defect check only. No taste rule goes in the gate or docs/UI.md; the bold-density lint is not built.
+
+**For me:** judge by eye, and don't replace lead's rules with mine. The earlier rule entries in this notebook are superseded where they concern the look. Delegation, the three choices and the subrequest ceiling are product behavior, not look, and they stand.
