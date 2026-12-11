@@ -18,15 +18,22 @@
 - Branches: githost `proposal/design-system/<n>`; design-land lands them with the landings;
   landings are named by githost branch (LANDING.md, program c6b527a).
 
-## Step 0 (githost proposal/design-system/1, from main 94e1da76)
-- `pnpm ui:same <base>` (scripts/ui-same.mjs; tests/ui/run.mjs `--every-page --baselines DIR
-  --visual-only --no-selftest`, `$UI_ROOT`): every ui-pages page except the focus shots, light and
-  dark, 1440 and 390, base vs working tree, pixel for pixel, nothing committed. It checks the base
-  out in place, so **the checkout is busy for the whole run** (~1 h for every page): don't edit
-  githost while it runs. Trial on 3 pages: same. A full run against main is in progress, to find
-  pages that differ between two runs of the same code.
-- Next: the two tokens, then /-/ui rebuilt (light and dark side by side by `color-scheme`
-  wrappers).
+## Step 0 (githost proposal/design-system/1 @ 55eae683, from main 94e1da76): code done, unverified
+- `pnpm ui:same <base>`: f5cd365c … 0092fde2. Trial on 3 pages: same. The first full run (396
+  views per tree) was stopped by the load hold partway through the check pass; it had already
+  found one source of noise: lists show a pull request's mergeability as last computed (GET pull
+  computes it), so the Overview read "unchecked" or "fast-forward" by visit order. Fixed:
+  `--every-page` opens every open pull request first (f4b4b22c).
+- Tokens (8ed123cc): `--bg-attention-emphasis` light-dark(#8f5a0a, #94601a) (white 5.8:1 / 5.3:1;
+  the PR page's raw #b0700f/#b07a24 gave 4.1/3.7, under the contrast test's 4.5 for every
+  `*-emphasis`), `--tracking-title` -0.024em. Unused yet: no pixel moves. Adopting the amber on
+  the PR page's station icon is a small visible change (step 1, flagged to design-director).
+- /-/ui (55eae683): Specimen (light|dark panes by `color-scheme`; dark copy inert, ids `-dark`),
+  sections by the catalog, the conversation's components with sample data (pages/-/_samples.ts).
+- Waiting for the heavy slot to: build, check (`pnpm test:web` with the browser, astro check),
+  shoot the new `ui` baseline, and run ui:same against main on every page.
+- Process notes: stop heavy runs with bounded.sh's TERM, never TaskStop (orphans workerd). After
+  moving target/, `cargo clean -p githost-runner` in cache/target-design-system before a gate.
 
 ## Disk
 One githost checkout; cargo target at cache/target-design-system (`CARGO_TARGET_DIR`).
