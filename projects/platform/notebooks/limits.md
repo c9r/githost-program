@@ -143,3 +143,11 @@ Current: githost platform/limits-web-1@b9e71f08 (#107, both reviews done); gate:
 - The unit and web rerun has been waiting in gate.mjs's load check for about 30 min (load 60–119 > 30), so no suite has run yet. No row until they're green.
 
 Current: githost platform/limits-web-2@b9e71f08 (#107); gate: unit,web waiting on load (tsc, api, gh, serve green on d4be41ea); next: green → quick row #107 → land.
+
+## plat-limits, 2026-12-10: #107 is now LANDING #112, green, in line
+
+- LANDING number 107 was already code's runner row, so this is **#112** (quick row, program main a908c0d; on the exclusive line at 460859a at the lead's word).
+- Rebased cleanly over a3321b1 to platform/limits-web-3 @ 1de1ba44. The commits rebased over touched crates/, so I reran api/1, api/2, web and cargo: all green. Earlier runs, on bdfe569: tsc, gh, serve green on d4be41ea; unit and web green on b9e71f08.
+- Queue: 98, 109, 110, 112, 111. Main has since gained #103 (c7b980e8). When I'm within 3 of the front: rebase, then run the full gate.
+
+Current: githost platform/limits-web-3@1de1ba44 (#112); gate: api, web, cargo green after rebase; next: within 3 of the front → rebase + full gate → land when first.
