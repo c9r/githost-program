@@ -119,7 +119,16 @@ branch**: ~1,000 `POST /internal/ci/git/<repo>/git-upload-pack` (40–50 ms each
 `githost-ci` queue messages (batches of 10), in a repo with **no workflows**. The runner fetches
 before it looks for `.github/workflows` (LANDING #107: crates/runner/src/dispatch.rs:99 vs :130).
 Reading workflows through the engine first, and dispatching nothing without them, removes all
-1,000 fetches. Evidence: `$TMPDIR/shapes/refs98-before/serve.log` (scale-worker's), lines 404–2990.
+1,000 fetches. Seen in the serve logs of the refs98-before and refs98-after runs (the logs themselves were
+lost, see below); reproduce with `REFS_PUSHES=1 measure.mjs <githost> <refs shape>` and count
+`/internal/ci/git` lines in serve.log.
+
+## Raw results
+
+The figures above were read from each run's results.json and serve.log as it finished. A
+cleanup at 20:30 lost the raw files of blob64, refs98-before/after, overcap(-before) and
+refs100k-push-before/after (a zsh glob error skipped the copy, then the delete ran); kept:
+refs98-trace (the GIT_TRACE push logs) and overcap-after, in scale-worker's `$TMPDIR/results`.
 
 ## Handover
 
