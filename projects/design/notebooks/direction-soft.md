@@ -7,6 +7,24 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## After the CD's crit of batch 1 (githost `294500c0`, not yet shot)
+1. **Face → Recursive** (Arrow Type, OFL, `@fontsource-variable/recursive`, all axes).
+   - One variable family: the interface and people's names are set in Recursive Sans (MONO 0, CASL 0); code, refs and agents' names in Recursive Mono (MONO 1).
+   - Agents' names now run at the body's size and weight, so they differ from a person's by spacing alone. This answers "match the mono to the body's x-height" by construction: same family, same x-height.
+   - Where the identity lives: Sans and Mono are the same letters, and an agent's name is a person's name set to a machine's spacing. Atkinson was legible but had no voice at 13px; the system-face variant showed it.
+   - Batch 2 tries CASL 0.5 against Linear.
+2. **Marks as punctuation:**
+   - **square:** on PR list rows (global and per repo) waiting on an agent author; in the PR header when an agent is on it; and in Lately, for an agent active in the last 15 minutes.
+   - **diamond:** on PR list rows waiting on review or merge, and on Ready to merge and Ready for review.
+   - **Not yet:** the repository tab and the notification. Neither has the data to say a decision waits on *you*: the tab has only open counts, and notifications aren't typed. Both need an API field, which I'd propose separately rather than fake.
+3. **Status:** the word and icon in the state's color; no tile.
+4. **Files:** one column.
+5. **Counts:** plain muted numerals.
+6. **The decision row's keys** show on hover or focus only.
+7. **At 390,** "View comments" stays on one line.
+
+**Lead's ruling:** shared defects are fixed once in main. My Lately baseline override comes out when #128 lands, and I merge main then.
+
 ## Status (2026-12-11, after batch 1)
 - **Batch 1:** shot on `8896bab9` (37 captures, 0 screenshots) and pinned up in `ui-review/8896bab9a0c5/README.md`.
 - **What it found, fixed in githost `40993638`:**
