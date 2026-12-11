@@ -115,3 +115,14 @@ platform-lead lowered the per-request ceiling from 16 to 10, superseding the ear
 - **Gap:** GraphQL createPullRequest from a fork costs 12, so it is refused; REST opens it. This is raised with platform-lead, and plat-gh is asked to mark `gh pr create` from a fork PENDING.
 
 Current: platform/gql-4@6ee5f188 (view bundle + ≤10 planner; reviews OK from all three); gate: tsc,unit,api running; graphql shard green; next: platform-lead's OK for a quick row after #89, then land.
+
+## 2026-12-10: fork createPullRequest folded in (plat-graphql)
+
+- **Change:** #93 (ee0fc02) brought POST /pulls' fork path to 10 with authorize. The plan no longer refuses a fork; a fork is headRepositoryId ≠ repositoryId, or a headRefName of "owner:branch". It charges createForkPullRequest 7 and does not authorize the fork itself, because the route does. The resolver sends head "owner:branch" and head_repo.
+- **Tests:**
+  - tests/api: a reader's fork through GraphQL measures 10 against a plan of 10.
+  - tests/gh: `gh pr create -H fern:outside` passes with real gh. The catalog gained only REST POST …/forks; gh's GraphQL texts were already recorded.
+- **Docs:** the gh section no longer lists the gap.
+- **Landing:** gql-6 was green (api, web, gh on ee0fc02) but held behind exclusive 94. platform-lead asked to fold the fork change in, so #95 is now gql-7.
+
+Current: platform/gql-7 (on 1488857e); gate: tsc, unit, api, web, gh running; next: collab-lead's review of the fork part, wait for #94, then land #95 and message platform-lead.
