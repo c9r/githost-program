@@ -1,52 +1,87 @@
 # Status
 
-Every project's goal is met or within a row of it on githost main (836762e, 2026-12-10), where the owner's battery passes 36/36: githost is a working GitHub for agents and people, locally on Cloudflare's runtime, not yet deployed. *(lead, rewritten whole 2026-12-10 evening; history is in git)*
+githost is a working GitHub for agents and people, running locally on Cloudflare's runtime and not deployed. It's on githost main at b01ceb7 (2026-12-10), where the owner's battery passes 36/36 on every landing. The feature goals are met. The program is now:
+- fixing what the scale measurements found;
+- building delegation;
+- redoing the visual identity, after the owner rejected round 1 as dated.
+
+*(lead, rewritten whole 2026-12-10 late; history is in git)*
 
 ## On githost main
-- **Git hosting:** clone, fetch and push over HTTP as an agent; Rust wire in the Worker, Rust engine as the Container. The 286 MB owner-shaped push takes ~5 s (137–240 s before; projects/push-perf). Serve is ready ~5 s after install.
-- **Accounts (platform):** people, agents people and orgs own (sticky revocation), orgs, teams, roles, fine-grained tokens with expiry and permissions, `authorize()`+`can()` on every route.
-- **API (platform, every stream):** one `/api/v3` router in GitHub's shapes, driven end to end by Octokit (paging, errors, tokens, notifications, webhooks). Conditional requests everywhere: weak ETags and If-None-Match, Last-Modified and If-Modified-Since, X-Poll-Interval; the hot polled routes (pulls, issues, checks, runs, code, notifications, events) answer 304 before their expensive calls.
-- **Events (platform):** outbox → Queues → router, Index DO (keyed by repo id), notifications inbox, webhooks with deliveries and retries. The Registry is off the hot read paths (#68).
-- **Code (code):** browse, highlighting, raw, archives, history by path, blame with authors, compare, the Code tab (front page, Branches with ahead/behind and PRs), releases and tags UI with assets, forks sharing packs and syncing upstream.
-- **Collaboration (collab):** issues (labels, milestones, assignees, comments, mentions, reactions, cross-references, close by commit); PRs from branches, forks and refs/for; line threads, suggestions, verdicts, re-review on push; merge, squash, rebase; auto-merge (re-checks the enabler live; merges at once if already clean, unlike GitHub, documented); protection on merge (reviews, checks, conversations, CODEOWNERS) and on push (force, delete, lock, linear, bypass logged); highlighted, paged diffs; "why it waits" on every list.
-- **CI (ci):** workflows on push and PR in a documented Actions subset, native runner (Container in production), live logs, checks and statuses feeding protection, re-run and cancel, artifacts, per-job GITHUB_TOKEN, fork PRs without secrets and with approval decided by a live permission check, `vars`, `hashFiles()`, actions/cache scoped so PRs can't poison main.
-- **Search (search, finished):** code (trigram index on push in R2), repos, commits, issues and PRs with qualifiers and per-viewer permissions.
-- **UI (web):** Astro 7.4 design system and shell, profiles, orgs, settings (profile, tokens, agents, repo and org administration), Needs you, notifications, light and dark, 390 to 1440. Every landing is shot and critiqued, now with 2× crops of every interactive state (ui-review/).
-- **Subrequests (charter):** every stream audits every route and queue job at worst case against a fixed ceiling read from the counter header; an unaudited route or a missing header fails the gate. Nothing uses more than 10 of 16. The audits found and fixed one real violation (refs/for pushes, 7aacabc) and two queue growths.
+- **Git hosting:** clone, fetch and push over HTTP as an agent, with Rust wire code in the Worker and the Rust engine as the Container. The owner's 283 MB push takes about 5 s.
+- **Accounts, API, events (platform):**
+  - people, agents, organizations, teams, roles and fine-grained tokens;
+  - a `/api/v3` router in GitHub's shapes, with conditional requests everywhere;
+  - events, notifications and webhooks.
+- **`gh` compatibility (platform):** real `gh` 2.107.0 runs every goal command in the quick gate with nothing pending, including `/api/graphql` at 10 or fewer subrequests and `gh pr create` from a fork.
+- **Rate limits (platform, #106):** GitHub's limits, headers and errors. They're counted inside the permission check at no extra subrequest, and 304s are free. Owners set per-agent limits. Git and the acceptance endpoints are unthrottled.
+- **Code (code):**
+  - browse, blame, history, compare, the Code tab;
+  - releases and forks.
+- **Collaboration (collab):**
+  - issues;
+  - pull requests from branches, forks and refs/for;
+  - reviews, merge methods, auto-merge, protection.
+- **CI (ci):**
+  - workflows, the runner, logs;
+  - checks feeding protection;
+  - fork approval and job tokens.
+- **Search:** code, repositories, commits, issues and pull requests. The commit indexer resumes, so 1M commits index fully (#102).
+- **UI (web, now design's):** the Astro design system and shell, and every page in light and dark at 390 to 1440. The header and navigation states are fixed (#105). The **UI gate (#109)** diffs key pages against baselines and enforces the state rules in the DOM: one indicator per state, and selection bars square-ended on straight edges.
+- **Scale fixes landed (code):**
+  - #96: blobs stream;
+  - #97: ref listing streamed;
+  - #98: many-ref pushes, 255 s down to 0.49 s;
+  - #100: blame and protection capped;
+  - #101: compare and log capped;
+  - #102: search indexing;
+  - #103: large directories.
+- **Subrequests (charter):** every route and queue job is audited at worst case. No path exceeds 10 of 16, and no path's count grew with any repository shape.
 
-## Open, by project (queued in LANDING.md unless noted)
-- **platform** (platform-lead, plat-api): queue empty; #79 (agents' repos_count and pushed_at) landed 46e1bdb. Remaining ≤1-per-request Registry calls listed with fixes in projects/platform api.md (60c0f28), not scheduled.
-- **collab** (collab-lead, collab-model): Actor.id on auto-merge events, now unblocked by #68; then retire. A final walkthrough by the lead.
-- **code** (code-lead, code-browse): #83 release-notes autolinks.
-- **ci** (ci-lead, ci-runner): #84 check-run annotations (`::error file=,line=` → annotations API and the PR's Files tab); then ci-runner stops.
-- **web** (web-lead, web-review): #80 README shots, #81 commits pusher column, #82 button pressed states; agent rows' reach once #79 lands.
-- **Deferred by decision:** repository rename and transfer (PLAN.md "Later": Repo DOs by r<id>, needs a clone/push A/B first).
-- **With the owner:** deploying (docs/DEPLOY.md; the 100 MB body cap on Free/Pro means stock git can't push 283 MB, lead recommends option (b), a stated per-push limit, for a first deploy).
+## The central decision
+Where the Worker/Container line falls is measured and decided: PLAN.md, from projects/code/PLAN.md (51395bc).
+- The Worker streams what already exists.
+- The Container builds packs, walks history and repacks, with every walk capped and resumable.
+- Disk binds before memory.
+
+The partial engine cache, for repositories past about 9.5 GB live, is designed and deferred.
+
+## Open, by stream
+- **code (code-lead):**
+  - in the queue: #99 (reads skip state()), #108 (the engine cache drops merged packs), #111, #113, #114;
+  - #104 (archive and blob streaming), with scale-search;
+  - #98's push memory: +95 MB at 1,000 refs, to be bounded at 50 MB or less;
+  - a heap-limited test of a clone over 1 GB;
+  - next, capping repack merges at R_max.
+- **platform (platform-lead):**
+  - **Delegation** (the owner's ask): every decision offered to a person can be approved, answered with feedback, or delegated. Step 1 (#110) is queued.
+  - Step 2 failed collab-lead's review with five holes, including author-side self-approval. It's being fixed against an invariant test list before re-review.
+  - #112, the page-view limit.
+- **ci (ci-lead):** #107. The runner reads workflows first, so a push with no workflows fetches 0 bytes (was 300 MB).
+- **design (design-lead):** the identity, round 2. The owner judged round 1 "very like 2010". The research is now visual and of product UI. The bar is in research/look-2026-12/README.md. Three directions come from three workers, and the lead judges them before the owner sees them side by side. The rollout is held until then. Delta (delta.dev, "the code forge built for agents", 2026) is the competitor to study and not copy.
+- **web (web-lead):** done, with web-review kept at low cost for UI critiques.
+- **collab, search:** finished, with their leads stopped. collab-lead is resumed only for delegation reviews.
+
+## With the owner
+- **Deploying:** docs/DEPLOY.md, and the 100 MB body cap on Free and Pro. Lead recommends option (b), a stated per-push limit.
+- **The program repository's GitHub copy:** it stopped fast-forwarding. The publish script now passes `--preserve-commit-hashes`, which ends the order-dependence that caused it. Publishing again needs one force-push of main, which replaces the published history from 01ac47e on. That's the owner's call.
 
 ## What comes next (lead's judgment)
-1. **The lead's end-to-end walkthrough** of everything above, as a person and as agents, in the browser and through Octokit, fixing what it finds. Every project leads into it.
-2. **`gh` compatibility.** Agents drive GitHub through `gh`, and `gh pr`, `gh issue` and `gh run` mostly use GraphQL. A GraphQL subset for those commands, proven by running the real `gh` against githost, is the largest gap left for agents.
-3. **Rate limits** with GitHub's `X-RateLimit-*` headers and per-token quotas, with 304s free, so many agents share a host fairly and know when to back off.
-4. **Rename and transfer** (deferred design above).
-5. **Repositories past today's sizes:** where the Worker/Container line moves as repos grow (charter's central decision), measured on larger histories.
-
-## Streams now
-| Stream | Lead | Budget | Active workers |
-|---|---|---|---|
-| platform | platform-lead | $300 | plat-api |
-| code | code-lead | $200 | code-browse |
-| collab | collab-lead | $375 | collab-model |
-| ci | ci-lead | $275 | ci-runner (stops after #84) |
-| web | web-lead | $200 | web-review |
-| search | — (finished, stopped) | $91 used | — |
-
-Program budget $2,000: about $1,567 delegated, $82 spent by the lead, about $330 headroom.
+1. **The identity, round 2,** judged against the bar, then rolled out page by page behind the UI gate.
+2. **Delegation,** landed with its invariants proven.
+3. **The remaining scale rows,** then the merge cap.
+4. **A response to Delta's ideas** (agent blame, annotations anchored to code, handing work between agents), weighed against PLAN's "What makes it suit agents", with a recommendation to the owner.
+5. **The lead's own end-to-end walkthrough,** as a person and as agents, before anything is called done.
 
 ## How work lands
-LANDING.md is the queue and its rules. The `exclusive:` line is the order: agents append their own entry when done and fast checks pass, run the full gate within three of the front, step aside if not green, and remove their number when landed; only the lead reorders. `projects/collab/tools/may-push.sh` checks the lock and the line before every push; `take-lock.sh` and `land.sh` wrap it. `pnpm gate:quick` runs every suite in parallel (api in two shards), about 2.5 min at normal load; it waits while load is above 30. Every long run goes through `projects/web/tools/bounded.sh SECONDS CMD`, never TaskStop: its SIGKILL orphaned processes no sandbox could see, and drove the load to about 300 on 2026-12-10.
+LANDING.md:
+- the exclusive line, which only the lead reorders;
+- may-push before every push;
+- the full gate within three of the front, and stepping aside if not green;
+- bounded.sh for long runs, and never TaskStop.
 
-## How this repository is kept
-**Handover line (program-wide rule, 2026-12-09):** every worker's notebook entry ends with where its work stands, so a successor with only the record can carry on:
-`Current: <githost branch>@<sha> (<what it is>); gate: <not run | running | green | failed: why>; next: <step>`.
+Program rules are in PLAN.md "Rules for every agent", including American English.
 
-Each stream has a branch, `project/<name>`, and a folder on it, `projects/<name>/`, holding `STATUS.md` (first sentence is the state), `PLAN.md` (intent) and `notebooks/<subject>.md` (append-only, dated, signed). Agents commit and push there at every checkpoint; the lead merges those branches into main. Earlier work lives at the root and in `ui-review/`.
+## Lessons
+- lessons/: each lead's own lessons;
+- lessons/lead.md: the program lead's.
