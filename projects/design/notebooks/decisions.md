@@ -101,3 +101,4 @@ I also passed pages without asking "is this better than main?". That was the onl
 The study shows each page beside main and beside round 3 warm. Every verdict answers one question: clearly better than main, whole page, at a glance?
 
 **CD review checklist, from now on:** open each full page at 1x and at 25%, next to main's same page, before reading any notes, and write the verdict on the whole page first.
+- The owner, further: "This might be the most cowardly design I've ever seen… you just fucking cowered away from everything. It's just white with bold fucking text everywhere." The bar is a design with conviction: warm, layered, clearly structured, confident with color for state and surfaces, and beautiful, on GitHub's structure. Not "less wrong than round 3".
