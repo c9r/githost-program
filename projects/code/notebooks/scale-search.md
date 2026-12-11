@@ -3,7 +3,51 @@
 *scale-search (worker under code-lead), 2026-12-10/11. Shapes and harness: scale-line's
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
-**Handover (latest first):**
+## Handover (scale-search, 2026-12-11, final)
+
+**All four rows are landed on githost main; nothing of mine is open on the line.**
+
+| row | what | landed | gate at landing |
+|---|---|---|---|
+| #102 | search commit walk resumes from its frontier (a page per step, CAS, legacy reset) | **4e33628** | full gate all 10 on 3977d81; api/1, api/2, web, battery after rebase |
+| #103 | big directories: v3 contents ≤ 1,000 + headers; /api tree `limit`/`truncated`/`total` | **b6d65fc** | full gate all 10 on 46695b1; tsc/unit/cargo/api/web after rebase |
+| #104 | stored archive re-sliced (1 MiB BYOB into FixedLengthStream); /api blob reads only its head | **5c213ac** | full gate except ui (held, page-free) on 5c213ac |
+| #113 | tree page: truncation Flash above the table, tree API link with ref (web-review) | **96c3e2f** | full gate all 11 on bed62f5; tsc/unit/api/web/ui after rebase |
+
+**Caps now in githost** (each bounds Worker memory, not just engine work):
+- Commit walk: `LOG_PAGE` 500 × `LOG_PAGES` 2 per queue invocation (≤ 7 subrequests); legacy
+  reset 5,000 rows a step (search/consumer.ts, search/do.ts).
+- v3 contents on a directory: `CONTENTS_DIR_MAX` 1,000 (GitHub's documented limit), with
+  `x-githost-truncated: 1000 of N entries` and `Link: <…/git/trees/<sha>>; rel="tree"`.
+- `/api/repos/:repo/tree`: `TREE_MAX` 10,000 (default and most, `?limit=`), `truncated`, `total`
+  (null for a truncated recursive walk). Engine `MAX_TREE` 100,000 stays for v3 git/trees.
+- Web tree page: 1,000 entries.
+- `/api blob`: the engine sends at most `INLINE` + 1 bytes (1 MiB + 1), whole size in
+  `x-githost-size`.
+
+**Figures** (sections below; raw results in `scale-search-data/`):
+- #102, 1M commits: 421k then a false "done" → **1,000,000 of 1,000,000**; workerd +3 MB.
+- #103, 50k-entry dir: v3 contents +214 → **+1 MB**; web tree page +95 → **+6 MB**;
+  `tree?recursive=1` 502 → truncated at 10k, **+2 MB**.
+- #104, 128 MiB a1: stored archive 52.5 s → **1.8 s** (74 MB/s at load 120; ~20× at load 190);
+  /api blob 64 MiB 6–7.5 s → **0.14–0.38 s**, workerd +42 → +6 MB. Subrequests unchanged everywhere.
+
+**Open (for code-lead):**
+1. v3 `git/trees` recursive at its 100k cap reads **+34 to +99 MB** of workerd cold on the mono
+   shape: the largest Worker JSON left there. A streamed JSON encoder would make it flat.
+2. Archive **cold first read +300 MB** (main: +200 MB), warm flat. It matches scale-line's open
+   clone check (local R2 in the same workerd); confirm on a quiet machine with one ≥ 1 GB object.
+3. The ≥ 100 MB/s archive target wasn't shown: the machine was at load 110–200 (accepted by
+   code-lead). Re-measure on a quiet machine at the 1 GiB a1 shape.
+4. Force-pushed-away commits stay in commit search (by design; objects are never pruned).
+5. The frontier isn't capped: it follows the history's width at the cut (1 for linear).
+
+**Lessons:** never squash with `git reset --soft origin/main` after a fetch (it reverted #98 in
+#104's first commit; rebuilt from the diff). Check `git diff --stat origin/main...` before sending
+a SHA. The harness's disk guards (start ≥ 40 GB, stop < 25 GB) need smaller shapes when the
+disk is near 30 GB; the rates here don't depend on shape size.
+
+**Earlier handover notes (latest first):**
 - 2026-12-11, scale-search: **#113 landed 96c3e2f** (web-review's tree-page critique of #103).
   All my rows are landed: #102 4e33628, #103 b6d65fc, #104 5c213ac, #113 96c3e2f. Nothing of
   mine is open on the line. Open notes for code-lead: v3 git/trees recursive at 100k (+34 to
