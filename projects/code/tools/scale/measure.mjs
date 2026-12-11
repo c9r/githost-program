@@ -237,7 +237,9 @@ if (!flag("--skip-load")) {
     // refspecs: git's matching of explicit refspecs is quadratic (10,000 took 23 min client-side),
     // and the engine refuses a command list over 1 MiB (main.rs read_commands, ~10k refs) with 400.
     const R = meta.refs - 2;
-    for (let k = 0; k < R / 1000; k++) {
+    // REFS_PUSHES: only the first N pushes of 1,000 (scale-worker: a 1k-ref push before/after #98).
+    const pushes = Math.min(R / 1000, Number(process.env.REFS_PUSHES ?? R / 1000));
+    for (let k = 0; k < pushes; k++) {
       const pre = String(k).padStart(3, "0");
       const r = await sampled(P, () => gitPush([`refs/heads/b/${pre}*:refs/heads/b/${pre}*`]));
       say(`refs push ${k + 1}: b/${pre}* ${r.ok ? "ok" : "FAILED"} ${r.ms} ms, sub ${r.subrequests}, workerd +${r.workerdDeltaMB} MB`);
@@ -292,6 +294,7 @@ const cases = {
     "raw/big": () => get(`${A}/raw?ref=main&path=${enc(big)}`),
     "v3/contents-big": () => get(`${V}/contents/${big}?ref=main`),
     "v3/git-blob-big": async () => { const t = await fetch(`${ORIGIN}${V}/contents/${big}?ref=main`, { headers: { authorization: basic } }).then((r) => r.json()); return get(`${V}/git/blobs/${t.sha}`); },
+    "v3/git-blob-big-raw": async () => { const t = await fetch(`${ORIGIN}${V}/contents/${big}?ref=main`, { headers: { authorization: basic } }).then((r) => r.json()); return get(`${V}/git/blobs/${t.sha}`, "application/vnd.github.raw"); },
   } : {}),
   "history/hot": () => get(`${A}/commits?ref=main&path=${enc(hot)}&limit=50`),
   ...(meta.sparseFile ? { "history/sparse": () => get(`${A}/commits?ref=main&path=${enc(meta.sparseFile)}&limit=50`) } : {}),
