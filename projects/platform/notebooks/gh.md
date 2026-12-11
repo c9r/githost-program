@@ -51,3 +51,53 @@ Someone had already cached gh 2.106.1 under `cache/gh/`, unpinned. We don't use 
 Wire captures replace it once /api/graphql answers.
 
 Current: githost platform/gh-1@bae0773 (front.mjs + tests/serve check + fetch-gh.mjs); gate: tests/serve green; next: tests/gh harness + catalog check.
+
+## 2026-12-10 ~16:45, plat-gh: harness, catalog, telemetry, step 1 ready
+
+**tests/gh** (githost platform/gh-2): `run.mjs` starts its own serve. Each agent gets its own HOME: gh config,
+a git credential store for http://github.localhost, and an env built from an allowlist (PATH, TMPDIR, LANG…).
+That matters because gh adds calls when it detects an AI agent (`CLAUDECODE`, `AI_AGENT`… in internal/agents/detect.go:
+`GET /event-subscriptions`, a different User-Agent). Groups are `cmd-<group>.mjs`, not `<group>.mjs`: a group named
+`run` imported the runner itself, and the TLA cycle hung the run until bounded.sh's TERM.
+- **Catalog check:** gh's `GH_DEBUG=api` trace is parsed into REST calls and GraphQL documents. Each document is
+  normalized (whitespace collapsed) and hashed (first 16 hex of SHA-256). A call missing from tests/gh/catalog.json
+  fails the gh call and the run (checked: with an empty catalog, every call failed). `--record` adds them instead.
+  REST paths are templated ({R}, {n}, {sha}). Calls to PUBLIC_ORIGIN/api/v3/… (Link pages, jobs_url) count as REST
+  calls too.
+- **PENDING:** an explicit map in run.mjs, with a printed line per skip. Right now that's api:graphql, repo, issue
+  and pr, all waiting on /api/graphql; pr also needs REST gaps. `--pending` runs them anyway.
+- Green now: gh api (GET, --jq, --paginate, POST -f, PATCH, 401, 404); gh run list/view/--log/watch/rerun on the real
+  runner (~11 s for the suite). Catalog: 1 GraphQL (`PullRequestForRun`, which gh sends from run view/watch and
+  tolerates a 404 for) and 15 REST.
+
+**Findings:**
+- gh follows URLs githost builds (Link, jobs_url) at PUBLIC_ORIGIN = http://127.0.0.1:$PORT. It reaches them
+  directly (loopback isn't proxied) and treats them as an enterprise host, so it sends `GH_ENTERPRISE_TOKEN`,
+  not `GH_TOKEN`. Locally, set both. In production they're on GH_HOST. Documented in docs/API.md.
+- Writers can't PATCH an acceptance repository (needs admin), so `gh api -X PATCH` is tested on the agent's own
+  repo, made with `gh api user/repos -f name=…`.
+- REST gaps for gh pr:
+  - `GET pulls/N` with `Accept: application/vnd.github.v3.diff` returns JSON (asked collab-lead).
+  - `DELETE git/refs/heads%2F<b>` returns 404.
+  - There's no v3 `GET branches` / `branches/:b`: `branches/*rest` is protection only, so a writer gets 403
+    settings:write. Asked code-lead.
+
+**Telemetry: nothing reached cafe.github.com.** gh 2.107 enables telemetry for github.com-type hosts, and
+github.localhost is one. It samples 1% by default (`GH_TELEMETRY_SAMPLE_RATE`). It's disabled by
+`GH_TELEMETRY=false`, `DO_NOT_TRACK=1`, `gh config set telemetry disabled`, or any `GH_ENTERPRISE_TOKEN`
+(`mightBeGHESUser`, internal/ghcmd/cmd.go). The sender is a detached `gh send-telemetry` using `http.DefaultTransport`
+(pkg/cmd/send-telemetry), so it honours HTTPS_PROXY.
+Probe ($TMPDIR/telem/probe.mjs: a recording proxy that refuses CONNECT, as front.mjs does, then `gh api user`):
+
+| env | requests the proxy saw |
+|---|---|
+| sample rate 100 | `GET http://api.github.localhost/user`, `CONNECT cafe.github.com:443` (refused 403) |
+| sample rate 100 + GH_TELEMETRY=false | `GET …/user` only |
+| sample rate 100 + GH_ENTERPRISE_TOKEN | `GET …/user` only |
+
+Every gh run I made (2 spikes, 6 suite runs, the probes) had HTTPS_PROXY set to the front, or to the probe, both of
+which refuse CONNECT with 403 (tests/serve checks the front). Runs from the second suite run on set GH_TELEMETRY=false,
+and from the third on, GH_ENTERPRISE_TOKEN too. The sandbox's egress filter is a further layer underneath. The answer
+is "HTTPS_PROXY set on every run", not "the sandbox blocked it".
+
+Current: githost platform/gh-2@c779641a (front + fetch + x-access-token + tests/gh api,run + catalog + docs); gate: tsc, unit, serve, api/tokens, gh green on 3d128c2, rebased clean on 48821d39; next: LANDING row (lock), full gate near the front; then GraphQL groups as plat-graphql lands.
