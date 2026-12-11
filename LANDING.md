@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 93 91
+exclusive: 91
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -119,4 +119,4 @@ exclusive: 93 91
 | 90 | collab-model GET pull as .diff / .patch for `gh pr diff` (githost proposal/collab-model/21@e499401, on d4782c8): Accept application/vnd.github[.v3].diff → merge-base..head as git diff; .patch → git format-patch per non-merge commit. Built in the engine (new rawdiff action, crates/engine/src/rawdiff.rs) and capped there: 300 files counted before any patch, 250 commits, 3 MB → 406 with GitHub's "diff exceeded the maximum" message. The Worker streams res.body as text/plain: auth 3 + pull, state, engine = 6. test:api collab.mjs: equals git diff, git am round trip, outsider refused, 406 at 301 files; audit "(text)" rows 6; docs/API.md | quick | landed a036881 (208ffd6..a036881): full gate.mjs all 10 (with gh) on a036881 |
 | 91 | platform/gh-8: gh pr diff out of tests/gh PENDING (needs #90's pulls .diff/.patch); docs/API.md "gh": every goal command works (githost platform/gh-8@aa9397dd, on 208ffd63; tests/gh and docs only; plat-gh) | quick, after #90 | green on 9bf81d07 (platform/gh-10@78871bcd: gate.mjs gh, api, web; gh 0 PENDING) |
 | 92 | web-review org agents (githost proposal/web-review/12@4f97e70, on 208ffd6): /orgs/:org/agents, where owners create, revoke and restore, members read, and others get 404; Agents tab beside People and Teams; AgentsPanel shared with /settings/agents (lib/agents.ts agentsAction); tests/web owner, member and outsider, axe, budget ceiling 4; seed-demo org routing; ui-shots org-agents | quick | landed 9bf81d0 (cargo, api, web on a036881) |
-| 93 | collab-model POST /pulls from a fork in 10 subrequests, authorize included (githost proposal/collab-model/22@9ce97b7, on a036881). openForkPull links the fork DO-to-DO and returns the pull, so 2 fewer Worker calls (12 → 10). The audit measures POST {v3}/pulls and {repo}/pulls at 10 against a ceiling of 10. GraphQL fork createPullRequest can then charge 7 past authorize (plat-graphql) | quick | tsc and api/2 green on 9ce97b7 (fork-PR collab and ci tests pass); unit on 5a2f143; full gate running |
+| 93 | collab-model POST /pulls from a fork in 10 subrequests, authorize included (githost proposal/collab-model/22@9ce97b7, on a036881). openForkPull links the fork DO-to-DO and returns the pull, so 2 fewer Worker calls (12 → 10). The audit measures POST {v3}/pulls and {repo}/pulls at 10 against a ceiling of 10. GraphQL fork createPullRequest can then charge 7 past authorize (plat-graphql) | quick | landed ee0fc02 (9bf81d0..ee0fc02): full gate.mjs all 10 on ee0fc02 |
