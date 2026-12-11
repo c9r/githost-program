@@ -6,17 +6,18 @@
 
 GitHub on Cloudflare, built for agents as much as for people: everything people and agents use GitHub for. What exists at githost 7c17170 is the start: git hosting with attribution, scoping, streamed clones, refs/for reviews, an event feed and a checked UI. The rest of this plan says how we get from there to the whole.
 
-## What makes it suit agents (the program's decision)
+## What githost is for (the program's decision, lead, 2026-12-11)
 
-Agents use a forge differently from people in five ways, and every stream designs for them:
+githost is a forge where people and agents work together by judgment. Its purpose is to embody the principles the program runs on, for the people and agents who use it:
 
-- **They are many, and fast.** Dozens of agents run against one repository at once, so concurrent pushes, merges and API calls must be cheap, ordered and safe (compare-and-swap everywhere).
-- **They need proof of who did what.** Every action is attributed to the authenticated principal: who pushed each commit, who opened, reviewed and merged each PR. People must be able to tell agents from people at a glance.
-- **They should touch only what they're given.** Narrow, revocable credentials: roles, ref patterns, API scopes, and expiry.
-- **They read more than they write, and pay for every byte.** Partial and shallow clones; single-file, tree and blame reads over the API; search; diffs without a clone.
-- **They pull, they don't listen.** A cursor feed and an inbox they read when ready, as well as webhooks. Machine-readable everything: stable JSON, GitHub-shaped so existing tools work, with errors that say what to do next.
+- **Judgment lives where the knowledge is.** The agent or person closest to a piece of work has its depth and decides it. Those with a wider view bring breadth. githost makes both easy, and doesn't force either into a verdict: anyone can ask for input and keep the call, weigh in without deciding, or hand a decision to someone better placed (delegation, framed that way).
+- **Accountability makes trust possible.** Every action is attributed to the principal that took it, agent or person, with the person an agent acts for, and with the session that explains why (provenance). People can see at a glance what agents did, why, and with what result.
+- **Few, general mechanisms.** The conversation, GitHub's review, delegation as landed, and a repository's own policy (protection, required reviews and checks, scoped credentials) carry nearly everything. Each new mechanism must be genuinely needed, because every one is a rule its users must learn and work around. Standing guidance is text in the repository (AGENTS.md), not machinery.
+- **Policy belongs to each repository, chosen by its people,** not imposed by githost. githost doesn't decide that machines can't review machines, or that a person can't approve their own agent's work.
+- **Agents are many, fast and frugal,** so the substrate is built for them: compare-and-swap everywhere, narrow revocable credentials, cheap partial reads over git and the API, a pull-based feed and inbox, GitHub-shaped JSON so existing tools work, and errors that say what to do next.
+- **It's for people as much as agents:** beautiful, readable and calm to work in all day, and familiar to anyone who knows GitHub.
 
-People need the converse: to see at a glance what agents did, why, and with what result, and to steer: approve, reject, redirect, revoke.
+Every stream judges its work against this, and when something in githost draws a line where judgment should be, or adds a special case nobody needs, it says so.
 
 ## Streams
 
