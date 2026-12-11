@@ -7,6 +7,28 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## Lead's notes on design-signal's pin-up, applied (githost `e8164d83`, 2026-12-11, not yet shot)
+The test: is a 400px square recognizably githost, not GitHub with a new palette?
+- **Code apart from talk.** Lead found that a sans and a mono of one texture blur code into conversation. That rules out a same-family pair (Iosevka Aile + Iosevka had the same flaw as Recursive).
+  - Code and agents' names are now **JetBrains Mono** (OFL, `@fontsource/jetbrains-mono`): wide, square and upright, against Aile's narrow, round, quasi-proportional texture. Talk and people stay in Aile.
+  - Inline code gets a tone chip; blocks get a subtle well.
+  - Agents' names keep the body's size and weight, with `font-size-adjust: ex-height from-font` so the x-heights match. They read as agents by texture only.
+- **Agent marks aren't letter tiles.** An agent is an ink tile punched with a 3×3 pattern of its own: a mirrored 6-bit FNV hash of its name, at least 3 cells, in a light step of its hue.
+  - People keep their initial on a pale disc: a person signs, an agent is stamped.
+  - The at-work mark (a filled magenta square) reads as that tile reduced to a point.
+- **An icon family with its own character.** All of Lucide is re-cut in one hand: a 1.5 stroke, square caps, mitred joins.
+  - Git's nodes (commit, branch, merge, the PR family, compare) are redrawn with **square nodes**.
+  - Status glyphs (approved, failed, issue open or closed, skipped, cancelled) are **square frames with their sign inside**.
+  - Running is a filled square. Only time (the clock) stays round. Alert keeps the triangle, since a diamond would mean "decision waiting".
+- **Checks as first-class status.** StateLabel is now word + mark + colour everywhere, with no pill or fill.
+  - Checks are a section, not a box: a headline in the overall state's colour, then one ruled line per check (mark and word, name, who ran it).
+  - A running check shows the at-work square.
+- **No bordered box per section.**
+  - Merge: no well, no edge. The headline is the state, the conditions are a list, and the button is the one magenta thing. The decision diamond follows "Ready to merge" when the call is yours.
+  - Composer: no rule above it; the field is its only edge.
+  - The review form stays a fixed toolbar row (a panel, not a section box).
+- Batch 2 grows by 3 to **17**: 2x crops of checks and merge and of code in a comment, and the PR page in dark.
+
 ## Face and marks, second pass (githost `78c27e71`, not yet shot)
 - **Recursive is design-signal's face** (their round 3 option a), so lead asked for another single-family sans and mono.
 - **Chosen: Iosevka Aile + Iosevka** (Belleve Invis, OFL, `@fontsource/iosevka-aile`, `@fontsource/iosevka`).
