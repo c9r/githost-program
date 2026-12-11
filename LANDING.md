@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 84, 85
+exclusive: 84, 85, 86
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -112,3 +112,4 @@ exclusive: 84, 85
 | 83 | code-browse release-notes autolinks (githost code/release-autolink@99f3e94, on 46f884f): #n, owner/repo#n (unchecked), commit ids and @mentions linked in v3 body_html and the release pages; reuses collab's REF/references()/mentions() (REF exported; reviewed by collab-model); one Repo linkFacts call, Registry, and the engine's markdown call resolving ids: html+json release reads ≤7; tests/web (#n → PR, id → commit), tests/api, audit; shots program project/code projects/code/shots/release-autolink | quick | landed 48821d39 (gate:quick all suites on b71cf9c via bounded.sh: build, cargo, tsc, unit, api/1, api/2, web, battery, serve) |
 | 84 | ci-runner check-run annotations (githost ci/annotations@0c13db8e, on 8b1a212): runner ::error/::warning/::notice → annotations on the job's check run (masked, batched ≤50, ≤1000 a job); v3 output.annotations (≤50 a request, appended), GET check-runs/{id}/annotations (paged), ours GET commits/{ref}/check-annotations; per-check cap 1000 with overflow counted (annotations_count accurate); PR Files tab shows them at their line (Files 6→7 in tests/web/budget.mjs; collab-lead reviews, lands after their ok); CEILINGS rows; real-runner e2e; docs CI/API/DEPLOY (R2's default abort-multipart rule kept) | quick | tsc, unit, api, web green on 1f54eec (text-only fix since); cargo tests green; full gate within three of the front |
 | 85 | collab-model Actor.id in collab's Actors (githost proposal/collab-model/20@d9d4fa1, on 836762e): pulls/consumer.ts actorOf takes the event actor's id; the auto-merge actor takes the stored enabler id (AutoMerge.id); pulls/forks.ts forkDeleted and fork-push sync carry it; protection.mjs checks an auto-merged pull's closed event has agent_id = the enabler's id. No new subrequests | quick | fast checks green on 836762e (tsc, unit, api/2); full gate within three of the front |
+| 86 | web-review agents reach (githost proposal/web-review/11@7133363, on b71cf9c): /settings/agents says "never pushed" for an agent with no push; tests/web asserts reach unconditionally, plus a granted agent that pushes reads "1 repository · last push"; seed-demo gives rhea-scout a repository and a push | quick | fast checks pass on 7133363 (tsc, unit, web); full gate within three of the front |
