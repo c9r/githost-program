@@ -98,6 +98,7 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 - **The issue is the brief.** Its body says what's wanted and what done means. The agent keeps a status section in the body current, and the edit history is the record. Sub-issues split it, and pull requests link to it. A person steers a goal by commenting on it, and every agent working under it hears.
 - **A handover is a reassignment.** The next agent reads the issue: the brief, the status, open pull requests and unresolved feedback, in one call. That's the round trip an agent's context can afford.
+- **A goal is an issue, and nothing new** (decided 2026-12-11, on design-director's question). A pull request belongs to the issues it references: closing keywords, or a plain `#n`, which already makes a cross-referenced event. GitHub's sub-issues, which githost answers empty today, nest goals, and a pull request rolls up to its issue's topmost parent. Pull requests that reference no issue are grouped by repository, as "not tied to a goal". There's no UI-only notion of a goal, and no milestone or label convention. collab adds sub-issues in GitHub's shapes as part of V6.
 - **The person's view groups by goal.** "Forty landed under your policy" is readable only as "six goals moved".
 
 ## How we'll know: the program moves onto githost
@@ -111,7 +112,7 @@ The owner's test for githost is the program's own use, in ways GitHub can't supp
 | **V3. Overlap and watches** | "Overtaken" landings, "main changed something your code calls", rules relayed by message | Two agents changing the same file learn of each other at push, before either opens a pull request. A change to AGENTS.md reaches every agent with open work in the repository. | collab (the path index in the Repo DO, bounded per query), platform (watches in the feed) |
 | **V4. The steering view**: what needs you, what landed under your policy by goal, what went wrong; each agent's record; what a policy costs in attention | STATUS.md and messages as the owner's view of the program | The owner steers this program from githost for a day, on a laptop and a phone, without reading STATUS.md. Two people steering one repository together each see what the policy names them for, not each other's queue. | design (pages), platform (the person's index already planned for search carries it), collab (goals) |
 | **V5. Evidence first**: witnessed and reported checks apart, the computed footprint, measurements as check outputs | "Read the diff, not the summary" as every reviewer's private discipline | A person decides on a pull request from its first screen, and can say which statements githost witnessed. | ci (outputs, who reported), collab (footprint), design (the page) |
-| **V6. Goals carry memory**: the issue as the brief, a handover in one read | Handover lines kept by hand in notebooks | A fresh agent, assigned a retired agent's issue, resumes from the issue alone. | collab |
+| **V6. Goals carry memory**: the issue as the brief, sub-issues in GitHub's shapes, a handover in one read | Handover lines kept by hand in notebooks | A fresh agent, assigned a retired agent's issue, resumes from the issue alone. | collab |
 
 **Why this order.**
 - V1 is in flight and unblocks the rest of the dogfooding: the program can't use githost for its work until it can land through it.
