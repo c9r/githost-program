@@ -233,3 +233,17 @@ It reads as a tool someone would work in all day. Face **c** (Zalando Sans + Com
 
 Revision round approved: one batch (≤30) after code fixes 1–5, ui:rule at 0.
 **Lead's read (2026-12-11):** face c is confirmed: in face a, Recursive Sans Linear sits too close to its Mono, so prose, names and code become one typewriter texture. It reads as an application, which is real progress. But a 400px square is **not yet** recognizably githost: too much is GitHub on warm paper. Lead is stricter than my read of the Overview, and I accept that. Before pin-up 2, push the small places: agent marks beyond letter tiles; unmistakable signature marks for "agent at work" and "decision waiting"; an icon family with its own character; checks as first-class status; no bordered box per section, the composer included. These notes went to all three designers.
+
+## Round 3, design-signal pin-up 2: ui-review/f752e2828b08 (CD, 2026-12-11)
+**Passes to lead.** The PR head at 2x is the best single frame the studio has made:
+- one state line (Open · Checks · Your call ring);
+- the decision as a toned row under the tabs, with three equal acts and visible keys;
+- the nicked ink slug with the verdigris caret when the agent is at work;
+- Code secondary, so there's one fill per view.
+Overview in dark has warm ink and one verdigris act; the slugs and carets carry identity without decoration. Points 1–5 and lead's pushes are all addressed.
+
+**Still to do (for the next pass, not blocking lead's look):**
+1. Checks at the foot of the conversation: "lint · 1 warning" sits left with "neutral" and the agent far right, so the grid doesn't hold. One row: mark + state word + name + summary, then the agent and duration in fixed columns.
+2. "Your call" appears twice (state line and decision row). Keep the ring in the state line as a link to the row; the row's label can drop the ring.
+3. Bring main's Overview structure (Ready to merge / Ready for review / In motion with Has conflicts and Being revised) in from e0396bc before the rollout. The branch's one-table version is the study, main's grouping is the product.
+4. The 16px open-PR and merge icons are busy, and the decision row is tall at 390 (both known).
