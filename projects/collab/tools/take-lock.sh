@@ -48,8 +48,10 @@ landing | grep -qE "^\| *$ENTRY *\|" || { echo "no row #$ENTRY in LANDING.md"; e
 excl=$(landing | sed -nE 's/^[-* ]*(\*\*)?[Ee]xclusive(\*\*)?:(\*\*)? *//p' | head -1 | tr -d ' ,`')
 above=
 [ -n "$excl" ] || above=$(landing | awk -F'|' -v e="$ENTRY" '
-  /^\| *[0-9]+[a-z]? *\|/ {
+  # Every row, numbered or named by branch; not the header or the separator.
+  /^\| *[^ |-]/ {
     n=$2; gsub(/ /, "", n)
+    if (n == "Row" || n == "#") next
     if (n == e) exit
     gate=$4; state=$5; gsub(/ /, "", gate)
     if (gate == "lock" && state !~ /landed/) print "  #" n ":" $3
