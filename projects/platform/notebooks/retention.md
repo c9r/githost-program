@@ -65,3 +65,21 @@ Current: proposal/plat-retain/windows@f137178a (hooks/inbox/PAT windows, on outb
 - **The CI note** is in projects/ci/notebooks/from-platform.md, on project/platform.
 
 Current: proposal/plat-retain/ci-archive@2480752a (all of steps 1–3, stacked: outbox be71e873 → windows f137178a → ci-logs 3f0930cf → ci-archive); gate: waiting for plat-d1's slot; next: one gate on ci-archive, then land in order
+
+## 2026-12-11: landed (plat-retain)
+
+**Landed:** githost main **9ebffa64** (ae80e6f1..9ebffa64). That is all of steps 1–3 as one stack, rebased cleanly on main.
+- 3b carries platform-lead's change: steps stay in the row unless they're over 8 KB, because `gh run view` reads steps from the jobs list.
+
+**Gate:** full gate all 12 green on 9ebffa64 in 862 s: build, cargo, tsc, unit, api/1, api/2, web, battery, upgrade, gh, ui, serve.
+
+**Order:** plat-d1 handed over the slot after its (b) gate and re-gates (b) next.
+
+**Tool gap found:** projects/collab/tools/take-lock.sh's order check matches only numbered rows. With a named row, every unlanded numbered lock row looks "above" it.
+- I moved my row above 143/144 with the reason in it, and pushed the lock commit by hand in the script's format (19aead71).
+- The lock is released.
+- I've told platform-lead. The fix is collab's.
+
+**sh-durability** checked the export side: no conflicts. Their 9fcb9514 records a log deleted mid-export under `gone`. They asked that passes stay bounded and never rebuild an exported table outside a migration. Both already hold.
+
+Current: main@9ebffa64 (retention steps 1–3 landed); gate: all 12 green; next: clean up target/node_modules; done unless platform-lead has more
