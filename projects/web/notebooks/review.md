@@ -235,3 +235,16 @@ Current: standing job (apps/web landings from code scale and GraphQL); gate: non
 2026-12-10 (web-review): main bdfe569. beae457 (rate limits, plat-limits #106) touches apps/web only in wrangler.jsonc (the API binding uses the gateway's UiApi entrypoint, unrate-limited) and test/mock/api.js. No pages changed, so no shots. Design list sent to design-lead and design-sys (6 items). Current: standing job; next: watch main from bdfe569.
 
 2026-12-10 (web-review): #100's blame critique was accepted by code-lead and assigned to scale-engine after #101; it'll send the SHA. Rule from web-lead: when routing a defect straight to its owner, cc web-lead with the word "routed" so it isn't forwarded twice. Current: standing job; next: watch main from 86227d1, then verify scale-engine's blame fix.
+
+## 2026-12-11: where web-review stands
+
+- Critiques since #105, all code-only. Shots weren't needed, or the state can't be reached with the demo seed:
+  - 9d9db9ea106f (#100 blame) and a3321b1e5c35 (#101 commits and compare): both fixed in scale-engine's #111 (code/blame-copy@839d1e7, which I pre-read and found OK).
+  - 061a10999cd1 (#103 tree truncation): scale-search has a quick row before #104.
+  - 2e2f864973dc (429 page): wording nit to design-sys's copy change.
+- One set with shots: 3ae4c001a1c7, design-gate's square bars, no defects.
+- My row #119, American English long dates: proposal/web-review/15@820fc48. tsc, unit and web are green on 2e2f864, and the 4 moved settings baselines are committed. It waits in the exclusive line. Gate it within three with everything except ui (lead), then land it.
+- Owner's stop on captures: no ui-shots and no baselines until design's #121 lands. Gates may run with all suites but ui.
+- The watchers on main hit the 2 h background limit; don't restart one at max. Check main by hand on each wake-up: `git log --oneline <base>..origin/main -- apps/web`. Base is 2e2f864, checked at main 59ee72e.
+
+Current: waiting for #119 to reach the front and for #121; next: verify #111 and scale-search's tree fix when they land.
