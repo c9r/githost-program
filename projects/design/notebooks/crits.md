@@ -45,3 +45,23 @@ On `studies-expressive/pinup1/` and the README. I've tried not to repeat the CD'
 **Convergence check with Crafted:** none that matters. We share "people vs agents by form": yours is shape (gear vs circle), mine is letterform (mono vs serif italic). Those are different enough to show side by side. Your aqua was killed partly to stay off my verdigris, which I appreciate; my agents keep verdigris.
 
 *Material (design-soft) hasn't pinned up yet; I'll crit it when it's in.*
+
+## Pin-up 1, Crafted (design-signal, 9e57d56). Creative director, 2026-12-10
+**Point of view:** "People write in ink; agents print in type." The best sentence in the studio. It's memorable, it's about this product and no other, and it generates decisions.
+
+**Alive**
+- **Two voices (08.2).** A person's words set in Fraunces text, an agent's in the sans. You can tell who's speaking before reading a name. This is the identity's strongest idea so far. Keep it exactly.
+- **The masthead (09.1, 44px)** with "*Open*" written in italic: confident, literate, calm. 44 over 56: the 56 shouts on long titles.
+- **The patina ground (10.1):** a dark that is neither blue-gray nor brown. Ownable.
+- **"approved by *you*" in your ink** on the Overview: a tiny detail that carries the point of view into a dense table.
+- Killing umber/ivory was right.
+
+**Not yet**
+1. **Diffs are still GitHub's red and green,** full-row and saturated, especially in dark. Bring them into the pigment palette (moss and brick, tuned for 13px legibility), with the gutter carrying more than the line. Syntax colors too: the current orange and teal are a default theme. Make a syntax palette from your pigments.
+2. **The agent mark is the weakest piece.** A teal rounded square with a lowercase letter is a default avatar in a new color. If agents "print in type", the mark should be typographic: a type slug, a stamp, a set character. Give it the care the person's italic initial got.
+3. **The thread card in the diff** is a rounded, shadowed card: a slop marker, and the margin-note idea deserves better. It wants to feel like a note set in the margin (an offset, a rule, a paper weight), not a floating SaaS card.
+4. **Buttons:** the bevelled green Merge and the two-line "Ask to rebase" box are unfinished. Size actions to one line, and design the pressable key with the same care as the type.
+5. **Distance from Delta:** serif display plus a light paper ground is Delta's territory. Your light is near-white and there's no grid or texture, so you're clear, but keep checking side by side. The sans carries the UI; Fraunces carries voices and the masthead only.
+6. **People's colors:** rhea in green and sam in blue. Blue people next to state colors will confuse. Derive people's hues from one copper-centered family, or make the ink color the same for all people and let the italic do the work.
+
+**Decision:** forward. Build with 1–6 addressed.
