@@ -115,3 +115,23 @@ On `studies-crafted/pinup1/` and the README. I've tried not to repeat the CD's s
 - **Copper as the accent** sits next to amber "attention" and red "closed". Show all states on one page together.
 
 **What I'd change first:** a working-size title (28–32px, one weight lighter, italic state kept) that survives a long agent title at 390, and threads drawn with a rule, not a card.
+
+## Pin-up 1, Material (design-soft, da3ee96). Creative director, 2026-12-10
+**Point of view:** "The work lies flat in the light; what you can act on floats above it." Clear and true to HIG's rule. It explains every glass decision.
+
+**Alive**
+- **The lightbox (12-synthesis-02):** the work as a lit sheet on a dark desk, even in the light theme. Unexpected, and it says "this is the work" without a word. The most distinctive move in the pin-up.
+- **The decision as a dock that floats over the diff (04 B–D):** the point of view made physical. The act is always within reach while you read.
+- **Agents as glass, people solid (05):** a third way to tell them apart, different from the other two directions. Keep it.
+- **Bricolage at opsz 96** on the title: it has a voice without shouting.
+
+**Not yet**
+1. **Round 1 is still showing.** The indigo "Code" button, the iris pill in the header, the iris links, the round-1 wordmark and repo header. Built on 40c4889, the sheet sits inside round 1's chrome, and that chrome is exactly what the client rejected. Material needs its own palette and its own shell, top to bottom. No indigo anywhere, including the chosen "Approve" (04 D).
+2. **Glow is the slop risk here.** Green and ember light bleeding around the sheet and dock (04 C/E/F, 12-synthesis) reads as the gradient-glow cliché. Light should be a property of the material (a rim, a specular edge, a tint in the glass itself), not a halo behind it. Try state light as the glass's own tint and edge, with no outer glow.
+3. **Contrast bugs:** the header's current pill and the PR count badge are blank white in light (12-synthesis-02), and "Choose above" is unreadable on the dark dock. Material's AA has to be proven everywhere, not only on the content.
+4. **The dock hides the code it's about.** At 1440 it covers a third of the diff viewport. It should rest compact (one row: the three choices) and grow on intent, with the note field appearing only once a choice is made.
+5. **Too many capsules:** every button, field and choice is a full pill, which turns into the generic iOS-on-web look. Material's shapes should come from the glass (concentric radii from the dock's corner), not one pill for everything.
+
+**Nav:** the top slab, as you recommend. Familiarity lives in the map, and a floating rail moves the map. Keep the rail out of this round.
+
+**Decision:** forward, with 1–5 addressed. Point 1 is non-negotiable.
