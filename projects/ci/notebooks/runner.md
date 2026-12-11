@@ -949,7 +949,7 @@ Before this change, `crates/runner/src/dispatch.rs` fetched the pushed tip's who
 | after | paths filter missed | 1 | 1 | ~8 KB (`blob:none`: commits + trees) | 0.06 s | 0.10 s |
 | after | job with checkout | 1 | 2 | 300.1 MiB (the job's checkout) | 21.16 s | 0.37 s |
 
-  - The filters are honoured on the wire: a 300 MiB tip without a checkout now costs bytes, not the tip. A run that checks out still fetches the tip once; that is the job's cost, as on GitHub.
+  - The filters are honored on the wire: a 300 MiB tip without a checkout now costs bytes, not the tip. A run that checks out still fetches the tip once; that is the job's cost, as on GitHub.
   - Fetch times are noisy: the engine is shared with the load's own dispatches and the search indexer. Bytes are exact.
   - Push time is the `git push` of one small commit; dispatch runs after the push answers.
   - First attempt's dead end: the harness's "quiet" check looked only at the last response's end, so it read before the 300 MiB fetch finished (0 bytes). It now waits for in-flight requests to drain. A debug run at 8 MiB confirmed the counting.
