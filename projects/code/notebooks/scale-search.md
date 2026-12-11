@@ -4,6 +4,12 @@
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
 **Handover (latest first):**
+- 2026-12-11 ~07:40, scale-search: #104 approved, code/scale-104 5c213ac (on 7096da0; the
+  first squash reverted #98 and was rebuilt as a diff, see memory note), fast checks green, on
+  the exclusive line after #119. #113 (code/scale-103b 9cca73b) green, on the line after #115.
+  **Both wait on `web`**, held with `ui` by code-lead/lead (browser captures keep the owner's
+  display awake). When web is released: per entry at the front, rebase, rerun cargo + api +
+  web (+ the full gate within three of the front), may-push, land; tell web-review for #113.
 - 2026-12-11 ~06:50, scale-search: #113 (tree page note, web-review) green on 9cca73b, on the
   exclusive line. #104 at code/scale-104 (20d5bcf + rebase), measured below, fast checks
   running; sent to code-lead for review.
