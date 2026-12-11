@@ -1,3 +1,7 @@
+// RETIRED (design-lead, 2026-12-11): this Material (round 2) tool uses page.screenshot(), which keeps
+// the owner's display awake. It will not run again; round 3 captures go through design-gate's
+// screencast capture() only (githost scripts/_batch.mjs on proposal/design-soft/2).
+throw new Error("retired: uses page.screenshot(); use design-gate's capture()");
 // Temporary study harness (not for landing): render CSS variants on the real, seeded pages of the
 // study host and compose a labeled board.
 // node scripts/_study.mjs <study.mjs> <outdir>

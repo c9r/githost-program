@@ -1,3 +1,7 @@
+// RETIRED (design-lead, 2026-12-11): this Material (round 2) tool uses page.screenshot(), which keeps
+// the owner's display awake. It will not run again; round 3 captures go through design-gate's
+// screencast capture() only (githost scripts/_batch.mjs on proposal/design-soft/2).
+throw new Error("retired: uses page.screenshot(); use design-gate's capture()");
 // Temporary: measure the dock's text contrast over what's under the glass. For each theme and each
 // backdrop (the real diff scrolled under it; a solid block of the worst ink the page has), hide the
 // dock's text, shoot, and take the worst pixel behind each label against the label's own color.
