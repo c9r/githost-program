@@ -206,3 +206,7 @@ Current: githost main@836762e; next: /20 Actor.id, then retire collab-model, fin
 ## collab-lead check 00:25Z
 #85 Actor.id full gate green (a54579d), second behind #84. I am plat-graphql reviewer contact for collab resolvers (reuse pullView/settlePull/prepareMerge/auto-merge; audit rows).
 Current: githost main@48821d3; next: #85; plat-graphql reviews.
+
+## collab-lead check 00:55Z
+#85 Actor.id landed d4782c8. Lead: brief fully on main; collab-model finishes .diff/.patch (/21@2aa38e3, engine rawdiff capped 300 files/3 MB, 406, streams) then retires. Reviewed plat-graphql gql-1 (OK after GET-only memo, 179a221) and plat-gh protection.ts patterns (OK; DELETE refs must use push-side protection). gh step 1 landed 424c6e4.
+Current: githost main@424c6e4; next: /21 land, retire collab-model, final STATUS, tell lead to merge.
