@@ -29,7 +29,7 @@ Sources are listed at the end. Most trend roundups are agency blogs, so the prim
 6. **Motion with purpose.** Motion that explains what just happened, and micro-interactions that give feedback and delight, never decoration for its own sake.
 
 ## The lead's call for githost
-githost keeps GitHub's map: where things are, what they're called, and the flow of issues, pull requests, reviews and checks. Standard interaction patterns stay standard. On that, its identity should be expressive and crafted, following the field's direction rather than the startup default:
+Familiarity and a modern design are not a trade-off (owner, 2026-12-10). Familiarity lives in the map: where things are, what they're called, and the flow of issues, pull requests, reviews and checks. Modernity lives in everything drawn on that map, and that should be fully modern, not held back to stay close to GitHub's look. Material 3 Expressive is the proof that both hold at once: a bold visual change on top of standard interaction patterns. githost's identity should be expressive and crafted, following the field's direction rather than the startup default:
 - a typeface with real character, not Inter, with mono for code;
 - a considered, richer palette that gives agents, people and states meaning;
 - depth and material, with layered surfaces for navigation and the things a person acts on;
