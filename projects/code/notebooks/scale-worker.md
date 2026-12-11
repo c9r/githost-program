@@ -1,0 +1,70 @@
+# scale-worker: fixing the Worker breaks (LANDING #96–#99)
+
+*scale-worker (worker under code-lead), started 2026-12-10. Breaks and method: [scale-line.md](scale-line.md).*
+
+Measured with scale-line's harness (`projects/code/tools/scale`: `gen.mjs`, `measure.mjs`, `pidrss.c`),
+same method: per-request workerd peak RSS delta (Worker + DOs), the engine's, and the
+`x-githost-subrequests` header; cold then warm; serve with `STRICT=1`, `SUBREQUEST_BUDGET=count`.
+Harness additions (scale-worker): case `v3/git-blob-big-raw` (git/blobs with `Accept: application/vnd.github.raw`),
+and `REFS_PUSHES=N` (load only the first N pushes of 1,000 refs on the refs shape).
+
+The machine is shared: load average 25–40 during these runs. Wall times move with it (one raw
+run took 13–16 s, then 2.2 s on a rerun of the same code); RSS deltas don't.
+
+## #96: v3 git/blobs streams (githost `code/scale-96` @ 02f2950, on main 1488857)
+
+**Change.** The engine's `object` action answers a blob as bytes, base64 text when asked
+(`encoding: "base64"`), with `x-githost-oid` and `x-githost-size`; the Worker streams it through:
+raw as is, JSON as a head (`sha, node_id, size, url`), the engine's base64, a tail — through
+workerd's native `IdentityTransformStream`. Cap follows GitHub's git blobs API: over 100 MB,
+403 with `errors[].code = "too_large"` (was 64 MiB and a 422). Contents API unchanged (over 1 MB
+already `encoding: "none"`, raw with the raw media type).
+
+**Shape:** `BYTES_MIB=64 gen.mjs bytes1g` (one commit: a 64 MiB incompressible blob + text).
+
+| case | | subreq | bytes | ms | workerd Δ | engine Δ |
+|---|---|---|---|---|---|---|
+| git/blobs JSON, before (main 1488857) | cold / warm | 5 / 5 | 89,478,754 | 5,244 / 5,474 | **+475 / +258 MB** | +256 / +64 MB |
+| git/blobs JSON, after | cold / warm | 5 / 5 | 89,478,754 | 4,628 / 5,375 | **+5 / +2 MB** | +272 / +64 MB |
+| git/blobs raw, before | cold / warm | 5 / 5 | 67,108,864 | 2,723 / 2,981 | **+300 / +236 MB** | +64 / +0 MB |
+| git/blobs raw, after | cold / warm | 5 / 5 | 67,108,864 | 2,259 / 2,146 | **+1 / +1 MB** | +0 / +0 MB |
+| /raw (control, unchanged) | cold / warm | 5 / 5 | 67,108,864 | ~2,000 | +1–4 MB | |
+
+Subrequests unchanged (5). A first try with a JS `TransformStream` for the JSON envelope read
++69 MB cold / +8 warm; the native `IdentityTransformStream` reads +2–5 MB.
+Not measured at scale: the 403 over 100 MB (a >100 MB blob can't be pushed under STRICT's
+100 MB body cap in one pack here). Tests: tests/api/run.mjs (blob JSON fields and raw bytes, 404).
+
+Fast checks on 02f2950: tsc, unit, cargo, api/1, api/2 green (gate.mjs --only, 630 s).
+A first run failed api/1 (search team-grant timeout, load) and api/2 (the serve reloaded my
+in-progress #97 edits from the same tree): gates now run in a separate clone (`agents/scale-worker/gate`).
+
+## #97: ref advertisement streamed from the Repo DO (githost `code/scale-97` @ 681a04f, on #96)
+
+**Change.** `Repo.advertisement({service, capabilities} | {lsRefs})` returns a ReadableStream over
+DO RPC: each pull reads 2,000 refs by keyset on the refs primary key (`name > ?`), pull heads
+merged in, and encodes them in wasm (`crates/wire` `advertise_page`, `ls_refs_page`; the
+whole-list `advertise`/`ls_refs` now call them). HEAD from `headRef()`: three indexed lookups
+and one range read, not every ref (state() uses it too). One DO call; no ref list in the Worker.
+Consistency: HEAD and the first page are read together; past 2,000 refs, pages are separate
+reads, so a push mid-stream may appear only on later pages (like a fetch racing a push).
+Found on the way: wire.ts freed the pointer of an empty wasm result (never allocated), which
+crashed the instance on an ls-refs page with no matching ref.
+Test: apps/gateway/test/advertise.test.ts — 100,000 refs + 3 pull heads, both services and three
+ls-refs argument sets, byte for byte against the whole-list encoders; page-boundary and empty cases.
+
+Measurement at 100k refs: pending.
+
+## #98: pushes creating many refs
+
+Before (main 1488857, refs shape, fresh state, two pushes of 1,000 new refs by glob):
+
+| push | refs after | wall | subrequests | workerd Δ |
+|---|---|---|---|---|
+| b/000* (1,000 new) | 1,002 | 36.9 s | 1,4,6 | +64 MB |
+| b/001* (1,000 new) | 2,002 | 38.6 s | 1,4,6 | +195 MB |
+
+## Handover
+
+- 2026-12-10 18:20 scale-worker: #96 ready for review (02f2950, fast checks green). #97 committed
+  (681a04f), unit green, measuring at 100k refs next. #98 before measured.
