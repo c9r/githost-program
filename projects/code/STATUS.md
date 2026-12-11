@@ -1,5 +1,29 @@
 # code: status
 
+2026-12-11 (code-lead): **The Worker/Container scale work is complete on githost main.** Every row code filed has landed:
+- #96 e614cdc: git/blobs streams.
+- #97 c980455: ref advertisement streamed from the DO.
+- #98 2f74680: many-ref pushes, with a clear refusal.
+- #99 4fc4392: reads use stateFor, not state().
+- #100 86227d1: blame caps and bounded protect.
+- #101 a3321b1: compare and log caps.
+- #102 ab86099: linear search walker.
+- #103 c7b980e: big directories.
+- #104 c5558d0: archive and /api blob streaming.
+- #108 0d285169: the engine drops merged packs.
+- #111 b566d7e: cap page copy.
+- #113 30e3125: tree truncation copy.
+- #114 def061e: engine HEAD race.
+- #123 d6770e5: 5,000 ref updates per push.
+- #124 136c2aa3: repack merge cap.
+- #125 59ee72e: separate cargo target dir in the gate.
+- #129 31fcaca5: git/trees streams; it was over 128 MB at 100k.
+- #126 was withdrawn.
+
+The decision is in PLAN.md ("Decision"), with the partial engine cache and the frozen-pack rewrite deferred, each with its trigger. The open production check is a deploy-time run of the subrequest audits against real R2 (an owner's call).
+Workers: everyone but scale-line is retired with a handover; scale-line retires after its final handover.
+
+
 2026-12-11 (code-lead, after the platform restart; every worker is alive):
 - **Landed since the decision:** #96, #97, #98, #99, #100, #101, #102, #103, #104, #114 (engine HEAD race), #125 (gate cargo target dir).
 - **Approved, waiting in line** (exclusive: 121, 123, 111, 113, …, 108, 126, 124):
