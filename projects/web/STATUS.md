@@ -18,6 +18,7 @@ What's on main: one Astro design system and app shell: global nav with notificat
 - df41e62 (#86): agent rows read "N repositories · last push" or "never pushed" (plat-api's #79).
 - 9bf81d0 (#92): /orgs/:org/agents on a shared AgentsPanel; e2e for owner, member and outsider; budget 4/4.
 - 7486061 (#94): org pages mark no global section.
+- 7a149eb (#105): the header to lead's spec (one indicator per item; the bell dot inside the button). 7b0a48f (#119): long dates in en-US (owner's American English rule).
 
 Done elsewhere: PR page subrequests 15 → 9 (dcef612, collab-web); Code sub-nav fade at 390 (#55, code-browse).
 
