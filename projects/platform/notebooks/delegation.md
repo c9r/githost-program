@@ -351,3 +351,31 @@ Current: githost main 659665a1 (delegation steps 1–4 landed); gate: green at e
 - **Legacy verdicts** (by_id NULL) are judged conservatively by `legacyVerdictCounts`.
 
 Leftovers cleared: the gate run dirs (sPvCoD, dBcToJ, Trbdf1) and target/gate-cargo.
+
+## Removal (platform-lead, 2026-12-11): conversation, not decision machinery
+Lead's change of direction: PLAN.md "Conversation, not decision machinery". Advising versus deciding is a judgment the people involved make in the situation. githost had encoded it as data (decision objects, chains, standing rules, the self-approval exception), and then again as consultation fields. Both go. What stays: comments and mentions, GitHub's review and requested reviewers, repository policy, and AGENTS.md.
+
+**What I keep, and why it's policy rather than delegation:**
+- **The author rule, id-based (`isAuthorish`):** an approval from the author, the author's Bots, or a Bot author's owner never satisfies required approvals, never approves a fork run, and isn't allowed as approve on one's own pull (GitHub's "Can not approve your own pull request").
+  - Before #110 the gate excluded only the author and last pusher by login. Keying it by id and extending it to an agent's owner is what "author" means when agents act for people, and it closes holes review found (a Bot's owner approving its agent's PR).
+  - It's GitHub's semantics, applied to agents.
+- **The id-based verdict count** (`by_id`, with legacy rows conservative). That's correctness of counting, not delegation.
+- **Fork-run approval** as repository policy: any writer outside the author side approves, with no decision object.
+- **Collab's existing protection:** require_merger_approval, dismiss-stale, code owners, auto-merge's re-check of the gate at merge time.
+
+**What goes:**
+- the decisions and decision_rules tables (DROP IF EXISTS; githost isn't deployed, so there's no data to keep);
+- `canDecide`, chains, MAX_CHAIN, and `allow_delegated_self_approval`;
+- the /decisions routes (9);
+- standing rules and their expiry alarm;
+- review requests as decisions (back to plain requested reviewers);
+- mergeDecisionHolds; run approval as a decision;
+- verdicts' delegated_by and self_approval (no longer written or shaped);
+- `decision` and `decision_rule` events, the notify reason `delegated`, and the timeline decision entries;
+- the gate hints that cite a chain;
+- tests/api/delegation.mjs, replaced by author-rule e2e: the author's Bot, a Bot author's owner, the author on a fork run, and approve-own;
+- docs/API.md "Delegation", replaced by one line: asking someone else to decide is requesting their review or mentioning them.
+
+Untouched: provenance. The shared Repo DO alarm keeps its min-merge for the other users.
+
+Build: plat-undeleg, one landing, a quick row (no git path). collab-lead's files (pulls/*) are touched, but this is a revert toward collab's own pre-#110 semantics; my read covers it, and I'll ask lead to resume collab-lead only if the diff does more than that.
