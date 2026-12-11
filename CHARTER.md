@@ -39,9 +39,9 @@ The battery clones, fetches and pushes. It checks that readers and outsiders are
 
 ## Reserved calls
 
-Only the owner decides these. Bring them to the owner with your recommendation:
+These are the owner's to decide. The owner decides one by asking for it or by handing it to the lead, as with publishing githost and this repository to GitHub; anything the owner asks for is the owner's decision made.
 
-- Deploying anything to Cloudflare, and any spending there: propose what and the budget, and the owner approves.
+- Deploying anything to Cloudflare, and any spending there.
 - Changing the acceptance interface.
 - Publishing anything outside this machine.
 - Anything billed to an API key or to usage credits.
@@ -60,4 +60,4 @@ What tends to work here, and why. Where the work calls for something else, do th
 - **The program repository is shared memory.** Commit what's yours, look at what you're committing, and write for whoever comes next.
 - **Cloudflare, Astro and gix move fast.** Read their current documentation rather than trusting memory.
 - **Reports are for the reader:** what landed (with its SHA), what's measured, what's blocking, briefly.
-- **Reserved calls are the owner's to decide,** and the owner can decide one by asking for it or handing it to the lead, as with publishing githost and this repository to GitHub. Bring the rest to the lead. The owner asked for American English everywhere, with GitHub's own wire values kept as GitHub spells them.
+- **Reserved calls** are listed above, with how the owner decides them. The owner asked for American English everywhere, with GitHub's own wire values kept as GitHub spells them.
