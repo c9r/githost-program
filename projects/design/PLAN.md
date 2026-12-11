@@ -40,3 +40,11 @@ Bar: milestone 1 on main, which the owner called "extremely good". Each page com
 - **land-4:** Actions (pr-type) + account pages: notifications, activity, agents, profiles and orgs, repositories, search (design-pages, proposal/design-director/pages).
 - **land-5:** settings (user and repository), new repository, sign-in, error pages, /-/ui (design-pages).
 Each landing (design-land): merge, reshoot every page for breakage, baselines, full gate incl. battery, README if its pages changed, LANDING.md.
+
+## The component library (from lead and the owner, 2026-12-11)
+
+githost needs a real design system and component library, with real variants, used cleanly, and few ad hoc overrides in pages, so quality holds as many hands build pages. How it rides the rollout:
+- design-system maps main and the in-flight branches into a library (projects/design/system/INVENTORY.md): components, variants and states, what each absorbs, what stays page-specific and why.
+- Refactors follow each page's design landing, never under a page in flight. A refactor holds the screenshot baselines unchanged: it moves code, not pixels. Each landing from land-3 on carries the refactor of the previous landing's pages.
+- /-/ui becomes the living library: every component, variant and state, light and dark, described in docs/UI.md with its reasoning.
+- New pages build from the library. A page style is a judgment, with its reason in a comment.
