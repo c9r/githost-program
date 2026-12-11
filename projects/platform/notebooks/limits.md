@@ -151,3 +151,10 @@ Current: githost platform/limits-web-2@e0af4d9b (#107); gate: unit,web waiting o
 - Queue: 98, 109, 110, 112, 111. Main has since gained #103 (b6d65fc9). When I'm within 3 of the front: rebase, then run the full gate.
 
 Current: githost platform/limits-web-3@5174e4f1 (#112); gate: api, web, cargo green after rebase; next: within 3 of the front → rebase + full gate → land when first.
+
+## plat-limits, 2026-12-10: #112 full gate green
+
+- Rebased over #103 (b6d65fc9) to platform/limits-web-4 @ 4a47768a. gate:quick: all 10 suites green in 917 s (cargo, tsc, unit, api/1, api/2, web, battery, gh, serve).
+- Queue: 109, 110, 112, …. #98 (f2e01162) has landed since then. When #112 is first: rebase, rerun per LANDING's rule (api and web at least), may-push, then land.
+
+Current: githost platform/limits-web-4@4a47768a (#112); gate: gate:quick green over b6d65fc9; next: wait for 109 and 110, rebase, rerun, land.
