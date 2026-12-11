@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 111, 107, 99, 115, 113
+exclusive: 111, 107, 99, 115, 113, 117
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -143,3 +143,5 @@ exclusive: 111, 107, 99, 115, 113
 | 114 | code engine HEAD race (scale-worker, after #99): api::open writes HEAD and config non-atomically (`if !exists { fs::write }`), so a concurrent first open of a repo reads an empty HEAD: "The reference at \"HEAD\" could not be decoded" (seen in api/2 under #98's lock, protection code-owner test). Fix: temp file + rename; cargo test opening one new repo from N threads | quick, after #99 | open: flake source for every gate, owner code |
 | 115 | plat-limits gitignore (githost platform/gitignore-2@4390bbdc; lead's ask): .gitignore "node_modules/" → "node_modules" (the slash form misses a symlink); gate.mjs preflight fails if any tracked path has a node_modules segment (code-lead told) | quick | tsc, unit green on 4ce1c4f5 (preflight passes on a clean checkout; a tracked node_modules symlink in a scratch clone → exit 1); code-lead OK; rebased cleanly over 7096da0d (only .gitignore and gate.mjs) |
 | 116 | design-gate state rule on every page (githost proposal/design-gate/2): scripts/ui-pages.mjs holds the page list ui-shots shoots; tests/ui/run.mjs --all-pages checks the state rule on all of them (99 pages, 396 views, clean on b01ceb72), on in gate:quick suite ui; ui-shots list mode fixed (scripts, tests/ui, docs only) | quick | open: test:ui passed on 4460a0d5 (431 s, 396 views clean); rebased to 6f076022 over 7725b20, gate.mjs ui, web, api running (the first gate run spent its 30 min bound waiting on load); after the exclusive line |
+| 117 | plat-deleg delegation/2 (githost platform/deleg-2d@0fbb19ef, on 7725b20; collab-lead OK on deleg-2c, lead's points folded in, canDecide unchanged): review and merge hooks: review requests are decisions (delegate → requested reviewer), every settle path through canDecide (author rule incl. Bots and a Bot's owner), delegated_by/self_approval on reviews and auto-merge, head binding + reopen, retarget re-decides, close/merge withdraw; self-approval never counts toward require_merger_approval; auto-merge re-checks the decision inside the merge tx; docs Delegation | lock + battery | tsc, unit, api green on 0fbb19ef (over 7725b20); delegation e2e 21/21 |
+| 118 | plat-deleg delegation: CODEOWNERS slot via delegation (design §3), placeholder for step 4: not built (a delegated code owner's review doesn't satisfy the owner set, the safe direction; documented). platform-lead decides at step 4 whether to build it | later | placeholder, not on the exclusive line |
