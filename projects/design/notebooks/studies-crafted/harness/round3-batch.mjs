@@ -100,6 +100,9 @@ export default async function ({ BASE, session, seed }) {
           const strips = h > 4000 ? 2 : 1;
           await page.setViewportSize({ width, height: Math.ceil(h / strips) });
           await settle(page);
+          // Overflow check (DOM only): the page's width, and any element whose box passes the viewport's right edge.
+          const over = await page.evaluate(() => { const W = document.documentElement.clientWidth; const out = [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > W + 0.5 && !e.closest("[style*=overflow], .table-scroll, pre, table.code, .diff, .tabs, nav"); }).slice(0, 8).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join(".")}`); return { sw: document.documentElement.scrollWidth, W, out }; });
+          console.error(`OVERFLOW ${id}.${theme}.${width}: scrollWidth ${over.sw} / ${over.W}${over.out.length ? ` passing: ${over.out.join(", ")}` : " none"}`);
           const png = await save(page, `${id}.${theme}.${width}.png`, {}, { strips });
           if (png && strips === 1) tiled(png, 900, `${id}.${theme}.${width}`);
           if (id === "study" && width === 1440) {
