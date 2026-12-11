@@ -90,3 +90,9 @@ After that: 2 consecutive check runs on fresh seeds, 0 differing pixels on all 3
   - Target sizes (pad hit areas; axe target-size back on; unit's in-browser checks opt-in, UI_TEST_BROWSER=1, set by gate.mjs on page changes).
   - Then icons in text under the box check.
   - #116 and voice lint are still pending.
+
+## Round 5 (design-gate, 2026-12-11)
+
+- **#130 target sizes:** rebased over #131 (31fdfdc), ui+pulls reshot (pulls: #122 copy only), gate:quick all 11 green on proposal/design-gate/8 @ 558be426. Queued behind #108 (landed) and #124 on the exclusive line.
+- **#116 redone** on /8 as proposal/design-gate/10 @ 1e6c85c1 (supersedes /2): `--rule state --all-pages` clean on 396 views, 0 captures. The extracted `scripts/ui-pages.mjs` list was diffed against ui-shots' `shots()` and is identical.
+- **#132 icons:** the rule found 3 cases (a /-/ui two-line row icon −3.07px, merge checks −1.07px, History −3.77px). The fix uses `1cap`: a baseline-aligned flex icon gets `top: calc((16px − 1cap)/2)`, an inline icon gets `vertical-align: calc((1cap − 16px)/2)`. Dead end: applying it to every `.box-row > .octicon` broke centered one-line file rows (+3.29px), so it is scoped to rows with a `.box-row-meta`. Crops in crops/icons; heights unchanged.
