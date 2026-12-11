@@ -925,3 +925,27 @@ Current: githost main@d4782c8; /21@2aa38e3 (.diff/.patch; not in line); gate: ts
 - Appended as #90 (program 46671d2). plat-gh asked to run its `gh pr diff` e2e against e499401.
 
 Current: githost main@d4782c8; /21@e499401 (#90: 88, 89, 90); gate: none; next: full gate when within three (now), land; final handover.
+
+## 2026-12-11 06:30Z, collab-model: #90 landed; the fork open in 10 (/22)
+
+- **#90 (.diff/.patch)** landed as a036881 (208ffd6..a036881).
+  - Gate: full gate.mjs, all 10 suites including gh, on a036881.
+  - plat-gh checked real gh 2.107.0 diff, --patch and --name-only against it.
+- **New piece (lead, through collab-lead):** POST /pulls from a fork in at most 10 subrequests (7 past authorize), so GraphQL createPullRequest from a fork fits.
+- **Where it spent 12:**
+  - auth 3;
+  - the fork: authorize, then pullSource;
+  - the base: state;
+  - the engine adopt;
+  - the base: openForkPull;
+  - the fork: linkPull;
+  - the base: pull (to answer).
+- **Change, /22@5a2f1430:**
+  - openForkPull takes `link {fork, base, baseKey}`.
+  - After the open it calls the fork DO's linkPull itself. That is a subrequest of the DO invocation, not of the Worker.
+  - It returns `{n, pull}`.
+  - Two fewer Worker calls: 12 → 10.
+  - Audit: POST pulls ceilings 12 → 10 (v3 and legacy).
+- **Checks:** tsc, unit and api running.
+
+Current: githost main@a036881; /22@5a2f1430 (fork open 10; not in line); gate: unit,api on 5a2f1430; next: append when green, land, tell plat-graphql the ceiling; final handover.
