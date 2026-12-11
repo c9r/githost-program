@@ -42,3 +42,6 @@ The owner: "You also seem to be applying marketing site design trends to an appl
 
 ## 2026-12-11: browser use is counted across the program (lead)
 The owner's display still never sleeps, so what counts is total Chrome use, not one suite. Order for design-gate: (1) #121 + screencast (/5); (2) ui-shots plus an exported screencast capture() for the studio; (3) target sizes + unit's in-browser checks on + the `.who` baseline. Checks return two rows after #121, not one, because lead's newer priority comes first. No full-page screenshot runs meanwhile. Studio batches run one designer at a time (soft, signal, sys), ≤50 captures each, capture() only, browser closed on every path, with 5+ minutes of no Chrome between.
+
+## 2026-12-11: baseline rule, no exceptions (lead, CD)
+#128 fixes all four components the rule flagged (.who in the timeline, .who in grants, Overview h2 > .count, /-/ui .counter), plus label pills if the rule finds them, and the Lately mark is centered on the name's cap height. No allowlist: a gate that knowingly skips measured defects keeps them alive. Main's Lately rows measured level, so the high names the owner saw came from the direction branches' CSS. Each direction's branch therefore passes the baseline rule (DOM only) with zero hits before any pin-up.
