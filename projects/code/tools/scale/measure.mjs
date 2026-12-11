@@ -274,6 +274,13 @@ if (!flag("--skip-load")) {
 const enc = encodeURIComponent;
 const hot = meta.hotFile, dir = meta.dir, big = meta.bigBlob;
 const deep = meta.steps.length > 1 ? meta.steps[0] : null; // far back along main
+let webCookie;
+async function signIn() {
+  const r = await fetch(`${ORIGIN}/signin`, { method: "POST", body: new URLSearchParams({ name: id.agent, token: id.token }), headers: { origin: ORIGIN, "content-type": "application/x-www-form-urlencoded" }, redirect: "manual" });
+  const m = /githost_session=([^;]+)/.exec(r.headers.get("set-cookie") ?? "");
+  if (!m) throw new Error(`web sign-in: ${r.status}`);
+  return `githost_session=${m[1]}`;
+}
 const cases = {
   "control/healthz": () => get(`/healthz`),
   "refs/info-refs-v0": () => get(`/${NAME}.git/info/refs?service=git-upload-pack`),
@@ -288,6 +295,13 @@ const cases = {
   "tree/dir": () => get(`${A}/tree?ref=main&path=${enc(dir)}`),
   "tree/recursive": () => get(`${A}/tree?ref=main&recursive=1`),
   "v3/contents-dir": () => get(`${V}/contents/${dir}?ref=main`),
+  // scale-search (#103): the web UI's tree page on the shape's directory, signed in as the agent.
+  "web/tree-dir": async () => {
+    webCookie ??= await signIn();
+    const r = await fetch(`${ORIGIN}/acceptance/${NAME}/tree?ref=main&path=${enc(dir)}`, { headers: { cookie: webCookie }, redirect: "manual" });
+    const html = await r.text();
+    return { status: r.status, subrequests: Number(r.headers.get("x-githost-web-subrequests") ?? NaN), bytes: Buffer.byteLength(html), rows: (html.match(/<tr>/g) ?? []).length, more: /more entr(y|ies) not listed/.test(html) };
+  },
   "v3/git-trees-recursive": () => get(`${V}/git/trees/main?recursive=1`),
   "blob/hot": () => get(`${A}/blob?ref=main&path=${enc(hot)}`),
   "raw/hot": () => get(`${A}/raw?ref=main&path=${enc(hot)}`),
