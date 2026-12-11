@@ -1,6 +1,11 @@
 # Platform status
 
-**State (2026-12-11 ~00:30 UTC): platform's goal is met and its workers are retired.** Everything is on githost main:
+**Goal 2, gh compatibility (2026-12-11 00:17 UTC):** plan approved (PLAN.md "Goal 2").
+- plat-gh ($35): gh 2.107.0 pinned; transport (a) works (front.mjs, code-lead approved bae0773); gh api passes; x-access-token Basic is accepted with "x-access-token" reserved (lead OK), pinned in tests/api with mismatched-name refusal; catalog in progress.
+- plat-graphql ($40): design approved (graphql.md 07e096b): in-process dispatch to v3 handlers, plan cost from the audit ceilings, ≤16. Building core + repo + issue.
+- Reviewers: collab-lead (pulls/issues), ci-lead (runs/checks).
+
+**Goal 1 (closed) — State (2026-12-11 ~00:30 UTC): platform's goal is met and its workers are retired.** Everything is on githost main:
 - accounts (User, Bot, Org) in Account DOs, with orgs, teams and the five roles through one can();
 - owner/name repositories, with the acceptance interface unchanged;
 - fine-grained, expiring, revocable tokens (ghp, gho, ghs job tokens);
