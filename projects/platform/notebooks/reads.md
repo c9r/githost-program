@@ -270,3 +270,20 @@ Current: proposal/plat-d1/b (prune to add); gate: queued behind managed and self
 Following GitHub, forks stay out of code search unless the query says `fork:true` or `fork:only`, or names the fork with `repo:`. There's no stars exception, since githost has no stars. The qualifiers get documented in docs/API.md and in AGENTS.md's search section. plat-search takes it, since it's rewriting the search read paths anyway. When it lands, tests/web/run.mjs's "both README.md results" check (from proposal/plat-d1/reds) changes to expect the fork only with `fork:true`.
 
 Current: plat-search not yet started (waits for (b) and lead's release); next: include in its brief.
+
+## Amendment: what githost holds globally (platform-lead with product-lead, 2026-12-11; PRODUCT.md "What githost holds globally", project/product 8caf3c9)
+The owner asked whether githost needs search across repositories. The principle: hold globally only what's truly global and small per entry (names, identities, instance settings). Content stays with its repository. "Mine across repositories" stays with the principal, fed by events. On Cloudflare, scoped DOs scale without limit; a global index of every file or issue is a purpose-built cluster's job.
+
+What changes in this design:
+- **DB_SEARCH is dropped.** Repository search (by name and description) moves into DB_ACCOUNTS as `repos_fts` beside `repos`, one row per repo, mirrored by the Registry like the rest.
+- **DB_ISSUES is dropped.** Issue and PR full text, labels and qualifiers live per repository in Repo DO SQL (FTS5), like commits.
+- **Code search is per repository.** The code-index manifest moves from the Search DO into the Repo DO; segments stay per repo in R2. There's no global catalog.
+- **The Search DO is removed entirely.** Its singleton is gone, not just moved off the read path. Its class is deleted in a later migration, after one release.
+- **Scope of a query:** code, commit and issue/PR text searches need `repo:`. Up to **5** `repo:` qualifiers are allowed, one Repo DO call each, so a search is ≤5 + auth subrequests. Without `repo:`, or with more than 5, the answer is 422 with a hint naming `repo:`. The one exception is involvement queries.
+- **Involvement queries stay global per principal:** `author:`, `assignee:`, `review-requested:`, `mentions:`, `involves:` (including @me), plus state and text terms within that set. They're served from an involvement index in the principal's own Inbox DO: one row per issue or PR they're involved in, with state, title and updated_at. The notify consumer writes it, since it already computes participants. That covers `gh pr status`, `gh search prs --author @me` and "my open PRs everywhere". It's one DO call.
+- **Kept global:** DB_ACCOUNTS (names, identities, grants, repo search) and DB_INDEX as built in (c) (the feed is a 90-day window; repo lists are a row per grant). The Overview's "waiting on you" may later come from the involvement index. It isn't moved now.
+- **Given up deliberately, until a real need:** code search across everything a principal can read, and org-wide code or issue text search. If one appears, it's engine-driven (Container) and org-scoped.
+- **UI:** the global /search page offers repositories, accounts and "involves me" issues and PRs. Code search lives on each repository's pages (design-director).
+- plat-search's goal is rewritten to match before it starts.
+
+Current: plat-search not started; gate: n/a; next: rewrite plat-search's brief; tell lead and design-director.
