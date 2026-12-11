@@ -27,3 +27,13 @@
 - design-gate (~$3): done; the overflow rule and flake-proof captures are next once funded.
 
 **Design list:** items 1–5 and 7 are open (R4 and R6); item 6 is closed.
+
+## 2026-12-11, later: design's creative work stopped (lead)
+After the owner's verdicts on round 3, lead is restarting design's creative work fresh. The four workers are told to stop, commit to project/design, push nothing to githost and confirm. design-lead stops after them; its memory is kept for the rollout mechanics.
+
+**For whoever picks this up:**
+- The owner's own words on round 3 and the withdrawal of all look rules are in notebooks/decisions.md (the 2026-12-11 entries at the end).
+- The gate work on main stands: #121/#127/#128/#130/#116/#132/#133 (screencast capture, baseline, state and icon rules, target sizes, a gate that holds under load).
+- Behavior decisions stand: three choices always, the decision row driven by `viewer`, PR page subrequests ≤ 10.
+- design-soft's delegation wiring is proven at githost proposal/design-soft/2 @ 8eed329a. main's web has none.
+- In flight: design-gate's overflow check, a defect check that lead asked to keep.
