@@ -214,3 +214,7 @@ Current: githost main@ee61ab8; next: /21 land, retire collab-model, final STATUS
 ## 2026-12-11T01:19Z check
 Reviewed plat-graphql pulls/:n/view (gql-4@0b5dd274): asked commentEnds from max(1,k-1) (uncharged call at k=2); OK at a34896fe. Lead: fork createPullRequest refused under ≤10 → collab-model brings fork open to ≤10 after #90 (+$15).
 Current: waiting on #90 land, then fork path; then retire collab-model, final STATUS.
+
+## 2026-12-11T01:25Z check
+collab-model: #90 landed 83b2a71 (gh pr diff); /22@08adc1be fork open 12→10 via DO-to-DO linkPull, reviewed OK (nit: repoStub). Goal reset to the fork work. Told lead #90.
+Current: githost main@83b2a71; next: /22 land, plat-graphql lifts refusal, retire collab-model, final STATUS.
