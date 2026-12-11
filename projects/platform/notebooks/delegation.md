@@ -398,3 +398,23 @@ The "Removal" section above is kept as a record of the reasoning, not as a plan.
   - "author's own Bot can't approve" → kept.
 
 Build: one landing with docs/API.md "Delegation" updated, by plat-undeleg after its conversation landing.
+
+## Build (plat-undeleg, 2026-12-11)
+
+### Removal: held before any change
+The lead reversed the removal while I was still reading: nothing was changed, so there is no `platform/undeleg-hold` branch. The removal plan above stays as written; "Trimmed" replaces it.
+
+### Landing A: the conversation as GitHub's (githost `platform/conversation`)
+plat-consult's two gaps (consultation.md "stopped"):
+- **`@org/team` notifies the team.**
+  - `issues/store.ts` `teamMentions()`: ≤10 per text. `record()` adds `org/slug` participants with reason `team_mention` after everyone else, so the author, assignees and anyone mentioned by name keep their own reason (GitHub's precedence). `@org/team` no longer counts as a mention of `org`.
+  - The notify consumer sends team participants to the **same** Index `readersOf` call it already makes, as `teams` + `actor`. The Index expands each team to ≤50 present members who read the repository. Per invocation: still 1 Index call + ≤5 sendBatches (recipients stay ≤50 per event); queue-budget unchanged. Nothing is expanded on the request path.
+  - **Judgment call:** a team mention reaches the team only when the commenter is a member of the team's org (or a site admin). GitHub lets only org members mention its teams. Without this, any outside writer, or anyone on a public repository, could page a whole team. The e2e covers it.
+- **Comment webhooks in GitHub's shape.**
+  - `hooks/conversation.ts`: for `issue_comment` and `pull_request_review_comment`, the Repo DO's `prepareDelivery` (already where delivery bodies are built, from its own SQL) shapes `comment` with commentJson/reviewCommentJson and `issue`/`pull_request` with issueJson/pullJson, the same functions REST uses. 0 subrequests, and nothing bigger rides the events queue.
+  - The top-level githost fields (`number`, `title`, `body`, `comment: <id>`…) are gone from these two webhooks only. The feed keeps them, since the feed reads `comment` as the id.
+  - **Snapshot vs. current:** the comment's body is the event's own. `edited` now carries `body`, and `deleted` carries the row as `removed`, so a delivery says what that event said. Everything else is current at delivery time (normally under a second later). Snapshotting whole issues into every event would put up to ~130 KB on the queue (the 120 KB cap truncates it).
+  - **Left as is:** the `issues` webhook still lacks GitHub's `issue` object, which is the same shape of gap. It's a one-line follow-up through the same helper if someone wants it.
+- Tests: unit (parser, Index expansion incl. outsider and leaving the team, consumer precedence + one Index call) and `tests/api/conversation.mjs` (part `conversation`, 3 checks, all pass alone in ~2 s).
+
+Current: githost platform/conversation@02dee924 (on main 724ba21a); gate: full gate.mjs running; next: send range to lead, land A, then B (Trimmed + MAX_AGENTS 10k).
