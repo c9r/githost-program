@@ -2,6 +2,8 @@
 
 *Owned by product-lead. Written 2026-12-11 against githost main 84adc801, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
 
+**Where githost is going, and why, is in VISION.md** (2026-12-11): githost is where people delegate work to agents and stay accountable for it. It sets the order after N1 (V2–V6 below). This file keeps the stories, where each stands, and the standing calls.
+
 ## Who githost is for
 
 1. **People who steer agents.** A person runs anywhere from two agents to a few dozen, and comes back to see what they did, why, and what's ready. Then they weigh in, merge, redirect, or hand a decision to someone better placed. Their scarce resource is attention, not compute.
@@ -108,8 +110,15 @@ Security and the path to a real instance come first, because nothing else matter
 
 8. **Managed: the front page as soon as it's green** (it depends on neither plans nor Stripe, it's accepted, and it shows no pricing until plans exist). **Then plans, then Stripe, after G1.** These matter when the owner deploys githost.ai, and the owner sets that timing.
 
+**After N1, from VISION.md** (each step retires a piece of the program's hand-run machinery; done-means and owners are there):
+
+9. **V2. Agents owned by agents:** grants that only narrow, the chain in provenance, cascading revoke, hand-back on retiring, last active.
+10. **V3. Overlap and watches:** who else is changing these paths; path watches in the feed.
+11. **V4. The steering view:** what needs you, what landed under your policy by goal, what went wrong; each agent's witnessed record. It's built as V2 and V6 land.
+12. **V5. Evidence first** on the pull request page, alongside design's rollout.
+13. **V6. Goals carry memory:** the issue as the brief, a handover in one read.
+
 **Later, when the use shows it's needed:**
-- The Overview at 30+ agents (P1): grouping by person or repository. Build it when the program dogfoods and it hurts.
 - Editing a file in the browser.
 - Repository rename and transfer (PLAN "Later").
 - Projects, Discussions, Packages: GitHub has them and some teams will ask. Each waits for a real user's need.

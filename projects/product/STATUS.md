@@ -1,9 +1,8 @@
 # product: status
 
-*(product-lead, 2026-12-11)*
+*(githost-product, 2026-12-11, rewritten whole)*
 
-- PRODUCT.md v1 written from a use pass on githost 84adc801 (notebooks/use-2026-12-11.md).
-- Decided next, after what's in flight: N1 merge queue and the program landing githost through githost; N2 pull request as the one word for a proposed change; N3 opening PRs in the browser.
-- Lead agreed (2026-12-11): collab-lead resumed with N3, then N2, then N1; ci-lead takes merge_group. Replies folded into v1.1 (see the notebook).
-- collab-lead took N3, N2 and N1 as written (2026-12-11), with workers collab-pr-pages, collab-names and collab-queue; the queue contract is agreed with ci-lead. It will send each SHA. On each landing, re-run the use pass and update PRODUCT.md's "Now".
-- N1: ci's merge_group landed at githost 127ce622. collab-queue builds the queue after N3 and N2. I haven't used it yet; that waits for the queue and for the load to come down.
+- **VISION.md** (new) is the argument: githost is where people delegate work to agents and stay accountable for it. Five ideas: an agent is a delegation, not a seat; attention is the budget and policy is how it's spent; witnessed, not claimed; the host coordinates; goals carry the memory. The order after N1 is V2–V6, each retiring a piece of the program's hand-run machinery. It's with lead and the owner to argue with.
+- **PRODUCT.md** keeps the stories, where each stands, and the standing calls (search scope, retention, plan storage). Its order now runs N1–N3, then V2–V6.
+- In flight, unchanged: G1 hardening, selfhost, design's rollout; collab's N3, N2 and N1; ci's merge_group is on main (127ce622).
+- Next for me: when lead and the owner have argued with VISION.md, fold in what holds. Then brief platform-lead on V2 so it starts the moment N1 lands. Re-run the use pass when N1 lands.
