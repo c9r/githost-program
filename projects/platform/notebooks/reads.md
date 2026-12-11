@@ -83,6 +83,10 @@ These are the big tables, a row per commit and per issue in every repo, and they
     - Changes reach the Repo DOs through the index consumer, a bounded page of the org's repos per queue message (never a fan-out in one request).
     - **A denial falls back to ownerView once.** A member added seconds ago isn't refused while propagation runs, and the extra call only happens on the rare refusal path.
     - **Removal waits for propagation** (seconds, queue-bound), with the same eventual consistency as the index. That's recorded as a judgment, and a site admin can force a resync of an org.
+    - **Lead's conditions (accepted, 2026-12-11):**
+      1. Revocation stays immediate. Revoking an agent, token or account is checked on the caller's own Account DO (`verify`) on every request, never via the fold. This already holds.
+      2. The window is bounded. Folded facts carry `confirmed_at`. Facts older than 60 s are stale, so policy calls ownerView once and refreshes the fold from its answer. A busy org then costs at most one ownerView per repo per minute, however many requests arrive, and a backed-up queue can't stretch the window past 60 s. The queue push becomes the fast path, not the only one.
+      3. docs/API.md states the window (≤60 s) beside the org member-removal endpoint.
     - The fold beats reading org facts from D1 here: it adds no subrequest (policy is already called) and scales per repo rather than per D1 replica.
 
 ### 7. Migration
