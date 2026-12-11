@@ -11,6 +11,10 @@ const FACES = (process.env.CRAFTED_FACES ?? "a,c").split(",");
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
 
 export default async function ({ BASE, session, seed }) {
+  // Lead's rule (2026-12-11): only design-gate's exported screencast capture() may take pictures;
+  // never page.screenshot / Page.captureScreenshot / full page. This batch must be ported to it
+  // (and the host's warm-up fullPage shot dropped) before it can run.
+  throw new Error("crafted-batch: not ported to design-gate's capture() yet; do not run");
   const out = process.env.CRAFTED_OUT;
   mkdirSync(join(out, "dense"), { recursive: true });
   mkdirSync(join(out, "states"), { recursive: true });
