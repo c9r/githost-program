@@ -96,3 +96,9 @@ After that: 2 consecutive check runs on fresh seeds, 0 differing pixels on all 3
 - **#130 target sizes:** rebased over #131 (8b69bf2), ui+pulls reshot (pulls: #122 copy only), gate:quick all 11 green on proposal/design-gate/8 @ 24a900da. Queued behind #108 (landed) and #124 on the exclusive line.
 - **#116 redone** on /8 as proposal/design-gate/10 @ 95548408 (supersedes /2): `--rule state --all-pages` clean on 396 views, 0 captures. The extracted `scripts/ui-pages.mjs` list was diffed against ui-shots' `shots()` and is identical.
 - **#132 icons:** the rule found 3 cases (a /-/ui two-line row icon −3.07px, merge checks −1.07px, History −3.77px). The fix uses `1cap`: a baseline-aligned flex icon gets `top: calc((16px − 1cap)/2)`, an inline icon gets `vertical-align: calc((1cap − 16px)/2)`. Dead end: applying it to every `.box-row > .octicon` broke centered one-line file rows (+3.29px), so it is scoped to rows with a `.box-row-meta`. Crops in crops/icons; heights unchanged.
+
+## Round 6 (design-gate, 2026-12-11)
+
+- Landed #130 5550a280, #116 a0b5c3e3, #132 e70488eb.
+- **Flakes under load (open):** with no screenshot fallback, a loaded machine shows three failure modes. (1) A screencast that sends no frame in 15s: capture() now restarts it once (a0b5c3e3). (2) Text antialiasing differing on every glyph of one view (notifications.light.1440). (3) A code block left unrasterized at a strip edge (pull.light.390) despite QUIET=250ms. (2) and (3) each passed on a plain rerun. Next fix to consider: capture each strip twice and accept only when the two agree (costs 2x captures), or a longer QUIET under load.
+- **Next row (once funded):** an overflow rule in ui:rule (DOM only) failing on any element whose box overhangs its column or its container's content box. Example from design-lead: neutral's sidebar "Edit…" links overhung by 28px and passed the pin-up.
