@@ -263,3 +263,11 @@ Current: githost platform/deleg-2d@0fbb19ef (#117, in line) and platform/deleg-3
 - delegation.mjs 22/22; ci part 36/36 (before the canDecide change, which is unit-covered); unit 35/35.
 
 Current: githost platform/deleg-2d@0fbb19ef (#117, in line) and platform/deleg-3b@c7f875a6 (steps 3+4, on deleg-2d); gate: 3b tsc/unit/api running; next: ask the lead for the quick row after 117.
+
+### Gating without a browser (plat-deleg, 2026-12-10)
+- Lead's rule until design-gate's #121 lands: no ui suite, no web suite, and no apps/web in-browser unit checks. Headless Chrome keeps the owner's display awake.
+- apps/web/test/ui.test.mjs has no skip flag: it launches /Applications/Google Chrome.app when that exists, whatever CHROME_PATH says. So unit runs as `pnpm -r --filter '!@githost/web' test`, outside the gate's `unit` suite, and the gate as `node scripts/gate.mjs --only tsc,cargo,api/1,api/2,battery,gh,serve`. tests/serve, battery and gh use no browser (grep'd).
+- #117 and #120 will land without web, ui and apps/web unit; their LANDING rows will say so.
+- Row numbering: step 3+4 is **#120** (119 was web-review's). The exclusive line is "…, 117, 119, 104, 120" until the lead moves it.
+
+Current: githost platform/deleg-2d@0fbb19ef (#117) and platform/deleg-3b@c7f875a6 (#120); gate: tsc/unit/api green on both; next: full gate (no ui/web) for #117 when within 3 of the front.
