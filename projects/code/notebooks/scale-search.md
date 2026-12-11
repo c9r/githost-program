@@ -4,6 +4,10 @@
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
 **Handover (latest first):**
+- 2026-12-11, scale-search: **#104 landed 5c213ac** (full gate green except ui, which was held;
+  page-free entries land without it, by lead's rule). #113 (code/scale-103b c620e09, green
+  except ui) touches apps/web, so it waits for #121 (design-gate) on the line; then rebase,
+  rerun ui plus what the rebase needs, may-push, land, and tell web-review.
 - 2026-12-11 07:16 PST (23:16 local log time Dec 10), scale-search: **one TaskStop, allowed by
   lead via code-lead**, of background task b87fehri7: the parent shell that ran #113's non-web
   gate and would then have started #104's. Why: lead's stricter hold (no gate runs at all until
