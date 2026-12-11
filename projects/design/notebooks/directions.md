@@ -78,6 +78,6 @@ Accents differ from each other and from clay, OpenAI's green and GitHub's blue.
 
 ### Accent registry (CD, 2026-12-10)
 - design-signal (warm): **verdigris, hue ≈195**, band 175–215 reserved. Bronze-warm neutral (≈50–60). Meaning colors: moss, brick, plum, ochre. Copper may color the person mark only, never names or text (the brief says name and mark only).
-- design-sys (cool): accent to be named; it must stay out of 175–215 and 335–5.
+- design-sys (cool): **chartreuse h122** (band 110–135). Fill #c2eb32 with ink on it, for the primary action only. Line #5c7400 for focus and the selection bar (dark: #bde33a). Mineral cool gray neutrals at h205–215, C ≤ .012. Meaning colors: emerald ~155, danger ~25, warning ~80, ink for merged. To prove at pin-up: accent, success and warning apart at 1x; one fill per view; the dark primary. Fallback: cold yellow ~100.
 - design-soft (neutral): **magenta, h350, C .21, fill L .53 with white text**, band 335–5 reserved. True-gray neutrals (C 0). Magenta only for action, focus and the two signature marks: no links, no current tab. Meaning colors: pine h168, vermilion h32 (danger, always word + mark), amber h72, ink for merged. To prove at pin-up: magenta vs danger side by side; pine moved or desaturated off OpenAI's green and design-signal's band.
 - Excluded for everyone: GitHub's blue (≈250), Tailwind indigo (≈275, which the owner rejected), OpenAI's green (≈165), Anthropic's clay (≈40).
