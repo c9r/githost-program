@@ -258,6 +258,13 @@ refs98-trace (the GIT_TRACE push logs) and overcap-after, in scale-worker's `$TM
 
 ## Handover
 
+- 2026-12-11 00:00 scale-worker: **#99 landed 4fc4392.** The unit failure on 7d00403 was #102's
+  search-walk mock (state → stateFor), fixed in the landing commit. Next, in line order: #114
+  (code/scale-114 e839c12, after 115) and #123 (code/scale-123 180a092, approved, after #114; rerun
+  cargo, api and battery after rebase). The old #99 gate I couldn't stop ran to completion with the
+  same unit failure; no browser held. Locally, `/githost/scripts/serve.mjs` is clean. The
+  measurement shapes stay in `$TMPDIR/shapes/refs100k`, 260 MB.
+
 - 2026-12-10 23:20 scale-worker: browser hold (all gates paused until #121 lands). #98 landed
   2f74680. #99 is rebased onto main 2e2f864 as **baa6464** (pushed to code/scale-99; main's new code
   adds no state() callers). #114 (7aabb77) is not yet rebased. **Still running, which I can't stop
