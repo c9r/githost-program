@@ -9,7 +9,10 @@ Started. Branches: program `project/managed`, githost `project/managed` (from ma
 ## In flight
 - managed-plans: cost study, then plans, metering and enforcement (off by default).
 - managed-stripe: Stripe Checkout, portal and webhooks, proven with stripe-mock and signed fixtures.
+- managed-harden: threat review of cross-account isolation and abuse; sign-up rate limit in signin join() (sh-signin adds 'require verified email' under Open itself).
+
+Limits decided (PLAN.md "Limits"): free 600 compute minutes, 1 GB; paid $10, 4,000 minutes, 25 GB.
+Account deletion doesn't exist yet (only revocation, platform's), so 'cancel the subscription first' waits until it does.
 
 ## Waiting on
-- selfhost-lead's sign-in (for sign-up and hardening).
-- platform-lead and selfhost-lead's view on where billing state lives (asked 2026-12-11).
+- sh-signin's sign-in landing on main (githost signin/1, 19e36346; expected 2026-12-11), after sh-durability's migration runner.
