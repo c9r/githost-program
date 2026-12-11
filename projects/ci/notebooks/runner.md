@@ -895,3 +895,9 @@ Current: ci/annotations@dee3af05 WIP (runner + gateway + unit/e2e done; tests/ap
 - LANDING: appended 84 (program main 53b224c). The line reads 66, 68, 79, 80, 81, 82, 83, 84.
 
 Current: #84 ci/annotations@0c13db8e on the line (8th), waiting on collab-lead's ok of the Files tab; gate: none running (fast suites green on 1f54eec); next: full gate when within 3 of the front, land after collab-lead's ok, report the SHA to ci-lead, then stop.
+
+## 2026-12-10, ci-runner: #84 full gate running
+
+- #84 is second in line (after 83). I rebased ci/annotations cleanly onto b71cf9c, giving dd839db8. The full gate and battery are running via bounded.sh. collab-lead's ok is already in hand.
+
+Current: #84 ci/annotations@dd839db8 full gate running (2nd in line, after #83); gate: gate.mjs all suites + battery on dd839db8; next: land #84 at its turn, report the SHA to ci-lead, then stop.
