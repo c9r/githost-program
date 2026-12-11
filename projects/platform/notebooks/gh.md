@@ -158,3 +158,60 @@ Current: githost main 208ffd63; platform/gh-8@aa9397dd ready (after #90); gate: 
 The exclusive order is now `93 91`; I appended 91 after collab-model's fork pull. Once #93 lands I rebase again, rerun, and land.
 
 Current: githost platform/gh-10@78871bcd (gh pr diff out of PENDING, docs); gate: gh, api, web green on 9bf81d07; next: land after #93
+
+## 2026-12-10, plat-gh: final handover (goal met)
+
+**State.** Real `gh` works against githost, and gate:quick checks it. On githost main (1488857e): suite `gh`,
+`node tests/gh/run.mjs --serve`, runs ~49 checks in about 50 s. Its PENDING map is empty. Landed: #87 424c6e4e, #89 208ffd63, #91 1488857e.
+
+**Pin.** gh 2.107.0 (2026-12-10). sha256 of all four darwin/linux assets is in tests/gh/fetch-gh.mjs and docs/API.md "gh".
+The cache is $GITHOST_GH_CACHE, else $XDG_CACHE_HOME/githost-gh, else ~/.cache/githost-gh. Only the gh suite downloads it
+(curl, bounded, verified). If there's no cache and no network, it fails with one line.
+
+**Transport.**
+- Production: GH_HOST=<host> + GH_ENTERPRISE_TOKEN → https://<host>/api/v3 and /api/graphql. The Worker serves both.
+  gh's git helper sends Basic `x-access-token:<token>`, which is accepted. `x-access-token` is a reserved login.
+- Local: GH_HOST=github.localhost, GH_TOKEN and GH_ENTERPRISE_TOKEN (the second for the PUBLIC_ORIGIN URLs gh follows: Link,
+  jobs_url), HTTP(S)_PROXY=serve, GH_TELEMETRY=false, GH_NO_UPDATE_NOTIFIER=1, GH_PROMPT_DISABLED=1, and git credentials via
+  GIT_ASKPASS. (gh repo clone clears every credential helper for the host, and gh's own helper refuses http.)
+- scripts/front.mjs is the only place that maps: absolute-form api.github.localhost → /api/v3 and /graphql → /api/graphql;
+  github.localhost → /. Other hosts and CONNECT get 403 and are appended to $GITHOST_FRONT_REFUSED_LOG. tests/gh fails on any
+  line there, and self-tests that wiring.
+
+**How the suite works (tests/gh).**
+- run.mjs: its own serve, one HOME per agent, gh's env built from an allowlist (no agent detection, no proxies of ours),
+  GH_DEBUG=api traces parsed into REST calls and GraphQL documents.
+- Groups: cmd-api, cmd-repo, cmd-issue, cmd-pr, cmd-run (`cmd-` because a group named `run` would import the runner).
+- catalog.json: every GraphQL document (sha256 of the whitespace-collapsed text, 16 hex) and REST call (templated path)
+  gh sent. An entry not in it fails the gh call and the run.
+- PENDING map: a named check (`checkUnlessPending("group:part", …)`) or a whole group, printed as PENDING with its reason;
+  `--pending` runs them anyway.
+
+**To add a gh command:** write the check in the right cmd-*.mjs, using `user.gh([...])` (rejects on non-zero exit
+unless `{ok:false}`) and verifying state over REST. Then run `node tests/gh/run.mjs --serve --only <group> --record` and
+review the catalog.json diff: every new op must be one /api/graphql serves (tests/api/graphql.mjs pins the texts, which is
+plat-graphql's). If it can't pass yet, add a PENDING entry with the reason. Commit the catalog with the test.
+
+**To bump gh:** set VERSION and the four SHA256 values in tests/gh/fetch-gh.mjs (from the release's checksums.txt), update
+docs/API.md "gh", then run `node tests/gh/run.mjs --serve --record`. Review the catalog diff. New or changed GraphQL texts go
+to plat-graphql (or whoever owns /api/graphql) before landing. Remove entries no command sends any more (a fresh catalog: empty
+the arrays, then --record).
+
+**Unsupported (docs/API.md "gh" → "Not supported"):**
+- codespace, gist, project, copilot, attestation, ssh-key, gpg-key, org;
+- search and status;
+- metadata flags (labels, assignees, reviewers, milestones, projects), issue/pr edit;
+- repo templates/fork/edit/delete/list/sync;
+- pr merge --disable-auto, checkout, ready, close/reopen, comment, review --request-changes/--comment;
+- **pr create from a fork:** the GraphQL cost limit refuses it (12 > 10); the REST POST …/pulls with head "owner:branch" works;
+- run download/cancel/delete, workflow, cache, secret, variable, ruleset, release, label;
+- auth login/status untested; --json fields outside the catalog; interactive flows.
+
+**Open items.**
+1. Fork `gh pr create`: plat-graphql adds the test after collab makes the fork path cheaper (recipe above).
+2. gh's agent mode: with an AI-agent env var set, gh sends `GET /event-subscriptions` and another User-Agent (internal/agents/detect.go). What githost answers is untested,
+   since the suite strips those vars. Agents using gh against githost will send it, so a check with AI_AGENT set would pin it.
+3. listBranches sorts all of state().refs in the Worker, as every state() reader does (code-lead's note; scale-line measuring).
+4. Telemetry evidence is in this notebook (~16:45 entry): nothing reached cafe.github.com.
+
+Current: githost main 1488857e (#91 landed); gate: gh, api, web green on platform/gh-11 (ee0fc02); next: none (retiring).
