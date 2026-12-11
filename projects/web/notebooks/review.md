@@ -232,3 +232,5 @@ Lessons:
 - Editing the tree while a gate runs invalidates that gate.
 
 Current: standing job (apps/web landings from code scale and GraphQL); gate: none; next: watch main from 7a149eb.
+
+2026-12-10 (web-review): main f99b087. e17666b (rate limits, plat-limits #106) touches apps/web only in wrangler.jsonc (the API binding uses the gateway's UiApi entrypoint, unrate-limited) and test/mock/api.js. No pages changed, so no shots. Design list sent to design-lead and design-sys (6 items). Current: standing job; next: watch main from f99b087.
