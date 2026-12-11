@@ -27,3 +27,6 @@ Sent all three back for round 2 with these notes.
 ## The body face (type-trial, 2026-12-11)
 15 faces set on the PR page, judged whole at 1x first, then crops and ink per px on a 15px line. **Red Hat Text** chosen: the lightest and evenest Regular (1.32 vs Hanken's 1.51), open, least bloom in dark, sits well beside JetBrains Mono, 45 KB. Runner-ups Albert Sans (Hanken's character, lighter) and IBM Plex Sans (crisp, heavier at 600).
 **Weights by role matter more than the face:** names were Semibold in 13+ places and made the page blotchy. Now: Regular for reading and the interface; Medium for names, controls, current tab, row titles and Next; Semibold for page and section heads only.
+
+## The owner on milestone 1 on main (2026-12-11, via lead)
+"Extremely good… great work." What got it there: three bets explored in parallel and judged whole beside main; one carrier, taking the best parts of the others; every note answered by judgment, not rule; the face chosen by trial on the real page; weights set by role; clay kept rare. The bar for every page after is this one.
