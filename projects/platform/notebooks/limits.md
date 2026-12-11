@@ -259,3 +259,11 @@ Current: githost platform/gitignore-3@f116b056 (#115: gitignore + gate preflight
 - #115 is rebased over 5c213ace (#104) as platform/gitignore-4 @ 781b270c. Gate: `--only tsc,unit,cargo,api,web,gh,serve`: no ui (lead's hold, #121), no battery (quick row).
 
 Current: githost platform/gitignore-4@781b270c (#115); gate: all but ui and battery, running; next: green → land when first.
+
+## plat-limits, 2026-12-11: #115 first; rebased over #107; rerunning
+
+- On b3687945 (over #99): api/1, api/2, web and battery green. #99 touched gateway git.ts, so the battery was rerun too.
+- #107 landed fdcde16 and touched crates/runner and gateway ci/internal.ts. Rebased cleanly to platform/gitignore-6. Rerunning api, web and cargo (no ui).
+- The lead OKed landing with the cargo-race note in the row (runner e2e NotFound happens only in the parallel gate; ci-lead and code-lead have it).
+
+Current: githost platform/gitignore-6 (#115, first); gate: api, web, cargo running over fdcde16; next: green → land.sh → mark → final handover → stop.
