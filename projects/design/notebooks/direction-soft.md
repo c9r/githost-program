@@ -130,4 +130,8 @@ The signature marks use `--accent-mark`: the fill step in light, and the lighter
 - 2x crops of the dense rows: Lately, the timeline, an Overview row, diff lines with a thread.
 - A strip with magenta beside every state color and ink merged, and a primary button beside a danger button, in both themes.
 - Diff settings in all four combinations.
+- design-lead's additions (2026-12-11):
+  1. **The sticky decision row at 390 with the keyboard up.** Emulated as a 390×420 viewport (the height left above an on-screen keyboard), with the note's textarea focused after a choice. Report how many px of work stay visible.
+  2. **Both marks at 1x, at the 12px meta size, beside a person's name.** Square vs diamond must still read.
+  3. **Atkinson Next at 13–14px in a dense PR file list at 1x,** beside the mono filenames: does the sans hold against the mono?
 - Then the pin-up to design-lead.
