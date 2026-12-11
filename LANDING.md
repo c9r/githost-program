@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 105, 97, 106
+exclusive: 97, 106
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -131,5 +131,5 @@ exclusive: 105, 97, 106
 | 102 | code scale/search: commit indexer resumes from the last indexed oid with a capped page per invocation (today restarts from the tip on every tip move over an uncapped log, O(N²): stalled at 421k of 1M commits, search/consumer.ts:83); test that indexing 1M commits progresses linearly (search stream finished; code owns by lead's decision) | quick | open: owner code |
 | 103 | code scale/7: big directories: v3 contents on a directory builds every entry (≤100k, ~880 B each with URLs, no truncated flag): 50k entries = 44 MB JSON, workerd +212 MB, so ~25–30k entries reach 128 MB (GitHub caps at 1,000); /api tree?recursive=1 answers 502 "tree too large" past 100k entries instead of truncating (1M-file monorepo). (scale-line, project/code notebooks/scale-line.md, shape d) | quick | open: Worker break, owner code |
 | 104 | code scale/8: large bodies read chunk by chunk in JS: a stored archive streams at ~8.5 MB/s (1 GB = 126 s; archive.ts passes R2's body unsliced, the clone gets 1 GB in 8–16 s with packstore sliced()); /api blob of a 64 MiB file takes 20–25 s because readCapped reads the whole engine body when it has no content-length (raw: 1.8 s). (scale-line, project/code notebooks/scale-line.md, shape a1) | quick | open: Worker time break, owner code |
-| 105 | web-review header polish (owner): header sections marked only by a 2px bar on the header border line, no pill; bell selected style, no bar; side-nav bar flush left; lead reviews full-width shots before push | quick | |
+| 105 | web-review header polish (owner): header sections marked only by a 2px bar on the header border line, no pill; bell selected style, no bar; side-nav bar flush left; lead reviews full-width shots before push; owner correction: no bar on a rounded box anywhere (nav-list, settings nav and tabs fill only); bell dot inside the button | quick | landed 7a149eb (tsc, unit, web green on 7a149eb on f167695; lead reviewed shots ui-review/b2ce1c941718, 7a149ebb317e) |
 | 106 | plat-limits rate limits (githost platform/limits-N): GitHub-shaped primary (core 5000/h, graphql points) and secondary (80/min, 500/h writes) limits on /api/v3 and /api/graphql, counted in the existing verify()/policy() calls; X-RateLimit-* headers, GET /rate_limit, 403/429 + Retry-After; free 304s, +1 late charge on 200-after-conditional (audited at ceiling + 1); owner caps on agents, site-admin caps; anonymous via ANON_LIMITER; UI SSR via UiApi entrypoint unmetered; git and /acceptance untouched; tests/api/limits.mjs, docs/API.md "Rate limits", DEPLOY.md. Lead approved | lock | gated: all 10 gate.mjs suites green on 1dd34aa (over 4d807af); rebase pending |
