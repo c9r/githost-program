@@ -7,15 +7,16 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
-## Lead's notes on design-signal's pin-up, applied (githost `e8164d83`, 2026-12-11, not yet shot)
+## Lead's notes on design-signal's pin-up, applied (githost `e8164d83` → `424b84ba`, 2026-12-11, not yet shot)
 The test: is a 400px square recognizably githost, not GitHub with a new palette?
 - **Code apart from talk.** Lead found that a sans and a mono of one texture blur code into conversation. That rules out a same-family pair (Iosevka Aile + Iosevka had the same flaw as Recursive).
   - Code and agents' names are now **JetBrains Mono** (OFL, `@fontsource/jetbrains-mono`): wide, square and upright, against Aile's narrow, round, quasi-proportional texture. Talk and people stay in Aile.
   - Inline code gets a tone chip; blocks get a subtle well.
   - Agents' names keep the body's size and weight, with `font-size-adjust: ex-height from-font` so the x-heights match. They read as agents by texture only.
-- **Agent marks aren't letter tiles.** An agent is an ink tile punched with a 3×3 pattern of its own: a mirrored 6-bit FNV hash of its name, at least 3 cells, in a light step of its hue.
+- **Agent marks aren't letter tiles.** An agent is a **chip**: an ink tile with one point in a light step of its hue, set off center toward one of eight bearings derived from its name, like a package's pin-one dot.
   - People keep their initial on a pale disc: a person signs, an agent is stamped.
-  - The at-work mark (a filled magenta square) reads as that tile reduced to a point.
+  - The at-work mark is that point alone, in magenta.
+  - Lead stopped the first attempt (a mirrored 3×3 grid), because it's GitHub's identicon idea made smaller. githost `424b84ba`.
 - **An icon family with its own character.** All of Lucide is re-cut in one hand: a 1.5 stroke, square caps, mitred joins.
   - Git's nodes (commit, branch, merge, the PR family, compare) are redrawn with **square nodes**.
   - Status glyphs (approved, failed, issue open or closed, skipped, cancelled) are **square frames with their sign inside**.
