@@ -16,6 +16,6 @@ web-lead, 2026-12-10, at githost main 4d807afd. Lead plans a design project to o
 4. **Tokens are hand-picked hex values, not a scale.** Each hover or pressed step was added on demand (`-hover`, `-active`). The contrast test keeps them honest, but a generated scale would make the next state cheap.
 5. **ProfileLayout has no page header or actions slot,** so org pages put New agent in their own row (critique df41e629dc27-dirty, item 3). Org tabs scroll sideways at 390 with five; a sixth wants an overflow menu.
 6. **There is no visual diffing.** Shots are reviewed by eye, so a regression on a page nobody re-shoots goes unseen. A pixel or DOM-snapshot diff of /-/ui per landing would catch component drift cheaply.
-7. **The header (#105)** is being finished by web-review to lead's spec; take it from there.
+7. **The header (#105)** landed at 7a149eb (bell dot inside the button). The design list from its review is in ui-review/b2ce1c941718/CRITIQUE.md, "For the design list": the faint light current fill (#e6ebf1 on white); /notifications at 390 with uneven, misaligned segments; and the two filters stacking as heavy blue blocks.
 
 (Approve vs Merge, flagged early, is answered: Approve is a secondary `.btn-approve` with a success icon, and Merge is the green emphasis.)
