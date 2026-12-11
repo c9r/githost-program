@@ -172,3 +172,23 @@ Built in code; nothing in it has been seen yet. The dry run (serve, seed, the fo
 - **Batch 3:** 28 captures, 0 screenshots, 12:02:50Z to about 12:05Z.
 - **Pin-up:** program `ui-review/f752e2828b08/`.
 - **Next pass:** the open-PR and merge icons are busy at 16px; the decision row at 390 is tall; main's Overview structure isn't merged into this branch.
+
+## Pass 3 and batch 4 (pin-up 3), 2026-12-11
+
+githost `proposal/design-signal/2` @ bdc7da63. Pin-up: `ui-review/bdc7da63bea1/`.
+
+- **Lead's 7:**
+  - "Your call" appears once, in the state line.
+  - The checks are one grid.
+  - "Checks ⊟ neutral" uses a real mark.
+  - Reactions show on hover or focus.
+  - The sidebar has one muted pencil per section.
+  - Quoted diffs are lighter.
+  - 16px round icons are redrawn as chamfered squares.
+- **CD's 4:** the same, plus main's Overview grouping (adopted with the ring and caret) and a one-line 3-column decision row at 390.
+- **Run:** ui:rule 0 hits on 16 views. Batch 4 started 12:11:42Z, 28 captures, 0 screenshot fallbacks, browser closed.
+- **Seen in frames, for next pass:**
+  - 390 sidebar pencil overlaps "Assignees";
+  - "Your call" wraps at 390;
+  - the checks "took" column drops a line at 390.
+- **Lesson:** a pencil positioned absolutely against `.side-sec` breaks when the sidebar becomes a mobile grid. Anchor icons to the heading row, not the section.

@@ -13,7 +13,8 @@
 //    2 the study sheet (/-/study-warm) at 1440, light and dark.
 //   10 dense rows at 2x: Lately, Overview rows, the PR timeline, the PR head with the decision row,
 //      and the row of githost's icons (lead: show the octagon / no-curve cut at 2x).
-//    4 states at 2x: the decision chosen with F (the note and the named submit open), the merge box.
+//    2 states at 2x: the decision chosen with F (the note and the named submit open).
+//    2 githost's icon rows at 1x on the study sheet (lead, pin-up 2 read).
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
@@ -24,7 +25,7 @@ const FACES = [""];
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
 const THEMES = ["light", "dark"];
 const BUDGET = Number(process.env.CRAFTED_BUDGET ?? 50);
-const DENSE = { "needs-you": [[".lately", "lately"], [".overview tbody:nth-of-type(2)", "overview-rows"]], "pull-branch": [["ol.tl", "timeline"], [[".pull-header", ".review-form"], "pr-head"]], study: [[[".iconrow"], "icons"]] };
+const DENSE = { "needs-you": [['section[aria-labelledby="since-h"] ul.list', "lately"], [['section[aria-labelledby="ready-h"]', 'section[aria-labelledby="motion-h"]'], "overview-rows"]], "pull-branch": [["ol.tl", "timeline"], [[".pull-header", ".review-form"], "pr-head"]], study: [[[".iconrow"], "icons"]] };
 
 export default async function ({ BASE, session, seed }) {
   const out = process.env.CRAFTED_OUT;
@@ -97,6 +98,11 @@ export default async function ({ BASE, session, seed }) {
           await settle(page);
           const png = await save(page, `${id}.${theme}.${width}.png`, {}, { strips });
           if (png && strips === 1) tiled(png, 900, `${id}.${theme}.${width}`);
+          if (id === "study" && width === 1440) {
+            // Lead: githost's icons at 1x, as they render in the pages (the 16px row).
+            const clip = await boxOf(page, ".iconrow", 4, 200, 1280);
+            if (clip) await save(page, `dense/icons.${theme}.1x.png`, { clip });
+          }
           await page.close();
         }
         await ctx.close();
@@ -128,10 +134,6 @@ export default async function ({ BASE, session, seed }) {
       let clip = await boxOf(page, ".review-form", 10, 560, 1280);
       if (clip) await save(page, `states/${theme}-decision-chosen-hover-focus.png`, { clip });
       await page.close();
-      const gated = await open(ctx, GATED, face);
-      clip = await boxOf(gated, ".merge-box", 10);
-      if (clip) await save(gated, `states/${theme}-merge-blocked.png`, { clip });
-      await gated.close();
       await ctx.close();
     }
   } finally {
