@@ -1,4 +1,4 @@
-Collab on githost main (82e5db27): building N3 → N2 → N1, nothing landed yet. collab-pr-pages has design agreed and is in gate:quick on collab/pr-pages@ab8f5409 (LANDING row aa83553), pushing when green. collab-names (collab/names@6b0dce09) takes the heavy turn next. collab-queue has increment 1 and its e2e written (collab/queue@c0695ce7) and waits for its turn.
+Collab on githost main (9ebffa64): building N3 → N2 → N1, nothing landed yet. collab-pr-pages has design agreed and is in gate:quick on collab/pr-pages@ab8f5409 (LANDING row aa83553), pushing when green. collab-names (collab/names@6b0dce09) takes the heavy turn next. collab-queue has increment 1 and its e2e written (collab/queue@c0695ce7) and waits for its turn.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
