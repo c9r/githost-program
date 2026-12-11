@@ -235,3 +235,13 @@ Current: githost platform/limits-web-6@2e2f8649 (#112, first); gate: scratch gat
 - It needs its quick gate once the stale run is dead (07:39Z) and it's within 3 of the front, then land.sh.
 
 Current: githost main@2e2f8649 (#112 landed), platform/gitignore-2@3b8d20be (#115); gate: #115 tsc+unit green; next: #115's quick gate after 07:39Z → land → message platform-lead.
+
+## plat-limits, 2026-12-10 07:08: anonymous-limit flake fixed (into #115)
+
+- **Cause:** miniflare's RateLimiterObject uses fixed windows aligned to the wall clock: `epoch = floor(now / period)`. A window that rolls over mid-test restarts the count, so the 62nd request got 200. It was seen once on api/1, under load.
+- **Fix** (githost 9d7e638b on platform/gitignore-3; #115):
+  - ask until refused, for up to 180 s;
+  - assert the refusal comes after request 60 and has the 403 shape.
+- Not run yet: it waits, like #115's quick gate, until the stale gate ends (07:39Z).
+
+Current: githost platform/gitignore-3@9d7e638b (#115: gitignore + gate preflight + flake fix); gate: waiting for the stale run to end at 07:39Z; next: run api (limits) + tsc/unit, then land when it's my turn.
