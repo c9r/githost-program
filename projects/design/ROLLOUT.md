@@ -16,7 +16,7 @@ Direction: warm (design-signal, proposal/design-signal/2 @ 81154f20; side-by-sid
 | R5 | **Code tab + Actions.** | design-signal | $15 |
 | R6 | **Notifications + settings:** design-list 1–5 (selected tone, the 390 filters, org tabs scroll cue, ProfileLayout actions slot). | design-sys | $15 |
 | R7 | **Collab's 12 self-styled components** brought onto the system. | design-sys | $15 |
-| G | **Gate:** the overflow rule (no box overhangs its container; no horizontal page scroll); baseline review on each landing. | design-gate | $10 |
+| G | **Gate:** the overflow rule (no box overhangs its container; no horizontal page scroll); a column-alignment check (R4); flake-proof captures (each strip taken twice, accepted when the two agree; gate.md round 6); baseline review on each landing. | design-gate | $15 |
 | — | CD: reviews, crits, reports | design-lead | $20 |
 
 **Total ≈ $170.** Worker headroom on hand is ≈ $63 (sys 17, signal 12, soft 25, gate 9), plus mine at ≈ $12. **Ask: $110** from lead.
