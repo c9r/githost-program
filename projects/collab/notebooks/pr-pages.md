@@ -1,0 +1,32 @@
+# pr-pages: people open pull requests in the browser (PRODUCT N3)
+
+*collab-pr-pages, from 2026-12-11. githost branch `collab/pr-pages`.*
+
+Current: code and tests are written on collab/pr-pages (ecb8800c, WIP). Next is the first build and serve: tests/web, the UI baselines for code and pulls, and screenshots for design-director.
+
+## Plan (agreed with design-director 2026-12-11)
+- **"Compare & pull request" prompt** on the code page (above the files bar) and on the pulls list (under the header). It's a plain lifted sheet, one row per branch, at most 3 rows, then "and N more recently pushed branches" → /branches. Each row has an accent disc with the branch icon, then "<ref> · pushed 12 minutes ago by rhea-scout for you", then a *default* (not primary) button.
+  - A branch qualifies when: its latest ref-log update was by the viewer, or by an agent on their behalf (`on_behalf_of` in GET /api/repos/:r/log); it's within 24 h (agents push while their person is away, so GitHub's ~1 h is too short); the branch still points at that push; it isn't the default branch; it has no open PR.
+  - Writers only (`contents:write`).
+  - Logic: apps/web/src/lib/propose.ts (pure, no imports, so `node --test` runs it), unit-tested in apps/web/test/propose.test.mjs.
+- **Pulls list:** a primary "New pull request" → compare (writers). The description no longer teaches `refs/for` first.
+- **Compare:** an "Open a pull request" box sits above the summary and diff, when both sides are branches, the head is ahead or diverged, and the viewer is a writer.
+  - Fields: title (the single commit's subject, else the branch's last segment as words) and description (that commit's body).
+  - A muted line under the title: base ← head · N commits · M files.
+  - Buttons: primary "Create pull request" and default "Create draft pull request".
+  - It posts to the v3 `POST /repos/:o/:r/pulls` (api.createPull) and returns 303 to the new PR with `done=`. A refusal re-renders with a danger flash (`failure(e)`, the API's words) and keeps the typed text.
+  - Single-line states instead of the form: already open (#n, View pull request), nothing to propose (identical or behind), not between branches (a tag or commit), no write access.
+  - No mergeability hint (design: the PR page shows conflicts at once).
+  - Signed out isn't a state: the middleware sends anonymous viewers to /signin.
+
+## Decisions
+- **Write access gates the form, though the API lets readers open PRs** (`pulls:write` is min read). That's the brief and goal ("readers see no form"). A reader can't push a branch, so the only thing they could propose is someone else's branch, which isn't a person's flow.
+- **The code page's side list "Open pull requests" now reads `GET pulls?state=open&per_page=100`, not `/reviews?state=open,approved`.** Reviews carry `source: refs/reviews/<id>`, not the head branch, so the prompt couldn't tell which branches are proposed. It's the same call count. The list now shows changes-requested PRs too, labeled "changes requested".
+- **Budget:**
+  - code page: no new calls (log limit 5 → 30 feeds Recent activity's 5 and the prompt).
+  - pulls list: 6 → 9 (refs, log, open pulls).
+  - compare: 7 → 9 (the open PR for head and base, and on a refused post, POST /pulls).
+- **Seeded UI shots:** the seed's times are at SEED_NOW (2026-12-01) while the prompt reads the real now, so the prompt never shows in the gate's baselines, which keeps them stable. Screenshots of the prompt come from a manual seed with real times.
+
+## Log
+- 2026-12-11: shape sent to design-director; answer "go", with: no attention tint, default buttons, "and N more", the base ← head · counts line. collab-names keeps off pulls/index, compare and the code page. Its wording ask is "pull request", never "review".
