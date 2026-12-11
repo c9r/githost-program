@@ -964,3 +964,20 @@ Current: #107 ci/workflows-first@d013ee6 ready to append (code-lead ok; runner c
 - `git diff --name-only origin/main...HEAD` shows no apps/web or tests/ui files.
 
 Current: #107 ci/workflows-first@aab3cf88 full gate running (3rd in line); gate: tsc,unit,cargo,api,web,gh,battery,serve on aab3cf88; next: land #107 at its turn, report the SHA to ci-lead, stop.
+
+## 2026-12-11, ci-runner: #107 landed; stopping
+
+- #107 (the runner reads workflow files before it fetches) landed as fdcde16, through land.sh (aa23988..fdcde16).
+  - Full gate except ui on aab3cf88: tsc, unit, cargo, api, web, gh, battery, serve all pass.
+  - After a clean rebase over #99: tsc, unit and api passed on fdcde16.
+  - ui skipped by lead's display rule: `git diff --name-only origin/main...HEAD` shows no apps/web or tests/ui files.
+- LANDING row marked and 107 removed (program main ced9dda). The line now starts at 115 (plat-limits).
+- The runner e2e flake (binary_serves_the_contract) stays with code, per ci-lead's latest. Leads went to code-lead:
+  - cargo uplifts the debug bin by unlink + hard-link;
+  - tests/serve rebuilds the release engine beside cargo test;
+  - a separate CARGO_TARGET_DIR, or ordering cargo after the build, would close both.
+- Follow-ups for whoever comes next:
+  - the engine's `workflows` caps (100 files / 512 KiB / 4 MiB) are the runner's too: past them, a failed run and nothing runs;
+  - a run that checks out still fetches the whole tip once per dispatch (as on GitHub; a sparse or partial checkout would be the next step).
+
+Current: no entries of mine on the line; #107 is on githost main at fdcde16; gate: none running; next: stopped (ci-lead's item done; the flake is code's unless lead rules otherwise).
