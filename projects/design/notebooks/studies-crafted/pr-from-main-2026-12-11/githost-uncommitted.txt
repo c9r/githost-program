@@ -1,5 +1,0 @@
- apps/web/package.json             |  2 ++
- apps/web/src/layouts/Layout.astro |  3 +++
- apps/web/src/styles/global.css    |  1 +
- pnpm-lock.yaml                    | 16 ++++++++++++++++
- 4 files changed, 22 insertions(+)
