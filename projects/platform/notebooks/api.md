@@ -838,3 +838,70 @@ Open, not mine:
 - The remaining Registry calls stay as recorded above (lead: no more work on them).
 - The docs/API.md "Conditional requests" paragraph has an awkward line break at "The feed routes add" (cosmetic).
 Current: none; gate: none; next: nothing queued. Awaiting platform-lead.
+
+## 2026-12-11 — FINAL HANDOVER (plat-api, retiring)
+
+**Landed by plat-api on githost main:**
+- #13
+- #38 1dae17d
+- #58 1d98915: Octokit sweep
+- #64 fc86991: ETag/304, HEAD
+- #66 49e7aac: Last-Modified/IMS, versioned polling
+- #68 836762e: ids off the Registry
+- #79 46e1bdb: agents repos_count/pushed_at
+
+None of mine are on the LANDING line. No branches in flight. Local branches in my clone are stale rebases; don't reuse the names.
+
+**Where things are (githost main 46e1bdb):**
+- **Router:** one /api/v3 router, apps/gateway/src/api/v3.ts. Every route goes through authorize()/can(), and handlers are plugged in as `routes`. Platform endpoints (MODEL §4) answer in GitHub's shapes with Link paging and GitHub-shaped errors; docs/API.md documents each.
+- **Tests:** tests/api/v3.mjs (Octokit), tests/api/gh.mjs (real `gh api`), tests/api/budget.mjs (subrequest ceilings per route; HEAD and 304 are held to their GET's ceiling).
+
+### Registry calls still on request paths (as of 836762e; lead: no more work on them now)
+
+| Where | Route | Why | Bounded |
+|---|---|---|---|
+| api/v3-accounts.ts ownerIds | GET /user/repos, /users/:u/repos | index rows carry no owner id | 1 per page (≤100 logins) |
+| api/v3-accounts.ts members | GET /orgs/:org/members | member ids (org members table has logins) | 1 per page |
+| api/v3-orgs.ts teamMembers | GET /orgs/:org/teams/:t/members | member ids | 1 per page |
+| api/v3-orgs.ts person() | memberships PUT/GET of one login | the login's account | 1 |
+| api/v3-repos.ts listCollaborators | GET /repos/:o/:r/collaborators | collaborator ids | 1 per page |
+| api/v3-repos.ts roleOfLogin | GET collaborators/:u, …/permission | the login's account | 1 |
+| api/v3-repos.ts putCollaborator | PUT collaborators/:u | the login's account | 1 (write) |
+| api/v3-repos.ts repoEvents | GET /repos/:o/:r/events | actor ids for rows from before agent_id | ≤1 per page, decays to 0; a 304 skips it |
+| api/v3-repos.ts repoNow | GET/PATCH /repos/:o/:r | only for repos created before ownerId (lazy backfill, then setOwnerId) | 1 once per repo, then 0 |
+| api.ts grants, api/orgs.ts members | PUT /api/repos/:r/grants/:u, PUT /api/orgs/:org/members/:u | the login's account | 1 (writes) |
+| api.ts principals | POST /api/principals (agent owner) | owner exists | 1 (write) |
+| api.ts agents | GET /api/agents | agents directory lives in the Registry | 1 per page |
+| pulls/people.ts (collab) | pull/issue people fields | account ids for logins | 1 per page |
+
+**What would remove the rest:**
+- Capture account ids at write time where logins are stored (org members, team members, collaborators, the index's repos.owner_id), like owner_id in #68.
+- Single-login lookups could use the login's own Account DO (per-account, so it scales; still 1 call).
+- /api/agents belongs in the Index DO, as repos did.
+
+### Rename: designed, not built
+The design is in the entry "Rename" above (≈ line 500). In short: id-keyed Repo DOs and the owner's Account DO as the name authority, with an alias row. The old DO keeps a tombstone `moved →`, which policy() returns, so a redirect costs no extra call. The real cost is migrating all 32 `repoStub(full)` sites and every stream's DO-local tables to id-keyed DOs: one-time, bounded and engine-driven per repository. The Index re-keys by rid; main already has `rid` columns plus a bounded backfill, which makes the Index side cheap now. Transfers between owners need a two-DO handoff. Nobody owns this yet.
+
+### ETag / conditional requests: notes for whoever extends them
+- **Every 200 JSON GET under /api/v3 gets a weak ETag:** sha256 of the body, base64url, 22 chars. That still builds the body. To skip the work, a route calls `conditional(c, version, changedAt?, extra?)` (v3.ts) before its expensive calls. The tag functions are in api/etag.ts (#77), so a DO can compute the same tag (CI does).
+- **Users today:**
+  - notifications: the inbox's last change, plus X-Poll-Interval 60;
+  - repo events: the newest event id/at;
+  - CI's lists, collab's polled pulls/issues: the Repo DO version();
+  - code's content-addressed reads: object ids.
+- **Bodies must stay stable:** no time-relative fields. A sweep of 25 GETs found none. A new field like "2 h ago" would break every 304. Report such fields rather than hiding them.
+- **Last-Modified:** omitted while its second is still running, because a later change in the same second would share the date. If-None-Match beats If-Modified-Since.
+- **Audit and limits:**
+  - HEAD = GET without the body;
+  - a 304 keeps Link and costs ≤ its 200 (budget.mjs);
+  - there are no rate limits; if added, 304s must not count.
+- **Open:**
+  - platform's own lists (/user/repos, orgs, members, teams) still hash the built body. The Index's repos.state_v or an Account DO change counter could version them.
+  - docs/API.md "Conditional requests" has a cosmetic line break at "The feed routes add".
+
+### Lessons
+- **Stacked branches:** after the base lands under new SHAs, use `git rebase --onto origin/main <old base tip> <branch>`.
+- **Branch names:** check `git ls-remote` before naming one (agents-1 clash; nothing was pushed).
+- **Gate timing:** when the queue moves fast, start the full gate at 4th–5th. A rerun of tsc, unit, api (and web if touched) after a later rebase was accepted for landing.
+- **Wrappers:** always run gates under `bin/bounded.sh` (the program's projects/web/tools/bounded.sh); never TaskStop.
+- **Gate suites:** gate.mjs `--only` has no "build" suite; build runs implicitly. `npx tsc -p apps/gateway` doesn't catch what the gate's typecheck does; use `--only tsc`.
