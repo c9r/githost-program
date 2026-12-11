@@ -2,7 +2,7 @@
 
 *(collab-names, from 2026-12-11; githost branch collab/names)*
 
-Current: githost collab/names 6b0dce09 has the whole change, tsc green (gateway, web). Waiting for collab's heavy turn (collab-pr-pages holds it) to run unit, test:api, web, battery, then gate:quick; then land after pr-pages.
+Current: githost collab/names c6e4d280, rebased onto 85cc5694 (pr-pages landed). Gate 1 on e5a1d657 (main 9ebffa64): build, cargo, tsc, api/1, battery, serve green; unit, api/2, web, upgrade, gh, ui red, all from this change and fixed in ddaed3e8, UI baselines regenerated in c6e4d280 (code.* taken from main on the rebase). Gate 2, full, running on c6e4d280.
 
 ## What the surface said, on main 2c8066ec
 
@@ -36,3 +36,12 @@ Current: githost collab/names 6b0dce09 has the whole change, tsc green (gateway,
 - lib/feed.ts `said()`/`tally()`: one description of the pull_request family for EventItem.astro and ActivityFeed.tsx (the island keeps its own SHOWN_TYPES so it doesn't bundle lib/api). Activity filters out actions it doesn't describe (labels, assignment, auto-merge).
 - Old feed rows (ref.updated on refs/reviews/N, reason review) still render: refName says "pull request #N", reasonLabel says "by pull request".
 - A slip to remember: `Write` on apps/web/src/lib/feed.ts overwrote an existing file (latest(), allEvents()); restored before the commit. Check for a file before creating one.
+
+## Gate 1 (e5a1d657 on 9ebffa64), and what each red was
+
+- unit: web's mock API still served review.* events and /api/reviews (fixed: mock serves the pull_request family and /api/pulls).
+- web: expected "opened review" on agent pages (now "opened pull request").
+- api/2: the long-poll test found its pull request via `e.review` on unasked events (now `number` of a pull_request event; comments through /issues).
+- gh: `gh pr checkout` of a refs/for pull request failed. gh fetched `refs/heads/pull/<n>/head`, because GraphQL gave the same repository as headRepository with headRefName `pull/<n>/head`. This was already broken before this change. Fix: headRepository is null for a pull request with no head branch (GitHub's answer when there is no branch to fetch), so gh fetches `refs/pull/<n>/head`. The new PullRequestByNumber query went into catalog.json via `--record`.
+- upgrade: 16 diffs, all the intended 0.1.0 renames (refs/reviews unlisted and unadvertised; log ref/reason; pull `source`). tests/upgrade/snapshot.mjs gains a `becomes` rule kind. It accepts only the exact old→new mapping, so a wrong value still fails (checked with a fixture).
+- ui: 16 shots. Looked at needs-you and /-/ui: Overview summaries stop double-counting refs/reviews moves; Activity and the ref log read "pull request #4"; "unchecked"→"fast-forward" on needs-you is the seed-timing flake design's land-2 addresses.
