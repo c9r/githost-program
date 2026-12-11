@@ -16,3 +16,11 @@ Account deletion doesn't exist yet (only revocation, platform's), so 'cancel the
 
 ## Waiting on
 - sh-signin's sign-in landing on main (githost signin/1, 19e36346; expected 2026-12-11), after sh-durability's migration runner.
+
+## Security: CI runner holds the master secret (found 2026-12-11 by managed-harden, on main 50c603ee)
+A CI job could likely read INTERNAL_SECRET: it's in the runner's environment, the sandbox silently fell back to none, and /internal is routed publicly. The fix is managed-harden's first landing, for everyone:
+- a per-dispatch, repo-scoped, expiring, masked token replaces the secret in the runner;
+- every runner fails closed without its sandbox;
+- production doesn't route /internal publicly;
+- a test job tries /proc, inherited file descriptors, the runner's endpoints and /internal/packs, and each is refused.
+platform-lead reads the diff before it lands (lead's ask). Then selfhost-lead's docs/SELFHOST.md tells operators to rotate INTERNAL_SECRET.
