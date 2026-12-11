@@ -1,88 +1,115 @@
 # Plans, metering and enforcement: the mechanism
 
-*(managed-plans, 2026-12-11. githost branch `managed/plans`, from `project/managed`. The numbers are in costs.md and in PLAN.md "Limits".)*
+*(managed-plans, 2026-12-11; rewritten the same day after the owner's decisions on units, grace and "one product". githost branch `managed/plans`, rebased on main 94e1da76. The numbers are in costs.md, "Decided limits".)*
 
 ## Shape
 
-- **Off unless `PLANS` is set.** Every hook starts with `plansOn(env)`, a parse of one var, memoized.
-  - With `PLANS` unset, no request makes an extra call, no table is created, and the plan routes are 404.
-  - The UI's Plan settings page and the org Plan section don't render. `/api/me` carries `plans: true` only on a host with plans, so the UI knows without a call.
-  - run.mjs's accounts part checks this.
-- **Plans are data.** `PLANS` is JSON: `{default, plans: {name: {label, description?, stripePrice?, limits: {minutes?, storage?, repositories?, agents?}}}}`. A malformed value throws on every request, so an operator can't run without limits by accident. selfhost's setup will render it from `githost.config.jsonc`.
-- **The aspect.** `apps/gateway/src/managed/plans/`, an aspect of the Account DO:
+- **One product, one switch.** githost.ai and a self-hosted instance run the same code. Plans exist only when `PLANS` is set; a self-hoster who wants quotas without billing sets plans with no Stripe prices. Every hook starts with `plansOn(env)`, a memoized parse of one var.
+  - Without `PLANS`, no request makes an extra call, and the plan routes are 404.
+  - The tables exist on every instance (migrations), empty. The owner prefers that to lazy tables-only-with-plans.
+  - The UI's Plan page, the org Plan section, the repository header's line and the "Your account" notices box don't render. `/api/me` carries `plans: true` only with plans, so the UI knows without a call.
+  - run.mjs's accounts part and tests/web check this.
+- **Plans are data.** `PLANS` is JSON: `{default, grace?, plans: {name: {label, description?, price?, stripePrice?, limits: {ciMinutes?, storage?, repositories?, agents?}}}}`. A malformed value throws on every request, so an operator can't run without limits by accident. selfhost's setup will render it from `githost.config.jsonc`.
+- **The aspect,** `apps/gateway/src/plans/`, an aspect of the Account DO:
   - `plans.ts`: types.
-  - `plans-config.ts`: the var, periods, idle times.
-  - `plans-sql.ts`: tables and migrations.
+  - `plans-config.ts`: the var, grace, periods, idle times.
+  - `plans-sql.ts`: queries; the tables are in `migrations/plans/account/0001-plans.sql`.
   - `plans-ops.ts`: logic. All of it is synchronous SQL, so each RPC is atomic in the DO.
-  - `plans-ci.ts`: CI charges, kept in the Repo DO.
-  - `plans-refusal.ts`: how refusals read.
-  - `index.ts`: for managed-stripe and the API.
-  - account.ts gains one-line RPCs, agreed with platform-lead.
-- **Who pays:** the repository's owner (a person or an org). An agent's Account DO forwards plan calls to its owner's, so an agent that owns repositories bills its owner, at the cost of one DO-internal hop. The built-in `acceptance` org has no plan.
+  - `plans-ci.ts`: CI charges, kept in the Repo DO (`migrations/plans/repo/0001-ci-charges.sql`).
+  - `plans-refusal.ts`: how refusals and warnings read.
+  - `index.ts`: for billing and the API.
+  - account.ts gains one-line RPCs (agreed with platform-lead) and `accountNotice`.
+- **Who pays:** the repository's owner (a person or an org). An agent's Account DO forwards plan calls to its owner's. The built-in `acceptance` org has no plan.
+
+## Units, warnings, refusals (the owner's decisions)
+
+- **Limits:** `ciMinutes` (each job's own time, rounded up per job; the runner's tail is the operator's) and `storage`. Repositories and agents are counts, exact.
+- **Pushes are never charged or refused for time,** only for storage. The engine minutes a push adds (min(gap since the repo's last push, ENGINE_IDLE_MS), ≥ 1) are recorded per account as the operator's figure (`GET /api/v3/admin/accounts/:login/plan`, `engine_minutes`), never shown to the account. **I chose to record them only with plans on:** doing it on every instance would add an Account DO call to every push.
+- **Grace:** refusing starts at ⌊limit × grace⌋ (default 1.1). **Warnings** at 80% and 100%:
+  - a `remote: githost: …` line on every push while over 80%;
+  - `warnings` in the plan JSON and on the Plan page;
+  - the repository header, for administrators, as one line and only from 100% (design-director);
+  - an inbox notice per level: CI once a month (`plans_notices` key `ci:<level>:<period>`); storage once per crossing (`plans_account.storage_level`, which falls back only below 90% of a level, so hovering at a line sends no stream).
+- **Refusals** carry a stable `code`, the numbers, and the fixes: the 3 largest repositories (names kept in `plans_repo_storage`), the plan page, or the UTC reset. The same text appears in git (discovery 403 text/plain, or report-status plus a `remote:` line), in the API (`plan_limit`), and in CI: a refused dispatch's run ends failed with a job "Not started: CI minutes used up" whose summary is the text; with no run yet, a failed check run `githost/ci-minutes` on the commit. Never silent.
 
 ## Where each limit is checked, and what it costs in subrequests
 
 | Event | Check / meter | Worker calls added (only with PLANS) |
 |---|---|---|
-| Push discovery (`info/refs?service=git-receive-pack`) | minutes or storage already used up → 403 text/plain, which git shows as `remote:` lines | +1, in parallel with the advertisement |
-| Push (`git-receive-pack`) | `admitPush`: refuse if used up; else charge git minutes = min(gap since the repo's last push, idle), ≥ 1. After receive, a pack larger than the storage left → every ref `storage limit` plus a `remote:` line, pack discarded | +1, in parallel with packList (+1 more only on the oversize refusal) |
-| Storage | The Repo DO reports its live pack bytes after every flush, every alarm and addPack, when they changed: absolute, with a DO-local seq; the Account applies only newer seqs. Repository delete reports 0 with MAX seq before the wipe, and answers "busy" if the owner can't be told | 0 (calls made by the Repo DO) |
-| CI dispatch (`trySend`, both the API's send and the alarm's) | `admitCompute`: out of minutes → final refusal. The run ends failed with a "(runner)" job saying why; a push dispatch with no run gets a commit status | +1 per dispatch sent (the alarm sends ≤ 4) |
-| CI run completion (`settle`) | charge (first job start → last job end, ceil) + runner tail once per dispatch, written in the same transaction into the Repo DO's `plans_ci_charges`. Sent by `Repo.ci()` after the operation and by the alarm; idempotent by key in the Account DO | 0 Worker; 1 Repo DO call |
-| Repository creation | Only if some plan limits repositories: the owner's limit (1 call), and Registry.createRepo counts `repos WHERE owner = ?` (index made on first use) | +1 |
-| Agent creation | `addAgent` in the owner's DO: min(MAX_AGENTS, plan limit), no extra call | 0 |
+| Push discovery (`info/refs?service=git-receive-pack`) | storage past refused_at → 403 text/plain (`remote:` lines) | +1, in parallel with the advertisement |
+| Push (`git-receive-pack`) | `admitPush`: storage refusal, or record engine minutes and return the room left plus warnings (→ `remote:` lines). After receive, a pack bigger than the room → every ref `storage limit`, pack discarded | +1, in parallel with packList (+1 more only on the oversize refusal) |
+| Storage | The Repo DO reports its live pack bytes (absolute, DO-local seq) after flush, alarm and addPack when changed; the Account applies only newer seqs, sends a notice on a crossing, and returns warnings, which the Repo DO caches for its header | 0 Worker calls (the Repo DO makes them) |
+| CI dispatch (`trySend`) | `admitCompute`: past refused_at → refusal, run ended or check run made | +1 per dispatch sent (the alarm sends ≤ 4) |
+| CI run completion (`settle`) | one charge per run attempt: Σ per job of max(1, ⌈(end − start)/60 s⌉), in the Repo DO's `plans_ci_charges`. Sent after the operation and by the alarm; idempotent by key; returns warnings; notice on a crossing | 0 Worker calls; 1 Repo DO call |
+| Repository creation | only if some plan limits repositories: the owner's limit (1 call); Registry counts `repos WHERE owner = ?` (index: Registry migration 2) | +1 |
+| Agent creation | `addAgent` in the owner's DO | 0 |
+| A notice | `accountNotice`: one NOTIFY_DELIVER sendBatch (≤ 100 recipients: a person, or an org's first 100 owners by login) | 0 Worker calls (the Account DO makes it) |
+| Repository GET (`/api/repos/:r`) | `plan_warnings` for admins, from the same Repo DO call (`accessInfoWith`) | 0 |
 
-No read path gains a call: clone, fetch and the API are untouched, and so are ownerView and authorize.
+No read path calls the owner's DO: clone, fetch and the API are untouched, and so are ownerView and authorize.
 
 ## Choices worth knowing
 
-- **The refusal for minutes and full storage happens at discovery,** because that's where git shows a server's text (`remote: …`) and no pack has been sent yet, so the engine never wakes for a refused push. A refusal at the POST, after a race, is a plain 403 that git reports as "RPC failed". That's rare, and nothing is charged for it.
-- **Concurrency.** Every charge is a single synchronous Account DO method, so concurrent pushes are serialized and the counters are exact. tests/api/plans.mjs checks 4 first pushes at once (4 × idle) and 4 pushes into one repository at once (+4), and that storage equals the R2 bytes of every pack.
-  - The storage *limit* can be overshot by pushes already in flight: each was admitted against the same "left". That's at most one pack each (≤ 100 MB on Free/Pro zones). I judged that acceptable: storage costs $0.0185/GB-month, and a reservation scheme would add a call and state to every push.
-- **Months are UTC calendar months.** Usage rows are keyed by "YYYY-MM", so a rollover needs no job. A CI charge counts in the month it was incurred.
-- **Forks** count their adopted packs again in the fork owner's storage. That's conservative, and packs are shared in R2, so it slightly over-counts real cost.
-- **Not charged:** reads that wake the engine (shallow/filtered fetches, merges for review, repacks). The lead decided this. Note that repacks also wake the engine.
+- **Storage refusals happen at discovery,** because that's where git shows a server's text and no pack has been sent yet. A refusal at the POST, after a race, is a plain 403 that git reports as "RPC failed". That's rare.
+- **Concurrency:** every charge is one synchronous Account DO method, so the counters are exact. The storage *limit* is soft under concurrent pushes: each is admitted against the same room, so together they can pass refused_at by up to one pack per extra concurrent push, each at most the room left (≤ 100 MB on Free/Pro zones). docs/API.md says so. A reservation scheme would add a call and state to every push; storage costs $0.0185/GB-month.
+- **Deletion:** the Repo DO tells the owner "0 bytes" *before* it emits its deleted event or wipes. If the owner can't be told, the delete answers 503 + Retry-After, nothing removed (API, legacy API, and the settings page say "nothing was removed; try again"). While a delete runs, storage reports hold off. If the event send then fails, the hold lifts and the next flush counts the repository again.
+- **Months are UTC calendar months.** Usage rows are keyed by "YYYY-MM", so a rollover needs no job.
+- **Forks** count their adopted packs again in the fork owner's storage: conservative.
+- **Inbox notices** (platform-lead agreed): `Delivery.repo` is optional. A notice is a thread with `repo_name ''`, kept out of GitHub's list and count shape (`GET /notifications` lists repository threads only), and listed by githost's `GET /user/notices`. Dedupe is in the Inbox write: a notice's key is its event id, and an existing key is a no-op. Billing uses the same `accountNotice`.
+- **CI concurrency** (managed-harden H5) is theirs: a general per-owner slot count. I suggested their RPC carry my plan check, so a dispatch makes one Account DO call once both land.
 
-## Where the owner's backend conventions fit, and where they don't (yet)
+## Where the owner's backend conventions fit, and where they don't
 
-- **Fits:**
-  - A contributing aspect in its own directory with -sql and -ops layers.
-  - Capitalized namespace imports (`PlansSql`, `PlansOps`).
-  - SQL by concatenation with `?`, explicit columns, RETURNING on mutations, STRICT tables.
-  - Fully qualified keys (`account` in every PK).
-  - Per-aspect migrations tracked in `aspect_migrations`.
-- **Doesn't fit yet:**
-  - githost has no .sql loader, so migration SQL lives in `plans-sql.ts` as strings for now. managed-stripe is adding `applyAspectMigrations` with .sql files under `apps/gateway/migrations/`; I'll move to it when it lands. The table is the same, so DOs that already ran mine stay valid.
-  - There's no ContextAccess in githost, so ops take `(env, sql, account)`.
-  - Migrations run lazily on the first plans op in a DO instance, not from the composing aspect's constructor, so a host without plans never gets the tables.
-- **The actor queue isn't needed for plans.** Every op is one synchronous RPC with no await, so it can't interleave. The one async flow, CI charges from Repo DO to Account DO, is an outbox in the Repo DO with idempotent keys, the same shape as the existing event outbox.
+- **Fits:** a contributing aspect in its own directory with -sql and -ops layers; capitalized namespace imports; SQL by concatenation with `?`, explicit columns, RETURNING on mutations, STRICT tables; fully qualified keys; numbered .sql migrations per aspect (selfhost's `migrate.ts`).
+- **Doesn't:** githost has no ContextAccess, so ops take `(env, sql, account)`. The actor queue isn't needed: every op is one synchronous RPC, and the one async flow (CI charges, Repo → Account) is an outbox with idempotent keys, like the event outbox.
+- Migration SQL uses `IF NOT EXISTS`. UPGRADING.md asks for plain CREATE TABLE, but migrate.test (until sh-durability's c25467b7 lands) replays every entry over "pre-version" state. Either works.
 
 ## Found on the way
 
-- **workerd: an unread RETURNING cursor fails the DO's commit.** `INSERT … RETURNING` whose cursor is never read (`.one()`, `.toArray()`) makes the Durable Object's implicit commit fail afterward with "internal error; reference = …", which names no statement. This cost an hour. Found by bisecting in apps/gateway/test with runInDurableObject. The backend convention asks for RETURNING on every mutation, so the cursor must always be consumed. managed-stripe is told.
+- **workerd: an unread RETURNING cursor fails the DO's commit** with "internal error; reference = …", naming no statement. Every cursor is consumed. (managed-stripe told.)
 - A clamp written into an upsert's VALUES (`MAX(0, ?)`) also clamps `excluded.*`, so negative deltas became 0. Caught by the unit test.
+- My "plans off" check in run.mjs created `pat-<R>`, which a later check also creates (409 on api/1). Renamed.
 
 ## Tests
 
-- `apps/gateway/test/plans.test.ts` (unit, real Account DO SQLite): config checks; engine charges; minutes and storage at their limits; month rollover; idempotent CI charges; ordered storage reports; plan changes; nothing reached and no tables without PLANS.
-- `tests/api/plans.mjs` (test:api part `plans`, its own host with tiny plans, the dev clock, a 2-minute idle):
-  - each limit at its boundary, with git's and GitHub's refusals;
-  - reads still work;
-  - a month rolls over;
-  - an upgrade lifts limits;
-  - deletion frees storage;
-  - 4 + 4 concurrent pushes keep minutes and storage exact (storage checked against R2's bytes);
-  - CI: charged span plus tail, and a refused dispatch whose run says why;
-  - platform's subrequest audit, with PLANS_EXTRA (+1) on the routes that gain a call.
-- run.mjs part `accounts`: without PLANS the plan routes are 404s and creating a repository makes no extra call.
+- `apps/gateway/test/plans.test.ts` (unit, real Account DO SQLite):
+  - config, including grace;
+  - engine minutes recorded, never charged;
+  - CI per-key idempotence, notices at 80%/100% once, refused only at 110%;
+  - storage warnings, refusal text with the largest repositories, hysteresis;
+  - month rollover; plan changes;
+  - nothing written without PLANS.
+- `tests/api/plans.mjs` (test:api part `plans`, its own host with tiny plans, the dev clock, a 2-minute idle, a fake runner), 10 checks:
+  - the plan JSON;
+  - org visibility;
+  - repository and agent counts with `plan_limit.code`;
+  - pushes never charged or refused for time (admin's `engine_minutes` exact);
+  - storage: quiet under 80%; oversize pack refused whole in git's words; the `remote:` warning; one inbox notice, not in GitHub's list; the header's `plan_warnings`; discovery refusal; delete frees it;
+  - concurrent pushes exact;
+  - CI: per-job rounding, 80%/100% notices, refused at 110% with a failed check run's text, a new month and an upgrade run again;
+  - the subrequest audit.
+- run.mjs part `accounts`: without PLANS the plan routes are 404s and creating a repository makes no extra call. tests/web: without plans, no Plan entry and /settings/plan is 404. Web ceilings note the +1 calls with plans.
 
 ## Touched outside the aspect (owners told)
 
-- platform (agreed 2026-12-11): account.ts RPCs and addAgent; create.ts; registry.ts createRepo `max` and the repos(owner) index (plat-d1 is changing registry.ts: whoever lands second rebases); api/agents.ts, api/v3-orgs.ts refusals; api/plan.ts, new; `/api/me` `plans`; tests/api/budget.mjs ceilings and PLANS_EXTRA.
-- code: git.ts (infoRefs, receivePack); repo.ts (flush → reportStorage, alarm, addPack, deleteRepo); container.ts (ENGINE_IDLE_MS); forks/routes.ts refusal; devclock.ts `/api/dev/r2` adds sizes.
+- **platform:**
+  - account.ts: RPCs, `accountNotice`, addAgent;
+  - create.ts; registry.ts (`max`, migration 2);
+  - api/agents.ts, api/v3-orgs.ts refusals; api/plan.ts (new);
+  - `/api/me` `plans`;
+  - events: inbox.ts (`repo` optional), notify.ts (`notifyAccount`), notifications.ts (`/user/notices`), emit.ts (the AccountNotice type);
+  - tests/api/budget.mjs.
+- **code:**
+  - git.ts: discovery, admitPush, warning lines;
+  - repo.ts: reportStorage, warnings cache, `accessInfoWith`, deleteRepo order;
+  - api.ts: repo GET `plan_warnings`; delete 503 text;
+  - container.ts (ENGINE_IDLE_MS); forks/routes.ts refusal;
+  - devclock.ts (`/api/dev/r2` sizes).
 - **ci (stream stopped; touched carefully):**
-  - runner.ts: `trySend` may return `{refused}`.
-  - store.ts: `retryDispatches` handles it; `dispatchRefused` is new; `settle` records the charge.
-  - api.ts: `send` handles the refusal.
-  - Nothing changes without PLANS.
-- web (design-director to review): `components/PlanUsage.astro`, `pages/settings/plan.astro`, the org settings Plan section, the settings nav entry.
+  - runner.ts: `trySend` may return `{refused}`; `RUNNER_IDLE_MS`;
+  - store.ts: `dispatchRefused` (a check run when there's no run); `settle` records the charge.
+- **web** (design-director reviewed 2026-12-11):
+  - PlanUsage; the Plan page; the org settings Plan section; the settings nav entry;
+  - RepoHeader's one line from 100%;
+  - the notifications page's "Your account" box;
+  - the repository delete's 503 text.
