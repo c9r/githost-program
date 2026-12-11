@@ -85,6 +85,7 @@ Security and the path to a real instance come first, because nothing else matter
      - collab, for the queue and protection;
      - ci, for `merge_group` runs and gate-sized jobs on the native runner;
      - lead, for the program's switch.
+   - **Progress:** CI's side is on main at 127ce622 (ci-lead, 2026-12-11). `on: merge_group` runs on the gh-readonly-queue ref with checks on head_sha, and a destroyed group cancels its runs. The queue itself (collab-queue) comes after N3 and N2.
 
 6. **N2. One word for a proposed change: pull request.**
    - **What:** the pull request becomes the only kind of proposed change.
