@@ -123,6 +123,38 @@ Reading workflows through the engine first, and dispatching nothing without them
 lost, see below); reproduce with `REFS_PUSHES=1 measure.mjs <githost> <refs shape>` and count
 `/internal/ci/git` lines in serve.log.
 
+## #99: reads from a narrow Repo state (githost `code/scale-99` @ a74c8f0, on #98 27e8325)
+
+**Change.** `Repo.stateFor(names)`: `state()`'s shape with only what resolving `names` needs —
+HEAD (`headRef()`), packs, key, and the rows a name resolves to (itself, `refs/heads/`,
+`refs/tags/` under it, HEAD's target, a pull head; for an abbreviated id one row per distinct
+commit, at most two, so unique vs ambiguous stays right). `resolveRef` unchanged. Used by code
+reads (code/v3.ts, code/routes.ts, api.ts), pulls reads (diff, patch, commits, files, hunks,
+suggestions, create), releases, the search and pulls consumers, GET reviews/{n}, and the Repo's
+own head-only reads; the engine fetch reads `fetchState()` (packs and annotated tags).
+`state()` stays where every ref is the point: branches/tags pages (they pass every tip to the
+engine: next ceiling), GET /api refs, fork snapshot, fork pulls' haves.
+Cost left in R: an abbreviated id scans `refs` inside the DO (no oid index), no RPC transfer.
+Test: apps/gateway/test/statefor.test.ts (100,000 refs; 15 kinds of name resolve as over state()).
+
+**Reads at 100,001 refs** (refs100k pristine state; before 726249d, after a74c8f0, back to back;
+machine load 40–120, so the harness's load wait was skipped with `GATE_NO_WAIT=1`; times are
+comparable to each other, RSS deltas as usual):
+
+| case | subreq | before ms cold/warm | after ms | before workerd Δ | after |
+|---|---|---|---|---|---|
+| tree/root | 5 | 147 / 138 | 12 / 10 | +9 / +29 MB | +0 / +0 |
+| v3/contents-dir | 5 | 154 / 153 | 13 / 10 | +8 / +32 MB | +0 / +0 |
+| v3/git-trees-recursive | 5 | 149 / 139 | 11 / 19 | +41 / +9 MB | +0 / +0 |
+| blob/hot | 5 | 154 / 149 | 11 / 10 | +10 / +2 MB | +0 / +0 |
+| raw/hot | 5 | 141 / 149 | 8 / 9 | +8 / +9 MB | +0 / +0 |
+| history/hot | 6 | 149 / 261 | 15 / 20 | +10 / +9 MB | +0 / +0 |
+| log/first-page | 6 | 240 / 186 | 13 / 16 | +9 / +0 MB | +0 / +0 |
+| commit/head | 6 | 146 / 177 | 10 / 9 | +8 / +9 MB | +0 / +0 |
+| fetch/incremental (500 both: `next` isn't on the server in this state) | 5 | 832 / 137 | 77 / 25 | +76 / +50 MB | +6 / +0 |
+
+The ~140 ms per read scale-line found is gone: reads at 100k refs cost what they cost at 10.
+
 ## Raw results
 
 The figures above were read from each run's results.json and serve.log as it finished. A
