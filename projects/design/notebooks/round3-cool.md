@@ -37,3 +37,27 @@ Code only until #121 lands; after that, one capture batch.
 
 ## Copy change
 LANDING #122, on `proposal/design-sys/copy` at 4d2600f. design-lead has given the OK. It sits behind #121 on the exclusive line (lead's call).
+
+## Built (code only), githost proposal/design-sys/cool
+- 7ac72e3d: tokens generated as a scale by `apps/web/scripts/tokens.mjs` (contrast.test checks freshness); ink primary; Mozilla Text 14/12 + Intel One Mono 13; headings ≤ 20.
+- f2f08b29: no box per section (tables, feeds on the page with hairlines); row acts quiet, one fill per view; StateLabel = word + mark + color, no pills; `Signature.astro`: working mark (in_progress) and waiting mark (Overview rows awaiting your decision); sub-tab selection = tone + accent bar.
+- cd52b1ca: accent line step to L 0.485.
+
+Lead's override (via design-lead): chartreuse never behind text. It appears only on the focus ring, selection bars, the signature marks, the notification dot and the agent mark.
+
+**Dark-mode primary:** a light ink fill, #dfe6e7, with #0a1112 text (15.08:1; hover 12.51:1). **Light-mode primary:** #1a2425 with white text (15.87:1).
+
+**AA for each accent step** (WCAG ratios):
+
+| Step | Theme | Value | canvas | subtle | selected |
+|---|---|---|---|---|---|
+| line (focus, bars, marks) | light | #536900 | 6.02 | 5.69 | 4.98 |
+| line (focus, bars, marks) | dark | #bde33a | 12.90 | 12.27 | 10.06 |
+| key | light | #c2eb32 | 1.34 | n/a | n/a |
+| key | dark | #c2eb32 | 13.82 | n/a | n/a |
+| mark-agent | light | #4b5e00 | 7.04 | n/a | n/a |
+| mark-agent | dark | #789301 | 5.42 | n/a | n/a |
+
+The key step fails on light surfaces (1.34:1), so it is never used on light; there, marks use the line step.
+
+**Cluster risk:** in light, accent line #536900 and success #0b7643 are close in lightness (0.485 vs 0.50) and 33° apart in hue. This is the pairing to check at 1x at pin-up. If they blur, success moves colder, toward ~160, or the accent moves to the yellow fallback.
