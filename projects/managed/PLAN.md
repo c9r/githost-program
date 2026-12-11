@@ -15,7 +15,11 @@ The owner runs it to cover costs and as a showcase, not for profit. So the capab
 3. **The paying principal is the account that owns repositories:** a person or an org. Agents count against their owner. Plan, subscription and usage live in that account's Account DO, which is already per-account and already holds rate-limit state. No global table on the request path.
 4. **Stripe webhooks find the account from Stripe's own metadata** (`client_reference_id` and subscription metadata set at Checkout), so applying one needs no global customer lookup. Each event is applied once, idempotently, keyed by Stripe's event id in the account's DO, and ordered by the subscription's own state (re-read from the event object, never by incrementing).
 5. **Limits are enforced where the cost is incurred,** each with a fixed number of subrequests: storage at push (receive-pack refuses in git's own error text), agents at creation, CI minutes at dispatch. Refusals say what limit was hit and what to do next.
-6. **Prove Stripe against test mode** with signed webhook fixtures and Stripe's own `stripe-mock` locally; a real test-mode key is a configuration step (owner's, if wanted).
+   Metering follows the repository's owner at the costly events (push bytes, CI minutes, repository and agent creation), never per API request: so no request path gains a call to an owner's DO, and a big org's DO is not a hot spot for its agents (platform-lead's point, 2026-12-11). Per-request rate limits stay in each credential's own DO as now.
+   Plan state is not mirrored to D1 until something lists by plan; then the Account DO mirrors it into its own table in DB_ACCOUNTS by outbox (platform-lead).
+7. **Configuration lives where selfhost puts it:** a `plans` block in `githost.config.jsonc`, rendered into wrangler vars by `pnpm setup`, which prompts for Stripe secrets only when that block is present (selfhost-lead, 2026-12-11). Until setup lands, the same vars set by hand.
+8. **Webhook metadata is a pointer, not authority:** verify the signature first, then check the subscription's customer against the customer the account recorded at Checkout.
+9. **Prove Stripe against test mode** with signed webhook fixtures and Stripe's own `stripe-mock` locally; a real test-mode key is a configuration step (owner's, if wanted).
 
 ## Order
 
