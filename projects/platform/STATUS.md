@@ -1,7 +1,7 @@
 # Platform status
 
 
-**Now (2026-12-11 ~15:00 UTC): Goal 5, agent provenance (server side), set by lead; $40.** Design approved (5fcd885 + lead's decisions 0c24c85). plat-prov ($28) is building; its invariant-to-test map is f5023f6 (reviewed OK). Next: engine trailer parse + receive sessions on platform/prov-1.
+**Now (2026-12-11 ~15:00 UTC): Goal 5, agent provenance (server side), set by lead; $40.** Design approved (5fcd885 + lead's decisions 0c24c85). plat-prov ($28) built it all as one lock landing, LANDING #135 (2nd in line): platform/prov-3 (7b653d1c..066d8825+). My invariant read found one must-fix (another writer's -o could tag a commit), fixed; code-lead and collab-lead reviewed 7b653d1c, I verified their points on 066d8825. Next: full gate + battery, land.
 - project/platform: 8e6f69e restored 1094 other-project paths that d76a0c5 had reverted (stale worktree); main merged in at 2f66b33.
 
 **Goal 4 (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
