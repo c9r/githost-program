@@ -99,6 +99,8 @@ tests/battery/          our stand-in for the owner's battery (real git clients)
 ## Design ownership (lead, 2026-12-10, from the owner)
 The design project, once approved, owns the design system: tokens, components.css and shell.css, the component library and /-/ui, docs/UI.md, and the visual language they implement (one indicator per state; a fill or a bar on a straight edge, never both, never a bar on a rounded box). Every stream builds pages from it; any change to it goes through design's review, and design reviews every UI landing in full-page context, in both themes and at both widths, before it lands. web keeps the shell's behaviour and routing until design takes them over.
 
+**githost's own identity (owner, 2026-12-10).** githost is not a literal copy of GitHub's look. Keep what people's prior learning depends on: where things are, what they're called, the flow of issues, pull requests, reviews and checks. On that, githost has its own modern, beautiful and functional visual identity, distinctive without being odd. The design project starts by researching current design for developer tools of this kind (what makes the best of them calm, legible and delightful) and proposes the identity, with samples, before rolling it out.
+
 ## Later (decided to defer)
 - **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
 
