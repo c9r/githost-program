@@ -72,6 +72,106 @@ Read on githost 48821d3 (a subagent's sweep, then spot-checked by me at the line
 - **No Worker path's subrequest count grows with input** (the 16-budget audits hold); the growth
   is in memory, time and DO rows.
 
+## Summary: the break table (githost 48821d3)
+
+Key: **✗** breaks (Worker > 128 MB, > 16 subrequests, an error, or seconds to minutes), **~** holds with a stated cost, **✓** flat. Subrequests (Worker header) are first in each cell. **No path's subrequest count grew with any shape**: every cell is 4–7, so the budget design holds. The breaks are memory, time and disk. "Engine" means the Container.
+
+| path | (a1) 1 GiB | (a5) 5 GiB | (b) 1M commits | (c) 100k refs | (d) 1M files | 20 GB (extrapolated) | row |
+|---|---|---|---|---|---|---|---|
+| clone (streamed ≤ 8 packs) | 4; 8–16 s; ✓ fp +18–49 | 4; 71–75 s; **? fp +1.5 GB local** | 4; 2–8 s; ? +454 cold | 4; ✓ | 4; ✓ | 4 (+≤ 8 R2); ~4.5–5 min; Worker memory unverified | open check |
+| incremental fetch (engine) | 5; ✓ | — | 5; ✓ | 5; ✓ (+140 ms) | 5; ✓ | 5; ✓ (engine walk by haves) | — |
+| push: new ref / ff 1 commit | 6–7; ✓ | — | 6–7; ✓ | 6; 1.1–1.2 s, +44 MB | 6–7; ✓ | ✓ | #99 |
+| push: many commits (ff 100k) | — | — | 6–7; **22–51 s** (protect, DO rows) | — | — | linear in commits pushed | #100 |
+| push: create 1,000 refs | — | — | — | 6; **49–75 s, +68–213 MB** | — | ✗ at any size | #98 |
+| push: ≥ ~10k ref commands | — | — | — | **bare HTTP 400** | — | ✗ | #98 |
+| info/refs v0 | 4; ✓ | 4; ✓ | 4; ✓ | 4; **+153 MB** (~1.5 KB/ref) | 4; ✓ | ✗ past ~85k refs | #97 |
+| ls-refs v2 | 4; ✓ | 4; ✓ | 4; ✓ | 4; +57 MB | 4; ✓ | ~ (≈ 220k refs) | #97 |
+| tree / contents (dir) | 5; ✓ | 5; ✓ | 5; ✓ | 5; +140 ms | 5; **v3 contents 50k: 44 MB, +212 MB** | ✗ past ~25–30k entries in a dir | #103 |
+| tree `recursive=1` | 5; ✓ | 5; ✓ | 5; ✓ | 5; ✓ | 5; **502 past 100k** | ✗ | #103 |
+| v3 git/trees recursive | 5; ✓ | 5; ✓ | 5; ✓ | 5; ✓ | 5; ~ 23 MB, +53 MB, 5–7.5 s (cap 100k) | ~ (cap holds) | — |
+| blob (/api), > 1 MiB | 5; **20–25 s** at 64 MiB | 5; 2.7–31 s | — | — | — | ✗ linear in blob size | #104 |
+| raw | 5; ✓ 1.8 s / 64 MiB | 5; ✓ | ✓ | ✓ | ✓ | ✓ (streams) | — |
+| v3 git/blobs ≤ 64 MiB | 5; **+427–442 MB** | 5; **+451 MB** | — | — | — | ✗ past ~15 MiB blobs | #96 |
+| history by path | 6; ✓ | 6; ✓ | 5–6; ✓ (20k scan cap) | 6; ✓ | 6; ✓ | ✓ (paged) | — |
+| log `after=` deep | 6; ✓ | 6; ✓ | 6; **3.0–3.4 s** at 900k | 6; ✓ | 6; ✓ | ✗ linear in depth | #101 |
+| blame | 5; ✓ | 5; ✓ | 5; **95 s, +4.6 GB engine** | 5; ✓ | 5; ✓ | ✗ linear in depth | #100 |
+| compare (deep) | 6; ✓ | 6; ✓ | 6; **8–26 s, +0.5 GB engine** | 6; ✓ | 6; ✓ 0.8 s | ✗ linear in depth to 100k | #101 |
+| archive build / stored | 6; **105 s / 126 s** | (skipped: disk) | 6; ✓ | 6; ✓ | 6; 5.2 s / 0.15 s | build ~35 min, stream ~42 min (4.5 min after #104) | #104 |
+| branches / tags pages | 6; ✓ | 6; ✓ | 6; ✓ | 6; 0.3–0.4 s, engine +63 MB (100k tips) | 6; ✓ | ~ | #99 |
+| search indexing | ✓ | ✓ 22 s | **walk stopped at 421k / 1M** (O(N²)) | ✓ | ✓ | ✗ in depth | #102 |
+| every read's `state()` | ✓ | ✓ | ✓ | **+140 ms, ~10 MB RPC** | ✓ | ✗ in refs | #99 |
+| CI's fetch on push | — | **tip-sized engine pack per push** (2.4 GB) | — | — | — | ✗ in tip bytes | #107 |
+| engine disk | 2.0 GB for 1.07 live | **24 GB for 2.6 GB pushed** (2× without CI/repack) | 1.8 GB state | small | 1.6 GB | > Container disk | #108 |
+| repack (engine) | 755 MB in 11 s | **2.43 GB → fp 4.86 GB** | 2.7M objects → RSS 1.18 GB | — | 0.9M objects in 3.5 s | ✗ one merge of 20 GB | decision |
+
+**Slopes used for 20 GB** (local, loaded machine, so time is a ceiling):
+- streamed clone: 13–14 s/GB;
+- archive build: ~105 s/GB;
+- stored-archive stream: 126 s/GB today, ~13 s/GB once sliced;
+- repack: 20–35 MB/s and ~2× the merged bytes in footprint (big blobs), or ≤ 330–440 B/object of RSS (small objects; RSS includes mapped packs, so this is an upper bound);
+- disk: 2× live (R2 + engine cache) plus Σ repack outputs (#108) plus one tip-sized temp per concurrent engine fetch or archive;
+- ref advertisement: ~1.5 KB of workerd per ref; `state()`: ~1.4 ms per 1k refs on every read;
+- blame and deep compare: linear in commits walked (~95 µs per commit for blame, ~10 µs for compare's count walk).
+
+## Container sizing (Cloudflare Containers, instance types per developers.cloudflare.com/containers/platform-details/limits, modified 2026-12-03)
+
+| instance | vCPU | memory | disk | largest single repack (memory: ≈ 2× merged bytes for big blobs; ≤ 440 B/object for small objects, upper bound) | largest repository the engine can cache on its disk (2× live while merging, after #108) |
+|---|---|---|---|---|---|
+| lite | 1/16 | 256 MiB | 2 GB | ~0.1 GB, or ~0.4M objects | ~0.8 GB |
+| basic | 1/4 | 1 GiB | 4 GB | ~0.4 GB, or ~1.7M objects | ~1.7 GB |
+| standard-1 | 1/2 | 4 GiB | 8 GB | ~1.7 GB, or ~7M objects | ~3.5 GB |
+| standard-2 | 1 | 6 GiB | 12 GB | ~2.6 GB, or ~10M objects | ~5.5 GB |
+| standard-3 | 2 | 8 GiB | 16 GB | ~3.5 GB, or ~14M objects | ~7.5 GB |
+| standard-4 | 4 | 12 GiB | 20 GB | ~5 GB, or ~20M objects | ~9.5 GB |
+
+(Memory leaves ~15% for the engine's other requests. Per-instance maximums are 4 vCPU, 12 GiB and 20 GB; custom types can't exceed them.) **Disk binds before memory** for blob-heavy repositories, and no instance can hold a 20 GB repository's packs on its disk.
+
+**Past those limits:**
+- **No single repack may need the whole object set.** Cap a merge's output at R_max (from the instance: ~4 GB or ~15M objects on standard-4). Packs at or over R_max are frozen: never merged again, only kept. The geometric plan runs over the unfrozen suffix only. MAX_STREAM_PACKS then counts frozen packs too: a 20 GB repository has ~5 frozen packs plus ≤ 3 geometric ones, so the streamed clone still reads ≤ 8. Past ~7 × R_max (~28 GB on standard-4) the frozen packs alone exceed 8. MAX_STREAM_PACKS could go to 12 (4 fixed calls + 12 R2 gets = 16, the whole budget, so no), or such clones go to the engine. Better: a full clone of a repository past that size is served by the engine as a sequence of stored packs, which the client fetches through bundle URIs / packfile-uris, one pack per request.
+- **Repack copies, it doesn't search.** No delta search across the merged set (it already reuses stored deltas; keep it so). Memory then follows the largest objects in flight, not the set, once the engine streams entries instead of holding them. The 2× merged-bytes figure says it holds them today (big-blob repack footprint 4.86 GB for 2.43 GB). Streaming the copy is the fix that makes repack memory flat, and is worth more than any instance size.
+- **The engine cache becomes partial past the instance's disk:** keep the most recent packs and indexes (`.idx` is ~3% of pack bytes) on disk, and read object ranges from R2 (one ranged get per object run, from the Container, outside the Worker's budget) for cold packs. Until then, the largest repository a Container serves is the disk column above.
+
+
+## Recommended decision text for projects/code/PLAN.md
+
+> **Where the Worker/Container line falls (scale-line, measured 2026-12-10 at githost 48821d3; notebooks/scale-line.md).**
+>
+> **The Worker does, at any size:**
+> - Authorization, routing, the Repo DO's ref CAS, and the small, fixed set of calls each request makes (4–7 measured on every path at every shape; none grew).
+> - Streams of stored objects with one R2 get each: full clones of ≤ 8 clean stored packs, stored archives, release assets, raw files, and the engine's temporary fetch packs. Every stream goes through 1 MiB BYOB slices (packstore `sliced`), never R2's own chunks.
+> - Ref advertisement and ls-refs, paged from the Repo DO in bounded pages (#97): up to 50k refs in one response today, and to 16 pages with paging.
+> - Code reads whose answers the engine has already capped: JSON ≤ 1 MiB of inline content, ≤ 1,000 directory entries (v3 contents), ≤ 100k tree entries truncated (never an error), ≤ 300 files and 250 commits for compare. Anything bigger is raw (streamed) or paged.
+> - Never: anything whose memory grows with refs, entries, commits or bytes. No `state()` on reads (#99): resolve one ref and read the pack list.
+>
+> **The Container does:**
+> - Every pack not served whole from stored packs: incremental fetches, shallow and filtered fetches, clones of repositories with > 8 packs or overlapping packs.
+> - Receive (index, connectivity, protection walks bounded by commits pushed), repack, archives, blame, history, compare, diff, highlighting, search indexing, and CI's checkout (by path, not the whole tip, #107).
+> - All of it within per-call budgets: walks are capped and resumable (history 20k, compare 100k, blame and `log?after` capped, #100/#101), and answers are capped as above.
+>
+> **What moves work, and when:**
+> - **Pack count > 8, or any overlapping pack** → the geometric repack in the Container (as now). A merge's output is capped at R_max for the instance (standard-4: ~4 GB or ~15M objects). Packs at R_max are frozen, so no repack ever needs the whole set.
+> - **Fetch needs a new pack** (haves, shallow, filter, include-tag past stored) → engine fetch (as now).
+> - **Live packs > the instance's disk / 2** (standard-4: ~9.5 GB) → the engine caches recent packs and their indexes, and reads cold objects from R2 by range. Below that it caches all of them, and drops merged packs at the repack swap (#108).
+> - **Refs > 50k** → the ref advertisement is paged. Past 16 pages (~80k at 5k per page) it is served by the Container from a ref snapshot the DO writes to R2. ls-refs with a `ref-prefix` stays in the Worker.
+> - **Refs per push**: ≤ 1,000 ref updates per push until ref updates are O(1) each (#98); the 1 MiB command-list cap stays, with a report-status reason.
+> - **Commits per push > 100k** → the DO records `commit_pushes` in bounded batches (an import does it in steps), and protection walks are budgeted per push.
+> - **Directory > 1,000 entries** → v3 contents answers 1,000 and points at git/trees. **Tree > 100k entries** → truncated, never an error.
+> - **Blob > 1 MiB** → raw only (streamed). v3 git/blobs JSON stays ≤ 1 MiB; raw streams up to 100 MB.
+> - **History depth**: every walk is capped per call and resumable with a cursor; no call walks unbounded depth.
+> - **Container size**: choose the instance per repository from its live pack bytes and object count (the sizing table). Repositories past standard-4's disk need the partial cache first.
+>
+> **Checks before relying on this in production:** a heap-limited run of a streamed clone over 1 GB (local workerd showed +1.5 GB at 5 GB that the code says can't be the Worker's), and a deploy-time run of the subrequest audits (#44 and the others) against real R2.
+
+## Dead ends and method notes
+
+- **`ps` and `top` are refused** in the sandbox (setuid), so I wrote pidrss.c (libproc). RSS overstates the engine (mapped packs); the footprint is the better number, recorded from the 1 GiB shape on.
+- **Loading 100k refs by push is impossible today** (#98). I wrote 97k refs into the DO's sqlite with the serve stopped. Reads at 100k are real; push costs at 100k are not measured.
+- **git's explicit refspecs are quadratic** client-side: 10k took 23 minutes. Glob refspecs avoid it.
+- **`immutable=1` sqlite reads miss the WAL.** disk.mjs copies the database and its WAL first.
+- **The first 5 GiB try breached the disk floor** (19.1 GB). The fix was the guard (2 s, 25 GB, ≥ 40 GB to start), CI off, fewer pushes, and deleting the source before the cases.
+- **Timing is on a shared machine** (load 30–195): treat times as ceilings, and compare within a run.
+- Not measured: zip archives, the 5 GiB archive (disk), push cases on 5 GiB (source deleted), production R2.
+
 ## Results
 
 ### Shape (a1): bytes, 1 GiB of blobs (1,024 × 1 MiB random + one 64 MiB blob; 121 commits)
@@ -274,7 +374,7 @@ the Worker deltas: medium. The control (healthz) reads +0; repeats of the same r
 four times over (RPC result, JSON, wasm copy, output), and it grows linearly: about 1.5 KB of
 workerd per ref at cold, so **~85k refs reach 128 MB**.
 
-## Breaks filed (LANDING #96–#100, filed by code-lead at 572e378)
+## Breaks filed (LANDING #96–#104, #107, #108)
 
 code-lead filed these on program main as #96–#100, every one owned by code (protect.rs with collab-lead reviewing). The origin commits are noted where they came from another stream. Code-stream fixes are proposals only; code-lead picks them with the lead.
 
@@ -292,3 +392,18 @@ code-lead filed these on program main as #96–#100, every one owned by code (pr
 
 
 **#99 (code): reads pull every ref through `state()`.** +140 ms and ~10 MB of RPC per read at 100k refs (shape c table). Proposed fix: `Repo.resolve(ref)` (one indexed row) plus `packs()`, instead of `state()` on code reads; `state()` only where every ref is needed (ref advertisement, which #97 pages).
+
+**Filed by me later** (program main; all owned by code):
+- #101 (0406508): deep compare and `log?after=` (shape b);
+- #103 (d4e0e70): big directories (shape d);
+- #104 (75874d3): large bodies read chunk by chunk (shape a1);
+- #108 (9a683a6): the engine cache keeps merged packs ("Disk growth").
+
+**Filed by code-lead from my reports:**
+- #102: the search commit walk ("Shape (b)": restart-on-tip-move, O(N²) over `log?after=`, 421k of 1M);
+- #107: CI's tip-sized fetch per push ("Disk growth").
+
+**Open check, not filed:** the streamed clone's workerd growth over ~1 GB ("Shape (a5)").
+
+---
+Handover (scale-line, 2026-12-10 ~19:50 PT, githost 48821d3): every shape is measured: refs 100k, depth 1M, mono 1M files, bytes 1 GiB and 5 GiB (the 5 GiB archive and push cases were skipped for disk). The break table, slopes, Container sizing and decision text are above. Every shape's state and source is deleted except tiny metadata; free disk ~34 GiB. Next for whoever continues: the heap-limited clone check; repack footprint per object on depth (RSS only so far); zip archives.
