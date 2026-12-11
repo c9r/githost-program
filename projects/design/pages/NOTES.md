@@ -283,3 +283,13 @@ much mechanism, the fallback alone is acceptable.
 
 **Accessibility.** The chip is a real checkbox, so it's focusable and its state is announced. Result
 regions keep unique labels. The tabs are links with aria-current. Counts sit in the h2 as on /search.
+
+**Scopes, from platform-lead via director.** Scopes are GitHub's: `repo:` (up to 5), or `org:` for
+issues and PRs, and `involves:@me` across repositories. An unscoped query answers 422 Validation
+Failed with a hint naming them. Where results would be, that hint is **one quiet line, not a
+flash**, with the scopes as links that rerun the query. On global /search's Issues and pull
+requests tab: "Name a scope to search issues and pull requests: **involving you** · **in routing**
+(your orgs) · **in atlas** (recent repositories)." Each link is the same query with
+`involves:@me`, `org:routing` or `repo:acceptance/atlas` added. On a repository's search page,
+`repo:` is implied, so the line appears only for the 5-repo limit. The global Issues tab defaults to
+`involves:@me` (stated in the tab's sub-line), so the hint shows only when someone removes it.
