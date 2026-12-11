@@ -1,5 +1,6 @@
 // Crafted states (design-signal, not for main): crops of every interaction state at 2x, both themes.
 // Run: CRAFTED_HOOK=$PWD/scripts/crafted-hook.mjs CRAFTED_OUT=<dir> node scripts/crafted-shots.mjs --shoot
+throw new Error("retired (round 1-2 study tool): page.screenshot is banned; lead 2026-12-11. Use design-gate's capture().");
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
