@@ -202,3 +202,7 @@ Current: githost main@22b3d4c; next: #78.
 ## collab-lead check 23:55Z
 #78 landed 005182a (told lead). ci-runner annotations on Files tab reviewed and OK. #68 landed a64a1d0; collab-model to rebase/append /20 Actor.id.
 Current: githost main@a64a1d0; next: /20 Actor.id, then retire collab-model, final walk.
+
+## collab-lead check 00:25Z
+#85 Actor.id full gate green (e44931c), second behind #84. I am plat-graphql reviewer contact for collab resolvers (reuse pullView/settlePull/prepareMerge/auto-merge; audit rows).
+Current: githost main@c80defc; next: #85; plat-graphql reviews.
