@@ -1,6 +1,6 @@
 # ci: status
 
-CI is complete and on githost main as of a247501 (2026-12-10, ci-lead); no CI workers are running, and ci-lead stays on only as reviewer of plat-graphql's run/check resolvers until lead stops the session.
+CI is complete on githost main as of a247501, reopened for one item (2026-12-10 evening, ci-lead): LANDING #107, the runner reads `.github/workflows` through the engine and fetches no blobs at dispatch (ci-runner resumed, $35). Rate limits (beae4577) need no CI change: the runner uses unmetered /internal/ci; GITHUB_TOKEN is metered per job at 1000/h.
 
 ## What's on main
 
