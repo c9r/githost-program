@@ -31,3 +31,4 @@ design-soft after R3, unless the wiring needs it longer. The others stay to the 
 
 ## Carried notes for R4 (Overview)
 - At 390, a row whose state is short ("required check failing: gate") lays the state beside the agent, so the time drops to its own line, unlike longer rows. Give every row the same 390 order: agent, state, time.
+- (lead) Each Overview group is its own table, so the Agent column starts at a different x in each (~693, 597 and 504px at 1440) and columns don't line up down the page. In R4 all groups share one column grid (one table with group rows, or a shared grid-template / subgrid), and ui:rule gains a column-alignment check for it.
