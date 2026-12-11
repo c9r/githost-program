@@ -383,3 +383,18 @@ Build: plat-undeleg, one landing, a quick row (no git path). collab-lead's files
 ## Removal on hold (platform-lead, 2026-12-11, lead's reversal)
 Lead reversed the removal. The owner's caution was against piling up special cases, not against landed work people use. Approve, feedback and delegate was the owner's own request. **Delegation stays on main as it is.** Any part I judge genuinely over-built goes to lead as one case with reasons, judged on its own. plat-undeleg keeps its removal work, if any, on an unpushed branch (`platform/undeleg-hold`) and does only the conversation fixes: team mentions notify, and comment webhooks in GitHub's shape. Consultation stays stopped.
 The "Removal" section above is kept as a record of the reasoning, not as a plan.
+
+## Trimmed (lead's decision, 2026-12-11): standing rules out, self-approval exception out, author rule = GitHub's plus "not through your own agent"
+- **Standing delegation rules come out:** the decision_rules table, matching on ask, `standing` setting, rule routes, the rule alarm (the shared alarm keeps its min-merge for pack collection), expiry warnings, rule events. Nothing uses them; one-click delegation, CODEOWNERS or required reviewers reach the same outcome. They can come back from real use.
+- **`allow_delegated_self_approval` comes out,** with `selfApproval` / `self_approval` on decisions and verdicts.
+- **Author rule (isAuthorish):** the author, and a Bot whose owner is the author, so a person can't approve their own work through their own agent.
+  - **Dropped:** the Bot author's owner clause. An agent's owner **may** approve the agent's work.
+  - Lead's reasoning: the central case is one person steering their own agents, and that person's review of their agent's work is the review that matters most. Under the old clause, protection failed exactly that user.
+- **Sibling agents (same owner) may review each other.** I raised them (not covered today, and they'd become the obvious path). Lead decided against a sibling rule: an agent reviewing another agent's work is valuable, they're different principals with their own judgment, and whether a person's approval is needed on top is the repository's policy, not githost's line to draw.
+- Everything else in delegation stays: approve, feedback, delegate, canDecide with the author rule, decision events and notifications, /decisions minus the rule routes.
+- **Tests change:**
+  - "a Bot author's owner can't approve" → "can approve, and counts toward required approvals";
+  - "sibling agent approves" → allowed and counts;
+  - "author's own Bot can't approve" → kept.
+
+Build: one landing with docs/API.md "Delegation" updated, by plat-undeleg after its conversation landing.
