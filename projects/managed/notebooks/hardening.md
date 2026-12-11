@@ -12,7 +12,7 @@ The question: what can someone with a free account do to another account, or to 
 
 ### Critical
 
-**C1. A CI job could take the gateway's INTERNAL_SECRET, and with it every tenant.** *Verified in code.* Status: in review, githost `managed/harden-2`.
+**C1. A CI job could take the gateway's INTERNAL_SECRET, and with it every tenant.** *Verified in code.* Status: in review, githost `managed/harden-2` (rebased on main 6310107a, gating; platform-lead to read).
 - **The secret in the runner:** the runner process had `GITHOST_INTERNAL_SECRET` in its environment (`ci/runner.ts:89`).
 - **A silent fallback:** jobs ran as the same user, and when bubblewrap didn't start, the sandbox fell back to none without a word (`crates/runner/src/exec.rs:92`, default `auto`). So `cat /proc/1/environ` in a step printed the secret.
 - **A public door:** `/internal/*` was routed on the public handler (`index.ts:157`). With the secret, from anywhere, an attacker could:
@@ -31,19 +31,21 @@ The question: what can someone with a free account do to another account, or to 
 
 ### High
 
-**H1. A fine-grained token could make itself a full-access token.** *Verified.* Status: fixed, `managed/harden-1` (a03edc45, rebased by managed-lead as 6310107a).
+**H1. A fine-grained token could make itself a full-access token.** *Verified.* Status: fixed, on main 6310107a (`managed/harden-1`).
 - `POST /api/principals/<own login>/token` checked only "admin or self". A narrow token (an agent's, scoped to one repo) got a full-access token back, and all of its account's other credentials were revoked.
 - Now fine-grained tokens are refused there, as `/user/tokens` already refused them.
 
-**H2. Fine-grained tokens are ignored on account- and org-level writes, and on repository lists.** *Reported; the route list was checked when deciding.* Status: decision made, by platform-lead and managed-lead. Next: `managed/harden-3`.
+**H2. Fine-grained tokens are ignored on account- and org-level writes, and on repository lists.** *Reported; the route list was checked when deciding.* Status: in review, `managed/harden-3` 5324198f (platform-lead to read).
 - **Writes:** an org owner's token scoped to one repo, read-only, can `PUT /api/v3/orgs/O/memberships/x {"role":"admin"}`, `PATCH /orgs/O`, grant a team admin, and create repos. The same holds on legacy `/api/orgs/*` and `POST /api/repos`.
 - **Reads:** `GET /api/events`, `/api/reviews`, `/api/agents/<x>/activity` and `/api/repos` go straight to the Index by account name. A one-repo token reads full event payloads (issue and PR bodies, comments) from all of the owner's private repos (`api.ts:652-725`).
 - **Decision:**
   - Refuse fine-grained tokens on every account- and org-level write, in the shared auth path, with the existing 403 hint.
   - One opt-in, GitHub's rule: creating a repository (including a fork into the token's own account), only with `repositories: "all"` and `administration: write`.
   - Reads stay, except that repository lists, and the legacy feeds that are lists over repositories, filter to the token's repositories.
+- **Built** (harden-3): the rule sits in `auth/can.ts` (`fineGrainedWrite`), applied by the v3 dispatcher, GraphQL, forks and the legacy API. The Index DO filters lists and feeds by the token's repositories inside its queries. Legacy reviews, refs and log need `contents:read` (closes L7). Job tokens are refused on account-level writes too.
+- **Not yet filtered:** `GET /orgs/:org/teams/:t/repos`, the notifications list, and `/api/events` for a token's own repositories regardless of permission type. To follow.
 
-**H3. Webhook SSRF that returns the response.** *Reported; to verify while fixing.* Status: next.
+**H3. Webhook SSRF that returns the response.** *Verified while fixing.* Status: in review, `managed/harden-4` 5ce3a44c (with M3).
 - `hooks/api.ts:81` checks only the http(s) scheme, and delivery stores the status, headers and 4 KB of the body, which the hook's admin can read (`hooks/deliver.ts:99-104`).
 - On a host where the gateway runs as a process (`wrangler dev`, the engine on loopback), that makes a port scanner and a LAN reader. `/internal` and the engine need the secret, which delivery doesn't send. On Cloudflare, `fetch` can't reach private addresses.
 - Redirects are not followed.
@@ -51,26 +53,43 @@ The question: what can someone with a free account do to another account, or to 
   - Refuse loopback, private, link-local, ULA, IPv4-mapped and `0.0.0.0/8` literals, plus `localhost`, `*.localhost` and single-label hosts. Check at save and again at delivery.
   - Collapse the connect-error text, so it doesn't tell an open port from a closed one.
   - A general admin setting allows private targets, off by default.
+- **Built** (harden-4): `hooks/target.ts` refuses non-public targets at save (422) and at delivery (logged as refused, not retried). The IPv4 and IPv6 special ranges are listed there, along with single-label names, `localhost`, `.local`, `.internal`, `.localdomain` and `home.arpa`. `WEBHOOK_PRIVATE_TARGETS=allow` is the operator's switch (docs/DEPLOY.md). Hostnames that *resolve* to private addresses aren't caught; that would need resolution at delivery, which a Worker can't do. On Cloudflare, fetch already refuses private addresses.
 
-**H4. Most surfaces aren't rate limited.** *Reported.* Status: open; to agree with platform-lead (rate limits are its area).
+**H4. Most surfaces aren't rate limited.** *Reported.* Status: decision made (platform-lead); next, after H6.
 - Only `/api/v3` and `/api/graphql` call `metered()`. Not limited:
   - legacy `/api/*`, including writes, repo creation and the long-poll;
   - git transport, anonymous included;
   - non-GET requests through UiApi: every form post. The page-view header is set only for GET.
 - A request with any `Authorization` header skips the per-IP anonymous limiter. A random `ghp_…<login>` instantiates an Account DO per login (`authorize.ts:90`, `tokens.ts:9`).
+- **Decision (platform-lead):** every authenticated route goes through `verify()`, and anonymous requests go through ANON_LIMITER.
+  1. Legacy `/api/*` is metered like v3.
+  2. Git is charged like the API (anonymous git via ANON_LIMITER).
+  3. UiApi non-GET requests are charged core, with the write limit.
+  4. (a) Bad credentials count against the IP. (b) The login's shape is checked before any DO call. 4a and 4b land together.
+  5. JobLog polls don't count as page views.
+- **Not done, and why:** refusing an `ACCEPTANCE_TOKEN` shorter than 32 characters would change the acceptance interface, which is a reserved call. At most githost warns at startup. **Recommendation for the owner:** use a token of at least 32 random characters.
 
-**H5. CI compute has no ceiling.** *Reported.* Status: open; to agree with managed-plans (compute minutes are metered at dispatch).
+**H5. CI compute has no ceiling.** *Reported.* Status: in part in review, `managed/harden-6` f82aa4e6 (timeout clamp, events per push); the per-owner concurrency counter is next.
 - `timeout-minutes` is unbounded, and a huge value panics `from_secs_f64`.
 - A push can carry 5,000 ref updates, each a push event and a dispatch with its own container. There's no per-owner limit on concurrent dispatches.
 - **Proposed (general defaults):**
   - Clamp job timeouts at 360 minutes.
   - A per-owner limit on concurrent dispatches.
   - Like GitHub, no workflow triggers or per-ref events for pushes past a threshold of refs (see M2).
+- **Agreed with managed-plans:** managed-harden owns the concurrency counter, `Account.admitDispatch(dispatchId)`. It takes a slot per dispatch, released on completion or by the watchdog, and slots also expire by TTL. The default is 20 per owner on every instance. managed-plans folds its plan check (`admitCompute`) into the same call. It is called from `ci/runner.ts trySend()`, one subrequest.
+- **Built** (harden-6): the runner clamps `timeout-minutes` at 360. A push emits events (and so CI dispatches) for the default branch and at most 20 other refs, and for no tags when it pushes more than 3, as GitHub does. Every ref still updates and is logged.
 
-**H6. Anyone can be added to a repo or an org without consent.** *Verified (`api/v3-repos.ts:185`, `api/orgs.ts:84`).* Status: decision, managed-lead.
+**H6. Anyone can be added to a repo or an org without consent.** *Verified (`api/v3-repos.ts:185`, `api/orgs.ts:84`).* Status: decision made (managed-lead: consent on every instance; managed-harden builds it, after H2 and H3; platform-lead reads it).
 - **Effect:** a stranger can add you to their private repo, then @-mention you, which notifies you (the mention filter counts you as a reader). They can fill your repo lists and feed, and push your real orgs out of `memberships()` (`LIMIT 500`).
 - **Confused deputy:** other people's autonomous agents gain roles on repos the attacker controls.
 - **Recommendation:** an invitation the invitee accepts, for every add to a repo or an org. That is GitHub's rule, and general. Agents owned by the inviter (or the org) are added directly.
+- **Design (platform-lead's calls):**
+  1. GitHub's shapes. PUT collaborators answers 201 with an invitation, or 204 when the add is direct. Endpoints: `/repos/{o}/{r}/invitations` and `/user/repository_invitations`. Org memberships go `pending`, and `PATCH /user/memberships/orgs/{org}` accepts. The legacy /api routes follow the same rule.
+  2. Direct adds are allowed for agents owned by the inviter or the org (by owner id, as `isAuthorish` does), for anyone who already holds the role or higher, and through the acceptance endpoints. No one else, site admins included.
+  3. Accepting is the invitee's own act, with a session or a full-access token, never a fine-grained one.
+  4. Invitations expire in 7 days, at most 50 new ones per repo or org per 24 h. Pending ones don't count as memberships, and each sends one inbox notification.
+  5. Pending invitations live in the Repo DO (or the org's Account DO) and in the invitee's Account DO, with a fixed number of calls per step.
+  6. design-director owns the accept and decline UI.
 
 ### Medium
 
@@ -78,9 +97,10 @@ The question: what can someone with a free account do to another account, or to 
   - `pulls/forks.ts:83-107` syncs the head branch on every push without re-checking that the PR's author can still read it.
   - Forks of private repos also survive revocation, and their admin can make them public.
   - Fix: re-check read access at sync. Decide with managed-lead whether a fork of a private repo may change its visibility (GitHub: no) and what happens to it on revocation (GitHub deletes it).
-- **M2. Unbounded refs per push.** Each ref update emits a push event, multiplied by up to 20 hooks × 6 delivery attempts, plus CI. Fix: cap the events emitted per push, or emit none past N refs. This shares a fix with H5.
-- **M3. Webhook response bodies are read whole.** `deliver.ts:103` calls `res.text()` before slicing, so a fast endless body OOMs the hook consumer's isolate, and the other tenants' deliveries in the batch retry. Fix: read at most 4 KB from the stream, then cancel. Goes with H3.
-- **M4. One global Index DO can be swamped by long-polls.** Every ingest re-runs each waiter's query, and `/api/events?wait=30` is unmetered (H4). Fix: per-principal and global waiter caps, refused with 429.
+  - **Decision (managed-lead):** a fork of a private repo can't be made public. A fork whose owner lost access is kept, but no longer synced. **In review:** `managed/harden-5` 8c359444 (one Index readersOf call per sync batch; 422 on making such a fork public).
+- **M2. Unbounded refs per push.** Each ref update emits a push event, multiplied by up to 20 hooks × 6 delivery attempts, plus CI. Fix: cap the events emitted per push, or emit none past N refs. This shares a fix with H5. **In review:** `managed/harden-6` (see H5).
+- **M3. Webhook response bodies are read whole.** `deliver.ts:103` calls `res.text()` before slicing, so a fast endless body OOMs the hook consumer's isolate, and the other tenants' deliveries in the batch retry. Fix: read at most 4 KB from the stream, then cancel. Goes with H3. **In review:** `managed/harden-4`.
+- **M4. One global Index DO can be swamped by long-polls.** Every ingest re-runs each waiter's query, and `/api/events?wait=30` is unmetered (H4). Fix: per-principal and global waiter caps, refused with 429. **Closed by plat-d1 (c)** (githost proposal/plat-d1/c 185e672d), which removes the Index DO's in-DO waiters.
 - **M5. Creation is unbounded, and limits multiply.**
   - A person can have 10,000 agents, each with its own rate buckets, and unlimited orgs, repos, tokens and sessions.
   - One sign-up therefore gets limits far past its own.
@@ -90,7 +110,7 @@ The question: what can someone with a free account do to another account, or to 
   - CI artifacts (4 GiB each, 90 days) and caches (10 GiB per repo);
   - whole CI logs, kept forever;
   - abandoned imports (until R2's 7-day abort rule).
-  - With managed-plans: one storage figure per account across every R2 prefix, checked when an upload is reserved.
+  - With managed-plans: one storage figure per account across every R2 prefix, checked when an upload is reserved. **Handed to managed-plans** (its check, `storageRoom`, sits in `Repo.ci()` before artifactCreate and cacheReserve).
 - **M7. Engine-built fetches cost compute nobody pays for.** Anonymous `--depth`/`--filter` clones of a large public repo make the engine build a pack each time. Reads are free by decision, but a per-IP limit on engine-path fetches (H4) bounds this.
 - **M8. Instance-wide singletons grow without bound.** The Index DO's `feed` is never pruned, and the Search DO holds every repo's full-text tables. Fix: feed retention, and later sharding.
 
