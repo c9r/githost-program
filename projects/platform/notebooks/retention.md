@@ -44,3 +44,24 @@ Current: proposal/plat-retain/outbox@cc05ea0f (outbox 7d + ci_events 90d prune);
 **Tests:** retention.test.ts 8/8; events, accounts, harden-tokens, token-live, migrate, export, session and v3 59/59; tsc clean.
 
 Current: proposal/plat-retain/windows@f137178a (hooks/inbox/PAT windows, on outbox@be71e873); gate: outbox waits for plat-d1 (b); next: step 3 CI
+
+## 2026-12-11: step 3, CI (plat-retain)
+
+- **3a,** proposal/plat-retain/ci-logs 2a8e8232, plus 3f0930cf for stale cache uploads (platform-lead asked for it).
+  - Logs and annotations expire 90 days after completed_at, or the repository's GitHub artifact-and-log-retention setting.
+  - The answers are 410s, plus `expired_at` fields.
+  - Artifact and cache rows go 90 days after they ended; stale uploads after 1 day.
+  - The output caps now use GitHub's 422 wording.
+  - Step summaries are kept (lead's call).
+- **3b,** proposal/plat-retain/ci-archive 2480752a.
+  - output.text and steps move to R2 `ci/{key}/checks/<id>.json` at 90 days.
+  - GET reads them back in one get; lists leave them out and flag `archived_at`.
+- **Decisions:**
+  - Annotations follow the log's window, including the shorter setting, and check runs from the API expire too. That is "expire with the log".
+  - The archive window is fixed at 90 days. The setting doesn't shorten it, because the archive is the work's record.
+  - The archive pass does ≤20 puts. A put can't be batched, so the page is smaller than the delete pages.
+  - New output PATCHed onto an archived check run clears `archived_at`, and the pass moves the new output.
+- **Tests:** retention.test.ts 12/12; CI neighbors green each time (63/63, then 62/62); tsc clean for gateway and web.
+- **The CI note** is in projects/ci/notebooks/from-platform.md, on project/platform.
+
+Current: proposal/plat-retain/ci-archive@2480752a (all of steps 1–3, stacked: outbox be71e873 → windows f137178a → ci-logs 3f0930cf → ci-archive); gate: waiting for plat-d1's slot; next: one gate on ci-archive, then land in order
