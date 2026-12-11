@@ -24,7 +24,7 @@ const FACES = [""];
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
 const THEMES = ["light", "dark"];
 const BUDGET = Number(process.env.CRAFTED_BUDGET ?? 50);
-const DENSE = { "needs-you": [[".lately", "lately"], [".overview tbody:nth-of-type(2)", "overview-rows"]], "pull-branch": [["ol.tl", "timeline"], [[".pull-header", ".review-form"], "pr-head"]], study: [[".iconrow", "icons"]] };
+const DENSE = { "needs-you": [[".lately", "lately"], [".overview tbody:nth-of-type(2)", "overview-rows"]], "pull-branch": [["ol.tl", "timeline"], [[".pull-header", ".review-form"], "pr-head"]], study: [[[".iconrow"], "icons"]] };
 
 export default async function ({ BASE, session, seed }) {
   const out = process.env.CRAFTED_OUT;
