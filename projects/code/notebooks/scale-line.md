@@ -519,3 +519,5 @@ Handover (scale-line, 2026-12-11 ~01:30 PT):
 - Both wait in the exclusive line (108, then 126, then 124). At each turn: rebase on main, rerun cargo + api + battery (the rows say why), may-push.sh, push, mark the row landed.
 - Frozen-pack reclaim: designed and deferred, with a trigger ("Frozen-pack rewrite"); the scan is the first increment.
 - No shape state is left on disk.
+
+Handover (scale-line, 2026-12-11): **#108 landed at 99cc0e2a and #124 at d23cf6b0** on githost main. Neither follow-up is open: the clone memory is resolved (local R2), and the frozen-pack reclaim is designed and deferred with its trigger (the scan comes first). No shape data is on disk. To reproduce: tools/scale (gen.mjs with BYTES_MIB/STEP_MIB, measure.mjs, disk.mjs, ab.mjs).
