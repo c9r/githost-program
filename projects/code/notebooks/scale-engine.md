@@ -4,6 +4,10 @@
 
 ## Handover
 
+- 2026-12-11, scale-engine: **#100 landed on githost main 86227d1** (ab86099..86227d1; full gate
+  all 10 on bdfe569, then api and web after #102). #101 rebased onto it (code/scale-101@a3321b1),
+  full gate running; next on the exclusive line, then #103 (scale-search).
+
 - 2026-12-11 03:30, scale-engine: #100 rebased onto bdfe569 (code/scale-100@8f71ca4), full gate
   running, then may-push and land. #101 committed and measured (code/scale-101@0999282, stacked on
   #100), waiting on code-lead's review.
