@@ -511,3 +511,11 @@ code-lead filed these on program main as #96–#100, every one owned by code (pr
 
 ---
 Handover (scale-line, 2026-12-10 ~19:50 PT, githost 48821d3): every shape is measured: refs 100k, depth 1M, mono 1M files, bytes 1 GiB and 5 GiB (the 5 GiB archive and push cases were skipped for disk). The break table, slopes, Container sizing and decision text are above. Every shape's state and source is deleted except tiny metadata; free disk ~34 GiB. Next for whoever continues: the heap-limited clone check; repack footprint per object on depth (RSS only so far); zip archives.
+
+Handover (scale-line, 2026-12-11 ~01:30 PT):
+- **Clone memory:** resolved as local R2's, not the Worker's ("Clone memory").
+- **#108:** green and approved, code/scale-108 00ed05cf.
+- **#124 (merge cap):** green and approved, code/scale-124 84deaad2, stacked on #108.
+- Both wait in the exclusive line (108, then 126, then 124). At each turn: rebase on main, rerun cargo + api + battery (the rows say why), may-push.sh, push, mark the row landed.
+- Frozen-pack reclaim: designed and deferred, with a trigger ("Frozen-pack rewrite"); the scan is the first increment.
+- No shape state is left on disk.
