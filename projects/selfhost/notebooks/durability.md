@@ -50,11 +50,21 @@
   6. rewrite pack keys to the new storage key, mark events sent, and set reviews dirty so the index hears them.
   - Event seqs continue past what the target already sent. An export from a newer githost is refused ("upgrade first").
 - The dropped tables and copies are O(data) local CPU in one invocation. That's acceptable (SQLite copies hundreds of MB/s) but it is a limit, written down.
+- **Consistency while writes arrive** (selfhost-lead, 2026-12-11; in BACKUP.md "How an export stays consistent"): the snapshot is copied inside the DO in one transaction, then paged out. Writes after that go to the live tables and wait for the next export. Packs are immutable and are downloaded first, because a repack deletes old packs 15 min later. R2 objects are listed when the client gets to them: a newer asset may come along with no row (harmless), and one deleted meanwhile fails the export, which the next run retries.
+- **Authorship on another instance is text** (BACKUP.md): rows keep the logins they recorded, and nothing links them live. A login that exists on the target (restored accounts, or the same name) shows as that account. Old numeric ids aren't used to look anyone up.
+
+### 6. Accounts: exported by an admin API, restored through the ordinary write calls (2026-12-11)
+- `GET /api/admin/accounts` (Registry page, 1 subrequest) and `GET /api/admin/accounts/:login` (Account DO profile + rate caps, 2). The client adds org members (paged), teams and team members through the existing org reads. One JSON line per account in `accounts.jsonl`. **No token, session or hash.**
+- **Restore replays through existing calls** (`POST /api/principals` with `token: false`, `POST /api/orgs`, members, teams, `PATCH …/rate_limit`, `DELETE …/token` for revoked). **Why not write the Account DO's tables directly:** the Index learns org membership, teams and base roles from the `organization`, `team` and `membership` events those calls emit, and the owner's agents list is written by the create path. A table copy would leave the cross-repo views wrong. **Why not preserve ids:** repo restore already treats authorship as text, and new ids avoid any collision on a non-empty target.
+- Order: people, orgs, agents (owners exist by then), then members, teams, caps and revocations. Then each repo, then its grants again by login/slug (`regrant`, from the export's `collaborators` and `team_grants`).
+- Changes this needed: `POST /api/principals` gained `token: false`, and an admin-made agent with a person or org owner now enters the owner's agents list. Admin revoke and rotate now also mark that list (they didn't before: a real gap, found here). Budget test updated: rotate 5, revoke 4.
+- Sign-in identities: sh-signin's `Registry.signinIdentities(login)`, plus a `signinRestoreIdentity` I'll add on top of #146 (link without a provider round trip; refuses "other" and "full"). Also SignInSetting and invites, per sh-signin.
 
 ## Landings
 - **94e1da76** (LANDING #145): migrate.ts, every DO class's frozen baselines, the R2 layout in each Repo DO (core/2, the first `.sql` entry), docs/UPGRADING.md, and the gate's `upgrade` suite.
   - Checked: gate:quick all 10 green (api/2 took 1,649 s at load ~400), plus `--only upgrade` green. Main hadn't moved.
-- (gating) #146: export/restore and `pnpm backup`, docs/BACKUP.md.
+- **84adc801** (sh-durability/migtest): migrate.test builds pre-version state from the baselines alone, so later entries can be plain DDL (managed-plans hit this). tsc and unit green.
+- (gating) #147: export/restore and `pnpm backup`, docs/BACKUP.md. Rebased onto 84adc801 at 2c8066ec, with the consistency and authorship docs.
 
 ## Measured
 - Baseline build: 3 min 12 s from scratch. Seed: 44 s in the harness, including a real workflow run. A cached upgrade run: 18 s (forward, back, writes, drift); with export/restore/backup, 46 to 57 s.
