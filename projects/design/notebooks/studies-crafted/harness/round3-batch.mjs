@@ -1,13 +1,13 @@
 // Round 3 study batch (design-signal, not for main). Run ONCE, by hand, only when lead clears
 // captures: CRAFTED_HOOK=$PWD/scripts/crafted-batch.mjs CRAFTED_OUT=<dir> node scripts/crafted-shots.mjs --shoot --only none
 // One capture per page (viewport set to the page's height, no strips), 2x crops of dense rows as
-// clips from the same loads, then the browser is closed. Budget: 36 pages + 18 dense crops +
-// 8 state clips = 62 captures.
+// clips from the same loads, then the browser is closed. Budget: 24 pages + 12 dense crops +
+// 4 name-at-12px checks + 8 state clips = 48 captures.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 
-const FACES = (process.env.CRAFTED_FACES ?? "a,b,c").split(",");
+const FACES = (process.env.CRAFTED_FACES ?? "a,c").split(",");
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
 
 export default async function ({ BASE, session, seed }) {
@@ -43,6 +43,14 @@ export default async function ({ BASE, session, seed }) {
               const b = await page.locator(sel).first().boundingBox();
               if (!b) continue;
               await page.screenshot({ path: join(out, "dense", `${face}.${name}.${theme}.png`), clip: { x: Math.max(0, b.x - 8), y: Math.max(0, b.y - 8), width: Math.min(760, b.width + 16), height: Math.min(520, b.height + 16) }, animations: "disabled" });
+              n++;
+            }
+            // Lead's check: do people's names (Recursive Casual) still read as names at 12px meta size,
+            // at 1x? The Lately list, set at 12px for this one capture (labeled as a test, not a page).
+            if (id === "needs-you" && width === 1440) {
+              await page.addStyleTag({ content: ".lately { font-size: 12px !important; } .lately .who { font-size: 12px; }" });
+              const b = await page.locator(".lately").first().boundingBox();
+              await page.screenshot({ path: join(out, "dense", `${face}.names-at-12px.${theme}.1x.png`), clip: { x: b.x - 8, y: b.y - 8, width: Math.min(760, b.width + 16), height: Math.min(360, b.height + 16) }, scale: "css", animations: "disabled" });
               n++;
             }
           }
