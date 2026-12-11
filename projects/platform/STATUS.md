@@ -1,15 +1,7 @@
 # Platform status
 
-**Goal 2, gh compatibility (2026-12-11 01:18 UTC):**
-On main:
-- #87 ee61ab8f: transport, pinned gh 2.107.0, x-access-token, tests/gh;
-- #88 928a0b4: /api/graphql;
-- #89 d0263b03: catalog, branch routes, repo/issue/pr suites on.
-Real gh passes 48 checks in gate:quick.
-Left:
-- gh-8@53596453 (pr diff out of PENDING) after collab's #90;
-- plat-graphql's ≤10 planner ceiling (lead's follow-up: pr view via the pullView bundle), quick, after #89.
-Workers: plat-gh (finishing), plat-graphql (~$23 left).
+**Goal 2, gh compatibility (2026-12-11 01:47 UTC):** every goal command runs against real gh 2.107.0 in gate:quick (#87 ee61ab8f, #88 928a0b4, #89 d0263b03, #91 c47159e), with 0 PENDING. plat-gh is retired (handover in gh.md d8a3713).
+Left (plat-graphql, gql-4): the planner ceiling at 10 (pulls/:n/view bundle; pr view 8), plus fork `gh pr create` (collab's #93 made it fit) with a tests/gh case. Then a quick row, after collab-lead's review.
 
 **Goal 1 (closed) — State (2026-12-11 ~00:30 UTC): platform's goal is met and its workers are retired.** Everything is on githost main:
 - accounts (User, Bot, Org) in Account DOs, with orgs, teams and the five roles through one can();
