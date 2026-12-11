@@ -1,4 +1,4 @@
-Collab on githost main (85cc5694): N3 has landed, so people open pull requests in the browser (85cc5694). N2 (collab-names, collab/names) holds the heavy turn and is next to land. collab-lead's compare fix (collab/compare-fix@a539df36: stray period, phone selects; the rest of compare is design's land-3) follows it, then N1 (collab-queue, collab/queue@c0695ce7). collab-pr-pages is retired.
+Collab on githost main (26811caf; collab's last landing is N3 at 85cc5694, people open pull requests in the browser). N2 (collab-names, collab/names@c6e4d280) holds the heavy turn: two platform restarts killed its gate 2, and gate 3 is waiting for load ≤30. collab-lead's compare fix (collab/compare-fix@a539df36) follows it, then N1 (collab-queue, collab/queue@c0695ce7, idle until go). collab-pr-pages is retired.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.

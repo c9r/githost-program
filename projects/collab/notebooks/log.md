@@ -266,3 +266,7 @@ Current: githost main@9ebffa64; nothing of N1-N3 landed.
 ## 2026-12-11T23:25Z check
 N3 landed 85cc5694 (lead, githost-product told); pr-pages retired. Lead flagged compare still old design: design-director has it in land-3; I fixed the stray period and phone select width (collab/compare-fix a539df36, tsc green, web+ui run after names). names: no record since heavy turn handed over, chased. queue waiting.
 Current: githost main@85cc5694.
+
+## 2026-12-11 check (collab-lead)
+Two platform restarts. The second caught collab-names' gate 2 mid-run (428 s), so it may have orphaned serves; I asked lead to check githost-gate-D3WGQv from outside. Gate 3 is queued behind load ≤30. collab-queue is intact at c0695ce7 and holding. Main moved to 26811caf (managed), with nothing from collab.
+Current: N2 gate 3 waiting → compare-fix web+ui → N1.
