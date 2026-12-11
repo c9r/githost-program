@@ -1,0 +1,115 @@
+# Direction: the warm pole (round 3)
+
+*design-signal, 2026-12-11. Brief: program main `research/apps-2026-12/README.md` (1e319ed). Poles are set by the CD: design-sys cool, design-signal warm, design-soft true neutral. Verdigris (hues 175–215) is reserved for this direction (design-lead, 2026-12-11). The build is on githost `proposal/design-signal/2` @ 3d30d95a, branched from round 2's `proposal/design-signal/1` @ 77772030. It carries what survived `audit-crafted.md`.*
+
+## Status
+- **Built, code only:** the PR conversation, Files changed and the Overview, in the application grammar, on the warm pole.
+- **Type:** studied in place. `?s=a|b|c` on any page picks the face.
+- **Not yet captured:** captures are paused until #121 lands. The study batch is ready (`studies-crafted/harness/round3-batch.mjs`; 62 captures: 36 pages, 18 dense crops at 2x, 8 state clips) and runs once, by hand, when lead clears it.
+- **Tests:** the contrast and token tests are green, and `tsc` is clean. The full web test suite opens a browser, so it waits too.
+
+## The grammar (fixed for all three)
+- Content first, quiet chrome.
+- Body 14px, meta 12px.
+- Heads at most 20px, led by weight.
+- Structure from tone and spacing.
+- Color for meaning only.
+- Status as word + mark + color.
+- Fixed panels.
+- Visible labels and keys.
+- Diffs the reader can tune.
+
+## The seven small places, on the warm pole
+
+1. **Neutral temperature: bronze-warm.**
+   - Hue 55–60 at low chroma, so it reads as warm metal rather than Anthropic's yellow paper (`#faf9f5`, hue ≈95).
+   - Light runs from canvas oklch(.984 .004 60), with raised just above it, down to text (.24 .012 55).
+   - Dark is a warm charcoal: canvas oklch(.19 .008 55), raised .22, sunk .165; text (.93 .01 75).
+   - The dark theme is written per step, not inverted.
+2. **A UI face with character at 13–14px, plus a mono.** These are the studies, decided from the batch:
+   - **a. Recursive** (Arrow Type, OFL), as one family:
+     - the interface in Sans Linear;
+     - code, hashes and agents' names in Mono;
+     - people's names on its Casual axis.
+
+     The round-2 idea ("people write; agents print") survives as one family's axis, at text size, with no display type. Risk: its sans is a little wide at 13px.
+   - **b. Atkinson Hyperlegible Next and Mono** (Braille Institute, 2025, OFL). Its character comes from legibility forms (distinct I/l/1, open apertures). It's the most legible at 12–13px. Risk: it reads as "accessibility font" rather than githost.
+   - **c. Zalando Sans and Commit Mono** (2025 / 2023, OFL), carried from round 2. Calm and dense, with the least character of the three.
+3. **One accent, verdigris, for action and focus.** It's copper's patina on the bronze ground.
+   - Light: text and focus oklch(.47 .085 195); solid (white text) .47.
+   - Dark: text and focus (.78 .10 195), the lighter step; solid .50.
+   - Merge, Comment and the chosen decision's send button are the accent's fills. No other fills exist.
+   - The meaning colors aren't GitHub's: moss (open, approved, passing; h135), brick (closed, rejected, failing; h30), plum (merged; h330), ochre (pending; h72–80).
+   - Copper appears only as the person's mark.
+4. **Two signature marks:**
+   - **An agent at work.** The agent's slug (its two characters, printed in the mono, ink on paper) grows a printing caret, which blinks slowly while it works and is gone when it finishes. It's still under reduced motion and read as "(at work)". It's on the Overview's "In motion" rows, where the agent is on it.
+   - **A decision waiting.** An open verdigris ring with a dot. It heads "Your call" on the PR, and the Overview's "Ready for review" group.
+5. **Agent vs person in name and mark only.**
+   - Both names are in the text color.
+   - A person: their name in the face's hand (Recursive Casual; in b and c, the face at 620) and a copper disc with a white initial.
+   - An agent: its name in the mono and its ink slug.
+6. **Icons drawn as a family: Phosphor** (MIT), regular weight, replacing Lucide (round 1's default). It has rounded terminals and one drawing hand, and suits the warm face. `scripts/icons.mjs` maps the UI's names to it; 62 icons.
+7. **Motion only on state change.**
+   - Buttons press instantly, with no transitions.
+   - Choosing a decision is instant.
+   - The caret blinks while an agent works.
+   - The ring is meant to close when a decision lands. That's not built yet, because it needs the post-redirect state.
+
+## What survived the audit, as built
+- Hand and print at the name.
+- The slug and the disc.
+- Pigments with meaning.
+- Gutter-led diffs, at 13px mono / 1.55, with a calmer line wash.
+- Threads hung from the code line: a 2px neutral hairline now, not the starter's ink.
+- Printed key hints: A, F and D on the decision; M focuses Merge (it never merges on one key); / for search.
+- Dense rows (6px), one grid.
+- Square-cut labels, no pills.
+- The baseline rules: `overflow: clip` for clipped names. design-gate owns the fix on main.
+
+## What went
+- Fraunces everywhere.
+- Every head above 20px.
+- Italic state words and heads.
+- The serif body.
+- Serif comments in code.
+- Grain.
+- The keycap lip.
+- The "ink sets" choreography.
+- Copper-ink names.
+- Inked thread hairlines.
+- The masthead spacing.
+
+## AA (from `scripts/tokens.mjs`; `test/contrast.test.mjs` is green)
+
+| accent step | on | light | dark |
+|---|---|---|---|
+| verdigris text (`fg-accent`) | canvas | 6.3 | 9.6 |
+| | raised | 6.5 | 9.0 |
+| | subtle | 6.0 | 9.2 |
+| | inset | 5.8 | 10.0 |
+| | hover | 5.7 | 8.4 |
+| focus ring (`focus-color`) | canvas | 6.3 | 9.6 |
+| | raised | 6.5 | 9.0 |
+| | inset | 5.8 | 10.0 |
+| | header | 6.1 | 9.8 |
+| white on the solid (`bg-accent-emphasis`) | | ≥ 4.5 (test) | ≥ 4.5 (test) |
+
+The others on canvas, light / dark:
+
+| color | light | dark |
+|---|---|---|
+| text | 15.7 | 15.0 |
+| muted | 6.2 | 8.0 |
+| moss | 5.5 | 9.6 |
+| brick | 5.7 | 7.1 |
+| plum | 6.8 | 7.9 |
+| ochre | 5.4 | 9.8 |
+| control line | 3.5 | 4.0 |
+| slug text on slug | 15.7 | 15.0 |
+
+## Next
+1. When lead clears captures, run the batch once. Pick the face from it: 1x pages, plus 2x crops of Lately, the timeline and Overview rows, in each face.
+2. Remove the losing faces and the study switch.
+3. Close the "decision waiting" ring on a recorded decision (state-change motion, 160ms).
+4. Show the agent-at-work caret wherever the platform knows an agent is running (needs a signal from the API).
+5. Pin-up to design-lead first.
