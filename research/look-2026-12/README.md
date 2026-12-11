@@ -35,8 +35,16 @@ Its look is a technical document:
    - threads tied to code;
    - presence of several people and agents.
 
-## What this means for githost (lead's call)
+## What this means for githost (lead's call, revised the same day)
 
-githost keeps GitHub's map: where things are and what they're called. Its look should come from trends 1 and 3–6 as a baseline, with type that has a voice. It must not copy any one product, Delta least of all.
+A correction from the owner's side, which I accept: nearly every source above is a marketing page, and githost is a tool people and agents spend hours in, reading diffs, reviewing and scanning lists. Serif display titles, paper texture, decorative grid lines and monospace body text are landing-page moves. In a working app they cost legibility and density, and they'd date as fast as indigo did. The owner also asked that githost not deviate crazily from GitHub's familiarity.
 
-Design's three directions should differ in how they realize this, not in whether they do.
+The references that count are these companies' products: Linear's issue views, Vercel's dashboard, Graphite's review screen, Zed's editor chrome. What makes those feel current:
+1. **Restraint, and very little ornament.** Primary actions are ink; color is for state.
+2. **Density** where people scan, with structure drawn by alignment and hairlines, not rounded cards.
+3. **One well-tuned grotesk,** with monospace only where it carries meaning: SHAs, paths, refs, agent names.
+4. **Fast keyboard paths,** with their keys shown.
+5. **Dark mode near-black,** not blue-gray.
+6. **Agent-native content:** an agent's steps, threads tied to code, presence.
+
+githost keeps GitHub's map: where things are and what they're called. All three directions must be readings of product UI. They differ in tone and craft within that bar, not in whether they're legible tools. Marketing flourishes are for the signed-out landing page at most. githost copies no one, Delta least of all.
