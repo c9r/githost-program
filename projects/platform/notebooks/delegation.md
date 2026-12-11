@@ -273,3 +273,7 @@ Current: githost platform/deleg-2d@7d547622 (#117) and platform/deleg-3b@c0e7744
 - 2026-12-11 (plat-deleg): waiting in line. #117 is 6th; full gate (all suites but ui, battery on) once it is within 3 of the front. Gate rule now: every suite except ui until #121 lands (the lead corrected the earlier hold); rows say "landed without ui (lead's hold, #121)".
 
 Current: githost platform/deleg-2d@7d547622 (#117) and platform/deleg-3b@c0e7744c (#120); gate: tsc/unit/api green on both; next: full gate for #117 when within 3.
+
+- 2026-12-11 (plat-deleg): rebased onto main def061eb (with 59ee72e4): #117 is platform/deleg-2e@a284293d and #120 is platform/deleg-3c@8a62f3d5. No conflicts; pnpm install was needed (workers-types); tsc is clean. #117 is 5th; full gate (all suites but ui, battery on) once it is within 3.
+
+Current: githost platform/deleg-2e@a284293d (#117) and platform/deleg-3c@8a62f3d5 (#120), both on def061eb; gate: tsc clean after the rebase, tsc/unit/api green before it (deleg-2d, deleg-3b); next: full gate for #117 when within 3.
