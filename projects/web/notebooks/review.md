@@ -181,4 +181,16 @@ Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not 
 
 - 2026-12-10: web-lead caught a bug in #82. An outline-danger button pressed without hover (Space, touch) kept red text on the dark red fill. Fixed in a8a77d5, and tests/web gained a keyboard-press contrast check (injected buttons, Space held, ≥ 4.5:1), shown to fail on 08d6963. Lesson: a pressed state has to be checked without the pointer over the button. The ui-shots "active" crop always hovers first.
 
-Current: LANDING #80 (README, docs only; branch readme2), #81 (pusher; branch commit-author) and #82 (buttons; branch btn-states@a8a77d5, on #81) are 5th–7th on the line (78, 66, 68, 79, 80, 81, 82); gate: none running; next: within three of the front, land #80 (rebase, docs-only check), then #81 (rebase, unit and web; GATE_NO_WAIT=1 only when first), then #82 (rebase onto main with #81, unit and web). After #81 is on main, shoot commits at 1440 into ui-review/<sha12>/ for web-lead. Then the Needs you Agent column (same size-to-content pattern).
+
+## 2026-12-10 — #80, #81, #82 landed; the commits table on main; the agents row (web-review)
+
+- Landed: #80 README at 98449ad (docs-only check), #81 pusher column at 0d9d566, #82 buttons at 7f703d3. The last two ran unit, api, web and battery skip-large on #82's tip over 98449ad; the tip contains #81, and #79 had touched gateway auth.
+- ui-review/7f703d382d93: commits on main at 1440. "author claims builder-7" shows in full on every row (sent to web-lead).
+- Agents row (web-lead and lead): "never pushed" (not "no pushes yet", matching /repos). The tests/web reach assertion is unconditional, and ada-helper is granted helper-reach and pushes with a token minted at /settings/tokens?for=, reading "1 repository · last push" linked to ?tab=repositories. seed-demo: rhea-scout reaches scout-notes and pushes (token via POST /api/v3/users/rhea-scout/tokens). Shots are in ui-review/7f703d382d93-dirty/. proposal/web-review/11, LANDING #86, rebased to dfcbdd0 on c80defcd (#83 touched crates and tests/web). Gate cargo, api, web running (bx2inqqnz).
+- The gate's load wait added about 450 s to the fast checks when I wasn't first. Expect it.
+
+Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is because seed-demo pushes in real time; clock() could set it back 30 min like the commit. Not done in #86 because it would cost a rerun.
+
+- 2026-12-10: #86 landed at 5ed1296 (b1b24f0..5ed1296), after cargo, api and web on b1b24f0 (a rebase over #84 and #85, which touched crates/runner). LANDING ba920ab; told platform (#87 next).
+
+Current: nothing of mine in the queue; gate: none running; next: the Needs you Agent column (size to content, as #81; check 1440, 1024 and 390 with state crops); after that, the next set when the UI changes again.
