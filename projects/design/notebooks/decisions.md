@@ -61,3 +61,6 @@ Not built: code-owner delegation, GraphQL `delegated_by`, org-level rules.
 
 ## 2026-12-11: browser queue lifted (lead)
 Screencast captures take no display lock (design-gate's probe), so the one-at-a-time queue and the 5-minute gaps are lifted for capture() and ui:rule. Still in force: capture() only, 0 screenshots, ≤50 per batch, browser closed in a finally. Gaps apply only to anything that still calls page.screenshot().
+
+## 2026-12-11: three choices always (owner, via lead)
+"There should always also be the option to delegate." Approve, send feedback and delegate show in every state, not only when a review was asked of you. With no decision addressed to the viewer, delegate requests a review from the named person or asks them a merge decision (`POST …/decisions {kind:"merge", asked_of}`); approve and feedback are then ordinary reviews. Copy may differ ("Ask ‹who› to decide" vs "Let ‹who› decide"). design-sys's 3a broke this; the other two are asked to confirm.
