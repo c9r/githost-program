@@ -65,6 +65,12 @@
 - **PITR as a command** (9429681c): `POST /api/admin/pitr {object: repo|account|registry, name, at|bookmark}` → `{bookmark, undo}`, plus `pnpm backup pitr`. Three Worker calls: `pitr` (getBookmarkForTime, then onNextSessionRestoreBookmark), `restart` (ctx.abort, so the caller always sees an error and ignores it), then for a repo `recovered()`. That re-sends state to the index and checks packs against R2 with one list per pack prefix (at most 4). **Why the pack check:** PITR restores SQLite only, so a repack after the moment, plus 15 min, has deleted packs the recovered refs need. Then the answer is to restore from the export.
 - **Snapshot limit** (a15c83c8): opt-in `GITHOST_SCALE=<issues>` test, 10 comments per issue, which times exportStart and reads databaseSize before and after. Not run yet: the machine is under load and waiting its turn. I'll run 10k issues and extrapolate, so disk doesn't fill.
 
+### 8. Retention and export (product-lead's retention, product 3176515; 2026-12-11)
+- Export must carry everything kept forever. New tables are exported by default; the remaining ways out were `_`-prefixed tables (silently skipped), stale NOT_EXPORTED entries and missing reasons. A test in export.test.ts now catches all three (4c4c098a).
+- **When archiving lands** (platform builds it), archive segments must be exported: under a manifest prefix, with keys rewritten on restore like packs. platform-lead has been told to coordinate with me.
+- **Retention windows count from rows, not R2 upload time.** Restore re-uploads every object, so upload time or a lifecycle rule would restart the window. Today artifacts use `ci_artifacts.expires_at` (restored as is), whole logs don't expire, and `ci/live/` parts (a 7-day lifecycle) aren't exported. The rule is in UPGRADING.md and BACKUP.md. When the 90-day log window is built, it must count from the job's completed_at.
+- D1 after PITR: platform-lead's (b) adds `remirror({prune: true})` (alarm-driven: re-send, then prune D1 keys the DO doesn't have) and `mirrorStatus()`. The pitr endpoint will call it and `pnpm backup pitr` will poll it.
+
 ## Landings
 - **94e1da76** (LANDING #145): migrate.ts, every DO class's frozen baselines, the R2 layout in each Repo DO (core/2, the first `.sql` entry), docs/UPGRADING.md, and the gate's `upgrade` suite.
   - Checked: gate:quick all 10 green (api/2 took 1,649 s at load ~400), plus `--only upgrade` green. Main hadn't moved.
