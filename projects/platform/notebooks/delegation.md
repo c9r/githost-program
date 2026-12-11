@@ -218,3 +218,14 @@ Current: githost platform/deleg-1e@7725b20 (#110, under lock, rerun api/web/ui) 
 - Step 2: `platform/deleg-2c@f26fd49` (deleg-2b on main): delegation.mjs, all 17 checks pass; budget audit holds. With lead for a final read, then collab-lead.
 
 Current: githost main 7725b20 (step 1 landed); platform/deleg-2c@f26fd49 (step 2, in review); gate: deleg-2c delegation e2e + tsc + can unit green; next: step 3 (run approval) on platform/deleg-3.
+
+### Step 2: the lead's decisions folded in; step 3 started (plat-deleg, 2026-12-10)
+- collab-lead OK'd deleg-2c@1064855. The lead then decided these, all now on **platform/deleg-2d@0fbb19ef** (on main 7725b20), each with a test:
+  - A self-approval counts toward the review count, **never** toward require_merger_approval (gate.ts `selfApproved`). e2e: on agents/* with merger approval, "you decide", bot1 self-approves, bot1's own merge → 405 require_merger_approval.
+  - (a) api/decisions.ts actorOf passes `owner`, so a Bot delegate's verdict keeps `by_owner`. e2e: anaBot self-approves ana's PR on agents/rel; after a retarget to main the approval no longer counts. Without the owner, the gate's reviewCheck would not see anaBot as ana's Bot.
+  - (b) A non-writer's push that turns a decision's auto-merge off also calls reopenMerge. e2e: in a personal repo, a reader's fork push → auto_merge null, decision open.
+  - (c) mergePull re-checks mergeDecisionHolds when the merge is auto-merge's (`Who.auto`, set only by the consumer). A person's own merge is judged by the gate alone. This can't be raced from e2e, so there is a DO unit test (test/decisions.test.ts) that seeds a self-approved decision on a main-based PR and gets `blocked` / "decision no longer holds".
+- **CODEOWNERS slot via delegation (design §3): not built. It moves to step 4**, and the lead decides there whether to build it. Today an approval satisfies an owner set only when the approver is in it, so a delegated code owner's review never satisfies the set: the safe direction. Stated in docs/API.md "Delegation"; filed as a later placeholder LANDING row (lead's ask), not on the exclusive line.
+- Step 3, run approval, is WIP on platform/deleg-3@(pushed). A held fork run asks a run_approval decision of the personal owner, else the first admin or writer. POST actions/runs/{id}/approve applies the author rule and settles the decision with its chain; approving via /decisions → 409 (the run's endpoint sends the dispatch). ci.mjs: the delegation path plus ceilings; the last run showed 2 failures, both since fixed, not yet rerun. It stacks on deleg-2c and rebases after step 2 lands.
+
+Current: githost platform/deleg-2d@0fbb19ef (step 2 final); gate: delegation e2e 21/21 + decisions unit green, tsc/unit/api running; next: append LANDING row, land step 2, then rerun ci part on deleg-3.
