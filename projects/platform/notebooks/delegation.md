@@ -441,3 +441,23 @@ Current: githost platform/conversation@02dee924 (on main 724ba21a); gate: full g
     - delegation, agents, ci and budget parts: 63/63.
 
 Current: githost main 782127d4 (A landed); platform/deleg-trim@635db730 (B, full gate running); platform/agent-owner@a85bc5a5 (C WIP: comments.author_id/author_owner, VERDICT_COLS by_id/by_owner, authorUser → agent_owner; unit + docs done, e2e next); next: B's range to lead, land B, finish C.
+
+### B landed; C built (plat-undeleg, 2026-12-11)
+- **B landed: githost main 042dc24d** (LANDING #137). The lead's read asked for two fixes, both folded in:
+  - `initAgentsCount` (accounts/account.ts) replaces the constructor's `INSERT OR IGNORE … SELECT COUNT(*)`, which counted the agents list on every wake even when the row existed. It now reads the `counters` row by key and counts only when the row is missing. Unit test: with the row set to 99, it stays 99.
+  - `legacyVerdictCounts` takes `{login, kind, owner}` and refuses a legacy verdict (by_id NULL) from the author's own Bot by `by_owner`, case-insensitive. Unit cases cover it.
+  - Gates: full gate on 635db730 green; after the fixes, unit, api/1 and api/2 green on 042dc24d (462 s).
+- **C: platform/agent-owner**, ad07419e then 618c3675, on 042dc24d.
+  - **ad07419e, agent_owner:**
+    - comments keep `author_id`/`author_owner` at write; reviews already kept `by_id`/`by_owner`;
+    - `authorUser` adds `agent_owner` (the owner's login, as fullUser shapes it) only on Bots whose row kept an id;
+    - e2e in conversation.mjs, as posted and as listed.
+    - Full gate all green (521 s).
+  - **618c3675, the lead's addition: the author rule's Bot clause by id.**
+    - Subject/Decider/Actor carry `ownerId`;
+    - verdicts keep `by_owner_id`, and decisions `decided_by_owner_id`. I added the latter too, so `mergeDecisionHolds` rechecks a stored decider by id as well;
+    - `isAuthorish` compares owner and author ids when both are known, and falls back to the login only for old rows;
+    - unit cases: a re-registered login doesn't match; an old row falls back to the login.
+    - tsc, unit and api running.
+
+Current: githost main 042dc24d (A and B landed). C = platform/agent-owner@618c3675; next: send the lead its range, land, then send the collab files list to the lead and the SHA to pr-type; then the handover.
