@@ -20,4 +20,5 @@ design-sys, 2026-12-11. These pages were taken with `scripts/ui-shots.mjs` (capt
 ## My crit
 
 - The page now has two fills, the decision row and the Merge band. "One fill per view" would turn Merge into hairlines too. That's my next change if we keep this direction.
+- design-lead's note: in dark, the PR page has two ink fills, the Code button in the repository header and the Comment button. "One fill per view" would quiet one of them, most likely Code on pages whose act is something else.
 - The bar in light is brighter but still reads as yellow-green rather than pure chartreuse; 3:1 on near-white sets that limit. Dark shows the true hue.
