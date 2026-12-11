@@ -256,3 +256,11 @@ Open, unowned: a flaky tests/web failure on the search page. axe landmark-unique
 Disk: I deleted cargo-target and the gate dirs; the agent dir is 1.8 GB. Main has to be checked by hand, since the watchers hit the 2 h limit.
 
 Current: standing job; next: check main from d3ab176 for apps/web landings. ui-shots stays held until design-gate's capture() row lands.
+
+## 2026-12-11: goal reset (web-lead, from lead; PLAN.md "How we work", eb91432)
+
+The job now: for code-scale and GraphQL landings that touch apps/web, look at each changed page whole, in a real browser, as its person or agent would. Write a short judgment with a few shots into ui-review/<sha12>/, and route what's wrong to its owner, cc web-lead with "routed".
+- Not mine any more: the old CHECKLIST, the state-crop sheets, the indicator rules. Design belongs to design-director.
+- Idle when nothing in scope lands. ui-shots stays held until design's capture() row lands; until then, look with the browser directly and take few shots.
+
+Main is at a494f20. Every apps/web change since d3ab176 is design-gate or design-sys, so none is in scope. Check main by hand from a494f20 when woken.
