@@ -334,3 +334,20 @@ All three are stated in docs/API.md and the design text.
 - Check `git ls-remote` and the table before numbering a LANDING row: 119 was taken.
 
 Current: githost main 659665a1 (delegation steps 1–4 landed); gate: green at each landing; next: nothing. plat-deleg stops here. Open item for the lead: row 118 (CODEOWNERS via delegation), later.
+
+**Picking up the later items (pointers):**
+- **#118, CODEOWNERS via delegation:** `pulls/owners.ts` `codeOwnerReview(sql, n, approvers)` matches approver logins against owner sets.
+  - To credit a delegate, look up the approver's verdict `delegated_by` chain (verdicts.delegated_by, a JSON array of logins). Let the approval fill a set when a delegator in the chain is an owner of that set.
+  - The final decider must still pass `reviewCheck` (canDecide); the gate already filters approvals through it before codeOwnerReview.
+  - The team-owner case (`org/slug`) needs the delegator's teams, which verdicts record only for the approver (verdicts.teams). Decide whether to record the delegator's teams at delegate time; that would cost no calls if taken from authorize's existing policy.
+  - Tests: extend delegation.mjs with a CODEOWNERS file on a protected base with require_code_owner_reviews.
+- **GraphQL delegated_by:** the review objects are shaped in the GraphQL resolver for PullRequestReview. Read verdicts.delegated_by and self_approval (already in `VERDICT_COLS`, pulls/store.ts) and expose them as githost extension fields. No new queries are needed.
+- **Org-level standing rules:** `decision_rules` lives per Repo DO. Org rules would need a home the ask can read at 0 extra calls, probably the org's policy that authorize already loads, passed into the Repo DO call. Keep the ≤20-per-delegator bound and the same author-side and read checks as `matchRule` and `createRule`.
+
+**Warnings:**
+- **Never add a settle path that skips canDecide.** reviewCheck and approveRun wrap it with synthetic facts, and new hooks should do the same.
+- `mergeDecisionHolds` needs `decided_by_owner`. A Bot decider's owner matters to the author rule after a retarget.
+- **The Repo DO's alarm is shared.** Rules re-arm by min-merge in `armRuleAlarm`; never setAlarm unconditionally.
+- **Legacy verdicts** (by_id NULL) are judged conservatively by `legacyVerdictCounts`.
+
+Leftovers cleared: the gate run dirs (sPvCoD, dBcToJ, Trbdf1) and target/gate-cargo.
