@@ -1,5 +1,23 @@
 # Platform status
 
+**State (2026-12-11 ~00:30 UTC): platform's goal is met and its workers are retired.** Everything is on githost main:
+- accounts (User, Bot, Org) in Account DOs, with orgs, teams and the five roles through one can();
+- owner/name repositories, with the acceptance interface unchanged;
+- fine-grained, expiring, revocable tokens (ghp, gho, ghs job tokens);
+- agents owned by people and orgs, with sticky revocation;
+- the GitHub-shaped /api/v3, driven by Octokit and documented in docs/API.md;
+- events through Queues to the Index, notifications and signed webhooks;
+- worst-case subrequest audits on every platform HTTP route and queue consumer;
+- conditional requests (ETag, Last-Modified) on every v3 GET;
+- the Registry off the hot read paths.
+Final landings: #64 ca502d6, #66 b8a8402, #68 a64a1d0, #79 f60f35b.
+Open for later, unowned (see notebooks/api.md 0fe587d, events.md, accounts.md):
+- rename (design (a), needs the clone and push A/B first);
+- the remaining ≤1-per-request Registry calls;
+- account emails;
+- the feed handle by rid;
+- retiring gone_seq.
+
 **23:48 update:** #64 ETag/304 landed ca502d6 and #66 Last-Modified/poll interval landed b8a8402. collab (005182a) and ci (2615475) adopted conditional() for their polled routes. #68 (ids off the Registry) is first in line, then #79 (agents' repos_count and pushed_at, platform/agents-reach-1@d9ecd4a). plat-api is the only worker.
 
 **21:17 update:** every item of platform's goal is on githost main:
