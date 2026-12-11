@@ -235,3 +235,8 @@ Current: platform/prov-2@35989cbc (landing 1 + must-fix); gate: not yet run (mac
 - Design delta: the push event's `sessions` lists the push's trailer sessions (≤20 URLs ≤2 KB each, so ≤~41 KB per event); queue messages stay under 128 KB.
 
 Current: platform/prov-3@9d93d37f (all of the goal's code); gate: not yet (load); next: re-review of the delta by code-lead and collab-lead (both stopped again; asked the lead), full gate, then a LANDING lock row.
+
+### 2026-12-11: one lock landing, LANDING #135
+*(plat-prov)* The lead approved landing 35989cbc..9d93d37f (with prov-1/prov-2 underneath, i.e. a494f206..9d93d37f) as one lock entry. Reviewed: code-lead and collab-lead on 35989cbc; their points verified by platform-lead on 9d93d37f. LANDING row #135 (program main 9349f7c), and the exclusive line is now `134 135`. The lead's optional point: `Repo.pushing` is an instance field read by emitRefUpdate. It's safe because apply() runs synchronously inside transactionSync before any await; I'll add a comment after the gate (the gate builds from the tree).
+
+Current: platform/prov-3@9d93d37f; gate: full gate (with battery) running; next: green → wait for #134, take the lock, land.
