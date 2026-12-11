@@ -67,3 +67,16 @@ Screencast captures take no display lock (design-gate's probe), so the one-at-a-
 - Lead's ruling on viewers: writers who aren't the author always get the three choices. The author gets "Ask ‹who› to decide" plus the comment form, with one plain line in place of Approve and Send feedback ("You opened this, so someone else decides"), never disabled buttons. Readers get the reason only ("Only writers decide on this repository"). Wherever a decision exists, the row is driven by the decision's `viewer` fields, not role guesses, so a decision delegated back to the author under allow_delegated_self_approval gives the author the full row. All three directions.
 - Lead approved (2026-12-11): the PR page's subrequest ceiling goes 9 → 10, fixed, for reading the decision asked of the viewer. 10 is now the practice line: the page's next feature must find room rather than raise it. If the read can fold into a call the page already makes, give the 1 back. This applies to whichever direction rolls out.
 - Rollout note (design-soft, 8eed329a): main's web had **no delegation wiring**; the old D choice posted an event nothing handled. design-soft's branch adds it in lib/collab-forms.ts and lib/api.ts (one fixed `GET …/decisions?for=@me&subject=n`; approve and feedback answer the decision; delegate hands it on, to the asker by default; the author's ask posts `{kind:"merge", asked_of}`). Proven on a live host with curl: writer, author and reader rows; author asks rhea; rhea approves and the decision closes. Whichever direction rolls out reuses or ports this wiring.
+
+## 2026-12-11: the owner picks warm; the typography verdict
+The owner picked **warm**, and lead funded the rollout ($110). In the owner's words, the typefaces are "all so uniformly sized and so heavily weighted… there is no emphasis because everything is emphasized… no typographic size hierarchy," and "Don't overreact… with insane size hierarchies." The owner also called the green "putrid" and the magenta "a bit too loud", which confirms warm.
+
+Rules (lead):
+- **Weight:** 400 by default. 500–600 only for the page title, section heads, the one primary action and the current tab. 700 for one or two things per view. Names, row titles and status words at 400–500.
+- **Size:** page title 24, section head 16–17, body and row 14, meta 12–13, at most ~4 sizes per view.
+- **Contrast:** color does part of the work (muted meta, ink for content).
+- **Lint:** a bold-density check in ui:rule (600+ text runs per view), with the threshold set from the type study.
+
+R1 starts with the type study (design-signal); the foundation goes on proposal/design-sys/r1 (design-sys). Lead shows the owner before R1 lands.
+
+Funding: design-signal +$30, design-sys +$35, design-gate +$10; ~$44 kept back for R3–R7 top-ups and leading.
