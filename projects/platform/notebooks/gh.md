@@ -101,3 +101,27 @@ and from the third on, GH_ENTERPRISE_TOKEN too. The sandbox's egress filter is a
 is "HTTPS_PROXY set on every run", not "the sandbox blocked it".
 
 Current: githost platform/gh-2@c779641a (front + fetch + x-access-token + tests/gh api,run + catalog + docs); gate: tsc, unit, serve, api/tokens, gh green on 3d128c2, rebased clean on 48821d39; next: LANDING row (lock), full gate near the front; then GraphQL groups as plat-graphql lands.
+
+## 2026-12-10 ~17:10, plat-gh: step 1 landed (#87, 424c6e4e); GraphQL suite run; branch routes
+
+**Landed:** #87 → githost main 424c6e4e (lock 8f14801). Full gate on that tree: all 10 suites green (gh 20 s, battery 181 s).
+
+**Against plat-graphql's gql-1 (bff3f5a, merged into a test clone):** every gh check that only needs GraphQL passes:
+gh api graphql (with the outsider NOT_FOUND); repo view/--json/clone/create; issue create/list/view/--comments/comment/close;
+pr create/list/view/checks --watch/review --approve/merge --merge/--auto. No egress was refused. The wire catalog is 33 GraphQL texts + 25 REST
+(githost platform/gh-4 @ d842792). What's left is REST: pr diff (collab-model is adding v3.diff/.patch) and `--delete-branch`'s DELETE ref.
+
+**Fixed:** `gh repo clone` runs git with `-c credential.http://github.localhost.helper=` (clearing every helper for the host)
+and then its own helper, which refuses http. So a credential store can't serve the local path. git asks GIT_ASKPASS
+before failing on GIT_TERMINAL_PROMPT=0, and gh doesn't touch it, so the suite and docs now use an askpass script.
+
+**Branch routes (code-lead asked me to build them; githost-b platform/gh-refs-1, f95b7b8, not pushed yet):**
+code/branches.ts adds GET branches (by name, paged, `protected=` filter), GET branches/*branch, and DELETE git/refs/{heads|tags}/*
+(204; 422 "Reference does not exist"; for a protected branch, 422 "Cannot delete this protected branch" with our reason as `hint`).
+Deletion goes through pushCheck() and Repo.update(), as receive-pack does, so protection, the acceptance log and events
+match `git push :b` (collab-lead's condition). The router (api/v3.ts) now lets `*name` precede literal segments, and
+protection's patterns are narrowed to `branches/*rest/protection` (collab-lead OK'd that, keeping the order).
+The forks shard found two test bugs, both fixed: a direct push can't create a protected branch, so protection is set
+after the push; and the route-key regex had swallowed `git/refs/tags`. Rerun pending.
+
+Current: githost main 424c6e4e (#87 landed); next row after #88: platform/gh-4 + gh-refs-1 (catalog, PENDING → only pr diff until collab lands .diff); gate: forks shard rerun pending; next: rerun forks shard, send code-lead the SHA, LANDING row after #88.
