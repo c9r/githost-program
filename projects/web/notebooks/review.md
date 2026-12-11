@@ -249,3 +249,11 @@ Current: standing job (apps/web landings from code scale and GraphQL); gate: non
 - The watchers on main hit the 2 h background limit; don't restart one at max. Check main by hand on each wake-up: `git log --oneline <base>..origin/main -- apps/web`. Base is 7096da0, checked at main 3dc25ea.
 
 Current: waiting for #119 to reach the front and for #121; next: verify #111 and scale-search's tree fix when they land.
+
+2026-12-11 (web-review): #119 landed 7b0a48f, American English long dates. #111 and #113 were verified and their critiques closed.
+
+Open, unowned: a flaky tests/web failure on the search page. axe landmark-unique fires because the region at search/index.astro:131 is labeled `Matches in ${it.path}`, and two repos' README.md collide. The fix is to label it `Matches in ${repo}: ${it.path}`. search-gateway isn't running; sent to web-lead to assign.
+
+Disk: I deleted cargo-target and the gate dirs; the agent dir is 1.8 GB. Main has to be checked by hand, since the watchers hit the 2 h limit.
+
+Current: standing job; next: check main from 7b0a48f for apps/web landings. ui-shots stays held until design-gate's capture() row lands.
