@@ -208,4 +208,6 @@ Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is becau
 
 - 2026-12-10: #94 (org pages mark no global section; ProfileLayout defaults section to none for an Organization, while people and agents keep Agents) landed at 7486061 (1488857..7486061), after api and web on 1488857. The actions slot (critique item 3) was skipped with web-lead's OK. This completes web's list (web-lead).
 
-Current: nothing of mine in the queue; the line is empty; gate: none running; next: the next set and critique when the UI changes on main.
+- 2026-12-10: Lead keeps web-review on at low cost for one job: shoot and critique each main landing that touches apps/web from the code scale fixes and the GraphQL work. Each gets ui-review/<sha12>/ with a CRITIQUE.md, only the pages it touched, and crops that prove a point. Defects go to their owner, cc web-lead; commit to project/web at each set. Watch: `git log 7486061..origin/main -- apps/web` (a background poll, 2 h max per run; restart it after each set with the new base).
+
+Current: watching main for apps/web landings since 7486061; gate: none; next: for each one, `ui-shots --shoot --only <touched pages>` (plus `--states` if it touches the shell), a CRITIQUE.md, route defects to the owner cc web-lead, commit.
