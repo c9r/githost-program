@@ -52,8 +52,18 @@
 - The dropped tables and copies are O(data) local CPU in one invocation. That's acceptable (SQLite copies hundreds of MB/s) but it is a limit, written down.
 
 ## Landings
-- (pending) migrate.ts + every DO class's frozen baselines + docs/UPGRADING.md.
+- **94e1da76** (LANDING #145): migrate.ts, every DO class's frozen baselines, the R2 layout in each Repo DO (core/2, the first `.sql` entry), docs/UPGRADING.md, and the gate's `upgrade` suite.
+  - Checked: gate:quick all 10 green (api/2 took 1,649 s at load ~400), plus `--only upgrade` green. Main hadn't moved.
+- (gating) #146: export/restore and `pnpm backup`, docs/BACKUP.md.
 
 ## Measured
+- Baseline build: 3 min 12 s from scratch. Seed: 44 s in the harness, including a real workflow run. A cached upgrade run: 18 s (forward, back, writes, drift); with export/restore/backup, 46 to 57 s.
+- Export of the seeded `upa` (215 rows, 44 tables, 4 objects): 0.3 to 3.4 s, depending on load.
+- The drift check catches a column added to one Repo object's `forks` (a synthetic edit on a copied state).
 
-## Dead ends
+## Dead ends and bugs the tests caught
+- The first backward check compared the baseline against the seed snapshot *after* exercise's writes. Writes look like changes, so the order is now forward, back, then forward again with writes.
+- **Restore lost CI history silently:** CI's `ensureSchema` has a made-once WeakSet, and the Repo constructor marks it ready, so re-applying the `ci` baseline after a restore's DROPs made no tables, and rows for unknown tables were skipped. The drift check found it. Fixes: the ci baseline forgets the cache first (no schema change), and restore now refuses rather than skips when a table is missing.
+- Restore's inserts collided with meta rows that migrations seed, so it uses INSERT OR REPLACE (the export wins).
+- In-repository cross-references stored the old full name, so a restored copy pointed at the original. They're rewritten on restore. Other history keeps its recorded names.
+- plat-d1's interim D1 tracker used the same table name `_migrations` with another shape; renamed on their side before either landed.
