@@ -79,3 +79,19 @@ Current: githost platform/limits-2@a670913 (complete; green over f167695); gate:
 - **The defaults stay tested in the main suite:** run.mjs's "limits" part first checks an agent made directly with /acceptance/agents, not mk(), on the main host. It sees X-RateLimit-Limit 5000 (core and graphql, headers and GET /rate_limit), and its 81st write in a minute gets 429 with Retry-After. Passed (with limits.mjs) via `run.mjs --serve --shard limits`.
 
 Current: githost platform/limits-3@(this commit, on f167695) (+ defaults check); gate: suites green as before, plus the limits shard; next: wait for #97, rebase, rerun api, web and the battery, take the lock, land.
+
+## plat-limits, 2026-12-10: #106 LANDED f99b087
+
+- **Landed** 726249d..f99b087 on githost main. The goal's items are on main:
+  - counting in verify()/policy();
+  - headers, /rate_limit, 403/429;
+  - free 304s and the audited +1;
+  - owner and admin caps;
+  - anonymous via ANON_LIMITER;
+  - git, /acceptance and UI SSR unthrottled;
+  - tests (limits.mjs, the main-suite defaults check, unit);
+  - docs (API.md "Rate limits", DEPLOY.md).
+- **Gate:** under lock cf2f5cf, after a clean rebase over #96, #97 and #105: tsc, unit, api/1, api/2, web and the battery (skip-large) green. Earlier, the full gate.mjs (all 10 suites) was green on 1dd34aa, and cargo on a670913. The lock is released and the row is marked (program 21dc990).
+- **Next, approved by the lead as a follow-up:** a "web" page-view bucket (2000 pages/h, charged once per page by the first UiApi call, the middleware's GET /api/me, in its verify(); 429 HTML page with Retry-After). The gateway side is on local branch platform/limits-web-1 (wip). Still to do: the web middleware marking and rendering, tests (an agent scraping hits it, browsing doesn't), docs. Asking the lead for a quick row once green.
+
+Current: githost main@f99b087 (#106 landed); gate: green as above; next: web page-view bucket on platform/limits-web-N.
