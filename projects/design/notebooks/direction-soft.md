@@ -7,6 +7,19 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## Face and marks, second pass (githost `78c27e71`, not yet shot)
+- **Recursive is design-signal's face** (their round 3 option a), so lead asked for another single-family sans and mono.
+- **Chosen: Iosevka Aile + Iosevka** (Belleve Invis, OFL, `@fontsource/iosevka-aile`, `@fontsource/iosevka`).
+  - Aile is Iosevka's own glyphs given proportional spacing. The interface and people are in Aile; code, refs and agents' names are in Iosevka, at the same size and weight.
+  - That's the idea held literally: an agent's name is a person's letters at a machine's spacing.
+  - Not IBM Plex: it's Carbon's identity. Red Hat Text + Mono stays the fallback if Aile reads too narrow or technical at 14px.
+  - Batch 2 shoots the system face against it.
+- **The waiting diamond is now on the repository tab and the bell,** using the existing API (no new field):
+  - **tab:** `GET …/decisions?state=open&for=@me`, one call per repository page. Review and merge go to Pull requests, run approvals to Actions, and asks on issues to Issues.
+  - **bell:** the diamond replaces the unread dot when one of the latest 10 unread threads has reason `review_requested` or `delegated` (one more fixed call in the middleware).
+- **Tests:** contrast and tokens are green. Two `ui.test.mjs` checks fail because this branch keeps round 1's Overview, from its base (`proposal/design-sys/identity`): the h1 "Overview", where main has since moved to "Needs you". It's inherited substance, not this change; it needs a decision when the direction is chosen.
+- **Habit:** web tests run with `UI_TEST_BROWSER=0` (2026-12-11; once I ran `test/` whole and ui.test.mjs tried a local headless Chrome).
+
 ## After the CD's crit of batch 1 (githost `294500c0`, not yet shot)
 1. **Face → Recursive** (Arrow Type, OFL, `@fontsource-variable/recursive`, all axes).
    - One variable family: the interface and people's names are set in Recursive Sans (MONO 0, CASL 0); code, refs and agents' names in Recursive Mono (MONO 1).
