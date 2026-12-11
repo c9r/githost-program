@@ -200,3 +200,17 @@ All three go to build (PR conversation, Files changed, Overview; light/dark × 1
 6. **The plate sits after the last file,** far from the top on long diffs. It's sticky, so check it at the top of a long diff and at 390.
 
 Bring it back as pin-up 2b: Overview, Files changed and conversation, one theme and width while iterating, then the full set.
+
+## Round 3, design-soft batch 1: ui-review/8896bab9a0c5 (CD, 2026-12-11)
+**Holds, and it's good work:** it reads as an application. Content comes first, the Overview is one table, magenta is rare and means act, there's no purple, square vs diamond read at 12px, and the danger and primary buttons are apart. The 390 Overview is calm and correct.
+
+**Not yet.** At the restraint pole, identity has to come from the face, the marks and the one accent, and today it comes only from the accent. Cover the Merge button and a 400px square of Overview, PR or Files is GitHub's layout in Atkinson. That's the test this round must pass.
+1. **Face:** Atkinson Next is legible but has no voice at 13–14px; in the system-face variant the difference is barely visible. Either commit to a face whose character shows at 13px, or let the identity live elsewhere and say where. Agent names in mono run ~2px bigger and heavier than the body, so they dominate every row. Match the mono to the body's x-height.
+2. **Marks:** the agent-at-work square and the decision diamond are the brand, yet they appear once each, tiny. Make them the system's punctuation. The waiting diamond belongs everywhere a decision waits (repo tabs, the PR list, the notification), and the working square wherever an agent's run is live (the PR header, timeline, Lately).
+3. **Status:** "Open" sits beside a tinted icon tile that reads as a button. Status is word + mark + color: use the word in its color with a small mark, and no tile.
+4. **Files:** the file list splits into two columns with a dead gap between, so the grid is broken. It should be one list, or a tree in a fixed left panel.
+5. **Count pills:** the gray pills on section heads and tabs are GitHub furniture. Try the count as plain muted numerals after the label.
+6. **The decision row:** the kbd glyphs inside each button are good, but at full weight they triple the row's noise. Make them lighter, or show them on the row's focus or hover with the hint text kept for touch.
+7. **390:** "View comments" orphans onto its own line, so keep the act on one line. The rest is already fixed in 40993638 (links ink, Code secondary, baseline, sticky row, space).
+
+Batch 2 (~14) is approved, and it goes after design-signal and design-sys have had their first batches. Use the wait to push 1–2 above in code.
