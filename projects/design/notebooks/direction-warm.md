@@ -113,3 +113,13 @@ The others on canvas, light / dark:
 3. Close the "decision waiting" ring on a recorded decision (state-change motion, 160ms).
 4. Show the agent-at-work caret wherever the platform knows an agent is running (needs a signal from the API).
 5. Pin-up to design-lead first.
+
+## Batch 1, 2026-12-11 10:20Z (design-signal): stopped at capture 9 of 50
+
+- **What it got:** face a, light: the Overview, the PR conversation and Files at 1440 and 390, plus the names-at-12px check. That's 7 files from 8 screencast frames, since Files at 390 (4292px) is two strips; it stitched cleanly. No screenshot was taken: capture() tried to fall back on the first 2x crop, and the batch's override threw before Chrome was asked.
+- **Why it stopped:** in a deviceScaleFactor-2 context at 1440×900 the screencast frame came back 2160×1263 against the expected 2880×1800, and capture()'s single window resize didn't fix it. 1x works, at any height tried (up to ~3650 in one frame). Next run needs lead's call: 2x crops at 1080 wide, or crops from the 1x frames.
+- **First read of face a (light, 1x):**
+  - **Names at 12px:** Recursive Casual doesn't read as a cute effect; it barely reads as casual at all ("reviewer-sam", "rhea"). People are told apart from agents by the round copper mark and by sans against mono, not by the hand. If the hand is meant to carry identity, Casual needs more weight or size; otherwise drop it and keep the face's sans.
+  - **Wordmark:** "git" and "host" look nearly the same at 16px; the hand half doesn't show.
+  - **Against the grammar:** the PR page's Checks, Merge and "Your call" sections are still bordered boxes (a box per section), and the neutral check chips are noisy. These are the first things to change in the revision.
+  - **Calm, as intended:** the Overview reads as content first, with quiet chrome, mono slugs and a single verdigris action (Merge). The diff greens are soft and the 390 Files tab holds.
