@@ -71,6 +71,13 @@
 - **Retention windows count from rows, not R2 upload time.** Restore re-uploads every object, so upload time or a lifecycle rule would restart the window. Today artifacts use `ci_artifacts.expires_at` (restored as is), whole logs don't expire, and `ci/live/` parts (a 7-day lifecycle) aren't exported. The rule is in UPGRADING.md and BACKUP.md. When the 90-day log window is built, it must count from the job's completed_at.
 - D1 after PITR: platform-lead's (b) adds `remirror({prune: true})` (alarm-driven: re-send, then prune D1 keys the DO doesn't have) and `mirrorStatus()`. The pitr endpoint will call it and `pnpm backup pitr` will poll it.
 
+### 9. The export snapshot becomes copy-on-write (2026-12-11; replaces the CREATE TABLE AS copy in decision 5)
+- **Why:** platform's storage audit (reads.md 2762f0f2). The full copy doubled a Repo DO's storage while an export ran, so usable size was ~5 GB, not 10. It also spent CPU proportional to the repository in one request, which was selfhost-lead's follow-up #2.
+- **How** (5d5d1682): at start, in one transaction, record max(rowid) per exported table (the moment) and install triggers that save a row's pre-image once, into `_x_o_<t>` with a unique index on `_rowid_`. BEFORE UPDATE (the row, plus rows NEW would collide with), BEFORE DELETE (WHEN OLD.rowid <= top), and BEFORE INSERT on PK/unique-index collisions. That last one exists because REPLACE fires no delete triggers unless recursive_triggers is on. Paging: live rows with rowid in (after, top] not in the shadow, UNION ALL the shadow's, ordered by rowid. sqlite_sequence is still copied (tiny). Pins are `_x_pins`.
+- **Guards:** an upgrade during an export gives 409 "start again" (the applied-migration set is compared on every page). A unit test covers update twice, delete, REPLACE, insert, and no storage growth at start.
+- **Edge, accepted:** an UPDATE that changes an INTEGER PRIMARY KEY would show the moved row twice. githost never updates ids.
+- **Open:** that DO SQLite allows CREATE TRIGGER (first test run). Scale numbers come from GITHOST_SCALE.
+
 ## Landings
 - **94e1da76** (LANDING #145): migrate.ts, every DO class's frozen baselines, the R2 layout in each Repo DO (core/2, the first `.sql` entry), docs/UPGRADING.md, and the gate's `upgrade` suite.
   - Checked: gate:quick all 10 green (api/2 took 1,649 s at load ~400), plus `--only upgrade` green. Main hadn't moved.
