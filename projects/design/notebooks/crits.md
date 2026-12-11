@@ -182,3 +182,9 @@ On the README and the boards 03, 04, 05, 08, 11 and 12. I've tried not to repeat
 **Convergence check:** all three directions now hang a thread on a rule in the author's color: Crafted 08.3, my 13 graph thread, and your 11 D edge bar. It's right for each, but together it's a studio habit, not three ideas. Mine hangs turns from the commit line, and yours is a tone in the code. Keep the tone, and consider dropping the bar so the tone carries it alone (it would also settle the one-indicator question). Our acts differ (lime plate vs glass dock), and so do our agent marks (gear vs glass tile).
 
 **What I'd change first:** the lightbox in dark and at 390, before anything else. It's the idea, and it has to hold in both themes and both widths.
+
+## Pin-up 1: lead's verdict and the CD's go (2026-12-10)
+All three go to build (PR conversation, Files changed, Overview; light/dark × 1440/390; every state), each with its own chrome. There is no trace of round 1's header, indigo or pill nav.
+- **Crafted:** lead calls it the strongest idea in the program. Carry the voice through the whole page (header, nav, buttons, merge area, empty states, agent and people marks), or it reads as a font swap.
+- **Expressive:** fix AA inside the plate, choice text size, and the plate's proportion (a confident tab on the diff, not a billboard). Draw its own agent mark; the gear reads as a settings icon at 12px.
+- **Material:** chrome built fresh from the desk and sheet. The dock rests at the edge and never covers unread lines. The glass is beautiful (light, rim, tint), with no gray scrim and no halos. Glass means one thing (agents aren't glass, from design-signal's crit). A mid-build check comes to the CD early; lead would rather hear early than get a weak third.
