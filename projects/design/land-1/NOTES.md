@@ -4,9 +4,43 @@
 
 ## Where it stands
 
-Page pass done at githost 1dd78a44. Baselines and the final gate wait on the director's body-face
-decision (type-trial), which changes one token and an import. Frames in `frames/` (after the fixes,
-except actions and notifications, which needed none), named `<page>.<theme>.<width>.png`.
+githost land-1 holds milestone 1 with every page checked, the director's clay and weight rounds,
+Red Hat Text, the README current, and the UI baselines retaken, at githost 51ada655, which contains main 618c3675. The full gate's results are at the
+end of this file. Frames in `frames/` are after all fixes: `overview.*` and `pull-branch.*` are
+the Overview and PR page on Red Hat Text, and `clay/` holds the clay round.
+
+## Face and weights (githost a6f27a86)
+
+- Red Hat Text 400/500/600 (latin, `@fontsource/red-hat-text`) replaces Hanken Grotesk; the token
+  and three imports.
+- Weight by role: names (`.who > a`, feeds, `.ov-agent-name`, profile owner, agents panel), the
+  current tab, section, menu and drawer item, row titles (PR, issue, commit, run, job and step
+  titles in lists; the merge panel's rows and checks; Weigh in's answers), Next and its sentence,
+  reaction counts and table row heads are 500. 600 stays only for page and section heads (titles,
+  panel headlines, Weigh in, sheet and box heads, column heads, the brand and repo name).
+- A thread's Reply button is secondary.
+- **The baseline rule (kept) failed 30 times on the new face**: `.label` and `.state-sm` were
+  `vertical-align: middle`, which centers the box on the parent's x-height, so the text lands
+  where the face's metrics put it: 0.53-0.58px off the line on code, pull, pulls and pull-files.
+  Fixed by aligning them to the baseline (their swatch or icon centered on its own); the rule
+  unchanged.
+- README: five WebPs from land-1's seed (Overview light/dark, PR page light/dark at 1440, PR page
+  dark at 390), captions describing the page as it is now, no `ui-review/` pointer;
+  `scripts/ui-shots.mjs` regenerates this set on a whole shoot.
+- **A flaky 390 baseline, fixed at its cause (githost 229bd68b).** The first gate on the new face
+  failed only `pull.light.390`, 992 px in the repo tabs. The tab strip (Layout) and the sub-nav
+  (SubNav) center the current item when the page loads, which ran before Red Hat Text arrived,
+  so the scroll offset depended on font timing. Both now center again on `document.fonts.ready`,
+  unless the reader has scrolled in between. Six 390 baselines retaken. The same front-page unit
+  test now expects "Weigh in" (with its sr-only "on <title>"), not "Approve".
+- Then main moved (five API/collab commits, no web files) and was merged in (ed39c1b2).
+
+## Meta-line links
+
+The director asked for color, not weight, to set meta-line links apart. Ink on muted is 2.42:1 in
+light and 2.14:1 in dark, under the 3:1 at which color alone may mark a link (WCAG 1.4.1, axe
+link-in-text-block), and no muted value clears both that and 4.5:1 on the dark surfaces. So they are
+ink at regular weight with a hairline underline in `--border-default`, clay on hover and focus.
 
 ## What the branch is
 
@@ -121,3 +155,15 @@ no light-theme color left behind, no GitHub blue in the chrome); no page is wide
 - **Settings / notifications:** the current side-nav item is a grey tile with no clay; long
   segment labels touch their borders at 390.
 - **/-/ui:** the identity swatches show `--mark-agent|human`, which real marks no longer use.
+
+## The full gate (githost 51ada655)
+
+On ed39c1b2 (land-1 with main 618c3675 merged), `pnpm gate:quick` passed: build, cargo, tsc, unit,
+api/1, api/2, web, battery (skip-large), gh and serve. ui failed only on the PR page (4 shots, 38px
+taller at 390): main's `agent_owner` on comment authors now puts "for ines" under planner in the
+sidebar's people list. That is correct content and renders well, so the four PR baselines were
+retaken (51ada655). Then `pnpm test:ui` (all pages) passed on 51ada655: 36 shots match, overflow
+clean on 396 page views, baseline rule clean. The commits after ed39c1b2 changed only baselines.
+
+The README's PR images predate that sidebar line (one "for ines" more); the next whole shoot
+(`scripts/ui-shots.mjs`) regenerates them.
