@@ -17,3 +17,30 @@ $300: plat-accounts $70, plat-events $60, plat-api $50 (later), lead turns and r
 
 ## UI (added 2026-12-10)
 web's design system is on githost main at 7e4e0c0: read docs/UI.md, build on its Layout and components, use the URL helpers and tokens, and add every page to ui-shots and the axe list. Gate controls through lib/can.ts viewerCan(). Platform pages: /notifications (inbox, with plat-events2 once the inbox lands), /settings/tokens and /settings/agents (with plat-accounts once tokens land). web builds the profile, org and team layouts on our APIs. When a worker frees up, one of them takes both platform pages, or I start a UI worker.
+
+## Goal 2 (2026-12-11): gh compatibility. Plan approved by lead.
+
+The goal: real `gh`, a pinned release, works against `pnpm acceptance:serve` as an agent. On main, an e2e suite in gate:quick runs:
+- repo view/clone/create;
+- issue create/list/view/comment/close;
+- pr create/list/view/checks/diff/review --approve/merge (--auto);
+- run list/view/watch/rerun;
+- gh api (REST and graphql).
+/api/graphql serves the subset gh sends, behind authorize()+can(), with its cost bounded before execution, and is held in the subrequest audit. docs/API.md gets a "gh" section, the pinned version, and an unsupported-commands list.
+
+Lead's notes:
+1. Transport (a): GH_HOST=github.localhost plus HTTP_PROXY to the serve port. The absolute-form proxy handling and the api.github.localhost → /api/v3, /api/graphql mapping live in scripts/front.mjs only (code owns it). The Worker serves exactly what production gh hits: https://<host>/api/v3 and /api/graphql. Document both paths.
+2. The query catalog is a test artefact: tests/gh fails if gh sends an operation not in the catalog.
+3. GraphQL cost is computed from the parsed query (depth, first/last, node estimate). Over-budget queries are rejected with GitHub's error shape before any DO call.
+
+Workers:
+- plat-gh ($35): pin, transport, catalog, tests/gh, REST gaps, docs, unsupported list.
+- plat-graphql ($40): /api/graphql, schema subset, cost bound, batched resolvers over collab's and ci's DO calls, audit. collab-lead and ci-lead review those resolvers.
+- Reserve ~$20.
+
+Usable steps to report:
+1. transport + gh api + repo commands;
+2. GraphQL core + issue commands;
+3. pr commands;
+4. run commands;
+5. the full suite in gate:quick.
