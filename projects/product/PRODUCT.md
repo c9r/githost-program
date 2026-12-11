@@ -85,6 +85,7 @@ Security and the path to a real instance come first, because nothing else matter
      - collab, for the queue and protection;
      - ci, for `merge_group` runs and gate-sized jobs on the native runner;
      - lead, for the program's switch.
+   - **Progress:** CI's side is on main at 127ce622 (ci-lead, 2026-12-11). `on: merge_group` runs on the gh-readonly-queue ref with checks on head_sha, and a destroyed group cancels its runs. The queue itself (collab-queue) comes after N3 and N2.
 
 6. **N2. One word for a proposed change: pull request.**
    - **What:** the pull request becomes the only kind of proposed change.
@@ -113,6 +114,39 @@ Security and the path to a real instance come first, because nothing else matter
 - Repository rename and transfer (PLAN "Later").
 - Projects, Discussions, Packages: GitHub has them and some teams will ask. Each waits for a real user's need.
 
+## What githost holds globally (owner's question, product-lead's call, 2026-12-11)
+
+**The principle.** githost holds globally only what is truly global and small per entry: names (accounts and repositories), identities and sessions, and instance settings. Anything that grows with content lives with the repository that owns it: code, commits, issues and comments. Any view of "mine across repositories" lives with the person or org it's for, fed by events and bounded by what that principal takes part in. There is never a global index over content.
+**Why:** a repository or an account in its own Durable Object scales without limit on Cloudflare, while shared global state is narrow. Global search over content needs a purpose-built cluster, which GitHub runs and no self-hoster should have to. And when I check users' needs against it, little is lost.
+
+**What users get, by kind of search:**
+| Search | Scope | Why that's enough |
+|---|---|---|
+| **Code** | **Per repository.** `repo:` is required, and a query may name up to a few repositories (platform sets the cap; a fixed, small fan-out). The repository header's search box and `/search/code?q=… repo:x` are the ways in. Without `repo:`, the answer is 422 with a hint saying to add one, or to clone and `git grep`. | An agent works in one repository, sometimes two or three, and names them. "Where is this used across all our code" is a Sourcegraph-shaped need, and cloning plus `git grep` answers it today. Forks: the rule above stands, and naming a fork with `repo:` searches it. |
+| **Commits** | Per repository (`repo:` required), from the repository's own index. | Same reason. |
+| **Issues and pull requests, full text** | Per repository (`repo:` required), from the Repo DO's own index. | Wanting to find text in issues across every repository is rare. Finding *mine* is common, and that's the next row. |
+| **Issues and pull requests that involve me** | Across repositories, per principal: served from the person's or agent's own index, fed by events. **A person's index also holds the items of the agents they own**, so "open pull requests by my agents" works (P1). | This is what the Overview, /pulls and "my open PRs everywhere" need. It grows with what one principal (and its agents) takes part in, not with everything ever written. |
+| **Issues and pull requests across an org** (`org:acme is:open label:bug`) | **Per org**, from the same kind of event-fed index in the org's own Account DO. It holds metadata (state, labels, assignees, author, milestone, title), not the full text of bodies and comments. | Teams triage across their org, and an org is an account like a person. It's the same mechanism with a different owner, so it's built as **the second step of the same work, right after the principal's index**, not as a separate project. |
+| **Repositories by name and description** | Global, from the accounts and repositories catalog. | Names are genuinely global and small. |
+| **People, agents and orgs** | Global, from accounts. | Same. |
+
+**GitHub's qualifiers, mapped exactly.**
+- These are served from the principal's index: `author:@me`, `assignee:@me`, `mentions:@me`, `review-requested:@me`, `involves:@me`, and the same qualifiers with an explicit login when it's the caller or one of the caller's agents.
+- `is:open|closed|merged`, `is:pr|issue`, `label:`, `draft:`, and words matched against the title narrow either index.
+- So `gh search prs --author @me`, `gh pr status` and agents' existing habits keep working.
+
+**A search with no scope fails helpfully,** never emptily:
+- It returns 422 in GitHub's shape (`message: "Validation Failed"`, `errors: [{resource: "Search", field: "q", code: "missing"}]`).
+- githost's `hint` field says what to add: `repo:owner/name` for code and commits; `repo:`, `org:` or `involves:@me` for issues and pull requests.
+- An agent corrects itself in one step.
+
+**What we give up, deliberately:** code search across every repository a principal can read; full-text search of issue and comment bodies across repositories (an org's index holds titles and metadata only); and `org:`-wide code search, until a real user needs it. If that happens, the answer is org-scoped, driven by the engine (bounded in the Worker, with growth in the Container), and never global.
+
+**Who builds it:**
+- platform-lead decides the design in reads.md: which D1 tables stay global (accounts and the repository catalog), and which move to a Repo DO or a principal's own index (DB_SEARCH's code manifests, DB_ISSUES).
+- plat-search builds it.
+- docs/AGENTS.md "Find code" changes from "every repository you can read" to "the repository you name".
+
 ## What we deliberately won't build, and why
 
 - **Consultation, standing delegation rules, or any new kind of "ask" object.** The conversation, review, delegation as landed and the repository's policy carry it (PLAN "Steering"). Each new object is one more rule to learn.
@@ -127,3 +161,7 @@ Security and the path to a real instance come first, because nothing else matter
 ## How this stays current
 
 I re-run the use pass (notebooks/) when a milestone lands and update the "Now" column and the order. Changes of direction are recorded in git with the reason. Project leads: if your work shows a story is wrong, or done means something else, tell me.
+
+## Smaller calls
+
+- **Code search leaves forks out by default** (2026-12-11, from platform-lead). This follows GitHub. A fork is searched when the query says `fork:true` (or `fork:only`), or names it with `repo:`. Why: a fork repeats its source, so agents get every hit twice, which costs them context for nothing. GitHub's stars exception is left out, because githost has no stars to weigh. plat-search builds it once D1 (b) lands and lead releases it (platform reads.md b51bbf3).
