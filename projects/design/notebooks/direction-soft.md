@@ -7,6 +7,12 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## Status (2026-12-11): pin-up 3 is in the side-by-side; holding unfunded
+Open, from design-lead's notes (crits.md), for a later pass:
+- **Dark agent tiles** read pastel pink and close to magenta. Lower the chroma in dark, or narrow the hues further.
+- **The tile is distinct but not yet a mark at 1x.** The cursor bar needs more presence, or a stronger form.
+- **Hierarchy in dark:** the outlined Merge sits against a filled "Ask to rebase", which is upside down. The secondary needs to go quieter than the outline.
+
 ## Lead's notes on e098a5a (2026-12-11): `ui-review/f0ad52801afb/`, githost `f0ad5280`
 - **The agent mark changed again.** The identical hollow-socket chip read as a stop button or checkbox and didn't tell agents apart, which supersedes "deliberately identical" below. An agent is now a **tile in its own hue with a cursor bar** at its foot (a terminal waiting on its next line). The cursor lights magenta at work. Agent hues are kept out of 310–20°.
 - **"Your call" appears once:** in the state line. The row is now titled "Decide on ‹sha›".
