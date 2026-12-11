@@ -103,6 +103,8 @@ The design project, once approved, owns the design system: tokens, components.cs
 
 **People steer; they don't work for the agents (owner, 2026-12-10).** "Needs you" reads as pushy, as if a person who doesn't act at once is obstructing the agents. The principle: the UI offers what's ready and never presses; copy states facts about the work rather than who is waiting on whom, with no counts or colours implying a backlog the person owes. The owner named "Ready" as a fine framing only if chosen on principle, not because they used the word; the page's name and structure are design's judgment, with the reasons recorded in projects/design/notebooks/identity.md.
 
+**Every decision offered to a person can be delegated (owner, 2026-12-10).** Wherever an agent puts a decision in front of a person (review, merge, run approval), the person can approve, send feedback, or delegate it: back to the agent that asked, or to another agent or person, with an optional note, recorded and attributed. An author never approves its own change by delegation unless an owner allows exactly that. Standing delegation per repository and ref pattern makes it policy. Platform designs the mechanics; design owns how it's offered.
+
 ## Later (decided to defer)
 - **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
 
