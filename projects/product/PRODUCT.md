@@ -159,6 +159,7 @@ Every store stays under 10 GB or splits along a scope that keeps it under (the o
 | **Issues, pull requests, comments, reviews, releases** | Forever. They're the work. | Body text can move to R2 if a repository needs it. Exported. |
 | **Run records** (run, jobs, conclusions, check runs) | Forever. They're small and they're provenance for what passed. | |
 | **CI logs** | 90 days, as on GitHub. A repository may shorten it. | Deleted, and the run says "logs expired". Logs don't count toward plan storage, because nobody can predict their size. |
+| **Check annotations** | 90 days, with the logs. A check run's conclusion, title and summary stay forever. | Deleted. The check says how many annotations it had and that they've expired. They matter while a change is under review; months later, the verdict is the record. |
 | **Event feed** (`/api/events`) | 90 days. | A cursor older than that gets 410 with a hint: read current state, then take a fresh cursor. |
 | **Notifications** | Unread notifications stay until read. Everything goes after 5 months, as on GitHub. | Deleted. |
 | **Webhook deliveries** (request and response detail, for redelivery) | 30 days. | Deleted. The hook's last status stays. |
