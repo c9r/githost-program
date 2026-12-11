@@ -1,8 +1,8 @@
 # Platform status
 
-**Now (2026-12-10 07:20 UTC; earlier headers below wrongly say 12-11):** #121 (design-gate: UI gate captures keep the owner's display on) goes first.
+**Now (2026-12-10 08:25 UTC; earlier headers below wrongly say 12-11):** line 114, 121, 111, 113, 117, 119, 120, …; #121 (design-gate: UI gate captures keep the owner's display on) goes first.
 - Gate rule until #121 lands (lead): every suite except ui (`gate.mjs --only`, everything but ui). Only screenshots hold the display; unit and web are fine. Rows land "without ui (lead's hold, #121)".
-- Rate limits: complete (#106 f99b087, #112 7096da0d). #115 (.gitignore node_modules + gate check + the anonymous per-IP flake fix, platform/gitignore-3@f116b056) is queued. plat-limits' stale gate (06:08Z) dies by 07:39:48Z; it gates after that.
+- Rate limits: complete and closed. #115 landed 2d17ab19 (.gitignore `node_modules` matches symlinks, gate preflight fails on tracked node_modules paths, anonymous-limit flake fixed); handover limits.md d626564; plat-limits retired.
 - Delegation:
   - step 1 landed (#110 7725b20);
   - step 2 is #117 (deleg-2d@0fbb19ef, lock + battery), collab-lead OK'd;
