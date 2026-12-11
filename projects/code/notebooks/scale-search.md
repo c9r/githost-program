@@ -4,6 +4,9 @@
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
 **Handover (latest first):**
+- 2026-12-11 ~06:50, scale-search: #113 (tree page note, web-review) green on 9cca73b, on the
+  exclusive line. #104 at code/scale-104 (20d5bcf + rebase), measured below, fast checks
+  running; sent to code-lead for review.
 - 2026-12-11 ~05:00, scale-search: **both done.** #102 landed 4e33628; #103 landed b6d65fc
   (full gate green on 46695b1; after the rebase onto 8efc0c9, tsc/unit/cargo/api/web green on
   b6d65fc). Shapes deleted; results kept in my $TMPDIR only (figures are all here). Open for
@@ -142,3 +145,44 @@ Fast checks (#103): gateway tsc + web tsc; gateway unit 177/177; engine cargo te
 (new: `big_directories_list_up_to_the_limit_and_say_truncated`); test:api shards
 core,code,v3,forks all passed (code-budget's 1,001-entry `wide/`: `/tree`, `?limit=10`,
 recursive `?limit=50`, v3 contents 1,000 + header + Link).
+
+## #104: stored archives and /api blob of a big file
+
+**Shape:** scale-line's a1 at `BYTES_MIB=128` (`gen.mjs bytes1g`): 128 MiB of incompressible
+blobs, including the 64 MiB `big/huge.bin`; stored tar.gz 134,271,155 B. Smaller than a1's
+1 GiB because the harness now needs 40 GB free to start a load (scale-line's 9× growth
+finding) and the disk had 32 GB; I ran with `DISK_START_GB=30`, and the 25 GB stop guard was
+unchanged. Rates don't depend on size here. The machine was at **load 80–200** throughout
+(other agents' gates), so GATE_NO_WAIT=1 and A/B runs back to back, main then #104, on one state.
+
+**Why it broke:**
+- Archive: archive.ts returned `obj.body` (R2) as is. R2 bodies arrive in small chunks and
+  each crosses every later hop alone (packstore.ts `sliced`'s note); the clone re-slices, the
+  archive didn't.
+- /api blob: tiny_http sends any answer over 32 KB chunked, with no content-length, so
+  `readCapped` never knew the size and read all 64 MiB in small JS chunks to count it.
+
+**The change** (code/scale-104 20d5bcf): `sliced(obj.body)` piped into a `FixedLengthStream`
+(keeps content-length); the engine's `blob` takes `head` and sends only that many bytes, with
+`x-githost-size`; /api blob asks for 1 MiB + 1. /raw is unchanged.
+
+| path | main b6d65fc | #104 | load |
+|---|---|---|---|
+| stored archive 134 MB, warm | 52.5 s (2.6 MB/s) | 1.8 s (**74 MB/s**) | 110–120 |
+| same, A/B pass 1 (cold / warm) | 249 / 203 s | 9.9 / 9.9 s | ~200 |
+| same, A/B pass 2 (cold / warm) | 163 / 170 s | 8.8 / 8.0 s (17 MB/s) | ~185 |
+| archive workerd Δ warm | +4 / +123 / +25 MB | +31 / +11 / +9 MB | |
+| archive workerd Δ cold (first read after serve start) | +200 to +241 MB | +288 to +306 MB | |
+| /api blob 64 MiB (cold / warm) | 6.0 / 7.5 s, workerd +42 / +8 | 0.38 / 0.14 s, +6 / +2 | 80–120 |
+| /raw 64 MiB (A/B, unchanged path) | 13–46 s | 15–30 s | 110–190 |
+| subrequests: archive / blob / raw | 6 / 5 / 5 | 6 / 5 / 5 | |
+
+- **Archive: ~20× faster at equal load**; at load 120 it reached 74 MB/s. The ≥ 100 MB/s
+  target couldn't be shown on this machine today: the A/B ran at load 185–200. scale-line's
+  quiet-machine baseline (1 GB in 126 s) is the "before" to compare with on a quiet run.
+- **Cold first read:** +300 MB with #104 against +200 MB on main, consistently; warm is flat
+  (+9 to +31 MB). It's the first R2 read of the object after the serve starts. scale-line saw
+  the same pattern on the streamed clone (+367 to +459 MB cold, ~0 warm) and attributed it, with
+  low confidence, to local R2 running inside the same workerd. Faster reads seem to let local R2
+  buffer more ahead. Open: confirm on one ≥ 1 GB object on a quiet machine.
+- /raw is noise-dominated at this load (main itself varied 13–46 s); no change in its path.
