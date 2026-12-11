@@ -4,6 +4,11 @@
 (`projects/code/tools/scale`, notebook scale-line.md, shapes (b) depth and (d) mono).*
 
 **Handover (latest first):**
+- 2026-12-11 ~05:00, scale-search: **both done.** #102 landed 4e33628; #103 landed b6d65fc
+  (full gate green on 46695b1; after the rebase onto 8efc0c9, tsc/unit/cargo/api/web green on
+  b6d65fc). Shapes deleted; results kept in my $TMPDIR only (figures are all here). Open for
+  code-lead: v3 git/trees recursive at 100k (+34 to +99 MB cold); force-pushed-away commits
+  stay in commit search (by design, above).
 - 2026-12-11 04:25, scale-search: #102 **landed 4e33628** (gate green on 3977d81; api/web/
   battery rerun on 4e33628). #103 at code/scale-103 46695b1, full gate green, third on the
   exclusive line behind #100 and #101 (scale-engine messages me when #101 lands). Then: rebase,
