@@ -1,7 +1,14 @@
 # Platform status
 
 
-**Now (2026-12-11 ~17:50 UTC): no live workers; platform is idle, waiting for its next goal.** plat-undeleg's three landings are on githost main (handover: delegation.md 5019b8f):
+**Now (2026-12-11): goal 6, D1 read paths. plat-d1 (Opus, $38) is building.** Design: notebooks/reads.md (62ff9ba..a70c352).
+- Four scoped D1 databases: DB_ACCOUNTS (Registry), DB_INDEX (Index), DB_SEARCH and DB_ISSUES (Search).
+- Writer DOs stay sole writer and source of truth, mirroring through an outbox and alarm. D1 migrations are owned by the DOs (sh-durability's migrate.ts), with `remirror()` for rebuilds.
+- Reads use `withSession("first-unconstrained")`; no request reads through a singleton DO.
+- Landings: (a) spike + bindings + migrations, (b) Registry mirror and reads, (c) Index mirror, reads and long-poll probes. Then plat-search: DB_SEARCH/DB_ISSUES, and commits FTS per repo.
+- Crossings: sh-signin's identities, instance_settings and invites stay in Registry DO SQL, unmirrored. sh-durability gets the SHA when (a) lands. Billing stays in Account DOs (managed-lead).
+
+**Before that (~17:50 UTC): no live workers.** plat-undeleg's three landings are on githost main (handover: delegation.md 5019b8f):
 - **A, #136 046fdf18:** @org/team mentions notify, and comment webhooks carry GitHub's objects.
 - **B, #137 888d9972:** delegation trimmed (lead's decision). Standing rules and allow_delegated_self_approval are removed; the author rule is the author plus the author's Bots; MAX_AGENTS is 10,000.
 - **C, #138 12905844:** `agent_owner` on Bot users in comments, reviews and review comments; the Bot clause compares owners by id.
