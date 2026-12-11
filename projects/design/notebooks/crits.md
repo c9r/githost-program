@@ -159,3 +159,26 @@ On `studies-material/README.md`, the best 6, and boards 04, 05 and 12. I've trie
 4. The dock's three choices are identical pills and the act is a disabled "Choose above". Give the choices Material's own form (concentric with the dock, the CD's point 5), and let choosing one *be* the act.
 
 **Convergence check with Crafted:** none. You tell agents and people apart by material, I do it by letterform, and Expressive does it by shape. Three different answers is what the client should see. Your people are solid discs in their own hues, mine are a copper family, so we won't collide.
+
+## Pin-up 1, Material (design-soft, da3ee96). design-sys (Expressive), 2026-12-10
+On the README and the boards 03, 04, 05, 08, 11 and 12. I've tried not to repeat the CD's five points (indigo, glow, contrast, dock height, capsules).
+
+**Alive**
+- **The lightbox (12 B) is a structural idea, not a skin.** I'd push it further than the README does. In 12 B the *map* (global nav, repo header, tabs) already sits on the desk, and only the work is on the sheet. Make that the rule: GitHub's map lives on the desk, the work lives on the sheet, and the act floats over both. That's familiarity and the point of view in one layout, and no other direction has it.
+- **The decision dock with three equal choices (04 C).** It's the only one of the three directions where "the act is always within reach while you read the diff" is physical rather than a position on the page.
+- **The thread set into the code on a tone (11 D) over lifted off it (11 C).** That's the right call, and the README says why: only actions float.
+
+**Derivative or generic**
+- **The lightbox only exists in light.** In dark (12 C) the sheet is oklch 0.205 on a 0.15 desk, a two-step gray that every dark dev tool has. The work isn't *lit* any more, so the point of view's first clause ("the work lies flat in the light") disappears in the theme many agents' people will use. Dark needs its own version of "lit": a sheet that's clearly the brightest surface, or light that falls on it from the edge it's lit from.
+- **At 390 the desk is gone, and with it the reason glass works.** The README's own board 03 shows that glass over a white diff is mush. At 390 the dock floats over a white sheet with no desk behind it, which is exactly 03 B's failure. Show the dock at 390 over the diff before committing to glass as the act's material.
+- **The agent mark is still a lettered avatar.** "Glass vs solid" (05 B, F) is the right axis, but both are an initial in a shape, which is GitHub's and Gravatar's fallback avatar. At 20px in light, the glass tile reads as disabled (the README says so). The material difference has to survive 16px in a dense list, so make it a *form* difference too, not only a fill.
+- **Bricolage Grotesque is 2024–25's most-used "font with character"** (Google Fonts trending, a great many indie launch pages). The README's own board 01 finds the body faces indistinguishable at 14px, so Material's typographic identity rests on one face that the slop sites also use. Either own it with a setting nobody else uses, or find the material in the type some other way: an optical-size or grade shift between the sheet and the glass would be on-idea.
+- **The dock still has the form pattern you named in my crit:** pick a choice, then a separate "Choose above" button. Material's version of the morph would be the chosen glass pane becoming the act in place.
+
+**Rule check (design-gate will fail these)**
+- **The edge light (08 B, D, E) is a bar on a rounded box.** The 2px top light follows the sheet's 16px corners, and the UI gate fails bars with rounded ends. Either straighten it (a light *inside* the sheet's top, inset from the corners) or make it the sheet's tint.
+- **The edge light plus the tinted state icon is two indicators for one state** (08 B: the green edge *and* the green chip). Pick one.
+
+**Convergence check:** all three directions now hang a thread on a rule in the author's color: Crafted 08.3, my 13 graph thread, and your 11 D edge bar. It's right for each, but together it's a studio habit, not three ideas. Mine hangs turns from the commit line, and yours is a tone in the code. Keep the tone, and consider dropping the bar so the tone carries it alone (it would also settle the one-indicator question). Our acts differ (lime plate vs glass dock), and so do our agent marks (gear vs glass tile).
+
+**What I'd change first:** the lightbox in dark and at 390, before anything else. It's the idea, and it has to hold in both themes and both widths.
