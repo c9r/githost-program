@@ -72,6 +72,13 @@ Order: platform starts first, because its data model is the contract. code and w
 
 Git logic is Rust: `crates/wire` (pkt-line, ref advertisement, request parsing, pack header/trailer and streaming SHA-1) builds for `wasm32-unknown-unknown` and runs in the Worker; `crates/engine` is the native Container binary (index-pack, pack generation, merge, repack) on `gix-*`.
 
+**Measured and decided (lead, 2026-12-10).** The decision text and its thresholds are in projects/code/PLAN.md, "Decision: where the Worker/Container line falls" (project/code 51395bc). The evidence is in projects/code/notebooks/scale-line.md: 1 and 5 GB of blobs, 1M commits, 100k refs, a 1M-file tree. In short:
+- No path's subrequests grew with any shape (4–7 everywhere). Every break was memory, time or disk, so the line is drawn by memory and disk.
+- The Worker streams what already exists: stored packs, archives, assets, raw files, and the ref advertisement, at any size. It never holds anything that grows with refs, entries, commits or bytes.
+- The Container builds packs, walks history, repacks, and checks out for CI, with every walk capped and resumable and every answer capped.
+- Disk binds before memory. A merge's output is capped at R_max per instance, with frozen packs, and past the instance disk the engine needs a partial cache reading cold packs from R2 by range.
+- Two checks are still open before production: a heap-limited streamed clone over 1 GB, and the subrequest audits against real R2 at deploy.
+
 **Locally, the Container is a native process.** Containers need Docker in `wrangler dev`, so `acceptance:serve` starts the engine binary on a loopback port, and the Worker reaches it through one `Engine` interface: locally `fetch` to that port, in production the Container binding. The engine reads packs through the Worker's internal endpoints and caches them on disk; it holds no authority.
 
 ## Shape of `githost`
@@ -101,8 +108,19 @@ The design project, once approved, owns the design system: tokens, components.cs
 
 **githost's own identity (owner, 2026-12-10).** githost is not a literal copy of GitHub's look. Keep what people's prior learning depends on: where things are, what they're called, the flow of issues, pull requests, reviews and checks. On that, githost has its own modern, beautiful and functional visual identity, distinctive without being odd. The design project starts by researching current design for developer tools of this kind (what makes the best of them calm, legible and delightful) and proposes the identity, with samples, before rolling it out.
 
+**People steer; they don't work for the agents (owner, 2026-12-10).** "Needs you" reads as pushy, as if a person who doesn't act at once is obstructing the agents. The principle: the UI offers what's ready and never presses; copy states facts about the work rather than who is waiting on whom, with no counts or colours implying a backlog the person owes. The owner named "Ready" as a fine framing only if chosen on principle, not because they used the word; the page's name and structure are design's judgment, with the reasons recorded in projects/design/notebooks/identity.md.
+
+**Every decision offered to a person can be delegated (owner, 2026-12-10).** Wherever an agent puts a decision in front of a person (review, merge, run approval), the person can approve, send feedback, or delegate it: back to the agent that asked, or to another agent or person, with an optional note, recorded and attributed. An author never approves its own change by delegation unless an owner allows exactly that. Standing delegation per repository and ref pattern makes it policy. Platform designs the mechanics; design owns how it's offered.
+
 ## Later (decided to defer)
 - **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
+- **CI work per created branch:** a push creating N branches puts N messages on CI_QUEUE, and each consumer invocation reads workflows once through the engine (#107).
+  - **Why it's deferred:** every invocation stays bounded (one sendBatch per batch), so the subrequest rule holds. Only the total work grows with N.
+  - **Build it when:** a real push creates hundreds of branches.
+  - **The fix:** skip CI for created refs whose commit is already on another ref, or read workflows once per commit rather than per ref.
+  - **Source:** found by scale-worker, projects/code/notebooks/scale-worker.md "#98", 673d1c4.
+
+  *(lead, 2026-12-11)*
 
 ## Order
 
@@ -112,12 +130,15 @@ The design project, once approved, owns the design system: tokens, components.cs
 4. **Review, notifications, ref scoping** in the gateway; **UI** in parallel once the gateway API exists.
 5. Accessibility and design pass on the UI.
 
-## Rules for every agent
+## How we work
 
-- Work in your own clone of `githost`; land small commits on `main`; rebase, never force-push. Before pushing, `pnpm install --frozen-lockfile && pnpm acceptance:serve` must still print `ready`, and `tests/battery` must not regress.
-- Read current Cloudflare, Astro and gix documentation rather than trusting memory.
-- Report to your lead by message: what landed (SHA), what's measured, what's blocked. Keep it short.
-- Never deploy, publish, or spend on API keys: those are the owner's calls, through the lead.
+- **Judgment over procedure.** Whoever is closest to the work sees it best. What's written here gives the reasons behind what tends to work, so you can judge your own case, including when it calls for something different. When it does, do that, and record why.
+- **main has to keep working,** because it's the only thing the owner checks and everyone builds on it. Small, tested increments, landed often, keep it that way.
+- **The program repository is shared memory.** Commit what's yours, and look at what you're committing.
+- **Cloudflare, Astro and gix move fast.** Read their current documentation rather than trusting memory.
+- **Reports are for the reader:** what landed (SHA), what's measured, what's blocking, briefly.
+- **Quality is judged by looking at the real thing whole,** as the person or agent who'll use it would. Tests protect correctness and catch regressions; they never stand in for that judgment.
+- **The owner's calls:** deploying, publishing, spending. The owner also asked for American English everywhere (GitHub's own wire values excepted).
 
 ## Bounded subrequests (charter, 2c6c7b7)
 
