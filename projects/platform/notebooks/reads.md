@@ -377,3 +377,13 @@ Each D1 database and each DO's storage caps at 10 GB. Bulk bytes belong in R2. R
 - **Not built now:** R2 archiving of kept-forever tables, and sharding. Each has a trigger at 2 GB, and an alarm-time size check logs when a store crosses it, so we learn before the wall.
 
 Current: audit recorded; gate: n/a; next: tell lead, product-lead (annotations), ci-lead, sh-durability, plat-d1.
+
+### The two calls, back with platform-lead (2026-12-11)
+- **No D1 per repository.** I agree on the merits. DO SQL is the fastest storage. githost's repositories are agents' working repositories, not crowd-read monoliths. A hot repository's path is the cached state read (§6). I'd revisit with numbers.
+- **Org facts: a simpler form, built after (c).** The bounded window made the queue-propagated fold mostly redundant. With a 60 s staleness bound, the repo already re-asks the owner once a minute. So I build only the cache: the Repo DO keeps ownerView's answer for the subject's org facts for ≤60 s, refreshes it with one ownerView call when it's older, and re-asks once on a refusal, so a member added seconds ago isn't refused.
+  - No index-consumer fan-out to repos, and no membership seq plumbing. That's less machinery for nearly the same effect: a busy org costs ≤1 ownerView per repo per subject per minute instead of one per request.
+  - Revocation stays immediate, through verify on the caller's own Account DO. Membership removal takes ≤60 s, documented in API.md.
+  - Measure before and after with the battery's concurrent-push case.
+  - The earlier "fold via the index consumer" text above is superseded by this.
+
+Current: n/a; next: the org-facts cache, after (c) (plat-d1).
