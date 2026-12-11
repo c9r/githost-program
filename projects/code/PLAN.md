@@ -45,3 +45,35 @@ The charter's central decision. **Question:** as repositories grow, which served
 3. File each break that exists today as a LANDING row naming the path's owner.
 
 **Staff:** scale-line (opus, $32), recording in notebooks/scale-line.md. The decision text lands here when measured.
+
+## Decision: where the Worker/Container line falls (2026-12-10)
+
+scale-line's recommended text, with code-lead's corrections for what has landed since its measurement (#96, #97, #101). The evidence is in notebooks/scale-line.md ("Summary: the break table", "Container sizing"); the fixes are LANDING #96–#104, #107 and #108.
+
+> **Where the Worker/Container line falls (scale-line, measured 2026-12-10 at githost 48821d3; notebooks/scale-line.md).**
+>
+> **The Worker does, at any size:**
+> - Authorization, routing, the Repo DO's ref CAS, and the small, fixed set of calls each request makes (4–7 measured on every path at every shape; none grew).
+> - Streams of stored objects with one R2 get each: full clones of ≤ 8 clean stored packs, stored archives, release assets, raw files, and the engine's temporary fetch packs. Every stream goes through 1 MiB BYOB slices (packstore `sliced`), never R2's own chunks.
+> - Ref advertisement and ls-refs, streamed from the Repo DO in keyset pages of 2,000 over one RPC (#97, landed 726249d): flat memory at any ref count (100k refs: +11 MB).
+> - Code reads whose answers the engine has already capped: JSON ≤ 1 MiB of inline content, ≤ 1,000 directory entries (v3 contents), ≤ 100k tree entries truncated (never an error), ≤ 300 files and 250 commits listed for compare (walks capped at 300k commits, #101). Anything bigger is raw (streamed) or paged.
+> - Never: anything whose memory grows with refs, entries, commits or bytes. No `state()` on reads (#99): resolve one ref and read the pack list.
+>
+> **The Container does:**
+> - Every pack not served whole from stored packs: incremental fetches, shallow and filtered fetches, clones of repositories with > 8 packs or overlapping packs.
+> - Receive (index, connectivity, protection walks bounded by commits pushed), repack, archives, blame, history, compare, diff, highlighting, search indexing, and CI's checkout (by path, not the whole tip, #107).
+> - All of it within per-call budgets: walks are capped and resumable (history 20k, compare 100k, blame and `log?after` capped, #100/#101), and answers are capped as above.
+>
+> **What moves work, and when:**
+> - **Pack count > 8, or any overlapping pack** → the geometric repack in the Container (as now). A merge's output is capped at R_max for the instance (standard-4: ~4 GB or ~15M objects). Packs at R_max are frozen, so no repack ever needs the whole set.
+> - **Fetch needs a new pack** (haves, shallow, filter, include-tag past stored) → engine fetch (as now).
+> - **Live packs > the instance's disk / 2** (standard-4: ~9.5 GB) → the engine caches recent packs and their indexes, and reads cold objects from R2 by range. Below that it caches all of them, and drops merged packs at the repack swap (#108).
+> - **Refs**: no Worker threshold after #97 (streamed, one call). The cost that remains is the git client's own refspec matching (~100 s for a 1k-ref push into 100k refs), not ours. Past ~1M refs, revisit the DO's SQLite scan time per page.
+> - **Refs per push**: ≤ 1,000 ref updates per push until ref updates are O(1) each (#98); the 1 MiB command-list cap stays, with a report-status reason.
+> - **Commits per push > 100k** → the DO records `commit_pushes` in bounded batches (an import does it in steps), and protection walks are budgeted per push.
+> - **Directory > 1,000 entries** → v3 contents answers 1,000 and points at git/trees. **Tree > 100k entries** → truncated, never an error.
+> - **Blob > 1 MiB** → v3 contents sends no inline content (GitHub's rule). v3 git/blobs streams base64 JSON or raw through the Worker (#96, landed f167695: 64 MiB at +5 MB); > 100 MB is refused `too_large`, as GitHub does.
+> - **History depth**: every walk is capped per call and resumable with a cursor; no call walks unbounded depth.
+> - **Container size**: choose the instance per repository from its live pack bytes and object count (the sizing table). Repositories past standard-4's disk need the partial cache first.
+>
+> **Checks before relying on this in production:** a heap-limited run of a streamed clone over 1 GB (local workerd showed +1.5 GB at 5 GB that the code says can't be the Worker's), and a deploy-time run of the subrequest audits (#44 and the others) against real R2.
