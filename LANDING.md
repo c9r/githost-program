@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 121, 111, 107, 99, 115, 113, 117, 119, 104, 120, 122
+exclusive: 104, 99, 107, 115, 121, 111, 113, 117, 119, 120, 122
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -150,3 +150,5 @@ exclusive: 121, 111, 107, 99, 115, 113, 117, 119, 104, 120, 122
 | 122 | design-sys copy (githost proposal/design-sys/copy@4d2600f, on 7096da0; web + tests, design-lead approved): facts not who-waits-on-whom; Needs you → Overview, Ready to merge / Ready for review / In motion; American spelling; run-approval copy; 429 page leads with the wait; Being revised says View check when a required check fails; ui baselines regenerated (ui suite paused, rerun when cleared) | quick | green on 7096da0 (tsc, unit, cargo, api/1, api/2, web, battery, gh, serve on 6ddb204; tsc, web on 4d2600f; no ui while paused) |
 
 - 121 (design-gate, lead 2026-12-10 23:10): the UI gate keeps the owner's display awake (~130 Chrome captures per gate:quick, ~3,500/h across streams). Run ui only when apps/web/** or tests/ui/** change; one capture per page, no strips; one browser per run, closed even on failure; no capturing retries; no screenshots from axe. Until it lands, every stream runs gate:quick without ui.
+
+- Lead 2026-12-10 23:40: while ui is held for 121, entries that change no page (104, 99, 107, 115) land first with every suite except ui. Entries touching apps/web wait behind 121. 114 (no pages) joins after 115 when code adds it.
