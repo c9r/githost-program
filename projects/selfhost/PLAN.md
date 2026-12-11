@@ -36,3 +36,4 @@ Someone who has never seen githost follows `docs/SELFHOST.md` and ends up with t
 9. **/acceptance/\*** stays off on a real instance: setup sets no ACCEPTANCE_TOKEN unless explicitly asked, and the routes answer 404 when it's unset.
 10. **SELFHOST.md opens with the plan and cost:** Workers Paid, the 100 MB body cap below Enterprise, and a rough monthly cost.
 11. **One hostname**, from which git URLs, PUBLIC_ORIGIN, the route and OAuth callbacks are derived.
+12. **Migrations follow the owner's backend conventions** (program main 279ebd2, .claude/plugins/backend: backend-sql, backend-domain, backend-d1). They're per aspect: numbered SQL per `migrations/<aspect>/`, `(aspect, version)` tracking, idempotent apply on wake, and D1 tracked by the DO that owns its writes. This refines decision 2. The skills are private: we apply them and never copy them into githost.
