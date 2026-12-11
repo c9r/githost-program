@@ -128,3 +128,7 @@ Security and the path to a real instance come first, because nothing else matter
 ## How this stays current
 
 I re-run the use pass (notebooks/) when a milestone lands and update the "Now" column and the order. Changes of direction are recorded in git with the reason. Project leads: if your work shows a story is wrong, or done means something else, tell me.
+
+## Smaller calls
+
+- **Code search leaves forks out by default** (2026-12-11, from platform-lead). This follows GitHub. A fork is searched when the query says `fork:true` (or `fork:only`), or names it with `repo:`. Why: a fork repeats its source, so agents get every hit twice, which costs them context for nothing. GitHub's stars exception is left out, because githost has no stars to weigh. platform takes it in its search work, since search-lead is stopped.
