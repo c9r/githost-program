@@ -1,4 +1,4 @@
-Collab on githost main (9ebffa64): building N3 → N2 → N1, nothing landed yet. collab-pr-pages has design agreed and is in gate:quick on collab/pr-pages@ab8f5409 (LANDING row aa83553), pushing when green. collab-names (collab/names@6b0dce09) takes the heavy turn next. collab-queue has increment 1 and its e2e written (collab/queue@c0695ce7) and waits for its turn.
+Collab on githost main (85cc5694): N3 has landed, so people open pull requests in the browser (85cc5694). N2 (collab-names, collab/names) holds the heavy turn and is next to land. collab-lead's compare fix (collab/compare-fix@a539df36: stray period, phone selects; the rest of compare is design's land-3) follows it, then N1 (collab-queue, collab/queue@c0695ce7). collab-pr-pages is retired.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.

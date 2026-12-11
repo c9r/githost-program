@@ -262,3 +262,7 @@ Current: githost main@82e5db27; nothing of N1-N3 landed.
 ## 2026-12-11T22:55Z check
 pr-pages: Current updated (ab8f5409, gate:quick running under load). names, queue waiting for heavy turn. Main moved (retention, platform) without collab changes.
 Current: githost main@9ebffa64; nothing of N1-N3 landed.
+
+## 2026-12-11T23:25Z check
+N3 landed 85cc5694 (lead, githost-product told); pr-pages retired. Lead flagged compare still old design: design-director has it in land-3; I fixed the stray period and phone select width (collab/compare-fix a539df36, tsc green, web+ui run after names). names: no record since heavy turn handed over, chased. queue waiting.
+Current: githost main@85cc5694.
