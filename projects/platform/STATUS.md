@@ -6,7 +6,11 @@
 - Writer DOs stay sole writer and source of truth, mirroring through an outbox and alarm. D1 migrations are owned by the DOs (sh-durability's migrate.ts), with `remirror()` for rebuilds.
 - Reads use `withSession("first-unconstrained")`; no request reads through a singleton DO.
 - Landings: (a) spike + bindings + migrations, (b) Registry mirror and reads, (c) Index mirror, reads and long-poll probes. Then plat-search: DB_SEARCH/DB_ISSUES, and commits FTS per repo.
-- plat-d1's three landings are built and read by platform-lead: proposal/plat-d1/a 70e46b0d, b 60d8a2e9, c 185e672d (rebased on sh-durability's migrations, 94e1da76). They wait for the gate (load). plat-search starts once (a) is on main.
+- **(a) landed: githost main ad75426e.** It adds the DB_ACCOUNTS and DB_INDEX bindings, D1 migrations owned by their writer DOs, migrate() and the d1 budget kind. No reads have moved yet.
+- (b) (Registry mirror and reads) and (c) (Index) are read by platform-lead and rebase onto main next. They gate after managed and selfhost, per lead's order.
+- When (c) rebases, it ports harden-3's token filter and collab-names' feed changes.
+- plat-search's spawn was refused at the program's 24-session limit; it retries when a slot frees.
+- Product-lead's wording fix (can.ts:185 shows internal action names) is plat-d1's small next branch.
 - Auth hardening in platform's area, built by managed-harden and read by platform-lead:
   - harden-1 landed (6310107a): a fine-grained token can't rotate itself.
   - Next: the CI INTERNAL_SECRET fix; default-deny fine-grained tokens on account and org writes (only repository creation opts in); invitations (H6, notebooks/invitations.md); rate limits on every route (H4).
