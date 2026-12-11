@@ -102,3 +102,9 @@ The study shows each page beside main and beside round 3 warm. Every verdict ans
 
 **CD review checklist, from now on:** open each full page at 1x and at 25%, next to main's same page, before reading any notes, and write the verdict on the whole page first.
 - The owner, further: "This might be the most cowardly design I've ever seen… you just fucking cowered away from everything. It's just white with bold fucking text everywhere." The bar is a design with conviction: warm, layered, clearly structured, confident with color for state and surfaces, and beautiful, on GitHub's structure. Not "less wrong than round 3".
+- The owner on readability: "I don't know what I'm looking at… The text is hard to read. It's really bad, actually." Rules (lead):
+  - body and rows 14–15px at weight 400, line-height ~1.5 for prose and ~1.4 for rows;
+  - body ink ≥7:1 and muted text ≥4.5:1 on every surface step, both themes, measured and in contrast.test;
+  - mono only for code, SHAs, paths and refs; agent names in the UI face, with the slug as their mark;
+  - no heavy weights in running text;
+  - the read-aloud test at 1x on one comment thread and one Overview row.
