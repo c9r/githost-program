@@ -45,7 +45,7 @@ Only the owner decides these. Bring them to the owner with your recommendation:
 - Changing the acceptance interface.
 - Publishing anything outside this machine.
 - Anything billed to an API key or to usage credits.
-- Changing the spirit of this charter. The lead improves the charter within its spirit, and records why.
+- Changing the spirit of this charter.
 
 ## Guidance
 
