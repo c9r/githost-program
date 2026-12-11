@@ -98,3 +98,46 @@ name at reading size, "Owner" / "You're an owner · People").
 ### Checks
 tsc clean; tests/web: see the report message. Each page's calls are unchanged (Activity 3, Repos
 4, Agents 3, agent page 5, Notifications 4).
+
+## Group 2: search, sign-in, error pages, new repository (githost beaed3c0)
+
+Frames: `frames/group-2/` (after), `frames/group-2/before/`. Search's frames are from before the
+heading fix (the count is now an h2; looks the same).
+
+### Search
+- **The question first.** One wide field (40px, the search icon inside, a placeholder showing a
+  qualifier for the kind), the Search button beside it, and the qualifiers it understands under it.
+  The visible label says which kind ("Search issues").
+- **Results on one sheet**, the kinds as tabs in its head as a list's states are (quiet words,
+  clay underline on the current), the count at the head's right ("10 issues and pull requests",
+  "page 1 of 3"). Notes (can't search that, not indexed yet, incomplete) sit inside the sheet,
+  under the head, so they belong to the results they qualify.
+- **Code**: each file a section, "atlas / src/geocode.ts" with the path in mono at 500 and the
+  language at the right, the matching lines sunk below on `--bg-inset`. Each region is labelled
+  with repository and path (two results for one README tripped axe's landmark-unique before).
+- **Repositories and commits**: rows with an icon in the gutter, the name or subject at reading
+  size, the description or body (clamped), then a meta line. **Issues and pull requests** use
+  pr-type's ListRow, so a search result reads exactly like the list it comes from.
+- No query yet: a quiet empty state in the sheet saying what will be searched.
+- The breadcrumb "Search" above the h1 "Search" said nothing; dropped (and on New repository).
+
+### Sign-in
+A centred sheet in a narrow column: "Sign in to githost" and the one-line purpose above it, Name and
+Token, a full-width primary, and the note about sessions and agents under the sheet. The header
+already carries the brand. The form is a sheet so sh-signin's provider buttons and its
+/signin/username, /signin/refused and /claim pages can be the same sheet with other content.
+
+### 404, 429, 500 (`components/ErrorState.astro`)
+One calm sheet: an icon on a neutral disc, the status in small mono, the heading, what happened in
+reading-size words, then the ways on (Overview as the primary, Repositories). Nothing is red but a
+500's message (in a sunk block with a danger rule). 429 keeps its timing and API pointer. 429 and
+500 can't be reached by URL (429 is the middleware's rewrite, 500 a thrown error); they were checked
+by build and type only, not shot.
+
+### New repository
+The form on a sheet: Owner / name on one line (name in mono: it's part of a URL), description,
+visibility as two bordered choices with an icon and a sentence each (the chosen one on the subtle
+fill with an ink edge), Create in the sheet's foot. Beside it, **Then**: push to it; give agents and
+people access in Settings › Access (an agent can be limited to `agents/builder-7/*`); protect
+`main` in Settings › Branches, "this repository's own policy". A form that ends in a dead end
+teaches nothing; three steps say how a repository becomes useful to agents.
