@@ -147,6 +147,24 @@ Security and the path to a real instance come first, because nothing else matter
 - plat-search builds it.
 - docs/AGENTS.md "Find code" changes from "every repository you can read" to "the repository you name".
 
+## How long githost keeps things (product-lead, 2026-12-11)
+
+Every store stays under 10 GB or splits along a scope that keeps it under (the owner's size point, via lead; platform audits each store in reads.md). Where a window keeps a store small, how long something stays visible is a product decision.
+
+**The rule.** The record of who did what, and the work itself, are kept forever. Past a window they move to R2, keep being served through the same paged API, and go into exports. What's kept only to tell you something happened can expire. Expiring means it's gone, with an answer that says so, never silently missing.
+
+| What | Kept | Past that |
+|---|---|---|
+| **Ref log, with its attribution and provenance** | Forever. It's githost's accountability record, and the acceptance interface's `/log` returns every update. | Older entries are archived to R2 in pages. `/log` and `/api/repos/:r/log` page through them seamlessly. Exported. |
+| **Issues, pull requests, comments, reviews, releases** | Forever. They're the work. | Body text can move to R2 if a repository needs it. Exported. |
+| **Run records** (run, jobs, conclusions, check runs) | Forever. They're small and they're provenance for what passed. | |
+| **CI logs** | 90 days, as on GitHub. A repository may shorten it. | Deleted, and the run says "logs expired". Logs don't count toward plan storage, because nobody can predict their size. |
+| **Event feed** (`/api/events`) | 90 days. | A cursor older than that gets 410 with a hint: read current state, then take a fresh cursor. |
+| **Notifications** | Unread notifications stay until read. Everything goes after 5 months, as on GitHub. | Deleted. |
+| **Webhook deliveries** (request and response detail, for redelivery) | 30 days. | Deleted. The hook's last status stays. |
+
+The export carries everything in "Forever", wherever it lives.
+
 ## What we deliberately won't build, and why
 
 - **Consultation, standing delegation rules, or any new kind of "ask" object.** The conversation, review, delegation as landed and the repository's policy carry it (PLAN "Steering"). Each new object is one more rule to learn.
