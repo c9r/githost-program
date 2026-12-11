@@ -14,4 +14,4 @@ Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
 - **platform/plat-d1:** D1 runners on the same `_migrations` table, aspect `d1:<db>`. setup calls their migrate RPC after deploy.
 
 ## Open, to raise with lead
-- Release tags: SELFHOST.md's upgrade flow assumes them. Who tags, and when.
+- (none; releases settled, PLAN 17)
