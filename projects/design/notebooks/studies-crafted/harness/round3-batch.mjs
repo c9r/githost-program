@@ -23,7 +23,7 @@ import { capture, captures, fullShot, settle } from "../tests/ui/shoot.mjs";
 
 const FACES = [""];
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
-const THEMES = ["light", "dark"];
+const THEMES = (process.env.CRAFTED_THEMES ?? "light,dark").split(",");
 const BUDGET = Number(process.env.CRAFTED_BUDGET ?? 50);
 const DENSE = { "needs-you": [['section[aria-labelledby="since-h"] ul.list', "lately"], [['section[aria-labelledby="ready-h"]', 'section[aria-labelledby="motion-h"]'], "overview-rows"]], "pull-branch": [["ol.tl", "timeline"], [[".pull-header", ".review-form"], "pr-head"]], study: [[[".iconrow"], "icons"]] };
 
