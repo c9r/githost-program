@@ -4,10 +4,14 @@
 
 ## Where it stands
 
-githost branch `managed/front` (round 2 of design review), on top of sh-signin's `signin/1` (54d2573d, which brings
-the instance name and `GET /api/instance`). Waiting on design-director's acceptance, then signin/1
-reaching main, then a rebase and the gate. Shots of the first render (instance "Acme Git", Open
-policy with one provider, githost.ai's two plans): `front-shots/`.
+githost branch `managed/front` at e8cb9969, rebased onto main 6310107a. It still carries sh-signin's
+`signin/1` commits (instance name, `GET /api/instance`) until those land on main.
+**design-director accepted e8cb9969** (2026-12-11, after three rounds). The owner saw round 2 and
+said it looks good. The gate including ui has **not run yet**: two runs were stopped while still
+waiting on machine load (load around 200 on 10 cores), and managed-lead now runs one heavy process at
+a time, front's turn after harden-2 and harden-3. After the gate: report to managed-lead, who lands
+it once the lead has looked at it whole. Shots (instance "Acme Git", Open policy with one provider,
+githost.ai's two plans): `front-shots/`.
 
 ## What it is
 
@@ -33,6 +37,14 @@ GET; everything else signed out still 303s to `/signin`. One API call: `GET /api
   request beside it (zero subrequests, names illustrative, captioned); three facts as columns;
   plans as equal cards (stacked at 390), price the largest figure, no highlight. Signed-out header
   gains "Sign in". Layout gained a full-width `band` slot for the hero.
+  Round 2: the specimen ends with the PR page's Next line ("ines can merge"), so it shows steering
+  as well as attribution; its rows are at the PR page's sizes and break into who and what at 390;
+  the plans sit on the facts' 3-column grid; the space under the band equals its top padding.
+- **Self-hosted card** (owner, via managed-lead): on any instance that shows pricing, a third card
+  says githost is open source (MIT) on your own Cloudflare account, and links to
+  docs/SELFHOST.md at `github.com/c9r/githost`. I inferred that URL from the README's links, and
+  asked managed-lead to confirm it. design-director's fixes: the meta links' hairline underline,
+  an external-link icon, and the sentence under the same rule as the other cards' limits.
 
 ## Checked
 
@@ -47,7 +59,11 @@ GET; everything else signed out still 303s to `/signin`. One API call: `GET /api
 
 ## Open
 
-- `/signin?join=1`, the "Create an account" target, renders the plain sign-in page; asked sh-signin
-  whether it should title itself for joining.
+- Disk and load (2026-12-11): there's one githost checkout per agent; cargo runs use
+  `CARGO_TARGET_DIR=…/cache/target-managed-front`. Rebasing in a second clone cost 1.6 GB; switch
+  branches in the one checkout instead.
+
+- `/signin?join=1`, the "Create an account" target: sh-signin will title it "Create your account"
+  in a follow-up right after signin/1 lands. Until then it shows the plain sign-in page, which works.
 - The header brand still says "githost" on every page; showing the instance name there would cost a
   read on every page. Not done.
