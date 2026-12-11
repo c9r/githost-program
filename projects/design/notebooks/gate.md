@@ -32,3 +32,13 @@ After that: 2 consecutive check runs on fresh seeds, 0 differing pixels on all 3
 ## Runtime
 - Alone, quiet-ish machine: ~90–125 s (self-test ~10 s, serve ~5 s, seed ~40 s, 32 shots + rule ~50 s). At load ~100–160: 240–290 s. In gate:quick it runs beside api (~230 s), so it adds little wall time; see the landing row for the measured gate.
 - At load 166 the first runs timed out on screenshot (30 s default); contexts now use 120 s.
+
+## Repo-size growth (design-lead asked, 2026-12-10)
+- A full re-baseline (every page moves, e.g. design-sys's tokens landing) adds ~4 MB to githost's history: PNG deltas poorly, so each changed baseline counts in full. A landing that moves a few pages adds only those (~50–550 KB each; /-/ui is the largest at ~0.5 MB per variant).
+- Budget: lead's line is ~50 MB over the rollout, about 12 full re-baselines. Track it with `git rev-list --objects --all -- tests/ui/baselines | git cat-file --batch-check='%(objectsize)' --batch-all-objects`-style sums when re-baselining.
+- If it nears 50 MB, the option I'd use: **keep the PNGs out of git history, and commit a manifest of per-shot hashes (pixel SHA-256 of the decoded RGBA) plus a small downscaled preview**. The gate compares hashes. On a mismatch, it diffs against the full baseline, fetched from the last green run's artifact dir on this machine; failing that, it reshoots the base commit. Cost: KBs per re-baseline. It loses the ability to diff offline against a fresh clone without the base build. Cheaper intermediate step: drop /-/ui at 390 (≈1/4 of the bytes) and crop /-/ui at 1440 to its component sections that changed.
+- Dead ends already measured: lossless WebP (larger), RGB deflate 9 alone (8.9 MB).
+
+## Decisions from design-lead (2026-12-10)
+- Square focus ring on bar-carrying straight-edged items (.underline-nav, .sections): approved.
+- Bars must have square ends (border-radius 0 on the bar itself): enforced as "bar with rounded ends"; underline-nav's ::after fixed in the same change.
