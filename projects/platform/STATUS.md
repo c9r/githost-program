@@ -6,6 +6,11 @@
 - Writer DOs stay sole writer and source of truth, mirroring through an outbox and alarm. D1 migrations are owned by the DOs (sh-durability's migrate.ts), with `remirror()` for rebuilds.
 - Reads use `withSession("first-unconstrained")`; no request reads through a singleton DO.
 - Landings: (a) spike + bindings + migrations, (b) Registry mirror and reads, (c) Index mirror, reads and long-poll probes. Then plat-search: DB_SEARCH/DB_ISSUES, and commits FTS per repo.
+- plat-d1's three landings are built and read by platform-lead: proposal/plat-d1/a 70e46b0d, b 60d8a2e9, c 185e672d (rebased on sh-durability's migrations, 94e1da76). They wait for the gate (load). plat-search starts once (a) is on main.
+- Auth hardening in platform's area, built by managed-harden and read by platform-lead:
+  - harden-1 landed (6310107a): a fine-grained token can't rotate itself.
+  - Next: the CI INTERNAL_SECRET fix; default-deny fine-grained tokens on account and org writes (only repository creation opts in); invitations (H6, notebooks/invitations.md); rate limits on every route (H4).
+  - M4 (long-poll waiters) is closed by landing (c).
 - Crossings: sh-signin's identities, instance_settings and invites stay in Registry DO SQL, unmirrored. sh-durability gets the SHA when (a) lands. Billing stays in Account DOs (managed-lead).
 
 **Before that (~17:50 UTC): no live workers.** plat-undeleg's three landings are on githost main (handover: delegation.md 5019b8f):
