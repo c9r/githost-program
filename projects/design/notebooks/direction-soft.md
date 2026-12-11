@@ -7,6 +7,18 @@ design-soft, 2026-12-11.
 - **Accent band approved by design-lead:** magenta, h350 (335–5).
 - **What it keeps from Material:** see [audit-material.md](audit-material.md). Superseded write-up: [direction-material.md](direction-material.md).
 
+## The decision row, per lead's ruling (2026-12-11, githost `8eed329a`, code only)
+- **Writers who aren't the author:** Approve, Send feedback, Ask ‹who› to decide.
+- **The author:** "You opened this, so someone else decides." plus Ask ‹who› to decide. This asks a merge decision of that person (`POST …/decisions`). There are no disabled buttons.
+- **Readers:** "Only writers decide on this repository."
+- **A held decision drives the row:** when the viewer holds an open review or merge decision on the pull (`GET …/decisions?for=@me&subject=n`, one call), the row comes from `viewer.approve`, `viewer.feedback` and `viewer.delegate`, so a self-approval delegated back gives the author the full row. Approving or sending feedback answers the decision; delegating hands it on, by default back to the asker.
+- **Main's web had no delegation wiring;** this branch adds it in `lib/collab-forms.ts` and `lib/api.ts`.
+- **Checked on a live host:**
+  - the writer, author and reader rows each render as above;
+  - the author asks rhea, and rhea's row is driven by the decision;
+  - rhea approves, and the decision closes as approved by rhea.
+- Baseline rule at 0. Not shot yet.
+
 ## After the revision passed to the side-by-side (2026-12-11, githost `5b7a024b`, code only, not shot)
 - **The chip is deliberately identical across agents.** Every agent wears the same ink tile with its socket: no hue, no pattern, no initial. An agent is told apart by its name, set in the mono, and the chip says only "this is an agent". Patterns per agent were tried and dropped: a mirrored 3×3 grid read as GitHub's identicon, and an off-center pin-one dot read as a missing image at 16px 1x. Identity-by-name matches the stance: agents are many and interchangeable in form, and their work and names carry them. Only state changes the chip: lit while at work.
 - **Lit wherever the agent is at work:** Lately (active within 15 minutes), Overview In motion rows (the author's chip when the agent is on the feedback), the PR lists (waiting on the agent), and the PR's state line. The loose magenta square has left the sentences; it remains only on a running check (no chip there).
