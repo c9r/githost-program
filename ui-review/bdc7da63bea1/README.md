@@ -61,3 +61,19 @@ Frames are in `390-fix-59858d25d3db/`: PR and Files at 390, light and dark. ui:r
 5. **Delegate:** it reads "Let builder-7…" at 390, and the accessible name is the full "Let builder-7 decide" (the visible text begins the name, per 2.5.3). The grid is auto/auto/1fr, so the delegate button gets the room.
 
 The 390 known issues above are resolved. The Files two-column list is still main's defect.
+
+## Before the side-by-side (lead's two fixes and ruling), githost 81154f20ca2a
+
+Frames are in `side-by-side-81154f20ca2a/`: the PR at 1440 and 390, light. ui:rule had 0 hits on 8 views. One connection from 12:28:28Z: 2 captures, 0 screenshot fallbacks, browser closed.
+
+- **Reactions:** an empty reactions line reserves no space. Where there's hover, its add button sits at the right of the comment's head line (as GitHub's does) and shows on hover or focus. Touch keeps it in the flow.
+- **Reviewers at 390:** Reviewers sits with Assignees, Labels and Milestone under the title (ReviewersSec is rendered in both sidebars).
+- **Decision row, per lead's ruling (lib/collab.ts `decisionRow`):**
+  - A writer who isn't the author gets Approve / Send feedback / Ask someone to decide, requested or not. The frames show this: rhea is the admin and wasn't asked.
+  - The author gets one line, "You opened this, so someone else decides.", plus Ask. The comment composer stays.
+  - A reader gets the reason ("Only writers decide on this repository.") and a review comment.
+  - No disabled buttons.
+  - Where the viewer holds an open decision, its `viewer` fields drive the row, and the submit acts on that decision (POST …/decisions/{id}). So a decision delegated back to the author under allow_delegated_self_approval gives them the whole row, with a self-approval note.
+- **Delegate now works:** before this, submitting it was refused with a 422. "Ask ‹who› to decide" posts a merge decision (`POST …/decisions {kind: "merge", asked_of}`). A dry run created decision 1, and the page redirected with "Asked rhea to decide."
+- **Copy:** the tile reads "Ask someone to decide" (390: "Ask to decide", with the full name kept as the accessible name). The field reads "Ask [who] to decide", and the submit reads "Ask ‹who› to decide".
+- **Not yet in frames:** the author and reader rows. They need another signed-in identity in the shooter, so they come in the next batch.
