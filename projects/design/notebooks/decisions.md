@@ -55,3 +55,6 @@ The decision UI wires to docs/API.md "Delegation":
 - Fork run approval goes through `POST …/actions/runs/{id}/approve`, not /decisions (which answers 409).
 - Standing rules and admin settings are under `…/decisions/rules` and `…/decisions/settings`.
 Not built: code-owner delegation, GraphQL `delegated_by`, org-level rules.
+
+## 2026-12-11: ui is always required for page changes (lead; CD miss)
+#122 (copy) landed on e0396bc without ui. I had approved "lands without ui" while #121 held the suite paused, and didn't withdraw it when #121 landed, so main's baselines drifted. Rule: the gate's ui suite always runs for page changes, and holds on studio batches never apply to it. design-sys fixes main's baselines as a front-of-line row. I checked #122's ci/store.ts conflict: copy only; approveRun and the #120 run-approval path are intact.
