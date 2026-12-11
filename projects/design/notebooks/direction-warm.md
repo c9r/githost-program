@@ -5,7 +5,7 @@
 ## Status
 - **Built, code only:** the PR conversation, Files changed and the Overview, in the application grammar, on the warm pole.
 - **Type:** studied in place. `?s=a|b|c` on any page picks the face.
-- **Not yet captured:** captures are paused until #121 lands. The study batch is ready (`studies-crafted/harness/round3-batch.mjs`; 48 captures: 24 pages, 12 dense crops at 2x, 4 checks of people's names at 12px at 1x, 8 state clips) and runs once, by hand, when lead clears it.
+- **Not yet captured:** captures are paused until #121 lands. The study batch is ready (`studies-crafted/harness/round3-batch.mjs`; 48 captures: 24 pages, 12 dense crops at 2x, 4 checks of people's names at 12px at 1x, 8 state clips) and runs once, by hand, when lead clears it. Rule from 2026-12-11: it waits for #121 and for design-gate's exported screencast `capture()` in ui-shots, and is ported to use only that (no `page.screenshot`, no full-page shot, including the shooter's warm-up). Lead runs batches one at a time (design-soft, then design-signal, then design-sys), with 5+ minutes of no Chrome between them; the batch carries a guard that throws until it's ported.
 - **Tests:** the contrast and token tests are green, and `tsc` is clean. The full web test suite opens a browser, so it waits too.
 
 ## The grammar (fixed for all three)
