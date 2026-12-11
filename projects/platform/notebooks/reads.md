@@ -98,3 +98,12 @@ These are the big tables, a row per commit and per issue in every repo, and they
 The two run in parallel after (a) lands, since they touch different files.
 
 Current: design; next: tell lead, spawn plat-d1 for (a).
+
+## Amended (platform-lead, 2026-12-11, after lead's point): issue and PR search stays global
+Lead is right. "My open PRs everywhere", "issues mentioning X across the org" and `gh search issues` are everyday cross-repo questions, and limiting them to 5 repos loses what search was built for. Issue and PR rows are small next to commits: one per issue, with bodies and comments capped by what the indexer already keeps.
+
+**So, decision 4 is revised:**
+- **Issues and PRs FTS** (`issues`, `issues_fts`, `issue_people`, `issue_labels`, `issue_walk`) go to the **global D1**, next to repos FTS. Reads use sessions, and the search consumer writes them (CAS as today).
+- **Commits FTS only** moves per repo into Repo DO SQL, with the ≤5-repo fan-out, because it's the table that grows with every push in every repo.
+- **Sharding:** issues FTS is the table most likely to reach the 2 GB trigger, so it's watched first. The path is the same as decision 5's.
+- plat-search's brief carries this.
