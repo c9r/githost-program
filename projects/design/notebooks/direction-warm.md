@@ -5,7 +5,7 @@
 ## Status
 - **Built, code only:** the PR conversation, Files changed and the Overview, in the application grammar, on the warm pole.
 - **Type:** studied in place. `?s=a|b|c` on any page picks the face.
-- **Not yet captured:** captures are paused until #121 lands. The study batch is ready (`studies-crafted/harness/round3-batch.mjs`; 62 captures: 36 pages, 18 dense crops at 2x, 8 state clips) and runs once, by hand, when lead clears it.
+- **Not yet captured:** captures are paused until #121 lands. The study batch is ready (`studies-crafted/harness/round3-batch.mjs`; 48 captures: 24 pages, 12 dense crops at 2x, 4 checks of people's names at 12px at 1x, 8 state clips) and runs once, by hand, when lead clears it.
 - **Tests:** the contrast and token tests are green, and `tsc` is clean. The full web test suite opens a browser, so it waits too.
 
 ## The grammar (fixed for all three)
@@ -33,7 +33,7 @@
      - people's names on its Casual axis.
 
      The round-2 idea ("people write; agents print") survives as one family's axis, at text size, with no display type. Risk: its sans is a little wide at 13px.
-   - **b. Atkinson Hyperlegible Next and Mono** (Braille Institute, 2025, OFL). Its character comes from legibility forms (distinct I/l/1, open apertures). It's the most legible at 12–13px. Risk: it reads as "accessibility font" rather than githost.
+   - ~~b. Atkinson Hyperlegible Next and Mono~~: dropped (2026-12-10, lead). It is design-soft's face. The study is a against c.
    - **c. Zalando Sans and Commit Mono** (2025 / 2023, OFL), carried from round 2. Calm and dense, with the least character of the three.
 3. **One accent, verdigris, for action and focus.** It's copper's patina on the bronze ground.
    - Light: text and focus oklch(.47 .085 195); solid (white text) .47.
@@ -46,7 +46,7 @@
    - **A decision waiting.** An open verdigris ring with a dot. It heads "Your call" on the PR, and the Overview's "Ready for review" group.
 5. **Agent vs person in name and mark only.**
    - Both names are in the text color.
-   - A person: their name in the face's hand (Recursive Casual; in b and c, the face at 620) and a copper disc with a white initial.
+   - A person: their name in the face's hand (Recursive Casual; in c, the face at 620) and a copper disc with a white initial.
    - An agent: its name in the mono and its ink slug.
 6. **Icons drawn as a family: Phosphor** (MIT), regular weight, replacing Lucide (round 1's default). It has rounded terminals and one drawing hand, and suits the warm face. `scripts/icons.mjs` maps the UI's names to it; 62 icons.
 7. **Motion only on state change.**
@@ -109,7 +109,7 @@ The others on canvas, light / dark:
 
 ## Next
 1. When lead clears captures, run the batch once. Pick the face from it: 1x pages, plus 2x crops of Lately, the timeline and Overview rows, in each face.
-2. Remove the losing faces and the study switch.
+2. Remove the losing face and the study switch. Lead's check for a: people's names in Recursive Casual must still read as names at 12px meta size at 1x, not as a cute effect (the batch's `dense/a.names-at-12px.*.1x.png`).
 3. Close the "decision waiting" ring on a recorded decision (state-change motion, 160ms).
 4. Show the agent-at-work caret wherever the platform knows an agent is running (needs a signal from the API).
 5. Pin-up to design-lead first.
