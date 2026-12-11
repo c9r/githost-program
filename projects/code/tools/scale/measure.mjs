@@ -231,6 +231,10 @@ if (!flag("--skip-load")) {
   // LOAD_EVERY=k pushes every k-th step (and the last): fewer, larger pushes (needs STRICT=0 past 100 MB).
   const every = Number(process.env.LOAD_EVERY || 1);
   const steps = meta.steps.filter((_, k) => (k + 1) % every === 0 || k === meta.steps.length - 1);
+  // The engine's peak over the whole load and LOAD_SETTLE_S (30) seconds after it: repacks run in
+  // the Repo DO's alarm just after a push returns, outside each push's own sample (#124).
+  let loadPeak = { rss: 0, fp: 0 }, loadOn = true;
+  const loadLoop = (async () => { while (loadOn) { const s = await rssOf([P.engine]); loadPeak = { rss: Math.max(loadPeak.rss, s[P.engine] ?? 0), fp: Math.max(loadPeak.fp, s[`fp${P.engine}`] ?? 0) }; await new Promise((r) => setTimeout(r, 50)); } })();
   for (const sha of steps) {
     i++;
     const r = await sampled(P, () => gitPush([`${sha}:refs/heads/main`]));
@@ -239,6 +243,12 @@ if (!flag("--skip-load")) {
     save();
     if (!r.ok) throw new Error(`load push ${i} failed: ${r.out}`);
   }
+  await new Promise((r) => setTimeout(r, Number(process.env.LOAD_SETTLE_S ?? 30) * 1000));
+  loadOn = false; await loadLoop;
+  results.load.enginePeakMB = Math.round(loadPeak.rss / 1048576);
+  results.load.engineFootprintPeakMB = Math.round(loadPeak.fp / 1048576);
+  say(`load: engine peak over the load ${results.load.enginePeakMB} MB (fp ${results.load.engineFootprintPeakMB})`);
+  save();
   if (meta.shape === "refs") {
     // Every branch b/* in pushes of 1,000 ref updates (refs only: the objects are there), as glob
     // refspecs: git's matching of explicit refspecs is quadratic (10,000 took 23 min client-side),
