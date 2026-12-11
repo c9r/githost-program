@@ -1,0 +1,74 @@
+{
+ "label": "before-hash",
+ "githost": "96c3e2fc11676dfeb2c0e3151a389f68aaf18310",
+ "runs": [
+  {
+   "run": 1,
+   "cold": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "079eda4209a1feb3",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 796,
+    "load": 107,
+    "workerdBeforeMB": 205.2,
+    "workerdDeltaMB": 133.1,
+    "workerdFpDeltaMB": 132.8,
+    "engineDeltaMB": 218.6
+   },
+   "warm": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "079eda4209a1feb3",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 643,
+    "load": 107,
+    "workerdBeforeMB": 338.3,
+    "workerdDeltaMB": 74.6,
+    "workerdFpDeltaMB": 74.6,
+    "engineDeltaMB": 18.4
+   }
+  },
+  {
+   "run": 2,
+   "cold": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "079eda4209a1feb3",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 625,
+    "load": 100,
+    "workerdBeforeMB": 203.8,
+    "workerdDeltaMB": 130.8,
+    "workerdFpDeltaMB": 130.5,
+    "engineDeltaMB": 218.6
+   },
+   "warm": {
+    "status": 200,
+    "bytes": 22997998,
+    "sha256": "079eda4209a1feb3",
+    "subrequests": "5",
+    "contentType": "application/json; charset=utf-8",
+    "etag": true,
+    "contentLength": null,
+    "ms": 609,
+    "load": 100,
+    "workerdBeforeMB": 334.6,
+    "workerdDeltaMB": 73.4,
+    "workerdFpDeltaMB": 73.4,
+    "engineDeltaMB": 18.4
+   }
+  }
+ ],
+ "freeGBStart": 25.8,
+ "freeGBMin": 25.8
+}
