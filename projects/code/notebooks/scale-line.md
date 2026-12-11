@@ -268,6 +268,30 @@ The shape is bytes, 2 GiB (BYTES_MIB=2048), loaded in 26 pushes. The repacks lef
 
 So the Worker's own clone memory is O(1 MiB). In production R2 is a separate service, so this growth has no counterpart there. A deploy-time clone over 1 GB against real R2 remains in the decision text's checks, as a confirmation, not as an open risk. Tools: tools/scale/ab.mjs (A/B, needs the temporary route; its comment says how), heap.mjs (a dead end, see "Dead ends"). All runs were measured with `GATE_MAX_LOAD=150` (code-lead), load as listed. Deleted: the 2 GiB state (4.0 GB after R2 collection; 7.3 GB before it) and its source (2.0 GB).
 
+### #108: the engine cache drops merged packs (githost code/scale-108 4a0f945b; 2026-12-10/11 PT)
+
+**The change** (crates/engine/src/main.rs `drop_merged`, called at the end of `repack`): once the merged output is indexed and recorded, the repack removes each merged key's marker, then its `.idx` and `.pack`. It leaves the files alone when a kept pack or the output has the same checksum: a 1-pack repack reproduces the input byte for byte. It also sweeps any other marker that is not in the live list and is over a minute old. A fetch that raced an earlier swap refills such a pack from R2, and the sweep drops it again.
+
+Anything dropped wrongly costs time, never correctness:
+- the next request that lists the key refills it from R2 (`ensure_packs`), which keeps merged packs for the 15-minute grace and keeps forked packs per the ledger;
+- a fork's copy is its own hard link;
+- if the DO doesn't swap, it still lists the merged packs, and they refill.
+
+A unit test covers kept, same-checksum, stray, fresh-push and output cases.
+
+**Before and after on the same shape:** bytes 512 MiB (gen.mjs `BYTES_MIB=512 STEP_MIB=20`), 20 pushes of ~27 MB, CI off, `GATE_MAX_LOAD=150`, back to back. Main ran at load 228 → 41, the branch at 39 → 133. disk.mjs ran right after each load:
+
+| | engine repacks | live packs | engine cache | merged-away in cache | R2 garbage (in grace) | state |
+|---|---|---|---|---|---|---|
+| before, main f99b0873 | 269 MB (9), 25 MB (1), 470 MB (9), 25 MB (1) | 0.537 GB | **1.276 GB = 2.38× live** | 0.739 GB | 0.789 GB | 2.61 GB |
+| after, 35b6f1ea | 269 MB (9, 269 MB freed), 25 MB (1, 0 freed), 470 MB (9, 470 MB freed) | 0.537 GB | **0.537 GB = 1.00× live** | 0 | 0.764 GB | 1.85 GB |
+
+Before: the cache was Σ pushed (0.537) + Σ repack outputs (0.789), less the two 25 MB 1-pack repacks that rewrote the same file. After: the cache equals live.
+
+On a larger shape (2 GiB, 26 pushes of ~80 MB, 8 repacks), the after run left the cache at 2.149 GB = live, with 0 garbage and 0 unmarked packs, where Σ repack outputs were 3.41 GB. For the Container sizing above, the engine's disk is now live + one merge's output + fetch temps. The "Σ repack outputs" term is gone.
+
+Deleted: both runs' states (2.56 GB and 1.81 GB on disk) and the source (528 MB).
+
 ### Disk growth: server state ≈ 9× the bytes pushed (5 GiB shape, first try)
 
 The first 5 GiB load (64 pushes of ≤ 88 MiB, STRICT=1, CI on) was stopped by my disk guard at push 33. **Free space had fallen to 19.1 GB, below the 20 GB floor**: the guard polled every 10 s with a 21 GB threshold, and the drop outran it. I told code-lead at once and deleted the state. The guard now polls every 2 s at 25 GB, and a load starts only with ≥ 40 GB free.
