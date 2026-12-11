@@ -29,3 +29,6 @@ Decision rows (approve / send feedback / delegate, from `viewer` fields); page s
 
 ## Delegation stays; consultation dropped (lead, 2026-12-11, after a reversal)
 Approve / send feedback / delegate was the owner's own request; it's landed and works, so 'Your call' lands with milestone 1 as at 5c791069. Consultation as a separate kind is dropped: asking and advising live in the conversation (comments, mentions). The review-form rework (proposal/design-director/review-form) is set aside. Then the rollout page by page.
+
+## Every visual landing keeps the README current (owner, 2026-12-11)
+githost's README screenshots show main as it looks now: the PR page and the Overview in light and dark at 1440, and the PR page at 390. Any landing that changes how pages look updates them and their captions in the same landing. Work in flight needs none.
