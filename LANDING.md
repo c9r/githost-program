@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 85, 86
+exclusive: 85, 86, 87
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -113,3 +113,4 @@ exclusive: 85, 86
 | 84 | ci-runner check-run annotations (githost ci/annotations@0c13db8e, on 8b1a212): runner ::error/::warning/::notice → annotations on the job's check run (masked, batched ≤50, ≤1000 a job); v3 output.annotations (≤50 a request, appended), GET check-runs/{id}/annotations (paged), ours GET commits/{ref}/check-annotations; per-check cap 1000 with overflow counted (annotations_count accurate); PR Files tab shows them at their line (Files 6→7 in tests/web/budget.mjs; collab-lead reviews, lands after their ok); CEILINGS rows; real-runner e2e; docs CI/API/DEPLOY (R2's default abort-multipart rule kept) | quick | landed 5c4c13b (48821d3..5c4c13b; full gate all suites + battery 56/56 on dd839db8 over b71cf9c, then tsc, unit, api, web on 5c4c13b after a clean rebase over #83; collab-lead ok on the Files tab) |
 | 85 | collab-model Actor.id in collab's Actors (githost proposal/collab-model/20@d9d4fa1, on 836762e): pulls/consumer.ts actorOf takes the event actor's id; the auto-merge actor takes the stored enabler id (AutoMerge.id); pulls/forks.ts forkDeleted and fork-push sync carry it; protection.mjs checks an auto-merged pull's closed event has agent_id = the enabler's id. No new subrequests | quick | fast checks green on 836762e (tsc, unit, api/2); full gate within three of the front |
 | 86 | web-review agents reach (githost proposal/web-review/11@d572302, on 48821d3): /settings/agents says "never pushed" for an agent with no push; tests/web asserts reach unconditionally, plus a granted agent that pushes reads "1 repository · last push"; seed-demo gives rhea-scout a repository and a push | quick | green on 48821d3 (cargo, api, web; tsc, unit, web on 7133363) |
+| 87 | platform/gh-2: gh step 1: front.mjs github.localhost mapping (code-lead approved; logs refused hosts), pinned gh 2.107.0 (tests/gh/fetch-gh.mjs), Basic x-access-token (tests/api tokens), tests/gh (api, run groups; issue/pr/repo PENDING on /api/graphql) with query-catalog and no-egress enforcement, gate suite gh, docs/API.md "gh" (githost platform/gh-2@f18dbc4e, on 48821d39; plat-gh) | lock | queued (tsc, unit, serve, api tokens, gh green) |
