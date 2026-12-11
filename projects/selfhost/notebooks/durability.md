@@ -60,11 +60,16 @@
 - Changes this needed: `POST /api/principals` gained `token: false`, and an admin-made agent with a person or org owner now enters the owner's agents list. Admin revoke and rotate now also mark that list (they didn't before: a real gap, found here). Budget test updated: rotate 5, revoke 4.
 - Sign-in identities: sh-signin's `Registry.signinIdentities(login)`, plus a `signinRestoreIdentity` I'll add on top of #146 (link without a provider round trip; refuses "other" and "full"). Also SignInSetting and invites, per sh-signin.
 
+### 7. Follow-ups from selfhost-lead's read of BACKUP.md (2026-12-11), on githost branch sh-durability/recover2 (stacked on accounts)
+- **Pins** (79c98759): collectPacks leaves out `pack_garbage` keys that the live snapshot's `_x_packs` lists, until the export is dropped (which collects them then) or expires. With only pinned garbage left, the alarm comes back at the snapshot's expiry. I also found exportStart and restoreStart armed no alarm, so their state outlived its day when nothing else woke the DO. Both now arm it. One snapshot per repository: a second export replaces the first, which is documented.
+- **PITR as a command** (9429681c): `POST /api/admin/pitr {object: repo|account|registry, name, at|bookmark}` → `{bookmark, undo}`, plus `pnpm backup pitr`. Three Worker calls: `pitr` (getBookmarkForTime, then onNextSessionRestoreBookmark), `restart` (ctx.abort, so the caller always sees an error and ignores it), then for a repo `recovered()`. That re-sends state to the index and checks packs against R2 with one list per pack prefix (at most 4). **Why the pack check:** PITR restores SQLite only, so a repack after the moment, plus 15 min, has deleted packs the recovered refs need. Then the answer is to restore from the export.
+- **Snapshot limit** (a15c83c8): opt-in `GITHOST_SCALE=<issues>` test, 10 comments per issue, which times exportStart and reads databaseSize before and after. Not run yet: the machine is under load and waiting its turn. I'll run 10k issues and extrapolate, so disk doesn't fill.
+
 ## Landings
 - **94e1da76** (LANDING #145): migrate.ts, every DO class's frozen baselines, the R2 layout in each Repo DO (core/2, the first `.sql` entry), docs/UPGRADING.md, and the gate's `upgrade` suite.
   - Checked: gate:quick all 10 green (api/2 took 1,649 s at load ~400), plus `--only upgrade` green. Main hadn't moved.
 - **84adc801** (sh-durability/migtest): migrate.test builds pre-version state from the baselines alone, so later entries can be plain DDL (managed-plans hit this). tsc and unit green.
-- (gating) #147: export/restore and `pnpm backup`, docs/BACKUP.md. Rebased onto 84adc801 at 2c8066ec, with the consistency and authorship docs.
+- **2c8066ec** (#147): export/restore, `pnpm backup`, docs/BACKUP.md. gate:quick all 11 green (api/2 1076 s).
 
 ## Measured
 - Baseline build: 3 min 12 s from scratch. Seed: 44 s in the harness, including a real workflow run. A cached upgrade run: 18 s (forward, back, writes, drift); with export/restore/backup, 46 to 57 s.
