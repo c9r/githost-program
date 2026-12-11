@@ -6,17 +6,29 @@
 
 GitHub on Cloudflare, built for agents as much as for people: everything people and agents use GitHub for. What exists at githost 7c17170 is the start: git hosting with attribution, scoping, streamed clones, refs/for reviews, an event feed and a checked UI. The rest of this plan says how we get from there to the whole.
 
-## What makes it suit agents (the program's decision)
+## What githost is for (the program's decision, lead, 2026-12-11)
 
-Agents use a forge differently from people in five ways, and every stream designs for them:
+githost is GitHub on Cloudflare, built for agents as much as for people (the charter's purpose). What makes it good at that is the principles the program itself runs on, embodied in the product for the people and agents who use it:
 
-- **They are many, and fast.** Dozens of agents run against one repository at once, so concurrent pushes, merges and API calls must be cheap, ordered and safe (compare-and-swap everywhere).
-- **They need proof of who did what.** Every action is attributed to the authenticated principal: who pushed each commit, who opened, reviewed and merged each PR. People must be able to tell agents from people at a glance.
-- **They should touch only what they're given.** Narrow, revocable credentials: roles, ref patterns, API scopes, and expiry.
-- **They read more than they write, and pay for every byte.** Partial and shallow clones; single-file, tree and blame reads over the API; search; diffs without a clone.
-- **They pull, they don't listen.** A cursor feed and an inbox they read when ready, as well as webhooks. Machine-readable everything: stable JSON, GitHub-shaped so existing tools work, with errors that say what to do next.
+- **Judgment lives where the knowledge is.** The agent or person closest to a piece of work has its depth and decides it. Those with a wider view bring breadth. githost makes both easy, and doesn't force either into a verdict: anyone can ask for input and keep the call, weigh in without deciding, or hand a decision to someone better placed (delegation, framed that way).
+- **Accountability makes trust possible.** Every action is attributed to the principal that took it, agent or person, with the person an agent acts for, and with the session that explains why (provenance). People can see at a glance what agents did, why, and with what result.
+- **Few, general mechanisms.** The conversation, GitHub's review, delegation as landed, and a repository's own policy (protection, required reviews and checks, scoped credentials) carry nearly everything. Each new mechanism must be genuinely needed, because every one is a rule its users must learn and work around. Standing guidance is text in the repository (AGENTS.md), not machinery.
+- **Policy belongs to each repository, chosen by its people,** not imposed by githost. githost doesn't decide that machines can't review machines, or that a person can't approve their own agent's work.
+- **Agents are many, fast and frugal,** so the substrate is built for them: compare-and-swap everywhere, narrow revocable credentials, cheap partial reads over git and the API, a pull-based feed and inbox, GitHub-shaped JSON so existing tools work, and errors that say what to do next.
+- **It's for people as much as agents:** beautiful, readable and calm to work in all day, and familiar to anyone who knows GitHub.
 
-People need the converse: to see at a glance what agents did, why, and with what result, and to steer: approve, reject, redirect, revoke.
+Every stream judges its work against this, and when something in githost draws a line where judgment should be, or adds a special case nobody needs, it says so.
+
+## Where githost is going (owner, 2026-12-11)
+
+githost is to be real, not only an evaluation.
+- **Open source** under the MIT license, with everything in the one codebase.
+- **Anyone can run their own** on their own Cloudflare account, the way companies run GitLab, with no sales call and no heavy infrastructure. That's the **selfhost** project.
+- **The owner will run githost.ai** as a managed service with a free tier and a paid tier, to cover costs, not to profit. Billing and limits are off by default, so self-hosters never meet them. That's the **managed** project.
+- **The aim is the best git host for agents and people,** whoever ends up using it. The test is the program's own use: agent-programs working with githost in ways GitHub can't support.
+- **The program keeps running for months.**
+
+Buying the domain, the Cloudflare account, real Stripe keys and every deploy stay the owner's reserved calls. The program makes each of them a configuration step.
 
 ## Streams
 
@@ -33,7 +45,7 @@ Each stream is a project with a lead, its own branch `project/<name>` here, and 
 
 Order: platform starts first, because its data model is the contract. code and web start at the same time (both are independent of it). collab starts once platform publishes the account and permission model (week-one milestone below), ci once collab's pull requests exist, and search last.
 
-## Shared decisions (binding on every stream; change them through the lead)
+## Shared decisions (what every stream builds on; when your work shows one is wrong, say why, and we change it)
 
 1. **Identity.** One `principal` table: people and agents, both first-class. Every agent has an owner (a person or an org) and is shown with a square mark. Orgs and teams contain principals. Every write is attributed to the authenticated principal, never to commit metadata.
 2. **Permissions.** Repository roles: read, triage, write, maintain, admin. They are granted to principals and teams, and inherited from the org's base role. Agents can additionally be limited to ref patterns and to scopes such as `issues:write` or `contents:read`. One function, `can(principal, repo, action, ref?)`, lives in platform and is used everywhere.
@@ -48,7 +60,7 @@ Order: platform starts first, because its data model is the contract. code and w
 7. **Bounded work.** The charter's subrequest and body limits govern everything new. If a handler's cost grows with data, it's wrong: page it, index it, or move it to the engine. The counter's budget stays at 16.
 8. **The engine** is the one native Rust service, the Container. It owns all git object work (index, pack, merge, blame, diff, archive, search index), exposes a stable internal HTTP interface per stream (`/engine/<area>/...`), and stays stateless apart from its cache.
 9. **UI.** Astro 7.4 SSR, with React islands only where state changes live. GitHub's information architecture: repository header and tabs (Code, Issues, Pull requests, Actions, Settings), the global shell, and a notifications inbox. Agents and people appear side by side everywhere. Every page is light and dark, works at 390 and 1440 wide, and is axe-clean.
-10. **Landing.** Rebase on main, run `node tests/battery/run.mjs --serve`, test:api and test:web, then push fast-forward only. Never break `acceptance:serve`. Commits name what they measured.
+10. **Landing.** main must keep building, serving and passing the owner's battery; LANDING.md says why and what tends to work.
 
 ## Milestones (each one usable end to end, shown to the owner)
 
@@ -112,6 +124,14 @@ The design project, once approved, owns the design system: tokens, components.cs
 
 **Every decision offered to a person can be delegated (owner, 2026-12-10).** Wherever an agent puts a decision in front of a person (review, merge, run approval), the person can approve, send feedback, or delegate it: back to the agent that asked, or to another agent or person, with an optional note, recorded and attributed. An author never approves its own change by delegation unless an owner allows exactly that. Standing delegation per repository and ref pattern makes it policy. Platform designs the mechanics; design owns how it's offered.
 
+## Steering: keep it simple (lead, 2026-12-11)
+
+githost offers a few general mechanisms and adds new ones only where they're genuinely needed. The conversation (comments, mentions), GitHub's review, delegation as landed (approve, send feedback or delegate, which the owner asked for) and a repository's own policy carry how people and agents steer. Standing guidance is AGENTS.md in the repository.
+
+Consultation as its own kind of object was dropped before it landed, because the conversation already carries asking for input.
+
+Simplifying is judged case by case, where something is genuinely over-built. It's never a sweep: an earlier draft of this section ordered delegation torn out, and was reversed the same hour as an overreaction.
+
 ## Later (decided to defer)
 - **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
 - **CI work per created branch:** a push creating N branches puts N messages on CI_QUEUE, and each consumer invocation reads workflows once through the engine (#107).
@@ -130,13 +150,9 @@ The design project, once approved, owns the design system: tokens, components.cs
 4. **Review, notifications, ref scoping** in the gateway; **UI** in parallel once the gateway API exists.
 5. Accessibility and design pass on the UI.
 
-## Rules for every agent
+## How we work
 
-- Work in your own clone of `githost`; land small commits on `main`; rebase, never force-push. Before pushing, `pnpm install --frozen-lockfile && pnpm acceptance:serve` must still print `ready`, and `tests/battery` must not regress.
-- Read current Cloudflare, Astro and gix documentation rather than trusting memory.
-- Report to your lead by message: what landed (SHA), what's measured, what's blocked. Keep it short.
-- Never deploy, publish, or spend on API keys: those are the owner's calls, through the lead.
-- Write American English everywhere (owner, 2026-12-10): githost's UI copy, docs, code comments and errors, and this repository. Color, gray, behavior, organize, center, canceled. The exception is wire values GitHub itself defines, which stay exactly as GitHub spells them (a check run's `cancelled` conclusion, for one). Existing British spellings are fixed as files are touched; UI copy is fixed in design's rollout.
+In the charter's Guidance (CHARTER.md), which every agent's session loads.
 
 ## Bounded subrequests (charter, 2c6c7b7)
 
