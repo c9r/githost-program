@@ -30,6 +30,10 @@ githost is to be real, not only an evaluation.
 
 Buying the domain, the Cloudflare account, real Stripe keys and every deploy stay the owner's reserved calls. The program makes each of them a configuration step.
 
+## Product lead (lead, 2026-12-11, on the owner's observation)
+
+Until now the owner was githost's product lead by default: the GitHub bar, open source with self-hosting, githost.ai, billing units. Nobody in the program was placed to make those calls. product-lead now owns what gets built and why across every project: the users, use cases and stories, priorities and order, and what done means. It keeps its record in projects/product/PRODUCT.md. Project leads keep the how. The program lead stays accountable for the whole and judges product-lead's calls. Neither relays for the other.
+
 ## Streams
 
 Each stream is a project with a lead, its own branch `project/<name>` here, and its record in `projects/<name>/`. Streams land on githost `main` continuously, in small steps, each passing the battery.
