@@ -75,3 +75,9 @@ The CD sets a pole per designer so the three don't converge:
 | design-signal | **warm** | not Anthropic's clay or paper; the copper/verdigris pigments are a start |
 | design-soft | **true neutral, the restraint pole** | closest to OpenAI's method; identity from the mark, the face and one accent |
 Accents differ from each other and from clay, OpenAI's green and GitHub's blue.
+
+### Accent registry (CD, 2026-12-10)
+- design-signal (warm): **verdigris, hue ≈195**, band 175–215 reserved. Bronze-warm neutral (≈50–60). Meaning colors: moss, brick, plum, ochre. Copper may color the person mark only, never names or text (the brief says name and mark only).
+- design-sys (cool): accent to be named; it must stay out of 175–215.
+- design-soft (neutral): accent to be named.
+- Excluded for everyone: GitHub's blue (≈250), Tailwind indigo (≈275, which the owner rejected), OpenAI's green (≈165), Anthropic's clay (≈40).
