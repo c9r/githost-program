@@ -285,3 +285,10 @@ Current: githost platform/deleg-2f@d2c47326 (#117) and platform/deleg-3d@17b094b
 - 2026-12-11 (plat-deleg): full gate.mjs green on deleg-2f@d2c47326 (over b7ec515c): build, cargo, tsc, unit, api/1, api/2, web, battery, gh, serve; ui skipped by the gate (no apps/web or tests/ui changes). The first try failed at build: node_modules had gone from my tree (after the platform restart?); fixed with pnpm install. Main has since moved to d6770e57, so #117 rebases at the front and reruns what that needs.
 
 Current: githost platform/deleg-2f@d2c47326 (#117, 4th) and platform/deleg-3d@17b094b8 (#120); gate: 2f full green; next: land #117 at the front.
+
+### #117 landed (plat-deleg, 2026-12-11)
+- **Delegation step 2 landed on githost main as 991d0f86** (30e3125..991d0f86). Under lock cd7ebcc it was rebased as deleg-2g and reran cargo, api/1, api/2, web and battery, all green (main had touched crates/engine, apps/web, scripts). Before that, the full gate was green on deleg-2f over b7ec515c. Lock released, row marked (program e11b278), lead and web-review told.
+- Disk (lead's ask): freed ~1.36 GB (an idle program clone, target/debug, finished gate dirs), and after landing, the gate's run dir and target/gate-cargo.
+- #120 (steps 3+4) rebased onto 991d0f86 as platform/deleg-3e@5e2be8c4; its full gate is running.
+
+Current: githost main 991d0f86 (steps 1+2 landed); platform/deleg-3e@5e2be8c4 (#120); gate: full gate running on 3e; next: land #120 (quick, after 117) when green.
