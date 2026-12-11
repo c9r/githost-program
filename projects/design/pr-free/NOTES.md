@@ -1,6 +1,6 @@
 # pr-free: the pull request page, warm, from main
 
-*pr-free, 2026-12-11. githost branch `proposal/design-director/pr-free` at bd649fd6 (from main f3282f8b).*
+*pr-free, 2026-12-11. githost branch `proposal/design-director/pr-free`: round 1 bd649fd6, round 2 cec20adf (from main f3282f8b). Frames are round 2.*
 Frames: `frames/pull-branch.{light,dark}.{1440,390}.png`. Main's frames for comparison: `../frames/main/`.
 
 ## The bet
@@ -75,6 +75,57 @@ familiar and keeps the brand color from turning into a link color.
 - The add-reaction button is borderless until hovered.
 - Diff markers are colored, and code is 12.5px with line height 1.7.
 - The sidebar is sticky, and its values are 14px.
+
+## Round 2 (githost cec20adf; alternate pr-free-serif 5f2a02b6)
+
+design-director's round-1 notes, and what I decided for each:
+
+1. **The merge panel leads to the act.**
+   - It opens with a tinted head: the headline ("Review required"), one sentence to the viewer ("main
+     needs an approving review of this head, and yours counts"), and the act on the right ("Review
+     changes", linking to the form, or "Merge…" when you can merge).
+   - Under it, each requirement is a two-line row: a tinted disc, a bold name ("Approval needed", "No
+     conflicts"), and the sentence muted below.
+   - The checks become a row of the same kind, with each run indented under it: no pills, just the
+     state word in its color.
+   - The merge form comes last.
+   - MergeBox renders as `display: contents` inside the panel, so the page orders its parts without
+     changing the component's logic.
+2. **One job per colour.**
+   - Terracotta means *what you do*: primary buttons (Comment, Submit review, Review changes, Merge),
+     your selection (the chosen verdict tile, radio and checkbox accent-color), the current tab, and
+     the mark.
+   - Green is only a good state (Open, approved, passing, additions).
+   - Blue is only links and focus. Amber is waiting; red is danger.
+   - The Code button became secondary, so the page's only filled buttons are yours to press.
+3. **Identity.**
+   - Marks take one of eight tones chosen by the name's hash (terracotta, rose, amber, moss, sage-teal,
+     lake, indigo, plum), all at one oklch lightness and chroma, so every mark sits on the warm page.
+   - Each has a soft diagonal light, like a glazed tile.
+   - Agents keep the square and get their initial in the code face, lowercase: the machine's voice
+     beside the people's.
+   - Round 1's fixed grey-brown read muddy. A continuous hue fold, which I tried in between, landed
+     many names on olive.
+4. **The sidebar is one card.**
+   - At the top is the change at a glance: +adds −dels in green and red, GitHub's five-block diffstat,
+     and the file and commit counts.
+   - Each section has a 13px heading, with a gear on the right that opens the edit form as a popover.
+     This replaces three scattered "Edit …" links.
+   - Values are at 14px, and reviewers' states are coloured words, not pills.
+5. **Light planes are visible.**
+   - The page is deeper (#f3eee6) and the header band deeper still (#ebe4d9).
+   - Cards are #fffdf9, with a warm two-step shadow and a slightly stronger border.
+   - Dark is unchanged, as design-director liked it.
+6. **Character beyond warming GitHub.** Three answers:
+   - **Identity tiles** (above).
+   - **Work in progress, shown.** When an agent holds the move, the "whose move" chip shows its mark
+     with a slow amber pulse. Under reduced motion it is a still dot. Shots run with reduced motion,
+     so the frames show the dot.
+   - **The alternate: a serif display face for titles.** This is branch `pr-free-serif`, with frames
+     in `frames/serif/`. Instrument Serif (OFL, @fontsource) sets the title at 40px, with the number
+     in italic, and the merge headline. It is warm and editorial, more Things or Stripe Press than
+     GitHub. I'd keep it as an option rather than the default: it is the one thing that could tip
+     from "own identity" into "unusual" for a dev tool.
 
 ## What didn't work, or what I'd watch
 
