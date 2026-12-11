@@ -27,10 +27,11 @@ githost's design: beautiful, readable, layered and clearly led; GitHub's familia
 ## Fixed (decided elsewhere)
 Decision rows (approve / send feedback / delegate, from `viewer` fields); page subrequest ceilings (tests/web/budget.mjs); WCAG 2.2 AA; screenshots via the gate's screencast capture().
 
-## Next: consultation (proposed to lead 2026-12-11; program PLAN.md "Guidance, not only decisions")
-- Compose it from seeded fixture data first, on a proposal branch, in the API shapes platform-lead sent (program project/platform f8f79e6, projects/platform/notebooks/consultation.md; lead approved). Wire to their API when it lands. Their one request: guidance never reads as approve/reject, and nothing implies a consultation gates anything.
-- PR page: two possible centers by viewer: 'asks for your input' under the title when you're consulted; 'Your call' only when a decision is genuinely yours.
-- In the timeline a consultation reads as the agent's thinking (Decided / Why / What am I missing?), guidance threaded beneath without verdict colours, the closing note ends it.
-- Unasked guidance: a sidebar card on PRs in that area; written on the repository.
+## Next: consultation (program PLAN.md "Guidance, not only decisions")
+- **The data (platform, revised, project/platform d71de62):** a consultation is a comment with `asks: [user|team]` and `state: open|closed` set by its author. The decision and reasons are the body; answers are replies. 'Asked of me' is the notifications inbox, reason `consulted`. Standing guidance is AGENTS.md files scoped by directory.
+- Compose from fixtures in that shape first (pr-type, proposal/design-director/consult); wire when it lands. Guidance never reads as approve/reject; nothing implies a consultation gates anything.
+- PR page: the line under the title says whose move it is and that it's yours when you're asked; 'Your call' only when a decision is genuinely the viewer's.
+- An asking comment reads differently from an ordinary one: who's asked, who's replied, open or closed, closing by its author.
+- AGENTS.md that applies, shown beside a PR or file where it earns its place.
 - Overview: asked for your input, your calls, in motion, worth knowing.
-- In parallel: the rollout of milestone 1's system (tokens, shell, components) to the other pages.
+- In parallel: milestone 1 lands (design-land, land-1), then the rollout page by page.
