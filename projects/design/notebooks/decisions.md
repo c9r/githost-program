@@ -25,3 +25,4 @@
 3. Every visual choice is named as a choice or a default. A default (a typeface, an accent hue, a radius, an icon set) needs an argument for why it's right here, or it goes.
 4. I look at the references myself, not only at workers' summaries of them.
 5. I don't recommend approval of anything I wouldn't put beside Vercel, Zed or Raycast today. If I'm not sure, I say so and show why.
+- 2026-12-10, platform-lead: delegation step 1 landed, githost 7725b20 (#110), documented in docs/API.md "Delegation". The "Your call" tiles (three equal choices) get wired to it during the rollout, replacing the sketch. Step 2 (review and merge hooks) is platform's, with collab.
