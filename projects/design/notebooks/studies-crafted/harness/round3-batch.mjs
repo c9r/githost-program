@@ -33,7 +33,11 @@ export default async function ({ BASE, session, seed }) {
   for (const d of ["", "dense", "states"]) mkdirSync(join(out, d), { recursive: true });
   const PR = `/acceptance/atlas/pull/${seed.pulls.diacritics}`;
   const GATED = `/acceptance/atlas/pull/${seed.pulls.gated}`;
-  const PAGES = [["needs-you", "/"], ["pull-branch", PR], ["pull-files", `${PR}/files`], ["study", "/-/study-warm"]];
+  const ALL = [["needs-you", "/"], ["pull-branch", PR], ["pull-files", `${PR}/files`], ["study", "/-/study-warm"]];
+  // A revision reshoot names its pages (CRAFTED_PAGES) and may skip the dense crops and states.
+  const only = process.env.CRAFTED_PAGES?.split(",");
+  const PAGES = only ? ALL.filter(([id]) => only.includes(id)) : ALL;
+  const extras = !process.env.CRAFTED_NO_EXTRAS;
   const url = (path) => `${BASE}${path}`;
 
   // Lead names the slot: no connection before CRAFTED_NOT_BEFORE (one wait, then one connection).
@@ -107,6 +111,7 @@ export default async function ({ BASE, session, seed }) {
         }
         await ctx.close();
       }
+      if (!extras) continue;
       // Dense rows at 2x.
       const ctx = await context({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
       for (const [id, path] of PAGES) {
@@ -124,7 +129,7 @@ export default async function ({ BASE, session, seed }) {
 
     // States at 2x, in the first face, from one load of the PR and one of the gated PR per theme.
     const face = FACES[0];
-    for (const theme of THEMES) {
+    if (extras) for (const theme of THEMES) {
       const ctx = await context({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
       const page = await open(ctx, PR, face);
       await page.evaluate(() => document.addEventListener("click", (e) => { if (e.target?.closest?.("button, a")) e.preventDefault(); }, true));

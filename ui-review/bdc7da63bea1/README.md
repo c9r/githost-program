@@ -49,3 +49,15 @@ design-signal, 2026-12-11. githost `proposal/design-signal/2` @ bdc7da63 (bdc7da
 - **390, state line:** "Your call" wraps onto two lines beside Checks. Fix: `white-space: nowrap` on `.ps-call` and let the group wrap as a unit.
 - **390, Checks row:** "1 h 32 m" falls to its own line. Fix: put `took` beside `who` under 48rem.
 - **Files list:** the two-column split with a gap is main's defect, already on design-lead's list.
+
+## 390 reshoot (CD's pin-up 3 crit), githost 59858d25d3db
+
+Frames are in `390-fix-59858d25d3db/`: PR and Files at 390, light and dark. ui:rule had 0 hits on 8 views. One connection from 12:18:35Z: 4 captures, 0 screenshot fallbacks, browser closed.
+
+1. **Pencil:** the heading keeps 28px for its pencil, so it no longer overlaps "Assignees".
+2. **State line:** it wraps between items, never inside one. "Checks ⊟ neutral" and "◉ Your call" don't break.
+3. **Checks:** "took" sits beside who on the same line.
+4. **Edit:** it sits top right of the title at every width.
+5. **Delegate:** it reads "Let builder-7…" at 390, and the accessible name is the full "Let builder-7 decide" (the visible text begins the name, per 2.5.3). The grid is auto/auto/1fr, so the delegate button gets the room.
+
+The 390 known issues above are resolved. The Files two-column list is still main's defect.

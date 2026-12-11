@@ -192,3 +192,5 @@ githost `proposal/design-signal/2` @ bdc7da63. Pin-up: `ui-review/bdc7da63bea1/`
   - "Your call" wraps at 390;
   - the checks "took" column drops a line at 390.
 - **Lesson:** a pencil positioned absolutely against `.side-sec` breaks when the sidebar becomes a mobile grid. Anchor icons to the heading row, not the section.
+
+- **390 reshoot:** githost 59858d25d3db fixed all five CD 390 notes (pencil, line breaks between items, checks took, Edit, "Let builder-7…"). 4 captures, 0 screenshots, 12:18:35Z.
