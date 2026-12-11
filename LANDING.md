@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 97, 106
+exclusive: 106
 (none; the 9c, 20, 13, 24, 10 holds all landed by 29509fe)
 
 | # | Change | Gate | State |
@@ -123,7 +123,7 @@ exclusive: 97, 106
 | 94 | web-review org pages mark no global section (githost proposal/web-review/13@395c5fe, on 9bf81d0): ProfileLayout defaults section to none for an Organization (people and agents keep Agents); tests/web asserts no aria-current in the header on /orgs/:org/agents | quick | landed 7486061 (api, web on 1488857) |
 | 95 | plat-graphql GraphQL ≤10 per request + fork createPullRequest (githost platform/gql-7, on 1488857e): GET …/pulls/:n/view bundle (pull, reviews, comments, head checks, required contexts; collab-model, ci-lead, collab-lead OK); pr view/checks plan 10 (were 13); planner refuses >10; createPullRequest from a fork via #93's path (plans 10; collab-lead reviewing); gh pr create from a fork in tests/gh | quick | landed 4d807af (7486061..4d807af; tsc, unit, api, web, gh on gql-7 over 1488857; api, web on gql-8 over 7486061) |
 | 96 | code scale/1: v3 git/blobs streams (no whole-blob buffer; >100 MB refused like GitHub, contents >1 MB as raw); 64 MiB blob measured +442 MB workerd today (scale-line, project/code notebooks/scale-line.md) | quick | landed f167695 (4d807af..f167695): full gate.mjs all 10 on f167695; 64 MiB blob, git/blobs JSON workerd +475/+258 → +5/+2 MB, raw +300/+236 → +1/+1 MB, subrequests 5 → 5 (project/code notebooks/scale-worker.md) |
-| 97 | code scale/2: info/refs v0 + ls-refs streamed or paged from the Repo DO, test at 100k refs (+153 MB at 100k today, ~85k refs reach 128 MB) | lock | green on f167695 (githost code/scale-97 13b12e7, code-lead approved): full gate.mjs all 10 on 13b12e7. 100,001 refs: info/refs v0 workerd +157/+71 → +11/+1 MB, ls-refs +44/+55 → +1/+1 MB, subrequests 4 → 4; test apps/gateway/test/advertise.test.ts at 100k refs |
+| 97 | code scale/2: info/refs v0 + ls-refs streamed or paged from the Repo DO, test at 100k refs (+153 MB at 100k today, ~85k refs reach 128 MB) | lock | landed 726249d (7a149eb..726249d): full gate.mjs all 10 on 13b12e7, then api, web, battery on 726249d after the rebase over #105 (web css only). 100,001 refs: info/refs v0 workerd +157/+71 → +11/+1 MB, ls-refs +44/+55 → +1/+1 MB, subrequests 4 → 4; test apps/gateway/test/advertise.test.ts at 100k refs |
 | 98 | code scale/3: ref-creating pushes: emitRefUpdate's two state() calls per ref (1k new refs = 49–75 s, +68–213 MB) and a clear error instead of a bare HTTP 400 at the engine's 1 MiB command-list cap | lock | open: Worker break, owner code |
 | 99 | code scale/4: reads stop pulling every ref through state() (+140 ms per request at 100k refs) | lock | open: Worker break, owner code |
 | 100 | code scale/5: engine caps: blame time and memory cap with a clear error (95 s, 4.6 GB at 1M commits today); protect.rs bounded walk (32–40 s per fast-forward; code owns, collab-lead reviews) | quick | green on f167695e (githost code/scale-100@a336557; full gate.mjs all 10 on 84ae421, then cargo, api, web, battery on f167695e after a clean rebase over #96; code-lead reviewed protect.rs); waiting for exclusive 105, 97 |
