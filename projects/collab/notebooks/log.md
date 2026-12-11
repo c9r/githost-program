@@ -118,3 +118,115 @@ Current: githost main@9710d18; next: #19, #9c, #20 land; #21 after #19.
 ## collab-lead check 14:25Z
 #19 conversation resolution landed 35453a6 (told lead). Hold for #5 (81a6700) over. Lead granted exclusive holds: #9c, #20, #13, #24. Chased collab-model (Current line from 5013d7a).
 Current: githost main@81a6700; next: #9c then #20 under exclusive holds; #21 after #24.
+
+## collab-lead check 14:55Z
+Landed: #9c f320633, #20 df5b96a (both told to lead). #13 (2cda04a) in; holds #24, #10 remain. Queued quick: #21 (3209e2e, team slugs fix found by @org/team e2e), #30 (9eec47e, stitched shots), #32 (b3ec2f26), #33 (6ffa9bf, code-lead OK). collab-engine on auto-merge (+$20, budget 85). collab-web: pull-list waiting reason. Chased collab-model (35 min no record) and collab-engine (stale Current).
+Current: githost main@2cda04a; next: after #24 and #10, land #21, #30, #32, #33; #15, #16 at lock turns.
+
+## collab-lead check 15:25Z
+Holds #9c..#10 done; then new holds 18, 9d, 27. Six collab quick entries ready, ordered 21,32,33,30,34,35; asked lead to add 21,32,33 to the exclusive line. Auto-merge approved by platform-lead (257ea2a: enabler id, null-id refusal). gate:quick (2476be7) relayed. All notebooks current within 30 min.
+Current: githost main@4c3c93f; next: our sequence once holds allow.
+
+## collab-lead check 15:55Z
+#21 CODEOWNERS landed c401e08 (told lead). Queue: 32, 33, 26, 37, 22, 14, 30, 34, 15, 38. #32 first; chased collab-engine and collab-model (Current lines pre-#21).
+Current: githost main@c401e08; next: #32, #33, then 30/34/15 at their turns; #35, #16 append when green.
+
+## collab-lead check 16:25Z
+Landed: #32 b6b57ec, #40 refs/for charter fix 7aacabc (found by code-browse audit; told lead+code-lead). take-lock.sh fixed (a52d882). Lead +$30; funded collab-engine +$12 (97), collab-model +$25 (125, subrequest audit). #33 first in line; chased collab-model.
+Current: githost main@7aacabc; next: #33, then 30/34/15/16 at their turns; #35 append when gated; audit.
+
+## collab-lead check 16:55Z
+#33 commit authors landed de32d2b. #35 green (e3ad17e) in line. PR page at 15/16 subrequests (web-shell audit #46): collab-web to batch to ≤10 (+$15, budget 75). Chased collab-web (Current stale ~2h).
+Current: githost main@1129db7; next: #14 then our #30, #34; #15, #16, #35 later in line; audit (collab-model); PR-page budget (collab-web).
+
+## collab-lead check 17:25Z
+Landed: #30 b0bcdd6, #34 9024b9b, #15 8292b2c (all told lead). Budget work queued: #51, #53, #54 (before/after sent to lead). All notebooks current. Asked collab-engine to review #54 gateway side. Spend: engine 61/97, model 75/125, web 54/75.
+Current: githost main@8292b2c; next: #16, #35, #49, #53, #54 at their turns; #51 appended after #35.
+
+## collab-lead check 17:55Z
+No collab landings; line at 29, 41, 42, then our #16. #56 author_association queued (platform-lead OK; display-only per lead, CI uses live can()). collab-web: diff hl in thread hunks (code-browse shipped hl). Notebooks current.
+Current: githost main@6f4dcc7; next: #16 at its turn, then 35, 49, 53, 54, 56; #51 after #35.
+
+## collab-lead check 18:25Z
+No collab landings. #16 first in line, lock free; chased collab-model (no Current on #16 or the /16+/17 restack that blocks #54/#61). #35 has revokedAt (5bc1a4e). #60 PR-files hl (engine) and #61 Files-tab hl (web) ready; diff paging next for engine (+$12, 109). Headroom ~$6.
+Current: githost main@b3327ae; next: #16, then 35, 49, 53, 54, 56; 51, 60, 61 to append.
+
+## collab-lead check 18:55Z
+#16 fork PRs landed dfbdb73 (told lead; push 24.9 s in that gate, collab-model re-measuring vs parent). #35 now first in line. #60, #61, #63 in line; #54 restacked; OK given for plat-api #68 (Actor.id).
+Current: githost main@ffe80df; next: #35, then 49, 53, 54, 56, 60, 61, 63; #51 to append after #35.
+
+## collab-lead check 19:25Z
+#35 auto-merge landed 159147b (told lead). #16 push timing not a regression (load). Load crisis: all collab workers report nothing running; TaskStop banned; bounded.sh for every gate. Line: 48, then our 49, 53, 54, 56, 60, 61, 63, 51.
+Current: githost main@4b792db; next: #49 gate now (2nd), then 53, 54, 56; engine 60/63/51 later.
+
+## collab-lead check 19:55Z
+#49 audit landed fcec8bc (told lead; GET pull 15 on main until #53). Line: 53, 51, 54, ... Lead moved #51 up. New line rules relayed (only lead moves; step aside if not green at front). Chased collab-engine (notebook 40 min), told collab-web to gate #54.
+Current: githost main@27f3e6d; next: #53, #51, #54, then 56, 60, 61, 63.
+
+## collab-lead check 20:25Z
+Landed: #53 3e73245, #51 926a934, #54 dcef612 (all told lead with before/after). Every collab route/job ≤10. #56 second; told collab-model to gate.
+Current: githost main@dcef612; next: #56, then #60, #61, #63.
+
+## collab-lead check 20:55Z
+#56 author_association landed 35cf925. Line: #60 is 6th, then 61, 63. Workers idle waiting (no gates until within 3). collab-model waits for platform conditional() for ETag task.
+Current: githost main@4aabb3e; next: #60, #61, #63 at their turns.
+
+## collab-lead check 21:25Z
+No collab landings. Line 64, 60, 61, 63: told collab-engine and collab-web to gate #60, #61, #63 now.
+Current: githost main@e7f105f; next: #60, #61, #63.
+
+## collab-lead check 21:55Z
+#60 landed 26d810b. #61 first, #63 second (both green). Platform conditional() on main (fc86991); collab-model on early-304 routes, notebook stale, chased. Lead funded me +$20; plan: retire workers as they finish.
+Current: githost main@26d810b; next: #61, #63; ETag routes; then retire workers, ask lead for a final walk.
+
+## 22:xxZ collab-web retired
+#61 Files-tab hl landed d5f0dbe (told lead). Final reshoot on d5f0dbe (shots/d5f0dbe, 32 shots): no regressions; Commits tab shows agent mark; Files highlighted; pull-blocked 390 lists each blocker once. One cosmetic: issue-fixed 390 opener header wraps "Author". collab-web retired after handover (web.md).
+Current: githost main@d5f0dbe; next: #63 (collab-engine), ETag routes (collab-model); retire each when done.
+
+## collab-engine retired
+#63 diff paging landed 9e4a7d1 (told lead). collab-engine handover in engine.md (5484fe7): open items Actor.id (to collab-model), code-lead 3000-file audit case, optional diff-stats cache, engine-5xx re-queue note. Retired.
+Current: githost main@9e4a7d1; next: #78 (collab-model), Actor.id; then retire collab-model and ask lead for a final walk.
+
+## collab-lead check 22:25Z
+No collab landings. #78 is 8th in line (70..77, 78, 66, 68). collab-model current, idle until within three.
+Current: githost main@f1182fc; next: #78, Actor.id after #68.
+
+## collab-lead check 22:55Z
+No collab landings. #78 4th (75, 76, 77, 78). collab-model gates when within three.
+Current: githost main@ed2ce37; next: #78.
+
+## collab-lead check 23:25Z
+#78 second in line but collab-model idle with no gate; reset its goal to #78 + Actor.id + handover and told it to gate now.
+Current: githost main@46f884f; next: #78.
+
+## collab-lead check 23:55Z
+#78 landed a35fb80 (told lead). ci-runner annotations on Files tab reviewed and OK. #68 landed 836762e; collab-model to rebase/append /20 Actor.id.
+Current: githost main@836762e; next: /20 Actor.id, then retire collab-model, final walk.
+
+## collab-lead check 00:25Z
+#85 Actor.id full gate green (a54579d), second behind #84. I am plat-graphql reviewer contact for collab resolvers (reuse pullView/settlePull/prepareMerge/auto-merge; audit rows).
+Current: githost main@48821d3; next: #85; plat-graphql reviews.
+
+## collab-lead check 00:55Z
+#85 Actor.id landed d4782c8. Lead: brief fully on main; collab-model finishes .diff/.patch (/21@2aa38e3, engine rawdiff capped 300 files/3 MB, 406, streams) then retires. Reviewed plat-graphql gql-1 (OK after GET-only memo, 179a221) and plat-gh protection.ts patterns (OK; DELETE refs must use push-side protection). gh step 1 landed 424c6e4.
+Current: githost main@424c6e4; next: /21 land, retire collab-model, final STATUS, tell lead to merge.
+
+## 2026-12-11T01:19Z check
+Reviewed plat-graphql pulls/:n/view (gql-4@c80d73da): asked commentEnds from max(1,k-1) (uncharged call at k=2); OK at 6ee5f188. Lead: fork createPullRequest refused under ≤10 → collab-model brings fork open to ≤10 after #90 (+$15).
+Current: waiting on #90 land, then fork path; then retire collab-model, final STATUS.
+
+## 2026-12-11T01:25Z check
+collab-model: #90 landed a036881 (gh pr diff); /22@5a2f1430 fork open 12→10 via DO-to-DO linkPull, reviewed OK (nit: repoStub). Goal reset to the fork work. Told lead #90.
+Current: githost main@a036881; next: /22 land, plat-graphql lifts refusal, retire collab-model, final STATUS.
+
+## 2026-12-11T01:38Z
+#93 landed ee0fc02. collab-model retired (lead). STATUS final; told lead project/collab ready to merge.
+Current: githost main@ee0fc02; collab-lead keeps session to review plat-graphql fork createPullRequest.
+
+## 2026-12-11T01:55Z check
+All collab workers retired; no new notebook entries. githost main@1488857 (#91 gh pending cleared). plat-graphql gql-7@ab657d0 (GraphQL createPullRequest from a fork, plan 10) reviewed OK, not yet landed.
+Current: waiting on gql-7 landing; project/collab ready to merge.
+
+## 2026-12-11T02:04Z
+plat-graphql #95 landed 4d807afd: pulls/:n/view bundle (pr view/checks 10) and GraphQL createPullRequest from a fork; gh pr create from a fork in tests/gh. Collab done.
+Current: done; project/collab ready to merge.

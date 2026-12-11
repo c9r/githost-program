@@ -170,4 +170,44 @@ Rule (web-lead, 2026-12-10): LANDING.md line is append-only; no reordering, not 
 
 - 2026-12-10: #72 landed at 42a25f8 (0810007..42a25f8) after unit and web on 0810007, run with GATE_NO_WAIT=1 as first in line at load 64. LANDING 30accd3; told ci-runner (#73 next).
 
-Current: nothing of mine in the queue; gate: none running; next: the next full set (main tip, after web-shell's #75) with a critique that includes States (look at every selected sheet), the stitched 1440 recheck, blame, compare, search tabs, code-browse's sub-nav after #22, and the author-column truncation in the commits table.
+
+## 2026-12-10 — set 3bbaac86a164 and its critique; the commits pusher column (web-review)
+
+- Full shoot of main 3bbaac8: 408 pages and 128 state crops (02cfe94), with a CRITIQUE including States. The README refresh is LANDING #80 (proposal/web-review/8@cd85046, docs only).
+- Stitching (#30) checked: no header ghost (lowest AE 3,174), the seams align, and the footer is kept.
+- Lead (via web-lead) assigned the commits pusher truncation, and components are mine now that web-shell has retired. CommitTable `.pusher` takes width 1% with nowrap above 40rem (the card breakpoint), and the name is capped at 16ch, the claim at 30ch. ui-shots gained table-row crops at 1024 and 390, and the state loop takes any target width. proposal/web-review/9@62f1809: tsc, unit and web pass (unit failed once under load, then passed on rerun). LANDING #81. Verified in ui-review/3bbaac86a164-dirty/.
+- Follow-ups I own: the ui-shots "button" target crops a primary; buttons have no pressed state; the Needs you Agent column truncates.
+
+- 2026-12-10: web-lead approved 62f1809 (#81). Items 2 and 3 became LANDING #82 (proposal/web-review/10@c032ff7, stacked on #81, after 81): `.btn:active` with --bg-active and the success/danger emphasis -active tokens (contrast computed: ≥ 7.4:1 white on fill, ≥ 10.8:1 text on bg-active), and the secondary-button crop target uses `summary.btn:not(.btn-primary)`. Crops in ui-review/c032ff72d5c5/. tsc, unit and web pass.
+
+- 2026-12-10: web-lead caught a bug in #82. An outline-danger button pressed without hover (Space, touch) kept red text on the dark red fill. Fixed in 2391bd1, and tests/web gained a keyboard-press contrast check (injected buttons, Space held, ≥ 4.5:1), shown to fail on c032ff7. Lesson: a pressed state has to be checked without the pointer over the button. The ui-shots "active" crop always hovers first.
+
+
+## 2026-12-10 — #80, #81, #82 landed; the commits table on main; the agents row (web-review)
+
+- Landed: #80 README at 3d128c2 (docs-only check), #81 pusher column at 771a841, #82 buttons at b71cf9c. The last two ran unit, api, web and battery skip-large on #82's tip over 3d128c2; the tip contains #81, and #79 had touched gateway auth.
+- ui-review/b71cf9cb804f: commits on main at 1440. "author claims builder-7" shows in full on every row (sent to web-lead).
+- Agents row (web-lead and lead): "never pushed" (not "no pushes yet", matching /repos). The tests/web reach assertion is unconditional, and ada-helper is granted helper-reach and pushes with a token minted at /settings/tokens?for=, reading "1 repository · last push" linked to ?tab=repositories. seed-demo: rhea-scout reaches scout-notes and pushes (token via POST /api/v3/users/rhea-scout/tokens). Shots are in ui-review/b71cf9cb804f-dirty/. proposal/web-review/11, LANDING #86, rebased to d572302 on 48821d39 (#83 touched crates and tests/web). Gate cargo, api, web running (bx2inqqnz).
+- The gate's load wait added about 450 s to the fast checks when I wasn't first. Expect it.
+
+Left for ui-polish (web-lead, 2026-12-10): Scout's "last push just now" is because seed-demo pushes in real time; clock() could set it back 30 min like the commit. Not done in #86 because it would cost a rerun.
+
+- 2026-12-10: #86 landed at df41e62 (d4782c8..df41e62), after cargo, api and web on d4782c8 (a rebase over #84 and #85, which touched crates/runner). LANDING 77c8cab; told platform (#87 next).
+
+- 2026-12-10: Needs you Agent column (critique 3bbaac8 item 4) closed without a change. It's the deliberate 16rem name cap, not a squeezed cell (unlike #81).
+
+
+## 2026-12-10 — the org Agents page (web-review)
+
+- From lead via web-lead (funded +$20): /orgs/:org/agents. lib/agents.ts takes an optional `org` (base /orgs/:org/agents), `listAgents` returns null on an org's 403/404, and `agentsAction` is the shared POST. components/AgentsPanel.astro is the list, the form and the confirmations, used by /settings/agents (manage) and the org page (manage = owner; read-only for members). nav orgTabs gains "agents" (members only); format.ts gains orgAgentsPath. Copy is now owner-neutral ("until it's restored").
+- tests/web: owner create, revoke and restore, an empty login, a member read-only (a fresh acceptance agent: critic's token is rotated earlier, so it can't sign in), the member's POSTs 404, an outsider 404 with no tab, axe. budget.mjs: orgs/[org]/agents.astro 4 (measured 4/4). Gotchas: the header's create menu says "New agent" for everyone, so scope page assertions to `<main`.
+- seed-demo: org routing (owner Rhea) with routing-triage and revoked routing-deploy; ui-shots org-agents and org-agents-new. Shots and critique in ui-review/df41e629dc27-dirty/.
+- proposal/web-review/12, LANDING #92, rebased to 4f97e70 on 208ffd6. The full gate is running (tsc, unit, api, web, battery skip-large; the range touched auth, front.mjs and the lockfile).
+
+- 2026-12-10: #92 landed at 9bf81d0 (a036881..9bf81d0), after cargo, api and web on a036881 (#90 touched crates/engine). The line is now empty. Shots on main are in ui-review/9bf81d073690/.
+
+- 2026-12-10: #94 (org pages mark no global section; ProfileLayout defaults section to none for an Organization, while people and agents keep Agents) landed at 7486061 (1488857..7486061), after api and web on 1488857. The actions slot (critique item 3) was skipped with web-lead's OK. This completes web's list (web-lead).
+
+- 2026-12-10: Lead keeps web-review on at low cost for one job: shoot and critique each main landing that touches apps/web from the code scale fixes and the GraphQL work. Each gets ui-review/<sha12>/ with a CRITIQUE.md, only the pages it touched, and crops that prove a point. Defects go to their owner, cc web-lead; commit to project/web at each set. Watch: `git log 7486061..origin/main -- apps/web` (a background poll, 2 h max per run; restart it after each set with the new base).
+
+Current: watching main for apps/web landings since 7486061; gate: none; next: for each one, `ui-shots --shoot --only <touched pages>` (plus `--states` if it touches the shell), a CRITIQUE.md, route defects to the owner cc web-lead, commit.
