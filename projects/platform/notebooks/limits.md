@@ -49,3 +49,23 @@ Current: githost platform/limits-1@64273c0 (wip: counters, meter, headers, rate_
 - **Docs:** docs/API.md "Rate limits"; docs/DEPLOY.md "Rate limits: anonymous callers" (60/min vs GitHub's 60/h, the WAF option, the namespace_id, the check after deploying).
 
 Current: githost platform/limits-1@e08a86b (complete: code, tests, docs; one commit on 4d807af); gate: gate:quick running; next: lock row once green and the lead approves, then land.
+
+## plat-limits, 2026-12-10: lead's review; UI exemption; gate green; in line as #106
+
+- **Lead's review:** policy() OK, version() OK (FYI to collab-lead, who isn't running). One change asked: the web UI's server-side calls mustn't count.
+  - **Done:** a named entrypoint `UiApi` on the gateway (index.ts), which apps/web's `API` service binding names (apps/web/wrangler.jsonc). Calls through it run under `asUi()`, which marks the meter taken, so nothing is charged, refused or reported.
+  - **Unforgeable:** a named entrypoint can be reached only through a service binding.
+  - The web unit test's mock gateway exports a `UiApi` too.
+  - limits.mjs browses /settings/tokens and /settings/agents more times than the limit and checks that X-RateLimit-Used stays unchanged.
+- **More fallout found by the full gate:**
+  - graphql.mjs, ci and budget releases/branches tripped the secondary limit through run.mjs's shared setup accounts. Fix: run.mjs's `mk()` lifts every principal it makes (unthrottle.mjs, the site-admin form). budget.mjs and agents.mjs lift the /api/users people they make. The defaults stay limits.mjs's.
+  - The collab audit (tests/api/audit.mjs) got the same "(conditional 200)" ceiling + 1 rule.
+  - 405s now authenticate: `DELETE /api/v3/user` and collab's `DELETE {v3}/issues/{n}` went from 0 to 1.
+  - GET /rate_limit was refused at 0 remaining (cost 0 was treated as conditional). Now only conditional requests are refused at 0, as on GitHub.
+  - limits.mjs's git check no longer assumes the 5 s test window outlasts the pushes.
+- **Gate:**
+  - all 10 gate.mjs suites green on 1dd34aa (over 4d807af);
+  - clean rebase over #96 (f167695) as platform/limits-2@a670913; tsc, unit, cargo, api, web green.
+- **LANDING:** row #106 (lock), `exclusive: 97, 106`. #105 (web styles) landed since, so a rebase plus api and web reruns will follow once #97 lands.
+
+Current: githost platform/limits-2@a670913 (complete; green over f167695); gate: tsc, unit, cargo, api, web green after rebase; next: wait for #97 to land, rebase, rerun api and web (plus battery if #97 touches git paths; it does: info/refs), take the lock, land.
