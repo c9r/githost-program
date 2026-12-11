@@ -4,6 +4,10 @@
 
 ## Handover
 
+- 2026-12-11 03:05, scale-engine: #100 green on main f167695e (githost code/scale-100@a336557;
+  LANDING row says so), held by the exclusive holds 105 and 97. #101 under way: baseline
+  measuring on scale-100; changes stashed in the githost clone (stash@{0}, branch code/scale-101).
+
 - 2026-12-11 02:35, scale-engine: #100 is done on githost `code/scale-100` @ 1e85fb3, measured
   at 1M commits (below). code-lead reviewed protect.rs (collab-lead wasn't running; lead accepted
   the substitution). Next: the full gate, then landing per LANDING.md, then #101 (compare caps,
@@ -71,7 +75,26 @@ holds the tips and existence work).
 An intermediate run on 8acc7ee (new merge scan, old lookups) gave a check of 7.1–41.5 s per push,
 still growing with depth. That is how the lookup cost (item 2) was found.
 
+## #101 (in progress): compare and log caps
+
+Plan (githost `code/scale-101`, stacked on scale-100): `code::Caps` (the blame cap, generalized:
+a `Find` that counts commit reads and refuses them past a time or commit cap) under every walk:
+- compare: merge base (gix_revision::merge_base over a Graph on Caps) and the ahead/behind
+  walks; caps of 10 s and 300k commits read; 422 "Timeout: comparing … took too long to compute
+  (…). Compare commits closer together, …". MAX_COUNT (100k, countsCapped) unchanged.
+- log: Simple ByCommitTime over Caps (same order as rev_walk); caps of 10 s and 100k commits read,
+  counting what `after` skips and the hidden paint; 422 "… Start nearer: list from an older
+  commit (ref=<commit id>) rather than paging deep with after."
+- search's commit walk pages through that log: on a 422 it marks the walk done at what it has
+  (no retry loop). #102 resumes by commit.
+- web: the commits page shows the 422 as an alert (the compare page already shows 4xx).
+
 ## Dead ends and notes
+
+- **Don't edit the githost tree while measure.mjs serves from it.** wrangler dev watches the
+  sources and reloads the gateway on a save: a push in flight got HTTP 503 (#101's first baseline
+  died at load push 9). A second clone to measure from needs its own cargo target (~1.6 GB) and
+  node_modules; with free disk at 24–26 GB (other agents), I stashed and waited instead.
 
 - `--shard collab` alone fails the collab subrequest audit ("POST /reviews/{n}/comments never
   measured"): that route is measured in another shard. It's not this change; the full gate runs both.
