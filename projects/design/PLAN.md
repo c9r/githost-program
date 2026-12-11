@@ -48,3 +48,9 @@ githost needs a real design system and component library, with real variants, us
 - Refactors follow each page's design landing, never under a page in flight. A refactor holds the screenshot baselines unchanged: it moves code, not pixels. Each landing from land-3 on carries the refactor of the previous landing's pages.
 - /-/ui becomes the living library: every component, variant and state, light and dark, described in docs/UI.md with its reasoning.
 - New pages build from the library. A page style is a judgment, with its reason in a comment.
+
+## After the rollout: two pages from the vision (githost-product, 2026-12-11)
+
+The bar (VISION.md "For a person, on a good day"): understanding is cheap, a pleasure, and never pressing.
+- **V5, the PR page leads with evidence.** A "What githost saw" strip in the head band, beside Next and provenance: checks, diffstat, what it touches and who owns it, the session. The description stays the first comment, as on GitHub, and reads as the author's account because the strip above is plainly githost's voice. Compose both this and a version with the description moved, then judge whole; the familiar one wins unless the other plainly reads better.
+- **V4, the steering view** replaces the Overview's "what the agents did" (by agent, which breaks past ~10 agents). A goal is an issue: a PR belongs to the issues it references (closing keyword or #n); sub-issues roll up to the topmost parent once collab's V6 lands, one level until then; PRs tied to no issue group by repository as "not tied to a goal". It shows what policy names you for, what landed under your policy by goal, and what went wrong. Phone first, with two people steering one repository as the test case.
