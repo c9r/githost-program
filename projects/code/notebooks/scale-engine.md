@@ -125,6 +125,22 @@ The compare refusal still costs ~2.5 s and ~0.3 GB: the merge base reads 300k co
 cap stops it. Lowering COMPARE_COMMITS to 100k would make the refusal ~1 s and ~0.1 GB, but would
 refuse compares more than ~30–50k commits apart. I kept 300k: lead or code-lead can tune it.
 
+## #125: the runner e2e NotFound race in gate.mjs
+
+`binary_serves_the_contract` (crates/runner/tests/e2e.rs) failed with NotFound spawning
+CARGO_BIN_EXE_githost-runner, only in the parallel gate when the build stage rebuilt. cargo
+test shared `<target>` with the build stage's release build, tests/serve's cold rebuild and
+any other cargo there. Cargo uplifts a binary by unlink and hard link, so a test can catch the
+gap. Fix (githost code/gate-race): the cargo suite runs with CARGO_TARGET_DIR=<target>/gate-cargo,
+kept between runs.
+- I couldn't reproduce the NotFound on demand: a release build and the e2e test run
+  concurrently passed.
+- After the fix, `--only cargo,serve` with runner and engine touched (build stage rebuilt,
+  91 s) passed, and so did the gate minus ui (all 9 suites, 431 s).
+- **Cost.** Disk: <target>/gate-cargo is 607 MB after a cargo-only run and 627 MB after a full
+  gate. Time: the first (cold) cargo suite took 49 s, warm 24 s alone. Inside the parallel gate
+  it took 52 s, against 36–66 s in earlier gates with the shared dir, so no slowdown seen.
+
 ## Dead ends and notes
 
 - **Don't edit the githost tree while measure.mjs serves from it.** wrangler dev watches the
