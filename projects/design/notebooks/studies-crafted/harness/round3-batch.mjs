@@ -1,105 +1,153 @@
-// Round 3 study batch (design-signal, not for main). Run ONCE, by hand, only when lead clears
-// captures: CRAFTED_HOOK=$PWD/scripts/crafted-batch.mjs CRAFTED_OUT=<dir> node scripts/crafted-shots.mjs --shoot --only none
-// One capture per page (viewport set to the page's height, no strips), 2x crops of dense rows as
-// clips from the same loads, then the browser is closed. Budget: 24 pages + 12 dense crops +
-// 4 name-at-12px checks + 8 state clips = 48 captures.
-import { mkdirSync } from "node:fs";
+// Round 3 study batch (design-signal, not for main). Run ONCE, by hand, only when design-lead names
+// the time:
+//   CRAFTED_HOOK=$PWD/scripts/crafted-batch.mjs CRAFTED_OUT=<dir> node scripts/crafted-shots.mjs --shoot --only none
+// Every image goes through design-gate's screencast capture() (tests/ui/shoot-clip.mjs is
+// tests/ui/shoot.mjs from 0141f391, for its clip, until #127 lands). page.screenshot is disabled on
+// every page this batch opens, so capture()'s screenshot fallback stops the batch instead of taking
+// one. The browser is closed on every path.
+//
+// Budget, 48 captures (hard stop at 50):
+//   24 pages at 1x: faces a and c × Overview, PR conversation, Files × light, dark × 1440, 390.
+//      One capture each: the viewport is set to the page's height (no strips).
+//   12 dense rows at 2x: Lately, Overview rows, the PR timeline, per face and theme.
+//    4 names at 12px at 1x: the Lately list set at 12px, per face and theme (lead's check that
+//      Recursive Casual names still read as names).
+//    8 states at 2x, face a, light and dark: the decision (hovered, chosen with F), the header
+//      focused, the primary button focused, the merge box blocked.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
+import { PNG } from "pngjs";
+import { capture, captures, settle } from "../tests/ui/shoot-clip.mjs";
 
 const FACES = (process.env.CRAFTED_FACES ?? "a,c").split(",");
 const WIDTHS = (process.env.CRAFTED_WIDTHS ?? "1440,390").split(",").map(Number);
+const THEMES = ["light", "dark"];
+const BUDGET = 50;
+const DENSE = { "needs-you": [[".lately", "lately"], [".overview tbody:nth-of-type(2)", "overview-rows"]], "pull-branch": [["ol.tl", "timeline"]] };
 
 export default async function ({ BASE, session, seed }) {
-  // Lead's rule (2026-12-11): only design-gate's exported screencast capture() may take pictures;
-  // never page.screenshot / Page.captureScreenshot / full page. This batch must be ported to it
-  // (and the host's warm-up fullPage shot dropped) before it can run.
-  throw new Error("crafted-batch: not ported to design-gate's capture() yet; do not run");
   const out = process.env.CRAFTED_OUT;
-  mkdirSync(join(out, "dense"), { recursive: true });
-  mkdirSync(join(out, "states"), { recursive: true });
-  const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER);
-  let n = 0;
+  if (!out) throw new Error("set CRAFTED_OUT");
+  for (const d of ["", "dense", "states"]) mkdirSync(join(out, d), { recursive: true });
   const PR = `/acceptance/atlas/pull/${seed.pulls.diacritics}`;
   const GATED = `/acceptance/atlas/pull/${seed.pulls.gated}`;
-  const pages = [["pull-branch", PR], ["pull-files", `${PR}/files`], ["needs-you", "/"]];
-  // Dense rows, cropped at 2x from the 1440 loads: the Lately list, the timeline, Overview rows.
-  const dense = { "needs-you": [[".lately", "lately"], [".overview tbody:nth-of-type(2)", "overview-rows"]], "pull-branch": [["ol.tl", "timeline"]] };
-  const sep = (p) => (p.includes("?") ? "&" : "?");
+  const PAGES = [["needs-you", "/"], ["pull-branch", PR], ["pull-files", `${PR}/files`]];
+  const url = (path, face) => `${BASE}${path}${path.includes("?") ? "&" : "?"}s=${face}`;
+
+  const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER);
+  const log = [];
   try {
-    for (const face of FACES) {
-      for (const theme of ["light", "dark"]) {
-        for (const width of WIDTHS) {
-          const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: width === 1440 ? 2 : 1, colorScheme: theme });
-          await ctx.addCookies([{ name: "githost_session", value: session, url: BASE }]);
-          const page = await ctx.newPage();
-          for (const [id, path] of pages) {
-            await page.setViewportSize({ width, height: 900 });
-            await page.goto(`${BASE}${path}${sep(path)}s=${face}`, { waitUntil: "load" });
-            await page.evaluate(() => document.fonts.ready);
-            const h = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
-            await page.setViewportSize({ width, height: h });
-            await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-            // The page at 1x even when the context is 2x (scale: "css").
-            await page.screenshot({ path: join(out, `${face}.${id}.${theme}.${width}.png`), animations: "disabled", caret: "hide", scale: "css" });
-            n++;
-            if (width === 1440) for (const [sel, name] of dense[id] ?? []) {
-              const b = await page.locator(sel).first().boundingBox();
-              if (!b) continue;
-              await page.screenshot({ path: join(out, "dense", `${face}.${name}.${theme}.png`), clip: { x: Math.max(0, b.x - 8), y: Math.max(0, b.y - 8), width: Math.min(760, b.width + 16), height: Math.min(520, b.height + 16) }, animations: "disabled" });
-              n++;
-            }
-            // Lead's check: do people's names (Recursive Casual) still read as names at 12px meta size,
-            // at 1x? The Lately list, set at 12px for this one capture (labeled as a test, not a page).
-            if (id === "needs-you" && width === 1440) {
-              await page.addStyleTag({ content: ".lately { font-size: 12px !important; } .lately .who { font-size: 12px; }" });
-              const b = await page.locator(".lately").first().boundingBox();
-              await page.screenshot({ path: join(out, "dense", `${face}.names-at-12px.${theme}.1x.png`), clip: { x: b.x - 8, y: b.y - 8, width: Math.min(760, b.width + 16), height: Math.min(360, b.height + 16) }, scale: "css", animations: "disabled" });
-              n++;
-            }
+    const context = async (o) => {
+      const ctx = await browser.newContext({ reducedMotion: "reduce", ...o });
+      await ctx.addCookies([{ name: "githost_session", value: session, url: BASE }]);
+      return ctx;
+    };
+    const open = async (ctx, path, face) => {
+      const page = await ctx.newPage();
+      page.screenshot = async () => { throw new Error("capture() fell back to a screenshot; batch stopped"); };
+      await page.goto(url(path, face), { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      await page.mouse.move(1, 1);
+      await settle(page);
+      return page;
+    };
+    const save = async (page, file, opts) => {
+      if (captures.n >= BUDGET) throw new Error(`budget of ${BUDGET} captures reached`);
+      const png = await capture(page, opts);
+      writeFileSync(join(out, file), png);
+      log.push(file);
+      return png;
+    };
+    // An element's box, viewport-relative after scrolling it into view, padded and kept in the viewport.
+    const boxOf = async (page, sel, pad, maxH = 560) => {
+      const el = page.locator(sel).first();
+      if (!(await el.count())) return null;
+      await el.scrollIntoViewIfNeeded();
+      await settle(page);
+      const b = await el.boundingBox();
+      if (!b) return null;
+      const vp = page.viewportSize();
+      const x = Math.max(0, b.x - pad), y = Math.max(0, b.y - pad);
+      return { x, y, width: Math.min(vp.width - x, b.width + 2 * pad, 780), height: Math.min(vp.height - y, b.height + 2 * pad, maxH) };
+    };
+
+    for (const face of FACES) for (const theme of THEMES) {
+      // Pages at 1x, one capture each.
+      for (const width of WIDTHS) {
+        const ctx = await context({ viewport: { width, height: 900 }, deviceScaleFactor: 1, colorScheme: theme });
+        for (const [id, path] of PAGES) {
+          const page = await open(ctx, path, face);
+          const h = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
+          await page.setViewportSize({ width, height: h });
+          await settle(page);
+          const png = await save(page, `${face}.${id}.${theme}.${width}.png`);
+          tiled(png, 900, `${face}.${id}.${theme}.${width}`);
+          if (id === "needs-you" && width === 1440) {
+            // Lead's check: people's names at 12px meta size, at 1x.
+            await page.addStyleTag({ content: ".lately, .lately .who { font-size: 12px !important; }" });
+            await settle(page);
+            const clip = await boxOf(page, ".lately", 8, 400);
+            if (clip) await save(page, `dense/${face}.names-at-12px.${theme}.1x.png`, { clip });
           }
-          await ctx.close();
+          await page.close();
         }
+        await ctx.close();
       }
+      // Dense rows at 2x.
+      const ctx = await context({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
+      for (const [id, path] of PAGES) {
+        if (!DENSE[id]) continue;
+        const page = await open(ctx, path, face);
+        for (const [sel, name] of DENSE[id]) {
+          const clip = await boxOf(page, sel, 8);
+          if (clip) await save(page, `dense/${face}.${name}.${theme}.2x.png`, { clip });
+          else console.error(`skip dense ${name}: ${sel} not found`);
+        }
+        await page.close();
+      }
+      await ctx.close();
     }
-    n += await states(browser, BASE, session, PR, GATED, join(out, "states"), FACES[0]);
+
+    // States at 2x, in the first face, from one load of the PR and one of the gated PR per theme.
+    const face = FACES[0];
+    for (const theme of THEMES) {
+      const ctx = await context({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
+      const page = await open(ctx, PR, face);
+      await page.evaluate(() => document.addEventListener("click", (e) => { if (e.target?.closest?.("button, a")) e.preventDefault(); }, true));
+      await page.locator(".review-form").scrollIntoViewIfNeeded();
+      await page.hover(".review-form .rf-choice:nth-child(2)");
+      await page.keyboard.press("f");
+      let clip = await boxOf(page, ".review-form", 10);
+      if (clip) await save(page, `states/${theme}-decision-chosen-hover-focus.png`, { clip });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.keyboard.press("Shift");
+      await page.locator("nav.sections li:nth-child(1) a").focus();
+      clip = await boxOf(page, ".app-header", 0);
+      if (clip) await save(page, `states/${theme}-header-focus.png`, { clip });
+      await page.locator("form .btn-primary").last().focus();
+      clip = await boxOf(page, "form .btn-primary >> nth=-1", 10);
+      if (clip) await save(page, `states/${theme}-button-focus.png`, { clip });
+      await page.close();
+      const gated = await open(ctx, GATED, face);
+      clip = await boxOf(gated, ".merge-box", 10);
+      if (clip) await save(gated, `states/${theme}-merge-blocked.png`, { clip });
+      await gated.close();
+      await ctx.close();
+    }
   } finally {
     await browser.close().catch(() => {});
+    writeFileSync(join(out, "captures.txt"), `${captures.n} captures (${captures.screenshots} screenshot fallbacks), browser closed\n${log.join("\n")}\n`);
+    console.error(`${captures.n} captures (${captures.screenshots} screenshot fallbacks) in ${out}; browser closed`);
   }
-  console.error(`${n} captures in ${out}; browser closed`);
 }
 
-// State clips at 2x in the first face, both themes, from one load of the PR and one of the gated PR.
-async function states(browser, BASE, session, PR, GATED, out, face) {
-  let n = 0;
-  for (const theme of ["light", "dark"]) {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
-    await ctx.addCookies([{ name: "githost_session", value: session, url: BASE }]);
-    const page = await ctx.newPage();
-    const clip = async (sel, name, pad = 8) => {
-      const el = page.locator(sel).first();
-      await el.scrollIntoViewIfNeeded();
-      const b = await el.boundingBox();
-      await page.screenshot({ path: join(out, `${theme}-${name}.png`), clip: { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: Math.min(1440, b.width + 2 * pad), height: b.height + 2 * pad } });
-      n++;
-    };
-    await page.goto(`${BASE}${PR}?s=${face}`, { waitUntil: "load" });
-    await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => document.addEventListener("click", (e) => { if (e.target?.closest?.("button, a")) e.preventDefault(); }, true));
-    // The decision: one tile hovered, then chosen with its key (F), focus showing.
-    await page.hover(".review-form .rf-choice:nth-child(2)");
-    await page.keyboard.press("f");
-    await clip(".review-form", "decision-chosen-hover-focus", 10);
-    // The header with a section focused by keyboard.
-    await page.keyboard.press("Shift");
-    await page.locator("nav.sections li:nth-child(1) a").focus();
-    await clip(".app-header", "header-focus", 0);
-    // The primary button, focused.
-    await page.locator("form .btn-primary").last().focus();
-    await clip("form .btn-primary >> nth=-1", "button-focus", 10);
-    await page.goto(`${BASE}${GATED}?s=${face}`, { waitUntil: "load" });
-    await clip(".merge-box", "merge-blocked", 10);
-    await ctx.close();
-  }
-  return n;
+// A tall frame that tiles repeats its first window-height further down, row for row. A real page
+// never repeats a 900px band exactly; if this one does, stop rather than trust it.
+function tiled(buf, band, name) {
+  const img = PNG.sync.read(buf);
+  const rowBytes = img.width * 4;
+  if (img.height < 2 * band) return;
+  const a = img.data.subarray(0, band * rowBytes), b = img.data.subarray(band * rowBytes, 2 * band * rowBytes);
+  if (Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0) throw new Error(`${name}: the frame tiles (rows 0–${band} repeat); batch stopped`);
 }
