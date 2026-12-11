@@ -163,7 +163,7 @@ Every store stays under 10 GB or splits along a scope that keeps it under (the o
 | **Notifications** | Unread notifications stay until read. Everything goes after 5 months, as on GitHub. | Deleted. |
 | **Webhook deliveries** (request and response detail, for redelivery) | 30 days. | Deleted. The hook's last status stays. |
 
-The export carries everything in "Forever", wherever it lives, and CI logs still inside their window. A restore keeps each log's original expiry; the window doesn't restart (selfhost-lead). A test fails when any repository table is neither exported nor marked as skipped with a reason.
+The export carries everything in "Forever", wherever it lives, and CI logs still inside their window. A restore keeps each log's original expiry; the window doesn't restart. Retention counts from a time stored in a row (a job's completed_at), never from when an object was uploaded to R2 or from a lifecycle rule, because a restore re-uploads every object (docs/UPGRADING.md and BACKUP.md, githost sh-durability/recover2). A test fails when any repository table is neither exported nor marked as skipped with a reason.
 
 ## What we deliberately won't build, and why
 
