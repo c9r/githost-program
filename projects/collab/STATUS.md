@@ -1,4 +1,4 @@
-Collab on githost main (4897f286): working on product-lead's N3 → N2 → N1 (lead's goal, landing in that order): browser PRs (collab-pr-pages, $20), one name "pull request" (collab-names, $20), merge queue in GitHub's shapes (collab-queue, $32; ci-lead's merge_group contract agreed). Nothing of it landed yet.
+Collab on githost main (4897f286): building N3 → N2 → N1, nothing landed yet. collab-pr-pages has design agreed and code on collab/pr-pages@ecb8800c, about to take collab's one heavy turn (machine load). collab-names is complete on collab/names@6b0dce09, agreed with platform-lead and code-lead, reviewed OK, and waits for the heavy turn. collab-queue has design v1 approved (762c280) and is coding on collab/queue.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
