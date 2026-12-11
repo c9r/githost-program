@@ -55,9 +55,31 @@ from /-/ui's own baseline.
   its four users (repos, agent profile, search, repo home) are redesigned on the repo and pages
   branches, so the old class folds in at step 2 rather than moving their pixels now.
 - Main's `.disc` is 1.75rem with a 14px icon; the row lead is `.disc.lg` (2rem, 16px).
-- Next in step 1: the PR page (Sidebar parts, Conversation, MergeStation), the issue page,
-  Files changed, /pulls; then the named visual commits (station amber; calls 1–4 where they
-  touch these pages).
+- Commits on the branch (pushed; head cf0fa618). "Same" means ui:same should show no pixel
+  moving; "visual" commits are named and move the pixels they say:
+  - e3deec4b same: library CSS, the Overview on it, /-/ui Lists, docs/UI.md.
+  - 7127a0ac same: `side.css`. Sidebar's scoped styles go global (pages fill its slot, so
+    they had copied them); `.people` → `.people-list` (/pulls and /issues use `.people` for
+    avatars), `.reviewer` → `.side-pair`, the head's count → `.count-quiet` at the head's size.
+  - f0aefb90 same: the issue page's sidebar on it. Its Development list is `.side-list.roomy`
+    (12px): its items take two lines, so the gap was a judgment, not drift.
+  - 551115fd same: `conversation.css` (rail, `.gutter-item`, `.gutter-mark`; `.main-col`/`.tl`
+    → `.conv-col`/`.conv-list`), as the PR page drew it. Dead `.station-act/.act-text` dropped.
+  - ad1a3fe2 visual (issue page): the PR page's rail. Also the conversation rises 16px: the
+    page's `.conv > *` made the sr-only h2 position:relative, so it took a flex gap.
+  - fd8ef6f6 same: `item-head.css` (ItemHeader), shared by PullHeader and the issue page.
+  - e6602364 visual: the station's waiting icon on `--bg-attention-emphasis` (approved).
+  - ac9602b7 visual (call 3): `.btn-invisible` muted, clay on hover.
+  - 26727b8e visual (call 4): `.markdown pre` and Body's `.code-block` on `--bg-inset`; the
+    contrast test now checks text and syntax colors there (lowest 5.3:1).
+  - cf0fa618 visual (call 1): Comment's verdict is StateLabel review sm.
+- Left as page-specific: Files changed's tree (one user); the PR page's station and diffstat
+  (until a second user); the Overview's agent rows and layout.
+- Not in step 1: call 2 (SubNav `tabs`) is ListSheet's tabs, which come with the repo branch:
+  step 2. ListRow and NextBand are held for step 2, as decided.
+- Still to do in the slot: build, `pnpm test:web`, ui:same against land-2's head commit by
+  commit (each "same" commit must show nothing; each visual one only what it says), new
+  baselines for the visual commits.
 
 ## Disk
 One githost checkout; cargo target at cache/target-design-system (`CARGO_TARGET_DIR`).
