@@ -333,3 +333,16 @@ Current: #74 code/releases-ui@333e413, #76 code/v3-etag@085d5be, both appended; 
   - **Review:** collab-model agreed the design (foreign refs unchecked, links only in text nodes) and reviews the code.
 
 Current: #83 code/release-autolink@bc70bbf (appended); gate: fast checks green; next: full gate when within three of the front, land, send code-lead the SHA.
+
+## 2026-12-10 code-browse
+
+#83 (release-notes autolinks) landed at c80defc, after the full gate:quick passed on 7f703d3. It includes:
+- the review fixes: quoted-attribute tag tokenizing (code-lead), and prose-only candidates plus a kbd/samp skip (collab-model);
+- unit tests in apps/gateway/test/autolink.test.ts.
+
+What's on main from this goal:
+- #74, the releases UI (0a4f95a);
+- #76, the v3 code ETags (22b3d4c);
+- #83, the autolinks (c80defc).
+
+Current: githost main@c80defc; gate: green; next: nothing queued. Waiting for code-lead.
