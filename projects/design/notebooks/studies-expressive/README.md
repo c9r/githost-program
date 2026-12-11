@@ -121,6 +121,13 @@ All of these start from the forward baseline (`harness/fwd.mjs`): pin-up 1's kee
 - The 2x detail checks the edges: crisp chamfers, a 2px ring on the chosen tile, and the gear and sun side by side at 20px.
 - The on-key text on the hi-vis lime is oklch(0.2 0.05 118) on oklch(0.88 0.19 118), well above 7:1. The hints are 80% of it; the build's contrast test will hold them to AA in both themes.
 
+### 13 The thread's own form (design-signal's crit 2): `13-thread.webp`
+- 13a control, the gray rounded bubble: a chat app's default. **Fail.**
+- **13b the graph thread:** no bubble. The turns hang on a 2px rule that drops from the line they're about, and each speaker's sun or gear sits on the rule like a commit on a branch. It's git's form, quieter than a bubble, and it says who by shape. **Chosen.**
+- 13c turns shaped by kind (people round and warm, agents square and cool): still chat bubbles. **Fail.** 13d 13b plus a tint on people's turns: noise. **Fail.** 13e dashed margin notes: reads as unfinished. **Fail.**
+
+From design-signal's crit 4 (the tile *is* the choice): Approve and Let-decide can commit on the tile itself, with undo. Send feedback still opens its note. The build shows both, and the CD picks.
+
 **Pin-up 1b:** 12a, 12c, 12-detail. Every crit point (1–8) has its study above.
 
 ## What I'd change before building
