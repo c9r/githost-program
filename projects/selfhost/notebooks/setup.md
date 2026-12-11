@@ -89,3 +89,11 @@ The list is kept in docs/SELFHOST.md, "What only a real deploy can prove". In sh
 ## Log
 
 - 2026-12-11: agreed interfaces with sh-signin (config names, claim), plat-d1 (D1 template shape, no wrangler migrations, MIGRATORS) and sh-durability (migrate route, rollback, BACKUP.md). On branch githost `selfhost/setup` 0f916eed: the command, the dry run, tests/selfhost (7 checks green), images.yml, SELFHOST.md, DEPLOY.md, the 404 and SETUP_TOKEN routes. Gate running.
+- 2026-12-11, later:
+  - lead's three SELFHOST.md fixes: main until releases are tagged, expand-then-contract stated as it is, and the runner claim restored once 94e1da76 made it true;
+  - no dead links (SIGNIN.md and BACKUP.md arrive with their own landings, which add the links);
+  - CHANGELOG.md, with pre-1.0 versions and a minor bump for operator action (lead tags releases);
+  - rebased onto 94e1da76 (sh-durability's migrations and upgrade suite): 2adff4b9.
+  
+  The gate has never got past the load wait (load 130-500 for hours). Lead's order: harden-2, then plat-d1's reds, then this. Disk cleanup freed 0.5 GB (2.2 → 1.7 GB). Builds now use CARGO_TARGET_DIR=cache/target-sh-setup.
+- Dead end: on this machine the sandbox hides earlier processes from `ps`/`pgrep`, so a backgrounded gate can't be sent TERM by pid from a later command. I stopped the two queued gates with TaskStop only while they were still in the load wait, before they had started any children. Next time, start the gate so its own command can be TERMed (bounded.sh with a deadline).
