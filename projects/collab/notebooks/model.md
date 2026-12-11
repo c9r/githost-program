@@ -393,3 +393,563 @@ Current: githost main@5013d7a; /9@f79cd0c (#16 forks, lock entry, needs a rebase
 - My own slip: I started a gate with `cd apps/gateway`, so the root scripts weren't found. I stopped it (TaskStop) and deleted its leftover githost-web-test-94333 by path.
 
 Current: githost main@81a6700; /14@b3ff8f0 pushed, rebased locally as bcc3c49 on 81a6700 (#21, after #24 and collab-engine's /7 blocker); /9@183a598 (#16 forks, rebased on 81a6700, lock entry after #13–#15); gate: quick gate running on bcc3c49; next: push bcc3c49 as /14 when green, take /7 when it's handed over, land #21 after #24; #16 at its lock turn via take-lock.sh with a full gate.
+
+## 2026-12-10 14:50Z, collab-model: push only through may-push.sh
+
+Lead's rule: before any push to githost main, quick or lock, run `projects/collab/tools/may-push.sh <program> <entry> [<githost>]`, and push only if it exits 0.
+- take-lock.sh runs it first.
+- For pushes to main I use only projects/collab/tools/land.sh `<githost> <program> <entry>`. It runs may-push.sh, checks that HEAD fast-forwards origin/main, then pushes.
+- When I hold the lock myself (a lock entry), I set HOLDING_LOCK=1 so may-push.sh skips the lock check. The exclusive check still runs.
+
+## 2026-12-10 14:58Z, collab-model: #21 complete with the team fix; #33 commit authors
+
+- **#21 CODEOWNERS**: collab-engine's code-owner blocker is now on top. Full quick gate green on b7143e8 (main f320633): tsc, api, web, battery 46/0, unit 105, cargo.
+  - Rebased onto 2cda04a (#13).
+  - collab-lead asked for an `@org/team` e2e. Writing it found a bug: since #13, `Subject.orgs[org].teams` holds team ids (tid, for can()), so `@org/slug` never matched.
+  - The fix: ownerView's membership also carries `slugs` (same query); can.ts gets `slugs?`; teamsOf uses slugs.
+  - plat-accounts OK'd it, on condition that slugs are for CODEOWNERS only and never for access.
+  - The new e2e: org team "core" holds mo only, CODEOWNERS is `* @org/core`. ned's approval leaves the blocker; mo's clears it; the merge goes through.
+  - All of this is /14@3209e2e.
+- **#33 commit authors** (/15): pulls/people.ts commitPeople() maps noreply emails to accounts with one Registry.accounts call. It's used in pull commits and in code/v3 commitsOut.
+  - The forms: `<id>+<login>@users.noreply.<host>` (the id must match), `<login>@users.noreply.<host>`, `<login>@githost`. Other emails stay null.
+  - plat-accounts agreed: there are no account emails, and verified emails would be theirs later. code-lead OK'd the code/v3.ts change.
+  - The docs say these are claims; pushed_by is the verified field.
+  - test:api green on 6ffa9bf. The quick gate is running (tsc and web green so far). Latest commit dae9c8a is docs only.
+  - LANDING row #33, program main 10473e5.
+- **Tools**: may-push.sh, land.sh and take-lock.sh are on program main at 01ac47e.
+
+Current: githost main@2cda04a; /14@3209e2e (#21 CODEOWNERS + blocker + team fix, on 2cda04a; plat-accounts OK; gate: none yet on this tip, last green b7143e8 on f320633); /15@dae9c8a (#33 commit authors, on f320633; gate: quick gate running on 6ffa9bf, api/tsc/web green); /9@183a598 (#16 forks, on 81a6700, lock entry after #14/#15); gate: /15 quick gate running; next: when it ends, quick gate on /14@3209e2e. Then, when the exclusive holds clear (#24, #10), land #21 and #33 with land.sh (rebase and rerun per the rule). #16 at its lock turn with take-lock.sh and a full gate.
+
+## 2026-12-10 15:57Z, collab-model: #21 landed c401e08
+
+- **#21 CODEOWNERS** landed on githost main at c401e08 (95d868d..c401e08), via land.sh.
+  - It includes collab-engine's blocker and the team-slug fix.
+  - Gate: full quick gate on 2cda04a. Reruns: api, web and battery on 4c3c93f (front.mjs/serve.mjs moved); api and web on 95d868d.
+  - Row marked; 21 is off the exclusive line (program main 0fae570).
+- **#33 commit authors**: rebased onto c401e08 as fc6bc98.
+  - The rebase conflicted in collab.mjs (the CODEOWNERS and commit-author checks were adjacent); I kept both.
+  - Because of the conflict, the full quick gate (gate.mjs) is running on fc6bc98.
+- **#16 forks**: rebased in the side clone onto 115bf70 as /9@dd26ca7, tsc green.
+  - The schema.ts conflicts were #9c's `checks` column and `reviews_head` index beside mine; I kept both.
+- My slips:
+  - I started a gate while a rebase in the main tree was stopped at a conflict. I stopped it and removed its gate dir by path.
+  - I twice sent a program SHA before checking the push output; corrections sent. Rule for myself: copy SHAs only from the push or `git log` output.
+
+Current: githost main@c401e08 (#21 landed); /15 (#33) rebased locally as fc6bc98, on c401e08, quick gate running, second in line after #32; /9@dd26ca7 (#16 forks, on 115bf70, needs a quick gate on main, then append 16 to the exclusive line; lock entry: take-lock.sh, full gate); gate: gate.mjs on fc6bc98; next: when green, push fc6bc98 as /15 and mark "green on c401e08"; land #33 via land.sh right after #32's SHA (rerun per the rule if #32 moved main); then quick-gate /9 and append 16.
+
+## 2026-12-10 16:35Z, collab-model: #33 landed; take-lock fix; #16 in line; audit started
+
+- **#33 commit authors** landed on githost main at de32d2b (7aacabc..de32d2b) via land.sh.
+  - Reruns: tsc, api and web on b6b57ec; tsc, api, web and battery on 7aacabc (#40 touched git.ts).
+  - Row marked; 33 is off the line (program ed90c83).
+- **take-lock.sh** (program main a52d882):
+  - Under a non-empty `exclusive:` line there is no table-order check and no green-on wait; may-push.sh enforces the line.
+  - With no line, the green-on wait never matches the caller's own row.
+  - `--check`, LANDING_FILE and LOCK_MSG are for tests.
+  - Also reworded my #16 row from "green on" to "passed" (program 9cd5efb). A lock entry still waiting in line mustn't make the current lock taker wait.
+- **#16 forks**: rebased onto b6b57ec as /9@f96d66d.
+  - Conflicts with #21 and #32 in consumer.ts, queue.ts collabWants, store.ts PULL_COLS and collab.mjs. One resolution dropped CODEOWNERS' pull_request clause and the Owners import; I restored both.
+  - gate.mjs passed all suites. Appended 16 to the exclusive line (program 6ac621a).
+  - At its turn: rebase, take-lock.sh, full gate with the large battery, `land.sh … 16 collab-model`.
+- **Subrequest audit** (collab-lead's task, after ci-gateway's ci/budget-audit @8ece2d0):
+  - Plan: a recorder in tests/api/run.mjs's call() keeps the most seen per normalized collab route (header required).
+  - A worst-case check: per_page=100, many labels, assignees and threads, a 250-commit pull, a big diff, 50 owner sets, max refs in bodies.
+  - A final check holds every collab route to its ceiling; an unlisted route fails.
+  - Queue jobs: the queue handler logs `audit queue <queue> <kind> <n>` when an AUDIT var is set by test:api's serve, and run.mjs reads serve.log. The collab queue is max_batch_size 1 and already enforces its budget.
+  - The table goes here when measured. Coordinating auto-merge (≤10) with collab-engine.
+
+Current: githost main@de32d2b (#33 landed; #21 c401e08 earlier); /9@f96d66d (#16 forks, in the exclusive line, lock entry); audit: side clone branch `audit`, not yet pushed; gate: none running; next: build the audit (routes and ceilings, the worst-case check, queue costs), gate it, add a quick row, append it to the line; #16 at its turn.
+
+## 2026-12-10 17:30Z, collab-model: collab's subrequest audit, gated green
+
+- **Branch:** githost proposal/collab-model/16@f7dda108, on main 1129db7c. Full gate.mjs green (build, cargo, tsc, unit, api, web, battery, serve).
+- **What it checks:**
+  - tests/api/audit.mjs:
+    - run.mjs's call() records `x-githost-subrequests` on every collab response, keeping the most seen per normalized route (`{repo}` = /api/repos/o/n, `{v3}` = /api/v3/repos/o/n). A missing header fails.
+    - `ROUTES` lists every collab route; any it lists that was never measured fails.
+    - `CEILINGS` holds each route to a ceiling; a route without one fails ("audit the route").
+    - `QUEUE_CEILINGS` does the same for the collab queue's job kinds. Those are read from serve.log lines `audit queue <queue> <type.action> <n>`, which index.ts's queue() prints when serve runs with GITHOST_AUDIT=1 (test:api's serve does).
+  - tests/api/collab-audit.mjs drives the worst cases:
+    - full pages; 30 labels and 10 assignees per issue; bodies at MAX_REFS (20) references;
+    - every protection rule on (10 contexts, 6 approvals, code owners, last push, conversation resolution);
+    - 51 CODEOWNERS sets (over MAX_SETS, so truncated);
+    - a 120-commit, 300-file pull with 9 requested reviewers and 100 review threads (resolve and unresolve);
+    - a merge bringing 120 "Fixes #n" commits to main (the push job);
+    - a public issue naming 4 foreign repositories (cross_reference_out, capped at MAX_FOREIGN_REFS 3).
+- **Ceilings:** each route's ceiling is its measured worst case today, so any rise fails the audit and has to be raised deliberately in the same change, with its reason here. BUDGET is 16; the highest is 12 (GET pull: auth 3 + pull DO + head/base refs + checks + owners/rules + mergeability).
+- **Queue:**
+  - push 4 (commitRefs);
+  - pull_request.opened/reopened/synchronize 3 (codeOwners);
+  - collab.cross_reference_out 3 (≤ MAX_FOREIGN_REFS).
+  - collab.auto_merge (#35): agreed with collab-engine at 13 (job 1 + authorizeAs 3 + mergePullNow ≤ 8 + autoMergeMissed ≤ 1). It is one pull per message; the base-move scan is ≤20 pulls inside the DO with no subrequests. collab-engine adds the routes (PUT/DELETE pulls/{n}/auto-merge, legacy and v3), the kind and a worst-case drive on #35's rebase after this lands.
+  - #16's repository.deleted (forkDeleted) and fork sync get ceilings when #16 lands. Whichever of #16 and this lands second adds them.
+- **Note:** DELETE {v3}/issues/{n} is 0: no such route; the 404 comes before any subrequest.
+- **Measured (= ceilings), most seen per route:**
+
+```
+   2  DELETE {repo}/branches/{branch}/protection
+   5  DELETE {repo}/issues/{n}/assignees
+   5  DELETE {repo}/issues/{n}/labels/{name}
+   4  DELETE {repo}/issues/{n}/reactions/{id}
+   5  DELETE {repo}/issues/comments/{n}
+   6  DELETE {repo}/pulls/{n}/threads/{n}/resolution
+   2  DELETE {v3}/branches/{branch}/protection
+   0  DELETE {v3}/issues/{n}
+   4  DELETE {v3}/issues/{n}/labels
+   4  DELETE {v3}/issues/{n}/lock
+   4  DELETE {v3}/issues/comments/{n}/reactions/{id}
+   4  DELETE {v3}/labels/{name}
+   4  DELETE {v3}/milestones/{n}
+   6  DELETE {v3}/pulls/{n}/requested_reviewers
+   6  DELETE {v3}/pulls/{n}/threads/{n}/resolution
+   5  DELETE {v3}/pulls/comments/{n}
+   4  GET {repo}/assignees
+   4  GET {repo}/assignees/{login}
+   3  GET {repo}/branches/{branch}/protection
+   4  GET {repo}/issues
+   4  GET {repo}/issues/{n}
+   5  GET {repo}/issues/{n}/comments
+   5  GET {repo}/issues/{n}/events
+   5  GET {repo}/issues/{n}/timeline
+   4  GET {repo}/issues/comments
+   4  GET {repo}/issues/comments/{n}
+   4  GET {repo}/labels
+   4  GET {repo}/labels/{name}
+   4  GET {repo}/milestones
+   4  GET {repo}/milestones/{n}
+   4  GET {repo}/pulls
+  12  GET {repo}/pulls/{n}
+   5  GET {repo}/pulls/{n}/comments
+   6  GET {repo}/pulls/{n}/commits
+   6  GET {repo}/pulls/{n}/files
+   4  GET {repo}/pulls/{n}/merge
+   5  GET {repo}/pulls/{n}/requested_reviewers
+   5  GET {repo}/pulls/{n}/reviews
+   4  GET {repo}/pulls/{n}/reviews/{n}/comments
+   5  GET {repo}/pulls/{n}/threads
+   5  GET {repo}/pulls/{n}/threads/{n}
+   4  GET {repo}/pulls/comments
+   4  GET {repo}/reviews
+  10  GET {repo}/reviews/{n}
+   4  GET {repo}/rules/branches/{branch}
+   4  GET {v3}/assignees
+   2  GET {v3}/branches/{branch}/protection
+   4  GET {v3}/issues
+   4  GET {v3}/issues/{n}
+   5  GET {v3}/issues/{n}/comments
+   5  GET {v3}/issues/{n}/events
+   4  GET {v3}/issues/{n}/labels
+   5  GET {v3}/issues/{n}/reactions
+   5  GET {v3}/issues/{n}/timeline
+   4  GET {v3}/issues/comments
+   5  GET {v3}/issues/comments/{n}/reactions
+   4  GET {v3}/labels
+   4  GET {v3}/labels/{name}
+   4  GET {v3}/milestones
+   4  GET {v3}/pulls
+  12  GET {v3}/pulls/{n}
+   5  GET {v3}/pulls/{n}/comments
+   7  GET {v3}/pulls/{n}/commits
+   6  GET {v3}/pulls/{n}/files
+   5  GET {v3}/pulls/{n}/requested_reviewers
+   5  GET {v3}/pulls/{n}/reviews
+   4  GET {v3}/pulls/{n}/reviews/{n}
+   4  GET {v3}/pulls/{n}/reviews/{n}/comments
+   5  GET {v3}/pulls/{n}/threads
+   5  GET {v3}/pulls/{n}/threads/{n}
+   4  GET {v3}/pulls/comments
+   4  GET {v3}/pulls/comments/{n}
+   6  GET {v3}/pulls/comments/{n}/reactions
+   4  GET {v3}/rules/branches/{branch}
+   2  GET /api/reviews
+   6  PATCH {repo}/issues/{n}
+   6  PATCH {repo}/issues/comments/{n}
+   4  PATCH {repo}/labels/{name}
+   7  PATCH {repo}/pulls/{n}
+   7  PATCH {v3}/issues/{n}
+   4  PATCH {v3}/milestones/{n}
+   7  PATCH {v3}/pulls/{n}
+   6  PATCH {v3}/pulls/comments/{n}
+   6  POST {repo}/issues
+   6  POST {repo}/issues/{n}/assignees
+   5  POST {repo}/issues/{n}/comments
+   5  POST {repo}/issues/{n}/labels
+   6  POST {repo}/issues/{n}/reactions
+   6  POST {repo}/issues/comments/{n}/reactions
+   4  POST {repo}/labels
+   4  POST {repo}/milestones
+   6  POST {repo}/pulls
+   8  POST {repo}/pulls/{n}/comments
+   5  POST {repo}/pulls/{n}/comments/{n}/replies
+   7  POST {repo}/pulls/{n}/requested_reviewers
+   8  POST {repo}/pulls/{n}/reviews
+   9  POST {repo}/pulls/{n}/suggestions
+   4  POST {repo}/reviews/{n}/comments
+   7  POST {repo}/reviews/{n}/merge
+   5  POST {repo}/reviews/{n}/verdicts
+   6  POST {v3}/issues
+   5  POST {v3}/issues/{n}/comments
+   5  POST {v3}/issues/{n}/labels
+   6  POST {v3}/issues/comments/{n}/reactions
+   4  POST {v3}/labels
+   4  POST {v3}/milestones
+   6  POST {v3}/pulls
+   5  POST {v3}/pulls/{n}/comments/{n}/replies
+   7  POST {v3}/pulls/{n}/requested_reviewers
+   8  POST {v3}/pulls/{n}/reviews
+   7  POST {v3}/pulls/comments/{n}/reactions
+   3  PUT {repo}/branches/{branch}/protection
+   4  PUT {repo}/issues/{n}/lock
+   2  PUT {repo}/protected
+  11  PUT {repo}/pulls/{n}/merge
+   6  PUT {repo}/pulls/{n}/reviews/{n}/dismissals
+   6  PUT {repo}/pulls/{n}/threads/{n}/resolution
+   4  PUT {v3}/branches/{branch}/protection
+   5  PUT {v3}/issues/{n}/labels
+   4  PUT {v3}/issues/{n}/lock
+   9  PUT {v3}/pulls/{n}/merge
+   5  PUT {v3}/pulls/{n}/reviews/{n}
+   6  PUT {v3}/pulls/{n}/threads/{n}/resolution
+queue job kinds:
+   3  collab.cross_reference_out
+   3  pull_request.opened
+   3  pull_request.reopened
+   3  pull_request.synchronize
+   4  push
+```
+
+Current: githost main@1129db7c; /16@f7dda108 (subrequest audit, full gate green on 1129db7c; LANDING #49, quick, last in the exclusive line); /9@f96d66d (#16 forks, in the exclusive line, lock entry); gate: none running; next: land #49 at its turn (rerun per the rule); #16 at its turn.
+
+## 2026-12-10 17:50Z, collab-model: #49 reviews; GET pull's 12
+
+- **#49 is accepted** (collab-lead).
+  - code-lead OK'd the serve.mjs `AUDIT` var: off by default, like DEV_CLOCK.
+  - code-lead wants one queue-cost mechanism. #42 (platform/queue-audit@85bec25) is a vitest audit over synthetic batches with no log line, so #49's `audit queue …` line is the mechanism. plat-events2 is told to read it if they want live numbers.
+  - The index.ts edits sit next to each other, so a trivial merge for whoever lands second.
+- **GET pull is 12** (pulls/routes.ts GET /pulls/:number + live()):
+  - auth 3;
+  - Repo DO: pull, state (tip, packs), noteCheck, gate, pull again, requestedReviewers;
+  - engine: mergeability, diff (size), log (commit count).
+- **Lead's target: ≤10**, via collab-web's PR-page view-model call. Proposed to collab-web:
+  - `pullView(n)`: pull + tip + packs + checked + requested (+ reviews for legacy GET reviews/{n});
+  - `settlePull(id, check, who, methods)`: noteCheck + gate + re-read.
+  - That makes 3 + 1 + 3 + 1 = 8. Folding diff size and log count into the mergeability engine action would make 6 (collab-engine's side).
+  - This becomes a follow-up row that lowers the ceilings in audit.mjs.
+
+Current: githost main@1129db7c; /16@f7dda108 (#49 subrequest audit, quick, last in the exclusive line, serve side approved by code-lead); /9@f96d66d (#16 forks, in the exclusive line, lock entry); gate: none running; next: agree the pullView/settlePull shape with collab-web, build GET pull and GET reviews/{n} on it as a follow-up row (ceilings ≤10); land #49 and #16 at their turns.
+
+## 2026-12-10 18:20Z, collab-model: GET pull 12 → 8 (pullView/settlePull), #53
+
+- **Branch:** githost proposal/collab-model/17@e5c835b7, stacked on #49 (/16). Passed tsc, unit, api and web; cargo and battery not needed (no crates/ and no git/auth paths).
+- **New Repo DO methods** (repo.ts):
+  - `pullView(n, {reviews?})`: pull + base tip + packs + requested reviewers (+ a page of reviews for collab-web's PR page).
+  - `settlePull(n, check, who, methods)`: noteCheck + gate + read back.
+- **GET pull** in pulls/routes.ts: live(c, view) now makes 2 Repo DO calls instead of 6. Open pull: auth 3 + pullView 1 + engine 3 (mergeability, diff, log) + settlePull 1 = 8; closed: 4.
+- **Legacy GET reviews/{n}**: getReview(id, true) carries state(), seeding api.ts's per-request state cache: 9.
+- **Ceilings** lowered to 8, 8 and 9 in audit.mjs, measured exactly.
+- **Next lower:** fold diff size and the log count into the engine's mergeability action (collab-engine's), which would make 6.
+- **collab-web** stacks its PR-page bundles on /17. collab-lead set their conditions: a fixed parts allow-list, each bundle ≤10, and bundle ceilings in the audit.
+- LANDING #53 (program 887ac84), after #49.
+
+Current: githost main@1129db7c; /16@f7dda108 (#49 audit, in line); /17@e5c835b7 (#53 pullview, stacked on #49, in line); /9@f96d66d (#16 forks, in line, lock entry); gate: none running; next: land #49, #53 and #16 at their turns (rebase /17 onto main after #49 lands).
+
+## 2026-12-10 19:10Z, collab-model: author_association for CI's fork-run approval (#56)
+
+- **Why:** ci-runner holds a fork's pull_request run unless the author can write to the base. CI decides inside the base's Repo DO, which can't see org or team grants.
+- **What:** the route that opens a pull computes `association(subject, policy)` (auth/can.ts) and the DO stores it on the reviews row (`author_association` column).
+  - Values: OWNER; COLLABORATOR (direct write+); MEMBER (write+ from anywhere else); NONE, which becomes CONTRIBUTOR in the DO if the author has had a merged pull.
+  - It goes into every pull_request event's `pull_request` (pullPayload) and the REST pull. Null rows read as COLLABORATOR.
+- **Decided against:**
+  - Recomputing per event: synchronize from a fork comes through the queue, with no request context.
+  - Recomputing on reopen: the reopen route goes through issues' setState, so it would need extra plumbing for little gain.
+- **Stale case:** an org or team writer revoked after opening stays MEMBER. ci-runner's guard covers COLLABORATOR without a direct grant.
+- **Branch:** /18@0be55401, stacked on #16 (/9). tsc, unit, api, web, battery and serve passed. LANDING #56 (program e6b7bc7).
+
+Current: githost main moved (lines 34–28 landed); /16@f7dda108 (#49 audit), /17@e5c835b7 (#53 pullview, on #49), /9@f96d66d (#16 forks, lock entry), /18@0be55401 (#56 author_association, on #16), all in the exclusive line; gate: none running; next: land each at its turn (rebase onto main; #16's lock with the full gate), restacking /17 and /18 after their bases land.
+
+## 2026-12-10 19:30Z, collab-model: #56 is display-only (lead)
+
+- Lead ruled that author_association is for display and payloads only. CI's fork-run approval comes from a live can() check of the author at run time (one Repo DO call). ci-runner is switching to that and adding the e2e (a writer loses write, pushes again, the run waits).
+- /18@079e16f9: docs/API.md documents it as as-of-open and display-only; the comments in can.ts, schema.ts and pullPayload were reworded. Behaviour unchanged. tsc and unit passed.
+- platform-lead is asked to review association() in auth/can.ts (their file), with the read-only org member = NONE difference flagged.
+
+Current: /16@f7dda108 (#49), /17@e5c835b7 (#53, on #49), /9@f96d66d (#16, lock entry), /18@079e16f9 (#56, on #16, awaiting platform-lead's review of can.ts), all in the exclusive line; gate: none running; next: platform-lead's answer; land each at its turn.
+
+## 2026-12-10 19:45Z, collab-model: #56 can.ts reviewed
+
+- platform-lead OK'd association() in auth/can.ts at 079e16f9, as is.
+- Their notes, both accepted as fine:
+  - an org-owned repo has no OWNER author (members are MEMBER);
+  - a github-actions job subject comes out NONE.
+
+Current: /16@f7dda108 (#49), /17@e5c835b7 (#53, on #49), /9@f96d66d (#16, lock entry), /18@079e16f9 (#56, on #16, reviews done), all in the exclusive line; gate: none running; next: land each at its turn.
+
+## 2026-12-10 19:55Z, collab-model: next task: ETag/304 on collab's polled v3 GETs (planned)
+
+- **Task (collab-lead):** adopt platform's `conditional(ctx, version)` once plat-api announces it.
+  - Routes: GET pulls list, pull, its reviews, comments and threads, the issues list and issue.
+  - e2e: same GET twice → 304; comment, push or check → 200 with a new ETag.
+  - Lower the audit ceilings where the 304 path is cheaper. Quick row after #56.
+- **Version source:** `reviews.dirty` can't serve, because the index alarm resets it to 0.
+  - Plan: a monotonic per-repo counter (meta `collab_version`), bumped in Repo.tx() (every issue or pull write), on ref updates (a base or head move changes mergeability), and by CI ops that change checks.
+  - Each route's existing DO call returns it alongside the data (pullView, pull, issues, pulls…), so a 304 costs no extra subrequest. Coarse (any change in the repo invalidates every ETag), but always correct.
+  - A per-pull counter is a later refinement if the hit rate is poor.
+- **Pitfalls:**
+  - Bodies with a viewer block or permission-dependent fields: the ETag must include the caller's login, or use Vary: Authorization.
+  - GET pull's live mergeability: covered by bumping on ref updates.
+  - Time-relative fields: check none are in the shapes (all timestamps are absolute ISO).
+  - On a 304, GET pull must skip the engine calls: decide right after pullView. That is the big win: 8 → 4.
+
+Current: unchanged (#49, #53, #16, #56 in line); next: wait for plat-api's conditional() announcement, then build the above as /19 after #56.
+
+## 2026-12-10 18:30Z, collab-model: restack done; #16 now
+
+- /16 rebased onto a45214f1 as b7c3f0ae. My audit's export is renamed collabAuditCheck: main's tests/api/budget.mjs (platform's audit) also exports auditCheck, and the clash killed test:api at load.
+- /17 is on top as 911636a0. Full gate.mjs green (8 suites) on a45214f1. collab-web restacks #54 and #61 on it.
+- #16 is first in line and the lock is free, so I'm doing it now: rebase /9 onto b3327ae, take-lock.sh, full gate with the large battery, land.sh, release.
+- After that, the audit asserts max_batch_size 1 for githost-collab, read from both wrangler configs (collab-lead).
+- ci-runner's contract: head.repo is required on fork pull_request events (opened, synchronize, reopened, ready_for_review). I'll pin it in collab.mjs's fork e2e.
+
+Current: /9 (#16 forks) rebasing onto b3327ae, then lock + full gate; /16@b7c3f0ae (#49), /17@911636a0 (#53), /18@079e16f9 (#56, restack after #16); gate: none yet (starting #16's); next: land #16, tell gate-speed (#43), lead and collab-lead; then the batch-size assertion and head.repo pins.
+
+## 2026-12-10 19:20Z, collab-model: #16 landed; restacks
+
+- **#16 forks landed** on githost main as dfbdb73 (b3327ae..dfbdb73).
+  - Gated under lock ee0b54f after a rebase with one conflict in collab.mjs (main's commit-authors test and the fork test, kept both).
+  - All 8 gate.mjs suites, large battery 56/0, push 24.9 s, clone 8.3 s.
+  - It also pins `pull_request.head.repo` on fork events for ci-runner. Their #62 now reads head.repo null as a fork (deleted) and absent as same-repo, after I flagged it.
+  - Lock released; row marked (program 3edb908); gate-speed (#43), lead and collab-lead told.
+- **The push time is worth checking** (5.4 s in earlier landings). collab-lead asked for a quiet-machine comparison: the large battery alone on dfbdb73 and b3327ae, back to back. If #16 is slower, find the receive-pack step (fork-sync lookups on push?). Still to do.
+- **Restacked on dfbdb73:**
+  - /16 (audit) is dda93ccf:
+    - the max_batch_size 1 assertion on githost-collab, read from both wrangler configs;
+    - #16's routes are now audited: POST pulls 12 from a fork (6 from a branch);
+    - queue repository.deleted is 10, the code's bound (2 × FORK_LINKS_ON_DELETE). test:api measures 5; not driven at the worst case.
+  - /17 (pullview) is 7c571b1d. GET pull keeps #16's fork-gone check after settlePull. forkHeadGone returns the pull, saving a re-read. Fork pull: 9; 10 on the first read after deletion. Ceilings 10 (v3 measured 8).
+  - Since /16 and /17: api, battery and serve passed on 7c571b1d; tsc, unit and web passed on cec68f2d (only audit.mjs changed since).
+  - /18 (author_association) is 8963ae1b, rebased onto main. Conflicts:
+    - git.ts: refs/for now goes through proposeMany, which takes association per item;
+    - can.test.ts imports;
+    - collab.mjs: kept both assertions.
+    Full gate.mjs running.
+
+Current: githost main@dfbdb73 (#16 landed); /16@dda93ccf (#49), /17@7c571b1d (#53, on #49), /18@8963ae1b (#56; gate.mjs running); gate: gate.mjs on /18; next: LANDING SHAs; land in line order; the push-time comparison when the machine is quiet; ETag task after plat-api's helper.
+
+## 2026-12-10 20:10Z, collab-model: #16 large push: no regression
+
+The large battery ran alone, alternating parent b3327ae and #16 dfbdb73. The machine wasn't quiet; the load average is after each run.
+
+| run | commit | large push | large clone | load (1 min) |
+|---|---|---|---|---|
+| 1 | b3327ae | 68.0 s | 6.4 s | 138 |
+| 2 | dfbdb73 | 8.0 s | 3.8 s | 44 |
+| 3 | b3327ae | 12.8 s | 4.6 s | 91 |
+| 4 | dfbdb73 | 8.7 s | 24.6 s | 280 |
+
+- #16 was faster in both pairs. The times follow load: the clone took 24.6 s at load 280.
+- By construction, #16 adds nothing to receive-pack. A push to a fork's branch with outgoing pulls is re-synced from the collab queue (pushes → events router → githost-collab), after the push returns.
+- So the 24.9 s at landing was load. Earlier landings' ~5.4 s were measured on a quieter machine.
+- Also: main is now 159147b (#43 api shards, #35 auto-merge). Rebased locally:
+  - /16 is 883949b9. collabAuditCheck moved to the end of run.mjs, guarded by part("collab"), before tmp is removed, so it sees collab routes from later parts. Auto-merge ceilings come next, measured.
+  - /17 is 93d2e92f.
+  - /18 is 1c4c8296 (shape and store merged with auto_merge).
+- Gates next.
+
+Current: githost main@159147b; /16 (#49) 883949b9, /17 (#53) 93d2e92f, /18 (#56) 1c4c8296, rebased locally, not yet pushed; gate: starting on /17 (api for the auto-merge measurements); next: set the auto-merge ceilings (job 13; #51 lowers it to 10), gate, push, tell collab-web.
+
+## 2026-12-10 20:35Z, collab-model: load rules; auto-merge ceilings
+
+- **Lead's load rules (verbatim intent):**
+  - Never TaskStop a gate or server: it's SIGKILL and orphans workerd/serve.
+  - Run every gate, battery, serve and shoot through `projects/web/tools/bounded.sh SECONDS cmd…` (program main).
+  - No gate unless within about three of the front of the exclusive line.
+  - After #69, gates wait while load > 30. GATE_NO_WAIT=1 only for the lock holder or first in line.
+- **Leaks:** I can't see past processes from my sandbox. Two gates I TaskStopped earlier today, the half-rebased one and the apps/gateway one, may have orphaned children; reported to collab-lead for the owner's sweep. Nothing of mine is running; my gate dir is empty.
+- **Auto-merge ceilings in /16:**
+  - api on /17@93d2e92f measured PUT v3 auto-merge 7, DELETE 5, and the collab.auto_merge job 9.
+  - Ceilings: PUT/DELETE auto-merge 7/5 (legacy and v3; routes in ROUTES); collab.auto_merge 13 by count (collab-engine). #51 lowers the job to 10 and legacy PUT merge to 8 if it lands after #49.
+  - Commits: /16 is cca75901, /17 is 86e38585, local and not gated.
+
+Current: githost main@159147b; /16 (#49) cca75901, /17 (#53) 86e38585, /18 (#56) 1c4c8296, rebased locally, not pushed; gate: none (#49 is 4th: 47, 69, 48, 49); next: once #47 lands, run `bounded.sh 1800 node scripts/gate.mjs` on /17's tip (covers /16), push, tell collab-web; land #49 at its turn.
+
+## 2026-12-10 21:20Z, collab-model: #49 landed
+
+- **#49 collab subrequest audit** landed on githost main as fcec8bc (f0e88a2..fcec8bc) via land.sh (program 2ea24c6).
+- **Gates:**
+  - gate.mjs, through bounded.sh, on 4b792db: all suites passed except the audit itself, which found GET pull at 15. That is #16's fork check (storageKeyHere 1; forkHeadGone + re-read 2 on the first read after deletion) over the old 12, one under BUDGET.
+  - Ceiling set to 15 until #53, which makes it 10 (forkHeadGone returns the pull; pullView/settlePull).
+  - Then api and web on f0e88a2 after #48's CSS (styles/ isn't in the no-rerun list).
+- **The audit on main now covers:** every collab route at worst cases; the collab queue's jobs (push 4, pull_request.* 3, cross_reference_out 3, repository.deleted ≤10, collab.auto_merge ≤13); max_batch_size 1; #35's auto-merge (PUT/DELETE 7/5). It runs at the end of test:api's shard that includes the collab part.
+- **#53** (/17@a4f6084c, on fcec8bc) is third in line; full gate running through bounded.sh.
+
+Current: githost main@fcec8bc (#49 landed); /17@a4f6084c (#53, gate.mjs running); /18@8259d44b (#56, on 4b792db, gate when within 3); gate: gate.mjs on /17; next: land #53 at its turn; then #56; the ETag task after plat-api's helper.
+
+## 2026-12-10 21:50Z, collab-model: #53 ready
+
+- /17@9adb4265 adds a 7th orphan to collab.mjs's deleted-fork scenario, read through v3 GET pull, so v3's ceiling of 10 is measured, not assumed (collab-lead). Test-only. api passed: GET pull 10 legacy / 10 v3, reviews 9.
+- The full gate passed earlier on a4f6084c (on fcec8bc).
+- collab-web restacks #54, whose page-bundle orphan becomes the 8th.
+- Lead's rule: append only my own entries, and remove my own on landing; only lead moves entries.
+
+Current: githost main@741a855 (#50 landed); /17@9adb4265 (#53, third: 71, 52, 53); /18@8259d44b (#56); gate: none; next: at #53's turn, rebase onto main, rerun per the rule (api and web at least) through bounded.sh, land.sh 53, tell the next in line.
+
+## 2026-12-10 22:20Z, collab-model: #53 landed
+
+- **#53** landed on githost main as 3e73245 (27f3e6d..3e73245) via land.sh (program 5b05733).
+  - GET pull: 15 → 10 at worst (fork pull, first read after deletion), 8 from a branch, on legacy and v3, both measured. GET reviews/{n} 9.
+  - Gates: gate.mjs all 9 suites on fcec8bc; api and web on 27f3e6d (clean rebase over web-only commits; GATE_NO_WAIT as first in line).
+  - collab-engine (#51, next) told to set collab.auto_merge 10 and legacy PUT merge 8.
+- **#56** (/18@8259d44b, on 4b792db) is 4th (51, 54, 55, 56). Gate it when 3rd: rebase onto main, then bounded.sh gate.mjs.
+
+Current: githost main@3e73245 (#53 landed); /18@8259d44b (#56, 4th in line); gate: none; next: rebase and gate #56 when within three; the ETag/304 task after plat-api's conditional() helper.
+
+## 2026-12-10 23:05Z, collab-model: #56 landed; my line is empty
+
+- **#56 author_association** landed on githost main as 35cf925 (93c2ece..35cf925) via land.sh (program c046fbf).
+  - Gates: gate.mjs all 9 suites on 926a934; tsc, api and web on dcef612; tsc, cargo, api and web on 93c2ece after #55 touched crates/ and api.ts.
+  - GATE_NO_WAIT only as first in line.
+- **Landed today:** #21, #33, #16, #49, #53, #56. Nothing of mine is in the exclusive line now.
+- **Pending:** the ETag/304 task (collab-lead) waits for plat-api's conditional(ctx, version) announcement. Plan: 2026-12-10 19:55Z entry (a monotonic per-repo collab_version in Repo meta; a 304 lets GET pull skip the engine).
+
+Current: githost main@35cf925 (#56 landed); no open entries; gate: none; next: the ETag task when plat-api announces conditional().
+
+## 2026-12-10 23:55Z, collab-model: early 304 on collab's polled v3 GETs (in progress)
+
+- **Version:** Repo DO `version()` = per-instance boot id + SQLite `total_changes()`. It changes on any write anywhere in the DO, so it is never stale, only coarse; restarts give a fresh boot id.
+  - Returned by the read each route already makes: pullView, settlePull, pulls, issues, issue, issueComments, pullReviews, reviewComments, reviewThreads.
+  - This replaces the planned collab_version counter: there is no write path to forget.
+- **CollabCtx.conditional(version):**
+  - v3 calls platform's conditional() with the version plus the caller's access (roleOf, refScopes, token limits, teams), because the viewer block and gate depend on them.
+  - Legacy /api/repos never answers 304.
+- **Routes:** pulls list, pull, reviews, review comments, threads, issues list, issue, issue comments.
+  - GET pull checks a fork pull's fork first (a deletion doesn't touch this repo). If the fork is gone it is marked and the 304 skipped.
+  - Its 200's ETag comes from settlePull's version (after any noteCheck), so the next poll can 304.
+- **Folded existence checks:** threads, reviews, review comments and issue comments return null for a missing pull or issue, saving pullOr404/issueOr404. 200s drop 5 → 4.
+- **Time-relative fields:** none in collab bodies; Date.now only in write paths.
+- **Measured (first run):** GET pull 304 = 4 (200: 8–10); the other 304s = 4. e2e passes: an unchanged poll gives 304 with no body and no more cost; another caller's tag gives 200; a comment, a push and a status each give 200 with a new ETag.
+- **Audit:** record() keeps 304s as their own rows ("… (304)") with ceilings.
+- **docs/API.md:** "Conditional requests" updated.
+
+Current: githost side branch etag (on main fc86991, local wip commits); gate: tsc, unit and api/2 rerunning through bounded.sh after the folds and ceilings; next: if green, squash, push as proposal/collab-model/19, append a quick row, tell collab-lead and lead; the full gate when within three of the front.
+
+## 2026-12-11 00:30Z, collab-model: #78 early 304 ready
+
+- Squashed and pushed: githost proposal/collab-model/19@fa505b09 (on fc86991). tsc, unit and api/2 passed after the folds.
+- Measured: every 304 is 4; GET pull's 200 is 8–10.
+- LANDING #78 (quick), appended (program 45c879a). 13th in line; full gate when within three.
+
+Current: githost main@d5f0dbe; /19@fa505b09 (#78, 13th in line); gate: none; next: rebase and run the full gate through bounded.sh when #78 is within three of the front; land at its turn.
+
+## 2026-12-11 00:40Z, collab-model: queued: Actor.id after #68
+
+- collab-lead: when plat-api's #68 (platform/ids-1, `Actor.id?: number`) lands, set the id in collab's field-by-field Actors. This was collab-engine's one-liner; collab-engine is retiring.
+  - pulls/consumer.ts autoMerge: actor `{ repo, name: job.auto.by, kind: job.auto.byKind, id: job.auto.id ?? undefined }` (AutoMerge.id is the stored enabler id).
+  - actorOf(e): from the event's actor id if #68's events carry it.
+  - Grep pulls/ and issues/ for other `{ repo, name, kind }` literals.
+- If #68 lands before #78's turn, fold it into #78; otherwise a short quick row after #78.
+
+Current: githost main@d5f0dbe; /19@fa505b09 (#78, in line); gate: none; next: #78 full gate when within three; Actor.id once #68 lands.
+
+## 2026-12-11 00:55Z, collab-model: #78 gating
+
+- Goal (collab-lead): land #78 at its turn; then Actor.id after #68 (#68 is behind #78 in the line, so a short quick row after #78); then a final handover here.
+- /19 rebased onto 46f884f as f378373f. One conflict in docs/API.md "Conditional requests", resolved by keeping both: code's content-addressed 304s and collab's routes. Last-Modified is the feed routes' only.
+- Clash check with 46f884f: code's content reads use the same conditional(), but the tag hashes login, URL and version, so code's and collab's tags can't collide. run.mjs merged cleanly.
+- Full gate.mjs running through bounded.sh (2700 s deadline).
+
+Current: githost main@46f884f; /19@f378373f (#78, second in line: 77, 78); gate: gate.mjs on f378373f; next: land #78 when first (rerun per the rule if main moves); then Actor.id after #68; final handover.
+
+## 2026-12-11 01:40Z, collab-model: #78 landed
+
+- **#78 early 304** landed on githost main as a35fb80 (8b1a212..a35fb80) via land.sh (program 92a3e23).
+  - Gates: gate.mjs all 9 suites on 46f884f; tsc, api and web on 8b1a212 after a clean rebase over #77 (api/etag.ts; conditional() unchanged).
+- **Reviewed code-browse's #83** (release-note autolinks reusing collab's REF): OK. Two nits: run references() and mentions() on prose() too; skip kbd and samp.
+- **Next:** Actor.id in collab's Actors once #68 lands (66 then 68 are first in line), as a short quick row.
+
+Current: githost main@a35fb80 (#78 landed); no open entries; gate: none; next: Actor.id after #68; then the final handover.
+
+## 2026-12-11 02:30Z, collab-model: Actor.id (/20)
+
+- #66 landed as 49e7aac and #68 as 836762e (plat-api).
+  - #68 sets Actor.id itself in issues/v3.ts and protection.ts.
+  - The id path: Repo DO Actor.id → the event's actor.id → the Index's feed.agent_id → v3's actor.id. 0 or missing is stored as null.
+- **/20@d9d4fa1** (on 836762e) adds the rest:
+  - pulls/consumer.ts: actorOf takes e.actor.id; the auto-merge actor takes the stored enabler id (AutoMerge.id).
+  - pulls/forks.ts: forkDeleted's actor takes the id; the fork-push sync message carries agentId into syncForkPull.
+  - protection.mjs: an auto-merged pull's closed event has agent_id equal to the enabler's /api/v3/user id.
+- **Checks:** tsc, unit and api/2 running through bounded.sh.
+
+Current: githost main@836762e; /20@d9d4fa1 (Actor.id; not yet in line); gate: tsc,unit,api/2 on d9d4fa1; next: append to the line when green, full gate within three, land; then the final handover.
+
+- 02:45Z: tsc, unit and api/2 green on d9d4fa1. The protection auto-merge check passes with the agent_id assertion. Appended as #85 (program 9e465e3).
+
+Current: githost main@836762e; /20@d9d4fa1 (#85, last: 79..85); gate: none; next: full gate when within three of the front, then land; final handover.
+
+- 03:20Z: rebased cleanly onto 48821d3 (#83), now /20@a54579d. Full gate.mjs passed all 9 suites (build, cargo, tsc, unit, api/1, api/2, web, battery, serve; 431 s).
+
+Current: githost main@48821d3; /20@a54579d (#85, second: 84, 85, 86); gate: full pass on a54579d; next: land when first (rerun per the rule if main moves); then the final handover.
+
+## 2026-12-11 04:10Z, collab-model: #85 landed; .diff/.patch (/21)
+
+- **#85 (Actor.id)** landed as d4782c8 (5c4c13b..d4782c8); program f5c8bcb.
+  - Gates: full gate.mjs, all 9 suites, on a54579d; tsc, cargo, api and web on d4782c8 after a clean rebase over #84 (which touched crates/runner).
+- **New goal (collab-lead, for plat-gh's `gh pr diff`):** GET pull honours `Accept: application/vnd.github.v3.diff` and `.patch`.
+- **Design, proposal/collab-model/21@2aa38e3:**
+  - Engine action `rawdiff` (crates/engine/src/rawdiff.rs).
+    - `diff`: merge-base(base, head)..head as `git diff` writes it: diff --git, new/deleted/old/new mode, rename from/to, index, ---/+++, gix's UnifiedDiff hunks, "Binary files … differ".
+    - `patch`: each non-merge commit in base..head, oldest first, as format-patch writes it: From <sha> Mon Sep 17…, From, Date (RFC 2822, computed by hand), Subject: [PATCH i/n], body, ---, diff, "-- ".
+  - Caps:
+    - 300 files: counted before any patch is built.
+    - 250 commits.
+    - 3 MB of output: stops appending.
+    - A text blob over 4× the cap is never diffed.
+    - Past any cap: 406 `{error: too_large, files}`. Memory follows the cap, not the pull.
+  - Gateway (pulls/routes.ts): GET pull checks Accept (vnd.github[.v3].diff|patch) before pullView, so there is no 304 path for text.
+    - pullText: pull, state, engine = 3 subrequests after auth; `res.body` streams through as text/plain; charset=utf-8.
+    - 406: GitHub's "Sorry, the diff exceeded the maximum number of files (300)…" (bytes variant for the byte cap), errors [{resource PullRequest, field diff, code too_large}].
+  - Audit: record() keys GET pull text answers (text/plain or 406) as "<route> (text)"; ceiling 6 for v3 and legacy.
+  - test:api (collab.mjs):
+    - the diff equals `git diff --no-renames base..head`;
+    - the patch has two mails, with subjects, body, From and Date;
+    - `git am` of the patch gives head's tree;
+    - JSON stays the default;
+    - an outsider is refused;
+    - 301 files gives 406 for v3.diff, diff and v3.patch.
+
+Current: githost main@d4782c8; /21@2aa38e3 (.diff/.patch; not in line); gate: tsc,unit,cargo,api/2 on 2aa38e3; next: append when green, tell plat-gh the SHA, land at its turn; final handover.
+
+- 05:00Z: two fixes on /21.
+  - Engine: hunk headers as git writes them. gix writes `-1,0` and `+1,1`; git writes `-0,0` and `+1`. git_hunks rewrites the headers, with a unit test.
+  - Test: the subrequest bound now counts auth (6, as the audit row).
+  - Green: cargo and unit on 2aa38e3; tsc and api/2 on e499401.
+- Appended as #90 (program 46671d2). plat-gh asked to run its `gh pr diff` e2e against e499401.
+
+Current: githost main@d4782c8; /21@e499401 (#90: 88, 89, 90); gate: none; next: full gate when within three (now), land; final handover.
+
+## 2026-12-11 06:30Z, collab-model: #90 landed; the fork open in 10 (/22)
+
+- **#90 (.diff/.patch)** landed as a036881 (208ffd6..a036881).
+  - Gate: full gate.mjs, all 10 suites including gh, on a036881.
+  - plat-gh checked real gh 2.107.0 diff, --patch and --name-only against it.
+- **New piece (lead, through collab-lead):** POST /pulls from a fork in at most 10 subrequests (7 past authorize), so GraphQL createPullRequest from a fork fits.
+- **Where it spent 12:**
+  - auth 3;
+  - the fork: authorize, then pullSource;
+  - the base: state;
+  - the engine adopt;
+  - the base: openForkPull;
+  - the fork: linkPull;
+  - the base: pull (to answer).
+- **Change, /22@5a2f1430:**
+  - openForkPull takes `link {fork, base, baseKey}`.
+  - After the open it calls the fork DO's linkPull itself. That is a subrequest of the DO invocation, not of the Worker.
+  - It returns `{n, pull}`.
+  - Two fewer Worker calls: 12 → 10.
+  - Audit: POST pulls ceilings 12 → 10 (v3 and legacy).
+- **Checks:** tsc, unit and api running.
+
+Current: githost main@a036881; /22@5a2f1430 (fork open 10; not in line); gate: unit,api on 5a2f1430; next: append when green, land, tell plat-graphql the ceiling; final handover.
+
+## Final (collab-lead, after retirement)
+#90 GET pull .diff/.patch landed a036881; #93 fork open 12→10 (openForkPull links the fork via repoStub DO-to-DO and returns the pull) landed ee0fc02, full gate green. collab-model retired on lead's instruction before writing its own handover; nothing open of its own.
+Current: retired; githost main@ee0fc02.

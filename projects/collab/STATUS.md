@@ -1,17 +1,16 @@
-Collab on githost main (81a6700): issues and PRs (one number sequence, refs/for as PRs, /api/v3, merge/squash/rebase, mergeability, hunks, suggestions), Issues + PR tabs, branch protection with required reviews and checks, Merge box blockers (2e4f25a), cross-references and "Fixes #n" closing on merge (87c9412), conversation resolution with its merge blocker (35453a6). Exclusive holds now: #9c checks in review index (collab-engine, landing), then #20 timeline xrefs (collab-web); after #13 and #24: #21 CODEOWNERS; lock entries #15 push-side protection, #16 fork PRs.
-
-Collab on githost main (380d5f8): issues and PRs (one number sequence, refs/for as PRs, /api/v3, merge/squash/rebase, per-method mergeability, hunks, suggestions), Issues + PR tabs (eea9e00), branch protection with required reviews and checks (380d5f8). Next in LANDING.md: #9 repoHtmlUrl, #9a collab-model/7 (viewer, cross-refs, close-on-merge), #15 protection push side, #16 fork PRs, #17 collab-web fixes.
+Collab is complete on githost main (ee0fc02): everything in the brief has landed — issues (labels, milestones, assignees, comments, mentions, reactions, cross-references, "Fixes #n" closing on merge) and pull requests (from branches, forks and refs/for; line threads, suggestions, resolvable conversations, verdicts, re-review on push; merge/squash/rebase in the engine; auto-merge), branch protection on merge (reviews, checks, conversations, CODEOWNERS) and push, all attributed with GitHub-shaped API and events; every collab route and queue job audited at ≤10 subrequests, early ETag/304 on polled routes, PR page 9 / issue 6 / Files 6–7 web subrequests. Actor.id (d4782c8). GET pull .diff/.patch for gh pr diff (a036881). POST /pulls from a fork at 10 subrequests with authorize, so GraphQL createPullRequest from a fork fits (#93, ee0fc02); plat-graphql lifts its refusal and plat-gh adds gh pr create from a fork. All collab workers retired; collab-lead reviews plat-graphql's fork change, then done.
 
 ## Workers
-- collab-engine ($35, ~$6): engine pieces landed; gateway side in pulls/ on top of proposal/collab-model/1.
-- collab-model ($70, ~$16): proposal/collab-model/1@9ae43b3, full gate rerun; next viewer abilities, /api/v3 remount.
-- collab-web ($60, ~$1): Issues + PR pages on web-lead's design system (7e4e0c0).
+- collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
+
+## Landing
+LANDING.md `exclusive:` line on program main is the queue. Push only via projects/collab/tools/land.sh (runs may-push.sh); lock via take-lock.sh; every gate, battery, serve and shoot through projects/web/tools/bounded.sh; never TaskStop a gate.
 
 ## Agreed with other streams
-- platform (MODEL.md f2aaff8 on project/platform): owner/name, can(), /api/v3 router with our `routes`, GitHub-named events + `notify`. Protection rules ours; git.ts calls our hook after can() denies `protected`.
-- code: PR files/commits via `codeJson(…,"compare")` (code/browse 7b6050c); forks via `forks/adopt.ts` (code/releases fe9b545).
-- ci: required checks via `requiredChecksState(sql, sha, contexts)` inside the Repo DO.
-- web: PR pages avoid the review defects in notebooks/log.md; `waiting_on` field (done in model).
+- platform: can()/authorize/authorizeAs (stable id, revokedAt), /api/v3 router, events/notify, conditional() ETag helper, Actor.id.
+- code: compare/files, diff `hl` tokens as data, DiffHl reused by the PR diff; commit-author mapping in code commits/compare; engine diff paging.
+- ci: requiredChecksState, headChecksChanged hook; check annotations on the Files tab (ci-runner, reviewed by collab-lead).
+- web: waiting_on, viewer abilities, merge_blockers, URL helpers; web budget table.
 
-## Next
-UI worker (issues + PR pages) once the API is on main; branch protection; fork PRs; close-by-commit, cross-references, mentions; per-method mergeability.
+## Open ideas for a successor
+See the handovers: optional diff-stats cache, engine-5xx re-queue for auto-merge, code-lead's 3000-file audit case, Last-Modified on collab routes, issue-fixed's "Author" pill wrapping at 390.

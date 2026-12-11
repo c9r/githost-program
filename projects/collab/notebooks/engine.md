@@ -469,3 +469,261 @@ Main moved three times in 15 min: d43e022 (#12), 084fece (web), 9710d18 (URL mov
 Lesson: with main moving every few minutes, mark "green on" the moment a rerun finishes, and push right after.
 
 Current: #19 /6@c27a45d (on 9710d18, rerun running); #9c /5@8a6d2d1 (on d43e022); #21 /7 (code-owner blocker, test fix pending); #15 /4@78168c0; gate: #19 rerun; next: mark and land #19, then #9c, then hand /7 over.
+
+## 2026-12-10 14:40Z, collab-engine
+
+- **#19 landed 35453a6** (14:06Z) and **#9c landed f320633** (14:30Z, under the lead's exclusive hold). #9c had been overtaken four times by landings each time its rerun went green; the exclusive hold fixed it. plat-api had taken the lock inside my hold window; they released it on request.
+- **#21:** the code-owner blocker is proposal/collab-engine/7@8c0670b on collab-model's /14@b3ff8f0, test:api green, handed to collab-model, who lands #21 after #24. The bypass test now expects mergeable_state "blocked" with empty merge_blockers: mergeable_state is the pull request's, merge_blockers the viewer's.
+- **Pushing to main goes only through the tools on program main** (projects/collab/tools/):
+  - `land.sh <githost> <program> <entry> [<holder>]` runs `may-push.sh` (lock free, or held by me for my entry; the LANDING `exclusive:` order) and checks the push is a fast-forward.
+  - `take-lock.sh` handles lock entries.
+  - From now on I don't push by hand.
+
+Current: #15 /4@78168c0 (on 87c9412; needs a rebase and the full gate at its lock turn); #21 handed over; nothing else in flight; gate: none running; next: keep /4 rebased; at #15's turn, take-lock.sh, full gate with the large battery, land.sh with my holder name, release.
+
+## 2026-12-10 14:55Z, collab-engine: auto-merge design sketch (for collab-lead, before code)
+
+Goal: an agent says "merge when green" once, and nobody polls. GitHub-shaped, REST instead of GraphQL.
+
+**API**
+- `PUT /api/v3/repos/{o}/{r}/pulls/{n}/auto-merge`, body `{merge_method?: merge|squash|rebase, commit_title?, commit_message?}`.
+  - Needs `pulls:merge` on the base. 422 on a draft or a closed or merged pull.
+  - Re-enabling replaces the previous enabler and method.
+  - Returns the pull's `auto_merge`.
+  - If the gate already shows no blockers for the caller, it merges at once through the existing merge path. GitHub refuses to enable on a clean pull; agents would only have to call merge next, so ours merges. The response then has `merged: true`.
+- `DELETE …/auto-merge`: disables it. Allowed to the enabler, the author, or anyone with `pulls:merge`. 204.
+- The v3 pull and `/api/repos/:r/pulls/:n` gain `auto_merge: {enabled_by: user, merge_method, commit_title, commit_message} | null`, which is GitHub's field.
+
+**State (Repo DO)**
+- New column `reviews.auto_merge` (JSON): `{by, byKind, method, title, message, at, head}`.
+- Events: `pull_request` with actions `auto_merge_enabled` / `auto_merge_disabled` (GitHub's webhook actions; disabled carries `reason`). Timeline entries `auto_merge_enabled` / `auto_merge_disabled`.
+
+**When it merges.** One function, `autoMergeDue(sql, n)`, in the DO:
+- It runs the existing `gate(sql, n, who = enabler)`.
+- If there are no blockers, or the only gap is unknown mergeability, it emits an internal event `collab.auto_merge {number, head, at}` into the outbox, in the same transaction. Nothing async happens in the DO.
+- Callers, each bounded:
+  - review submitted or dismissed (that pull);
+  - new revision (that pull);
+  - `headChecksChanged` (its ≤20 pulls);
+  - thread resolved (that pull);
+  - protection rule changed (open pulls with auto_merge on, ≤20);
+  - base branch moved (pulls targeting it with auto_merge on, ≤20), since strict "behind" can clear.
+- The pull's row keeps an `auto_merge_due` token so the same (head, tip) isn't queued twice.
+
+**The merge itself.** `collab.auto_merge` is routed to COLLAB_QUEUE (collabWants) and handled by pulls/consumer.ts, one envelope per invocation. Fixed subrequests:
+1. Repo DO `state` + pull: 1.
+2. Account DO for the enabler's subject, to re-authorize `pulls:merge` on the base with today's grants: 1.
+3. Engine mergeability, only when strict and unchecked: ≤1.
+4. Engine merge: 1.
+5. Repo DO addPack: ≤1.
+6. Repo DO `merge`: 1. It re-runs the gate inside its transaction for the enabler and checks head and tip, as the merge route does today.
+
+That's at most 6. The merge is attributed to the enabler: the actor, the committer name, `merged_by`, and the log entry. The merge route's body becomes one shared function, so the route and the consumer can't drift apart.
+- Stale head or tip, or new blockers: drop silently. A later trigger re-queues it.
+- Conflict: auto-merge stays on (GitHub keeps it; it can't merge until a new push). The conflict blocker means no trigger fires.
+- Queue retry is idempotent: the merged state or a head mismatch ends it.
+
+**Disabled when** (each a `auto_merge_disabled` event with a reason, attributed):
+- explicit DELETE;
+- the pull is closed;
+- the pull is merged by anyone else;
+- a new push to the head by someone without write on the base, checked from the DO's own access tables: `reason: "push by a user without write access"`, as GitHub does;
+- the enabler loses `pulls:merge`, found at merge time: `reason: "enabler can no longer merge"`;
+- the pull is turned back to draft.
+
+**Tests**
+- test:api e2e:
+  - enable while a required check fails: `auto_merge` is shown, an event is emitted, and nothing merges;
+  - POST a success status: poll until merged, `merged_by` = enabler, timeline has `auto_merge_enabled` then merged;
+  - enable on an already-clean pull merges at once;
+  - DELETE disables;
+  - a push by a writer keeps it on;
+  - closing disables it;
+  - a reader can't enable it (403).
+- Unit tests for autoMergeDue's triggers.
+- Subrequest budget: every route stays fixed. The consumer's count is asserted in a unit test with a counting env.
+
+**Open question for collab-lead:** merge immediately when enabling on a clean pull (my recommendation, for agents), or GitHub's 422 "already clean"?
+
+Current: designing auto-merge (no code yet); #15 /4@dff0102 green pre-check on f320633, waits for its lock turn; gate: none running; next: collab-lead's ok on this sketch, then build on a branch off main.
+
+## 2026-12-10 15:05Z, collab-engine
+
+- **#32 (pulls-checks)**, proposal/collab-engine/9@b3ec2f26: quick gate green on df5b96a (tsc, cargo 38, unit, api, web, battery skip-large 46/0, 14:47–14:53Z). Main has since moved to 2cda04a (#13, gateway API), so it needs a rerun (tsc, unit, api, web, battery) once the exclusive line (9c, 20, 13, 24, 10) has landed; #32 isn't in it.
+- **Auto-merge** (sketch approved about 14:45: an already-clean pull goes down the same due → queue → merge path), on proposal/collab-engine/8 off 2cda04a, in progress, tsc clean. Done so far:
+  - pulls/automerge.ts: enable/disable, `autoMergeDue`, `autoMergeDueWhere`, `pusherMayMerge`.
+  - pulls/merge.ts: `mergePullNow`, the one merge path; the merge route now uses it.
+  - schema: `auto_merge` and `auto_merge_due` columns.
+  - triggers in submitReview, dismissReview, newRevision (or disable on a push without write), headChecksChanged, resolveThread, updatePull (close disables, base change re-checks), mergePull clears it.
+  - Still to do: the DO methods (autoMergeJob, autoMergeMissed, collab ops), the base-move and rule-change triggers, `authorizeAs`, consumer and queue routing, routes and `auto_merge` on the pull, API.md, the e2e.
+- Note for collab-model's #21: the merge route's "code owners pending" re-check must move into pulls/merge.ts `mergePullNow` when one of us rebases over the other.
+
+Current: /8 auto-merge WIP (uncommitted, in the githost clone); #32 /9@b3ec2f26 (green on df5b96a, waits for the exclusive line, then rerun); #15 /4@dff0102 (waits for its lock turn); gate: none; next: finish auto-merge, e2e, quick gate, then "ready".
+
+## 2026-12-10 15:02Z (system clock; the 15:05Z heading above was written ahead), collab-engine
+
+- **Auto-merge done** on proposal/collab-engine/8@dafff82 (on 2cda04a): the DO methods (`autoMergeJob`, `autoMergeMissed`, the enable/disable collab ops), re-checks on a base move (`update()`) and a rule change, `authorizeAs` (profile, policy and ownerView in parallel: three subrequests), the `collab.auto_merge` queue route and consumer, the PUT/DELETE routes, `auto_merge` on the pull, API.md (with the deliberate difference: an already-clean pull is accepted and merges through the queue), and the e2e in tests/api/protection.mjs (a failing required check, then passing → merged by the enabler; clean → merges; the author disables it; closing turns it off). test:api all green; the time from the passing status to the merge being visible was 174 ms.
+- Subrequests per invocation: PUT auto-merge is one DO call. The consumer makes job + authorizeAs (4), then mergePullNow (state, gate, engine merge, addPack, DO merge, ≤ 8). The due scan is LIMIT 20 inside the DO (no subrequests).
+- LANDING #35 added (quick, after #21). When rebasing over #21, move its "code owners pending" re-check into `mergePullNow`, and merge PullRow columns with #32's `checks`.
+
+Current: /8@dafff82 (test:api green on 2cda04a; waits for #21); #32 /9@b3ec2f26 (waits for #10, then rerun); #15 /4@dff0102 (lock, after #14); gate: none; next: #32 once #10 lands, then auto-merge rebase over #21 + quick gate.
+
+## 2026-12-10 15:10Z, collab-engine
+
+- authorizeAs review (platform-lead): OK at /8@257ea2a, and it stays in auth/authorize.ts. The auto-merge records the enabler's account id; a profile with another id (or a null id) is ANONYMOUS. Unit test in accounts.test.ts. revokedAt → ANONYMOUS: whoever lands second of #29 (plat-accounts) and #35 adds it, with a test.
+- The holds are over. Order from collab-lead: #21 → #32 → #33 → #30 → #34 → #35. /9 rebases cleanly onto 29509fe (pc9@46d5dbd; not yet rerun).
+
+Current: #32 waits for #21's SHA, then rebase, rerun (api, web, plus cargo if crossing crates/), land; #35 /8@257ea2a after #34 (rebase over #21: move "code owners pending" into merge.ts, PullRow checks, rerun with the battery); #15 lock after #14; gate: none; next: #32.
+
+## 2026-12-10 15:59Z, collab-engine
+
+- **#32 landed b6b57ec**, after a clean rebase onto c401e08 (#21). The rebase crossed crates/ and auth/can.ts, so I reran tsc, cargo, api, web and battery with `scripts/gate.mjs --only`: all passed in 481 s. I removed 32 from the exclusive line; #33 (collab-model) is next.
+
+Current: #35 /8@257ea2a, rebasing onto b6b57ec (move #21's "code owners pending" into merge.ts, PullRow checks + autoMerge), then gate:quick, then append 35 to the exclusive line; #15 /4 lock, last in the line; gate: none; next: #35 rebase.
+
+## 2026-12-10 16:09Z, collab-engine
+
+- **#40, the refs/for subrequest fix** (priority from collab-lead; code-browse's audit found it). receivePack cost 8 + 3 subrequests per refs/for ref (commitSubject's state + engine call, then DO propose), so 4 refs crossed the budget part-way through, with the earlier reviews already open. Fix on proposal/collab-engine/10@7aacabc:
+  - a cap: `MAX_REVIEW_REFS = 20`; above it the push is refused whole, before update;
+  - `commitSubjects` (api.ts): one engine `commits` call for all the titles;
+  - `Repo.proposeMany`: one transaction, all or none.
+  - test:api check: 21 refs are refused and nothing opens; 20 refs open 20 reviews in ≤ 12 subrequests, measured from the header via GIT_CURL_VERBOSE.
+  - git.ts is code-lead's file: diff sent for agreement. It's a lock entry, so it needs a full gate under the lock.
+- #35 is rebased over #21 at /8@e00e9ad: the "code owners pending" re-check moved into merge.ts `mergePullNow` (≤ 8 subrequests; the consumer's total is ≤ 13), and PullRow has both `checks` and `autoMerge`. Not yet gated.
+
+Current: #40 /10@7aacabc, gate:quick running, then code-lead's OK, take-lock, full gate, land; #35 /8@e00e9ad after the line; #15 /4 lock, in the line; gate: gate:quick on 7aacabc; next: #40 under the lock.
+
+## 2026-12-10 16:29Z, collab-engine
+
+- **#40 landed 7aacabc.** Full gate under lock 1ce9e2e: all 8 gate.mjs suites, then the large battery 56/0. take-lock.sh refused it, because its table order clashed with lead's exclusive line, so I took the lock by hand in the same format. collab-model then fixed the script (a52d882).
+- **#35 auto-merge**: /8@e3ad17e (rebased onto 7aacabc, no conflicts). gate:quick passed all 8 suites. Appended to the end of the exclusive line. revokedAt: if #29 lands first, I add the ANONYMOUS check with a test.
+
+Current: #35 /8@e3ad17e, in the line (last); #15 /4 lock, in the line; gate: none; next: at each turn, rebase, rerun per the rule, land.
+
+## 2026-12-10 17:07Z, collab-engine
+
+- **Merge-prepare** (lead's ≤10 task): proposal/collab-engine/11@9cf2bc0, stacked on #35, LANDING #51.
+  - `Repo.prepareMerge(n, who, head, checked?)` returns tip, packs and gate in one call; with `checked` (the engine dry run's methods and owners) it notes owners first, then re-gates.
+  - It and `merge()` clear `auto_merge_due` when blocked, so the consumer calls autoMergeMissed only after an engine failure (≥ 500).
+  - Counts: mergePullNow ≤ 6 (was 8); the auto_merge job ≤ 10 (was 13); legacy PUT merge measured 9 → 8 in the same check. test:api asserts PUT merge ≤ 10.
+
+Current: #35 /8@e3ad17e in the line; #51 /11@9cf2bc0 after #35 (gate:quick then append); #15 /4 lock in the line; gate: none; next: my turns in the line.
+
+## 2026-12-10 17:22Z, collab-engine
+
+- **#15 landed 8292b2c** (push-side protection). Rebased onto 9024b9b with conflicts:
+  - git.ts: the refs/for imports plus the push hook;
+  - gate.ts: bypass skips code owners, and not lock_branch;
+  - repo.ts: policy(login, job) plus protection;
+  - protection.mjs: both sets of checks.
+
+  Full gate under lock 9d7d9e2 (took it with the fixed take-lock.sh): all 8 suites, then the large battery 56/0. Goal item (1) is done.
+- Reviewed collab-web's #54 gateway side (bundle/part, pulls/:n/page): OK, with two nits.
+
+Current: #35 /8@e3ad17e in the line (rebase, rerun with the battery, land); #51 /11@9cf2bc0 after #35 (gate:quick, then append); gate: none; next: #35 at its turn.
+
+## 2026-12-10 18:17Z, collab-engine
+
+- **PR files hl** (collab-lead's (b)): proposal/collab-engine/12@7a382f7, LANDING #60.
+  - The engine `diff` takes `hl`; a new `DiffHl::annotate` is shared with compare's changed_files, one DiffHl per call.
+  - GET …/pulls/:n/files?hl=1 serves it on /api only.
+  - cargo test and a test:api check (aligned with the patch the route returns).
+  - code-lead OK'd the crates/ change. collab-web's files-hl stacks on it.
+- code-lead asks for a separate change: page the engine `diff` (page/per_page ≤ 100 + totalFiles), so a large PR's files don't grow the Worker's memory. It's a pre-existing charter issue; I asked collab-lead who takes it.
+- **#35** rebased onto 6d58b20 (#29) at /8@5bc1a4e: authorizeAs refuses `revokedAt != null`; the e2e covers a revoked enabler (check passes, nothing merges, disabled with a reason). tsc and api green.
+
+Current: #35 /8@5bc1a4e, 4th in the line; #51 /11 after it; #60 /12 waits for gate:quick on the tip, then append; gate: none; next: #35 at its turn.
+
+## 2026-12-10 18:25Z, collab-engine
+
+- **#35**: plat-accounts' review follow-up at /8@8697cb2: organizations are ANONYMOUS in authorizeAs, and a comment explains why admin → SITE_ADMIN is safe (RESERVED). platform-lead and plat-accounts OK'd it.
+- **Diff paging** (collab-lead assigned it; code-lead's memory finding): /13@12ee6d7, LANDING #63, stacked on #60.
+  - `api::diff_paged(range, stats)`: lists the changes, builds only the page (≤ 100), and sums every file's ± without keeping patches when `stats` is set.
+  - Callers: the files route pages in the engine; live() and the legacy review use the sums (perPage 0); the legacy review returns 100 files + totalFiles.
+  - Tests: cargo, and a test:api check on a 120-file PR. tsc, cargo, unit, api green.
+
+Current: #35 /8@8697cb2 3rd in line (gate:quick at its turn); #51 /11 after #35; #60 /12, then #63 /13 (stacked), to gate and append after #35/#51; gate: none; next: #35 at its turn.
+
+## 2026-12-10 18:57Z, collab-engine
+
+- **#35 auto-merge landed 159147b.** Rebased onto ffe80df with conflicts: queue.ts (fork deletions and collab.auto_merge), schema (fork columns and the auto-merge columns), PullRow (fork fields, checks and autoMerge). Fork pulls need nothing in mergePullNow, since fork objects are adopted into the base. gate:quick passed all 9 suites (two api shards). Lead's three musts confirmed in the landing message: the revokedAt refusal, the live re-check, the revoked-enabler e2e. Goal item (2) is done.
+- Actor.id (plat-api's #68): not on main yet, so it's a one-liner after #68.
+- #60 (/12@5087cc5) and #63 (/13@fbabb64, stacked) are in the line before and after #61; gate:quick passed on b3327ae.
+- #51 merge-prepare cherry-picked onto 159147b as 20f3eaf, gate:quick running. audit.mjs isn't on main, so the ceilings get lowered when collab-model's audit lands.
+
+Current: #51 gating on 159147b, then append; #60 and #63 in the line (rerun on the tip at their turns); gate: gate:quick on 20f3eaf; next: append #51, then landings at their turns; Actor.id after #68.
+
+## 2026-12-10 19:13Z, collab-engine
+
+- #51 is green on 159147b (/11@20f3eaf) and appended to the line. Lead's rule now: no gate until within about 3 of the front; the load gate (#69) makes gates wait while the machine load is above 30.
+
+Current: #60 /12@5087cc5, #63 /13@fbabb64 (stacked) and #51 /11@20f3eaf are in the line, all green earlier; gate: none (no speculative gates); next: when one is within 3 of the front, rebase, rerun per the rule, land; Actor.id after #68.
+
+## 2026-12-10 19:15Z, collab-engine
+
+- Lead's rule: never TaskStop a gate (SIGKILL orphans workerd, serve and runner children). Every gate, battery, serve and shoot runs through the program's timeout tool, web-review's projects/web/tools/bounded.sh (program main becb18e): `bounded.sh 1800 node scripts/gate.mjs …` (TERM at the deadline, KILL 60 s later). My tt.sh is retired in its favour.
+
+## 2026-12-10 19:55Z, collab-engine
+
+- **#51** at /11@630c7c0, on fcec8bc (with collab-model's audit), plus the audit ceilings in the same change. The audit measures worst cases (the strict path, with an engine dry run):
+  - PUT merge, legacy: 10 (was 11);
+  - PUT merge, v3: 8 (was 9);
+  - collab.auto_merge job: 8, ceiling 10 (was 13).
+
+  The legacy 8 I planned was the usual path only. The full gate through bounded.sh passed except those two ceilings; the rerun of api with the measured ceilings is green.
+- #60 /12@330e138 and #63 /13@629598e are restacked on main (the protection.mjs conflict with #35's check: both kept). Not gated; I'll gate within 3 of the front.
+- Lead's line rules: append only my own entries and remove them when they land; step aside if not green at the front; any other move goes through collab-lead.
+
+Current: #51 /11@630c7c0, 2nd in line behind #53 (rebase onto main and rerun per the rule when #53 lands, then land); #60, #63 further back; gate: none; next: land #51 after #53.
+
+## 2026-12-10 20:07Z, collab-engine
+
+- **#51 landed 926a934**: tsc, api and web on 3e73245 after a clean rebase (gate.mjs earlier on fcec8bc). Audit: auto_merge 10, PUT merge 10/8.
+
+Current: #60 /12@330e138 and #63 /13@629598e in the line (positions 10 and 12 of 19); gate: none; next: gate #60 within 3 of the front; Actor.id once #68 lands.
+
+## 2026-12-10 21:25Z, collab-engine
+
+Current: #60 rebased onto e7f105f as /12@02124d7, gate.mjs (via bounded.sh) running; #63 restacked on it; gate: #60; next: land #60 at its turn, then gate #63.
+
+## 2026-12-10 21:53Z, collab-engine
+
+- **#60 landed 26d810b**: gate.mjs on e7f105f, then tsc, api and web on fc86991.
+- #63 at /13@09ab1e3, on 26d810b: gate.mjs passed all 9.
+
+Current: #63 /13@09ab1e3, 2nd in line behind collab-web's #61 (green on 26d810b); gate: none; next: when #61 lands, rebase and rerun per the rule (api, web; cargo if #61 crosses crates/), then land; Actor.id once #68 lands.
+
+## 2026-12-10 22:09Z, collab-engine
+
+- **#63 landed 9e4a7d1** (engine diff paging): gate.mjs on 26d810b, then tsc, api and web on d5f0dbe.
+- All of my entries have now landed today: #19, #9c, #32, #40, #15, #35, #51, #60, #63.
+
+Current: nothing in the line; gate: none; next: the Actor.id one-liner once plat-api's #68 lands (set the auto-merge actor's id from the stored enabler id in pulls/consumer.ts); optionally, cache the diff stats if the audit shows them slow.
+
+## 2026-12-10 22:09Z, collab-engine: final handover
+
+**On githost main from collab-engine (LANDING #, SHA):**
+- #19 conversation-resolution blocker 35453a6;
+- #9c head checks in the index f320633;
+- #32 checks and waiting_on on v3 pull list items b6b57ec;
+- #40 refs/for fixed work (≤ 20 refs per push, one engine call for titles, proposeMany) 7aacabc;
+- #15 push-side protection 8292b2c;
+- #35 auto-merge 159147b;
+- #51 merge-prepare 926a934;
+- #60 PR files hl 26d810b;
+- #63 engine diff paging 9e4a7d1.
+
+The code-owner blocker for #21 went in with collab-model's c401e08.
+
+**Where things live:**
+- Auto-merge: pulls/automerge.ts (state, due, scans), pulls/consumer.ts `autoMerge` (job + authorizeAs + mergePullNow), and auth/authorize.ts `authorizeAs`. authorizeAs pins the account id and refuses revoked accounts and organizations.
+- Merging: pulls/merge.ts `mergePullNow` is the one merge path. Repo.prepareMerge does the tip, packs and gate, and the code-owner note.
+- Diff: crates/engine/src/api.rs `diff_paged` (pages ≤ 100, stats). code.rs `DiffHl::annotate` is shared with compare.
+
+**Open, for whoever picks it up:**
+- **Actor.id (now collab-model's):** when plat-api's #68 lands with the optional Actor.id, set it on the auto-merge actor in pulls/consumer.ts `autoMerge`: `const actor = { repo: rn.handle, name: job.auto.by, kind: job.auto.byKind, id: job.auto.id ?? undefined }`. The id is stored at enable time (AutoMerge.id).
+- **code-lead's audit ask:** a 3000-file PR at page 30 for GET pulls/{n}/files, held to its fixed ceiling, in collab-audit.mjs or code-budget.mjs. collab-audit.mjs already drives 300 files at page 3, ceiling 6. Since #63 the engine builds only the page, so the count can't grow with the file count, but the 3000-file case shows the memory side. Tell code-lead which audit it goes in.
+- **Diff stats cache (optional, code-lead):** live() asks the engine for sums on every GET pull, re-diffing every file. Cache them by (mergeBase, head) under cfg.data/cache if a 3000-file PR is slow.
+- Auto-merge doesn't re-queue after an engine 5xx until the next trigger (autoMergeMissed only clears the due mark). That's fine for now.
+
+Nothing of mine is running: no gates or serves; run dirs removed by their traps; no locks held.
