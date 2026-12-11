@@ -228,3 +228,7 @@ repository belongs to acceptance.
 - Pending, once on main: sh-signin's flows (signin/1) and managed/plans' /settings/plan + org Plan
   box (dl facts, a thin neutral usage bar where there's a limit, closing paragraph muted; shoot with
   GITHOST_PLANS set).
+- Also pending, once on main: managed-stripe's BillingBox (managed/stripe @ ebad4ec6), under the
+  Plan box in Settings → Plan and org settings; only when Stripe is configured
+  (`BILLING_HOLD=1 node tests/billing/run.mjs --serve` gives paying, free and org-owner people).
+  Offers as set rows with the price stated; Upgrade primary only when there's a single offer.
