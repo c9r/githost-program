@@ -24,3 +24,23 @@ What platform builds from reads.md "Storage audit" and PRODUCT.md "How long gith
 **Note:** pnpm install's postinstall built the engine into githost/target (574 MB) because CARGO_TARGET_DIR wasn't exported. I'll set it from now on, and delete target at the end.
 
 Current: proposal/plat-retain/outbox@cc05ea0f (outbox 7d + ci_events 90d prune); gate: not run (asking lead); next: step 2 windows (hooks, inbox, PATs)
+
+## 2026-12-11: step 1 reviewed; step 2 written (plat-retain)
+
+**Step 1:** platform-lead read cc05ea0f and asked for `_retention` as a numbered migration, not made on use (the upgrade suite compares fresh against upgraded SQLite). That is now retention/1 in the Repo and Account lists, and in NOT_EXPORTED, at be71e873. The gate waits for plat-d1's (b) gate. The row is in LANDING.md (740757e).
+
+**Step 2,** githost proposal/plat-retain/windows f137178a, on the outbox branch:
+- **hook_deliveries:** 30 days past delivered_at, plus the 500 per hook.
+  - Bodies stop at 65,536 characters with a marker.
+  - **Found on the way:** a redelivery of a cut body sent the cut text, which isn't valid JSON. Now a cut request is rebuilt from its event while the outbox holds it (7 days). After that, POST …/attempts answers 422 (`redeliverable` on the row from Repo.hookDelivery). That costs no new subrequest: the API already makes this DO call.
+  - Rows from before the marker, cut silently at 256,000, count as cut too.
+- **Inbox threads:** 152 days (5 months) after updated_at, read or not. The Inbox DO had no alarm; it has one now. Migration inbox/2 indexes updated_at. `deliver` arms the pass.
+- **PATs:** deleted 90 days after they ended, the earlier of revoked_at and expires_at.
+  - The time is an expression, so migration account/2 indexes it (a partial expression index, kind 'p'), and the pass uses exactly that expression.
+  - Minting with an expiry, revokeToken and revokeAll arm the pass.
+  - Sessions already go when new ones are minted.
+- **retention.ts `pruneByTime`:** for tables whose time isn't in key order (threads get updated; token end times). It reads at most a page through the index, plus one probe for the next due time.
+
+**Tests:** retention.test.ts 8/8; events, accounts, harden-tokens, token-live, migrate, export, session and v3 59/59; tsc clean.
+
+Current: proposal/plat-retain/windows@f137178a (hooks/inbox/PAT windows, on outbox@be71e873); gate: outbox waits for plat-d1 (b); next: step 3 CI
