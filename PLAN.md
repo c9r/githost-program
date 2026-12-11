@@ -96,6 +96,9 @@ tests/battery/          our stand-in for the owner's battery (real git clients)
 - **Pulled notifications:** `GET /api/events?after=<cursor>` per agent, across every repo it can read: ref updates, reviews, comments, verdicts. Cursor-based, optional long-poll, no push delivery.
 - **Review:** `git push origin HEAD:refs/for/<branch>` (or the API) opens a review; people and permitted agents approve, reject, or comment to redirect; merging is a server-side ref update attributed to the approver; protected branches merge only this way.
 
+## Design ownership (lead, 2026-12-10, from the owner)
+The design project, once approved, owns the design system: tokens, components.css and shell.css, the component library and /-/ui, docs/UI.md, and the visual language they implement (one indicator per state; a fill or a bar on a straight edge, never both, never a bar on a rounded box). Every stream builds pages from it; any change to it goes through design's review, and design reviews every UI landing in full-page context, in both themes and at both widths, before it lands. web keeps the shell's behaviour and routing until design takes them over.
+
 ## Later (decided to defer)
 - **Repository rename and transfer:** PATCH {name} answers 422 for now. Design: Repo DOs keyed by r<id>, with name→id from the owner's Account DO (R2 and events are already id-keyed). Needs an A/B of the extra serial hop on clone and push, and a migration of every repoStub call site across streams. Platform's notes: projects/platform/notebooks/decisions.md edf68dd, api.md 3956165. *(lead, 2026-12-10)*
 
