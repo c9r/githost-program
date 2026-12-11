@@ -55,3 +55,12 @@ Usable steps to report:
 - Owners set per-agent limits.
 - Git and /acceptance/* stay unthrottled.
 - Worker: plat-limits ($30). Reserve $10.
+
+## Goal 4 (2026-12-11): delegation. Approved by lead.
+- Design: notebooks/delegation.md (ed729fe).
+- Worker: plat-deleg ($30, from my headroom; the program has none to give).
+Lead's notes:
+- a test that a chain can't launder authorship (A→B→author doesn't count);
+- standing-rule expiry warns before it lapses;
+- collab-lead is stopped, so tell lead with the branch and SHA when step 2's hooks are ready, and lead resumes collab-lead to review them.
+- design-lead owns the UI; it has the note and gets the JSON shape from plat-deleg.
