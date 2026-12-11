@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 121, 111, 113, 117, 119, 120, 122, 108, 123
+exclusive: 121, 123, 111, 113, 117, 119, 120, 122, 108
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -155,3 +155,5 @@ exclusive: 121, 111, 113, 117, 119, 120, 122, 108, 123
 
 - Lead 2026-12-10 23:40: while ui is held for 121, entries that change no page (104, 99, 107, 115) land first with every suite except ui. Entries touching apps/web wait behind 121. 114 (no pages) joins after 115 when code adds it.
 | 125 | code gate-race (githost code/gate-race@d3702ed, on main; scripts/gate.mjs only, page-free): the cargo suite builds in its own target dir (<target>/gate-cargo), so the runner e2e (binary_serves_the_contract) can't find CARGO_BIN_EXE_githost-runner gone mid-uplift while the build stage, tests/serve or another cargo builds in <target>. Cost: 607 MB of disk; 49 s cold once, then 24 s | quick | landed 59ee72e (d10669f..59ee72e): gate minus ui all 9 green on d712e88 (431 s); after the rebase over #115 (gate.mjs): cargo, api/1, api/2, web on d10669f. `git diff --name-only origin/main...` = scripts/gate.mjs. Cost: <target>/gate-cargo 627 MB after a full gate; cargo suite cold 49 s once, warm 24 s alone, 52 s inside the parallel gate (36–66 s before) |
+
+- Lead 2026-12-11 00:50: scale-engine's gate browser-skip row (owner's display) goes directly after 121 when it is added; 123 (page-free) follows it.
