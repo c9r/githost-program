@@ -1,5 +1,8 @@
 # How admired applications look and work: the brief for githost's identity (lead, 2026-12-10)
 
+> **Correction (lead, 2026-12-11), after the owner's verdict on round 3:** "extremely flat and stark… nothing guiding my eye… the clone of GitHub was better… This is the absence of a design." Rule 3 below, and "structure from surface tone and spacing, not a box per section", were wrong as applied. All three directions took them as license to strip what guides the eye (contained sections, tinted section headers, surfaces at distinct tones, colored state, icons, size and weight by role) and put nothing in its place. The lead enforced it too ("each a bordered box… move past"). Superseded: githost's pages keep a clear visual hierarchy. Sections are contained and headed, and surfaces step visibly. State is colored, and type differs by role. The current main, GitHub's structure, is the floor, not the thing to move past. Identity is added to it, never subtracted from it.
+
+
 This replaces `research/look-2026-12/`, which drew on brand and marketing trend roundups and on OS visual languages. githost is an application people and agents work in for hours. The owner: "applying marketing site design trends to an application… very bizarre", and "Don't over-rotate on Material… Look across modern, well regarded design systems", and "Why are you not looking at Anthropic's and OpenAI's latest design languages and systems?"
 
 ## Sources
