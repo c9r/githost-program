@@ -1,6 +1,6 @@
 # ci: status
 
-CI is on githost main as of d712e88; two branches wait to land (2026-12-11, ci-lead, no workers). ci/display-title (26c9bbf8): run titles follow GitHub, and the watchdog closes a silent job's open step; migration ci/0002. ci/merge-group (3d7df4a1, on top of it): `on: merge_group` for collab's merge queue, in GitHub's shapes; destroyed cancels the group's runs; routed to the ci queue. Both have passed unit tests (runner 40/40; vitest ci, ci-trigger and events 59/59). The full gate waits for machine load under 30. The merge_group e2e waits for collab/queue to emit checks_requested. Earlier: #107 (d712e88), the runner reads workflows through the engine first; the rate limits needed no CI change; the runner e2e flake is code's.
+CI is on githost main as of 127ce622 (2026-12-11, ci-lead, no workers). It brings run titles that follow GitHub, the watchdog closing a silent job's open step (5bd33956, migration ci/2), and `on: merge_group` for collab's merge queue in GitHub's shapes, with destroyed cancelling the group's runs and merge_group routed to the ci queue. The gate passed every suite but ui on 40c62b96. Left: an e2e of the queue with collab-queue once collab/queue lands (it runs it). managed/harden-2 rebases over this (light conflicts in internal.ts and runner gateway.rs). Earlier: #107 (d712e88); the runner e2e flake is code's.
 
 ## What's on main
 
