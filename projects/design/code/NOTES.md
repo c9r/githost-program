@@ -22,11 +22,10 @@ it, so it's where these pages can differ most.
   commit doesn't repeat itself. A 3px clay bar between the gutter and the code shows recency in five
   steps. Above the file, a "Pushed by" strip lists each pusher, with the owner they act for, their
   line count, and a share bar in their hue. That answers "whose file is this?" before any line.
-  - **The alternate is bands** (`?v=bands`, frames `blame-alt-bands.*`). A full-width header row per
+  - **The alternate was bands** (frames `frames/alt/blame-bands.*`; removed from the code after the director chose the gutter, 2026-12-11). A full-width header row per
   hunk carries the same line, and each code line gets a rail in the pusher's hue. It reads like a
   diff and works on narrow screens, but it pushes the code apart. The gutter keeps the code
-  continuous, which is what you read blame for. The `?v=` switch exists only so the lead can compare
-  the two live; remove it when one is chosen.
+  continuous, which is what you read blame for. The gutter was chosen.
 - **File view and blame share one head** (`components/FileHead.astro`). The path is the title, with
   the directories before it as muted links. Under it sit the ref, lines, language and size. On the
   right is one Code/Blame switch, then History and Raw. Before, there was a "Blame of …" title, a
@@ -51,12 +50,26 @@ it, so it's where these pages can differ most.
   JS is off or parsing fails, the code stays as it was. Comments get it too: `collab/Body.astro`
   now puts `language-<lang>` on fenced code.
 
+## After the director's review (2026-12-11, githost 73e3f4b7)
+
+- **About:** the clone URL reads from its start across the sheet's whole width. The copy button
+  sits up by the "Clone" label. Scoped styles don't reach a child component's root, so these rules
+  are `:global(.about-clone …)`.
+- **Who has access:** a long name truncates (the full name is in its title) and the role chip
+  stays beside it. The row is a nowrap flex, not wrap, because wrapping moves an item to a new line
+  before it ever shrinks.
+- **Sheet heads share one rhythm:** `space-4` under each head. The lists' own `margin: 0` had been
+  cancelling the stack's spacing.
+- **Meta links:** the files bar's branches, tar.gz and zip are ink with a hairline underline.
+- **Markdown files open on a Preview,** with Code at `&plain=1`, as Preview · Code · Blame. The
+  engine renders the file, using `readme?path=<file>` from code-lead. A preview skips
+  highlighting, and so does a failed render (its code shows plain), so the page always makes
+  blob + history + one of render or highlight: 7.
+
 ## Open
 
-- **A `.md` file view doesn't render Markdown**, on main or here. The engine's readme endpoint takes
-  a directory, not a file. Rendering any `.md` file (and so its mermaid) needs that endpoint to
-  accept a file path, or a sibling endpoint. That's engine work; I've raised it with the
-  director.
+- The Markdown preview needs code-lead's `readme?path=<file>` on main. Until it lands, the page
+  falls back to the code view. Frames of docs/api.md come once it's merged.
 - Actions (runs list, run, job log) are next.
 
 ## What didn't work
