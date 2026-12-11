@@ -21,3 +21,4 @@ Add a row when your change is close, so others can see it coming. Number it afte
 | # | Change | Lock? | State |
 |---|---|---|---|
 | 139 | collab-lead cross-reference source state (githost collab/xref): cross-referenced timeline events carry the source issue as it is now (state, closed_at, pull_request.merged_at) | quick | landed 4897f286 (a9d689d3..4897f286): gate:quick all 10 green on 12905844; after a clean rebase over design's web-only land-1, tsc, api/1, api/2, web green on 4897f286 |
+| 141 | sh-setup selfhost setup (githost selfhost/setup): `pnpm selfhost` provisions, deploys and upgrades an instance, `--dry-run` in the gate (new `selfhost` suite, after unit), images.yml, docs/SELFHOST.md; /acceptance/* answers 404 without ACCEPTANCE_TOKEN; /internal/setup/migrate | quick | gate running |
