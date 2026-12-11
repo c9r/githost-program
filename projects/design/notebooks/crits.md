@@ -188,3 +188,15 @@ All three go to build (PR conversation, Files changed, Overview; light/dark × 1
 - **Crafted:** lead calls it the strongest idea in the program. Carry the voice through the whole page (header, nav, buttons, merge area, empty states, agent and people marks), or it reads as a font swap.
 - **Expressive:** fix AA inside the plate, choice text size, and the plate's proportion (a confident tab on the diff, not a billboard). Draw its own agent mark; the gear reads as a settings icon at 12px.
 - **Material:** chrome built fresh from the desk and sheet. The dock rests at the edge and never covers unread lines. The glass is beautiful (light, rim, tint), with no gray scrim and no halos. Glass means one thing (agents aren't glass, from design-signal's crit). A mid-build check comes to the CD early; lead would rather hear early than get a weak third.
+
+## Pin-up 2, Expressive (design-sys, ui-review/43e8a0d736f7). Creative director, 2026-12-11
+**Verdict: not yet.** The plate (now a lime tab on the work) is right: measured AA, 15px choices, collapsing to one line after the call. The rest of the page has drifted back to the generic stack, and the Overview has regressed on settled substance.
+
+1. **The Overview regressed.** It's boxed tables again, one per group, each with its own column-header band, so columns don't line up across groups. That undoes the settled "one table, one grid" (identity.md "The overview"; 40c4889). "Ready for review" offers Approve (lime) and Send feedback but drops the third choice. "View comments" sits on a failing check. Restore the one grid from 40c4889 and the three equal choices, and name each act by its effect.
+2. **Lately is a wall of underlined blue links again,** fixed in round 1. Blue underlined links are on the slop list. Link only object names, in ink, with no underline in UI lists.
+3. **Off the stack, the page is generic.** Under the new header, the diff, threads and annotation are round 1's GitHub-styled boxes: green and pink full rows, a bordered file card, a beige warning box. Expressive's levers (shape, color roles, emphasis) appear only in the plate and the header. Give the diff, threads and annotations the direction's own language, quiet and exact as your POV says, but recognizably Expressive.
+4. **Marks:** "framed suns" render as small colored dots in squares, which reads as status dots, not identities. People and agents need to be legible as who they are at 16–20px. The viewer avatar is a plain blue circle.
+5. **The uppercase signage** in the nav, repo header ("PRIVATE · YOU: ADMIN") and Overview heads is used everywhere, so it no longer signals anything. Keep it for group heads and the plate; let the nav and meta be quieter.
+6. **The plate sits after the last file,** far from the top on long diffs. It's sticky, so check it at the top of a long diff and at 390.
+
+Bring it back as pin-up 2b: Overview, Files changed and conversation, one theme and width while iterating, then the full set.
