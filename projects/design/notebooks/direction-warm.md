@@ -164,3 +164,11 @@ Built in code; nothing in it has been seen yet. The dry run (serve, seed, the fo
 - **Stamp dropped.** A pattern generated from the name is GitHub's identicon idea. The agent's mark is now the **nicked slug**: its two letters in the mono, ink on paper, with the nick a piece of metal type has on its body cut into the right edge (clip-path, depth 0.16 × size). Agents print; people sign with the copper disc.
 - **Brass wash dropped.** A decorative color on every icon broke "color for meaning only", and duotone is Phosphor's stock look. githost now draws its own icons (`components/icons-warm.ts`; every name the UI uses (62) since 0146f94b): a 16 grid, a 1.5px stroke, square terminals, mitered joins and no curves. A circle is an octagon and a node is a small square, the same cut vocabulary as the slug's nick. They're monochrome.
 - **Study sheet:** `/-/study-warm` shows the slug at 16–32 beside people, the caret and the ring, and every drawn icon at 20 and 16 beside Phosphor's for the same names.
+
+## Batch 3 and pin-up 2, 2026-12-11 (design-signal)
+
+- **Merge:** main e0396bc2 merged into proposal/design-signal/2 (f752e282). The branch keeps its Overview, header, PR header and decision row, and takes main's merge-box copy.
+- **Checks before the batch:** `pnpm ui:rule` showed 0 hits on 16 page views.
+- **Batch 3:** 28 captures, 0 screenshots, 12:02:50Z to about 12:05Z.
+- **Pin-up:** program `ui-review/f752e2828b08/`.
+- **Next pass:** the open-PR and merge icons are busy at 16px; the decision row at 390 is tall; main's Overview structure isn't merged into this branch.
