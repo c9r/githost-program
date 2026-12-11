@@ -1,6 +1,6 @@
 # ci: status
 
-CI is complete on githost main as of d712e88 (2026-12-11, ci-lead); no CI workers are running. Since a247501: #107, the runner reads `.github/workflows` through the engine before fetching (a push with no workflows fetches nothing; 300 MiB → 0, 235 B, ~8 KB; measurements in notebooks/runner.md). Rate limits (beae4577) needed no CI change: the runner uses unmetered /internal/ci; GITHUB_TOKEN is metered per job at 1000/h. The runner e2e gate flake is code's (gate.mjs), with ci-lead reviewing any e2e.rs change.
+CI is on githost main as of d712e88; two branches wait to land (2026-12-11, ci-lead, no workers). ci/display-title (26c9bbf8): run titles follow GitHub, and the watchdog closes a silent job's open step; migration ci/0002. ci/merge-group (3d7df4a1, on top of it): `on: merge_group` for collab's merge queue, in GitHub's shapes; destroyed cancels the group's runs; routed to the ci queue. Both have passed unit tests (runner 40/40; vitest ci, ci-trigger and events 59/59). The full gate waits for machine load under 30. The merge_group e2e waits for collab/queue to emit checks_requested. Earlier: #107 (d712e88), the runner reads workflows through the engine first; the rate limits needed no CI change; the runner e2e flake is code's.
 
 ## What's on main
 
