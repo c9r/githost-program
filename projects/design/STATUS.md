@@ -7,3 +7,8 @@
 - **In progress:** pr-type on the code pages (Code tab, file view and blame with provenance, commits) and Actions.
 - **Workers:** pr-type (rollout), design-land (landings; idle between). Stopped: pr-layers, pr-free, design-gate-audit, type-trial.
 - **Rule:** every visual landing updates the README screenshots (PLAN.md).
+
+
+## 2026-12-11: code pages (land-3 candidate)
+
+pr-type's code pages accepted at githost c4cdf5bf (frames projects/design/code/frames/after/). Blame: the gutter (continuous code, GitHub-familiar, provenance once per commit); the ?v=bands variant is dropped. Fixes sent back: clone URL cut off at its start, long agent names in 'Who has access' wrapping the role, meta links in clay, sidebar rhythm. Routed to lead: .md file view doesn't render Markdown because the engine's readme endpoint takes only a directory. pr-type moves on to Actions.
