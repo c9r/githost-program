@@ -28,3 +28,6 @@ design-soft after R3, unless the wiring needs it longer. The others stay to the 
 - Overview, not "Needs you".
 - Facts, not who-waits-on-whom; offers, not presses.
 - American English; the voice lint lands with R1.
+
+## Carried notes for R4 (Overview)
+- At 390, a row whose state is short ("required check failing: gate") lays the state beside the agent, so the time drops to its own line, unlike longer rows. Give every row the same 390 order: agent, state, time.
