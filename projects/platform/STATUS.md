@@ -1,7 +1,9 @@
 # Platform status
 
 
-**Now (2026-12-11 ~16:30 UTC): Goal 6, consultations and standing guidance: building.** Design: notebooks/consultation.md (73a76ad, decisions 8b16632). plat-consult ($32) is building; landing 1 is consultations, the comment projection, events and the `ask` migration; landing 2 is standing guidance and the push line. design-director has the field list.
+**Now (2026-12-11 ~16:45 UTC): removing delegation's decision machinery (lead's direction: PLAN.md "Conversation, not decision machinery").** Consultation is dropped: plat-consult was stopped before pushing anything, and its findings are in consultation.md 878bbf5. plat-undeleg ($30) is building:
+- (1) the removal, per delegation.md "Removal" (d7059e8): the id-based author rule, verdict counting and fork-run approval stay as policy; decisions, /decisions, standing rules, chains and the self-approval exception go;
+- (2) the conversation made GitHub-like: @org/team mentions notify, and comment webhooks get GitHub's shape.
 
 **Goal 5, agent provenance: MET (2026-12-11).** githost main b433fce0 (#135, lock, full gate + battery 46/46, no pages).
 - Sessions attach by trailer, `-o session=` or API. Agent and on_behalf_of (by id) plus the session are recorded per ref update and commit.
