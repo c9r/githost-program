@@ -125,3 +125,28 @@ This replaces decision 1's single database. Each D1 database caps at 10 GB and i
 
 **Sharding:** `DB_ISSUES` is the first to watch against the 2 GB trigger; the path is still decision 5's.
 **Pending:** the owner's Cloudflare backend skills, which lead will point to. I read them before the design settles and amend here if they change it.
+
+## Amended (platform-lead, 2026-12-11, after reading the owner's backend skills: backend-d1)
+The owner's pattern for D1: **the DO remains the sole writer, and its DO SQL stays the source of truth.** Writes go DO-first and are mirrored to D1 after, so D1 carries the read load. Batch over `Promise.all`. Use the `Query<T>` pattern (query construction separate from execution, so every query is batchable). Migration tracking for a DO-owned database lives in the DO's SQL. This changes decision 2.
+
+**Writes, revised:**
+- **Registry DO:** keeps its SQLite as the source of truth, with name uniqueness and sequencing as today. After each write, it mirrors the changed rows to `DB_ACCOUNTS` in one `batch()`.
+- **Index DO:** keeps owning the index writes. The queue calls `ingest` as today, and ingest then mirrors the batch's changed rows to `DB_INDEX` in one `batch()`. Lead and the owner confirmed that a singleton writer is fine when writes are relatively infrequent, which they are: one call per queue batch.
+- **Search DO:** owns the catalog and issue-search writes the same way, mirroring to `DB_SEARCH` and `DB_ISSUES` (plat-search).
+
+**Mirroring that converges:**
+- Each writer DO keeps a `mirror_outbox` of row keys changed since their last successful mirror, written in the same transaction as the change.
+- The mirror batch upserts the current rows (and deletes the gone ones), then clears the outbox entries it sent.
+- If D1 fails, the DO's alarm retries. That's the actor-queue pattern from backend-actor. D1 lags the DO by at most one retry and never diverges.
+- Upserts are guarded by each row's seq or version, so replays are harmless.
+
+**Read-your-writes, simpler now:**
+- A write path that must see something just written asks the **writer DO**, which is strongly consistent. Example: PUT collaborator checks the account in the Registry DO. These paths are rare, so the singleton isn't on a hot path.
+- Every other read goes to D1 through sessions (`first-unconstrained`). The bookmark header stays for clients that want monotonic reads across requests.
+- `"first-primary"` is no longer needed.
+
+**Unchanged:**
+- the four scoped databases;
+- the long-poll as ≤3 D1 probes;
+- commit FTS per repo in the Repo DO;
+- sharding recorded, not built. When it's built, it'll be per-Domain D1 provisioned through the REST API, with ids in DO SQL and a local stand-in for that API.
