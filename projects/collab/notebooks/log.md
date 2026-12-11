@@ -242,3 +242,7 @@ Current: githost main@a9d689d3; next: rerun green → may-push → push → LAND
 ## 2026-12-11T18:38Z
 #139 landed 4897f286 (a9d689d3..4897f286). LANDING marked. Lead told.
 Current: githost main@4897f286; nothing open.
+
+## 2026-12-11T21:09Z
+New goal (lead, product-lead PRODUCT.md N3/N2/N1). Spawned collab-pr-pages, collab-names, collab-queue (after a concurrency refusal; lead freed a slot). Confirmed ci-lead merge_group contract; platform routing asked by ci-lead.
+Current: githost main@2c8066ec; workers starting.

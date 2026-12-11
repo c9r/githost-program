@@ -1,4 +1,4 @@
-Collab on githost main (4897f286): the brief is complete, and #139 has landed: cross-referenced timeline events give a same-repository source as GitHub's whole source.issue as it is now (state, closed_at, pull_request.merged_at). Nothing open; no workers.
+Collab on githost main (4897f286): working on product-lead's N3 → N2 → N1 (lead's goal, landing in that order): browser PRs (collab-pr-pages, $20), one name "pull request" (collab-names, $20), merge queue in GitHub's shapes (collab-queue, $32; ci-lead's merge_group contract agreed). Nothing of it landed yet.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
