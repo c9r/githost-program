@@ -77,7 +77,13 @@ These are the big tables, a row per commit and per issue in every repo, and they
   - **Not now.** The first measurement is a load test on one repo. I'll ask for it when there's a use case beyond the battery's.
 - **A hot owner (Account DO `ownerView`):** every request to an org's repos asks the org's Account DO for membership.
   - **The path:** fold the org facts that `policy` needs into the Repo DO, versioned by the org's membership seq (pushed by the index consumer), so authorize stops calling the owner's DO for org repos.
-  - **Trigger:** an org with many active repos. The acceptance org is exactly that, so I'll measure the battery's concurrent-push case first.
+  - ~~Trigger: measure first~~ **Build it after (c)** (lead's call, 2026-12-11): it has the same shape as the singletons being removed, the acceptance org is the case, and the battery's concurrent pushes all hit it. It's measured before and after, not used as a trigger.
+  - **How (platform-lead):**
+    - The Repo DO keeps the org facts `policy` needs (base role, member roles, team grants for this repo), tagged with the org's membership seq. authorize then makes ≤2 calls for org repos: verify and policy.
+    - Changes reach the Repo DOs through the index consumer, a bounded page of the org's repos per queue message (never a fan-out in one request).
+    - **A denial falls back to ownerView once.** A member added seconds ago isn't refused while propagation runs, and the extra call only happens on the rare refusal path.
+    - **Removal waits for propagation** (seconds, queue-bound), with the same eventual consistency as the index. That's recorded as a judgment, and a site admin can force a resync of an org.
+    - The fold beats reading org facts from D1 here: it adds no subrequest (policy is already called) and scales per repo rather than per D1 replica.
 
 ### 7. Migration
 - githost isn't deployed, so there's no production data to move.
