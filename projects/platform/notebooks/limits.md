@@ -245,3 +245,5 @@ Current: githost main@7096da0d (#112 landed), platform/gitignore-2@4390bbdc (#11
 - Not run yet: it waits, like #115's quick gate, until the stale gate ends (07:39Z).
 
 Current: githost platform/gitignore-3@f116b056 (#115: gitignore + gate preflight + flake fix); gate: waiting for the stale run to end at 07:39Z; next: run api (limits) + tsc/unit, then land when it's my turn.
+
+- 07:12Z, the lead's rule: **no ui suite** until design's fix lands (its screenshots keep the owner's display on). From now on, gates run `--only` with every suite except ui. My stale gate:quick, still in its load wait, can't be signaled, so I added a guard: tests/ui/run.mjs exits 1 in my checkout (uncommitted), to be reverted after 07:39Z. Never commit that edit.
