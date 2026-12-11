@@ -158,3 +158,42 @@ kept between runs.
 - #111 (page copy for blame, commits and compare over the caps) landed as githost b566d7e9. Full gate with ui on b7ec515c: 11/11 in 1957 s. After rebasing over #123: cargo, api/1, api/2 and web on d6770e5. Lead swapped it ahead of #128, with design-gate's agreement.
 - #126 browser-skip is withdrawn. #121 (b7ec515c) already runs page-free web without a browser, and gates unit's in-browser checks on PAGE_PATHS. Skipping web outright would lose coverage: web's HTTP checks render pages against the gateway, so engine and gateway changes can break pages. `--browser` alone was too thin for a row. The branch code/browser-skip@3130f440 is kept for reference.
 - Handover: everything I own has landed (#100 86227d1, #101 a3321b1, #125 59ee72e, #111 b566d7e9). Nothing is open.
+
+## Handover (scale-engine, 2026-12-11)
+
+Everything here is landed on githost main. Nothing is open.
+
+| Row | What | Landed |
+|---|---|---|
+| #100 | Blame caps; push-side protection with a bounded walk (protect.rs) | 86227d1 |
+| #101 | Compare and log caps | a3321b1 |
+| #125 | Gate: cargo test gets its own target dir (fixes the runner e2e NotFound race) | 59ee72e |
+| #111 | Page copy for the caps on the blame, commits and compare pages (web-review verified; closed in project/web 0793844) | b566d7e9 |
+| #126 | Browser-skip | withdrawn; #121 covers it (branch code/browser-skip@3130f440) |
+
+**Caps.** Over a cap, the engine returns 422 "Timeout: … took too long to compute (<why>). <advice>". The web pages match on the "Timeout:" prefix (`overCap` in apps/web/src/lib/api.ts).
+
+| Constant | Value | Where |
+|---|---|---|
+| BLAME_TIME / BLAME_COMMITS | 10 s / 50,000 commit reads | crates/engine/src/code.rs |
+| COMPARE_TIME / COMPARE_COMMITS | 10 s / 300,000 (code-lead kept 300k) | crates/engine/src/code.rs |
+| LOG_TIME / LOG_COMMITS | 10 s / 100,000 | crates/engine/src/api.rs |
+| MERGES_CAP | 10,000: fast-forward chain from new, looking for a merge | crates/engine/src/protect.rs |
+| ANCESTRY_CAP | 200,000: forced update, committer-time walk from old | crates/engine/src/protect.rs |
+
+- The caps work through `code::Caps`, a Find/FindHeader wrapper that counts commit reads and checks a deadline. That's needed because gix-blame 0.21 has no interrupt.
+- protect.rs fails closed. Over a cap, the push is refused with "protected: couldn't verify linear history within N commits (required_linear_history); push in smaller steps or ask an admin".
+
+**At 1M commits.** Measurements from scale-line's harness; details in the sections above.
+
+| Operation | Before | After |
+|---|---|---|
+| Protect check, 100k-commit fast-forward | 14–72 s | 1.2–3.0 s |
+| Blame, cold | 42.8 s, +4.6 GB | 422 in 0.44 s, +76 MB |
+| Log, `after=` 900k deep | 3.1–3.6 s | 422 in 0.23–0.48 s |
+| /api compare, 900k apart | 10.8–12.4 s | 422 in 2.5–3.0 s |
+| v3 compare, 900k apart | 16–21 s | 422 in 0.9 s |
+
+**Possible follow-ups (not filed).**
+- If blame is ever needed past its caps, it should be a job run in a Container, not a higher cap.
+- gix-blame upstream could take an interrupt flag, which would replace the read-counting wrapper.
