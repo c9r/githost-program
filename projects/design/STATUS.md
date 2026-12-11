@@ -12,3 +12,10 @@
 ## 2026-12-11: code pages (land-3 candidate)
 
 pr-type's code pages accepted at githost c4cdf5bf (frames projects/design/code/frames/after/). Blame: the gutter (continuous code, GitHub-familiar, provenance once per commit); the ?v=bands variant is dropped. Fixes sent back: clone URL cut off at its start, long agent names in 'Who has access' wrapping the role, meta links in clay, sidebar rhythm. Routed to lead: .md file view doesn't render Markdown because the engine's readme endpoint takes only a directory. pr-type moves on to Actions.
+
+## 2026-12-11: settings, sign-in, plans
+
+- design-pages group 3 (settings) accepted at githost 4fc233d0: one pattern (h2 over a sheet; form with its action in the foot, or rows), Confirm opens at its row, roles in words. Fixes sent: plain Remove buttons (red only in the confirm), "10 days ago" spelled out, ink row titles and meta links, Default branch shown once.
+- sh-signin (githost signin/1 @ 19e36346, frames program project/selfhost 74ada1f): substance notes sent (one layout for the whole flow, name provider and address, provider buttons not three primaries, domains field only under Email domains, pending invites with Revoke, an "Instance" nav group). It lands on main's components; design-pages styles it after.
+- managed-plans (githost managed/plans @ ec9fa8ef, Plan box): copy accepted; thin neutral usage bar where there's a limit, split on its own muted line. design-pages sets it in the settings pass.
+- code-lead is landing readme?path=<file>; pr-type renders Markdown blobs (Preview default, ?plain=1 Code).
