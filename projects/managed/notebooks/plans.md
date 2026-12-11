@@ -113,3 +113,18 @@ No read path calls the owner's DO: clone, fetch and the API are untouched, and s
   - RepoHeader's one line from 100%;
   - the notifications page's "Your account" box;
   - the repository delete's 503 text.
+
+## M6: one storage figure (managed-plans, 2026-12-11; githost branch `managed/storage`, on `managed/plans`)
+
+- **The figure:** each Repo DO reports `storedBytes()` = live packs + release assets (any state: a reservation counts at its declared size) + CI artifacts and cache entries in `uploading` or `ready`. CI logs aren't counted, because retention bounds them. It's one SQL read of four sums over the repo's own rows, run only with plans, at flush and alarm. Deletes, artifact expiry and cache eviction show up on the next report, with no bookkeeping of their own.
+- **The check:** at reservation, at the declared size, `Account.storageRoom(bytes, use)` refuses if used + bytes > refused_at, under the same grace, warnings and words as a push ("This release asset upload would add …"). It's made by the Repo DO, only with plans:
+  - release assets: `Repo.reserveAsset` (now async), on the first reservation only, not the multipart re-record, then `reportStorage()` so the reservation counts at once. The route answers 403 with `plan_limit`;
+  - artifacts: inside `artifactCreate`; caches: inside `cacheReserve` (`cacheOp` is now async). Both return `err(403, text)`, which the runner shows.
+  - managed-harden asked for the checks to sit inside the ops so they rebase onto harden-2's `dispatchScope()`.
+- Worker subrequests are unchanged: the call is the Repo DO's.
+- **Soft under concurrency** like pushes: concurrent reservations are each checked against the same figure until the repo reports.
+- **Conservative for caches:** a cache entry is checked at its full size, even when it would evict within the repo's own cap.
+- **Not covered:** abandoned imports, which R2's 7-day abort rule bounds.
+- **Tests (written, not yet run: the machine is under one-heavy-process rule):** plans.test.ts (`storageRoom`); tests/api/plans.mjs check "storage is one figure for everything kept (M6)": asset counts, an over-limit asset is refused, an artifact counts at once, cache and artifact are refused past 110%, and deleting the asset frees room.
+- **Gate note:** moving `target/` to `cache/target-managed-plans` left the runner's e2e test binary with a stale `CARGO_BIN_EXE` path (NotFound). `cargo clean -p githost-runner` before the next gate.
+
