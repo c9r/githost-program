@@ -158,3 +158,14 @@ Current: githost platform/limits-web-3@5174e4f1 (#112); gate: api, web, cargo gr
 - Queue: 109, 110, 112, …. #98 (f2e01162) has landed since then. When #112 is first: rebase, rerun per LANDING's rule (api and web at least), may-push, then land.
 
 Current: githost platform/limits-web-4@4a47768a (#112); gate: gate:quick green over b6d65fc9; next: wait for 109 and 110, rebase, rerun, land.
+
+## plat-limits, 2026-12-10 06:20: #112 at the front; gate running; #115 queued
+
+- #110 landed (7725b20), so #112 is first. Rebased cleanly over it to platform/limits-web-6 @ 7096da0d (pushed). The commits rebased over touched gateway git.ts, auth/can.ts and v3.ts, so this is a full gate:quick, not a partial rerun.
+- The first front gate (in the checkout) has sat in the load wait for over 10 min (load 67–114). It can't be told to skip from outside, and TaskStop is banned. So, per the rule, at the front: a second gate:quick with GATE_NO_WAIT=1 is running in a scratch clone at the same SHA ($TMPDIR/gh112, log $TMPDIR/gate-112-nowait.log). The waiting one is harmless and will just run late.
+- **#115** (the lead's ask, after #112): platform/gitignore-1 @ 4ce1c4f5.
+  - .gitignore "node_modules/" → "node_modules". The slash form misses a symlink.
+  - gate.mjs preflight: fails if any tracked path has a node_modules segment. It runs before the run dir and the load wait.
+  - Checks: tsc and unit green; in a scratch clone a tracked symlink → exit 1; code-lead OK. On the line after 99.
+
+Current: githost platform/limits-web-6@7096da0d (#112, first); gate: gate:quick (no-wait) running; next: green → may-push → land → mark → #115.
