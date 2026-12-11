@@ -49,3 +49,14 @@ the work) is **whose move**, and that gets its own column.
   follow it (titles and the current tab at 500).
 - `agent_owner` on list users (pulls and issues): a platform question, if the director wants "for ines" on
   lists.
+
+## Accepted (a4e07c49), then folded in (639d6048)
+
+- An open review request now reads "Your view is wanted" on the list as it does on the PR page: named,
+  or open to anyone who may review (`viewerCan(repo, "pulls:review")`, one repo-level check, no extra
+  call) and who didn't write it. The per-pull `viewer.can_review` isn't on list items; the repo-level
+  check misses only branch-scoped review rules and the agent-owner author rule, and both are rare on a list.
+- Merged land-1 (Red Hat Text, weights by role). Meta-line links in list rows (the milestone) follow
+  land-1's rule: ink, hairline underline, clay on hover.
+- "for ines" on list rows: not now (director). Rows carry enough. Provenance matters most where agents act.
+- Frames retaken at dffc504a.
