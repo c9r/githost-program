@@ -136,3 +136,10 @@ Current: githost platform/limits-web-1@c30c1244 (#107 built); gate: tsc,unit,api
 - **Process note:** the first gate attempt ran into the tool's 600 s background limit, not bounded's own limit; reruns use a longer timeout. Load was above 30 for about 25 min, and gate.mjs waited through it.
 
 Current: githost platform/limits-web-1@e0af4d9b (#107, both reviews done); gate: unit,web rerunning (tsc, api, gh, serve green on d4be41ea); next: all green → quick row #107 → land.
+
+## plat-limits, 2026-12-10 04:50: #107 pushed as limits-web-2; gate waiting on load
+
+- Pushed platform/limits-web-2 @ e0af4d9b. It isn't a fast-forward of limits-web-1@c30c1244 (the commit was amended), so it gets a new name.
+- The unit and web rerun has been waiting in gate.mjs's load check for about 30 min (load 60–119 > 30), so no suite has run yet. No row until they're green.
+
+Current: githost platform/limits-web-2@e0af4d9b (#107); gate: unit,web waiting on load (tsc, api, gh, serve green on d4be41ea); next: green → quick row #107 → land.
