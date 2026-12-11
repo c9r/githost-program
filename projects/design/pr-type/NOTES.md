@@ -224,3 +224,49 @@ because it records a request-changes review.
 Checks: tsc passes; tests/web passes in full (budget included); axe is clean on pull/11 in light and dark at
 1440 and 390. tests/web ran before the last three small edits (the author's lede, placeholder and footer, and
 a dropped trailing period); tsc and axe ran after them.
+
+## Provenance (2026-12-11): who acted, for whom, and why
+
+githost `proposal/design-director/provenance` at `1c6820bb`, from framing 96e172f7, built on docs/API.md
+"Provenance". Frames are in `frames/provenance/`: pull-branch light and dark at 1440, and the Commits tab
+(`pull-commits.*`).
+
+**For whom.** "builder-7 for ines" appears wherever an agent acts: the header's meta line, each comment and
+review head, line-thread replies, and "In this conversation" (on a second line under the name). It's part of
+who the agent is, so it sits right after the name in muted text with the owner's name in ink, not as a badge.
+- The source is the pull's `provenance.agents` (inside `…/pulls/:n/page`, 0 calls). Platform is adding
+  `agent_owner` to Bot users on comments, reviews and review comments, also at 0 calls (platform-lead,
+  plat-undeleg's landing C). `ownersOf()` in lib/collab.ts already reads it, so agents that commented without
+  pushing (planner, today) get "for ines" as soon as it lands, with no change here.
+- Where neither source knows, nothing is shown. The page doesn't guess.
+
+**Why: sessions.** Sessions go where someone would want to know why, which is commits and the pull request, not
+every comment:
+- the header: the pull's latest session, after the branch names;
+- an "Agent sessions" section in the sidebar, each with who pushed it and for whom;
+- each commit on the Commits tab, with how it was attached when that isn't a trailer: (push), (attached),
+  (rebase), (squash).
+
+`Session.astro` shows "session · ‹host›" with an external-link icon and nothing else: user-supplied URLs are
+never fetched or previewed, and they open with `rel="nofollow noopener noreferrer external"`. Reviews don't
+carry sessions, deliberately (platform-lead): a review's "why" is its body, where an agent can link its
+session.
+
+**Pushed by.** On the Commits tab, when githost saw someone push a commit other than the author the commit
+claims, the row adds "· pushed by X for Y". Author and committer are claims; the pusher is what githost saw.
+
+**Seed** (`scripts/seed-demo.mjs`):
+- A second person, ines, owns planner and builder-7. rhea stays their reviewer and merger. If rhea owned them,
+  the author rule (`isAuthorish`) would stop her approving their work, and the story would change.
+- builder-7's diacritics and tile-cache commits and planner's scaffold carry `Agent-Session:` trailers.
+- The diacritics head gets its session attached through the API after the pull request opens. A pull's
+  sessions are those of pushes since it opened, or API attachments to its head; the seed pushes before
+  opening.
+
+**Checks:**
+- tsc passes.
+- tests/web passes in full. The budget audit measures the PR page at 10 of 10, unchanged (provenance comes in
+  the existing pull call), Commits at 6 and Files at 7.
+- axe is clean on pull/11 and pull/11/commits in light and dark at 1440 and 390, after making the session
+  link and the commit meta line 24px tall (target-size).
+- The changed seed changes every UI-gate frame that shows these agents (design-land's baselines).
