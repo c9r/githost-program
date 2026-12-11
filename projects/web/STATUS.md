@@ -1,25 +1,37 @@
-# web: status
+# web: status (final)
 
-Web's goal is met on githost main, as lead confirmed on 2026-12-10 after e7f105f: shell, repo header and tabs, profiles, orgs, settings (profile, tokens, agents), /-/ui and docs/UI.md, the subrequest audit, every landing shot and critiqued. Since then #70 (0810007), #72 (42a25f8, 2x state crops) and #75 (3bbaac8, settings nav and drawer on the flat bar, agent rows on a grid) landed, and web-shell is retired. Then web-review landed #80 README shots (3d128c2), #81 commits pusher column (771a841), #82 pressed buttons plus a Space-press contrast test (b71cf9c), and #86 agent rows with repos_count/pushed_at (df41e62). Lead (2026-12-10): PR page subrequests are done (15 → 9, dcef612) and the Code sub-nav fade at 390 landed with #55. Org agents landed at 9bf81d0 (#92): /orgs/:org/agents on a shared AgentsPanel, e2e owner/member/outsider, budget 4/4, shots ui-review/9bf81d073690/. #94 (7486061): org pages mark no global section. Web's list is empty; nothing of web's is in the line. *(web-lead, 2026-12-10)*
+**Done.** Web's goal is met on githost main and its list is empty, as lead confirmed on 2026-12-10 after #94 (7486061). Nothing of web's is in the landing line. One job remains: web-review shoots and critiques the landings that touch apps/web from the code scale fixes and the GraphQL work. *(web-lead, 2026-12-10)*
 
-## On main (ours)
+What's on main: one Astro design system and app shell: global nav with notifications and search; repo header and tabs (Code, Issues, Pull requests, Actions, Settings); profiles and orgs; settings (profile, tokens, agents; org settings and org agents; repo admin); /-/ui, the live component library, and docs/UI.md; the web subrequest audit (tests/web/budget.mjs); WCAG 2.2 AA with real-browser axe, light and dark, 390–1440; contrast tests over tokens.css; and 2× state crops in ui-shots. Every landing is shot and critiqued under ui-review/, and the README screenshots are current (3d128c2).
+
+## On main (ours), in order
 - b69c791 shell; 4738654 tests; 7e4e0c0 components, /-/ui, docs/UI.md; ff07b23 icons, StateLabel kinds, viewerCan.
 - 084fece (#4): CloneUrl, 390, naming, agent-only Who, profiles and orgs, Danger zone, real-browser axe.
 - 9710d18 (#8): /<owner>/<repo> URLs; /r/ 301s; html_urls resolve.
-- 115bf709 (9d) and f4635b2 (#47): Needs you shows checks; copy uses "pull request".
-- 5885371 (#26): settings profile and tokens. ce45c08 (#46): web subrequest audit (tests/web/budget.mjs).
-- f0e88a2 (#48), b00dbf4 (#71): one flat current-item bar (owner's report).
+- 115bf709 (9d) and f4635b2 (#47): Needs you shows checks; the copy says "pull request".
+- 5885371 (#26): settings profile and tokens. ce45c08 (#46): the web subrequest audit.
+- f0e88a2 (#48) and b00dbf4 (#71): one flat current-item bar (the owner's report of a pinched tab).
 - 741a855 (#50): /new, editable Access with ref limits, visibility. 27f3e6d (#52): org settings. 4aabb3e (#57): description, default branch. e7f105f (#31): /settings/agents, editable profile.
-- 3d128c2 (#80) README; 771a841 (#81) commits pusher column; b71cf9c (#82) pressed state; df41e62 (#86) agent rows: N repositories · last push / never pushed.
-- 0810007 (#70): gate dirs ignored. 42a25f8 (#72): 2x state crops in ui-shots. 3bbaac8 (#75): settings nav and drawer flat; agent rows on a grid.
 - 3e621cf (#45): README screenshots.
+- 0810007 (#70): gate dirs ignored. 42a25f8 (#72): 2× state crops. 3bbaac8 (#75): settings nav and drawer flat; agent rows on a grid.
+- 3d128c2 (#80): README refresh. 771a841 (#81): the commits pusher column sizes to its content. b71cf9c (#82): pressed buttons, and a Space-press contrast test.
+- df41e62 (#86): agent rows read "N repositories · last push" or "never pushed" (plat-api's #79).
+- 9bf81d0 (#92): /orgs/:org/agents on a shared AgentsPanel; e2e for owner, member and outsider; budget 4/4.
+- 7486061 (#94): org pages mark no global section.
 
-## Open
+Done elsewhere: PR page subrequests 15 → 9 (dcef612, collab-web); Code sub-nav fade at 390 (#55, code-browse).
+
+## Open (not web's)
 - Rename: waits on platform.
+- Optional: a ProfileLayout `actions` slot, to line up org pages' New agent with /settings/agents' header (critique df41e629dc27-dirty, item 3).
+- Optional: an overflow menu if org tabs grow past five.
 
 ## Shots
-Latest: ui-review/b71cf9cb804f/ (commits) and b71cf9cb804f-dirty/ (agents rows),  for #75 (cfc0e63, d5cab33 states), e7f105f9bc68/ (settings), 7ed2818f1d91/ (underline before/after), 588537110c2f/ (main 5885371). The CHECKLIST now has §13 States; ui-shots makes 2× state crops (web-review proposal/7, queued).
+Latest: ui-review/9bf81d073690/ (org agents on main), df41e629dc27-dirty/CRITIQUE.md, b71cf9cb804f/ (commits), b71cf9cb804f-dirty/ (agent rows), 3bbaac86a164/ (with States), e7f105f9bc68/ (settings), 7ed2818f1d91/ (underline before and after). The checklist is ui-review/CHECKLIST.md, with §13 States.
 
 ## Workers
-- web-shell: retired after #75; handover in notebooks/shell.md (a3a2f7c).
-- web-review ($85): idle; reviews UI landings on request. Handover in notebooks/review.md.
+- web-shell: retired after #75; its handover is in notebooks/shell.md.
+- web-review: kept on at low cost to review the code-scale and GraphQL landings that touch apps/web; handover in notebooks/review.md.
+
+## Where to look
+PLAN.md (the original plan); notebooks/decisions.md (the decisions and why); notebooks/shell.md and notebooks/review.md (the workers' records); tools/bounded.sh and tools/land.sh.
