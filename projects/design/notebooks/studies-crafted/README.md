@@ -123,3 +123,38 @@ On githost, you can tell a person's hand from an agent's work the way you tell h
 3. `worst-3-umber-beige`: the "artisanal" ivory. Exactly the nostalgia the CD warned about.
 
 **Carrying forward:** Fraunces (640, SOFT 100, WONK 1 at display; opsz 14 for prose), Zalando Sans, Commit Mono. Patina dark and paper light. Copper for the person's hand, verdigris for agents, each person's own ink, states in earth pigments. Keycap choices on a copper-tinted decision. The italic state word. Threads as margin notes. The ink-sets motion.
+
+## Round 4: the CD's "not yet" (crits.md c1cd532), 23 tries on boards 15–19
+
+### 15 Diff tints and syntax in the pigments: `15-diff-pigments.webp`
+- 15.1 control: the round-3 wash with the default syntax (orange and teal), GitHub's red and green. **Fail** (the CD's point 1).
+- 15.2 **gutter-led: a faint line wash (C .02), with the gutter carrying the color (C .085), in moss h135 and brick h35; pigment syntax** (keywords aubergine, strings ochre, functions copper, types umber, numbers brick). The line still scans, and the code reads on an almost-plain ground. **Chosen.**
+- 15.3 gutter and sign only, no line tint: the quietest, but a long added block stops reading as a block. **Fail.**
+- 15.4 ink syntax (bold keywords, only strings in color): handsome, but bold keywords jump at 13px. **Fail (close).**
+- 15.5 **15.2 + code comments in Fraunces italic:** the human sentence in the code is set in ink. **Chosen** (at 14px to match Commit Mono's x-height).
+
+### 16 The agent mark, made typographic: `16-agent-mark.webp`
+- 16.1 control: a rounded square with a lowercase letter, a default avatar. **Killed.**
+- 16.2 a type sort with its nick: it reads as a file icon at 20px. **Fail.**
+- 16.3 **the slug: the agent's short code (`b7`, `mp`) cast solid in Commit Mono on a 2px-radius bar,** a line of type cast in one piece, as a Linotype slug is. Typographic, informative (two characters tell builder-7 from builder-3), and unmistakably not a person. **Chosen.**
+- 16.4 the face reversed, as on a sort: "b" reads as "d". Clever and wrong. **Fail.**
+- 16.5 printer's corner marks: elegant, but agents lose their solidity next to people's discs. **Fail (hold for small sizes).**
+- 16.6 a big mono letter cropped by the block: bold, but one letter can't tell agents apart. **Fail.**
+
+### 17 The thread as a margin note: `17-margin-note.webp`
+- 17.1 control: a raised, shadowed card, the SaaS card. **Killed.**
+- 17.2 a ruled margin: a hairline on the code column, no ground. Honest, but in a long diff the note and the code blur. **Close.**
+- 17.3 a sheet with a 2px ink head-rule: printed, but the rule shouts. **Fail.**
+- 17.4 an offset sheet with a hard shadow: paper-weight costume, the nostalgia trap. **Fail.**
+- 17.5 **hung from the line: the note sits on the sunk ground, square, from the code column to the edge, with a hairline down the code column and none around.** A note set in the margin of the code, not a card floating over it. **Chosen.**
+
+### 18 Buttons: `18-buttons.webp`
+- 18.1 **keycaps: a 3px bottom edge that sinks to 1px, translateY 2px when pressed; one line (`white-space: nowrap`); the key shown inside. Merge in moss** (the ready state's pigment). **Chosen.**
+- 18.2 flat: the control, and dead. **Fail.**
+- 18.3 an ink Merge: strong, but ink carries no meaning here. **Fail.**
+- 18.4 radius 2: too severe beside the round people. **Fail.**
+
+### 19 People's colors: `19-people.webp`
+- 19.1 control: each person's own hue (green rhea, blue sam), which collides with the state colors. **Killed.**
+- 19.2 **one copper family: a hue of 35–75 from the name.** Every person is warm and every agent is cool verdigris, so the split reads before the letterforms do. **Chosen** (the range stays off brick's chroma, so no name reads as "closed").
+- 19.3 one ink for everyone: elegant, but in a thread of three people they're indistinguishable. **Fail.**
