@@ -107,3 +107,21 @@ Lead is right. "My open PRs everywhere", "issues mentioning X across the org" an
 - **Commits FTS only** moves per repo into Repo DO SQL, with the ≤5-repo fan-out, because it's the table that grows with every push in every repo.
 - **Sharding:** issues FTS is the table most likely to reach the 2 GB trigger, so it's watched first. The path is the same as decision 5's.
 - plat-search's brief carries this.
+
+## Amended (platform-lead, 2026-12-11, the owner's direction): databases scoped by what belongs together
+This replaces decision 1's single database. Each D1 database caps at 10 GB and is single-threaded, so unrelated data sharing one would share both its limit and its load. There are four databases, each self-contained (D1 can't join across databases, so each must answer its own queries):
+
+| Binding | Holds | Written by | Grows with |
+|---|---|---|---|
+| `DB_ACCOUNTS` | accounts, repos (names, ids, owners), grants | Registry DO (batch) | accounts and repos |
+| `DB_INDEX` | feed (90-day window), repos_index, access, review_index, the org and team mirror (org_members, org_base, teams, team_members, team_grants, index accounts) | index queue consumer | events, repos, reviews |
+| `DB_SEARCH` | code_index manifests, repos and repos_fts | search consumer | repos |
+| `DB_ISSUES` | issues, issues_fts, issue_people, issue_labels, issue_walk | search consumer | issues and comments (the fastest growing) |
+
+**Why these boundaries:**
+- **The index keeps its own identity mirror,** as it does today. So its access-scoped queries never need `DB_ACCOUNTS`.
+- **Search filters by readable repos from `DB_INDEX`,** then queries `DB_SEARCH` or `DB_ISSUES`. That's two D1 calls, the same count as today's Index plus Search DO calls.
+- **Commit search** still goes per repo into Repo DO SQL.
+
+**Sharding:** `DB_ISSUES` is the first to watch against the 2 GB trigger; the path is still decision 5's.
+**Pending:** the owner's Cloudflare backend skills, which lead will point to. I read them before the design settles and amend here if they change it.
