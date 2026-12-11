@@ -250,3 +250,8 @@ Current: proposal/plat-d1/c@d705c46a (all three built); gate: a waiting for load
   - collab/names: events with no `types=` leave out `review.%`. agentStats counts the agent's pull_request opened and synchronize rows alongside ref.updated.
 - Before the next full gate: `cargo clean -p githost-runner` in cache/target-plat-d1 (a stale CARGO_BIN_EXE path makes binary_serves_the_contract fail NotFound).
 - Queued after (a), not blocking b/c: can.ts:185's 403 names an internal action. Each ACTIONS row gets a human `does` phrase (members:admin → "administering this repository (its settings, access or deletion)").
+
+### Remirror after point-in-time recovery: prune (platform-lead, 2026-12-11, with sh-durability)
+After a writer DO is recovered to an earlier moment (sh-durability's POST /api/admin/pitr), D1 still holds rows created after that moment, and an upsert-only remirror never deletes them: a deleted account would stay readable. So `remirror({ prune: true })` runs in two phases, driven by the alarm and returning at once: first it re-sends every row, then for each table it pages D1's keys (keyset, ≤500 per query), checks them against the DO's SQLite and deletes the ones that are absent. `mirrorStatus()` → `{ pending, pruning, done_at }` is what the recovery CLI polls. It lives in mirror.ts, so the Index and Search mirrors get it too.
+
+Current: proposal/plat-d1/b (prune to add); gate: queued behind managed and selfhost; next: plat-d1 adds prune to b or a follow-up.
