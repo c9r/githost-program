@@ -387,3 +387,10 @@ Current: audit recorded; gate: n/a; next: tell lead, product-lead (annotations),
   - The earlier "fold via the index consumer" text above is superseded by this.
 
 Current: n/a; next: the org-facts cache, after (c) (plat-d1).
+
+### Queue after (b), 2026-12-11 15:10 (plat-d1)
+- (b) approved at proposal/plat-d1/b b2745c78 (ca7e292e Registry reads, 12dfdb25 prune, 084262c6 sync with two doors, b2745c78 comment). Gates after plat-retain's stack. Then: land under the lock, tell sh-setup about `POST /api/admin/mirror/sync` → `{pending, accounts:{pending,pruning,done_at}}`, repeated until pending 0.
+- (c): rebase. Port harden-3's `repos` filter and collab/names' feed changes if they've landed. The Index joins mirror-sync.ts with sync(), and its migrate() goes.
+- (d) the feed window (storage audit): 90-day prune by `at`, slim rows ~300 B, 410 for old `after=`, review_index drops items closed >90 days, a 2 GB size log.
+- (e) org facts (reads.md 7739e476): the Repo DO caches ownerView's org facts ≤60 s per subject and re-asks once on a refusal. No fan-out, and revocation untouched. API.md: removal takes effect within 60 s. Measure ownerView calls per push in the battery's concurrent case, before and after.
+- Then the can.ts 403 wording.
