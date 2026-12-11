@@ -287,3 +287,15 @@ What changes in this design:
 - plat-search's goal is rewritten to match before it starts.
 
 Current: plat-search not started; gate: n/a; next: rewrite plat-search's brief; tell lead and design-director.
+
+### Additions from lead via product-lead (PRODUCT.md a016138), platform-lead's design
+1. **Org index: step two of plat-search, after the principal's index.** It uses the same event-fed mechanism and holds metadata only (state, labels, assignees, author, milestone, title words), no body text. It serves `org:acme is:open label:bug`.
+   - **Where:** its own DO per org (`OrgIndex`, `idFromName("org:<id>")`), not the org's Account DO. The Account DO is the hot owner the org-facts fold is taking load off, and one write per issue event in a busy org shouldn't share its single thread with auth. One DO per org scales per org, as Repo DOs do per repo.
+   - **Bounds:** ~0.5 KB per issue or PR against a DO's 10 GB cap is ~20M items per org. A query is one DO call.
+   - **Who may read:** the org index answers only for repos the caller can read. It keeps each item's repo id and filters by the caller's readable repos for that org, a set computed once per query from the folded org facts plus the caller's grants and passed in.
+2. **A person's index also holds the items of the agents they own** (`author:<my agent>`, "open PRs by my agents"). The notify consumer writes an agent's involvement rows into its owner's Inbox DO too, one extra write and one level only. The owner comes from the Bot's owner (agent_owner). Org-owned agents' items are already in the org index.
+3. **Qualifiers map exactly to GitHub's:** `author:`, `assignee:`, `mentions:`, `review-requested:`, `involves:` with `@me` or a login that's the caller or one of its agents; plus `is:`, `label:`, `draft:` and title words.
+   - With no scope (no `repo:`, `org:` or such an involvement qualifier), the answer is 422 in GitHub's Validation Failed shape (`resource: "Search"`, `field: "q"`, `code: "missing"`), with a hint naming `repo:`, `org:` or `involves:@me`.
+   - An involvement qualifier naming someone else without `repo:` or `org:` gets the same 422.
+
+Current: plat-search not started; next: brief with steps (1) per-repo search + principal index, (2) org index.
