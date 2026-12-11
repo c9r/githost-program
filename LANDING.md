@@ -17,7 +17,7 @@ Kept by the program lead. Revised 2026-12-10 12:35: the strict order idled the p
 - Anything not listed: add a row yourself, quick at the end, lock at the end, and tell the lead. The lead reorders if needed.
 
 ## Exclusive holds now
-exclusive: 87
+exclusive: 87, 88
 (none; the 9c, 20, 13, 24, 10 holds all landed by 0d88903)
 
 | # | Change | Gate | State |
@@ -114,3 +114,4 @@ exclusive: 87
 | 85 | collab-model Actor.id in collab's Actors (githost proposal/collab-model/20@14dad2a, on a64a1d0): pulls/consumer.ts actorOf takes the event actor's id; the auto-merge actor takes the stored enabler id (AutoMerge.id); pulls/forks.ts forkDeleted and fork-push sync carry it; protection.mjs checks an auto-merged pull's closed event has agent_id = the enabler's id. No new subrequests | quick | landed b1b24f0 (a247501..b1b24f0): full gate.mjs all 9 on e44931c; tsc, cargo, api, web on b1b24f0 after a clean rebase over #84 |
 | 86 | web-review agents reach (githost proposal/web-review/11@dfcbdd0, on c80defc): /settings/agents says "never pushed" for an agent with no push; tests/web asserts reach unconditionally, plus a granted agent that pushes reads "1 repository · last push"; seed-demo gives rhea-scout a repository and a push | quick | landed 5ed1296 (cargo, api, web on b1b24f0) |
 | 87 | platform/gh-2: gh step 1: front.mjs github.localhost mapping (code-lead approved; logs refused hosts), pinned gh 2.107.0 (tests/gh/fetch-gh.mjs), Basic x-access-token (tests/api tokens), tests/gh (api, run groups; issue/pr/repo PENDING on /api/graphql) with query-catalog and no-egress enforcement, gate suite gh, docs/API.md "gh" (githost platform/gh-2@d31cce86, on c80defcd; plat-gh) | lock | queued (tsc, unit, serve, api tokens, gh green) |
+| 88 | plat-graphql /api/graphql (githost platform/gql-2, rebase of gql-1@67dddac): POST /api/graphql serves gh 2.107.0's GraphQL (repo, issue, pr incl. --auto and checks, run's PR lookup) in GitHub's shapes; cost planned from the query before any call (first/last ≤100, nodes, depth, ≤3 repos, worst-case subrequests ≤16 from the audits' ceilings); resolvers dispatch in process to the v3 routes with one authorizeAll(); tests/api/graphql.mjs (part graphql: e2e + audit measured ≤ plan ≤ ceiling); issues/http.ts x-total-count (collab-lead OK); ci job check runs carry workflow_name/event (ci-lead OK); docs/API.md. Reviewed OK: collab-lead, ci-lead | quick | tsc, unit, api green on 67dddac (on 98449ad); full gate:quick next on main |
