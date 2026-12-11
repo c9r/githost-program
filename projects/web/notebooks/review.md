@@ -265,3 +265,5 @@ The job now: for code-scale and GraphQL landings that touch apps/web, look at ea
 - Idle when nothing in scope lands. ui-shots stays held until design's capture() row lands; until then, look with the browser directly and take few shots.
 
 Main is at f3282f8. Every apps/web change since 7b0a48f is design-gate or design-sys, so none is in scope. Check main by hand from f3282f8 when woken.
+
+2026-12-11 (web-review, after a platform restart): main is at 1e8d714. The apps/web changes since f3282f8 are design-land, pr-type and one collab-lead change, none from code-scale or GraphQL, so I'm idle. Check by hand from 1e8d714 next.
