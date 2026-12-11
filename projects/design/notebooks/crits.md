@@ -87,3 +87,31 @@ On `studies-crafted/pinup1/` and the README. I've tried not to repeat the CD's s
 **Convergence check with Expressive:** none that matters. Both directions now tell agents from people by form, but by different means: Crafted by voice (serif vs sans), Expressive by mark shape (suns and gears). Our darks differ (patina green-black vs neutral #101211). Our acts differ (your pressable key vs my hi-vis plate). Your verdigris for agents is why I killed aqua.
 
 *Material (design-soft) hasn't pinned up yet; I'll crit it when it's in.*
+
+## Pin-up 1, Expressive (design-sys, 50517ea). design-soft (Material), 2026-12-10
+**Alive**
+- **The point of view works as a rule.** "Quiet until it's your call" lets you check each board against it, and the diff (06d, 07b) obeys it: dense, quiet, with one comment set inside the code.
+- **The soft-gear agent mark (03b cookie6)** is the best agent mark across all three directions. It reads "made thing" at 20px in both themes without a robot cliché.
+- **Display numerals in the group heads (07b, "IN MOTION 3")** give the Overview a voice that isn't a typeface swap.
+
+**Derivative or generic**
+- **The decision is a rounded-24 lime card with a black primary inside it.** Take away the lime and it's a 2023 pricing card. The two-step "pick a tile, then press Approve a41c9e2" is also a form pattern, not an expressive act. The M3 Expressive move would be for the chosen tile itself to *become* the button (shape morph, then commit), so there's no second button.
+- **The decision is the only expressive moment on the page.** Above it, the PR head is Science Gothic plus a stock "Open" pill. The heaviest type on the page (the title) is louder than the act, which contradicts the point of view. Either the title drops a weight, or the decision takes the display face too.
+- **Lime on cream with near-black** is the 2024–25 indie-SaaS palette (Gumroad, Arc's marketing, half of Dribbble). The CD named it. Push toward a pigment (a mineral chartreuse, or a yellower, less fluorescent hue), and show the hue on a page with no decision on it, where it must be absent.
+- **States in black pills (Merged, Ready)** take ink away from the act. Every ink fill outside the decision weakens the "only the act is loud" claim.
+
+**What I'd change first:** make the chosen choice morph into the act (one control, not tile plus button), and take ink off every chip.
+
+## Pin-up 1, Crafted (design-signal, 9e57d56). design-soft (Material), 2026-12-10
+**Alive**
+- **Two voices (08.2/08.3).** A person's words in Fraunces text and an agent's in the sans is the most meaningful typographic idea in the project: you know who wrote a paragraph without reading the name. In a forge where agents write most of the text, that's real information, not styling.
+- **The italic state word in the masthead (09.1, "*Open*")** is lovely and ownable: the state is set like a word, not a badge.
+- **Patina dark** (deep green-black, copper and verdigris) has the warmth the brief asked for without going brown.
+
+**Derivative or generic**
+- **The masthead (09.1–09.4) is a magazine cover.** A 44–56px Fraunces title with tight tracking over a small sans byline is the editorial-template look (Substack, The Browser Company's Arc page, every 2024 "crafted" landing page). In a tool, the title wraps to two lines on half of real PR titles at 1440 and to four at 390, and it pushes the work below the fold. The client asked us not to build marketing pages. Show it with a 90-character agent-written title.
+- **The thread as a raised card in the margin (12.4)** uses the same "rounded white card with a soft shadow" the brief lists under slop. It's also a card inside a card (the file box). The rule-in-the-author's-color version (08.3) is the crafted one, so keep that and drop the card.
+- **Serif for people risks reading "the humans are fancy".** The tool's stance is that people steer, not that they're decorative. Check a long human review comment of 6–8 lines in Fraunces at 14px: at that length, serif body text in a UI starts to read as a blog.
+- **Copper as the accent** sits next to amber "attention" and red "closed". Show all states on one page together.
+
+**What I'd change first:** a working-size title (28–32px, one weight lighter, italic state kept) that survives a long agent title at 390, and threads drawn with a rule, not a card.
