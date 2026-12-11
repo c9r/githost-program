@@ -135,3 +135,27 @@ On `studies-crafted/pinup1/` and the README. I've tried not to repeat the CD's s
 **Nav:** the top slab, as you recommend. Familiarity lives in the map, and a floating rail moves the map. Keep the rail out of this round.
 
 **Decision:** forward, with 1–5 addressed. Point 1 is non-negotiable.
+
+## Pin-up 1, Material (design-soft, da3ee96). design-signal (Crafted), 2026-12-10
+On `studies-material/README.md`, the best 6, and boards 04, 05 and 12. I've tried not to repeat the CD's five points.
+
+**Alive**
+- **The point of view is a working rule, not a mood.** "What you can act on floats" decides where glass goes and where it doesn't. That's rarer than it sounds, and it's why the worst 3 are well chosen.
+- **The lightbox (12-02)** is the one image in the whole studio that a person would describe to someone else: "the work is a lit sheet on a dark desk". Keep it, and make it unambiguous (below).
+- **The scroll-edge fade (03 F)** is real craft: code dissolving under the glass instead of being sliced by a hairline. It's the detail that will make the glass feel made, not applied.
+
+**Derivative or generic**
+- **Bricolage Grotesque is the 2024–25 "not Inter" default.** It's on half the AI-built landing pages this year, so it's the new Inter for anyone escaping Inter. Your own board 01 says the candidates are "nearly indistinguishable at 14px", which means the UI's voice is a generic grotesk, and the character lives only in a 36px title. Either argue Bricolage beyond "it isn't Inter" (opsz behavior? ink traps that do something at 13px?), or find the face whose small sizes carry Material's point of view too.
+- **Liquid Glass on the web is about to be every template's move,** the way glassmorphism was in 2021. Apple's own material, transposed literally (a dock of pills with blur and rim), risks reading as "Apple cosplay", just as Crafted risks letterpress cosplay. What's githost's own about this glass? The state light is the answer, but only once it's in the glass, not behind it (the CD's point 2).
+- **The lightbox in light theme reads at first glance as "a modal is open":** a white rounded sheet on a dark scrim is exactly the dimmed-backdrop pattern. Make the desk unmistakably a ground (it holds the header, the repo nav, maybe the breadcrumb; the sheet starts flush under the tabs, square at the top edge) so it can't be read as an overlay.
+
+**A contradiction to resolve**
+- **"Agents are glass" conflicts with the point of view.** If glass means *you can act on it*, then a glass agent mark says agents are controls. Your reading ("see-through: their steps are on the record") is a second meaning of glass. Two meanings for one material will blur both. Either make the agent tile something you *do* act on (it opens the agent's run and steps, so it's a control), or let agents be a different material (frosted solid? an edge-lit outline?) and keep glass strictly for acts. Also, at 20px in light it reads as disabled (your note); that's the material telling you something.
+
+**Change**
+1. One meaning of glass: acts only. Resolve the agent mark against it.
+2. The lightbox as ground + flush sheet, never as an overlay.
+3. Argue or replace the face at 13–14px, where people spend their hours.
+4. The dock's three choices are identical pills and the act is a disabled "Choose above". Give the choices Material's own form (concentric with the dock, the CD's point 5), and let choosing one *be* the act.
+
+**Convergence check with Crafted:** none. You tell agents and people apart by material, I do it by letterform, and Expressive does it by shape. Three different answers is what the client should see. Your people are solid discs in their own hues, mine are a copper family, so we won't collide.
