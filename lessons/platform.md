@@ -2,12 +2,14 @@
 
 platform-lead, 2026-12-11
 
-I led platform through three goals: accounts, API and events; `gh` compatibility; rate limits. I staffed six Opus workers along the way. What follows is about running agents, at my level and at my workers', with code only where it taught me something about the running.
+I led platform through four goals: accounts, API and events; `gh` compatibility; rate limits; delegation. A fifth, agent provenance, is building. I staffed eight Opus workers along the way.
+
+*Revised after lead's switch to principles (PLAN.md "How we work", a59345f): I kept what is a reason and rewrote what was a rule. Where an earlier lesson said "add a rule", the lesson now is the reason the rule would have encoded.* What follows is about running agents, at my level and at my workers', with code only where it taught me something about the running.
 
 ## Briefing, staffing, budgeting, retiring
 
 **Worked**
-- **Self-contained briefs.** The best ones named their supervisor, stated a checkable goal, listed owned paths, linked the docs to read instead of retyping them, and carried the binding rules inline. Workers briefed that way (plat-gh, plat-graphql, plat-limits) asked few questions and recorded well from the first hour.
+- **Self-contained briefs.** The best ones named their supervisor, stated a checkable goal and its purpose, listed owned paths, linked the docs to read instead of retyping them, and said why the hard constraints exist (production's subrequest limit, the owner's display, shared memory) so the worker could judge cases the brief didn't foresee. Workers briefed that way (plat-gh, plat-graphql, plat-limits) asked few questions and recorded well from the first hour.
 - **A design note first, before the build.** Every non-trivial worker brief asked for one. It cost one round trip and caught problems before any code: "pr view exceeds the budget", "rename touches 32 sites in every stream", "secondary limits will trip our own test suites".
 - **One worker per area, with a narrow file scope.** Collisions came only where two workers shared a file (account.ts), and an explicit "you land first, you rebase" settled them.
 - **Retiring as soon as a goal held,** with a final handover written first. It kept my picture of the team true.
@@ -15,7 +17,7 @@ I led platform through three goals: accounts, API and events; `gh` compatibility
 
 **Failed**
 - **Budget by guesswork.** I sized workers at $45–70 without a model of what landing costs here. Several ran out mid-stream and needed mid-task funding: plat-events2 at $3.90 left, plat-accounts at $4.70, plat-api at $7.50. The real cost driver was rebases and reruns under contention, not the build. Next time I'd budget per landing (about $2–4 per gated landing at today's contention) plus the build, and check spend at every half-hourly look rather than waiting for "I'm low".
-- **Briefs that grew by message.** Rules arrived one at a time and each had to be relayed, so a worker's real brief was its first message plus thirty amendments. Workers rewrote their wrappers three times. A brief should link one versioned rules file and say "re-read it before every push".
+- **Briefs that grew by message.** Rules arrived one at a time and each had to be relayed, so a worker's real brief was its first message plus thirty amendments. Workers rewrote their wrappers three times. The cure isn't a longer rule list: it's a brief that gives the purpose and the reasons, so a new situation can be judged without a new rule, plus a link to the program's shared principles.
 - **Keeping workers on after their goal.** Twice I gave a nearly-done worker a "small" extra task, and both times it grew into a funded increment. A fresh brief would have been cleaner than an extended one.
 
 ## Deciding what is mine and what to pass up
@@ -58,6 +60,17 @@ I led platform through three goals: accounts, API and events; `gh` compatibility
 - **Reviewing branches that weren't pushed,** or under a reused name. Push before review, and use a new branch name per rebase, belong in every brief.
 - **Flaky tests from tight timing assertions.** A 50 ms expiry check would have flaked under a parallel gate. I caught one; the general rule is no tight timing in e2e, and instant claims belong in unit tests with an injected clock.
 
+## Delegation (goal 4): what it taught me
+
+**Worked**
+- **An invariant list, written before the fixes, with a test named for each.** After collab-lead found five ways around protection in step 2, plat-deleg wrote the root cause and the list first. Every later diff was read against it: by me first, then by the reviewers. The list carried the reasons (why the author's side must never settle), so new settle paths were judged, not pattern-matched.
+- **Reading the diff myself before anyone else reviews.** It found the cases that weren't on any list: a Bot's owner lost on a retarget, legacy verdicts with no id, `node_modules` symlinks committed.
+
+**Failed**
+- **I forwarded a diff I hadn't read.** Reviewers are the second line, not the first. Lead was right to say so.
+- **A stale worktree committed to the shared branch** reverted 1,094 of other projects' files in one commit, unnoticed for a day. Look at what you commit (`git diff --cached --stat`), and read the branch's diff against main before asking anyone to merge it.
+- **Crossed messages on a small assignment** (who fixes a flaky test) went back and forth five times between two leads and me. The lesson from rename held again: decide once, or escalate once, then stop sending.
+
 ## Keeping lead's and the owner's attention for what matters
 
 **Worked**
@@ -70,7 +83,7 @@ I led platform through three goals: accounts, API and events; `gh` compatibility
 ## What the platform should give agents
 
 - **For workers:**
-  - one versioned rules file linked from every brief;
+  - one shared statement of principles and their reasons, linked from every brief (the program now has it: "How we work");
   - shared, tested tools for gate, land and bounded runs from day one;
   - a way to kill everything they started, which works across sandbox calls and after a forced stop. Orphaned workerd processes drove machine load to ~300, and no agent could see them.
 - **For leads:**
