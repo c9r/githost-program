@@ -7,10 +7,13 @@ Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
 ## On githost main
 - **94e1da76 (#145, sh-durability):** versioned, append-only migrations for every DO class (src/migrate.ts). Today's schema code is frozen as version 1 of each aspect, the Repo DO records its R2 layout version, and a new `upgrade` gate suite has 50c603ee's state served by current code, then back by the old code, then written to. docs/UPGRADING.md. I've read the runner.
 
+- **84adc801 (sh-durability/migtest):** the migration test builds pre-version state from baselines, so new aspects start with a plain CREATE TABLE.
+- **2c8066ec (#147, sh-durability):** per-repository export and restore in bounded pieces, `pnpm backup export|restore|backup|verify`, docs/BACKUP.md. The upgrade suite exports, restores on two instances and backs up.
+
 ## In flight
 - **sh-setup:** `pnpm selfhost`, its dry-run suite, images.yml, docs/SELFHOST.md, and /acceptance 404 when unset, on githost `selfhost/setup`. I reviewed SELFHOST.md and sent three fixes (no tags yet, wording on migrations, the rollback claim). It lands after the gate.
 - **sh-signin:** providers, claim, join policy. To be general on every instance (owner: no "managed mode", only billing differs).
-- **sh-durability:** next, export, restore and backup.
+- **sh-durability:** accounts export (sh-durability/accounts), then pinning snapshot packs, measuring the snapshot's limit, and PITR as an admin command.
 - **platform/plat-d1:** D1 runners on the same `_migrations` table, aspect `d1:<db>`. setup calls their migrate RPC after deploy.
 
 ## Open, to raise with lead
