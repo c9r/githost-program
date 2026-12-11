@@ -69,14 +69,15 @@ The question: what can someone with a free account do to another account, or to 
   5. JobLog polls don't count as page views.
 - **Not done, and why:** refusing an `ACCEPTANCE_TOKEN` shorter than 32 characters would change the acceptance interface, which is a reserved call. At most githost warns at startup. **Recommendation for the owner:** use a token of at least 32 random characters.
 
-**H5. CI compute has no ceiling.** *Reported.* Status: in part in review, `managed/harden-6` f82aa4e6 (timeout clamp, events per push); the per-owner concurrency counter is next.
+**H5. CI compute has no ceiling.** *Reported.* Status: in review, `managed/harden-6` f3605d26 (timeout clamp, events per push, at most 20 dispatches in flight per repository).
 - `timeout-minutes` is unbounded, and a huge value panics `from_secs_f64`.
 - A push can carry 5,000 ref updates, each a push event and a dispatch with its own container. There's no per-owner limit on concurrent dispatches.
 - **Proposed (general defaults):**
   - Clamp job timeouts at 360 minutes.
   - A per-owner limit on concurrent dispatches.
   - Like GitHub, no workflow triggers or per-ref events for pushes past a threshold of refs (see M2).
-- **Agreed with managed-plans:** managed-harden owns the concurrency counter, `Account.admitDispatch(dispatchId)`. It takes a slot per dispatch, released on completion or by the watchdog, and slots also expire by TTL. The default is 20 per owner on every instance. managed-plans folds its plan check (`admitCompute`) into the same call. It is called from `ci/runner.ts trySend()`, one subrequest.
+- **Decided instead (managed-lead, 2026-12-11): per repository, not per owner.** At most 20 dispatches in flight per repository (`CI_MAX_INFLIGHT_DISPATCHES`); the rest wait as pending, as GitHub queues. A per-owner slot couldn't be released reliably, because a dispatch whose workflows don't match never says it ended. Per-owner money is managed-plans' minutes meter. Details are in projects/ci/notebooks/runner.md.
+- *Superseded:* managed-harden would own a per-owner counter, `Account.admitDispatch(dispatchId)`. It takes a slot per dispatch, released on completion or by the watchdog, and slots also expire by TTL. The default is 20 per owner on every instance. managed-plans folds its plan check (`admitCompute`) into the same call. It is called from `ci/runner.ts trySend()`, one subrequest.
 - **Built** (harden-6): the runner clamps `timeout-minutes` at 360. A push emits events (and so CI dispatches) for the default branch and at most 20 other refs, and for no tags when it pushes more than 3, as GitHub does. Every ref still updates and is logged.
 
 **H6. Anyone can be added to a repo or an org without consent.** *Verified (`api/v3-repos.ts:185`, `api/orgs.ts:84`).* Status: decision made (managed-lead: consent on every instance; managed-harden builds it, after H2 and H3; platform-lead reads it).
@@ -129,6 +130,8 @@ The question: what can someone with a free account do to another account, or to 
 - **L11. An empty INTERNAL_SECRET leaves the artifact and cache upload MACs keyless.** Refuse to serve CI without it.
 - **L12. The engine still holds INTERNAL_SECRET and parses untrusted packs** (gix). A code-execution bug in the engine would be a full compromise. Later: scope EngineEgress the way RunnerEgress is now scoped.
 - **L13. Non-constant-time secret comparisons** in the engine and runner. They aren't reachable from outside.
+- **L15. Every push starts a CI container** (found 2026-12-11, cost). The gateway dispatches every push, and in production each dispatch starts a Runner container that idles 5 minutes, even with no workflows. Fix in progress (managed-harden): the engine flags tips without `.github/workflows` at receive, and the trigger skips them. managed-plans' costs.md counts it until then.
+- **L16. CI on Cloudflare might refuse every job** if bubblewrap's user namespaces aren't allowed there. Decided: in the Container image the container is the boundary, with each job running as a user of its own (`managed/harden-7` fe82b052). Not verified on a Container yet.
 - **L14. A real user can hit the page-view limit.** The job log page polls every 2 s and each poll counts as a page view, so two tabs pass the 2,000/hour limit.
 
 ### Sign-up abuse on Open instances

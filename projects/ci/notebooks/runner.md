@@ -945,4 +945,28 @@ Current: no entries of mine on the line; annotations, its Files tab and the R2 d
 
 **Not verified here.** That bubblewrap works in Cloudflare Containers (user namespaces). If it doesn't, CI on Cloudflare refuses jobs visibly instead of running them unisolated. That is deliberate (lead: fail closed), but it needs checking on the first deploy. bwrap's tmpfs-then-bind shape can't run on this macOS machine; only the Linux probe exercises it.
 
-**Left for ci.** Clamp `timeout-minutes` (unbounded; a huge value panics), a per-owner limit on concurrent dispatches, and no triggers for pushes with very many refs (hardening.md H5, M2).
+**Left for ci** (later taken by managed-harden; see below): clamp `timeout-minutes`, limit concurrent dispatches, no triggers for pushes with very many refs (hardening.md H5, M2).
+
+## 2026-12-11: CI limits, and the container as the boundary (managed-harden)
+
+ci-lead was stopped, so managed-lead gave these to managed-harden. Each change is on its own githost branch.
+
+**Bounds** (`managed/harden-6`):
+- The runner clamps `timeout-minutes` at 360, as GitHub does. A huge value no longer panics.
+- A push emits events, and so CI dispatches, for the default branch and at most 20 other refs, and for no tags when it pushes more than 3, as GitHub does. Every ref still updates (`repo.ts quietRefs`).
+- **At most 20 dispatches of a repository in flight at once** (`CI_MAX_INFLIGHT_DISPATCHES`; 0 means no limit). In flight means sent, and either a run not yet completed or sent less than 10 minutes ago with no run. Further dispatches wait as pending: `newDispatch` marks them `held` so the API doesn't send them, and `retryDispatches` sends only into the room left. Migration ci/0005 adds `sent_at` and an index on `ci_runs(dispatch_id, status)`.
+- **Why per repository and not per owner** (managed-lead's decision): nothing tells githost when a dispatch ends if no workflow matched, because the runner registers no run and says nothing. A per-owner slot would therefore be held until a TTL ran out. Per repository, the count is exact and costs no extra subrequests. Per-owner money is managed-plans' minutes meter.
+- tests/api runs uncapped, because its fake runner leaves dispatches without completed runs. `test/ci-inflight.test.ts` checks the cap.
+
+**The container as the boundary** (`managed/harden-7`, lead's and managed-lead's decision):
+- In the Container image only, `GITHOST_RUNNER_ISOLATION=container`. Where bwrap can't start, the runner still runs jobs, and the container is the boundary.
+- The runner starts as root and runs each job's processes as a user of its own (20000 and up; setgroups, setgid, setuid before exec), bwrap or not. `give()` hands the job's directory to that user before each process. The data directory is 0711.
+- So a job can read neither the runner's environment, memory or files (door secret, dispatch token) nor another job's.
+- The door secret is now each dispatch's own when a container serves it: `runnerSecret(env, dispatchId)`, and the Runner DO gets the id from runnerFetch's `x-githost-dispatch`.
+- Native runners stay fail-closed. Container mode refuses if the runner isn't root.
+- **Not verified here:** no root and no Linux on this machine. The unit tests cover the decision (root, or a refusal) and `give`. Nobody has yet watched jobs actually drop to their users; that wants the first Linux or Container run (a step printing `id -u`, and reading `/proc/1/environ`, should fail).
+
+**Found: every push starts a container.** The gateway dispatches every push, and in production each dispatch starts a Runner container that then idles 5 minutes, even in a repository with no `.github/workflows`. The runner returns without a word when there are no files (dispatch.rs:105). The fix is managed-harden's next piece:
+- The engine already finds each new tip in `receive()` (crates/engine/src/main.rs, the per-tip loop). It adds `workflows: bool` to `TipInfo`: does the tip's tree have `.github/workflows` with a `.yml`/`.yaml`, the same check as code.rs `workflows()` without reading blobs.
+- The flag goes into `Update` (git.ts), then the push payload (repo.ts emitRefUpdate), then `dispatchFor` (trigger.ts), which skips only on an explicit `false`. Merges and other paths without the flag dispatch as today.
+- It adds no subrequests.
