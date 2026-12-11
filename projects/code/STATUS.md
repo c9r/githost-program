@@ -24,7 +24,9 @@ SHAs:
 
 Autolinks landed: 48821d3. Lead declared the code goal fully met; code-browse is retired (handover f747da9).
 
-Now (2026-12-10): the Worker/Container line study (PLAN.md, "Next"). scale-line (opus, $32) is measuring paths × shapes; its record is in notebooks/scale-line.md.
+Now (2026-12-10): fixing the first scale breaks, LANDING #96–#100 (lead funded +$56). scale-worker (opus, $30) has #96–#99, the Worker breaks: blobs, info/refs, ref-creating pushes, state(). scale-engine (opus, $18) has #100, caps on blame and protect.rs. Each row records before and after at the shape that broke it.
+
+Also: the Worker/Container line study (PLAN.md, "Next"). scale-line (opus, $32) is measuring paths × shapes; its record is in notebooks/scale-line.md.
 
 The code stream owns scripts/serve.mjs, front.mjs, build.mjs and gate.mjs, plus tests/load.mjs and tests/serve.
 
