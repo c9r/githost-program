@@ -277,3 +277,7 @@ Current: githost platform/deleg-2d@7d547622 (#117) and platform/deleg-3b@c0e7744
 - 2026-12-11 (plat-deleg): rebased onto main def061eb (with 59ee72e4): #117 is platform/deleg-2e@a284293d and #120 is platform/deleg-3c@8a62f3d5. No conflicts; pnpm install was needed (workers-types); tsc is clean. #117 is 5th; full gate (all suites but ui, battery on) once it is within 3.
 
 Current: githost platform/deleg-2e@a284293d (#117) and platform/deleg-3c@8a62f3d5 (#120), both on def061eb; gate: tsc clean after the rebase, tsc/unit/api green before it (deleg-2d, deleg-3b); next: full gate for #117 when within 3.
+
+- 2026-12-11 (plat-deleg): #121 landed (b7ec515c) and the ui hold is lifted. Rebased cleanly: #117 is platform/deleg-2f@d2c47326 and #120 is platform/deleg-3d@17b094b8. LANDING rows updated. The full gate (all suites, ui included, battery on) is running on 2f.
+
+Current: githost platform/deleg-2f@d2c47326 (#117) and platform/deleg-3d@17b094b8 (#120), on b7ec515c; gate: full gate running on 2f; next: land #117 at the front, then gate #120.
