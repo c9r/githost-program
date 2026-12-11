@@ -68,7 +68,8 @@ files for a directory", and past it, the Git Trees API.
 
 **Before** (scale-line, shape (d), main 48821d3): v3 contents `big/` (50k) 44 MB, workerd
 +212 / +141 MB; `/api tree?recursive=1` 502 "tree too large"; v3 git/trees recursive 23 MB,
-+53 MB. Re-measured on f167695 with the web tree page: (pending)
++53 MB. Re-measured on f167695 (below) with the web tree page added to the harness
+(`measure.mjs` case `web/tree-dir`, signed in as the shape's agent).
 
 **The change** (githost code/scale-103 f102452):
 - v3 contents on a directory lists at most 1,000 entries (`CONTENTS_DIR_MAX`). The body stays
@@ -78,5 +79,37 @@ files for a directory", and past it, the Git Trees API.
   directory's count, without reading objects past the limit; null for a truncated recursive
   walk). `/api tree` takes `?limit=` (≤ 100,000); recursive past 100k truncates instead of 502.
 - The web tree page asks for 1,000 and says "N more entries not listed … use the API or clone".
+- code-lead's review: measure `/api tree?recursive=1` at the 100k cap; over ~60 MB, cap `/api`
+  at 10k. It was +62 MB cold (14.3 MB of JSON), so ca65358 caps `/tree` at 10,000 entries
+  (default and most). docs/API.md documents `/tree`'s limit/truncated/total and the v3 cap.
 
-**After at shape (d):** (pending)
+**Before / after at shape (d)** (1M files, 50k in `big/`; same shape SHAs as scale-line's; one
+load on main f167695, then `--skip-load` on each commit; cold / warm; workerd Δ = peak RSS over
+the 1.5 s idle level; subrequests from `x-githost-subrequests` or, for the page,
+`x-githost-web-subrequests`):
+
+| path | commit | status | bytes | ms cold / warm | workerd Δ cold / warm | subreq |
+|---|---|---|---|---|---|---|
+| v3 contents `big/` | f167695 | 200 | 44.0 MB (50k entries) | 1,613 / 2,884 | **+214 / +136** | 5 |
+| | f102452 | 200 | 0.88 MB (1,000 + `x-githost-truncated`) | 35 / 35 | **+1 / +1** | 5 |
+| web tree page `big/` | f167695 | 200 | 15.1 MB HTML (50k rows) | 1,765 / 1,531 | **+95 / +58** | 6 |
+| | f102452 | 200 | 333 KB (1,000 rows + "49,000 more" line) | 70 / 54 | +6 / +2 | 6 |
+| `/api tree?recursive=1` (1M files) | f167695 | **502** | 34 B "tree too large" | 237 / 131 | 0 | 5 |
+| | f102452 (cap 100k) | 200 truncated | 14.3 MB | 1,472 / 1,114 | **+62** / +24 | 5 |
+| | ca65358 (cap 10k) | 200 truncated | 1.43 MB | 454 / 271 | +2 / +10 | 5 |
+| `/api tree big/` | f167695 | 200 | 6.75 MB (50k) | 664 / 386 | +29 / +9 | 5 |
+| | ca65358 | 200 truncated, total 50,000 | 1.35 MB (10k) | 313 / 359 | +7 / +3 | 5 |
+| v3 git/trees recursive (unchanged, 100k) | f167695 / f102452 | 200 truncated | 23.3 MB | 4,736 / 3,856 | +0 (fp +84) / +99 cold | 5 |
+
+- Subrequests didn't change on any path.
+- v3 git/trees recursive at its 100k cap (unchanged; GitHub's limit) reads +34 to +99 MB cold
+  across runs: the largest Worker JSON left at this shape, as scale-line noted. Under 128 MB,
+  but not by much on a bad run; a streamed JSON encoder would make it flat. Not in #103's scope:
+  flagged for code-lead.
+- Engine (the Container's stand-in): contents `big/` engine +36 → +5 MB, since it reads object
+  headers for 1,000 entries, not 50k.
+
+Fast checks (#103): gateway tsc + web tsc; gateway unit 177/177; engine cargo test 54 passed
+(new: `big_directories_list_up_to_the_limit_and_say_truncated`); test:api shards
+core,code,v3,forks all passed (code-budget's 1,001-entry `wide/`: `/tree`, `?limit=10`,
+recursive `?limit=50`, v3 contents 1,000 + header + Link).
