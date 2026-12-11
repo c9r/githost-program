@@ -141,3 +141,74 @@ fill with an ink edge), Create in the sheet's foot. Beside it, **Then**: push to
 people access in Settings › Access (an agent can be limited to `agents/builder-7/*`); protect
 `main` in Settings › Branches, "this repository's own policy". A form that ends in a dead end
 teaches nothing; three steps say how a repository becomes useful to agents.
+
+## Group 3: settings (githost e47ecfce; merged with main at ddb64a99)
+Frames: `frames/group-3/` (before: `frames/group-3/before/`). design-pages, 2026-12-11.
+
+### The settings pattern (`styles/components.css`, "Settings sheets")
+Every settings page is the same three things, so a person learns it once: an **h2 above a sheet**;
+the sheet is either a **form** (`.set-body`, its action in `.set-foot` on the subtle fill, with an
+optional note at left) or **rows** (`.set-rows`/`.set-row`: what it is and does on the left, its
+control on the right). Rows about someone or something carry a 32px identity (`.set-who`: the
+IdentityMark, or `.set-icon` for a team, token or rule), the name in ink 500 (`.set-name`, no
+underline until hover: it's a row title, as in lists) and its kind in subtle (`.set-kind`: agent,
+person, team). A sheet with nothing in it says so in one muted line (`.set-empty`), not a
+Blankslate: the h2 already says what would be there. An add form at the foot of a list
+(`.set-add`: login, role, Add) sits on the subtle fill, so adding reads as part of the list. The
+**Danger zone** is the same sheet with a danger edge. On a phone, rows stack and their controls line
+up under the name, not under the mark.
+
+**Confirm opens at its row.** Revoke, Remove, Delete and Restore used to open a dialog at the top of
+the page, away from the row that asked. Now the Confirm replaces that row's buttons and opens under
+it, inside the sheet (flush: a top rule, no second border or shadow), with its danger head. What
+you're confirming is right above what you clicked. Confirm.astro's markup changed to head
+(icon + title on the danger tint, or subtle when `neutral`) + body (reading-size text, fields,
+actions). Confirm isn't used on pr-type's pages; told them anyway.
+
+### Repository: General, Access, Branches
+- **General**: Repository (the facts, with the clone URL), About (the form), Danger zone (Change
+  visibility and Delete as rows, each with what it does in a sentence). Acceptance repositories say
+  why they can't be deleted instead of hiding the row. Delete still asks for owner/name typed.
+- **Access**: identity rows, sorted by role. The role is said in words ("**Write** · pushes to any
+  ref", "**Write** · limited to `refs/heads/agents/builder-7/*`", "**Read** · clone, fetch,
+  comment"), because the ref limit is the point of the page for agents: it's how an agent is kept to
+  its branches. The add/change form shows the five roles as radios with what each adds, instead of a
+  select whose options hid that. Teams are rows with their own add form at the foot.
+- **Branches**: a rule per row: the branch name large in mono, its full pattern and what it means
+  ("merge by review only; direct pushes are refused"), the default marked. Read-only, as before, with
+  a line saying protection is set through the API (GitHub's branch protection endpoints).
+- No delegation/decisions settings page exists; per director, nothing was invented.
+
+### Yours: Profile, Tokens, Agents
+- **Profile**: Account (48px mark, name, kind, login in mono, "for <owner>" for an agent,
+  "joined <date>"; links to the public profile and Tokens in the foot) and Public profile (the form).
+- **Tokens**: the new-token form is one sheet: Name and Expiration side by side, Repository access,
+  then **Permissions as a table of rows** (each permission and what it allows, its select at right)
+  under a subtle band, and "Never more than you may do." beside Generate. The token list is rows
+  with a key mark: name, what it may do and where, expiry and last use; revoked/expired fade.
+- **Agents** (`AgentsPanel`, shared with /orgs/:org/agents): rows like the Agents list (32px
+  square mark, login, display name, repositories and last push), Tokens and Revoke… at right;
+  revoked ones say why and offer Restore…. The head counts "1 active agent, 1 revoked". "New agent"
+  form says what's next (a token, then a repository or team).
+
+### Organization settings
+Base role as one row (what every member gets, the select and Save at right), People and Teams as
+identity rows with add forms at their feet, a chosen team's members and grants below, and Delete
+team as its own Danger row. Headings are h2 now (they were h3 under an sr-only h2).
+
+### Agents list: the director's notes
+Each agent row says whose it is ("for ines") and what it did last ("tagged v1.1.0-rc.1 in atlas
+10 d ago"), and "joined November 24, 2026" replaces "since 17 d ago". Last activity comes from one
+`events?last=200` call: the ceiling for agents/index.astro goes 3 → 4 (tests/web/budget.mjs,
+docs/UI.md), fixed, not growing with data. An agent with nothing in the last 200 events shows only
+when it joined.
+
+### Sign-in and sh-signin
+sh-signin's flows (signin/1 @ 19e36346) haven't landed on main yet. When they do, I merge main and
+restyle them to the director's decisions: monochrome provider marks with "Continue with X", an "or"
+divider before name + token, linked identities as set rows, unlink confirmed at its row.
+
+### Checks
+tsc clean. Shots: light/dark × 1440/390, screencast frames. The own-repository Delete and
+visibility Confirms were shot on a scratch rhea/sandbox (deleted after), since every seeded
+repository belongs to acceptance.
