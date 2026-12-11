@@ -65,3 +65,28 @@ After that: 2 consecutive check runs on fresh seeds, 0 differing pixels on all 3
   - Page-touching: gate:quick on cb33b25c, unit ran axe light/dark + keyboard in the platform browser and passed (its ui failure was the flake above).
   - Page-free: origin/main pointed at HEAD, `--only unit,ui`; ui was skipped, and unit's browser tests were skipped "UI_TEST_BROWSER=0" with no Chrome started.
 - Next: design-lead's order is (2) ui-shots → capture(), (3) targets + baseline. For the baseline, start from design-sys's proposal/design-sys/cool @ a472111f (.who on the baseline, mark centered on itself, no vertical-align: bottom).
+
+## Round 4 (2026-12-11 09:40–10:45Z): #127 + #128 landed 4e15a0e2
+- **#121 + /5** landed ba6f0f86 at 01:3xZ (see 3b).
+- **2x screencast limit:** a screencast frame is the window's surface at 1x whatever the emulated deviceScaleFactor. The first ui-shots run sent all 144 of its 2x state crops to the screenshot fallback, which means 144 assertions. Probes:
+  - Page scale factor 2 does render at 2x, but only shows a 720px-wide region.
+  - `Emulation.setDeviceMetricsOverride` with `viewport: {x, y, width, height, scale}` (Playwright's own clipped-screenshot trick) draws any document region at the scale, at the frame's top-left, unseen by the page. capture() at dpr > 1 now tiles with it.
+  - The CDP session's detach drops the override, Playwright's emulation with it, so after capture it is re-applied with setViewportSize (stepped through another size: same-size is a no-op).
+- **Baseline rule (tests/ui/rule.mjs baselineRule):**
+  - Text: an atomic inline with text has its first text fragment's baseline (Range rect top + the font's rounded ascent, from canvas metrics) compared with the nearest same-line fragment of its block's own text. ±0.5px.
+  - Boxes: `.who > .mark` against its name, `.counter`/`.count` against their line. Middle vs baseline − capHeight/2 ("H" actualBoundingBoxAscent), ±1px.
+  - Self-test plants: a name 3px low, an overflow: hidden ref, a mark 3px low, a count 3px low.
+- **Flags on main before #128** (46 hits, 4 components): .who in timeline events +1.31, .who in grants −1, .counter −1.19, h2 .count −2.39. After: none. The counts were ruled boxes (cap-centered), so their raises stayed.
+- **Learned:**
+  - `overflow: hidden` on an inline-block puts its baseline at the bottom margin edge; `overflow: clip` keeps the text's.
+  - An inline-flex takes its baseline from its first item (a swatch, a mark), unless items align by baseline.
+  - A mark taller than its name's line makes the flex line its own height; negative block margins (−size/2) fix that.
+  - `vertical-align: <em>` on a mark resolves against the mark's own font.
+- **Mistakes:**
+  - A zsh `[ \> ]` wait loop never fired (use `until [ -f file ]`).
+  - One rule run started 4 min before my window opened (0 captures).
+  - A gate run went stale mid-run when design-lead re-ruled the counts; reran.
+- **Next:**
+  - Target sizes (pad hit areas; axe target-size back on; unit's in-browser checks opt-in, UI_TEST_BROWSER=1, set by gate.mjs on page changes).
+  - Then icons in text under the box check.
+  - #116 and voice lint are still pending.
