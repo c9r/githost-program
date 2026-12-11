@@ -78,7 +78,7 @@ Key: **✗** breaks (Worker > 128 MB, > 16 subrequests, an error, or seconds to 
 
 | path | (a1) 1 GiB | (a5) 5 GiB | (b) 1M commits | (c) 100k refs | (d) 1M files | 20 GB (extrapolated) | row |
 |---|---|---|---|---|---|---|---|
-| clone (streamed ≤ 8 packs) | 4; 8–16 s; ✓ fp +18–49 | 4; 71–75 s; **? fp +1.5 GB local** | 4; 2–8 s; ? +454 cold | 4; ✓ | 4; ✓ | 4 (+≤ 8 R2); ~4.5–5 min; Worker memory unverified | open check |
+| clone (streamed ≤ 8 packs) | 4; 8–16 s; ✓ fp +18–49 | 4; 71–75 s; ✓ fp +1.5 GB is local R2's, not the Worker's | 4; 2–8 s; ✓ +454 cold is local R2 | 4; ✓ | 4; ✓ | 4 (+≤ 8 R2); ~4.5–5 min; Worker O(1 MiB) | ✓ (resolved: local R2, see "Clone memory") |
 | incremental fetch (engine) | 5; ✓ | — | 5; ✓ | 5; ✓ (+140 ms) | 5; ✓ | 5; ✓ (engine walk by haves) | — |
 | push: new ref / ff 1 commit | 6–7; ✓ | — | 6–7; ✓ | 6; 1.1–1.2 s, +44 MB | 6–7; ✓ | ✓ | #99 |
 | push: many commits (ff 100k) | — | — | 6–7; **22–51 s** (protect, DO rows) | — | — | linear in commits pushed | #100 |
@@ -160,7 +160,7 @@ Key: **✗** breaks (Worker > 128 MB, > 16 subrequests, an error, or seconds to 
 > - **History depth**: every walk is capped per call and resumable with a cursor; no call walks unbounded depth.
 > - **Container size**: choose the instance per repository from its live pack bytes and object count (the sizing table). Repositories past standard-4's disk need the partial cache first.
 >
-> **Checks before relying on this in production:** a heap-limited run of a streamed clone over 1 GB (local workerd showed +1.5 GB at 5 GB that the code says can't be the Worker's), and a deploy-time run of the subrequest audits (#44 and the others) against real R2.
+> **Checks before relying on this in production:** a deploy-time run of the subrequest audits (#44 and the others) and of one streamed clone over 1 GB against real R2. Locally, a clone's workerd growth over ~1 GB is the R2 simulator's: the same growth with no JS in the path (scale-line notebook, "Clone memory").
 
 ## Dead ends and method notes
 
@@ -170,6 +170,8 @@ Key: **✗** breaks (Worker > 128 MB, > 16 subrequests, an error, or seconds to 
 - **`immutable=1` sqlite reads miss the WAL.** disk.mjs copies the database and its WAL first.
 - **The first 5 GiB try breached the disk floor** (19.1 GB). The fix was the guard (2 s, 25 GB, ≥ 40 GB to start), CI off, fewer pushes, and deleting the source before the cases.
 - **Timing is on a shared machine** (load 30–195): treat times as ceilings, and compare within a run.
+- **heap.mjs (V8 heap through wrangler's inspector) doesn't see the serving isolate.** /json lists one "Cloudflare Worker" target, and the socket needs a devtools `Origin` header. Its `Runtime.getHeapUsage` stays at 2.4 MB used and 2.2 MB of ArrayBuffers through a 2 GB clone. `Runtime.evaluate` fails with "Cannot find default execution context". scale-worker saw the same during pushes. Use an RSS A/B instead (ab.mjs).
+- **Load waits:** with the machine at load 60–190 for hours, two measurement runs spent their whole bound in waitForLoad. code-lead allowed `GATE_MAX_LOAD=150` for measurement runs only, with the load recorded. Gates keep the normal wait.
 - Not measured: zip archives, the 5 GiB archive (disk), push cases on 5 GiB (source deleted), production R2.
 
 ## Results
@@ -220,7 +222,7 @@ Second try: 5 pushes of ~1.07 GB (STRICT=0, beyond production's 100 MB body cap;
 | **v3 git/blobs big** (JSON; raw) | 5 | 89 MB; 64 MiB | 37,099 / 31,062; 2,583 / 2,567 | **+451 / +259; +366 / +261** | +256 |
 | history, log, blame, compare (633 commits) | 5–6 | ≤ 527 KB | 16–398 | 0–3 | 0–343 |
 
-- **The streamed clone's workerd growth is the open question of this study.** The code holds one 1 MiB slice at a time (`readPack`, highWaterMark 0). Here are the measurements:
+- **The streamed clone's workerd growth was the open question of this study; resolved: it is local R2's, not the Worker's ("Clone memory: Worker or runtime?", below).** The code holds one 1 MiB slice at a time (`readPack`, highWaterMark 0). Here are the measurements:
 
   | shape | packs | clone | cold Δ (fp) | warm Δ |
   |---|---|---|---|---|
@@ -233,6 +235,38 @@ Second try: 5 pushes of ~1.07 GB (STRICT=0, beyond production's 100 MB body cap;
 - v3 git/blobs at 64 MiB: +451 MB (#96, as before). The new raw variant still holds +366 MB at 48821d3 (atob path).
 - The 5 GiB archive was not built (disk). Extrapolated from 1 GiB: build ~105 s/GB → ~9 min, the stored stream ~126 s/GB → ~11 min until #104. Disk: the archive is the size of the tip (5 GB) twice, in the engine's tmp and in R2.
 - Deleted: state 10.76 GB, source 5.0 GB (deleted after push 5, before the cases, to stay off the floor).
+
+### Clone memory: Worker or runtime? (2 GiB shape, githost code/scale-108 35b6f1ea; 2026-12-10 23:00–23:45 PT)
+
+**Verdict: the growth is the local runtime's, in the R2 simulator's read path. It is not the Worker's. Confidence is high. No LANDING row.**
+
+The shape is bytes, 2 GiB (BYTES_MIB=2048), loaded in 26 pushes. The repacks left 4 live packs: 1,427, 588, 84 and 50 MB.
+
+1. **Clone of 2.15 GB, uncapped vs. V8 old-space capped at 128 MB** (`MINIFLARE_WORKERD_V8_FLAGS=--max-old-space-size=128`, which miniflare passes to workerd as v8Flags). The capped clone completed, and workerd grew the same:
+
+   | run | load | cold Δ RSS (fp) | warm Δ RSS (fp) |
+   |---|---|---|---|
+   | uncapped (first) | ~150 | +2,066 (+1,958) | +182 (+9) |
+   | uncapped (second serve) | 55–190 | +2,041 (+1,935) | +161 (+3) |
+   | capped 128 MB (first) | ~100 | +1,839 (+1,730) | +626 (+430) |
+   | capped 128 MB (second serve) | 85–190 | +1,856 (+1,677) | +44 (+43) |
+
+   So the growth isn't JS-heap objects: a 128 MB old-space would have killed the isolate. The test leaves ArrayBuffer backing stores open, since those live outside old-space and do count in production.
+2. **A/B on one stored pack (1.43 GB), with no JS in the path vs. our path** (ab.mjs). A temporary gateway route, never committed, returned either the R2 object's body as the Response (`native`: no JS touches a byte) or the same bytes through `readPack` (`slices`: 1 MiB BYOB slices, as clones read them). Each order ran in its own fresh serve:
+
+   | serve | run | cold/warm | Δ RSS | Δ fp | fp after |
+   |---|---|---|---|---|---|
+   | 1 | native | cold | **+1,746** | **+1,722** | 895 |
+   | 1 | native | warm | +29 | +29 | 562 |
+   | 1 | slices | after fp fell to 562 | +1,266 | +1,421 | 636 |
+   | 2 | slices | cold | **+1,842** | **+1,819** | 874 |
+   | 2 | slices | warm | +135 | +135 | 749 |
+   | 2 | native | warm | +66 | +66 | 527 |
+
+   With no JS in the path, workerd grows by ~1.2× the object's size, as much as through `readPack`. The footprint is then mostly returned (895 → 562 MB), and a repeat soon after costs little. This matches the earlier shapes. Growth appeared only when an object was large: +454 MB for a 228 MB pack (depth), +18 MB for a 755 MB one (1 GiB, under lower load). It doesn't scale with bytes streamed. That points to miniflare's R2 simulator, which runs in the same workerd process, reading the object or range into memory.
+3. **Code read, unchanged:** `readPack` holds one 1 MiB slice, highWaterMark 0. `streamPacks` copies each slice once for sideband and hashes it in `PackConcat`. Both are O(1 MiB) per request.
+
+So the Worker's own clone memory is O(1 MiB). In production R2 is a separate service, so this growth has no counterpart there. A deploy-time clone over 1 GB against real R2 remains in the decision text's checks, as a confirmation, not as an open risk. Tools: tools/scale/ab.mjs (A/B, needs the temporary route; its comment says how), heap.mjs (a dead end, see "Dead ends"). All runs were measured with `GATE_MAX_LOAD=150` (code-lead), load as listed. Deleted: the 2 GiB state (4.0 GB after R2 collection; 7.3 GB before it) and its source (2.0 GB).
 
 ### Disk growth: server state ≈ 9× the bytes pushed (5 GiB shape, first try)
 
@@ -403,7 +437,7 @@ code-lead filed these on program main as #96–#100, every one owned by code (pr
 - #102: the search commit walk ("Shape (b)": restart-on-tip-move, O(N²) over `log?after=`, 421k of 1M);
 - #107: CI's tip-sized fetch per push ("Disk growth").
 
-**Open check, not filed:** the streamed clone's workerd growth over ~1 GB ("Shape (a5)").
+**Resolved, not filed:** the streamed clone's workerd growth over ~1 GB is local R2's ("Clone memory: Worker or runtime?").
 
 ---
 Handover (scale-line, 2026-12-10 ~19:50 PT, githost 48821d3): every shape is measured: refs 100k, depth 1M, mono 1M files, bytes 1 GiB and 5 GiB (the 5 GiB archive and push cases were skipped for disk). The break table, slopes, Container sizing and decision text are above. Every shape's state and source is deleted except tiny metadata; free disk ~34 GiB. Next for whoever continues: the heap-limited clone check; repack footprint per object on depth (RSS only so far); zip archives.
