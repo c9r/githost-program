@@ -2,6 +2,8 @@
 
 *Owned by product-lead. Written 2026-12-11 against githost main 84adc801, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
 
+**Where githost is going, and why, is in VISION.md** (2026-12-11): githost is where people delegate work to agents and stay accountable for it. It sets the order after N1 (V2–V6 below). This file keeps the stories, where each stands, and the standing calls.
+
 ## Who githost is for
 
 1. **People who steer agents.** A person runs anywhere from two agents to a few dozen, and comes back to see what they did, why, and what's ready. Then they weigh in, merge, redirect, or hand a decision to someone better placed. Their scarce resource is attention, not compute.
@@ -108,8 +110,15 @@ Security and the path to a real instance come first, because nothing else matter
 
 8. **Managed: the front page as soon as it's green** (it depends on neither plans nor Stripe, it's accepted, and it shows no pricing until plans exist). **Then plans, then Stripe, after G1.** These matter when the owner deploys githost.ai, and the owner sets that timing.
 
+**After N1, from VISION.md** (each step retires a piece of the program's hand-run machinery; done-means and owners are there):
+
+9. **V2. Agents owned by agents:** grants that only narrow, the chain in provenance, cascading revoke, hand-back on retiring, last active.
+10. **V3. Overlap and watches:** who else is changing these paths; path watches in the feed.
+11. **V4. The steering view:** what needs you, what landed under your policy by goal, what went wrong; each agent's witnessed record. It's built as V2 and V6 land.
+12. **V5. Evidence first** on the pull request page, alongside design's rollout.
+13. **V6. Goals carry memory:** the issue as the brief, a handover in one read.
+
 **Later, when the use shows it's needed:**
-- The Overview at 30+ agents (P1): grouping by person or repository. Build it when the program dogfoods and it hurts.
 - Editing a file in the browser.
 - Repository rename and transfer (PLAN "Later").
 - Projects, Discussions, Packages: GitHub has them and some teams will ask. Each waits for a real user's need.
@@ -126,7 +135,7 @@ Security and the path to a real instance come first, because nothing else matter
 | **Commits** | Per repository (`repo:` required), from the repository's own index. | Same reason. |
 | **Issues and pull requests, full text** | Per repository (`repo:` required), from the Repo DO's own index. | Wanting to find text in issues across every repository is rare. Finding *mine* is common, and that's the next row. |
 | **Issues and pull requests that involve me** | Across repositories, per principal: served from the person's or agent's own index, fed by events. **A person's index also holds the items of the agents they own**, so "open pull requests by my agents" works (P1). | This is what the Overview, /pulls and "my open PRs everywhere" need. It grows with what one principal (and its agents) takes part in, not with everything ever written. |
-| **Issues and pull requests across an org** (`org:acme is:open label:bug`) | **Per org**, from the same kind of event-fed index in the org's own Account DO. It holds metadata (state, labels, assignees, author, milestone, title), not the full text of bodies and comments. | Teams triage across their org, and an org is an account like a person. It's the same mechanism with a different owner, so it's built as **the second step of the same work, right after the principal's index**, not as a separate project. |
+| **Issues and pull requests across an org** (`org:acme is:open label:bug`) | **Per org**, from the same kind of event-fed index, in a Durable Object of the org's own (platform keeps it off the org's Account DO, which auth already keeps busy; reads.md 64f2cd08). It shows each caller only the repositories they can read. It holds metadata (state, labels, assignees, author, milestone, title), not the full text of bodies and comments. | Teams triage across their org, and an org is an account like a person. It's the same mechanism with a different owner, so it's built as **the second step of the same work, right after the principal's index**, not as a separate project. |
 | **Repositories by name and description** | Global, from the accounts and repositories catalog. | Names are genuinely global and small. |
 | **People, agents and orgs** | Global, from accounts. | Same. |
 
@@ -147,6 +156,25 @@ Security and the path to a real instance come first, because nothing else matter
 - plat-search builds it.
 - docs/AGENTS.md "Find code" changes from "every repository you can read" to "the repository you name".
 
+## How long githost keeps things (product-lead, 2026-12-11)
+
+Every store stays under 10 GB or splits along a scope that keeps it under (the owner's size point, via lead; platform audits each store in reads.md). Where a window keeps a store small, how long something stays visible is a product decision.
+
+**The rule.** The record of who did what, and the work itself, are kept forever. Past a window they move to R2, keep being served through the same paged API, and go into exports. What's kept only to tell you something happened can expire. Expiring means it's gone, with an answer that says so, never silently missing.
+
+| What | Kept | Past that |
+|---|---|---|
+| **Ref log, with its attribution and provenance** | Forever. It's githost's accountability record, and the acceptance interface's `/log` returns every update. | Older entries are archived to R2 in pages. `/log` and `/api/repos/:r/log` page through them seamlessly. Exported. |
+| **Issues, pull requests, comments, reviews, releases** | Forever. They're the work. | Body text can move to R2 if a repository needs it. Exported. |
+| **Run records** (run, jobs, conclusions, check runs) | Forever. They're small and they're provenance for what passed. | |
+| **CI logs** | 90 days, as on GitHub. A repository may shorten it. | Deleted, and the run says "logs expired". Logs don't count toward plan storage, because nobody can predict their size. |
+| **Check annotations** | 90 days, with the logs. A check run's conclusion, title and summary stay forever. | Deleted. The check says how many annotations it had and that they've expired. They matter while a change is under review; months later, the verdict is the record. |
+| **Event feed** (`/api/events`) | 90 days. | A cursor older than that gets 410 with a hint: read current state, then take a fresh cursor. |
+| **Notifications** | Unread notifications stay until read. Everything goes after 5 months, as on GitHub. | Deleted. |
+| **Webhook deliveries** (request and response detail, for redelivery) | 30 days. | Deleted. The hook's last status stays. |
+
+The export carries everything in "Forever", wherever it lives, and CI logs still inside their window. A restore keeps each log's original expiry; the window doesn't restart. Retention counts from a time stored in a row (a job's completed_at), never from when an object was uploaded to R2 or from a lifecycle rule, because a restore re-uploads every object (docs/UPGRADING.md and BACKUP.md, githost sh-durability/recover2). A test fails when any repository table is neither exported nor marked as skipped with a reason.
+
 ## What we deliberately won't build, and why
 
 - **Consultation, standing delegation rules, or any new kind of "ask" object.** The conversation, review, delegation as landed and the repository's policy carry it (PLAN "Steering"). Each new object is one more rule to learn.
@@ -165,3 +193,5 @@ I re-run the use pass (notebooks/) when a milestone lands and update the "Now" c
 ## Smaller calls
 
 - **Code search leaves forks out by default** (2026-12-11, from platform-lead). This follows GitHub. A fork is searched when the query says `fork:true` (or `fork:only`), or names it with `repo:`. Why: a fork repeats its source, so agents get every hit twice, which costs them context for nothing. GitHub's stars exception is left out, because githost has no stars to weigh. plat-search builds it once D1 (b) lands and lead releases it (platform reads.md b51bbf3).
+- **No D1 per repository** (lead, with the owner's view, 2026-12-11; I agree). A repository's search index lives in the Repo DO's own SQL, and a hot repository is served by the cached state read. **The product assumption behind it:** githost's repositories are worked on by people and their agents. Crowds reading one central repository are not a user we design for now. Clones stream from R2 anyway, so the load that crowds would add falls on pages and the API. **Revisit when** a repository on githost.ai draws public traffic that shows up in the Repo DO's numbers.
+- **What counts toward plan storage** (managed-lead, 2026-12-11; I agree): what an account chose to store and can delete to get back under its limit. That means git packs, release assets, CI artifacts and CI caches (managed/storage f5518d49, with the same 80/100/110% grace). It never counts what githost promises to keep (ref log, issues, PRs, run records), githost's own caches (download archives), CI logs, or unfinished imports. Why: a limit is only fair if the person over it can do something about it.
