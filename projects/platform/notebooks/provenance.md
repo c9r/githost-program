@@ -192,3 +192,19 @@ Invariant → test (tests/api/provenance.mjs unless noted):
 | 9 | No page changes | `git diff --stat origin/main -- apps/web tests/ui` empty except types, checked before each review request |
 
 Current: githost platform/prov-1 (branched at f3282f8b, nothing yet); gate: n/a; next: engine trailer parse + receive sessions.
+
+### 2026-12-11 (later): landing 1 built on platform/prov-1@4a21fb70
+*(plat-prov)* Built and green locally (tsc, gateway unit 218/218 incl. 2 new files, cargo engine 73/73, api parts provenance 17/17, budget, forks (code-budget), collab audit):
+- **Engine** (d04ddc1e): `session.rs` (URL rule, git trailer-block parse, squash append, distinct ≤20); `commit_json` gains `sessions` (only when non-empty); receive reports `sessions`/`sessions_truncated`/`sessions_ignored` from the pack traversal it already does; merge gains `rewritten` pairs (rebase) and squash appends `Agent-Session` trailers (squashed range's trailers + request `sessions`). **Note for review:** the squash append is live as soon as this lands (squashed commits' own trailers), so merge.rs is in landing 1, not 2; collab-lead should review merge.rs in landing 1. merge.ts wiring (pull sessions in, rewritten out) stays landing 2.
+- **Shared rule:** `tests/vectors/session-urls.json` (13 valid, 31 invalid) run by cargo and vitest. Tuning beyond the lead's default: `.` is in the random-value charset (catches JWTs); a canonical UUID is exempt (session ids); key list adds `passwd`, `credential(s)`; key match is "normalized key ends with" (so `monkey` is refused: the safe side, documented).
+- **DO** (provenance/store.ts): additive ALTERs on ref_log, commit_pushes, reviews (`sessions_truncated`), new `pull_sessions`; recordCommits with write-once session; ref_log rows carry agent_id/owner/owner_id/session via Actor; acceptance `log()` untouched.
+- **Owner id:** Registry.createAccountWithOwner reads the owner's id in the same call; Account DO `owner_id` column; old Bots backfilled by the Account alarm (scheduled from the constructor when needed), never on a request path. authorize's actor carries ownerId.
+- **Reads:** withPushedBy calls `provenance(oids)` (still one call); blame joins ≤2000 (+1 call, provenance_truncated past it; unit-tested at 2000/2001); pull commits +1; pull summary inside pullData (no call). New: GET provenance/{ref} (the Repo DO resolves the ref and reads the row in one call: 5) and POST provenance/sessions (4), both in budget.mjs.
+- **Push:** `-o session=` validated before update; invalid → every ref ng `session: …` plus a `remote: session: …` band-2 line; nothing moves; the staged pack is discarded. Ignored trailers → `remote: provenance: sessions_ignored=N`.
+- Ceilings: {api}/blame 6→7, {v3}/blame 5→6, {repo}/pulls/{n}/commits 6→7, {v3}/pulls/{n}/commits 7→8 (measured).
+- docs/API.md "Provenance" written now (landing 1's surface; landing 2 adds events, webhooks, rewrites).
+- refs/for pushes record the pusher by id (addPack gets the actor) but don't feed pull_sessions (those reviews have no head branch); noted, outside the design's list.
+
+Left for landing 1: full gate (machine load ~150 at the last try; the gate waits) and the battery; lead's read; code-lead review (git.ts; blame join in code/routes.ts + code/v3.ts); collab-lead review (merge.rs; pulls/store.ts pullData; pulls/routes.ts commits).
+
+Current: platform/prov-1@4a21fb70 (landing 1 complete, locally green on the parts above); gate: not yet run (machine load); next: lead reads the diff, then reviews, then a LANDING row (lock).
