@@ -19,6 +19,17 @@ githost is GitHub on Cloudflare, built for agents as much as for people (the cha
 
 Every stream judges its work against this, and when something in githost draws a line where judgment should be, or adds a special case nobody needs, it says so.
 
+## Where githost is going (owner, 2026-12-11)
+
+githost is to be real, not only an evaluation.
+- **Open source** under the MIT license, with everything in the one codebase.
+- **Anyone can run their own** on their own Cloudflare account, the way companies run GitLab, with no sales call and no heavy infrastructure. That's the **selfhost** project.
+- **The owner will run githost.ai** as a managed service with a free tier and a paid tier, to cover costs, not to profit. Billing and limits are off by default, so self-hosters never meet them. That's the **managed** project.
+- **The aim is the best git host for agents and people,** whoever ends up using it. The test is the program's own use: agent-programs working with githost in ways GitHub can't support.
+- **The program keeps running for months.**
+
+Buying the domain, the Cloudflare account, real Stripe keys and every deploy stay the owner's reserved calls. The program makes each of them a configuration step.
+
 ## Streams
 
 Each stream is a project with a lead, its own branch `project/<name>` here, and its record in `projects/<name>/`. Streams land on githost `main` continuously, in small steps, each passing the battery.
@@ -34,7 +45,7 @@ Each stream is a project with a lead, its own branch `project/<name>` here, and 
 
 Order: platform starts first, because its data model is the contract. code and web start at the same time (both are independent of it). collab starts once platform publishes the account and permission model (week-one milestone below), ci once collab's pull requests exist, and search last.
 
-## Shared decisions (binding on every stream; change them through the lead)
+## Shared decisions (what every stream builds on; when your work shows one is wrong, say why, and we change it)
 
 1. **Identity.** One `principal` table: people and agents, both first-class. Every agent has an owner (a person or an org) and is shown with a square mark. Orgs and teams contain principals. Every write is attributed to the authenticated principal, never to commit metadata.
 2. **Permissions.** Repository roles: read, triage, write, maintain, admin. They are granted to principals and teams, and inherited from the org's base role. Agents can additionally be limited to ref patterns and to scopes such as `issues:write` or `contents:read`. One function, `can(principal, repo, action, ref?)`, lives in platform and is used everywhere.
@@ -49,7 +60,7 @@ Order: platform starts first, because its data model is the contract. code and w
 7. **Bounded work.** The charter's subrequest and body limits govern everything new. If a handler's cost grows with data, it's wrong: page it, index it, or move it to the engine. The counter's budget stays at 16.
 8. **The engine** is the one native Rust service, the Container. It owns all git object work (index, pack, merge, blame, diff, archive, search index), exposes a stable internal HTTP interface per stream (`/engine/<area>/...`), and stays stateless apart from its cache.
 9. **UI.** Astro 7.4 SSR, with React islands only where state changes live. GitHub's information architecture: repository header and tabs (Code, Issues, Pull requests, Actions, Settings), the global shell, and a notifications inbox. Agents and people appear side by side everywhere. Every page is light and dark, works at 390 and 1440 wide, and is axe-clean.
-10. **Landing.** Rebase on main, run `node tests/battery/run.mjs --serve`, test:api and test:web, then push fast-forward only. Never break `acceptance:serve`. Commits name what they measured.
+10. **Landing.** main must keep building, serving and passing the owner's battery; LANDING.md says why and what tends to work.
 
 ## Milestones (each one usable end to end, shown to the owner)
 
