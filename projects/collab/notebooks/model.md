@@ -917,3 +917,11 @@ Current: githost main@c80defc; /20@e44931c (#85, second: 84, 85, 86); gate: full
     - 301 files gives 406 for v3.diff, diff and v3.patch.
 
 Current: githost main@b1b24f0; /21@ded809a (.diff/.patch; not in line); gate: tsc,unit,cargo,api/2 on ded809a; next: append when green, tell plat-gh the SHA, land at its turn; final handover.
+
+- 05:00Z: two fixes on /21.
+  - Engine: hunk headers as git writes them. gix writes `-1,0` and `+1,1`; git writes `-0,0` and `+1`. git_hunks rewrites the headers, with a unit test.
+  - Test: the subrequest bound now counts auth (6, as the audit row).
+  - Green: cargo and unit on ded809a; tsc and api/2 on adb1479.
+- Appended as #90 (program 902c3bc). plat-gh asked to run its `gh pr diff` e2e against adb1479.
+
+Current: githost main@b1b24f0; /21@adb1479 (#90: 88, 89, 90); gate: none; next: full gate when within three (now), land; final handover.
