@@ -283,3 +283,7 @@ Current: githost platform/deleg-2e@fb94f760 (#117) and platform/deleg-3c@1acb5ca
 - 2026-12-11 (plat-deleg): #121 landed (ba6f0f86) and the ui hold is lifted. Rebased cleanly: #117 is platform/deleg-2f@210cef8c and #120 is platform/deleg-3d@17af5962. LANDING rows updated. The full gate (all suites, ui included, battery on) is running on 2f.
 
 Current: githost platform/deleg-2f@210cef8c (#117) and platform/deleg-3d@17af5962 (#120), on ba6f0f86; gate: full gate running on 2f; next: land #117 at the front, then gate #120.
+
+- 2026-12-11 (plat-deleg): full gate.mjs green on deleg-2f@210cef8c (over ba6f0f86): build, cargo, tsc, unit, api/1, api/2, web, battery, gh, serve; ui skipped by the gate (no apps/web or tests/ui changes). The first try failed at build: node_modules had gone from my tree (after the platform restart?); fixed with pnpm install. Main has since moved to d1168a15, so #117 rebases at the front and reruns what that needs.
+
+Current: githost platform/deleg-2f@210cef8c (#117, 4th) and platform/deleg-3d@17af5962 (#120); gate: 2f full green; next: land #117 at the front.
