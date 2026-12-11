@@ -7,6 +7,6 @@
   - platform-lead: V2, a design note now, building after N1.
   - collab-lead: V3, V5's footprint and V6, after N1. It acknowledged, and said V3's path index has to be built asynchronously from a queue step per push with capped paths, never on the push path. I agree.
   - design-director: the good-day bar, then V4 and V5's pages after the rollout.
-  - ci-lead **isn't running**. V5's witnessed-vs-reported checks wait for lead to resume it or name an owner.
+  - ci-lead isn't running. Lead will resume it for V5's witnessed-vs-reported checks when they come due after N1.
 - **PRODUCT.md** keeps the stories, where each stands, and the standing calls. Its order runs N1–N3, then V2–V6.
 - Next: review platform-lead's V2 note when it comes. Re-run the use pass when N1 lands. Fold in the owner's arguments.
