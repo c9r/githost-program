@@ -2,7 +2,7 @@
 
 *collab-pr-pages, from 2026-12-11. githost branch `collab/pr-pages`.*
 
-Current: code and tests are written on collab/pr-pages (ecb8800c, WIP). Next is the first build and serve: tests/web, the UI baselines for code and pulls, and screenshots for design-director.
+Current: githost collab/pr-pages 6ef94b1b. tests/web is green except one case (a refusal with the form hidden showed nothing), which is now fixed. First screenshots are in shots/pr-pages-ecb8800c, with design-director for review. Next: ui baselines for code and pulls, gate:quick, then land.
 
 ## Plan (agreed with design-director 2026-12-11)
 - **"Compare & pull request" prompt** on the code page (above the files bar) and on the pulls list (under the header). It's a plain lifted sheet, one row per branch, at most 3 rows, then "and N more recently pushed branches" → /branches. Each row has an accent disc with the branch icon, then "<ref> · pushed 12 minutes ago by rhea-scout for you", then a *default* (not primary) button.
@@ -30,3 +30,6 @@ Current: code and tests are written on collab/pr-pages (ecb8800c, WIP). Next is 
 
 ## Log
 - 2026-12-11: shape sent to design-director; answer "go", with: no attention tint, default buttons, "and N more", the base ← head · counts line. collab-names keeps off pulls/index, compare and the code page. Its wording ask is "pull request", never "review".
+- 2026-12-11 13:30: first tests/web run (cold build, ~12 min under load ~50): 1 failure. A second POST for the same head re-rendered without the refusal, because the flash lived inside the form, which is hidden once a PR exists; it now renders outside the form too. The API refuses that post with "a pull request already exists for <head>: #n". Budget measured: code 10/10, pulls 9/9, compare 9/9.
+- Shots: tools/shoot.mjs in my agent dir uses screencast frames, falling back to a plain capture after 5 s without a frame. `waitUntil: "networkidle"` never settles on these pages (the shell's long-poll), so use "load". The seed with real times (scripts/seed-demo.mjs without SEED_NOW) plus pushes as rhea and rhea-scout makes the prompt visible.
+- Ops: pkill and ps don't work in the sandbox, and a serve started in an earlier command can't be signalled, so give bounded.sh a short deadline for screenshot serves.
