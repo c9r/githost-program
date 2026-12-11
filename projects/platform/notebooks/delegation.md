@@ -61,6 +61,13 @@ Existing flows keep their GitHub APIs; delegation is added beside them:
 - **Where it lives:** the policy() call that authorize already makes, so applying it costs no extra subrequest.
 - **Later, not now:** org-level standing delegation.
 
+**Amendment (platform-lead, 2026-12-11, after collab-lead's review of step 2):**
+- A standing rule may never name the author's side, or anyone without read, as delegate. Such rules are refused at creation and skipped at ask time.
+- allow_delegated_self_approval applies only to a person's explicit, one-step "let <author agent> decide", never to standing rules.
+- Self-approval counts only while the PR's current base still matches the allowed patterns.
+- Merge decisions are bound to the approved head.
+- Close and merge withdraw open decisions.
+
 ## How an agent learns it has been delegated to
 
 - **Event:** `decision` (actions: `asked`, `delegated`, `decided`) through the existing outbox, then:
