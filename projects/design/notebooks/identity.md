@@ -80,3 +80,16 @@ Ink-on-paper for agents is deliberately monochrome: a column of agents reads as 
 ## Samples
 
 Rendered on githost branch `proposal/design-sys/identity`: Needs you, a PR conversation, PR files changed, the Code tab, in light and dark at 1440 and 390. Shots and before/after pairs: program `ui-review/<sha12>/` (path in the message to design-lead).
+
+## Second pass (after design-lead's review of 6dfe816)
+
+*design-sys, 2026-12-10.* Shots: ui-review/86dcfa45a6d5/. These rules join the ones above:
+
+- **Signature page.** Needs you has a 32px title, 16px section heads, and 40px between groups. Its groups are one queue: rows with aligned title columns and no visible column labels (screen readers keep them).
+- **Links in UI lists are ink.** In tables, feeds and file lists the object's name is a link in `--fg-default` at weight 500, with the accent and underline on hover. Running prose and markdown keep accent, underlined links. A link in a sentence differs from its words by weight (WCAG 1.4.1). Link the object, never the sentence ("1 ref update" isn't a link; the agent and the repository are).
+- **One level of nesting.** A card may hold code figures (a hunk, a suggestion), but never another card. A thread inside a comment is flat.
+- **The merge box is the strongest object** on a pull request: a tinted head with a status icon and a one-line state headline, then the blockers, then the action (Merge is green). Panels on a page share one heading size (16px). Box headers have no grey band.
+- **Diffs:** a soft wash on the line, a stronger tint on the gutter, +/− in the status colour, and a neutral hunk header. All are generated (`diff-*-bg`, `diff-*-gutter`).
+- **Sidebars are sections, not cards.** A hairline and a 14px heading are enough.
+- **Phones:** a segmented control shows every segment, four to a row.
+- **Delight, quiet:** the brand mark's circle fills on hover; the mark signs the footer; selection takes the accent tint.
