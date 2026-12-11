@@ -254,3 +254,7 @@ Current: githost main@4897f286+; nothing landed for N1-N3.
 ## 2026-12-11T21:55Z check
 All three recorded since last check. pr-pages 6ef94b1b (shots looked at: compare light 1440 reads well); names 6b0dce09 waiting; queue c0695ce7 e2e incl. land actor and rebase cases, waiting. CI merge_group on main 127ce622.
 Current: nothing of N1-N3 landed.
+
+## 2026-12-11T22:25Z check
+pr-pages ab8f5409 in gate:quick (design agreed; told to push when green, after any priority row green on tip); asked to update its Current line. names, queue waiting for heavy turn.
+Current: githost main@82e5db27; nothing of N1-N3 landed.

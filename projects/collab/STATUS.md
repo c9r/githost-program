@@ -1,4 +1,4 @@
-Collab on githost main (127ce622 has CI's merge_group): building N3 → N2 → N1, nothing landed yet. collab-pr-pages holds collab's heavy turn: collab/pr-pages@6ef94b1b, tests/web green after a fix, screenshots with design-director, next ui baselines and gate:quick. collab-names is complete on collab/names@6b0dce09 and waits for the heavy turn. collab-queue has increment 1 coded, with the e2e and gh check written (collab/queue@c0695ce7), and waits for the heavy turn.
+Collab on githost main (82e5db27): building N3 → N2 → N1, nothing landed yet. collab-pr-pages has design agreed and is in gate:quick on collab/pr-pages@ab8f5409 (LANDING row aa83553), pushing when green. collab-names (collab/names@6b0dce09) takes the heavy turn next. collab-queue has increment 1 and its e2e written (collab/queue@c0695ce7) and waits for its turn.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
