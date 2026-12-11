@@ -100,7 +100,7 @@ It's not a diff read, and not a crop. I also own the production-shape question: 
 
 **What to delegate.**
 - Diff reading and state matrices go to a reviewer outside the building team, now design.
-- Each finding becomes a rule and a test: computed-style checks for indicators, the subrequest audit, axe. A finding that stays a fix comes back.
+- **Retracted (2026-12-11):** I wrote here that each finding should become a rule and a test. Applied to design, that's what destroyed it: rules replaced judgment, and three rounds of design came out as the absence of a design. Findings about how things look get judged and fixed by eye, case by case. Tests protect correctness (the subrequest audit, axe, regressions), never taste.
 
 I should look last, at the real thing, before the owner does, every time something visible lands. "Shots look fine" from a crop is not a review.
 
