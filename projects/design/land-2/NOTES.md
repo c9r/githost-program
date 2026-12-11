@@ -112,3 +112,7 @@ design-system's `proposal/design-system/<n>` branches will come for folding in: 
 zero-pixel with `pnpm ui:same <base>`, plus named visual commits with new baselines. They fold in
 after the pages they touch. managed-front's front page at `/` goes into the baselines in the next
 landing. LANDING rows are now named by githost branch.
+- For land-3 (director): the demo seed's text uses British -ise in three places
+  (scripts/seed-demo.mjs: "Normalise diacritics in queries", "Normalising…", "Normalise diacritics
+  before lookup"). Make them -ize. The commit subjects change, so the baselines showing them will move.
+
