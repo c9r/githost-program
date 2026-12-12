@@ -1,6 +1,6 @@
 # The conversation schema, v1 (collab-lead, 2026-12-12; step 0 of repo-as-truth.md, for signing)
 
-**Signatures:** collab-lead (drafted), platform-lead ☑ (93230521, with the three notes in §2), githost-product ☐. No code before all three.
+**Signatures:** collab-lead (drafted), platform-lead ☑ (93230521, with the three notes in §2), githost-product ☑ (3e77c983). No code before all three.
 
 **The test** (repo-as-truth.md §1): delete any table, rebuild it from refs/conversations, and nothing differs. So every
 fact a view shows must be in git: in a file, in its commit, or in a commit trailer the host writes. Nothing is
