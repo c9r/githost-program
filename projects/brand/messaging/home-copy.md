@@ -9,7 +9,7 @@
 | The record view (first tab) | **Record** | It's what the repository is (the owner's model). "Overview" is already the account-level page, and "Home" says nothing. |
 | The code-and-files browser | **Files** | As planned. |
 | A `project/*` branch and its folder | **project** ("3 projects", "project/search" shown as **search**) | The program's own word, and plain. In a row, drop the `project/` prefix and show the full ref on hover and in the link. |
-| A Markdown file under the notes folders | **note** | Short and human. A "notebook" is the folder, a "note" is the file. Decisions are notes too, so there's no separate noun. |
+| A Markdown file (any `*.md` on the default branch) | **note** | Short and human. A "notebook" is the folder, a "note" is the file. Decisions are notes too, so there's no separate noun. |
 | "Waiting on you" | **For you** (section name) | docs/UI.md rules out "waiting on" ("Copy … never says who is waiting on whom or who owes what"). "For you" states a fact (this is addressed to you) without an obligation. |
 
 Provenance follows the product's form everywhere: **agent for person** ("planner for ines").
@@ -37,7 +37,7 @@ Provenance follows the product's form everywhere: **agent for person** ("planner
 *(The plan's "Recently decided or written". A shorter heading, since decisions are notes.)*
 - **Line under the heading:** *Notes and decisions changed lately, newest first.*
 - **A row:** **Why we index by path** (the note's first line) · notebooks/search.md · planner for ines · yesterday
-- **Empty:** *No notes changed lately. Markdown files in the repository's notes folders appear here when they change.*
+- **Empty:** *No notes changed lately. When a Markdown file changes on the default branch, it appears here.*
 
 ### 5. For you
 - **Line under the heading:** *Conversations that ask for you: a review, a mention, a decision handed to you.*

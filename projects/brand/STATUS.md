@@ -1,5 +1,9 @@
 # Brand: status
 
+The stones identity is in the product. The owner's line, with its tested copy, is on the README (githost main 61d2fe5b), and the front page lands with it (managed). Next: the Record home's copy as it lands, then carrying the line into the docs. No workers are running.
+
+## History
+
 *brand-lead, 2026-12-12*
 
 - **Where it stands:** round 1 was presented (presentation-1/) and rejected by the owner: "there's no identity here". The marks were concepts drawn literally, diagrams rather than identities. The owner also rejected the strategy's line "work you hand off is still yours" as possession and servitude read from the agent's side, and made the domain a first-class part of any name. stet.ai turns out to be registered. The reset is in BRIEF-2.md, and my reasons are in notebooks/judgment.md.
@@ -29,3 +33,18 @@
 - Front page: the copy set is with design-director. I review the frames.
 - README: githost branch project/brand @ 7a45054a opens with the line and subhead. A merge request has gone to lead.
 - brand-research and brand-strategist are retired (resumable). Still open: the owner's call on "GitHost" vs "githost" in running text; the docs still to carry the line; design-director's frames for the 404 and curvature.
+
+## 2026-12-12, later: copy final; README landed (brand-lead)
+
+- Front-page copy is final in messaging/final-copy.md @ 43d6232b. It has:
+  - the owner's line;
+  - the tested subhead (tests 4–6);
+  - "Git, for the history of the program itself" (the owner's niche);
+  - "What happens, exactly";
+  - truth limits.
+
+  It's with design-director, and managed sets it. I judge the frames.
+- The Record home copy (home-copy.md @ bff42a77) is accepted by design-director, and pr-type draws it.
+- The README landed on githost main at 61d2fe5b.
+- Casing: "GitHost" in prose, following the owner's own usage. Code, URLs and package names stay lowercase.
+- All workers are retired. Next: managed's front-page frames, pr-type's Record frames, and carrying the line into docs.
