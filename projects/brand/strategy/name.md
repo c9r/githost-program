@@ -61,7 +61,7 @@ These criteria come from the platform (platform.md):
 - **keep.** The innermost, safest part of a castle, and the verb for what the record does ("git keeps every step"). Short, sturdy, ownable as a mark. Risk: Google Keep, and a fortress reads defensive.
 - *Rejected after a look:* **remit** (exactly "the scope of authority given", but remit.md is already a payment protocol for AI agents); **ledger** (the crypto wallet); **tally** (counting is the thing githost promises not to do); **warrant** (police connotations); **hearth** (too cozy for serious work).
 
-A real naming round would generate widely (a hundred-plus), screen domains, handles, packages and trademarks, and test the shortlist read aloud and in a clone URL. brand-lead has said they'll likely fund one.
+A real naming round would generate widely (a hundred-plus), screen domains, handles, packages and trademarks, and test the shortlist read aloud and in a clone URL. That round is brand-naming's (projects/brand/naming/), and these criteria and candidates were handed to it as a starting point, not a shortlist.
 
 ## What the owner should have checked properly
 
