@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { marks } from './marks.mjs';
 const S = (inner, px) => `<svg viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${inner}</svg>`;
 const cells = marks.map((m, i) => `
-<div class="cell">
+<div class="cell${[0, 3].includes(i) ? ' pick' : ''}">
   <div class="big">${S(m.svg, 76)}</div>
   <div class="sizes"><span class="lt">${S(m.svg, 32)}${S(m.svg, 16)}</span><span class="dk">${S(m.svg, 32)}${S(m.svg, 16)}</span></div>
   <div class="cap"><b>${String(i + 1).padStart(2, '0')} ${m.n}</b><br>${m.note}</div>
@@ -46,7 +46,7 @@ h2{font:600 20px RHD;margin:48px 0 6px} .sub{color:var(--muted);margin-bottom:18
 </style></head><body>
 <div class="kicker">The host · board 02</div>
 <h1>Exploration: thirty-seven ways in</h1>
-<p class="lede">Quick sketches, breadth before care. Each at drawing size, then 32 and 16 px on light and dark. Ink is the house; clay is only ever the light inside it. Outlined cells are the ones carried forward.</p>
+<p class="lede">Quick sketches, breadth before care. Each at drawing size, then 32 and 16 px on light and dark. Ink is the house; clay is only ever the light inside it. Outlined: carried forward. 04 became the fanlight (board 03) once the lamp had to stop reading as a head; 01 is the alternate. 03 was dropped: mush at 16 px.</p>
 <div class="grid">${cells}</div>
 <h2>Wordmark treatments</h2><p class="sub">The word set in ten faces before any drawing, to find the voice. Typed, not drawn: these are for choosing a direction.</p>
 <div class="wgrid">${wcells}</div>
