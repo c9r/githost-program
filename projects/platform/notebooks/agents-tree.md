@@ -337,3 +337,22 @@ v2-3b 99f96ac2 on 7f133b2e. As agreed, it waits behind plat-d1's restore-tree-2,
 by the machine load (45–49, over the gate's 30 threshold). Both touch account.ts.
 
 Current: githost proposal/plat-retire/v2-3b@99f96ac2 (V2-3 complete); gate: retire.test 5/5, api/retire 7/7 + budget, tsc; full gate not run (load, and after plat-d1); next: plat-d1 lands, then rebase, take the lock, full gate, land, message platform-lead.
+
+Residual case, noted at platform-lead's request (plat-retire, 2026-12-12; not fixed in V2-3).
+- **The case:** childPage reads D1, so a child made moments before its creator was retired, and not
+  yet mirrored there, is missed. It keeps creator = the retired agent and a chain through it.
+- **How it behaves, as checked in code:** it is *not* fully closed. chainCap (auth/can.ts) caps by
+  each ancestor's role rows and doesn't look at revocation. The retired agent's collaborator rows
+  stay, so the missed child keeps acting at most at the retired agent's level. That is exactly what
+  it could do before the retirement, so nothing widens, but nothing narrows either. It still holds
+  its own credentials, which retire doesn't touch (children survive by design).
+- **What a creator does to recover it:**
+  - see it: GET /api/v3/user/agents as the retired agent's creator doesn't list it (D1 says the
+    retired agent made it), but the owner's list does, with creator = the retired agent;
+  - stop it at once: revoke it (DELETE /user/agents/:login, any ancestor or owner);
+  - or bring it under itself with V2-2's adoption: POST /users/:agent/adopt calls the same
+    Account.reparent, which re-stores its chain without the retired agent.
+- **If it should close completely later:** have chainCap treat a retired ancestor as having no
+  role. That needs revocation in verify's chain, so it's a V2-2 question.
+
+Current: githost proposal/plat-retire/v2-3b@99f96ac2 (approved by platform-lead); gate: retire.test 5/5, api/retire 7/7 + budget, tsc; next: after plat-d1's restore-tree-2 lands, rebase, take the lock, full gate, land.
