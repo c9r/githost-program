@@ -125,3 +125,8 @@ Two people, P and Q, in org O.
   - It's detected where it's cheap: the membership-removal write knows the leaving member, and enqueues a page of that member's org-owned agents.
 - **A cascade in progress is visible.** The agent shows `cascade: {kind: "revoke"|"retire", started_at, remaining}` until the queue pages finish. Design renders it.
 - **Immutable grants don't freeze reach.** A person narrows a live agent at any time through repository access: its collaborator role, team, or removal. Roles narrow at request time, so that takes effect at once with no recreation. Recreation is only for narrowing the grant itself (permissions, refs, expiry).
+
+## Places later, no migration (with githost-product, 2026-12-12)
+- **The grant's scope is a tagged form:** `"all"` or a repository list. A future "place in the tree" (a project nested in an org; product/notebooks/convergence-2026-12-12.md) is a third form, `{"places": [...]}`, added beside them. Existing grants keep their meaning.
+- **Narrowing at creation gains one containment rule:** a place is within the creator's scope if it lies inside one of the creator's places, or the creator has `"all"`.
+- **So it stays migration-free, V2 stores repository lists by repository id, not owner/name.** Renames, and later moves between places, never silently change what a grant covers. The API accepts and shows owner/name.
