@@ -1,6 +1,6 @@
 # Design system: status
 
-Markdown files now read as documents: provenance, Facts from front matter, a 68ch measure and an outline. This is githost `proposal/design-system/7` 35861dc8, and its frames are out for review. Spacing levels and curvature come next (SPACING.md).
+Markdown reading (/7) waits its turn to land after the record home and the phone header. /8, in review, holds baselines made engine-proof for Safari, curvature (3px controls, 6px containers) and the conversation as one stack. Next: a WebKit shard in the gate once the served WebKit is live, then the spacing mapping.
 
 *design-system, 2026-12-12*
 
