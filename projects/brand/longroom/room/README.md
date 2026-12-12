@@ -6,7 +6,42 @@
 
 ## Where it stands
 
-**Round 2 is crafted and out to brand-lead.** From round 1, brand-lead picked two routes: **Raking light** (the lead) and **the lit o, with windows onto one room as its world**. Both are drawn at real sizes, in light and dark, in the applications: favicon, app header, front-page hero and README header.
+**Round 3, the colony, is my proposal.** After the owner's reset ("be creative and artistic"; "a form with character like the octocat, not a diagram"; "cutting-edge AI, not a bank"), I left rooms and windows behind. Rounds 1 and 2 are kept below as history.
+
+| Board | What it shows |
+|---|---|
+| `boards/C1-colony.webp` | The idea and the creature: a long siphonophore drawn generatively, and the mark (the colony, curled). |
+| `boards/C2-mark-name.webp` | The mark free on the deep and on its tile, sizes down to 16, the app icon, the wordmark (Instrument Sans 500), favicon and app header day and night, color and type. |
+| `boards/C3-how-it-lives.webp` | Every longroom grows its own colony from its roster. The front page by night, and by day with the deep held in a window. The README header. |
+
+**The idea.** The longest animal on Earth isn't one animal. A siphonophore is a colony: many individuals, each with its own work, moving as one long body through the dark, lit from within. No part owns another. That's a program at its best: people and agents, one long body, going a long way. The mark doesn't explain git or the name; it's a creature with character.
+
+**What I see in it.** It's alive and strange, and it's beautiful in the dark: cold glass bells, warm and cool sparks, threads hanging like a curtain. Its silhouette (a bright head over a curled, tapering body) holds down to 16px. It's generative by nature: no two programs' colonies are alike, and a colony grows as the program does. Glow is used because it is the subject, bioluminescence, and it belongs to the creature only. The UI stays flat paper and ink, with Lamp as its single accent.
+
+**Choices:**
+- **The mark** is the colony curled into a hook:
+  - The head is four glass swimming bells around a glowing float.
+  - The body is a stem that tapers to a thread, with nine lit individuals hanging from it.
+  - On dark grounds it swims free. On light grounds, and below 48px, it sits on its own deep tile.
+- **People are warm lights; agents are cool ones,** on the same body, with no order between them.
+- **The wordmark** is Instrument Sans 500, set plainly, so the creature carries the character.
+- **Palette:**
+  - Deep `#03050a` and the tile `#071019`.
+  - Glass `#cdeeff`.
+  - Lamp `#ffc46b`, for people and for the UI's single accent.
+  - Spark `#8fe3ff`, for agents.
+  - Paper and ink for the product.
+
+**Open:**
+- **Motion.** The colony should drift and pulse. I haven't animated it yet.
+- **Avatars.** Each identity could be its own individual, drawn alone. Not drawn yet.
+- **The headline on the front page** is still the windows line. The creature may want its own line; that's for lr-strategy.
+
+Source: `src/colony.ts` (the generator) and `src/boards3.ts` (the boards). The working studies are `study7.ts` to `study11.ts`.
+
+## Round 2 (history)
+
+**Round 2 was crafted and sent to brand-lead.** From round 1, brand-lead picked two routes: **Raking light** (the lead) and **the lit o, with windows onto one room as its world**. Both are drawn at real sizes, in light and dark, in the applications: favicon, app header, front-page hero and README header.
 
 Two steers shaped the round:
 - **The owner: "cutting edge AI, not a bank".** Both routes moved from lamplight and wood to luminous, flat light on near-neutral grounds, with contemporary sans type.
