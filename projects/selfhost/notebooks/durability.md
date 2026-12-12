@@ -92,6 +92,8 @@
 - The upgrade export-check seeds a person with an identity, a domains policy, and two invites, one used by that identity. It checks the header and identities match exactly on the second instance (green).
 
 ## Landings
+- **29b70a32** (sh-durability/accounts2): accounts backup with sign-in identities, settings and invites; restore-all; PITR command. First full gate: budget failed (admin revoke 3 > 2, from an extra profile read). revokeAll now returns the owner, and ceilings for owned agents were raised by +1 (platform-lead approved). Second full gate green, except the merge-queue dequeue race in tests/api/queue.mjs (green on rerun). Rebased onto plans (04d57229); the coverage test passed with plans_ci_charges exported by default.
+- **Open:** plans_account (an account's plan, source stripe|admin) isn't in the accounts backup yet; asking managed-plans how a restore should treat Stripe-sourced plans.
 - **14e19737** (sh-durability/export2): copy-on-write export, pins, coverage test, retention rule. Rebased on 19a4f161 (signin/1). Full gate green on ff5ed7ee; tsc, unit, upgrade and export+migrate vitest green on the rebase.
 - **94e1da76** (LANDING #145): migrate.ts, every DO class's frozen baselines, the R2 layout in each Repo DO (core/2, the first `.sql` entry), docs/UPGRADING.md, and the gate's `upgrade` suite.
   - Checked: gate:quick all 10 green (api/2 took 1,649 s at load ~400), plus `--only upgrade` green. Main hadn't moved.
