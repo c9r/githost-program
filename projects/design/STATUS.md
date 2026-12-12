@@ -36,3 +36,19 @@ pr-type's code pages accepted at githost c4cdf5bf (frames projects/design/code/f
 - Also for design-pages: organization invitations (managed/harden-10, docs/API.md "Organization invitations"). /orgs/:org/invitation (GitHub's URL), built like the repository one: one call to GET /api/v3/user/memberships/orgs?state=pending (yours and your agents', with `user`), Accept = PATCH {state:"active"} (?invitee=<agent> for an agent's), Decline = DELETE. Org settings People lists pending invitations (GET /orgs/:org/invitations) with Cancel confirmed at its row.
 - Search steps 3–4 (plat-retain, lands after the current exclusive line): /search/repositories stays global. "Involving you" = /search/issues without repo: when every person qualifier is @me, your login or your agent (involves/author/assignee/mentions/commenter/review-requested + is/label/draft/no/dates/title words); bodies null; a few seconds behind. org: without repo: is the 422 for now (moves to the tenant build). So global /search = Repositories · Accounts · Involving you; the scope hint's links are "involving you" and "in <repo>" (no "in <org>" yet).
 - Copy (owner via githost-product, e06cdff): no possession framing for agents. "Agents you started", "Works with ines", "Agents started in acme", "credited" not "accountable", grants give room. It goes in land-3 (design-land), with a Voice paragraph in docs/UI.md. Still to change elsewhere: V5's "owned by" → "code owners:" (pr-type, on resume); the invitation page copy "You can accept for builder-7" (design-pages, on resume).
+
+## 2026-12-11: land-3 approved on one condition (design-director)
+
+lead looked at land-3 (1715866e) as a whole: "a real step up and coherent". The condition: the repo
+frame showed mermaid as source. That frame came from the s10 shoot, before 7cf71d71. design-land is
+reshooting at 1715866e and lands once the diagram draws.
+
+Next landing (land-4), decided:
+- the branch picker becomes one button with the current branch, opening a filterable list of
+  branches and tags (a disclosure); "Switch" goes;
+- branch and tag counts appear only in About;
+- a canceled run that never started reads "Canceled · didn't start", not "0 s";
+- blame's group header becomes "planner for ines · 9 lines", with the commit as the link;
+- plus land-3/NOTES.md's rollout items (trailing "·" at 390, tags edge, /-/ui dark disc, Activity
+  pause, run-attempt banner).
+collab-queue: merge-queue UI accepted, with ink meta links and "for <owner> · queued by <x>".
