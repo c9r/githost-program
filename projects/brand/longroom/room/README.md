@@ -4,6 +4,29 @@
 
 *lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's line for it: "each agent has a window into the room".*
 
+## Round 8: by day, clear
+
+*lr-room, 2026-12-12.* The owner asked to see daylight with the cartoonishness taken out entirely: same creature, same light, by day, and none of the picture-book register.
+
+| Board or file | What it shows |
+|---|---|
+| `boards/D9-by-day-clear.webp` | All four daylight attempts side by side (D6 ink and bloom, D7 picture book, D8 lit, D9 clear), then the clear colony: the front-page loop, the lockup, the mark breathing, night beside day for marks, people and agents, repositories and organizations, the product by day, and color. |
+| `motion/colony-clear-hero.mp4`, `.webp` | The front-page loop by day, clear: 1440 × 560, four seconds. |
+| `motion/colony-clear-mark.mp4`, `.webp` | The mark by day, clear, breathing: 600 × 600, four seconds. |
+
+**What clear is** (`clear: true` in `colony()`, `avatar()`, `repoMark()` and `orgMark()`). It's the night drawing itself, with its hairline glass, slim flasks and fine threads, under daylight physics, like a living specimen photographed in a light box:
+- **Glass:** clear, with a hairline rim, a white highlight and the faint dark counter-edge real glass has on white.
+- **Shadows:** daylight through the bells casts soft cyan caustics on the page behind. That shadow is what gives it a physical presence by day without a drawn outline.
+- **Lights:** saturated blooms around white-hot cores, with no outlines and no bulbs. The float is a white-hot lamp in an amber bloom.
+
+Of the four daylight versions, it's the closest to the night creature. It's quieter and more exact than D8, less approachable and more itself.
+
+**The cost** shows when it's small. Without a drawn line, the clear mark goes faint below about 32px, where the night tile still reads. On a light page, small icons and favicons could keep the night tile, and the clear drawing could serve anything from about 48px up.
+
+**Open:** which daylight, if any, is the owner's call. D8 and D9 now sit side by side for it.
+
+Study: `study24.ts`. `src/boards9.ts` renders D9. `src/motion.ts clear-hero|clear-mark` renders the loops.
+
 ## Round 7: by day, lit
 
 *lr-room, 2026-12-12.* The owner found D7 too far toward a cartoon: the glow matters. Day should still have its own, more approachable mood, but not at the cost of the luminescence. They noted that D6's daylight drawing kept more of the glow.

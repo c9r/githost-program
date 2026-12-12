@@ -52,15 +52,15 @@ export const DAY: Palette = {
   lights: ['#f5a524', '#e35a2a', '#1aa3c8', '#c27400'], glow: '#000', float: '#e35a2a', tentacle: 'rgba(160,60,30,0.55)',
 };
 
-export type ColonyOpts = { seed: number; ctrl: Pt[]; bells: number; groups: number; scale: number; glow: boolean; pal: Palette; tail?: number; stemW?: number; tentacles?: number; headEnd?: number; bracts?: boolean; soft?: boolean; tentLen?: number; bellScale?: number; taper?: boolean; lightGlow?: number; members?: string[]; glass?: boolean; t?: number; spread?: number; paper?: boolean; wash?: boolean; bold?: boolean; toon?: boolean; lineW?: number; lit?: boolean; glowBlend?: string };
+export type ColonyOpts = { seed: number; ctrl: Pt[]; bells: number; groups: number; scale: number; glow: boolean; pal: Palette; tail?: number; stemW?: number; tentacles?: number; headEnd?: number; bracts?: boolean; soft?: boolean; tentLen?: number; bellScale?: number; taper?: boolean; lightGlow?: number; members?: string[]; glass?: boolean; t?: number; spread?: number; paper?: boolean; wash?: boolean; bold?: boolean; toon?: boolean; lineW?: number; lit?: boolean; glowBlend?: string; clear?: boolean };
 
 /** Returns SVG content for one colony. */
 export function colony(o: ColonyOpts) {
   if (o.toon) return toon(o);
-  if (o.lit) o = { ...o, paper: true }; // by day, lit: paper's inks, with the light kept
+  if (o.lit || o.clear) o = { ...o, paper: true }; // by day, lit: paper's inks, with the light kept
   const r = rng(o.seed), S = o.scale;
   // paper: the same creature drawn for a light ground. Ink for glass and body; light becomes a bloom of saturated color around a white core.
-  const P: Palette = o.paper ? { ...o.pal, stem: o.bold ? '#b0561a' : '#c9772f', glow: '#2aa7e0', float: '#fffdf7', tentacle: 'rgba(170,95,40,.5)' } : o.pal;
+  const P: Palette = o.paper ? { ...o.pal, stem: o.bold ? '#b0561a' : '#c9772f', glow: '#2aa7e0', float: '#fffdf7', tentacle: o.clear ? 'rgba(180,105,45,.42)' : 'rgba(170,95,40,.5)' } : o.pal;
   const ink = (warm: boolean) => (warm ? '#ff9a14' : '#14aee6');
   const sat = (c: string) => (!o.paper ? c : /^#ff/i.test(c) ? ink(true) : ink(false));
   const sp = spine(o.ctrl);
@@ -71,13 +71,13 @@ export function colony(o: ColonyOpts) {
     // one smooth body: a filled outline whose width falls from head to tail
     const N = 120, L: Pt[] = [], R: Pt[] = [];
     for (let i = 0; i <= N; i++) { const u = i / N, a = sp.at(u); const wv = (o.lit ? Math.max(S * (o.stemW ?? 0.5) * 1.3, (o.lineW ?? 0) * 1.3) : S * (o.stemW ?? 0.5)) * (0.95 - 0.8 * Math.pow(u, 0.8)); L.push([a.p[0] - a.t[1] * wv, a.p[1] + a.t[0] * wv]); R.push([a.p[0] + a.t[1] * wv, a.p[1] - a.t[0] * wv]); }
-    stemParts += `<path d="M${L.map((p) => p.map(f).join(',')).join('L')}L${R.reverse().map((p) => p.map(f).join(',')).join('L')}Z" fill="${o.lit ? '#ff9a3c' : P.stem}" opacity=".9"/>`;
+    stemParts += `<path d="M${L.map((p) => p.map(f).join(',')).join('L')}L${R.reverse().map((p) => p.map(f).join(',')).join('L')}Z" fill="${o.lit ? '#ff9a3c' : o.clear ? '#d98a45' : P.stem}" opacity="${o.clear ? 0.85 : 0.9}"/>`;
     stemParts += `<path d="${sp.d}" fill="none" stroke="${o.paper ? '#fff3df' : '#fff8ec'}" stroke-width="${f(S * 0.12)}" opacity="${o.paper ? 0.7 : 0.55}"/>`;
   } else stemParts += `<path d="${sp.d}" fill="none" stroke="${P.stem}" stroke-width="${f(S * (o.stemW ?? 0.5))}" stroke-linecap="round" opacity=".75"/>`;
   // float at the very head
   const h0 = sp.at(0);
-  lights += `<ellipse cx="${f(h0.p[0])}" cy="${f(h0.p[1])}" rx="${f(S * 2.2)}" ry="${f(S * 3.2)}" transform="rotate(${f(Math.atan2(h0.t[1], h0.t[0]) * 180 / Math.PI - 90)} ${f(h0.p[0])} ${f(h0.p[1])})" fill="${o.lit ? '#fff3cf' : o.paper ? '#ffd27a' : P.float}"${o.lit ? ` stroke="#ffa51f" stroke-width="${f((o.lineW ?? S * 0.24) * 1.2)}"` : ''}/>${o.paper ? `<ellipse cx="${f(h0.p[0] - S * 0.5)}" cy="${f(h0.p[1] - S * 0.8)}" rx="${f(S * 0.8)}" ry="${f(S * 1.1)}" fill="#fffdf6"/>` : ''}`;
-  glowParts += `<circle cx="${f(h0.p[0])}" cy="${f(h0.p[1])}" r="${f(S * (o.lit ? 10 : 7))}" fill="${o.lit ? '#ff9f1a' : o.paper ? '#ffb13b' : P.float}"/>`;
+  lights += `<ellipse cx="${f(h0.p[0])}" cy="${f(h0.p[1])}" rx="${f(S * 2.2)}" ry="${f(S * 3.2)}" transform="rotate(${f(Math.atan2(h0.t[1], h0.t[0]) * 180 / Math.PI - 90)} ${f(h0.p[0])} ${f(h0.p[1])})" fill="${o.lit ? '#fff3cf' : o.clear ? '#fffaf0' : o.paper ? '#ffd27a' : P.float}"${o.clear ? ` stroke="rgba(230,140,30,.55)" stroke-width="${f(S * 0.14)}"` : ''}${o.lit ? ` stroke="#ffa51f" stroke-width="${f((o.lineW ?? S * 0.24) * 1.2)}"` : ''}/>${o.paper ? `<ellipse cx="${f(h0.p[0] - S * 0.5)}" cy="${f(h0.p[1] - S * 0.8)}" rx="${f(S * 0.8)}" ry="${f(S * 1.1)}" fill="#fffdf6"/>` : ''}`;
+  glowParts += `<circle cx="${f(h0.p[0])}" cy="${f(h0.p[1])}" r="${f(S * (o.lit || o.clear ? 10 : 7))}" fill="${o.lit || o.clear ? '#ff9f1a' : o.paper ? '#ffb13b' : P.float}"/>`;
   if (o.paper && o.wash !== false) glowParts += `<path d="${sp.d}" fill="none" stroke="#cfeaf2" stroke-width="${f(S * 16)}" stroke-linecap="round" opacity=".55"/>`;
   // bells: glass cups stacked in two files along the head, openings facing back
   for (let i = 0; i < o.bells; i++) {
@@ -101,7 +101,18 @@ export function colony(o: ColonyOpts) {
       const sx = 1 - 0.1 * pulse, sy = 1 + 0.05 * pulse;
       const gtr = `${tr} scale(${f(sx)},${f(sy)})`;
       const ridge = (k2: number) => `M${f(-w * 0.44 * k2)},${f(h * 0.48)} C${f(-w * 0.5 * k2)},${f(-h * 0.05)} ${f(-w * 0.36 * k2)},${f(-h * 0.5 * k2)} 0,${f(-h * 0.52 * k2)} C${f(w * 0.36 * k2)},${f(-h * 0.5 * k2)} ${f(w * 0.5 * k2)},${f(-h * 0.05)} ${f(w * 0.44 * k2)},${f(h * 0.48)}`;
-      if (o.paper) bells += `<g transform="${gtr}">
+      if (o.clear) {
+        bells += `<g transform="${gtr}">
+        <path d="${cup}" fill="url(#lr-glass)"/>
+        <path d="${ridge(0.72)}" fill="none" stroke="rgba(20,90,125,.16)" stroke-width="${f(S * 0.1)}"/>
+        <path d="${ridge(0.42)}" fill="none" stroke="rgba(20,90,125,.12)" stroke-width="${f(S * 0.09)}"/>
+        <path d="${cup}" fill="none" stroke="rgba(18,70,100,.5)" stroke-width="${f(S * 0.11)}"/>
+        <path d="M${f(-w * 0.3)},${f(-h * 0.32)} Q${f(-w * 0.12)},${f(-h * 0.5)} ${f(w * 0.08)},${f(-h * 0.48)}" fill="none" stroke="#fff" stroke-width="${f(S * 0.42)}" stroke-linecap="round"/>
+        <path d="M${f(-w * 0.27)},${f(-h * 0.25)} Q${f(-w * 0.1)},${f(-h * 0.41)} ${f(w * 0.06)},${f(-h * 0.4)}" fill="none" stroke="rgba(18,70,100,.22)" stroke-width="${f(S * 0.08)}" stroke-linecap="round"/>
+        <path d="${lip}" fill="none" stroke="rgba(30,150,200,${f(0.55 + 0.35 * pulse)})" stroke-width="${f(S * 0.24)}" stroke-linecap="round"/></g>`;
+        // daylight through glass: a soft caustic shadow on the page, below and behind
+        glowParts += `<g transform="translate(${f(S * 2.5)},${f(S * 4)}) ${gtr}"><path d="${cup}" fill="#8fd0e8" opacity=".55"/><path d="${lip}" fill="none" stroke="#5cc0e6" stroke-width="${f(S * 1.2)}" opacity=".6"/></g>`;
+      } else if (o.paper) bells += `<g transform="${gtr}">
         <path d="${cup}" fill="url(#lr-glass)"/>
         <path d="${cup}" fill="none" stroke="${o.lit ? '#2f86b8' : `rgba(22,74,112,${o.bold ? 0.95 : 0.62})`}" stroke-width="${f(o.lit ? (o.lineW ?? S * 0.24) : S * (o.bold ? 0.5 : 0.17))}" stroke-linejoin="round"/>
         <path d="M${f(-w * 0.3)},${f(-h * 0.32)} Q${f(-w * 0.12)},${f(-h * 0.5)} ${f(w * 0.08)},${f(-h * 0.48)}" fill="none" stroke="#fffdf6" stroke-width="${f(S * 0.55)}" stroke-linecap="round" opacity=".95"/>
@@ -115,7 +126,7 @@ export function colony(o: ColonyOpts) {
         <path d="${ridge(0.42)}" fill="none" stroke="rgba(190,235,255,.18)" stroke-width="${f(S * 0.14)}"/>
         <path d="M${f(-w * 0.3)},${f(-h * 0.32)} Q${f(-w * 0.12)},${f(-h * 0.5)} ${f(w * 0.08)},${f(-h * 0.48)}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="${f(S * 0.32)}" stroke-linecap="round"/>
         <path d="${lip}" fill="none" stroke="rgba(225,248,255,${f(0.75 + 0.25 * pulse)})" stroke-width="${f(S * 0.42)}" stroke-linecap="round"/></g>`;
-      glowParts += `<g transform="${gtr}"><path d="${lip}" fill="none" stroke="${P.glow}" stroke-width="${f(S * 2.2)}" opacity="${f((o.lit ? 0.3 : o.paper ? 0.12 : 0.35) + 0.4 * pulse)}"/></g>`;
+      glowParts += `<g transform="${gtr}"><path d="${lip}" fill="none" stroke="${P.glow}" stroke-width="${f(S * 2.2)}" opacity="${f((o.lit ? 0.3 : o.clear ? 0.15 : o.paper ? 0.12 : 0.35) + 0.4 * pulse)}"/></g>`;
     } else {
       bells += `<g transform="${tr}"><path d="${cup}" fill="${P.bell}" stroke="${P.bellEdge}" stroke-width="${f(S * 0.42)}" stroke-linejoin="round"/><path d="${canal}" fill="none" stroke="${P.bellCore}" stroke-width="${f(S * 0.5)}" stroke-linecap="round"/><path d="${lip}" fill="none" stroke="${P.bellEdge}" stroke-width="${f(S * 0.8)}" stroke-linecap="round"/></g>`;
       glowParts += `<g transform="${tr}"><path d="${cup}" fill="${P.glow}" opacity=".22"/></g>`;
@@ -157,14 +168,18 @@ export function colony(o: ColonyOpts) {
       const bw = pl * 0.42, cy0 = pl * 0.68;
       const bulb = `M${f(-bw * 0.3)},0 L${f(bw * 0.3)},0 C${f(bw * 0.9)},${f(pl * 0.22)} ${f(bw)},${f(pl * 0.4)} ${f(bw)},${f(cy0)} C${f(bw)},${f(pl * 1.02)} ${f(-bw)},${f(pl * 1.02)} ${f(-bw)},${f(cy0)} C${f(-bw)},${f(pl * 0.4)} ${f(-bw * 0.9)},${f(pl * 0.22)} ${f(-bw * 0.3)},0Z`;
       lights += `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(down)}) scale(${f(o.t === undefined ? 1 : 1 + 0.12 * wave)})"><path d="${bulb}" fill="${sat(lc)}" stroke="${/^#ff/i.test(lc) ? '#d9741a' : '#1d8fc2'}" stroke-width="${f(o.lineW ?? S * 0.2)}" stroke-linejoin="round"/><circle cx="0" cy="${f(cy0)}" r="${f(bw * 0.6)}" fill="#fffdf7" opacity=".45"/><circle cx="0" cy="${f(cy0)}" r="${f(bw * 0.3)}" fill="#fffdf7"/></g>`;
+    } else if (o.clear) {
+      lights += `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(down)})"><path d="${flask}" fill="rgba(150,205,230,.12)" stroke="rgba(18,70,100,.38)" stroke-width="${f(S * 0.09)}"/><circle cx="0" cy="${f(pl * 0.74)}" r="${f(pw * 0.78)}" fill="${sat(lc)}"/><circle cx="0" cy="${f(pl * 0.74)}" r="${f(pw * 0.36)}" fill="#fffdf7"/></g>`;
     } else
     lights += `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(down)})"><path d="${flask}" fill="${o.paper ? 'rgba(40,110,160,.06)' : 'rgba(170,225,255,.08)'}" stroke="${o.paper ? 'rgba(28,86,128,.5)' : 'rgba(205,240,255,.4)'}" stroke-width="${f(S * 0.16)}"/><circle cx="0" cy="${f(pl * 0.74)}" r="${f(pw * 0.62)}" fill="${sat(lc)}" opacity="${o.paper ? 0.85 : 0.55}"/><circle cx="0" cy="${f(pl * 0.74)}" r="${f(pw * (o.paper ? 0.34 : 0.26))}" fill="#fffdf7"/></g>`;
     if (o.bold && !o.lit) lights += `<circle cx="${f(p[0] - Math.sin(down * Math.PI / 180) * pl * 0.74)}" cy="${f(p[1] + Math.cos(down * Math.PI / 180) * pl * 0.74)}" r="${f(pw * 0.75)}" fill="${sat(lc)}"/>`;
     const gx = p[0] - Math.sin(down * Math.PI / 180) * pl * 0.78, gy = p[1] + Math.cos(down * Math.PI / 180) * pl * 0.78;
-    glowParts += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(pw * (o.lightGlow ?? 2.6) * (0.8 + 0.45 * lum))}" fill="${sat(lc)}" opacity="${f(Math.min(1, (o.lit ? 0.95 : o.paper ? 0.8 : 0.9) * lum))}"/>`;
+    glowParts += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(pw * (o.lightGlow ?? 2.6) * (0.8 + 0.45 * lum))}" fill="${sat(lc)}" opacity="${f(Math.min(1, (o.lit || o.clear ? 0.95 : o.paper ? 0.8 : 0.9) * lum))}"/>`;
   }
   const glow = o.glow ? `<g filter="url(#lr-glow)" opacity=".9"${o.paper ? ` style="mix-blend-mode:${o.glowBlend ?? 'multiply'}"` : ''}>${glowParts}<path d="${sp.d}" fill="none" stroke="${P.stem}" stroke-width="${f(S * 1.6)}" opacity=".22"/></g>` : '';
-  const defs = !o.glass ? '' : o.paper
+  const defs = !o.glass ? '' : o.clear
+    ? `<defs><radialGradient id="lr-glass" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".7" stop-color="#cfe9f3" stop-opacity=".3"/><stop offset="1" stop-color="#9fd0e4" stop-opacity=".45"/></radialGradient></defs>`
+    : o.paper
     ? `<defs><radialGradient id="lr-glass" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#eaf6fb" stop-opacity=".7"/><stop offset=".65" stop-color="#9fd0e6" stop-opacity=".32"/><stop offset="1" stop-color="#4f9cc4" stop-opacity=".42"/></radialGradient></defs>`
     : `<defs><radialGradient id="lr-glass" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#9adfff" stop-opacity=".03"/><stop offset=".7" stop-color="#9adfff" stop-opacity=".1"/><stop offset="1" stop-color="#c8efff" stop-opacity=".32"/></radialGradient></defs>`;
   const out = `${defs}${glow}${back}${stemParts}${bells}${lights}`;
@@ -227,6 +242,8 @@ function toon(o: ColonyOpts) {
       const bw = pl * 0.42, cy0 = pl * 0.68;
       const bulb = `M${f(-bw * 0.3)},0 L${f(bw * 0.3)},0 C${f(bw * 0.9)},${f(pl * 0.22)} ${f(bw)},${f(pl * 0.4)} ${f(bw)},${f(cy0)} C${f(bw)},${f(pl * 1.02)} ${f(-bw)},${f(pl * 1.02)} ${f(-bw)},${f(cy0)} C${f(-bw)},${f(pl * 0.4)} ${f(-bw * 0.9)},${f(pl * 0.22)} ${f(-bw * 0.3)},0Z`;
       lights += `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(down)}) scale(${f(o.t === undefined ? 1 : 1 + 0.12 * wave)})"><path d="${bulb}" fill="${sat(lc)}" stroke="${/^#ff/i.test(lc) ? '#d9741a' : '#1d8fc2'}" stroke-width="${f(o.lineW ?? S * 0.2)}" stroke-linejoin="round"/><circle cx="0" cy="${f(cy0)}" r="${f(bw * 0.6)}" fill="#fffdf7" opacity=".45"/><circle cx="0" cy="${f(cy0)}" r="${f(bw * 0.3)}" fill="#fffdf7"/></g>`;
+    } else if (o.clear) {
+      lights += `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(down)})"><path d="${flask}" fill="rgba(150,205,230,.12)" stroke="rgba(18,70,100,.38)" stroke-width="${f(S * 0.09)}"/><circle cx="0" cy="${f(pl * 0.74)}" r="${f(pw * 0.78)}" fill="${sat(lc)}"/><circle cx="0" cy="${f(pl * 0.74)}" r="${f(pw * 0.36)}" fill="#fffdf7"/></g>`;
     } else
     lights += `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(down)})"><path d="${flask}" fill="${lc}" ${line} transform="scale(${f(pop)})"/><circle cx="${f(-pw * 0.18)}" cy="${f(pl * 0.55)}" r="${f(pw * 0.2)}" fill="#fff" opacity=".9"/></g>`;
   }

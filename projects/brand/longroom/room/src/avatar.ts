@@ -12,8 +12,8 @@ let uid = 0;
 export const MORPHS = ['flask', 'palpon', 'bell', 'berries', 'coil'] as const;
 
 /** One individual in its own round of deep water. `size` in CSS pixels. */
-export function avatar(name: string, kind: Kind, size: number, o: { ground?: string; ring?: boolean; morph?: (typeof MORPHS)[number]; paper?: boolean; toon?: boolean; lit?: boolean } = {}) {
-  if (o.toon || o.lit) o = { ...o, paper: true }; // by day: the toon drawing, on paper's inks where it doesn't set its own
+export function avatar(name: string, kind: Kind, size: number, o: { ground?: string; ring?: boolean; morph?: (typeof MORPHS)[number]; paper?: boolean; toon?: boolean; lit?: boolean; clear?: boolean } = {}) {
+  if (o.toon || o.lit || o.clear) o = { ...o, paper: true }; // by day: the toon drawing, on paper's inks where it doesn't set its own
   const r = rng(hash(name + '/' + kind));
   const id = 'av' + uid++;
   const small = size < 28;
@@ -69,7 +69,7 @@ export function avatar(name: string, kind: Kind, size: number, o: { ground?: str
   void sx; void sy;
   void cx; void thread;
   const g = small ? 2.2 : 3;
-  const ground = o.ground ?? (o.lit ? '#e6f4f8' : o.toon ? '#dcf0f5' : o.paper ? '#f7f6f2' : '#071019');
+  const ground = o.ground ?? (o.lit || o.clear ? '#e6f4f8' : o.toon ? '#dcf0f5' : o.paper ? '#f7f6f2' : '#071019');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${name}"><defs>
 <clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath>
 <filter id="${id}g" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${g}"/></filter>
