@@ -157,3 +157,23 @@ Current: proposal/plat-tenant/4c-r1@c51a425b (on v0.1.0); gate: tsc + 6 gateway 
 - Landing order (lead): search-3, src-hash, the CHANGELOG move, selfhost/down, then 4c (and 4b after it).
 
 Current: proposal/plat-tenant/4c-r3@600371ba + 4b-r1@0c51d265; gate: targeted files green, full gate in turn; next: the lead's read of 4b, rebase over the four, full gate (upgrade vs v0.1.0 with snapcache), land 4c then 4b.
+
+## 4b: bounded by the page, measured; /agents copy and switcher (2026-12-12, plat-tenant)
+- The lead's review of 4b-r1: `mine` ranked every repository, and each candidate ranked all of `mine` before LIMIT, about 2M rank evaluations in a 10k-repository org. Restructured in 4b-r2 c4760e48 (approved):
+  - Those who read the whole tenant (the tenant's person, an org owner, a member whose base role reads, a site admin) walk repositories by name and stop at n.
+  - Anyone else walks the explicit grants (direct, team, owned, their agents') of whichever side has fewer.
+  - The list shows ≤ 10 repositories per principal; /:name shows 100. The work budget is 5,000 rows a call, then the page ends early with `next`.
+- Measured (test/principals-scale.test.ts; 10k repos, 1k members with base read, 20 teams × 50 with writer on 500 repos each, 200 outside collaborators × 5 direct grants):
+  - a member's page 1: 31–33 ms; a direct-only caller's page 1: 30 ms; one principal: 3 ms; all 13 pages: worst 36 ms.
+  - This is local workerd wall time with no I/O inside the call, so ≈ CPU.
+  - Two traps along the way. (1) The org's own account was a candidate whose "owned" set was all 10k repositories, which used the whole budget at once; organizations aren't principals and are skipped now. (2) lower(owner) and lower(login) defeated the indexes: owners are found through the tenant's own accounts (CROSS JOIN, repos_owner), and tenant v4 indexes access(lower(login)). That took the worst page from 255 ms to 36 ms.
+- Not measured: repoPage (used by an admin's /api/agents/:name, from the principal's home) still ranks every repository in that home before LIMIT. It's step 3's code and a person's home is small, but a person who owns 10k repositories would pay that.
+- /agents (4b-r3 52f94760), design-director's calls:
+  - Intro: "Who works in your repositories: people and agents, by what they can do." Empty state: "No one else works in your repositories yet."
+  - A SubNav "Yours · <org> …" with ?org= and aria-current; no switcher for someone in no orgs; library components only.
+  - The admin list's line reads "Open to see their repositories".
+  - /agents and /agents?org=routing are in ui-pages. Frames for design-director are still owed: I'll shoot them when the machine is free (the lock was held).
+- 4c-people (assigned after 4b): GET /api/v3/repos/:o/:r/collaborators?affiliation=all|direct|outside with permissions, role_name, agent_owner and sources[{kind, team?}], readable by anyone who can read the repository (a documented difference from GitHub), per_page ≤ 100 + Link by login, auth + one Tenant call with a work bound. collab builds /:owner/:repo/people on it after V3.
+- Budget: $44.5 of $80 spent at this point.
+
+Current: 4c-r3@600371ba + 4b-r3@52f94760 (approved through r2); gate: targeted files green; next: frames for design-director, rebase over search-3/src-hash/CHANGELOG move/selfhost-down, one full gate for 4c+4b, land; then private search facts and 4c-people.
