@@ -6,34 +6,88 @@
 
 ## Where it stands
 
-**Round 1, the wide sheet, is out for curation.** `boards/R1-wide-sheet.webp` holds twelve rough directions. None of them is drawn carefully yet. Each one is shown large on paper and on ink, in a lockup, in a browser tab, and at 32, 24 and 16px, with a palette, a typeface, the idea behind it and my doubt about it. Under the directions are two strips: how the name is written, and palettes drawn from real long rooms.
+**Round 2 is crafted and out to brand-lead.** From round 1, brand-lead picked two routes: **Raking light** (the lead) and **the lit o, with windows onto one room as its world**. Both are drawn at real sizes, in light and dark, in the applications: favicon, app header, front-page hero and README header.
 
-Waiting on brand-lead to pick two or three directions to craft.
+Two steers shaped the round:
+- **The owner: "cutting edge AI, not a bank".** Both routes moved from lamplight and wood to luminous, flat light on near-neutral grounds, with contemporary sans type.
+- **lr-world's palette.** Both routes use its neutrals and its lights, so the presentation reads as one system with different marks.
 
-## The twelve, and how I see them
+The working spelling is **Longroom** for the brand and in prose, and **longroom** on disk and in commands.
 
-| # | Direction | Starts from | My read |
-|---|---|---|---|
-| 01 | The long o: the "oo" of room becomes one long loop | proportion | The strongest wordmark idea on the sheet. It is ownable and says "long room" without a picture. On its own the loop is close to generic, so the word carries it. |
-| 02 | Raking light: a window and the light it throws across the floor | light | Has warmth and a story, and the two shapes echo the stones. At 16px the light patch becomes a slash. |
-| 03 | Lit windows: a row of three windows, one of them lit | "each agent has a window" | The best world (a whole facade at dusk). It sits near round 1's doorway. |
-| 04 | The far window: looking down the vault to light at the far end | depth | Atmospheric, but too close to the rejected doorway. |
-| 05 | The long table: people on one side, agents on the other | gathering | A diagram, kept for honesty. I wouldn't pursue it. |
-| 06 | The corner: the L's foot runs under the whole word | long horizon | Plain. Its quality would be entirely in the drawing. |
-| 07 | Ex libris: a bookplate in reading-room green and brass | library | Heritage that tips into costume. It's here to show the edge. |
-| 08 | Windows onto one room: an avatar is a window cut onto one shared field | context window | The richest system idea. Every person and agent sees their own part of the same room. Weak as a standalone mark, strong as the world under another mark. |
-| 09 | The lit o: one of the word's three o's is lit | a window at night | A simple, warm and memorable mark. Risks reading as an eye or a target. Pairs naturally with 03 and 08. |
-| 10 | Long shadow: a small upright figure throws a long low shadow | time | Unexpected and quiet. It could turn melancholy. |
-| 11 | The arcade: the final m as two bays | rhythm | A letter rather than a form. |
-| 12 | Lr, an open room: L and r share a stem, with one side left open | openness | Has a story. Monograms are hard to love. |
+| Board | What it settles |
+|---|---|
+| `boards/RL-1-mark.webp` | Raking light, the mark: its story, its construction (one shape and one transform), the size ladder in light and dark, and the 16px pixel drawing. |
+| `boards/RL-2-word-color-type.webp` | The wordmark (Funnel Display 600, drawn), the lockups (color, mono, header sizes), color and type. |
+| `boards/RL-3-in-use.webp` | Tabs, the app header, the front page at half size, and the README header, in light and dark. |
+| `boards/RL-4a-hero-day.webp`, `RL-4b-hero-night.webp` | The front page at full size. |
+| `boards/LO-1-mark-word.webp` | The lit o: the mark, its sizes, the app icon, the wordmark, color and type. |
+| `boards/LO-2-room-avatars.webp` | Windows onto one room: the field itself, and avatars in real use (an "In the room" list, a facepile, a commit row, and sizes from 64 to 16). |
+| `boards/LO-3-in-use.webp` | Tabs, the app header, the front page at half size, and the README header, in light and dark. |
+| `boards/LO-4a-hero-day.webp`, `LO-4b-hero-night.webp` | The front page at full size: "Every agent has a window. Longroom is the room.", drawn as a row of windows onto one room. |
 
-**Where I'd spend the drawing:** **01** (the long o) as the wordmark route; **09 with 08** (the lit o as the mark, with windows onto one room as the world, for avatars, hero and pattern); and **02** (raking light) if we want a pictorial mark with the stones' two-part structure. Those three are genuinely different from each other.
+## Raking light
 
-**Name casing (my lean):** **Longroom** in prose and as the brand. **longroom** wherever it's a thing on disk or in a command (`.longroom/`). LongRoom reads as software from around 2010.
+**The idea.** A tall window, and the light it lays across the floor late in the day. The light is the same window laid down by a low sun: an exact affine image of it, sheared and stretched. So the mark is one form told twice, upright and long. The window is the view each agent has, and the light is what it brings into the room. "Long" is in the light itself.
 
-**Color:** every direction moves off the stones' clay toward light: oak, honey or lamplight on limestone and ink. That fits a brand about a room you can see into. The palettes found in real long rooms (Trinity, the counting house, the tavern, Lord's) are sources, not themes.
+**Choices, and why:**
+- **Geometry** (`src/raking.ts`, `RK.mark`):
+  - The window is 24 wide and 60 tall.
+  - The light is x′ = 1.25 (x + 1.1 y), y′ = 0.6 y, set 7 below the sill.
+  - The far end of the light is the arch flattened, so it always ends round and never in a point.
+  - Of the variants studied, this one gives the light enough body that it never reads as a blade.
+- **Small sizes are drawn, not scaled.**
+  - At 32 and 24 the light is shorter and steeper (`RK.small`).
+  - At 16 the mark is hand-placed on the pixel grid (`src/pixel.ts`), on an ink tile that glows on light and dark tab bars alike.
+- **Both shapes are lit; neither is ink.** An ink window on paper read as a headstone (round 1's failure), and the window is the brightest thing in a room. The window is Honey and its light is Apricot. Mono (ink) is for one-color printing only.
+- **Two lights in one mark,** which departs from lr-world's rule of one light per surface. The mark is a source and what the source casts, so it needs both. Everywhere else the rule holds, with Apricot as the accent.
+- **Wordmark:** Funnel Display 600, outlined (`src/parts.ts`). In my study it was the warmest of the precise sans faces. lr-world found it quirky and chose Instrument Sans. Either works with this mark, and the mark doesn't depend on the face.
+- **Lockup:**
+  - The mark is 1.4× the word's cap-to-descender height, centered on it, 0.38 em from the word.
+  - Window and light together make an L, so set close to "Longroom" the mark reads as "L Longroom". The wide gap and taller mark keep it a symbol.
+  - I drew a signature where the mark *is* the word's L, but dropped it: lr-world's mark ("standing in the light") is built that way, and the routes should stay distinct.
 
-## Files
+## The lit o, and windows onto one room
 
-- `boards/R1-wide-sheet.webp`: the wide first sheet.
-- `src/sheet1.ts`: generates the sheet's HTML. Run it as `FONTS=<dir with @fontsource packages> node src/sheet1.ts out.html`, then render with `projects/brand/tools/shot.ts` at 1800×3780. The fonts are all open (OFL) and come from `@fontsource`: Instrument Sans, Fraunces, Newsreader, Literata, Young Serif, Schibsted Grotesk, Bricolage Grotesque, Host Grotesk, Red Hat Text and Instrument Serif.
+**The idea.** Longroom has three o's, like windows along a wall, and one of them is lit: a window with someone in it. By day you see the frame and the light inside. At night you see only the light, so on ink the word's o is solid Honey. The mark alone, a frame and its light, is for icons. The wordmark is the lockup, so nothing stands beside the word.
+
+**Choices, and why:**
+- **The o is a softened square** (superellipse, n = 3.2), not a circle. A circle with a lit center read as an eye, a target, or on ink a fried egg. The softened square reads as a window, and as a screen.
+  - Frame weight is 20% of its width.
+  - The light fills the counter flush, with no ring of ground between frame and light. That gap is what makes a target.
+- **Night frame is dim** (`#3f3b35`), not pale. A pale frame around a yellow center is the egg; a dim frame is a lit window at night.
+- **Wordmark:** Host Grotesk 600, with its o redrawn as the window. Host Grotesk carries over from the stones because it was already right, and its o takes the window's corners without looking borrowed.
+- **Color:** one light, Honey, on lr-world's neutrals. The rest of the color lives in the room, seen only through windows.
+
+**The world: windows onto one room** (`src/field.ts`).
+- **The field.** There is one room, drawn once: 4000 × 900 units of flat shapes (tall windows, the dim shafts they throw, and their light laid on the floor). It is the raking-light geometry again, so the two routes share a language.
+- **Avatars.**
+  - Every avatar is a window cut onto the field.
+  - The crop is chosen from the identity's name, so it is stable everywhere and unique.
+  - Crops are anchored on windows, window edges and pools of light, so every avatar shows at least one lit shape.
+  - People's windows are round; agents' are the lit o's softened square. Shape is the only mark of kind, never color.
+  - A faint edge keeps dark crops from dissolving into night surfaces.
+- **The hero** draws the headline: a row of windows of people and agents, each snapped onto a lit place in the same room behind the page.
+
+**Rules:** flat color, never a gradient. The room is never redrawn per person, and nobody sees all of it. Names always sit beside avatars in lists.
+
+## What's open
+
+- **Which route leads.** My view: Raking light is the stronger single mark, a form with character that people can draw from memory. The lit o has the stronger world, and its avatar system could serve either route. The field is drawn from the raking geometry.
+- **Funnel Display or Instrument Sans** for the raking wordmark, if brand-lead wants one display face across routes.
+- **Assets.** These are mockups. No SVG asset set has been exported yet; that comes after the owner picks.
+
+## Round 1
+
+`boards/R1-wide-sheet.webp`: twelve rough directions, each starting from something you feel in a long room. Brand-lead kept 02 (Raking light) and 09 with 08 (the lit o with windows onto one room), held 03 (lit windows) in reserve, and gave 01 (the long o) to lr-letter and lr-world. The palettes found in real long rooms (the strip at the bottom of the sheet) went into the presentation.
+
+## Source
+
+Everything is TypeScript in `src/`. It runs with `NM` pointing at a `node_modules` folder holding `playwright-core`, `opentype.js` and the `@fontsource` packages: Funnel Display, Host Grotesk, Instrument Sans, Inter Tight, Onest, Figtree, Hanken Grotesk, Schibsted Grotesk, Red Hat Text, Fraunces and JetBrains Mono. All of them are open (OFL). Nothing in the source names a machine path.
+
+- `lib.ts`: fonts as outlines (opentype.js) and as `@font-face`, the page shell, and `render()`. Rendering goes through `$PROGRAM_BROWSER` using a screencast frame, and scales by CSS zoom.
+- `raking.ts`: the raking-light geometry. `pixel.ts`: the 16px drawing.
+- `lito.ts`: the superellipse, the mark and the lit wordmark. `field.ts`: the room and the avatars.
+- `parts.ts`: tokens, lockups, favicons, and the application mockups (header, tabs, README).
+- `boards2.ts`: the round-2 boards. Run `NM=… node src/boards2.ts [prefix]`.
+- `study*.ts`: the working studies behind the choices, kept for the record. Their output isn't committed.
+- `sheet1.ts`: round 1's sheet.
