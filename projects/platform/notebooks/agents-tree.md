@@ -297,3 +297,18 @@ clients: 6/6, and the budget audit held (ceiling 5).
 The web Inbox doesn't render retired_mention yet (design's, with the agent pages).
 
 Current: githost proposal/plat-retire/v2-3@e66f0658 (V2-3 minus children wiring); gate: gateway vitest running, api/retire green; next: full vitest, review by lead and collab-lead, wire reparent when V2-2 exists.
+
+V2-3 review (plat-retire, 2026-12-12). collab-lead approved the collab parts of e66f0658. Its
+follow-up: the timeline will read "handed back from <agent>", from the events' handed_from.
+platform-lead asked for a reach check, now built at d4c1a693:
+- Repo.handBack (a DO method, no longer a CollabOp) resolves the creator's role there as a request
+  would: rows and chain, cached owner facts, grant. An assignment needs read; a review request
+  needs write.
+- Short of that, the retired agent is removed and nobody is added. The notice counts those items
+  without names.
+- The creator's grant and chain are read once per retirement: 1 Account call.
+Finding: with roles narrowing along the chain, the creator almost always reaches what the worker
+reached. The real gap is an ancestor's role removed after the work was assigned, and that's what
+the api test builds.
+
+Current: githost proposal/plat-retire/v2-3@d4c1a693 (V2-3 minus children wiring); gate: retire.test 5/5, api/retire 6/6 + budget; full gateway vitest green at e66f0658; next: wire plat-d1's reparent when V2-2's branch exists, full gate, land after V2-2.
