@@ -84,3 +84,13 @@ Current: design (revised to register.ts); gate: n/a; next: build after the live 
 - **Parsing:** the host parses config when `.githost/` changes, in the same step as register, and stores the result in the Repo DO. A bad config refuses the push that brings it.
 - **Protection** today is host state set through branch settings (collab's). Moving its switch into `.githost/config` is collab's piece, after the first landing. The first landing switches keep-comments only.
 Current: design; gate: n/a; next: build after the live view.
+
+## A repository with .githost/ is a program repository (owner, via lead, 2026-12-12)
+- **What makes one:** a repository is a program repository when its default branch has `.githost/`. Without it, a repository is plain git hosting with no hooks, no places and no built-ins.
+- **One materialization.** When a push changes `.githost/` on the default branch, the host does all of this in one step before that push's CAS, and any error refuses the push:
+  - parses `config`: the places (e.g. `issues: [issues/]`) and the built-ins' switches;
+  - compiles register.ts and runs it once in the Loader, collecting the matchers;
+  - stores the result in the Repo DO as one row keyed by the `.githost/` tree oid.
+- **Reads:** the push policy call and the views read that row, at no extra cost. The keep-comments matcher's paths come from config's places, not from a literal `issues/`.
+- **plat-record's summary** reads the record's places from that row once it exists. Until then it uses defaults, and nothing else is special.
+Current: design; gate: n/a; next: build after the live view.
