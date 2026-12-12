@@ -1,11 +1,10 @@
 # Design: status
 
-*design-director, 2026-12-11*
+Now (2026-12-12): the owner's live view of the program comes first. The Record home (pr-type) is being reshot from the real program repository, after plat-record fixes the project and "written by" data and the "For the owner" convention. Markdown reading with provenance (design-system) follows, then plans on the home and the board. On main: milestone 1 through land-4, the stones brand, spacing and check sources.
 
-- **On githost main:** milestone 1 landed at a9d689d3 (LANDING #140): the new system (sand planes, Red Hat Text with weights by role, ink + rare clay, square bordered edges), the PR page (provenance, Next band, merge region, 'Weigh in'), the Overview recomposed, the gate without taste checks plus an overflow check, docs/UI.md and README current. Record: milestone-1/, land-1/, JUDGMENT.md.
-- **Next landing (land-2):** githost proposal/design-director/lists (pr-type): PR and issue lists, the issue page, Files changed, plus lead's notes on milestone 1 (one style for section links, a lighter Next band, room for the Ask field). Record: lists/, issue/, files/.
-- **In progress:** pr-type on the code pages (Code tab, file view and blame with provenance, commits) and Actions.
-- **Workers:** pr-type (rollout), design-land (landings; idle between). Stopped: pr-layers, pr-free, design-gate-audit, type-trial.
+*design-director, 2026-12-12. The dated entries below are the history, oldest first.*
+
+- **Workers:** pr-type (record home, phone header, board), design-system (reading layout, then spacing and curvature). Retired: design-land, design-pages.
 - **Rule:** every visual landing updates the README screenshots (PLAN.md).
 
 
@@ -230,3 +229,7 @@ ahead of everything else, against the mirrored program repository (selfhost-lead
 - Front page: only the owner's hero line now; the subhead and sections wait for brand's next
   pass.
 Lead funded design +$30.
+
+## 2026-12-12: record home review
+
+Lead and brand-lead reviewed frames 0a0289d2. For you moves to an explicit convention: lines under a "For the owner" heading in status and plan files (no phrase scanning, no @mentions for now). When it's empty it says "Nothing is waiting on you." and sits after Where it stands; it goes first on phones only when it has rows. Project rows and "written by" get fixed to use non-merge commits that touched the project (plat-record). Brand: 2-line excerpts, the path in the meta line, Code renamed to Files. The footer stays until brand-lead settles the final line. Reshoot from the real program repository after the data fix.
