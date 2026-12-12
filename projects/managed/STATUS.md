@@ -39,3 +39,6 @@ platform-lead reads the diff before it lands (lead's ask). Then selfhost-lead's 
 
 ## Queue (2026-12-12)
 harden-5 (forks, ed579efb) after plat-retain's search-1, then harden-6 (CI ceilings, 61abf8e2), harden-7 (container mode; platform-lead to glance), harden-8 (no runner for pushes without workflows). Then plans (bbbd3aa5), storage (2941c202), stripe (e0349d67), and front (bb4a937d, waits for signin/1 on main). H6 invitations to build.
+## Stopped, resumable (2026-12-12, freeing sessions at lead's ask)
+- managed-stripe: managed/stripe 0a0eabfa (one commit on plans 2195908b), unit tests green, e2e and gate not yet run. Resume after plans lands.
+- managed-front: managed/front bb4a937d (accepted by the owner and design-director; on signin/1 64da06a3). Resume when signin/1 is on main.
