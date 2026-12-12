@@ -1,6 +1,7 @@
 // 06–08 · each direction's world in use: githost.ai hero, the app header on a real screenshot, icon + favicon, sticker, README top.
 import { AS, DIR, art, icon, favicon, markIn, page, write } from './kit.mjs';
-const SHOT = '<agents>/id-letter/githost/docs/screenshots/overview.light.1440.webp';
+// The githost checkout beside the program repository (override with GITHOST_CHECKOUT).
+const SHOT = `${process.env.GITHOST_CHECKOUT ?? new URL('../../../../../../githost', import.meta.url).pathname}/docs/screenshots/overview.light.1440.webp`;
 const RHD = `${process.env.TMPDIR}/tools/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-`;
 const fonts = `<style>@font-face{font-family:RHD;font-weight:300;src:url(${RHD}300-normal.woff2)}@font-face{font-family:RHD;font-weight:400;src:url(${RHD}400-normal.woff2)}@font-face{font-family:RHD;font-weight:700;src:url(${RHD}700-normal.woff2)}@font-face{font-family:RHD;font-weight:900;src:url(${RHD}900-normal.woff2)}
 .mono{font-family:ui-monospace,Menlo,monospace}</style>`;
