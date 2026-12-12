@@ -15,6 +15,8 @@ Its model fits in one sentence a developer can repeat:
 
 It isn't an AI vendor. It runs anyone's agents on their owners' keys and sells no model, has no assistant, no AI review, no sparkle. It doesn't score agents or set policy. It's neutral, open source, and self-hostable on your own Cloudflare account.
 
+**One name, many instances** (githost-product, 2026-12-11). "githost" is the product, self-hosted or managed. githost.ai is only the address of the owner's instance, as git.acme.com would be a company's. There's no "managed edition", and a self-hoster should never feel they run the lesser one. When githost.ai needs words for itself, it's "githost.ai" or "githost, hosted by us", never a second name. Whether "githost" stays the name is brand's to recommend. A rename would go to the owner with that recommendation, and the same rule would hold.
+
 ## Who it's for
 
 People who **delegate substantial work and are good at it**: tech leads, engineering managers, research leads. They write briefs with purpose, decide what may happen without them, judge work they didn't do, and keep the whole picture in their heads. To them structure is the help, not overhead. They've used GitHub for fifteen years. They're allergic to hype, and they can tell a tool made with care from one made with a template.
