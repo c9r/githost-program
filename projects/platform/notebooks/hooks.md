@@ -76,3 +76,11 @@ Current: design (content added); gate: n/a; next: build after the live view.
 - a non-admin's change to `.githost/` is refused;
 - a broken register.ts refuses the push that brings it.
 Current: design (revised to register.ts); gate: n/a; next: build after the live view.
+
+## Built-ins are switched by a file (lead, 2026-12-12)
+- **The file:** `.githost/config` lists which built-ins are on, with their options. It changes by commit, admin-only like the rest of `.githost/`. The settings page is a view of it and an editor that commits to it.
+- **New repositories:** githost commits a config with keep-comments on, so it's on by default and still visibly opt-out.
+- **Which config applies:** the default branch's tip, like register.ts. A push that turns keep-comments off and deletes a comment in one go is still refused; the deletion has to come in a later push.
+- **Parsing:** the host parses config when `.githost/` changes, in the same step as register, and stores the result in the Repo DO. A bad config refuses the push that brings it.
+- **Protection** today is host state set through branch settings (collab's). Moving its switch into `.githost/config` is collab's piece, after the first landing. The first landing switches keep-comments only.
+Current: design; gate: n/a; next: build after the live view.
