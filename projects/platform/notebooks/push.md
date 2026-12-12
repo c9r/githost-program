@@ -365,3 +365,22 @@ When (e) lands:
 Follow-up queued from lead's review: once access lands, the warm request carries the live pack list and the engine runs ensure_packs, so the refill also happens before a person pushes.
 
 Current: githost main@fa021792 (step 2's adopt, overlap, prewarm and agents-auth in it); access proposal/plat-push/access-2@e5c00a7e; gate: tsc only (full gate after rebasing over (e)); next: wait for (e).
+
+## Battery historyPushes (2026-12-11, plat-push; in progress)
+
+The question (platform-lead): the outside battery on main 7826b0b3 timed historyPushes at 30.4 s, against 23–26 s on eddb29b and f8f14f2. Do the step-2 speedups show up there? Does H4's meter or prewarm cost anything per push?
+
+Method: our stand-in battery's equivalent case, "many pushes: 220 sequential pushes of one commit each" (tests/battery/run.mjs, unmodified, `--serve`, `BATTERY_SKIP_LARGE=1`). Runs are interleaved A B C ×3:
+- A = f8f14f2 (before),
+- B = 64e2173c (step 2's four),
+- C = 7826b0b3 (main, with H4).
+
+Each checkout has its own prebuilt binaries (agents/plat-push/tools/batbuild.sh, batrun.sh). Per-hop server times come from wrangler's request log (serve.log) for the `many-*` repository (tools/batan.py). There is no quiet window: lead reports five streams gating at once.
+
+First two runs:
+- A1: load 38→142, 993 ms/push wall. Server p50: 401 5 ms, info/refs 6 ms, POST 48 ms.
+- B1: load 142→181, 1267 ms/push wall. Server p50: 401 6 ms, info/refs 7 ms, POST 32 ms.
+
+The server's part is about 60 ms of each ~1 s push. The rest is the client's four git processes per push (add, commit, rev-parse, push with its helpers), which slow down with load.
+
+Current: runs B2…C3 in progress; gate: n/a (measurement); next: finish the 9 runs, a server-free client baseline, and the reading.
