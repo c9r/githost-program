@@ -35,4 +35,29 @@ The design is platform-lead's: reads.md "Tenants: complete isolation". This note
   - If DB_ACCOUNTS lacks the tenant tables yet, it waits.
   - Known wrinkle: backfilled feed rows get new tenant seqs, so they look new to a cursor follower. No real tenant needs migrating (design note), so I accepted it.
 
-Current: proposal/plat-tenant/2 (step 2, on /1); gate: gateway suite running; next: step 3 (views, fan-out, reads switch, removal hides).
+Step 2 gate then: gateway suite 49 files, 329 tests green.
+
+## Rebase onto main 2f05033a (collab N2), 2026-12-11 (plat-tenant)
+- New branches (no force-push): proposal/plat-tenant/1-r1 @ 18afbb96, /2-r1 @ 4c3034d1. Conflicts: events.test truncation (N2's v3 assertion + my REFETCH comment) and api.ts (N2's /api/pulls beside /api/reviews, now read from the tenant).
+
+## Step 3: every cross-repository read from one Tenant DO (proposal/plat-tenant/3 @ 53923f60)
+- Schema `migrations/tenant/0002-views.sql`: `homes`, `readers(rid, login, home, role)`, `site_admins`, `jobs(kind, arg)`, `outbox`, `views`, `view_repos`, `hides`.
+- **A person's cross-tenant view is fed on write.** The source tenant ranks readers with one SQL rank over: direct grant, owner, the Bot's owner, org base/member, team grant, site admin. Each role change queues a recheck job (repo / login / all), and the alarm pages through them (≤100 readers, 4 pages a run). A role in another tenant puts a `views` row plus the repository's summary, slim feed rows and review rows into the reader's home, through `outbox` → `receive()`: ≤8 homes, 300 items and 200 KB a run.
+- **Fan-out ratio:** each fed row costs one copy per distinct foreign home that reads the repository. In the tests that's 1 (one foreign reader per repository). A repository with N outside collaborators from N different homes costs N+1 rows per event; members of the owning org cost nothing extra.
+- Feed cursors are per tenant: `seq` starts at `(1 + t mod 4095)·2^40`. A foreign or Index-era cursor gets 410 with a resume cursor. An empty feed's head (`base−1`) counts as its own (a bug fixed here). Tenants above 4095 share slots; a same-slot foreign cursor reads only this tenant's rows, so it isn't a leak. The web ActivityFeed island now resumes from the 410's cursor instead of retrying forever. No stored cursors exist elsewhere (tests/api takes cursors from responses only).
+- **Removal hides at once:** collaborator removal (both routes) and org member removal call `hideRemoved` (2 subrequests: directory + home). The hide lasts 10 minutes, by which time the source's recheck has withdrawn the view. Org member removal hides all of that org's views for the person until a recheck re-adds the ones they still have (e.g. via a direct grant).
+- **Tenant lookup per read:** the reader's home comes from the subject (id; Bot → ownerId; the admin token → 1, no subrequest). For a repository: on repository routes, the policy's `ownerId` (no subrequest); otherwise one D1 query.
+- **review.* (lead's item from N2):** the Tenant neither stores nor serves `review.*`. API.md says they're removed, with a twin table; CHANGELOG updated; tests/api run.mjs and collab.mjs moved to the pull_request twins. Emission in the Repo DO stops in step 4's contract.
+- Site admins and the admin token read tenant 1 (acceptance). The index consumer copies site-admin account events there.
+- Notify: one directory batch (owners' tenants + site admins), then `readersOf` per tenant (≤6, the rest retried). Ceiling 6 → 12.
+- The org agents list gets its tenant from `ownerView().id` (added), so the ceiling stays 4.
+- **Repository transfer:** no transfer path exists in githost. Whoever builds one must move `repo_tenants`, the Repo DO's `tenant_id` meta, and the repository's Tenant rows (repos/access/feed/review_index, plus readers and views), and requeue its recheck. Recorded in ARCHITECTURE.md "Known gaps" too.
+- Known limitations:
+  - agentStats now counts any reach, not only direct grants.
+  - forks.ts readersOf passes no site admins (fork-pull sync only follows authors).
+  - Hides rely on DO clock ordering across tenants.
+  - index-reads.ts is dead apart from index-mirror.test (removed in step 4).
+- Docs: API.md (the lead's coverage sentence, foreign cursors, review.* removed, Consistency), ARCHITECTURE.md (Tenant: holdings, writes, views, hides, reads, long-poll, known gaps; notify row), README diagram (directory, tenants, the fed view; not rendered locally since mermaid-cli has no headless Chrome here), CHANGELOG.
+- Gate: gateway 49 files, 331 tests green; web tsc and astro check clean. Full gate.mjs pending a slot (asked plat-d1, plat-retain).
+
+Current: proposal/plat-tenant/3@53923f60 (steps 1-3 on main 2f05033a); gate: gateway green, full gate pending a slot; next: full gate, then step 4.
