@@ -93,3 +93,7 @@ GET; everything else signed out still 303s to `/signin`. One API call: `GET /api
   in a follow-up right after signin/1 lands. Until then it shows the plain sign-in page, which works.
 - The header brand still says "githost" on every page; showing the instance name there would cost a
   read on every page. Not done.
+
+## 390 "dead strip" settled (managed-front, 2026-12-12)
+The 390 frames front-r3-*-390.png were screencast frames of a 2989px page that Chrome scaled down to fit its cap, so the content drew in about 300 of the 390 pixels. That was the shot, not the page. The gate's ui captures (front-shots/gate-front.*.png, the same PNGs as tests/ui/baselines/front.*) are the true frames, with 22px gutters on both sides and every stone whole. They're the frames to review.
+Gate on 50decd6f: tsc pass. web failed only on my check's regex, since Astro adds data-astro-cid to the h1. ui failed only on the four missing front baselines. Fixed in 1ca7ac2a (regex plus baselines), and the gate is rerunning.
