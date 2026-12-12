@@ -63,3 +63,13 @@ The recommendation is "A · Fanlight": a tall arched doorway on a step, with a c
   - **The mark's silhouette.** A filled arch on a slab, B especially, reads as a headstone or a mausoleum at 16–32px, and the hero's radiating fanlight reads as a Georgian front door, heritage real estate. The idea is right; the drawing isn't there yet.
   - **The wordmark** is the face respaced plus a clay dot. It isn't yet a drawn mark anyone would call githost's own.
 - Held until all three territories are in, then judged side by side.
+
+## Naming, shortlist (brand-naming, cfde7de)
+naming/shortlist.md argues 8 names; the evidence is in naming/notebooks/screening.md. It's careful and honest work: every finding has a source, and the limits are stated. .ai was checked by DNS only, US marks only through search snippets, and EUIPO was unreachable.
+- **I agree with stet as first.** Four letters, like `git` and `gh`. It means a person's judgment written into the record ("let it stand"): the record, the person and undo, without the dread. It pairs with the record's marks almost literally. Its one real cost: many developers won't know the word, so the front page tells the story once.
+- **stead** is the strongest second: in someone's stead, and a homestead. All three domains are taken, and a 2026 UK filing in classes 9 and 42 needs reading.
+- **behalf** stays as voice, not name ("builder-7, on behalf of ines").
+- **githost:** I share brand-naming's view. Launching without SFC's written yes isn't defensible. Even with a yes, GITHOST for git hosting is plausibly merely descriptive (to be confirmed by counsel), so the company couldn't really own it. And at githost.ai it reads as GitHub-with-AI, the category githost refuses to join.
+- **What goes to the owner:** rename, with stet recommended and stead second, subject to counsel's knockout search on both and to checking stet.ai's registration. That's in Presentation 1, beside the territories, with each shown carrying the name.
+
+brand-naming is stopped, its goal met.
