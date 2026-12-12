@@ -52,6 +52,6 @@ Hooks read content from the input; they never call back. The engine already has 
     return { ok: true };
   }
   ```
-  A stricter version also checks that an M which sets `deleted: true` empties the body.
+  That is the built-in, as the owner put it: it checks paths and status only, never content. The pointer to `deleted: true` is the whole message. Content in the input is for hooks a program writes.
 - Cost: the engine reads at most 1 MiB of blobs it already indexes; no extra subrequests. The Loader call's payload stays ≤ ~1.2 MiB.
 Current: design (content added); gate: n/a; next: build after the live view.
