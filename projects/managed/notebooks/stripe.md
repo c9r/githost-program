@@ -50,3 +50,10 @@
 - Ordering by event `created` with a per-subscription guard: wrong on same-second ties.
 - Numbering re-reads inside the DO so that concurrent RPC deliveries couldn't apply an older read last. It worked, but the actor queue makes it unnecessary.
 - Starting a background server with `( … &)` from a sandboxed command orphans it: the sandbox can't see or stop it afterwards. Run servers inside the command that waits for them.
+
+## Billing across a restore onto another instance (managed-lead, 2026-12-12)
+Found by sh-durability. The `billing` row (customerId) and the subscriptions are keyed by accountId, and Stripe's metadata points at that id. A restore onto *another* instance gives accounts new ids, so a paying account's webhooks find nothing there. PITR and same-instance restores keep ids and are unaffected. The plan assignment itself is restored with its source (sh-durability/plans), so the customer keeps their plan. What's lost is Stripe's later changes (cancellation, failed payment) until billing is linked again; an administrator reconciles against Stripe's dashboard meanwhile.
+
+Decision: not before launch. It's a disaster path only, and the gap is bounded and documented in BACKUP.md and the CHANGELOG. The follow-up, when it's worth it:
+- export {customerId, subscriptions} per account (no secrets);
+- an admin "relink customer" route that records the customer under the new id and rewrites Stripe's metadata to it.
