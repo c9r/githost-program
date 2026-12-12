@@ -14,6 +14,10 @@ Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
 
 - **19a4f161 (sh-signin):** sign-in through GitHub, Google and generic OIDC (PKCE), linked identities, the first-admin claim, join policy and instance name as admin settings, the sign-up limit, __Host- cookies, docs/SIGNIN.md. Pages reviewed by design-director; two security reviews, findings fixed.
 
+- **14e19737 (sh-durability):** copy-on-write export (nothing copied; 110k rows in 29 ms, +0.4 MiB), pinned packs, the export coverage test, and the retention rule.
+- **cc8e1c2a, 2dce75d2 (sh-setup):** setup records the deployed version and refuses to skip required stops (v0.1.0); an expired token mid-backfill stops cleanly with "rerun".
+- **29b70a32 (sh-durability):** accounts backup (identities, settings, invites; no secrets), `pnpm backup restore-all`, and PITR as an admin command.
+
 ## In flight
 - **sh-setup:** `pnpm selfhost`, its dry-run suite, images.yml, docs/SELFHOST.md, and /acceptance 404 when unset, on githost `selfhost/setup`. I reviewed SELFHOST.md and sent three fixes (no tags yet, wording on migrations, the rollback claim). It lands after the gate.
 - **sh-signin:** providers, claim, join policy. To be general on every instance (owner: no "managed mode", only billing differs).
