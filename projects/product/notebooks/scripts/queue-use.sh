@@ -36,7 +36,7 @@ api $T1 PUT /api/v3/repos/acceptance/q/pulls/$N1/merge -d '{}' | head -c 300; ec
 echo "--- enqueue: qa3 (failing) first, then qa1, qa2, all via auto-merge"
 for pair in "$N3 $T3" "$N1 $T1" "$N2 $T2"; do set -- $pair; api $2 PUT /api/v3/repos/acceptance/q/pulls/$1/auto-merge -d '{}' -o /dev/null -w "auto-merge #$1 %{http_code}\n"; done
 for i in $(seq 1 30); do sleep 4; s=$(api $T1 GET "/api/v3/repos/acceptance/q/merge-queue?branch=main" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);console.log((o.entries||[]).map(e=>"#"+e.pull_number+":"+e.state).join(" ")||"empty")})'); echo "t=$((i*4))s queue: $s"; [ "$s" = empty ] && [ $i -gt 3 ] && break; done
-for n in $N1 $N2 $N3; do echo "#$n $(api $T1 GET /api/v3/repos/acceptance/q/pulls/$n | j '.state+" merged="+.merged+" by "+(.merged_by&&.merged_by.login)')"; done
+for n in $N1 $N2 $N3; do echo "#$n $(api $T1 GET /api/v3/repos/acceptance/q/pulls/$n | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);console.log(o.state,"merged="+o.merged,"by",o.merged_by&&o.merged_by.login)})')"; done
 echo "--- main history"; git clone -q http://qa1:$T1@127.0.0.1:8797/acceptance/q.git final 2>/dev/null; git -C final log --oneline main
 echo "--- acceptance log"; curl -s $B/acceptance/repos/q/log -H "authorization: Bearer $A" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>JSON.parse(s).forEach(e=>console.log(e.agent,e.ref,e.old.slice(0,7),e.new.slice(0,7))))'
 echo "--- #$N3 timeline tail"; api $T3 GET /api/v3/repos/acceptance/q/issues/$N3/timeline | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>JSON.parse(s).slice(-4).forEach(e=>console.log(e.event, e.reason||"")))'
