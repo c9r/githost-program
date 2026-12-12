@@ -66,7 +66,7 @@ Fine-grained tokens stay, as the way any principal narrows a single credential f
 ## Retiring hands back
 
 `POST /api/v3/users/:agent/retire`, by its creator or an ancestor, or by an owner of the org that owns it:
-1. **Revoke the agent and everything below it.** Children are handed to the retiring agent's creator, and their chains are re-stored, a bounded page per message.
+1. **Revoke the agent; its children move up, alive.** They're handed to the retiring agent's creator, with their chains re-stored, a bounded page per message. (Clarified 2026-12-12, platform-lead: retire isn't revoke. Revoke stops a whole subtree; retire ends one agent and moves its people and work up, as the program's own retire does.)
 2. **Hand its open work to its creator,** through the queue, a page of items per message:
    - assignments and review requests are reassigned to the creator;
    - pull requests it authored keep their author (that's history), get the creator added as assignee, and the creator is notified;
@@ -130,3 +130,185 @@ Two people, P and Q, in org O.
 - **The grant's scope is a tagged form:** `"all"` or a repository list. A future "place in the tree" (a project nested in an org; product/notebooks/convergence-2026-12-12.md) is a third form, `{"places": [...]}`, added beside them. Existing grants keep their meaning.
 - **Narrowing at creation gains one containment rule:** a place is within the creator's scope if it lies inside one of the creator's places, or the creator has `"all"`.
 - **So it stays migration-free, V2 stores repository lists by repository id, not owner/name.** Renames, and later moves between places, never silently change what a grant covers. The API accepts and shows owner/name.
+
+## Build plan (platform-lead, 2026-12-12, against githost main 346784c8)
+
+The design above was written against 9ebffa64. Since then the tenants and D1 work moved what V2 builds on. Here's what exists, what changes, and the order.
+
+**Already there (reused, not rebuilt):**
+- The grant shape and its intersection: a fine-grained token's `{permissions, repositories, refs, expiresAt}` (auth/can.ts). An agent's grant is that same shape, stored on its account, and every credential of the agent carries it.
+- verify on the caller's own Account DO each request, so revocation is immediate. It returns the account, so it can return the grant and chain at no extra call.
+- The Repo DO's policy/access() and the org-facts cache (60 s, per subject; repo.ts ownerView).
+- `owner` + `owner_id` + now `owner_type` on Bots (agent-owner, plat-d1), and provenance's `on_behalf_of`.
+- The Inbox `involved` index (S3) for "this agent's open work". The Tenant's `agentStats` (pushedAt) for activity. The events queue for bounded pages. AccountNotice on the Inbox for the orphan notice.
+
+**What's new (the fewest mechanisms):**
+- One rule, grants only narrow, as two fields on an agent's account: `creator_id` (the authority edge; owner stays the billing root) and `grant`. Plus the stored `chain` (≤ 8, computed at creation), and `retired_at`.
+- Two endpoints: `POST /users/:agent/retire` and `POST /users/:agent/adopt`. `POST /user/agents` gains `grant`, and an agent may call it.
+- Nothing else is new: cascades, hand-backs and re-stored chains are pages on the existing queue.
+
+**Changed from the design:**
+- Last active comes from the Tenant's agentStats (DB_INDEX is gone): the newest event by agent id in the owner tenant's feed, one call per page of agents, as today.
+- Role narrowing at request time asks the owner's Account DO for the ancestors' memberships in one call: ownerView takes the chain's logins, ≤ 8, and its answer is cached with the subject's for 60 s. Direct grants and teams are the Repo DO's own tables.
+- Children for a cascade come from D1 (`accounts.creator_id`, mirrored), one query per page.
+- Existing agents: a person's agent gets creator = owner, filled with owner_id by the alarm that already fills it, so it narrows to its person's role from then on. That changes behavior for an agent holding a direct grant its person lacks. Nothing is released to strangers, so it changes rather than migrates. An org's agent made before V2 has no known creator: it stays a root, never a guessed creator, and an org owner can adopt it. Acceptance agents are roots: the battery is unchanged.
+
+**Subrequests per request:** unchanged. Account 1 (verify, now also returning grant and chain) + Repo 1 (policy, which itself makes ≤ 1 Account call for uncached ancestors). Creating an agent: the creator's Account 1 + Registry 1 + the new Account 1. Revoke or retire: Registry 1 + Account 1 + queue 1. Each cascade page: D1 1 + ≤ 8 Account + Registry 1 (+ for retire, Inbox 1 + ≤ 8 Repo for the page's items).
+
+**Landing order** (each its own landing with the full gate, plus web and ui when a rendered shape changes):
+1. **V2-1:** creator, chain and grant. Agents create agents, narrowing is checked at creation, roles narrow at request time, the chain goes into provenance, and the author rule goes by chain. Includes the four-level tree and the team-case tests for these parts.
+2. **V2-2:** cascading revoke, with the cascade visible; adoption; the orphaned-org-agent notice; last active.
+3. **V2-3:** retire and hand-back from the Inbox involved index; mentions of a retired agent resolve to the nearest active ancestor.
+4. Design builds the agent and tree pages from V2-1's fields on.
+
+**Staffing:** plat-d1 builds V2-1 and V2-2. It has authorize, access, the org-facts cache, the Account DO and agent_owner in hand. A fresh worker takes V2-3 once V2-1 lands, alongside V2-2, coordinating with collab on assignments and review requests.
+
+Current: githost main 346784c8 (goal 7 holds); gate: outside battery pending; next: lead's OK and budget, then V2-1.
+
+## V2-1 as approved (plat-d1, 2026-12-12; platform-lead OK, (b) amended)
+
+Found in code first: a person's agent does **not** inherit its person's role today (auth/can.ts roleOf:
+its own collaborator rows, teams, org membership, ownership; `botOwner` only covers a Bot-owned
+repository). So "roles narrow" caps the agent's own role by each ancestor's role there.
+
+- **Schema.** Account v6: `account.creator_id, creator_login, grant_json, chain` (JSON [{id, login,
+  type}] ≤ 8, creator first, ending at a person), plus `narrow_after, narrow_state` and a `narrowed`
+  table (repo, was, now, by_login, at). Registry v7: `accounts.creator_id`, mirrored (accounts D1
+  0006, existing rows re-queued): V2-2's cascade pages and the people list's chain need it.
+- **Grant in can().** `Subject.grant` (from verify, 0 calls) applies like a second token: permissions,
+  repositories by `policy.id`, refs, expiry. Refusals name it ("outside this agent's grant: …").
+- **Chain in access().** authorize passes the chain's logins (≤ 8) to the Repo DO's access(): their
+  collaborator rows come from its own table, their memberships from ONE `ownerView(login, chain)`
+  call, cached with the subject's for 60 s (key includes the chain). Per request still Account 1 +
+  Repo 1. The chain is known only after verify, which runs in parallel with access(): an isolate
+  memo (login → chain, 60 s) passes it up front; a miss runs verify first (latency, not calls); a
+  chain that differs from the memo (adoption) re-asks once, as the fresh re-ask does.
+- **Role.** min(own, each ancestor's role) in roleOf/can (RepoPolicy.chainOrgs present only when
+  asked with the chain; a listing's policy computes no cap). Ancestors' ref scopes apply. An
+  ancestor's site-admin status never lifts its agents (a). A refusal the cap causes says "limited
+  to what ines can do (read here)".
+- **Creating.** POST /user/agents by an agent (session or full-access token) needs a `grant` within
+  the caller's grant, else 422 naming the excess; owner stays the root (10k across the tree).
+  Calls: owner's Account (list) + Registry + new Account. GET /user/agents by an agent: D1 by
+  creator_id, one query.
+- **Existing agents.** The alarm that fills owner_id/owner_type fills creator = owner and chain =
+  [owner] for a person's agent; org agents from before V2 stay roots; acceptance agents are roots.
+- **Never silent (b, amended).** After filling the creator, the same alarm walks the agent's own
+  readable repositories from its home Tenant's repoPage (all tenants: views are kept by login,
+  agents included, so another tenant's direct grant is there), ≤ 8 per alarm, asks each Repo DO
+  for the capped role, records narrowed rows, and at the end sends the person one AccountNotice
+  listing them (none if nothing narrowed). The agent's page (GET /users/:agent, agents API) carries
+  creator, chain, grant, narrowed[]. The Access page reads affiliation=all (c; collab-lead OK, one
+  call more on that page; budget.mjs ceiling kept honest) and a Bot row carries limited_by
+  {login, role_name}, from the chain (D1 recursive CTE over creator_id in the lookupAccounts query)
+  and the chain members' roles in the merged list. A 403 names the cap.
+- **Provenance.** `chain` beside `on_behalf_of` on ref_log/commit_pushes (JSON from the Subject,
+  0 calls). isAuthorish: the author, or an agent whose chain ids include the author.
+
+Lesson (plat-d1): one githost checkout means no edits while a gate runs from it; a gate built from
+a half-edited tree is invalid and can't be stopped from a later sandboxed command.
+
+## V2-1 as built (plat-d1, 2026-12-12; githost e5f32a93 on 677e9107, gating)
+
+Where it departs from the plan above, and why:
+- **limited_by needs the ancestors' roles, which a page doesn't always hold.** The CTE gives each
+  Bot's chain in the same D1 query (`lookupAccountsWithChain`). Ancestor roles come from the merged
+  answer when it's complete for them (`all`, after < login ≤ through) or from the owner of a
+  person's repository. Otherwise one more Tenant call, `roles(rid, logins ≤ 64)`, is made. So the
+  collaborators ceiling is 5→6, and budget.mjs now requests pages 2 and 3 to exercise it. A
+  trimmed list shows no limits, since an ancestor's org/team role is the org's to show. When the
+  tenant doesn't have the repository yet, the role counts as unknown and no limit is claimed.
+- **Grant before cap in can().** An agent's grant (expiry, repositories) is checked before the
+  chain's cap. Outside the grant the answer is 404, as for a token; the chain's 403 only says
+  "limited to what X can do" where the grant allows it.
+- **Provenance:** Repo provenance v2 adds `chain` to ref_log/commit_pushes, and decisions v2 adds
+  `by_chain` to verdicts, so the gate applies the author rule by chain when it later counts a
+  verdict. Push events and the /api log carry `chain`; feed rows don't, to keep them slim (reads.md
+  storage audit).
+- **GET /users/:agent:** creator and chain are public. grant and narrowed are shown only to the
+  agent, its chain, its owner and site admins, because they name repositories.
+- **Walk:** `accounts/narrow.ts`. The alarm makes 1 tenant repoPage call and ≤ 8 Repo access(chain)
+  calls; it compares roleOf with and without the chain. "by" is the nearest link whose prefix
+  gives the capped role. The notice event id is `agents:<login>:narrowed`, to the chain's last link.
+- Tests: apps/gateway/test/agents-tree.test.ts covers the four-level tree, 422 on excess
+  (repository, permission), grant vs cap, limited_by, the team case, the author rule by chain,
+  and the backfill walk. tests/api/provenance.mjs checks the chain in provenance, the webhook and
+  the log.
+
+Current (plat-d1, 2026-12-12): V2-1 e5f32a93 reviewed by platform-lead. Its first gate failed
+api/2, web, ui and upgrade. In api/2, web and ui, fixtures gave a person's agent write where the
+person had no role: that's the intended V2 change, so the fixtures now give the person the role too
+(overlap.mjs, web run.mjs helper-reach, seed-demo scout-notes). The upgrade failure was a real gap:
+POST /api/principals (the administrator's path, used by restore) made a person's agent a root, so
+a restored agent was uncapped. Now a person-owned agent always gets creator = chain = [person].
+Review fixes:
+(1) CI fork-run approval: openPull records reviews.author_chain (core v3), and writesHere caps by
+it with chainOrgs {}, which is conservative (held). Tested in ci.test.ts.
+(2) collaborators/:u/permission reports the capped role and limited_by; the D1 CTE returns the
+chain as links.
+API.md: listings show reach, the cap applies on use.
+Open, for the lead: restore fidelity for agents made by agents. backup.mjs restores Bots through
+/api/principals with their owner only, so an agent-made agent comes back capped by its person but
+without its grant and intermediate links. Grants hold repository ids, which differ between
+instances. The proposed follow-up is in V2-2: export carries creator and grant by name, and restore
+orders Bots by chain depth.
+Gate: rerunning in full on the fixed tree.
+
+Current (plat-d1, 2026-12-12): **V2-1 landed 1010fe7b** (dcc11346..1010fe7b), full gate 15/15 under
+the lock; LANDING row a4c73438. Next: V2-2 (cascading revoke in bounded queue pages, adoption,
+orphaned org agent notice, last active from agentStats), plus restore fidelity for agent-made agents
+(export creator and grant by repository name, restore Bots in chain-depth order; agree format with
+sh-durability first).
+
+## V2-3: retire and hand-back (plat-retire, 2026-12-12)
+
+**Design, as approved by platform-lead** (collab-lead OK on the collab op):
+- **Children survive and move up; they aren't revoked** (lead's call): revoke stops a subtree (V2-2); retire
+  ends one agent and moves its people and its work up. A child stays within its own grant, which the
+  creator's caps. Retire = revoke only the retiring agent + V2-2's `reparent(child, creator)` per child.
+- `POST /api/v3/users/:agent/retire`: creator, anyone in the chain, its owner, an owner of its org (the
+  Account answers `{check: org}`, then ownerView + ask again), or a site admin. Request: Account 1
+  (+ ownerView 1 + Account 1 for an org owner outside the chain) + Registry 1; budget.mjs ceiling 5 with
+  authentication. 202 with retired_at and cascade; 200 when already retired. Restore of a retired agent: 404.
+- **Pages on the retired agent's own Account DO alarm** (plat-d1's pattern, no central queue), state in
+  account.retire (JSON). Phase children: V2-2's seam (`moveChildren` in accounts/retire.ts, a stub until
+  V2-2 lands). Phase work: `Inbox.openWork(login, afterId, 9)`: open items where it's author, assignee
+  or requested reviewer, by involved row id. Then ≤ 8 `Repo.collab({op: "handBack"})`. Per alarm:
+  Inbox 1 + ≤ 8 Repo (+ owner list markAgent once, + one notice sendBatch at the end). The page waits
+  while the V2-1 narrowing walk still has pages, so one alarm never runs both.
+- **handBack (pulls/store.ts)**, one tx per item: assignment from→to (assignIssue), review request
+  from→to (requestReviewers, so the review decision moves too; teams stay), authored PR gains `to` as
+  assignee (≤ 10 cap respected), auto-merge `from` enabled → disableAutoMerge("enabler retired") unless
+  queued (collab-lead: never transfer it). Events carry handed_from. `record()` gained `self`, so `to`
+  is notified even when it's the one retiring (it's usually the actor).
+- **Mentions:** ownersAndAdmins' D1 batch gains one statement when a mention is present: a recursive CTE
+  up creator_id (≤ 8) to the nearest account neither retired nor revoked. 0 new subrequests. The notify
+  consumer delivers the mention to that heir with `retired_mention`; Inbox v6 keeps it on the thread;
+  the notifications API shows `retired_mention: {login}`. Before D1 has accounts 0007, it retries the
+  batch without the statement (one extra D1 call, only in that window).
+- Schema: Account v7 (retired_at, retire), Registry v8 + accounts D1 7 (retired_at, mirrored; no
+  re-queue, NULL everywhere), Inbox v6 (threads.retired_mention).
+
+**Measured:** test/retire.test.ts 4/4 (handBack's three kinds + auto-merge + idempotent retry, heirs
+past a retired creator, authority, no restore). tests/api/retire.mjs, the four-level tree with git
+clients: 6/6, and the budget audit held (ceiling 5).
+
+**Open:** the children phase is V2-2's reparent (plat-d1 pings with its branch); V2-3 lands after V2-2.
+The web Inbox doesn't render retired_mention yet (design's, with the agent pages).
+
+Current: githost proposal/plat-retire/v2-3@e66f0658 (V2-3 minus children wiring); gate: gateway vitest running, api/retire green; next: full vitest, review by lead and collab-lead, wire reparent when V2-2 exists.
+
+V2-3 review (plat-retire, 2026-12-12). collab-lead approved the collab parts of e66f0658. Its
+follow-up: the timeline will read "handed back from <agent>", from the events' handed_from.
+platform-lead asked for a reach check, now built at d4c1a693:
+- Repo.handBack (a DO method, no longer a CollabOp) resolves the creator's role there as a request
+  would: rows and chain, cached owner facts, grant. An assignment needs read; a review request
+  needs write.
+- Short of that, the retired agent is removed and nobody is added. The notice counts those items
+  without names.
+- The creator's grant and chain are read once per retirement: 1 Account call.
+Finding: with roles narrowing along the chain, the creator almost always reaches what the worker
+reached. The real gap is an ancestor's role removed after the work was assigned, and that's what
+the api test builds.
+
+Current: githost proposal/plat-retire/v2-3@d4c1a693 (V2-3 minus children wiring); gate: retire.test 5/5, api/retire 6/6 + budget; full gateway vitest green at e66f0658; next: wire plat-d1's reparent when V2-2's branch exists, full gate, land after V2-2.

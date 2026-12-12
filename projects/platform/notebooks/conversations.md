@@ -86,3 +86,137 @@ Current: none; gate: n/a; next: push step 2 (plat-push), then the schema with co
 - Code refs never count toward content creation, so the battery is unaffected. That follows H4, where receive-pack counts toward core only.
 - A push that would exceed the limit is refused whole, before anything is recorded, with the API's message and retry-after in the push response (report-status plus a remote: line).
 - My "how": count at receive. The engine's diff already lists the new conversation paths. Verify runs before the pack arrives, so the count isn't known then. The gateway makes one more Account DO call to charge n creations at once, after the engine's answer and before the CAS, so a refusal happens before anything is recorded. That's one extra subrequest, on pushes that carry conversation files only.
+
+## Plan (2026-12-12): engine and storage for git as master (platform-lead, for lead's one plan)
+
+The owner via lead: everything is in the repository and every index is a materialized view of it. This section is platform's part: the write path, the push path, how views stay fresh within the subrequest bounds, migration, order and budget. githost-product assembles the plan (model and layout). collab-lead writes the schema, the folding rules and V6.
+
+**1'. Revised (2026-12-12, the owner via lead: "updates from the UI have to be written through to Git"). The Repo DO writes the commit itself; the Container isn't on a person's write path.**
+
+*Why:* a comment adds a few small blobs, the trees above them and a commit, with no delta search. By the charter that's Worker and DO work, in Rust compiled to wasm. A cold Container takes seconds, and a person must never wait on one to comment. So:
+
+- **The DO keeps the conversation tree in SQL:** `conv_tree(dir, name, mode, oid)`, one row per entry of every tree under refs/conversations' tip. It's updated in the same transaction as the ref, so it always describes `built_from`. Rewriting a file's path never fetches an old tree: the DO reads the ≤ 4 directories on the path (root, kind, shard, item) from its own SQL.
+- **A UI or API write, step by step:**
+  1. *Sync, in wasm* (gix-object, gix-pack; no await): verdict (collab); serialize the act's file and the host's state.md as blobs; rebuild the ≤ 4 trees on each path from conv_tree; build the commit (author = the caller, committer = githost, provenance trailers); write the objects as one small undeltified pack (typically 6–8 objects, a few KB).
+  2. *Async, one call:* put the pack to R2 under the repository's storage key. This is the only await before the record changes.
+  3. *One `transactionSync`* (2c): the CAS on the tip; the pack row; the refs row; the conv_tree rows; the fold into the view; `built_from`; the outbox rows.
+  4. The response carries the view row and the commit SHA.
+- **Subrequests:** the Worker is unchanged (Account 1 + Repo 1). The DO makes 1 R2 put per write (or per batch: writes queued during the put go into the next pack as a chain of commits).
+- **The pack bound:** each write adds a small pack. The DO's existing repack policy (K=8, repack.md) asks the engine to merge packs on its alarm, off every person's path. Measuring it, (a) adds packs per hour under the program's load and the merge cost.
+- **Large items:** an item's directory grows by one entry per act. Items past 1,000 entries shard their acts the same way (item/0/, item/1/), so no rewritten tree exceeds about a thousand entries (≈ 40 KB).
+- **The engine stays on the git path only:** pushes to refs/conversations/new (connectivity check and replay), repack, and rebuild-from-empty. A push's replay result goes through the same DO queue and transaction, and its diff updates conv_tree.
+
+**Micro-updates: one fast path for comments and small pushes (the owner via lead, 2026-12-12).** The engineering goes into making git's small updates fast, never into a layer over them. Step (a)'s headline number is **micro-update latency**, with where the time goes, for three cases:
+1. a comment from the browser (W: the DO builds the commit);
+2. an agent's one-file push to refs/conversations/new;
+3. an agent's one-file push to a code branch.
+
+For 2 and 3, the DO-side path receives the push itself, with no delta search, which the charter allows: Workers reuse deltas, and resolving deltas inside a small self-contained pack is applying, not searching.
+- The DO parses the pack (gix-pack in wasm, bounded: ≤ 1 MiB and ≤ N objects, else the engine).
+- It checks connectivity against an **object index in its own SQL** (`objects(oid)`), fed from each stored pack's index when the pack is recorded. Every oid a pushed tree or commit references must be in the pack or in that index.
+- It puts the pack to R2 as received (one put), then runs the same one transactionSync: CAS, pack row, ref, index rows, fold.
+- Hooks (protection, the ref log, CI and queue events) run in the DO as today.
+
+The engine keeps what needs it: large packs, thin or unresolvable packs, repack, purge and rebuild.
+- Step (a) measures 2 and 3 on E today, hop by hop (push.md has the breakdown). It prototypes the DO-side receive for case 2 first, then case 3. It also sizes the object index at this program's largest repository.
+
+If a case misses the bar, the fix is a faster micro-commit on that path, never a cache, a queue or write-behind.
+
+**No write-behind.** The person's write is committed to git (the ref moved, the pack in R2) before the response, so nothing shown can later vanish.
+- **A lost CAS:** conversation writes and push replays share one queue in the DO with one write in flight, so a CAS loses only if that invariant breaks (a bug, or a second isolate after a failover). Then the DO rebuilds the same act onto the new tip, synchronously from conv_tree, puts the new pack, and retries the transaction. The person sees one success, after the record holds it.
+- **A failed R2 put:** the person sees an error and can retry (with the same idempotency key). Nothing was recorded, and the view never showed it.
+- **A restart between the put and the transaction:** an orphan pack that the 15-minute sweep removes. The client's retry commits once.
+- So "shown" always means "in git". Optimistic display in the browser, if design wants it, is the page's own pending state, replaced by the response, never a record.
+
+**Numbers (a) must produce, beside each other:**
+- the DO path, warm and with a cold DO (wasm instantiated), p50 and p99, for a comment from the browser (route → render);
+- the engine path, warm and with a cold Container, same measure;
+- R2 put latency is local here (miniflare). Production R2 latency gets taken from Cloudflare's published figures, and is measured only if the owner deploys, which is a reserved call;
+- packs per hour and the merge cost at the program's own write rate;
+- the largest rewritten tree at 100,000 comments with the sharding above.
+**Targets:** a comment's added latency over today's SQL write is ≤ 50 ms p50 and ≤ 150 ms p99 locally on the DO path, cold DO included. The engine path is measured to show why it isn't used.
+
+**(Superseded by 1' above for API and browser writes.)** **1. An API or browser write becomes a commit (write on behalf).**
+- POST …/issues/42/comments → the Worker authorizes as today (Account 1 + Repo 1) and asks the Repo DO to write.
+- The Repo DO asks the engine for one commit on refs/conversations: parent = the current tip, adding the one file (collab's schema), with the caller as author and githost as committer. Provenance (chain, on_behalf_of) goes in the commit's trailers.
+- The DO then CASes the ref and folds the commit's diff into its view in one transaction, so the ref and the view never disagree. The API answers with the view row plus the commit SHA (ETag).
+- **Batching:** writes that arrive while an engine call is in flight queue in the DO, and the next call commits them as a chain, one commit per principal and act, so the acceptance log and provenance stay per act. One engine call per batch keeps 20 writes/s per repository within one engine stream.
+- **Latency:** today's small push is median 240 ms, p90 330 ms (push.md). The write-on-behalf path skips pack upload and connectivity checks (the engine builds from its cache), so the target is githost-product's: warm p50 ≤ 100 ms, p99 ≤ 250 ms. The engine stays warm while a repository has activity. Measured before switching reads (step b).
+- **Subrequests:** the Worker request is unchanged (Account 1 + Repo 1). The DO makes 1 engine call per batch, plus the outbox send it already makes.
+
+**2. A push of a file becomes an issue.**
+- An agent pushes to refs/conversations/new/<name> (decided). The engine receives and checks connectivity, and its answer carries the added paths with bounded front matter and bodies (≤ 1 MiB of conversation text per push, else refused with a hint).
+- The gateway checks path grants (speaking = adding new files under issues/; never edits or deletes) and charges n content creations (1 Account call, before the CAS).
+- The Repo DO asks the engine to **replay** the additions onto the tip: assign numbers for issues/new/…, move paths, one commit per added act. Then it CASes and folds as in (1), deletes the temporary ref, and answers with remote: lines naming numbers and paths.
+- A plain push to refs/conversations is refused with a hint. Subrequests are the push's today (Account 1 + Repo 2 + engine 1) + Account 1 (charge) + engine 1 (replay).
+
+**2b. Agreed with collab (4274154f):**
+- Commits may carry host-written derived files (each item's state.md) in the same commit as the act. Client pushes to host-reserved paths are refused, and the rebuild checks them.
+- Collab's verdict function runs before any commit: on the file for API writes, and on the receive diff for pushes (after path grants and the rate charge, before replay). A push with any refused file is refused whole, with the reasons on remote: lines.
+- refs/meta/config is out of this plan.
+
+**2c. The ref of record, and the one synchronous step (the owner's model via lead).**
+- **Where the ref lives:** in the Repo DO's SQLite `refs` table, like every ref today. The engine and R2 hold objects and packs; the DO holds which commit each ref names. refs/conversations' tip is that row. The view's `built_from` is a column beside it in the same database.
+- **The order of a write:**
+  1. *Async, before:* collab's verdict, the rate charge, and the engine call, which writes the new objects as a pack to R2 and returns the commit, the pack's key and the diff. Nothing the view depends on changes during this.
+  2. *One `transactionSync`, no await inside:* check the tip is still the commit the engine built on (the CAS); insert the pack row into the pack list; update the refs row; fold the diff into the view's tables; set `built_from` to the new commit; append the outbox rows. Either all of it is in SQLite or none of it is.
+  3. *Async, after:* the outbox flush and the response.
+- **So the view and the ref can never disagree,** whatever the timing: a reader inside the DO sees both before or both after, and a DO restart lands on one side or the other.
+- **A restart mid-write** (after the engine wrote, before step 2) leaves an unreferenced pack: the ref, view and pack list are untouched, and the existing 15-minute pack garbage sweep removes it. The client retries with the write's idempotency key, which the DO checks in step 2, so a retry never commits twice.
+- **A CAS mismatch** (another write moved the tip during the await) re-asks the engine to rebase the same acts onto the new tip. In practice the DO's write queue keeps one engine call in flight per repository, so mismatches come only from a concurrent push's replay, and they're retried, never folded.
+- Reads never await the engine. They read the tables and `built_from` together from SQLite.
+
+**3. Views stay fresh, keyed by commit.**
+- **The Repo DO's conversation tables are a view** with `built_from`. Each fold applies one diff in the CAS transaction.
+- A diff over the bound, or a `built_from` that isn't the old tip, triggers a re-fold from `built_from` in bounded pieces on the alarm (each piece: engine 1, ≤ N files). It's the same code as a full rebuild from the empty tree.
+- Reads answer with the commit (ETag and a header), so "is it current?" is ETag equals the tip.
+- **Downstream views** (Tenant feed and views, Inbox involvement, search FTS, D1 copies) are fed by the outbox as today, but each event carries (old, new). A consumer whose recorded commit for the repository isn't `old` asks the Repo DO for the diff from its recorded commit, in bounded pages, instead of trusting delivery order. Tenant and Inbox keep a per-repository cursor.
+- **Check:** a daily sample rebuilds a repository's view from `built_from` and compares row hashes, which catches fold bugs. Any view can be dropped and rebuilt.
+- REST, GraphQL and gh shapes are read from the Repo DO's view as today (collab). Nothing on a read path calls the engine.
+
+**4. What stays outside git, and why.** Credentials, sessions, rate counters, the D1 directory, and the code refs' own storage (packs in R2) are infrastructure, not the work. Access config (collaborators, teams, protections) could live on refs/meta/config as files. That's githost-product's call to make in the model, and I've asked. If yes, it's a later step with the same fold machinery, because the policy path is the hottest read and needs its view in place first.
+
+**5. Migration (before githost.ai opens, so only this program's instance and test seeds).**
+- Per repository, the Repo DO writes its existing rows as files by writing on behalf: original author, time and provenance; a bounded page per alarm (≤ 100 acts → 1 engine call).
+- When it reaches the end, the view's `built_from` is the tip, and the old tables become the view. They're the same tables, so there's no read switch.
+- Selfhost: a required stop (the migration must finish before the old write path is deleted), with tests/upgrade covering it.
+- New repositories start on the git path from the first write.
+
+**6. Landing order (platform).**
+- a. Measure, on synthetic data: write on behalf at p50/p99 warm and cold; replay at 20 pushes/s; a full fetch and a full fold at 100,000 comments. This settles the batch size and the warm policy.
+- b. Engine: commit-on-behalf, batch chains, replay with number assignment, and the receive answer's bounded diff (Rust, Container).
+- c. Repo DO: `built_from`, the fold-in-CAS for issues and comments first, rebuild and check. Behind a per-repository switch, with seeds and the battery green.
+- d. Collab's V6 schema goes on top (collab), kind by kind.
+- e. Downstream views keyed by (old, new), with catch-up by diff.
+- f. Migrate existing repositories. Delete the old write path. Required stop.
+- g. The push path for refs/conversations/new.
+
+Each is its own landing with the full gate. (c) can't start before (b), and (b) can't start before (a)'s numbers.
+
+**7. Budget (platform):** about $230.
+- (a) $20;
+- (b) $90: the DO-side writer (gix-object and gix-pack to wasm, conv_tree, the pack put) $50, and engine replay and repack $40; a fresh worker who knows gix;
+- (c) $50;
+- (e) $25;
+- (f) $25;
+- my reviews $20.
+
+**Staffing:** V2-2 and V2-3 finish first: they're identity, independent, and close to landing. A fresh engine worker starts (a) now, in parallel.
+
+Current: design for lead's plan; gate: n/a; next: githost-product assembles, then (a).
+
+## Model v2 (githost-product, conversations-v2.md, 2026-12-12): what changes for platform
+- **Layout:** plain trees (issues/<slug>/issue.md, pulls/<slug>/pull.md, comments/ and reviews/ beside them), names permanent once pushed, no shards. The flat-tree cost goes to the engine: a known-base tree delta in micro-packs, measured by plat-git at 1k/10k/100k items.
+- **A push is the record:** no staging ref and no replay. A non-fast-forward is refused as git does. API writes merge key by key in the DO on the tip.
+- **The witness is a git note on refs/notes/githost** per pushed commit (pusher id and login, chain, time, the push's old..new), in the same micro-pack and transaction as the ref update. The ref log for refs/conversations becomes a view of it, so the rebuild test holds for pushes.
+- **Verdict per key on the diff:** reactions only the editor's own entry; a review's verdict and commit immutable; directory renames and removals refused.
+- **No strict keys:** a generic (item, key, value) index beside typed columns, and the meta-schema as a GROUP BY view.
+- **Numbers:** first appearance in first-parent history across issues/ and pulls/, with tombstones for erasures.
+Current: model agreed; gate: n/a; next: collab's keys, then the three of us sign, then step 1 after plat-git's numbers.
+
+## Conversations on the default branch (githost-product, 2026-12-12, after the owner's reframe: a repository is a program's record)
+- issues/ and pulls/ live on main beside projects/. The fold reads the default branch's issues/ and pulls/; issue files on other branches are drafts until merged. The witness notes stay on refs/notes/githost.
+- **Platform's order changes:** path-scoped grants and protection on one ref (V2's places form: issues/** and pulls/** speak, projects/** per project) land before conversations on main take writes from anyone who can't already push main. So: (c) fold-in-CAS on main's issues/ and pulls/; then path-aware can() for one ref; then opening speak to non-writers.
+- Contention: comments and record edits share main. plat-git measures 5 and 20 agents with mixed traffic on a repository shaped like this program's.
+- Erasure now rewrites main (rare; announced; client recovery documented).
+Current: model settled; gate: n/a; next: plat-git's numbers, then step 1.
