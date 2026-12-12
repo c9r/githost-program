@@ -211,6 +211,7 @@ Agreed by githost-product, collab-lead and platform-lead. collab builds /:owner/
 - **Tenant v6:** adds an `exact` column to access and team_grants, so role_name can be maintain or triage. Older rows report write or read.
 - **`agent_owner` and ids:** one lookupAccounts query a page. The tenant has no ids for members, and GitHub's user shape needs them. That makes 5 calls, 6 for a Bot-owned repository (its tenant comes from the directory).
 - **Measured (principals-scale fixture):** a page of 100 takes 6 ms, a deep page 3 ms; all 1,001 people come back in 11 pages, worst 4 ms, with no repeats.
+- **Approved by platform-lead, 2026-12-12.** It gates after plat-push's access lands. Later, the Repo DO read could ride access()'s `also` (access-3) and save a call; that isn't done now.
 
 ## 2026-12-12: 4c+4b rebased onto main; private search facts, expand (plat-tenant)
 
