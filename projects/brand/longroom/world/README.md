@@ -1,40 +1,74 @@
 # Longroom: the world (lr-world)
 
-*lr-world, 2026-12-12. One of four designers on Longroom's visual identity. My starting place is material, color and type: what the room is made of, what its light and surfaces are, and a mark that falls out of that world rather than illustrating a concept.*
+*lr-world, 2026-12-12. One of four designers on Longroom's visual identity. My starting place is material, color and type. That means what the room is made of and what its light is, with a mark that comes out of that world rather than illustrating a concept.*
 
 ## Where it stands
 
-**Round 1, wide sheet, sent to brand-lead for curation.** Nothing is drawn carefully yet.
+**Round 2, crafted, sent to brand-lead.** The world is re-derived from light, after the owner's note "it needs to feel like cutting edge AI, not a bank".
 
-![Sheet 1](boards/01-sheet-worlds.webp)
+| Board | What it settles |
+|---|---|
+| `boards/02-light.webp` | **The palette.** Neutrals with almost no chroma, plus three lights (Honey, Apricot, Lumen) with exact day and night values and measured contrast. Each comes with a small study in day and night, and its 16px favicon. Also the five rules for how the light behaves, and the type. |
+| `boards/03-mark.webp` | **The mark: standing in the light.** Shown large in day and night, with its construction, a size ladder from 128 to 16, the pixel-drawn 16px favicon, the app icon, and the wordmark. |
+| `boards/04-in-use.webp` | **In use.** The front-page hero in day and night (with the new eyebrow and headline), the app header at 1:1, the README header on a code host's light and dark themes, and the favicon in light and dark browser tabs. |
+| `boards/01-sheet-worlds.webp` | Round 1's wide sheet: ten material worlds, kept for the record. |
 
-`boards/01-sheet-worlds.webp`: ten worlds. Each has a palette, a typeface, a rough wordmark, the mark that came out of it, day and night grounds, the favicon at 16, 32 and 64, and the app header. Every row states its doubt.
+## The reasoning
 
-| # | World | Material and light | Type | Mark sketch | My read |
+**Warmth comes from light, not from wood.** Round 1's oak, brass and vellum pulled toward "bank". A luminous, precise and warm room is made of surfaces with almost no color and one light with a great deal of it. So:
+- the neutrals are near-white `#fafaf7` and near-black `#0f0e0d`, with no beige;
+- all the warmth is in a single light that falls as a **flat plane with a hard edge**, usually a floor;
+- there are never gradients, glows or haze. The crisp edge is what makes it read as now rather than candlelit;
+- oak survives only as the color of light through it, which is Honey.
+
+**The palette is meant to be borrowed.** I recommend Honey. Apricot is today's clay turned into light, for any route that wants continuity. Lumen is the sharpest. Each light has three tones, each with a job:
+- *glow* is for planes by day, and for everything by night (7:1 or more on night);
+- *mark* is for graphics on day (3:1 or more);
+- *text* is for links on day (4.5:1 or more).
+
+Lumen has no usable dark tone (yellow goes olive), so it is a ground only.
+
+| | glow | mark | text | wash | night wash |
 |---|---|---|---|---|---|
-| 1 | Oak | honey oak, paper, ink. The clay grows up into wood | Fraunces 600 | the long L: an ink upright on an oak floor that runs under the word | strong as a wordmark idea; the oak must stay light and clear |
-| 2 | Vellum & rubric | vellum, iron-gall ink, a vermilion capital | EB Garamond 500 | the rubricated L | warm and literate; risks reading as heritage or legal |
-| 3 | Brass key | brass on baize green | Schibsted Grotesk 700 | the key fob: a long tag with one hole | the best *object* on the sheet. Keys are credentials, so the story is true to the product without being a diagram |
-| 4 | The long o | limestone, shadow blue, one patch of sun | Instrument Sans 600 | the name's two o's become one long room | the most *Longroom-specific* idea; lives or dies on drawing the wordmark |
-| 5 | Bound volumes | oxblood leather, gilt, cream | Gloock | a spine with gilt bands | the most old-world; the spine is close to a diagram |
-| 6 | Cyanotype | Prussian blue and white paper | Spectral 600 | a barrel vault | the color is good, the vault is too near round 1's doorway |
-| 7 | Lamplight | walnut and lamp amber, dark-first | Instrument Serif italic | a lamp shade and bulb | a mood more than a system; fights the paper UI by day |
-| 8 | Stones, carried | the current paper, ink and clay | Host Grotesk 600 | the stones | the baseline to measure the others against |
-| 9 | Cloister | limestone, moss, sage | Hanken Grotesk 600 | an arcade of three | green reads health or sustainability |
-| 10 | Chalk & signal | graphite, chalk, signal yellow | Familjen Grotesk 700 | an `lr` monogram tile | the most modern and least warm; tries "LongRoom" camel case |
+| Honey | `#f5a524` | `#c27400` | `#8f5200` | `#fdf0d9` | `#2a1f0e` |
+| Apricot | `#ff8a5c` | `#e35a2a` | `#a93612` | `#ffeae0` | `#2c1710` |
+| Lumen | `#ffd23f` | (ink) | (ink) | `#fff5c7` | `#2a2508` |
 
-**What I'd take forward, if asked:** 1 Oak (with its long L), 3 Brass key (with the fob), and 4 The long o. These three are the most different from each other, and each has a mark with a form of its own. A cross is also possible: the long-o wordmark set in the oak world.
+Neutrals:
 
-**How the name is written:** I've tried all three. My lean is "Longroom" with one capital: it reads as a proper name and still works as a common noun ("a longroom"). "LongRoom" looks like a product of 2010. Lowercase "longroom" suits the grotesk worlds.
+| | ground | surface | line | text | text 2 |
+|---|---|---|---|---|---|
+| Day | `#fafaf7` | `#f2f1ed` | `#e4e3de` | `#141311` | `#5a5853` |
+| Night | `#0f0e0d` | `#1a1917` | `#2a2926` | `#f2f1ed` | `#a9a7a1` |
 
-## Rules I'm keeping
+The values are in `src/marks.ts` (`N`, `LIGHTS`), and the contrast ratios are computed on board 02.
 
-- Red Hat Text stays the UI face throughout; the change is in display type, color and mark.
-- Open fonts only (Fontsource, OFL). Board scripts are TypeScript in `src/`.
+**At 16px, brown goes muddy as a thin line on paper,** so light at icon size is always a solid on dark. The favicon is the night tile for both light and dark browsers, drawn on the pixel grid: a figure of 3 by 8, a one-pixel seam, and a floor of 10 by 3.
 
-## Rendering
+**Type.** Display is Instrument Sans 600, which is precise, contemporary and has a voice in its g and r without being a default; the wordmark is drawn from it. Red Hat Text stays the UI face, unchanged. Geist, Funnel Display, Inter Tight, Albert Sans, Onest, Host Grotesk and Red Hat Display were tried. Geist is too tied to Vercel, Inter Tight too default, and Funnel too quirky.
 
-    cd $TMPDIR/tools && npm init -y && npm pkg set type=module && npm i playwright-core @fontsource/<faces…>
-    FONTS=$TMPDIR/tools/node_modules/@fontsource node src/sheet1.ts > $TMPDIR/tools/sheet1.html
-    node $TMPDIR/tools/shot.ts $TMPDIR/tools/sheet1.html $TMPDIR/tools/sheet1.png 1900 2800
-    magick $TMPDIR/tools/sheet1.png -quality 86 boards/01-sheet-worlds.webp
+**The mark: standing in the light.** A pill-shaped figure, round at both ends like the people and agents in the room, stands on a long floor of light with a seam of air between them. Together they make the L. The wordmark uses the mark as its L, so it needs no separate lockup. On the front page the mark becomes the composition itself: one figure standing on a band of light that runs to the edge of the page.
+- *An earlier version had a round head only.* It read as an arch, a doorway or a headstone (round 1's failure), so the figure is now round at both ends.
+- *My doubt:* the form is plain. Its character is in its proportions and in the system it makes (the floor of light under hero, README and icon) more than in the shape alone. If brand-lead wants more drawing in the mark, the palette and the light rules still stand on their own for any route.
+
+**The name** is written Longroom for the brand and in prose, and longroom on disk and in commands, per brand-lead. No camel case.
+
+**Dropped:** the brass key, the vellum and rubric, and Oak as a wood palette (brand-lead, after the owner's note). The long o belongs to lr-letter.
+
+## Source
+
+All of it is TypeScript in `src/`. It runs with `NM` pointing at a node_modules holding `playwright-core`, `opentype.js` and the `@fontsource` packages (Instrument Sans, Red Hat Text). Nothing in it names a machine path.
+
+- `marks.ts`: the palette, the mark `stand()`, the tile and contrast;
+- `type.ts`: glyph outlines from open fonts;
+- `word.ts`: the drawn wordmark;
+- `apps.ts`: the hero, app header, README, tabs and favicon;
+- `b02-light.ts`, `b03-mark.ts`, `b04-apps.ts`: the boards;
+- `sheet1.ts`: round 1's sheet;
+- `shot.ts`: renders through `$PROGRAM_BROWSER` with a screencast frame. It scales by zoom, because frames come at CSS pixels.
+
+To build a board:
+
+    export NM=$TMPDIR/tools/node_modules
+    node src/b03-mark.ts > $TMPDIR/b3.html && node src/shot.ts $TMPDIR/b3.html $TMPDIR/b3.png 1800 1660 2
+    magick $TMPDIR/b3.png -quality 84 boards/03-mark.webp
