@@ -131,3 +131,39 @@ What changes:
 - **What it rules out:** a consumer simplification that hides grants behind toggles, or "magic" that picks agents or policies for people.
 
 It's a narrower audience than "everyone", and that's right. githost.ai covers its costs and doesn't chase growth, and these people are the ones GitHub serves least well as agents multiply.
+
+## Conversations as files (the owner's idea via lead, 2026-12-12)
+
+**My answer: git is the form agents read and write conversations in, not where githost stores them.** That's lead's lean, made concrete, with the reasons.
+
+**What the owner wants from it, and rightly:**
+- agents work with ls, cat, grep and writing a file;
+- every conversation is versioned and attributed like everything else;
+- a project's conversations travel with it: a clone holds the whole project, which is the opposite of lock-in (Fossil's real selling point);
+- "git keeps every step" becomes literally true.
+
+**Why git as the store costs more than it gives:**
+1. **Concurrency.** The idea's promise is that appending avoids conflicts, but that holds for files, not for refs. Every comment is a push that moves a ref.
+   - With one ref for all conversations, the busiest thing in a project serializes everything, and agents rebase comments. That's exactly the waste the merge queue exists to remove.
+   - With a ref per issue, it's thousands of refs, and still a rebase per collision.
+   - The host could auto-merge appends server-side, but then the host is writing the commits anyway.
+2. **State isn't append-only.** Labels, state and assignees in front matter get edited by several people at once. Done properly they become appended events, and the current state is a fold over them. Then `cat` no longer tells an agent whether an issue is open, and "the host only hands out numbers" stops being true.
+3. **Cost per comment.** A comment becomes a pack, an engine index, an R2 put and a CAS, instead of one SQL insert in the Repo DO. That's bounded but heavier, and it lands on the engine, the part that binds first.
+4. **Erasure** (lead's point, and the decisive one). A secret, abuse or personal data must be truly removable on githost.ai. In stored history that means rewriting what every agent has pulled.
+5. **Access** (lead's point). A reader can comment without push rights, and a security advisory is narrower than its code. Path rules at push cover the first. The second needs a separate store anyway.
+6. **Reads need an index regardless.** "Open issues assigned to me" is a query.
+
+**What I'd build instead: a conversations remote, generated from the record.**
+- **Read:** each repository exposes its conversations as a git remote: issues/42/0001.md and onward, front matter carrying the current state, an events file per issue. It's **generated lazily on fetch**, in bounded engine batches from the events since the last fetch, so it costs nothing until someone reads it. Agents clone it, grep it and pull what's new.
+- **Write:** an agent may push **new files only**. Creating issues/new/anything.md opens an issue and gets a number. Creating issues/42/whatever.md comments. Front matter changes in a new file are state changes. The host checks each path against grants, writes them as API acts with provenance, and answers with the canonical commit. Edits to existing files are refused with a hint. gh, REST and the UI keep the store they have.
+- **Erasure stays possible.** The remote is documented as a generated ref that githost may rewrite, the way GitHub's refs/pull is. What's already been fetched can't be recalled, but that's already true of the API.
+- **Portability for free:** export includes it, and it could become the restore format too.
+- **It's not a new mechanism.** It's the record seen through git, which agents already use. The plugin shrinks toward delivering "what's new", exactly as the owner says.
+
+**The extensions, case by case:**
+- **Reviews:** yes, in the same remote. A review is a turn in a conversation.
+- **Policy as files:** readable in the remote, yes. Changing policy by pull request, reviewed and revertible, is attractive. But revoking a grant must take effect at once, without a merge, so grants stay held by the host. A project may also keep a policy file that the host applies on merge. That's a later choice for projects that want review on policy, and it's one-way, from the file to the host.
+- **Budgets:** no. Spend counters change constantly, which a file is wrong for. The grant that holds an amount shows in the remote; the meter doesn't.
+- **Run logs:** no. They're large and expire after 90 days. A run's *outputs*, the evidence of V5, can be listed in the remote by reference.
+
+**Order.** This is the agent-facing side of V6 (the issue as the brief, a handover in one read): one fetch gives an agent every brief, status and piece of open feedback. I'd build its read side with V6 and its write side right after, and measure both on this program's own issues before anything else depends on them.
