@@ -6,7 +6,6 @@ githost is the source of truth for fleets of agents: git for the history of an a
 
 ## For the owner
 - **Your live view:** selfhost is turning it into one terminal command you keep running (no launchd), stopped with Ctrl-C. lead sends the line once it's tested.
-- **Passkey tier (V10a):** ordinary decisions are one tap in a view in Remote Control; merges to a protected main, spending, reserved calls and grant changes open githost for a passkey tap. lead recommends it.
 - **Still yours, nothing waiting on them:** registering githost.ai, the Cloudflare account and a first deploy, Stripe keys, and when the platform's program origin moves to githost.
 
 ## What the program is doing now, in order
