@@ -91,8 +91,9 @@ starts with "·", in either theme.
 `frames/`:
 - from s12 (c0283e75): the PR page (`pull-branch`) and the Overview (`needs-you`), light and dark
   at 1440; Actions, light and dark at 1440 and light at 390; `run-failed`, dark at 1440; `commit`,
-  light at 390; repo, light at 1440;
-- from s10 (4ca80b39): repo, dark at 1440; blame, light at 1440; compare, light at 390; commits,
+  light at 390;
+- from s13 (1715866e, the shooter that waits for aria-busy): repo, light and dark at 1440, the README's diagram drawn;
+- from s10 (4ca80b39): blame, light at 1440; compare, light at 390; commits,
   dark at 390.
 
 ## The full gate
