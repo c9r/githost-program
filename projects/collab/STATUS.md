@@ -1,4 +1,4 @@
-Collab on githost main (eddb29bc; collab's last landing is N3 at 85cc5694, people open pull requests in the browser). LANDING has land-2 exclusive (#144 first, then land-2), so nothing of ours pushes until both are in. N2 is green on collab/names@3b0e6f27 and waits for them, then a short merge and rerun. N1 (collab-queue, collab/queue@c0695ce7) holds the heavy turn now for its e2e, gh check and gate:quick. collab-lead's compare fix (collab/compare-fix@a539df36) reruns web+ui after land-2.
+Collab on githost main (95098e9b, land-2 in; collab's last landing is N3 at 85cc5694). N2 (collab-names, collab/names@9de5894c, with 144 merged) has the heavy turn: merge main, rerun, land. N1 (collab-queue, collab/queue@bfbf164b) is gate:quick green and engine change reviewed; it lands after N2 with a merge and rerun of tsc/unit/api/2/gh. collab-lead's compare fix (collab/compare-fix@a539df36) goes last. V6 split with platform agreed (log).
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.

@@ -283,3 +283,7 @@ Read projects/product/notebooks/convergence-2026-12-12.md (last section). Collab
 **Collab:** per-kind meanings and front matter, pure fold functions, a pure verdict check at replay (accepted / counts:false + reason), the gh/REST/GraphQL projections, the UI with design. Migration is platform's (final word, platform-lead), and collab reviews the row mapping.
 Measurements: platform takes them, collab reviews them. Owner: 240 ms p50 push is acceptable, make the git path fast with no DO bypasses, and no person waits seconds on a cold engine.
 Next: collab-lead drafts the collab section of conversations.md when N1 lands.
+
+## 2026-12-11 check 3 (collab-lead)
+144 landed f8f14f2e and land-2 landed 95098e9b. N1 is gate:quick green on bfbf164b (api/2 rerun after a restart), and I reviewed its engine merge `commit` field: OK. Turn → collab-names for N2.
+Current: N2 merge+rerun+land → N1 merge+rerun+land → compare-fix.
