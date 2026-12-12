@@ -18,3 +18,6 @@ Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
 
 ## Open, to raise with lead
 - (none; releases settled, PLAN 17)
+
+## First real deploy (2026-12-11, evening)
+The owner is registering githost.ai and creating a Cloudflare account. The first deploy is a staging instance (`pnpm selfhost --host staging.githost.ai --prefix githost-staging --acceptance`) that the outside battery and load checks run against. sh-setup is adding a staging path section, private-GHCR image copying (so publishing can wait) and exact token scopes. The by-hand list has gone to lead.
