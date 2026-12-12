@@ -214,3 +214,14 @@ The brief comes from platform-lead: githost-product's V10a stage 1 (project/prod
 - *Lists:* open ≤ 20 plus its total, decided ≤ 10.
 
 Current: design recorded; githost: building on issues-2; gate: n/a; next: engine walk and index kind, migration record/4, summary shape, tests (push of several commits, rebuild, reopen, a /files decision's pusher), then the range to platform-lead.
+
+## 2026-12-12: decisions built (plat-record)
+
+Built as designed above, on proposal/plat-record/decisions (on issues-2), and sent to platform-lead for review. What changed from the design, and what was learned:
+- **The route.** design-director asked for its own route: `GET /api/repos/:repo/decisions/<path>`, returning the row, the blob id, the body (≤ 16 KiB, stored in the index so the route needs no engine call) and `viewer.can_decide` (may write, and is asked). githost-product asked for `for:` (whom it asks) and `reported:`. Open decisions asking the viewer are listed on each page as `decisions.for_you`.
+- **`oid` is SQLite's rowid alias.** `ALTER TABLE … ADD COLUMN oid` fails ("cannot add rowid alias"), and every Repo DO creation with it. The column is `blob_oid`.
+- **A gap in the budget audit.** The pattern that decides which repository routes count matched only paths ending at `/record`, so `record/board` (on the issues branch) had never been audited. Fixed with the decisions route; both peak at 3 subrequests, ceiling 4.
+- **Waiting on the rebase.** On this base, which predates plat-git's `/files`, the end-to-end test answers with a push by the agent asked. After the rebase onto main past ts-api-3, it answers with a `/files` tap.
+- **Checks.** Engine record tests 15/15 (decisions: a 3-commit push, a merge carrying the value, reopening, a rebuild finding the setter); the record and budget parts green; tsc clean.
+
+Current: githost proposal/plat-record/decisions (sent for review); gate: the record and budget parts green; next: after ts-api-3 lands, rebase dirs, issues-2 and decisions onto main (tests into the .ts files, the tap through /files), then land dirs with pr-type's pages, then issues, then decisions.
