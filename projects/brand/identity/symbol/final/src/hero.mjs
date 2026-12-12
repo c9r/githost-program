@@ -12,7 +12,7 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:${mobi
 h1{font:600 ${mobile?'52px/1.0':'104px/.97'} HG;letter-spacing:-.035em;margin:${mobile?'34px 22px 0':'78px 64px 0'};max-width:${mobile?'340px':'760px'}}
 p{font:${mobile?'17px/1.5':'20px/1.55'} RHT;max-width:${mobile?'340px':'540px'};margin:${mobile?'22px 22px 0':'30px 64px 0'};color:${C.sub}}
 .cta{margin:${mobile?'26px 22px':'36px 64px'};display:flex;gap:22px;align-items:center}.b1{background:${C.btn[0]};color:${C.btn[1]};font:600 16px RHT;padding:15px 24px;border-radius:999px}.b2{font:600 16px RHT;border-bottom:2px solid ${C.ink};padding:4px 2px}
-.art{position:absolute;${mobile?'right:-120px;top:520px':'right:40px;top:150px'}}.fld{position:absolute;left:-20px;bottom:${mobile?-14:-18}px}
+.art{position:absolute;${mobile?'right:-120px;top:540px':'right:10px;top:200px'}}.fld{position:absolute;left:-20px;bottom:${mobile?-14:-18}px}
 </style><nav>${lock}${mobile?`<svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18" stroke="${C.ink}" stroke-width="2"/></svg>`:`<div><a>Product</a><a>Docs</a><a>Pricing</a><a>Sign in</a></div>`}</nav>
 <h1>Room to try.<br>A record to trust.</h1><p>${sub}</p><div class=cta><span class=b1>Get started</span><span class=b2>Read the docs</span></div>
-<div class=art>${art(mobile?300:600)}</div><svg class=fld viewBox="0 0 ${W+60} 100" width="${W+60}" height="100">${fld.svg}</svg>`);
+<div class=art>${art(mobile?280:540)}</div><svg class=fld viewBox="0 0 ${W+60} 100" width="${W+60}" height="100">${fld.svg}</svg>`);
