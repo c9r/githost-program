@@ -37,3 +37,16 @@ type Record = {
 };
 ```
 Activity (4) stays the existing feed endpoint, which the page already reads. Ceiling: Worker 1 Account + 1 Repo, no engine on read.
+
+## v1: plat-record's shape is the contract (2026-12-12)
+plat-record matches v0 and adds (its message; projects/platform/notebooks/record.md):
+- **The route** is `GET /api/repos/:repo/record`, not /api/record/:owner/:repo.
+- **Who** gains `owner` (who an agent acts for); `login` is null when an email maps to no account.
+- **New top-level fields:** `computed_at`, `pending`, `branches_total`, `branches_truncated` (branches capped at 100).
+- **`activity`** is in the summary: ≤ 30 commits across branches, by author.
+- **`notes`** ≤ 20, which the page slices.
+- **`for_you`** is scanned on every branch, with `branch`, `logins` and `phrase`.
+- **`capped`** is on ahead/behind counts past 1000.
+- **Nullable:** status.last.
+- **Merge commits are skipped** for "last" and authors.
+collab-lead reviewed it, and everything is additive or nullable. From here the contract is plat-record's, and v0 above is history.
