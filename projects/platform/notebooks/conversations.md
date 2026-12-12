@@ -228,4 +228,5 @@ Lead won't accept a rewrite of main: SHAs are how a record refers to itself. The
 - `git log -p` of the erased path, or checkout of an old commit containing it: "could not fetch <oid> from promisor remote". Git's lazy fetch batches its wants, so one erased blob fails the batch. Our engine can serve the rest and name the erased one.
 - Existing full clones fetch on normally; new history doesn't reference the blob.
 **Mechanism proposed:** a purge repack drops the blob and adds it to a per-repository erased set. The view shows "erased" with path, witness and date. Full clones of a repository with erasures route to the engine, which answers "clone with --filter=blob:none" instead of streaming stored packs. Filtered fetches go through the engine's filter path, and a want of an erased oid gets a named error. The cost: tools without partial clone can't clone such a repository.
-Current: proposed to lead; gate: n/a; next: lead's call, then schema's erasure line.
+Accepted by lead 2026-12-12 (the full-clone refusal and the erased-oid error both name the erasure and the command); collab writes schema v2. Engine work: erased set, purge repack, full-clone refusal, named erased-oid error; a later platform step, after step 0.
+Current: accepted; gate: n/a; next: schedule the engine work after step 0.
