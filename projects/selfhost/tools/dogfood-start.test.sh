@@ -73,9 +73,10 @@ node "$R/tools/dogfood-setup.mjs" --owner ownr >"$T/noauth.log" 2>&1 && bad "imp
 curl -s -o /dev/null -X DELETE -H "$ADM" "$U/api/v3/repos/githost/program"
 (umask 077; printf '%s\n' "${AUTH#Authorization: }" > "$R/secrets/record-auth")
 node "$R/tools/dogfood-setup.mjs" --owner ownr >"$T/auth.log" 2>&1 && grep -q "imported .* from $REC7711" "$T/auth.log" && ok "setup imports from 7711 with secrets/record-auth" || { bad "import with credential"; tail -5 "$T/auth.log"; }
-rm -f "$R/logs/mirror.last"; t0=$(date +%s)
-until [ -f "$R/logs/mirror.last" ] || [ $(( $(date +%s) - t0 )) -gt 90 ]; do sleep 2; done
-[ -f "$R/logs/mirror.last" ] && ! grep -q '^!\|error' "$R/logs/mirror.last" && ! grep -q "mirror in: fetch from" "$T/again.log" && ok "the mirror reads 7711 with secrets/record-auth" || { bad "mirror with credential"; tail -5 "$T/again.log"; }
+# A pass already under way raced the delete and reimport above, and may be refused; wait for a clean pass after it.
+: > "$T/since"; t0=$(date +%s)
+until { [ "$R/logs/mirror.last" -nt "$T/since" ] && ! grep -q '^!\|error' "$R/logs/mirror.last"; } || [ $(( $(date +%s) - t0 )) -gt 300 ]; do sleep 3; done
+[ "$R/logs/mirror.last" -nt "$T/since" ] && ! grep -q '^!\|error' "$R/logs/mirror.last" && ! grep -q "mirror in: fetch from" "$T/again.log" && ok "the mirror reads 7711 with secrets/record-auth" || { bad "mirror with credential"; tail -5 "$T/again.log"; }
 grep -rq "$(cut -c1-24 "$R/secrets/record-auth" | sed 's/^Bearer //')" "$T"/*.log && bad "the credential appears in a log" || ok "the credential appears in no log"
 ctrl_c "$T/again.log"
 

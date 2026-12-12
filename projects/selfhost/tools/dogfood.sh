@@ -150,7 +150,7 @@ start)
     [ -z "$CHECKOUT" ] || setenv CHECKOUT "$CHECKOUT"
     [ -z "$AREA" ] || setenv AGENTS_AREA "$AREA"
     setenv TAG "$TAG"
-    echo "$SHA" > "$R/release"
+    echo "$SHA" > "$R/release.sha"
     for f in dogfood.sh dogfood-setup.mjs dogfood-enroll.mjs dogfood-lib.mjs dogfood-mint.mjs dogfood-join.mjs; do
       [ "$SELF_DIR/$f" -ef "$R/tools/$f" ] || cp "$SELF_DIR/$f" "$R/tools/$f"
     done
@@ -159,7 +159,7 @@ start)
   fi
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh start, or the first time: dogfood.sh start ROOT TAG SHA --owner LOGIN"
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; refuse_inside "$R" "${AGENTS_AREA:-}"
-  SHA=$(cat "$R/release"); verify "$R" "$SHA"
+  SHA=$(cat "$R/release.sha"); verify "$R" "$SHA"
   export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="$R/target" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
   if [ "$(cat "$R/installed" 2>/dev/null)" != "$SHA" ]; then
     say "building githost at $SHA (the first time takes a while)"
