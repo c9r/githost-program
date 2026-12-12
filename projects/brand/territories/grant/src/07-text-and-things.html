@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><script src="marks.js"></script><script src="wordmark.js"></script>
+<style>
+.g{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.gh{background:#ffffff;border:1px solid #d1d9e0;font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif;color:#1f2328}
+.gh .bar{border-bottom:1px solid #d1d9e0;padding:10px 16px;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center}
+.gh .body{padding:32px 32px 28px}
+.gh h1{font-size:2em;border-bottom:1px solid #d1d9e0;padding-bottom:.3em;margin:20px 0 16px;font-weight:600}
+.gh p{margin-bottom:16px}
+.gh code{font:85% ui-monospace,SFMono-Regular,Menlo,monospace;background:#eff1f3;padding:.2em .4em;border-radius:6px}
+.gh a{color:#0969da;text-decoration:none}
+.term{background:#151412;color:#e6e0d7;font:400 14px/1.6 RHM;padding:20px 22px;border:1px solid #34302c;height:100%}
+.term .p{color:#9cc0dc}.term .m{color:#8f877d}.term .e{color:#ff8a7e}.term .y{color:#e48a63}
+.term .tb{display:flex;gap:7px;margin:-6px 0 16px}.term .tb i{width:11px;height:11px;border-radius:50%;background:#3a3531;display:block}
+.things{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:28px}
+.lid{background:#8f9396;height:480px;position:relative;overflow:hidden;border:1px solid var(--rule)}
+.src{font:12.5px/1.55 RHM;background:#edebe6;padding:14px 16px;color:#1f1d1b;white-space:pre;overflow:hidden}
+.cardx{height:228px;position:relative;padding:34px 38px;display:flex;flex-direction:column;justify-content:space-between}
+</style></head><body>
+<div class="top"><h1>07 · In use: in text, and in hand</h1><span>THE GRANT · githost identity, round 1 · brand-grant · December 11, 2026</span></div>
+<div class="g">
+  <div>
+    <div class="gh"><div class="bar"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2h12v12H2z" fill="none" stroke="#59636e" stroke-width="1.3"/><path d="M5 6h6M5 9h6M5 12h4" stroke="#59636e" stroke-width="1.3"/></svg>README.md</div>
+      <div class="body"><div id="rl" style="color:#1f2328;--bg:#fff"></div>
+        <h1 style="margin-top:24px;font-size:1.5em">A git host for work you hand off to agents</h1>
+        <p>githost is a git host for people who hand off work to agents. Agents clone, push, open pull requests and review, each as itself, with access a person granted and can take back. Every change records who made it and who it was made for, so whatever an agent does ends at a person who can stand behind it, and every step is in git, where it can be undone.</p>
+        <p>It speaks Git and GitHub's API, so <code>git</code>, <code>gh</code> and Octokit work unchanged. It's MIT-licensed and runs entirely on your own Cloudflare account. You can also use it at <a>githost.ai</a>.</p></div></div>
+    <div class="cap" style="display:flex;justify-content:space-between;margin:10px 0 12px"><span class="k">The README's top as GitHub renders it (light). The lockup is an SVG in a picture element, with a dark twin</span></div>
+    <div class="src">&lt;picture&gt;
+  &lt;source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-dark.svg"&gt;
+  &lt;img alt="githost" src="docs/brand/lockup-light.svg" height="44"&gt;
+&lt;/picture&gt;</div>
+    <p class="m" style="margin-top:8px">For an agent reading the raw file, the identity is the alt text and the first sentence. Nothing depends on the picture.</p>
+  </div>
+  <div class="term"><div class="tb"><i></i><i></i><i></i></div>
+<div><span class="p">ines/notes</span> <span class="m">$</span> git push</div>
+<div><span class="m">remote:</span> builder-7 can read ines/notes but can't push to it.</div>
+<div><span class="m">remote:</span> Write access comes from a grant. ines can give one on</div>
+<div><span class="m">remote:</span> the repository's Access page.</div>
+<div>To https://githost.ai/ines/notes</div>
+<div><span class="e"> ! [remote rejected]</span> main -&gt; main (no write access)</div>
+<div style="height:16px"></div>
+<div><span class="p">ines/notes</span> <span class="m">$</span> git push origin main</div>
+<div><span class="m">remote:</span> main is protected: changes land through a pull request</div>
+<div><span class="m">remote:</span> with required checks passing.</div>
+<div><span class="m">remote:</span> Your commits are safe on builder-7/fix-parser. Open a pull request:</div>
+<div><span class="m">remote:</span>   gh pr create --repo ines/notes --head builder-7/fix-parser</div>
+<div style="height:16px"></div>
+<div><span class="p">~</span> <span class="m">$</span> curl -s https://githost.ai/AGENTS.md | head -5</div>
+<div># githost</div>
+<div>&nbsp;</div>
+<div>githost is a git host for people who hand off work to agents.</div>
+<div>You act as yourself, with access a person granted. Every push</div>
+<div>records who made it and who it was made for.</div>
+<div style="height:16px"></div>
+<div class="m">Where no drawing reaches, the identity is the voice: what's</div>
+<div class="m">true, what would change it, and whose access it is.</div>
+<div class="m">Red Hat Mono, on the dark roles from board 04.</div>
+  </div>
+</div>
+<div class="things">
+  <div class="lid" id="lid"><span class="k" style="position:absolute;left:18px;top:14px;color:#2a2622">sticker · die-cut, on a laptop lid</span></div>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:28px">
+    <div class="sheet cardx" id="card1"></div>
+    <div class="dark cardx" id="card2"></div>
+  </div>
+</div>
+<div class="cap" style="display:flex;justify-content:space-between;margin:10px 0 0"><span class="k">Stickers: the round one is the mark alone, the bar one is the lockup. Social cards: the line and the mark, nothing else</span><span class="k"></span></div>
+<script>
+const {svg,mark,lockup,tangent,wm}=MK;
+document.getElementById('rl').innerHTML=lockup(44);
+const lid=document.getElementById('lid');
+lid.innerHTML+=`
+<div style="position:absolute;left:90px;top:110px;width:250px;height:250px;border-radius:50%;background:#fdfdfb;box-shadow:0 0 0 7px #fdfdfb,0 8px 22px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg)">
+  <div style="width:236px;height:236px;border-radius:50%;background:#1f1d1b;display:flex;align-items:center;justify-content:center">${svg(mark.large(),150,'#f6f5f2','#1f1d1b')}</div></div>
+<div style="position:absolute;left:390px;top:180px;padding:20px 30px;background:#f6f5f2;box-shadow:0 0 0 6px #fdfdfb,0 8px 22px rgba(0,0,0,.25);transform:rotate(5deg);color:#1f1d1b;--bg:#f6f5f2">${lockup(52)}</div>
+<div style="position:absolute;left:430px;top:330px;width:120px;height:120px;border-radius:50%;background:#a8431c;box-shadow:0 0 0 5px #fdfdfb,0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transform:rotate(14deg)">${svg(mark.mid(),70,'#fdfdfb','#a8431c')}</div>`;
+document.getElementById('card1').innerHTML=`<div style="color:#1f1d1b;--bg:#fdfdfb">${lockup(26)}</div><div style="font:500 40px/1.05 RHD;letter-spacing:-.03em;max-width:480px">Work you hand off<br>is still yours.</div><span class="k" style="position:absolute;right:20px;top:16px">social card · light</span>`;
+document.getElementById('card2').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;height:100%"><div style="font:500 40px/1.05 RHD;letter-spacing:-.03em;max-width:380px">Every change ends at a person.</div>${svg(mark.large(),130,'#ece8e1','#161513')}</div><span class="k" style="position:absolute;left:38px;top:16px">social card · dark</span>`;
+</script></body></html>

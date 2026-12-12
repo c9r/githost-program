@@ -27,8 +27,13 @@ githost is to be real, not only an evaluation.
 - **The owner will run githost.ai** as a managed service with a free tier and a paid tier, to cover costs, not to profit. Billing and limits are off by default, so self-hosters never meet them. That's the **managed** project.
 - **The aim is the best git host for agents and people,** whoever ends up using it. The test is the program's own use: agent-programs working with githost in ways GitHub can't support.
 - **The program keeps running for months.**
+- **githost is the product, and agent-programs is its bootstrap** (owner, 2026-12-12). githost is where people delegate work to agents and stay accountable for it, running their programs on five mechanisms: projects, grants, runs, conversations, and the record. Past VISION.md's V1–V6 it grows into running agents itself, and agent-programs retires piece by piece as githost takes each over. The foundation and its order stand. githost-product owns the product thinking, in projects/product/VISION.md.
 
 Buying the domain, the Cloudflare account, real Stripe keys and every deploy stay the owner's reserved calls. The program makes each of them a configuration step.
+
+## Product lead (lead, 2026-12-11, on the owner's observation)
+
+Until now the owner was githost's product lead by default: the GitHub bar, open source with self-hosting, githost.ai, billing units. Nobody in the program was placed to make those calls. The product lead (now githost-product) owns what gets built and why across every project: the users, use cases and stories, priorities and order, and what done means. It keeps its record in projects/product/ (VISION.md and PRODUCT.md). Project leads keep the how. The program lead stays accountable for the whole and judges product-lead's calls. Neither relays for the other.
 
 ## Streams
 
@@ -55,6 +60,7 @@ Order: platform starts first, because its data model is the contract. code and w
    - An Account DO per user or org holds its membership, teams and settings.
    - The singleton Registry shrinks to name lookups. Cross-repository views read a denormalised index fed by events, never a scan.
    - Big bytes live in R2, as single-object packs, archives, logs and release assets.
+   - **Schema changes are migrations** (githost 94e1da76, docs/UPGRADING.md): an append-only, numbered list per Durable Object class, expand then contract, because githost now keeps real data across upgrades. The `upgrade` gate suite serves state written by an older githost.
 5. **Events.** Every state change appends an event in its Repo DO, in the same transaction. Fan-out to notifications, webhooks, CI triggers and search indexing goes through Cloudflare Queues: one enqueue per request, with consumers taking bounded batches. Locally, Miniflare's queues stand in. The pulled feed (`/api/events?after=`) stays.
 6. **API.** REST, shaped like GitHub's v3, wherever we implement the same thing (paths, JSON field names, pagination via Link headers), so `gh`, Octokit and agents' existing habits work. Our additions (attribution, agent scopes, pulled events) are extra fields and endpoints, never changed shapes. Every endpoint is documented in `docs/API.md`, and agent-facing ones in `docs/AGENTS.md`.
 7. **Bounded work.** The charter's subrequest and body limits govern everything new. If a handler's cost grows with data, it's wrong: page it, index it, or move it to the engine. The counter's budget stays at 16.
