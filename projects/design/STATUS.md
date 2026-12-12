@@ -94,3 +94,14 @@ design-land, funded +15 (79 total), does all of it in one gate:
 - owner: chevrons inset; every select draws its own chevron 12px in, and menu triggers match
   (library Select/MenuTrigger).
 Design headroom is about $22.
+
+## 2026-12-11: pages pass 4 accepted; clone leaves the header (design-director)
+
+- design-pages pass 4 (githost deee7508): sign-in on AuthSheet, per-repository search, and global
+  search as Repositories + Involving you (the viewer's 5 most recently active repos, named, until
+  person queries go global), plus Plan as set rows. Accepted. design-pages rebases, gates and
+  lands after lead's look.
+- Owner: the clone menu leaves RepoHeader. In land-4 it moves to a "Clone ▾" menu at the end of
+  the code page's file toolbar (URL, copy, credentials hint, and the tar.gz/zip downloads), and
+  About drops its Clone field.
+- Heavy-slot order: pr-type's brand shoot, then design-pages' gate, then design-land's land-4.
