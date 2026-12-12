@@ -40,3 +40,23 @@ Current: githost `collab/people` a7723716, design-director's yes on round 2 (pro
   - Secondary source: "also write, added directly, and 1 more".
 - Platform decided (platform-lead, via collab-lead): site administrators aren't listed unless they hold a role from another source, and the `admin` source kind is gone. Anonymous callers get 401. The web has no signed-out repository pages, so /people redirects to sign-in like every page; signed-out public browsing is product's separate call.
 - The frames are shot by a throwaway script (copy at the agent's shots/people-frames.mjs, not committed). It serves with the demo seed, then adds an org repository with teams, a base role, a ref-limited direct grant and an outside reader.
+
+### 2026-12-12, landed 41bb6d5c (collab-overlap)
+
+People is on githost main at **41bb6d5c** (ebac8613..41bb6d5c, under the landing lock, released).
+
+- **What shipped:**
+  - `/:owner/:repo/people`: apps/web lib/people.ts, components/collab/PeopleSheet.astro, pages/[owner]/[repo]/people.astro.
+  - The code page's Who has access gets a See all link.
+  - `Who` gains `mark={false}`, so a row with its own IdentityMark doesn't show two.
+  - `Specimen` adds its caption to aria-labelledby in scoped specimens, because axe flagged two same-named "Ready to merge" landmarks on /-/ui.
+  - The PeopleSheet specimen on /-/ui.
+  - docs/API.md (the "coming" line is now the link), docs/UI.md, and a CHANGELOG line under the new Unreleased.
+  - tests/web check and budget ceiling 5. tests/ui page `people`.
+- **Checks:**
+  - Full gate:quick on 2376e641 was green except web, ui and upgrade.
+  - web: the trimmed test matched `count-quiet` in the CSS, and the See all regex didn't allow for Astro's scoped `data-astro-cid` attributes. Both fixed; tests now match the element and the link.
+  - ui: baselines retaken for ui, code, people, and pulls. pulls carries author-owner's "for ines"; plat-tenant landed the same four PNGs in v0.3.0 (d4947b8d), byte-identical, so the rebase was clean.
+  - Final: tsc, web and ui green after rebasing over v0.3.0 (394 s).
+- **Upgrade, red twice, landed red per collab-lead:** not this diff. On a loaded machine, the seed's workflow run is still queued after 90 s, so `waiting_for_runner.tries` ticks 3→4 and `next_try_at` moves between snapshots. An export and restore also drops that queued run's `waiting_for_runner` to null. Reseeding doesn't help. Logs: tmp/githost-gate-x6PX8s and gate-mSDEOE. Both questions went to sh-durability (whose suite it is) and to selfhost via collab-lead.
+- **Not done here:** signed-out reading of public repositories (above) is githost-product's later item; /people redirects to sign-in like every page.
