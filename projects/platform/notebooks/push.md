@@ -226,3 +226,17 @@ Per the owner's correction, I make no estimate for an engine-free path.
 - **Raw data:** `agents/plat-push/tmp/runs.jsonl`, `serve.log`, `serve2.log`.
 
 Current: githost proposal/plat-push/timing@727c2117 (instrumentation only, not for main); gate: none run (measurement branch; serve started and served every run); next: platform-lead decides the build. Post-deploy measurements (container boot, R2 PUT, DO placement) are the open production numbers.
+
+## Decisions for step 2 (platform-lead, 2026-12-11)
+
+- **/commit:** option (b). Adopt staged packs that the live list names, and garbage-collect staging by age.
+- **packList and advertise** ride on auth's policy call, on both the POST and the GET.
+- **The R2 put overlaps in the engine, not in the gateway.** Pack bytes stay out of JS, as git.ts intends.
+- **Keep-warm:** prewarm on intent (page view, repository API read, info/refs for receive-pack) plus IDLE_MS of 30 min. Pinned repositories and a second container class wait for activity data. The keep-warm cost (~$0.06 per active-repository hour) is incurred only on a deploy, which is the owner's call.
+- **AGENTS.md:** a line on pre-sending credentials.
+- **Aim:** warm server time p50 ≤ 50 ms and p99 ≤ 250 ms in production, measured at the first deploy.
+- **20/s to one ref** is limited by git's client-side fast-forward check. For conversations, I proposed to githost-product that agents push to fresh refs/conversations/new/* refs, which the host replays onto refs/conversations and deletes.
+
+plat-push builds step 2 (funded to $60).
+
+Current: proposal/plat-push/timing@727c2117 (instrumentation, not for main); gate: n/a; next: step 2 branches 1 to 5 (plat-push).
