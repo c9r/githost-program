@@ -67,6 +67,32 @@ One `git fetch origin refs/conversations` brings everything. The repository is t
 
 **Pull requests:** the conversation (description, discussion, reviews, threads) is files. The mechanics stay host state for now: head and base refs, checks, auto-merge, the queue and the merge. The merge is recorded as a host-written `state` file, so the story reads whole.
 
+## 2b. Writing through from the UI: the hard part (added 2026-12-12, on the owner's note)
+
+> "It does, however, mean that updates from the UI have to be written through to Git, which obviously needs to be thought through."
+
+**The bar for a person** (server time, in the production shape, measured in step 0):
+- A comment from the browser is committed and answered at **p50 ≤ 100 ms and p99 ≤ 300 ms, cold engine included.** A cold Container that a person can feel fails this bar, and the plan isn't done until it passes.
+- The stretch goal is p50 ≤ 50 ms.
+- An agent's push is held to the earlier targets (convergence-2026-12-12.md). Agents tolerate seconds; people don't.
+
+**Two candidate paths, measured side by side in step 0** (platform):
+- **(E) The engine path.** The Repo DO asks the Container to write the commit. It meets the bar only if the Container is warm whenever a person could write, which means prewarm on intent and the idle timeout. Its cost is a warm Container per active repository.
+- **(W) The Worker/DO path.** A conversation write adds a few small blobs, trees down one path, and a commit. That needs no delta search, so by the charter it's Worker and DO work, not Container work.
+  - gix compiled to wasm in the Repo DO writes an undeltified pack to R2 and does the ref transaction itself.
+  - It needs every tree it rewrites to be readable in a bounded number of reads. So the DO keeps `refs/conversations`' tree entries for the touched path in its own SQL, as a view keyed by `built_from` like every other view, and never fetches old trees.
+  - Subrequests per write are fixed: one R2 put, plus the DO.
+  - The engine still does what needs it: pushes from agents (receive, connectivity, replay), repacks, and the purge.
+
+**The choice rule:** take (W) if it meets the bar within the subrequest and memory limits, because it takes the Container off the path a person waits on entirely. Otherwise (E), with prewarm. The choice is decided from step 0's numbers, recorded here with them.
+
+**No write-behind, so nothing shown can vanish.** A conversation write is pure additions, so a compare-and-swap lost to a concurrent push is never a refusal: the host rebuilds the commit on the new tip and retries (one more R2 put on (W), or a rebase on (E)), within a bounded number of tries. A write is refused only for a reason the person can act on: their grant changed, the rate limit, or the item was locked. Then:
+- **What the person sees:** the comment stays in the box, with the reason ("You can't comment here any more: …"). It's never shown as posted.
+- **What the record says:** nothing, because nothing was committed.
+- **While the commit is in flight,** the UI may show the comment as "sending". Once it's acknowledged, it's committed. If the retries run out (sustained contention), it's a visible failure, with the text kept, never a silent drop.
+
+If step 0 shows neither path can meet the bar without accepting first, write-behind comes back here as a decision, with these rules: the accepted write is in a durable DO queue; its commit can only fail for the reasons above, and those are checked before accepting; and a later refusal is shown to the writer and recorded as a refused act. That's a fallback, not the plan.
+
 ## 3. Decisions taken here (githost-product)
 
 1. **Access config (collaborators, teams, protection, grants) as files: yes in principle, not in this plan.** "What each agent may do" is part of the fleet's truth, so it belongs in the repository, as Gerrit keeps `refs/meta/config`. It's its own plan after this one lands, because:
@@ -83,7 +109,7 @@ One `git fetch origin refs/conversations` brings everything. The repository is t
 
 | # | Landing | Who | Budget |
 |---|---|---|---|
-| 0 | **The whole schema** (kinds, front matter, fold rules, `state.md`), signed by all three leads before any code. **Measurements** on synthetic data: write-on-behalf p50/p99 warm and cold; replay at 20 pushes/s; full fetch and full fold at 100,000 comments. | collab, platform | $15 + $20 |
+| 0 | **The whole schema** (kinds, front matter, fold rules, `state.md`), signed by all three leads before any code. **Measurements** on synthetic data: a browser comment end to end at p50/p99 on **(E) and (W) side by side**, cold included (section 2b); replay at 20 pushes/s; full fetch and full fold at 100,000 comments. The path is chosen from these. | collab, platform | $15 + $20 (+ (W)'s prototype, platform to size) |
 | 1 | **Engine:** commit on behalf, with host files (`state.md`) in the same commit; batch chains, one commit per act; replay with number assignment; the receive answer's bounded diff. | platform (a fresh Rust/gix worker) | $70 |
 | 2 | **Fold in the CAS transaction** for issues and comments: platform's `built_from`, CAS, rebuild and check, with collab's per-kind fold and the test fold(migrated files) == today's rows. Behind a per-repository switch, with seeds and the battery green. | platform + collab (joint) | $50 + $25 |
 | 3 | **API routes write files** through write-on-behalf. Reads unchanged. | collab | $20 |
