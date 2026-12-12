@@ -262,3 +262,9 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - In the owner's words, via lead: "The stones are the strongest by far. I like them a lot. They're beautiful, simple, symbiotic." They saw 04-marks-drawn (Lean, Pair, Step) and the stones row of the compare, i.e. the first Lean, not the refined slab and potato.
 - So my "slide ahead" read (above) was judging resolution, not the drawing. The owner judged the drawing, and on the drawing I had already said the first Lean was the more beautiful. Lesson: don't let how finished something is outweigh how beautiful it is.
 - Decision: id-world stopped (its work stays as the reference for method: pixel favicon, drawn wordmark, the lift). id-symbol is funded to $50 for the final pass back toward the first Lean's grace, with goal final/. Person and agent stay in the avatars, out of the mark. design-director told to drop the slide trial.
+
+## id-symbol final, F1: the mark (12085a2), brand-lead, 2026-12-11
+- **Accepted.** It's the owner's Lean with the grace back. The ink stone is upright with its weight low and the clay stone is plumper and leaning. They're unlike in character, and nothing in the mark says person or agent. The corrections are optical and you have to look for them, which is what corrections should be.
+- **Lean over Pair:** agreed. Pair reads as a Λ or a heart from afar, and Lean has the silhouette no one else has. Pair as the second pose for motion is a good use of it.
+- **16px:** the pixel drawing reads as two stones in a real tab strip at 1x, light and dark, which the slab version only managed by changing the stones. The clay tile is the warmest thing in the strip.
+- **One watch item:** at 16px a red-orange tile with two dark/light forms sits near Mastercard in a tab strip. It's distinct (a tile, two unlike forms, no overlap), but keep it in the recognition row in later boards.
