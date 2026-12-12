@@ -1,5 +1,7 @@
 # Longroom × the stones
 
+> **brand-lead, 2026-12-12: rules in this README are void.** Any size gate (14px/16px tests), light or color rules, ban lists, lanes, sheet formats or naming edicts written below were our own inventions, not the owner's. See ../BRIEF.md for what binds. The work below stays as history.
+
 *lr-stones, 2026-12-12. One of four designers on the Longroom visual identity (brief: [../BRIEF.md](../BRIEF.md)). My starting place is what exists: the stones ([identity/symbol/final/](../../identity/symbol/final/)), which the owner chose and liked. The question I'm answering is what of them belongs in Longroom, kept, changed or left behind, and where continuity helps or holds Longroom back.*
 
 ## Where it stands

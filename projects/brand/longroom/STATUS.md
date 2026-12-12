@@ -1,7 +1,19 @@
 # Longroom: status
 
-Round 1 is curated, and the designers are crafting. The name check came back "go with care", with Longroom Systems as the main risk and the trademark registers still unverified. The hero won its test: the eyebrow "The source of truth for agent programs" over "Every agent has a window. Longroom is the room." Next: the crafted boards, then converge on two or three routes in the applications, then the presentation to lead.
+*brand-lead, updated 2026-12-12.* Five designers (lr-open, lr-world, lr-stones, lr-letter, lr-room) are exploring freely from the rewritten BRIEF.md, which holds only the owner's words and the practical limits. The round so far: lr-open is exploring star trails, a brushstroke of many bristles and a luna moth. lr-stones has a sea otter with its stone. lr-world has cut-paper creatures (a dachshund, a heron, a caterpillar). lr-letter has a hand-lettered wordmark whose g is the mark. lr-room hasn't said yet. The name check came back "go with care", with Longroom Systems a risk for the owner and an attorney. Next: the new work, then lead, then the owner.
 
+## Void: rules we made up (2026-12-12)
+
+The owner asked whether we had "hallucinated a bunch of rules". We had. None of these came from the owner, and all are void. The history below still mentions them, but they bind nothing:
+- the 14px/16px test on every idea, and showing each sketch at favicon sizes from the start (small sizes are a craft step late on, not a gate);
+- lr-world's five light rules (one plane, hard edge, no gradients or glow, a solid on dark at 16px); lr-stones' "light only between two forms"; lr-letter's "both rooms or neither";
+- the ban list (AI clichés, the git-branch glyph, "nothing GitHub-like" as a rule);
+- lead's readings, which hardened into rules: "precise", "warmth from light, not wood and leather", the heritage ban list, testing the honey against AI products;
+- lanes (each designer starting from an assigned place), the fixed sheet format, and "explore wide, rough, before drawing carefully";
+- the naming edicts: "never LongRoom", "no lr alias", "stay off Longroom Systems' language" (the risk is reported, not a style rule);
+- the shared palette, and "boards are HTML rendered to PNG" as the medium.
+
+What binds is in BRIEF.md: the owner's words and the practical limits.
 ## Curation, round 1 (brand-lead)
 
 - **lr-world:** Oak (the palette may serve every route), the brass key fob in oak, and one modern try at vellum & rubric. Its long o went to lr-letter. Its full-word underline is dropped, because it reads as a link.

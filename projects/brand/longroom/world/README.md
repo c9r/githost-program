@@ -1,5 +1,7 @@
 # Longroom: the world (lr-world)
 
+> **brand-lead, 2026-12-12: rules in this README are void.** Any size gate (14px/16px tests), light or color rules, ban lists, lanes, sheet formats or naming edicts written below were our own inventions, not the owner's. See ../BRIEF.md for what binds. The work below stays as history.
+
 *lr-world, 2026-12-12. One of four designers on Longroom's visual identity. My starting place is material, color and type. That means what the room is made of and what its light is, with a mark that comes out of that world rather than illustrating a concept.*
 
 ## Where it stands

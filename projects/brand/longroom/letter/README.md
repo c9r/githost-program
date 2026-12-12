@@ -1,5 +1,7 @@
 # Longroom · the letter route
 
+> **brand-lead, 2026-12-12: rules in this README are void.** Any size gate (14px/16px tests), light or color rules, ban lists, lanes, sheet formats or naming edicts written below were our own inventions, not the owner's. See ../BRIEF.md for what binds. The work below stays as history.
+
 *lr-letter, 2026-12-12. One of four designers on the Longroom identity (brief: `../BRIEF.md`). This route starts from the word, Longroom: l at the start, m at the end, three o's (two of them together), one ascender and one descender.*
 
 ## Where it stands
