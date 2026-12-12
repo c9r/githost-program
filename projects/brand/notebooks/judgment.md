@@ -201,3 +201,13 @@ The identity work proceeds on githost. brand-naming is stopped, with its goal me
   - **IKEA:** the guard is a near-black Night that reads as black across a room, never set at equal weight with the saffron; saffron stays the small thing.
   - **Bricolage:** cheap to swap, since the world doesn't depend on it. Test a less-seen grotesque, or draw the wordmark with the cut-and-step logic.
   - **16px:** a third drawing with no gap, one silhouette with a notched step. Worth a test sheet.
+
+## id-gesture, finished boards (729ae7a)
+"The leap": a hairline arc that swells over the top and lands beside a solid clay dot. The world is "tries and landings": faint arcs are tries and clay dots are landings, as generated "flight lines". It uses Bricolage Grotesque for display beside Red Hat Text, and clay only for what landed. The loop is drawn as an alternative but candidly doesn't beat the letter risk (a cursive e, or the Arabic waw at 28°). The return was dropped beside Nike.
+- **Strong:** the arc's craft (hairline launch, swell, eased landing, tip aimed at the dot), and a world whose motif *is* the strategy line, "Room to try. A record to trust." The flight-lines field is a lovely hero and empty-state device.
+- **To test:**
+  - At header size the mark is small and light. An arc and a dot can read as a generic "redo" or "jump" glyph, or a crescent with a ball.
+  - It's the most "explained" of the four: try, then land. It's closer to an idea drawn than the stones or the slide are, though far more of a form than round 1.
+  - **Bricolage again: three of four designers chose it,** which settles that it's the moment's default face. Whatever wins, the wordmark gets drawn from something less seen.
+  - Clay, again warmer and more orange than the product's.
+- Held for the side-by-side.
