@@ -2,7 +2,7 @@
 
 *(collab-names, from 2026-12-11; githost branch collab/names)*
 
-Current: githost collab/names c6e4d280, rebased onto 85cc5694 (pr-pages landed). Gate 1 on e5a1d657 (main 9ebffa64): build, cargo, tsc, api/1, battery, serve green; unit, api/2, web, upgrade, gh, ui red, all from this change and fixed in ddaed3e8, UI baselines regenerated in c6e4d280 (code.* taken from main on the rebase). Gate 2, full, running on c6e4d280.
+Current: githost collab/names 3b0e6f27 (on 85cc5694) is green: gate 3 full (build, cargo, tsc, api/1, api/2, battery, upgrade, serve) plus reruns of gh, ui, web after fixes; unit's two reds were 5 s timeouts under load, and both files pass alone. Waiting: LANDING `exclusive: 144, land-2`. After land-2: merge main, port the feed clause into events/index-reads.ts (144 moves eventQuery), rerun tsc, unit, web, ui, api/2, then may-push and land. Heavy turn handed to collab-queue.
 
 ## What the surface said, on main 2c8066ec
 
@@ -45,3 +45,12 @@ Current: githost collab/names c6e4d280, rebased onto 85cc5694 (pr-pages landed).
 - gh: `gh pr checkout` of a refs/for pull request failed. gh fetched `refs/heads/pull/<n>/head`, because GraphQL gave the same repository as headRepository with headRefName `pull/<n>/head`. This was already broken before this change. Fix: headRepository is null for a pull request with no head branch (GitHub's answer when there is no branch to fetch), so gh fetches `refs/pull/<n>/head`. The new PullRequestByNumber query went into catalog.json via `--record`.
 - upgrade: 16 diffs, all the intended 0.1.0 renames (refs/reviews unlisted and unadvertised; log ref/reason; pull `source`). tests/upgrade/snapshot.mjs gains a `becomes` rule kind. It accepts only the exact old→new mapping, so a wrong value still fails (checked with a fixture).
 - ui: 16 shots. Looked at needs-you and /-/ui: Overview summaries stop double-counting refs/reviews moves; Activity and the ref log read "pull request #4"; "unchecked"→"fast-forward" on needs-you is the seed-timing flake design's land-2 addresses.
+
+## Gate 3 and reruns (c6e4d280 → 3b0e6f27, on 85cc5694)
+
+- Gate 3, full: build, cargo, tsc, api/1, api/2, battery, upgrade, serve green. Red:
+  - unit: ci-queue-budget and search-walk timed out at 5 s under load. Both pass alone (6/6).
+  - web: the raw-HTML checks for "opened pull request" missed it: the text is split by the link (and by React's SSR comment in the island). The checks are now `" opened</span>"` (the tally) and "opened" + ">pull request #".
+  - gh: the new close step used `gh api PATCH pulls/{n}`, which wasn't in the catalog. Added it.
+  - ui: the code page's Recent activity read "created pull request #15 · by pull request". It now says "opened pull request #15" (linked) and drops the label for pull request rows. needs-you flips between "unchecked" and "fast-forward" from run to run: design's land-2 seed fix.
+- Reruns: gh and ui green on 729be886 + baselines; web green on 3b0e6f27.
