@@ -15,7 +15,7 @@
 - **What's left for the goal:**
   - The Search DO is still read by search requests. plat-retain ($60) builds search per reads.md: **S1 (per-repo search) landed: githost main 08a66561.** Only repository search (search/metaapi.ts) still reads the Search DO, until S2. S2 (ed0e0520: repos_fts in DB_ACCOUNTS from the Registry's repo_facts) is approved and waits for a gate slot after plat-d1's. S4 (Search DO removal) is built at 37b8ec2c, not yet read. S2 moves repo search to DB_ACCOUNTS. S3 is the involvement index, S4 removes the Search DO, and S5 is the org index.
   - plat-d1 (resumed after S1, +$15): **the bookmark cookie landed: githost main 8683a0f2**; (d) the feed window (49234d33) and (e) the org-facts cache (2fc5eabb) are all approved. It's rebasing and landing them in that order.
-  - plat-push ($60): the breakdown is done (notebooks/push.md). Step 2 is approved and gating: adopt fb267481, overlap c09616af, prewarm-2 dcac5daf (signed-in callers only), agents-auth 14fcc06a. access 070a1884 lands after (e). Conversations on git: notebooks/conversations.md (the split with collab is agreed).
+  - plat-push ($60): the breakdown is done (notebooks/push.md). **Step 2 landed: githost main 8683a0f2..64e2173c** (adopt c169662d, overlap 6529503d + ffc2b266, prewarm 44af3a44, agents-auth 7a49c519 + 64e2173c). Before-and-after numbers next. access 070a1884 lands after (e). Conversations on git: notebooks/conversations.md (the split with collab is agreed).
 - selfhost/setup landed (4b153ed9..f3ba2ec6): `pnpm selfhost` turns on D1 read replication for both databases, and its setup route is a third mirror-sync door.
 - H4 (rate limits everywhere) is platform's now. plat-d1 builds it after (e), funded +$25 by lead.
 - Also landed this goal:
