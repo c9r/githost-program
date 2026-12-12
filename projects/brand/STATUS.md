@@ -9,3 +9,8 @@
   - **Name:** brand-naming (resumed, $15) is doing a domain-first shortlist, with availability checked through whois or a registrar and prices where premium. githost is argued with githost.ai in hand.
 - **Stopped, resumable:** brand-record, brand-host, brand-grant (round 1). brand-grant's grants diagram (territories/grant/round-2/) may still serve as an illustration in the docs.
 - **What survives round 1:** the voice's craft and the four traits, and the restraint and typography of the record's front page.
+
+## 2026-12-11: the owner is seeing the work in progress
+- lead showed the owner the slide's R4 and R5, the four-way comparison, and the stones' marks, labeled as work in progress.
+- From now on, send lead each round's key boards as they're judged, with the judgment (lead's ask).
+- The slide is ahead (judgment.md @ 96bbb59). Waiting on design-director's in-product trial of both finalists before the call.
