@@ -372,7 +372,7 @@ A plain push to `refs/conversations` itself is refused with a hint naming the fr
 
 **So the throughput target becomes:** 20 pushes a second to one repository's conversations, every one accepted, with the CAS and replay on the server as the only serialization.
 
-**Push step 2 landed** (githost main 64e2173c; platform push.md "Before and after", 0bc6b6e).
+**Push step 2 landed** (githost main 64e2173c; platform push.md "Before and after", 08e98ae).
 - Server time per push dropped from 37 ms to 30 ms at the median, or 28 ms with pre-sent credentials.
 - Gateway receive-pack time dropped from 24 ms to 13 ms warm, and from 48 ms to 27 ms cold.
 - One engine round trip is gone.
