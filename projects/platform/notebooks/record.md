@@ -180,3 +180,37 @@ Current: githost main@0517ee62 (record summary landed); gate: green; next: rebas
 **Conclusion.** At 5k issues, a rebuild takes about the coalescing delay plus 10 pages, about 2–3 s. Pushes even a second apart don't starve it: the 1.5 s coalescing gathers several pushes into one pass, and a pass finishes the build before the next push lands. A rebuild restarts only when the tip moves mid-build, so it could stay pending only where a rebuild takes longer than the gap between pushes. Extrapolating linearly, that's tens of thousands of issues pushed to more than once a second. Not worth a mechanism now. If it's ever needed: keep building the old head, then diff to the new one.
 
 Current: githost proposal/plat-record/dirs (approved) and proposal/plat-record/issues (approved, plus the parser test); gate: the record and budget parts green on the rebased stack, tsc clean, engine record tests 14/14; next: land dirs with pr-type's pages, then issues.
+
+## 2026-12-12: decision files in the record, the design (plat-record)
+
+The brief comes from platform-lead: githost-product's V10a stage 1 (project/product, notebooks/handover-2026-12-12.md, "Staged"). A decision is a file under the folder `.githost/config` names (`decisions: decisions/`, per project, like `issues:`). The owner's tap is a /files commit to it. Built on issues-2; it lands after issues.
+
+**Keys, settled by githost-product and platform-lead.**
+- `options: [a, b, c]` and an optional `recommend: b`, written by the lead.
+- `decided: <option>`, written by the tap.
+- `reported: true`, when the lead records an answer the owner only said in words.
+- A file without `decided` is open. Who decided and when are never front-matter keys: they come from the commit that set `decided`, which is witnessed.
+
+**Index.** Decision files go into the same front-matter index as issues (record_issues and the staging table), marked `kind = 'decision'`. They follow the same diff-per-push and paged-rebuild paths, and the config signature includes the decisions folder, so adding `decisions:` triggers a rebuild. Issue files and decision files never mix on the board: it reads only kind 'issue'.
+
+**Who decided: the commit, in the engine.**
+- *Push (diff mode):* a decision file whose `decided` changed between `from` and `head` (the diff's changed_keys) is resolved by walking the push range (reachable from head, not from `from`), newest first. The setter is the commit whose file has `decided` = the current value while none of its parents' files does. A merge that only carries the value in isn't the setter. Blob ids are compared first; front matter is parsed only where a blob changed.
+- *Rebuild, or a push whose range doesn't show the change:* one walk of history from head, newest first, resolving every pending file of the page at once.
+- *Reopened:* a commit that removes `decided` clears the stored setter, and the file is open again.
+- *Stored per decision:* the setter's sha, date and author {name, email}. The author maps to a login the way record authors already do (in the same one D1 lookup per compute).
+- *Not found within the walk:* the sha is null and the summary says `known: false`.
+
+**Who pushed it: githost's provenance, at read time.** commit_pushes holds, for each commit, the push or merge that brought it in, and a /files commit's signed-in caller. The read joins the decision's setter sha to it, in the same SQL inside the same Repo DO call: `pusher: {login, kind, at}`. It is null where no provenance row exists (commits from before provenance, or brought in by a rebuild of old history), and the page says so.
+
+**Shape.** It appears on the summary (root and project pages, rolled up from projects below like the board) when `decisions:` is configured, else null:
+`decisions: {open: [{path, project, title, options, recommend, updated}], open_total, decided: [{path, project, title, options, recommend, decided, reported, decided_by: {sha, at, author: {name, email, login}, pusher: {login, kind, at} | null} | null, known}]}`
+- Open decisions come newest first, at most 20, with the total. Decided ones come most recently decided first, at most 10.
+- A decision's own page reads its file (the question, `## Decision`) through the contents API. If design wants the index row on its own, that's one more route on the same one read.
+
+**Caps and the read budget.**
+- *Unchanged:* the GET is one Repo DO read, ceiling 4. A record pass is one engine call. The index caps apply to decision files too: 500 files a diff, 500 a rebuild page, front matter 16 KiB and 50 keys, values 500 characters.
+- *New, `options`:* at most 20 items.
+- *New, walks:* the push-range walk covers at most 500 commits a pass (all decision files together). The history walk covers at most 2000 commits a rebuild page (or diff fallback). Both also run within the record's existing tree and entry budgets.
+- *Lists:* open ≤ 20 plus its total, decided ≤ 10.
+
+Current: design recorded; githost: building on issues-2; gate: n/a; next: engine walk and index kind, migration record/4, summary shape, tests (push of several commits, rebuild, reopen, a /files decision's pusher), then the range to platform-lead.
