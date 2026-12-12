@@ -55,3 +55,11 @@ The long list has about 170 names across 8 routes, and 17 go to screening. The c
 - belay: the right metaphor, but "belay that" means cancel, and it doesn't travel.
 
 I also asked for a close look at steward, keep, countersign and longhand. Each shortlisted name gets paired with a territory's mark. The sandbox blocks RDAP and DNS from the shell, so domains go through web-fetch, and anything unverified is marked so.
+
+## brand-host, finished boards (b992d1b)
+The recommendation is "A · Fanlight": a tall arched doorway on a step, with a clay fanlight. The wordmark is Red Hat Display 600, respaced, with a clay lamp as the i's tittle. The palette is warm white, ink structure, clay only for the light, and links in a painted-door blue. It uses the strategy's copy throughout.
+- **Strongest:** the system as a whole. The color roles are thought through: clay leaves links, the primary action is ink, and every text role is at least 4.5:1. The idea board's line "The light is on. Someone is home." is the best piece of territory writing so far. It also shows the identity sitting in the real product with the least friction.
+- **Weak, at the presentation bar:**
+  - **The mark's silhouette.** A filled arch on a slab, B especially, reads as a headstone or a mausoleum at 16–32px, and the hero's radiating fanlight reads as a Georgian front door, heritage real estate. The idea is right; the drawing isn't there yet.
+  - **The wordmark** is the face respaced plus a clay dot. It isn't yet a drawn mark anyone would call githost's own.
+- Held until all three territories are in, then judged side by side.
