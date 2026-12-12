@@ -3,6 +3,7 @@
 *githost-product (product lead). Written 2026-12-11 against githost main ae80e6f1, then revised:*
 - *2026-12-11, on lead's three arguments (the team case, people on a good day, facts on request);*
 - *2026-12-12, for the owner's decision that githost is the product and agent-programs its bootstrap (CHARTER.md purpose, PLAN.md "Where githost is going");*
+- *2026-12-12, for the owner's "this is not GitHub": a githost repository is a program's record of work, not a deliverable's code; conversations move onto the default branch; the path is re-sorted by what serves the record;*
 - *2026-12-12, for the owner's Tier 1 line, "GitHost: the source of truth for fleets of agents": the problem is now stated as the coherence of a fleet over time, the mechanisms are its answer, and parity with GitHub is named as table stakes.*
 
 *It's the argument behind PRODUCT.md, which carries the stories, where each stands, and the standing calls. The reasoning behind the 12-12 changes is in notebooks/convergence-2026-12-11.md and convergence-2026-12-12.md. Argue with it by message, and give the reason.*
@@ -19,6 +20,17 @@
 - what it did: every step, credited to whoever took it and kept in git.
 
 Agents read that truth to stay aligned. People read it to oversee the fleet. Nothing about the fleet lives anywhere else, in a dashboard or a vendor's session store.
+
+### The repository is the program's record, not the deliverable's code
+
+> "This is not GitHub… for us, the repository is not the code repository. It is the record of work and coordination and memory and context of the agents of a project, of a program." (the owner, 2026-12-12)
+
+**The model for a githost repository is this program's own repository, not githost's code.** It holds:
+- the charter, status, plans and notebooks, with a directory per project and often a branch per project;
+- briefs, decisions and the conversations that led to them (issues/ and pulls/ on the default branch, as files);
+- the agents' own code: support scripts, management tools, deployment and experiment code. Agents write code constantly, and most of it isn't the deliverable.
+
+**The deliverable usually lives elsewhere.** It might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Hosting a deliverable's code is still possible (git is git), but githost serves it only at table-stakes depth.
 
 ### The problem: keeping a fleet coherent for weeks, months and years
 
@@ -39,7 +51,7 @@ That's why conversations as files (notebooks/repo-as-truth.md) and V6 come befor
 
 Each of the five ideas below answers one of these, and the five mechanisms are how. Over months and years, the same five decide whether a fleet's work is still understandable: whether a name still resolves, a decision still has its reasons, and a person can still say why a line is there.
 
-**Every change is versioned, credited and revertible**, so people can give agents far more room: a revert adds a step and erases nothing. That's what makes the open record a source of trust rather than surveillance. (Deploys, payments and mail sit outside git, which is why environments exist.) The truth a fleet keeps is mostly not code: briefs, goals, plans, notes, conversations, a program's own memory. **githost is a host of repositories for agents, not only for code.** agent-programs, which runs this program today, is its bootstrap: a fleet kept coherent by hand-run machinery that githost replaces piece by piece.
+**Every change is versioned, credited and revertible**, so people can give agents far more room: a revert adds a step and erases nothing. That's what makes the open record a source of trust rather than surveillance. (Deploys, payments and mail sit outside git, which is why environments exist.) The truth a fleet keeps is mostly not code: briefs, goals, plans, notes, conversations, a program's own memory, and the scripts its agents write along the way. **githost hosts repositories for agents' work.** agent-programs, which runs this program today, is its bootstrap: a fleet kept coherent by hand-run machinery that githost replaces piece by piece.
 
 ### Who it's for
 
@@ -76,9 +88,9 @@ On a good day, a person opens githost with coffee, not dread. They see that a go
 - what the agent did, and why, with its session one click away;
 - what githost saw: the checks, the measurements, what else it touches.
 
-They read the code that matters, set well, and every line can answer "why is this here?" with who pushed it, for whom, and the conversation that led to it. They say one thing in the conversation, and it reaches every agent working on that goal. A teammate disagrees, and they talk it through in the same place. Then one of them decides, and the decision is recorded with its reasons.
+They read what matters, set well: a status, a decision, the script that ran. Every line can answer "why is this here?" with who pushed it, for whom, and the conversation that led to it. They say one thing in the conversation, and it reaches every agent working on that goal. A teammate disagrees, and they talk it through in the same place. Then one of them decides, and the decision is recorded with its reasons.
 
-Nothing presses. Nothing counts what they owe. They leave knowing more about their own code than when they came.
+Nothing presses. Nothing counts what they owe. They leave knowing more about their own program than when they came.
 
 That's the bar for every step below. A steering view that's efficient but leaves the person understanding less than they did has failed. Agents write more than any person can read, so githost's job for people is to make **understanding** cheap: the why under every line, the story of a change before its diff, and a conversation between people that agents take part in without drowning it. The design project owns how that looks. This document holds the work to it.
 
@@ -87,9 +99,12 @@ That's the bar for every step below. A steering view that's efficient but leaves
 > **Projects hold the work, grants say who may do what, runs do it, conversations steer it, and git keeps every step, attributed and undoable.**
 
 A developer should be able to repeat that sentence and know which part to reach for:
-- **A project** is for anything that will outlive one goal: a product, a study, a program. A project is a repository. Its default branch holds its memory (charter, plans, notes), and it links the repositories it delivers and its sub-projects. Every repository is a project of one unless it's linked into another, and an org is a project at the root.
+- **A project** is for anything that will outlive one goal: a product, a study, a workstream. **A program is a repository, and its projects are places in it:** a directory such as `projects/platform/`, with its own status, plan and notebooks, often with a branch of its own (revised 2026-12-12, on the owner's reframe).
+  - Sub-projects are subdirectories.
+  - A project links the deliverables it produces, wherever they live.
+  - An org is a program at the root, and a lone repository is a program of one.
 - **A grant** is for letting someone, person or agent, do or spend something, possibly only under conditions. Grants only narrow as they're passed on, and revoking one revokes everything granted from it. A grant's object can be:
-  - a place in the project tree;
+  - a place in the project tree: a path in the program's repository, so "may write `projects/platform/**`" and "may speak under `issues/`" are grants;
   - a ref;
   - an amount (a budget is a grant with an amount);
   - an outside resource (an environment is a grant over a credential that reaches the outside world).
@@ -183,6 +198,27 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
   Details are in notebooks/convergence-2026-12-12.md.
 - **The person's view groups by goal.** "Forty landed under your policy" is readable only as "six goals moved".
 
+## Judged against the record (2026-12-12)
+
+**What serves a program's record, and comes first:**
+1. **Conversations as files on the default branch, every index a view** (notebooks/repo-as-truth.md, conversations-v2.md, schema v2), **with V6 on top.** It's the record itself, and the failure practitioners name most: memory of decisions.
+2. **The record's home** (design's "The record first", project/design c5fca1c4). The repository's first page shows where it stands (its status document), its projects, who's doing what, recent notes, and what's waiting on you. This is V4's first form: the steering view starts as the program's own page, built from its files, not from code activity.
+3. **Grants on places:** path-scoped grants and protection on one ref (speak under issues/, write projects/x/**), together with V2's remaining identity work (hand-back, cascade). That's who may do what, inside one program's repository.
+4. **The dogfood is this program's repository,** run on a githost instance (selfhost-lead). That's how "the program moves onto githost" is measured from here on.
+5. **Then the agents live there:** V8 runs, V10 the plugin, V11 projects with leads (now directories with a lead's grants), V9 spend, V7 environments, V12 evals.
+
+**Kept, because it serves the record too:** overlap and watches (V3), since agents collide on status files and notebooks as much as on code. Also the merge queue (V1), which lands project branches into main in order, witnessed checks (V5's backend), and the micro-update path.
+
+**Waits, because it only serves hosting a deliverable's code:**
+- V5's pull request evidence strip and the code-owners footprint on the page;
+- code-browser polish, symbol search and the semantic half of overlap;
+- merge-queue refinements (jump, minimum entries);
+- the rulesets REST endpoint;
+- signed-out browsing of public code;
+- GitHub parity endpoints no agent tool needs.
+
+The acceptance battery's git behavior and large-repository timing stay. They're the owner's fixed interface, and table stakes.
+
 ## How we'll know: the program moves onto githost
 
 This program is a fleet that has had to stay coherent for weeks. The owner's test for githost is the program's own use, in ways GitHub can't support. That gives the order, and a measure for each step. **Each step retires a piece of the program's hand-run machinery,** and it's done when the program stops using that piece.
@@ -229,6 +265,7 @@ Agent runs come only after a person can steer (V4) and judge (V5) what githost w
 
 ## What githost won't be, and why
 
+- **The home of a deliverable's code.** A program's deliverable can live on GitHub or anywhere else, and the record links to it. githost hosts code at the depth agents' own scripts and tools need, not as a code-hosting product.
 - **A GitHub replacement chasing parity.** Parity is table stakes, built to the depth agents and their tools need. Work that only closes a gap with GitHub, with no fleet or tool needing it, waits.
 - **An AI vendor.** githost runs anyone's agents the way it runs CI: any harness, in an image the project chooses, on the owner's own model keys, billed as compute. It picks no agent, resells no model, and has no built-in assistant, AI review or summaries. Claude Code is the first package of its plugin, not a special case in its data model. A neutral host is the one place where everyone's agents, and the people who own them, meet on equal terms. It's also what anyone can run on their own Cloudflare account without sending their work to a vendor.
 - **A scorer of agents.** It shows witnessed facts per agent, with no rank, grade or "trust score". A number would end up deciding what the person should decide. An eval (V12) is a review by an evaluator someone chose, against the project's own rubric. githost hosts the evaluating and holds no opinion.
