@@ -99,3 +99,17 @@ The waste it attacks is the program's most measured one. A landing gets "overtak
 - **Exclusions.** The merge queue's group refs (`gh-readonly-queue/**`) stay excluded.
 
 Go-ahead from both. Building after the queue polish lands.
+
+## Build log (collab-overlap)
+
+### 2026-12-12, plan after reading the code
+Current: planned, building on githost branch `collab/overlap` (no heavy run yet).
+
+How the agreed design maps onto the code, and the calls I made where the note was silent:
+- **Base for a new branch.** The engine parses the command list itself, so the gateway can't name per-ref bases. The receive path's one Repo DO read before the engine (`packList`) becomes `pushStart()`, which also returns the default branch and its tip (+0). The engine gets it as `x-githost-head`.
+- **Which paths.** One three-way tree walk per tip: a path counts when the new tip's entry differs from the old tip's *and* from the default tip's. So a rebase onto main, or a merge of main into the branch, doesn't index main's own changes as the branch's. New branches and `refs/for` (default target) compare with the default tip only. Default-branch pushes compare with the old tip only (that's the watch). Trees only, shared tree-read budget per push, cap 200 per tip with `truncated`, and past the budget `unknown`, never a wrong list. At most 20 tips per push (MAX_PUSH_EVENTS).
+- **The index step.** The push transaction writes one `branch_paths_pending` row per eligible ref (≤20) and arms the alarm. The alarm folds them into `branch_paths` and `branch_work` (per-ref agent, owner, last push), dedups and emits `collab.overlap`, and pages `collab.watched_path_changed`. All local SQL. The events leave through the outbox flush that the alarm already does.
+- **Push lookup.** In `update()`'s transaction: indexed lookups of the pushed paths in `branch_paths`, other refs only. It returns up to 3 lines' worth plus totals, and the gateway prints them. `update()` keeps its signature for imports and forks. git.ts uses a sibling that also returns the overlaps.
+- **PR numbers** are resolved when read (reviews.head_ref, open), so a PR opened after the push still shows. `refs/for` work is indexed as `refs/pull/<n>/head`.
+- **Pages of ≤50 agents, not 100.** The notify consumer delivers 50 participants per event (`PER_EVENT`), and platform asked that it stay as it is.
+- **The link** in the `remote:` lines is the API URL `…/api/v3/repos/o/r/overlaps?ref=…`. Agents are the ones who act on it. There's no web page for it in V3.
