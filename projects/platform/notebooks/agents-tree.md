@@ -164,3 +164,46 @@ The design above was written against 9ebffa64. Since then the tenants and D1 wor
 **Staffing:** plat-d1 builds V2-1 and V2-2. It has authorize, access, the org-facts cache, the Account DO and agent_owner in hand. A fresh worker takes V2-3 once V2-1 lands, alongside V2-2, coordinating with collab on assignments and review requests.
 
 Current: githost main 346784c8 (goal 7 holds); gate: outside battery pending; next: lead's OK and budget, then V2-1.
+
+## V2-1 as approved (plat-d1, 2026-12-12; platform-lead OK, (b) amended)
+
+Found in code first: a person's agent does **not** inherit its person's role today (auth/can.ts roleOf:
+its own collaborator rows, teams, org membership, ownership; `botOwner` only covers a Bot-owned
+repository). So "roles narrow" caps the agent's own role by each ancestor's role there.
+
+- **Schema.** Account v6: `account.creator_id, creator_login, grant_json, chain` (JSON [{id, login,
+  type}] ≤ 8, creator first, ending at a person), plus `narrow_after, narrow_state` and a `narrowed`
+  table (repo, was, now, by_login, at). Registry v7: `accounts.creator_id`, mirrored (accounts D1
+  0006, existing rows re-queued): V2-2's cascade pages and the people list's chain need it.
+- **Grant in can().** `Subject.grant` (from verify, 0 calls) applies like a second token: permissions,
+  repositories by `policy.id`, refs, expiry. Refusals name it ("outside this agent's grant: …").
+- **Chain in access().** authorize passes the chain's logins (≤ 8) to the Repo DO's access(): their
+  collaborator rows come from its own table, their memberships from ONE `ownerView(login, chain)`
+  call, cached with the subject's for 60 s (key includes the chain). Per request still Account 1 +
+  Repo 1. The chain is known only after verify, which runs in parallel with access(): an isolate
+  memo (login → chain, 60 s) passes it up front; a miss runs verify first (latency, not calls); a
+  chain that differs from the memo (adoption) re-asks once, as the fresh re-ask does.
+- **Role.** min(own, each ancestor's role) in roleOf/can (RepoPolicy.chainOrgs present only when
+  asked with the chain; a listing's policy computes no cap). Ancestors' ref scopes apply. An
+  ancestor's site-admin status never lifts its agents (a). A refusal the cap causes says "limited
+  to what ines can do (read here)".
+- **Creating.** POST /user/agents by an agent (session or full-access token) needs a `grant` within
+  the caller's grant, else 422 naming the excess; owner stays the root (10k across the tree).
+  Calls: owner's Account (list) + Registry + new Account. GET /user/agents by an agent: D1 by
+  creator_id, one query.
+- **Existing agents.** The alarm that fills owner_id/owner_type fills creator = owner and chain =
+  [owner] for a person's agent; org agents from before V2 stay roots; acceptance agents are roots.
+- **Never silent (b, amended).** After filling the creator, the same alarm walks the agent's own
+  readable repositories from its home Tenant's repoPage (all tenants: views are kept by login,
+  agents included, so another tenant's direct grant is there), ≤ 8 per alarm, asks each Repo DO
+  for the capped role, records narrowed rows, and at the end sends the person one AccountNotice
+  listing them (none if nothing narrowed). The agent's page (GET /users/:agent, agents API) carries
+  creator, chain, grant, narrowed[]. The Access page reads affiliation=all (c; collab-lead OK, one
+  call more on that page; budget.mjs ceiling kept honest) and a Bot row carries limited_by
+  {login, role_name}, from the chain (D1 recursive CTE over creator_id in the lookupAccounts query)
+  and the chain members' roles in the merged list. A 403 names the cap.
+- **Provenance.** `chain` beside `on_behalf_of` on ref_log/commit_pushes (JSON from the Subject,
+  0 calls). isAuthorish: the author, or an agent whose chain ids include the author.
+
+Lesson (plat-d1): one githost checkout means no edits while a gate runs from it; a gate built from
+a half-edited tree is invalid and can't be stopped from a later sandboxed command.
