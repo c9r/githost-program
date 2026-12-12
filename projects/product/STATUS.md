@@ -18,7 +18,7 @@
   - views are keyed by the commit they were built from;
   - githost runs anyone's agents on the owner's own keys and sells no model.
 - **In flight:**
-  - collab: N2 and then N1. N3 has landed (85cc5694) and I used it by hand.
+  - collab: N3 landed (85cc5694, used by hand) and N2 landed (2f05033a): "pull request" is the one name; `/api/reviews*` and `review.*` are deprecated in 0.1.0 and removed in 0.2.0. N1 is next.
   - platform: the V2 design is agreed (agents-tree.md); plat-push is breaking down a small push hop by hop (platform notebooks/push.md); the conversation measurements come after the current gates.
   - design: rollout, then V4 and V5's pages.
   - ci-lead resumes for V5 after N1.
