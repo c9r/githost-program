@@ -1,4 +1,4 @@
-Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d with runner fix d1f6f014; compare fix ea42b2f2; runner-refusal 1d5314b8). In flight: collab-queue's queue-in-the-browser (collab/queue-ui@0b77c66a: land-3 and 0c61b0a8 merged; its tsc,unit,api/2 gate was waiting on load, then a restart; rerunning, then gh,web,ui and land), with the dequeue-flake fix and the distinct-group-commit fix (selfhost dogfood item 6) in the same landing. Then V3's design note.
+Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d with runner fix d1f6f014; compare fix ea42b2f2; runner-refusal 1d5314b8). In flight: collab-queue's queue-in-the-browser (collab/queue-ui@2987cdf5: all suites green on 0b77c66a; H6 merged clean and a full rerun is going; lands once ui is in), with the dequeue-flake fix and the distinct-group-commit fix (selfhost dogfood item 6) in the same landing. Then V3's design note.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
