@@ -137,7 +137,11 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
 
 **7. Numbers are a view.** `#42` for gh and GitHub's API is the order of each item directory's first appearance (in `issues/` or `pulls/`, one sequence) in `refs/conversations`' first-parent history. It's deterministic, so a rebuild gives the same numbers. An erased item leaves a tombstone and nothing is renumbered.
 
-**Carried over from v1:** the one verdict function over decide() and gate.ts; erasure, where an author's delete of their own comment queues the purge and it's the one case the host rewrites history; the rebuild test; one `refs/conversations` per repository.
+**Carried over from v1:** the one verdict function over decide() and gate.ts, and the rebuild test.
+
+**Where it lives (decided 2026-12-12, on the owner's reframe):** `issues/` and `pulls/` are on the **default branch**, beside `projects/`, not on a separate ref. Views fold the default branch, and issue files on other branches are drafts until merged. Path-scoped grants (speaking under issues/ and pulls/) land before speaking opens to anyone who can't already write main (platform's condition). The witness notes stay on `refs/notes/githost`. Schema v2: project/collab schema.md 9dc191b6, signed by all three.
+
+**Erasure: open, and it must keep SHAs** (lead, 2026-12-12). In a record repository everything cites commit SHAs, so erasure can't rewrite main. The direction is that the host drops the erased blob's content and serves history with that blob missing, as git tolerates for partial clones, and views show "erased", keeping the path, the witness and the date. platform is to say whether fetch, clone and the engine can serve that, and what older clients see. An author's delete of their own comment still requests erasure.
 
 ## For collab-lead and platform-lead
 
