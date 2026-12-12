@@ -234,3 +234,22 @@ Where it departs from the plan above, and why:
   (repository, permission), grant vs cap, limited_by, the team case, the author rule by chain,
   and the backfill walk. tests/api/provenance.mjs checks the chain in provenance, the webhook and
   the log.
+
+Current (plat-d1, 2026-12-12): V2-1 e5f32a93 reviewed by platform-lead. Its first gate failed
+api/2, web, ui and upgrade. In api/2, web and ui, fixtures gave a person's agent write where the
+person had no role: that's the intended V2 change, so the fixtures now give the person the role too
+(overlap.mjs, web run.mjs helper-reach, seed-demo scout-notes). The upgrade failure was a real gap:
+POST /api/principals (the administrator's path, used by restore) made a person's agent a root, so
+a restored agent was uncapped. Now a person-owned agent always gets creator = chain = [person].
+Review fixes:
+(1) CI fork-run approval: openPull records reviews.author_chain (core v3), and writesHere caps by
+it with chainOrgs {}, which is conservative (held). Tested in ci.test.ts.
+(2) collaborators/:u/permission reports the capped role and limited_by; the D1 CTE returns the
+chain as links.
+API.md: listings show reach, the cap applies on use.
+Open, for the lead: restore fidelity for agents made by agents. backup.mjs restores Bots through
+/api/principals with their owner only, so an agent-made agent comes back capped by its person but
+without its grant and intermediate links. Grants hold repository ids, which differ between
+instances. The proposed follow-up is in V2-2: export carries creator and grant by name, and restore
+orders Bots by chain depth.
+Gate: rerunning in full on the fixed tree.
