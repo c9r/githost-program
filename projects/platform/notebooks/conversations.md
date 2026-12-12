@@ -234,3 +234,31 @@ Current: accepted; gate: n/a; next: schedule the engine work after step 0.
 ## The owner stopped the schema (2026-12-12, evening, via lead)
 "Deletions should be deletions. Stop trying to turn this into GitHub hosted in files." Files are markdown with their writer's front matter; the view shows the tree, and history is git's log. Erasure reverts to a rare admin purge for secrets. The tested result above still holds (SHAs kept, partial clones read on), but the erased set, the full-clone refusal and the view machinery are not built until a purge is actually needed. Micro-update latency (step 0) stays the headline.
 Current: schema stopped; gate: n/a; next: step 0 numbers from plat-git.
+
+## Step 0 measurements (plat-git, 2026-12-12)
+
+**Checkpoint 1 (08:55): the prototype works on both paths; first numbers; measuring now.**
+
+What exists (githost `proposal/plat-git/step0`, not for main):
+- `crates/convwrite`: gix-object 0.67 + gix-pack 0.78 (`generate`, `sha1`, no `wasm` feature: that feature pulls getrandom/js-sys) build a write's blob, the trees on its path and the commit as one pack v2. Optionally the big tree is written as a ref-delta against its previous version (copy/insert/copy, no search). `receive.rs` reads a small pushed pack: inflate, apply deltas within the pack, ids, commits and trees decoded. It's a C ABI cdylib with no imports, like crates/wire. Tests check git's `index-pack --strict`, `--fix-thin` and `fsck --strict` on what it writes, and its ids on a git-written deltified pack.
+- **W:** the Repo DO keeps `conv_tree(dir, name, mode, oid)` in SQL. A comment reads the ≤ 4 dirs on its path, builds in wasm, makes 1 R2 put, then runs one `transactionSync`: CAS, pack row, ref + ref_log, conv_tree, the comment row (today's `addComment`), `built_from`, and `conv_acts`. A lost CAS deletes its orphan pack and rebuilds on the new tip.
+- **E:** the same core as an rlib in the engine (`POST /repos/<key>/conv-commit`). The engine reads the dirs from its object store and makes 1 PUT through `/internal/packs`. Then the same DO transaction.
+- **W receive (cases 2 and 3):** a push of ≤ 1 MiB is handed to the Repo DO (pushStart says so). It parses in wasm and checks connectivity against conv_tree (an entry equal to the old tip's exists), then objects(oid). It makes 1 put, then one transaction: CAS, fast-forward check, pack row, ref with its events, objects rows, conv_tree, built_from.
+- Bench: `tools/bench/conv/{bench.mjs, push.mjs, flat.mjs, objidx.py, summary.py}`. The browser signs in, posts the issue page's comment form, and GETs the page it's redirected to, which must contain the new row. Server phases come from DO timing rows. Each run is verified by fetching refs/conversations as the agent: `fsck --strict`, acts = commits, every act file in the tip exactly once.
+
+First numbers (1,000 items, load 60–80 on this machine, so tails are noisy; ms p50 / p99):
+
+| path | POST (write + redirect) | route→row (POST + rendered GET) | DO write | cold route→row |
+|---|---|---|---|---|
+| today's SQL | 31 / 134 | 155 / 351 | – | – |
+| W | 31 / 150 | 137 / 287 | 8 / 53 | 161 / 340 (DO reset, wasm re-instantiated) |
+| E warm | 64 / 236 | 153 / 420 | 34 / 124 | 3,432 / 7,701 (cache refill of ~250 one-write packs: no repack ran) |
+
+- The rendered GET (90–120 ms) is today's issue page and the same on every path. The write is the difference.
+- W's verify on 366 acts: fsck ok, 366 commits, 366 files, 0 missing or duplicated.
+- W receive works (program-shaped repository, main): fsck ok, 13 commits = 13 logged updates. A comment push checks 1,014 entries from conv_tree and needs 0 objects-index lookups.
+- wasm: 590 KB raw with the parser (485 KB without, 161 KB gzip). In V8: compile 3.3 ms, instantiate 0.07 ms, linear memory 2.4 MB at 1k items.
+- **The flat directory is the cost to watch.** In wasm, one comment's build at 1k items is 0.9 ms; at 10k items, 13 ms (pack 266 KB undeltified, 1 KB as a delta); at 100k items, 600–700 ms (3.2 MB tree, 45–55 MB of wasm memory). Run at load 176, to be rerun.
+- **Caveats for every DO-side number:** Workers' clocks advance only across I/O, so the DO's phase timings can't see wasm CPU (it's taken from the V8 micro-bench instead). Local R2 is files on disk. A cold DO here is `ctx.abort()` in a warm isolate: script compile isn't included.
+
+Current: githost proposal/plat-git/step0@8d3bbda1 (W comment, E comment, W receive); gate: n/a (prototype); next: case 1 at 1k/10k/100k with repack before cold, lost CAS; then cases 2 and 3 on E and W, with concurrency 5 and 20.
