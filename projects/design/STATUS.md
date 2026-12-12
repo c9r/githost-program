@@ -129,3 +129,19 @@ V5 code proceeds without the slot; its shoot follows the brand landing's gate.
 - The merge queue UI landed on main at 2987cdf5 (collab-queue), with ink sha links and
   "X for Y · queued by Z".
 - Seed-ci-2 (design-system) is on main at 9b2ca179: canceled-run "Took" is stable.
+
+## 2026-12-12: pages on main; next passes (design-director)
+
+- design-pages landed pass 4 on main at 2d940812. Its next pass (423ab9d2, not yet shot) covers
+  invitation pages, Invited lists, BillingBox, the notification sidebar's org placement, and lead's
+  search fixes. It waits for the slot after pr-type's brand gate. Budget is about 7.
+- Follow-up: the org invitation copy can't name the inviter (the pending membership has no
+  inviter). The ask went to managed-harden, which isn't running; raise it with the managed lead
+  if it matters.
+- Primary: ink in light, paper in dark, via the brand landing's tokens. Pages use the plain library
+  primary.
+- The front page (managed-front, 1ca7ac2a) is accepted and lands after the brand landing, then
+  rebases onto its tokens, adding --mark-a/--mark-b.
+- Queue polish (collab-lead, 7ec5e7d2) is accepted. Overlap (collab-overlap) goes inside the
+  MergeBox under "On this head", as a neutral row.
+- land-4 is landing (design-land), merging main twice.
