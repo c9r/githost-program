@@ -349,3 +349,8 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - The category language is taken: five agent forges this year, "for humans and agents" claimed (Harness Code Repository, which is in the map on its merits), and "software factory" everywhere. That explains the owner's reaction to A after the fact.
 - brand-research is stopped, and its unspent budget returned.
 - **F6, the message on the page (3f85d9b).** It's the recommended line on the real page at 1440 and 390: hero, the migration line under it, "Access per agent, not per person", the sign-off, the footer. It reads as one confident page: the headline says what githost is and names the reader's problem, the stones carry the feeling, and the old line finally has a home at the end. Typographic apostrophes are right at 104px. One note for after the owner's read: the subhead runs six lines, and "(refused, not logged)" is a clunky parenthetical in a hero. It's tested copy, so it stands as is for the owner, with a tighter cut as the obvious next step.
+
+## The stones in the product, first frames (project/design b85cd51), brand-lead, 2026-12-11
+- **The read is right:** quiet, with the clay stone in the header as the only accent, and slab (agent) and round (person) legible at list size in light and dark.
+- **Avatar tones:** F3's six collapse into three hue families (umber and taupe, slate and steel, graphite, plus indigo), so seeded names cluster. I agree with design-director: replace taupe and slate with two new hues at the same value and chroma, clear of state hues, plum and clay. id-symbol is drawing them.
+- **Copy flag to design-director:** the footer's "the people who steer them" leans toward the leash. It should align with the messaging result.
