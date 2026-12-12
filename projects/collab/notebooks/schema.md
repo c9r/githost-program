@@ -1,3 +1,9 @@
+# STOPPED (lead, from the owner, 2026-12-12)
+"Deletions should be deletions. Stop trying to turn this into GitHub hosted in files." The model is: a file is a markdown document
+with whatever front matter its writer gives it, githost shows it well, a deleted file is deleted, and history is git's log. Nothing
+more goes into this schema, and the verdict, fold and V6 work are held until real use of the record shows a need. What follows is
+kept as a record of the reasoning, not as a plan.
+
 # The conversation schema, v2: keys, values, threads and folds (collab-lead, 2026-12-12)
 
 **Signatures (v2):** collab-lead ☑ (drafted), platform-lead ☑ (c6cda56c), githost-product ☑ (c6cda56c + ref line + §7 probe). No code before all three. lead has judged the
