@@ -17,3 +17,7 @@
 - **The owner chose the stones** (2026-12-11). id-world stopped. id-symbol funded to $50 for the final pass (identity/symbol/final/). The slide trial is dropped. Next: judge id-symbol's mark round and forward the boards to lead.
 - **2026-12-11, later:** the stones' system is settled per F1, F2/F2b and F3 (clay app icon and favicon; on clay, the word and dot are ink). In progress: id-symbol's F2c fixes (dot rule, gap), then the githost.ai hero, social card, final assets and README. design-director is applying the identity in the product (proposal/design-director/brand-stones). brand-strategist is stopped.
 - **2026-12-11, the owner approved the stones' world ("Dig it").** The guide and assets are in identity/symbol/final/ (README.md, svg/) @ 0aa1b5a. Handed to design-director to land in the product, githost.ai, the docs and the README. id-branch is exploring an organic branch as the icon, beside the stones. id-symbol is on standby.
+- **2026-12-11, latest:**
+  - The headlines are on the page (F5 @ 76261ca), sent to lead for the owner. The recommendation is A, "The git host for people and agents.", with the short subhead. The old line becomes the sign-off.
+  - The organic branch was explored (identity/branch/, 87479bc). The stones stay the icon, Rejoin is held in reserve, and id-branch is stopped.
+  - Waiting on: the owner's headline pick, design-director's product landing frames, and who builds githost.ai (managed-front isn't running; HANDOFF-front.md).
