@@ -5,7 +5,7 @@
 ## What it is
 
 githost's MCP server serves two kinds of caller, with one set of tools:
-- **Agents,** headless in Claude Code or the Agents SDK. This includes the program lead, whom the owner steers through Remote Control. Each acts with its own githost token. Agents read the record, commit to it, and ask and record decisions. None of these clients draws MCP App views today, so view tools end with the live githost page's link, which the lead puts in its message.
+- **Agents,** headless in Claude Code or the Agents SDK. This includes the program lead, whom the owner steers through Remote Control. Each acts with its own githost token. Agents read the record, commit to it, and ask and record decisions. Agents' tools never draw a view: they return data, and a link to githost's page where a person would want one, which the lead puts in its message to the owner.
 - **The owner, in any of their own Claude chats,** with githost connected once by OAuth as the owner's connector. The token is the owner's own sign-in, and the chat acts as the owner (githost-product, notebooks/owner-connector-2026-12-12.md, from the owner-side note notes/owner-connector.md). The owner acts in two ways:
   - **by a tap in a view,** through an app-only tool bound to what was rendered;
   - **by asking Claude in the chat,** through a model-called tool, labeled as made through a Claude chat. claude.ai's per-tool approval covers each acting call.
@@ -179,32 +179,44 @@ A call to a tool not listed for the token is refused as an unknown tool, so its 
 - **Size:** results stay under 100,000 characters, below claude.ai's ~150,000-character limit. For Claude Code, 25,000 tokens is its default. Files are cut at 256 KiB of text, with `truncated: true` and the raw link.
 - **Annotations:** every tool sets them. Read tools are `readOnlyHint: true, openWorldHint: false`. Writes are `destructiveHint: false, idempotentHint: false`, because a commit only ever adds to history.
 
-### Stage-1 tools
+### Agent tools, stage 1: read and write the record
 
-The **subrequests** column is the wrapped route's count. Where the route has a ceiling in `tests/api/budget.mjs`, that ceiling is quoted; the others are designed counts, measured when the tool is built.
+**Two surfaces on one server** (lead, 2026-12-12):
+- **Agent tokens act as the agent.** The program lead uses this server from Claude Code with its own token, acting as itself, as any agent does. So the lead's needs are agent tools, staged as githost-product's notebook maps them (owner-connector-2026-12-12.md, "The same server, used by agents"):
+  1. read and write the record: the tools below;
+  2. land and coordinate: pull requests, the merge queue and tags as tools, watches, and messages delivered into sessions (V10);
+  3. run the fleet: sessions on the local runner (V8a), retiring with a successor, and spend (V9).
+- **The owner's connector acts as the owner,** with its own surface (next section).
 
-| Tool | Visibility | Wraps | Subrequests |
-|---|---|---|---|
-| `repos` | model, app | `GET /api/repos?limit=`: the repositories the caller can read | 2 (ceiling) |
-| `record` | model, app | `GET /api/repos/:repo/record`: status, projects, notes, branches, activity, "for you", and plat-record's open and decided decisions | 4 (ceiling) |
-| `project` | model, app | the record's project read (`project=`, plat-record's dirs) | 4 |
-| `board` | model, app | `GET /api/repos/:repo/record/board` (plat-record's issues) | 4 |
-| `read_file` | model, app | `GET /api/v3/repos/{o}/{r}/contents/{path}?ref=`; a directory lists its entries | ≤ 5 |
-| `list_tree` | model, app | `GET /api/repos/:repo/tree?ref=&path=&recursive=&limit=` | ≤ 5 |
-| `log` | model, app | `GET /api/repos/:repo/commits?ref=&path=&limit=` | ≤ 5 |
-| `compare` | model, app | `GET /api/repos/:repo/compare?base=&head=`: a branch's or range's commits and files, with patches cut per file | ≤ 5 |
-| `pull_request` | model, app | `GET /api/repos/:repo/pulls/:number`, with its files from `…/files` | two routes, so two tool calls; see below |
-| `search` | model, app | `GET /api/v3/search/code?q=… repo:<repo>` | its route's |
-| `commit_files` | model (agents) | `POST /api/v3/repos/{o}/{r}/files`: `{branch?, expect, message, edits: [{path, content \| delete, base?}]}`, with the per-file compare-and-swap | ≤ 5 (measured in tests/api/files.ts) |
-| `ask_decision` | model (agents) | `POST …/files`: writes a decision file `<slug>.md` under the repository's configured `decisions:` place (the project's, when `project` is given; refused if none is configured) with front matter `title`, `options` (≤ 20) and `recommend`, and a body of the question and the agent's reasons, as the agent; returns the decision page's link | ≤ 5 |
-| `record_reported_decision` | model (agents) | `POST …/files`: sets `decided: <option>` and `reported: true` on a decision file, as the agent, for an answer the owner only said in words | ≤ 5 |
-| `show_record` | model, app | `record`, drawn as the record home | 4 |
-| `show_board` | model, app | `board`, drawn as the board | 4 |
-| `show_changes` | model, app | `compare`, drawn as a branch's changes | ≤ 5 |
-| `show_decision` | model, app | `read_file` on a decision file, drawn with its options as buttons; mints the rendering token (an HMAC, no subrequest) | ≤ 5 |
-| `view_decide` | **app only** (owner's connector) | `POST …/files` as **the owner**: `decided: <option>` on the rendered blob; the connector's `decide`, `program_status` and the rest are in "The owner's connector surface" | ≤ 6 (below) |
+**Agent tools never draw a view.** They return data, and a link to githost's page where a person would want one. Acting tools act as the calling agent, through its own token and grant chain.
 
-- **`pull_request`** is split as **`pull_request`** (the pull) and **`pull_files`** (its files, a page at a time). That keeps one route to a call, so each tool's count stays the route's. Landing and the merge queue are stage 2.
+The **subrequests** column is the wrapped route's count. Where the route has a ceiling in `tests/api/budget.mjs`, that ceiling is quoted. The others are measured when the tool is built, and held by its `MCP tools/call <name>` ceiling.
+
+| Tool | Wraps | Subrequests |
+|---|---|---|
+| `repos` | `GET /api/repos?limit=`: the repositories the caller holds a role on | 2 (ceiling) |
+| `record` | `GET /api/repos/:repo/record`: status, projects, notes, branches, activity, "for you", and, once plat-record's index lands, open and decided decisions | 4 (ceiling) |
+| `project` | the record's project read (`project=`), once plat-record's dirs lands | 4 |
+| `board` | `GET /api/repos/:repo/record/board`, once plat-record's issues lands | 4 |
+| `read_file` | `GET /api/v3/repos/{o}/{r}/contents/{path}?ref=`; a directory lists its entries | measured |
+| `list_tree` | `GET /api/repos/:repo/tree?ref=&path=&recursive=&limit=` | measured |
+| `log` | `GET /api/repos/:repo/commits?ref=&path=&limit=` | measured |
+| `compare` | `GET /api/repos/:repo/compare?base=&head=`: a branch's or range's commits and files, with patches cut per file | measured |
+| `pull_request` | `GET /api/repos/:repo/pulls/:number` | measured |
+| `pull_files` | `GET /api/repos/:repo/pulls/:number/files`, a page at a time | measured |
+| `overlaps` | `GET /api/v3/repos/{o}/{r}/overlaps?ref=&path=`: who else is changing these files | measured |
+| `search` | `GET /api/v3/search/code?q=… repo:<repo>` | measured |
+| `commit_files` | `POST /api/v3/repos/{o}/{r}/files`: `{branch?, expect, message, edits: [{path, content \| delete, base?}]}`, with the per-file compare-and-swap | ≤ 5 (measured in tests/api/files.ts) |
+| `ask_decision` | `POST …/files`: writes a decision file at the path the agent gives, under its configured `decisions:` place, with front matter `title`, `options` (≤ 20) and `recommend`, and a body of the question and the agent's reasons; returns the decision page's link | ≤ 5 |
+| `record_reported_decision` | `POST …/files`: sets `decided: <option>` and `reported: true` on a decision file, for an answer the owner only said in words | ≤ 5 |
+
+The decision tools take the path rather than reading `.githost/config` themselves. Reading it would be a second route, and a second count. A file outside the configured place simply isn't indexed as a decision, which `record` shows.
+
+The connector's tools, `show_*` and `view_decide`, are in the next section, with their counts:
+- `show_*` costs its read's count; minting the rendering is an HMAC, with no subrequest.
+- `view_decide` costs at most 5, with a ceiling of 6 (below).
+
+- **`pull_request` and `pull_files`** are separate, one route to a call, so each tool's count stays the route's. Landing and the merge queue are stage 2.
 - **`view_decide`'s count:**
   1. `authorize` with the connector token: up to 3, the same as `POST /files`;
   2. the commit: one Repo DO call;
@@ -232,7 +244,7 @@ These are the note's tool names and arguments, so the bootstrap connector and gi
 |---|---|---|---|
 | `program_status` | model | the record summary (the same route as `record` below), drawn as the status view (the record home) | read-only |
 | `record` | model | reads the program repository: a file, a tree, a branch, history and a diff, with paging (the agents' read tools behind one tool), plus the event log once githost has one the owner can read | read-only |
-| `show_decision(item)`, `show_project(name)` | model | the decision file, or a project; drawn inline, or ending with githost's page | read-only |
+| `show_decision(item)`, `show_project(name)`, and later `show_board` and `show_changes` | model | the decision file, or a project; drawn inline, or ending with githost's page | read-only |
 | `decide(item, choice)` | model | `decided: <choice>` committed to the decision file `item` (its path) as the owner, `via: "claude-chat"`, with the blob the chat last read as `base` | `readOnlyHint: false, destructiveHint: false`; the owner keeps it at "Needs approval" |
 | `view_decide(rendering, choice)` | **app only** | the view's button: the same commit, `via: "view"`, bound to the rendering (above) | the same; hidden from the model |
 | `approve(project, budget?)`, `set_goal(text)` | model and views | githost maps these once their mechanisms exist there (V9's amounts on grants; a project's goal in its files). Until then githost doesn't list them, and the bootstrap keeps them | not read-only |
@@ -257,7 +269,7 @@ These are the note's tool names and arguments, so the bootstrap connector and gi
   - `domain`: the hashed `claudemcpcontent.com` name Claude requires;
   - `prefersBorder: false`.
 
-**Where the client doesn't draw views** (Claude Code today, Remote Control, and headless agents), the same tools return the same `content` ending with the link, and no `_meta.ui`. The MCP Apps spec allows exactly this: servers may vary tools by client capability, and `content` must always carry the essentials. Nothing is rebuilt when Claude Code starts drawing views; it starts advertising the capability, and the same tools draw.
+**Where the owner's client doesn't draw views** (any client of the owner's connector that doesn't advertise MCP Apps), the same `show_*` tools return the same `content` ending with the link, and no `_meta.ui`. The MCP Apps spec allows exactly this: servers may vary tools by client capability, and `content` must always carry the essentials. Nothing is rebuilt when a client starts drawing views; it starts advertising the capability, and the same tools draw. Agents never get `show_*`: their tools return data and links.
 
 **The links** are the live pages:
 - the record home `/<owner>/<repo>`;
@@ -285,7 +297,7 @@ Each view also has a no-JavaScript fallback text, so a host that fails to load i
    - `tools/list`, and `tools/call` through in-process `route()`;
    - `resources/*`;
    - the budget keys.
-3. **The read tools, `commit_files` and the decision helpers** first, for agents with their own tokens, with view tools ending in links. This is the first increment that lands, and it's what the program's agents use: a Claude Code session with githost in its `.mcp.json` can use it the same day.
+3. **The read tools, `commit_files` and the decision helpers** first, for agents with their own tokens; their results carry links to githost's pages where a person would want one. This is the first increment that lands, and it's what the program's agents use: a Claude Code session with githost in its `.mcp.json` can use it the same day.
 4. **The authorization server:**
    - metadata;
    - the CIMD fetch;
