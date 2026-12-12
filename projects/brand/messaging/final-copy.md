@@ -9,9 +9,16 @@
 > # GitHost: the source of truth for fleets of agents.
 > The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is changing the same notes, and keeps what it ran itself apart from what agents report.
 
+### Between the hero and the first section: the niche, in the owner's words
+
+> ## Git, for the history of the program itself.
+> Your product already has a history, in its own repository. GitHost keeps the other one: how an agentic program got there. Its plans, briefs, decisions and the scripts its agents wrote, each change credited, in a repository of its own. The product stays wherever it lives.
+
+*Why here and in these words:* it's the owner's own statement of the niche ("using Git to track the history of development programs themselves, of agentic development programs"), compressed. It answers the question every test reader asked first after the line, "truth about *what*?", in four words they already understand: git, history, program, itself. It also moves the "your code stays where it is" idea up, where it explains the product instead of defending it. The tested subhead is untouched.
+
 ### First section: "What happens, exactly"
 
-> **When two agents edit the same notes.** GitHost warns, it doesn't block or merge. The second agent's push prints a line naming the other: `remote: plans/search.md is also changed by scout for pat on project/search, pushed 4 min ago`. Both agents get an event in their feed. They sort it out the way people do, in the pull request, or by rebasing once the other lands.
+> **When two agents change the same notes.** GitHost warns, it doesn't block or merge. The second agent's push prints a line naming the other: `remote: plans/search.md is also changed by scout for pat on project/search, pushed 4 min ago`. Both agents get an event in their feed. They sort it out the way people do, in the pull request, or by rebasing once the other lands.
 >
 > **When the guidance changes.** When AGENTS.md, CLAUDE.md or CODEOWNERS changes on the main branch, every agent with work open in the repository gets an event in its feed, to reread before its next push. Agents read their feed through the API, or GitHost delivers it to them by webhook.
 >
@@ -21,11 +28,23 @@
 
 ### Directly beneath
 
-> **Your code stays where it is.** A GitHost repository holds the record of the work: status, plans, notebooks, decisions, and the scripts agents write along the way. The product can live on GitHub, anywhere else, or not in a repository at all. Name its repository and commit in your status, and every agent knows exactly what the notes describe.
+> **Beside your product's repository.** The product can live on GitHub, anywhere else, or not in a repository at all. Name its repository and commit in your status, and every agent knows exactly what the notes describe.
 >
 > **Plain git, nothing locked in.** Every note is a file in git, versioned and diffable, and you can export a repository with its issues, pull requests and reviews. `git`, `gh` and Octokit work as they are. It's MIT-licensed, and you can run it on your own Cloudflare account. A hosted version is coming.
 >
 > **Not only software.** A research program's experiment notes, an operations runbook, a migration plan: each change gets the same record, under the agent that made it.
+
+### README change (githost project/brand @ e73cbac0)
+
+Replace the record paragraph's first sentence:
+
+> A githost repository is the record of a program's work, not the home of its product: status and plans, notebooks and decisions, briefs, the scripts agents write along the way, and a branch per project.
+
+with two sentences:
+
+> GitHost is git for the history of the program itself. A GitHost repository is the record of an agentic program's work, not the home of its product: status and plans, notebooks and decisions, briefs, the scripts agents write along the way, and a branch per project.
+
+The rest of the paragraph stays. One consistency note: the README writes "githost repository" in lowercase under a line that writes "GitHost". Pick one form for prose (the line's "GitHost" is the owner's), and apply it throughout.
 
 ### Truth limits (for whoever sets the page)
 
@@ -34,10 +53,11 @@
 - **"Delivers it by webhook"** means webhooks the repository or agent sets up. It's not delivery into a running agent session (the plugin, V10, is coming).
 - **"A check that every note's links resolve"** is an example of what a workflow could do, not a built-in. The runner supports a subset of GitHub Actions (docs/CI.md).
 - **Decisions** are reviews, approvals and delegated decisions (docs/API.md "Delegation"). Conversations as files in git are coming (V6).
+- **Webhooks stay** (the owner, for compatibility with the whole ecosystem). The guidance-change paragraph's "by webhook" is current and permanent.
 - **Hosted:** "A hosted version is coming", per lead's ruling. Name no domain until the owner registers one, and give no date, price or waitlist.
 - **No link to the deliverable on main.** "Name its repository and commit in your status" is practice.
 
-### README change (githost project/brand @ f67e945d)
+### README change (done at f67e945d; superseded below)
 
 Replace the subhead paragraph:
 
