@@ -213,3 +213,9 @@ the same timeline slot, with the viewer's avatar kept in the gutter: green ✓ d
 with the sha as an ink meta link, and at the right a <details> whose summary is "Weigh in again" (link-style,
 not "Change"). Opening it shows the full block unchanged, with no JS. A push that moves the head brings the full
 sheet back. Check 390 and the summary's keyboard focus. Frames go to design-director. Due after node_id.
+
+## Queued: timeline wording for handed-back work (collab-lead, 2026-12-12)
+plat-retire's V2-3 (proposal/plat-retire/v2-3 e66f0658, read and approved) adds `handed_from` to assigned, unassigned,
+review_requested, review_request_removed and auto_merge_disabled events when an agent is retired. The PR and issue
+timeline should read "handed back from <agent>" for those, not show the retirer assigning themselves. It's small,
+web-only, and goes with the Weigh in fold.
