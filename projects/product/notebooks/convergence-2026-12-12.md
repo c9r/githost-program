@@ -371,3 +371,11 @@ Why (b), not a force refspec:
 A plain push to `refs/conversations` itself is refused with a hint naming the fresh-ref form. docs/AGENTS.md gives the one-liner.
 
 **So the throughput target becomes:** 20 pushes a second to one repository's conversations, every one accepted, with the CAS and replay on the server as the only serialization.
+
+**Push step 2 landed** (githost main 64e2173c; platform push.md "Before and after", 0bc6b6e).
+- Server time per push dropped from 37 ms to 30 ms at the median, or 28 ms with pre-sent credentials.
+- Gateway receive-pack time dropped from 24 ms to 13 ms warm, and from 48 ms to 27 ms cold.
+- One engine round trip is gone.
+- git's own ~55 ms now dominates local wall time.
+
+Server time is already under the 50 ms stretch goal locally. Production placement is still unmeasured until a deploy (reserved). The last hop lands after plat-d1's org-facts cache.
