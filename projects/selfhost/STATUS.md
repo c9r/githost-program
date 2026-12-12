@@ -1,5 +1,7 @@
 # selfhost: status
 
+**The goal holds (2026-12-11):** the outside battery passed githost main 29b70a32, 36/36, with setup, sign-in, migrations and the upgrade suite, export, restore, backup and PITR all on main. Open items: plans in the accounts backup (sh-durability, with managed-plans); v0.1.0 and the re-pin around tenant step 4 (PLAN 21, sh-durability reviews); the dogfood spike (sh-dogfood, LANDING-ON-GITHOST.md). sh-setup and sh-signin are stopped with memory, to resume for fixes from the first real deploy.
+
 *(selfhost-lead, 2026-12-11)*
 
 Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
