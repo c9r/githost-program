@@ -438,6 +438,15 @@ So a push (2 git requests) went from 2 ownerView calls to ~0: one per agent per 
 
 Current: cookie and (d) approved and queued; (e) in review; next: land cookie, then (d), under the lock after search-1; port subjectHere into (e) after search-1.
 
+### Round: all three landed, plus H4, 2026-12-12 (plat-d1)
+- Bookmark cookie: **landed 8683a0f2.** (d) the feed window: **landed cbea5175.** H4 rate limits everywhere: **landed 7826b0b3.** (e) org facts: **landed ffe78fa9.**
+- (e) as it landed is five commits: the cache; Want.write and coalescing; subjectHere on ownerFacts(); tests that accept H6 invitations; and **Want.fresh** (3022c868).
+- **What the gate found:** the first full gate failed api/1 and api/2. `GET /api/repos/:r` and `GET /api/v3/repos/:o/:r` reported the cached role for up to a minute after a base role was raised or a team grant given. These answers *are* the caller's role, and no refusal ever made them re-ask.
+- **Rule (platform-lead approved):** decisions keep the cache, and a refusal re-asks. Answers that report the caller's role ask fresh (`Route.fresh` in v3, `repoCtx(..., fresh)` in /api). Both cost the same Worker subrequests, because the Repo DO makes the owner call.
+- The code-budget ref-only push went from exactly 6 to ≤6: 5 on cached facts.
+- **Dead end:** a gate on a stale node_modules fails at build (managed/front's @fontsource). Run `pnpm install --frozen-lockfile` after main adds packages.
+- **Still open, small:** keepNewest counts only *listed* events (platform-lead's follow-up to (d)). Branch plat-d1/keep-listed exists with no commits. The next piece is 4c-people (tenants.md spec), built now, landing after plat-tenant's 4c+4b and facts and plat-push's access.
+
 ## Tenants: complete isolation (platform-lead, 2026-12-12; the owner's direction via lead, githost-product's constraints)
 
 **The principle (owner, agreed by githost-product, PRODUCT.md "Tenants"):** a tenant is a root project, an org or a person's own account. Everything that holds a tenant's content lives in stores of its own, mods' dispatch namespace included. Only a thin directory is shared, and the 10 GB caps apply per tenant.
