@@ -140,14 +140,30 @@ start)
     if [ -n "$CHECKOUT" ]; then case "$CHECKOUT" in /*) ;; *) CHECKOUT="$PWD/$CHECKOUT" ;; esac; fi
     # An earlier dogfood ran from ROOT/githost; ROOT/release replaces it.
     [ -d "$R/githost/.git" ] && [ ! -d "$R/release" ] && { say "replacing ROOT/githost with ROOT/release"; rm -rf "$R/githost"; }
+    # Never move the release under a running instance.
+    P=$(sed -n 's/^PORT=//p' "$R/dogfood.env" 2>/dev/null || true); P=${P:-${DOGFOOD_PORT:-7800}}
+    curl -fsS -o /dev/null "http://127.0.0.1:$P/healthz" 2>/dev/null && die "something answers on 127.0.0.1:$P: if it is this dogfood, stop it (Ctrl-C in its terminal) before moving it to another release; otherwise set DOGFOOD_PORT"
+    # Moving to another release: keep the state as it was. githost's migrations go forward only,
+    # so this copy, with the old release, is the way back (an APFS clone: instant, no extra space).
+    OLD_SHA=$(cat "$R/release.sha" 2>/dev/null || true)
+    if [ -n "$OLD_SHA" ] && [ "$OLD_SHA" != "$SHA" ] && [ -d "$R/state" ] && [ -n "$(ls -A "$R/state")" ]; then
+      OLD_TAG=$(sed -n 's/^TAG=//p' "$R/dogfood.env" 2>/dev/null || true)
+      rm -rf "$R/state.before-upgrade" "$R/state.before-upgrade.release"
+      cp -cRp "$R/state" "$R/state.before-upgrade" 2>/dev/null || { rm -rf "$R/state.before-upgrade"; cp -Rp "$R/state" "$R/state.before-upgrade"; } || die "couldn't copy ROOT/state before the upgrade"
+      echo "${OLD_TAG:-?} $OLD_SHA" > "$R/state.before-upgrade.release"
+      say "upgrading from ${OLD_TAG:-$OLD_SHA} to $TAG; the state as it was is in $R/state.before-upgrade (to go back: that release, with this state)"
+    fi
     checkout "$R" "$TAG" "$SHA" "$CHECKOUT"
-    mkdir -p "$R/tools" "$R/state" "$R/logs" "$R/target" "$R/cache/cargo" "$R/cache/pnpm-store" "$R/cache/xdg"
+    # The build's caches are ROOT's own unless DOGFOOD_CACHE / DOGFOOD_CARGO_TARGET_DIR name shared
+    # ones (the tests share one across their instances, so the same Rust isn't built again).
+    C=${DOGFOOD_CACHE:-$R/cache}
+    mkdir -p "$R/tools" "$R/state" "$R/logs" "${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" "$C/cargo" "$C/pnpm-store" "$C/xdg"
     mkdir -m 700 -p "$R/secrets"
     for s in acceptance-token auth-secret; do [ -s "$R/secrets/$s" ] || (umask 077; openssl rand -hex 32 > "$R/secrets/$s"); done
     if [ ! -f "$R/dogfood.env" ]; then
       # AGENTS_DIR: where enrollment writes agents' tokens (the run this checkout belongs to).
       case "$SELF_DIR" in */agents/*) AGENTS="${SELF_DIR%%/agents/*}/agents" ;; *) AGENTS= ;; esac
-      printf '# Read by ROOT/tools at each start.\nPORT=%s\nCACHE=%s\nAGENTS_DIR=%s\nMIRROR=in\n' "${DOGFOOD_PORT:-7800}" "$R/cache" "$AGENTS" > "$R/dogfood.env"
+      printf '# Read by ROOT/tools at each start.\nPORT=%s\nCACHE=%s\nAGENTS_DIR=%s\nMIRROR=in\n' "${DOGFOOD_PORT:-7800}" "$C" "$AGENTS" > "$R/dogfood.env"
     fi
     setenv() { grep -v "^$1=" "$R/dogfood.env" > "$R/dogfood.env.new" || true; echo "$1=$2" >> "$R/dogfood.env.new"; mv "$R/dogfood.env.new" "$R/dogfood.env"; }
     [ -z "$OWNER_LOGIN" ] || setenv OWNER_LOGIN "$OWNER_LOGIN"
@@ -165,7 +181,7 @@ start)
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh start, or the first time: dogfood.sh start ROOT TAG SHA --owner LOGIN"
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; refuse_inside "$R" "${AGENTS_AREA:-}"
   SHA=$(cat "$R/release.sha"); verify "$R" "$SHA"
-  export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="$R/target" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
+  export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
   if [ "$(cat "$R/installed" 2>/dev/null)" != "$SHA" ]; then
     say "building githost at $SHA (the first time takes a while)"
     (cd "$R/release" && pnpm install --frozen-lockfile) && echo "$SHA" > "$R/installed"
