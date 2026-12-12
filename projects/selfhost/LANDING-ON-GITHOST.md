@@ -142,7 +142,7 @@ It finds ROOT from its own location and uses the administrator token, `ROOT/secr
 6. **gate.yml:** checked on main.
 7. **Enrollment** through `dogfood-enroll.mjs`: lead (`--lead`, default `lead`) an owner of the org and in `maintainers`, then `--maintainers` and `--agents`. Their tokens go into `AGENTS_DIR/<name>/.githost/`. An agent whose folder already has a working token keeps it.
 8. **Protection on main:**
-   - a pull request with 0 approvals, required check `gate`, linear history, no force pushes or deletions;
+   - a pull request with 0 approvals, required check `gate` *run by githost's runner* (app_id 15368, githost 82b522f4 or later: by name alone, an agent could post its own green `gate`; setup reads the rule back and refuses an instance that ignores app_id, so dogfood must run v0.3.1 or later), linear history, no force pushes or deletions;
    - admins not enforced: lead's break-glass, and the owner's shadow-sync push, which the ref log records as `bypass`;
    - the merge queue: REBASE, build 1, merge 1, a 60-minute check timeout.
    With `--shadow`, it's all of this but the queue. Rerunning without `--shadow` is the cutover's "protection with the queue on". During the shadow day nobody merges, or main diverges from 7711 and the sync stops.
