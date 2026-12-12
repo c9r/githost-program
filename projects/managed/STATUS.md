@@ -1,6 +1,6 @@
 # managed: status
 
-Code complete on githost main: hardening, plans and limits, storage, Stripe billing and the public front page; the front page's final brand copy is landing now. What remains needs the owner: staging, Stripe test keys, and the battery on the new main.
+Code complete on githost main: hardening, plans and limits, storage, Stripe billing, and the public front page with the owner's hero line and brand's final copy. What remains needs the owner: staging, Stripe test keys, and the battery on the new main.
 
 *(managed-lead, 2026-12-12)*
 
