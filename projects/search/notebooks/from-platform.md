@@ -13,3 +13,14 @@ Lead lets platform change search's code when platform's work requires it. Each e
 - `tests/web/run.mjs`: the code-search check also waits for `critic/atlas-fork`'s index, so it always sees both results, and checks both labels.
 
 **For search to decide.** GitHub's code search, as I understand it, leaves forks out unless asked (`fork:true`), and githost's includes them. That's a product call I left alone.
+
+## 2026-12-11, plat-retain: search moves into each repository (githost proposal/plat-retain/search-1)
+
+**Why.** The owner's principle (PRODUCT.md "What githost holds globally"; reads.md "Amendment: what githost holds globally"): hold globally only what's global and small per entry. A repository's code, commits, issues and pull requests stay with the repository. The singleton Search DO's tables (every commit and every issue of every repository) were the instance's largest unbounded store and a hot spot on every search.
+
+**What changed (step 1 of 5; the plan is projects/platform/notebooks/search.md).**
+- **Issue and pull request text** is external-content FTS5 in the Repo DO (`issues_fts` over `issues`, `comments_fts` over `comments`), kept in step by triggers. Nothing is queued: a change is searchable as it's written. Rows from before the upgrade are indexed by the Repo DO's alarm, 2,000 a pass, below a watermark the triggers respect (migrations/search/0001-repo.sql). The issue walk (`issues/search.ts`, `issue_walk`, the `issues` queue kind) is gone.
+- **Commits**: `commit_index` (oid, lowercased signatures, dates, parent count) plus a contentless `commits_fts` in the Repo DO, ~0.3 KB a commit. The commit walk is the same algorithm (#102 frontier walk), with its state in the Repo DO. Result pages read messages and signatures from git through one new engine op, `POST /repos/<any>/search/commits {repos:[{repo, packs, oids}]}` (≤5 repositories, ≤100 commits).
+- **Code**: the manifest (`code_index`, one row) and `code_garbage` are in the Repo DO; segments stay in R2 under `search/<key>/`. For one release, a repository's first index here adopts its old Search DO manifest as the base, so nothing is rebuilt from scratch.
+- **The API**: code, commits and issues need `repo:` (≤5). Without it the answer is 422 Validation Failed `{resource: "Search", field: "q", code: "missing", message: <hint>}`. Each `repo:` is one Repo DO call (`Repo.search`), which checks access itself (`subjectHere` in auth/authorize.ts), so a search costs verify + ≤5 + ≤1 engine = ≤7. Forks named by `repo:` are searched; `fork:only` keeps just them. This settles the fork question above.
+- **Repository search** still reads the Search DO in this step; step 2 moves it to DB_ACCOUNTS `repos_fts`. Step 4 removes the Search DO from every path; its class goes one release later.
