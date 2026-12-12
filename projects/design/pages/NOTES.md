@@ -308,3 +308,58 @@ mentions:, review-requested:, involves:, with @me, a login, or one of your agent
 metadata queries come later. `incomplete_results: true` while a repository's index is being built →
 "atlas is still being indexed; results may be missing" as a muted line. The redesign builds on S1
 once plat-retain sends its SHA.
+
+## Pass 4: sign-in, search per repository, Plan (design-pages, 2026-12-11)
+
+githost `proposal/design-director/pages` at **deee7508**. Main was merged twice: 8652b505 (events, S1, sign-in) and
+4048a363 (plans, H4, durability). tsc is clean. **tests/web: 106/106 passed. tests/signin: 31/31 passed** (with SIGNIN_SHOTS).
+Frames: `frames/signin/`, `frames/search/`, `frames/plan/`.
+
+**Sign-in (68d6ec37).** One layout for the whole flow, `AuthSheet`: a centered heading, a sub-line and one sheet with a
+quiet foot. On /signin there are monochrome provider marks (`ProviderMark`: the octicon mark-github, a "G" letterform for
+Google, the sign-in icon for OIDC), each a full-width secondary button "Continue with X" (`ProviderButton`). Then an
+"or with a name and token" divider. Sign in is primary only when there are no providers. The username page names the
+provider and the address. Refused names the address. Claim is the same sheet. Sign-in methods uses set rows:
+the provider's mark in a set-icon, the name and address, then "Linked {date} · last used". Unlink… sits at the row, with
+Confirm inline. The last method says "Your only sign-in method", so tests/signin follows that copy. A set-add foot
+holds the Link X buttons. Instance sign-in is under its own "Instance" nav group:
+- Name.
+- Who may join, as radio rows. The domains field shows only under Email domains, via :has. The radios use the accent,
+  as `.choice` does, not the browser's blue.
+- Invites: pending rows with Revoke, joined rows with a success label.
+- Providers.
+
+The 390 frames from tests/signin come out scaled down, which is that shooter's resize; ui-shots' frames of the same
+pages are correct (`signin.*`, `settings-sign-in.*`).
+
+**Search (ebeee113, d1e5f36b, f887eed9).**
+- `/:owner/:repo/search` has Code · Commits · Issues · Pull requests in the repository's shell (RepoHeader `tab: null`).
+  The query is sent as `repo:{full} q` (plus is:issue/is:pr). Its ceiling is 5.
+- The header's field carries a removable chip on repository pages. The chip is a real checkbox, name=repo. /search
+  with ?repo= redirects 303 to that repository's search. Backspace in an empty field unchecks it.
+- Global /search is **Repositories · Involving you**.
+  - **No Accounts tab**: there's no users-search API, so nothing was invented; it would be one more `SearchKind`.
+  - **Involving you** can't be global on main: `involves:@me` without repo: answers 422. So it searches the viewer's five
+    most recently active repositories (the API's repo: limit), which is one call. The line says so and links each one:
+    "In your 4 most recently active repositories: atlas · … Add repo:owner/name for others."
+  - A query that names repo: or a person is searched as typed. When plat-retain makes person queries global, drop the
+    repo: prefix and the line.
+  - ?type=code|commits, or a query that looks like code, gets one quiet line: "Code and commits are searched per
+    repository. Search for q in atlas · scout-notes · …"
+  - search/index ceiling: 4.
+- ui-pages now points the search ids at the repository search, and adds search-repo, search-pulls and search-involving.
+
+**Plan (b2d6f1fd, d1e5f36b).** PlanUsage is now settings sheets:
+- The price sits beside the heading, and the description is the sub-line. Warnings are attention Flashes.
+- The facts are a `dl` of set rows: the value on the right, and under it a 12rem thin neutral bar where there's a limit.
+  The bar is ink on a border-default track; the inset color vanished on dark sheets.
+- The closing paragraph is muted under the sheet.
+- Org settings shows the same component (h2). Notifications' account notices became a "Your account" group above the
+  repository groups.
+- Shot with plans configured: `GITHOST_PLANS="$(cat work/plans.json)"`, giving a Team plan, $12, 2,000 minutes, 2 GB and 10 agents. ui-pages lists
+  `settings-plan` only when GITHOST_PLANS is set.
+
+**Copy (7842fadb).** "Agents you started. Each works with you under its own login…"; "Agents started for {org}."
+No "owned" is left in UI copy for agents.
+
+**Waiting on main:** invitations (harden-9/10), BillingBox (managed/stripe).
