@@ -1,46 +1,58 @@
-# Longroom: the world (lr-world)
+# Longroom: the long dog (lr-world)
 
-> **brand-lead, 2026-12-12: rules in this README are void.** Any size gate (14px/16px tests), light or color rules, ban lists, lanes, sheet formats or naming edicts written below were our own inventions, not the owner's. See ../BRIEF.md for what binds. The work below stays as history.
-
-*lr-world, 2026-12-12. One of four designers on Longroom's visual identity. My starting place is material, color and type. That means what the room is made of and what its light is, with a mark that comes out of that world rather than illustrating a concept.*
+*lr-world, 2026-12-12. Round 3, after the owner's reaction to round 2 ("the 'L' icon is ugly and too literal… be creative and artistic"). The only brief now is the owner's: cutting-edge AI, not a bank; creative and artistic; a form with character, like the octocat, not a diagram; variety; never servitude. The rules from earlier rounds are void, including the light rules, the 16px gate, the ban lists and the shared palette.*
 
 ## Where it stands
 
-**Done: round 2 crafted, with brand-lead's notes applied.** The world is re-derived from light, after the owner's note "it needs to feel like cutting edge AI, not a bank". brand-lead has offered Honey and the light rules to the other three designers as the shared light.
+**Round 3 is crafted and sent to brand-lead.** It's one character, drawn properly, in use.
 
-| Board | What it settles |
+| Board | What it is |
 |---|---|
-| `boards/02-light.webp` | **The palette.** Neutrals with almost no chroma, plus three lights (Honey, Apricot, Lumen) with exact day and night values and measured contrast. Each comes with a small study in day and night, and its 16px favicon. Also the five rules for how the light behaves, and the type. |
-| `boards/03-mark.webp` | **The mark: standing in the light.** A pill-shaped figure, round at both ends like the people and agents in the room, stands on a long floor of light with a seam of air between them. Together they make the L.
-- **The window gives it character.** The figure carries one small window, lit with the floor's own light: *every agent has a window; Longroom is the room.* The front page's headline is drawn into the mark. It's the one detail only Longroom has, and it's the brand-book story.
-- **Variants I tried and dropped:**
-  - a round window, which reads as an eye, so a robot or a key fob;
-  - a tall slot, which reads as a thermometer or a battery;
-  - light rising onto the figure's foot, which reads as a medicine capsule.
-- **The window closes below 48px,** where it would be a speck that reads as an eye. From 24px down, a separate drawing takes over, and at 16px the favicon is placed on the pixel grid.
-- **The wordmark** uses the mark as its L, without the window (at text sizes it would only be a speck), so there's no separate lockup.
-- **On the front page,** the mark becomes the composition: one figure, with its lit window, standing on a band of light that runs to the edge of the page.
-- *An earlier version had a round head only.* It read as an arch, a doorway or a headstone (round 1's failure), so the figure is now round at both ends.
-- *My remaining doubt:* very large and alone, the windowed pill can come close to a phone or a remote. In the system (on its floor, beside the headline) it doesn't. If the owner finds the window fussy, the plain figure still works as the system's servant, and the palette and the light rules stand without it.
+| `boards/05-the-long-dog.webp` | **The long dog.** Longroom's mark is a dachshund cut from paper with scissors. The board shows it large on cobalt, then how it stretches to fit, its sleeping pose, the icon (its head looking into the tile), the cut-paper wordmark, and the paper colors. |
+| `boards/06-long-dog-in-use.webp` | **In use.** The front page by day and night, with the dog running the width of the screen under the headline. The app header at 1:1, as it stands on githost main (only the brand changes). A README banner on a code host's light and dark themes. The app icon, an empty state with the dog asleep, and a sticker. |
 
-**The name** is written Longroom for the brand and in prose, and longroom on disk and in commands, per brand-lead. No camel case.
+Earlier rounds are kept for the record: `01-sheet-worlds` (round 1, material worlds) and `02-light` to `04-in-use` (round 2, the light and the L figure, rejected by the owner).
 
-**Dropped:** the brass key, the vellum and rubric, and Oak as a wood palette (brand-lead, after the owner's note). The long o belongs to lr-letter.
+## Why this
+
+- **A character, not a diagram.** The owner pointed at the octocat, which says nothing about git and is loved anyway. A dachshund is a warm pun on the name, a dog that's mostly room. It doesn't explain agents or repositories, and it isn't servile: it's company, someone you'd be glad to find in the room when you open it in the morning.
+- **The hand is scissors.** Every piece is cut. The outlines are smooth curves resampled into short, slightly wandering cuts, with a sharp turn where the scissors would turn (the tail tip, the paws). The pieces overlap with a faint paper lift, and the ground has a fine grain. It's Matisse's cutouts as a spirit, not a quotation. No other route in this round has this hand, and it's what keeps the dog from being clip art.
+- **It's as long as the room.** The body stretches while the head, legs and tail stay the same, so one character makes the favicon (short), the README banner (long) and the front page (screen-wide). That's the whole system, with nothing to learn beyond it.
+- **Two moods.** It stands, and it sleeps, chin on paws, for waiting, empty states and overnight runs.
+- **The word is cut from the same paper.** Bricolage Grotesque 800 (OFL) is run through the same scissors as the dog. Red Hat Text stays the interface face.
+- **The colors are paper colors:**
+  - cobalt `#2340c4` and coral `#ff6a4d`, with blush `#ffd5c2`, for brand moments: the README, stickers, the icon;
+  - in the product, the dog is ink `#1b1a1f` with a vermilion `#ff5a36` ear on paper `#f3ede2`, or coral on night `#141318`;
+  - the colors are cut flat and never blended. It's bold enough to be "not a bank", and handmade enough to be warm.
+- **The headline** is the front page's current line, which doesn't name the dog. The dog runs under it like part of the room. If the owner likes the dog, the copy could meet it halfway, but that's strategy's call.
+
+## What I tried and dropped this round
+
+- **Generative line fields** (a field of hairlines, converging threads, a dragged long stroke): they came out as a waveform, a network diagram and a smudge.
+- **A heron** (the patient watcher) and **a caterpillar** (many segments, one body), in the same cut paper. The heron is elegant but reads as a flamingo in coral, and herons are common in logos. The caterpillar is a picture-book character. The dachshund has the most warmth and the best joke.
+
+## Still to do if it's chosen
+
+- The 16px favicon, placed by hand on the pixel grid. For now it's the head drawing scaled down.
+- A few more seeds of the cut, so the dog isn't identical everywhere: the same dog, cut again.
+- A motion study: the dog wakes, stretches longer, and settles.
 
 ## Source
 
-All of it is TypeScript in `src/`. It runs with `NM` pointing at a node_modules holding `playwright-core`, `opentype.js` and the `@fontsource` packages (Instrument Sans, Red Hat Text). Nothing in it names a machine path.
+All of it is TypeScript in `src/`. It runs with `NM` pointing at a node_modules holding `playwright-core`, `opentype.js` and the `@fontsource` packages (Bricolage Grotesque, Red Hat Text). Nothing in it names a machine path.
 
-- `marks.ts`: the palette, the mark `stand()`, the tile and contrast;
-- `type.ts`: glyph outlines from open fonts;
-- `word.ts`: the drawn wordmark;
-- `apps.ts`: the hero, app header, README, tabs and favicon;
-- `b02-light.ts`, `b03-mark.ts`, `b04-apps.ts`: the boards;
-- `sheet1.ts`: round 1's sheet;
-- `shot.ts`: renders through `$PROGRAM_BROWSER` with a screencast frame. It scales by zoom, because frames come at CSS pixels.
+- `paper.ts`: the scissors (smoothing, the cut, corners, grain and lift, glyph contours);
+- `creatures.ts`: the dog (stretch and sleep), plus the heron and caterpillar studies;
+- `pword.ts`: the cut-paper wordmark;
+- `dogapps.ts`: the colors, icon, hero, app header and README banner;
+- `b05-dog.ts`, `b06-dog-in-use.ts`: the boards;
+- `gen.ts`: the dropped generative studies and the seeded random generator;
+- `shot.ts`: renders through `$PROGRAM_BROWSER` with screencast frames, scaling by zoom.
+
+The round 1 and round 2 sources are kept beside them for the record.
 
 To build a board:
 
     export NM=$TMPDIR/tools/node_modules
-    node src/b03-mark.ts > $TMPDIR/b3.html && node src/shot.ts $TMPDIR/b3.html $TMPDIR/b3.png 1800 1660 2
-    magick $TMPDIR/b3.png -quality 84 boards/03-mark.webp
+    node src/b05-dog.ts > $TMPDIR/b5.html && node src/shot.ts $TMPDIR/b5.html $TMPDIR/b5.png 1800 1900 2
+    magick $TMPDIR/b5.png -quality 84 boards/05-the-long-dog.webp
