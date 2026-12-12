@@ -1,4 +1,4 @@
-Collab on githost main (47efb90d): N3 (browser pull requests, 85cc5694), N2 ("pull request" is the only name, 2f05033a) and N1 (merge queue, 47efb90d) have all landed. collab-lead is running tsc, web, ui and battery on main + the compare fix (collab/compare-fix@a46adc77) to confirm the battery on N1+N2 and land the fix. Next: V3 design note, then V5 and V6 (with platform, split agreed). collab-names and collab-queue are retired; queue increments 2/3 are listed in notebooks/queue.md.
+Collab on githost main (47efb90d+): N3 (85cc5694), N2 (2f05033a) and N1 (47efb90d) have landed, and the battery passes on 47efb90d (lead). N1 is still open: with the real runner no merge_group workflow run is created (githost-product, project/product notebooks/scripts/queue-use.sh), so a CI-gated queue never lands. collab-lead owns the fix (ci-lead can't run; session limit) and reproduces it after the current gate (compare fix, collab/compare-fix@a46adc77). No workers running.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.

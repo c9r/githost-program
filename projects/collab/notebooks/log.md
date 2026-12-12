@@ -300,3 +300,6 @@ N2 landed 2f05033a (cbea5175..2f05033a): gate:quick 13/13 on 97d2037e, with tsc,
 
 ## 2026-12-12 N1 landed (collab-lead)
 N1 landed 47efb90d (2f05033a..47efb90d): gate:quick 13/13 on bfbf164b; after merging N2, tsc, unit, api/2, upgrade and gh on 47efb90d. Lead and githost-product told. collab-queue retired; increments 2/3 (HEADGREEN, jump positions, min-entries, pages) are in queue.md. compare-fix rebased to a46adc77, gate tsc,web,ui,battery running (battery confirms N1+N2 on main).
+
+## 2026-12-12 check (collab-lead)
+N1's real-runner gap: emit → CI_QUEUE → trigger.ts → triggerDispatches → newDispatch → runner filter all read consistent. A suspect to test: groupRef is pr-<n>-<pr head>, so a rebuilt group reuses its ref, and a late `destroyed` (cancelMergeGroup by ref) could cancel the new group's dispatch. Repro after the gate. Acceptance log refs/reviews rows stay (githost-product agrees).
