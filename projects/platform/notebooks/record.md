@@ -25,13 +25,19 @@ The owner's live view of the program: one bounded read that gives the Record hom
   - Merges do appear in activity, with `merge: true` (collab-lead's suggestion).
   - Login: `name@agents.invalid` maps to `name`. Noreply addresses map with the host check when PUBLIC_ORIGIN is set. `login@githost` maps to `login`.
   - Who is `{login|null, name, email, kind: agent|human|unknown, owner}`, where `owner` is the person an agent acts for.
-- **for_you:** added lines in changed *.md on every branch, since the tip the last summary saw. A branch new to the summary is scanned from where it leaves the default branch. A line matches when it has `@login`, or one of the phrases "waiting on the owner", "owner's call", "for the owner" or "reserved" (as a word).
+- **for_you:** added lines in changed *.md on every branch, since the tip the last summary saw. A branch new to the summary is scanned from where it leaves the default branch. A line matches when it has `@login`, or one of design-director's phrases (final, after collab-lead, githost-product and lead weighed in): "owner's call", "needs the owner", "waiting on the owner", "for the owner to decide", "reserved for the owner".
+  - Bare "reserved", "for the owner" and "owner's decision" are out: in this program they describe rather than ask.
+  - Fenced code and `> ` lines are skipped.
+  - A line counts only while its branch's tip has it. When a scanned commit removes it, the engine reports it in `for_you_gone` and the row is deleted. Removed on the default branch, it's deleted from every branch's rows, since an ask written on project/x and merged is answered on main.
   - Stored in `record_for_you`, one row per (sha, path, line).
   - The read filters: lines naming the viewer's login, plus phrase lines for repository admins.
+- **Alarm budget:** the record compute runs on an alarm turn of its own (repo.ts alarm(): engine 1 + D1 ≤1, then `setAlarm(now)` for the rest), so it adds nothing to the other turns (lead's ask).
 - **Derived state:** neither table is exported (export.ts NOT_EXPORTED). After a restore, the next flush finds no summary and computes one.
 
 ## Log
 
 - 2026-12-12: the shape was sent to pr-type, collab-lead and design-director, and all three accepted it. Then came the owner's `.githost/` decision: the summary is computed only for repositories with `.githost/`, places come from its config, and there are no defaults. pr-type asked for `places` and for `record` on GET repo, and both were added. On the branch, `cargo test` passes record and config (8), and `tests/api/run.mjs --shard record,budget` is all green (11).
 
-Current: githost proposal/plat-record/summary@0c800d56 (summary, config, route, e2e); gate: record+budget shards green, full gate not yet run; next: docs/API.md "Record", full gate, then send lead the range.
+- Lead approved 0c800d56 with two asks: the alarm's worst case, and the spoofable-login line in the docs. Both are done in adc6434c. Collab-lead's follow-ups are also in adc6434c: settled asks leave, the phrase list is final, and fenced code and quotes are skipped. Docs: API.md "The record summary", ARCHITECTURE.md. Rebased onto main 61d2fe5b as proposal/plat-record/summary-2.
+
+Current: githost proposal/plat-record/summary-2@adc6434c (on main 61d2fe5b); gate: full gate running; next: land under the lock, then message lead, pr-type and design-director with the SHA.
