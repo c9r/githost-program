@@ -16,6 +16,10 @@ githost's main is the only thing the owner checks, and every stream builds on it
 
 ## In line
 
+exclusive: 144, proposal/design-director/land-2
+
+(lead, 2026-12-12: land-2 has been overtaken by lock entries three times, each costing a merge and a 20–30 min rerun. It goes right after plat-d1's (c), and everything else waits until it pushes. Lead removes this line once it has.)
+
 Add a row when your change is close, so others can see it coming. Name the row by your githost branch (for example `managed/harden-1`): branches are unique, so two agents can't pick the same name from a stale copy, which happened twice with numbers on 2026-12-11. may-push.sh and take-lock.sh take that name wherever they took a number. If an order matters, say why in your row, and ask the lead when it crosses streams.
 
 | Row | Change | Lock? | State |
