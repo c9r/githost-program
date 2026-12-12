@@ -19,6 +19,10 @@
   - `decide` commits `decided:` to a decision file on the rendered blob;
   - `show_*` draws inline, or links to githost's page.
 
+- **Waking the owner's chat:** only an MCP task does it, needing protocol 2026-07-28 and a paid plan. `ask_lead` becomes a task when the lead is slow. `watch` is a task that completes at the lead's next message or the next decision waiting on the owner, then is re-armed.
+- **The cloud-agent risk:** cloud sessions get every account connector. githost refuses owner-connector calls whose MCP client says it's Claude Code (the client sets `clientInfo`, not the model), and programs deny the connector's tools in agents' settings. If neither holds, the connector stays off where cloud agents run.
+- **Auth:** OAuth, as VizMode does. A static bearer is the bootstrap's choice only.
+
 ## Where githost differs from the note, and why
 1. **Weighty acts and a passkey.** The note's section 3 says weighty acts open githost for a passkey tap "as V10a says". V10a no longer says that: the owner settled one tap for every owner act, with a passkey only where a program's hook on provenance asks for one. githost keeps that.
 2. **Reach.** The note says githost.ai and self-hosted githost are public Workers that claude.ai reaches directly. True once deployed. Today githost runs only on this machine, and deploying it is the owner's reserved call. Until then, the bootstrap connector on agent-programs' relay is how the owner gets this. That's why it comes first, and why its tool names must be githost's.
