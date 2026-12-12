@@ -253,3 +253,9 @@ without its grant and intermediate links. Grants hold repository ids, which diff
 instances. The proposed follow-up is in V2-2: export carries creator and grant by name, and restore
 orders Bots by chain depth.
 Gate: rerunning in full on the fixed tree.
+
+Current (plat-d1, 2026-12-12): **V2-1 landed 1010fe7b** (dcc11346..1010fe7b), full gate 15/15 under
+the lock; LANDING row a4c73438. Next: V2-2 (cascading revoke in bounded queue pages, adoption,
+orphaned org agent notice, last active from agentStats), plus restore fidelity for agent-made agents
+(export creator and grant by repository name, restore Bots in chain-depth order; agree format with
+sh-durability first).
