@@ -31,7 +31,7 @@
   - By day the light uses the mark tone `#e35a2a` (3.5:1). By night it uses the glow `#ff8a5c` (8.3:1).
   - It is never a gradient or a glow, and it is never text. If it ever has to be text, use `#a93612` (6.2:1).
 - **The icon and favicon are the mark at night**: an ink tile, bone stones, and Apricot between them, with a hand-placed 16px drawing.
-  - I tried an Apricot tile with ink stones. There the gap just opens onto orange and the idea is lost (studies in `src/kit.ts` history).
+  - I tried an Apricot tile with ink stones. There the gap just opens onto orange and the idea is lost.
   - A dark tile also follows lr-world's rule that light at 16px is a solid on dark.
 - **Night is the signature.** In the hero pose the stones go dim on night and only the gap is lit. That is the image to remember, and the one to use for the night hero, the social card and launch moments.
 - **Type: Host Grotesk 600, drawn** (with the stones' softened terminals) for the wordmark and display; Red Hat Text in the UI. These are the faces the product already uses. lr-world's Instrument Sans would also fit. If brand-lead wants one display face across routes, the wordmark can be redrawn from it with the same softening (`src/word.ts` takes any face).
