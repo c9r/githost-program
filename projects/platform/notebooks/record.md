@@ -157,3 +157,26 @@ Landed **0517ee62** (11b8c34e..0517ee62): the record summary, the CI version fix
 - design-director, pr-type and platform-lead have the SHA.
 
 Current: githost main@0517ee62 (record summary landed); gate: green; next: rebase dirs onto main and send its range to platform-lead, then issues on top.
+
+## 2026-12-12: dirs and issues approved; the 5k-issue rebuild measured (plat-record)
+
+**Review.** platform-lead approved dirs and issues, both rebased onto main after the record summary landed.
+- dirs lands together with pr-type's project pages. issues follows, after the current landing queue or in any free slot.
+- If plat-d1's TS conversion of tests/api lands first, my additions to record.mjs and budget.mjs move into the .ts files.
+
+**Non-scalar column values (platform-lead's note 2).** They can't occur. The engine's front-matter parser stores only strings and lists of strings, and skips inline maps, nested maps and block scalars, so a board's column or rank is always text. That is now stated in issues.rs and tested with an inline map. No SQL guard: it would guard nothing.
+
+**A 5000-issue rebuild (note 1).**
+- Method: a scratch script (not committed). It starts `pnpm acceptance:serve` and pushes one commit with `.githost/config` (issues and a board) and 5000 issue files, each with title, state, rank, assignees and labels. It polls the board every 250 ms until it is not pending, built from the head, and holds all 5000. Reads use the admin token.
+- The machine's load average was 110–230 throughout, so these times are upper bounds.
+
+| case | result |
+|---|---|
+| one push of 5000 issues (push took 2.1 s) | complete board 2.9 s after the push returned |
+| then 5 pushes 3 s apart | complete 1.8 s after the last push (diffs: the first build had finished) |
+| 15 pushes about 0.9 s apart, starting during the first build | first complete board at +3.7 s (built from the 2nd push); complete 1.7 s after the last push |
+| a board read once built | 19–219 ms (load-dependent) |
+
+**Conclusion.** At 5k issues, a rebuild takes about the coalescing delay plus 10 pages, about 2–3 s. Pushes even a second apart don't starve it: the 1.5 s coalescing gathers several pushes into one pass, and a pass finishes the build before the next push lands. A rebuild restarts only when the tip moves mid-build, so it could stay pending only where a rebuild takes longer than the gap between pushes. Extrapolating linearly, that's tens of thousands of issues pushed to more than once a second. Not worth a mechanism now. If it's ever needed: keep building the old head, then diff to the new one.
+
+Current: githost proposal/plat-record/dirs (approved) and proposal/plat-record/issues (approved, plus the parser test); gate: the record and budget parts green on the rebased stack, tsc clean, engine record tests 14/14; next: land dirs with pr-type's pages, then issues.
