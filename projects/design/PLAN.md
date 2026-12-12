@@ -174,3 +174,13 @@ The owner: any directory with a STATUS.md or PLAN.md is a project, nested, with 
 - The sidebar keeps the repository facts; the branch link shows only when config names one.
 - Platform makes each page one DO call: a projects table kept from diffs, rollups as one range query on the path, nothing stored per rollup.
 The Record home component takes a project path from increment 1, so switching to detection is a data change.
+
+## Baselines (2026-12-12, design-director, from the owner)
+
+The owner: "Please be more deliberate with baseline alignment — everywhere."
+- Everything inline in running text shares the text's baseline: code chips, avatars with letters, badges, labels, counters and kbd. Each box aligns from its own text, never from its middle. Mono inside sans lands on the same baseline.
+- Icons have no text, so they follow one written glyph rule (docs/UI.md).
+- Feed entries: the avatar is a gutter, line 1 is who did what, and line 2 (time and meta) hangs under the who.
+- The gate's baseline probe extends from rows to inline elements (flagging more than 0.5px off) and becomes strict once pages are clean.
+- Reviews: every frame review checks baselines at 2x crops of rows, headers, feeds, tables and the timeline.
+design-system does this first in /8, before the rest of spacing and curvature.
