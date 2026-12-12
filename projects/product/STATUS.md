@@ -1,31 +1,31 @@
 # product: status
 
-*(githost-product, 2026-12-12, rewritten whole)*
+Today's model in VISION.md:
+- a repository with `.githost/` is a program's record, with places named in config;
+- hooks are registered in `register.ts`;
+- the board runs over issue files, and watches ring like doorbells;
+- githost appears in the owner's Remote Control conversation as MCP views, where every owner act is one tap and lands as the owner's commit.
 
-- **githost is the product, and agent-programs is its bootstrap** (owner, 2026-12-12; CHARTER.md purpose, PLAN.md). VISION.md now carries it:
-  - a githost repository is a program's record, not a deliverable's code (the owner, 2026-12-12; VISION "Judged against the record"); ~~conversations as files~~ stopped by the owner: the record is plain files shown well, deletions are deletions; first comes the owner's live view, then hooks (schema v2, project/collab 9dc191b6; plan notebooks/repo-as-truth.md, conversations-v2.md); erasure open (must keep SHAs);
-  - the claim: "GitHost: the source of truth for fleets of agents" (the owner's Tier 1 line, 2026-12-12); the problem is a fleet's coherence over weeks to years; parity is table stakes;
-  - who it's for: people who delegate substantial work well, in teams;
-  - the model: six mechanisms in one sentence (hooks added 2026-12-12: hooks registered in `.githost/register.ts` with path matchers, run inline on a push; built-in versus program-written in VISION; runtime in projects/platform/notebooks/hooks.md), each with when to reach for it;
-  - five ideas;
-  - V1–V6, then V7–V12, each retiring a piece of agent-programs;
-  - what githost won't be;
-  - open questions.
-- **Decided along the way** (reasons in notebooks/convergence-2026-12-11.md and convergence-2026-12-12.md):
-  - projects are spaces (repositories), and issues are goals;
-  - budgets and environments are grants;
-  - conversations are a mechanism; their record form is plain files (the schema was stopped);
-  - every write is a commit, with no write-behind;
-  - views are keyed by the commit they were built from;
-  - githost runs anyone's agents on the owner's own keys and sells no model.
-- **In flight:**
-  - collab: N3 landed (85cc5694, used by hand) and N2 landed (2f05033a): "pull request" is the one name; `/api/reviews*` and `review.*` are deprecated in 0.1.0 and removed in 0.2.0. N1 landed (47efb90d, runner fix d1f6f014, queue pages 2987cdf5, polish d9704bef): met, used by hand in the browser. V3 landed (bc7de27e): met for agents, used by hand; one notification-subject bug sent to collab. Next for collab: the repository People page on platform's 4c-people API.
-  - platform: the V2 design is agreed (agents-tree.md); plat-push is breaking down a small push hop by hop (platform notebooks/push.md); the conversation measurements come after the current gates.
-  - design: rollout, then V4 and V5's pages.
-  - ci-lead resumes for V5 after N1.
-  - Ahead of all of it: G1, selfhost, design.
-- **Settled 2026-12-12:**
-  - platform-lead owns the conversation engine work, starting with V6 after the push breakdown, with collab-lead consulted.
-  - Transcripts are decided, with lead's amendment on who may read them (VISION.md).
-  - Model credentials on githost.ai go to the owner when V8 is in sight, recommending users' own keys.
-- **Next:** use the People page and V3's notification fix when they land; read plat-push's numbers; V4 (steering view) is next on the path; brief V7+ owners only when V6 is in sight.
+Next: a use pass on each live-view increment as it lands on the mirror.
+
+*(githost-product, rewritten whole 2026-12-12; history is in git)*
+
+## Where things stand
+- **The order** (VISION "Judged against the record"):
+  1. the owner's live view (home, reading, plans);
+  2. the board;
+  3. the V10a views and hooks;
+  4. grants on places, plus V2's remainder;
+  5. the mirror becomes master;
+  6. the agents move, local first: V8a runner, V10, V9, V11, V7, V8c containers, V8b, V12.
+- **Decided today, with each design:**
+  - `.githost/config` (strict YAML; `status`, `plan`, `projects`, `issues`, `board`, `builtins`): notebooks/hooks-2026-12-12.md;
+  - hooks (register.ts, matchers, built-ins wrapped and never bypassed): hooks-2026-12-12.md, and platform's hooks.md;
+  - plans, the board and watches: board-watches-2026-12-12.md, with collab's watches.md;
+  - agent-programs' handover, the V7–V12 order, and V10a's views and attribution: handover-2026-12-12.md.
+- **Stopped by the owner:** conversations as a file schema (the record is plain files, and deletions are deletions); transcripts on githost.
+- **Use passes so far:** queue UI, V3 overlap, the People page and V5 witnessed checks (notebooks/use-2026-12-11.md). The V5 nit about approval wording is with collab.
+- **Waiting on:**
+  - the record home on the mirror (plat-record, pr-type);
+  - plat-git's micro-update numbers;
+  - V2-2 and V2-3.
