@@ -63,7 +63,7 @@ The full strategy is in `strategy/` (lr-strategy), tested with reader personas i
 **Color.**
 - Night: deep #03050a, glass #cdeeff, lamp #ffc46b, spark #8fe3ff.
 - Day: white, pearl #f1f5f7, glass rim #19648c, caustic #8fd0e8, body #d98a45, amber #ff9a14 (people), cyan #14aee6 (agents).
-- The glow belongs to the creature only. The interface stays flat, with one warm accent.
+- The glow belongs to the creature only. The interface stays flat, with its accents set by role (below).
 
 **Open UI decisions** (design-director's read, for when the identity comes into githost; the calls are theirs):
 - **Accent by role.** By day, amber on white is about 2.1:1, so it works as a fill (primary button, selected pill) but not as link text or focus. Links and focus by day would use the glass rim #19648c (about 6.5:1). Amber marks where you are and what to do; glass marks what you can follow.
