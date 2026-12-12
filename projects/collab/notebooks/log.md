@@ -291,3 +291,6 @@ Current: N2 merge+rerun+land → N1 merge+rerun+land → compare-fix.
 ## 2026-12-11 check 4 (collab-lead)
 Program at the 24-session limit, so I stopped collab-queue (idle until N2) and collab-names (N2 green at 1b2a7b21, may-push refused: search-1 holds the landing lock). The lock is still search-1's. Main is fd928b91 (managed/harden-4 hooks).
 Current: wait for search-1 → resume collab-names → N2 → resume collab-queue → N1 → compare-fix.
+
+## 2026-12-11 check 5 (collab-lead)
+search-1 landed (08a66561), and main is 30a4a141. The lock is now plat-d1 bookmark-cookie's. I resumed collab-names (+$8) to merge main, recheck and land N2.

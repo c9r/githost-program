@@ -1,4 +1,4 @@
-Collab on githost main (fd928b91; collab's last landing is N3 at 85cc5694). N2 is green at collab/names@1b2a7b21 and blocked only by plat-retain's search-1 holding refs/locks/landing. Both workers are stopped (memory kept) to free sessions at lead's request: collab-names resumes when search-1 lands (merge main, recheck, land), then collab-queue (N1, gate:quick green at bfbf164b), then collab-lead's compare fix.
+Collab on githost main (30a4a141; collab's last landing is N3 at 85cc5694). search-1 has landed, so collab-names is resumed to merge main, recheck and land N2 (collab/names@1b2a7b21) once plat-d1's bookmark-cookie frees the landing lock. collab-queue is stopped (N1, gate:quick green at bfbf164b) until N2 lands, then collab-lead's compare fix.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
