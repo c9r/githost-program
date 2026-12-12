@@ -33,6 +33,13 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - briefs, decisions and the reasoning behind them, as Markdown files wherever the program keeps them;
 - the agents' own code: support scripts, management tools, deployment and experiment code. Agents write code constantly, and most of it isn't the deliverable.
 
+**What makes a repository githost's kind: `.githost/`** (the owner's decision, 2026-12-12):
+- **A repository is a program's repository when it has a `.githost/` directory.** There are no special branches and no shadow repository. A repository without one is plain git hosting and gets none of what follows ("Go use GitHub").
+- **`.githost/` holds the machinery:** `register.ts` and its hooks, and `config`.
+- **`.githost/config` says where the record's special places are,** for example `issues: issues/`. A new repository puts them at the top level, but a place can be any path, or several. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading a place costs nothing extra.
+- **Views read places from the config, never from hard-coded paths.**
+- **Everything else is ordinary files that githost shows well,** with no special meaning: scripts, documents, templates, `projects/`.
+
 **The deliverable usually lives elsewhere.** It might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Hosting a deliverable's code is still possible (git is git), but githost serves it only at table-stakes depth.
 
 ### The problem: keeping a fleet coherent for weeks, months and years
@@ -104,10 +111,10 @@ That's the bar for every step below. A steering view that's efficient but leaves
 > **Projects hold the work, grants say who may do what, hooks say what a change must be, runs do it, conversations steer it, and git keeps every step, attributed and undoable.**
 
 A developer should be able to repeat that sentence and know which part to reach for:
-- **A project** is for anything that will outlive one goal: a product, a study, a workstream. **A program is a repository, and its projects are places in it:** a directory such as `projects/platform/`, with its own status, plan and notebooks, often with a branch of its own (revised 2026-12-12, on the owner's reframe).
+- **A project** is for anything that will outlive one goal: a product, a study, a workstream. **A program is a repository with `.githost/`, and its projects are places in it:** a directory such as `projects/platform/`, with its own status, plan and notebooks, often with a branch of its own (revised 2026-12-12, on the owner's reframe). To githost they're ordinary directories shown well, and a grant on a path reaches them. Only the places `.githost/config` names carry special meaning.
   - Sub-projects are subdirectories.
   - A project links the deliverables it produces, wherever they live.
-  - An org is a program at the root, and a lone repository is a program of one.
+  - An org is a program at the root. A lone repository with `.githost/` is a program of one; without it, it's plain git hosting.
 - **A grant** is for letting someone, person or agent, do or spend something, possibly only under conditions. Grants only narrow as they're passed on, and revoking one revokes everything granted from it. A grant's object can be:
   - a place in the project tree: a path in the program's repository, so "may write `projects/platform/**`" and "may speak under `issues/`" are grants;
   - a ref;
