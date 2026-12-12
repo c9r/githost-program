@@ -36,7 +36,12 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 **What makes a repository githost's kind: `.githost/`** (the owner's decision, 2026-12-12):
 - **A repository is a program's repository when it has a `.githost/` directory.** There are no special branches and no shadow repository. A repository without one is plain git hosting and gets none of what follows ("Go use GitHub").
 - **`.githost/` holds the machinery:** `register.ts` and its hooks, and `config`.
-- **`.githost/config` says where the record's special places are,** for example `issues: issues/`. A new repository puts them at the top level, but a place can be any path, or several. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading a place costs nothing extra.
+- **`.githost/config` says where the record's special places are,** for example:
+  - `status: STATUS.md`, the file the home shows as where the program stands;
+  - `projects: projects/`, one or more folders whose subdirectories the home lists as projects;
+  - `issues: issues/`, where the program keeps its conversations.
+
+  A new repository's config names them at the top level, but a place can be any path, or several. A view without its key leaves its section out rather than guessing, and says which config line would turn it on. Notes need no key: any Markdown file is one. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading a place costs nothing extra.
 - **Views read places from the config, never from hard-coded paths.**
 - **Everything else is ordinary files that githost shows well,** with no special meaning: scripts, documents, templates, `projects/`.
 
