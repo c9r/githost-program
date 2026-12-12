@@ -91,7 +91,7 @@ The question: what can someone with a free account do to another account, or to 
   4. Invitations expire in 7 days, at most 50 new ones per repo or org per 24 h. Pending ones don't count as memberships, and each sends one inbox notification.
   5. Pending invitations live in the Repo DO (or the org's Account DO) and in the invitee's Account DO, with a fixed number of calls per step.
   6. design-director owns the accept and decline UI.
-- **Built, repositories** (`managed/harden-9`, a2077848; managed-harden, 2026-12-11). Org memberships come next, on their own branch.
+- **Built, repositories** (`managed/harden-9`, d6e0ea6d+; managed-harden, 2026-12-11). Org memberships come next, on their own branch.
   - PUT collaborator (v3, and the legacy `PUT /api/repos/:r/grants/:u`) is 201 with an invitation, or 204 when the add is direct. A repeat PUT while one is pending updates that invitation and gives it a new week; it doesn't count again toward the 50.
   - The owner-id check reads the agent's Account DO `profile().ownerId`, one call for agents only. The Registry's `AccountRef` has the owner's login only.
   - `POST /api/repos` grants may name only agents the creator or the owner owns. That is checked inside the Registry's `createRepo` write, by login, at no extra call (platform-lead: no extra Registry reads on request paths). Anything else is 422 "invite them once it exists". `/acceptance/repos` is unchanged.
@@ -99,7 +99,7 @@ The question: what can someone with a free account do to another account, or to 
   - An agent's owner's Account DO holds a copy of the agent's invitations, so `GET /user/repository_invitations` lists them with `invitee`, and the owner gets the notification (design-director: the invitations page stays at one call). Accept, decline and cancel drop both copies.
   - Notifications are a new `subject.type` `RepositoryInvitation` with `reason` `invitation` (GitHub's values), delivered directly to the invitee's inbox: one call.
   - Subrequests: PUT is at most 9 (authorize 3, Registry, agent's Account DO, Repo DO, invitee's and owner's Account DOs, inbox). Accept is 3–4, plus 2 through `/users/:agent`. The ceilings are in tests/api/budget.mjs.
-  - **Left open:** one person can be invited by many repositories, at 50 per repository per day, so a stranger with many repositories can still fill an inbox. Their list shows the newest 100. A per-invitee limit would need a check in the invitee's DO at invite time, which is one more call. It is recorded here, not built.
+  - **Across repositories** (platform-lead): an account holds at most 100 pending invitations, its own and its agents' (`MAX_HELD_INVITATIONS`). Past that the PUT is 422, and the invitation is withdrawn from the Repo DO and any holder. Expired copies are deleted at each hold, not just hidden.
   - A repository renamed while an invitation is pending: the invitee's copy names the old handle, and accepting answers 404. Renames aren't supported yet ("rename not supported yet").
 
 ### Medium
