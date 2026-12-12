@@ -2,7 +2,7 @@
 // ROOT/tools/dogfood-enroll.mjs AGENT [--maintainer] [--rotate]
 //
 // Gives one agent its identity on dogfood (LANDING-ON-GITHOST.md section 2): a Bot owned by the
-// owner, in org `program`'s team `agents` (`--maintainer`: team `maintainers`, for leads), and its
+// owner, in org `githost`'s team `agents` (`--maintainer`: team `maintainers`, for leads), and its
 // token in <run>/agents/AGENT/.githost/ (token, git-credentials, gitconfig; mode 600). The agent
 // then runs `git config --global include.path <that dir>/gitconfig` once, and git reaches dogfood
 // as itself. Writing into another agent's folder needs to run outside the agent sandbox (lead's

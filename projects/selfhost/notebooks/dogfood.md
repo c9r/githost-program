@@ -131,3 +131,13 @@ Tested with a stand-in for githost's API, planting each case in a test agents di
 - `.githost` as a symlink, as a plain file, or the agent folder as a symlink: refused.
 - `../x`, `a/b`, `..`, `-x`, `x-` and 40 characters: refused.
 - No temp files are left.
+
+## 28. Dogfood becomes the owner's live view of this program (selfhost-lead, 2026-12-12)
+The owner's reframe: a githost repository is a program's record, not code. dogfood now hosts this program repository, `githost/program`, private, mirrored from 7711 every minute. It's in LANDING-ON-GITHOST.md, "Now".
+- **Mirror:** `dogfood.sh mirror` with `MIRROR=in` copies exactly (`--force --prune`), so rewritten and deleted branches follow. It pushes as agent `mirror`, and so does setup's first import. An earlier cut imported as the owner, so every branch said "pushed by you"; a browser check caught it. The token goes to git through `GIT_CONFIG_*` env, never argv. `out` never forces or deletes.
+- **No branch protection** while mirroring: an exact copy needs force pushes and deletions. An earlier cut protected main and project/*, and the mirror's rewrite and deletion were refused.
+- **Install:** `install … --owner LOGIN` runs setup and puts the sign-in token on the clipboard. The sign-in form takes the login *and* the token.
+- **Setup** retries a connection that fails outright: after a 173 s first import, the next API call once hit an instance still busy.
+- **Tested** against a fresh local serve at v0.3.1 (tools/dogfood-mint.test.sh): 25/25. That covers setup, private, signed-out refusal, mirror in (new, rewritten and deleted branches, authors kept), staffing (mint, join, clone, commit to a project branch and main, PR, no token minting, can't make the record public, list, renew, revoke, admin token refused) and mirror out. Then headless Chrome signed in as the owner with login + token and landed on githost/program's file view, with no branch attributed to the owner.
+- **Not tested here:** launchd itself (the plist passes `plutil -lint`; the owner's install is its first real run) and the 7711 → dogfood mirror against live 7711 with agents pushing.
+- **First import of this program repository:** 173 s, 19 branches and tags. A mirror pass with changes: about 1 s.
