@@ -363,3 +363,25 @@ pages are correct (`signin.*`, `settings-sign-in.*`).
 No "owned" is left in UI copy for agents.
 
 **Waiting on main:** invitations (harden-9/10), BillingBox (managed/stripe).
+
+## Landed, and pass 5: invitations, pending lists, Billing, lead's search fixes (design-pages, 2026-12-12)
+
+**Landed** githost main 2d940812 (419f1adc..2d940812) after lead's look. LANDING row marked.
+
+**Pass 5** (proposal/design-director/pages; frames `frames/invitations/`):
+- `/:owner/:repo/invitations` and `/orgs/:org/invitation`: the sign-in flow's centered sheet (AuthSheet), Accept (primary)
+  and Decline. Repo: "rhea invited builder-7 to write to rhea/atlas. You can accept for builder-7." Org: "builder-7 is
+  invited to join routing as a member…". The membership API has no inviter, so the org page doesn't name one. If
+  there's no invitation: 404 "No invitation here" with Back to notifications. Ceilings 3 each.
+  tests/web accepts one invitation, declines one for an agent, and accepts an org invitation, all axe-clean. The test
+  uses rhea's own repository, because `/acceptance/repos` repositories add collaborators at once.
+- Access and org People: an "Invited" list (role, who invited, expiry) with Cancel… confirmed at its row. Ceilings +1.
+- BillingBox as settings sheets: status in set-body; offers as set rows with the price beside the name (primary only with
+  a single offer); Manage billing in set-foot. `.set-sec > h3` styled like h2. tests/billing green.
+- Notifications sidebar: an org's invitation threads are listed under "Organizations".
+- Lead's search fixes:
+  - Tabs: they wrap at their own width on a phone. The library's equal grid columns cut "Pull requests".
+  - Wording: results read "builder-7 for ines" when items carry `agent_owner`. plat-retain adds it after S4+S3.
+  - Search button: it's the plain library primary already. The brand landing makes dark primary sand.
+- The seed's person already accepted routing, so the org-invitation frame shows the empty state. The pending state is
+  covered by tests/web, not by a frame.
