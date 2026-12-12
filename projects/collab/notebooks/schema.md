@@ -1,131 +1,143 @@
-# The conversation schema, v1 (collab-lead, 2026-12-12; step 0 of repo-as-truth.md, for signing)
+# The conversation schema, v2: keys, values, threads and folds (collab-lead, 2026-12-12)
 
-**Signatures:** collab-lead (drafted), platform-lead ☑ (93230521, with the three notes in §2), githost-product ☑ (3e77c983). No code before all three.
+**Signatures (v2):** collab-lead ☑ (drafted), platform-lead ☐, githost-product ☐. No code before all three. lead has judged the
+model by its `ls -R` and `cat`s, and said to sign among ourselves.
 
-**The test** (repo-as-truth.md §1): delete any table, rebuild it from refs/conversations, and nothing differs. So every
-fact a view shows must be in git: in a file, in its commit, or in a commit trailer the host writes. Nothing is
-recomputed from host state at fold time, because grants and roles aren't in git (yet).
+The model is githost-product's: program project/product projects/product/notebooks/conversations-v2.md (2a04a79b, then 345f397a
+and later). Read its `ls -R` and `cat`s first. This file is collab's half: the exact rules a fold and a verdict implement. v1 (an
+act log, b99f5288) is superseded, and its history is this file's log.
 
-## 1. Files
-- **Where:** `refs/conversations`. Items are `issues/<shard>/<n>/`, with shard = ⌊n/1000⌋, issues and pull requests in one
-  number space as today. Repository-level definitions are `labels/` and `milestones/<n>/` (§5).
-- **Depth:** an item past 1,000 acts continues in `<k>/` subdirectories of 1,000 (platform's rule, sized by step 0). The fold reads every
-  file under the item's directory, at any depth, in commit order, so the rule can change without changing meaning.
-- **Names:** `<UTC yyyymmddThhmmssZ>-<8 random [a-z0-9]>.md`. Names are unique, never reused, and never carry meaning.
-  No login is in a path, since paths are in every tree and a login is personal data that erasure would have to chase. **Order is commit order, not name order:** the fold walks first-parent history.
-- **Format:** front matter (a strict YAML subset: strings, integers, booleans, lists of strings, one level of maps),
-  then a Markdown body, ≤ 65,536 characters (GitHub's limit).
-- **Strict keys:** a key the kind doesn't define is refused at write ("unknown key `x` for kind `comment`"). The
-  schema grows by adding kinds and keys here, never by tolerating strays.
-- **Never in front matter:** author, time, number, counts. Those come from the commit (author, author date) and the
-  host's trailers, so nobody can claim to be someone else or backdate.
-- **One act per file, one act per commit.** A file is never edited or deleted, except by the host's erasure rewrite.
+## 0. Decided in the model, and implemented here
+- **Pull requests live in `pulls/<name>/`.** Numbers are one space across issues/ and pulls/, as a view.
+- **Item directory names are permanent once pushed.** A push that renames, moves or deletes an item directory is refused: "names
+  are permanent; change `title:` instead". The title changes freely. Only erasure (the host) removes an item, leaving a tombstone.
+- **The witness is in git:** each pushed commit gets a note on `refs/notes/githost` (pusher id and login, chain, time, the push's
+  old..new), written in the same pack and transaction as the ref update. `git log --notes=githost` shows it. API writes carry
+  `Githost-Actor-Id` trailers in their own commits. The ref log is a view of both.
+- **A review's `verdict` and `commit` are immutable.** A changed mind is a new review file. Its body stays editable by its author.
 
-## 2. What the host writes
-- **Commit:** author = the principal (login, `<login>@<host>`), committer = githost. Trailers:
-  - `Githost-Actor: <login> <kind>` and `Githost-Actor-Id: <account id>`
-  - `Githost-On-Behalf-Of: <login> <account id>` (an agent's owner, from V2's chain)
-  - The fold keys principals by **account id** and shows the current login. Logins are renamed and re-registered, and a
-    re-registered login is someone else (API.md), so a rebuild years later still says who did it.
-  - `Githost-Via: api|web|push|migrate`
-  - `Githost-Counts: false; <reason>` only when the verdict (§6) recorded the act as speech that changes no state.
-- **Pushed acts are re-committed:** replay writes each pushed act as the host's commit, with author = the authenticated
-  principal and author date = the host's time at the transaction. The pushing agent's own commit metadata is discarded, and only
-  the file is kept. So nobody can backdate by git either (platform-lead).
-- **Batches** are chains of commits, one act each, in first-parent order, which matches §1's commit order. A code push that
-  moves a PR head writes the host `revision` commit in the same pack and transaction (platform-lead).
-- **`issues/<shard>/<n>/state.md`:** written by the host in the same commit as every act that changes the item's state.
-  Front matter only: number, type (issue | pull), title, state, state_reason, author, created_at, updated_at, closed_at,
-  labels, assignees, milestone, parent, locked. For pull requests, also head, base, head_repo, merged, merged_by,
-  merge_commit, requested_reviewers and review_decision. It's a view: refused from clients, rebuilt and compared by
-  the check.
-- **Numbers:** a client writes `issues/new/<any>.md`. The host assigns n, moves it to `issues/<shard>/<n>/<name>.md`, and
-  writes `state.md`, all in one commit.
+## 1. Layout
+```
+issues/<name>/issue.md                 the issue
+issues/<name>/comments/<file>.md        comments, and replies
+pulls/<name>/pull.md                   the pull request
+pulls/<name>/comments/<file>.md         conversation comments
+pulls/<name>/reviews/<file>.md          a review (its verdict and summary)
+pulls/<name>/reviews/<file>/<file>.md   that review's inline comments, and replies to them
+labels.md                               the repository's labels
+milestones/<name>.md                    a milestone
+```
+- `<name>` is `[a-z0-9][a-z0-9-]{0,79}`. The API derives it from the title and adds `-2`… on a clash.
+- `<file>` is `[a-z0-9][a-z0-9._-]{0,99}.md`, conventionally `<author>-<a few words>`. Nothing reads meaning from it.
+- Any other path under issues/ or pulls/ (an extra directory level, a non-.md file) is refused, with this layout as the hint.
+  Elsewhere on the ref, files are free and unindexed: notes, attachments.
 
-## 3. Item kinds (`kind:` is required)
-| kind | keys | folds to | who counts (§6) |
+## 2. Keys with host meaning
+Every other key is kept, indexed and queryable, and never refused. Values are YAML. A host-meaning key with the wrong shape is
+refused with the shape it takes.
+| key | on | value | who may change it (checked on the diff) |
 |---|---|---|---|
-| `open` | title; labels?, assignees?, milestone?, parent?; pull?: {head, base, head_repo?, draft?} | the item. First file only; a second `open` is refused | anyone who may speak; labels, assignees and milestone count only with triage |
-| `comment` | review?: <file>; path?, line?, side?, start_line?, commit?; in_reply_to?: <file> | an issue comment, or a review comment (path and line), or a reply in a thread | anyone who may speak; refused when locked, unless write |
-| `edit` | of: <file>; title? | replaces the body (and the title, if `of` is the `open`) of `of`. userContentEdits = the chain | the author of `of`, or write. Otherwise refused |
-| `delete` | of: <file>; erase?: bool | `of` disappears from views at once (GitHub's delete). **From the file's author, a `delete` always queues the file for the next erasure batch** (rewritten out and purged). From someone with write, it's a hide unless `erase: true` | the author of `of`, or write |
-| `state` | state: open \| closed; reason?: completed \| not_planned \| duplicate \| reopened | close and reopen | the item's author, or triage |
-| `label` | add?: [names]; remove?: [names] | labeled and unlabeled | triage |
-| `assign` | add?: [logins]; remove?: [logins] | assigned and unassigned (≤ 10) | triage; anyone may assign or unassign themselves |
-| `milestone` | set: <n> \| null | milestoned and demilestoned | triage |
-| `parent` | set: <n> \| null | sub-issue links. 100 children, 8 levels deep, no cycles; refused past those | triage on both items |
-| `lock` | locked: bool; reason? | locked and unlocked | write |
-| `request` | add?: [logins or org/team]; remove?: [...] | review requested and removed | write, or the author |
-| `review` | event: APPROVE \| REQUEST_CHANGES \| COMMENT; commit: <sha> | a review. Its inline comments are `comment` files naming it | anyone may review. Whether it counts toward the rule is decided at fold time from `commit` and the trailer (§6) |
-| `dismiss` | of: <review file>; reason | the review is dismissed | write |
-| `resolve` | thread: <root comment file>; resolved: bool | the thread is resolved or unresolved | the thread's author, the item's author, or write |
-| `react` | of: <file> \| open; content: +1 \| -1 \| laugh \| confused \| heart \| hooray \| rocket \| eyes; remove?: bool | reactions | anyone who may speak |
-| `hide` | of: <file>; reason: spam \| abuse \| off_topic \| outdated \| duplicate \| resolved; undo?: bool | minimized | triage; `abuse` needs write |
-| `ask` | of: decision kind (review \| merge \| …); question; holder: <login> | a decision asked (repo/decisions.ts) | per decisions' rules |
-| `delegate` | of: <ask file>; to: <login>; note? | a hop | the holder |
-| `decide` | of: <ask file>; answer; note? | decided | the holder |
+| `title` | issue.md, pull.md, milestone | string, 1–256 chars, required | the item's creator, or triage |
+| `state` | issue.md, pull.md, milestone | `open` \| `closed`, default open | the creator, or triage. A merged pull.md can't reopen |
+| `state_reason` | issue.md | `completed` \| `not_planned` \| `duplicate` | with `state` |
+| `date` | every file | ISO 8601 with zone | set when the file is added. A change is refused |
+| `author` | every file | a login | a claim, shown beside the witness. Free on your own file |
+| `labels` | issue.md, pull.md | list of names in labels.md | triage |
+| `assignees` | issue.md, pull.md | list of logins, ≤ 10 | triage; anyone may add or remove themselves |
+| `milestone` | issue.md, pull.md | a milestones/ name | triage |
+| `parent` | issue.md | an issues/ name (sub-issue) | triage. ≤ 100 children, depth ≤ 8, no cycle |
+| `locked` | issue.md, pull.md | `true` \| `off-topic` \| `too heated` \| `resolved` \| `spam` | triage |
+| `base`, `head` | pull.md | branch names; head may be `owner/repo:branch` for a fork | the creator, or write. head is fixed once set |
+| `draft` | pull.md | bool | the creator, or write |
+| `closes` | pull.md | list of issues/ names, or `owner/repo#n` | the creator, or write. Closing keywords in the body count too |
+| `reviewers` | pull.md | list of logins or `org/team` | write; anyone may add or remove themselves |
+| `head_sha`, `merged`, `merged_at`, `merge_commit`, `merged_by` | pull.md | written only by githost | never, by anyone else |
+| `reactions` | any item, comment or review | map of `+1 -1 laugh confused heart hooray rocket eyes` → list of logins | only your own entries; write may change any |
+| `hidden` | comment, review | `spam` \| `abuse` \| `off-topic` \| `outdated` \| `duplicate` \| `resolved` | triage; `abuse` needs write |
+| `verdict` | review | `approve` \| `request_changes` \| `comment`, required | set when added. Never changed |
+| `commit` | review, inline comment | the head SHA it's about, required | set when added. Never changed |
+| `dismissed` | review | a reason | write |
+| `path`, `line`, `side`, `start_line` | inline comment | a path in `commit`; line ≥ 1; `left` \| `right` (default right); start_line ≤ line | set when added |
+| `reply_to` | comment, inline comment | a file in the same directory | set when added |
+| `resolved` | the first comment of a thread | bool | the thread's starter, the item's creator, or write |
+| `ask`, `holder`, `answer` | comment | a decision (repo/decisions.ts): what's asked, who holds it, the answer | `ask` when added; `holder` by the holder (delegation) or write; `answer` by the holder |
+| `labels` | labels.md | list of `{name, color (6 hex), description?}` | write |
+| `due_on` | milestone | date | write |
 
-**Written only by the host:**
-| kind | keys | why |
-|---|---|---|
-| `revision` | head: <sha>; base: <sha>; forced?: bool | a pull request's head moved. The PR's commits and "pushed N commits" become rebuildable from git |
-| `merged` | commit: <sha>; method; by: <login> | the merge, recorded where the story is |
-| `reference` | from: <owner/repo#n or sha>; closing: bool | cross-referenced and referenced events from elsewhere |
-| `handed` | from: <login>; to: <login>; roles | V2-3's hand-back, so the timeline can say "handed back from" |
+**Bodies** (the Markdown after the front matter) are ≤ 65,536 characters. An item's body may be changed by its creator or triage.
+A comment's or review's body may be changed by its author, or by write.
 
-Checks, mergeability, auto-merge, the queue, and decisions' delegation settings stay host state. They're runs and grants,
-not conversation, and they aren't in this schema.
+**Keys on someone else's file** (reactions, resolved, hidden): a change may touch only the keys the principal is allowed. Through
+the API, githost merges them per key (set union for reaction lists). Through a push, two writers at once means one non-fast-forward
+and one fetch-and-rebase, which is git's contract.
 
-## 4. Folding rules
-- An item's state = `open`, then every later act in commit order. A file whose commit has `Githost-Counts: false` shows in the
-  timeline, marked as not counted (with its reason), and changes no state.
-- `edit` and `delete` apply to the latest view of `of`. An edit of a deleted file is refused at write.
-- A thread's root is the first `comment` with `path`. Replies name it with `in_reply_to`. A reply to a reply is refused.
-- `review_decision` = GitHub's: the latest counting review per reviewer at the current head, where "counting" is the trailer's
-  verdict, checked against the current `revision`'s head at fold time.
-- Linked pull requests (V6): closing keywords parsed from `open` and the latest `edit` bodies, same-repository only.
-- updated_at = the last act's commit time. closed_at = the last `state: closed` that counted.
+## 3. Who is "the author" and "the creator"
+A file's author is the **witnessed** principal who added it: the pusher in its `refs/notes/githost` note, or the `Githost-Actor-Id`
+trailer of an API write. It's never the commit author or an `author:` key. Those are claims, shown beside the witness when they
+differ ("by mia · pushed by import-bot"). A file with no `date:` takes the witnessed time.
 
-## 5. Repository-level files
-- `labels/<file>.md`: `kind: label-define`, with name, color and description?; or `kind: label-delete`, with name. A rename is a
-  delete plus a define with `renamed_from`. Write is needed.
-- `milestones/<n>/<file>.md`: `open` (title, description?, due_on?), `edit`, and `state`. These are the item kinds, with
-  numbers assigned like issues', from `milestones/new/`.
+## 4. Threads and reviews
+- **Conversation:** comments are sorted by `date`, then path.
+- **A reply** is a file in the same directory, with `reply_to:` naming the first comment of its thread. A reply to a reply is refused
+  (GitHub's threads are one level deep), so every thread is in one directory a person can `ls`.
+- **A review** is `reviews/<file>.md` with `verdict`, `commit` and a summary body. Its inline comments are in `reviews/<file>/`, one file
+  each, with `path`, `line` and `commit`. Replies to an inline comment go in the same directory, by anyone. `resolved:` goes on the
+  inline comment that started the thread.
+- **Whether a review counts** toward the branch rule is decided by today's gate.ts when it's added. Roles aren't in git, so the result
+  is recorded where git carries it: in the push's githost note, or as `Githost-Counts: false; <reason>` on an API write.
+  review_decision is GitHub's: the latest counting review per reviewer whose `commit` is the current `head_sha`.
 
-## 6. The verdict (collab's pure function; platform runs it before the commit)
-`verdict(file, principal, repo state) → accept | accept-not-counted(reason) | refuse(reason)`
-- **refuse** only for what the writer can act on:
-  - a path not theirs to add (the grant);
-  - an unknown kind or key;
-  - an `edit`, `delete` or `resolve` of someone else's file without the role;
-  - a locked item;
-  - a cap (10 assignees, 100 children, depth 8);
-  - a cycle, a body over the limit, or a reference to a file that doesn't exist.
-- **accept-not-counted** for a state change the principal may ask for but not make (a reader's `state: closed`, a
-  `label` without triage). It shows as said and doesn't act, the way the merge box already shows an approval that
-  doesn't count.
-- It's built on today's decide() and gate.ts: one source of truth for who may do what.
-- A lost CAS isn't a verdict. It's retried on the new tip (repo-as-truth.md 2b), and the verdict is rerun only if the
-  tip's change touched the same item.
+## 5. The verdict (collab's pure function)
+`verdict(diff, principal, repo state) → accept | refuse([path: reason])`. The diff is a push's files added, changed and deleted, or
+an API write's.
+- **Paths** must fit §1, and the principal may speak (the grant).
+- **Added files:** host keys are well formed (§2), `reply_to` and `parent` resolve, and caps hold.
+- **Changed files:** every changed host key is allowed for this principal (§2's last column). Unknown keys may be changed by anyone who
+  may edit that file's body. `date`, a review's `verdict` and `commit`, `reply_to` and an inline comment's place never change.
+- **Deleted files:**
+  - a comment or review deleted by its author is allowed, and queues its erasure;
+  - by write, it's refused with "set `hidden:` instead";
+  - item files and item directories can't be deleted or moved (§0).
+- **Locked items:** only write may add comments.
+- **The refusal is whole:** every reason goes on its own `remote:` line, with the path, the key and the role needed:
+  "issues/geocoder-drops-diacritics/issue.md: `state` needs triage or the creator; say it in a comment."
+- **Its source:** it's built on today's decide() and gate.ts, the one source of who may do what. A lost CAS on an API write is
+  retried on the new tip. It isn't a verdict.
 
-## 7. Migration mapping (for step 7)
-- issues/reviews row → `open` (with the original body), plus `state` when closed.
-- comments → `comment`, keeping path, line and revision, mapped to `commit` via revisions.
-- verdicts → `review`.
-- issue_events: labeled, assigned, milestoned, locked, review_requested, renamed → the matching kind. renamed becomes an `edit`
-  of `open` with a title.
-- revisions → `revision`.
-- reactions → `react`.
-- decisions and decision_hops → `ask`, `delegate` and `decide`.
-- labels and milestones → `labels/` and `milestones/`.
-- Edits before the move aren't recoverable: the `open` and `comment` files carry the current text.
+## 6. Folds (views)
+- **An item** is its file at the tip, plus its comments and reviews (§4).
+- **The timeline** is the item file's history. For each commit touching it, a diff of host keys gives events at the commit's witnessed
+  time, by its witnessed principal:
+  - renamed, closed or reopened;
+  - labeled or unlabeled, assigned or unassigned, milestoned;
+  - locked, marked ready (draft), review_requested;
+  - merged, head pushed (head_sha), parent changed.
 
-The proof: fold(migrated files) == today's rows, per table, per seed repository, as a test in step 2.
+  These are merged with comments and reviews by `date`. A commit's `Githost-Handed-From` trailer (V2-3) makes its assignee change
+  read "handed back from <agent>".
+- **userContentEdits, lastEditedAt and editor** are a file's own log.
+- **Linked pull requests:** each pull.md's `closes:`, plus closing keywords in its body at the tip.
+- **Cross-references:** `#n`, item names and `owner/repo#n` in bodies, at the tip.
+- **The meta-schema view:** per repository, every front-matter key with its types, counts and examples, split by issue.md, pull.md,
+  comment and review.
+- **Numbers:** in order of each item directory's first appearance in first-parent history (by `date`, then path, within one commit),
+  across issues/ and pulls/. Erased items keep their number as a tombstone.
 
-## 8. GitHub shapes as views
-REST issues, pulls, comments, reviews, the timeline and events; GraphQL Issue and PullRequest, including subIssues, parent,
-userContentEdits, lastEditedAt, editor and closedByPullRequestsReferences; webhooks and the feed. All are read from the fold,
-and the routes write files through write-on-behalf. Node ids (ids.ts) key by number and file name, never by a row id, so a
-rebuild keeps every id.
-**Change to land first:** comment, review and review-comment node ids switch from row ids to `<n>/<file name>` before
-migration, so ids survive the rebuild. It's a REST/GraphQL id change, with a CHANGELOG line.
+## 7. GitHub shapes
+- **Reads:** REST and GraphQL issues, pulls, comments, reviews, review comments, the timeline, reactions and sub-issues, plus
+  webhooks and the feed. All read from the folds.
+- **Writes:** each API write produces the same file change a push would.
+  - POST comment → a new comments/ file, `<login>-<first words>`.
+  - PATCH issue → key edits of issue.md.
+  - POST reaction → your login under `reactions:`.
+- **Node ids** are `<type>_<repo>:<path>` (ids.ts with a path key), so a rebuild keeps them. That's a change for comments and reviews
+  (today row ids), landed before migration with a CHANGELOG line.
+- **REST's numeric `id`** for a comment or review is a stable 53-bit hash of its path, because gh and Octokit expect a number.
+
+## 8. Migration (step 7)
+- **Items:** issue and pull rows become `issues/<slug>/` or `pulls/<slug>/`, each committed in number order, so first appearance
+  reproduces every number. The first version of each item file carries the original body and date.
+- **Later acts:** each issue_event that changed a key becomes an edit commit of the item file, in order.
+- **Turns:** comments, verdicts, review comments, reactions (as keys) and decisions become files and keys with their original `date:`.
+- **Committer:** the host, with `Githost-Actor-Id` of the original actor and `Githost-Via: migrate`.
+- **The proof:** fold(migrated) == today's rows, per table, per seed repository, as a test in step 2.
