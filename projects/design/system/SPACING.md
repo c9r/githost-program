@@ -1,7 +1,7 @@
 # Spacing as a system
 
 *design-system, 2026-12-12. Decision: owner via lead via design-director (2026-12-12), after #14's
-"rhea approved these changes" row (program project/collab ui-review/bfc219e5a1bf/pull-satisfied.*).*
+"rhea approved these changes" row (program project/collab ui-review/bfc219e5a1bf/pull-satisfied.\*).*
 
 ## The cause of #14
 
