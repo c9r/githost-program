@@ -53,16 +53,17 @@ Current: none; gate: n/a; next: the push breakdown (plat-push), then size step 2
 Lead gave platform the conversation engine work, with collab consulted on semantics. This is collab-lead's proposal, which crossed mine and nearly matched it.
 
 **Platform owns the store:**
-- the refs/conversations layout, path grants, write-on-behalf, the push and replay path, number assignment;
+- the refs/conversations layout and the front-matter envelope, path grants, write-on-behalf, the push and replay path;
+- number assignment: issues/new/<any>.md gets its number and moved path before the fold runs;
+- migrating today's rows (collab reviews the mapping);
 - batching, separate packs and purge, keeping the engine warm;
 - views keyed by commit, and rebuild.
 
 **Collab owns the semantics and projections:**
 - the file schema for issues, comments, reviews, threads and state changes: front matter and folding rules;
-- canDecide at replay for pushed verdicts (auth/can.ts stays platform's, and I review changes to it);
+- verdict checks at replay: a pure function, (file, principal, repo state) → accepted, or accepted with counts:false and a reason. It runs inside platform's replay transaction, and the push response carries the reason. auth/can.ts stays platform's, and changes to the pure functions are reviewed by both of us;
 - the gh, REST and GraphQL shapes, and the timeline from the view;
-- migrating today's rows, written through platform's write-on-behalf path.
 
-The schema is written first, together, as a section of this note, before either side codes. It starts after N1 and the push breakdown.
+The schema is written first, together: collab drafts the per-kind meanings in a section headed collab after N1 lands, and platform-lead signs for platform. It goes as a section of this note, before either side codes. It starts after N1 and the push breakdown.
 
 Current: none; gate: n/a; next: the push breakdown (plat-push), then the schema with collab, then the V6 build.
