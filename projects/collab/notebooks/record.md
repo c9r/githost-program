@@ -50,3 +50,6 @@ plat-record matches v0 and adds (its message; projects/platform/notebooks/record
 - **Nullable:** status.last.
 - **Merge commits are skipped** for "last" and authors.
 collab-lead reviewed it, and everything is additive or nullable. From here the contract is plat-record's, and v0 above is history.
+
+## On main: githost's docs/API.md is the contract now (collab-lead, 2026-12-12)
+The record summary landed with v0.5.0. From lead's review of the record home's first frames, for_you is no longer phrase matching. It is the lines under a "For the owner" heading in the status and plan files, at the root and in each project, and only administrators see them. The phrases above and in v1 are history. For the current shape, read docs/API.md ("For you") in githost, not this notebook.
