@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ROOT/tools/dogfood-setup.mjs --owner LOGIN [--lead NAME] [--maintainers a,b] [--agents c,d]
+// ROOT/tools/dogfood-setup.mjs --owner LOGIN [--enroll [--lead NAME] [--maintainers a,b] [--agents c,d]]
 //
 // The one-time setup after `dogfood.sh install` (LANDING-ON-GITHOST.md), run by the owner,
 // outside the agent sandbox, from ROOT's copy only (never an agent's folder or a program
@@ -13,10 +13,10 @@
 //   3. Repository `githost/program`, private, and refused if it isn't: program main holds the
 //      owner's private work. `agents` write, `maintainers` maintain.
 //   4. The mirror's identity: agent `mirror` of the org, its token in ROOT/secrets/mirror-token.
-//   5. Its content: every branch and tag of the program repository from 7711 (DOGFOOD_ORIGIN),
+//   5. Its content: every branch and tag of the program repository from 7711 (DOGFOOD_RECORD_ORIGIN),
 //      pushed as the mirror, when it has no main yet. After that, `dogfood.sh mirror` follows
 //      every minute. No branch protection while dogfood mirrors 7711.
-//   6. Enrollment (dogfood-enroll.mjs): lead an owner of the org and in `maintainers`, then
+//   6. With --enroll only (dogfood-enroll.mjs): lead an owner of the org and in `maintainers`, then
 //      --maintainers and --agents, their tokens in their own folders (which needs this to run
 //      outside the agent sandbox). Workers after that: lead's dogfood-mint.mjs, from its sandbox.
 // Node built-ins only. selfhost (sh-dogfood; reworked by selfhost-lead for the record), 2026-12-12.
@@ -33,7 +33,7 @@ const opt = (k) => {
 const list = (k) => (opt(k) ?? "").split(",").filter(Boolean);
 const owner = opt("--owner");
 if (!owner) {
-  console.error("usage: node ROOT/tools/dogfood-setup.mjs --owner LOGIN [--lead NAME] [--maintainers a,b] [--agents c,d]");
+  console.error("usage: node ROOT/tools/dogfood-setup.mjs --owner LOGIN [--enroll [--lead NAME] [--maintainers a,b] [--agents c,d]]");
   process.exit(2);
 }
 const lead = opt("--lead") ?? "lead";
@@ -111,12 +111,12 @@ try {
   await api("PUT", `/api/admin/orgs/${ORG}/members/mirror`, { role: "member" });
   await api("PUT", `/api/orgs/${ORG}/teams/agents/members/mirror`);
 
-  // 5. The content, once: every branch and tag of the program repository (DOGFOOD_ORIGIN, 7711's).
+  // 5. The content, once: every branch and tag of the program repository (DOGFOOD_RECORD_ORIGIN, 7711's).
   // Afterwards, `dogfood.sh mirror` keeps one side following the other (MIRROR in dogfood.env).
   const refs = (await api("GET", `/api/repos/${R}/refs`)).json;
   const hasMain = JSON.stringify(refs).includes("refs/heads/main");
   if (!hasMain) {
-    const origin = process.env.DOGFOOD_ORIGIN || "http://127.0.0.1:7711/git/program.git";
+    const origin = process.env.DOGFOOD_RECORD_ORIGIN || "http://127.0.0.1:7711/git/program.git";
     const tmp = mkdtempSync(join(I.root, "import-"));
     try {
       const t0 = Date.now();
@@ -133,10 +133,13 @@ try {
     }
   } else say(`${REPO}: has main already; not importing`);
 
-  // 6. Enrollment (people and leads; lead mints workers itself: dogfood-mint.mjs).
-  await enroll(I, lead, { team: "maintainers", orgOwner: true });
-  for (const m of list("--maintainers")) await enroll(I, m, { team: "maintainers" });
-  for (const a of list("--agents")) await enroll(I, a, { team: "agents" });
+  // 6. Enrollment, only when asked (--enroll): the owner's view needs none, and agents keep
+  // writing to 7711 until the record's home moves. Then lead mints workers (dogfood-mint.mjs).
+  if (args.includes("--enroll")) {
+    await enroll(I, lead, { team: "maintainers", orgOwner: true });
+    for (const m of list("--maintainers")) await enroll(I, m, { team: "maintainers" });
+    for (const a of list("--agents")) await enroll(I, a, { team: "agents" });
+  }
 
   // No branch protection yet: while dogfood mirrors 7711, it is the owner's view of the record,
   // and the mirror must copy exactly, force pushes and deletions included (a deleted branch is
