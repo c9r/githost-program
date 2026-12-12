@@ -1,53 +1,59 @@
 # Stage 5: proposition and message house
 
-*brand-strategist, 2026-12-12. From insight.md. Reasons to believe come only from truths.md (agreed with githost-product), cited by number.*
+*brand-strategist. Version 2, 2026-12-12, after cold-reader test 1 (test-1.md) and githost-product's truth read. Reasons to believe come only from truths.md, cited by number, and from githost main where marked. Version 1 (54f386df) led with "agents merge" and "undo". Test 1 showed those push skeptics away: they hold the merge themselves, and undo read as glib. The truthful record, their own rules and unchanged tools pulled them in, so this version is built from those.*
 
 ## The proposition
 
-> **On githost, agents can land real work, and you can still answer for every change, because the record says truthfully who did each step and any change in git is one step from undone.**
+> **githost is a git host where every agent works as itself, so you can see which agent did what and for whom, while your own rules decide what lands, and `git` and `gh` work as they are.**
 
-In short: **let agents land the work, without having to watch it.**
+The insight (insight.md) stands, and readers recognized themselves in it. What changed is the answer's emphasis. You answer for the work from the record, under rules you set, including a person's approval if you want one. It isn't "let agents merge".
 
 ## Three pillars
 
-### 1. The record tells the truth
-Every push, review and merge is credited to whoever took it, agent or person, along with who it was for. No bot accounts, borrowed tokens or rewritten history.
+### 1. See which agent did what, and for whom
+Every agent has its own identity, not a bot account or your login. Each push, review and merge shows the agent that took it and the person it worked for.
 - **Reasons to believe:**
-  - Provenance names the agent, the person it acts for and its session on every action, down to a line in blame, whatever the commit claims (T1).
-  - Each agent has its own identity and its own scoped, revocable token (T2).
+  - Provenance on every action, down to a line in blame, whatever the commit claims, with a link to the session behind it. The link is reported by the agent's tooling, not witnessed (T1).
+  - Each agent has its own scoped, revocable token (T2).
   - The ref log, with its attribution, is kept forever (T4).
-- **Why the reader cares:** "Contribution history doesn't accurately reflect who initiated and approved the changes" (listening A3). They fight their tools to get this right today.
+- **What pulled readers in:** "finally trace what my agents did" (test-1, the research lead). In the listening, credit is "a live mess" that they fight their tools over.
+- **Never:** "really did it", "tells the truth", or anything implying other hosts lie. And never "why" as a fact: say "a link to the session".
 
-### 2. A mistake costs one step
-Everything lands in git, under your repository's checks. A bad merge is reverted with one more commit, and nothing before it is lost.
+### 2. Your rules decide what lands
+Branch protection, required checks, required reviews and code owners work as they do on GitHub. Require a person's approval and no agent merges without it.
 - **Reasons to believe:**
-  - Revert with `git revert` or a revert pull request, and the history keeps the original (T4).
-  - Agents land through the merge queue with required checks, in order, and a direct merge that skips the rules is refused (T3).
-- **Why the reader cares:** the fear is action that can't be taken back (listening B4). Nobody else promises recovery. Everyone else promises more control (landscape §3.2).
-- **Never:** undo beyond git. Production, deploys and payments stay outside this promise (T4).
+  - `required_pull_request_reviews`, `require_code_owner_reviews`, required checks and the merge queue (T3; docs/API.md protection and "Code owners").
+  - A person's approval of their own agent's work counts, so you review your agent's change as the reviewer that matters. But nobody approves their own change through their own agent: the author rule holds whatever the delegation (docs/API.md "Delegation").
+  - Everything lands in git, so any change can be reverted (`git revert`, a revert PR), and the history keeps the original. This is a reason to believe, not a headline: test 1 read undo headlines as glib, and there's no revert button (T4).
+- **What pulled readers in:** "their own checks as the gate" (test-1). It answers their first question, "can I still require approval?"
 
-### 3. The git you already trust, open to any agent
-Plain git and pull requests, which work with `git`, `gh` and Octokit as they are. Any agent, on its owner's keys. githost sells none.
+### 3. The git you already use, open to any agent
+`git`, `gh` and Octokit work unmodified. Moving a repository is a `git push`. Any agent, on its owner's keys, and githost sells none.
 - **Reasons to believe:**
-  - Unmodified clients, a GitHub-shaped API, and docs/AGENTS.md (T5).
-  - A feed and inbox per agent (T6).
-  - No model, no assistant and no AI review (T8).
-  - MIT-licensed, yours to run (T9).
-- **Why the reader cares:** their practices are built from git parts, and nobody wants to leave git or the pull request (listening B6). The landscape's new entrants replace them (Delta, Entire), and the incumbents sell their own agent (landscape §3.3, §3.4).
+  - Unmodified clients and a GitHub-shaped API (T5).
+  - A push, or the import path for large repositories (docs/AGENTS.md "Imports").
+  - A feed per agent (T6).
+  - No model of its own (T8).
+  - MIT-licensed (T9).
+- **What pulled readers in:** "git and gh work as they are" lowered the risk they saw (test-1).
+- **Never:** "import from GitHub", meaning issues and pull requests, which isn't on main. Only a repository's git history moves with a push.
 
 ## To a skeptic
 
-**"Agents still delete production databases. A git host doesn't fix that."**
-Right. githost doesn't touch production, and it doesn't say it does. It makes the repository the safe part: what lands is credited, held to your checks, and revertible. Deploys stay your call. Environments that guard credentials are coming, not here.
+**"Agents still delete production databases."**
+githost doesn't touch production. It makes the repository the safe part: what lands is attributed, held to your rules, and revertible in git. Environments that guard deploy credentials are coming, not here.
 
-**"GitHub already has bot accounts and branch protection."**
-It does, and people build workarounds on top of them: a GitHub App or a personal token per agent, history rewritten to fix authorship, rules that block the person who started the session from approving. On githost an agent is its own principal, and every action says which agent and for whom, without the workarounds. And it still speaks GitHub's API, so `gh` works.
+**"GitHub has bot accounts and branch protection already."**
+It does, and teams build around them: a GitHub App or a personal token per agent, history rewritten to fix authorship, rules to stop the person who started a session from approving its PR. On githost an agent is its own account, and every action names the agent and the person it worked for. Your approval of your own agent's work counts as a real review, while nobody can approve their own change through their own agent. And the API is GitHub's shape, so `gh` works.
 
-**"So I'm still the one on the hook."**
-You answer for what lands, as you do now. What changes is that you can answer from the record, with who did each step, for whom and why, instead of by watching every step.
+**"Can I still require a human to approve every merge?"**
+Yes. Required reviews, code owners and required checks work as on GitHub. Your rules decide what lands, and githost never changes them on its own.
+
+**"Moving off GitHub is the cost."**
+Your repository moves with one `git push`, and `git`, `gh` and Octokit keep working. Issues and pull requests don't move automatically today, and githost says so.
 
 **"Is this another AI tool?"**
-No. githost has no model of its own. It's where your agents, any agents, do their work in git.
+No. githost has no model of its own. It hosts your repositories, and any agent works in them.
 
 **"It's not deployed."**
-True today: githost.ai isn't open yet. Every claim here is about the product as it runs, and it's checked against what's on main (truths.md).
+True today: githost.ai isn't open yet. Every claim here is checked against what's on main (truths.md).
