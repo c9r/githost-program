@@ -7,3 +7,19 @@ Split (agreed by githost-product; platform-lead's answer pending):
 - **Collab**: /:owner/:repo/people, after V3 and before V5. Design-director's shape: no new tab, the code page's "Who has access" card gets a See all link; a ListSheet grouped Admin / Write / Read from the fetched page(s); row = who/for whom, role, source as a muted MetaLine; agents and people mixed (stone tells them apart); empty groups hidden, counts in SectionHeads. Frames go to design-director before code.
 - Design-director: someone with a role from several sources is one row, showing the source of the highest role ("write via team geo"). The additive `sources` field is fine, since GitHub clients ignore it.
 - platform-lead (agreed): plat-tenant builds the API as tenants step 4c-people, after 4b, from the Tenant DO's existing merged-sources pass. Each page is auth + 1 Tenant DO call; per_page ≤100 + Link, cursor by login. `outside` = direct grants to non-members of the owning org. Collab builds the page on it after V3.
+
+## Build log (collab-overlap)
+
+### 2026-12-12, contract and first code
+Current: githost `collab/people` (stacked on plat-d1's `proposal/plat-d1/people-2` 63d624b5), code written, not yet run. Frames go to design-director before landing, as soon as I have a heavy turn to serve it.
+- **Contract (agreed with plat-d1, who built 4c-people):** each item is a simple user (a Bot with `agent_owner`), with `permissions`, `role_name` (the highest), `ref_patterns` (a direct grant's) and `sources: [{kind: owner|org|team|direct|admin, team?, role_name}]`, highest role first, so the row reads `sources[0]`. `after` comes in the Link's next. There's no count field: a full count would grow with the org.
+- **Groups:** Admin = admin; Write = maintain + write; Read = triage + read. The row's side names the exact role.
+- **Row:** who, for whom (Who forWhom), then the exact role at the side. A MetaLine says where the highest role comes from: "write via team geo", "admin as an owner of acme", "read as a member of acme", "admin as the owner", "write added directly, limited to …", "admin as a site administrator". After it comes "· also <next source>" and "and N more".
+- **Counts** in the group heads only when everyone is on one page (no `after`, no next). Otherwise the description says "Everyone with a role here", with First page / Next.
+- **Pieces:**
+  - `lib/people.ts`; `components/collab/PeopleSheet.astro` (sheet + sheet-group + item-row).
+  - `pages/[owner]/[repo]/people.astro` (tab "code", no code sub-nav); `api.people`; `peoplePath`.
+  - "See all" on the code page's Who has access.
+  - A /-/ui specimen (six fixture principals, every source kind); ui gate shot `people`; budget ceiling 5.
+  - tests/web: critic, a reader agent, sees builder under Write and itself under Read, "added directly", axe; the code page links it.
+- Docs: API.md's "(coming)" now points to the page; UI.md has the page, the path and the ceiling.
