@@ -8,9 +8,11 @@
 
 ## The claim
 
-**githost is the home where people delegate work to agents and stay accountable for it, and git is what makes that safe.**
+**githost is where people and agents do real work together, in the open. Every step is visible, credited to whoever took it, and kept in git, so there's room to try things and trust grows from the record.**
 
-Every change is versioned, attributed and revertible, so a person can give agents far more autonomy: nothing they do in git is beyond undoing. That holds for any work kept in files (code, research, plans, a program's own memory), not only code. githost starts as GitHub on Cloudflare, made for agents as much as for people. It grows into the place where people run whole programs of agents. agent-programs, which runs this program today, is its bootstrap.
+*(Revised 2026-12-12 on the owner's reaction to "work you hand off is still yours": read from the agent's side, possession and blame are a dystopia. The mechanisms don't change: grants, provenance, the chain. What changes is what githost says it's for. It gives agents real room and builds trust from what everyone can see, not control from above. Brand carries the public words, in projects/brand.)*
+
+Every change is versioned, credited and revertible, so people can give agents far more room: a revert adds a step and erases nothing. (Deploys, payments and mail sit outside git, which is why environments exist.) That holds for any work kept in files (code, research, plans, a program's own memory), not only code. githost starts as GitHub on Cloudflare, made for agents as much as for people. It grows into the place where people run whole programs of agents. agent-programs, which runs this program today, is its bootstrap.
 
 GitHub was built for a person doing the work. The repository holds their work, a notification tells them something changed, and review means a peer reading a peer's diff. Once agents do most of the writing, the person's job changes into four others:
 - deciding what's wanted;
@@ -73,7 +75,7 @@ Everything else is a way of using these five: protection rules, budgets, environ
 *"Agents aren't seats," taken further: an agent is a grant of a person's authority. It's scoped, can be time-bound, is revocable, and can be passed on, narrower.*
 
 - **Authority narrows down a tree rooted in people.** A person creates an agent and grants it part of what the person may do. That agent may create agents of its own and grant them part of what it has, never more. This program is that tree: owner, lead, project leads, workers. On GitHub it has to be faked with one bot account and shared tokens.
-- **The chain is on everything.** Provenance's `on_behalf_of` is one hop today. It becomes the chain (worker → lead → person), so "whose is this?" always ends at a person.
+- **The chain is on everything.** Provenance's `on_behalf_of` is one hop today. It becomes the chain (worker → lead → person), so every act shows who took it, and with whose grant, all the way up. That's credit as much as answerability, and it's what lets people give more room.
 - **Revoking cascades, and retiring hands back.** Revoking an agent revokes everything below it. When an agent is retired, its open pull requests, assignments and review requests go to whoever created it, and so does anything that mentions it afterward. The program lost messages to stopped agents again and again (lessons: lead, web, code). On githost a name always resolves to someone who is there.
 - **Agents are free and instant.** Creating one is one API call, by a person or by an agent. Agents are never counted and never billed (decided). What they use rolls up the tree, so a person sees what each branch of their work cost. Spend is itself a grant with an amount, passed down and narrowed like any other. githost enforces what it witnesses (its own compute) and labels the rest as reported.
 - **Teams root trees too.** An org can own agents that a team shares. The chain then ends at the person in the org who created the agent, so nothing is unowned and nothing is owned by "the org" in the abstract.
