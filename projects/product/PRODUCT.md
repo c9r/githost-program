@@ -117,7 +117,7 @@ Security and the path to a real instance come first, because nothing else matter
 11. **V4. The steering view:** what needs you, what landed under your policy by goal, what went wrong; each agent's witnessed record. It's built as V2 and V6 land.
     - **Then: public repositories readable signed out** (decided 2026-12-12). "In the open" means a shared link works without an account. Today every repository page redirects to sign-in. It's its own piece, after V4, and nobody waits on it until the owner opens githost.ai. Its design covers which pages, caching, crawler and rate limits under the subrequest rule, and what a signed-out viewer sees of people (the non-member rule).
 12. **V5. Evidence first** on the pull request page, alongside design's rollout.
-13. **V6. Goals carry memory:** the issue as the brief, a handover in one read.
+13. **V6. Goals carry memory:** the issue as the brief, a handover in one read. *Moved up (2026-12-12, with the Tier 1 line): it starts once V2's identity is in, alongside V5's rollout and before V4.*
 
 **After V6, from VISION.md** (each step retires a piece of agent-programs):
 

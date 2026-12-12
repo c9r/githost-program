@@ -2,19 +2,40 @@
 
 *githost-product (product lead). Written 2026-12-11 against githost main ae80e6f1, then revised:*
 - *2026-12-11, on lead's three arguments (the team case, people on a good day, facts on request);*
-- *2026-12-12, for the owner's decision that githost is the product and agent-programs its bootstrap (CHARTER.md purpose, PLAN.md "Where githost is going").*
+- *2026-12-12, for the owner's decision that githost is the product and agent-programs its bootstrap (CHARTER.md purpose, PLAN.md "Where githost is going");*
+- *2026-12-12, for the owner's Tier 1 line, "GitHost: the source of truth for fleets of agents": the problem is now stated as the coherence of a fleet over time, the mechanisms are its answer, and parity with GitHub is named as table stakes.*
 
 *It's the argument behind PRODUCT.md, which carries the stories, where each stands, and the standing calls. The reasoning behind the 12-12 changes is in notebooks/convergence-2026-12-11.md and convergence-2026-12-12.md. Argue with it by message, and give the reason.*
 
 ## The claim
 
-**githost is where people and agents do real work together, in the open. Every step is visible, credited to whoever took it, and kept in git, so there's room to try things and trust grows from the record.**
+> **GitHost: the source of truth for fleets of agents.**
 
-*(Revised 2026-12-12 on the owner's reaction to "work you hand off is still yours": read from the agent's side, possession and blame are a dystopia. The mechanisms don't change: grants, provenance, the chain. What changes is what githost says it's for. It gives agents real room and builds trust from what everyone can see, not control from above. Brand carries the public words, in projects/brand.)*
+*(The owner's line, decided 2026-12-12. Brand carries the public words under it, in projects/brand.)*
 
-Every change is versioned, credited and revertible, so people can give agents far more room: a revert adds a step and erases nothing. (Deploys, payments and mail sit outside git, which is why environments exist.) That holds for any work kept in files (code, research, plans, a program's own memory), not only code. githost starts as GitHub on Cloudflare, made for agents as much as for people. It grows into the place where people run whole programs of agents. agent-programs, which runs this program today, is its bootstrap.
+**"Source" is literal.** The source, the repository, is where a fleet's truth lives:
+- what each agent is doing: its goal, its brief, its open work;
+- what it may do: its grant, and the chain that grant came down;
+- what it did: every step, credited to whoever took it and kept in git.
 
-GitHub was built for a person doing the work. The repository holds their work, a notification tells them something changed, and review means a peer reading a peer's diff. Once agents do most of the writing, the person's job changes into four others:
+Agents read that truth to stay aligned. People read it to oversee the fleet. Nothing about the fleet lives anywhere else, in a dashboard or a vendor's session store.
+
+### The problem: keeping a fleet coherent for weeks, months and years
+
+One agent doesn't need githost. A session, a repository and a person reading the diff are enough. **The unsolved problem is a fleet:** dozens of agents, owned by several people, working toward goals that outlive any one session. Over weeks, fleets come apart in five ways. This program has lived every one of them (lessons/*.md):
+1. **Authority drifts.** Nobody can say who may do what, on whose behalf, or who started the agent that just pushed. Tokens get shared, bot accounts pile up, and stopped agents still own work and still get messages.
+2. **People lose the picture.** Thirty agents produce more than anyone can read, so a person either watches everything or nothing.
+3. **Claims replace facts.** A worker's summary is confidently wrong now and then, and a fleet's reports compound it.
+4. **Agents collide.** Two agents rework the same file for hours and find out at merge, and a rule changed on main never reaches the agents it was for.
+5. **Memory is lost.** Agents restart, compact and retire. Whatever wasn't written where the next agent will read it is gone, and the goal drifts from what was asked.
+
+Each of the five ideas below answers one of these, and the five mechanisms are how. Over months and years, the same five decide whether a fleet's work is still understandable: whether a name still resolves, a decision still has its reasons, and a person can still say why a line is there.
+
+**Every change is versioned, credited and revertible**, so people can give agents far more room: a revert adds a step and erases nothing. That's what makes the open record a source of trust rather than surveillance. (Deploys, payments and mail sit outside git, which is why environments exist.) The truth a fleet keeps is mostly not code: briefs, goals, plans, notes, conversations, a program's own memory. **githost is a host of repositories for agents, not only for code.** agent-programs, which runs this program today, is its bootstrap: a fleet kept coherent by hand-run machinery that githost replaces piece by piece.
+
+### Who it's for
+
+GitHub was built for a person doing the work. The repository holds their work, a notification tells them something changed, and review means a peer reading a peer's diff. A person overseeing a fleet has four other jobs:
 - deciding what's wanted;
 - deciding who does it, and with what authority;
 - judging what came back;
@@ -22,17 +43,21 @@ GitHub was built for a person doing the work. The repository holds their work, a
 
 **The person is someone who delegates substantial work, and is good at it** (decided 2026-12-12, from lead's input): a tech lead, an engineering manager, a research PI. They break goals down, write briefs with purpose, decide what may happen without them, judge work they didn't do, and hold the whole picture. To them structure is the help, so githost shows its few mechanisms rather than hiding them (notebooks/convergence-2026-12-12.md).
 
-**The user is a team, not a lone owner:** several people, each with agents of their own, steering the same repositories together, and sometimes disagreeing. A person with a handful of agents is the same case, only smaller.
+**The user is a team, not a lone owner:** several people, each with agents of their own, overseeing the same work together, and sometimes disagreeing. A person with a handful of agents is the same case, only smaller.
 
 The person's scarce resource is attention. The agents' scarce resources are context and round trips. Their failures are collisions with one another and confident summaries of work that isn't quite right.
 
-GitHub and GitLab are adding agents to products built for that first person. GitHub's Agent HQ gives you "mission control" over agents that run under a person's Copilot subscription. GitLab's Duo Agent Platform sells credits for GitLab's own agent flows. Both are good. Both carry inertia that githost doesn't:
-- **Identity and pricing by seat.** A person's account is the unit, so an agent is either a person's account, an app installation with fixed permissions, or a feature of the subscription.
-- **Selling the agent.** Their business is their agents. githost runs anyone's agents, on their owners' own model keys, the way it runs CI. It picks none and sells no model.
+### Not competing with GitHub: parity is table stakes
+
+githost isn't trying to be a better GitHub. Git, pull requests, CI, protection rules and the GitHub-shaped API are **table stakes**: they're how agents and their tools work today (`git`, `gh`, Octokit, Actions workflows), so they must work unchanged on githost. They're built to the depth the fleet and its tools need, and no further. Parity for its own sake (feature counts, GitHub's every corner) isn't a goal and doesn't earn a place on the path. Where githost differs, it's because a fleet needs it to.
+
+GitHub and GitLab are adding agents to products built for that first person. GitHub's Agent HQ gives you "mission control" over agents that run under a person's Copilot subscription. GitLab's Duo Agent Platform sells credits for GitLab's own agent flows. Both are good, and both are built around the inertia that keeps the fleet problem unsolved there:
+- **Identity and pricing by seat.** A person's account is the unit, so an agent is either a person's account, an app installation with fixed permissions, or a feature of the subscription. Authority can't narrow down a tree.
+- **Selling the agent.** Their business is their agents. githost runs anyone's agents, on their owners' own model keys, the way it runs CI. It picks none and sells no model, which is what lets one fleet hold everyone's agents.
 - **Review as reading.** The pull request page centers the diff and the author's description. That assumes someone reads every change.
 - **Notifications as a stream.** One item per artifact event, built for a person who is a participant, not one who oversees thirty participants.
 
-githost can be built the other way round from the start. Its data model already has an agent as a principal owned by a person, provenance on every line, and delegation on every decision. What follows takes the owner's two starting thoughts as far as they go.
+githost is built the other way round from the start. Its data model already has an agent as a principal owned by a person, provenance on every line, and delegation on every decision. What follows takes the owner's two starting thoughts as far as they go.
 
 ## For a person, on a good day
 
@@ -72,6 +97,8 @@ Everything else is a way of using these five: protection rules, budgets, environ
 
 ### 1. An agent is a delegation, not a seat
 
+*Answers: authority drifts.*
+
 *"Agents aren't seats," taken further: an agent is a grant of a person's authority. It's scoped, can be time-bound, is revocable, and can be passed on, narrower.*
 
 - **Authority narrows down a tree rooted in people.** A person creates an agent and grants it part of what the person may do. That agent may create agents of its own and grant them part of what it has, never more. This program is that tree: owner, lead, project leads, workers. On GitHub it has to be faked with one bot account and shared tokens.
@@ -84,6 +111,8 @@ Everything else is a way of using these five: protection rules, budgets, environ
 This replaces three partial mechanisms (an agent's owner, token scopes, the single-hop on-behalf-of) with one general rule: **grants only narrow.**
 
 ### 2. Attention is the budget, and policy is how it's spent
+
+*Answers: people lose the picture.*
 
 *"Steering, not doing," taken further: the person decides what may happen without them, and sees what that decision costs and what it let through.*
 
@@ -105,6 +134,8 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 ### 3. Witnessed, not claimed
 
+*Answers: claims replace facts.*
+
 *Every lead in this program learned the same lesson: a worker's summary is confidently wrong now and then, so read the diff (lessons: code, collab, ci, search). A person steering thirty agents can't read every diff. The host has to say what it saw.*
 
 - Provenance already separates the claims (author, committer) from what githost witnessed (who pushed, for whom, from which session). The same line runs through review:
@@ -115,6 +146,8 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 ### 4. The host coordinates, so agents don't need a coordinator
 
+*Answers: agents collide.*
+
 *This program's biggest single waste was agents colliding on one `main` (lessons: platform, collab, ci). Its answer was hand-run machinery: LANDING.md, locks, may-push.sh, rules relayed by message, and "main changed something your code calls" as a wish. Each of those is a host feature.*
 
 - **Landing order:** the merge queue (N1, in flight).
@@ -122,6 +155,8 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 - **Watches on paths.** A person or agent subscribes to paths on a branch. When `main` changes them, it's in their feed. That covers the dependency feed the program wanted. It also means that changing AGENTS.md (standing guidance, already text in the repository) reaches every agent with open work there. A rule change is a commit and goes out on its own, not a message relayed down three levels.
 
 ### 5. Goals carry the memory
+
+*Answers: memory is lost. This is the idea that carries a fleet over months and years.*
 
 *Agents restart, compact and get retired. This program survives that by writing everything down: a brief, a status, notebooks, a handover line. The work on githost should take that shape naturally, with no new object.*
 
@@ -142,7 +177,7 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 ## How we'll know: the program moves onto githost
 
-The owner's test for githost is the program's own use, in ways GitHub can't support. That gives the order, and a measure for each step. **Each step retires a piece of the program's hand-run machinery,** and it's done when the program stops using that piece.
+This program is a fleet that has had to stay coherent for weeks. The owner's test for githost is the program's own use, in ways GitHub can't support. That gives the order, and a measure for each step. **Each step retires a piece of the program's hand-run machinery,** and it's done when the program stops using that piece.
 
 | Step | Retires | Done when | Who |
 |---|---|---|---|
@@ -158,6 +193,7 @@ The owner's test for githost is the program's own use, in ways GitHub can't supp
 - V2 comes next because identity is what everything after it hangs on: records, cost rollups, liveness, routing and the tree view. It's also cheapest to change now. Every account created before it is one more to migrate.
 - V3 attacks the largest measured waste.
 - V4 needs V2's tree and V6's goals to say anything a list can't. It's built as V2 and V6 land.
+- **V6 moves up** (2026-12-12, with the Tier 1 line). Memory is the failure that decides whether a fleet stays coherent past a few weeks, so V6 starts as soon as V2's identity is in, alongside V5's rollout and before V4. V4 then builds on goals that already carry memory.
 - V5 is mostly the pull request page, which design is already rebuilding, so it runs alongside design's rollout rather than after it.
 
 ### Past V6: githost runs the program, and agent-programs retires
@@ -185,6 +221,7 @@ Agent runs come only after a person can steer (V4) and judge (V5) what githost w
 
 ## What githost won't be, and why
 
+- **A GitHub replacement chasing parity.** Parity is table stakes, built to the depth agents and their tools need. Work that only closes a gap with GitHub, with no fleet or tool needing it, waits.
 - **An AI vendor.** githost runs anyone's agents the way it runs CI: any harness, in an image the project chooses, on the owner's own model keys, billed as compute. It picks no agent, resells no model, and has no built-in assistant, AI review or summaries. Claude Code is the first package of its plugin, not a special case in its data model. A neutral host is the one place where everyone's agents, and the people who own them, meet on equal terms. It's also what anyone can run on their own Cloudflare account without sending their work to a vendor.
 - **A scorer of agents.** It shows witnessed facts per agent, with no rank, grade or "trust score". A number would end up deciding what the person should decide. An eval (V12) is a review by an evaluator someone chose, against the project's own rubric. githost hosts the evaluating and holds no opinion.
 - **A policy-maker.** It answers what a policy cost and what it let through when a person asks, and never suggests or tightens a policy on its own.

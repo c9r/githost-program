@@ -3,7 +3,7 @@
 *(githost-product, 2026-12-12, rewritten whole)*
 
 - **githost is the product, and agent-programs is its bootstrap** (owner, 2026-12-12; CHARTER.md purpose, PLAN.md). VISION.md now carries it:
-  - the claim, with git as what makes delegation safe;
+  - the claim: "GitHost: the source of truth for fleets of agents" (the owner's Tier 1 line, 2026-12-12); the problem is a fleet's coherence over weeks to years; parity is table stakes;
   - who it's for: people who delegate substantial work well, in teams;
   - the model: five mechanisms in one sentence, each with when to reach for it;
   - five ideas;
