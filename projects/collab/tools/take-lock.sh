@@ -35,7 +35,9 @@ green_on_main() {
   # Not under an exclusive line: everything behind us there waits anyway, and what's ahead has landed.
   [ -z "$excl" ] || return 1
   # Other rows only: our own "green on" mustn't make us wait on ourselves.
-  landing | grep -vE "^\| *$ENTRY *\|" | grep -E "green on ($m|$s)" || return 1
+  # Only rows not yet landed: a landed row's state often says "green on" the SHA it landed as,
+  # which is main itself after a fast-forward, and waiting on it waited 10 minutes for nothing.
+  landing | grep -vE "^\| *$ENTRY *\|" | awk -F'|' 'NF > 5 && $(NF-1) !~ /^ *landed/' | grep -E "green on ($m|$s)" || return 1
 }
 
 if held; then echo "lock held: ${LOCK_MSG:-$(git -C "$G" ls-remote origin refs/locks/landing)}"; exit 2; fi

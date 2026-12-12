@@ -1,0 +1,148 @@
+# V3: overlap and watches (design note)
+
+*collab-lead, 2026-12-12. Draft for githost-product (V3's owner on the product side) and platform-lead (watches in the feed). Nothing is built yet.*
+
+## What V3 asks
+From VISION.md:
+- **Overlap.** "Two agents changing the same file learn of each other at push, before either opens a pull request."
+- **Watches.** "A change to AGENTS.md reaches every agent with open work in the repository."
+- **The split.** Collab owns the path index in the Repo DO, bounded per query. Platform owns watches in the feed.
+- **Agreed earlier with githost-product:** the index is asynchronous, one queue step per push, with capped paths, and never on the push path.
+
+The waste it attacks is the program's most measured one. A landing gets "overtaken": two agents rework the same file for hours, and find out only at merge, or worse at rebase.
+
+## The shape
+**1. Each push already tells us its paths, for free.**
+- At receive, the engine already reads every pushed tip: its kind, its peeled target, and whether it has workflows (main.rs, TipInfo). It does this inside the receive call the gateway makes anyway.
+- **Change:** for each updated branch tip (not tags, not deletes), the engine also returns the paths that differ between the old and new tip.
+  - On a new branch, it compares against the default branch's tip instead.
+  - Paths are capped at `OVERLAP_PATHS` (200) per tip, with `truncated: true` past that.
+  - The diff is tree-to-tree with no blobs and a fixed budget, like protect::BUDGET. Past the budget, the answer is "unknown", never a wrong list.
+- **Cost:** 0 extra subrequests, and microseconds to milliseconds in a container that is already awake.
+
+**2. The index is written asynchronously.**
+- The push event carries `paths` (capped) per ref.
+- The collab queue consumer takes one step per push: one Repo DO call that upserts into `branch_paths`:
+  - columns: `ref, path, author, agent, pr, last_push_at`;
+  - primary key `(ref, path)`, with indexes on `(path)` and `(ref)`.
+- It's never on the push path, and it's bounded by the cap. 1 subrequest.
+- **What's in the index:** active work only. That means non-default branches, `refs/for` pull requests (their `refs/pull/<n>/head`), and the merge queue's groups excluded. The paths are relative to the branch's own base, and they accumulate across pushes.
+- **What removes rows:** a branch merged or deleted, or a pull request closed, removes its rows in the same transaction as that ref change. The store is the Repo DO's own SQL, so no subrequests.
+- A sweep in the existing alarm ages out branches with no push for 30 days, as stale, not active.
+
+**3. Overlap is answered where people and agents already look, at bounded cost.**
+- **At push (the "learn at push" part).**
+  - The Repo DO already handles each ref update in one call: receive's commit step, `refsAfter`.
+  - In that same call it looks up this push's paths, from the engine's answer, in `branch_paths`. That's at most 200 indexed point lookups in DO SQL, a millisecond or two, with no subrequest.
+  - It returns up to 3 overlaps for git's `remote:` lines, for example:
+    `remote: src/geocode.ts is also changed on builder-7's fix/diacritics (pull request #11, pushed 2 h ago)`
+    `remote: …and 4 more files with 2 other branches: <url>/overlaps?ref=…`
+  - The agent learns at its own push, from the other agent's last indexed push. The second pusher always learns. The first learns from the event below.
+  - This is a lookup on the push path, not a write. If "never on the push path" was meant to cover lookups too, the fallback is to drop the `remote:` lines and rely on the event alone. I recommend the lines: they are the one place an agent is guaranteed to read.
+- **As an event.**
+  - When the index step finds overlaps, it emits `collab.overlap`: `{ref, other_ref, paths[≤20], pr?, other_pr?}`.
+  - It goes to both branches' owners and agents through the notify queue (platform's watch delivery).
+  - It is deduplicated per (ref pair, path set hash), so it fires once per new overlap, not once per push.
+- **On the pull request page.** An "Also changing these files" line in the merge box's neighborhood lists other open pull requests or branches touching the same paths. It's one indexed query over the PR's paths, which the index already holds. design-director owns the layout.
+- **In the API.**
+  - `GET /api/v3/repos/{o}/{r}/overlaps?ref=` and `?path=`, a githost extension. GitHub has none.
+  - It's documented in docs/API.md, and agents can poll it before starting work: "who else is on src/geocode.ts?"
+  - Each query is bounded (≤50 rows) and takes 1 Repo DO call.
+
+**4. Watches, with AGENTS.md as the first watched path.**
+- When a push to the default branch changes a watched path, the index step emits `collab.watched_path_changed` to the owners and agents of every active branch in `branch_paths`. It is capped and paged through the notify queue, which fans out in bounded pages, as cross-references do.
+- **Default watched set:** `AGENTS.md`, `CLAUDE.md`, `.github/AGENTS.md`, and `CODEOWNERS`.
+- A repository can add paths in a `watch:` list in `.githost/settings.yml`, or the like. That's platform's call, since watches in the feed are theirs.
+- The message names the commit, the diff link, and who changed it. An agent's session gets it as a mention, so a rule change reaches every agent with open work, which is VISION's done-means.
+
+## Subrequest audit (charter: fixed, small, by construction)
+| Path | Before | After |
+|---|---|---|
+| git push (receive) | unchanged | +0: paths come back in the engine call it already makes; the overlap lookup is DO SQL inside the existing ref-update call |
+| collab queue step per push | n/a | 1 (Repo DO upsert) + 1 (emit to notify, batched) |
+| notify fan-out for watches | n/a | paged; each page a fixed number, as cross-references |
+| PR page | ≤9 | +0: the overlap line comes back with the pull request's existing DO read |
+| `GET …/overlaps` | n/a | 1 |
+
+## What I'm deliberately not doing
+- **No line-level or semantic overlap** ("main changed something your code calls"). That's VISION's other half of V3. It needs a call graph and belongs with search's symbol index, once that exists. Path overlap is the cheap 80%.
+- **No blocking.** Overlap informs and never refuses a push. The conversation and review carry the rest (charter: simple, general mechanisms).
+- **No index of the default branch itself.** It's the base everyone diffs against, not active work.
+
+## Questions before code
+- **githost-product:** is a lookup on the push path within "never on the push path"? I recommend yes, since it's DO SQL only and capped. Is 3 lines plus a link the right volume in `remote:` output?
+- **platform-lead:** whether `collab.overlap` and `collab.watched_path_changed` ride the existing notify queue as-is, and who owns the `watch:` setting.
+- **design-director:** the PR page's "Also changing these files" line.
+
+## Plan once agreed
+1. Engine: `paths` per updated tip, capped and budgeted, with a cargo test.
+2. Repo DO: `branch_paths` (a migration, docs/UPGRADING.md), its upsert step, cleanup on merge, delete and close, and the overlap lookup in `refsAfter`.
+3. `remote:` lines and `GET …/overlaps`, with docs.
+4. Events plus notify, with platform.
+5. The PR page line, with design.
+6. e2e: two agents edit one file on two branches. The second push prints the overlap, both get the event, and a merge removes the rows.
+
+## Agreed changes (2026-12-12), which supersede the shape above where they differ
+**platform-lead:**
+- **No collab-queue hop.** The Repo DO writes `branch_paths` from its own outbox/alarm step after the ref update commits: local SQL, 0 subrequests, where S3's snapshot work runs.
+- **Watch fan-out.** The DO emits `collab.watched_path_changed` as one event per page of ≤100 named participants, paging active branches with a cursor in its SQL, from its alarm. The notify consumer stays as it is. The reason is GitHub's `subscribed`, for both events, with no new reason values.
+- **No `watch:` setting in V3.** The default set is fixed. If one ever comes, it's a Repo DO policy setting and platform's.
+- `branch_paths` goes in NOT_EXPORTED, with the reason "derived: rebuilt from the next push of each branch".
+- Dedup state lives in the DO.
+- The new route and the push go into the budget audit with ceilings.
+
+**githost-product:**
+- **The `remote:` lookup is within "never on the push path"**: no write, no subrequest, nothing that grows. 3 lines plus a link is right.
+- **Attention.** Overlap and watch notices reach agents as mentions. People see them only in their feed, on the PR page and in the steering view, never as notifications unless they subscribe.
+- **Wording.** Informational, never "conflict". Name the agent, the branch, the PR and the age, plus "(for <owner>)" when the other side is an agent.
+- **Same owner.** Two of one person's agents still get the `remote:` line, but no event to the person.
+- **Exclusions.** The merge queue's group refs (`gh-readonly-queue/**`) stay excluded.
+
+Go-ahead from both. Building after the queue polish lands.
+
+## Build log (collab-overlap)
+
+### 2026-12-12, plan after reading the code
+Current: planned, building on githost branch `collab/overlap` (no heavy run yet).
+
+How the agreed design maps onto the code, and the calls I made where the note was silent:
+- **Base for a new branch.** The engine parses the command list itself, so the gateway can't name per-ref bases. The receive path's one Repo DO read before the engine (`packList`) becomes `pushStart()`, which also returns the default branch and its tip (+0). The engine gets it as `x-githost-head`.
+- **Which paths.** One three-way tree walk per tip: a path counts when the new tip's entry differs from the old tip's *and* from the default tip's. So a rebase onto main, or a merge of main into the branch, doesn't index main's own changes as the branch's. New branches and `refs/for` (default target) compare with the default tip only. Default-branch pushes compare with the old tip only (that's the watch). Trees only, shared tree-read budget per push, cap 200 per tip with `truncated`, and past the budget `unknown`, never a wrong list. At most 20 tips per push (MAX_PUSH_EVENTS).
+- **The index step.** The push transaction writes one `branch_paths_pending` row per eligible ref (≤20) and arms the alarm. The alarm folds them into `branch_paths` and `branch_work` (per-ref agent, owner, last push), dedups and emits `collab.overlap`, and pages `collab.watched_path_changed`. All local SQL. The events leave through the outbox flush that the alarm already does.
+- **Push lookup.** In `update()`'s transaction: indexed lookups of the pushed paths in `branch_paths`, other refs only. It returns up to 3 lines' worth plus totals, and the gateway prints them. `update()` keeps its signature for imports and forks. git.ts uses a sibling that also returns the overlaps.
+- **PR numbers** are resolved when read (reviews.head_ref, open), so a PR opened after the push still shows. `refs/for` work is indexed as `refs/pull/<n>/head`.
+- **Pages of ≤50 agents, not 100.** The notify consumer delivers 50 participants per event (`PER_EVENT`), and platform asked that it stay as it is.
+- **The link** in the `remote:` lines is the API URL `…/api/v3/repos/o/r/overlaps?ref=…`. Agents are the ones who act on it. There's no web page for it in V3.
+
+### 2026-12-12, code complete, not yet run
+Current: githost `collab/overlap` f94649ae is code complete. It has not been compiled or run yet, and is waiting for the heavy turn: cargo test of overlap.rs, then test:api `--shard collab`, then gate:quick.
+- Engine: `crates/engine/src/overlap.rs`, one three-way tree walk. A revert, meaning a path set back to the default tip's version, comes back in `reverted` and drops its row (collab-lead's ask). Merging main in lists main's paths as set back. That's harmless, because they were never the branch's rows.
+- Repo DO: `src/overlap/store.ts`, migration `overlap/1` (branch_paths, branch_paths_pending, overlap_seen, watch_pages, all NOT_EXPORTED). `push()` returns the overlaps beside `update()`'s results. The alarm's `retain("overlap")` runs the index step before its flush. `retain("overlap_stale")` sweeps after 30 days.
+- **Watches also fire on PR merges into the default branch**, from the PR's own indexed paths (`watchMerge`). Without that, merges would never trigger one. collab-lead approved.
+- PR page: a row in MergeBox after "No conflicts", which is design-director's placement: a neutral disc, one MetaLine per group with paths below. Frames for design-director are still owed, at 1440 and 390, both themes, with 1 group and with 4.
+- Audit: `GET {v3}/overlaps` ceiling 4 (tests/api/audit.mjs). The push stays at platform's 6. The e2e asserts that a push with overlap costs the same as one without.
+
+### 2026-12-12, run, fixed, rebased; gate:quick running
+Current: githost `collab/overlap` f16b1aaf (rebased on main 122bc21d, after Tenants), with the full gate:quick running. The landing order is queue-polish first, then rebase and push via may-push.
+- **The engine panicked on the first push to an empty repository.** That push has nothing to compare against, and `oe[0]` was empty. Such a branch now walks against the empty tree (with an engine test), and the walk runs under `catch_unwind`: a fault in the paths gives no lines and never fails the push.
+- **No `collab.overlap` when the same agent is on both sides** (its own two branches). The `remote:` line still prints. This came from api/2's notifications test, where alice got a thread about her own branches. It matches the same-owner rule (line 98): the e2e pins two agents of one person (bot, bot2 for ana). Both get the `remote:` line and the event, and ana gets nothing.
+- The e2e (tests/api/overlap.mjs, collab part) covers these:
+  - The second push prints the line plus the link, never "conflict".
+  - Both agents get a thread (reason subscribed).
+  - The feed by type, the API by ref and by path, and the 422.
+  - Subrequests: the route ≤4, and a raw receive-pack costs the same with and without overlap.
+  - The PR page bundle.
+  - A refs/for push prints the line and is indexed as refs/pull/n/head.
+  - A merge or a branch delete removes the rows.
+  - A watch on AGENTS.md reaches the other agent as a Commit thread.
+- PR-page row accepted by design-director (bd08aef2 frames). /-/ui specimens: one group, and five groups (3 shown + "and 2 more", one group with 5 paths shows "+2"). The fixture times are getters, so they're taken at render (at module load they rendered 1969). The rebase took main's PNG baselines; the pull and /-/ui baselines get reshot from this gate's actuals.
+- Flakes seen under load ~140, each passing on rerun: gh's merge-queue group timed out once (the queue builds don't use the alarm), and api/2 had one v3 blob GET 502 (socket hang up), which isn't on the overlap path.
+
+### 2026-12-12, landed
+Current: **landed on githost main as bc7de27e** (d9704bef..bc7de27e, under my own lock, released). V3 overlap and watches are on main.
+- gate:quick passed all 13 suites, the outside battery included, across two runs: f16b1aaf (on main 122bc21d) and ab8f034c (web, ui and selfhost, on main 76ef8a9c). After rebasing onto queue-polish (d9704bef), tsc, web and ui passed on bc7de27e.
+- web found one real problem. The two new /-/ui MergeBox specimens repeated the "Ready to merge" landmark (axe landmark-unique). Specimen.astro now adds the specimen's title to the `aria-labelledby` of a scoped specimen, so repeated components stay distinct landmarks.
+- The queue-polish rebase conflicted only in MergeBox. The overlap row sits under "On this head", after "No conflicts". PR #11 has no queue entry, so its frame is unchanged.
+- Open questions for whoever's next:
+  - There's no web page for the overlap link; it's the API URL, by design for V3.
+  - Watches cover AGENTS.md, CLAUDE.md, .github/AGENTS.md and CODEOWNERS (a constant in overlap/store.ts). Repository-configurable watches would be V4.
