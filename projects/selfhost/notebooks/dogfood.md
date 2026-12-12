@@ -46,3 +46,17 @@ Does githost's full gate run as a githost CI job on a local instance's native ru
 21. **Item 20 was mine:** on a brand-new CARGO_TARGET_DIR the ci test passes (api/1, api/2, tsc, unit and billing green on 419f1adc, 915 s). The old shared target served a pre-harden-8 engine. The source-hash check (agreed with selfhost-lead and managed-lead) makes that a refusal instead of a wrong result. It's next.
 22. **Landed:** githost main **419f1adc** (cc37db9c..419f1adc): gate.yml, images.yml GitHub-only, GATE_BASE, failure folds, the signin flake fix, and the runner's JOBS, heartbeat and ALLOW_WRITE. Its full gate ran as a githost merge_group job on the spike: githost2 group 09fe91f6, all green, 1260 s at load 118.
 23. **Cleaned up:** the spike's state, instance checkout and targets are deleted (cache/target-sh-dogfood/fresh is kept for the hash work). Logs and load samples stay in cache/dogfood-spike/.
+
+## 24. Source-hash check landed (sh-dogfood, 2026-12-12)
+
+Landed on githost main as 132bf33f (managed-lead reviewed 8784ce06). Why: my stale shared target served an old engine, and the ci test failed for code that wasn't under test (item 22).
+- **The binaries:** engine and runner `--source-hash` print `src-<24 hex>`, which `crates/source-hash.rs` computes in each build.rs. The hash covers Cargo.toml, Cargo.lock, .cargo, the crate itself and crates/wire.
+- **Serve:** scripts/build.mjs `staleBinary` compares against the checkout. serve refuses a stale or unknown engine and exits; it doesn't start a stale runner. tests/api/ci.mjs fails on a stale runner.
+- **Production:** no gateway check, since images are built from the deployed commit.
+
+Measured:
+- Node and Rust hashes agree.
+- Editing crates/runner flags the runner stale, and a plain cargo build clears it (cargo reruns build.rs on any change in an input directory).
+- The cost: editing any file in an input directory, a README included, rebuilds that binary.
+
+Full gate green, 1048 s. v0.1.1 carries the check (selfhost-lead): it landed ahead of 4-contract.
