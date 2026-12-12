@@ -174,3 +174,12 @@ Tested end to end against v0.4.0: the start test 22/22 and the mint test 24/24. 
 - **Agents make agents differently in v0.4.0.** Lead makes a worker through `POST /api/v3/user/agents` with a grant: `githost/program` only, with contents, pull requests and issues write and metadata read. The worker's creator is lead, so it can never do more than lead can, and the grant holds even if a team gives it more. The org's own agents path refuses an agent ("agents make agents through POST /api/v3/user/agents").
 - **The workers' owner decides whether they join the org at once.** An agent's agents share its owner. Only agents the org or the inviter owns join without an invitation (`inviteMemberOrAdd`). Lead had been enrolled as the owner's agent, so its workers were invitations in the owner's inbox. Enrollment now makes lead, and anyone enrolled, an agent of org `githost`, as `mirror` already was. Workers join at once, and lead revokes them as an org owner. Enrollment refuses an existing agent that belongs to someone else, and says why.
 - **`dogfood.sh mirror`** (a single pass) is back. The test needed it, and the owner can use it to refresh without waiting the minute.
+
+## 31. Upgrading dogfood (selfhost-lead, 2026-12-12)
+
+`tools/dogfood-upgrade.test.sh FROM_TAG FROM_SHA TO_TAG TO_SHA` tests the owner's upgrade: `dogfood.sh start ROOT TO_TAG TO_SHA` run on an existing ROOT. Before the upgrade the test makes real use: the owner, lead enrolled, a worker lead made, its pushed branch and its open pull request. Afterwards it checks that all of it survived and still works: tokens, the private record, main, the branch and pull request, a push after the upgrade, making and revoking a worker, the mirror. Then a plain start runs the new release without a rebuild. From v0.4.0 to v0.5.0: 28/28. The rebuild took about a minute with the target kept, and the state was 1.2 GB.
+
+Two changes to dogfood.sh came with it:
+
+- **It refuses to move the release while something answers on its port.** Before, it would have checked out the new tag under the running instance.
+- **It keeps the state as it was:** `ROOT/state.before-upgrade` (an APFS clone, so instant), with `.release` beside it naming the release it came from. githost's migrations go forward only, so that release with this copy is the only way back.

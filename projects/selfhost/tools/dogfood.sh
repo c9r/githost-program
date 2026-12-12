@@ -140,6 +140,19 @@ start)
     if [ -n "$CHECKOUT" ]; then case "$CHECKOUT" in /*) ;; *) CHECKOUT="$PWD/$CHECKOUT" ;; esac; fi
     # An earlier dogfood ran from ROOT/githost; ROOT/release replaces it.
     [ -d "$R/githost/.git" ] && [ ! -d "$R/release" ] && { say "replacing ROOT/githost with ROOT/release"; rm -rf "$R/githost"; }
+    # Never move the release under a running instance.
+    P=$(sed -n 's/^PORT=//p' "$R/dogfood.env" 2>/dev/null || true); P=${P:-${DOGFOOD_PORT:-7800}}
+    curl -fsS -o /dev/null "http://127.0.0.1:$P/healthz" 2>/dev/null && die "something answers on 127.0.0.1:$P: if it is this dogfood, stop it (Ctrl-C in its terminal) before moving it to another release; otherwise set DOGFOOD_PORT"
+    # Moving to another release: keep the state as it was. githost's migrations go forward only,
+    # so this copy, with the old release, is the way back (an APFS clone: instant, no extra space).
+    OLD_SHA=$(cat "$R/release.sha" 2>/dev/null || true)
+    if [ -n "$OLD_SHA" ] && [ "$OLD_SHA" != "$SHA" ] && [ -d "$R/state" ] && [ -n "$(ls -A "$R/state")" ]; then
+      OLD_TAG=$(sed -n 's/^TAG=//p' "$R/dogfood.env" 2>/dev/null || true)
+      rm -rf "$R/state.before-upgrade" "$R/state.before-upgrade.release"
+      cp -cRp "$R/state" "$R/state.before-upgrade" 2>/dev/null || { rm -rf "$R/state.before-upgrade"; cp -Rp "$R/state" "$R/state.before-upgrade"; } || die "couldn't copy ROOT/state before the upgrade"
+      echo "${OLD_TAG:-?} $OLD_SHA" > "$R/state.before-upgrade.release"
+      say "upgrading from ${OLD_TAG:-$OLD_SHA} to $TAG; the state as it was is in $R/state.before-upgrade (to go back: that release, with this state)"
+    fi
     checkout "$R" "$TAG" "$SHA" "$CHECKOUT"
     mkdir -p "$R/tools" "$R/state" "$R/logs" "$R/target" "$R/cache/cargo" "$R/cache/pnpm-store" "$R/cache/xdg"
     mkdir -m 700 -p "$R/secrets"
