@@ -547,3 +547,22 @@ Stays on the DO, and why:
 - accountsForWrite: read-after-write right before a write; a lagging replica would be wrong.
 - mirror sync / remirror: the mirror's own machinery.
 - admin-only reads (exportAccounts, signinAdmin with its invites, the admin account export's identities): the operator's traffic, where read-your-write matters and volume is tiny.
+
+Landed githost e49b2d7b (plat-d1, 2026-12-12), after v0.3.0: registry v6, accounts D1 0005. The
+gate's signin suite caught a read-after-write gap: linking an identity (signinLink), restoring one
+(signinRestoreIdentity) and signing in (signinResolve stamps lastUsedAt and email) changed mirrored
+rows without flushing, so the next read of /api/me/identities from D1 missed them until the alarm.
+They now return `Written` through registryWrite like every other mirrored write (c7957309). The rule
+for whoever adds a write to a mirrored table: if a person reads it back next, flush (this.written).
+The Worker's subrequest count is unchanged (the flush runs in the Registry DO). The sign-in callback
+isn't in tests/api/budget.mjs.
+
+## agent_owner: one shape (platform-lead approved, 2026-12-12; plat-d1 building)
+
+`agent_owner` is `{login, type} | null` everywhere (was a bare login except GET /user/agents); type is
+User | Organization | Bot, or null when unknown. Directory reads (lookupAccounts/accountsQuery) self-join
+accounts on the owner in the same D1 query: always current, and a renamed or deleted owner gives null.
+Account DO: AccountInfo.ownerType, written at agent creation. Actor rows: one `*_owner_type` column per
+table that already keeps the owner, one migration per DO aspect (in this release's migration where the
+aspect already has one), written from Actor.ownerType. Rows and agents from before show type null: no
+lookup at read, no guessed type. API.md says so; CHANGELOG "Behavior — API" under Unreleased.
