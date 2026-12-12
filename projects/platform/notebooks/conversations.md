@@ -47,3 +47,22 @@ Git is the master, and views stay: the Repo DO's conversation index, the per-rep
 - Search's per-repository index and the code manifest already key by commit (plat-retain's S1). The conversation FTS gets folded with the same diff.
 
 Current: none; gate: n/a; next: the push breakdown (plat-push), then size step 2 (hops removed, keep-warm); the commit-keyed views go in the V6 build design.
+
+## Split with collab (agreed 2026-12-12, collab-lead and platform-lead)
+
+Lead gave platform the conversation engine work, with collab consulted on semantics. This is collab-lead's proposal, which crossed mine and nearly matched it.
+
+**Platform owns the store:**
+- the refs/conversations layout, path grants, write-on-behalf, the push and replay path, number assignment;
+- batching, separate packs and purge, keeping the engine warm;
+- views keyed by commit, and rebuild.
+
+**Collab owns the semantics and projections:**
+- the file schema for issues, comments, reviews, threads and state changes: front matter and folding rules;
+- canDecide at replay for pushed verdicts (auth/can.ts stays platform's, and I review changes to it);
+- the gh, REST and GraphQL shapes, and the timeline from the view;
+- migrating today's rows, written through platform's write-on-behalf path.
+
+The schema is written first, together, as a section of this note, before either side codes. It starts after N1 and the push breakdown.
+
+Current: none; gate: n/a; next: the push breakdown (plat-push), then the schema with collab, then the V6 build.
