@@ -73,3 +73,69 @@ Protection writes are unchanged. Audit: the gate's ceilings stay, and an e2e pos
 ## Budget
 
 One worker at about $35: gate and protection semantics in two shapes, plus the merge box UI.
+
+## Work log (collab-witness)
+
+### 2026-12-12, round 1: backend written (githost branch collab/check-source, not landed yet)
+
+What's in it:
+- **Storage:** `Rule.checks` keeps `contexts` (all required names) and gains an optional
+  `runner: string[]`, the contexts whose app_id is 15368. Rules stored before this have no
+  `runner`, so they read as "any source" with no migration needed. `RUNNER_APP_ID` lives in
+  ci/shape.ts. A job's check run now answers `app.id: 15368`; it was 0, so `gh` and Terraform
+  see the same id the rule names.
+- **PUT protection:** `checks[].app_id` (or `integration_id`) null, absent or -1 means any source;
+  15368 means the runner; any other id is a 422 that names both accepted values. If a context
+  appears in both, `checks` wins over the legacy `contexts`. GET answers
+  `checks: [{context, app_id}]`. The `required_status_checks` rule in `GET /rules/branches`
+  answers `{context, integration_id: 15368}`, or `{context}` for any source. There's no
+  rulesets write route, so this is where the ruleset shape round-trips.
+- **One evaluator:** `requiredChecksState(sql, sha, contexts, runner)` (ci/store.ts). A context
+  in `runner` reads only `kind = 'job'` rows at the run's current attempt. With none, the newest
+  report (an API check run, else a status) makes it `reported`, not `missing`. It returns
+  `checks: RequiredCheck[]` (`{context, app_id, state, satisfied_by, reported_by}`) plus the old
+  lists and `pending` and `reported`. The gate, headChecks, the queue's groupVerdict, groupChecks
+  and failingDetail, and pull view all call it, so they can't disagree.
+- **Gate:** the new blocker `required_check_source` fires when the only thing satisfying a runner
+  context is a report and nothing has failed. The hint uses design-director's wording
+  ("gate must be run by githost at abc1234: builder-7 reported it; a reported result doesn't
+  count for this check. Push, and the workflow runs it"). The queue's landing ignores it, as it
+  ignores required_status_checks, because the group's checks stand in.
+- **Queue:** `queueOf` carries `runner`. A group whose only answer is a report stays
+  AWAITING_CHECKS and times out if no job comes. It doesn't fail, because the merge_group job may
+  still arrive. The entry's `checks.contexts[]` gain `app_id`, `reported_by`, and the state
+  `reported`.
+- **GET pull view:** `required_checks` changes from `string[]` to `RequiredCheck[]`. This is a
+  githost extension, and its readers were GraphQL's isRequired (now maps `.context`) and
+  tests/api/graphql.mjs. That changes its shape for any agent reading it, and docs/API.md says so.
+- **Decision: witnessed means `kind = 'job'` only.** A check run a workflow step posts with its
+  GITHUB_TOKEN is kind 'check' with creator github-actions, so it is reported. On GitHub it would
+  carry app 15368 and count. Ours is stricter, deliberately: the runner made the job's row
+  itself, and a step's POST is a report like anyone's. docs/API.md says so.
+- **Subrequests:** none added. Everything is SQL inside the Repo DO calls already made (at most 3
+  indexed reads per required context, ≤ 50 contexts). The e2e asserts that GET pull and the view
+  cost no more with a witnessed answer than with a reported one, and GET pull stays ≤ 10.
+- **e2e:** tests/api/witnessed.mjs runs in the `ci` part while the fake runner is up. It covers
+  the round-trip, 422, the spoofed gate blocked under 15368, the runner's job satisfying it,
+  null passing, and the queue both ways.
+
+Unit: ci.test.ts (requiredChecksState with runner cases), queue, v3, api, can are green.
+The API e2e hasn't run yet; it's waiting for collab's heavy turn.
+
+**Local snag (anyone):** in this checkout, vitest's Workers pool asks for `apps/build/wire.wasm`,
+even on main, and the alias in vitest.config.ts doesn't catch it. `ln -s gateway/build apps/build`
+fixes it locally. That path is *not* gitignored, so never commit it.
+
+### UI (next landing, collab/check-source-ui)
+design-director's calls (2026-12-12): "**run by** githost" (past participle), never "ran"
+or "verified". Text only, no mark: the stones must not become a trust badge.
+- Checks rows: "run by githost · 1m 40s" / "reported by builder-7 for ines" (Who/forWhom).
+  The roll-up gets "· 2 run by githost, 1 reported". The Required tag uses the existing small label.
+- Blocker: amber. Head "gate must be run by githost", then the line above.
+- Queue: "gate: reported by builder-7, waiting for githost's run".
+- Settings: collab-lead decided against a new endpoint. The list stays, and each pattern links to
+  /settings/branches/<pattern>, which reads GET protection (1 call) and the default branch's
+  check-runs?filter=latest&per_page=100 (1 call). Names with workflow_run_id start as "githost
+  runs it". Use the library Select with "githost runs it" / "anyone with write can report it",
+  and show the help line once under the list.
+- design-director wants frames at 1440 and 390 in both themes, including the blocker and settings.
