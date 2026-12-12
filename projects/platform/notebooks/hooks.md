@@ -35,7 +35,7 @@ preReceive only, through the Loader, in local dev and tests:
 - the bundle compiled from `.githost/hooks/*.ts` on the default branch when it changes, by type strip;
 - admin-only changes to `.githost/`;
 - refusal messages on `remote:` lines.
-The test is the owner's example. A hook in a test repository refuses deleting any `issues/**.md` with "delete the content and set deleted: true in the front matter instead". A plain `git push` is refused with that message, an edit setting `deleted: true` passes, a hook that throws refuses with its name, and a non-admin's change to the hook is refused.
+The test is the owner's example. A hook in a test repository refuses deleting any `issues/**.md` with "delete the content and set deleted: true in the front matter instead". A plain `git push` is refused with that message, any edit passes, a hook that throws refuses with its name, and a non-admin's change to the hook is refused.
 Current: design; gate: n/a; next: githost-product's built-in vs program-written section, then lead; build after the live view.
 
 ## Reading content (lead's gap, 2026-12-12)
