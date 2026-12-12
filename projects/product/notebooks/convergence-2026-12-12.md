@@ -289,3 +289,18 @@ The owner's side reopened this, and rightly. We had let cost decide, and cost is
 **Migration:** existing issues and comments are written into `refs/conversations` once, by the same batch path.
 
 **One more point, from the owner:** githost's premise is that agents write constantly, so an active project's engine is already awake nearly all the time. A comment adds a small write to a container that's running anyway. Even the engineering version of the cost argument falls away. Batching stays only as a latency and load smoother, not as a reason. The "engine wakes per hour" measurement stays, to confirm the premise under this program's own load.
+
+**collab-lead's four points, all accepted (2026-12-12):**
+1. **An author's delete means gone.**
+   - Editing your own comment adds a superseding file; the edit history shows, as on GitHub.
+   - Deleting your own comment is an erasure request the host honors: hidden from the projection at once, then rewritten and purged in the next erasure batch. Erasures are batched, so the ref isn't rewritten on every delete.
+   - Only authors (for their own words) and admins (for anything) can request erasure.
+2. **Deciding is a third right, beside speaking and pushing code.**
+   - A review verdict pushed as a file goes through the same canDecide checks as the API at replay: CODEOWNERS, the author rule and delegation. It's recorded with the pusher's provenance.
+   - The outcome is identical to the API's: an approval without the right to decide is recorded with `counts: false`, and the push response says so.
+   - Path grants give the right to speak, never the right to decide.
+3. **The host assigns numbers.**
+   - An agent opens an issue or a pull request by pushing issues/new/<any name>.md.
+   - Replay assigns the next number from the repository's one sequence, moves the file to its sharded path, and the push response names the number and path.
+   - Comments go under an existing number's path.
+4. **Hidden isn't unreadable.** A hide file affects only the projection, and anyone who can fetch the ref still has the text. That's right for spam and noise. For anything harmful (secrets, personal data, abuse aimed at someone), use erasure, which purges.
