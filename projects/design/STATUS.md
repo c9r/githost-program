@@ -25,3 +25,9 @@ pr-type's code pages accepted at githost c4cdf5bf (frames projects/design/code/f
 - design-system mapped the library (projects/design/system/INVENTORY.md, eda0b86): ~20 components (Sheet, ItemRow, MetaLine, Disc, SectionHead, SubNav, SideNav, Facts, Provenance, ItemHeader…), one tone vocabulary, no :global() from pages, ~2,000 page-style lines to ~500. Step 0 under way: `ui:same` zero-pixel proof across all 104 pages, and /-/ui as the living library. Refactors follow each landing. My calls: verdict pill → StateLabel review sm; SubNav tabs on UnderlineNav's bar; invisible button muted; code on --bg-inset. Each is a named visual commit with new baselines. Funded to $70; lead added $100 for this.
 - managed-front's public front page accepted (githost managed/front 78d3e546); owner: "looks good". It lands via managed-lead, and lead looks at it whole.
 - managed-plans usage warnings: the repo header shows a single line from 100% only.
+
+## 2026-12-12: land-2 on main
+
+- land-2 (lists with the "why" column, issue page in the PR grammar, Files changed, Overview polish, README shots) landed on githost main at 95098e9b, under an exclusive hold from lead after being overtaken three times. Lead: "I'd sign it too."
+- land-3 is assembled next: pr-type's repo fdff1c2f (code pages, blame, Markdown preview with mermaid, Actions, compare, Overview without counts, merge said once), design-system's step 0 and step 1 (verified with ui:same), and the seed's American English. design-system holds the slot first.
+- After land-3: V5's evidence strip (pr-type v5 c86c5d17, A chosen) as its own landing; design-pages' groups (settings, sign-in, plan/billing) and per-repository search; then V4, the steering view, and the grants tree.
