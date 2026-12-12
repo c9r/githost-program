@@ -1,23 +1,21 @@
 # Design system: status
 
-*design-system, 2026-12-11*
+Markdown files now read as documents: provenance, Facts from front matter, a 68ch measure and an outline. This is githost `proposal/design-system/7` 35861dc8, and its frames are out for review. Spacing levels and curvature come next (SPACING.md).
+
+*design-system, 2026-12-12*
 
 **The plan** is INVENTORY.md (eda0b86), accepted by design-director as written; funded for steps 0–3.
 
-## Now (2026-12-12): /6 waits for design-director's review of frames
-githost `proposal/design-system/6` @ cd078f1c on brand main c50e6208. It holds:
-- gate fixes;
-- step 2 (06e6611c; proven same against its parent, 500/500);
-- the row-baseline rule and specimen;
-- the baseline visual commits;
-- the margin fixes.
-
-Checks so far:
-- Audit: 0 flags on 500 views.
-- Frames: frames/ (program c8fcd55e).
-
-After the OK: retake the baselines (`run.mjs --serve --update`), run test:ui and test:web, then land through LANDING.md. Next is V5.
-Lesson: under load, activity shots flake on first load; one ui:same run can show 16 diffs. Rerun before you believe one.
+## Now (2026-12-12)
+- **Landed:** /6 on githost main 39b85ad5. It held the row baselines, the margin rule, step 2 and gate fixes.
+- **In review:** /7, Markdown reading, githost `proposal/design-system/7` 35861dc8.
+  - The engine skips YAML front matter; the page parses it from the blob it already loads (no extra call).
+  - `Document.astro`: "Changed by …" provenance, then the title and Facts under it; the sheet holds a 68ch measure; tables scroll in a named region; a side outline at 1012 px and up when there are 3+ h2s (h2s only past 16 headings), none on phones.
+  - FileHead's path and name wrap as a sentence.
+  - The spacing levels are in tokens.css.
+  - Frames: `frames/reading/`, real program notes pushed into a local githost by an agent.
+- **Next:** spacing levels and curvature (SPACING.md). The probe, `tests/ui/spacing.mjs` (806 flags), is uncommitted in the githost tree and goes in with the spacing work.
+- **Lesson:** under load, activity shots flake on first load; one ui:same run can show 16 diffs. Rerun before you believe one.
 
 ## Decided (design-director, 2026-12-11)
 - Sheet over Box; ItemRow from settings' `set-*`; `ov-more` is the see-all link; the quiet count
