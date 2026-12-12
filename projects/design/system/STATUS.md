@@ -49,14 +49,32 @@ notifications).
   slotted sections kept .stack's 16px margin; the global rule had dropped it. The no-change
   commit now reproduces main (`.facts-sec + .facts-sec`); the new visual commit 4ba0e192
   ("the sidebar's sections sit flush") removes the stray margin.
-- Found at the rebase: land-2 replaced the Overview's see-all links (ov-more) with plain
-  `class="small"` links. Step 1 keeps them. `.see-all` stays in the library (and /-/ui) pending
-  design-director's word.
+- `.see-all` stays (design-director, 2026-12-11): main's Overview still has the ov-more look,
+  `.see-all` reproduces it exactly, and design-land puts the Overview on it in land-3.
 - test:web's issue test looked for `class="title-row"`: now `item-head-row` (in 10010c79).
 - **Seeding noise:** each ui:same pass seeds its own data, so pages showing push times, commit
-  ids or update order differ between passes (search-issues, reviews, agent-*, me, activity,
-  job-live, actions' run duration). ui:same can't prove those pages until the seed is
-  deterministic: a harness fix to make.
+  ids or update order differed between passes. Being fixed (below).
+
+## Deterministic seed (2026-12-11)
+- **Landed: seed-ci, 1d9e2ec5 on main** (director's urgent call; ui was red for everyone on
+  19a4f161). The canceled Docs run's Took depended on a wall-clock dispatch wait and on when the
+  cancel landed. seed-ci now sets the dev clock back to each run's minute before it registers
+  (re-run too), and to the build's end before the cancel. Took reads 21 s every seed (the
+  baseline had frozen a lucky 0 s; 4 Actions baselines retaken). Two seeds gave byte-identical
+  shots. test:ui + test:web green. LANDING row added.
+- **githost proposal/design-system/4** (on step 1's b91bab04, not pushed yet), three commits:
+  - 9c9702cb: the gate waits for islands to hydrate before normalize(). ActivityFeed
+    (`client:visible`) re-rendered agent, me and activity rows from the wall clock after
+    normalizing.
+  - a07c53dd **host bug, search**: record() moves `issues.updated_at` on reactions,
+    cross-references and head-repo deletion, but those weren't SEARCH_EVENT_TYPES, so /search
+    kept stale times (the seed's last PR says "for #6"). Unit test added; search/events tests
+    48/48. Outside design's scope: the director should route it.
+  - 054637e3: per-page `hide` (display:none) in the gate; job-live hides the log's sticky "Jump
+    to latest", which a strip shot's scrolling added and removed.
+- ui:same of 054637e3 against itself: 5/404 left, down from ~100. reviews and reviews-all at 390
+  (1221 px each), and search-bad dark 390 (looks like load noise). Not yet traced. Needs the
+  heavy slot, which went back to design-land for land-3.
 
 ## Step 0 verification (2026-12-11, heavy slot): proposal/design-system/1 @ 697cbd8c
 - Build passes; `pnpm test:web` 104/104; new "ui" baselines (4 of 36 changed, only ui.*).
