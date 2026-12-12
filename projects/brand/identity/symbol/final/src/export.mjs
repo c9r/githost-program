@@ -11,6 +11,8 @@ W('mark-small.svg',mark(Ls,[INK,CLAY]));W('mark-small-on-ink.svg',mark(Ls,[PAPER
 // lockups (baseline, crown at ascender, 3/4-stone gap). Clay dot on paper and ink. No clay-ground lockup: clay ground exists only at icon scale (app icon, favicon); the owner, "Why are there still oceans of clay?"
 const G={paper:{ink:INK,stones:[INK,CLAY],tittle:CLAY},ink:{ink:PAPERINK,stones:[PAPERINK,CLAYD],tittle:CLAYD},mono:{ink:'currentColor',stones:['currentColor','currentColor'],tittle:'currentColor'}};
 for(const [g,x] of Object.entries(G))W(`lockup-${g}.svg`,strip(lockupB('host',{h:100,gapStone:.75,...x})));
+// lockup-small: for a mark drawn 18-20px tall (product header). The stones' gap is opened to 6.5 (of the 100-unit mark) so it stays >= 1.9px at 18px. Default size: mark 20px tall; the big lockup's 2.6 closes below 1px there.
+for(const g of ['paper','ink','mono'])W(`lockup-small-${g}.svg`,strip(lockupB('host',{h:36.34,gapStone:.75,gap:6.5,...G[g]})));
 W('lockup-longroom-paper.svg',strip(lockupB('host',{h:100,gapStone:.75,text:'longroom',...G.paper})));
 // wordmark alone
 const w=drawWord('host');const m=w.m;const wsvg=(ink,tit)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 ${(-m.asc).toFixed(1)} ${(w.w+2).toFixed(1)} ${(m.asc-m.desc).toFixed(1)}"><path d="${w.d}" fill="${ink}"/><path d="${w.tit}" fill="${tit}"/></svg>`;

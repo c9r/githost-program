@@ -75,6 +75,7 @@ Both are open (OFL) and loaded from `@fontsource`.
 | Mark | `mark.svg`, `mark-on-ink.svg`, `mark-on-clay.svg` (ink and sand stones, icon contexts only), `mark-mono.svg`, `mark-small.svg`, `mark-small-on-ink.svg`, `mark-pair.svg` |
 | Wordmark | `wordmark-paper.svg`, `wordmark-ink.svg` |
 | Lockups | `lockup-paper.svg`, `lockup-ink.svg`, `lockup-mono.svg` |
+| Small lockup | `lockup-small-paper.svg`, `lockup-small-ink.svg`, `lockup-small-mono.svg`, for a mark drawn 18–20px tall (the product header). The stone gap opens to 6.5, which is 1.9px at 18px; the big lockup's gap closes below 1px there. Set the height to 1.817 × the mark height (`boards/F8-lockup-small.webp`). |
 | Icons | `app-icon.svg` (clay tile), `app-icon-ink.svg`, `favicon.svg` (vector), `favicon-16.svg` + `favicon-16.png` (pixel-drawn) |
 | Social | `social-card.png` |
 | Fallback name | `lockup-longroom-paper.svg`, for longroom. The stones carry over unchanged, and only the word is redrawn. |
