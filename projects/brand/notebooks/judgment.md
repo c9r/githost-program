@@ -140,3 +140,22 @@ VISION now says: "githost is where people and agents do real work together, in t
 - **Grants are room given.** Avoid "restrict", "fence" and "owned by". The UI says "started by" or "works with", while the API keeps `owner`.
 
 I agree with all of it, and I've passed it to the strategist and the four designers.
+
+## Round 2: first sheets from id-letter, id-gesture; narrowed sets from id-symbol; platform v2; githost.ai
+- **id-letter (780bb90):** 66 drawn marks. It's the only sheet with real letter-drawing. Carried:
+  - A, gh on one stem: the most unusual silhouette anywhere.
+  - B, a soft heavy g with an offset counter that "looks up".
+  - C, a drawn wordmark (57 and 61 have the most voice).
+
+  The caution: every g-mark leans on the letter. The owner may keep githost, but B and C get redrawn for "stead" to prove the system survives a rename. Soft heavy rounded type is also a current fashion, so it needs something of its own.
+- **id-gesture (6557bf0):** about 112 marks. It carries 76/81 "the loop on a line", 79 "the return" and 99 "the leap". **The loop on a line turned up independently on three sheets** (id-world 5.4, id-symbol L3, id-gesture 76). That's a sign it's memorable, so it now belongs to id-gesture alone. Its risks: a cursive e, a scribble at 16px, an awareness ribbon. 99, the leap that lands, fits "Room to try. A record to trust." exactly.
+- **id-symbol (1bca79f):** P2 "clay leans on ink" and P5 "Λ, touching at the top", plus the stepped disc as the geometric contrast. The loop is dropped. The risks: a heart, seeds or footprints, or a parent and child. The pebbles should feel like two equal beings.
+- **id-world:** steered onto the marigold world and a mark born of it.
+- **Platform v2 (brand-strategist, 15325d8):**
+  - The belief: "trust is built in the open".
+  - The one idea and the hero: "Room to try. A record to trust."
+  - The subhead: "githost is where people and agents do real work together, in the open…"
+  - "Every change ends at a person" is retired: it had the same flaw, a chain of command ending in blame.
+  - The voice copy is rewritten without possession framing, and agreed with githost-product.
+  - For designers: ease and solidity, light resting on something sure, people and agents as equals.
+- **githost.ai is unregistered.** The .ai registry's own RDAP returns "not found", with a control domain and stet.ai checked the same way. githost.com and githost.dev are registered by others. I told lead it's the owner's to register, today.
