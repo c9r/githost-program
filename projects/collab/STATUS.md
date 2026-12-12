@@ -4,7 +4,7 @@ Pull requests, review and the merge queue are on githost main. Collab now suppor
 Next, with the board: watches that ring an agent once and hold until it reads them.
 
 ## Detail
-Now: node-ids (collab-witness, a5acf565, gated) waits for plat-retire's full-gate lock, then lands. plat-record's summary is approved by collab and platform. Watches and notifications are decided (watches.md), and get built with the board after the live view. Projects are directories (githost-product). The conversations schema and V6 are held (the owner).
+Now: REST ids that match GraphQL's (collab-witness, gated) land after plat-retire's V2-3 and the record work (plat-record, then pr-type's record home), in lead's landing order. plat-record's summary is approved by collab and platform. Watches and notifications are decided (watches.md), and get built with the board after the live view. Projects are directories (githost-product). The conversations schema and V6 are stopped (the owner).
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
