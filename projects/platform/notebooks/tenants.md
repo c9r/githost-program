@@ -141,3 +141,19 @@ Current: githost main@dbdbc5f1 (steps 1-3 + 4-expand landed); gate: green (as ab
 - Order (lead): search-3, then sh-dogfood's source-hash check (v0.1.1), then selfhost's CHANGELOG move, then 4c. I rebase over the last two before gating. Row added to LANDING.
 
 Current: proposal/plat-tenant/4c-r1@c51a425b (on v0.1.0); gate: tsc + 6 gateway files green, full gate in turn; next: platform-lead's read, rebase over the source-hash check and the CHANGELOG move, full gate (upgrade against v0.1.0), land; meanwhile 4b.
+
+## 4b-expand built (2026-12-12, plat-tenant)
+- The survey: the Registry's `grants` had one reader, principalsQuery (GET /api/agents[/:name]). Its writers are createRepo, indexGrants (which also carries repo_facts) and deleteRepo.
+- Design (the lead approved (a)+(b)+(c); githost-product accepted with 4 conditions, all met):
+  - /api/agents is one tenant: who works in my space, with roles from every source.
+  - `?org=` reads the org's tenant, for members only.
+  - The admin list is names only; /:name gives repos from the principal's home.
+- Expand keeps WRITING grants, so a rollback to v0.1.0 finds them current. The contract stops writing and drops grants, grant_seq and D1 grants, with a placeholder slot in REGISTRY_MIRROR because mirror_prune's cursor names tables by position.
+- DO SQLite refused an 8-term UNION ("too many terms in compound SELECT"). Each candidate source is paged past the cursor separately and merged in JS, as step() does.
+- Bounds: ≤ 200 candidates a call, ≤ 100 shared repositories each, a page ≤ 100 (admin ≤ 500). Subrequests 3, or 4 with org or a Bot home lookup. Not measured: CPU in a large org (200 × N rank evaluations).
+- sh-durability made the snapshot forward exception on sh-durability/snapcache c122cce1 (per-principal checks through /api/agents/:name; the list's repos ignored). It lands when the lock is free.
+- I told design-director (page copy, org switcher) and collab-lead (a repository-level People view, githost-product's condition 2).
+- 4b-r1 @ 0c51d265 on 4c-r3: tsc (gateway, web) clean; 7 gateway files 48/48.
+- Landing order (lead): search-3, src-hash, the CHANGELOG move, selfhost/down, then 4c (and 4b after it).
+
+Current: proposal/plat-tenant/4c-r3@600371ba + 4b-r1@0c51d265; gate: targeted files green, full gate in turn; next: the lead's read of 4b, rebase over the four, full gate (upgrade vs v0.1.0 with snapcache), land 4c then 4b.
