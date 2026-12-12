@@ -221,3 +221,34 @@ On every ref update, `apply()` gains one indexed `SELECT 1 FROM queue_entries WH
   - **Export** carries `queue_entries` (and the refs, which every export carries). After a restore, `restored()` destroys every group and rebuilds it, because no step survives a restore.
   - **The temporary refs are in the acceptance log**, attributed to the enqueuer, as is the base's fast-forward (unit test).
 - **Not yet:** HEADGREEN (treated as ALLGREEN), jump's position semantics beyond "front", min-entries as more than a first-build wait, and pages.
+
+## Increment 2: the queue in the browser (collab-queue, 2026-12-12)
+
+Shape sent to design-director before code.
+
+**Merge box on a queue base** (PR page, `MergeBox.astro`):
+- **Not queued.** The headline stays the gate's, minus the merge_queue blocker.
+  - The act is "Merge when ready" (one button, no method picker, because the queue's rule fixes the method). It posts `action=enqueue`, which turns on auto-merge, so the PR enters the queue once its own checks pass (GitHub's button).
+  - It's offered only when `viewer.can_enqueue`; otherwise one line gives the reason.
+- **Auto-merge on, not yet entered.** Headline "Merge when ready", sub "Joins the main queue once its checks pass." The act is "Cancel" (`viewer.can_dequeue`).
+- **In the queue.** Headline "Queued: 2nd in line for main", or "Checks running on its merge group" (AWAITING_CHECKS), or "Ready to land" (MERGEABLE), or "Landing" (LOCKED).
+  - A row for the group: its ref, "built on <base7>", and the group head's required checks, each linked to its run (or its status's target).
+  - The act is "Remove from queue" (`viewer.can_dequeue`; otherwise the reason).
+  - A link to the branch's queue page.
+- **Timeline.** `added_to_merge_queue` and `removed_from_merge_queue` (with the reason in words) become EventRows.
+
+**Queue page `/<owner>/<repo>/queue/<branch>`** (GitHub's path):
+- The heading is "Merge queue for main", with the rule's method and required checks in one line.
+- An ordered list, one row per entry: position, PR title and number, author, enqueuer, state (word plus icon), the group's checks verdict (linked to the group commit), and when it entered.
+- When empty: "Nothing is queued for main", plus how to queue ("Merge when ready" on a pull request, or `gh pr merge --auto`).
+- Reached from the merge box and from `GET /merge-queue`'s `url`.
+
+**Data and budgets:**
+- The viewer block gains `can_enqueue` and `can_dequeue` (and their reasons).
+- `GET /merge-queue` entries gain `title`, `user` and `checks {state, failing, missing}`, all from the Repo DO (+0 subrequests).
+- PR page: 7 calls today, plus 2 (the group head's check runs and statuses) only while it has a group, so 9 at most.
+- Queue page: 2 calls (repo and merge-queue).
+
+**HEADGREEN** is refused at configuration (422 with the reason) instead of quietly run as ALLGREEN. Each entry lands on its own group's checks.
+
+**Dequeue flake** (selfhost-lead's gate on 0612bce4): the test now restores MERGE before the dequeue check. The group is then a fresh commit, and its check is posted only after the DELETE. The test asserts MANUAL, main untouched, and the group ref gone.
