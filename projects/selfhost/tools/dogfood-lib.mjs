@@ -1,8 +1,10 @@
 // Shared by dogfood-setup.mjs and dogfood-enroll.mjs: the instance's address and administrator
-// token from a dogfood ROOT (dogfood.sh's layout), a JSON API client, and enrollment.
+// token from the dogfood ROOT these copies live in (ROOT/tools, put there by dogfood.sh install;
+// run them from there only), a JSON API client, and enrollment.
 // Node built-ins only. selfhost (sh-dogfood), 2026-12-12.
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const ORG = "program";
 export const REPO = `${ORG}/githost`;
@@ -24,9 +26,10 @@ export function setEnv(root, key, value) {
   writeFileSync(p, `${[...lines, `${key}=${value}`].join("\n")}\n`);
 }
 
-export function instance(rootArg) {
-  if (!rootArg) throw new Error("ROOT (the dogfood directory, e.g. <run>/cache/dogfood) is required");
-  const root = resolve(rootArg);
+/** The ROOT this copy lives in: ROOT/tools/.. (DOGFOOD_ROOT overrides, for tests). */
+export function instance() {
+  const root = resolve(process.env.DOGFOOD_ROOT || join(dirname(fileURLToPath(import.meta.url)), ".."));
+  if (!existsSync(join(root, "dogfood.env"))) throw new Error(`${root} isn't a dogfood ROOT: run ROOT/tools/<this script>, as installed by dogfood.sh install`);
   const env = readEnv(root);
   const url = process.env.DOGFOOD_URL || `http://127.0.0.1:${env.PORT}`;
   // The administrator: ACCEPTANCE_TOKEN as serve has it, or GITHOST_TOKEN for an admin person's token.
@@ -42,8 +45,8 @@ export function instance(rootArg) {
     if (!ok.includes(r.status)) throw new Error(`${method} ${path} → ${r.status} ${text.slice(0, 400)}`);
     return { status: r.status, json };
   };
-  // <run>/cache/dogfood → <run>/agents
-  const agentsDir = process.env.DOGFOOD_AGENTS_DIR || join(dirname(dirname(root)), "agents");
+  // Where each agent's folder is (dogfood.env AGENTS_DIR, set at install from the run it came from).
+  const agentsDir = process.env.DOGFOOD_AGENTS_DIR || env.AGENTS_DIR;
   return { root, env, url, api, agentsDir };
 }
 
@@ -66,6 +69,7 @@ export async function enroll(I, name, { team = "agents", orgOwner = false, rotat
   const { api, env, url, agentsDir } = I;
   const owner = env.OWNER;
   if (!owner) throw new Error("dogfood.env has no OWNER: run dogfood-setup.mjs first");
+  if (!agentsDir) throw new Error("no AGENTS_DIR in dogfood.env (or DOGFOOD_AGENTS_DIR): where are the agents' folders?");
   const dir = join(agentsDir, name, ".githost");
   const tokenFile = join(dir, "token");
   let token = null;

@@ -84,3 +84,28 @@ Built at selfhost-lead's request. Everything ran on two scratch instances at v0.
   - In an agent session, the runner refuses jobs: sandbox-exec can't nest, and ALLOW_UNISOLATED is no longer set.
 - **Open, for lead and the owner:**
   - `ROOT/secrets` sits under `cache/`, which every agent sandbox can read, so the administrator token isn't private to lead. My recommendation is to move the secrets out of `cache/` before cutover.
+
+## 26. ROOT out of agents' reach (sh-dogfood, 2026-12-12)
+
+From lead and selfhost-lead's review of 1380590. `cache/` is readable *and writable* from every agent sandbox, and launchd runs ROOT's script and checkout as the owner. With ROOT there, any agent could run code as the owner or rewrite the state. The fix, in dogfood.sh and LANDING-ON-GITHOST.md sections 6 and 7:
+- **ROOT moves to `<root>`:**
+  - `install` refuses a ROOT inside <platform>, checked as given and once resolved, before creating anything.
+  - The caches are ROOT's own (`ROOT/cache`). `serve` refuses a CACHE outside ROOT.
+  - The four tools are copied into `ROOT/tools`; the plists and the docs use those copies only. The Node tools find ROOT from their own location.
+- **The commit is checked:** `install ROOT TAG SHA` and `upgrade TAG SHA` refuse unless HEAD is exactly the full 40-hex SHA, checked before `pnpm install`.
+- **What the service touches:** nothing it reads or execs is in <platform>. node, pnpm and openssl are under /opt/homebrew, git under /usr/bin, cargo under ~/.cargo/bin. `AGENTS_DIR` is only written to, by enrollment.
+
+Checked from my sandbox, with ROOT under my folder and `DOGFOOD_ALLOW_AGENT_ROOT=1`, the switch that exists for testing only:
+- **Refusals:**
+  - A ROOT under <platform>: refused, with the reason, and nothing was created.
+  - A short SHA (`b577d0b2`): refused.
+  - v0.1.0's full SHA for v0.1.1: refused, naming both commits, with no node_modules made.
+- **A real `prepare`:** 140 s with fresh caches from crates.io and npm. Caches: pnpm-store 1.8 GB, cargo 184 MB, xdg 79 MB, about 2.1 GB extra. ROOT came to 3.6 GB before any CI. ROOT and secrets are 700.
+- **From ROOT/tools:**
+  - `serve` was ready on 7892.
+  - `dogfood-setup.mjs --shadow` imported 472 refs in 4 s, with variables pointing into ROOT/cache.
+  - `backup` took 2 s for 62 MB, and `status` showed v0.1.1 at the full SHA, healthz ok and the last backup.
+- **New issue:** the gateway logged `EMFILE: too many open files, watch` three times, which wasn't fatal. launchd's default soft maxfiles is 256, so both plists now set `SoftResourceLimits NumberOfFiles 65536`. Both lint.
+- **Open, for the shadow day:**
+  - The ui suite launches Chrome from /Applications inside a job's sandbox, and that's untried.
+  - The owner's `install` is the real test of everything here.

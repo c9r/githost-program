@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// dogfood-setup.mjs ROOT --owner LOGIN [--lead NAME] [--maintainers a,b] [--agents c,d] [--shadow]
+// ROOT/tools/dogfood-setup.mjs --owner LOGIN [--lead NAME] [--maintainers a,b] [--agents c,d] [--shadow]
 //
 // The one-time setup after `dogfood.sh install` (LANDING-ON-GITHOST.md sections 2, 3 and 7), run
-// by lead with the administrator token (ROOT/secrets/acceptance-token, or GITHOST_TOKEN). Every
+// by lead, outside the agent sandbox, from ROOT's copy only (never an agent's folder or a program
+// checkout), with the administrator token (ROOT/secrets/acceptance-token, or GITHOST_TOKEN). Every
 // step checks first and only makes what's missing, so it is safe to run again, and running it
 // again without --shadow is the cutover's "protection with the queue on".
 //   1. The owner: a person, a site administrator (made with a token in ROOT/secrets/owner-token
@@ -34,10 +35,9 @@ const opt = (k) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const list = (k) => (opt(k) ?? "").split(",").filter(Boolean);
-const root = args[0];
 const owner = opt("--owner");
-if (!root || root.startsWith("--") || !owner) {
-  console.error("usage: node dogfood-setup.mjs ROOT --owner LOGIN [--lead NAME] [--maintainers a,b] [--agents c,d] [--shadow]");
+if (!owner) {
+  console.error("usage: node ROOT/tools/dogfood-setup.mjs --owner LOGIN [--lead NAME] [--maintainers a,b] [--agents c,d] [--shadow]");
   process.exit(2);
 }
 const lead = opt("--lead") ?? "lead";
@@ -46,7 +46,7 @@ const shadow = args.includes("--shadow");
 const R = encodeURIComponent(REPO);
 
 try {
-  const I = instance(root);
+  const I = instance();
   const { api, env, url } = I;
   const me = (await api("GET", "/api/me")).json;
   if (!me.admin) throw new Error(`the token is ${me.name}'s, not an administrator's`);
