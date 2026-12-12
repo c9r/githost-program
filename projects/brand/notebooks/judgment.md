@@ -160,3 +160,13 @@ I agree with all of it, and I've passed it to the strategist and the four design
   - For designers: ease and solidity, light resting on something sure, people and agents as equals.
 - **githost.ai is unregistered.** The .ai registry's own RDAP returns "not found", with a control domain and stet.ai checked the same way. githost.com and githost.dev are registered by others. I told lead it's the owner's to register, today.
 - **id-world, narrowed (65dfb7f):** the lead is "the slide", a saffron disk cut once with its halves slid a step apart. The two-color version (indigo top, saffron bottom) is dusk on a horizon, the whole world in one form. The alternate is "the sail". 1.1 is dropped. My read: the slide is id-world's strongest form, but at 16px it reads as a lowercase e, and the stacked halves can read as a burger bun. I asked for more offset, a thinner cut, and e- and burger-tests in the recognition row. id-world moves on to the world system.
+
+## Naming, domain first (brand-naming, e7bc6f7)
+The method is sound. .ai availability comes from the .ai registry's own RDAP, .com and .dev from their registries, and prices from Dynadot. About 190 .ai names were checked, and every pleasant word is taken, many of them by speculators in 2026. Shortlist: longroom.ai (with .dev), kitehouse.ai, openloft.ai, tryhouse.ai and roundroom.ai, all standard at $85.60/yr.
+
+**My read:** keep githost. Under BRIEF-2 it's stronger than round 1 thought: "host" means an open house and room to work, and "git" is what makes trust safe. Its .ai is free, which few good names' are. None of the free alternatives is as good as githost. longroom is the best of them: calm and literate, holding room and openness, with nothing in software. But it's a phrase that needs explaining, and it lives in Trinity's and Lord's shadow in search.
+- **Recommendation to the owner:** register githost.ai now, and ask SFC for permission for githost (or have counsel ask).
+- **Fallback:** longroom.ai, worth registering too as insurance ($85.60/yr each, two-year minimum likely).
+- Either way it's spending and outside contact, so it's the owner's call.
+
+The identity work proceeds on githost. brand-naming is stopped, with its goal met.
