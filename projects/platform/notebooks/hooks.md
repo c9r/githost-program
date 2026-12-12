@@ -55,3 +55,24 @@ Hooks read content from the input; they never call back. The engine already has 
   That is the built-in, as the owner put it: it checks paths and status only, never content. The pointer to `deleted: true` is the whole message. Content in the input is for hooks a program writes.
 - Cost: the engine reads at most 1 MiB of blobs it already indexes; no extra subrequests. The Loader call's payload stays ≤ ~1.2 MiB.
 Current: design (content added); gate: n/a; next: build after the live view.
+
+## Revised: one register file, mods-style (lead's call, 2026-12-12); supersedes "Design" where they differ
+**Shape (lead's).** `.githost/register.ts` exports `register(on)`. `on(event, matcher?, hook)`, and every hook is `($, e, next)`: `next(e)` resolves to the result of the hooks beneath, and returning `{refuse: "message"}` answers for itself. `.catch(hook)` handles throws; by default a throw fails closed, naming the hook. Events: `push` (before the ref moves) and `pushed` (after). Matcher: `{ref?, paths?: globs, content?: true}`.
+
+**Platform's decisions:**
+1. **Registering.** register.ts comes from the default branch's tip, never from the pushed commits. When a push changes `.githost/` on the default branch, the host compiles it (type strip, no npm dependencies at first) and runs `register` once in the Loader, before that push's CAS. A compile or register error refuses that push with the message. The matchers go into Repo DO SQL; the bundle is stored by oid; the Loader id is `<repo>:<bundle oid>`. Such a push costs ≤2 Loader calls (today's hooks, if matched, plus register).
+2. **Matching costs nothing when nothing matches.** The matchers ride on the policy call the push already makes to the Repo DO. The engine gets the content globs with the receive call and returns paths and status for every change, plus old and new text only for paths a `content: true` matcher covers (caps as in "Reading content"). The DO matches the change list. With no match there is no Loader call. With any match, one Loader call runs every matched hook in registration order.
+3. **Built-ins can be wrapped, never bypassed.** Built-ins (keep-comments, protection, no-secrets) sit beneath the program's hooks, and the host always runs them itself, natively, whether or not a program hook matched. `next(e)` resolves to their result, computed before the Loader call and passed in. A program hook can see that result, reword its message, or add refusals of its own. It cannot turn a built-in's refusal into a pass: the host refuses whenever a built-in refused. The reason: register.ts is code an admin commits, and protection must not be silently disabled by a hook that forgets to call next. Turning a built-in off belongs in its settings, where it's visible. Host invariants (the merge queue's refs, acceptance) sit outside the chain entirely.
+4. **`$` starts minimal:** `$.log` (lines on `remote:`), with no reads, no network and no bindings. Reading a file at the tip (`$.read(path)`, ≤8 reads of ≤64 KiB, each one RPC counted in the push ceiling) is a later step, when a real hook needs it.
+5. **`pushed`** runs from the outbox's queue consumer after the CAS, matched the same way, and never on the push path. Its effects (`$.commit`, `$.notify`) are their own design. It isn't in the first landing.
+6. **Limits:** `cpuMs: 50` per Loader call, `subRequests: 0`, `globalOutbound: null`, and a gateway wall-clock timeout. Budget: +1 Loader call on a matched push, +1 R2 read on a cold isolate. Held in budget.mjs.
+
+**Smallest first landing:** register.ts with `push`, a paths matcher, content on match, `.catch`, and the keep-comments built-in registered beneath. The tests:
+- deleting `issues/**.md` is refused with the pointer to `deleted: true`, and any edit passes;
+- a push touching no matched path makes no Loader call (asserted with a counter);
+- a program hook with `content: true` sees old and new text, and one without it sees none;
+- a throwing hook refuses, naming itself;
+- a program hook that skips next can't pass a built-in's refusal;
+- a non-admin's change to `.githost/` is refused;
+- a broken register.ts refuses the push that brings it.
+Current: design (revised to register.ts); gate: n/a; next: build after the live view.
