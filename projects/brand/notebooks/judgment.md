@@ -109,3 +109,19 @@ Lead: the direction is my call, so don't wait. The name is the owner's. Round 2 
 
 ## The seal goes round (2026-12-12)
 design-director: in the product, round means a person and square means an agent, in every row, comment, provenance line and sidebar, and it's how people tell them apart at a glance. A square seal meaning a person would contradict the UI in hundreds of places. Decided, and I agree: **the seal stays the person, so it goes round.** The product doesn't change. The risk is a dot on a line, git's node glyph. The way out: in a node glyph the line runs through the dot, while a seal rests on the rule, pressed onto the page (hanko are mostly round). brand-record draws it inside the large-size work. If it fails when drawn well, we take the evidence back to design-director.
+
+## The owner's verdict on round 1 (2026-12-12, via lead)
+> "there's no identity here. A square on a line is not an identity. The little inner nested circles, these are diagrams and visualizations. This isn't an identity."
+
+Lead agrees, and so do I. I endorsed the record, and I was wrong.
+
+**What went wrong, and it starts with my brief:**
+- I asked for "territories" defined by concepts (the record, the host, the grant), and for each mark to *pass a test*: a person is somewhere in it. That turned mark-making into illustration. Each designer drew its concept literally (a seal on a rule, a doorway, nested scopes), and each mark explains an idea instead of being a form anyone would recognize, remember or feel something about.
+- I then judged the marks by how well they carried the idea, and by whether they survived 16px, which is a technical test. I didn't ask the question that matters: would anyone remember this, want it, or feel something seeing it?
+- The best identities aren't diagrams of their ideas. Airbnb's Bélo, Mastercard's circles, Apple's apple and Stripe's wordmark are memorable forms with character, and meaning accrues to them, often several meanings, but none of them depicts the product.
+
+**What stands:** the strategy and the voice (the owner hasn't questioned them), and the restraint and typography of the record's front page.
+
+**The domain (also from the owner, via lead):** the domain is part of the brand, and githost.ai being available was a key reason the owner chose githost. Presentation 1 recommended stet on "no DNS answer for stet.ai". I checked properly through whois.com and who.is (web-fetch): **stet.ai is registered** (2018-04-18, registrar Zenaida.cate.ai, a German registrant, listed for offers on Sedo). The recommendation was built on a gap I should have caught. Every candidate now needs its exact domain checked against a registry or whois source, with its price if premium.
+
+Both round-2 workers are halted.
