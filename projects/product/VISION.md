@@ -12,6 +12,8 @@ GitHub was built for a person doing the work. The repository holds their work, a
 - judging what came back;
 - handling what nobody saw coming.
 
+**The person is someone who delegates substantial work, and is good at it** (decided 2026-12-12, from lead's input): a tech lead, an engineering manager, a research PI. They break goals down, write briefs with purpose, decide what may happen without them, judge work they didn't do, and hold the whole picture. To them structure is the help, so githost shows its few mechanisms rather than hiding them (notebooks/convergence-2026-12-12.md).
+
 **The user is a team, not a lone owner:** several people, each with agents of their own, steering the same repositories together, and sometimes disagreeing. A person with a handful of agents is the same case, only smaller.
 
 The person's scarce resource is attention. The agents' scarce resources are context and round trips. Their failures are collisions with one another and confident summaries of work that isn't quite right.
@@ -133,7 +135,7 @@ The owner's test for githost is the program's own use, in ways GitHub can't supp
 
 ## Where I'm least sure: argue here
 
-1. **Is the grant tree a new mechanism?** I think it's fewer: one rule replaces three partial ones, and the program can't be represented without it. The risk is that a tree looks like enterprise machinery to a person with two agents. **My answer:** a person with two agents never sees a tree, only "yours" and "revoke".
+1. **Is the grant tree a new mechanism?** I think it's fewer: one rule replaces three partial ones, and the program can't be represented without it. The risk is that a tree looks like enterprise machinery to a person with two agents. **Revised 2026-12-12:** the person githost is for wants to see the tree. It's shown as a first-class page, with every grant readable as a sentence.
 2. **Will facts about policy shift power to githost anyway?** Settled with lead: show the facts, but only when the person asks, on the rule itself, never pushed at them.
 3. **Is "no agent runtime" right for githost.ai?** It gives up the obvious revenue and the obvious demo ("assign this issue to an agent"). It keeps githost neutral, simple and self-hostable. I'd hold it, and revisit only if people hosting on githost can't find agents to run.
 4. **Is the program a fair proxy for users?** It's an extreme user: many agents, one owner, long goals. The larger market is teams: several people with a few agents each. I'd still build from the extreme, because it shows the breaks first. But V2's and V4's done-means now include the team case, and each step is judged with a person who has a handful of agents.
