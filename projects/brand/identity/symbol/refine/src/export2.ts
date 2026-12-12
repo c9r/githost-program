@@ -1,0 +1,12 @@
+import fs from 'node:fs';import {lean2,INK,CLAY} from './draw.ts';import {word} from './wordmark.ts';import {avatarSVG} from './avatars2.ts';
+const o=process.argv[2],SAND='#f1ece2',sq='M50,0 C88,0 100,12 100,50 C100,88 88,100 50,100 C12,100 0,88 0,50 C0,12 12,0 50,0Z';
+const m=(st,c)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${st.map((s,i)=>`<path d="${s.d}" fill="${c[i]}"/>`).join('')}</svg>\n`;
+const W=(n,s)=>fs.writeFileSync(`${o}/${n}.svg`,s);
+W('mark',m(lean2(),[INK,CLAY]));W('mark-on-dark',m(lean2(),[SAND,CLAY]));W('mark-on-clay',m(lean2(),[INK,SAND]));W('mark-mono',m(lean2(),['currentColor','currentColor']));W('mark-small',m(lean2(5.5),[INK,CLAY]));
+const icon=(bg,c,g=2.6,inner=.8)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><clipPath id="s"><path d="${sq}"/></clipPath><g clip-path="url(#s)"><rect width="100" height="100" fill="${bg}"/><g transform="translate(50 50) scale(${inner}) translate(-50 -50)">${lean2(g).map((s,i)=>`<path d="${s.d}" fill="${c[i]}"/>`).join('')}</g></g></svg>\n`;
+W('app-icon-clay',icon(CLAY,[INK,SAND]));W('app-icon-ink',icon(INK,[SAND,CLAY]));W('favicon',icon(CLAY,[INK,SAND],5.5,.86).replace(`<clipPath id="s"><path d="${sq}"/></clipPath><g clip-path="url(#s)">`,'<g>').replace('<rect width="100" height="100"','<rect width="100" height="100" rx="22"'));
+const w=word('githost',{face:'redhat',track:-0.018,tit:{y:-0.665}}),off=104,WW=off+w.w+4;
+const lk=(ink,clay,mc)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -80 ${WW} 104"><g transform="translate(-2 -86)">${lean2().map((s,i)=>`<path d="${s.d}" fill="${mc[i]}"/>`).join('')}</g><g transform="translate(${off} 0)"><path d="${w.d}" fill="${ink}"/><path d="${w.tittle}" fill="${clay}"/></g></svg>\n`;
+W('lockup',lk(INK,CLAY,[INK,CLAY]));W('lockup-on-dark',lk(SAND,CLAY,[SAND,CLAY]));W('lockup-on-clay',lk(INK,SAND,[INK,SAND]));
+W('wordmark',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -80 ${w.w+4} 104"><path d="${w.d}" fill="${INK}"/><path d="${w.tittle}" fill="${CLAY}"/></svg>\n`);
+for(const [n,k] of [['ines','person'],['builder-7','agent']])for(const d of [0,1])W(`avatar-${k}-${n}-${d?'dark':'light'}`,avatarSVG(n,k,100,!!d,'Red Hat Text, sans-serif').replace(/ width="100" height="100" style="display:block"/,'')+'\n');

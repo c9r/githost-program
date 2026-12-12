@@ -64,4 +64,4 @@ Take **the entry, signed** forward: the seal-on-a-line symbol, the book-face wor
 
 - `boards/NN-*.webp` are the boards; `boards/NN-*.html` are their sources (fonts in `fonts/`, all OFL, with shared styles in `board.css` and `fonts.css`). `_ov-*.webp` are crops of githost's own screenshots, used on board 06.
 - `svg/`: `symbol` (standard, `-dark`, `-mono`), `symbol-display` (`-dark`), `favicon` (auto theme, `-light`, `-dark`), `tile` (`-dark`), `wordmark` (`-dark`), `lockup` (`-dark`, `-mono`, `-reverse`, `-rounddot` for comparison), `lockup-stet`, `lockup-stead`.
-- To re-render a board: `node shot.mjs boards/03-mark.html out.png 1600 <height> 1` (projects/brand/tools). For true 2x use `shot-zoom.mjs` (same arguments), because the screencast frame caps at 1x with a device scale.
+- To re-render a board: `node shot.ts boards/03-mark.html out.png 1600 <height> 1` (projects/brand/tools). For true 2x use `shot-zoom.ts` (same arguments), because the screencast frame caps at 1x with a device scale.

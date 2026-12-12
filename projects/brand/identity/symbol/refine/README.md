@@ -19,7 +19,7 @@ They're near-equal in mass and neither looks like the parent. Nothing is symmetr
 **4. In the product** ([R3](boards/R3-in-the-product.webp)). This uses real screenshots of the pull request page and the Overview, light and dark, with only the logo and the avatar tiles replaced. It includes 1x crops of the PR meta line, the Overview's activity rows and the PR sidebar. Design-director and I agreed on avatars as follows:
 - Everyone gets a stone, and the product's rule is kept inside the system: **people get round stones and agents get standing slabs.** At 20px the difference reads in the sidebar ("builder-7 / rhea / planner").
 - The initial stays inside the stone, in Red Hat Text, because people find each other by letter and tone in dense rows.
-- There are six tones with no green, red, amber or plum, since those mean state: slate, indigo, umber, graphite, steel and taupe. In light mode each passes at least 5.5:1 against the page and the initial; in dark mode, lighter versions with an ink initial pass at least 8:1. The check is in `src/avatars2.mjs`.
+- There are six tones with no green, red, amber or plum, since those mean state: slate, indigo, umber, graphite, steel and taupe. In light mode each passes at least 5.5:1 against the page and the initial; in dark mode, lighter versions with an ink initial pass at least 8:1. The check is in `src/avatars2.ts`.
 - An uploaded photo still wins, cropped round for a person and square for an agent.
 - Words still say it ("builder-7 agent for ines"), so the shape is a glance aid, not the only signal.
 
@@ -29,7 +29,7 @@ Design-director will judge the 1x crops in R3 against their condition that slab 
 
 - `boards/`: R1 (the stones and where clay lives) and R2 (the wordmark), both true 2x; R3 (in the product) at 1x on purpose, so its crops are true size.
 - `svg/`: the refined mark (color, on dark, on clay, one color, small drawing); the clay and ink app icons; the favicon; the wordmark and lockups in Red Hat Display; and sample avatars (a person and an agent, light and dark).
-- `src/`: `draw.mjs` (`lean2P` is the refined mark), `wordmark.mjs` (now takes a face), `avatars2.mjs` (person and agent stones, tones and contrast), `product.mjs` (the screenshot overlays), and the board scripts. Run with `$TOOLS` and `$SHOTS` set as in ../README.md.
+- `src/`: `draw.ts` (`lean2P` is the refined mark), `wordmark.ts` (now takes a face), `avatars2.ts` (person and agent stones, tones and contrast), `product.ts` (the screenshot overlays), and the board scripts. Run with `$TOOLS` and `$SHOTS` set as in ../README.md.
 
 ## Still open
 

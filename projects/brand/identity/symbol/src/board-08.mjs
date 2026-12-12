@@ -1,7 +1,0 @@
-import {CSS,INK,CLAY,SAND,lockup,appIcon,wordmark} from './brand.mjs';
-process.stdout.write(`<!doctype html><meta charset=utf-8><style>${CSS}body{padding:44px 56px}h1{font:600 34px B;letter-spacing:-.02em;margin:0}.sub{color:#6b645b;margin:6px 0 22px;font-size:16px;max-width:1150px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:16px}.p{background:#fbfaf6;border-radius:6px;padding:40px 36px;display:flex;flex-direction:column;gap:26px}.p.c{background:${CLAY}}.lab{font:600 12px RHT;letter-spacing:.08em;text-transform:uppercase;color:#8a8178}.c .lab{color:#1d1a17aa}
-</style><h1>If the name changes</h1><div class=sub>The symbol carries no letters, so the mark, the icon, the favicon and everyone’s stones stay exactly as they are. Only the word is reset in the same face and tracking. With "githost" the i’s dot is a stone; a name without an i simply goes without it. The stone isn’t needed for the identity to hold.</div>
-<div class=g><div class=p><div class=lab>githost (working name)</div>${lockup({h:110})}<div style="display:flex;gap:16px">${appIcon(96)}${appIcon(96,{bg:INK,cols:[SAND,CLAY]})}</div></div>
-<div class=p><div class=lab>longroom (the fallback)</div>${lockup({h:110,text:'longroom'})}<div style="display:flex;gap:16px">${appIcon(96)}${appIcon(96,{bg:INK,cols:[SAND,CLAY]})}</div></div>
-<div class="p c"><div class=lab>githost.ai</div>${lockup({h:80,ink:INK,clay:SAND,markCols:[INK,SAND]})}</div><div class="p c"><div class=lab>longroom</div>${lockup({h:80,text:'longroom',ink:INK,clay:SAND,markCols:[INK,SAND]})}</div></div>`);
