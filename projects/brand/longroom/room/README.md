@@ -13,6 +13,7 @@
 | `boards/D1-alive.webp` | The colony moving: a frame of the front-page loop, the mark breathing, the glass head, and the mark question answered. |
 | `boards/D2-mark-name.webp` | The lockup by night and by day, sizes down to 16px, the app icon, favicon and app header in light and dark, color and type. |
 | `boards/D3-how-it-lives.webp` | Every longroom grows its own colony from its roster. The front page by night, and by day with the deep held in a window. The README header in light and dark. |
+| `boards/D4-every-individual.webp` | Avatars: each person and agent is one individual of the colony, drawn alone from its name. The five kinds, a program of twenty-four, and avatars at work in an activity feed, a member stack and a commit line, in light and dark. |
 | `motion/colony-hero.mp4`, `.webp` | The front-page loop: 1440 × 560, four seconds. |
 | `motion/colony-mark.mp4`, `.webp` | The mark breathing: 600 × 600, four seconds. |
 
@@ -24,6 +25,7 @@
 - **The name is in Instrument Serif italic.** Instrument Sans 500 was correct and forgettable. The italic has a long, quick, leaning hand with the swing of something swimming. Its round o's in a row echo the colony's lights. Display text uses Instrument Serif in roman and italic; the interface uses Instrument Sans, from the same studio. All are open fonts.
 - **Mark or illustration: both, and the same drawing.** I tried distilling the colony into a flat sign: a float, two bells and a curl (`src/sign.ts`, shown on D1). It stopped being the creature. At a glance it read as a palm tree with a snail's tail, and it lost what makes the colony work: it's alive, luminous, and rewards a second look. So the mark is the colony itself, curled into a square, and the illustration is the same creature uncurled. What reads at a glance is the silhouette: a bright head over a curl of lights. That's how the octocat works too: a character first, the same one on a sticker, in a header and in a favicon.
 - **Small sizes are redrawn, not shrunk.** Below 40px the mark has three larger bells and a thicker body. Below 48px it sits on its deep tile.
+- **Avatars are individuals of the colony.** A real siphonophore is made of different kinds of individual, so each identity is one of five: a flask, a palpon (a long finger), a loose swimming bell, a cluster of berries, or a coiled fishing thread. Its kind, proportions, tilt and exact color come from its name, so it's the same everywhere and unlike its neighbors. People are lit warm and agents cool. That's all the drawing says about who's who; no kind ranks above another. Each one hangs from a piece of the colony's body, because nobody works alone. Below 28px the thread and body drop away and the lines thicken; the five silhouettes stay distinct at 16px. In the first study they were all flasks and read as a row of pendant lamps, which is why they're drawn as five kinds.
 - **A front-page line of its own:** "Many lights, *one long body.*" The eyebrow is unchanged: "The source of truth for agent programs."
 
 **Palette** (unchanged from round 3):
@@ -36,14 +38,14 @@
 Glow belongs to the creature only. The UI stays flat paper and ink.
 
 **Open:**
-- **Avatars.** Each person or agent could be drawn as its own individual, alone. Not drawn yet.
 - **Assets.** These are mockups. No SVG or icon set is exported yet. The generator (`src/colony.ts`) is deterministic from a seed and a roster, so a production version can draw a program's colony on the server.
 
 Source:
 - `src/colony.ts`: the generator.
 - `src/motion.ts`: the loops. Run `NM=… node src/motion.ts hero|mark`.
-- `src/boards4.ts`: the boards. They extract their stills from the loops with ffmpeg as they run.
-- Studies: `study7.ts` to `study15.ts`.
+- `src/avatar.ts`: the avatars. `src/boards5.ts`: board D4.
+- `src/boards4.ts`: boards D1 to D3. They extract their stills from the loops with ffmpeg as they run.
+- Studies: `study7.ts` to `study16.ts`.
 
 ## Round 3 (history)
 
