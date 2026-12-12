@@ -1,4 +1,4 @@
-Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d + runner fix d1f6f014; queue UI 2987cdf5; compare ea42b2f2; runner-refusal 1d5314b8). In flight: collab-lead's queue polish (collab/queue-polish, design-director accepted; api/2 and ui green, web test string fixed; rerunning tsc,unit,web), then collab-overlap's V3 (collab/overlap 952da074, written and read by collab-lead; needs cargo test and an api run next).
+Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d + runner fix d1f6f014; queue UI 2987cdf5; compare ea42b2f2; runner-refusal 1d5314b8). In flight: queue polish (collab/queue-polish 82e8b69f on 2d940812, tsc/web/ui green, LANDING row added) waits for plat-tenant's lock to push; collab-overlap has the heavy turn for V3 (cargo test, api collab shard, gate:quick). collab-lead approved plat-retain's author-owner collab lines (9cf2b37d, refs/for check 0f6e2235).
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
