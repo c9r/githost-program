@@ -95,3 +95,14 @@ Side by side (presentation-1/compare.webp, built from each designer's own SVGs):
 - The grant reads as rings.
 
 **Recommendation to the owner:** the record carries, named stet, with the grant's nested circles as the explanatory diagram for grants and the host's color discipline. Presentation 1 is in presentation-1/README.md. Metered spend so far is about $23 of $200, which is far below what the workers estimated.
+
+## Round 2 starts (2026-12-12)
+Lead: the direction is my call, so don't wait. The name is the owner's. Round 2 is on the record:
+- **brand-record carries,** in this order:
+  - the mark's presence at large sizes;
+  - drawn wordmarks for githost, stet and stead;
+  - the seal against the product's round people, decided together with design-director;
+  - the token hand-off;
+  - stet's dotted device, if it earns its place.
+- **brand-grant** draws the grants diagram in the record's language: a hero, a docs version with revocation, and a small inline one.
+- **brand-host** is stopped.
