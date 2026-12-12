@@ -413,3 +413,27 @@ Current: n/a; next: the org-facts cache, after (c) (plat-d1).
 1. Bookmark cookie in apps/web (own branch; middleware + one helper; tell design-director).
 2. (d) feed window, at proposal/plat-d1/d-wip 5c3c0cd5: 90-day prune + feed_window + 410, slim rows (C), v3 repo events from the Repo DO (≤300, ≤90 d), outbox keeps newest 300 (Repo only), review_index closed > 90 d, size log. Known breakage is listed above. Still to do: tests (collab.mjs payload asserts → v3 endpoint; events.test body length), docs (RETENTION.md, API.md webhooks wording, reads.md).
 3. (e) org-facts 60 s cache in the Repo DO, also covering subjectHere() (search S1). Measure ownerView calls per push in the battery's concurrent case, before and after.
+
+### Round: cookie, (d), (e) ready, 2026-12-11 (plat-d1)
+**Approved, queued in LANDING after search-1** (the lock is free; land-2, harden-4, search-1 ahead):
+- Bookmark cookie, proposal/plat-d1/bookmark-cookie ab476410. apps/web `lib/bookmark.ts` + middleware (+7) + `api()` takes a `Bookmarks`. The test browser in tests/web keeps the cookie and checks it on the revoke form post. land-3 also touches lib/api.ts: whoever lands second merges.
+- (d), proposal/plat-d1/d 49234d33 (lead's two fixes in):
+  - feed_window is written ahead of the deletes via prunePrefix's `before` hook. The outbox drains in n order, so D1 never shows rows gone with the old window.
+  - `sha` and `ref` are in slimData's IDENTITY. Identity keeps the source key order (provenance's JSON check) and one level of objects (delegation's chain hops); lists keep the first 4 and the last (the dashboard's `sessions.at(-1)`).
+  - Index alarm-loop tests use a bounded `settle()` on mirrorStatus, because the retention alarm stays set.
+- (e), proposal/plat-d1/org-facts 6644b6ff, sent for review:
+  - Repo DO `access(login, fresh?)` returns {part, owner, cached}. The owner view is cached per subject in memory for ≤60 s (max 1000 subjects).
+  - authorizeAll is 1 + repos calls; with a `want` (git, /api repo routes, /api/v3 route action), a refusal on cached facts re-asks fresh once. authorizeAs asks fresh.
+  - API.md: removals take effect within 60 s.
+  - **Still to do when search-1 lands:** subjectHere() should call the Repo DO's own `ownerFacts()` instead of `accountStub().ownerView()`.
+
+**Measured, (e), battery without the large repo, `OVIEW`/`GITREQ` log lines counted in serve output (instrumentation never committed):**
+
+| | ownerView calls by the 5 concurrency agents | their git requests | ownerView, whole battery |
+|---|---|---|---|
+| before (main f8f14f2e) | 115 | 115 | 633 |
+| after (6644b6ff) | 5 | 115 | 13 |
+
+So a push (2 git requests) went from 2 ownerView calls to ~0: one per agent per minute. The battery passed 44/44 both times.
+
+Current: cookie and (d) approved and queued; (e) in review; next: land cookie, then (d), under the lock after search-1; port subjectHere into (e) after search-1.
