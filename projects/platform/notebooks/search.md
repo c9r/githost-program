@@ -79,3 +79,6 @@ api/2's "delegation: the delegate is notified with reason 'delegated'" failed tw
 - Gate reruns: web green on 03f69e56; unit + api/1 green on d45de1a1 (api/1: a commit search now starts the walk before the push's delayed index run writes the repository row, so the repositories check waits for it; and `repository deleted` still drops the Search DO's rows, else a recreated repository inherited the old `pushed_at`).
 - Gate 1 (cc75ea47, 963 s): the consumer had stopped writing the Search DO's repository row, so /search/repositories went empty for new repositories. Restored in the same Search DO call that reads the old manifest (`upsertRepoAndManifest`), keeping a `{repo}` message at 7 subrequests (14 of 16 for a batch of 2).
 - S1 targeted vitest: search-repo, search, search-walk (100k commits, ≤3+2·LOG_PAGES subrequests per step), export (FTS rebuilt on restore), migrate, retention, v3, routes, authorize-cap, jobauth: green.
+
+## Why author-owner's landing left main's ui red (2026-12-12, platform-lead)
+2fba858b's gate skipped ui ("no web change"). No apps/web file changed, but pullJson began carrying agent_owner, and the pull rows render it ("for ines"), so the baselines no longer matched. Lesson: skipping ui is safe only when nothing the pages render changed, API shapes included. collab-overlap retook the pulls baselines.
