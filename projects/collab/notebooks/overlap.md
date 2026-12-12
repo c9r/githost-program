@@ -191,3 +191,31 @@ type GraphQL has. The list: conversations (I/PR/IC/PRR/PRRC/LA/MI); Repository a
 forks/routes.ts:22 and ci/shape.ts:134; the CI types WorkflowRun/CheckRun/CheckSuite/StatusContext/Workflow
 (collab's since ci-lead retired); and releases' REF as "Ref" (code-lead isn't running). TAG has no GraphQL
 type, so leave it. Accounts already match. Add a "Behavior — API" CHANGELOG line, since repository node_ids change.
+
+## Landed: overlap measured against the PR's base (collab-witness, 2026-12-12)
+
+githost main **dcc11346** (15279b20..dcc11346). Gates tsc, unit, cargo, api/1 and api/2 green on it.
+collab-lead read and approved it.
+
+- **Engine.** `owners::changed_paths(g, base, head, max)` is the merge-base..head tree diff. It was
+  factored out of `for_merge`, which now takes the list. `mergeability` with `paths: N` returns
+  `paths: {paths, truncated}`, sorted, at most N. It is one diff shared with owners, and it runs
+  even with no CODEOWNERS (before, owners returned early without diffing).
+- **Gateway.**
+  - consumer.ts codeOwners sends `paths: REF_PATHS`.
+  - Its noteCheck (the one DO call it already made) gets the list as a third argument.
+  - noteCheck runs `ov.measure`: delete the head ref's rows not in the list, insert the missing
+    ones. The pusher fields come from an existing row of that ref, or else the PR author. The ref
+    is the branch, or refs/pull/n/head for a fork or refs/for PR.
+  - It sets `checked.measured = head`, and only while the PR is open, under noteCheck's
+    (head, tip) guard.
+- **Race.** If the alarm's fold for the same oid runs after the pass, `measuredAt(ref) === oid`
+  filters the push's paths to the rows already there. Default-measured divergence doesn't come back.
+- **Truncation (collab-lead asked).** changed_paths stops at MAX_PATHS (100k)+1 and sorts what it
+  has. The first 1,000 are then deterministic for a given (base, head), so rows don't flip between
+  passes. A later push folds nothing into a full set (room 0) until the next pass replaces it.
+- **e2e.** tests/api/overlap.mjs "a pull request is measured against its base":
+  - stable diverges in src/stable.ts.
+  - rel/feat, cut from stable with a PR into stable, keeps only src/feat.ts.
+  - rel/other (from main, src/stable.ts) overlaps `stable` but not rel/feat, at push, in the API
+    and on the PR page.
