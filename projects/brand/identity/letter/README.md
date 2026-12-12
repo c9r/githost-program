@@ -75,5 +75,5 @@ Draw the rest of the alphabet, at least a–z and 0–9, so the headline type is
 
 - `01–09 *.webp`: the boards, in reading order (01 is 1x; 02–09 are true 2x).
 - `svg/`: every monogram, wordmark and longroom wordmark as one compound path each (fill-rule evenodd), ready to use.
-- `src/`: the drawing code. `glyphs.mjs` draws the letters with Skia path operations (canvaskit-wasm), `assets.mjs` builds the SVGs, and `boards.mjs`, `rec.mjs`, `world.mjs` and `cmp.mjs` build the boards. To rebuild, run `node assets.mjs svg` in a folder with canvaskit-wasm installed (see projects/brand/tools/ for the capture tools).
+- `src/`: the drawing code. `glyphs.ts` draws the letters with Skia path operations (canvaskit-wasm), `assets.ts` builds the SVGs, and `boards.ts`, `rec.ts`, `world.ts` and `cmp.ts` build the boards. To rebuild, run `node assets.ts svg` in a folder with canvaskit-wasm installed (see projects/brand/tools/ for the capture tools).
 - Board type is Red Hat Text and Red Hat Display, both open fonts. The app header on 06–08 is today's real Overview screenshot, with only the logo and the active-tab color replaced.

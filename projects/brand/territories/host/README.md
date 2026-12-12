@@ -46,7 +46,7 @@ The sheet went wide on purpose: doors and thresholds, the house, keys (a grant i
 
 ## If the name changes
 
-Nothing in the symbol depends on "githost". The door, the fanlight, the step, the colors and the rule that clay means only the light all carry to any short name. The wordmark is drawn from Red Hat Display by the same method (src/draw.mjs takes any `text`). If the new name has an i or a j, the lamp becomes its tittle; if not, the lamp stays in the mark alone and the word is all ink. A name that sits naturally beside a doorway (house, home, porch, keep) would make the system sing, but that's the naming round's call, not mine.
+Nothing in the symbol depends on "githost". The door, the fanlight, the step, the colors and the rule that clay means only the light all carry to any short name. The wordmark is drawn from Red Hat Display by the same method (src/draw.ts takes any `text`). If the new name has an i or a j, the lamp becomes its tittle; if not, the lamp stays in the mark alone and the word is all ink. A name that sits naturally beside a doorway (house, home, porch, keep) would make the system sing, but that's the naming round's call, not mine.
 
 ## What I'd do next
 
@@ -59,8 +59,8 @@ Nothing in the symbol depends on "githost". The door, the fanlight, the step, th
 ## Sources
 
 - `svg/`: marks (each cut, dark and one-color variants, a scheme-aware `favicon.svg`) and wordmarks, as outlines. `mark-fanlight.svg` is the small cut, `mark-fanlight-large.svg` the large one, `mark-fanlight-drawing.svg` the drawing.
-- `src/`: `marks.mjs` (the 37 sketches), `draw.mjs` (the marks and the wordmark), `build-sheet.mjs` and `build-boards.mjs` (the board HTML), and `fonts.css`. See `src/README.md` to regenerate.
+- `src/`: `marks.ts` (the 37 sketches), `draw.ts` (the marks and the wordmark), `build-sheet.ts` and `build-boards.ts` (the board HTML), and `fonts.css`. See `src/README.md` to regenerate.
 
 ## Revisions (board 06, after brand-lead's first read)
 
-[06-revisions.webp](06-revisions.webp). **At 16–32 px the slab read as a headstone,** so three ways out were tested at 96, 32 and 16 px and in a tab. I'd carry **1 · Threshold line**: the slab becomes a 2-unit sill (one pixel row at 16 px), so the door still stands on a floor and never reads as an n. 2 · Open base is an n again beside a word, and 3 · Lintel reads as a π or a shrine gate. **The drawing loses its glazing bars and its double step,** so it's the same door as the mark at every size, not a Georgian front door. **Beside "stet"** (the naming round's first choice) the lockup holds, but the pairing is borrowed: stet's native symbol is the proofreader's row of dots, which the record territory owns. With "stead", the second choice, the door would be native. Sources: `svg/mark-rev-*.svg`, `svg/mark-drawing-barless.svg`, `src/build-06.mjs`.
+[06-revisions.webp](06-revisions.webp). **At 16–32 px the slab read as a headstone,** so three ways out were tested at 96, 32 and 16 px and in a tab. I'd carry **1 · Threshold line**: the slab becomes a 2-unit sill (one pixel row at 16 px), so the door still stands on a floor and never reads as an n. 2 · Open base is an n again beside a word, and 3 · Lintel reads as a π or a shrine gate. **The drawing loses its glazing bars and its double step,** so it's the same door as the mark at every size, not a Georgian front door. **Beside "stet"** (the naming round's first choice) the lockup holds, but the pairing is borrowed: stet's native symbol is the proofreader's row of dots, which the record territory owns. With "stead", the second choice, the door would be native. Sources: `svg/mark-rev-*.svg`, `svg/mark-drawing-barless.svg`, `src/build-06.ts`.

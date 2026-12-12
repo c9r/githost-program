@@ -22,9 +22,6 @@
 
 **Text stays text.** Each SVG has a `<title>` and a `<desc>` that spell out the chain ("ines (may push to atlas), inside planner…"), so an agent or a screen reader gets it without the picture.
 
-**Sources:**
-- `grants-figure.js`: the generator, `GF.figure(chain, options)`. Any chain, any revoked index, inside or side labels.
-- `export-svg.html`: writes the SVGs.
-- `08-grants-figure.html`: the board.
+**Sources:** the generator and its board ran in a browser as JavaScript and are removed, since the program keeps no JavaScript. The figure stays as `svg/` and `08-grants-figure.webp`, and the generator is in git history. A product component would be TypeScript, fed by the grants API (below).
 
 **Next:** build it as a component in the product, fed by the grants API, so a grant page draws its real chain. Chains of four or more need a side-label layout (inside labels stop fitting below about 90px). Sibling grants (two agents under one grantor) can't both touch the person inside one parent, so a page with siblings should draw one chain per grant, not one figure for the whole tree.

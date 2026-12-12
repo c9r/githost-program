@@ -10,7 +10,7 @@
 - **What didn't work:** from the shell, RDAP and DNS are blocked by the sandbox. who.is returned empty pages after a few lookups, whois.com put up a captcha (I didn't try to get past it), Porkbun blocked the browser as a bot, and GoDaddy and Atom listing pages returned 403. The first whois batches (run by research agents) only confirmed registrations, and their availability calls are superseded by the registry results here.
 - Nothing was bought, registered, or offered on.
 
-Script: `rdap.mjs` and `price.mjs`, kept in my scratch folder and summarized here. Each fetches the registry RDAP URL in a browser page and reads the JSON, and price.mjs reads the line after the domain on Dynadot's results.
+Script: `rdap.ts` and `price.ts`, kept in my scratch folder and summarized here. Each fetches the registry RDAP URL in a browser page and reads the JSON, and price.ts reads the line after the domain on Dynadot's results.
 
 ## githost
 

@@ -34,7 +34,7 @@ The owner asked: "What if the icon was an organic branch instead of a symbolic o
 - Each mark is made of tapered limbs on hand-set cubic centerlines, unioned into one contour per color. The crotches get real fillets, the branch collar where a limb meets its parent, made by offsetting the outline out and back in. Corners are softened 0.6–1 unit. Each mark is cut flat at the base, so it stands on the baseline as the stones do.
 - Ink is the old wood and clay the new growth, by the stones' rules: clay #c2492f, #d0573c on ink. On the clay icon the clay limb becomes sand, as the Lean's clay stone does.
 - In the lockup the mark's crown sits at the ascender, its base on the baseline, and its gap to the g equals the Lean's. The wordmark is the final Host Grotesk one (`symbol/final/svg/wordmark-*.svg`), unchanged.
-- The 16px favicons are separate pixel drawings (`src/pix.mjs`, the same legend as `symbol/final/src/pixel.mjs`), not scaled vectors.
+- The 16px favicons are separate pixel drawings (`src/pix.ts`, the same legend as `symbol/final/src/pixel.ts`), not scaled vectors.
 
 ## Boards
 
@@ -47,4 +47,4 @@ The owner asked: "What if the icon was an organic branch instead of a symbolic o
 ## Files
 
 - `svg/`: for each of `rejoin`, `elbow`, `grownin`, `graft`, the mark (paper, on ink, mono), `app-icon-*`, `lockup-*-paper` and `lockup-*-ink`, and `favicon-16-*` as SVG and exact PNG.
-- `src/`: `geom.mjs` (tapered limbs, union, fillets, curve fitting, via clipper-lib), `marks.mjs` (the four marks' parameters), `pix.mjs` (the 16px drawings), `stage.mjs` (icon and lockup), `boards.mjs`, `sketches.mjs`, `sk2.mjs`, `export.mjs`. They expect `$TMPDIR/tools` to hold playwright-core, clipper-lib and @fontsource/host-grotesk, and `$SYM` to point at `symbol/final/svg`. Run `node export.mjs <out>`.
+- `src/`: `geom.ts` (tapered limbs, union, fillets, curve fitting, via clipper-lib), `marks.ts` (the four marks' parameters), `pix.ts` (the 16px drawings), `stage.ts` (icon and lockup), `boards.ts`, `sketches.ts`, `sk2.ts`, `export.ts`. They expect `$TMPDIR/tools` to hold playwright-core, clipper-lib and @fontsource/host-grotesk, and `$SYM` to point at `symbol/final/svg`. Run `node export.ts <out>`.
