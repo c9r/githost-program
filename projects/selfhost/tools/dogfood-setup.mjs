@@ -116,16 +116,24 @@ try {
   const refs = (await api("GET", `/api/repos/${R}/refs`)).json;
   const hasMain = JSON.stringify(refs).includes("refs/heads/main");
   if (!hasMain) {
-    const origin = process.env.DOGFOOD_RECORD_ORIGIN || "http://127.0.0.1:7711/git/program.git";
+    const origin = process.env.DOGFOOD_RECORD_ORIGIN || env.RECORD_ORIGIN || "http://127.0.0.1:7711/git/program.git";
+    // A credential for an http(s) origin, from ROOT/secrets/record-auth, given to git in its
+    // environment (never argv), as dogfood.sh's mirror does.
+    const authFile = join(I.root, "secrets/record-auth");
+    let gitEnv = process.env;
+    if (/^https?:/.test(origin) && existsSync(authFile)) {
+      const a = readFileSync(authFile, "utf8").split("\n")[0].trim();
+      gitEnv = { ...process.env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `http.${origin}.extraHeader`, GIT_CONFIG_VALUE_0: a.startsWith("Authorization:") ? a : `Authorization: ${a}` };
+    }
     const tmp = mkdtempSync(join(I.root, "import-"));
     try {
       const t0 = Date.now();
-      execFileSync("git", ["clone", "-q", "--bare", origin, tmp], { stdio: "inherit" });
+      execFileSync("git", ["clone", "-q", "--bare", origin, tmp], { stdio: "inherit", env: gitEnv });
+      // As the mirror, like every later pass: no branch should say a person pushed it. Its token
+      // goes to git in the environment, never argv.
       const u = new URL(repo.json.url);
-      // As the mirror, like every later pass: no branch should say a person pushed it.
-      u.username = "mirror";
-      u.password = mirrorToken;
-      execFileSync("git", ["-C", tmp, "push", "-q", u.toString(), "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit" });
+      const pushEnv = { ...process.env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `http.${u.origin}/.extraHeader`, GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`mirror:${mirrorToken}`).toString("base64")}` };
+      execFileSync("git", ["-C", tmp, "push", "-q", u.toString(), "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env: pushEnv });
       const n = execFileSync("git", ["-C", tmp, "for-each-ref", "--format=x"], { encoding: "utf8" }).split("\n").filter(Boolean).length;
       say(`${REPO}: imported ${n} branches and tags from ${origin} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     } finally {
