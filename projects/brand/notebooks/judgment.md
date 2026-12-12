@@ -234,3 +234,4 @@ The drawing is real, and B's big "o" hero is handsome. But B's mark is a letter 
 - **The stones:** unlike stones against "pills", and clay split by place.
 
 id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
+- design-director will apply both finalists to the real PR page and Overview (light and dark at 1440, the PR page at 390) on a throwaway githost branch each, once each sends tokens as roles plus its header mark. Its read on the slide, which I share: indigo for the header and brand, with reading surfaces staying light. On stones as avatars it answered id-symbol "(b) with conditions".
