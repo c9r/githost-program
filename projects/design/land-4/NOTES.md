@@ -116,3 +116,17 @@ baseline.
 
 Then main was merged (4a90751e, H6 invitations). Next: the needs-you and notifications baselines
 retaken on the merge, then tsc, web and ui.
+
+## Landed
+
+**46dcaec6** (bf9e56f7..46dcaec6), pushed under my own landing lock, then released.
+- The full gate:quick was all green on a920067a.
+- Main then moved five times: seed-ci-2, H6 invitations, billing/plans, design-pages' pages, and
+  the front page.
+- I merged each, retook the UI baselines where they moved, and ran tsc, web and ui green on
+  571698d4, 8eb9bb4e, 6210bbc8 and 46dcaec6.
+- The design-pages merge conflicted in SettingsLayout's phone nav: pages' structure won, with
+  land-4's wrap.
+- The last retake's serve exited at startup. The gate's ui on 46dcaec6 then matched every committed
+  baseline, front included, so nothing needed retaking there.
+- pr-type's brand-stones lands next, on top of this.
