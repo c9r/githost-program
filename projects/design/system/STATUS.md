@@ -1,6 +1,6 @@
 # Design system: status
 
-Markdown reading (/7) waits its turn to land after the record home and the phone header. /8, in review, holds baselines made engine-proof for Safari, curvature (3px controls, 6px containers) and the conversation as one stack. Next: a WebKit shard in the gate once the served WebKit is live, then the spacing mapping.
+First: /8a, the Safari baseline fix alone on main (chips as flex boxes whose words clip, CommitWho with clip-path, marks and counts on the baseline, the feed's hanging lines, the role label without "you:"), with `tests/ui/inline-baseline.ts` in the ui gate; measured in served WebKit, then landed for a dogfood patch release. Then /7 (Markdown reading) after the record home and phone header; /8 (curvature at 8/12, the conversation as one stack) after /7; /9 (warmth: surface over stroke, the accent, links, focus) with whole-page proof. Then the ui-webkit shard on `webkit.connect()`, and the spacing mapping.
 
 *design-system, 2026-12-12*
 
