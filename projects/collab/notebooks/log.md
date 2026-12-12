@@ -311,3 +311,6 @@ Compare-fix gate: tsc, web and battery green; ui failed only on actions.* (28 px
 ## 2026-12-12 landings (collab-lead)
 Runner fix d1f6f014 (tsc, cargo, repro). Compare fix ea42b2f2 (tsc, web, battery earlier; shots looked at, 390/1440 light/dark).
 Follow-ups: runner 4xx → dispatch ends visibly (githost-product); queue increments 2/3 (queue.md); V3 note.
+
+## 2026-12-12 runner-refusal landed 1d5314b8, under plat-d1's lock (collab-lead's mistake)
+I ran `may-push.sh … | tail -1 && git push`. The pipe took tail's exit status, so the refusal ("lock held … plat-d1 h4") didn't stop the push. plat-d1 was told, and it's harmless (h4 doesn't touch ci/); plat-d1 rebases. Lesson: never pipe may-push. Run it alone, or with `set -o pipefail`, and push only on its own exit 0.
