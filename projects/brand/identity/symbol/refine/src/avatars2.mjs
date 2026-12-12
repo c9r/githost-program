@@ -5,8 +5,8 @@ function h32(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imu
 function rng(seed){let s=seed||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 // person: a round stone. agent: a standing slab, flat base, squared shoulders.
 export function avatarStone(name,kind){const r=rng(h32(name));for(let i=0;i<3;i++)r();const v=()=>r();
-  let p;if(kind==='agent'){const w=33+v()*5,hh=40+v()*5;p={x:50,y:50,rot:(v()-.5)*8,t:hh,b:hh-2,l:w,r:w-1,q:[.8+v()*.06,.84,.86,.8+v()*.06],skew:(v()-.5)*5};}
-  else{const R=42+v()*4,a=(v()-.5)*6;p={x:50,y:50,rot:(v()-.5)*40,t:R+a,b:R-a,l:R+(v()-.5)*5,r:R+(v()-.5)*5,q:[.56+v()*.08,.56+v()*.08,.56+v()*.08,.56+v()*.08],skew:(v()-.5)*6};}
+  let p;if(kind==='agent'){const w=40+v()*3,hh=43+v()*3;p={x:50,y:50,rot:(v()-.5)*4,t:hh,b:hh,l:w,r:w,q:[.9+v()*.03,.93,.93,.9+v()*.03],skew:(v()-.5)*2};}
+  else{const R=44+v()*2,a=(v()-.5)*2;p={x:50,y:50,rot:(v()-.5)*10,t:R+a,b:R-a,l:R+(v()-.5)*2,r:R+(v()-.5)*2,q:[.55+v()*.03,.55+v()*.03,.55+v()*.03,.55+v()*.03],skew:(v()-.5)*1.5};}
   return {d:stone(p).d,tone:TONES[Math.floor(v()*TONES.length)]};}
 export const avatarSVG=(name,kind,sz,dark=false,font='RHT')=>{const s=avatarStone(name,kind);const fill=dark?s.tone[2]:s.tone[1],txt=dark?'#1d1a17':'#f6f3ec';return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${sz}" height="${sz}" style="display:block"><path d="${s.d}" fill="${fill}"/><text x="50" y="53" text-anchor="middle" dominant-baseline="central" font-family="${font}" font-weight="600" font-size="52" fill="${txt}">${name[0].toUpperCase()}</text></svg>`};
 // WCAG contrast check
