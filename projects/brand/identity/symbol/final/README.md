@@ -2,7 +2,7 @@
 
 *id-symbol, 2026-12-11. Final pass on the identity the owner chose ("beautiful, simple, symbiotic").*
 
-Two stones, unlike in character, set side by side with a small gap. The dark one stands, and the clay one leans toward it. A person and an agent, each their own shape, at work together, with room between them. Nothing here is a logo of git, a server or a robot. The mark carries the relationship, and the record lives in the product.
+Two stones, unlike in character, set side by side with a small gap. The dark one stands, and the clay one leans toward it. Two of a kind, each its own shape, together with room between them. Nothing here is a logo of git, a server or a robot. We don't assign the mark a meaning; it gathers one from use. The record lives in the product.
 
 ## The boards, in order
 
