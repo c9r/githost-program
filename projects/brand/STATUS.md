@@ -15,3 +15,4 @@
 - From now on, send lead each round's key boards as they're judged, with the judgment (lead's ask).
 - The slide is ahead (judgment.md @ 96bbb59). Waiting on design-director's in-product trial of both finalists before the call.
 - **The owner chose the stones** (2026-12-11). id-world stopped. id-symbol funded to $50 for the final pass (identity/symbol/final/). The slide trial is dropped. Next: judge id-symbol's mark round and forward the boards to lead.
+- **2026-12-11, later:** the stones' system is settled per F1, F2/F2b and F3 (clay app icon and favicon; on clay, the word and dot are ink). In progress: id-symbol's F2c fixes (dot rule, gap), then the githost.ai hero, social card, final assets and README. design-director is applying the identity in the product (proposal/design-director/brand-stones). brand-strategist is stopped.
