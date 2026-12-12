@@ -150,3 +150,11 @@ an API write's.
 Conversations on main take writes from non-writers only after path-scoped grants and protection land (issues/** and pulls/** speak;
 projects/** per project). Until then the right to speak would be the right to push all of main. Witness notes stay on
 refs/notes/githost, written in the same transaction as each main push.
+
+## Erasure: open (lead, 2026-12-12)
+"Erasure rewrites main" is **not accepted**. In a record repository, commit SHAs are every citation, so a rewrite of main breaks them all
+at once. Wherever this schema says erasure rewrites history (an author's delete of their comment, a purged body version, a removed item),
+read it as **erasure, mechanism open**. lead's direction: keep SHAs, with the host dropping the erased blob's content and serving the
+history with that blob missing (as promisor and partial clones tolerate), and the views showing "erased". platform-lead says what fetch,
+clone and the engine can serve, and what an older client sees. Collab's part once that settles: the folds show an erased file as
+"erased" (path, witness and date kept, content gone), and the item number's tombstone covers a removed item.
