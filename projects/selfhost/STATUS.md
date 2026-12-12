@@ -31,3 +31,6 @@ Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
 
 ## First real deploy (2026-12-11, evening)
 The owner is registering githost.ai and creating a Cloudflare account. The first deploy is a staging instance (`pnpm selfhost --host staging.githost.ai --prefix githost-staging --acceptance`) that the outside battery and load checks run against. sh-setup is adding a staging path section, private-GHCR image copying (so publishing can wait) and exact token scopes. The by-hand list has gone to lead.
+
+## Landing through githost (2026-12-12)
+Spike done; the plan holds (LANDING-ON-GITHOST.md "Spike results", notebooks/dogfood.md). Gate as a CI job: 913 s vs 880 s direct. Two PRs landed end to end through the merge queue. githost main 419f1adc carries gate.yml, CI fixes to gate.mjs and the runner's job slots. Next: the source-hash check (sh-dogfood, reviewed by managed-lead); lead's v0.1.0 tag (at or after 419f1adc), the owner's LaunchAgent install, a shadow day, then cutover on lead's date.
