@@ -6,7 +6,11 @@
 
 githost's MCP server serves two kinds of caller, with one set of tools:
 - **Agents,** headless in Claude Code or the Agents SDK. This includes the program lead, whom the owner steers through Remote Control. Each acts with its own githost token. Agents read the record, commit to it, and ask and record decisions. None of these clients draws MCP App views today, so view tools end with the live githost page's link, which the lead puts in its message.
-- **The owner, in their own Claude chat,** with githost connected once by OAuth as the owner's connector. The token is the owner's own sign-in. The chat's model reads and shows: VISION's "read-only at first in the owner's own chat". Views draw inline, and the owner's one act there in this stage, a decision, is a tool only the view can call.
+- **The owner, in any of their own Claude chats,** with githost connected once by OAuth as the owner's connector. The token is the owner's own sign-in, and the chat acts as the owner (githost-product, notebooks/owner-connector-2026-12-12.md, from the owner-side note notes/owner-connector.md). The owner acts in two ways:
+  - **by a tap in a view,** through an app-only tool bound to what was rendered;
+  - **by asking Claude in the chat,** through a model-called tool, labeled as made through a Claude chat. claude.ai's per-tool approval covers each acting call.
+
+  The connector's tool names and arguments are the note's, so the owner can swap agent-programs' bootstrap connector for githost's with nothing else changing.
 
 **Out of scope:** landing, merging, messages into sessions (V10's plugin), and running agents. Nothing here can be tried from claude.ai until githost is reachable from the internet, which is the owner's reserved call. Everything else is built and tested on this machine (see "Testing").
 
@@ -89,7 +93,7 @@ A headless agent sends the githost token it already has, `Authorization: Bearer 
    - It refuses any `resource` other than its own `/mcp`.
 3. **The owner signs in to githost** if they aren't already, through the existing sign-in. Then githost shows a consent page (Astro, `apps/web`) that says, in words:
    - **the client's name and the host it returns to;**
-   - **that the chat can read what the owner can read and show githost's views;**
+   - **that the chat acts as the owner:** it reads what the owner can read, and its acts are the owner's, labeled as made through a Claude chat. It recommends keeping the acting tools at claude.ai's "Needs approval".
    - **that a tap in a view acts as the owner,** and only the act the view shows;
    - **the default repository** for the chat's tools, which can be changed later under Settings → Connections.
 4. **On approval** (a POST from the page, with the cookie and same-origin check every signed-in write gets), githost mints an authorization code in the **owner's** Account DO.
@@ -103,7 +107,7 @@ A headless agent sends the githost token it already has, `Authorization: Bearer 
 
 **Connector tokens are a new kind of token on the owner's account.** The row records `connector: {client_id, client_name, resource, granted_at}`, and `aud` is the `/mcp` resource. Three rules apply to them:
 - **They're accepted only at `/mcp`.** The rest of the API and git refuse them, because the spec requires audience validation, and a token issued to Claude for githost's MCP server shouldn't open git.
-- **Within `/mcp`, they reach only read tools, view tools and app-only tools.** Writes in the owner's chat happen only through a view's tap, so the chat's model can't write as the owner.
+- **Within `/mcp`, they reach the connector's surface** (see "The owner's connector surface" below), not the agents' tools. Every act through them is the owner's, labeled with how it came.
 - **They never leave githost.** Inside `/mcp`, githost calls its own routes in-process (see "Tools"). The token reaches them through a per-request marker set by the MCP handler (AsyncLocalStorage, which `budget.ts` already uses), never through a header a caller could send. githost passes no token on to anyone.
 
 The owner sees connections under Settings → Connections and can revoke one there. Signing out everywhere ends them too.
@@ -115,13 +119,18 @@ VISION V10a's rule, made concrete:
 | Call | Credential | Acts as | Provenance |
 |---|---|---|---|
 | Any tool an agent's client calls | the agent's own token | **the agent** | a push by the agent, `via: "mcp"`, with the client's name |
-| A tool the owner's chat model calls (read and view tools only) | the owner's connector token | the owner, reading | reads aren't recorded acts |
+| A model-called tool on the owner's connector | the owner's connector token | **the owner** | a push by the owner, `via: "claude-chat"`, with the client's name |
 | A read tool a view calls (`["model","app"]`) | the connector token | the owner, reading | none |
-| **An app-only tool** (`["app"]`; one in this stage, `decide`) | the connector token | **the owner** | a push by the owner, `via: "view"`, with the client's name and the rendering it answered |
+| **An app-only tool** (`["app"]`: the view's taps) | the connector token | **the owner** | a push by the owner, `via: "view"`, with the client's name and the rendering it answered |
 
-**Attribution is never ambiguous:** an agent's work is the agent's, and the owner's acts are taps.
-- **No agent can act as the owner.** An agent's token is its own.
-- **The owner's chat model can't write as the owner.** It has no write tool, and `decide` is hidden from it and bound to a rendering it can't forge (below).
+**Attribution is never ambiguous: whoever's credential it is acts.**
+- **An agent's work is the agent's.** No agent ever holds the owner's credential: the lead acts through its own token, as itself.
+- **The owner's acts say how they came.** Each is one of:
+  - a tap in a view, which is witnessed against the rendering;
+  - an ask of Claude in a chat, which the owner approved in claude.ai;
+  - a tap on githost's page.
+
+  The record shows which. A program that wants more for some act asks for it with a hook on provenance, which can refuse a `claude-chat` act or require a passkey, as VISION says. githost doesn't hard-code a second tier.
 
 **The owner's tap in an inline view: what's seen is what's signed.**
 - **Rendering.** The decision view is drawn by `show_decision`. In the owner's chat, that result's `_meta`, which the view gets and the model doesn't, carries a **rendering token**: an HMAC under `AUTH_SECRET` over:
@@ -129,13 +138,13 @@ VISION V10a's rule, made concrete:
   - the repository, the path, and the blob id of the decision file as rendered;
   - the options as rendered;
   - an expiry of 15 minutes.
-- **The tap.** `decide` takes only `{rendering, option}`; the repository and path are inside the rendering. githost checks the signature, the expiry, that the rendering was made for this call's token, and that the option is one of those rendered. Then it commits `decided: <option>` to that file as the owner, with the rendered blob as the edit's `base`.
+- **The tap.** `view_decide` takes only `{rendering, option}`; the repository and path are inside the rendering. githost checks the signature, the expiry, that the rendering was made for this call's token, and that the option is one of those rendered. Then it commits `decided: <option>` to that file as the owner, with the rendered blob as the edit's `base`.
 - **One-time without a store.** The commit is a compare-and-swap on the rendered blob, so a rendering commits at most once: after the tap, the file is a different blob, and a replay gets 409. If the lead rewrote the question after the owner saw it, the tap also gets 409. The view then says the question changed and re-renders. So the owner never decides on text they didn't see.
-- **If a host breaks the visibility rule.** If a host ever lets a model call `decide`, the model still can't invent a rendering, and can only pick among options the owner was shown. VISION asks for a test with Claude that the model can't call an app-only tool, as a check rather than a premise. It's in the test list below, and it runs when the owner makes githost reachable.
+- **If a host breaks the visibility rule.** If a host ever lets a model call `view_decide`, the model still can't invent a rendering, and can only pick among options the owner was shown. VISION asks for a test with Claude that the model can't call an app-only tool, as a check rather than a premise. It's in the test list below, and it runs when the owner makes githost reachable.
 - **Who decided and when** come from that witnessed commit, through plat-record's decision index (`decided_by`: the setter commit, and provenance's pusher). They are never front-matter keys.
 
 **The pattern for every owner act in a view** (githost-product and platform-lead, 2026-12-12):
-- **The acts:** VISION names the owner's view acts as decide, approve, set a priority and merge. This stage builds `decide` only.
+- **The acts:** VISION names the owner's view acts as decide, approve, set a priority and merge. This stage builds decide only: `view_decide` in views, and `decide` for the chat's model.
 - **Adding the others:** each comes later as its own app-only tool, once its view exists, bound the same way:
   - a rendering token over exactly what the view showed;
   - a compare-and-swap on what was rendered: the blob for a file, the head for an approval or a merge;
@@ -156,8 +165,8 @@ That gives three properties:
 - **Tests:** a tool is tested where its route already is.
 
 **Who sees which tools.** `tools/list` depends on the token, which the spec allows ("may vary by token scopes"):
-- **an agent's token:** every tool except `decide`;
-- **the owner's connector token:** the read tools, the view tools and `decide`. It doesn't get `commit_files`, `ask_decision` or `record_reported_decision`.
+- **an agent's token:** the agent tools in the table below;
+- **the owner's connector token:** the connector surface (next section).
 
 A call to a tool not listed for the token is refused as an unknown tool, so its route is never reached.
 
@@ -193,10 +202,10 @@ The **subrequests** column is the wrapped route's count. Where the route has a c
 | `show_board` | model, app | `board`, drawn as the board | 4 |
 | `show_changes` | model, app | `compare`, drawn as a branch's changes | ≤ 5 |
 | `show_decision` | model, app | `read_file` on a decision file, drawn with its options as buttons; mints the rendering token (an HMAC, no subrequest) | ≤ 5 |
-| `decide` | **app only** (owner's connector) | `POST …/files` as **the owner**: `decided: <option>` on the rendered blob | ≤ 6 (below) |
+| `view_decide` | **app only** (owner's connector) | `POST …/files` as **the owner**: `decided: <option>` on the rendered blob; the connector's `decide`, `program_status` and the rest are in "The owner's connector surface" | ≤ 6 (below) |
 
 - **`pull_request`** is split as **`pull_request`** (the pull) and **`pull_files`** (its files, a page at a time). That keeps one route to a call, so each tool's count stays the route's. Landing and the merge queue are stage 2.
-- **`decide`'s count:**
+- **`view_decide`'s count:**
   1. `authorize` with the connector token: up to 3, the same as `POST /files`;
   2. the commit: one Repo DO call;
   3. in the rare case the tree mirror is stale, one engine `dirs` call.
@@ -214,6 +223,24 @@ The **subrequests** column is the wrapped route's count. Where the route has a c
 - the owner's decision: one tap.
 
 The helpers aren't new mechanisms. Each is a `/files` commit with front matter the tool writes correctly, so the model doesn't have to. An agent that needs anything else writes the file with `commit_files`.
+
+## The owner's connector surface (steps 4–5)
+
+These are the note's tool names and arguments, so the bootstrap connector and githost's are interchangeable. On githost they map onto what githost already has:
+
+| Tool | Called by | On githost | Annotations |
+|---|---|---|---|
+| `program_status` | model | the record summary (the same route as `record` below), drawn as the status view (the record home) | read-only |
+| `record` | model | reads the program repository: a file, a tree, a branch, history and a diff, with paging (the agents' read tools behind one tool), plus the event log once githost has one the owner can read | read-only |
+| `show_decision(item)`, `show_project(name)` | model | the decision file, or a project; drawn inline, or ending with githost's page | read-only |
+| `decide(item, choice)` | model | `decided: <choice>` committed to the decision file `item` (its path) as the owner, `via: "claude-chat"`, with the blob the chat last read as `base` | `readOnlyHint: false, destructiveHint: false`; the owner keeps it at "Needs approval" |
+| `view_decide(rendering, choice)` | **app only** | the view's button: the same commit, `via: "view"`, bound to the rendering (above) | the same; hidden from the model |
+| `approve(project, budget?)`, `set_goal(text)` | model and views | githost maps these once their mechanisms exist there (V9's amounts on grants; a project's goal in its files). Until then githost doesn't list them, and the bootstrap keeps them | not read-only |
+| `ask_lead(text)`, `lead_replies(after?)` | model | V10's delivery into the lead's session, which githost doesn't have yet. Until then githost doesn't list them | `ask_lead` not read-only |
+
+- **The view's tap and the model's ask are separate tools.** githost can't tell who called a tool, only which tool was called. A button that called the model's `decide` would be labeled as a Claude chat act, and a model that called the view's tool would be refused for want of a rendering.
+- **The other owner acts.** VISION names the owner's view acts as decide, approve, set a priority and merge. Each comes later as its own app-only tool once its view exists, bound to its rendering the same way.
+- **Where githost differs from the note.** The note's section 3 has weighty acts open githost for a passkey. VISION V10a has one tap for every owner act, with a passkey only where a program's hook on provenance asks for one. githost follows VISION, as githost-product's notebook says.
 
 ## Views: drawn inline where the client can, a link where it can't
 
@@ -265,7 +292,7 @@ Each view also has a no-JavaScript fallback text, so a host that fails to load i
    - authorize and consent (a page in `apps/web`);
    - codes and connector tokens in the owner's Account DO, refresh rotation, their audience rule, and their tool set;
    - Settings → Connections.
-5. **Views and `decide`.** These come after plat-record's decision index lands, since `record` shows decisions from it, and after design-director's views and githost's decision page.
+5. **Views and `view_decide`.** These come after plat-record's decision index lands, since `record` shows decisions from it, and after design-director's views and githost's decision page.
 
 ## Testing, on this machine, with no internet-reachable host
 
@@ -293,9 +320,10 @@ Exposing or deploying githost is the owner's reserved call, so every check below
     - revoking the connection, which ends its tokens.
 - **Attribution:**
   - **Agents' commits:** an agent's `commit_files` is a commit by that agent, in the log and provenance with `via: "mcp"`.
-  - **No `decide` for agents:** an agent's token calling `decide` is refused, even with a valid rendering.
-  - **The owner's tap:** a `decide` is a commit by the owner, with `via: "view"`, which plat-record's index shows as `decided_by` with the owner's push.
-  - **Bad `decide` calls:** a `decide` with a forged, expired or other token's rendering, or an option that wasn't rendered, is refused. A replay gets 409.
+  - **No `view_decide` for agents:** an agent's token calling `decide` or `view_decide` is refused, even with a valid rendering.
+  - **The owner's tap:** a `view_decide` is a commit by the owner, with `via: "view"`, which plat-record's index shows as `decided_by` with the owner's push.
+  - **Bad `view_decide` calls:** a `view_decide` with a forged, expired or other token's rendering, or an option that wasn't rendered, is refused. A replay gets 409.
+  - **The chat's ask:** the connector's `decide(item, choice)` is a commit by the owner with `via: "claude-chat"`. A stale `base` gets 409.
 - **The views, in a real MCP Apps host on this machine:**
   - **Setup:** ext-apps' `examples/basic-host` (localhost:8080), pointed at the served `/mcp`, driven by Playwright through `$PROGRAM_BROWSER`.
   - **Checks:** each view draws from a real tool result, at the widths design asks for, and an app-only tool is absent from the host's model-facing list. Tapping an option on the decision view commits as the owner.
@@ -304,15 +332,18 @@ Exposing or deploying githost is the owner's reserved call, so every check below
 - **What only a reachable githost can prove:**
   - claude.ai's real connector flow, and its callback;
   - its view sandbox and `ui.domain`;
-  - that Claude's model really can't reach `decide`.
+  - that Claude's model really can't reach `view_decide`.
 
   These are written down as a checklist to run the day the owner makes githost reachable, not before.
 
 ## Settled (platform-lead and githost-product, 2026-12-12)
 
-- **The connector is the owner's own sign-in.** Its tokens are scoped to `/mcp`, and no agent is bound to it. The tools its model can see are read-only, because that model isn't a githost agent and an act through it would have no principal.
-- **Writes through MCP are agents'.** Agents always name the repository, and connectors have a default.
-- **`decide` is the first owner act.** It's the only one until the views for the others exist.
+- **The connector is the owner's own sign-in.** Its tokens are on the owner's account and scoped to `/mcp`, and no agent is bound to it. The chat acts as the owner:
+  - model-called acts are labeled `claude-chat`, under claude.ai's approval;
+  - view taps are app-only tools bound to their rendering.
+- **The connector's tools are the note's names and arguments.**
+- **Writes through MCP from agents are their own.** Agents always name the repository, and connectors have a default.
+- **`decide` is the first owner act.** The other view acts follow the same pattern when their views exist.
 - **No DCR.**
 - **Build order:** steps 1–3 (the agent half) now, and steps 4–5 after plat-record's decision index and platform-lead's go.
 
