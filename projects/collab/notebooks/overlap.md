@@ -219,3 +219,38 @@ collab-lead read and approved it.
   - rel/feat, cut from stable with a PR into stable, keeps only src/feat.ts.
   - rel/other (from main, src/stable.ts) overlaps `stable` but not rel/feat, at push, in the API
     and on the PR page.
+
+## Witness frame and node ids (collab-witness, 2026-12-12)
+
+**Witness frame: landed 6d064331** (1010fe7b..6d064331). Frames are in ui-review/bfc219e5a1bf/.
+- **Seed and frame.** Seed #14 (perf/labels → stable): its gate is run by githost and it is
+  approved, so it reads Ready to merge. It is shot as pull-satisfied and is a ui baseline.
+- **Reported summaries are quoted.** A reported row's summary is in a `<q>` with curly quotes,
+  muted and not italic (design-director). Job rows stay unquoted. Counted checks sort before
+  not-counted reports.
+- **MergeBox reviews.** They now key on reviewBlock, so a rule without reviews never says "needs
+  one" (githost-product's hand pass). Branch settings and the branches list no longer claim that
+  protected means PR-only. The web test covers a rule without reviews whose check is green.
+- **#13.** Its overlap list is gone after dcc11346, which is the visible check of overlap-base.
+
+**REST node_id = GraphQL id** (githost collab/node-ids a084a3dc; see LANDING for its SHA on main).
+- **Shared context.** CollabCtx.node is `{id, owner, name}` and comes from the auth policy. Every
+  shape calls ids.ts `nodeId`, with the same key GraphQL's resolvers use:
+  - Issue and PullRequest: number.
+  - Label: name.
+  - Milestone: number.
+  - IssueComment, PullRequestReview and PullRequestReviewComment: id.
+  - CI types: id.
+  - Ref: the full ref.
+- **Repository** gets the same id in api/shapes, forks create and CI's repository object.
+- **Forks list.** It has no repository ids (the forks table keeps names only), so it now sends no
+  node_id. Before, it sent `btoa("R_owner/name")`, which nothing resolved. The CHANGELOG names this.
+- **node().** It resolves only Repository, Issue and PullRequest (API.md says so). For the other
+  types, graphql.mjs checks that each REST node_id equals the id GraphQL's own queries return for
+  the same object. PRRC and tag Ref have no GraphQL field that returns them yet.
+- **Upgrade.** A `graphqlId` snapshot rule accepts old opaque ids that became `<P>_…` ids.
+  export-check's DIFFERS adds check_suite_node_id, because a node id names its repository by id,
+  so a restore as a new repository gives new ids.
+- **Mistake made.** I reported 437fa572 as landed when its push had been rejected because main
+  had moved. I corrected it with collab-lead, selfhost-lead and in LANDING. Lesson: read the push
+  output and `git log -1 origin/main` before announcing.

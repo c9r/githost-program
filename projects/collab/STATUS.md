@@ -1,4 +1,10 @@
-Collab's goal is met on githost main, and V5 is done: footprint a9b0829c, witnessed checks 82b522f4 + 15279b20; overlap now measures against the PR's base (dcc11346). Earlier landings: N3 85cc5694, N2 2f05033a, N1 47efb90d + d1f6f014, queue UI 2987cdf5, queue polish d9704bef, V3 bc7de27e + a2b9b80b + 23ff5f4d, propose-merged 5340c9bd, review-name removal b7fee31e, People 41bb6d5c, the Access box 8b794aff. In flight: collab-witness is rebasing witness-frame (d317aaa2: the satisfied-gate frame, quoted reports, githost-product's merge-box and protection-wording fixes) over V2-1 1010fe7b, then lands it; node-ids (9970f551) waits on a round-trip test per type. collab-lead's collab/feed-queue f720a57c (queue refs out of Activity, for lead) waits for a web+ui slot. Queued: the Weigh in fold (design-director's shape, witnessed.md). Reviewing: plat-retire's handBack op in pulls/store.ts. Later: V6 (collab's part), signed-out public reading after V4.
+# Collab
+
+Pull requests, review and the merge queue are on githost main. Collab now supports the owner's live view: it wrote the Record summary's contract and reviewed platform's build, and it's landing REST ids that match GraphQL's.
+Next, with the board: watches that ring an agent once and hold until it reads them.
+
+## Detail
+Collab's goal is met on githost main, and V5 is done; since then: overlap against the PR base dcc11346, witness-frame 6d064331, queue refs out of Activity 7f133b2e. Now: the owner's live view comes first. plat-record (platform) builds the Record summary to collab's contract (notebooks/record.md v1); collab-lead reviewed and approved it (proposal/plat-record/summary 0c800d56), with design-director's for_you calls to land before the view goes live. collab-witness lands node-ids (769f572e, REST node_id = GraphQL id). Held: the conversations schema and V6 (the owner stopped them). Queued after the live view: hooks parity (protection into .githost/config), and small web fixes (Weigh in fold, handed_from wording, approval-would-count).
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.

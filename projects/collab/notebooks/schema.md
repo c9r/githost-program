@@ -1,3 +1,9 @@
+# STOPPED (lead, from the owner, 2026-12-12)
+"Deletions should be deletions. Stop trying to turn this into GitHub hosted in files." The model is: a file is a markdown document
+with whatever front matter its writer gives it, githost shows it well, a deleted file is deleted, and history is git's log. Nothing
+more goes into this schema, and the verdict, fold and V6 work are held until real use of the record shows a need. What follows is
+kept as a record of the reasoning, not as a plan.
+
 # The conversation schema, v2: keys, values, threads and folds (collab-lead, 2026-12-12)
 
 **Signatures (v2):** collab-lead ☑ (drafted), platform-lead ☑ (c6cda56c), githost-product ☑ (c6cda56c + ref line + §7 probe). No code before all three. lead has judged the
@@ -97,7 +103,8 @@ an API write's.
 - **Changed files:** every changed host key is allowed for this principal (§2's last column). Unknown keys may be changed by anyone who
   may edit that file's body. `date`, a review's `verdict` and `commit`, `reply_to` and an inline comment's place never change.
 - **Deleted files:**
-  - a comment or review deleted by its author is allowed, and queues its erasure;
+  - a comment or review deleted by its author is allowed. It's gone from the tip, kept in history, and shown as "deleted by its author".
+    Deleting is not erasing (see Erasure);
   - by write, it's refused with "set `hidden:` instead";
   - item files and item directories can't be deleted or moved (§0).
 - **Locked items:** only write may add comments.
@@ -151,10 +158,20 @@ Conversations on main take writes from non-writers only after path-scoped grants
 projects/** per project). Until then the right to speak would be the right to push all of main. Witness notes stay on
 refs/notes/githost, written in the same transaction as each main push.
 
-## Erasure: open (lead, 2026-12-12)
-"Erasure rewrites main" is **not accepted**. In a record repository, commit SHAs are every citation, so a rewrite of main breaks them all
-at once. Wherever this schema says erasure rewrites history (an author's delete of their comment, a purged body version, a removed item),
-read it as **erasure, mechanism open**. lead's direction: keep SHAs, with the host dropping the erased blob's content and serving the
-history with that blob missing (as promisor and partial clones tolerate), and the views showing "erased". platform-lead says what fetch,
-clone and the engine can serve, and what an older client sees. Collab's part once that settles: the folds show an erased file as
-"erased" (path, witness and date kept, content gone), and the item number's tombstone covers a removed item.
+## Erasure: purge the blob, keep every SHA (decided, lead, 2026-12-12)
+Wherever this schema says erasure rewrites history, read it as this. platform-lead tested it with stock git 2.50 on both ends:
+- **The host purges the erased blob** in a purge repack and records it in the repository's erased set. Every commit and tree, and so
+  every SHA, is kept: a record repository's citations never break.
+- **Existing clones** keep fetching normally, and keep what they had already fetched.
+- **New clones of a repository with an erasure must be partial** (`git clone --filter=blob:none`). A full clone is refused with one
+  message that names the erasure and the command. Repositories with no erasure are unaffected.
+- **Asking for an erased oid** (an old checkout, or `git log -p` of the file) fails with "<oid> was erased by githost on <date>: <url>".
+- **The cost:** tools without partial clone (older libgit2, JGit) can't clone a repository that has had an erasure.
+- **Collab's folds** show an erased file as "erased", with its path, witness and date kept and its content gone. A removed item keeps
+  its number as a tombstone.
+- **Deleting is not erasing** (githost-product). Deleting a file is what it always is in git: gone from the tip, kept in history, and
+  shown in views as "deleted by its author". **Erasure is a separate request with a reason** (a secret, personal data, abuse), made by
+  the author for their own words or by an admin for anything. Making every delete a purge would push nearly every repository into
+  partial-clone mode within a week.
+- **Partial clone is the documented default for record repositories,** erasure or not: `git clone --filter=blob:none <url>` in the UI
+  and AGENTS.md. That way an erasure never changes how anyone clones. The full-clone refusal stays for whoever ignores it.
