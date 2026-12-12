@@ -79,3 +79,10 @@ A plain push to refs/conversations is refused with a hint. This is plain git wit
 Throughput target: 20 pushes a second to one repository's conversations, all accepted. Replay is serialized per repository, so the engine's replay step must stay ≤ ~50 ms. That gets measured on the V6 build.
 
 Current: none; gate: n/a; next: push step 2 (plat-push), then the schema with collab, then the V6 build.
+
+## Rate limits on conversation pushes (githost-product decided, 2026-12-12)
+
+- Each conversation file in a push to refs/conversations/new/… counts as one content creation (the 80/min secondary limit), the same as an API comment. The push itself still counts toward core.
+- Code refs never count toward content creation, so the battery is unaffected. That follows H4, where receive-pack counts toward core only.
+- A push that would exceed the limit is refused whole, before anything is recorded, with the API's message and retry-after in the push response (report-status plus a remote: line).
+- My "how": count at receive. The engine's diff already lists the new conversation paths. The gateway charges them in the same Account DO verify call (n creations at once) before the CAS, so a refusal happens before anything is recorded, at no extra subrequest.
