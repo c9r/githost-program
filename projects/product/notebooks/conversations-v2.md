@@ -141,7 +141,12 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
 
 **Where it lives (decided 2026-12-12, on the owner's reframe):** `issues/` and `pulls/` are on the **default branch**, beside `projects/`, not on a separate ref. Views fold the default branch, and issue files on other branches are drafts until merged. Path-scoped grants (speaking under issues/ and pulls/) land before speaking opens to anyone who can't already write main (platform's condition). The witness notes stay on `refs/notes/githost`. Schema v2: project/collab schema.md 9dc191b6, signed by all three.
 
-**Erasure: open, and it must keep SHAs** (lead, 2026-12-12). In a record repository everything cites commit SHAs, so erasure can't rewrite main. The direction is that the host drops the erased blob's content and serves history with that blob missing, as git tolerates for partial clones, and views show "erased", keeping the path, the witness and the date. platform is to say whether fetch, clone and the engine can serve that, and what older clients see. An author's delete of their own comment still requests erasure.
+**Erasure keeps SHAs (decided 2026-12-12; platform-lead tested it with stock git 2.50).**
+- The host purges the blob, and every SHA stays. Views show "erased", keeping the path, the witness and the date.
+- New clones of an erased repository must be partial (`--filter=blob:none`). A full clone gets one clear message naming the filter, and fetching an erased object names the erasure. Existing clones keep fetching.
+- **Partial clone is the documented default for record repositories** (the UI's clone line, AGENTS.md), so an erasure never changes how anyone clones.
+- **Deleting is not erasing.** Deleting your comment file removes it from the tip and keeps it in history, as git does, and views show "deleted by its author". Erasure is a separate request with a reason (a secret, personal data, abuse), made by the author for their own words or by an admin for anything.
+- The cost: tools without partial clone can't clone an erased repository.
 
 ## For collab-lead and platform-lead
 
