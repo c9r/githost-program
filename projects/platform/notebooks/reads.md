@@ -506,4 +506,10 @@ Each step keeps the subrequest rule: every read is one tenant call, and every wr
 
 **How this squares with the current goal:** the goal says cross-repository reads come from D1, and that's what's on main now (DB_INDEX). With tenants, those reads become within-tenant (one Tenant DO) or personal (one call), and only the directory stays in D1. That's a change to the goal for lead to make when this is scheduled. Until then, the current work carries on.
 
-Current: design only; gate: n/a; next: lead and githost-product read the shape; scheduling is lead's call.
+**Accepted (2026-12-12):**
+- lead: the goal is updated to carry this. Order: finish S2, (d), (e), H4 and the push speedups first, then the tenant build. Staging runs on today's design meanwhile.
+- githost-product: on self-hosts, mods run in the tenant's Container, never off (notebooks/mods-2026-12-12.md).
+- S5's OrgIndex isn't built as its own class; it goes into the org's Tenant DO.
+- Sizing: steps 1–4 about $80 with one worker; step 5 when a hot tenant is measured.
+
+Current: design accepted; gate: n/a; next: in-flight work lands, then staff the tenant build.

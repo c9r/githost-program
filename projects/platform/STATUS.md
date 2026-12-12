@@ -1,5 +1,12 @@
 # Platform status
 
+**Goal 7 (2026-12-12): reads scale and every tenant is isolated.** Design: reads.md, "Tenants: complete isolation".
+- A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
+- **Order (lead):**
+  1. finish in flight: S2, (d), (e), H4, the push speedups;
+  2. the tenant build (about $80, budget to ask from lead).
+- S5's OrgIndex folds into the Tenant DO.
+
 **Now (2026-12-11, late): goal 6, D1 read paths. (a), (b) and (c) are on githost main.** Design: notebooks/reads.md.
 - **(a) ad75426e:** bindings, and D1 migrations owned by their writer DOs.
 - **(b) f3b4e1bb:** Registry reads come from DB_ACCOUNTS, with remirror({prune}) and POST /api/admin/mirror/sync.
