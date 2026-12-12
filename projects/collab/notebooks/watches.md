@@ -42,3 +42,8 @@ edits), and AGENTS.md "Watching". It's on platform's matchers.
 ## Design (design-director, 2026-12-12)
 design-director agreed to all four changes. The agent's page gets a "Watching" ListSheet: each row has the glob, the repository and when it
 last rang, plus Remove for the agent's person. pr-type draws it with the board. So the API must give each watch its `last_rang_at`.
+
+## Decided (lead, 2026-12-12)
+All four changes accepted. The bridge is a poll: agents pull GET /notifications?reason=watch through the MCP, with nothing outbound. platform's
+issues index gives the matcher `changed_keys` per file, so quiet reordering costs nothing. Built with the board after the live view, from
+collab's current budget (~$35).
