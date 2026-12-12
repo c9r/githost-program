@@ -397,3 +397,19 @@ Current: n/a; next: the org-facts cache, after (c) (plat-d1).
 - (e) org facts, addition (platform-lead, 2026-12-11): plat-retain's search S1 (b8b542a6) adds a second ownerView caller, `subjectHere()` in auth/authorize.ts, which Repo.search calls. The 60 s cache must cover it as well as authorize().
 - Bookmark cookie (own branch, after (c)): it lives in apps/web, because the web worker calls the gateway with a bearer session. A write response with x-githost-bookmark → page response appends Set-Cookie githost_bookmark (HttpOnly, Lax, Max-Age 60, Path=/). The middleware sends it back as x-githost-bookmark, and the header wins at the gateway. Touch only middleware + one helper, and tell design-director when starting. sh-signin's redirects append several cookies, so use append.
 - (d) known breakage at 5c3c0cd5 (proposal/plat-d1/d-wip): `while (await runDurableObjectAlarm(ix()))` loops never end, because the retention passes keep a future alarm. Bound them, or loop on mirrorStatus. retention.test "outbox prune runs from the Repo DO's alarm" needs the keep-newest-300 rule. Also switch Mirror.sizeCheck to plat-retain's warnIfLarge (storagewatch.ts) for the DO side.
+
+### Handover: (a), (b) and (c) landed, 2026-12-11 (plat-d1)
+**On githost main:**
+- (a) ad75426e: DB_ACCOUNTS/DB_INDEX bindings; D1 migrations owned by their writer DOs (`migrations/d1-<db>/`, recorded in the DO's `_migrations` as `d1:<db>`).
+- (b) f3b4e1bb (2e359456..f3b4e1bb): the Registry mirrors to DB_ACCOUNTS through `mirror_outbox` (triggers; drained by batch(); the alarm retries). Every registry read on a request path comes from D1 via sessions (`src/registry-client.ts`, `src/d1.ts`). Writes that check an earlier request's account ask the DO (`accountsForWrite`). The mirror prune is `remirror({prune:true})` + `mirrorStatus()`. Post-deploy sync: `src/mirror-sync.ts`, behind POST /api/admin/mirror/sync (site admins), /internal/mirror/sync (loopback; serve.mjs waits for pending 0, 60 s deadline) and sh-setup's /-/setup/migrate.
+- (c) f8f14f2e (c3f6f8a4..f8f14f2e): the Index mirrors to DB_INDEX the same way. Every cross-repo read comes from D1 (`src/events/index-reads.ts`, with harden-3's token `only` filter ported). /api/events?wait= is ≤3 D1 probes (ceilings: /api/events 4, /api/repos/{r}/events 6). The Index joins mirror-sync. Only `readersOf` (notify consumer) still reads the DO.
+- Also: reds 82e5db27 (limits page-view test by bursts; search results labeled by full_name).
+
+**Gates:** each landed with the full gate green on its SHA (11 suites; ui not run where no pages changed). See LANDING rows 142–144.
+
+**Measured (local, under load):** D1 ≈ a DO call (3–7 ms). The win is replica spread in production, which can't be measured here. Local D1 has no replicas, so read-your-writes rests on the bookmark header (and soon the cookie) and on accountsForWrite.
+
+**Open, in order** (details above under "Queue after (b)" and the notes after it):
+1. Bookmark cookie in apps/web (own branch; middleware + one helper; tell design-director).
+2. (d) feed window, at proposal/plat-d1/d-wip 5c3c0cd5: 90-day prune + feed_window + 410, slim rows (C), v3 repo events from the Repo DO (≤300, ≤90 d), outbox keeps newest 300 (Repo only), review_index closed > 90 d, size log. Known breakage is listed above. Still to do: tests (collab.mjs payload asserts → v3 endpoint; events.test body length), docs (RETENTION.md, API.md webhooks wording, reads.md).
+3. (e) org-facts 60 s cache in the Repo DO, also covering subjectHere() (search S1). Measure ownerView calls per push in the battery's concurrent case, before and after.
