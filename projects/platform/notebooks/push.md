@@ -350,3 +350,18 @@ I compare the two pairs whose load matched: b2 against a2. In a2-warm the p90/p9
 - **Subrequests per push:** receive-pack 7 → 6 (audited), info/refs for receive-pack 4 → 5 when the prewarm fires (once a minute per repository).
 
 Current: githost main@64e2173c; gate: full green on 41a2a1a0; next: access (2) once org-facts lands, then the same before/after for it, quiet machine permitting.
+
+### Waiting on (e) (2026-12-11, plat-push)
+
+access (2) is rebased onto main fa021792 as githost `proposal/plat-push/access-2` e5c00a7e, on plat-d1's org-facts-s1 (rebased with it); tsc green. Per lead's exclusive line (LANDING cdd3f7e), the order is plat-d1 (d), then collab N2 and N1, then (e) org-facts; access lands after (e).
+
+When (e) lands:
+1. Rebase access over it, as a new branch.
+2. Tighten the ceilings the gate measures: info/refs and receive-pack each lose their separate Repo DO call.
+3. Update ARCHITECTURE's subrequest table.
+4. Full gate, then the lock, then land.
+5. Before/after for access, plus the tails for the whole step-2 set, on a quiet machine. Today's busy machine let only p50 be compared fairly.
+
+Follow-up queued from lead's review: once access lands, the warm request carries the live pack list and the engine runs ensure_packs, so the refill also happens before a person pushes.
+
+Current: githost main@fa021792 (step 2's adopt, overlap, prewarm and agents-auth in it); access proposal/plat-push/access-2@e5c00a7e; gate: tsc only (full gate after rebasing over (e)); next: wait for (e).
