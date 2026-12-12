@@ -2,6 +2,8 @@
 
 **The goal holds (2026-12-11):** the outside battery passed githost main 29b70a32, 36/36, with setup, sign-in, migrations and the upgrade suite, export, restore, backup and PITR all on main. Open items: plans in the accounts backup (sh-durability, with managed-plans); v0.1.0 and the re-pin around tenant step 4 (PLAN 21, sh-durability reviews); the dogfood spike (sh-dogfood, LANDING-ON-GITHOST.md). sh-setup and sh-signin are stopped with memory, to resume for fixes from the first real deploy.
 
+**2026-12-12 (selfhost-lead):** v0.1.0 tagged on dbdbc5f1, v0.1.1 on b577d0b2. Tenant 4-contract (v0.2.0 candidate) landed on githost main bc7de27e..0acfbdc6; sh-durability approved its re-pin to v0.1.0 (upgrade suite 6/6), and its CHANGELOG/UPGRADING/SELFHOST lines agree on the required stop and `--prune`. Lead tags v0.2.0 after the battery. Dogfood: install line hardened per lead's review. Nothing the owner runs unsandboxed comes from an agent-writable path (ROOT <root>, own caches, full-SHA check, tools copied to ROOT/tools, no unisolated fallback, enrollment safe against planted symlinks): project/selfhost c03e3b9, with lead for a read before it goes to the owner. Open: plans in the accounts backup (sh-durability); a check-to-write race in enrollment, accepted for now (notebooks/dogfood.md item 27); the ui suite's Chrome inside a job sandbox, untried until the shadow day.
+
 *(selfhost-lead, 2026-12-11)*
 
 Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
