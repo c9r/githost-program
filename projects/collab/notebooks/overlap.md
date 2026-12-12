@@ -121,3 +121,19 @@ Current: githost `collab/overlap` f94649ae is code complete. It has not been com
 - **Watches also fire on PR merges into the default branch**, from the PR's own indexed paths (`watchMerge`). Without that, merges would never trigger one. collab-lead approved.
 - PR page: a row in MergeBox after "No conflicts", which is design-director's placement: a neutral disc, one MetaLine per group with paths below. Frames for design-director are still owed, at 1440 and 390, both themes, with 1 group and with 4.
 - Audit: `GET {v3}/overlaps` ceiling 4 (tests/api/audit.mjs). The push stays at platform's 6. The e2e asserts that a push with overlap costs the same as one without.
+
+### 2026-12-12, run, fixed, rebased; gate:quick running
+Current: githost `collab/overlap` f16b1aaf (rebased on main 122bc21d, after Tenants), with the full gate:quick running. The landing order is queue-polish first, then rebase and push via may-push.
+- **The engine panicked on the first push to an empty repository.** That push has nothing to compare against, and `oe[0]` was empty. Such a branch now walks against the empty tree (with an engine test), and the walk runs under `catch_unwind`: a fault in the paths gives no lines and never fails the push.
+- **No `collab.overlap` when the same agent is on both sides** (its own two branches). The `remote:` line still prints. This came from api/2's notifications test, where alice got a thread about her own branches. It matches the same-owner rule (line 98): the e2e pins two agents of one person (bot, bot2 for ana). Both get the `remote:` line and the event, and ana gets nothing.
+- The e2e (tests/api/overlap.mjs, collab part) covers these:
+  - The second push prints the line plus the link, never "conflict".
+  - Both agents get a thread (reason subscribed).
+  - The feed by type, the API by ref and by path, and the 422.
+  - Subrequests: the route ≤4, and a raw receive-pack costs the same with and without overlap.
+  - The PR page bundle.
+  - A refs/for push prints the line and is indexed as refs/pull/n/head.
+  - A merge or a branch delete removes the rows.
+  - A watch on AGENTS.md reaches the other agent as a Commit thread.
+- PR-page row accepted by design-director (bd08aef2 frames). /-/ui specimens: one group, and five groups (3 shown + "and 2 more", one group with 5 paths shows "+2"). The fixture times are getters, so they're taken at render (at module load they rendered 1969). The rebase took main's PNG baselines; the pull and /-/ui baselines get reshot from this gate's actuals.
+- Flakes seen under load ~140, each passing on rerun: gh's merge-queue group timed out once (the queue builds don't use the alarm), and api/2 had one v3 blob GET 502 (socket hang up), which isn't on the overlap path.
