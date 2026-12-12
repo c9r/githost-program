@@ -312,3 +312,22 @@ reached. The real gap is an ancestor's role removed after the work was assigned,
 the api test builds.
 
 Current: githost proposal/plat-retire/v2-3@d4c1a693 (V2-3 minus children wiring); gate: retire.test 5/5, api/retire 6/6 + budget; full gateway vitest green at e66f0658; next: wire plat-d1's reparent when V2-2's branch exists, full gate, land after V2-2.
+
+V2-3 children (plat-retire, 2026-12-12). platform-lead asked me to write the children phase myself
+rather than wait for V2-2. Built at 40213a7b, rebased onto 7f133b2e as v2-3b 99f96ac2:
+- Account.reparent(to, toChain) sets creator = to and chain = [to, …toChain]. The grant is kept,
+  since it was within the old creator's, which was within `to`'s. It then sets rechain_after = ''.
+- Account.restoreChain(chain) does the same for a descendant.
+- The alarm's rechainWork pages its own children from D1 by creator_id (≤ 8) and gives each
+  [self, …chain], so the re-store recurses down the tree a page at a time.
+- Retire's children page costs D1 1 + ≤ 8 reparent + Registry.setCreator 1 + the owner's
+  setAgentsCreator 1. Revoked children move too, so the creator can restore them.
+- plat-d1 builds V2-2's adoption on these, starting at account v8, registry v9 and accounts D1 8.
+- The api test adds a sub-agent and its own child under the worker. Both keep working, the chains
+  follow, the project lead lists the sub-agent, and the notice counts it: 7/7.
+Side effect, accepted under the lead's model: removing the retired agent from a child's chain drops
+that agent's cap. The child is then capped by the creator (and those above it) only.
+Known gap: a child made moments before the retirement may not be in D1 yet (the mirror lags), so it
+doesn't move.
+
+Current: githost proposal/plat-retire/v2-3b@99f96ac2 (V2-3 complete, on 7f133b2e); gate: retire.test 5/5, api/retire 7/7 + budget, tsc; full gate not yet run; next: plat-d1 lands restore-tree-2 under its lock, then I rebase, take the lock, run the full gate and land (LANDING row 15e82572).
