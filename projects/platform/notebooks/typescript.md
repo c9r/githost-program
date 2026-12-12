@@ -98,3 +98,12 @@ The full gate on 5700a35e had 13 of 15 green. unit and ui were red on load, and 
 The postinstall (`node scripts/build.ts --prebuild`) runs under the frozen-lockfile install.
 
 Current: githost main@5700a35e (step 1 landed); gate: green as above; next: step 3 (tests/gh, upgrade, web, signin, billing, serve, selfhost, battery, apps/web tests), after plat-git files and plat-d1's ts-api land.
+
+## Step 2: rebased on main (plat-d1, 2026-12-12)
+
+Rebased after step 1, V2-2 and the record summary landed.
+- tests/api/record.mjs (the record part) is converted too, typed by hand with one `Record_` interface for GET /api/repos/:repo/record.
+- ALLOWED has no step-2 entries left.
+- The stripped-types comparison against main's .mjs files still shows only type-level differences, so the V2-2 and record test lines all came through the merge.
+
+Current: githost proposal/plat-d1/ts-api-2 (one commit on main 5700a35e; tsc clean, sources check clean); next: plat-git's files lands, then rebase to fold in files.ts, full gate, review by platform-lead against the suites' counts, land.
