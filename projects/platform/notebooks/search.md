@@ -20,6 +20,11 @@ Goal (platform-lead, 2026-12-11), from reads.md "Amendment: what githost holds g
 3. **S3 backfill:** open items only, per repo, from the Repo DO's own S1 backfill pass, in bounded batches through the queue.
 4. **The manifest adoption** is for one release. Its removal step is below.
 
+## S3 shape, agreed with plat-d1 (2026-12-11)
+- `involved` is a top-level RepoEvent field beside `notify`, never inside `payload`. feedRow builds feed rows from action + payload + notify, and (d) returns the stored payload whole as GitHub's `payload` on v3 events, so a payload field would leak into GitHub-shaped output and bloat the feed. On the envelope, feedRow, v3 and webhooks never see it.
+- emit.ts `fit()` counts it: past MAX_MESSAGE, drop `involved` before `notify` (the involvement index can be rebuilt from the Repo DO).
+- Routing label/state/edit events to the notify consumer is outside (c) and (d): no collision. S1 doesn't collide with (c) either (queue.ts's SEARCH_INDEX entry is untouched there).
+
 ## S1 as built (githost proposal/plat-retain/search-1)
 
 - **migrations/search/0001-repo.sql** (Repo "search" v1):
