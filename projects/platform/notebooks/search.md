@@ -1,6 +1,6 @@
 # Search per repository and per principal (plat-retain)
 
-Current (2026-12-12): S1 landed 08a66561, S2 landed fa021792, S4+S3 landed 118f01b5 (dbdbc5f1..118f01b5: S4 357931f6, S3 271fdd18, readersOf union dc14e044, snapshot-on-change e542b89f, post-rebase 118f01b5). Next: author-owner (githost proposal/plat-retain/author-owner 0f6e2235, approved by platform-lead and collab-lead), rebased and gated after this. S5 (OrgIndex) dropped by platform-lead: org: search goes into the tenant build's Tenant DO (reads.md "Tenants: complete isolation"). One release after S4: delete the Search DO class (below).
+Current (2026-12-12): S1 landed 08a66561, S2 landed fa021792, S4+S3 landed 118f01b5, author-owner landed 2fba858b (search items, issues and pulls name an agent's owner, `agent_owner`). S5 (OrgIndex) dropped by platform-lead: org: search goes into the tenant build's Tenant DO. Left, for a later release: delete the Search DO class one release after S4 (below). plat-retain's search goal is done.
 
 Goal (platform-lead, 2026-12-11), from reads.md "Amendment: what githost holds globally", its additions, and the Storage audit's search rows. Plan approved 2026-12-11 with four changes (below).
 
