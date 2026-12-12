@@ -16,15 +16,13 @@
 **What changed:**
 - **No pale-blue tile.** The mark, avatars, repositories and organizations sit free on white (`ground` options in `avatar()`, `repoMark()` and `orgMark()`).
 - **Pearl** (`#f1f5f7`, graded to `#e9f0f3`, with a 7% hairline) is the day's version of the night tile. It's a near-white barely cooler than the page, and only for where an icon needs a shape among other icons. It nearly vanishes on white, which is the point.
-- **Small sizes are redrawn, as the night mark is.** Below 48px:
-  - The bells are fewer and tinted, not clear.
-  - Their rim is a single soft pixel at 35% and their lips a light cyan.
-  - The lights are bigger and the body is a warmer, wider line.
-  - Below 28px there are two bells on a shorter curl.
-- **What failed first:** a stronger 1px rim read as a dark cartoon outline at 48–64px, and dark lips made the tiny bells read as mugs.
-- **Result:** free on white, the mark holds down to 24px. At 16 it's a soft glass head with a sun and a few lights, about as legible as the night mark at that size.
+- **Small sizes: no redraw** (revised after the owner's note: "best yet", except that the redrawn small marks, with their thicker, stalky strokes, didn't work and weren't needed).
+  - Below 40px the mark simplifies the way every critter does: three larger bells on a shorter curl, fewer lights, the same hairline glass and the same light. There's no outline and no heavier stroke at any size.
+  - The owner found the people, repositories and organizations already right when small. The mark now follows the same rule as they do.
+  - `study26.ts` compares the plain scale-down with this. It's a little clearer at 16–32px and still the same drawing.
+- **The tried and dropped redraw** (`study25.ts`): tinted bells, a pixel rim, a wider body and bigger lights below 48px. It's kept in the generator (`bold` with `clear`) as a record.
 
-Study: `study25.ts`. `src/boards10.ts` renders D10.
+Studies: `study25.ts`, `study26.ts`. `src/boards10.ts` renders D10.
 
 ## Round 8: by day, clear
 
