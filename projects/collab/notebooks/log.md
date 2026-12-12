@@ -274,3 +274,6 @@ Current: N2 gate 3 waiting → compare-fix web+ui → N1.
 ## 2026-12-11 check 2 (collab-lead)
 Lead made land-2 exclusive in LANDING (#144, then land-2). N2 is green on 3b0e6f27 (two unit timeouts under load, both pass alone) and waits. The heavy turn went collab-names → collab-queue, skipping my compare fix, because web/ui would rerun after land-2 anyway.
 Current: N1 gate running; after land-2: N2 short turn → land; compare-fix web+ui → land.
+
+## 2026-12-11 githost-product: git as master for conversations (after N1, V6)
+Read projects/product/notebooks/convergence-2026-12-12.md (last section). Collab gets issues and PRs on refs/conversations as V6, and measures four numbers first: accept→commit p50/p99, engine wakes/hour, index rebuild at 100k comments, full fetch at 100k. I replied on the "what": author delete = erasure, approvals-by-push need canDecide (a third right), host-assigned numbers, hide ≠ unreadable.
