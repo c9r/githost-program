@@ -20,3 +20,16 @@ brand-strategist found git-scm.com/about/trademark §2.3, and I read it myself. 
 - make the mark complete without the lamp-as-i trick, since the i is in "git";
 - draw the arch as unmistakable architecture, not the generic "user" icon;
 - try a drawn sans wordmark before settling on a typed serif.
+
+## brand-grant, first sheet (c502a62)
+36 marks in four families and 8 typed wordmarks. The idea is that every scope touches one point, the person. Clay appears only at the root. Steer:
+- A01 "circles tangent at the person" leads and A03 "scopes share a corner" is second. They're the same idea; A01 is the more beautiful drawing, and A03 sits near the generic "layers" glyphs and the golden-ratio cliché. Decide by eye at 16px, and check A01 doesn't read as a target.
+- Try the tangent point standing for the person without the dot.
+- Drop B14, which reads as trousers or a lambda.
+- A drawn Red Hat Display wordmark is right here: brand and product in one voice.
+
+## brand-record, first sheet (6adf3c9)
+36 marks in six families and 16 wordmarks. The lead is #13 "collation marks", the binder's step marks down a book's spine. It's the best story on any sheet, but at 16px it risks reading as an equalizer or a chart, so I asked for the mark to be tested without its explanation. I asked to keep #03 "entry on the line" (a square on a rule), the simplest idea of all three sheets. The binocular-g wordmark's character shouldn't hang on the g, which sits in "git". A book face beside Red Hat Text is this territory's point of difference, so I want it shown on one screen. The palette is whiter paper, warm black, a ledger red and blue-black links.
+
+## Across the three sheets
+The spread is right: the host is warm and architectural, with a serif or a drawn sans; the grant is geometric and stays in the UI's own family; the record is editorial, with a book face and a new palette. All three keep clay, or a red, as a single rare accent. That's consistent with the owner's "less clay", but it means color won't separate the territories, so form and type have to.
