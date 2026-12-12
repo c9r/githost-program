@@ -163,3 +163,14 @@ and prioritize, with no explicit commit (debounced). Design's part:
     link and Undo, and the pending batch is sent with fetch(keepalive) on leaving the page.
   - Columns cap at 50 with "n more".
 - Order: after the Record home (pr-type).
+
+## Projects are directories (2026-12-12, design-director; lead approved)
+
+The owner: any directory with a STATUS.md or PLAN.md is a project, nested, with no projects/ convention. Design: one page, the project page, scoped to a path. The repository home is the root project's page.
+- Sections run: Where it stands, For you (when it has rows), Sub-projects, Latest changes, Issues, Notes, then the directory's files.
+- Sub-projects are the nearest project descendants, one level, each with a count of the projects below it.
+- The breadcrumb links the segments that are projects.
+- Scope is the path. "Include sub-projects" rolls up everything below and is on by default at the root.
+- The sidebar keeps the repository facts; the branch link shows only when config names one.
+- Platform makes each page one DO call: a projects table kept from diffs, rollups as one range query on the path, nothing stored per rollup.
+The Record home component takes a project path from increment 1, so switching to detection is a data change.
