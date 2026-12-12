@@ -17,4 +17,12 @@ Platform owns the write-behind queue in the Repo DO and the index rebuild from g
 - Now, on synthetic data: index rebuild at 100,000 comments; a full fetch of refs/conversations at that size.
 - On the first queue build: accept-to-commit latency at p50/p99; engine wakes per hour (the premise can also be checked earlier from the engine's request log).
 
-Current: none (design only); gate: n/a; next: staff after N1 and V2.
+**Accepted by githost-product (2026-12-12):** all four points are in the convergence notebook. Platform owns all four measurements, and collab-lead reviews the numbers before V6 depends on them.
+
+Plan for the "now" measurements, staffed when the current gates clear (one heavy process per project):
+- a synthetic repository with 100,000 comment files, sharded per the layout, on refs/conversations;
+- a full fetch timed through acceptance:serve;
+- a prototype fold of the files into Repo DO SQL, timed as the rebuild;
+- engine wakes per hour from the engine's request log under the program's own load.
+
+Current: none (design only); gate: n/a; next: staff the synthetic measurements after S1 and (d) land.
