@@ -1,4 +1,4 @@
-# Screening, round 1: the 17 names from the long list
+# Screening notebook: rounds 1 and 2
 
 *brand-naming, 2026-12-11/12. Three research passes in parallel (batches A, B, C), each limited to public pages and searches. The short list in shortlist.md is drawn from this, and so are the conclusions in screening.md. Kept here so counsel can see where every claim came from.*
 
@@ -50,3 +50,21 @@ Trademarks: no source answered for this batch, not even snippets, so the mark co
 ## Round 1 in one line
 
 Of the 17, only **lintel** and **holdfast** are clean of live software products in what we could see, and **stet** and **behalf** are the next least crowded. Everything else collides with something in AI agents or developer tools, usually with a 2025–26 project: the agent wave has used up most of the warm, human-scale English words this route reaches for.
+
+## Round 2: three new names and deeper checks on the leaders
+
+Same sources and limits as round 1. Marks come from search snippets (Justia, Markinton, TrademarkElite, UK IPO journal), so they're unverified against TSDR.
+
+**New names.** These came from a second pass at the delegation route, looking for words that are also *places*, because "push it to ___" wants a place.
+
+| Name | Live products | Marks seen | .com | .dev | .ai | npm | Risk |
+|---|---|---|---|---|---|---|---|
+| stead | None found in software (Steady, at runsteady.com, is a different name) | STEAD, UK application 2026-08-11, classes 9, 35, 36 and 42 (applicant and goods unseen). STEAD, US 99480220, classes 36 and 37 (real estate). No US STEAD in classes 9 or 42 seen. | Registered 1996 (Porkbun) | Registered 2019 | Registered (certificate error) | 404, appears free | Medium |
+| reeve | Reeve at ability.ai (website agent, self-hostable), reeve-bot, a Solana trading agent | REEVE, 79421885 / Reg. 8105820, Cardano Foundation, classes 9, 35, 36 and 42 | Registered | Registered | For sale | | High |
+| auspice | None found | AUSPICE marks look dead (98242687, 75551005). **AUSPICA**, 99883415, classes 9 and 42, pending: SaaS for monitoring AI agents | Registered (MarkMonitor) | Registered 2026-04 | No DNS answer, likely free (DNS only) | | Medium |
+
+**Deeper checks.**
+- **behalf.** Several sources, all from a competitor's blog (Resolve Pay), say Behalf the financing company ceased operations in January 2023. That isn't independently confirmed. **BEHALF, Reg. 4953213 (serial 86978712), Behalf Inc., classes 35, 36 and 42, registered 2016-05-03.** Its Section 8 declaration was due around 2022, and its status couldn't be verified. If the company is gone, the mark may have lapsed. Treat it as live until TSDR says otherwise. The class 9 filing (86382838) is dead. The PyPI `behalf` package is an MIT scoped-agent framework ("brief, fixed toolset, bounded authority"), version 0.2.0, with author and activity unknown.
+- **lintel.** The only LINTEL mark found is a 1989 filing, **abandoned in 1992 after an inter partes proceeding with Intel**. Intel has defended against marks containing "intel" before, and "l-intel" contains it. Companies: LintelAI (property management), Lintel (AI for construction documents, pre-seed), and Lintel (Australia, procurement AI). None of them is in developer tools.
+- **holdfast.** **HOLDFAST, Reg. 8036173 (97914391), Anvil Studios, classes 9, 28, 41 and 42**, registered 2025-11-25, probably for the game *Holdfast: Nations at War*. That's a live mark in our classes, for different goods. No software company found.
+- **stet.** No STET mark in classes 9 or 42 surfaced, but search coverage was poor (it returned SET and SETT). STET, the French interbank clearing company, is in a different field. stet.ai gave no DNS answer (likely free, DNS only). stet.com serves an ad pixel and nothing readable. npm `stet` returns 404 (appears free).

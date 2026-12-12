@@ -260,3 +260,16 @@ If the house matters, a name that keeps "host" keeps continuity with the territo
 - **Delegation words are either coercive or legal** (mandate, writ, warrant, deputy, regent). The exceptions are the human-scale ones: behalf, vouch, errand, countersign. That's where the platform's warmth lives.
 - **The undo route has one name that turns fear into confidence:** belay, where being held is what lets you climb further. Most undo words frame the agent as a hazard, as the platform warns.
 - **The record route has one name with a person's decision in it:** stet, a reviewer's mark that says "let it stand". It's the record and the judgment at once.
+
+## Added in round 2 (2026-12-12)
+
+Round 1's screening showed that "push it to ___" wants a noun that is also a place, so behalf stumbles in a sentence. That sent me back to the delegation route for words that are both an act and a place, or at least stand alone:
+
+| Name | What it carries | Verdict |
+|---|---|---|
+| **stead** | "in someone's stead" (acting for them), and a homestead | → screened, short list |
+| reeve | the medieval officer who ran an estate for its lord | → screened, cut: REEVE registered in 9/42 (Cardano Foundation), and an AI agent called Reeve |
+| auspice | "under the auspices of": backing and protection | → screened, cut: AUSPICA pending in 9/42 for monitoring AI agents |
+| onus | the responsibility that stays with you | Cut: it means burden |
+| aegis | "under the aegis of" | Cut: a Greek-myth shield, and crowded |
+| kith | the people you know | Cut: Kith, the fashion brand |
