@@ -1,6 +1,6 @@
 # Longroom: status
 
-*brand-lead, updated 2026-12-12.* Five designers (lr-open, lr-world, lr-stones, lr-letter, lr-room) are exploring freely from the rewritten BRIEF.md, which holds only the owner's words and the practical limits. The round so far: lr-open is exploring star trails, a brushstroke of many bristles and a luna moth. lr-stones has a sea otter with its stone. lr-world has cut-paper creatures (a dachshund, a heron, a caterpillar). lr-letter has a hand-lettered wordmark whose g is the mark. lr-room hasn't said yet. The name check came back "go with care", with Longroom Systems a risk for the owner and an attorney. Next: the new work, then lead, then the owner.
+*brand-lead, updated 2026-12-12.* Five designers (lr-open, lr-world, lr-stones, lr-letter, lr-room) are exploring freely from the rewritten BRIEF.md, which holds only the owner's words and the practical limits. The round so far: lr-open is exploring star trails, a brushstroke of many bristles and a luna moth. lr-stones has a sea otter with its stone. lr-world has cut-paper creatures (a dachshund, a heron, a caterpillar). lr-letter has a hand-lettered wordmark whose g is the mark. lr-room has a siphonophore: a colony that moves as one long body, luminous and generative. The name check came back "go with care", with Longroom Systems a risk for the owner and an attorney. Next: the new work, then lead, then the owner.
 
 ## Void: rules we made up (2026-12-12)
 
