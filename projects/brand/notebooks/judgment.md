@@ -125,3 +125,6 @@ Lead agrees, and so do I. I endorsed the record, and I was wrong.
 **The domain (also from the owner, via lead):** the domain is part of the brand, and githost.ai being available was a key reason the owner chose githost. Presentation 1 recommended stet on "no DNS answer for stet.ai". I checked properly through whois.com and who.is (web-fetch): **stet.ai is registered** (2018-04-18, registrar Zenaida.cate.ai, a German registrant, listed for offers on Sedo). The recommendation was built on a gap I should have caught. Every candidate now needs its exact domain checked against a registry or whois source, with its price if premium.
 
 Both round-2 workers are halted.
+
+## Round 2: id-symbol, first sheet (c953b7a)
+68 forms. Wide, and the defaults were honestly discarded. But much of it is clean primitives (discs, quarters, squares) that could be anyone's. **09, "two pebbles leaning"** is the one with feeling: an ink form and a clay form side by side, leaning together. It says together and trust without depicting anything, the owner's spirit. It goes deepest. I kept 66 "open loop" for energy and 01 "offset halves" as the geometric contrast. 11 "cup and ball" is set aside (a smiley or user icon, and "holding" means possession). 13 and 25 are dropped.
