@@ -2,16 +2,30 @@
 
 *(managed-front, 2026-12-11)*
 
-## Where it stands
+## Where it stands (2026-12-12)
 
-githost branch `managed/front` at e8cb9969, rebased onto main 6310107a. It still carries sh-signin's
-`signin/1` commits (instance name, `GET /api/instance`) until those land on main.
-**design-director accepted e8cb9969** (2026-12-11, after three rounds). The owner saw round 2 and
-said it looks good. The gate including ui has **not run yet**: two runs were stopped while still
-waiting on machine load (load around 200 on 10 cores), and managed-lead now runs one heavy process at
-a time, front's turn after harden-2 and harden-3. After the gate: report to managed-lead, who lands
-it once the lead has looked at it whole. Shots (instance "Acme Git", Open policy with one provider,
-githost.ai's two plans): `front-shots/`.
+**Rebuilt from githost's approved brand** (program project/brand, projects/brand/HANDOFF-front.md
+@ b398f5a, identity/symbol/final/ @ 0aa1b5a) on githost branch `managed/front-brand`, 6992ad13,
+from main a1548c26 (sign-in and plans are on main now). The design-accepted round-2 page
+(`managed/front` c3bea270) is superseded: the brand replaces its look; what carried over is the
+plumbing (the `/` rewrite, `plans` on `/api/instance`, join-policy logic, the Self-hosted card, the
+tests). Frames in `front-shots/`: `noplans` is the default instance (Open policy with one
+provider), `plans` adds githost.ai's two plans and the name "Acme Git". Next: brand-lead, then
+design-director, then the gate (tsc, web, ui) when managed-lead frees the slot.
+
+### The rebuild, briefly
+- A standalone page (not the app shell), as on boards F4a/F4b: the lockup at the left, then
+  Pricing (only with plans) and Sign in. The instance's own name sits beside the lockup after a
+  hairline.
+- The hero line and the subhead verbatim (projects/brand/strategy/platform.md). "Get started"
+  (to `/signin?join=1`) and a "Sign in" text link when joining is possible; otherwise "Sign in" and
+  the invitation line.
+- The Lean and the stone field are baked by the brand's own `mk(VF)` and `ground()` (same seeds as
+  hero.mjs) into `apps/web/src/lib/stones.ts`, drawn inline with color classes so the day and night
+  roles come from CSS. There's one field for wide and one for 390. The settle animation runs on the
+  clay stone on load; `prefers-reduced-motion` gets the still mark.
+- Host Grotesk 600 (`@fontsource/host-grotesk`) for the display type, Red Hat Text for the rest. The
+  brand lockups are in `apps/web/public/brand/`.
 
 ## What it is
 
