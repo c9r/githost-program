@@ -131,3 +131,12 @@ Both round-2 workers are halted.
 
 ## Round 2: id-world, first sheet (5784392)
 8 worlds × 8 marks. Mostly generic, as id-world says itself. **Marigold on night-indigo is the strongest color idea from either round:** ownable and warm, and nothing like paper-and-clay or AI purple. I'm keeping it as a world whatever mark wins. 1.1 (an open ring with a dot in its mouth) is carried but tested: at size it can read as a C with a dot, or lean on the G. 5.4 (a line that makes one loop and carries on) is the most memorable gesture, and needs pushing past a cursive e. 3.5 "echo" is dropped as a mark and kept as a possible drawing device.
+
+## githost-product rewrites the claim (2026-12-12)
+VISION now says: "githost is where people and agents do real work together, in the open. Every step is visible, credited to whoever took it, and kept in git, so there's room to try things and trust grows from the record."
+- **"Credited", not "accountable".** Credit runs both ways and reads well from the agent's side.
+- **The sandbox risk:** "room to try" mustn't read as a playground. The hero carries both trying and landing, for example "Room to try. A record to trust."
+- **Scoping:** "nothing hidden" becomes "in the open, with the people you work with". "Nothing lost" becomes "nothing lost by accident", since purging data is a right.
+- **Grants are room given.** Avoid "restrict", "fence" and "owned by". The UI says "started by" or "works with", while the API keeps `owner`.
+
+I agree with all of it, and I've passed it to the strategist and the four designers.
