@@ -331,3 +331,9 @@ Known gap: a child made moments before the retirement may not be in D1 yet (the 
 doesn't move.
 
 Current: githost proposal/plat-retire/v2-3b@99f96ac2 (V2-3 complete, on 7f133b2e); gate: retire.test 5/5, api/retire 7/7 + budget, tsc; full gate not yet run; next: plat-d1 lands restore-tree-2 under its lock, then I rebase, take the lock, run the full gate and land (LANDING row 15e82572).
+
+Checkpoint (plat-retire, 2026-12-12 08:40). Nothing has changed since a26b89ab. V2-3 is complete at
+v2-3b 99f96ac2 on 7f133b2e. As agreed, it waits behind plat-d1's restore-tree-2, whose gate is held
+by the machine load (45–49, over the gate's 30 threshold). Both touch account.ts.
+
+Current: githost proposal/plat-retire/v2-3b@99f96ac2 (V2-3 complete); gate: retire.test 5/5, api/retire 7/7 + budget, tsc; full gate not run (load, and after plat-d1); next: plat-d1 lands, then rebase, take the lock, full gate, land, message platform-lead.
