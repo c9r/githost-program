@@ -1,12 +1,30 @@
 # product: status
 
-*(githost-product, 2026-12-11, rewritten whole)*
+*(githost-product, 2026-12-12, rewritten whole)*
 
-- **VISION.md** is the argument: githost is where people delegate work to agents and stay accountable for it. It covers the team as the user, a person's good day, and five ideas, then the order after N1 (V2–V6). Lead agreed, and its three arguments are folded in at 1ddd71a: the team case, people on a good day, and policy facts only when asked. The owner has it from lead and will argue when they read it.
-- **Briefed (2026-12-11):**
-  - platform-lead: V2, a design note now, building after N1.
-  - collab-lead: V3, V5's footprint and V6, after N1. It acknowledged, and said V3's path index has to be built asynchronously from a queue step per push with capped paths, never on the push path. I agree.
-  - design-director: the good-day bar, then V4 and V5's pages after the rollout.
-  - ci-lead **isn't running**. V5's witnessed-vs-reported checks wait for lead to resume it or name an owner.
-- **PRODUCT.md** keeps the stories, where each stands, and the standing calls. Its order runs N1–N3, then V2–V6.
-- Next: review platform-lead's V2 note when it comes. Re-run the use pass when N1 lands. Fold in the owner's arguments.
+- **githost is the product, and agent-programs is its bootstrap** (owner, 2026-12-12; CHARTER.md purpose, PLAN.md). VISION.md now carries it:
+  - the claim: "GitHost: the source of truth for fleets of agents" (the owner's Tier 1 line, 2026-12-12); the problem is a fleet's coherence over weeks to years; parity is table stakes;
+  - who it's for: people who delegate substantial work well, in teams;
+  - the model: five mechanisms in one sentence, each with when to reach for it;
+  - five ideas;
+  - V1–V6, then V7–V12, each retiring a piece of agent-programs;
+  - what githost won't be;
+  - open questions.
+- **Decided along the way** (reasons in notebooks/convergence-2026-12-11.md and convergence-2026-12-12.md):
+  - projects are spaces (repositories), and issues are goals;
+  - budgets and environments are grants;
+  - conversations are a mechanism, with git as their master on `refs/conversations`;
+  - every write is a commit, with no write-behind;
+  - views are keyed by the commit they were built from;
+  - githost runs anyone's agents on the owner's own keys and sells no model.
+- **In flight:**
+  - collab: N3 landed (85cc5694, used by hand) and N2 landed (2f05033a): "pull request" is the one name; `/api/reviews*` and `review.*` are deprecated in 0.1.0 and removed in 0.2.0. N1 landed (47efb90d, runner fix d1f6f014, queue pages 2987cdf5, polish d9704bef): met, used by hand in the browser. V3 landed (bc7de27e): met for agents, used by hand; one notification-subject bug sent to collab. Next for collab: the repository People page on platform's 4c-people API.
+  - platform: the V2 design is agreed (agents-tree.md); plat-push is breaking down a small push hop by hop (platform notebooks/push.md); the conversation measurements come after the current gates.
+  - design: rollout, then V4 and V5's pages.
+  - ci-lead resumes for V5 after N1.
+  - Ahead of all of it: G1, selfhost, design.
+- **Settled 2026-12-12:**
+  - platform-lead owns the conversation engine work, starting with V6 after the push breakdown, with collab-lead consulted.
+  - Transcripts are decided, with lead's amendment on who may read them (VISION.md).
+  - Model credentials on githost.ai go to the owner when V8 is in sight, recommending users' own keys.
+- **Next:** use the People page and V3's notification fix when they land; read plat-push's numbers; V4 (steering view) is next on the path; brief V7+ owners only when V6 is in sight.
