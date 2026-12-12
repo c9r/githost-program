@@ -3,29 +3,17 @@
 *The owner's decision: the program lead stays a Claude Code session, because a chat can't run the program-mod, which delivers the lead's messages, wakes it and meters it. What changes is the owner's side. Any of the owner's Claude chats, with a connector installed, can see the program, show views, take decisions and talk to the lead, acting as the owner, while the lead keeps acting as itself. The owner-side design is owner-side/convergence, notes/owner-connector.md: a bootstrap on agent-programs' relay first, then githost's own server. This notebook records what githost takes from it. It replaces an earlier exploration of the lead itself in a chat, which the owner ruled out.*
 
 ## What githost takes, into VISION V10a
-- **One connector, the owner's.** githost's MCP server, with the owner signed in by OAuth (githost's own sign-in behind it), installed in the owner's Claude chats. Whoever's credential it carries is who acts. That amends V10a's earlier "model-called tools act as the lead": the lead acts only through its own credential.
-- **Two ways the owner acts from a chat:**
-  - a click in a view, through an app-only tool: one tap, witnessed;
-  - Claude acting on the owner's words, labeled as made through a Claude chat.
-- **Talking to the lead** is githost delivering an owner message into the lead's session. That's V10's delivery, which V10a now depends on for this part. The lead's reply comes back to the owner.
-- **The tools** are designed once, on the owner's side first, and githost ships the same names and arguments, so the owner swaps connectors and nothing else changes:
+- **The scope** (the owner, 2026-12-12): githost's MCP server makes githost's capabilities available. Which sessions install it, which connectors a person uses, and how claude.ai or Claude Code behave are outside it, and githost designs nothing around them.
+- **The connector acts as the person who installed it,** under their own OAuth sign-in. Their Claude chats can read the program, show views, take decisions and talk to the lead.
+- **The lead stays a Claude Code session,** acting as itself.
+- **Whoever's credential a call carries is who acts.** The record says how the act came: a click in a view, or Claude acting on the person's words.
+- **A view's action takes only what the view rendered,** plus a one-time token per rendering.
+- **Talking to the lead** is githost delivering the person's message into the lead's session (V10's delivery), with the reply returned.
+- **The tool names follow the owner-side note,** so a person can swap the bootstrap connector for githost's without changing anything else:
   - `program_status`, `record`;
   - `ask_lead`, `lead_replies`;
   - `decide`, `approve`, `set_goal`;
   - `show_decision`, `show_project`.
-
-  On githost:
-  - `record` reads the repository and the record summary;
-  - `decide` commits `decided:` to a decision file on the rendered blob;
-  - `show_*` draws inline, or links to githost's page.
-
-- **Keeping the owner's connector from agents** (githost's design):
-  - githost issues owner-connector sign-ins only to clients on an allowlist, so no agent process gets an owner token of its own;
-  - it refuses owner-connector calls whose client says it's an agent's session;
-  - a program's settings deny the connector's tools to its agents.
-
-  A path where an agent's session receives the account's connectors anyway is the case the second and third layers exist for. Before anyone relies on them, test which client identity such a session presents. If they can't hold, the connector stays off for programs that run agents that way.
-- **Auth:** OAuth, as VizMode does. A static bearer is the bootstrap's choice only.
 
 ## Where githost differs from the note, and why
 1. **Weighty acts and a passkey.** The note's section 3 says weighty acts open githost for a passkey tap "as V10a says". V10a no longer says that: the owner settled one tap for every owner act, with a passkey only where a program's hook on provenance asks for one. githost keeps that.
@@ -55,4 +43,4 @@
 
 An agent's tools never draw a view. They return data, and a link to githost's page where a person would want one. Acting tools act as the calling agent, through its own token and chain.
 
-*Revised 2026-12-12 (the owner, via lead): how claude.ai runs its chats (polling, time limits, approval settings) is claude.ai's business, so githost designs nothing around it. Those points are out of V10a and this note.*
+*Revised 2026-12-12 (the owner, via lead): githost designs nothing around how Claude's clients behave or which sessions install its connector. Client-side mechanics and guards are out of V10a and this note.*
