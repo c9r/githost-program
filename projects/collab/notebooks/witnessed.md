@@ -139,3 +139,38 @@ or "verified". Text only, no mark: the stones must not become a trust badge.
   runs it". Use the library Select with "githost runs it" / "anyone with write can report it",
   and show the help line once under the list.
 - design-director wants frames at 1440 and 390 in both themes, including the blocker and settings.
+
+### 2026-12-12, round 2: backend landed; UI in review (collab-witness)
+
+- **Landed: githost main 82b522f4** (collab/check-source), approved by collab-lead and pushed under
+  my lock.
+  - The full gate:quick was green except upgrade, which caught the deliberate `app.id` 0 → 15368 on
+    job check runs and suites. Recorded as a narrow `becomes` rule in tests/upgrade/snapshot.mjs
+    (reported runs must stay 0), plus a CHANGELOG entry under Unreleased.
+  - After rebasing over plat-d1's agent_owner and the restore fix: tsc, unit, api/2 and upgrade
+    green.
+- **selfhost-lead:** the dogfood's setup tool now writes main's rule with
+  `checks: [{gate, 15368}]` and reads `rules/branches/main` back for `integration_id` 15368
+  (program project/selfhost d568f007). That's the program's own proof.
+- **UI branch collab/check-source-ui (86b870a5):**
+  - /pulls/:n/page carries `required_checks`, in the same Repo DO call. No new calls.
+  - The merge box's Checks row says "run by githost" or "reported by X for Y".
+  - A report of a check githost must run reads as amber "success · not counted", and the roll-up
+    counts it as "not counted", never ✓. Design-director and collab-lead both insisted on this:
+    a reported-only gate must never read as passed.
+  - New blocker row: "gate must be run by githost".
+  - Queue group text: "reported by X, waiting for githost's run".
+  - Settings → Branches → <pattern> is a rule editor. It costs three fixed calls (repo, GET
+    protection, the default branch's latest check runs for job names). Adding a job's name starts
+    it as "githost runs it", and saving PUTs the rule back as read.
+  - Seed: branch `stable` with gate 15368, PR "Prefetch tiles…" with builder-7's own green gate.
+  - Shots: pull-reported, repo-settings-rule, commit-checks.
+- **Frames:** ui-review/15b63c53c69d on project/collab. design-director approved with two
+  changes, both made in 86b870a5.
+- **Same check name from two sources:** ChecksSummary used to keep one row per name, so a report
+  could hide the job of the same name. It now keys rows by name and source, as GitHub shows one
+  row per app.
+- **Mistake to avoid:** I told design-director the pull-branch frame showed "run by githost" without
+  looking at it. It didn't, so I corrected it and shot commit-checks. Look at a frame before
+  describing it.
+- **Left before landing:** a web + ui gate with retaken baselines, then land.
