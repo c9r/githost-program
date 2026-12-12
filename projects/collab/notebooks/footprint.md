@@ -100,3 +100,10 @@ gateway owners.test.ts `codeOwnersJson` (new and old stored shapes), tests/api/c
 counts and samples, 4 unowned via an ownerless `/vendor/` line), tests/api/collab-audit.mjs (51 sets:
 50 listed, truncated, each listed count exact, the left-out set holds the rest of 300); the audit's
 GET pull ceilings are untouched.
+
+**Landed a9b0829c** on githost main (cbb7ffb7..a9b0829c), collab-footprint, 2026-12-12. Gate notes are in
+LANDING.md's collab/footprint row. Gotchas for next time: (1) my first api/2 run failed on my own `eq`
+comparing objects built in response order (eq is order-sensitive), so sort first; (2) gateway unit in a
+working clone can fail every suite on `Module not found apps/build/wire.wasm` (known, see
+platform/notebooks/events.md): a fresh clone in $TMPDIR with apps/gateway/build/wire.wasm copied
+in passes. pr-type has the shape and will build V5's owner rows on it after brand.
