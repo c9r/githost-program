@@ -1,7 +1,7 @@
 # Platform status
 
 **Goal 7 (2026-12-12): reads scale and every tenant is isolated.** Design: reads.md, "Tenants: complete isolation".
-- **Now (2026-12-12 05:25):** v0.3.0 is tagged on d4947b8d (lead, battery passed). **The sign-in settings mirror landed 879d93bf..e49b2d7b** (plat-d1): /api/instance, /api/signin and /api/me/identities read D1, and link and sign-in flush the mirror; the people.test race fix is in too. That's goal 7's last code. Audit at e49b2d7b: no request read path calls the Registry, except admin or rare ones (accounts export, admin sign-in page, accountsForWrite, the fallback until mirrored). Left: plat-d1's docs pass (ARCHITECTURE.md's clone and fetch rows still say "Registry 1"), then report goal 7. Next: agent_owner as {login, type} everywhere (approved design, plat-d1). plat-tenant retired. Restore cancels in-flight CI runs (sh-durability).
+- **Now (2026-12-12, later): goal 7 holds on githost main 346784c8** (reported to lead; the outside battery on it pending). The docs pass landed 8b794aff..346784c8: ARCHITECTURE.md's per-path table is measured (ls-refs 3, clone 3, engine fetch 4, no Registry call) and the remaining Registry reads are named as admin or rare; README diagram current. In flight: agent_owner as {login, type} everywhere (plat-d1, agent-owner-2 = 1e2c21cf + 00d3445f, gating under the lock). Next: retire plat-d1 after it lands, unless lead staffs V2 or V6.
 - A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
 - **Order (lead):**
   1. finish in flight: S2, (d), (e), H4, the push speedups;
