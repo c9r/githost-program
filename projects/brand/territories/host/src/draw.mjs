@@ -91,8 +91,8 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   fs.writeFileSync(path.join(out, 'mark-open-door.svg'), svg(markOpenDoor(), '0 0 32 32', 'githost'));
   // Favicon: the mark on an ink tile, square corners (the product's rule), light inverted.
   fs.writeFileSync(path.join(out, 'favicon.svg'), svg(
-    `<style>.i{stroke:${INK}}.t{fill:${PAPER}}@media (prefers-color-scheme:dark){.i{stroke:${INK_D}}.t{fill:#1b1815}}</style>` +
-    `<rect class="t" width="32" height="32"/>` + markFanlight('x', CLAY).replace('stroke="x"', 'class="i"'), '0 0 32 32', 'githost'));
+    `<style>.i{stroke:${INK}}.f{fill:${INK}}.t{fill:${PAPER}}@media (prefers-color-scheme:dark){.i{stroke:${INK_D}}.f{fill:${INK_D}}.t{fill:#1b1815}}</style>` +
+    `<rect class="t" width="32" height="32"/>` + markFanlight('x', CLAY).replace('stroke="x"', 'class="i"').replace('fill="x"', 'class="f"'), '0 0 32 32', 'githost'));
   for (const w of [500, 600]) {
     const m = wordmark({ weight: w, kern: KERN });
     fs.writeFileSync(path.join(out, `wordmark-${w}.svg`), svg(m.inner, m.vb.join(' '), 'githost'));
