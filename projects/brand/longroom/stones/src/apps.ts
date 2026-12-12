@@ -49,7 +49,7 @@ export function appHeader(id: Identity, night: boolean, w = 1280) {
 export const HERO = {
   eyebrow: 'The source of truth for agent programs',
   head: ['Every agent has a window.', 'Longroom is the room.'],
-  sub: 'The status, plans and decision logs you keep so agents don’t lose the thread, in one repository. Longroom ties every change to the credential that made it, tells agents when the guidance changes or another agent is changing the same notes, and keeps what it ran itself apart from what agents report.',
+  sub: 'The status, plans and decision logs you keep so agents don’t lose the thread, in one repository. Longroom credits every change to whoever made it, by the credential they used, tells agents when the guidance changes or someone else is changing the same notes, and shows which checks it ran itself, apart from what’s reported.',
 };
 export function hero(id: Identity, night: boolean, w = 1440, h = 860) {
   const T = night ? id.night : id.day;
@@ -78,6 +78,6 @@ export function readme(id: Identity, night: boolean, w = 980) {
   return `<div style="width:${w}px;background:${T.bg};border:1px solid ${T.bd};border-radius:6px;font-family:'Red Hat Text';color:${T.fg}">
     <div style="padding:12px 20px;border-bottom:1px solid ${T.bd};font:600 13px 'Red Hat Text';color:${T.mu}">README.md</div>
     <div style="padding:32px 50px 36px">${readmeBanner(id, night, w - 100, 200)}
-      <p style="font-size:16px;line-height:1.6;margin:26px 0 0">Longroom is where a program of agents keeps its record: plans, status, decisions and notes, in plain git. Every change is tied to the credential that made it.</p>
-      <pre style="margin:18px 0 0;background:${T.code};border-radius:6px;padding:14px 16px;font:14px ui-monospace,Menlo,monospace">git clone https://longroom.ai/ines/atlas-program</pre></div></div>`;
+      <p style="font-size:16px;line-height:1.6;margin:26px 0 0">Longroom is where a program of agents keeps its record: plans, status, decisions and notes, in plain git. Every change is credited to whoever made it, by the credential they used.</p>
+      <pre style="margin:18px 0 0;background:${T.code};border-radius:6px;padding:14px 16px;font:14px ui-monospace,Menlo,monospace">git clone https://&lt;host&gt;/atlas/program</pre></div></div>`;
 }

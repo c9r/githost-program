@@ -107,12 +107,12 @@ function L2() {
 function L3() {
   const z = 1.03;
   return page('Light between: in use',
-    `<b>At true size, in the places people meet it.</b> The app header and the tabs are shown at 1×. The front page is shown at 1440 and scaled. The front page uses the new lines: the eyebrow is “The source of truth for agent programs”, and the headline is “Every agent has a window. Longroom is the room.” By day the hero mark is ink with the light in vermilion. By night the room goes dark and only the gap is lit.`,
+    `<b>At true size, in the places people meet it.</b> The app header and the tabs are shown at 1×. The front page is shown at 1440 and scaled. The front page uses the new lines: the eyebrow is “The source of truth for agent programs”, and the headline is “Every agent has a window. Longroom is the room.” By day the hero mark is ink with the light in Apricot. By night the room goes dark and only the gap is lit.`,
     `<div class="row">${panel('The product header and the tabs, 1× · day and night', `${appHeader(LIGHT, false, 1440)}${appHeader(LIGHT, true, 1440)}<div style="display:flex;gap:28px">${tabs(LIGHT, false)}${tabs(LIGHT, true)}</div>`, 'flex:1', 'Nothing in the layout changes. The lockup sits 33px high and uses the small drawing. The light appears in the mark and in the unread dot, and nowhere else.')}
       ${panel('Small things', `<div style="display:flex;gap:22px;align-items:center">${K.iconLB(120, 26)}${K.iconLB(64, 26)}${K.favLB(32)}${K.favLB(16)}</div>`, 'flex:.5', 'App icon, and the 32px and 16px favicons: the mark at night, the same in light and dark browsers.')}</div>
     <div class="row">
-      ${panel('longroom.ai, day (1440, scaled)', scaled(hero(LIGHT, false), 1440, 860, z), '')}
-      ${panel('longroom.ai, night', scaled(hero(LIGHT, true), 1440, 860, z), '')}
+      ${panel('Front page, day (1440, scaled)', scaled(hero(LIGHT, false), 1440, 860, z), '')}
+      ${panel('Front page, night', scaled(hero(LIGHT, true), 1440, 860, z), '')}
     </div>
     <div class="row">
       ${panel('README header, day', scaled(readme(LIGHT, false), 980, 520, 0.92), '')}
@@ -131,8 +131,8 @@ function B1() {
       ${panel('Header 1× and tabs', `${appHeader(STONES, false, 1100)}${appHeader(STONES, true, 1100)}${tabs(STONES, false)}${tabs(STONES, true)}`, 'flex:1.2')}
     </div>
     <div class="row">
-      ${panel('longroom.ai, day', scaled(hero(STONES, false), 1440, 860, z))}
-      ${panel('longroom.ai, night', scaled(hero(STONES, true), 1440, 860, z))}
+      ${panel('Front page, day', scaled(hero(STONES, false), 1440, 860, z))}
+      ${panel('Front page, night', scaled(hero(STONES, true), 1440, 860, z))}
       ${panel('Where continuity helps, and where it holds Longroom back', `<p class="c" style="font-size:19px"><b>Helps.</b> The owner chose these stones and loves them. They’re already in the product: the header, the avatars (round stones for people, slabs for agents), the stone field and the motion. “Two unlike, side by side, with room between” still describes a longroom.</p><p class="c" style="font-size:19px"><b>Holds back.</b> Nothing in the mark says Longroom. It was drawn for githost and reads as a carry-over. The i’s stone tittle, the wordmark’s one detail, has nowhere to go: Longroom has no i. The clay is warm and earthy, which sits closer to “bank” than to “now”. The new headline, “Every agent has a window”, has nothing in the mark to point at.</p>`, 'flex:.9')}
     </div>`);
 }

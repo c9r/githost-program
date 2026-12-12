@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-**Round 2, crafted, is with brand-lead.** brand-lead curated the wide sheet (`boards/S1-wide.webp`, round 1, kept below):
+**Round 2 is done; brand-lead accepted it for lead.** Light between is the route. B1 goes in the appendix as the cost of continuity, and W1 is dropped. brand-lead curated the wide sheet (`boards/S1-wide.webp`, round 1, kept below):
 - **05 Light between** is the lead.
 - **02** became the continuity baseline, shown in today's clay rather than oak, after the owner's note ("cutting-edge AI, not a bank").
 - **03** got one careful attempt.
@@ -33,6 +33,7 @@
 - **The icon and favicon are the mark at night**: an ink tile, bone stones, and Apricot between them, with a hand-placed 16px drawing.
   - I tried an Apricot tile with ink stones. There the gap just opens onto orange and the idea is lost.
   - A dark tile also follows lr-world's rule that light at 16px is a solid on dark.
+- **The day hero, at large size:** brand-lead asked whether a wider gap or a longer reach would stop the sliver between two black forms reading as a flame or a coffee bean. I tried gap/reach 7/11, 8/13, 8/16, 9/14 and 10/18. Each one turns the light into a third shape, a wedge or shard with straight cut edges, which is worse than the slim seam. So the day mark stays at 6/8 and the night hero leads.
 - **Night is the signature.** In the hero pose the stones go dim on night and only the gap is lit. That is the image to remember, and the one to use for the night hero, the social card and launch moments.
 - **Type: Host Grotesk 600, drawn** (with the stones' softened terminals) for the wordmark and display; Red Hat Text in the UI. These are the faces the product already uses. lr-world's Instrument Sans would also fit. If brand-lead wants one display face across routes, the wordmark can be redrawn from it with the same softening (`src/word.ts` takes any face).
 - **Spelling:** Longroom for the brand and in prose; `longroom` on disk and in commands.
