@@ -141,3 +141,26 @@ The owner's reframe: a githost repository is a program's record, not code. dogfo
 - **Tested** against a fresh local serve at v0.3.1 (tools/dogfood-mint.test.sh): 25/25. That covers setup, private, signed-out refusal, mirror in (new, rewritten and deleted branches, authors kept), staffing (mint, join, clone, commit to a project branch and main, PR, no token minting, can't make the record public, list, renew, revoke, admin token refused) and mirror out. Then headless Chrome signed in as the owner with login + token and landed on githost/program's file view, with no branch attributed to the owner.
 - **Not tested here:** launchd itself (the plist passes `plutil -lint`; the owner's install is its first real run) and the 7711 → dogfood mirror against live 7711 with agents pushing.
 - **First import of this program repository:** 173 s, 19 branches and tags. A mirror pass with changes: about 1 s.
+
+## 29. A terminal program, not launchd (selfhost-lead, 2026-12-12; the owner's choice)
+`dogfood.sh start ROOT TAG SHA --owner LOGIN` the first time; `ROOT/tools/dogfood.sh start` after. It's one foreground process:
+- serve runs as a background child, with setup on every start (idempotent);
+- the ready line gives the URL and where the token is;
+- a mirror pass runs every minute;
+- traps on INT, TERM, HUP and EXIT stop serve (TERM, 30 s, then KILL) and wait.
+
+The LaunchAgents, `install`, `upgrade`, `schedule` and `uninstall` are gone; `backup` stays, by hand.
+
+**Tested (tools/dogfood-start.test.sh, v0.3.1, ROOT under $TMPDIR with DOGFOOD_ALLOW_AGENT_ROOT=1):**
+- Refused: a ROOT in <platform>, a short SHA, and a checkout moved off the release.
+- First start ready in 288 s with the build kept, mostly the first import of this program repository (131 s); a later start in 94 s with no rebuild.
+- The repo is private and the mirror ran.
+- Ctrl-C, both times: "stopped" within 3–4 s, no process left in the process group (`kill -0 -PGID`), and every port it opened is closed.
+
+**Fixed along the way:**
+- Setup imported githost's code: `DOGFOOD_ORIGIN` meant two things. The record's source is now `DOGFOOD_RECORD_ORIGIN`.
+- Setup enrolled lead into lead's folder; it now only does so with `--enroll`.
+- `pbcopy` failing under `set -e` ended the start; the clipboard is now best-effort.
+- The loop stops if serve dies on its own.
+
+**A harness lesson:** a script started with `&` from another script inherits SIGINT ignored, and a shell can't trap a signal ignored on entry. So the test restores SIGINT to default (perl) before exec, as a terminal has it.

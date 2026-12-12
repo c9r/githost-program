@@ -6,13 +6,14 @@
 
 **Read this first; much below it is superseded.** The owner reframed githost on 2026-12-12: a githost repository is a program's record (status, plans, notebooks, decisions, tools, a branch per project), not a code repository. Their top priority is to see this program live. So:
 - **What dogfood hosts:** this program repository, as `githost/program`: org named for the program, **private** (program main holds the owner's private work; setup refuses otherwise). githost's own code stays where it is (7711 now, GitHub later), and so does the outside battery. Sections 3–5 below, about landing githost's code through a CI gate and merge queue, are superseded.
-- **The mirror:** launchd runs `dogfood.sh mirror` every minute. In `MIRROR=in` (now) it copies 7711's program repository into dogfood exactly: new, moved, rewritten and **deleted** branches and tags all follow. It pushes as agent `mirror` (its own token), so no push is mistaken for a person's, and commits keep their authors, the agents who wrote them. The view attributes by commit author.
+- **The mirror:** `dogfood.sh start` runs a mirror pass every minute while it runs. In `MIRROR=in` (now) it copies 7711's program repository into dogfood exactly: new, moved, rewritten and **deleted** branches and tags all follow. It pushes as agent `mirror` (its own token), so no push is mistaken for a person's, and commits keep their authors, the agents who wrote them. The view attributes by commit author.
 - **No branch protection** while dogfood mirrors: the copy must be exact. Rules come when agents write here directly, decided then from how they work.
 - **Workflow unchanged:** agents keep committing to 7711; lead merges as now. Moving the record's home (the platform's configured origin) is the owner's call, later. Then `MIRROR=out` sends dogfood's record back to 7711, never forced.
-- **The owner's commands** (tested end to end against a local serve; see notebooks/dogfood.md):
-  1. Read `projects/selfhost/tools/dogfood.sh`; it's the one file run from an agent-writable place.
-  2. `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh install <root> <TAG> <full SHA> --owner <login>`. That one command installs, serves, makes the record and the mirror, and puts the owner's sign-in token on the clipboard.
-  3. Open `http://127.0.0.1:7800/githost/program`, choose **Sign in with a token**, and paste.
+- **The owner's command: a terminal program, no launchd** (the owner's choice, 2026-12-12). `tools/dogfood.sh start` serves githost in the foreground with its log in the terminal and runs the mirror every minute. Ctrl-C stops everything and leaves nothing running. There's no nightly backup; `ROOT/tools/dogfood.sh backup` runs one by hand, from another terminal while it runs.
+  1. The first time, after reading `projects/selfhost/tools/dogfood.sh`: `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start <root> <TAG> <full SHA> --owner <login>`. It checks out and verifies the release, builds, copies the tools into ROOT, makes the record (private `githost/program`, agent `mirror`, the first import, the owner's token), prints the ready line with the URL, and puts the token on the clipboard.
+  2. Every time after: `sh <root>/tools/dogfood.sh start` (ROOT's own copy, at the release it has).
+  3. A new release: the first line again with the new TAG and SHA.
+  Sign in at `http://127.0.0.1:7800/githost/program` with the login and the token.
 - **Staffing** (lead minting workers' dogfood tokens) waits until agents write here. The tools are ready and scoped to `githost/program`.
 
 ## Goal
