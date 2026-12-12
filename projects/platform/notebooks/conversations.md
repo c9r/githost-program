@@ -106,6 +106,22 @@ The owner via lead: everything is in the repository and every index is a materia
 - **Large items:** an item's directory grows by one entry per act. Items past 1,000 entries shard their acts the same way (item/0/, item/1/), so no rewritten tree exceeds about a thousand entries (≈ 40 KB).
 - **The engine stays on the git path only:** pushes to refs/conversations/new (connectivity check and replay), repack, and rebuild-from-empty. A push's replay result goes through the same DO queue and transaction, and its diff updates conv_tree.
 
+**Micro-updates: one fast path for comments and small pushes (the owner via lead, 2026-12-12).** The engineering goes into making git's small updates fast, never into a layer over them. Step (a)'s headline number is **micro-update latency**, with where the time goes, for three cases:
+1. a comment from the browser (W: the DO builds the commit);
+2. an agent's one-file push to refs/conversations/new;
+3. an agent's one-file push to a code branch.
+
+For 2 and 3, the DO-side path receives the push itself, with no delta search, which the charter allows: Workers reuse deltas, and resolving deltas inside a small self-contained pack is applying, not searching.
+- The DO parses the pack (gix-pack in wasm, bounded: ≤ 1 MiB and ≤ N objects, else the engine).
+- It checks connectivity against an **object index in its own SQL** (`objects(oid)`), fed from each stored pack's index when the pack is recorded. Every oid a pushed tree or commit references must be in the pack or in that index.
+- It puts the pack to R2 as received (one put), then runs the same one transactionSync: CAS, pack row, ref, index rows, fold.
+- Hooks (protection, the ref log, CI and queue events) run in the DO as today.
+
+The engine keeps what needs it: large packs, thin or unresolvable packs, repack, purge and rebuild.
+- Step (a) measures 2 and 3 on E today, hop by hop (push.md has the breakdown). It prototypes the DO-side receive for case 2 first, then case 3. It also sizes the object index at this program's largest repository.
+
+If a case misses the bar, the fix is a faster micro-commit on that path, never a cache, a queue or write-behind.
+
 **No write-behind.** The person's write is committed to git (the ref moved, the pack in R2) before the response, so nothing shown can later vanish.
 - **A lost CAS:** conversation writes and push replays share one queue in the DO with one write in flight, so a CAS loses only if that invariant breaks (a bug, or a second isolate after a failover). Then the DO rebuilds the same act onto the new tip, synchronously from conv_tree, puts the new pack, and retries the transaction. The person sees one success, after the record holds it.
 - **A failed R2 put:** the person sees an error and can retry (with the same idempotency key). Nothing was recorded, and the view never showed it.
