@@ -25,7 +25,7 @@ else
   landing() { git -C "$P" show origin/main:LANDING.md; }
 fi
 state_of() {
-  landing | awk -F'|' -v e="$1" '/^\| *[0-9]+[a-z]? *\|/ { n=$2; gsub(/ /, "", n); if (n == e) { print $5; exit } }'
+  landing | awk -F'|' -v e="$1" '/^\| *[^ |-]/ { n=$2; gsub(/ /, "", n); if (n == e) { print $5; exit } }'
 }
 
 if [ -z "${NO_LOCK_CHECK:-}" ]; then

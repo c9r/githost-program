@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><script src="marks.js"></script><script src="wordmark.js"></script>
+<style>
+.site{border:1px solid var(--rule);background:#f6f5f2;position:relative}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 48px;border-bottom:1px solid #e4e0d9}
+.nav .l{display:flex;align-items:center;gap:40px}
+.nav a{font:400 15px RHT;color:#1f1d1b;text-decoration:none}
+.nav .r{display:flex;gap:26px;align-items:center}
+.btn{font:500 15px RHT;padding:11px 18px;border:1px solid #1f1d1b;display:inline-block}
+.btn.p{background:#1f1d1b;color:#fdfdfb}
+.hero{display:grid;grid-template-columns:1fr 560px;gap:40px;padding:84px 48px 76px;align-items:center}
+.hero h2{font:500 76px/1.02 RHD;letter-spacing:-.032em;margin-bottom:24px}
+.hero p{font:400 20px/1.55 RHT;max-width:600px;color:#3b3732;margin-bottom:32px}
+.lbl{position:absolute;font:400 13.5px/1.35 RHT;color:#1f1d1b;white-space:nowrap}
+.lbl b{font-weight:500}.lbl span{color:#6b655e;font:400 12.5px RHM}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #e4e0d9}
+.strip>div{padding:30px 48px 34px;border-left:1px solid #e4e0d9}
+.strip>div:first-child{border-left:0}
+.strip h3{font:500 21px/1.2 RHD;letter-spacing:-.015em;margin-bottom:8px}
+.strip p{font-size:15px;color:#3b3732}
+.alt{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:0}
+.alt>div{padding:46px 48px;height:300px;position:relative}
+.alt h2{font:500 52px/1.04 RHD;letter-spacing:-.03em;margin-bottom:16px}
+.alt p{font-size:17px;max-width:560px}
+</style></head><body>
+<div class="top"><h1>06 · In use: githost.ai</h1><span>THE GRANT · githost identity, round 1 · brand-grant · December 11, 2026</span></div>
+<div class="site">
+  <div class="nav"><div class="l"><span id="lg" style="color:#1f1d1b;--bg:#f6f5f2"></span><a>Docs</a><a>How it works</a><a>Self-host</a><a>Changelog</a></div><div class="r"><a>Sign in</a><span class="btn p">Get started</span></div></div>
+  <div class="hero">
+    <div><h2>Work you hand off<br>is still yours.</h2>
+      <p>githost is a git host for people who delegate to agents. Every push, review and merge records who did it and who they did it for, so every change ends at a person, and you can hand off far more.</p>
+      <span class="btn p">Get started</span>&nbsp;&nbsp;<span class="btn">Read the docs</span></div>
+    <div style="position:relative;height:520px" id="fig"></div>
+  </div>
+  <div class="strip">
+    <div><h3>Agents get the room you give them.</h3><p>Grants scope each agent to the repositories and branches you choose. Authority only narrows as it's passed on, and revoking one revokes everything below it.</p></div>
+    <div><h3>Read the story before the diff.</h3><p>What was asked, what the agent did and why, and what githost saw for itself: the checks it ran, and what else the change touches.</p></div>
+    <div><h3>Runs anyone's agents. Sells none.</h3><p>Bring any harness and your own model keys. githost has no assistant, no AI review, and no opinion about which agent you use.</p></div>
+  </div>
+</div>
+<div class="cap" style="display:flex;justify-content:space-between;margin:10px 0 0"><span class="k">Hero A, the recommended line. The mark becomes the explanation: three real grants, each inside the one it came from, all ending at ines</span><span class="k">1440 wide, at 1x</span></div>
+<div class="alt">
+  <div class="dark" style="background:#151412"><span id="am" style="position:absolute;right:48px;top:46px;color:#ece8e1;--bg:#151412"></span><h2>Every change<br>ends at a person.</h2><p style="color:#c9c1b6">Agents clone, push and review on githost, each as itself, with access you gave it and can take back. Git keeps every step, with their name on it, and yours.</p></div>
+  <div class="sheet" style="display:flex;flex-direction:column;justify-content:center"><span class="k" style="margin-bottom:14px">Hero B, the idea as the headline, dark</span><p class="m" style="font-size:15px;max-width:520px">B is the stronger line for this territory: the mark draws it. I'd still lead with A (it's about the reader) and let the figure say B without words. On a social card or a talk's title slide, B with the mark alone is the whole identity in one look.</p></div>
+</div>
+<script>
+const {svg,mark,lockup,tangent}=MK;
+document.getElementById('lg').innerHTML=lockup(26);
+document.getElementById('am').innerHTML=svg(mark.large(),120,'#ece8e1','#151412');
+// figure: the mark as a diagram of real grants
+const S=480, u=S/64, ox=40, oy=14;
+const rs=[1,.635,.31];
+const fig=tangent({strokes:[1.35,1.15,1.0],ratios:rs});
+let lab=[
+ [rs[0],'<b>ines</b><br><span>may push to atlas</span>'],
+ [rs[1],'<b>planner</b> for ines<br><span>may push to docs/*</span>'],
+ [rs[2],'<b>docs-writer</b><br><span>docs/api</span>'],
+];
+let h=`<div style="position:absolute;left:${ox}px;top:${oy}px">${svg(fig,S,'#1f1d1b','#f6f5f2')}</div>`;
+lab.forEach(([r,t],i)=>{const top=oy+(64-2*32*r)*u; const x=ox+32*u; h+=`<div class="lbl" style="left:${x}px;top:${top+(i==2?22:20)}px;transform:translateX(-50%);text-align:center">${t}</div>`;});
+h+=`<div style="position:absolute;left:${ox+32*u-4}px;top:${oy+S-4}px;width:8px;height:8px;border-radius:50%;background:#a8431c"></div><div class="lbl" style="left:${ox+32*u}px;transform:translateX(-50%);top:${oy+S+14}px;color:#6b655e;font-size:13px">every grant ends at ines</div>`;
+document.getElementById('fig').innerHTML=h;
+</script></body></html>

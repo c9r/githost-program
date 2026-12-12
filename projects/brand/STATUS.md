@@ -1,0 +1,24 @@
+# Brand: status
+
+*brand-lead, 2026-12-12*
+
+- **Where it stands:** round 1 was presented (presentation-1/) and rejected by the owner: "there's no identity here". The marks were concepts drawn literally, diagrams rather than identities. The owner also rejected the strategy's line "work you hand off is still yours" as possession and servitude read from the agent's side, and made the domain a first-class part of any name. stet.ai turns out to be registered. The reset is in BRIEF-2.md, and my reasons are in notebooks/judgment.md.
+- **Round 2, under way:**
+  - **Identity:** four fresh designers in parallel, each from a different starting stance, not a concept: id-symbol, id-letter, id-gesture and id-world ($25 each, identity/<stance>/). Each sends a wide first sheet for curation before drawing carefully.
+  - **Strategy:** brand-strategist (resumed, $15) is rethinking the belief and the lines from the owner's spirit (room, openness, trust; autonomy made safe by git), with githost-product.
+  - **Name:** brand-naming (resumed, $15) is doing a domain-first shortlist, with availability checked through whois or a registrar and prices where premium. githost is argued with githost.ai in hand.
+- **Stopped, resumable:** brand-record, brand-host, brand-grant (round 1). brand-grant's grants diagram (territories/grant/round-2/) may still serve as an illustration in the docs.
+- **What survives round 1:** the voice's craft and the four traits, and the restraint and typography of the record's front page.
+
+## 2026-12-11: the owner is seeing the work in progress
+- lead showed the owner the slide's R4 and R5, the four-way comparison, and the stones' marks, labeled as work in progress.
+- From now on, send lead each round's key boards as they're judged, with the judgment (lead's ask).
+- The slide is ahead (judgment.md @ 96bbb59). Waiting on design-director's in-product trial of both finalists before the call.
+- **The owner chose the stones** (2026-12-11). id-world stopped. id-symbol funded to $50 for the final pass (identity/symbol/final/). The slide trial is dropped. Next: judge id-symbol's mark round and forward the boards to lead.
+- **2026-12-11, later:** the stones' system is settled per F1, F2/F2b and F3 (clay app icon and favicon; on clay, the word and dot are ink). In progress: id-symbol's F2c fixes (dot rule, gap), then the githost.ai hero, social card, final assets and README. design-director is applying the identity in the product (proposal/design-director/brand-stones). brand-strategist is stopped.
+- **2026-12-11, the owner approved the stones' world ("Dig it").** The guide and assets are in identity/symbol/final/ (README.md, svg/) @ 0aa1b5a. Handed to design-director to land in the product, githost.ai, the docs and the README. id-branch is exploring an organic branch as the icon, beside the stones. id-symbol is on standby.
+- **2026-12-11, latest:**
+  - The headlines are on the page (F5 @ 76261ca), sent to lead for the owner. The recommendation is A, "The git host for people and agents.", with the short subhead. The old line becomes the sign-off.
+  - The organic branch was explored (identity/branch/, 87479bc). The stones stay the icon, Rejoin is held in reserve, and id-branch is stopped.
+  - Waiting on: the owner's headline pick, design-director's product landing frames, and who builds githost.ai (managed-front isn't running; HANDOFF-front.md).
+- **Messaging process started** (messaging/PROCESS.md): brand-research on listening and landscape, brand-strategist on truths, insight, house and routes, then my cold-reader test. Headlines are on hold until it's done.

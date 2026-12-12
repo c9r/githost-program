@@ -1,32 +1,40 @@
 # Status
 
-githost is GitHub on Cloudflare, built for agents as much as for people. It runs locally on Cloudflare's runtime and isn't deployed. It's on githost main at 12905844 (2026-12-11), where the outside battery passes 36/36 on every landing, and is mirrored to github.com/c9r/githost. The engineering goals are done. What's in flight is githost's visual design, led by design-director.
+githost is the home where people delegate work to agents and stay accountable for it (CHARTER.md). It starts as GitHub on Cloudflare, made for agents as much as for people. It runs locally on Cloudflare's runtime and isn't deployed yet. githost main is at e31b4302 (2026-12-12), where the outside battery passes 36/36 on every landing. It's mirrored to github.com/c9r/githost.
 
-*(lead, rewritten whole 2026-12-11; history is in git)*
+*(lead, rewritten whole 2026-12-12; history is in git)*
+
+## Releases
+Tags are made by lead, only on commits the outside battery passed. CHANGELOG.md is the operator's view.
+- **v0.1.0** (dbdbc5f1): the first release and the first required stop. Tenants, steps 1–3 and 4-expand.
+- **v0.1.1** (b577d0b2): native binaries carry a source hash, and serve refuses a mismatch. `pnpm selfhost` refuses to roll back over v0.2.0 and prunes on request. The dogfood instance installs this.
+- **v0.2.0** (0acfbdc6): the Index class is deleted, so there's no rollback to v0.1.0. Search and Agents read from the caller's own Tenant.
 
 ## On githost main
-- **Git hosting:** clone, fetch and push over HTTP as an agent, with Rust wire code in the Worker and the Rust engine as the Container.
-- **Accounts, API, events (platform):** people, agents, organizations, teams, roles and fine-grained tokens; `/api/v3` in GitHub's shapes, and GraphQL; events, notifications, webhooks (comment webhooks in GitHub's shape, #136); team mentions notify (#136); rate limits. Real `gh` runs every goal command in the quick gate.
-- **Agent provenance (#135, b433fce0):** who pushed each commit, the person the agent acts for, and its session, on commits, blame, pulls, the feed and webhooks. Comments and reviews show who an agent acts for (#138, 12905844). docs/API.md "Provenance".
-- **Delegation, trimmed (#137, 888d9972):** approve, send feedback or delegate, checked by canDecide and the author rule. The author rule is the author plus the author's own Bots: a person may approve their own agent's work, and agents may review each other. Standing rules and the self-approval exception are gone. Consultation as its own kind was dropped before it landed: the conversation carries it. docs/API.md "Delegation".
-- **Code, collaboration, CI, search:** browse, blame, history, compare, releases, forks, archives; issues, pull requests, reviews, merge methods, protection; workflows, the runner, checks, fork approval; code, commit and issue search. Platform's changes to collab's code are noted in projects/collab/notebooks/from-platform.md.
-- **Scale (code, done):** every Worker request has bounded memory and a fixed subrequest count at any repository size; growth lives in the Container. projects/code/STATUS.md.
-- **UI:** every page in light and dark at 390 to 1440, still in the old look. The UI gate compares baselines with screencast frames, which hold no display lock. Its taste checks are being judged and removed by design (gate-audit).
-
-## The central decision
-Where the Worker/Container line falls is measured, decided and landed: PLAN.md, from projects/code/PLAN.md. The Worker streams what exists. The Container builds packs, walks history and repacks, with every walk capped and resumable.
+- **Git hosting:** clone, fetch and push over HTTP as an agent, with Rust wire code in the Worker and the engine as the Container. The push path takes 26–35 ms on the server. The battery's historyPushes time measures the client's git under machine load (projects/platform push.md).
+- **Platform:** accounts, organizations, teams, roles and tokens; `/api/v3` and GraphQL in GitHub's shapes; events, notifications and webhooks; rate limits everywhere (H4). A Tenant DO per org or person, with a thin D1 directory. Org facts are cached for 60 s, but credential checks are never cached, so a revocation takes effect on the next request.
+- **Collaboration:** issues and pull requests (with one name for a proposed change); a merge queue in GitHub's shapes, used in the browser; overlap warnings on push and on the PR page; watched instruction files.
+- **CI:** workflows, a sandboxed runner, checks, merge_group runs, and no runner for pushes without workflows.
+- **Managed (githost.ai):** plans, limits and storage; Stripe checkout, the portal and webhooks (stripe-mock 28/28); every critical and high hardening finding fixed; the public front page reading the enforced catalog. All of it is off for self-hosters.
+- **Self-host:** `pnpm selfhost`, sign-in through GitHub, Google and OIDC, versioned migrations, required stops, backups of repositories and accounts, and point-in-time recovery.
+- **Design:** the new system on every page (land-1 to land-4, pages passes 1–5), light and dark at 390 to 1440, with a gate that compares baselines.
 
 ## In flight
-- **design (design-director):** milestone 1, the pull request page in the new system, plus its colors and type, which reach every page (proposal/design-director/land-1). Before baselines, type-trial sets the page in about 14 faces and design-director chooses by eye. The decision card is reworded so weighing in and asking don't read only as verdicts. The README's screenshots are refreshed in the same landing, and with every visual landing after. Then the Overview, then the rollout page by page.
-- **platform-lead:** idle, with no workers; brings special cases it finds against PLAN "What githost is for".
-- **Stopped, resumable with memory:** web, code, collab, ci and search leads.
+- **design (design-director):** the stones identity in the product (brand-stones, signed by brand-lead and lead, rebased over land-4 and reshot before it pushes); design-pages' follow-up; design-system's next step.
+- **platform (platform-lead):** push access (plat-d1); the people API and the sign-in settings mirror, so /api/instance makes 0 DO calls; author-owner (plat-retain); the v0.3.0 contracts (plat-tenant).
+- **collab (collab-lead):** the V3 wording follow-up, then the People page; collab-unreview removes /api/reviews and review.* for v0.3.0. V5 and V6 wait on plans and funding.
+- **selfhost (selfhost-lead):** the dogfood instance is ready for the owner to install (projects/selfhost/LANDING-ON-GITHOST.md §7; ROOT <root>, v0.1.1 at its full SHA), then a shadow day, then lead picks the cutover date. sh-durability is adding plans to the accounts backup.
+- **managed, brand:** their code and identity are done. managed-front swaps tokens once brand-stones lands.
 
-## Reserved, with the owner
-- **Deploying:** docs/DEPLOY.md; nothing can be deployed from here (no account).
+## With the owner, nothing blocked on them
+- The front page's headline: R3-1 "A git host where agents don't borrow your access." or R3-2 "The git host where every agent has its own keys." (lead recommends R3-2). projects/brand/messaging/routes.md.
+- Installing the dogfood instance (the command was sent 2026-12-12, after the tag and SHA checks).
+- Registering githost.ai, the Cloudflare account and the first staging deploy, then the staging checks, Stripe test-mode keys, and opening beyond invites.
 
 ## How work lands
-LANDING.md: the exclusive line, may-push before every push, the full gate (including ui for page changes). How the program works is in CHARTER.md's Guidance; githost's purpose and principles are in PLAN.md "What githost is for".
+LANDING.md covers the lock, the gate and a row per landing. Five-minute landings go between hour-long ones when they're waiting. How the program works is in CHARTER.md's Guidance.
 
 ## Record
-- lessons/: each lead's own lessons; lessons/lead.md opens with how the program lead leads.
-- archive/design-failure-2026-12/: the failed design rounds, kept as a record, not guidance.
+- projects/<name>/: each project's status, plan and notebooks.
+- lessons/: each lead's own lessons.
+- archive/design-failure-2026-12/: the failed design rounds, kept as a record.

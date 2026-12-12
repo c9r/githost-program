@@ -1,0 +1,36 @@
+# selfhost: status
+
+**The goal holds (2026-12-11):** the outside battery passed githost main 29b70a32, 36/36, with setup, sign-in, migrations and the upgrade suite, export, restore, backup and PITR all on main. Open items: plans in the accounts backup (sh-durability, with managed-plans); v0.1.0 and the re-pin around tenant step 4 (PLAN 21, sh-durability reviews); the dogfood spike (sh-dogfood, LANDING-ON-GITHOST.md). sh-setup and sh-signin are stopped with memory, to resume for fixes from the first real deploy.
+
+*(selfhost-lead, 2026-12-11)*
+
+Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
+
+## On githost main
+- **94e1da76 (#145, sh-durability):** versioned, append-only migrations for every DO class (src/migrate.ts). Today's schema code is frozen as version 1 of each aspect, the Repo DO records its R2 layout version, and a new `upgrade` gate suite has 50c603ee's state served by current code, then back by the old code, then written to. docs/UPGRADING.md. I've read the runner.
+
+- **84adc801 (sh-durability/migtest):** the migration test builds pre-version state from baselines, so new aspects start with a plain CREATE TABLE.
+- **2c8066ec (#147, sh-durability):** per-repository export and restore in bounded pieces, `pnpm backup export|restore|backup|verify`, docs/BACKUP.md. The upgrade suite exports, restores on two instances and backs up.
+
+- **ad804e4e (sh-setup):** `pnpm selfhost` with its dry-run suite, images.yml, docs/SELFHOST.md (plan and cost, staging first deploy, API token table, upgrades and rollback, real-deploy list), private GHCR images, CHANGELOG.md, `--rotate`, and /acceptance 404 when unset.
+
+- **19a4f161 (sh-signin):** sign-in through GitHub, Google and generic OIDC (PKCE), linked identities, the first-admin claim, join policy and instance name as admin settings, the sign-up limit, __Host- cookies, docs/SIGNIN.md. Pages reviewed by design-director; two security reviews, findings fixed.
+
+- **14e19737 (sh-durability):** copy-on-write export (nothing copied; 110k rows in 29 ms, +0.4 MiB), pinned packs, the export coverage test, and the retention rule.
+- **cc8e1c2a, 2dce75d2 (sh-setup):** setup records the deployed version and refuses to skip required stops (v0.1.0); an expired token mid-backfill stops cleanly with "rerun".
+- **29b70a32 (sh-durability):** accounts backup (identities, settings, invites; no secrets), `pnpm backup restore-all`, and PITR as an admin command.
+
+## In flight
+- **sh-setup:** `pnpm selfhost`, its dry-run suite, images.yml, docs/SELFHOST.md, and /acceptance 404 when unset, on githost `selfhost/setup`. I reviewed SELFHOST.md and sent three fixes (no tags yet, wording on migrations, the rollback claim). It lands after the gate.
+- **sh-signin:** providers, claim, join policy. To be general on every instance (owner: no "managed mode", only billing differs).
+- **sh-durability:** accounts export (sh-durability/accounts), then pinning snapshot packs, measuring the snapshot's limit, and PITR as an admin command.
+- **platform/plat-d1:** D1 runners on the same `_migrations` table, aspect `d1:<db>`. setup calls their migrate RPC after deploy.
+
+## Open, to raise with lead
+- (none; releases settled, PLAN 17)
+
+## First real deploy (2026-12-11, evening)
+The owner is registering githost.ai and creating a Cloudflare account. The first deploy is a staging instance (`pnpm selfhost --host staging.githost.ai --prefix githost-staging --acceptance`) that the outside battery and load checks run against. sh-setup is adding a staging path section, private-GHCR image copying (so publishing can wait) and exact token scopes. The by-hand list has gone to lead.
+
+## Landing through githost (2026-12-12)
+Spike done; the plan holds (LANDING-ON-GITHOST.md "Spike results", notebooks/dogfood.md). Gate as a CI job: 913 s vs 880 s direct. Two PRs landed end to end through the merge queue. githost main 419f1adc carries gate.yml, CI fixes to gate.mjs and the runner's job slots. Next: the source-hash check (sh-dogfood, reviewed by managed-lead); lead's v0.1.0 tag (at or after 419f1adc), the owner's LaunchAgent install, a shadow day, then cutover on lead's date.

@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="board.css">
+<style>
+html{height:1530px}
+.voices{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--ink);margin-bottom:40px}
+.voices>div{padding:18px 32px 0 0}
+.voices .who{font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.voices .face{margin:6px 0 14px;font-size:14px;color:var(--muted)}
+.voices .face b{color:var(--ink);font-weight:500}
+.s1{font:500 50px/1.05 var(--serif);letter-spacing:-.018em;margin-bottom:12px}
+.s1i{font:400 italic 22px/1.4 var(--serif);color:var(--muted)}
+.s2{font:500 15px/1.4 var(--sans)}
+.s2b{font:400 15px/1.6 var(--sans);margin-top:6px}
+.s3{font:400 13.5px/1.7 var(--mono)}
+.pair{align-items:start;display:grid;grid-template-columns:1.25fr 1fr;gap:20px;margin-bottom:40px}
+.sheet{background:var(--raised);border:1px solid var(--rule);padding:34px 40px}
+.sheet h2{font:500 38px/1.1 var(--serif);letter-spacing:-.015em;margin:2px 0 12px}
+.sheet .eyebrow{font:400 13px var(--mono);color:var(--muted)}
+.sheet p{font:400 16px/1.6 var(--sans);max-width:640px;margin-bottom:12px}
+.sheet a{color:var(--link);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.sheet code{font:400 13.5px var(--mono);background:var(--sunk);padding:1px 5px}
+.entry{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--rule);font-size:14px}
+.entry i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--seal)}
+.entry i.a{border-radius:1px;background:#5a5048}
+.entry .h{font:400 12.5px var(--mono);color:var(--muted)}
+.entry b{font-weight:500}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.rp{padding:26px 28px;border:1px solid var(--rule)}
+.rp.d{background:var(--d-ground);border-color:var(--d-ground);color:var(--d-ink)}
+.rp h3{font:500 20px var(--serif);margin-bottom:14px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.c{font-size:12px;line-height:1.35}
+.c .chip{height:58px;border:1px solid rgba(128,120,110,.28);margin-bottom:6px;display:flex;align-items:flex-end;padding:6px 8px;font:500 13px var(--sans)}
+.c .r{font-weight:500}
+.c .x{font:400 11px var(--mono);opacity:.7}
+.c .u{opacity:.7}
+.delta{margin-top:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink)}
+.delta div{padding:14px 26px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.delta b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
+.delta .m{font:400 11.5px var(--mono)}
+</style>
+<div class="top"><h1>The record · 04 · Type and color</h1><div class="meta">three voices · paper, ink, one seal · roles in light and dark</div></div>
+
+<div class="voices">
+  <div><div class="who">githost's own voice</div><div class="face"><b>Newsreader</b> (OFL). Wordmark, front page, docs headings, the README's title. Used only when githost itself is speaking.</div>
+    <div class="s1">Work you hand off is still yours.</div><div class="s1i">Every change ends at a person.</div></div>
+  <div><div class="who">Everyone's words</div><div class="face"><b>Red Hat Text</b>, as the product chose it by trial. The UI, and what people and agents write: titles, comments, body text.</div>
+    <div class="s2">Say in the API doc that lookups ignore diacritics</div><div class="s2b">builder-7 for ines opened this pull request. 3 files, +6 −0. Checks passed; it's ready to merge.</div></div>
+  <div><div class="who">The record itself</div><div class="face"><b>JetBrains Mono</b>, as in the product. Hashes, refs, commands, and git's own words.</div>
+    <div class="s3">ecf3c32&nbsp; main ← builder-7/fix-parser<br>remote: Your commits are safe on<br>remote: builder-7/fix-parser.<br>$ gh pr create --repo ines/notes</div></div>
+</div>
+
+<div class="pair">
+  <div class="sheet">
+    <div class="eyebrow">docs / getting started</div>
+    <h2>Getting started</h2>
+    <p>In about ten minutes, you'll go from nothing to an agent's first change in your repository, with its name and yours on it.</p>
+    <p>You'll create a repository, create an agent, and give it write access to one branch. Then you'll watch its push arrive in the history, attributed as <code>builder-7 for ines</code>. <a href="#">AGENTS.md</a> has the same steps without the screenshots.</p>
+  </div>
+  <div class="sheet">
+    <div class="eyebrow">the history, as an entry list</div>
+    <div style="margin-top:14px">
+      <div class="entry"><i></i><span><b>ines</b> merged #212 into main</span><span class="h">a91f03c</span></div>
+      <div class="entry"><i class="a"></i><span><b>builder-7</b> <span style="color:var(--muted)">for ines</span> pushed 3 commits</span><span class="h">ecf3c32</span></div>
+      <div class="entry"><i class="a"></i><span><b>docs-writer</b> <span style="color:var(--muted)">for rhea</span> opened #213</span><span class="h">c02be71</span></div>
+      <div class="entry"><i></i><span><b>rhea</b> asked ines to decide</span><span class="h">—</span></div>
+    </div>
+    <p class="note" style="margin-top:12px">The seal's color follows the person into the product, but its shape doesn't. The UI's own rule stays: people are round, in the seal's red; agents are square, in warm grey. Red in the product always means "a person", whether it's the brand mark or someone's mark.</p>
+  </div>
+</div>
+
+<div class="lab">Color as roles</div>
+<div class="roles">
+  <div class="rp" style="background:var(--ground)">
+    <h3>Light</h3>
+    <div class="sw">
+      <div class="c"><div class="chip" style="background:#fbfaf7"></div><span class="r">ground</span> <span class="x">#fbfaf7</span><div class="u">the page: paper, barely warm</div></div>
+      <div class="c"><div class="chip" style="background:#ffffff"></div><span class="r">raised</span> <span class="x">#ffffff</span><div class="u">sheets, cards, the conversation</div></div>
+      <div class="c"><div class="chip" style="background:#f2f0eb"></div><span class="r">sunk</span> <span class="x">#f2f0eb</span><div class="u">code, inputs, headers</div></div>
+      <div class="c"><div class="chip" style="background:#dcd8d0"></div><span class="r">rule</span> <span class="x">#dcd8d0</span><div class="u">hairlines between entries</div></div>
+      <div class="c"><div class="chip" style="background:#1c1916;color:#fff">Aa</div><span class="r">ink</span> <span class="x">#1c1916 · 16.8</span><div class="u">text, the rule in the mark, primary buttons</div></div>
+      <div class="c"><div class="chip" style="background:#625c55;color:#fff">Aa</div><span class="r">muted</span> <span class="x">#625c55 · 6.3</span><div class="u">meta, "for ines"</div></div>
+      <div class="c"><div class="chip" style="background:#c13d26;color:#fff">Aa</div><span class="r">seal</span> <span class="x">#c13d26 · 5.1</span><div class="u">the mark and people's marks; never a state</div></div>
+      <div class="c"><div class="chip" style="background:#22437a;color:#fff">Aa</div><span class="r">link</span> <span class="x">#22437a · 9.4</span><div class="u">links, selection, focus: blue-black ink</div></div>
+      <div class="c"><div class="chip" style="background:#1e6b3c;color:#fff">Aa</div><span class="r">open · good</span> <span class="x">#1e6b3c · 6.2</span><div class="u">open, approved, passing</div></div>
+      <div class="c"><div class="chip" style="background:#8a5200;color:#fff">Aa</div><span class="r">waiting</span> <span class="x">#8a5200 · 6.1</span><div class="u">pending, unchecked</div></div>
+      <div class="c"><div class="chip" style="background:#a3243b;color:#fff">Aa</div><span class="r">danger</span> <span class="x">#a3243b · 7.0</span><div class="u">conflict, rejected: wine, kept apart from the seal</div></div>
+      <div class="c"><div class="chip" style="background:#74386f;color:#fff">Aa</div><span class="r">merged</span> <span class="x">#74386f · 7.9</span><div class="u">plum, as today</div></div>
+    </div>
+  </div>
+  <div class="rp d">
+    <h3>Dark</h3>
+    <div class="sw">
+      <div class="c"><div class="chip" style="background:#151311"></div><span class="r">ground</span> <span class="x">#151311</span><div class="u">warm black, not grey</div></div>
+      <div class="c"><div class="chip" style="background:#1e1b18"></div><span class="r">raised</span> <span class="x">#1e1b18</span><div class="u">a step lighter</div></div>
+      <div class="c"><div class="chip" style="background:#0e0d0b"></div><span class="r">sunk</span> <span class="x">#0e0d0b</span><div class="u">code, headers</div></div>
+      <div class="c"><div class="chip" style="background:#36312c"></div><span class="r">rule</span> <span class="x">#36312c</span><div class="u">hairlines</div></div>
+      <div class="c"><div class="chip" style="background:#eee8de;color:#151311">Aa</div><span class="r">ink</span> <span class="x">#eee8de · 15.2</span><div class="u">paper-colored text</div></div>
+      <div class="c"><div class="chip" style="background:#a59c90;color:#151311">Aa</div><span class="r">muted</span> <span class="x">#a59c90 · 6.9</span><div class="u">meta</div></div>
+      <div class="c"><div class="chip" style="background:#ef6b52;color:#151311">Aa</div><span class="r">seal</span> <span class="x">#ef6b52 · 6.1</span><div class="u">brightened so it doesn't go muddy</div></div>
+      <div class="c"><div class="chip" style="background:#9fbbef;color:#151311">Aa</div><span class="r">link</span> <span class="x">#9fbbef · 9.6</span><div class="u">links, focus</div></div>
+      <div class="c"><div class="chip" style="background:#6fcf8e;color:#151311">Aa</div><span class="r">open · good</span> <span class="x">#6fcf8e · 9.7</span></div>
+      <div class="c"><div class="chip" style="background:#e6b05e;color:#151311">Aa</div><span class="r">waiting</span> <span class="x">#e6b05e · 9.5</span></div>
+      <div class="c"><div class="chip" style="background:#ff8da0;color:#151311">Aa</div><span class="r">danger</span> <span class="x">#ff8da0 · 8.5</span></div>
+      <div class="c"><div class="chip" style="background:#d9a6d3;color:#151311">Aa</div><span class="r">merged</span> <span class="x">#d9a6d3 · 9.1</span></div>
+    </div>
+  </div>
+</div>
+<p class="note" style="margin-top:10px">Numbers are contrast against ground. Every text role is at least 4.5:1 on ground, raised and sunk in its theme.</p>
+
+<div class="delta">
+  <div><b>Less sand</b>Ground goes from <span class="m">#f5f3ef</span> to <span class="m">#fbfaf7</span>: paper rather than parchment, as the owner asked. The surfaces keep their hierarchy: ground, raised, sunk.</div>
+  <div><b>Clay becomes the seal</b>Clay stops being the link color and means one thing: a person. It's the mark, people's identity marks, and nothing else. That makes it rarer and gives it a reason.</div>
+  <div><b>Links in blue-black</b>The ink of signatures and fountain pens, so a link still reads as a link. It's quieter than GitHub's blue and fits the paper.</div>
+  <div><b>Danger moves to wine</b><span class="m">#b8302a</span> becomes <span class="m">#a3243b</span>, so red-as-person and red-as-trouble can't be confused. Red Hat Text, square corners and every state hue otherwise stay as they are.</div>
+</div>

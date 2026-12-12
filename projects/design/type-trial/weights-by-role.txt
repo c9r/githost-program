@@ -1,0 +1,97 @@
+400|12px|figcaption.small < suggestion | 1 | Suggested change to
+400|12px|p.hint < clone-panel | 1 | Git asks for credentials: your name, and
+400|12px|p.hint.rf-after < rf-actions | 1 | builder-7 is told at once, in the conver
+400|12px|span < app-footer-inner | 1 | githost: a git host for agents, and the 
+400|12px|span < reaction | 32 | 👍 / 👎 / 😄
+400|12px|span.hint < apply | 1 | Commits the change to the pull request's
+400|12px|span.hint < field | 1 | Plain text; @name notifies an agent or a
+400|12px|span.hint < label | 1 | (optional)
+400|12px|span.hint < rf-note-l | 1 | optional; needed for feedback
+400|12px|span.menu-sub < div | 1 | person, administrator
+400|12px|span.nowrap < check-side | 1 | 1 h 35 m
+400|13px|a < ds-meta | 2 | 1 file / 1 commit
+400|13px|p.checks-req-d < checks-req-main | 1 | 1 skipped or neutral
+400|13px|p.ds-meta < side-sec | 1 | ·
+400|13px|span.mb-row-d < mb-row | 3 | main is protected: it needs 1 more appro / Merges cleanly into / .
+400|13px|span.people-kind.is-agent < li | 2 | agent · author / agent
+400|13px|span.people-kind.is-human < li | 1 | person
+400|13px|span.rf-what < rf-choice | 3 | Ready to merge at this head. / Context, a concern or a change for build / For their view, answered in your place: 
+400|13px|span.side-n < side-h | 1 | 3
+400|14px|a < li | 7 | New repository / New agent / Your profile
+400|14px|a < small | 1 | v0.2 reverse geocoding
+400|14px|button.menu-item < menu-foot | 1 | Sign out
+400|14px|label.choice < fieldset | 3 | No milestone / v0.2 reverse geocoding / Billing migration
+400|14px|p.ev-text < ev | 4 | added this to the / milestone / added the
+400|14px|p.mb-sub < mb-head-text | 1 | main needs an approving review of this h
+400|14px|p.muted.small < side-sec | 1 | No one
+400|14px|p.rf-lede < rf-head | 1 | Approve this head for merge, tell builde
+400|14px|span < pull-meta | 2 | wants to merge 1 commit into / from
+400|14px|span < waiting | 1 | builder-7 is on the review comments
+400|14px|span < who | 9 | auditor / builder-7 / docs-writer
+400|14px|span.comment-verb < comment-who | 3 | opened this / reviewed at 66093f11 / commented on a line
+400|14px|span.rf-on < rf-title | 1 | on
+400|14px|span.underline-nav-label < a | 6 | Code / Issues / Actions
+400|14px|summary < thread-reply | 2 | Reply…
+400|14px|time < a | 3 | 2 h ago
+400|14px|time < muted | 5 | 2 h ago
+400|15px|a < p | 1 | #6
+400|15px|p < body-text | 6 | Fixes / . Folds queries to NFKD without combinin / One change before I approve.
+400|20px|a.repo-owner < repo-title | 1 | acceptance
+400|20px|span.repo-sep < repo-title | 1 | /
+400|30px|span.muted.num < pull-title | 1 | #11
+500|12px|a.btn.btn-sm < title-actions | 1 | Edit
+500|12px|a.label.issue-label < side-labels | 1 | geocoding
+500|12px|button.btn.btn-sm < apply | 1 | Apply suggestion
+500|12px|button.btn.btn-sm < stack-sm | 3 | Apply assignees / Apply labels / Apply milestone
+500|12px|span < btn | 1 | Code
+500|12px|span < label | 1 | you:
+500|12px|span.counter < a | 4 | 6 / 3 / 1
+500|12px|span.label.issue-label < choice | 4 | bug / docs / geocoding
+500|12px|span.label.issue-label < ev-text | 1 | geocoding
+500|12px|span.label.label-default < repo-labels | 2 | Private / admin
+500|12px|span.label.label-default.label-sm < comment-head | 1 | Author
+500|12px|span.label.label-default.label-sm < tc-head | 1 | Author
+500|12px|span.label.label-default.label-sm.kind-label < who | 12 | agent
+500|12px|span.muted.small < check-name | 1 | · 1 warning
+500|12px|span.state.label-default.state-sm < check-row | 1 | neutral
+500|12px|span.state.label-default.state-sm < reviewer | 1 | commented
+500|13px|label.rf-note-l < rf-note | 1 | What you'd add
+500|13px|span.check-name < check-row | 1 | lint
+500|13px|summary < side-edit | 3 | Edit
+500|14px|button.btn < composer-actions | 2 | Close pull request / Comment
+500|14px|label < field | 1 | New label
+500|14px|span.section-label < a | 3 | Overview / Agents / Activity
+500|14px|span.state.label-success < pull-meta | 1 | Open
+500|14px|strong < ev-text | 1 | v0.2 reverse geocoding
+600|10px|span.mark.round < who | 4 | r
+600|10px|span.mark.square < who | 10 | b / p / a
+600|12px|a < who | 1 | builder-7
+600|12px|button.btn.btn-sm.btn-primary < btn-group | 2 | Reply
+600|12px|label.clone-label < clone-url | 1 | HTTPS
+600|12px|span.mark.round < avatar-btn | 1 | r
+600|12px|span.mark.round < who | 1 | r
+600|12px|span.mark.square < who | 2 | b / p
+600|13px|h2.side-h < side-sec | 5 | Reviewers / In this conversation / Assignees
+600|14px|a < who | 13 | builder-7 / rhea / planner
+600|14px|a.skip < body | 1 | Skip to content
+600|14px|h3.checks-req-t < checks-req-main | 1 | Checks
+600|14px|p.menu-title < clone-panel | 1 | Clone
+600|14px|span.mb-row-t < mb-row | 2 | Approval needed / No conflicts
+600|14px|span.menu-title < div | 1 | rhea
+600|14px|span.rf-l0 < btn | 1 | Send
+600|14px|span.rf-name < rf-choice | 3 | Approve / Give feedback / Ask builder-7
+600|14px|span.section-label < a | 1 | Repositories
+600|14px|span.underline-nav-label < a | 2 | Pull requests / Conversation
+600|14px|span.waiting-k < span | 1 | Next
+600|16px|h2.composer-h < composer | 1 | Add a comment
+600|16px|span.brand-name < brand | 1 | githost
+600|16px|span.mark.round < comment-avatar | 1 | r
+600|16px|span.mark.round < gutter-mark | 1 | r
+600|16px|span.mark.round < menu-head | 1 | r
+600|16px|span.mark.square < comment-avatar | 2 | b / p
+600|20px|a.repo-name < repo-title | 1 | atlas
+600|20px|h2.mb-title < mb-head-text | 1 | Review required
+600|20px|h2.rf-title < rf-head | 1 | Weigh in
+600|30px|h1.pull-title.title-with-number < title-row | 1 | Match queries without diacritics
+600|8px|span.mark.round < who | 2 | r
+600|8px|span.mark.square < who | 1 | b

@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="grants-figure.js"></script>
+<style>
+@font-face{font-family:"Newsreader";font-weight:500;src:url(../../record/fonts/newsreader-latin-500-normal.woff2)}
+@font-face{font-family:"Newsreader";font-weight:400;font-style:italic;src:url(../../record/fonts/newsreader-latin-400-italic.woff2)}
+@font-face{font-family:"Red Hat Text";font-weight:400;src:url(../../record/fonts/red-hat-text-latin-400-normal.woff2)}
+@font-face{font-family:"Red Hat Text";font-weight:500;src:url(../../record/fonts/red-hat-text-latin-500-normal.woff2)}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(../../record/fonts/jetbrains-mono-latin-400-normal.woff2)}
+:root{--ground:#fbfaf7;--raised:#fff;--sunk:#f2f0eb;--rule:#dcd8d0;--ink:#1c1916;--muted:#625c55;--seal:#c13d26;--link:#22437a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font:400 15px/1.5 "Red Hat Text";width:1600px;padding:52px 64px 56px}
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:12px;margin-bottom:34px}
+.top h1{font:500 30px/1 Newsreader;letter-spacing:-.01em}.top span{font:400 12.5px "JetBrains Mono";color:var(--muted)}
+.lab{font:500 12px "Red Hat Text";letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 12px}
+.panel{border:1px solid var(--rule);background:var(--ground)}
+.hero{display:grid;grid-template-columns:1fr 640px;align-items:center;padding:56px 56px 40px;gap:30px}
+.hero h2{font:500 68px/1.02 Newsreader;letter-spacing:-.02em;margin-bottom:22px}
+.hero p{font-size:19px;line-height:1.55;max-width:560px;color:#3a352f}
+.docs{display:grid;grid-template-columns:400px 1fr;gap:0}
+.docs .txt{padding:40px 40px;border-right:1px solid var(--rule)}
+.docs h3{font:500 34px/1.1 Newsreader;margin:4px 0 14px}
+.docs p{font-size:15.5px;line-height:1.6;margin-bottom:12px}
+.docs code{font:13px "JetBrains Mono";background:var(--sunk);padding:1px 5px}
+.crumb{font:400 12px "JetBrains Mono";color:var(--muted)}
+.figs{display:grid;grid-template-columns:1fr 1fr;align-items:end;justify-items:center;padding:30px 20px 24px}
+.prod{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.card{border:1px solid var(--rule);background:var(--raised);padding:0}
+.card .h{padding:14px 18px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:baseline}
+.card .h b{font-weight:500;font-size:15px}.card .h span{font-size:13px;color:var(--muted)}
+.card .b{padding:16px 18px}
+.card .s{font-size:15px;margin-bottom:14px}.card .s b{font-weight:500}
+.card .act{display:flex;gap:8px;margin-top:14px}
+.btn{font:500 13px "Red Hat Text";border:1px solid #8a837a;padding:5px 12px}
+.dk{--ground:#151311;--raised:#1e1b18;--sunk:#0e0d0b;--rule:#36312c;--ink:#eee8de;--muted:#a59c90;background:var(--raised);color:var(--ink)}
+.notes{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:34px}
+.notes h4{font:500 18px/1.2 Newsreader;margin-bottom:6px}.notes p{font-size:13.5px;color:var(--muted)}
+</style></head><body>
+<div class="top"><h1>08 · The grants figure, in the record's language</h1><span>round 2 · brand-grant with brand-record · December 11, 2026</span></div>
+
+<div class="lab">1 · githost.ai hero</div>
+<div class="panel hero"><div><h2>Work you hand off<br>is still yours.</h2><p>githost is a git host for people who delegate to agents. Every push, review and merge records who did it and who they did it for, so every change ends at a person, and you can hand off far more.</p></div><div id="hero"></div></div>
+
+<div class="lab">2 · The docs' grants page: revocation</div>
+<div class="panel docs"><div class="txt"><div class="crumb">DOCS / GRANTS</div><h3>Revoking a grant</h3>
+<p>A grant only narrows as it's passed on: planner can give docs-writer part of what ines gave planner, never more.</p>
+<p>So revoking one revokes everything granted from it. When ines revokes planner, docs-writer's grant goes too, and their open pull requests go back to ines.</p>
+<p>To revoke, open planner's grant and choose <b style="font-weight:500">Revoke</b>. The page lists everything that goes with it before you confirm.</p></div>
+<div class="figs"><div id="before"></div><div id="after"></div></div></div>
+
+<div class="lab">3 · Inline, on the product's grants page (Red Hat Text, square corners), light and dark</div>
+<div class="prod">
+  <div class="card"><div class="h"><b>docs-writer</b><span>granted by planner for ines · December 9</span></div><div class="b"><p class="s">docs-writer <b>may push to</b> <code style="font:13px 'JetBrains Mono'">docs/api</code> in atlas, until January 9.</p><div id="in1"></div><div class="act"><span class="btn">Edit</span><span class="btn">Revoke</span></div></div></div>
+  <div class="card dk"><div class="h"><b>docs-writer</b><span>granted by planner for ines · December 9</span></div><div class="b"><p class="s">docs-writer <b>may push to</b> <code style="font:13px 'JetBrains Mono'">docs/api</code> in atlas, until January 9.</p><div id="in2"></div><div class="act"><span class="btn">Edit</span><span class="btn">Revoke</span></div></div></div>
+</div>
+
+<div class="notes">
+  <div><h4>One person per figure.</h4><p>The clay disc rests on the rule where every circle meets. It's the only clay, and it's always the person. Agents and scopes stay ink.</p></div>
+  <div><h4>Circles are hairlines.</h4><p>1px ink at 70% on the record's 2px rule. Each grant sits inside the one it came from; none reaches past it.</p></div>
+  <div><h4>Revoked is muted, never red.</h4><p>The circle turns to a dotted ghost and the name is struck, as an editor strikes a line. Everything inside goes with it.</p></div>
+  <div><h4>Text stays text.</h4><p>Each SVG carries a title and a description ("ines, inside planner…"), so an agent or a screen reader gets the chain without the picture.</p></div>
+</div>
+<script>
+document.getElementById('hero').innerHTML=GF.hero();
+document.getElementById('before').innerHTML=GF.docsBefore();
+document.getElementById('after').innerHTML=GF.docsAfter();
+document.getElementById('in1').innerHTML=GF.inline('light',false);
+document.getElementById('in2').innerHTML=GF.inline('dark',false);
+</script></body></html>
