@@ -136,6 +136,28 @@ Amber is never a state's sole cue: by day the current tab's line is follow, not 
   - The amber primary is fine as a fill. Pages have few primaries, and it reads as "do this" rather than as a state.
 - **By night, the kit palette is the better of the two.** Spark links and amber and cyan labels on the warm charcoal look as if they belong to the creatures. Indigo by night is grayer.
 
+## Neutrals: warm against cool, under the kit palette and the new faces (critter-preview)
+
+**What this is:**
+- **`neutrals/`:** the Overview (`needs-you`), the PR page, People and the Record home at 1440, top 1100px. Each pair is warm on the left (today's neutrals) and cool on the right, one image per page per mood.
+- **`checks-neutrals-*.json`:** axe, **0 violations** for both sets in both moods.
+- **The code:** on the preview branch behind `preview_neutrals=cool`, as token overrides (tokens.css, the last block).
+
+**The cool set:**
+- **Day** comes from the kit's tokens.json: canvas and overlay white, subtle `#f8fafb` (between white and the kit's surface `#f6f8f9`), borders from its line `#e3e8ec` (`#dce2e7` default, `#e9edf0` muted), ink `#1b2a3a`.
+  - Muted text is `#4f5a67`, one step darker than the kit's ink-muted `#5a6472`, because githost uses muted for whole lines of meta.
+  - Tuned by eye: the page `#f3f5f7`, header `#eceff2`, chrome `#e3e7eb`, hover, selected, active and neutral fills (`#eff2f5` to `#dee3e8`), control border `#7d8894`.
+- **Night** is a cool charcoal stepped like today's warm one: page `#121519`, canvas `#1b2026`, subtle `#1d2228`, overlay `#222830`, inset and header `#0e1114`, borders `#353d46` and `#252b32`, ink `#e6ebf0`, muted `#b9c2cc`, subtle `#929dab`.
+- **Contrast:** muted text is ≥ 5.4:1 on every surface by day and ≥ 6.2:1 by night. The subtle step is ≥ 4.5:1 on page, canvas, subtle and inset. It falls to 4.3 and 4.0 on the selected and neutral fills, as today's warm set does (4.32 and 4.01).
+
+**My read, per mood:**
+- **Day: cool.** Under the kit palette, the warm paper fights the accents. Glass-blue links and refs and cyan agent labels on a yellowed sheet read a little muddy, as if two identities were laid over each other. On the cool set, the critters' glass, the follow blue and the navy ink are one family, and the amber of people and the primary becomes the warm accent rather than the whole page's cast. That is N1.
+  - **Against "harsh":** the cool day is not GitHub's white. The sheets sit one step above a `#f3f5f7` page, borders are soft blue-grays rather than gray, and the ink is navy `#1b2a3a` rather than black. The softness comes from the step and the ink, not from warmth.
+  - The one place it reads colder is the gray header band. If the owner finds it harsh, the header and chrome steps are what to warm first.
+- **Night: warm.** The cool charcoal is clean, but it makes githost look like any dark IDE theme. The night creatures are cool lanterns, and on cool charcoal they lose their contrast of temperature. On today's warm charcoal, the cyan agents and spark links glow against it, and the amber people feel at home. The kit sets night on warm charcoal (`#201d1a`) for the same reason.
+
+So: **cool day, warm night**, which is the kit's own pairing and the board the owner liked. The night ladder stays as it is, and the day ladder becomes the cool set above.
+
 ## Cleanup
 
 The serves are stopped. My Rust target, the test instance (the shots' seed directories are removed on exit) and the shot cache are deleted after this commit. The frames here are the copies to keep.
