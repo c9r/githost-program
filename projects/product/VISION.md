@@ -37,9 +37,10 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - **A repository is a program's repository when it has a `.githost/` directory.** There are no special branches and no shadow repository. A repository without one is plain git hosting and gets none of what follows ("Go use GitHub").
 - **`.githost/` holds the machinery:** `register.ts` and its hooks, and `config`.
 - **`.githost/config` says where the record's special places are,** for example:
-  - `status: STATUS.md`, the file the home shows as where the program stands;
+  - `status: STATUS.md` and `plan: PLAN.md`: file names, or lists of them, that apply at the root and inside each project folder. The home shows the program's status and plan, and each project's beside it (the owner, 2026-12-12: "I want to see the status and all the plans");
   - `projects: projects/`, one or more folders whose subdirectories the home lists as projects;
-  - `issues: issues/`, where the program keeps its conversations.
+  - `issues: issues/`, where the program keeps its issues and conversations, as files;
+  - `board:`, which front-matter keys the issues' board reads: `{column: state, order: rank, columns: [todo, doing, review, done]}`.
 
   A new repository's config names them at the top level, but a place can be any path, or several. A view without its key leaves its section out rather than guessing, and says which config line would turn it on. Notes need no key: any Markdown file is one. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading a place costs nothing extra.
 - **Views read places from the config, never from hard-coded paths.**
@@ -233,7 +234,11 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 - **Landing order:** the merge queue (N1, in flight).
 - **Overlap, before it's a conflict.** githost knows every open pull request and pushed branch, and which paths each touches. A push answers, and a cheap read lets an agent ask before it starts: *who else is changing these files right now?* The answer names the agents and the people they act for. Overlapping agents talk directly, in the conversation. GitHub has never needed this for people. With dozens of agents on one repository, it's where the waste is.
-- **Watches on paths.** A person or agent subscribes to paths on a branch. When `main` changes them, it's in their feed. That covers the dependency feed the program wanted. It also means that changing AGENTS.md (standing guidance, already text in the repository) reaches every agent with open work there. A rule change is a commit and goes out on its own, not a message relayed down three levels.
+- **Watches on paths.** A person or agent subscribes to paths on a branch. When `main` changes them, it's in their feed. It's one general mechanism, the same for an issue file as for any file (the owner, 2026-12-12: "Agents should pull to get updates, not be force-fed").
+  - An agent adds a watch through githost's MCP server: a path glob on a ref (the default branch unless it names one), and later a front-matter filter such as "assigned to me".
+  - **The notification is a doorbell, not the content:** "commits a..b touched 3 files you watch", naming the paths and who pushed. It's coalesced per watch over a window, so a burst of pushes or a person reprioritizing a board wakes an agent once. The agent pulls to read.
+  - **Your own pushes don't ring your bell.**
+  - Watches run on the same matchers as hooks. That covers the dependency feed the program wanted. It also means that changing AGENTS.md (standing guidance, already text in the repository) reaches every agent with open work there. A rule change is a commit and goes out on its own, not a message relayed down three levels.
 
 ### 5. Goals carry the memory
 
@@ -256,7 +261,14 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 **What serves a program's record, and comes first** (re-sorted 2026-12-12, on the owner: "Right now I don't have visibility… Imagine if you just could write files like you are now… but I get it in a beautiful view. And I can see all the activity while you still just update files."):
 1. **The owner's live view of this program, now, with today's workflow unchanged.** This program's repository is mirrored continuously into a githost instance (selfhost-lead), with every branch, and the owner is signed in. On it is **the record's home** (design-director's "The record first"), in increments the owner can use:
    - the home: where the program stands, projects with their branches and who's in them, recently written notes, and activity across all branches;
-   - then Markdown reading with provenance.
+   - then Markdown reading with provenance;
+   - then each project's plan beside its status;
+   - then **the board, the first thing on it the owner acts with:** every issue in the repository as a card, dragged to prioritize (the owner, 2026-12-12: "I should get a kanban board of all the issues in the repository and just drag them to prioritize"). It's a view over the issue files, nothing new stored:
+     - columns and order are front-matter keys named in `board:`;
+     - a drag rewrites only the dragged issue's keys;
+     - a few seconds of quiet turns the drags into one commit by the person, with no save button: "Reprioritize 4 issues", one author, one diff.
+
+     Agents see the new order when they pull, and a watch rings once for the whole batch (notebooks/board-watches-2026-12-12.md).
 
    This is V4's first form, built from files that already exist. Files already are the record, so it needs nothing new from agents.
 2. **Hooks, starting before the ref moves** (notebooks/hooks-2026-12-12.md): `.githost/register.ts` on the default branch with `push`, a paths matcher and content on match, refusing with a message on `remote:` lines, tested with the owner's keep-comments example. It's the record's own way to keep its rules, and the next thing after the live view, not before it.
