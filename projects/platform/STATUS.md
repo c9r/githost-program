@@ -6,8 +6,9 @@
 - **(c) f8f14f2e:** Index reads come from DB_INDEX through events/index-reads.ts: the feed, repo lists, the review index and readableRepos. `wait=` is ≤3 probes, and the Index joins mirror-sync. The full gate is green.
 - No request reads through the Registry or Index DO; checked by grep on main after (c). ARCHITECTURE.md and the README diagram were updated in (b) and (c). Reported to lead.
 - **What's left for the goal:**
-  - The Search DO is still read by search requests. plat-retain ($60) builds search per reads.md: S1 (per-repo FTS and code manifest, b8b542a6) is approved and gates next, landing after design's exclusive land-2. S2 moves repo search to DB_ACCOUNTS. S3 is the involvement index, S4 removes the Search DO, and S5 is the org index.
-  - plat-d1 ($58), goal set: the browser bookmark cookie in apps/web (agreed with design-director), then (d) the feed's 90-day window with GET /repos/:o/:r/events from the Repo DO, then (e) the org-facts 60 s cache covering authorize() and subjectHere().
+  - The Search DO is still read by search requests. plat-retain ($60) builds search per reads.md: S1 (per-repo FTS and code manifest) is green at d45de1a1 and approved. It lands after land-2 and harden-4, under the lock. S2 moves repo search to DB_ACCOUNTS. S3 is the involvement index, S4 removes the Search DO, and S5 is the org index.
+  - plat-d1 ($58): the bookmark cookie (ab476410) and (d) the feed window (49234d33) are approved and queued after S1. (e), the org-facts cache, is in progress.
+  - plat-push ($15) is breaking down the small push (notebooks/push.md); step 2 is funded (+$60 from lead). Conversations on git: notebooks/conversations.md (the split with collab is agreed).
 - Also landed this goal:
   - retention 9ebffa64;
   - plain 403s and the 2 GB size warning, eddb29bc;
