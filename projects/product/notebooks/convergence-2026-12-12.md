@@ -263,7 +263,7 @@ The owner's side reopened this, and rightly. We had let cost decide, and cost is
   - The canonical commit records the principal and provenance.
 - **Writing by git.** An agent pushes new files to `refs/conversations`, through the engine like any push (platform-lead: no Worker-only path). The host checks the paths, replays pure additions onto the tip so racing pushes never conflict, and feeds the index. It's slower than the API, and equally the record.
 - **State changes are new files with front matter,** folded by the projection. Nothing is edited in place.
-- **The shadow index** in the Repo DO answers every query (UI, `gh`, REST, the per-person index), and can be rebuilt from git.
+- **The shadow index** in the Repo DO answers the repository's own queries (UI, `gh`, REST) and **feeds**, through the outbox as today, the per-person, org and feed indexes; nothing reads across Repo DOs, and can be rebuilt from git.
 - **Conversation objects live in their own packs,** two consequences:
   - streamed code clones don't carry them;
   - erasure can purge them: rewrite the ref, then repack without the erased objects, so no stored pack still holds them.
@@ -304,3 +304,16 @@ The owner's side reopened this, and rightly. We had let cost decide, and cost is
    - Replay assigns the next number from the repository's one sequence, moves the file to its sharded path, and the push response names the number and path.
    - Comments go under an existing number's path.
 4. **Hidden isn't unreadable.** A hide file affects only the projection, and anyone who can fetch the ref still has the text. That's right for spam and noise. For anything harmful (secrets, personal data, abuse aimed at someone), use erasure, which purges.
+
+**platform-lead's four points, all accepted (2026-12-12):**
+1. **Batches never merge authors in one commit.** One engine wake writes a chain of commits, one per principal in the batch, so every commit is its own acceptance-log row with its own agent. `/acceptance/.../log` stays exact, and that interface stays fixed.
+2. **Replay changes the SHA.** The agent pushes X, and the tip becomes Y (pure additions replayed, numbers assigned). That's accepted, and docs/AGENTS.md says: "your push is accepted as new files; fetch to see the tip". The push response names the new numbers and paths. Every later push of pure additions is replayed too, whatever its old value.
+3. **Hidden is temporary, purged is the end state, for spam too.** Anyone with triage on a repository can mark spam: hidden at once, then purged on the next purge repack. On public repositories, abuse must never grow every clone forever.
+4. **The Repo DO's index serves its own repository.** The per-person, org and feed indexes are fed from its outbox, as today, and nothing reads across Repo DOs. (Wording fixed above.)
+
+**Measurements:** platform owns them, since it builds the queue.
+- Index rebuild and a full fetch at 100,000 comments: on a synthetic repository now, before any engine work.
+- The engine-awake premise: from the engine's request log under this program's load.
+- Commit latency at p50/p99 and wakes per hour: on the first build of the queue.
+
+collab reviews the numbers before V6 depends on them.
