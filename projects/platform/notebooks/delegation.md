@@ -349,3 +349,139 @@ Current: githost main 442aa8b0 (delegation steps 1–4 landed); gate: green at e
 - **Legacy verdicts** (by_id NULL) are judged conservatively by `legacyVerdictCounts`.
 
 Leftovers cleared: the gate run dirs (sPvCoD, dBcToJ, Trbdf1) and target/gate-cargo.
+
+## Removal (platform-lead, 2026-12-11): conversation, not decision machinery
+Lead's change of direction: PLAN.md "Conversation, not decision machinery". Advising versus deciding is a judgment the people involved make in the situation. githost had encoded it as data (decision objects, chains, standing rules, the self-approval exception), and then again as consultation fields. Both go. What stays: comments and mentions, GitHub's review and requested reviewers, repository policy, and AGENTS.md.
+
+**What I keep, and why it's policy rather than delegation:**
+- **The author rule, id-based (`isAuthorish`):** an approval from the author, the author's Bots, or a Bot author's owner never satisfies required approvals, never approves a fork run, and isn't allowed as approve on one's own pull (GitHub's "Can not approve your own pull request").
+  - Before #110 the gate excluded only the author and last pusher by login. Keying it by id and extending it to an agent's owner is what "author" means when agents act for people, and it closes holes review found (a Bot's owner approving its agent's PR).
+  - It's GitHub's semantics, applied to agents.
+- **The id-based verdict count** (`by_id`, with legacy rows conservative). That's correctness of counting, not delegation.
+- **Fork-run approval** as repository policy: any writer outside the author side approves, with no decision object.
+- **Collab's existing protection:** require_merger_approval, dismiss-stale, code owners, auto-merge's re-check of the gate at merge time.
+
+**What goes:**
+- the decisions and decision_rules tables (DROP IF EXISTS; githost isn't deployed, so there's no data to keep);
+- `canDecide`, chains, MAX_CHAIN, and `allow_delegated_self_approval`;
+- the /decisions routes (9);
+- standing rules and their expiry alarm;
+- review requests as decisions (back to plain requested reviewers);
+- mergeDecisionHolds; run approval as a decision;
+- verdicts' delegated_by and self_approval (no longer written or shaped);
+- `decision` and `decision_rule` events, the notify reason `delegated`, and the timeline decision entries;
+- the gate hints that cite a chain;
+- tests/api/delegation.mjs, replaced by author-rule e2e: the author's Bot, a Bot author's owner, the author on a fork run, and approve-own;
+- docs/API.md "Delegation", replaced by one line: asking someone else to decide is requesting their review or mentioning them.
+
+Untouched: provenance. The shared Repo DO alarm keeps its min-merge for the other users.
+
+Build: plat-undeleg, one landing, a quick row (no git path). collab-lead's files (pulls/*) are touched, but this is a revert toward collab's own pre-#110 semantics; my read covers it, and I'll ask lead to resume collab-lead only if the diff does more than that.
+
+## Removal on hold (platform-lead, 2026-12-11, lead's reversal)
+Lead reversed the removal. The owner's caution was against piling up special cases, not against landed work people use. Approve, feedback and delegate was the owner's own request. **Delegation stays on main as it is.** Any part I judge genuinely over-built goes to lead as one case with reasons, judged on its own. plat-undeleg keeps its removal work, if any, on an unpushed branch (`platform/undeleg-hold`) and does only the conversation fixes: team mentions notify, and comment webhooks in GitHub's shape. Consultation stays stopped.
+The "Removal" section above is kept as a record of the reasoning, not as a plan.
+
+## Trimmed (lead's decision, 2026-12-11): standing rules out, self-approval exception out, author rule = GitHub's plus "not through your own agent"
+- **Standing delegation rules come out:** the decision_rules table, matching on ask, `standing` setting, rule routes, the rule alarm (the shared alarm keeps its min-merge for pack collection), expiry warnings, rule events. Nothing uses them; one-click delegation, CODEOWNERS or required reviewers reach the same outcome. They can come back from real use.
+- **`allow_delegated_self_approval` comes out,** with `selfApproval` / `self_approval` on decisions and verdicts.
+- **Author rule (isAuthorish):** the author, and a Bot whose owner is the author, so a person can't approve their own work through their own agent.
+  - **Dropped:** the Bot author's owner clause. An agent's owner **may** approve the agent's work.
+  - Lead's reasoning: the central case is one person steering their own agents, and that person's review of their agent's work is the review that matters most. Under the old clause, protection failed exactly that user.
+- **Sibling agents (same owner) may review each other.** I raised them (not covered today, and they'd become the obvious path). Lead decided against a sibling rule: an agent reviewing another agent's work is valuable, they're different principals with their own judgment, and whether a person's approval is needed on top is the repository's policy, not githost's line to draw.
+- Everything else in delegation stays: approve, feedback, delegate, canDecide with the author rule, decision events and notifications, /decisions minus the rule routes.
+- **Tests change:**
+  - "a Bot author's owner can't approve" → "can approve, and counts toward required approvals";
+  - "sibling agent approves" → allowed and counts;
+  - "author's own Bot can't approve" → kept.
+
+Build: one landing with docs/API.md "Delegation" updated, by plat-undeleg after its conversation landing.
+
+## Build (plat-undeleg, 2026-12-11)
+
+### Removal: held before any change
+The lead reversed the removal while I was still reading: nothing was changed, so there is no `platform/undeleg-hold` branch. The removal plan above stays as written; "Trimmed" replaces it.
+
+### Landing A: the conversation as GitHub's (githost `platform/conversation`)
+plat-consult's two gaps (consultation.md "stopped"):
+- **`@org/team` notifies the team.**
+  - `issues/store.ts` `teamMentions()`: ≤10 per text. `record()` adds `org/slug` participants with reason `team_mention` after everyone else, so the author, assignees and anyone mentioned by name keep their own reason (GitHub's precedence). `@org/team` no longer counts as a mention of `org`.
+  - The notify consumer sends team participants to the **same** Index `readersOf` call it already makes, as `teams` + `actor`. The Index expands each team to ≤50 present members who read the repository. Per invocation: still 1 Index call + ≤5 sendBatches (recipients stay ≤50 per event); queue-budget unchanged. Nothing is expanded on the request path.
+  - **Judgment call:** a team mention reaches the team only when the commenter is a member of the team's org (or a site admin). GitHub lets only org members mention its teams. Without this, any outside writer, or anyone on a public repository, could page a whole team. The e2e covers it.
+- **Comment webhooks in GitHub's shape.**
+  - `hooks/conversation.ts`: for `issue_comment` and `pull_request_review_comment`, the Repo DO's `prepareDelivery` (already where delivery bodies are built, from its own SQL) shapes `comment` with commentJson/reviewCommentJson and `issue`/`pull_request` with issueJson/pullJson, the same functions REST uses. 0 subrequests, and nothing bigger rides the events queue.
+  - The top-level githost fields (`number`, `title`, `body`, `comment: <id>`…) are gone from these two webhooks only. The feed keeps them, since the feed reads `comment` as the id.
+  - **Snapshot vs. current:** the comment's body is the event's own. `edited` now carries `body`, and `deleted` carries the row as `removed`, so a delivery says what that event said. Everything else is current at delivery time (normally under a second later). Snapshotting whole issues into every event would put up to ~130 KB on the queue (the 120 KB cap truncates it).
+  - **Left as is:** the `issues` webhook still lacks GitHub's `issue` object, which is the same shape of gap. It's a one-line follow-up through the same helper if someone wants it.
+- Tests: unit (parser, Index expansion incl. outsider and leaving the team, consumer precedence + one Index call) and `tests/api/conversation.mjs` (part `conversation`, 3 checks, all pass alone in ~2 s).
+
+Current: githost platform/conversation@73739c9f (on main b433fce0); gate: full gate.mjs running; next: send range to lead, land A, then B (Trimmed + MAX_AGENTS 10k).
+
+### A landed; B built (plat-undeleg, 2026-12-11)
+- **A landed: githost main 046fdf18** (LANDING #136). Full gate green on 73739c9f except api/2, which failed only on the collab audit. The `{v3}` forms of PATCH/DELETE `issues/comments/{n}` and POST `pulls/{n}/comments` had never been called in a gated run, and the audit fails on any unseen route. Their `{repo}` forms (same handlers) are audited at 5/6/8; I added the `{v3}` keys at those values, which match what I measured. api/2 reran green.
+- **B: "Trimmed", plus MAX_AGENTS** (githost `platform/deleg-trim`, 83e7a7a6 on 046fdf18):
+  - **Out:**
+    - Standing rules: tables dropped with DROP TABLE IF EXISTS, plus matching, the 5 routes, the alarm part, `decision_rule` events and `mayRead`.
+    - `allow_delegated_self_approval`, `self_approval`/`selfApproval`, the `rule` flag on chain hops, `standing_rule` fields, the gate's `selfApproved`, and its hint.
+  - **The approve-time Account lookup of a Bot author's owner** (repo.ts decisionAct) is gone with the clause it served. `POST …/decisions/{id}` approve now makes 0 in-DO calls.
+  - **isAuthorish:** the author, or a Bot whose owner is the author. `legacyVerdictCounts` drops its owner clause the same way.
+    - **Kept:** `DecisionFacts.author` loses `owner` (unused now). `decisions.author_owner` and `reviews.author_owner` stay as data, since provenance and display may want them, and dropping columns buys nothing.
+    - **Kept as is:** the gate's `refusedDelegated` ("not counted on main: …"). It's now reachable only in edge cases (the last-pusher rule), but it's still correct, and the lead said everything else stays.
+  - **The shared alarm:** `alarm()` no longer calls the rules part. CI's watchdog, pack collection and sweeps keep their min-merge arming. The unit test now checks that a far alarm doesn't hold CI back and that the alarm re-arms the watchdog.
+  - **MAX_AGENTS 10,000:**
+    - The count is kept in `counters` (`agents`), so adding no longer runs COUNT(*). It is filled once for older owners by `AGENTS_COUNT_INIT`.
+    - `page=` pages by SQL OFFSET, so at most 101 rows cross the call. Before, it shipped skip+page rows.
+    - The cursor (`after`) is a primary-key seek; an EXPLAIN test shows SEARCH and no temp b-tree.
+    - **Bug I made and caught:** `INSERT … SELECT COUNT(*) … WHERE NOT EXISTS` still yields a row, because an aggregate always does. So every Account DO construction after the first threw a duplicate key, and the ci part went 500 from its 15th check on. The fix is INSERT OR IGNORE, and the unit test now runs the statement repeatedly. Lesson: a constructor statement needs a test that constructs twice.
+  - **Tests:**
+    - delegation.mjs: the owner approves its agent's PR, delegated or direct, and it counts toward required reviews; a sibling agent's approval counts; the author's own Bot is refused by direct review, by /decisions (review and merge) and by run approval (unit R1/R1'); under require_merger_approval the owner who approved merges and the agent gets 405; the gate cites "ana (delegated by lee)"; the removed routes answer 404.
+    - agents.mjs: page=. budget.mjs: drops 5 routes.
+    - delegation, agents, ci and budget parts: 63/63.
+
+Current: githost main 046fdf18 (A landed); platform/deleg-trim@83e7a7a6 (B, full gate running); platform/agent-owner@a85bc5a5 (C WIP: comments.author_id/author_owner, VERDICT_COLS by_id/by_owner, authorUser → agent_owner; unit + docs done, e2e next); next: B's range to lead, land B, finish C.
+
+### B landed; C built (plat-undeleg, 2026-12-11)
+- **B landed: githost main 888d9972** (LANDING #137). The lead's read asked for two fixes, both folded in:
+  - `initAgentsCount` (accounts/account.ts) replaces the constructor's `INSERT OR IGNORE … SELECT COUNT(*)`, which counted the agents list on every wake even when the row existed. It now reads the `counters` row by key and counts only when the row is missing. Unit test: with the row set to 99, it stays 99.
+  - `legacyVerdictCounts` takes `{login, kind, owner}` and refuses a legacy verdict (by_id NULL) from the author's own Bot by `by_owner`, case-insensitive. Unit cases cover it.
+  - Gates: full gate on 83e7a7a6 green; after the fixes, unit, api/1 and api/2 green on 888d9972 (462 s).
+- **C: platform/agent-owner**, adaaa122 then 12905844, on 888d9972.
+  - **adaaa122, agent_owner:**
+    - comments keep `author_id`/`author_owner` at write; reviews already kept `by_id`/`by_owner`;
+    - `authorUser` adds `agent_owner` (the owner's login, as fullUser shapes it) only on Bots whose row kept an id;
+    - e2e in conversation.mjs, as posted and as listed.
+    - Full gate all green (521 s).
+  - **12905844, the lead's addition: the author rule's Bot clause by id.**
+    - Subject/Decider/Actor carry `ownerId`;
+    - verdicts keep `by_owner_id`, and decisions `decided_by_owner_id`. I added the latter too, so `mergeDecisionHolds` rechecks a stored decider by id as well;
+    - `isAuthorish` compares owner and author ids when both are known, and falls back to the login only for old rows;
+    - unit cases: a re-registered login doesn't match; an old row falls back to the login.
+    - tsc, unit and api running.
+
+Current: githost main 888d9972 (A and B landed). C = platform/agent-owner@12905844; next: send the lead its range, land, then send the collab files list to the lead and the SHA to pr-type; then the handover.
+
+### Handover (plat-undeleg, 2026-12-11): done
+All three landings are on githost main, each gated green and read by platform-lead:
+- **A, 046fdf18** (#136): @org/team mentions notify the team; comment webhooks are GitHub's shape.
+  - Team mentions: reason `team_mention`, expanded in the notify consumer through the readersOf call it already makes; at most 10 teams × 50 members; the mentioner must be an org member.
+  - Webhooks: `issue_comment` and `pull_request_review_comment` carry `comment` and `issue` / `pull_request` (hooks/conversation.ts).
+- **B, 888d9972** (#137): delegation trimmed per "Trimmed":
+  - no standing rules, no self-approval exception;
+  - the author rule is the author and the author's own Bots;
+  - legacy verdicts are checked by by_owner;
+  - MAX_AGENTS is 10,000, with a kept count and OFFSET paging.
+- **C, 12905844** (#138):
+  - `agent_owner` on Bot authors of comments, reviews and review comments, kept at write with 0 calls;
+  - the author rule's Bot clause matches by owner id (by_owner_id, decided_by_owner_id), by login only on old rows.
+  - pr-type has been told.
+
+**For whoever comes next:**
+- Rows written before 12905844 have no `by_owner_id`/`author_id`. They fall back to login matching, which a re-registered login can fool. That's accepted, because such rows predate ids.
+- `decisions.author_owner` and `reviews.author_owner` remain as data, but nothing reads them for the rule any more.
+- The gate's `refusedDelegated` remains; it's reachable only through the last-pusher rule.
+
+**Lessons:**
+- A statement that runs in a DO constructor needs a test that constructs twice. `INSERT … SELECT COUNT(*) … WHERE NOT EXISTS` always yields a row.
+- A new e2e call to a v3 route that the collab audit had never seen fails api/2 until the route is given a ceiling.
+
+Current: nothing open. plat-undeleg stopped.

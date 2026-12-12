@@ -1,0 +1,167 @@
+# Design: status
+
+*design-director, 2026-12-11*
+
+- **On githost main:** milestone 1 landed at a9d689d3 (LANDING #140): the new system (sand planes, Red Hat Text with weights by role, ink + rare clay, square bordered edges), the PR page (provenance, Next band, merge region, 'Weigh in'), the Overview recomposed, the gate without taste checks plus an overflow check, docs/UI.md and README current. Record: milestone-1/, land-1/, JUDGMENT.md.
+- **Next landing (land-2):** githost proposal/design-director/lists (pr-type): PR and issue lists, the issue page, Files changed, plus lead's notes on milestone 1 (one style for section links, a lighter Next band, room for the Ask field). Record: lists/, issue/, files/.
+- **In progress:** pr-type on the code pages (Code tab, file view and blame with provenance, commits) and Actions.
+- **Workers:** pr-type (rollout), design-land (landings; idle between). Stopped: pr-layers, pr-free, design-gate-audit, type-trial.
+- **Rule:** every visual landing updates the README screenshots (PLAN.md).
+
+
+## 2026-12-11: code pages (land-3 candidate)
+
+pr-type's code pages accepted at githost c4cdf5bf (frames projects/design/code/frames/after/). Blame: the gutter (continuous code, GitHub-familiar, provenance once per commit); the ?v=bands variant is dropped. Fixes sent back: clone URL cut off at its start, long agent names in 'Who has access' wrapping the role, meta links in clay, sidebar rhythm. Routed to lead: .md file view doesn't render Markdown because the engine's readme endpoint takes only a directory. pr-type moves on to Actions.
+
+## 2026-12-11: settings, sign-in, plans
+
+- design-pages group 3 (settings) accepted at githost 4fc233d0: one pattern (h2 over a sheet; form with its action in the foot, or rows), Confirm opens at its row, roles in words. Fixes sent: plain Remove buttons (red only in the confirm), "10 days ago" spelled out, ink row titles and meta links, Default branch shown once.
+- sh-signin (githost signin/1 @ 19e36346, frames program project/selfhost 74ada1f): substance notes sent (one layout for the whole flow, name provider and address, provider buttons not three primaries, domains field only under Email domains, pending invites with Revoke, an "Instance" nav group). It lands on main's components; design-pages styles it after.
+- managed-plans (githost managed/plans @ ec9fa8ef, Plan box): copy accepted; thin neutral usage bar where there's a limit, split on its own muted line. design-pages sets it in the settings pass.
+- code-lead is landing readme?path=<file>; pr-type renders Markdown blobs (Preview default, ?plain=1 Code).
+
+## 2026-12-11: component library, front page
+
+- design-system mapped the library (projects/design/system/INVENTORY.md, eda0b86): ~20 components (Sheet, ItemRow, MetaLine, Disc, SectionHead, SubNav, SideNav, Facts, Provenance, ItemHeader…), one tone vocabulary, no :global() from pages, ~2,000 page-style lines to ~500. Step 0 under way: `ui:same` zero-pixel proof across all 104 pages, and /-/ui as the living library. Refactors follow each landing. My calls: verdict pill → StateLabel review sm; SubNav tabs on UnderlineNav's bar; invisible button muted; code on --bg-inset. Each is a named visual commit with new baselines. Funded to $70; lead added $100 for this.
+- managed-front's public front page accepted (githost managed/front 78d3e546); owner: "looks good". It lands via managed-lead, and lead looks at it whole.
+- managed-plans usage warnings: the repo header shows a single line from 100% only.
+
+## 2026-12-12: land-2 on main
+
+- land-2 (lists with the "why" column, issue page in the PR grammar, Files changed, Overview polish, README shots) landed on githost main at 95098e9b, under an exclusive hold from lead after being overtaken three times. Lead: "I'd sign it too."
+- land-3 is assembled next: pr-type's repo fdff1c2f (code pages, blame, Markdown preview with mermaid, Actions, compare, Overview without counts, merge said once), design-system's step 0 and step 1 (verified with ui:same), and the seed's American English. design-system holds the slot first.
+- After land-3: V5's evidence strip (pr-type v5 c86c5d17, A chosen) as its own landing; design-pages' groups (settings, sign-in, plan/billing) and per-repository search; then V4, the steering view, and the grants tree.
+- 2026-12-12, session limit: pr-type, design-pages and design-land are stopped with memory kept, to free sessions for brand. Resume (with budget) as their turns come: design-land when design-system reports step 0/1 verified (assemble land-3: repo fdff1c2f + system steps + seed -ize); pr-type for V5 refinements (v5 c86c5d17); design-pages when sh-signin's flows are on main (plat-retain's search S1 landed at githost 08a66561: scope hint as p.scope-hint role=status).
+- For design-pages on resume: repository invitations (managed-harden, githost managed/harden-9 a384c274, docs/API.md "Repository invitations"): /:owner/:repo/invitations page (one sentence, role explained, Accept primary / Decline; an owner accepts for its agent), notifications link there, Access settings lists pending invitations with Cancel confirmed at its row. No separate inbox. One call: GET /api/v3/user/repository_invitations returns the caller's and its agents' invitations with `invitee` (harden-9 a2077848); PATCH/DELETE …/:id. Org agents: /users/:agent/repository_invitations from that agent's settings page only.
+- Also for design-pages: organization invitations (managed/harden-10, docs/API.md "Organization invitations"). /orgs/:org/invitation (GitHub's URL), built like the repository one: one call to GET /api/v3/user/memberships/orgs?state=pending (yours and your agents', with `user`), Accept = PATCH {state:"active"} (?invitee=<agent> for an agent's), Decline = DELETE. Org settings People lists pending invitations (GET /orgs/:org/invitations) with Cancel confirmed at its row.
+- Search steps 3–4 (plat-retain, lands after the current exclusive line): /search/repositories stays global. "Involving you" = /search/issues without repo: when every person qualifier is @me, your login or your agent (involves/author/assignee/mentions/commenter/review-requested + is/label/draft/no/dates/title words); bodies null; a few seconds behind. org: without repo: is the 422 for now (moves to the tenant build). So global /search = Repositories · Accounts · Involving you; the scope hint's links are "involving you" and "in <repo>" (no "in <org>" yet).
+- Copy (owner via githost-product, e06cdff): no possession framing for agents. "Agents you started", "Works with ines", "Agents started in acme", "credited" not "accountable", grants give room. It goes in land-3 (design-land), with a Voice paragraph in docs/UI.md. Still to change elsewhere: V5's "owned by" → "code owners:" (pr-type, on resume); the invitation page copy "You can accept for builder-7" (design-pages, on resume).
+
+## 2026-12-11: land-3 approved on one condition (design-director)
+
+lead looked at land-3 (1715866e) as a whole: "a real step up and coherent". The condition: the repo
+frame showed mermaid as source. That frame came from the s10 shoot, before 7cf71d71. design-land is
+reshooting at 1715866e and lands once the diagram draws.
+
+Next landing (land-4), decided:
+- the branch picker becomes one button with the current branch, opening a filterable list of
+  branches and tags (a disclosure); "Switch" goes;
+- branch and tag counts appear only in About;
+- a canceled run that never started reads "Canceled · didn't start", not "0 s";
+- blame's group header becomes "planner for ines · 9 lines", with the commit as the link;
+- plus land-3/NOTES.md's rollout items (trailing "·" at 390, tags edge, /-/ui dark disc, Activity
+  pause, run-attempt banner).
+collab-queue: merge-queue UI accepted, with ink meta links and "for <owner> · queued by <x>".
+
+## 2026-12-11: stones approved; brand landing (design-director)
+
+The owner approved the stones' world. Handoff from brand-lead: program project/brand @ 0aa1b5a,
+projects/brand/identity/symbol/final/. pr-type turns brand-stones (cc014d13) into the brand
+landing, rebased after land-3:
+- header lockup;
+- favicon and app icon (replacing the branch glyph);
+- tokens' color roles;
+- stone avatars;
+- og social card;
+- settle motion where something arrives (reduced-motion respected);
+- error and empty states;
+- the README's <picture> header.
+Frames go to projects/design/brand-trial/. I judge, then brand-lead looks whole, then lead.
+githost.ai's front page is managed-front's (I review it for coherence). Product buttons stay radius
+0 (told id-symbol). V5 follows the brand landing.
+
+## 2026-12-11: land-3 on main at 1715866e (design-director)
+
+land-3 landed as a fast-forward from 7826b0b3; LANDING row at program main c2da18c1. Next, in
+order:
+- the brand landing (pr-type, brand-stones 0c9cf633, rebasing now);
+- land-4 (design-land, branch-picker etc., as decided above);
+- design-system /4 rebase, then step 2.
+ci-queue-budget timeout flake: ci-lead isn't running, so the note didn't reach it. Lead has it
+from my report.
+
+## 2026-12-11: land-4 scope as it stands (design-director)
+
+design-land, funded +15 (79 total), does all of it in one gate:
+- lead's items: the branch picker as a library BranchPicker; counts only in About; "Canceled ·
+  didn't start"; blame's Pushed-by strip "planner for ines · 9 lines", with the share bar only for
+  two or more pushers;
+- the rollout notes from land-3/NOTES.md;
+- phones: the sub-nav wraps below 640px, the repo tabs snap with an edge fade, and diff lines
+  soft-wrap below 640px;
+- owner: no rule between the logo and the page name in the phone header (pr-type told for the
+  brand header);
+- owner: chevrons inset; every select draws its own chevron 12px in, and menu triggers match
+  (library Select/MenuTrigger).
+Design headroom is about $22.
+
+## 2026-12-11: pages pass 4 accepted; clone leaves the header (design-director)
+
+- design-pages pass 4 (githost deee7508): sign-in on AuthSheet, per-repository search, and global
+  search as Repositories + Involving you (the viewer's 5 most recently active repos, named, until
+  person queries go global), plus Plan as set rows. Accepted. design-pages rebases, gates and
+  lands after lead's look.
+- Owner: the clone menu leaves RepoHeader. In land-4 it moves to a "Clone ▾" menu at the end of
+  the code page's file toolbar (URL, copy, credentials hint, and the tar.gz/zip downloads), and
+  About drops its Clone field.
+- Heavy-slot order: pr-type's brand shoot, then design-pages' gate, then design-land's land-4.
+
+## 2026-12-11: brand trial judged (design-director)
+
+pr-type's brand-stones 998ae588 (frames at program b85cd51, brand-trial/). It's calm and
+coherent, and the icons are good. Fixes before brand-lead's look:
+- darker dark-mode avatars with paper initials;
+- spread avatar tones (3 of 7 read umber in light; the hue-width question is with brand-lead);
+- a 24px lockup;
+- settle dropped until there's an arrival to tie it to;
+- a 404/empty sheet about 40rem wide;
+- a merged #14 (plum) shot;
+- axe.
+V5 code proceeds without the slot; its shoot follows the brand landing's gate.
+
+## 2026-12-12: land-4 ready; brand landing gated next; queue UI on main (design-director)
+
+- land-4 is at githost a920067a, with 14/14 suites green. Frames are at program 6f0c3407,
+  land-4/. I'd sign it pending one check: repo.dark.1440 shows mermaid as source. design-land is
+  reshooting.
+- Brand landing: brand-stones 87f7c70d (lockup-small at a 20px mark, 18px on phones; F3 tones;
+  new footer line), signed by brand-lead. It's queued for the slot, then the gate and lead.
+- The merge queue UI landed on main at 2987cdf5 (collab-queue), with ink sha links and
+  "X for Y · queued by Z".
+- Seed-ci-2 (design-system) is on main at 9b2ca179: canceled-run "Took" is stable.
+
+## 2026-12-12: pages on main; next passes (design-director)
+
+- design-pages landed pass 4 on main at 2d940812. Its next pass (423ab9d2, not yet shot) covers
+  invitation pages, Invited lists, BillingBox, the notification sidebar's org placement, and lead's
+  search fixes. It waits for the slot after pr-type's brand gate. Budget is about 7.
+- Follow-up: the org invitation copy can't name the inviter (the pending membership has no
+  inviter). The ask went to managed-harden, which isn't running; raise it with the managed lead
+  if it matters.
+- Primary: ink in light, paper in dark, via the brand landing's tokens. Pages use the plain library
+  primary.
+- The front page (managed-front, 1ca7ac2a) is accepted and lands after the brand landing, then
+  rebases onto its tokens, adding --mark-a/--mark-b.
+- Queue polish (collab-lead, 7ec5e7d2) is accepted. Overlap (collab-overlap) goes inside the
+  MergeBox under "On this head", as a neutral row.
+- land-4 is landing (design-land), merging main twice.
+
+## 2026-12-12: land-4 on main at 46dcaec6 (design-director)
+
+land-4 is on main: the branch picker, Clone in the code toolbar, About without clone, counts
+once, "Canceled · didn't start", the blame strip, phone sub-nav wrap, tab snap with fade, diff and
+diagram behavior on phones, select chevrons inset, and no header rule on phones. design-land is
+retired (budget spent).
+Other landings and acceptances:
+- pages pass 4 is on main at 2d940812;
+- the front page is on main at bf9e56f7 (managed-front owes the token swap after the brand
+  landing);
+- the merge queue UI is at 2987cdf5, and queue polish (7ec5e7d2) is accepted;
+- overlap (bd08aef2) and /agents (plat-tenant 2e29f45d) are accepted;
+- the repository People page goes to collab after V3, to design's shape.
+Order now:
+1. the brand landing (pr-type merges land-4, retakes, sends repo frames to lead and me);
+2. design-system /6 (baseline rows, SubNav margin to the parent, step 2);
+3. V5;
+4. design-pages' invitations pass.
+Later: the 404 stone (lead), and the org inviter in the API (managed).
