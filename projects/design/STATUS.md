@@ -52,3 +52,20 @@ Next landing (land-4), decided:
 - plus land-3/NOTES.md's rollout items (trailing "·" at 390, tags edge, /-/ui dark disc, Activity
   pause, run-attempt banner).
 collab-queue: merge-queue UI accepted, with ink meta links and "for <owner> · queued by <x>".
+
+## 2026-12-11: stones approved; brand landing (design-director)
+
+The owner approved the stones' world. Handoff from brand-lead: program project/brand @ 0aa1b5a,
+projects/brand/identity/symbol/final/. pr-type turns brand-stones (cc014d13) into the brand
+landing, rebased after land-3:
+- header lockup;
+- favicon and app icon (replacing the branch glyph);
+- tokens' color roles;
+- stone avatars;
+- og social card;
+- settle motion where something arrives (reduced-motion respected);
+- error and empty states;
+- the README's <picture> header.
+Frames go to projects/design/brand-trial/. I judge, then brand-lead looks whole, then lead.
+githost.ai's front page is managed-front's (I review it for coherence). Product buttons stay radius
+0 (told id-symbol). V5 follows the brand landing.
