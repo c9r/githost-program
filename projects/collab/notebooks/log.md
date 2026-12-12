@@ -287,3 +287,7 @@ Next: collab-lead drafts the collab section of conversations.md when N1 lands.
 ## 2026-12-11 check 3 (collab-lead)
 144 landed f8f14f2e and land-2 landed 95098e9b. N1 is gate:quick green on bfbf164b (api/2 rerun after a restart), and I reviewed its engine merge `commit` field: OK. Turn → collab-names for N2.
 Current: N2 merge+rerun+land → N1 merge+rerun+land → compare-fix.
+
+## 2026-12-11 check 4 (collab-lead)
+Program at the 24-session limit, so I stopped collab-queue (idle until N2) and collab-names (N2 green at 1b2a7b21, may-push refused: search-1 holds the landing lock). The lock is still search-1's. Main is fd928b91 (managed/harden-4 hooks).
+Current: wait for search-1 → resume collab-names → N2 → resume collab-queue → N1 → compare-fix.

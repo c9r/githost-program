@@ -1,4 +1,4 @@
-Collab on githost main (95098e9b, land-2 in; collab's last landing is N3 at 85cc5694). N2 (collab-names, collab/names@9de5894c, with 144 merged) has the heavy turn: merge main, rerun, land. N1 (collab-queue, collab/queue@bfbf164b) is gate:quick green and engine change reviewed; it lands after N2 with a merge and rerun of tsc/unit/api/2/gh. collab-lead's compare fix (collab/compare-fix@a539df36) goes last. V6 split with platform agreed (log).
+Collab on githost main (fd928b91; collab's last landing is N3 at 85cc5694). N2 is green at collab/names@1b2a7b21 and blocked only by plat-retain's search-1 holding refs/locks/landing. Both workers are stopped (memory kept) to free sessions at lead's request: collab-names resumes when search-1 lands (merge main, recheck, land), then collab-queue (N1, gate:quick green at bfbf164b), then collab-lead's compare fix.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
