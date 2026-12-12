@@ -1,0 +1,75 @@
+# Sign-in: GitHub, Google, OIDC, first admin, join policy
+
+*(sh-signin, started 2026-12-11. githost references are to branch signin/1 off main 50c603ee unless a SHA is given.)*
+
+## Where it stands (2026-12-12)
+- **Landed on githost main at 19a4f161** (47efb90d..19a4f161), LANDING #146.
+- Checks:
+  - On 19a4f161: tsc, unit, web, battery (the owner's) and signin are green.
+  - ui: 4 Actions shots differ by 28 px, in a seeded run duration. Not a sign-in page, so I left it.
+  - The full gate on ad804e4e had every other suite green.
+- Since the last record:
+  - setup's printed callbacks fixed (/signin/<p>/callback), with tests/selfhost asserting them against callbackUrl;
+  - the per-address sign-up limit (managed-lead asked);
+  - the second security review's fixes;
+  - __Host- cookies over https;
+  - the claim code moved out of the URL into a cookie.
+- Lesson: `Referrer-Policy: no-referrer` on a page makes browsers send `Origin: null` on its forms, and the same-origin check then refuses them. Use no-referrer only on the response whose URL carries the secret.
+- Open, and others' to do:
+  - sh-durability: signinRestoreIdentity and export of identities, settings and invites.
+  - design-pages: restyle.
+  - managed-front: its five commits on top.
+  - Only a real provider can prove the round trips (see below).
+
+## Decisions, and why
+1. **The flow lives in the gateway**, at `POST /signin/<github|google|oidc>` (start), `GET /signin/<p>/callback` and `POST /signin/join` (a new person's username). Everything else under /signin is the web UI's pages. Why: the gateway has the secrets and the DOs, and /signin is already a reserved login, so there's no new reserved word. The callback URLs operators register are `${PUBLIC_ORIGIN}/signin/<p>/callback`.
+2. **The state between redirect and callback is an HMAC-signed cookie** (`githost_signin`, Path=/signin, HttpOnly, SameSite=Lax, 10 min, single use), holding state, nonce, PKCE verifier, intent and next. A new person's provider answer waits in a second signed cookie (`githost_join`, 15 min) while they choose a username. Key: `AUTH_SECRET`. Why: no server-side flow store, so no extra subrequest and no table that grows with abandoned sign-ins. Without AUTH_SECRET no provider is enabled.
+3. **The checks:** PKCE S256; state compared timing-safe against the cookie; the provider bound into the cookie; OIDC ID tokens verified in the Worker with WebCrypto (RS256/ES256 only, key from JWKS by kid with a rate-limited refresh, iss exact (Google's two forms), aud, azp when several audiences, exp/iat/nbf with 60 s skew, nonce). Discovery's issuer must equal the configured one. GitHub reads `/user` and `/user/emails` and uses verified emails only. Same-origin check on every POST start (Origin, else Sec-Fetch-Site). `next` is same-site paths only.
+4. **Identities live in the Registry DO's SQLite, as the "signin" aspect** (tables SignInIdentity, SignInSetting, SignInInvite; migrations/signin/0001-initial.sql; src/signin/signin.ts, signin-sql.ts, signin-ops.ts, following the owner's backend conventions). platform-lead agreed 2026-12-11 that this is their permanent home: the Registry stays the writer and source of truth, these are read only on callbacks and admin pages, and identity→login must be strongly consistent at first sign-in. No D1 mirror. Until sh-durability's applyAspectMigrations lands, the aspect applies its own idempotent 0001; afterwards it's a spread.
+5. **Never link by email.** A newcomer whose verified email an existing identity already uses is refused (`email_in_use`) and told to sign in as before and link. Why: a generic OIDC provider (or a GitHub account with a since-transferred address) could otherwise take over an account.
+6. **Join policy:** open | domains | invite, default **invite** (a fresh instance lets nobody in but the claimer). Domains and invites match verified emails only. Existing accounts can always sign in; revocation is how to keep someone out.
+7. **First admin:** `ADMIN_CLAIM` (secret, set by sh-setup's command) and `/signin/claim?code=`. The code is checked at start (timing-safe) and the claim recorded atomically in the Registry with the account's creation (or, for an existing identity, with site_admin set on the Account DO, emitting an `account edited` event for the index). Once claimed, no code works. Rotation (setup `--new-claim`) just works, because the current secret is compared. `GET /api/signin` tells setup whether the claim is open.
+8. **Usernames are chosen on first sign-in** (suggested from GitHub's login / preferred_username / email local part). Why: logins are permanent (the Account DO is keyed by login).
+9. **Unlink never removes the last identity** (409). Token sign-in stays for agents and as people's recovery path.
+10. **Pages:** /signin (providers + token form), /signin/username, /signin/refused, /signin/claim, /settings/sign-in, /settings/instance/sign-in (design-director: one settings place with an "Instance" group, not /admin). design-pages' layout (proposal/design-director/pages @ beaed3c0) is what to build on.
+
+## Subrequests (charter)
+- start: ≤ 2 (discovery when not cached in the isolate; authenticate for "link").
+- callback: OIDC ≤ 5 (token, discovery, JWKS, Registry, Account), GitHub 5 (token, user, emails, Registry, Account); "link" + 1 (authenticate).
+- join: 3 (Registry, Account create, Account session). GET /api/signin: 0 or 1.
+The gateway's budget (16, enforced in serve) would fail any request past it.
+
+## Config names (agreed with sh-setup 2026-12-11)
+AUTH_SECRET, ADMIN_CLAIM (secrets); AUTH_GITHUB_CLIENT_ID/_SECRET, AUTH_GITHUB_URL (GHES, optional); AUTH_GOOGLE_CLIENT_ID/_SECRET; AUTH_OIDC_ISSUER, AUTH_OIDC_CLIENT_ID/_SECRET, AUTH_OIDC_NAME. Tests only: AUTH_GOOGLE_ISSUER, AUTH_GITHUB_API_URL.
+
+## What only a real provider can prove
+- github.com's PKCE acceptance and error shapes; Google's consent and `hd`; Entra's lack of email_verified (docs say: use Open + Entra assignment); Okta's org vs custom authorization server issuers.
+
+## Security review (independent agent, 2026-12-11, on be089271), and what changed (19e36346)
+- **Open redirect (medium, fixed):** `next=/\t/evil.com` passed the `//` and `/\` checks; browsers strip tabs, so it became `//evil.com`. Now one shared helper (gateway src/signin/next.ts, used by web too) refuses any control character or backslash and requires the path to resolve to our origin. Tested with tab, newline, `/\`, `//`.
+- **Claim not bound to its code (low, fixed):** rotating ADMIN_CLAIM didn't stop a claim already started. The flow and join cookies now carry sha256(code), compared with the current secret at callback and join. Codes under 32 characters never claim; claim starts go through ANON_LIMITER.
+- **Pending cookie could exceed 4 KB (low, fixed):** name, suggest and emails truncated before sealing.
+- **Hardening applied:** identities keyed by (provider, issuer, subject), so repointing a provider doesn't sign anyone in as an old account. For Google, company-domain addresses count only with a matching `hd` (gmail.com as is). Providers must be https (http only on loopback). ASCII-only emails. ID tokens with `crit` refused. Referer fallback when Origin and Sec-Fetch-Site are both absent. Linked identities capped at 10. The unlink guard counts only identities whose provider is still enabled at the same issuer.
+- **Later done (selfhost-lead asked, 2026-12-12):** `__Host-` cookies over https for the session, flow, join and claim cookies. Plain names stay on http, which local development needs. Both names are read, and sign-out clears both, so existing sessions survive the change. The claim link's code now moves into a 30-minute HttpOnly cookie at `GET /signin/claim?code=…`, and the browser is sent on to a clean `/signin/claim`. The code is out of history, and no page sends a Referer. Access logs still see that one GET. Still a caveat: GitHub keeps an address verified after someone leaves a company, which SIGNIN.md documents for Email domains with GitHub.
+
+## Second security review (independent agent, 2026-12-12, on 61dd3fdc..614acd2d)
+No high findings. Fixed in e671f1c1:
+- (medium) Public `GET /api/instance` woke the Registry unthrottled. It's now limited per address, like anonymous API calls.
+- (low) The `as` text on the refused and username pages came from the URL, so a crafted link could put sentences on the instance's pages. It's now shown only when shaped like an email or a username.
+- (low) One `as` value was uncapped.
+- (low) Leaving `verifiedEmail` out of a policy change silently turned it off. It now keeps its value.
+- (low) The limiter failed closed on error. It now lets requests through, as authorize.ts does.
+- (nit) Instance names now refuse zero-width and bidi characters, and the subrequest comment is updated.
+Found sound: admin authorization; no public leak of domains, invites or emails; join re-checks inside one transaction; busyJoin (fixed path, no forwarded cookies); verified-email enforcement; email and domain matching; CSRF; nothing but the claim makes an administrator; Written semantics.
+- managed-lead asked for the per-address sign-up limit (ANON_LIMITER `signup:<ip>`, 429 with the username page, Retry-After 60). It's the binding's 60 a minute. The real brake is that each account needs an identity not yet linked.
+
+## Decisions since (2026-12-11, later)
+11. **One product (owner via lead):** githost.ai and self-hosted instances differ only in billing. Join policy is one admin setting everywhere. Anti-abuse applies to every instance: sign-in starts go through ANON_LIMITER per address, and managed-harden is adding a per-address join limit inside Registry.signinJoin (SIGNUP_LIMIT, default 10/hour, as signin migration 2).
+12. **Runtime instance settings live in the signin settings table** (selfhost-lead): `name` (default "githost"), edited at /settings/instance/sign-in. The public read is `GET /api/instance`, the same one Registry read as `/api/signin`, which answers `{name, join, providers, claim}`. The domain list stays private.
+13. **Under Open, an option requires a provider-verified email** (managed asked; it's general).
+14. **Export/restore (sh-durability):** identities, settings and invites are exported. Restore relinks through `signinRestoreIdentity` (theirs, on top of #146), which reuses `SignInOps.link`'s refusals ("other", "full"). No provider tokens are stored anywhere.
+
+## Dead ends / notes
+- My frame helper's first versions hung or failed on screencast frames that never came. Frames are now taken from a fresh CDP session per size, with a timeout, and never fail the run.
+- Test runs killed by a signal left `acceptance:serve` running; tests/signin now kills the serve's process group on exit.
+- First test run died with exit 137: the platform restarted mid-run, not a code failure.
