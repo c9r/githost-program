@@ -110,6 +110,17 @@ The owner via lead: everything is in the repository and every index is a materia
 - Collab's verdict function runs before any commit: on the file for API writes, and on the receive diff for pushes (after path grants and the rate charge, before replay). A push with any refused file is refused whole, with the reasons on remote: lines.
 - refs/meta/config is out of this plan.
 
+**2c. The ref of record, and the one synchronous step (the owner's model via lead).**
+- **Where the ref lives:** in the Repo DO's SQLite `refs` table, like every ref today. The engine and R2 hold objects and packs; the DO holds which commit each ref names. refs/conversations' tip is that row. The view's `built_from` is a column beside it in the same database.
+- **The order of a write:**
+  1. *Async, before:* collab's verdict, the rate charge, and the engine call, which writes the new objects as a pack to R2 and returns the commit, the pack's key and the diff. Nothing the view depends on changes during this.
+  2. *One `transactionSync`, no await inside:* check the tip is still the commit the engine built on (the CAS); insert the pack row into the pack list; update the refs row; fold the diff into the view's tables; set `built_from` to the new commit; append the outbox rows. Either all of it is in SQLite or none of it is.
+  3. *Async, after:* the outbox flush and the response.
+- **So the view and the ref can never disagree,** whatever the timing: a reader inside the DO sees both before or both after, and a DO restart lands on one side or the other.
+- **A restart mid-write** (after the engine wrote, before step 2) leaves an unreferenced pack: the ref, view and pack list are untouched, and the existing 15-minute pack garbage sweep removes it. The client retries with the write's idempotency key, which the DO checks in step 2, so a retry never commits twice.
+- **A CAS mismatch** (another write moved the tip during the await) re-asks the engine to rebase the same acts onto the new tip. In practice the DO's write queue keeps one engine call in flight per repository, so mismatches come only from a concurrent push's replay, and they're retried, never folded.
+- Reads never await the engine. They read the tables and `built_from` together from SQLite.
+
 **3. Views stay fresh, keyed by commit.**
 - **The Repo DO's conversation tables are a view** with `built_from`. Each fold applies one diff in the CAS transaction.
 - A diff over the bound, or a `built_from` that isn't the old tip, triggers a re-fold from `built_from` in bounded pieces on the alarm (each piece: engine 1, ≤ N files). It's the same code as a full rebuild from the empty tree.
