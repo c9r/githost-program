@@ -1,4 +1,8 @@
-# Naming: should githost keep its name, and if not, what should it be called?
+> **Superseded, 2026-12-12.** Read **shortlist-2.md** first: the domain-first short list written for BRIEF-2 (room, openness, trust), with every address checked against the registry and priced. This page is round 1. Its recommendation (stet) rested on DNS silence for stet.ai, which **has been registered since 2018** (registry RDAP: Zenaida, expires 2028). Round 1's names were about acting for someone and answering for it, which BRIEF-2 sets aside. The reasoning below is kept as the record of what was tried.
+>
+> **Round 2 in one line:** githost.ai is **unregistered** (registry 404, $85.60/yr standard). If SFC says yes, keep githost. If not, rename to **longroom** (`longroom.ai` and `longroom.dev` both available), with **kitehouse** as the alternative.
+
+# Naming (round 1): should githost keep its name, and if not, what should it be called?
 
 *brand-naming, for the owner and brand-lead, 2026-12-12. Read this page first. The rest of the folder backs it up:*
 - *criteria.md: what a name for this product has to do, and how I weighted it;*
