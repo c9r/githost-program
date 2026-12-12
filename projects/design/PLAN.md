@@ -231,3 +231,6 @@ Lead passed these calls to design, with the owner's reactions as input: the crit
   - attention takes the kit's attention color.
   Why: the kinds' colors echo the avatars' lights, so person versus agent reads across a whole page. By night the kit is clearly better than indigo, and by day the deep blue-teal sits calmly on the warm paper.
 - **Refs:** blue means followable. A ref that links (most of them) takes follow as colored mono text. A ref that doesn't link stays neutral ink. That honors the owner's "blue refs" without dressing non-links up as links.
+- **Neutrals, chosen deliberately with the role palette:** cool by day, warm by night, the kit's own pairing. Evidence: critter-preview/neutrals/ (labeled pairs, axe 0), with the values in its NOTES.md "Neutrals".
+  - By day the warm paper muddies the glass and cyan accents. The cool set (white sheets on a #f3f5f7 page, soft blue-gray borders, navy ink #1b2a3a) lets them read clean, and it isn't harsh: the sheets are soft and the borders quiet. The gray header band is the one place it reads colder, so warm it first if needed.
+  - By night the warm charcoal keeps the lanterns warm against it. The cool charcoal looks like any IDE theme and costs the cool agent lights their contrast.
