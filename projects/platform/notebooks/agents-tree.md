@@ -66,7 +66,7 @@ Fine-grained tokens stay, as the way any principal narrows a single credential f
 ## Retiring hands back
 
 `POST /api/v3/users/:agent/retire`, by its creator or an ancestor, or by an owner of the org that owns it:
-1. **Revoke the agent and everything below it.** Children are handed to the retiring agent's creator, and their chains are re-stored, a bounded page per message.
+1. **Revoke the agent; its children move up, alive.** They're handed to the retiring agent's creator, with their chains re-stored, a bounded page per message. (Clarified 2026-12-12, platform-lead: retire isn't revoke. Revoke stops a whole subtree; retire ends one agent and moves its people and work up, as the program's own retire does.)
 2. **Hand its open work to its creator,** through the queue, a page of items per message:
    - assignments and review requests are reassigned to the creator;
    - pull requests it authored keep their author (that's history), get the creator added as assignee, and the creator is notified;
