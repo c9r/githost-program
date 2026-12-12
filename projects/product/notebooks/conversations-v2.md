@@ -8,7 +8,7 @@
 
 ```
 $ git fetch origin refs/conversations:conversations && git checkout -q conversations && ls -R
-issues/
+issues/  pulls/
 
 issues/geocoder-drops-diacritics:
 issue.md
@@ -19,15 +19,17 @@ ines-repro-steps.md
 builder-7-root-cause.md
 ines-thanks.md
 
-issues/normalize-unicode-before-lookup:
+pulls/
+
+pulls/normalize-unicode-before-lookup:
 pull.md
 comments
 reviews
 
-issues/normalize-unicode-before-lookup/comments:
+pulls/normalize-unicode-before-lookup/comments:
 builder-7-benchmarks.md
 
-issues/normalize-unicode-before-lookup/reviews:
+pulls/normalize-unicode-before-lookup/reviews:
 ines-approve.md
 ines-approve/
   geocode-ts-line-41.md
@@ -52,7 +54,7 @@ builder-7: root cause found (NFKD before lookup). Fix in normalize-unicode-befor
 ```
 
 ```
-$ cat issues/normalize-unicode-before-lookup/pull.md
+$ cat pulls/normalize-unicode-before-lookup/pull.md
 ---
 title: Normalize Unicode before lookup
 state: open
@@ -93,7 +95,9 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
   No file exists just because something happened.
 - **Host facts are keys in pull.md that only githost writes:** `head_sha`, `merged`, `merge_commit`, `merged_by`. The timeline ("closed", "labeled bug", "pushed 2 commits") is a view of git history, not files.
 
-**2. Names are for people.**
+**2. Names are for people, and they're permanent.**
+- Issues live in `issues/`, and pull requests in `pulls/` (decided on lead's read). They share one number sequence, as a view.
+- **A directory name never changes once pushed.** Other files refer to it (`parent:`, `closes:`), and the host doesn't rewrite anyone's files. So a push that renames or removes an item's directory is refused, with the hint "names are permanent; change `title:` instead". The title is what people read, and the name is only an address. Erasure is the one exception, as for everything.
 - An item's directory is a short name its creator picks, a slug: the API derives one from the title, adding `-2` on a clash.
 - Comment and review files are named `<author>-<a few words>.md`.
 - There are no shard directories and no timestamps or random strings in names. If one directory gets large, that's the engine's problem, not the reader's.
@@ -128,7 +132,7 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
 
   A malformed value of a host key is refused with the values it accepts. Other keys are free for anyone who may write the file.
 
-**7. Numbers are a view.** `#42` for gh and GitHub's API is the order of each item directory's first appearance in `refs/conversations`' first-parent history. It's deterministic, so a rebuild gives the same numbers. An erased item leaves a tombstone and nothing is renumbered.
+**7. Numbers are a view.** `#42` for gh and GitHub's API is the order of each item directory's first appearance (in `issues/` or `pulls/`, one sequence) in `refs/conversations`' first-parent history. It's deterministic, so a rebuild gives the same numbers. An erased item leaves a tombstone and nothing is renumbered.
 
 **Carried over from v1:** the one verdict function over decide() and gate.ts; erasure, where an author's delete of their own comment queues the purge and it's the one case the host rewrites history; the rebuild test; one `refs/conversations` per repository.
 
