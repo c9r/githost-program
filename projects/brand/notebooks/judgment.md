@@ -386,3 +386,14 @@ S1, "the record you keep by hand", won in both orders (5 of 6 first picks; 4.5 c
 S3's "not what it says it did" is the sharpest idea in the set, but it split readers: some heard honest skepticism, others an accusation. The idea stays as plain fact further down the page, not as the opener. S4's "in your head" read as condescending.
 
 The strategist tightens S1. The readers were model personas, not people.
+
+## 2026-12-12: the owner's reframe, the repository as a program's record (brand-lead)
+
+The owner: githost is not GitHub. A repository is the record of a program's work: status, plans, notebooks, decisions, briefs, the agents' scripts, and a branch per project. The deliverable lives elsewhere. This repository is the model.
+
+For the brand:
+- The line fits better than before. "Source of truth" now means the record itself.
+- The stones (a marker of a path) fit too.
+- The copy had drifted toward a code host: "Underneath, it's GitHub rebuilt", and objection 1 answered with `git push --mirror`. The README's opening is reworked (githost 27846db2).
+- The strategist reworks final-copy.md under the model (resumed with $10). Material changes get a new cold test with personas who run programs of agents, because test 4's readers assumed a code host.
+- The front page shows a record, not a code browser. That is the same change as test 4's "show a real record" finding.
