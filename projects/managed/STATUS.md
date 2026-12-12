@@ -6,8 +6,9 @@ Code complete on githost main: hardening, plans and limits, storage, Stripe bill
 
 ## For the owner
 - **Staging:** deploy it, then run managed's checks there (below, "Security"). Opening it beyond invite-only is yours to call after they pass.
-- **Stripe test-mode keys:** needed to run scripts/stripe-check.mjs on staging (docs/DEPLOY.md, "Checking it against Stripe's test mode"). This is the last proof the goal asks for. Billing is proven only against stripe-mock so far.
+- **Stripe test-mode keys:** needed to run scripts/stripe-check.ts on staging (docs/DEPLOY.md, "Checking it against Stripe's test mode"). This is the last proof the goal asks for. Billing is proven only against stripe-mock so far.
 
+## How it runs
 Landing: managed-lead lands on githost main per LANDING.md and tells lead the SHA. Pages go through brand-lead and design-director, then lead sees frames.
 
 Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
@@ -26,8 +27,8 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
   Opening staging beyond invite-only is then the owner's call.
 - **Plans:** on main at 0268c576, off without PLANS. ENGINE_IDLE_MS and RUNNER_IDLE_MS are the staging cost levers (notebooks/costs.md).
 - **Storage (M6):** on main at 35d9463d.
-- **Front page:** on main at bf9e56f7, on brand-stones' tokens since 0a3d47ff. The owner's hero line and brand's final copy landed at 92aab958, and the `remote:` line wraps with a hanging indent at every width since 4fbd2b96 (design-director, brand-lead). Its buttons take design-system's control radius in its warmth pass (design-director). The page lives at pages/-/front.astro and is served at / to signed-out visitors. Pricing and the Self-hosted column show only with PLANS, read from the enforced catalog.
-- **Stripe:** on main at cc37db9c, off unless configured. Proven against stripe-mock 28/28. The test-mode check on staging (scripts/stripe-check.mjs) needs test keys, which are the owner's call.
+- **Front page:** on main at bf9e56f7, on brand-stones' tokens since 0a3d47ff. The owner's hero line and brand's final copy landed at 92aab958, and the `remote:` line wraps with a hanging indent at every width since 4fbd2b96 (design-director, brand-lead). Its Sign in and Get started buttons move onto the shared primary button (managed/front-button, waiting for the landing slot), so design-system's warmth pass reaches them. The page lives at pages/-/front.astro and is served at / to signed-out visitors. Pricing and the Self-hosted column show only with PLANS, read from the enforced catalog.
+- **Stripe:** on main at cc37db9c, off unless configured. Proven against stripe-mock 28/28. The test-mode check on staging (scripts/stripe-check.ts) needs test keys, which are the owner's call.
 
 ## Landed on githost main
 | Commit | What landed |
