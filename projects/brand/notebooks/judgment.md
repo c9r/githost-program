@@ -33,3 +33,17 @@ brand-strategist found git-scm.com/about/trademark §2.3, and I read it myself. 
 
 ## Across the three sheets
 The spread is right: the host is warm and architectural, with a serif or a drawn sans; the grant is geometric and stays in the UI's own family; the record is editorial, with a book face and a new palette. All three keep clay, or a red, as a single rare accent. That's consistent with the owner's "less clay", but it means color won't separate the territories, so form and type have to.
+
+## Strategy, round 1 (brand-strategist, 14e4b42)
+Accepted as the working platform: strategy/platform.md, landscape.md and name.md.
+- **The one idea, "every change ends at a person"**, is right. It's ownable: nobody else's data model has a chain of authority that ends at a person. It's warm in a category of factories, fleets and cockpits. It's literally true in the API, and it survives a rename. It also gives the three territories one test to pass: a person is somewhere in the mark.
+- **Hero:** I lean A, "Work you hand off is still yours." It's about the reader, admits responsibility instead of selling freedom from it, and no competitor says it. B, "Every change ends at a person", becomes the proof line. Both get set in the chosen territory before we decide.
+- **Agreed:**
+  - Undo stays as proof copy, scoped to git, and doesn't headline.
+  - "GitHub on Cloudflare" comes off first screens.
+  - "AI" never sits next to the name.
+  - The name is always lowercase.
+- **Strongest craft:** the error copy. In the push-rejection, protected-branch and revoked-token messages, the first sentence says what's true, the second says what would change it, and each says something only githost could. That's the voice at its best, and it's where the agents meet the brand.
+- **Name read:** "a good name to use inside the product and a weak name to launch on". Not to launch on it without SFC's yes. I share the read, and the naming round runs on it.
+
+brand-strategist is stopped (about $8 left, resumable with memory) to free a session slot. Its next job, if needed, is the voice applied across real surfaces once the territory is chosen.
