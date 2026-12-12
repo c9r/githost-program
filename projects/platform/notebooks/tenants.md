@@ -177,3 +177,27 @@ Current: proposal/plat-tenant/4c-r3@600371ba + 4b-r1@0c51d265; gate: targeted fi
 - Budget: $44.5 of $80 spent at this point.
 
 Current: 4c-r3@600371ba + 4b-r3@52f94760 (approved through r2); gate: targeted files green; next: frames for design-director, rebase over search-3/src-hash/CHANGELOG move/selfhost-down, one full gate for 4c+4b, land; then private search facts and 4c-people.
+
+## 4c-people: the spec, for plat-d1 (2026-12-12, plat-tenant; the lead assigned it to plat-d1 after (e))
+Agreed by githost-product, collab-lead and platform-lead. collab builds /:owner/:repo/people on it after V3; design-director composes the page.
+
+**The endpoint:** `GET /api/v3/repos/:owner/:repo/collaborators?affiliation=all|direct|outside&per_page=≤100` with `Link: rel="next"`.
+- Default `affiliation=all`, as on GitHub.
+- `direct`: direct grants only.
+- `outside`: direct grants to people who aren't members of the owning org, as on GitHub. For a person's repository, outside = direct.
+- Readable by anyone who can read the repository. GitHub requires push access; this is a deliberate difference, to be recorded in API.md's differences: who works here, and for whom, is part of the record.
+- Each entry: GitHub's user shape plus `permissions`, `role_name`, `agent_owner` on agents (so the page can say "qa1, for pat"), and our addition `sources: [{kind: "direct"|"team"|"org"|"owner"|"admin", team?: slug}]`.
+- Cost: auth + one Tenant call (the repository's tenant; tenantOfRepo is free with the policy's ownerId on repository routes, as events() does). Fixed whatever the org's size.
+
+**The source walk:** in the repository's tenant, the same merge that `step()`'s "repo" recheck uses (src/tenant.ts):
+- `access` (rid = the repository): direct, role and refs;
+- `org_members` (role not null), when the owner is the tenant's Organization: kind org, role from member/admin and org_base;
+- `team_members` ⋈ `team_grants` (rid): kind team, one entry per team with its slug from `teams`;
+- the owner: kind owner. A person-owned repository's owner, or a Bot-owned repository's User owner through accounts.bot_owner (RANK_SQL's third term);
+- `site_admins` (acceptance's tenant only): kind admin.
+- Merge per lowercased login: each source's next page past the cursor (`login > ?`), ORDER BY login LIMIT per_page+1, then merged in JS. DO SQLite refuses an 8-term compound SELECT, so keep each source its own query, as principals() and step() do.
+- role = the max rank over the sources (RANK_SQL for the login on that rid gives the same answer; use it as the check). permissions = GitHub's mapping from role_name (admin → all true; write → push, pull, triage; read → pull).
+- A work bound per call, like 4b's PRINCIPAL_WORK: a large org's member list is the long source, but each member is one index probe (org_members PK). Measure in the same scale fixture as test/principals-scale.test.ts (10k repos, 1k members, 20 teams): a page of 100 should be tens of ms.
+- `agent_owner`: from the tenant's `accounts` (bot_owner) for its own agents. A foreign agent (another tenant's Bot holding a direct grant) has no row there: that needs the directory (+1 D1 query per page, bounded by per_page; lookupAccounts). Or record bot_owner in `access` when the member event names it (the event's member carries `agent_owner`). Prefer recording it, to keep one call.
+
+**Tests to write:** the affiliation filters; an org member with a team grant listed once with both sources; an outsider reader of a public repository sees the list; paging resumes without repeats; budget.mjs ceiling 2.
