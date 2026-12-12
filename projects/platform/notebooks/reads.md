@@ -287,3 +287,235 @@ What changes in this design:
 - plat-search's goal is rewritten to match before it starts.
 
 Current: plat-search not started; gate: n/a; next: rewrite plat-search's brief; tell lead and design-director.
+
+### Additions from lead via product-lead (PRODUCT.md a016138), platform-lead's design
+1. **Org index: step two of plat-search, after the principal's index.** It uses the same event-fed mechanism and holds metadata only (state, labels, assignees, author, milestone, title words), no body text. It serves `org:acme is:open label:bug`.
+   - **Where:** its own DO per org (`OrgIndex`, `idFromName("org:<id>")`), not the org's Account DO. The Account DO is the hot owner the org-facts fold is taking load off, and one write per issue event in a busy org shouldn't share its single thread with auth. One DO per org scales per org, as Repo DOs do per repo.
+   - **Bounds:** ~0.5 KB per issue or PR against a DO's 10 GB cap is ~20M items per org. A query is one DO call.
+   - **Who may read:** the org index answers only for repos the caller can read. It keeps each item's repo id and filters by the caller's readable repos for that org, a set computed once per query from the folded org facts plus the caller's grants and passed in.
+2. **A person's index also holds the items of the agents they own** (`author:<my agent>`, "open PRs by my agents"). The notify consumer writes an agent's involvement rows into its owner's Inbox DO too, one extra write and one level only. The owner comes from the Bot's owner (agent_owner). Org-owned agents' items are already in the org index.
+3. **Qualifiers map exactly to GitHub's:** `author:`, `assignee:`, `mentions:`, `review-requested:`, `involves:` with `@me` or a login that's the caller or one of its agents; plus `is:`, `label:`, `draft:` and title words.
+   - With no scope (no `repo:`, `org:` or such an involvement qualifier), the answer is 422 in GitHub's Validation Failed shape (`resource: "Search"`, `field: "q"`, `code: "missing"`), with a hint naming `repo:`, `org:` or `involves:@me`.
+   - An involvement qualifier naming someone else without `repo:` or `org:` gets the same 422.
+
+Current: plat-search not started; next: brief with steps (1) per-repo search + principal index, (2) org index.
+
+## Storage audit: every store against the 10 GB cap (platform-lead, 2026-12-11)
+Each D1 database and each DO's storage caps at 10 GB. Bulk bytes belong in R2. Retention windows are product-lead's (PRODUCT.md "How long githost keeps things", project/product 3176515): who-did-what and the work itself are kept forever; notifications, logs, feed and delivery detail expire. The inventory (main 127ce622) was taken by an explorer and checked against the code; file:line references are in its report, summarized here. Rates are "busy" figures for an agent-heavy repo or instance, chosen to find the first wall, not averages.
+
+**One rule found on the way:** `repo/export.ts` snapshots by `CREATE TABLE _x_t AS SELECT *`, so during an export a DO briefly holds its exported data twice. Until that changes, a Repo DO's usable cap is ~5 GB, not 10. → sh-durability: snapshot without a full copy (page by a consistent high-water seq or rowid instead), or every bound below halves.
+
+### Repo DO (one per repository)
+| table | row | grows per | busy rate | today | bound or split |
+|---|---|---|---|---|---|
+| ref_log | ~200 B | ref update | 10k/day → 0.7 GB/yr | forever, no prune | **Kept forever, stays in SQL.** About 25M updates fit in 5 GB, roughly 7 years at the busy rate. The acceptance /log returns every update in one response, so archiving to R2 would make that endpoint's reads grow; SQL keeps it one DO call. Revisit at 2 GB (an alarm logs it). |
+| commit_pushes | ~200 B | commit pushed | 30k/day → 2 GB/yr | forever | **Kept forever** (provenance). The same bound and the same 2 GB revisit. This is the first Repo table to reach a wall at extreme rates. Its archive path is R2 segments by seq past 1 year, with a manifest. Not built now. |
+| repo_events | 1–10 KB (≤120 KB) | event | 10k/day × 5 KB → **50 MB/day: 10 GB in ~200 days** | sent rows flagged, never deleted | **The urgent one.** It's an outbox, not a record: the feed and webhooks have their own. Delete sent rows older than 7 days (the queue's redelivery horizon) in bounded alarm pages. |
+| ci_events | event + payload | CI event | like repo_events | never deleted | **Same outbox treatment:** delete sent rows after 7 days. |
+| hook_deliveries | ≤256 KB | event × hook | 20 hooks × 500 × 256 KB = **2.5 GB worst** | 500 per hook | **30-day window** (product), plus the 500 per hook cap, and stored bodies cut at 64 KB, so the worst case is 640 MB. |
+| issues, comments, reviews, verdicts, revisions, issue_events, releases, decisions | 0.2–5 KB, bodies inline | issue/PR activity | 2k comments/day × 2 KB → 1.5 GB/yr | forever | **Kept forever** (product). About 3 years at a rate no human repo reaches. Archive path when a repo reaches 2 GB here: closed items older than 1 year move to R2 segments under `archive/{key}/`, served through the same paged API, exported (sh-durability's prefixes). Not built now. |
+| ci_runs, ci_suites, ci_statuses | ~200–500 B | run / sha | 1k runs/day → 0.2 GB/yr | forever | **Kept forever** (run records). Small. |
+| ci_checks (steps, output inline) | ≤1 MB each (MAX_JSON) | job | 3k jobs/day × 20 KB → **22 GB/yr** | forever | **Kept forever, made small.** Cap `output.summary` and `output.text` at GitHub's 65,535 characters each, and steps at 1,000 × name/status/times. Past 90 days, move `output.text` and `steps` to R2 with the log, keeping title, summary, conclusion and times in the row. Then a check row is ≤2 KB after 90 days: 3k/day → 2 GB/yr. → ci-lead. |
+| ci_annotations | ≤1 KB, 1000 per check | check | heavy with lint | forever | **Expire with the log at 90 days, with no count cap** (product-lead). Afterward the check run reports how many it had and that they expired. |
+| ci_artifacts, ci_caches, ci_summaries | metadata | upload | | rows kept after expiry | Bytes in R2 already expire (90 days, LRU). **Delete expired and evicted rows** 90 days after expiry. → ci-lead. |
+| CI full logs (R2 `ci/{key}/logs/`) | ≤64 MB | job | | **never deleted** | **90 days from the job's `completed_at` row time** (not lifecycle), with a repository setting to shorten it. Not counted toward plan storage. → ci-lead. Live parts keep their 7-day lifecycle rule: they're never exported. |
+| packs (R2), release assets (R2) | bytes | push / upload | | | R2. Unbounded by design; counted toward plan storage (managed). |
+| commits FTS (moving here from Search) | | commit | 1.3M commits (linux) | | **External-content FTS5:** store oid, time and author id. Display fields for a result page come from git in one engine call. About 0.3 KB per commit, so 1.3M commits is 0.4 GB. → plat-search. |
+| issue/PR FTS (moving here) | | issue/PR | | | **External-content FTS5 over the issues/reviews tables** (`content=`), so text isn't stored twice. The index is about the size of the text it covers. → plat-search. |
+| code search | manifest ≤8 segments | push to default | | | Manifest in SQL (small); segments stay in R2. Segments aren't exported: they're rebuildable from git, and BACKUP.md says so. → plat-search. |
+
+### Account DO (one per account)
+- Small everywhere: tokens, members, teams, and agents (≤10,000).
+- The org `repo_events` outbox gets the same 7-day prune as the Repo DO's.
+- Revoked and expired PATs: delete 90 days after revocation or expiry, or they accumulate for agents that rotate daily.
+- Bound: under 100 MB for any realistic org.
+
+### Registry DO and DB_ACCOUNTS (instance-wide)
+- Accounts, repos and grants are ~150 B each, plus repos_fts (~300 B per repo with description).
+- 10M repos + 10M accounts + 30M grants is about 9 GB, near the cap at a GitHub-like scale, far beyond githost's for years.
+- **Split, recorded and not built:** shard by account-id hash into a fixed number of databases (the owner's DO-owned D1 path). Reads touch one shard by name, or a fixed number for lists, so the subrequest count stays fixed. Trigger: 2 GB.
+
+### Index DO and DB_INDEX (instance-wide)
+- **The feed has no 90-day window today,** in the DO or in D1. It's the instance's fastest-growing store.
+- **Bound with the window:** events/day × 90 × row size ≤ ~5 GB. At today's ~1 KB rows that's ≤55k events a day instance-wide.
+- So, three changes:
+  - **(1)** Prune past 90 days, in bounded alarm pages, by the row's `at`. The mirror deletes follow automatically.
+  - **(2)** Slim feed rows to ~300 B: ids, type, seq and a small summary. Full payloads stay with the repo's own event APIs. That raises the ceiling to ~180k events a day.
+  - **(3)** A cursor older than the window gets **410** with a resync hint (product).
+  - Beyond ~180k events a day, the recorded split is the feed sharded by repo-id hash into a fixed number (4) of D1 databases. A read probes all 4 in one request each, a fixed count.
+- review_index (~1 KB per PR, instance-wide): **drop items closed more than 90 days ago.** The Overview shows active work; "my closed PRs" comes from the involvement index. The bound is then active PRs × 1 KB.
+- access, team_grants, repos, accounts and org tables: rows per grant or person, the same scale as DB_ACCOUNTS. Same split path.
+- → plat-d1, as part of (c) or right after it. The DO and the D1 share the bound because the DO is the source of truth.
+
+### Inbox DO (one per principal)
+- threads (~500 B) have no retention today. **Window (product):** everything gone 5 months after its last update. A busy agent at 10k threads a day is ~750 MB at steady state, which fits.
+- seen: already pruned at 7 days.
+- **Involvement index** (new, plat-search): ~300 B per issue or PR involved in, kept forever. That's 3.65M a year for an extreme agent, ~1 GB a year. Split if ever needed: by year, into R2 segments for closed items. Not built.
+- → platform (Inbox prune).
+
+### OrgIndex DO (new, plat-search step two)
+- Metadata only, ~0.5 KB per issue or PR in the org: ~10M items in 5 GB. Kept forever.
+- Split if an org ever nears it: closed items older than 1 year move to R2 segments. Not built.
+
+### Search DO
+- Removed (amendment above). Its global `commits` table was the instance's largest unbounded store, every commit of every repo, and it goes with it.
+
+### What this asks of whom
+- **plat-d1:** the feed 90-day prune, slim rows, the 410 for old cursors, and the review_index closed-item prune, with (c).
+- **platform (a worker after plat-d1):**
+  - repo_events, ci_events and the Account outbox: a 7-day prune of sent rows;
+  - hook_deliveries: 30 days, 64 KB bodies;
+  - Inbox: 5 months;
+  - revoked PATs: 90 days.
+- **ci-lead:**
+  - CI logs: 90 days from completed_at, with a per-repo setting;
+  - check output and steps: capped, then moved to R2 past 90 days;
+  - expired artifact and cache rows: deleted;
+  - annotations: per product's answer.
+- **plat-search:** external-content FTS, commits and issues per repo, manifest in the Repo DO.
+- **sh-durability:** export without a full-table copy; `archive/{key}/` added to the export prefixes for whenever the archive is built.
+- **Not built now:** R2 archiving of kept-forever tables, and sharding. Each has a trigger at 2 GB, and an alarm-time size check logs when a store crosses it, so we learn before the wall.
+
+Current: audit recorded; gate: n/a; next: tell lead, product-lead (annotations), ci-lead, sh-durability, plat-d1.
+
+### The two calls, back with platform-lead (2026-12-11)
+- **No D1 per repository.** I agree on the merits. DO SQL is the fastest storage. githost's repositories are agents' working repositories, not crowd-read monoliths. A hot repository's path is the cached state read (§6). I'd revisit with numbers.
+- **Org facts: a simpler form, built after (c).** The bounded window made the queue-propagated fold mostly redundant. With a 60 s staleness bound, the repo already re-asks the owner once a minute. So I build only the cache: the Repo DO keeps ownerView's answer for the subject's org facts for ≤60 s, refreshes it with one ownerView call when it's older, and re-asks once on a refusal, so a member added seconds ago isn't refused.
+  - No index-consumer fan-out to repos, and no membership seq plumbing. That's less machinery for nearly the same effect: a busy org costs ≤1 ownerView per repo per subject per minute instead of one per request.
+  - Revocation stays immediate, through verify on the caller's own Account DO. Membership removal takes ≤60 s, documented in API.md.
+  - Measure before and after with the battery's concurrent-push case.
+  - The earlier "fold via the index consumer" text above is superseded by this.
+
+Current: n/a; next: the org-facts cache, after (c) (plat-d1).
+
+### Queue after (b), 2026-12-11 15:10 (plat-d1)
+- (b) approved at proposal/plat-d1/b b2745c78 (ca7e292e Registry reads, 12dfdb25 prune, 084262c6 sync with two doors, b2745c78 comment). Gates after plat-retain's stack. Then: land under the lock, tell sh-setup about `POST /api/admin/mirror/sync` → `{pending, accounts:{pending,pruning,done_at}}`, repeated until pending 0.
+- (c): rebase. Port harden-3's `repos` filter and collab/names' feed changes if they've landed. The Index joins mirror-sync.ts with sync(), and its migrate() goes.
+- (d) the feed window (storage audit): 90-day prune by `at`, slim rows ~300 B, 410 for old `after=`, review_index drops items closed >90 days, a 2 GB size log.
+- (e) org facts (reads.md 7739e476): the Repo DO caches ownerView's org facts ≤60 s per subject and re-asks once on a refusal. No fan-out, and revocation untouched. API.md: removal takes effect within 60 s. Measure ownerView calls per push in the battery's concurrent case, before and after.
+- Then the can.ts 403 wording.
+- (e) org facts, addition (platform-lead, 2026-12-11): plat-retain's search S1 (b8b542a6) adds a second ownerView caller, `subjectHere()` in auth/authorize.ts, which Repo.search calls. The 60 s cache must cover it as well as authorize().
+- Bookmark cookie (own branch, after (c)): it lives in apps/web, because the web worker calls the gateway with a bearer session. A write response with x-githost-bookmark → page response appends Set-Cookie githost_bookmark (HttpOnly, Lax, Max-Age 60, Path=/). The middleware sends it back as x-githost-bookmark, and the header wins at the gateway. Touch only middleware + one helper, and tell design-director when starting. sh-signin's redirects append several cookies, so use append.
+- (d) known breakage at 5c3c0cd5 (proposal/plat-d1/d-wip): `while (await runDurableObjectAlarm(ix()))` loops never end, because the retention passes keep a future alarm. Bound them, or loop on mirrorStatus. retention.test "outbox prune runs from the Repo DO's alarm" needs the keep-newest-300 rule. Also switch Mirror.sizeCheck to plat-retain's warnIfLarge (storagewatch.ts) for the DO side.
+
+### Handover: (a), (b) and (c) landed, 2026-12-11 (plat-d1)
+**On githost main:**
+- (a) ad75426e: DB_ACCOUNTS/DB_INDEX bindings; D1 migrations owned by their writer DOs (`migrations/d1-<db>/`, recorded in the DO's `_migrations` as `d1:<db>`).
+- (b) f3b4e1bb (2e359456..f3b4e1bb): the Registry mirrors to DB_ACCOUNTS through `mirror_outbox` (triggers; drained by batch(); the alarm retries). Every registry read on a request path comes from D1 via sessions (`src/registry-client.ts`, `src/d1.ts`). Writes that check an earlier request's account ask the DO (`accountsForWrite`). The mirror prune is `remirror({prune:true})` + `mirrorStatus()`. Post-deploy sync: `src/mirror-sync.ts`, behind POST /api/admin/mirror/sync (site admins), /internal/mirror/sync (loopback; serve.mjs waits for pending 0, 60 s deadline) and sh-setup's /-/setup/migrate.
+- (c) f8f14f2e (c3f6f8a4..f8f14f2e): the Index mirrors to DB_INDEX the same way. Every cross-repo read comes from D1 (`src/events/index-reads.ts`, with harden-3's token `only` filter ported). /api/events?wait= is ≤3 D1 probes (ceilings: /api/events 4, /api/repos/{r}/events 6). The Index joins mirror-sync. Only `readersOf` (notify consumer) still reads the DO.
+- Also: reds 82e5db27 (limits page-view test by bursts; search results labeled by full_name).
+
+**Gates:** each landed with the full gate green on its SHA (11 suites; ui not run where no pages changed). See LANDING rows 142–144.
+
+**Measured (local, under load):** D1 ≈ a DO call (3–7 ms). The win is replica spread in production, which can't be measured here. Local D1 has no replicas, so read-your-writes rests on the bookmark header (and soon the cookie) and on accountsForWrite.
+
+**Open, in order** (details above under "Queue after (b)" and the notes after it):
+1. Bookmark cookie in apps/web (own branch; middleware + one helper; tell design-director).
+2. (d) feed window, at proposal/plat-d1/d-wip 5c3c0cd5: 90-day prune + feed_window + 410, slim rows (C), v3 repo events from the Repo DO (≤300, ≤90 d), outbox keeps newest 300 (Repo only), review_index closed > 90 d, size log. Known breakage is listed above. Still to do: tests (collab.mjs payload asserts → v3 endpoint; events.test body length), docs (RETENTION.md, API.md webhooks wording, reads.md).
+3. (e) org-facts 60 s cache in the Repo DO, also covering subjectHere() (search S1). Measure ownerView calls per push in the battery's concurrent case, before and after.
+
+### Round: cookie, (d), (e) ready, 2026-12-11 (plat-d1)
+**Approved, queued in LANDING after search-1** (the lock is free; land-2, harden-4, search-1 ahead):
+- Bookmark cookie, proposal/plat-d1/bookmark-cookie ab476410. apps/web `lib/bookmark.ts` + middleware (+7) + `api()` takes a `Bookmarks`. The test browser in tests/web keeps the cookie and checks it on the revoke form post. land-3 also touches lib/api.ts: whoever lands second merges.
+- (d), proposal/plat-d1/d 49234d33 (lead's two fixes in):
+  - feed_window is written ahead of the deletes via prunePrefix's `before` hook. The outbox drains in n order, so D1 never shows rows gone with the old window.
+  - `sha` and `ref` are in slimData's IDENTITY. Identity keeps the source key order (provenance's JSON check) and one level of objects (delegation's chain hops); lists keep the first 4 and the last (the dashboard's `sessions.at(-1)`).
+  - Index alarm-loop tests use a bounded `settle()` on mirrorStatus, because the retention alarm stays set.
+- (e), proposal/plat-d1/org-facts 6644b6ff, sent for review:
+  - Repo DO `access(login, fresh?)` returns {part, owner, cached}. The owner view is cached per subject in memory for ≤60 s (max 1000 subjects).
+  - authorizeAll is 1 + repos calls; with a `want` (git, /api repo routes, /api/v3 route action), a refusal on cached facts re-asks fresh once. authorizeAs asks fresh.
+  - API.md: removals take effect within 60 s.
+  - **Still to do when search-1 lands:** subjectHere() should call the Repo DO's own `ownerFacts()` instead of `accountStub().ownerView()`.
+
+**Measured, (e), battery without the large repo, `OVIEW`/`GITREQ` log lines counted in serve output (instrumentation never committed):**
+
+| | ownerView calls by the 5 concurrency agents | their git requests | ownerView, whole battery |
+|---|---|---|---|
+| before (main f8f14f2e) | 115 | 115 | 633 |
+| after (6644b6ff) | 5 | 115 | 13 |
+
+So a push (2 git requests) went from 2 ownerView calls to ~0: one per agent per minute. The battery passed 44/44 both times.
+
+Current: cookie and (d) approved and queued; (e) in review; next: land cookie, then (d), under the lock after search-1; port subjectHere into (e) after search-1.
+
+## Tenants: complete isolation (platform-lead, 2026-12-12; the owner's direction via lead, githost-product's constraints)
+
+**The principle (owner, agreed by githost-product, PRODUCT.md "Tenants"):** a tenant is a root project, an org or a person's own account. Everything that holds a tenant's content lives in stores of its own, mods' dispatch namespace included. Only a thin directory is shared, and the 10 GB caps apply per tenant.
+
+githost-product's constraints:
+- hold at hundreds of thousands of tenants (githost.ai's free tier makes every person one);
+- self-hosting needs nothing beyond a plain account.
+
+### The store per tenant: a Tenant DO, not a D1 per tenant
+
+Per-tenant D1 loses on all three counts that matter here (Cloudflare docs, read 2026-12-12):
+- **Bindings are static.** A Worker can only use a D1 that's bound at deploy, so a database created at runtime is reachable two ways.
+  - Through the REST API: no Sessions API ("not yet available via the REST API"), so no read-your-writes and no replication. It's a fetch to api.cloudflare.com per query, under account-wide API rate limits, with an account API token in the running Worker.
+  - Through a per-tenant user Worker in a Workers for Platforms namespace, which can carry a D1 binding set at upload. That's a paid add-on, which breaks "a plain account", and Sessions in user Workers isn't documented.
+- **Scale:** D1 allows 1,000,000 databases per account (100,000 included). It fits, but each create is an API call holding an account credential, and each delete is an external deprovision that must run before local state is cleared (the owner's backend-d1).
+- **Local:** there's no runtime D1 creation in workerd, so the stand-in would differ from production exactly where it matters.
+
+**A Durable Object per tenant has none of these problems.**
+- `TENANT.idFromName("t<accountId>")`. It's created on first use with no credential, there are millions of them, its SQLite is capped at 10 GB per object, and it runs the same locally.
+- Privacy by construction: a request for tenant T can only reach T's object by name. No shared table exists to filter wrongly.
+
+So the decision is: **one Tenant DO per root project is the tenant's index store and its read path.** It's coordinated and written the same way the Index DO is now. The Index DO holds feed, repo lists, review index, org members, teams and team grants for everyone today. Those tables move into each tenant's DO, keyed by nothing global.
+
+### What stays in the thin directory (the Registry and DB_ACCOUNTS, global by nature)
+
+- names: account logins → account id, type, owner id, **tenant id**; repository full names → repository id, tenant id;
+- identities and sign-in: identities, sessions and invites, as sh-signin keeps them in Registry SQL; credentials still verify in each Account DO;
+- instance settings;
+- the tenant table: tenant id → kind, location hint, replica count (below);
+- **public** repositories' search facts (name, description, pushed_at). Public information is the directory's business, like GitHub's Explore. A private repository's facts move to its tenant. Note for S2: it puts every repository's facts into DB_ACCOUNTS. That's right for the current goal; when tenants are built, private rows move.
+
+The directory never holds content: no feed, no issue text, no member lists, no grants beyond names.
+
+### What moves per tenant
+
+- **Tenant DO:** the tenant's feed, repository list, review index, org members, teams and team grants (the org mirror), the OrgIndex (org: search), and private repositories' search facts.
+- **Already per tenant:** Repo DOs, Account DOs and Inbox DOs are per object. Search moved into Repo DOs (S1). Nothing changes there except that each is tagged with its tenant.
+- **Mods:** one dispatch namespace per tenant is githost-product's V8/V9. Workers for Platforms is a paid add-on, so on a self-hosted plain account mods need a fallback, for example running in the tenant's Container or being off. That's flagged for V8, not decided here.
+- **DB_INDEX goes away.** DB_ACCOUNTS stays as the directory's replicated read copy.
+
+### The one cross-tenant flow: a person's own view
+
+A person's dashboard, their repositories across orgs, and their inbox are fed **into the person's own tenant** (their Tenant DO and Inbox DO) by the event consumers, never read across tenants. The dashboard is one call; an org page is one call to the org's Tenant DO.
+- What's fed is only what the person may see: items of repositories they hold a role on, the same rule as today's readersOf.
+- **Leaving hides at once.** githost-product wants items gone on read the moment access goes.
+  - Removing a member or collaborator already makes one write to the org's Account DO or the Repo DO. That write also makes one call to the removed person's Tenant DO, which drops the org's or repository's rows in the same request. That's immediate, and bounded by one per removal.
+  - Team removals and base-role changes, which can affect many people, go through the queue in bounded pages, so they take seconds.
+  - Opening an item always checks the Repo DO, so nothing stale is ever readable, only listed briefly.
+
+### Hot tenants: replicas the tenant owns
+
+A Tenant DO serializes its reads. Most tenants are small, but a large org's dashboard and lists could saturate one object.
+- The mechanism is the D1 mirror pattern pointed at DOs: the Tenant DO's outbox also feeds N replica objects (`t<id>/r<k>`), and readers pick one by hash of the reader. Freshness follows the same rule: only the request that wrote reads the writer.
+- N is in the directory's tenant table and is 0 by default. It's raised when a tenant's read rate passes a threshold, measured from the Tenant DO's own counters.
+- The replicas still belong to the tenant, so isolation holds. That's my judgment on hot tenants.
+
+**Second option (the owner, 2026-12-12): an instantiated D1 per hot tenant**, the backend-d1 pattern from the owner's backend skills.
+- The hot tenant's Tenant DO provisions its own D1 through Cloudflare's REST API, stores the database id in its SQLite, mirrors to it the same way the Registry mirrors to DB_ACCOUNTS, and deprovisions it before clearing its own state.
+- **When:** the owner expects no tenant to exceed a DO's ~1,000 requests a second, so neither option is built now. Reach for replica DOs first (no credential, same local runtime). Use instantiated D1 if a tenant outgrows that, or needs D1's read replication across regions.
+- **Why it's postponed:** the code is easy; testing is the hard part. Miniflare has no mock of Cloudflare's API, so it means mocking that API (create, delete and query a database) and backing local D1 with node's SQLite.
+- Reading a database created at runtime still needs a binding or the REST API (see "The store per tenant" above). Whoever builds it decides how reads reach it then, for example through a Workers for Platforms user Worker on githost.ai.
+
+### Build order (after the current goal; not started)
+
+1. TENANT DO class; tenant id in the directory (accounts and repositories); events carry their tenant.
+2. The index consumer writes each event to its tenant's DO as well as the Index DO, and a bounded backfill runs per tenant from the Index.
+3. Reads switch per surface: org pages and lists to the org's Tenant DO; the dashboard and "my repositories" to the person's, fed by the consumers; the direct-removal hide.
+4. Remove the Index DO's content tables and DB_INDEX after one release (expand, then contract).
+5. Replicas for hot tenants, when measurements show a tenant that needs them.
+
+Each step keeps the subrequest rule: every read is one tenant call, and every write's fan-out goes through queues in bounded pages.
+
+**How this squares with the current goal:** the goal says cross-repository reads come from D1, and that's what's on main now (DB_INDEX). With tenants, those reads become within-tenant (one Tenant DO) or personal (one call), and only the directory stays in D1. That's a change to the goal for lead to make when this is scheduled. Until then, the current work carries on.
+
+**Accepted (2026-12-12):**
+- lead: the goal is updated to carry this. Order: finish S2, (d), (e), H4 and the push speedups first, then the tenant build. Staging runs on today's design meanwhile.
+- githost-product: on self-hosts, mods run in the tenant's Container, never off (notebooks/mods-2026-12-12.md).
+- S5's OrgIndex isn't built as its own class; it goes into the org's Tenant DO.
+- Sizing: steps 1–4 about $80 with one worker; step 5 when a hot tenant is measured.
+
+Current: design accepted; gate: n/a; next: in-flight work lands, then staff the tenant build.
