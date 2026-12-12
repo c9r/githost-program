@@ -437,3 +437,73 @@ Current: n/a; next: the org-facts cache, after (c) (plat-d1).
 So a push (2 git requests) went from 2 ownerView calls to ~0: one per agent per minute. The battery passed 44/44 both times.
 
 Current: cookie and (d) approved and queued; (e) in review; next: land cookie, then (d), under the lock after search-1; port subjectHere into (e) after search-1.
+
+## Tenants: complete isolation (platform-lead, 2026-12-12; the owner's direction via lead, githost-product's constraints)
+
+**The principle (owner, agreed by githost-product, PRODUCT.md "Tenants"):** a tenant is a root project, an org or a person's own account. Everything that holds a tenant's content lives in stores of its own, mods' dispatch namespace included. Only a thin directory is shared, and the 10 GB caps apply per tenant.
+
+githost-product's constraints:
+- hold at hundreds of thousands of tenants (githost.ai's free tier makes every person one);
+- self-hosting needs nothing beyond a plain account.
+
+### The store per tenant: a Tenant DO, not a D1 per tenant
+
+Per-tenant D1 loses on all three counts that matter here (Cloudflare docs, read 2026-12-12):
+- **Bindings are static.** A Worker can only use a D1 that's bound at deploy, so a database created at runtime is reachable two ways.
+  - Through the REST API: no Sessions API ("not yet available via the REST API"), so no read-your-writes and no replication. It's a fetch to api.cloudflare.com per query, under account-wide API rate limits, with an account API token in the running Worker.
+  - Through a per-tenant user Worker in a Workers for Platforms namespace, which can carry a D1 binding set at upload. That's a paid add-on, which breaks "a plain account", and Sessions in user Workers isn't documented.
+- **Scale:** D1 allows 1,000,000 databases per account (100,000 included). It fits, but each create is an API call holding an account credential, and each delete is an external deprovision that must run before local state is cleared (the owner's backend-d1).
+- **Local:** there's no runtime D1 creation in workerd, so the stand-in would differ from production exactly where it matters.
+
+**A Durable Object per tenant has none of these problems.**
+- `TENANT.idFromName("t<accountId>")`. It's created on first use with no credential, there are millions of them, its SQLite is capped at 10 GB per object, and it runs the same locally.
+- Privacy by construction: a request for tenant T can only reach T's object by name. No shared table exists to filter wrongly.
+
+So the decision is: **one Tenant DO per root project is the tenant's index store and its read path.** It's coordinated and written the same way the Index DO is now. The Index DO holds feed, repo lists, review index, org members, teams and team grants for everyone today. Those tables move into each tenant's DO, keyed by nothing global.
+
+### What stays in the thin directory (the Registry and DB_ACCOUNTS, global by nature)
+
+- names: account logins → account id, type, owner id, **tenant id**; repository full names → repository id, tenant id;
+- identities and sign-in: identities, sessions and invites, as sh-signin keeps them in Registry SQL; credentials still verify in each Account DO;
+- instance settings;
+- the tenant table: tenant id → kind, location hint, replica count (below);
+- **public** repositories' search facts (name, description, pushed_at). Public information is the directory's business, like GitHub's Explore. A private repository's facts move to its tenant. Note for S2: it puts every repository's facts into DB_ACCOUNTS. That's right for the current goal; when tenants are built, private rows move.
+
+The directory never holds content: no feed, no issue text, no member lists, no grants beyond names.
+
+### What moves per tenant
+
+- **Tenant DO:** the tenant's feed, repository list, review index, org members, teams and team grants (the org mirror), the OrgIndex (org: search), and private repositories' search facts.
+- **Already per tenant:** Repo DOs, Account DOs and Inbox DOs are per object. Search moved into Repo DOs (S1). Nothing changes there except that each is tagged with its tenant.
+- **Mods:** one dispatch namespace per tenant is githost-product's V8/V9. Workers for Platforms is a paid add-on, so on a self-hosted plain account mods need a fallback, for example running in the tenant's Container or being off. That's flagged for V8, not decided here.
+- **DB_INDEX goes away.** DB_ACCOUNTS stays as the directory's replicated read copy.
+
+### The one cross-tenant flow: a person's own view
+
+A person's dashboard, their repositories across orgs, and their inbox are fed **into the person's own tenant** (their Tenant DO and Inbox DO) by the event consumers, never read across tenants. The dashboard is one call; an org page is one call to the org's Tenant DO.
+- What's fed is only what the person may see: items of repositories they hold a role on, the same rule as today's readersOf.
+- **Leaving hides at once.** githost-product wants items gone on read the moment access goes.
+  - Removing a member or collaborator already makes one write to the org's Account DO or the Repo DO. That write also makes one call to the removed person's Tenant DO, which drops the org's or repository's rows in the same request. That's immediate, and bounded by one per removal.
+  - Team removals and base-role changes, which can affect many people, go through the queue in bounded pages, so they take seconds.
+  - Opening an item always checks the Repo DO, so nothing stale is ever readable, only listed briefly.
+
+### Hot tenants: replicas the tenant owns
+
+A Tenant DO serializes its reads. Most tenants are small, but a large org's dashboard and lists could saturate one object.
+- The mechanism is the D1 mirror pattern pointed at DOs: the Tenant DO's outbox also feeds N replica objects (`t<id>/r<k>`), and readers pick one by hash of the reader. Freshness follows the same rule: only the request that wrote reads the writer.
+- N is in the directory's tenant table and is 0 by default. It's raised when a tenant's read rate passes a threshold, measured from the Tenant DO's own counters.
+- The replicas still belong to the tenant, so isolation holds. That's my judgment on hot tenants.
+
+### Build order (after the current goal; not started)
+
+1. TENANT DO class; tenant id in the directory (accounts and repositories); events carry their tenant.
+2. The index consumer writes each event to its tenant's DO as well as the Index DO, and a bounded backfill runs per tenant from the Index.
+3. Reads switch per surface: org pages and lists to the org's Tenant DO; the dashboard and "my repositories" to the person's, fed by the consumers; the direct-removal hide.
+4. Remove the Index DO's content tables and DB_INDEX after one release (expand, then contract).
+5. Replicas for hot tenants, when measurements show a tenant that needs them.
+
+Each step keeps the subrequest rule: every read is one tenant call, and every write's fan-out goes through queues in bounded pages.
+
+**How this squares with the current goal:** the goal says cross-repository reads come from D1, and that's what's on main now (DB_INDEX). With tenants, those reads become within-tenant (one Tenant DO) or personal (one call), and only the directory stays in D1. That's a change to the goal for lead to make when this is scheduled. Until then, the current work carries on.
+
+Current: design only; gate: n/a; next: lead and githost-product read the shape; scheduling is lead's call.
