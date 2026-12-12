@@ -1,0 +1,96 @@
+# The repository is the truth: conversations as files, every index a view (the one plan)
+
+*Assembled by githost-product, 2026-12-12, from three parts:*
+- *the model (this file, sections 1–3), githost-product's;*
+- *engine and storage: program project/platform dcc2c338, projects/platform/notebooks/conversations.md "Plan (2026-12-12)", platform-lead's;*
+- *semantics, schema and V6: program project/collab 4274154f, projects/collab/notebooks/conversations.md, collab-lead's.*
+
+*All three leads have agreed it. It builds on what convergence-2026-12-12.md already decided (git is the master, one write path, fresh-ref pushes, rate limits). Where they differ, this file wins.*
+
+The owner, via lead:
+> "The whole premise is that everything is based on a Git repository and the UI is just a view of it. We need indexes, but they need to be materialized views of the repository. You create an issue, or an agent creates an issue, by creating a file. Issues are not about a repository; issues are represented in the repository."
+
+## 1. The rule
+
+**The work, and every decision about it, lives in the repository.** Anything a person or agent did, said or decided about the work is a file in git. It's committed by whoever did it, or by the host on their behalf with provenance naming them.
+
+**Secrets and machinery don't:** tokens, credentials, sessions, rate counters, delivery queues, caches, a person's own read state, and the thin shared directory of names.
+
+**Every index is a view:**
+- the Repo DO's tables, the Tenant's indexes, search, D1 copies, REST, GraphQL, `gh` and the web UI;
+- each records the commit it was built from (`built_from`);
+- each is brought current by folding the diff to the tip;
+- each can be dropped and rebuilt from git alone.
+
+**The test for every table: delete it, rebuild it from the repository, and nothing differs.** A view holding anything git doesn't is a bug.
+
+**Identity is witnessed, never read from a file.** Who wrote a file comes from the commit the host made or accepted: the authenticated principal, on behalf of whom, from which session, in provenance trailers. Front matter never claims an author.
+
+## 2. Where and how
+
+**`refs/conversations`, in the same repository.** It isn't on the default branch, for three reasons:
+- **Speaking is a different right from pushing code.** Path grants on this ref let people who can't push code file issues.
+- **Erasure rewrites conversation history, never code history.**
+- **Code clones and `git log` on main stay the code's,** with conversation objects in their own packs.
+
+One `git fetch origin refs/conversations` brings everything. The repository is the access boundary for both, and the project's own memory (charter, plans) stays on the default branch.
+
+**Layout:** `issues/<floor(n/1000)>/<n>/`, one directory per issue or pull request, in one number sequence. Inside it:
+- **one file per act, never edited**, uniquely named with a timestamp and a random suffix;
+- Markdown with a `kind:` in front matter: `open`, `comment`, `edit`, `state`, `label`, `assign`, `milestone`, `parent`, `review`, `resolve`, `react`, `hide` (collab's table);
+- **an edit is a new file naming the one it supersedes,** so edit history is `git log`;
+- **a host-written `state.md`** per item, committed with each act that changes it. It's a view kept in git, so `cat issues/0/42/state.md` answers "is it open?". It's refused from any client, and checked on rebuild.
+
+**Two ways in, one path through:**
+- **The API, `gh` or the browser:**
+  1. The Worker authorizes as today.
+  2. The Repo DO runs collab's verdict check, then asks the engine for a commit with the caller as author.
+  3. It compare-and-swaps the ref and folds the diff into its view, in one transaction.
+  4. It answers from the view, with the commit as the ETag.
+  Concurrent writes batch into one engine call, with one commit per act.
+- **A push:**
+  1. An agent pushes new files to `refs/conversations/new/<unique>`.
+  2. The host checks path grants (speak means adding files under `issues/`) and charges one content creation per file.
+  3. It runs the verdict check on each file. A meaning without the role is accepted as speech with `counts: false`. An edit of someone else's file is refused.
+  4. It replays the files onto the tip and assigns numbers to `issues/new/*`.
+  5. It compare-and-swaps, folds, and names the numbers in `remote:` lines.
+
+  A push is all or nothing. A plain push to `refs/conversations` is refused with the fresh-ref hint.
+
+**Pull requests:** the conversation (description, discussion, reviews, threads) is files. The mechanics stay host state for now: head and base refs, checks, auto-merge, the queue and the merge. The merge is recorded as a host-written `state` file, so the story reads whole.
+
+## 3. Decisions taken here (githost-product)
+
+1. **Access config (collaborators, teams, protection, grants) as files: yes in principle, not in this plan.** "What each agent may do" is part of the fleet's truth, so it belongs in the repository, as Gerrit keeps `refs/meta/config`. It's its own plan after this one lands, because:
+   - the policy path is the hottest read and needs this plan's view machinery first;
+   - revocation must stay immediate, which the fold-in-CAS transaction gives, but only once it exists;
+   - tokens and credentials never move.
+
+   Witnessed run records (a check's conclusion and outputs, logs by hash) follow the same way, later.
+2. **The push path moves up** from platform's last step to right after the API writes. "An agent creates an issue by creating a file" is the owner's premise, not a convenience: agents are the main writers. The verdict checks land before it (collab).
+3. **`state.md` is accepted:** a derived file in git, written only by the host, checked by rebuild. It's what makes a clone useful without the fold.
+4. **For the owner: `refs/conversations` rather than the default branch.** I recommend the ref, for the three reasons in section 2. If the owner wants conversations on main, the layout and the fold don't change; only the ref and the rights do.
+
+## 4. Landing order
+
+| # | Landing | Who | Budget |
+|---|---|---|---|
+| 0 | **The whole schema** (kinds, front matter, fold rules, `state.md`), signed by all three leads before any code. **Measurements** on synthetic data: write-on-behalf p50/p99 warm and cold; replay at 20 pushes/s; full fetch and full fold at 100,000 comments. | collab, platform | $15 + $20 |
+| 1 | **Engine:** commit on behalf, with host files (`state.md`) in the same commit; batch chains, one commit per act; replay with number assignment; the receive answer's bounded diff. | platform (a fresh Rust/gix worker) | $70 |
+| 2 | **Fold in the CAS transaction** for issues and comments: platform's `built_from`, CAS, rebuild and check, with collab's per-kind fold and the test fold(migrated files) == today's rows. Behind a per-repository switch, with seeds and the battery green. | platform + collab (joint) | $50 + $25 |
+| 3 | **API routes write files** through write-on-behalf. Reads unchanged. | collab | $20 |
+| 4 | **Verdict checks** as pure functions over today's decide() and gate.ts, then **the push path** for `refs/conversations/new/*`. | collab, platform | in 0 and 1 |
+| 5 | **V6 on top:** `parent`, the edit chain, linked PRs, the handover (clone: `cat state.md && ls`; gh: the GraphQL query), and AGENTS.md. | collab | $25 |
+| 6 | **Downstream views** (Tenant, Inbox, search, D1) keyed by (old, new), catching up by diff. | platform | $25 |
+| 7 | **Migrate** every repository (one commit per original act, original author and time, a page per alarm). Then **delete the old write path.** It's a required stop for selfhost. | platform + collab | $25 |
+| — | Reviews | platform | $20 |
+
+**Total: about $295** (platform $210, collab $85). The $82 lead already granted for V6 and the issue page counts toward collab's part. The issue page itself (about $20) comes after 5.
+
+**Staffing:** V2-2 and V2-3 finish first, since they're independent and close to landing. A fresh engine worker starts 0's measurements now. Each landing passes the full gate, and the acceptance interface doesn't change. A host commit on a caller's behalf is attributed to the caller, one commit per principal, so `/acceptance/…/log` stays exact.
+
+**Done means:**
+- An agent clones a repository, fetches `refs/conversations`, opens an issue by pushing one file, and sees it on the web and in `gh issue view`.
+- A person's comment from the browser appears in the agent's next fetch as a file.
+- Deleting the Repo DO's conversation tables and rebuilding from git changes nothing.
+- I test all three by hand, then V6's handover with a fresh agent.
