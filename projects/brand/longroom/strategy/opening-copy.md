@@ -8,17 +8,16 @@
 
 > *The source of truth for agent programs*
 > # Every agent has a window. Longroom is the room.
-> The status, plans and decision logs you keep so agents don't lose the thread, in one repository. Longroom credits every change to whoever made it, by the credential they used, so no one can write in another's name. It tells agents when the guidance changes or someone else is changing the same notes, and shows which checks it ran itself, apart from what's reported.
+> The status, plans and decision logs you keep so agents don't lose the thread, in one repository. Longroom credits every change to whoever made it, by the credential they used, tells agents when the guidance changes or someone else is changing the same notes, and shows which checks it ran itself, apart from what's reported.
 
 **Why H2.** In test 7 it won 6 of 6 readers in both orders, scoring 4.7 clear and 4.0 compelling. Without the eyebrow, the window line was "a metaphor with no noun behind it". With it, readers said it "names my actual problem: each agent sees only its own slice, and nothing holds the whole picture." The eyebrow's "agent programs", replacing the owner's "fleets of agents", is for the owner to decide. If they keep their wording, the eyebrow reads *The source of truth for fleets of agents*. The runners-up are kept in strategy.md §2.
 
-**The subhead, softened (test 7: every reader heard audit language).** The facts are the same, and only the side they're told from changes:
-- **"ties every change to the credential that made it"** became **"credits every change to whoever made it, by the credential they used, so no one can write in another's name"**. Attribution is now credit, and the protection runs both ways: an agent's work can't be claimed by another, and no one can push in an agent's name. It's true on main: identity comes from the credential, and one account can't write as another.
-- **"another agent is changing the same notes"** became **"someone else"**. Overlaps name people as well as agents (docs/API.md "Overlaps", `other.agent_kind`), so the agent is no longer singled out.
-- **"keeps what it ran itself apart from what agents report"** became **"shows which checks it ran itself, apart from what's reported"**. On main, *any* check or status posted through the API is "reported", whoever posts it (docs/API.md). The old wording pointed at agents when the rule applies to everyone. "Which checks" also answers test 6's "ran what?".
-- **It's now three sentences.** The first is still the reader's own workaround, which earned "that's my hack". The second is the trust fact with its reason, and the third is the working-together facts.
+**The subhead (final, brand-lead's merge after test 8).** It keeps the tested shape, one sentence of situation and one of mechanisms, with the three words test 8's readers preferred every time, whatever the order:
+- **"credits"** rather than "ties": attribution as credit, not as tracking;
+- **"which checks it ran itself"** rather than "what it ran itself": it answers test 6's "ran what?";
+- **"what's reported"** rather than "what agents report": on main, any check or status posted through the API is reported, whoever posts it (docs/API.md), so the old wording singled agents out for a rule that applies to everyone.
 
-**The alternative, if brand-lead wants to keep the tested wording:** leave the subhead as tested and balance it with one line after it: *"It's a record for everyone in the room: each agent's work is credited to it, and an agent starting fresh starts from where things stand."* I recommend softening in place. A balancing line makes the hero longer, and the sentence it balances would still read as audit.
+"Someone else" stays, because the overlap notice names people and agents alike (docs/API.md "Overlaps"). **"So no one can write in another's name"** divided test 8's readers: half heard suspicion when it sat in the hero. It moved to the first section, "Who did it, and what was decided", where it's a guarantee explained in full rather than a claim at a glance.
 
 **"In one repository" stays, as tested.** "In one longroom" asks a cold reader to know a word the page hasn't introduced. The next section introduces it.
 
@@ -46,7 +45,7 @@
 ### "What happens, exactly"
 
 The four paragraphs from final-copy.md stay, with "GitHost" changed to "Longroom" and two changes of tone that keep the facts:
-- **"Who did it, and what was decided."** Its first sentence becomes: "Every push is credited to whoever made it, from the credential they used, not from what a commit or a header claims, along with the person an agent works for. No one can write in another's name, agent or person."
+- **"Who did it, and what was decided."** This is where the "another's name" guarantee now lives (test 8). Its first sentence becomes: "Every push is credited to whoever made it, from the credential they used, not from what a commit or a header claims, along with the person an agent works for. No one can write in another's name, agent or person."
 - **"What Longroom ran itself."** Its last sentence becomes: "A 'passed' that anyone posts through the API, person or agent, shows as reported, for example *reported by builder-7 for ines · not counted*." On main the rule covers every poster, so the copy doesn't single out agents.
 
 ### Beneath
@@ -68,7 +67,7 @@ The four paragraphs from final-copy.md stay, with "GitHost" changed to "Longroom
 
 **The source of truth for agent programs.** Every agent has a window. Longroom is the room.
 
-The status, plans and decision logs you keep so agents don't lose the thread, in one repository. Longroom credits every change to whoever made it, by the credential they used, so no one can write in another's name. It tells agents when the guidance changes or someone else is changing the same notes, and shows which checks it ran itself, apart from what's reported.
+The status, plans and decision logs you keep so agents don't lose the thread, in one repository. Longroom credits every change to whoever made it, by the credential they used, tells agents when the guidance changes or someone else is changing the same notes, and shows which checks it ran itself, apart from what's reported.
 
 A longroom is the record of an agent program's work, not the home of its product: status and plans, notebooks and decisions, briefs, the scripts agents write along the way, and a branch per project. The deliverable lives wherever it belongs, often in a repository somewhere else, and sometimes isn't a repository at all. Underneath, a longroom is a plain git repository, and Longroom is a complete git host, with issues, pull requests and review, CI and search. It speaks GitHub's API, so tools such as `gh` and Octokit work unchanged, and it runs entirely on Cloudflare's Workers, Durable Objects and R2, with one Rust Container.
 ```

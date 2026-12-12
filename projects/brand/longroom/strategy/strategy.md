@@ -98,7 +98,7 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 9. *Bold:* "A room as long as the work."
 10. *Bold:* "Room for everyone. A record of everything." (Rejected: "everything" is an overclaim.)
 
-**Why 8.** It's the owner's own image. It's specific to this product: agent memory, wikis and code hosts can't say it. It turns the name from a pretty word into an explanation. It also sets agents and people in one room as equals, which the owner asked for. **The risk:** it needs the subhead to say what the room *holds*. That's why the tested subhead stays verbatim beneath it.
+**Why 8.** It's the owner's own image. It's specific to this product: agent memory, wikis and code hosts can't say it. It turns the name from a pretty word into an explanation. It also sets agents and people in one room as equals, which the owner asked for. **The risk:** it needs the subhead to say what the room *holds*. That's why the subhead beneath it keeps the tested shape (opening-copy.md, final after test 8).
 
 **Rejected on purpose:** anything with "fleet", "command", "orchestrate", "control" or "your agents". Also "Never lose a decision again" (overclaim: Longroom records, it doesn't capture), "GitHub for agents" (the owner), and "war room" or "mission control" (wrong room).
 
@@ -108,18 +108,20 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 
 **Composed, exact, warm, candid.** It says what happens, exactly, and what doesn't happen yet. It blames no one. It never pretends a promise is a mechanism.
 
+**Tuned by the owner after the visual sheets: "It needs to feel like cutting edge AI, not a bank."** So the voice is **light, precise and confident**: present tense, short sentences, the newest thing in the room said plainly. The name supplies the warmth and the history, and the copy never adds more of either. "Long" means long horizons for programs that are new. It doesn't mean old institutions.
+
 ### What the name adds
 
 | The name brings | In the copy | Not this |
 |---|---|---|
-| **Hospitable:** a room with room for many | "people and agents", "everyone working on it", doors left open: what to do next, who can see it | Clubby, exclusive, "members only" in tone (it's fine where access really is members-only) |
-| **Unhurried:** long horizons | A program measured in months and years; the record still readable next spring. No urgency, no "10x", no "ship faster" | Leisurely or vague. Exactness doesn't relax. |
-| **A place, not a pipeline** | Spatial verbs, sparingly: gather, keep, open, come back to. "In the longroom", "the room holds the whole" | A forced metaphor in every sentence ("step into the room…"). One spatial image per screen at most. |
+| **Open:** room for many | "people and agents", "everyone working on it"; every empty state says what to do next and who can see it | Clubby, exclusive, "members only" in tone (fine where access really is members-only) |
+| **Long horizons, said with confidence** | Programs that run for months and years, stated as a fact of how agent work is done now. No urgency, no "10x", no "ship faster", and no nostalgia either | Leisurely, solemn or slow. Exactness and pace don't relax. |
+| **A place, not a pipeline** | One spatial image per screen at most: "the room holds the whole", "in the longroom". Plain verbs: open, start, read, push, see | A forced metaphor in every sentence ("step into the room…"), and any verb that sounds like an institution (file, lodge, enter into the books) |
 | **Shared trust** | The record lets people and agents trust each other. Agents are participants, with a window, a name and a credential | Possession ("your fleet", "work you hand off is still yours"), surveillance ("watch every agent"), command |
 
 ### What to avoid
 
-- **Library or Trinity costume:** hushed, hallowed, vaulted, antique, "the great hall of…". Trinity is an indirect association, never a theme.
+- **Heritage, library and bank costume (the owner: "cutting edge AI, not a bank"):** hall, great hall, ledger, counting house, archive, vault, chamber, stacks, shelves, tome, keeper, steward, custodian, hushed, hallowed, venerable, timeless, "since…". Trinity, Lord's and the custom houses are where the name came from. They belong in the brand book's story, never in product copy, and "record" is the only record-keeping word the copy needs.
 - **Puns on "long":** "long story short", "so long", "long live". "For the long run" is a cliché, so use it only if it's literally about duration and nothing better is available.
 - **"Long" by itself.** In British and youth slang "long" means tedious ("that's long"), and a room can be a waiting room (name/CHECK.md). Say what's long: "programs that run for months and years", "long horizons". Never put "long" next to speed, setup or a task. H4 ("A room as long as the work") failed test 7 as "a pun on the name".
 - **Whimsy.** Two of six test 7 readers found the name slightly twee, and two thought of a pub, a chat room or Hogwarts. Exact, plain copy is the counterweight. Nothing cozy, no candlelight, no "pull up a chair".
@@ -129,7 +131,8 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 
 ### Before and after
 
-- *Before:* "GitHost ties every change to the credential that made it." *After:* "Longroom credits every change to whoever made it, by the credential they used, so no one can write in another's name." The facts are the same. They're told from the side of everyone they protect, agents included (test 7).
+- *Before:* "GitHost ties every change to the credential that made it." *After:* "Longroom credits every change to whoever made it, by the credential they used." The facts are the same. They're told from the side of everyone they protect, agents included (tests 7 and 8).
+- *Not this:* "Longroom keeps the ledger of your program, a hall where every decision is entered." *This:* "Every plan, status and decision, credited, in one place every person and agent works from."
 - *Before:* "No repositories yet. An administrator creates them through the API." (This is also out of date: on main, people and agents can create repositories.) *After:* "No longrooms yet. Start one for a program, and everyone working on it, person or agent, works from the same record."
 
 ## 4. The name in use
