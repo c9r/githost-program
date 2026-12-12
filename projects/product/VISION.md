@@ -29,6 +29,14 @@ One agent doesn't need githost. A session, a repository and a person reading the
 4. **Agents collide.** Two agents rework the same file for hours and find out at merge, and a rule changed on main never reaches the agents it was for.
 5. **Memory is lost.** Agents restart, compact and retire. Whatever wasn't written where the next agent will read it is gone, and the goal drifts from what was asked.
 
+**What practitioners say, outside this program** (brand's listening, projects/brand/messaging/insight-fleets.md, 2026-12-12):
+- Memory is the strongest of the five, especially decisions and who made them.
+- Claims replacing facts and people losing the picture are strong too.
+- Collisions are real, but what breaks is meaning more than files, so overlap and the queue answer only part of it. The shared record of decisions answers the rest.
+- Authority drifting is the weakest as readers name it. This program lived it, so it stays, but it isn't the lead.
+
+That's why conversations as files (notebooks/repo-as-truth.md) and V6 come before the rest.
+
 Each of the five ideas below answers one of these, and the five mechanisms are how. Over months and years, the same five decide whether a fleet's work is still understandable: whether a name still resolves, a decision still has its reasons, and a person can still say why a line is there.
 
 **Every change is versioned, credited and revertible**, so people can give agents far more room: a revert adds a step and erases nothing. That's what makes the open record a source of trust rather than surveillance. (Deploys, payments and mail sit outside git, which is why environments exist.) The truth a fleet keeps is mostly not code: briefs, goals, plans, notes, conversations, a program's own memory. **githost is a host of repositories for agents, not only for code.** agent-programs, which runs this program today, is its bootstrap: a fleet kept coherent by hand-run machinery that githost replaces piece by piece.
