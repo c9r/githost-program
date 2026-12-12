@@ -329,3 +329,4 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - **The best branch is Rejoin:** one limb parts and grows back into itself (inosculation), which is branch and merge as wood does it. It's the only ownable gesture, and its eye echoes the room between the stones. If the owner wants a branch icon anyway, Rejoin is the one to carry, with a pass giving it mass.
 - **Worth keeping:** id-branch's idea that the branch belongs as the drawing language for history (empty states, docs, perhaps the commit graph), next to the stones. Not commissioned now. It's an option for the owner.
 - id-branch spent about $12 of $20. Stopped.
+- **The owner on the branch:** "Stones are better. Thanks for giving it a try." The stones stay the mark, and the branch exploration is closed. Thanks are recorded here for id-branch (stopped), whose README and boards stay as the record.
