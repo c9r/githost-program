@@ -287,3 +287,5 @@ The owner's side reopened this, and rightly. We had let cost decide, and cost is
 - a full fetch of `refs/conversations` at that size.
 
 **Migration:** existing issues and comments are written into `refs/conversations` once, by the same batch path.
+
+**One more point, from the owner:** githost's premise is that agents write constantly, so an active project's engine is already awake nearly all the time. A comment adds a small write to a container that's running anyway. Even the engineering version of the cost argument falls away. Batching stays only as a latency and load smoother, not as a reason. The "engine wakes per hour" measurement stays, to confirm the premise under this program's own load.
