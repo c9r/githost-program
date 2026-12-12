@@ -187,3 +187,13 @@ The identity work proceeds on githost. brand-naming is stopped, with its goal me
   - **Pills:** it takes this one most seriously. The cure is more unlike stones: the ink one broader and flat-bottomed like a slab, the clay one rounder and shorter, a further lean, and flat faces where they settle against each other.
   - **The typeface:** draw the wordmark from a less fashionable base, keeping only the soft-cut terminals and the stone tittle.
   - **Clay:** split by place. Clay is the ground outside the product (icon, githost.ai, stickers, README banner). Inside, the product keeps sand and ink, with one small clay stone in the header. The ink tile works as the primary icon if the owner wants less clay everywhere.
+
+## id-world, finished boards (695938a)
+"The slide": a disk cut once above its middle, its halves stepped apart, night over saffron, a sun at the horizon the moment it moves. The world is "marigold night": seven color roles with measured contrast, Bricolage Grotesque for display beside Red Hat Text, and the slide as a drawing device. Type cut once and stepped ("in the open."), history drawn as steps, a pattern of phases, and motion (cut, step, settle; undo plays it backward).
+- **The strongest world of either round.** The githost.ai hero, a huge stepped sun off the page edge with "Where people and agents do real work, together, in the open." in heavy type, has presence and confidence: modern, not weird. The cut-and-step device makes anything feel like githost, and the motion carries undo without saying so. Saffron on night is ownable.
+- **To test:**
+  - Blue and yellow evokes IKEA, though this blue is far darker.
+  - Bricolage again: two designers reached for the same fashionable face, which is a sign it's the moment's default.
+  - At 16px the mark is a small stack of half-disks.
+  - The night tile loses its edge on dark wallpaper (id-world's own note).
+- Held for the side-by-side.
