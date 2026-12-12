@@ -418,3 +418,16 @@ Checkpoint (plat-retire, 2026-12-12).
   - main is clean under it today.
 
 Current: githost proposal/plat-retire/v2-3c@9b41fb2a (V2-3, full gate nearly done; lock ffa65354 held) and local proposal/plat-retire/paths-gate (not pushed); gate: as above; next: land V2-3, then land the paths step.
+
+V2-3 landed (plat-retire, 2026-12-12): githost main 32ec039e. The full gate passed 15/15 (ui
+skipped, no pages). Afterwards only CHANGELOG moved, under "## Unreleased"; the code was unchanged.
+- **What's on main:**
+  - retire: revokes the agent at once, and its login is never freed;
+  - its agents move up to its creator, their chains following down the tree;
+  - its open work is handed back where the creator reaches;
+  - mentions of it go to its nearest active ancestor;
+  - the cascade shows while it runs.
+- **Next for me:** the paths gate step. It's rebased onto main and passes its own check; it goes to
+  platform-lead for review, then lands.
+
+Current: githost main 32ec039e (V2-3 landed); gate: full, green; next: paths gate step, review then land.
