@@ -60,7 +60,12 @@ Both are open (OFL) and loaded from `@fontsource`.
 
 - **Hero:** "Room to try. A record to trust." Set in Host Grotesk 600, with the subhead verbatim. The big Lean sits beside it and a stone field runs under it.
 - **Stone field** (`ground()` in `src/pattern.mjs`): stones resting on a hairline ground line, every one whole, never cropped by an edge. Upright, round and lying stones of different sizes stand at the brand gap, in stone tones, with at most one clay stone in a row. On the hero and the social card the big Lean stands on the same ground at the right.
-- **Buttons** are square, radius 0, as in the product (agreed with design-director). Primary is ink on paper by day and paper on ink by night. Round is kept for people.
+- **Corners** follow the product's curvature rule (design-director, project/design PLAN.md "Curvature"):
+  - Objects have a small radius: 3px for controls such as buttons, 6px for containers.
+  - The ground stays square: bars, rules, and rows inside sheets.
+  - Full round is only for people and state pills, so the stones stay the one truly soft form.
+  - Primary buttons are ink on paper by day and paper on ink by night.
+  - *(This replaces "square, radius 0" from F4, after the owner asked for a little curvature, with meaning.)*
 - **Motion:**
   - *Settle* (600 ms, ease-out, no bounce): the clay stone arrives upright and slightly high, leans in, overshoots by 3°, and comes to rest against the ink stone. Used for app launch, a merge landing, and the front page on load.
   - *Breath* (2.4 s loop): the clay stone eases a few degrees off the ink stone and back, for waiting.
