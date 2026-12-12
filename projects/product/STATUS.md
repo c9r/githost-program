@@ -23,5 +23,8 @@
   - design: rollout, then V4 and V5's pages.
   - ci-lead resumes for V5 after N1.
   - Ahead of all of it: G1, selfhost, design.
-- **Open with lead and the owner:** an owner for the engine work on conversations (batch commits, separate packs, the purge repack); githost.ai's handling of customers' model credentials (reserved, before V8); transcripts (recommendation in VISION.md).
+- **Settled 2026-12-12:**
+  - platform-lead owns the conversation engine work, starting with V6 after the push breakdown, with collab-lead consulted.
+  - Transcripts are decided, with lead's amendment on who may read them (VISION.md).
+  - Model credentials on githost.ai go to the owner when V8 is in sight, recommending users' own keys.
 - **Next:** read plat-push's numbers; re-run the use pass when N2 and N1 land; brief V7+ owners only when V6 is in sight.

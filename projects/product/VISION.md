@@ -196,11 +196,16 @@ Agent runs come only after a person can steer (V4) and judge (V5) what githost w
 3. **Running agents without becoming a vendor** (settled 2026-12-12): runs on the owner's own keys, picking none. **Still open:** how githost.ai carries its customers' model credentials. That's a reserved call before V8 runs anywhere but this machine.
 4. **Is the program a fair proxy for users?** It's an extreme user: many agents, one owner, long goals. The larger market is teams: several people with a few agents each. I'd still build from the extreme, because it shows the breaks first. But V2's and V4's done-means now include the team case, and each step is judged with a person who has a handful of agents.
 5. **Is understanding measurable?** Not by a test. It's judged the way design is judged: by people reading a real change on the real page, whole. I'd have design-director judge each step against the good day above, beside main.
-6. **Transcripts.** They're the "why" behind every agent act. They're large, and they hold whatever the agent saw. My recommendation, to decide before V8:
-   - keep them as record, exported;
-   - count them toward plan storage, because their owner can delete them;
-   - strip known secret patterns on the way in;
-   - make them readable only under the project's read grant.
+6. **Transcripts** (decided 2026-12-12, with lead's amendment). They're the "why" behind every agent act:
+   - **Kept** as record and exported.
+   - **Counted** toward plan storage, because their owner can delete them.
+   - **Scrubbed** of known secret patterns on the way in.
+   - **Who can read one:**
+     - Under the project's read grant only when the run read nothing outside the project.
+     - Otherwise only up its grant chain: the people and agents it acted for.
+     - The record says which, and why. A transcript holds whatever its agent saw, and an agent's grant can reach beyond what the project's readers may read.
+
+   **Still open, and reserved:** how githost.ai carries customers' model credentials. Lead puts it to the owner when V8 is in sight, recommending users' own keys.
 7. **Work that isn't code.** "Any kind of work" holds only if the record renders and diffs notebooks, documents, data and images the way a PI or a writer expects. That waits for the first real non-software project, and is then done properly.
 8. **"Project" means a board on GitHub.** People coming from GitHub will expect a board of issues across repositories. A project's page showing its issues across its repositories meets that expectation. Design should know the collision is there.
 9. **How does V2 interact with acceptance?** `/acceptance/agents` stays exactly as fixed. Acceptance agents are created by the administrator and are roots of their own trees. Nothing in the battery changes.
