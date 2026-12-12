@@ -79,3 +79,18 @@ order:
 - design-system /4 rebase, then step 2.
 ci-queue-budget timeout flake: ci-lead isn't running, so the note didn't reach it. Lead has it
 from my report.
+
+## 2026-12-11: land-4 scope as it stands (design-director)
+
+design-land, funded +15 (79 total), does all of it in one gate:
+- lead's items: the branch picker as a library BranchPicker; counts only in About; "Canceled ·
+  didn't start"; blame's Pushed-by strip "planner for ines · 9 lines", with the share bar only for
+  two or more pushers;
+- the rollout notes from land-3/NOTES.md;
+- phones: the sub-nav wraps below 640px, the repo tabs snap with an edge fade, and diff lines
+  soft-wrap below 640px;
+- owner: no rule between the logo and the page name in the phone header (pr-type told for the
+  brand header);
+- owner: chevrons inset; every select draws its own chevron 12px in, and menu triggers match
+  (library Select/MenuTrigger).
+Design headroom is about $22.
