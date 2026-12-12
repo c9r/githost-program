@@ -312,3 +312,73 @@ reached. The real gap is an ancestor's role removed after the work was assigned,
 the api test builds.
 
 Current: githost proposal/plat-retire/v2-3@d4c1a693 (V2-3 minus children wiring); gate: retire.test 5/5, api/retire 6/6 + budget; full gateway vitest green at e66f0658; next: wire plat-d1's reparent when V2-2's branch exists, full gate, land after V2-2.
+
+V2-3 children (plat-retire, 2026-12-12). platform-lead asked me to write the children phase myself
+rather than wait for V2-2. Built at 40213a7b, rebased onto 7f133b2e as v2-3b 99f96ac2:
+- Account.reparent(to, toChain) sets creator = to and chain = [to, …toChain]. The grant is kept,
+  since it was within the old creator's, which was within `to`'s. It then sets rechain_after = ''.
+- Account.restoreChain(chain) does the same for a descendant.
+- The alarm's rechainWork pages its own children from D1 by creator_id (≤ 8) and gives each
+  [self, …chain], so the re-store recurses down the tree a page at a time.
+- Retire's children page costs D1 1 + ≤ 8 reparent + Registry.setCreator 1 + the owner's
+  setAgentsCreator 1. Revoked children move too, so the creator can restore them.
+- plat-d1 builds V2-2's adoption on these, starting at account v8, registry v9 and accounts D1 8.
+- The api test adds a sub-agent and its own child under the worker. Both keep working, the chains
+  follow, the project lead lists the sub-agent, and the notice counts it: 7/7.
+Side effect, accepted under the lead's model: removing the retired agent from a child's chain drops
+that agent's cap. The child is then capped by the creator (and those above it) only.
+Known gap: a child made moments before the retirement may not be in D1 yet (the mirror lags), so it
+doesn't move.
+
+Current: githost proposal/plat-retire/v2-3b@99f96ac2 (V2-3 complete, on 7f133b2e); gate: retire.test 5/5, api/retire 7/7 + budget, tsc; full gate not yet run; next: plat-d1 lands restore-tree-2 under its lock, then I rebase, take the lock, run the full gate and land (LANDING row 15e82572).
+
+Checkpoint (plat-retire, 2026-12-12 08:40). Nothing has changed since a26b89ab. V2-3 is complete at
+v2-3b 99f96ac2 on 7f133b2e. As agreed, it waits behind plat-d1's restore-tree-2, whose gate is held
+by the machine load (45–49, over the gate's 30 threshold). Both touch account.ts.
+
+Current: githost proposal/plat-retire/v2-3b@99f96ac2 (V2-3 complete); gate: retire.test 5/5, api/retire 7/7 + budget, tsc; full gate not run (load, and after plat-d1); next: plat-d1 lands, then rebase, take the lock, full gate, land, message platform-lead.
+
+Residual case, noted at platform-lead's request (plat-retire, 2026-12-12; not fixed in V2-3).
+- **The case:** childPage reads D1, so a child made moments before its creator was retired, and not
+  yet mirrored there, is missed. It keeps creator = the retired agent and a chain through it.
+- **How it behaves, as checked in code:** it is *not* fully closed. chainCap (auth/can.ts) caps by
+  each ancestor's role rows and doesn't look at revocation. The retired agent's collaborator rows
+  stay, so the missed child keeps acting at most at the retired agent's level. That is exactly what
+  it could do before the retirement, so nothing widens, but nothing narrows either. It still holds
+  its own credentials, which retire doesn't touch (children survive by design).
+- **What a creator does to recover it:**
+  - see it: GET /api/v3/user/agents as the retired agent's creator doesn't list it (D1 says the
+    retired agent made it), but the owner's list does, with creator = the retired agent;
+  - stop it at once: revoke it (DELETE /user/agents/:login, any ancestor or owner);
+  - or bring it under itself with V2-2's adoption: POST /users/:agent/adopt calls the same
+    Account.reparent, which re-stores its chain without the retired agent.
+- **If it should close completely later:** have chainCap treat a retired ancestor as having no
+  role. That needs revocation in verify's chain, so it's a V2-2 question.
+
+Current: githost proposal/plat-retire/v2-3b@99f96ac2 (approved by platform-lead); gate: retire.test 5/5, api/retire 7/7 + budget, tsc; next: after plat-d1's restore-tree-2 lands, rebase, take the lock, full gate, land.
+
+## V2-2: a revoked ancestor caps at request time (plat-d1, 2026-12-12; requirement from platform-lead)
+
+plat-retire found that chainCap ignores revocation: an agent below a revoked ancestor keeps that ancestor's level until a cascade page reaches it, or forever if a page misses it. This replaces "Revoking cascades" above, which accepted that window. **The safety now comes from the request, and the cascade is cleanup.**
+
+- **Where the check runs: verify, in the agent's own Account DO** (the one call every request already makes). There is no directory read on that path today. An agent with a chain makes one D1 read inside verify, in a `first-primary` session: `SELECT id, revoked, retired_at FROM accounts WHERE id IN (json_each(?))`, with ≤ 8 ids (MAX_CHAIN) and the primary key. Revocation writes D1 synchronously through the Registry (registryWrite returns after the D1 write, with its bookmark), so a read from the primary sees every committed revoke. There is no cache: it's strongly consistent, like the agent's own revocation.
+- **Who pays.** Only agents with a chain. People and root agents have chain [] and make no read, so acceptance agents and the battery are unchanged. Worker subrequests are unchanged: the read is the Account DO's own subrequest, one per verify and fixed, so budget.mjs ceilings don't move. The cost is one serial D1 round trip on a chained agent's requests. The alternative is the read in the Worker, run beside the Repo DO call: that hides the latency but adds 1 to every route's ceiling. I chose the DO.
+- **What it means.** verify marks each chain link `revoked` / `retired`. can(): if any ancestor is revoked, the cap is `{login, role: null}`. That is 403 "limited to what X can do: X was revoked", after the 404 for no own role, as today. A **retired** ancestor is transparent: skipped, so the cap comes from the rest of the chain, which starts with its creator. That is exactly what retire's re-parent then stores, so the answer doesn't change when the re-parent page arrives. A revoked **person** at the chain's end caps their agents to nothing too.
+- **Fails closed.** If the D1 read fails, verify throws, and the request is 503 "try again". It is never answered uncapped.
+- **The other paths that read a chain without a request:** authorizeAs (auto-merge acting for someone) uses profile(). It gets the same read through a `chainState()` on the Account, made in its queue consumer.
+- **The cascade becomes cleanup.** It revokes descendants' tokens and marks them revoked, so their own verify refuses them and the lists stay right. Its pages can lag or retry without widening anyone.
+- **Tests.** Build a three-level tree and revoke the middle agent with alarms held: the grandchild is refused at once (403 naming the middle agent) before any cascade page runs. Retire the middle agent: the grandchild keeps its creator's level before and after the re-parent. The org case: revoke the member person, and the member-made org agent is refused.
+- **Amended (platform-lead, 2026-12-12): a 30 s memo.** A D1 primary read on every chained request would put a cross-region round trip on the ≤ 100 ms p50 path. So after a clean read, the Account DO keeps "no revoked ancestor" in memory for up to 30 s. A revoke's cascade page clears the memo of each child it reaches, at once, so the TTL covers only descendants a page missed. docs: revocation reaches a missed descendant within 30 s. A revoked or failed read is never memoized.
+
+## V2-2 revocation, as decided: push, no request-time read (plat-d1, 2026-12-12; platform-lead)
+
+This supersedes the request-time read (and its memo and replica variants) above. Cloudflare doesn't bound D1 replica lag, and a primary read on every agent request funnels all agent traffic into one database. So revocation is pushed down the tree, and requests read nothing new. (The parked request-time code is githost branch plat-d1/chain-state-parked, for reference only.)
+
+- **Each Account DO keeps its own children** (Account v8: `children(id PRIMARY KEY, login)`): the agents it created, people included. Written where an agent is made with a creator: POST /user/agents, the admin POST /api/principals (person creator), and restore. That's the creator's DO, +1 call on a rare write. When V2-3's re-parent moves a child, the new parent gets it with the same call that re-stores its chain (`reparent` adds it to `to`'s list; the retired agent's list is read, not D1). Agents from before: the creator's alarm fills its list from D1 by creator_id, a page at a time, once (`children_filled`). After that the cascade never reads D1, so a child the D1 page missed (V2-3's residual case) can't happen to new trees.
+- **The revoke request revokes the agent, then its first page of children synchronously** (≤ 8 Account calls, in parallel). Each child's tokens end and it's marked revoked. Then one Registry batch and one owner-list batch per owner (a page's children share at most 2 owners in practice; bounded by the page anyway). The common small subtree is exact on the next request. budget.mjs: DELETE /user/agents/:agent goes from 3 to ≤ 3 + 8 + 1 + 2, a fixed ceiling.
+- **Bigger subtrees fan out in parallel.** Each revoked DO, as it's revoked by the cascade, arms its own alarm to revoke its own children a page at a time (≤ 8 Account calls + Registry 1 + owner lists ≤ 2 per alarm). The revoked agent does the same for whatever its first page didn't reach. The DOs at one depth all run at once, so the whole subtree stops in about depth (≤ 8) × one alarm hop, seconds whatever its width. I'm using alarms rather than the Workers queue: the same parallel fan-out, with each step on the DO that owns the list, retried by the alarm, and no new binding.
+- **Visible:** each DO's `cascade {kind: "revoke", started_at, remaining}` on its profile (the agent's page and GET /users/:agent) while it pages, as V2-3's retire cascade shows.
+- **Restore doesn't cascade.** Restoring a revoked agent brings back that agent only; its descendants stay revoked until restored one by one. Undoing a stop is a deliberate act per agent.
+- **People:** an administrator's revoke of a person cascades to the agents they created, the same way.
+- **Tests.** (1) Three levels: revoke the middle agent, and the grandchild is refused on the next request (the synchronous page). (2) A subtree bigger than a page: 20 children, each with a child. Revoke the root, and every agent is refused within a time the test records and bounds (e.g. ≤ 15 s locally). tests/api/agents.mjs:63-79 stays green.
+- **Migrations:** account v8, after plat-retire's v7. No Registry or D1 change: creator_id is already there for the one-time fill.
