@@ -105,6 +105,11 @@ The owner via lead: everything is in the repository and every index is a materia
 - The Repo DO asks the engine to **replay** the additions onto the tip: assign numbers for issues/new/…, move paths, one commit per added act. Then it CASes and folds as in (1), deletes the temporary ref, and answers with remote: lines naming numbers and paths.
 - A plain push to refs/conversations is refused with a hint. Subrequests are the push's today (Account 1 + Repo 2 + engine 1) + Account 1 (charge) + engine 1 (replay).
 
+**2b. Agreed with collab (4274154f):**
+- Commits may carry host-written derived files (each item's state.md) in the same commit as the act. Client pushes to host-reserved paths are refused, and the rebuild checks them.
+- Collab's verdict function runs before any commit: on the file for API writes, and on the receive diff for pushes (after path grants and the rate charge, before replay). A push with any refused file is refused whole, with the reasons on remote: lines.
+- refs/meta/config is out of this plan.
+
 **3. Views stay fresh, keyed by commit.**
 - **The Repo DO's conversation tables are a view** with `built_from`. Each fold applies one diff in the CAS transaction.
 - A diff over the bound, or a `built_from` that isn't the old tip, triggers a re-fold from `built_from` in bounded pieces on the alarm (each piece: engine 1, ≤ N files). It's the same code as a full rebuild from the empty tree.
