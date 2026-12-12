@@ -99,6 +99,39 @@ The plist that `install` generates passes `plutil -lint`; nothing was loaded.
 
 **Disk:** about 0.6 GB for the instance's target and 2.7 GB for the jobs' target (with the upgrade baseline), plus repositories and runs in state. Backups (section 6) are still to be added to the supervisor: a second LaunchAgent with `StartCalendarInterval`, or a line in `dogfood.sh`.
 
+## Spike results (sh-dogfood, 2026-12-11; evidence in notebooks/dogfood.md)
+**The plan holds.** githost's full gate runs as a githost CI job on the native runner, unchanged apart from GATE_BASE. A real pull request (spike PR #4) went through the merge queue end to end:
+- a quick `gate` on the PR (241 s);
+- a new group commit and a merge_group full gate (1248 s at load 92);
+- main fast-forwarded to the group, attributed to the enqueuer.
+
+PRs #1 and #2 landed through the queue too.
+
+| Full gate | wall | mean 1-min load |
+|---|---|---|
+| directly (0b7b59c6, warm target) | 880 s | 49 |
+| as a job, same commit | 913 s (+4 s checkout and install) | 45 |
+| as a job, later runs | 1045, 1090, 1248, 1511 s | 53, 75, 92, 144 |
+
+The runner adds nothing measurable. api/2 (14–22 min) is the gate's length everywhere, so wall time tracks the machine's load. A quick PR check (tsc, unit) is 3.5–4 minutes.
+
+**What fought, and where it stands:**
+1. A REBASE group onto an unchanged base was the PR head itself, so the PR's quick `gate` landed it with no full gate. Worked around in gate.yml; collab's fix (always a distinct group commit) removes it, and the workaround goes with it.
+2. gate.mjs's `touches()` needed `origin/main`, which a CI checkout lacks (every job would run ui and the browser passes). Now `GATE_BASE`.
+3. A concurrency group can't be "one gate at a time": GitHub's rules cancel waiting runs. Now `GITHOST_RUNNER_JOBS=1`.
+4. A job waiting for a slot sent nothing, and the 10-minute watchdog would end it. It now reports `queued` every 30 s.
+5. Suite logs die with the job directory. gate.mjs folds a failed suite's FAIL lines and tail into the job log, with an annotation.
+6. The runner's clean environment (PATH, USER, LOGNAME only): toolchains and caches come from repository variables. Install skips the prebuild (2 s instead of 5 min).
+7. Isolation under launchd: `GITHOST_RUNNER_ALLOW_READ` plus the new `GITHOST_RUNNER_ALLOW_WRITE` (recommended, section 3).
+8. images.yml would fail on every push on a githost instance. It's GitHub-only now.
+9. Flakes, which in a queue mean a failed landing and a 15–25-minute re-run:
+   - signin's limit test (fixed);
+   - api/2 "merge queue: dequeue" (3 of 5 full gates; same root cause as 1, fixed by collab's change);
+   - api/2 "a push without workflow files starts no runner" (once, on the landing branch: harden-8's test under load).
+10. Platform restarts: four during the spike. Each killed the in-session instance cleanly, with state intact. A run in flight then fails its entry, and auto-merge goes off, so it must be re-enabled. Dogfood has to live outside sessions (section 7).
+
+Fixes 2–8 and the signin fix are on githost `sh-dogfood/land`.
+
 ## Steps and who
 1. **Spike (selfhost, a worker):** run `gate.mjs` as a githost workflow job on a local instance, then report time and failures. This decides whether the plan holds.
 2. **Dogfood scripts (selfhost):** start/stop and supervisor files, `dogfood-enroll.sh`, the two sync workflows, gate.yml, the new LANDING page and the rewritten may-push.sh.
