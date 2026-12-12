@@ -98,3 +98,11 @@ Current: proposal/plat-tenant/3-r2@dd397443 (steps 1-3 on main 14e19737); gate: 
   - sh-setup adds the version check.
 
 Current: proposal/plat-tenant/4e@55c7df92 (4-expand on 3-r2@dd397443); gate: gateway green, full gate in my slot after plat-d1 and plat-retain; next: gate 1-3 (+4e if lead agrees), land, then 4-contract.
+
+## r3 and the queue (2026-12-11, plat-tenant)
+- After the lead's review: 75300174 (rename-safe names: no deletion on a name clash; lists hide an older row only while a live newer row holds the name; a test for each order) and 6f2180e9 (tenant v3: view_repos(lower(repo)) index). The backfill page stays at 8 tenants: the Index DO's sync invocation counts against the rule too.
+- Rebased onto main 2dce75d2. CHANGELOG conflict only (main's required-stop line and mine both kept). 1-r3 @ 1de6a3b1, 2-r3 @ fa9c045e, 3-r3 @ fb030b54, 4e-r3 @ 9f5bbef5. Gateway: 334 passed, 1 skipped.
+- Lead's order: plat-d1 H4 → plat-retain S4+S3 → my stack's full gate → plat-d1 (e).
+- Trial rebase onto plat-retain's search-3c (3565edaa): conflicts in auth/readable.ts (small) and events/notify.ts. S3's involvement adds an agent-owners DB_ACCOUNTS query and an 8-sendBatch byte cap. Naive merge: 1 + 1 + 6 tenants + 8 sends = 16. Plan: fold the agent-owners lookup into ownersAndAdmins' one D1 batch → ≤ 15, then re-measure with queue-budget.
+
+Current: proposal/plat-tenant/4e-r3@9f5bbef5 (steps 1-3 + 4-expand on main 2dce75d2); gate: gateway green, full gate after S4+S3 lands; next: rebase onto S3's main, fold notify's lookups, gate, land.
