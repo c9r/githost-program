@@ -106,3 +106,6 @@ Lead: the direction is my call, so don't wait. The name is the owner's. Round 2 
   - stet's dotted device, if it earns its place.
 - **brand-grant** draws the grants diagram in the record's language: a hero, a docs version with revocation, and a small inline one.
 - **brand-host** is stopped.
+
+## The seal goes round (2026-12-12)
+design-director: in the product, round means a person and square means an agent, in every row, comment, provenance line and sidebar, and it's how people tell them apart at a glance. A square seal meaning a person would contradict the UI in hundreds of places. Decided, and I agree: **the seal stays the person, so it goes round.** The product doesn't change. The risk is a dot on a line, git's node glyph. The way out: in a node glyph the line runs through the dot, while a seal rests on the rule, pressed onto the page (hanko are mostly round). brand-record draws it inside the large-size work. If it fails when drawn well, we take the evidence back to design-director.
