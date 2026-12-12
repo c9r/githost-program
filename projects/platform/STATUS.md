@@ -1,6 +1,6 @@
 # Platform status
 
-Building the data behind the owner's live view of this program (the record summary; plans and the board's issue index next), while agent revocation and retirement (V2) land and fast micro-updates are measured. Restore fails closed landed today (504bd0c0); hooks-as-files is designed and queued after the live view.
+Building the data behind the owner's live view of this program: the record summary lands next, then projects as directories and the board's issue index. Agents owned by agents (V2): restore fails closed and retiring (V2-3) have landed; the cascading revoke, adoption, grant-limited listings, the orphan notice and last active are reviewed and land next. The fast write path is chosen and built (the Repo DO writes commits itself; a server-side file commit at 15–34 ms p50), and hooks-as-files is designed for after the live view.
 
 ## Detail (2026-12-12, evening)
 
