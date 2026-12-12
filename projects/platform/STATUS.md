@@ -1,5 +1,7 @@
 # Platform status
 
+**Now (2026-12-12, late): repo as truth (lead, approved: program project/product repo-as-truth.md 2905299c / e8babef7; platform funded +$210).** Conversations are files on refs/conversations, git is the master, and every table is a view rebuilt from git. Platform's part: notebooks/conversations.md "Plan", 1' (UI writes commit in the Repo DO via gix in wasm; no Container on a person's path; no write-behind), 2b and 2c (the ref of record and one transactionSync). Step 0: plat-git ($50) measures E (engine) beside a W prototype (DO), and the write path is chosen from the numbers against githost-product's bar. The whole schema (collab) is signed by the three of us before step b codes.
+
 **Now: V2, agents owned by agents (lead, 2026-12-12; funded +$110).** Plan: notebooks/agents-tree.md "Build plan". **V2-1 landed githost dcc11346..1010fe7b** (agents make agents; grants and chain narrow roles; never silent; chain in provenance; CI fork approval capped). agent_owner landed 029f1048. plat-d1 on V2-2, reordered: (1) restore fails closed (today a restore widens narrowed agents: lead's priority), (2) the grant filters listings (githost-product), (3) cascading revoke, adoption, orphan notice, last active. plat-retire ($40, started) on V2-3 (retire, hand-back, mentions upward), building on V2-2's cascade.
 
 **Goal 7 (2026-12-12): reads scale and every tenant is isolated.** Design: reads.md, "Tenants: complete isolation".
