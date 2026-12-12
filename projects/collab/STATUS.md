@@ -1,4 +1,4 @@
-Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d + runner fix d1f6f014; queue UI 2987cdf5; compare ea42b2f2; runner-refusal 1d5314b8). In flight: queue polish (collab/queue-polish ce9f8ef4 on dbdbc5f1, green) waits for the landing lock (now design-land's land-4); V3 (collab/overlap) has all of gate:quick green except api/2 and ui, rerunning after two fixes (no self-overlap event; /-/ui specimen times). Next: the repository People page (notebooks/people.md; platform builds the API as 4c-people), after V3.
+Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d + runner fix d1f6f014; queue UI 2987cdf5; compare ea42b2f2; runner-refusal 1d5314b8). In flight: queue polish (collab/queue-polish ce9f8ef4 on dbdbc5f1, green) waits for the landing lock (now plat-d1's full gate on org-facts); V3 (collab/overlap f16b1aaf, rebased on 122bc21d) running its full gate:quick. Next: the repository People page (notebooks/people.md; platform builds the API as 4c-people), after V3.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
