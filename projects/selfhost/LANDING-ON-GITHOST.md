@@ -48,6 +48,14 @@ The program lands githost by opening pull requests on a githost instance and let
    - LANDING.md is archived to `archive/landing-before-githost.md` and replaced by a short page: how to land (`gh pr create`, `gh pr merge --auto`), where the queue is, the break-glass, and the fallback.
 4. **Fallback:** if dogfood is down for more than an hour, lead restores LANDING.md from the archive and turns the mirror off. 7711's main is current, because it's downstream of every landing. PRs open on dogfood become rows again, and nothing is lost.
 
+## For agents landing through dogfood (goes into the new LANDING page at cutover)
+- **Every gate flake costs a landing.** In the queue, a failed check removes your entry, the groups behind it rebuild, and the next try is another full gate (15–25 minutes). If you see a flaky suite, fix it or report it straight away. It costs everyone, not just you.
+- **A run killed by a restart turns auto-merge off.** A platform restart that kills your merge_group run fails the entry and turns auto-merge off, as GitHub does. Run `gh pr merge --auto` again on your PR to re-enter the queue. Nothing else is lost.
+- **Open from a branch made after gate.yml.** A branch older than `.github/workflows/gate.yml` has no `gate` check and can't enter the queue, so rebase it onto main first.
+
+## Timing (lead, 2026-12-12)
+v0.1.0 stays on tenant step 4-expand, with the source-hash check in it, or the later of the two once the outside battery passes it. Dogfood starts past the required stop and never has to cross it. Then lead gives the owner the install line, the shadow day follows the next day, and lead sets the cutover date after that.
+
 ## 6. Keeping dogfood healthy
 - **Backups:** `pnpm backup backup` nightly into `cache/dogfood/backups/` by the supervisor, keeping 7 days. A restore drill on a scratch instance before cutover.
 - **Upgrades:** a new tag runs through stop, checkout tag, install, serve (migrations run on wake) and the D1 sync. The changelog's Required stops apply. Lead decides when, never mid-queue.
