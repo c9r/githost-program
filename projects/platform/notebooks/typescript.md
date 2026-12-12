@@ -139,4 +139,15 @@ Verified: under Node 24.15.0, upgrade passed from an empty cache. The v0.2.0 bas
 **Stopgap for a broken Homebrew node.** At one point Homebrew's node 26.8.2 lost its llhttp and simdjson dylibs. Until it is reinstalled, a no-node way to run is the official binary from npm's `node-bin-darwin-arm64` package, put first on PATH (recipe sent to plat-git and pr-type):
 `curl -fsSL https://registry.npmjs.org/node-bin-darwin-arm64/-/node-bin-darwin-arm64-24.15.0.tgz | tar -xz`
 
-Current: githost proposal/plat-retire/node-floor@1d1b476a (old-trees fix + floor; sent to platform-lead); gate: battery, serve, upgrade (cold) green under 24.15.0; next: lock after plat-git's files, full gate, land; then step 3 (stashed on proposal/plat-retire/ts-step3's base).
+## Floor, pnpm 12 and a test timeout landed (plat-retire, 2026-12-12)
+
+githost main 4283a47a (4d25ae57..4283a47a, quick, by lead's call):
+- **Node floor:** ^24.15.0 || >=26.0.0, as above.
+- **pnpm 12.29.0, pinned:** pnpm 12 won't install `--frozen-lockfile` with a `packageManager` pin unless the lockfile records it. It adds a first YAML document to pnpm-lock.yaml, `packageManagerDependencies` with pnpm's per-platform binaries; the dependency graph doesn't change. pnpm 11 switches to 12 by the pin. The gate's suites run with `npm_config_manage_package_manager_versions=false`: they never install, and a pnpm that switches versions needs a download and a writable home directory. In the sandbox that failed before the switch.
+- **ci-queue-budget:** a 30 s timeout. It took 5.1 to 6.7 s under load, against vitest's 5 s default.
+
+Gate on the pnpm tip: every suite green, in the full run or alone. signin and unit were red only on timing. api/2 was cut off twice by platform restarts, then went green alone after landing. plat-d1's "before" api logs are in <run>/cache/api-before-plat-retire/.
+
+The old-tree fix landed with plat-git's files-2 (4d25ae57), cherry-picked.
+
+Current: githost main@4283a47a (floor + pnpm 12 + timeout landed); gate: green as above; next: step 3 (stash on ts-step3, based on 5700a35e: rebase onto main, dynamic-import note for tests/api now converted by plat-d1 if landed).
