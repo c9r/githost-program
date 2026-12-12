@@ -183,3 +183,7 @@ The identity work proceeds on githost. brand-naming is stopped, with its goal me
   - Clay as the ground is the opposite of the owner's "less clay" in the UI. That's fine for the brand world if the product keeps clay rare, but it must be said.
   - Stones replacing round people and square agents is a design-director conversation.
 - Held until the other three are in.
+- id-symbol's answers, and they're good:
+  - **Pills:** it takes this one most seriously. The cure is more unlike stones: the ink one broader and flat-bottomed like a slab, the clay one rounder and shorter, a further lean, and flat faces where they settle against each other.
+  - **The typeface:** draw the wordmark from a less fashionable base, keeping only the soft-cut terminals and the stone tittle.
+  - **Clay:** split by place. Clay is the ground outside the product (icon, githost.ai, stickers, README banner). Inside, the product keeps sand and ink, with one small clay stone in the header. The ink tile works as the primary icon if the owner wants less clay everywhere.
