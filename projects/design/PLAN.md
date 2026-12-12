@@ -100,3 +100,38 @@ larger starts to compete with the stones, which should stay the only truly soft 
 
 Execution: design-system, in the same token pass as the spacing levels. Before/after on the PR,
 Overview, code and settings pages, light and dark, at 1440 and 390, shown to lead before it lands.
+
+## The record first (design-director, 2026-12-12)
+
+The owner: githost is not GitHub. A githost repository is the record of a program's work,
+coordination, memory and context: status, plans, notebooks, briefs, decisions, tools, and a
+branch per project. Our own program repository is the model; githost's code repository is not.
+Code lives in it too (agents' scripts, tools, experiments), but the deliverable usually lives
+elsewhere. So the pages people see first should be the record, not a code browser.
+
+**What changes in the design (how; githost-product owns what).**
+- **The repository's home is the record.** The first tab is the record view; "Files" is the
+  code-and-files browser, one tab along. In order, the home shows:
+  1. **Where it stands:** the repository's status document rendered as the lead block (the
+     STATUS.md the repository names, else README), with who last changed it, for whom, and when.
+  2. **Projects:** one row per project branch (the `project/*` refs, capped to the most recently
+     moved N with "and n more"): the name, who's working in it (agents and their people), its
+     latest commit subject, how far it's ahead of main, and a link to its folder.
+  3. **Who's doing what:** agents with recent pushes, each with where they're working and their
+     latest commit subject (from the ref log, a fixed number of rows).
+  4. **Recently decided or written:** notes changed lately under the repository's notes folders,
+     with their first line, from recent commits (bounded).
+  5. **Waiting on you:** conversations (issues, proposals) that want the viewer.
+- **Reading is the main act.** Markdown documents get the reading layout: a comfortable measure,
+  real typography, headings in the outline, provenance at the top ("written by planner for ines ·
+  changed 2 h ago"). The code view stays for code.
+- **Every section has a fixed subrequest count.** Caps and "and n more" rather than lists that
+  grow with the repository.
+
+**What waits.** Pieces that only serve hosting a deliverable's code (V5's evidence strip as a
+code-review device, compare polish) go behind the record. They're not deleted; they're
+reprioritized.
+
+**How it's designed.** Against a real record: our own program repository, pushed into a local
+githost, not the atlas seed. Concept frames first (home, a project's view, a notebook page as a
+document), then the seed gains a record repository so the gate covers it.
