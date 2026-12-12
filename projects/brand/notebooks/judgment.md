@@ -211,3 +211,4 @@ The identity work proceeds on githost. brand-naming is stopped, with its goal me
   - **Bricolage again: three of four designers chose it,** which settles that it's the moment's default face. Whatever wins, the wordmark gets drawn from something less seen.
   - Clay, again warmer and more orange than the product's.
 - Held for the side-by-side.
+- id-gesture on the redo risk: the leap isn't a redo glyph, since it has no arrowhead and its dot is detached and larger than the stroke. But as a monochrome icon at 16–20px without the wordmark, it can pass for a generic "jump to" or "bounce" glyph. The clay dot and the stroke's taper hold it apart. The proposed fixes are never shipping it in monochrome under 24px without the wordmark or tile, and a favicon cut with a heavier dot and more swell. A test row beside Material and Lucide icons is cheap if it's carried.
