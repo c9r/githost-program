@@ -25,9 +25,9 @@ const pr = (n) => `/acceptance/q/pull/${n}`;
 if (phase === "before") await as("qa1", S1, 1440, "light", [["pr1", pr(N1)], ["pr3", pr(N3)]]);
 if (phase === "during") {
   await as("qa1", S1, 1440, "light", [["pr1", pr(N1)], ["pr3", pr(N3)], ["queue", "/acceptance/q/queue/main"], ["pulls", "/acceptance/q/pulls"]]);
-  await as("qa2", S2, 1440, "light", [["pr1", pr(N1)], ["pr2", pr(N2)]]);
+  await as("qa2", S2, 1440, "light", [["pr1", pr(N1)], ["pr2", pr(N2)], ["pulls", "/acceptance/q/pulls"]]);
   await as("qr", SR, 1440, "light", [["pr1", pr(N1)], ["queue", "/acceptance/q/queue/main"]]);
   await as("qa1", S1, 390, "dark", [["pr1", pr(N1)], ["queue", "/acceptance/q/queue/main"]]);
 }
-if (phase === "after") await as("qa1", S1, 1440, "light", [["pr1", pr(N1)], ["pr3", pr(N3)], ["queue", "/acceptance/q/queue/main"]]);
+if (phase === "after") await as("qa1", S1, 1440, "light", [["pulls", "/acceptance/q/pulls"], ["pr1", pr(N1)], ["pr3", pr(N3)], ["queue", "/acceptance/q/queue/main"]]);
 await browser.close();
