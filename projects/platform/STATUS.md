@@ -1,33 +1,20 @@
 # Platform status
 
-
-**Now (2026-12-11): goal 6, D1 read paths. plat-d1 (Opus, $38) is building.** Design: notebooks/reads.md (62ff9ba..a70c352).
-- Four scoped D1 databases: DB_ACCOUNTS (Registry), DB_INDEX (Index), DB_SEARCH and DB_ISSUES (Search).
-- Writer DOs stay sole writer and source of truth, mirroring through an outbox and alarm. D1 migrations are owned by the DOs (sh-durability's migrate.ts), with `remirror()` for rebuilds.
-- Reads use `withSession("first-unconstrained")`; no request reads through a singleton DO.
-- Landings: (a) spike + bindings + migrations, (b) Registry mirror and reads, (c) Index mirror, reads and long-poll probes. Then plat-search: DB_SEARCH/DB_ISSUES, and commits FTS per repo.
-- **(a) landed: githost main ad75426e.** It adds the DB_ACCOUNTS and DB_INDEX bindings, D1 migrations owned by their writer DOs, migrate() and the d1 budget kind. No reads have moved yet.
-- (b) (Registry mirror and reads) and (c) (Index) are read by platform-lead and rebase onto main next. They gate after managed and selfhost, per lead's order.
-- When (c) rebases, it ports harden-3's token filter and collab-names' feed changes.
-- **Now (2026-12-11 ~15:00 PT):**
-  - **Retention landed: githost main 9ebffa64** (outbox prune, windows, CI logs, CI archive; full gate green). plat-retain is now on the can.ts 403 wording and a 2 GB size warning per store.
-  - **D1 (b) landed: githost main f3b4e1bb.** Every Registry read on a request path comes from DB_ACCOUNTS. Also in it: remirror({prune}) for PITR, and POST /api/admin/mirror/sync as the post-deploy call.
-  - Next: (c) Index, after harden-3, with the feed's 90-day window. Then the org-facts 60 s cache, then plat-search (per-repo search, the involvement index, the org index). V2 (agents owned by agents) is designed (notebooks/agents-tree.md) and gets built after N1.
-  - **Plain 403s and the 2 GB size warning landed: githost main eddb29bc** (plat-retain).
-  - plat-retain now builds search per notebooks/reads.md (plan approved with changes; S1 per-repo FTS and code manifest first). It's funded to $60.
-  - (c) is gating under the lock (f8f14f2e), with harden-3's token filter ported. plat-d1 is funded to $58.
-  - harden-2, the CI secret fix read by platform-lead, landed on main (e6cfc3fc..4630b663).
-- **The reds fix landed: githost main 82e5db27** (limits test made load-independent, search results labeled by repository).
-- **The storage audit is recorded** (reads.md 2762f0f2). plat-retain (Opus, $40, lead-funded) builds the retention windows: outbox prune first, then hooks, inbox and PATs, then CI logs, checks and annotations. plat-d1 adds the feed's 90-day window with (c).
-- Search scope (with product-lead): per repository, an involvement index per principal, an org index per org. DB_SEARCH, DB_ISSUES and the Search DO go.
-- The org-facts fold is built after (c), with a 60 s bound and immediate revocation.
-- plat-search's spawn was refused at the program's 24-session limit; it retries when a slot frees.
-- Product-lead's wording fix (can.ts:185 shows internal action names) is plat-d1's small next branch.
-- Auth hardening in platform's area, built by managed-harden and read by platform-lead:
-  - harden-1 landed (6310107a): a fine-grained token can't rotate itself.
-  - Next: the CI INTERNAL_SECRET fix; default-deny fine-grained tokens on account and org writes (only repository creation opts in); invitations (H6, notebooks/invitations.md); rate limits on every route (H4).
-  - M4 (long-poll waiters) is closed by landing (c).
-- Crossings: sh-signin's identities, instance_settings and invites stay in Registry DO SQL, unmirrored. sh-durability gets the SHA when (a) lands. Billing stays in Account DOs (managed-lead).
+**Now (2026-12-11, late): goal 6, D1 read paths. (a), (b) and (c) are on githost main.** Design: notebooks/reads.md.
+- **(a) ad75426e:** bindings, and D1 migrations owned by their writer DOs.
+- **(b) f3b4e1bb:** Registry reads come from DB_ACCOUNTS, with remirror({prune}) and POST /api/admin/mirror/sync.
+- **(c) f8f14f2e:** Index reads come from DB_INDEX through events/index-reads.ts: the feed, repo lists, the review index and readableRepos. `wait=` is ≤3 probes, and the Index joins mirror-sync. The full gate is green.
+- No request reads through the Registry or Index DO; checked by grep on main after (c). ARCHITECTURE.md and the README diagram were updated in (b) and (c). Reported to lead.
+- **What's left for the goal:**
+  - The Search DO is still read by search requests. plat-retain ($60) builds search per reads.md: S1 (per-repo FTS and code manifest, b8b542a6) is approved and gates next, landing after design's exclusive land-2. S2 moves repo search to DB_ACCOUNTS. S3 is the involvement index, S4 removes the Search DO, and S5 is the org index.
+  - plat-d1 ($58), goal set: the browser bookmark cookie in apps/web (agreed with design-director), then (d) the feed's 90-day window with GET /repos/:o/:r/events from the Repo DO, then (e) the org-facts 60 s cache covering authorize() and subjectHere().
+- Also landed this goal:
+  - retention 9ebffa64;
+  - plain 403s and the 2 GB size warning, eddb29bc;
+  - the reds fix, 82e5db27;
+  - harden-1, 6310107a; harden-2, e6cfc3fc..4630b663; harden-3/H2, 26811caf.
+- Still to read from managed-harden: H6 invitations (notebooks/invitations.md) and H4 rate limits.
+- V2 (agents owned by agents) is designed (notebooks/agents-tree.md) and gets built after N1.
 
 **Before that (~17:50 UTC): no live workers.** plat-undeleg's three landings are on githost main (handover: delegation.md 5019b8f):
 - **A, #136 046fdf18:** @org/team mentions notify, and comment webhooks carry GitHub's objects.
