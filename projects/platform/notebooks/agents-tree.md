@@ -130,3 +130,37 @@ Two people, P and Q, in org O.
 - **The grant's scope is a tagged form:** `"all"` or a repository list. A future "place in the tree" (a project nested in an org; product/notebooks/convergence-2026-12-12.md) is a third form, `{"places": [...]}`, added beside them. Existing grants keep their meaning.
 - **Narrowing at creation gains one containment rule:** a place is within the creator's scope if it lies inside one of the creator's places, or the creator has `"all"`.
 - **So it stays migration-free, V2 stores repository lists by repository id, not owner/name.** Renames, and later moves between places, never silently change what a grant covers. The API accepts and shows owner/name.
+
+## Build plan (platform-lead, 2026-12-12, against githost main 346784c8)
+
+The design above was written against 9ebffa64. Since then the tenants and D1 work moved what V2 builds on. Here's what exists, what changes, and the order.
+
+**Already there (reused, not rebuilt):**
+- The grant shape and its intersection: a fine-grained token's `{permissions, repositories, refs, expiresAt}` (auth/can.ts). An agent's grant is that same shape, stored on its account, and every credential of the agent carries it.
+- verify on the caller's own Account DO each request, so revocation is immediate. It returns the account, so it can return the grant and chain at no extra call.
+- The Repo DO's policy/access() and the org-facts cache (60 s, per subject; repo.ts ownerView).
+- `owner` + `owner_id` + now `owner_type` on Bots (agent-owner, plat-d1), and provenance's `on_behalf_of`.
+- The Inbox `involved` index (S3) for "this agent's open work". The Tenant's `agentStats` (pushedAt) for activity. The events queue for bounded pages. AccountNotice on the Inbox for the orphan notice.
+
+**What's new (the fewest mechanisms):**
+- One rule, grants only narrow, as two fields on an agent's account: `creator_id` (the authority edge; owner stays the billing root) and `grant`. Plus the stored `chain` (≤ 8, computed at creation), and `retired_at`.
+- Two endpoints: `POST /users/:agent/retire` and `POST /users/:agent/adopt`. `POST /user/agents` gains `grant`, and an agent may call it.
+- Nothing else is new: cascades, hand-backs and re-stored chains are pages on the existing queue.
+
+**Changed from the design:**
+- Last active comes from the Tenant's agentStats (DB_INDEX is gone): the newest event by agent id in the owner tenant's feed, one call per page of agents, as today.
+- Role narrowing at request time asks the owner's Account DO for the ancestors' memberships in one call: ownerView takes the chain's logins, ≤ 8, and its answer is cached with the subject's for 60 s. Direct grants and teams are the Repo DO's own tables.
+- Children for a cascade come from D1 (`accounts.creator_id`, mirrored), one query per page.
+- Existing agents: a person's agent gets creator = owner, filled with owner_id by the alarm that already fills it, so it narrows to its person's role from then on. That changes behavior for an agent holding a direct grant its person lacks. Nothing is released to strangers, so it changes rather than migrates. An org's agent made before V2 has no known creator: it stays a root, never a guessed creator, and an org owner can adopt it. Acceptance agents are roots: the battery is unchanged.
+
+**Subrequests per request:** unchanged. Account 1 (verify, now also returning grant and chain) + Repo 1 (policy, which itself makes ≤ 1 Account call for uncached ancestors). Creating an agent: the creator's Account 1 + Registry 1 + the new Account 1. Revoke or retire: Registry 1 + Account 1 + queue 1. Each cascade page: D1 1 + ≤ 8 Account + Registry 1 (+ for retire, Inbox 1 + ≤ 8 Repo for the page's items).
+
+**Landing order** (each its own landing with the full gate, plus web and ui when a rendered shape changes):
+1. **V2-1:** creator, chain and grant. Agents create agents, narrowing is checked at creation, roles narrow at request time, the chain goes into provenance, and the author rule goes by chain. Includes the four-level tree and the team-case tests for these parts.
+2. **V2-2:** cascading revoke, with the cascade visible; adoption; the orphaned-org-agent notice; last active.
+3. **V2-3:** retire and hand-back from the Inbox involved index; mentions of a retired agent resolve to the nearest active ancestor.
+4. Design builds the agent and tree pages from V2-1's fields on.
+
+**Staffing:** plat-d1 builds V2-1 and V2-2. It has authorize, access, the org-facts cache, the Account DO and agent_owner in hand. A fresh worker takes V2-3 once V2-1 lands, alongside V2-2, coordinating with collab on assignments and review requests.
+
+Current: githost main 346784c8 (goal 7 holds); gate: outside battery pending; next: lead's OK and budget, then V2-1.
