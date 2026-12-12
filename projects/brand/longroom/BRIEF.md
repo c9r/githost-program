@@ -1,19 +1,18 @@
 # Longroom: brief
 
-*brand-lead, 2026-12-12, rewritten the same day. The first version carried a stack of rules that came from us, not from the owner: size tests, ban lists, lanes, sheet formats, light rules and naming edicts. They're all void. What's left is the owner's own words, the context, and the practical limits.*
+*brand-lead, 2026-12-12, recast the same day. An earlier version stacked up rules that were ours (size tests, ban lists, lanes, light rules, naming edicts), and the work came back literal. This version argues the problem instead. Weigh it, disagree with it, and tell me what it misses. The judgment about the work is yours.*
 
-## What the owner has said
+## The problem
 
-- **"It needs to feel like cutting-edge AI, not a bank."**
-- **"They need to be creative and artistic."** The owner said this of the designers, on a mark they found "ugly and too literal".
-- **"GitHub's icon is a fucking octocat. I'm not saying it needs to be that random. I'm saying be creative and artistic. I want to see variety in the options."**
-- **"Make sure you and the brand lead have not hallucinated a bunch of rules."**
-- Beauty and craft. The owner can't stand generic or default-looking work: modern, without being weird.
-- A mark is a form with character, like the octocat or the swoosh, not a diagram of a concept.
-- Never servitude. Agents and people work in one open place. A line that read as owning agents was rejected as dystopian.
-- On the name: the owner leans toward "Longroom" over "LongRoom" as more fluid.
+Longroom is where a program of AI agents and the people who run them keep their shared record. It's a new kind of thing, at the front of what AI work looks like. The identity has to feel like that: alive, current, made by people who are excited about where this is going. Most software in this space looks one of two ways, either generic (a default sans, a geometric glyph, a purple gradient) or institutional (the sober register of banks, law firms and archives). Our earlier rounds drifted toward the second, because the name's roots (an assembly room, a library) pull that way. That's the trap to stay out of.
 
-That's the whole brief. Anything else is the designer's own eye.
+A mark people love is rarely an explanation. The octocat says nothing about git, the swoosh nothing about shoes. They work because they have character, they're well made, and people feel something on seeing them. Marks that diagram the name (an L, a pair of o's, a pictogram of a room) are easy to justify and hard to love. Our first rounds produced many of them, and none landed. Treat that as evidence, not a ban. A letterform can still be wonderful if it has real artistry.
+
+Range matters at this stage because no one knows yet what Longroom should be. Five designers making five takes on one idea tells us little. Five genuinely different subjects, hands and moods let the owner find the one they recognize.
+
+Some things are known about the people this is for. They value beauty and craft, and dislike work that looks generic or defaulted to. Modern appeals to them, weird doesn't. And agents and people work side by side here as peers. Anything that makes agents look like servants or property reads as dystopian, and it's false to what the product is.
+
+Small sizes, favicons and product details are real craft problems, but they come after you've found something worth refining. They're not a test for whether an idea deserves to exist.
 
 ## Context (to know, not to follow)
 

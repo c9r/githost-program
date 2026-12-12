@@ -13,7 +13,7 @@ The owner asked whether we had "hallucinated a bunch of rules". We had. None of 
 - the naming edicts: "never LongRoom", "no lr alias", "stay off Longroom Systems' language" (the risk is reported, not a style rule);
 - the shared palette, and "boards are HTML rendered to PNG" as the medium.
 
-What binds is in BRIEF.md: the owner's words and the practical limits.
+Only the practical limits in BRIEF.md bind. The rest of the brief argues the problem for designers to weigh.
 ## Curation, round 1 (brand-lead)
 
 - **lr-world:** Oak (the palette may serve every route), the brass key fob in oak, and one modern try at vellum & rubric. Its long o went to lr-letter. Its full-word underline is dropped, because it reads as a link.
