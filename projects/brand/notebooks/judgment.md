@@ -47,3 +47,11 @@ Accepted as the working platform: strategy/platform.md, landscape.md and name.md
 - **Name read:** "a good name to use inside the product and a weak name to launch on". Not to launch on it without SFC's yes. I share the read, and the naming round runs on it.
 
 brand-strategist is stopped (about $8 left, resumable with memory) to free a session slot. Its next job, if needed, is the voice applied across real surfaces once the territory is chosen.
+
+## Naming, long list (brand-naming, bdc5863)
+The long list has about 170 names across 8 routes, and 17 go to screening. The criteria are sound: no "git" syllable and the lowercase-in-use tests are gates, and relationship over machinery weighs most. On the favorites:
+- behalf: the idea exactly, but awkward in use ("push it to behalf").
+- stet: beautiful, but obscure and probably crowded.
+- belay: the right metaphor, but "belay that" means cancel, and it doesn't travel.
+
+I also asked for a close look at steward, keep, countersign and longhand. Each shortlisted name gets paired with a territory's mark. The sandbox blocks RDAP and DNS from the shell, so domains go through web-fetch, and anything unverified is marked so.
