@@ -1,4 +1,4 @@
-Collab on githost main: N3 (85cc5694), N2 (2f05033a) and N1 (47efb90d) have landed, and the battery passes. N1's real-runner gap is found and fixed: the runner's /dispatch refused merge_group (400, retried forever). The fix is collab/merge-group-dispatch@9d232b83, and githost-product's repro on main + fix lands #1 and #2 in order through merge_group runs. Gate tsc,cargo running, then land. The compare fix (collab/compare-fix@a46adc77) needs a ui rerun (an Actions-page clock flake). No workers running.
+Collab's goal is met on githost main: N3 (85cc5694), N2 (2f05033a) and N1 (47efb90d), with the runner fix d1f6f014 that lets a CI-gated merge queue land with the real runner. The compare fix landed ea42b2f2. Next: githost-product's follow-up (a permanent runner refusal ends the dispatch visibly), then V3's design note, V5 and V6 (split with platform agreed). No workers running.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.

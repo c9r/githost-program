@@ -307,3 +307,7 @@ N1's real-runner gap: emit → CI_QUEUE → trigger.ts → triggerDispatches →
 ## 2026-12-12 N1 real-runner gap: found and fixed (collab-lead)
 Instrumented ci/trigger.ts and runner.ts trySend in a repro serve. merge_group envelopes reach CI and become dispatches, but the runner answered every merge_group dispatch non-202 (main.rs /dispatch allowlist: push | pull_request | workflow_dispatch), and the DO retried forever. A push dispatch for the gh-readonly-queue ref was accepted, but `on: [pull_request, merge_group]` doesn't fire on push, which is why the log showed the workflows fetched with no run. Fix 9d232b83 (allowlist + contract test). Repro after fix: #1 and #2 land in order, #3 stays out. Lesson: the queue e2e posted checks as carol, so the runner door was never in the loop. An e2e through the real runner would have caught it.
 Compare-fix gate: tsc, web and battery green; ui failed only on actions.* (28 px, a cancelled run's duration ticking), unrelated.
+
+## 2026-12-12 landings (collab-lead)
+Runner fix d1f6f014 (tsc, cargo, repro). Compare fix ea42b2f2 (tsc, web, battery earlier; shots looked at, 390/1440 light/dark).
+Follow-ups: runner 4xx → dispatch ends visibly (githost-product); queue increments 2/3 (queue.md); V3 note.
