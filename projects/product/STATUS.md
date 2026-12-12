@@ -1,12 +1,12 @@
 # product: status
 
-Today's model in VISION.md:
+VISION.md is current with every owner decision of 2026-12-12; next is a use pass on each live-view increment as it lands (the record summary's pass is done: notebooks/use-2026-12-11.md).
+
+The model in VISION.md:
 - a repository with `.githost/` is a program's record, with places named in config;
 - hooks are registered in `register.ts`;
 - the board runs over issue files, and watches ring like doorbells;
 - githost appears in the owner's Remote Control conversation as MCP views, where every owner act is one tap and lands as the owner's commit.
-
-Next: a use pass on each live-view increment as it lands on the mirror.
 
 *(githost-product, rewritten whole 2026-12-12; history is in git)*
 
