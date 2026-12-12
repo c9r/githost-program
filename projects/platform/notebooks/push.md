@@ -366,21 +366,54 @@ Follow-up queued from lead's review: once access lands, the warm request carries
 
 Current: githost main@fa021792 (step 2's adopt, overlap, prewarm and agents-auth in it); access proposal/plat-push/access-2@e5c00a7e; gate: tsc only (full gate after rebasing over (e)); next: wait for (e).
 
-## Battery historyPushes (2026-12-11, plat-push; in progress)
+## Battery historyPushes (2026-12-11, plat-push)
 
-The question (platform-lead): the outside battery on main 7826b0b3 timed historyPushes at 30.4 s, against 23–26 s on eddb29b and f8f14f2. Do the step-2 speedups show up there? Does H4's meter or prewarm cost anything per push?
+**Question (platform-lead).** The outside battery on main 7826b0b3 timed historyPushes at 30.4 s, against 23–26 s on eddb29b and f8f14f2; on 0c61b0a8 it timed 80.9 s, with clones slowing about as much. Do the step-2 speedups show up there? Does any hop cost more on 7826b0b3 (H4's meter, prewarm) or on 0c61b0a8 (harden-8's has_workflows scan at receive)?
 
-Method: our stand-in battery's equivalent case, "many pushes: 220 sequential pushes of one commit each" (tests/battery/run.mjs, unmodified, `--serve`, `BATTERY_SKIP_LARGE=1`). Runs are interleaved A B C ×3:
-- A = f8f14f2 (before),
-- B = 64e2173c (step 2's four),
-- C = 7826b0b3 (main, with H4).
+**Answer.** On this machine, historyPushes measures the client's git processes and the machine's load, not the host.
+- The server's part of each push is 40–60 ms at p50, and the wall time is 800–1270 ms.
+- The same client steps with no host at all (git add, commit, rev-parse, then push to a local bare repo) cost **925 ms per push** at the same load.
+- So the speedups, about 15 ms per push at the server, and any per-hop cost from H4 or harden-8 are below what historyPushes can resolve here.
+- Per hop: H4 and prewarm cost nothing measurable, the speedups hold (POST 48 → ~30 ms), and harden-8's scan costs nothing measurable. D's POST is lower than C's, if anything.
+- The owner's 30.4 s against 23–26 s, and 80.9 s, track load.
 
-Each checkout has its own prebuilt binaries (agents/plat-push/tools/batbuild.sh, batrun.sh). Per-hop server times come from wrangler's request log (serve.log) for the `many-*` repository (tools/batan.py). There is no quiet window: lead reports five streams gating at once.
+### Method
 
-First two runs:
-- A1: load 38→142, 993 ms/push wall. Server p50: 401 5 ms, info/refs 6 ms, POST 48 ms.
-- B1: load 142→181, 1267 ms/push wall. Server p50: 401 6 ms, info/refs 7 ms, POST 32 ms.
+- The battery's equivalent case, "many pushes: 220 sequential pushes of one commit each" (tests/battery/run.mjs), unmodified.
+- Flags: `--serve`, `BATTERY_SKIP_LARGE=1`, and `GATE_NO_WAIT=1`. The battery's own load wait otherwise blocks forever: one run spent its whole 1500 s bound waiting at load 180–267.
+- Each commit has its own prebuilt binaries (tools/pushbench/batbuild.sh). It touches the crates' sources first, because a shared CARGO_TARGET_DIR is otherwise "fresh" by mtime and every checkout gets the first one's engine. Distinct engine md5s were checked.
+- Runs are interleaved (tools/pushbench/batrun.sh).
+- Per-hop server times are wrangler's own request durations in serve.log for the `many-*` repository (tools/pushbench/batan.py). Those durations are the Worker's request duration, which includes the engine's receive phases and the DO calls.
+- The client-only loop is tools/pushbench/clientloop.mjs.
 
-The server's part is about 60 ms of each ~1 s push. The rest is the client's four git processes per push (add, commit, rev-parse, push with its helpers), which slow down with load.
+There was no quiet window: the load was 90–190 throughout, from five streams gating at once. Two platform restarts killed runs; A2 died twice and was dropped. Each run's load (1-min) is at its start and end.
 
-Current: runs B2…C3 in progress; gate: n/a (measurement); next: finish the 9 runs, a server-free client baseline, and the reading.
+### Numbers (p50 / p90, server ms; wall is the battery's ms per push)
+
+| run | commit | load start→end | 401 | info/refs | POST receive-pack | wall |
+|---|---|---|---|---|---|---|
+| A1 | f8f14f2 (before) | 38→142 | 5 / 12 | 6 / 10 | **48** / 76 | 993 |
+| B1 | 64e2173c (step 2) | 142→181 | 6 / 20 | 7 / 16 | **32** / 83 | 1267 |
+| C1 | 7826b0b3 (H4) | 92→187 | 7 / 22 | 8 / 19 | **35** / 91 | 1103 |
+| D1 | 0c61b0a8 (harden-8) | 171→190 | 4 / 8 | 6 / 12 | **26** / 40 | 808 |
+| C2 | 7826b0b3 | 190→94 | 6 / 17 | 7 / 18 | **34** / 66 | 886 |
+| D2 | 0c61b0a8 | 94→40 | 4 / 10 | 7 / 14 | **29** / 60 | 1041 |
+| client only | no host | 264→75 | | | | **925** |
+
+### Reading
+
+- **Wall time is the client's.** At p50 the three server requests sum to 40–60 ms, while a push takes 800–1270 ms. A client loop with no server takes 925 ms. Each push spawns git four times, and push forks remote-https, pack-objects and index-pack. /usr/bin/git is Xcode's xcrun shim, which adds its own lookup per spawn. Under load 100–200, every spawn waits for a CPU. The wall column orders by load, not by commit: D1 at 808 ms and B1 at 1267 ms.
+- **The step-2 speedups hold per hop.** POST receive-pack drops from 48 ms (f8f14f2) to 26–35 ms on every later commit. That matches the quiet-ish before/after above (24 → 13 ms at load ~45, scaled by load). Across 220 pushes, that is about 3–4 s of server time, while the client-side variance from load alone is tens of seconds.
+- **H4 (7826b0b3 vs 64e2173c): nothing measurable.** The 401 is +1 ms, info/refs +1 ms and POST +2–3 ms at p50, all inside run-to-run spread at this load. The code agrees:
+  - a git request without credentials defers its IP charge (authorize.ts chargeDeferred), so the 401 challenge makes no limiter call;
+  - the account's charge rides on the credential check;
+  - `admitPush` runs in parallel with `packList`, and the refusal check with the advertisement.
+- **Prewarm:** once per minute per repository on info/refs for receive-pack, via waitUntil. It isn't on the critical path, and it shows in nothing above.
+- **harden-8 (0c61b0a8 vs 7826b0b3): nothing measurable.** POST is 26–29 ms on D against 34–35 on C, so if anything D is faster (D's runs had the falling-load end of the window). At most four object reads per tip from the pack just indexed are well under a millisecond here.
+- **How far to trust this:**
+  - The per-hop p50s are trustworthy to a few ms for ordering commits in the same window.
+  - The p90s and every wall number are load, not code.
+  - No conclusion here depends on the wall column except "it is the client's".
+- **What would show the speedups end to end:** a quiet machine, or staging. In production the saved hops are network round trips (Worker→Engine DO→Container for /commit, and the 401 when credentials are pre-sent), worth tens of ms each instead of the ~1 ms they cost on loopback.
+
+Current: githost main@0c61b0a8 (step 2's adopt, overlap, prewarm and agents-auth in it); access proposal/plat-push/access-2@e5c00a7e; gate: n/a (measurement); next: wait for org-facts (e), then rebase access and gate it.
