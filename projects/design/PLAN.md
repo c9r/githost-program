@@ -144,3 +144,22 @@ document), then the seed gains a record repository so the gate covers it.
 - "Waiting on you" reads from the issue and PR tables until conversations become files on main
   (issues/, pulls/, schema v2). The section's meaning and look don't change when the store does.
 - The home's header links the deliverable when the repository names one.
+
+## Plans on the home, and the board (design-director, 2026-12-12)
+
+From the owner via lead: see the status and all the plans, and a kanban of the issues to drag
+and prioritize, with no explicit commit (debounced). Design's part:
+- **Plans:** each project row shows its status line, then "Plan:" with the plan's first heading,
+  opening as a document. Proposed to githost-product: `status:` and `plan:` name basenames that
+  apply at the root and in each project folder.
+- **The board** is a view over issue files.
+  - Columns are one front-matter key's values, ordered by config
+    (`board: {column, order, columns: […]}`); values in use but unlisted appear after.
+  - Rank is fractional, so a drag edits only the dragged issue's keys, applied server-side to
+    the tip.
+  - It reads one materialized front-matter index built at push, never a read per issue.
+  - Every drag has a keyboard and single-pointer "Move" alternative (WCAG 2.5.7).
+  - Saving is debounced: "Saving 4 changes…" → "Saved · reprioritized 4 issues" with a commit
+    link and Undo, and the pending batch is sent with fetch(keepalive) on leaving the page.
+  - Columns cap at 50 with "n more".
+- Order: after the Record home (pr-type).
