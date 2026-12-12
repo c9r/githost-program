@@ -1,4 +1,4 @@
-Collab on githost main (fa021792; collab's last landing is N3 at 85cc5694). collab-names merged main 30a4a141 into N2 and is running the full gate. The landing lock is plat-d1's (d) now, and main keeps moving (search S2, engine prewarm). collab-queue is stopped (N1 green at bfbf164b) until N2 lands, then collab-lead's compare fix.
+Collab on githost main (cbea5175; collab's last landing is N3 at 85cc5694). plat-d1 (d) is in, and collab-names holds the landing lock for N2 (collab/names@2f05033a), rechecking tsc, unit and api/2 before it pushes (lead's exclusive order: N2, then N1). collab-queue (N1, green at bfbf164b) resumes when N2 lands, then collab-lead's compare fix.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
