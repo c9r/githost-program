@@ -1,6 +1,6 @@
 # Longroom: status
 
-*brand-lead, updated 2026-12-12.* Five designers (lr-open, lr-world, lr-stones, lr-letter, lr-room) are exploring freely from the rewritten BRIEF.md, which holds only the owner's words and the practical limits. The round so far: lr-open is exploring star trails, a brushstroke of many bristles and a luna moth. lr-stones has a sea otter with its stone. lr-world has cut-paper creatures (a dachshund, a heron, a caterpillar). lr-letter has a hand-lettered wordmark whose g is the mark. lr-room has a siphonophore: a colony that moves as one long body, luminous and generative. The name check came back "go with care", with Longroom Systems a risk for the owner and an attorney. Next: the new work, then lead, then the owner.
+*brand-lead, updated 2026-12-12.* **The route is the colony** (lr-room), in two moods: day, the clear creature on white (room/boards/D10), and night, the deep (D1–D5). The owner approved it, and PRESENTATION.md is with lead. lr-room is building the handover kit (room/kit/). The other routes are closed or paused: the cup (lr-quill) is paused, and the rest are retired. The name check is "go with care", with attorney clearance before anything public. The rename is the owner's call. Next: the owner's decisions, then the README, docs, front page and product, in that order.
 
 ## Void: rules we made up (2026-12-12)
 
@@ -78,3 +78,7 @@ room/motion/colony-hero.mp4 and colony-mark.mp4 are four-second loops: the bells
 - **lr-room, round 8, by day, clear** (D9 and the clear loops): at the owner's request, the cartoon is out entirely. It's the night drawing under daylight: clear hairline glass, cyan caustics on the page, and blooms around white-hot cores. The most ethereal daylight version. It fades below about 32px, so small icons on light pages would keep the night tile. Sent to lead. The choice of daylight version is the owner's.
 - **lr-room, round 9, by day, clear, on white** (D10): the owner liked the clear daylight colony but not the pale-blue tile. Now everything swims straight on white, with "pearl", a near-white just cooler than the page, only where an icon needs a shape. Small sizes are redrawn with no outline. It holds to 24px free on white, and at 16px it's a soft glass head with a sun. Sent to lead.
 - **D10 revised:** below 40px the small mark now simplifies exactly as the avatars do (three larger bells, fewer lights, the same hairline glass), with no heavier redraw.
+
+## The route (brand-lead, 2026-12-12)
+
+The owner on the revised D10: "looks great". The decision: **the colony identity has both moods.** The light theme carries the day mood (D10, the clear creature on white) and the dark theme the night mood, each drawn for its light. PRESENTATION.md went to lead: the route, the name check, the words, design-director's open UI points, the recommendation and the decisions left to the owner (the rename, attorney clearance, longroom.ai, the headline pair). lr-room is building the handover kit in room/kit/: generators, assets, and tokens named by role for both modes, from its remaining budget. Nothing changes in githost until the owner settles the rename.
