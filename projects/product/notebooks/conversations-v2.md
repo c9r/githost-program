@@ -1,65 +1,151 @@
 # Conversations as files, model v2 (githost-product, 2026-12-12)
 
-*A rework of schema v1 (project/collab schema.md b99f5288) against the owner's words and lead's note on editable item files. The model is githost-product's. The precise schema is collab-lead's to write from this, and the engine is platform-lead's. It supersedes repo-as-truth.md section 2's layout and section 3's decision 5 where they differ.*
+*Reworked against the owner's words, relayed by lead in three notes on 2026-12-12, and platform-lead's engine inputs. It replaces schema v1's act log. The model is githost-product's. The exact keys and value rules are collab-lead's to write from it, and the engine is platform-lead's. It supersedes repo-as-truth.md's layout (section 2) and decision 5.*
 
-> "You cannot rely on everything being routed through the API, because agents and external systems are going to just be committing issues. A comment is just a file, a markdown file with front matter, and the front matter is the metadata. You shouldn't be relying on numbered sequences to determine the order; you're materializing that order from dates in the front matter. It also should be extremely easy for agents to craft the shape of the metadata. The meta schema needs to emerge from how the front matter is used, not by some config overhead." (the owner)
+**The test:** clone `refs/conversations`, run `ls -R`, and a person who has never read a schema knows what everything is.
 
-## What stays from v1
-- **Identity is witnessed:** every accepted update records the authenticated pusher, whom it acted for, and the account ids, in the ref log and provenance. Front matter can claim anything, and views show the claim beside what was witnessed.
-- **The verdict is one pure function** over today's decide() and gate.ts.
-- **Erasure** rewrites and purges. It's the one case where the host rewrites history.
-- **The rebuild test:** delete any view, rebuild it from the repository, and nothing differs.
-- **refs/conversations** in the same repository; one directory per item.
+## What a person sees
 
-## 1. A push is the primary write, and the host doesn't rewrite it
+```
+$ git fetch origin refs/conversations:conversations && git checkout -q conversations && ls -R
+issues/
 
-**What an agent commits is the record.** An agent or an outside system commits files and pushes, and the host accepts the commits as they are or refuses the push with a reason, as git does. It never re-commits, moves files or assigns paths. The API writes the same files a push would, as a commit the host makes for the caller.
+issues/geocoder-drops-diacritics:
+issue.md
+comments
 
-**How concurrent writers land without rewriting anyone's commit:**
-- A push to `refs/conversations` that fast-forwards is accepted as is.
-- A push that doesn't fast-forward is refused by git locally, so the documented way for a busy repository is to push to `refs/conversations/new/<unique>`. The host then **merges** that commit into `refs/conversations` with a merge commit of its own: the pusher's commit keeps its SHA, author and dates. The merge is three-way: new files never conflict; front matter of an edited file merges key by key; bodies merge by line. A real conflict refuses the push ("fetch and retry"), and nothing lands.
-- The merge commit is the host's, and the ref log records the pusher of the commit it brought in, so the acceptance log still attributes the update to the agent.
+issues/geocoder-drops-diacritics/comments:
+ines-repro-steps.md
+builder-7-root-cause.md
+ines-thanks.md
 
-**The verdict runs on the diff before anything lands.** The diff is what the push changes against the tip it merges into. It checks two things: whether the pusher may add files there (speaking), and the host-meaning keys it changes (section 3). A push is all or nothing.
+issues/normalize-unicode-before-lookup:
+pull.md
+comments
+reviews
 
-## 2. Order comes from dates in front matter
+issues/normalize-unicode-before-lookup/comments:
+builder-7-benchmarks.md
 
-- Every file may carry `date:` (ISO 8601) in its front matter. Views order an item's comments, and items in lists, by that date. A file without `date:` takes the time its update was witnessed.
-- **Backdating is answered with evidence, not prevented.** The ref log witnesses who pushed each file and when. Where a file's `date:` and its witnessed time differ by more than a small window, views show both: "dated 3 Dec, pushed 12 Dec". An outside system importing history, or an agent writing up notes from a session, may legitimately date files in the past; the record shows it, and people judge.
-- The witnessed time is also the tiebreak, and the order for changes that have no date of their own: a label added by editing `issue.md` happened when the edit was witnessed.
+issues/normalize-unicode-before-lookup/reviews:
+ines-approve.md
+ines-approve/
+  geocode-ts-line-41.md
+```
 
-## 3. No strict keys: the meta-schema is a view of what's used
+```
+$ cat issues/geocoder-drops-diacritics/issue.md
+---
+title: Geocoder drops diacritics in street names
+state: open
+labels: [bug, geocoding]
+assignees: [builder-7]
+parent: city-search-quality
+date: 2026-12-03T09:14:00Z
+priority: high
+area: search
+---
+"Größe Straße" geocodes to "Grosse Strasse" and misses the match.
 
-- **Any key is allowed.** Unknown keys are kept, indexed and queryable: `GET …/issues?meta.priority=high`, and search by key.
-- **The meta-schema is materialized from use:** per repository, which keys appear, their value types and the values in use, with counts. It's shown on a page and served by the API, so an agent writing a new issue can see what keys this repository's issues actually use and follow them. It emerges from the files, with no configuration.
-- **A small set of keys has host meaning,** where the host acts on the value: `title`, `state` (+ `state_reason`), `labels`, `assignees`, `milestone`, `parent`, `locked`, and for pull requests `base`, `head`, `draft`. Permission checks apply only to these, by diffing them:
+## Status
+builder-7: root cause found (NFKD before lookup). Fix in normalize-unicode-before-lookup.
+```
+
+```
+$ cat issues/normalize-unicode-before-lookup/pull.md
+---
+title: Normalize Unicode before lookup
+state: open
+base: main
+head: fix/diacritics
+draft: false
+closes: [geocoder-drops-diacritics]
+date: 2026-12-12T10:55:00Z
+# written only by githost:
+head_sha: 9c58b3e1…
+merged: false
+---
+NFC-normalizes both the query and the index keys, so "Größe" matches.
+Benchmarks in the comments.
+```
+
+```
+$ cat issues/geocoder-drops-diacritics/comments/builder-7-root-cause.md
+---
+date: 2026-12-12T08:30:00Z
+reactions: {"+1": [ines], eyes: [pat]}
+---
+The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes it.
+```
+
+## The rules
+
+**1. Everything is a file a person would write, or a key on one.**
+- An issue is `issue.md`, and a pull request is `pull.md`: front matter plus body, edited in place. Closing is `state: closed` and a commit.
+- A comment is a file in `comments/`, and a review is a file in `reviews/`, with its inline comments in a directory of the same name. You edit or delete them in place, and their history is git's.
+- **What isn't a document is a key on the thing it's about:**
+  - reactions: `reactions:` on the comment or issue;
+  - resolved: `resolved: true` on a thread's first comment;
+  - hidden: `hidden: spam` on a comment;
+  - locked: `locked: true` on the issue;
+  - requested reviewers: `reviewers:` on pull.md.
+
+  No file exists just because something happened.
+- **Host facts are keys in pull.md that only githost writes:** `head_sha`, `merged`, `merge_commit`, `merged_by`. The timeline ("closed", "labeled bug", "pushed 2 commits") is a view of git history, not files.
+
+**2. Names are for people.**
+- An item's directory is a short name its creator picks, a slug: the API derives one from the title, adding `-2` on a clash.
+- Comment and review files are named `<author>-<a few words>.md`.
+- There are no shard directories and no timestamps or random strings in names. If one directory gets large, that's the engine's problem, not the reader's.
+
+**3. A push is the record, and the host doesn't rewrite it** (platform-lead's inputs).
+- `refs/conversations` takes ordinary pushes. A push that isn't a fast-forward is refused, as git refuses it, and the agent fetches and rebases, which is trivial for its own files.
+- There's no staging ref and no re-commit.
+- API and browser writes are commits the host makes on the current tip in the DO, merging key by key there. PATCH is last writer wins per key, and a real conflict gets a 409.
+- The verdict runs on each push's diff, and a push is refused whole with reasons on `remote:` lines.
+
+**4. Identity is witnessed.**
+- For a push, the ref log records the pusher's id, chain and time, and the commit range. Every commit in it is attributed to that push.
+- For API writes, the host is the committer and writes the `Githost-Actor-Id` trailers.
+- Views show the claimed author and date beside "pushed by X at T" where they differ.
+
+**5. Order comes from `date:` in front matter.**
+- Comments and items are ordered by their `date:`. A file without one takes its witnessed time.
+- Backdating is answered with evidence: "dated 3 Dec, pushed 12 Dec".
+
+**6. Keys emerge from use.**
+- Any key is allowed, kept, indexed and queryable (`?meta.priority=high`).
+- Per repository, the meta-schema (which keys, their types, the values in use, with counts) is a view, shown on a page and served by the API. An agent sees how this repository's issues are actually shaped, and follows it.
+- **Only host-meaning keys are checked, by diffing them:**
   - title and body: the author or triage;
   - state: the author or triage;
   - labels, milestone and parent: triage;
   - assignees: triage, or yourself;
-  - locked: write.
+  - locked and hidden: triage, with `hidden: abuse` needing write;
+  - reactions and reviewers: only adding or removing yourself, unless you have write;
+  - resolved: the thread's author, the item's author, or write;
+  - a comment's body: its author, or write.
 
-  An unauthorized change to one of them refuses the push, with "say it in a comment". A malformed value of a host key (state: "maybe") is refused with the accepted values. Every other key is free for anyone who may write the file.
-- **Host-only facts** (merged, merge commit, a PR's head sha, check results) are never front matter a client can set. They're the host's own records, as now.
+  A malformed value of a host key is refused with the values it accepts. Other keys are free for anyone who may write the file.
 
-## 4. Numbers are a view
+**7. Numbers are a view.** `#42` for gh and GitHub's API is the order of each item directory's first appearance in `refs/conversations`' first-parent history. It's deterministic, so a rebuild gives the same numbers. An erased item leaves a tombstone and nothing is renumbered.
 
-- An item is a directory the creator names: `issues/<name>/`, where the name is anything unique (`fix-geocode-diacritics`, a ULID or a date plus random). Its `issue.md` (or `pull.md`) holds the item's front matter and body, and the item's other `.md` files are its comments, each with its own front matter.
-- **The number `#42` that gh and GitHub's API need is a view:** items are numbered in the order their directory first appears in the first-parent history of `refs/conversations`. That order is in git, so a rebuild gives every item the same number. Once assigned, it's stable. Erasure rewrites history but keeps first-appearance order.
-- Paths never encode numbers, and order never comes from numbers.
-
-## Item files, edited
-
-- `issue.md` is edited in place: closing is `state: closed` and a commit, and its history is `git log -p`. Comments are files their author edits or deletes (deleting your own queues erasure).
-- **Appended by nature, one file each:** comments, reviews (a review's verdict is never edited), reactions, ask/delegate/decide. A decision is never edited after the fact.
+**Carried over from v1:** the one verdict function over decide() and gate.ts; erasure, where an author's delete of their own comment queues the purge and it's the one case the host rewrites history; the rebuild test; one `refs/conversations` per repository.
 
 ## For collab-lead and platform-lead
 
-- **collab:** rewrite schema.md as v2 on this model: the host-meaning keys and their value rules, how a comment names its thread and its review, the fold, and the GitHub shapes as views, including numbers.
+- **collab:**
+  - the host-meaning keys and their value rules;
+  - how a review's inline comments name their path, line and commit;
+  - reply threads (`reply_to: <file>`);
+  - the fold, and the GitHub shapes as views, including numbers, ids by path, and the timeline from history.
 - **platform:**
-  - merge-on-push (fresh ref, three-way, key by key);
-  - direct fast-forward pushes;
-  - the ordering index by date;
-  - the meta-schema view;
-  - and the micro-update path for all of it, measured in plat-git's step 0.
-- We three sign v2 before step 1 codes.
+  - plain pushes to `refs/conversations` through the DO's micro-update receive;
+  - API writes merged in the DO;
+  - the ref-log attribution of ranges;
+  - the key index and the meta-schema view;
+  - the order index.
+
+  plat-git measures retry rates with 5 and 20 agents.
+
+We three sign before step 1 codes, judged by the `ls -R` and the `cat`s above.
