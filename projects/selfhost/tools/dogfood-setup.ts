@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ROOT/tools/dogfood-setup.mjs --owner LOGIN [--enroll [--lead NAME] [--maintainers a,b] [--agents c,d]]
+// ROOT/tools/dogfood-setup.ts --owner LOGIN [--enroll [--lead NAME] [--maintainers a,b] [--agents c,d]]
 //
 // The one-time setup after `dogfood.sh install` (LANDING-ON-GITHOST.md), run by the owner,
 // outside the agent sandbox, from ROOT's copy only (never an agent's folder or a program
@@ -16,24 +16,25 @@
 //   5. Its content: every branch and tag of the program repository from 7711 (DOGFOOD_RECORD_ORIGIN),
 //      pushed as the mirror, when it has no main yet. After that, `dogfood.sh mirror` follows
 //      every minute. No branch protection while dogfood mirrors 7711.
-//   6. With --enroll only (dogfood-enroll.mjs): lead an owner of the org and in `maintainers`, then
+//   6. With --enroll only (dogfood-enroll.ts): lead an owner of the org and in `maintainers`, then
 //      --maintainers and --agents, their tokens in their own folders (which needs this to run
-//      outside the agent sandbox). Workers after that: lead's dogfood-mint.mjs, from its sandbox.
+//      outside the agent sandbox). Workers after that: lead's dogfood-mint.ts, from its sandbox.
 // Node built-ins only. selfhost (sh-dogfood; reworked by selfhost-lead for the record), 2026-12-12.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ORG, REPO, enroll, instance, say, setEnv } from "./dogfood-lib.mjs";
+import { ORG, REPO, enroll, instance, say, setEnv } from "./dogfood-lib.ts";
+import type { Account, Me } from "./dogfood-lib.ts";
 
 const args = process.argv.slice(2);
-const opt = (k) => {
+const opt = (k: string): string | undefined => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const list = (k) => (opt(k) ?? "").split(",").filter(Boolean);
+const list = (k: string): string[] => (opt(k) ?? "").split(",").filter(Boolean);
 const owner = opt("--owner");
 if (!owner) {
-  console.error("usage: node ROOT/tools/dogfood-setup.mjs --owner LOGIN [--enroll [--lead NAME] [--maintainers a,b] [--agents c,d]]");
+  console.error("usage: node ROOT/tools/dogfood-setup.ts --owner LOGIN [--enroll [--lead NAME] [--maintainers a,b] [--agents c,d]]");
   process.exit(2);
 }
 const lead = opt("--lead") ?? "lead";
@@ -43,14 +44,14 @@ const R = encodeURIComponent(REPO);
 try {
   const I = instance();
   const { api, env, url } = I;
-  const me = (await api("GET", "/api/me")).json;
+  const me = (await api<Me>("GET", "/api/me")).json;
   if (!me.admin) throw new Error(`the token is ${me.name}'s, not an administrator's`);
 
   // 1. The owner.
   const ownerFile = join(I.root, "secrets/owner-token");
-  const o = await api("GET", `/api/admin/accounts/${owner}`, null, { ok: [200, 404] });
+  const o = await api<Account>("GET", `/api/admin/accounts/${owner}`, null, { ok: [200, 404] });
   if (o.status === 404) {
-    const t = (await api("POST", "/api/principals", { name: owner, kind: "human", admin: true })).json.token;
+    const t = (await api<{ token: string }>("POST", "/api/principals", { name: owner, kind: "human", admin: true })).json.token;
     writeFileSync(ownerFile, `${t}\n`, { mode: 0o600 });
     say(`${owner}: made, a site administrator; their token is in ${ownerFile} (sign in with it, then link a provider)`);
   } else {
@@ -59,7 +60,7 @@ try {
     // An owner without the file (they claimed the instance themselves) is left alone.
     const kept = existsSync(ownerFile) ? readFileSync(ownerFile, "utf8").trim() : null;
     if (kept && (await api("GET", "/api/me", null, { ok: [200, 401], auth: `Bearer ${kept}` })).status === 401) {
-      const t = (await api("POST", `/api/principals/${owner}/token`)).json.token;
+      const t = (await api<{ token: string }>("POST", `/api/principals/${owner}/token`)).json.token;
       writeFileSync(ownerFile, `${t}\n`, { mode: 0o600 });
       say(`${owner}: exists; the token in ${ownerFile} no longer worked, so it has a new one`);
     } else say(`${owner}: exists`);
@@ -73,7 +74,7 @@ try {
     say(`org ${ORG}: made`);
   } else say(`org ${ORG}: exists`);
   await api("PUT", `/api/admin/orgs/${ORG}/members/${owner}`, { role: "owner" });
-  const teams = new Set((await api("GET", `/api/orgs/${ORG}/teams`)).json.map((t) => t.slug));
+  const teams = new Set((await api<{ slug: string }[]>("GET", `/api/orgs/${ORG}/teams`)).json.map((t) => t.slug));
   for (const slug of ["agents", "maintainers"]) {
     if (!teams.has(slug)) await api("POST", `/api/orgs/${ORG}/teams`, { name: slug, slug });
     say(`team ${slug}: ${teams.has(slug) ? "exists" : "made"}`);
@@ -81,13 +82,13 @@ try {
 
   // 3. The repository, private (program main holds the owner's private work: never public), and
   // its team grants.
-  let repo = await api("GET", `/api/repos/${R}`, null, { ok: [200, 404] });
+  let repo = await api<{ url: string }>("GET", `/api/repos/${R}`, null, { ok: [200, 404] });
   if (repo.status === 404) {
     await api("POST", "/api/repos", { name: REPO.split("/")[1], owner: ORG, visibility: "private" });
-    repo = await api("GET", `/api/repos/${R}`);
+    repo = await api<{ url: string }>("GET", `/api/repos/${R}`);
     say(`${REPO}: made, private`);
   } else say(`${REPO}: exists`);
-  const v3 = (await api("GET", `/api/v3/repos/${REPO}`)).json;
+  const v3 = (await api<{ private?: boolean; visibility?: string }>("GET", `/api/v3/repos/${REPO}`)).json;
   if (v3.private !== true || (v3.visibility && v3.visibility !== "private"))
     throw new Error(`${REPO} is ${v3.visibility ?? "not private"}: it holds the owner's private work and must be private. Make it private, then rerun.`);
   await api("PUT", `/api/repos/${R}/teams/agents`, { role: "write" });
@@ -99,12 +100,12 @@ try {
   // a person or another agent. Commits keep their authors: the agents who wrote them.
   const mirrorFile = join(I.root, "secrets/mirror-token");
   const mb = await api("GET", `/api/admin/accounts/mirror`, null, { ok: [200, 404] });
-  let mirrorToken = existsSync(mirrorFile) ? readFileSync(mirrorFile, "utf8").trim() : null;
+  let mirrorToken: string | null = existsSync(mirrorFile) ? readFileSync(mirrorFile, "utf8").trim() : null;
   if (mb.status === 404) {
-    mirrorToken = (await api("POST", "/api/principals", { name: "mirror", kind: "agent", owner: ORG, fullName: "Mirror of the program repository" })).json.token;
+    mirrorToken = (await api<{ token: string }>("POST", "/api/principals", { name: "mirror", kind: "agent", owner: ORG, fullName: "Mirror of the program repository" })).json.token;
     say("mirror: made, an agent of the org");
   } else if (!mirrorToken || (await api("GET", "/api/me", null, { ok: [200, 401], auth: `Bearer ${mirrorToken}` })).status === 401) {
-    mirrorToken = (await api("POST", `/api/principals/mirror/token`)).json.token;
+    mirrorToken = (await api<{ token: string }>("POST", `/api/principals/mirror/token`)).json.token;
     say("mirror: exists; new token");
   } else say("mirror: exists");
   writeFileSync(mirrorFile, `${mirrorToken}\n`, { mode: 0o600 });
@@ -120,9 +121,9 @@ try {
     // A credential for an http(s) origin, from ROOT/secrets/record-auth, given to git in its
     // environment (never argv), as dogfood.sh's mirror does.
     const authFile = join(I.root, "secrets/record-auth");
-    let gitEnv = process.env;
+    let gitEnv: NodeJS.ProcessEnv = process.env;
     if (/^https?:/.test(origin) && existsSync(authFile)) {
-      const a = readFileSync(authFile, "utf8").split("\n")[0].trim();
+      const a = (readFileSync(authFile, "utf8").split("\n")[0] ?? "").trim();
       gitEnv = { ...process.env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `http.${origin}.extraHeader`, GIT_CONFIG_VALUE_0: a.startsWith("Authorization:") ? a : `Authorization: ${a}` };
     }
     const tmp = mkdtempSync(join(I.root, "import-"));
@@ -142,7 +143,7 @@ try {
   } else say(`${REPO}: has main already; not importing`);
 
   // 6. Enrollment, only when asked (--enroll): the owner's view needs none, and agents keep
-  // writing to 7711 until the record's home moves. Then lead mints workers (dogfood-mint.mjs).
+  // writing to 7711 until the record's home moves. Then lead mints workers (dogfood-mint.ts).
   if (args.includes("--enroll")) {
     await enroll(I, lead, { team: "maintainers", orgOwner: true });
     for (const m of list("--maintainers")) await enroll(I, m, { team: "maintainers" });
@@ -154,6 +155,6 @@ try {
   // deleted). Rules come when agents write here directly, decided then from how they work.
   say(`done: ${url}/${REPO}`);
 } catch (e) {
-  console.error(`dogfood-setup: ${e.message}`);
+  console.error(`dogfood-setup: ${(e as Error).message}`);
   process.exit(1);
 }

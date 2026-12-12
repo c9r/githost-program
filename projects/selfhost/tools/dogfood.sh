@@ -17,6 +17,8 @@
 #   sh ROOT/tools/dogfood.sh backup
 #        While it runs, from another terminal: accounts and every repository into
 #        ROOT/backups/<time>, keeping the newest 7 (BACKUP_KEEP).
+#   sh ROOT/tools/dogfood.sh mirror
+#        While it runs, from another terminal: one pass of the mirror now, without waiting a minute.
 #
 # While it runs: githost on http://127.0.0.1:7800 (DOGFOOD_PORT at the first start), its log in
 # this terminal, and every minute a pass of the mirror (MIRROR in ROOT/dogfood.env): `in` copies
@@ -37,6 +39,9 @@ set -eu
 SELF_DIR=$(cd "$(dirname "$0")" && pwd -P)
 die() { echo "dogfood: $*" >&2; exit 1; }
 say() { echo "dogfood: $*"; }
+# One of the release's own scripts, as it has it: scripts/NAME.ts, or scripts/NAME.mjs in releases
+# from before githost moved to TypeScript.
+release_script() { for x in ts mjs; do [ -f "$R/release/scripts/$1.$x" ] && { echo "scripts/$1.$x"; return; }; done; die "the release has no scripts/$1.ts"; }
 # The agents' area: where the platform keeps runs and agents' folders, which agent sandboxes can
 # read and write. Found from where this script runs (a checkout inside an agent's folder: the
 # path above its run's runs/ or agents/), never named here; recorded in ROOT/dogfood.env at the
@@ -151,7 +156,7 @@ start)
     [ -z "$AREA" ] || setenv AGENTS_AREA "$AREA"
     setenv TAG "$TAG"
     echo "$SHA" > "$R/release.sha"
-    for f in dogfood.sh dogfood-setup.mjs dogfood-enroll.mjs dogfood-lib.mjs dogfood-mint.mjs dogfood-join.mjs; do
+    for f in dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts; do
       [ "$SELF_DIR/$f" -ef "$R/tools/$f" ] || cp "$SELF_DIR/$f" "$R/tools/$f"
     done
     rm -f "$R/installed"
@@ -184,20 +189,21 @@ start)
     exit "$1"
   }
   trap 'stop 130' INT; trap 'stop 143' TERM; trap 'stop 129' HUP; trap 'stop $?' EXIT
+  SERVE_SCRIPT=$(release_script serve) || exit 1
   (
     cd "$R/release"
     export PORT GITHOST_STATE_DIR="$R/state"
     ACCEPTANCE_TOKEN="$(cat "$R/secrets/acceptance-token")"; AUTH_SECRET="$(cat "$R/secrets/auth-secret")"
     export ACCEPTANCE_TOKEN AUTH_SECRET
-    exec node scripts/serve.mjs
+    exec node "$SERVE_SCRIPT"
   ) &
   SERVE=$!
   until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null; do
     kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped before it was ready (its log is above)"; }
     sleep 2
   done
-  # The record, you and the mirror: made the first time, checked every time (dogfood-setup.mjs).
-  node "$R/tools/dogfood-setup.mjs" --owner "${OWNER_LOGIN:?no OWNER_LOGIN in $R/dogfood.env: start once with --owner LOGIN}" || die "setup failed (above); Ctrl-C is not needed, fix and start again"
+  # The record, you and the mirror: made the first time, checked every time (dogfood-setup.ts).
+  node "$R/tools/dogfood-setup.ts" --owner "${OWNER_LOGIN:?no OWNER_LOGIN in $R/dogfood.env: start once with --owner LOGIN}" || die "setup failed (above); Ctrl-C is not needed, fix and start again"
   where="in $R/secrets/owner-token"
   # The clipboard is a convenience: a Mac without one (or a session that can't reach it) still starts.
   if [ -s "$R/secrets/owner-token" ] && command -v pbcopy >/dev/null && pbcopy < "$R/secrets/owner-token" 2>/dev/null; then where="on your clipboard (also $where)"; fi
@@ -217,9 +223,9 @@ backup)
   # complete backup counts among the newest BACKUP_KEEP; a failed one stays as <time>.failed.
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh backup"
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"
-  B="$R/backups"; T=$(date -u +%Y-%m-%dT%H%M%SZ); mkdir -p "$B"; t0=$(date +%s)
+  B="$R/backups"; T=$(date -u +%Y-%m-%dT%H%M%SZ); mkdir -p "$B"; t0=$(date +%s); BACKUP_SCRIPT=$(release_script backup) || exit 1
   if (cd "$R/release" && GITHOST_URL="http://127.0.0.1:$PORT" GITHOST_TOKEN="$(cat "$R/secrets/acceptance-token")" \
-      node scripts/backup.mjs backup "$B/$T.partial"); then
+      node "$BACKUP_SCRIPT" backup "$B/$T.partial"); then
     mv "$B/$T.partial" "$B/$T" && ln -sfn "$T" "$B/latest" && rm -rf "$B"/*.failed
     ls -1d "$B"/20*Z | sort -r | tail -n +$((${BACKUP_KEEP:-7} + 1)) | while read -r old; do rm -rf "$old"; done
     say "backup $T: done in $(( $(date +%s) - t0 )) s, $(du -sh "$B/$T" | cut -f1)"
@@ -228,5 +234,9 @@ backup)
     die "backup $T FAILED after $(( $(date +%s) - t0 )) s; see $B/$T.failed/backup.json"
   fi
   ;;
-*) sed -n '2,24p' "$0"; exit 2 ;;
+mirror)
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh mirror"
+  R=$(cd "$SELF_DIR/.." && pwd -P); mkdir -p "$R/logs"; mirror "$R"
+  ;;
+*) sed -n '2,26p' "$0"; exit 2 ;;
 esac

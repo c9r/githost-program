@@ -65,7 +65,7 @@ Full gate green, 1048 s. v0.1.1 carries the check (selfhost-lead): it landed ahe
 
 Built at selfhost-lead's request. Everything ran on two scratch instances at v0.1.1 (b577d0b2), on ports 7890 (A) and 7891 (B), outside launchd; the plan is in LANDING-ON-GITHOST.md sections 6 and 7.
 - **The setup, on A:**
-  - `dogfood-setup.mjs` on an empty instance took 6.3 s: the owner, org, teams and repository; an import from 7711 (468 branches and tags, 5 s); the variables; the gate.yml check; enrolling lead, a maintainer and 2 agents; protection with the queue.
+  - `dogfood-setup.ts` on an empty instance took 6.3 s: the owner, org, teams and repository; an import from 7711 (468 branches and tags, 5 s); the variables; the gate.yml check; enrolling lead, a maintainer and 2 agents; protection with the queue.
   - A rerun made nothing new, and agents kept their working tokens. `--shadow` dropped only `merge_queue` from main's rules, and a rerun without it brought it back.
 - **The agent's view:** with `include.path` of its gitconfig, agent-a cloned and pushed its branch. Its push to main was refused ("protected: merge a pull request instead"), and so was its push to a `gh-readonly-queue/` ref. Its PR with auto-merge showed blockers `required_status_checks` (pending) and `merge_queue`.
 - **The owner's push to main (the shadow sync's path)** went through, logged with `reason: bypass`.
@@ -103,7 +103,7 @@ Checked from my sandbox, with ROOT under my folder and `DOGFOOD_ALLOW_AGENT_ROOT
 - **A real `prepare`:** 140 s with fresh caches from crates.io and npm. Caches: pnpm-store 1.8 GB, cargo 184 MB, xdg 79 MB, about 2.1 GB extra. ROOT came to 3.6 GB before any CI. ROOT and secrets are 700.
 - **From ROOT/tools:**
   - `serve` was ready on 7892.
-  - `dogfood-setup.mjs --shadow` imported 472 refs in 4 s, with variables pointing into ROOT/cache.
+  - `dogfood-setup.ts --shadow` imported 472 refs in 4 s, with variables pointing into ROOT/cache.
   - `backup` took 2 s for 62 MB, and `status` showed v0.1.1 at the full SHA, healthz ok and the last backup.
 - **New issue:** the gateway logged `EMFILE: too many open files, watch` three times, which wasn't fatal. launchd's default soft maxfiles is 256, so both plists now set `SoftResourceLimits NumberOfFiles 65536`. Both lint.
 - **Open, for the shadow day:**
@@ -116,7 +116,7 @@ From selfhost-lead's review of d5d723a. `enroll` runs as the owner, unsandboxed,
 - **(a)** A `token` symlinked to ROOT's admin token was read, passed `/api/me`, was "kept", and was written into the agent's git-credentials.
 - **(b)** Writes followed planted links.
 
-Fixed in dogfood-lib.mjs:
+Fixed in dogfood-lib.ts:
 - The name must be a plain login.
 - `lstat` the agent's folder and `.githost`, refusing a symlink or a non-directory, and require `realpath(.githost)` to be exactly `realpath(AGENTS_DIR)/<name>/.githost`. Checked again just before writing.
 - The token is read with `O_NOFOLLOW`, and kept only if `/api/me` says `login` is the agent and `kind` is agent.
@@ -164,3 +164,13 @@ The LaunchAgents, `install`, `upgrade`, `schedule` and `uninstall` are gone; `ba
 - The loop stops if serve dies on its own.
 
 **A harness lesson:** a script started with `&` from another script inherits SIGINT ignored, and a shell can't trap a signal ignored on entry. So the test restores SIGINT to default (perl) before exec, as a terminal has it.
+
+## 30. TypeScript, and staffing on v0.4.0 (selfhost-lead, 2026-12-12)
+
+The owner asked for no JavaScript anywhere. The dogfood tools are now plain `.ts`, which Node 26 runs as they are. They pass `tsc` with strict settings and `noUncheckedIndexedAccess`; `tools/tsconfig.json` documents how to run it. The tests' inline `node -e` became `tools/json-field.ts`. dogfood.sh runs the release's `scripts/serve` and `scripts/backup` as `.ts` or as `.mjs`, whichever the pinned release has, so it works across githost's own conversion.
+
+Tested end to end against v0.4.0: the start test 22/22 and the mint test 24/24. What the mint test found:
+
+- **Agents make agents differently in v0.4.0.** Lead makes a worker through `POST /api/v3/user/agents` with a grant: `githost/program` only, with contents, pull requests and issues write and metadata read. The worker's creator is lead, so it can never do more than lead can, and the grant holds even if a team gives it more. The org's own agents path refuses an agent ("agents make agents through POST /api/v3/user/agents").
+- **The workers' owner decides whether they join the org at once.** An agent's agents share its owner. Only agents the org or the inviter owns join without an invitation (`inviteMemberOrAdd`). Lead had been enrolled as the owner's agent, so its workers were invitations in the owner's inbox. Enrollment now makes lead, and anyone enrolled, an agent of org `githost`, as `mirror` already was. Workers join at once, and lead revokes them as an org owner. Enrollment refuses an existing agent that belongs to someone else, and says why.
+- **`dogfood.sh mirror`** (a single pass) is back. The test needed it, and the owner can use it to refresh without waiting the minute.

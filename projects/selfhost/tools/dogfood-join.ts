@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// dogfood-join.mjs <worker>, the token on stdin (or DOGFOOD_TOKEN): a worker sets up its own git
+// dogfood-join.ts <worker>, the token on stdin (or DOGFOOD_TOKEN): a worker sets up its own git
 // credentials for dogfood, in its own sandbox, from the token lead put in its brief
-// (dogfood-mint.mjs). Never in argv (process lists, shell history); never echo it. Checks the token is this
+// (dogfood-mint.ts). Never in argv (process lists, shell history); never echo it. Checks the token is this
 // worker's, then writes <worker's folder>/.githost/{token, git-credentials, gitconfig} (mode 600)
 // and prints the one git config line to run. The worker's folder: the nearest directory above
 // this one named <worker>, or DOGFOOD_HOME. The instance: DOGFOOD_URL (http://127.0.0.1:7800).
@@ -12,15 +12,15 @@ import { basename, dirname, join, resolve } from "node:path";
 const [worker] = process.argv.slice(2);
 const token = (process.env.DOGFOOD_TOKEN ?? (process.stdin.isTTY ? "" : readFileSync(0, "utf8"))).trim();
 const url = (process.env.DOGFOOD_URL ?? "http://127.0.0.1:7800").replace(/\/$/, "");
-function die(s) {
+function die(s: string): never {
   console.error(`dogfood-join: ${s}`);
   process.exit(1);
 }
-if (!worker || !token) die("usage: node dogfood-join.mjs <worker> <<'TOKEN' … TOKEN (the token on stdin, from your brief)");
+if (!worker || !token) die("usage: node dogfood-join.ts <worker> <<'TOKEN' … TOKEN (the token on stdin, from your brief)");
 
 const r = await fetch(`${url}/api/me`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
 if (r.status !== 200) die(`the token doesn't work on ${url} (${r.status}): ask lead for a new one`);
-const me = await r.json();
+const me = (await r.json()) as { login: string; kind: string };
 if (me.login !== worker || me.kind !== "agent") die(`the token is ${me.login}'s (${me.kind}), not agent ${worker}'s`);
 
 let home = process.env.DOGFOOD_HOME;
@@ -28,7 +28,7 @@ for (let d = resolve(process.cwd()); !home && d !== dirname(d); d = dirname(d)) 
 if (!home) die(`no directory named ${worker} above this one; set DOGFOOD_HOME to your own folder`);
 const dir = join(home, ".githost");
 mkdirSync(dir, { recursive: true, mode: 0o700 });
-const put = (f, s) => {
+const put = (f: string, s: string): void => {
   writeFileSync(join(dir, f), s, { mode: 0o600 });
   chmodSync(join(dir, f), 0o600);
 };
