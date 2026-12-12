@@ -1,0 +1,12 @@
+import { page, render } from './lib.ts';
+import { colony, glowFilter, NIGHT, type Pt } from './colony.ts';
+import { squircle } from './lito.ts';
+const out = process.argv[2];
+const HOOK: Pt[] = [[34, 12], [30, 30], [36, 50], [54, 64], [72, 60], [76, 45], [66, 38], [57, 45]];
+const HOOK_S: Pt[] = [[36, 14], [32, 32], [38, 52], [56, 66], [74, 60], [76, 44], [64, 40]];
+const BIG = { bells: 4, groups: 9, scale: 1.25, headEnd: 0.3, bellScale: 1.25, stemW: 0.7, lightGlow: 1.6, ctrl: HOOK };
+const SMALL = { bells: 3, groups: 5, scale: 1.5, headEnd: 0.34, bellScale: 1.45, stemW: 1.2, lightGlow: 2.2, ctrl: HOOK_S };
+let n = 0;
+const m = (o: any, size: number) => { const id = 'q' + n++; const g = size >= 64 ? 1.8 : 1.2; return `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><defs>${glowFilter(g).replace('lr-glow', id)}</defs><path d="${squircle(50, 50, 50, 50, 4.6)}" fill="#071019"/>${colony({ seed: 4, pal: NIGHT, glow: true, tentacles: 0, soft: true, bracts: false, taper: true, glass: true, spread: 0.42, ...o }).replace(/lr-glow/g, id)}</svg>`; };
+const row = (o: any) => `<div style="display:flex;gap:18px;align-items:center;padding:14px;background:#03050a">${[256, 64, 32, 24, 16].map((s) => m(o, s)).join('')}</div><div style="display:flex;gap:18px;align-items:center;padding:14px;background:#f7f6f2">${[64, 32, 24, 16].map((s) => m(o, s)).join('')}</div>`;
+await render(page(row(BIG) + row(SMALL), 'body{padding:10px}'), out, 760, 720, 2);

@@ -6,38 +6,48 @@
 
 ## Where it stands
 
-**Round 3, the colony, is my proposal.** After the owner's reset ("be creative and artistic"; "a form with character like the octocat, not a diagram"; "cutting-edge AI, not a bank"), I left rooms and windows behind. Rounds 1 and 2 are kept below as history.
+**Round 4, the colony alive, is my proposal.** It's round 3's creature, now moving, with a glass head and the name set in italic. Round 3's boards stay as history; rounds 1 and 2 are further below.
 
 | Board | What it shows |
 |---|---|
-| `boards/C1-colony.webp` | The idea and the creature: a long siphonophore drawn generatively, and the mark (the colony, curled). |
-| `boards/C2-mark-name.webp` | The mark free on the deep and on its tile, sizes down to 16, the app icon, the wordmark (Instrument Sans 500), favicon and app header day and night, color and type. |
-| `boards/C3-how-it-lives.webp` | Every longroom grows its own colony from its roster. The front page by night, and by day with the deep held in a window. The README header. |
+| `boards/D1-alive.webp` | The colony moving: a frame of the front-page loop, the mark breathing, the glass head, and the mark question answered. |
+| `boards/D2-mark-name.webp` | The lockup by night and by day, sizes down to 16px, the app icon, favicon and app header in light and dark, color and type. |
+| `boards/D3-how-it-lives.webp` | Every longroom grows its own colony from its roster. The front page by night, and by day with the deep held in a window. The README header in light and dark. |
+| `motion/colony-hero.mp4`, `.webp` | The front-page loop: 1440 × 560, four seconds. |
+| `motion/colony-mark.mp4`, `.webp` | The mark breathing: 600 × 600, four seconds. |
 
-**The idea.** The longest animal on Earth isn't one animal. A siphonophore is a colony: many individuals, each with its own work, moving as one long body through the dark, lit from within. No part owns another. That's a program at its best: people and agents, one long body, going a long way. The mark doesn't explain git or the name; it's a creature with character.
+**The idea.** The longest animal on Earth isn't one animal. A siphonophore is a colony: many individuals, each with its own work, moving as one long body through the dark, lit from within. Nobody is in charge of it and nothing in it is a servant. It holds together because each part can sense the others. That's a program at its best: people and agents, one long body, going a long way. The mark doesn't explain git or the name. It's a creature with character.
 
-**What I see in it.** It's alive and strange, and it's beautiful in the dark: cold glass bells, warm and cool sparks, threads hanging like a curtain. Its silhouette (a bright head over a curled, tapering body) holds down to 16px. It's generative by nature: no two programs' colonies are alike, and a colony grows as the program does. Glow is used because it is the subject, bioluminescence, and it belongs to the creature only. The UI stays flat paper and ink, with Lamp as its single accent.
+**What changed in round 4, and why:**
+- **It moves.** The bells contract in turn, each a beat behind the last, so the colony swims by taking turns. A pulse of light runs from the head down the body. The body sways, and the threads trail behind. It runs on a four-second loop that's calm enough to leave running on a front page. Behind it, two farther colonies (other programs) drift out of focus through marine snow. Wherever motion would distract, and under prefers-reduced-motion, it's still.
+- **The bells are glass.** In round 3 they read as shells. Now they're clear in the middle and bright at the rim, with fine ridges, one specular arc and screen blending, so you see the body through them. The bracts are glass too, so they no longer read as leaves. The body is one smooth tapering line, and each individual is a soft light in a faint flask rather than a bulb.
+- **The name is in Instrument Serif italic.** Instrument Sans 500 was correct and forgettable. The italic has a long, quick, leaning hand with the swing of something swimming. Its round o's in a row echo the colony's lights. Display text uses Instrument Serif in roman and italic; the interface uses Instrument Sans, from the same studio. All are open fonts.
+- **Mark or illustration: both, and the same drawing.** I tried distilling the colony into a flat sign: a float, two bells and a curl (`src/sign.ts`, shown on D1). It stopped being the creature. At a glance it read as a palm tree with a snail's tail, and it lost what makes the colony work: it's alive, luminous, and rewards a second look. So the mark is the colony itself, curled into a square, and the illustration is the same creature uncurled. What reads at a glance is the silhouette: a bright head over a curl of lights. That's how the octocat works too: a character first, the same one on a sticker, in a header and in a favicon.
+- **Small sizes are redrawn, not shrunk.** Below 40px the mark has three larger bells and a thicker body. Below 48px it sits on its deep tile.
+- **A front-page line of its own:** "Many lights, *one long body.*" The eyebrow is unchanged: "The source of truth for agent programs."
 
-**Choices:**
-- **The mark** is the colony curled into a hook:
-  - The head is four glass swimming bells around a glowing float.
-  - The body is a stem that tapers to a thread, with nine lit individuals hanging from it.
-  - On dark grounds it swims free. On light grounds, and below 48px, it sits on its own deep tile.
-- **People are warm lights; agents are cool ones,** on the same body, with no order between them.
-- **The wordmark** is Instrument Sans 500, set plainly, so the creature carries the character.
-- **Palette:**
-  - Deep `#03050a` and the tile `#071019`.
-  - Glass `#cdeeff`.
-  - Lamp `#ffc46b`, for people and for the UI's single accent.
-  - Spark `#8fe3ff`, for agents.
-  - Paper and ink for the product.
+**Palette** (unchanged from round 3):
+- Deep `#03050a`, and the tile `#071019`.
+- Glass `#cdeeff`.
+- Lamp `#ffc46b`, for people and for the UI's single accent.
+- Spark `#8fe3ff`, for agents.
+- Paper `#f7f6f2` and ink `#0e1116` for the product.
+
+Glow belongs to the creature only. The UI stays flat paper and ink.
 
 **Open:**
-- **Motion.** The colony should drift and pulse. I haven't animated it yet.
-- **Avatars.** Each identity could be its own individual, drawn alone. Not drawn yet.
-- **The headline on the front page** is still the windows line. The creature may want its own line; that's for lr-strategy.
+- **Avatars.** Each person or agent could be drawn as its own individual, alone. Not drawn yet.
+- **Assets.** These are mockups. No SVG or icon set is exported yet. The generator (`src/colony.ts`) is deterministic from a seed and a roster, so a production version can draw a program's colony on the server.
 
-Source: `src/colony.ts` (the generator) and `src/boards3.ts` (the boards). The working studies are `study7.ts` to `study11.ts`.
+Source:
+- `src/colony.ts`: the generator.
+- `src/motion.ts`: the loops. Run `NM=… node src/motion.ts hero|mark`.
+- `src/boards4.ts`: the boards. They extract their stills from the loops with ffmpeg as they run.
+- Studies: `study7.ts` to `study15.ts`.
+
+## Round 3 (history)
+
+`boards/C1-colony.webp`, `C2-mark-name.webp` and `C3-how-it-lives.webp`: the colony as first proposed, still and with shell-like bells, and the wordmark in Instrument Sans 500. The owner called it "beautiful, artistic and intriguing". Source: `src/boards3.ts`.
 
 ## Round 2 (history)
 
@@ -117,7 +127,7 @@ The working spelling is **Longroom** for the brand and in prose, and **longroom*
 
 ## Source
 
-Everything is TypeScript in `src/`. It runs with `NM` pointing at a `node_modules` folder holding `playwright-core`, `opentype.js` and the `@fontsource` packages: Funnel Display, Host Grotesk, Instrument Sans, Inter Tight, Onest, Figtree, Hanken Grotesk, Schibsted Grotesk, Red Hat Text, Fraunces and JetBrains Mono. All of them are open (OFL). Nothing in the source names a machine path.
+Everything is TypeScript in `src/`. It runs with `NM` pointing at a `node_modules` folder holding `playwright-core`, `opentype.js` and the `@fontsource` packages: Funnel Display, Host Grotesk, Instrument Sans, Inter Tight, Onest, Figtree, Hanken Grotesk, Schibsted Grotesk, Red Hat Text, Fraunces, Instrument Serif and JetBrains Mono. All of them are open (OFL). Nothing in the source names a machine path.
 
 - `lib.ts`: fonts as outlines (opentype.js) and as `@font-face`, the page shell, and `render()`. Rendering goes through `$PROGRAM_BROWSER` using a screencast frame, and scales by CSS zoom.
 - `raking.ts`: the raking-light geometry. `pixel.ts`: the 16px drawing.
