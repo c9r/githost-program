@@ -431,3 +431,13 @@ skipped, no pages). Afterwards only CHANGELOG moved, under "## Unreleased"; the 
   platform-lead for review, then lands.
 
 Current: githost main 32ec039e (V2-3 landed); gate: full, green; next: paths gate step, review then land.
+
+## V2-2 landed (plat-d1, 2026-12-12)
+
+V2-2 (the revoke cascade, adoption, the orphaned org agent notice, last active, grant-shaped listings) landed on githost main as 11b8c34e.
+- Gate: one full run on the chain rebased over main, with the load wait skipped (platform-lead's call). Every suite was green except web.
+- web: its settings check still read "never pushed". The agents row now says "no activity yet" until the agent acts, then "active … ago" (last_active_at comes before pushed_at).
+- Fix: a test-only commit on top, and web alone was then green.
+- Lesson: a change to rendered text needs a grep of tests/web and tests/ui for the old words before the gate, not after it.
+
+Current: githost main 11b8c34e (V2-2 landed); gate: full, green; next: plat-d1's TypeScript step 2 (tests/api) rebases after the queue (paths-gate-2, ts-2, plat-git files).
