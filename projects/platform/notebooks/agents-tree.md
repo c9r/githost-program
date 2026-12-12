@@ -382,3 +382,12 @@ This supersedes the request-time read (and its memo and replica variants) above.
 - **People:** an administrator's revoke of a person cascades to the agents they created, the same way.
 - **Tests.** (1) Three levels: revoke the middle agent, and the grandchild is refused on the next request (the synchronous page). (2) A subtree bigger than a page: 20 children, each with a child. Revoke the root, and every agent is refused within a time the test records and bounds (e.g. ≤ 15 s locally). tests/api/agents.mjs:63-79 stays green.
 - **Migrations:** account v8, after plat-retire's v7. No Registry or D1 change: creator_id is already there for the one-time fill.
+
+## V2-2 revocation, as built (plat-d1, 2026-12-12; githost proposal/plat-d1/revoke-cascade 51911654 on plat-retire's v2-3c 9b41fb2a)
+
+- **Account.revokeTree(by, budget, listed)** (accounts/account.ts, accounts/cascade.ts): it revokes itself, then cascadePage(budget). That revokes ≤ min(8, budget) children in parallel, each given an even share of the budget that's left, so one call makes at most `budget` Account calls whatever the tree's shape. Whatever remains goes a page per alarm (CASCADE_PAGE 8) on every DO at once. The cursor is the child id, and it stops before a failed child, which the alarm retries.
+- **Change from the design: the Worker's subrequests didn't move.** The cascade calls are the DOs' own, and so is the creator's list: the owner's `agentMade` tells a creator other than itself (an agent, or an org's member) from inside its DO. So POST/DELETE ceilings in budget.mjs are unchanged.
+- **Lists from before V2-2** fill lazily from D1 (`children_filled`, 100 per page), the first time a revoke, retire or re-chain needs them. New accounts start `done`.
+- **V2-3:** moveChildren and rechainPage now read the DO's own list (Account.childPage) instead of D1. reparent adds the child to its new creator's list, and the retired DO drops what it moved, so revoking a retired agent never reaches agents that moved up.
+- **Measured (vitest, local workerd, a loaded machine):** a 20×2 subtree (40 agents below the root). The DELETE answered in 34 ms, and all 40 were refused 1219 ms after it was sent. Three levels: the child and grandchild are refused on the next request (inside the 204's budget).
+- Tests: test/cascade.test.ts (three levels with restore-per-agent; 20×2 timed, bounded at 15 s; an administrator's revoke of a person). All 417 gateway tests pass.
