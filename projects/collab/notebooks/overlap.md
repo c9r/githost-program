@@ -146,3 +146,11 @@ Current: **landed on githost main as bc7de27e** (d9704bef..bc7de27e, under my ow
 - Open questions for whoever's next:
   - There's no web page for the overlap link; it's the API URL, by design for V3.
   - Watches cover AGENTS.md, CLAUDE.md, .github/AGENTS.md and CODEOWNERS (a constant in overlap/store.ts). Repository-configurable watches would be V4.
+
+### 2026-12-12, follow-up landed (overlap-2)
+Current: **githost main a2b9b80b**. The transcript follow-up from collab-lead and lead:
+- **`remote:` links open pages, not JSON:** the newest overlapping work's pull request files (`/pull/n/files`), else `compare?base=<default>&head=<branch>`, slashes unencoded. Agents get the API through the events.
+- **Wording:** "src/geo.ts is also changed by builder-7 for ines on fix/diacritics, pushed just now". "for" is only for agents with an owner; no parenthetical.
+- **Bug fixed:** the first pusher was told about its own branch. collab.overlap is now one event (one feed row) whose participants each carry their own `subject`, so each side's notification names the other branch and threads on its own `?ref=`. This needed a small, general change on platform's side: a notify participant may carry `subject` (events/emit.ts, events/notify.ts). collab-lead approved it; platform-lead got an FYI.
+- **Per-push lines are intended,** and API.md says so: a later push reports only what it changed. The branch's whole set is in the API and on the pull request page.
+- The e2e opens the printed link verbatim as a signed-in reader (200), for both the pull request files and the compare link, and pins both sides' subjects.
