@@ -8,8 +8,8 @@ const mark=(st,c)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100
 const L=mk(VF),Ls=mk(VF,5.5),P=mk(PAIR);
 W('mark.svg',mark(L,[INK,CLAY]));W('mark-on-ink.svg',mark(L,[PAPERINK,CLAYD]));W('mark-on-clay.svg',mark(L,[INK,SAND]));W('mark-mono.svg',mark(L,['currentColor','currentColor']));
 W('mark-small.svg',mark(Ls,[INK,CLAY]));W('mark-small-on-ink.svg',mark(Ls,[PAPERINK,CLAYD]));W('mark-pair.svg',mark(P,[INK,CLAY]));
-// lockups (baseline, crown at ascender, 3/4-stone gap). Dot: clay on paper and ink; ink on clay.
-const G={paper:{ink:INK,stones:[INK,CLAY],tittle:CLAY},ink:{ink:PAPERINK,stones:[PAPERINK,CLAYD],tittle:CLAYD},clay:{ink:INK,stones:[INK,SAND],tittle:INK},mono:{ink:'currentColor',stones:['currentColor','currentColor'],tittle:'currentColor'}};
+// lockups (baseline, crown at ascender, 3/4-stone gap). Dot: clay on paper and ink; ink on clay. A clay field is large, so the clay lockup is all ink (the owner: no light shapes on a large clay field). The small icon keeps sand on clay.
+const G={paper:{ink:INK,stones:[INK,CLAY],tittle:CLAY},ink:{ink:PAPERINK,stones:[PAPERINK,CLAYD],tittle:CLAYD},clay:{ink:INK,stones:[INK,INK],tittle:INK},mono:{ink:'currentColor',stones:['currentColor','currentColor'],tittle:'currentColor'}};
 for(const [g,x] of Object.entries(G))W(`lockup-${g}.svg`,strip(lockupB('host',{h:100,gapStone:.75,...x})));
 W('lockup-longroom-paper.svg',strip(lockupB('host',{h:100,gapStone:.75,text:'longroom',...G.paper})));
 // wordmark alone
