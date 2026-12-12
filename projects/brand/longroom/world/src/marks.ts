@@ -22,15 +22,18 @@ const n = (v: number) => +v.toFixed(2);
 /**
  * Standing in the light: an upright, round at both ends, standing on a long floor of light.
  * figure = the upright (ink by day, white by night); light = the floor.
- * small: the drawing for 16-24px, with a wider seam and heavier parts.
+ * The figure carries one lit window ("every agent has a window"), in the floor's light.
+ * small: the drawing for 16-24px, with a wider seam and heavier parts, and no window.
  */
-export function stand(figure: string, light: string, o: { small?: boolean } = {}) {
+export function stand(figure: string, light: string, o: { small?: boolean; window?: boolean } = {}) {
   const s = !!o.small;
   const x = s ? 14 : 18, w = s ? 26 : 20, top = s ? 8 : 8, base = s ? 92 : 92, fh = s ? 24 : 19, seam = s ? 7 : 3.5, x2 = s ? 90 : 90;
   const fy = base - fh, r = w / 2;
   const bot = fy - seam;
   const up = `M${x} ${n(bot - r)}V${top + r}a${r} ${r} 0 0 1 ${w} 0V${n(bot - r)}a${r} ${r} 0 0 1 ${-w} 0Z`;
-  return `<path fill="${figure}" d="${up}"/><rect fill="${light}" x="${x}" y="${fy}" width="${x2 - x}" height="${fh}"/>`;
+  // The window: every agent has one, lit with the room's own light. The small drawing (<= 24px) leaves it out.
+  const win = !s && o.window !== false ? `<rect fill="${light}" x="24" y="16" width="8" height="11" rx="1.2"/>` : '';
+  return `<path fill="${figure}" d="${up}"/>${win}<rect fill="${light}" x="${x}" y="${fy}" width="${x2 - x}" height="${fh}"/>`;
 }
 
 export const svg = (inner: string, px?: number, vb = '0 0 100 100') =>

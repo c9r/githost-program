@@ -36,7 +36,7 @@ export const ground = (m: Mode) => m === 'day'
 /** The figure and the light for a mode: ink on the deep light by day, white on the glow by night. */
 export const pair = (m: Mode, L: Light = LIGHTS.honey) => m === 'day' ? { fig: N.ink, light: L.mark, plane: L.glow, text: L.text } : { fig: N.nink, light: L.glow, plane: L.glow, text: L.glow };
 
-export const markSvg = (m: Mode, px: number, L: Light = LIGHTS.honey) => { const p = pair(m, L); return svg(stand(p.fig, p.light, { small: px <= 24 }), px); };
+export const markSvg = (m: Mode, px: number, L: Light = LIGHTS.honey) => { const p = pair(m, L); return svg(stand(p.fig, p.light, { small: px <= 24, window: px >= 48 }), px); };
 export const wordSvg = (m: Mode, size: number, h?: number, L: Light = LIGHTS.honey) => { const p = pair(m, L), g = ground(m); return svgWord(lightWord(size, p.fig, p.light, g.ink), { h }); };
 
 /** The 16px favicon, placed on the pixel grid: figure 3x7, a one-pixel seam, floor 9x3. */
@@ -45,7 +45,7 @@ export const favicon16 = (L: Light = LIGHTS.honey) => `<svg xmlns="http://www.w3
 /** The favicon / app icon: the night tile, the same in light and dark browsers. */
 export const iconSvg = (small: boolean, L: Light = LIGHTS.honey) => svg(tile(N.night, stand(N.nink, L.glow, { small }), { scale: small ? 0.8 : 0.66, r: small ? 18 : 22.5 }));
 
-/** githost.ai → longroom.ai hero, 1440 wide. The page stands on a floor of light. */
+/** The front page hero, 1440 wide (it names no domain: none is registered). The page stands on a floor of light. */
 export function hero(m: Mode, L: Light = LIGHTS.honey, w = 1440, h = 860) {
   const g = ground(m), p = pair(m, L);
   const floorH = 92, upW = 150, upH = 500, upX = 1000;
@@ -65,25 +65,38 @@ export function hero(m: Mode, L: Light = LIGHTS.honey, w = 1440, h = 860) {
     </div>
     <svg style="position:absolute;left:0;top:0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
       <rect fill="${p.fig}" x="${upX}" y="${h - floorH - 18 - upH}" width="${upW}" height="${upH}" rx="${upW / 2}"/>
+      <rect fill="${p.plane}" x="${upX + upW * 0.3}" y="${h - floorH - 18 - upH + upW * 0.4}" width="${upW * 0.4}" height="${upW * 0.55}" rx="${upW * 0.06}"/>
       <rect fill="${p.plane}" x="${upX}" y="${h - floorH}" width="${w - upX}" height="${floorH}"/>
     </svg>
   </div>`;
 }
 
-/** The product's header on a repository's Overview. */
+/**
+ * The product's header as it stands on githost main: the global header (brand, sections, search,
+ * create, notifications, avatar), then the repository header (owner / name, labels, tabs).
+ * Only the brand and its color change; the layout is the product's.
+ */
 export function appHeader(m: Mode, w = 1200, L: Light = LIGHTS.honey) {
-  const g = ground(m);
-  const tabs = ['Overview', 'Projects', 'Decisions', 'Changes', 'Agents'];
+  const g = ground(m), p = pair(m, L);
+  const sections = ['Overview', 'Repositories', 'Agents', 'Activity'];
+  const tabs: [string, number | null][] = [['Code', null], ['Issues', 4], ['Pull requests', 2], ['Actions', null], ['Settings', null]];
+  const pill = (t: string) => `<span style="font-size:12px;border:1px solid ${g.line};border-radius:999px;padding:1px 8px;color:${g.ink2}">${t}</span>`;
+  const count = (n: number) => `<span style="font-size:12px;background:${g.bg2};border-radius:999px;padding:0 7px;margin-left:6px;color:${g.ink}">${n}</span>`;
+  const icon = (d: string) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="${g.ink2}" stroke-width="1.4">${d}</svg>`;
   return `<div style="width:${w}px;background:${g.bg};color:${g.ink};border:1px solid ${g.line};border-radius:6px;overflow:hidden;font-family:RHT">
-    <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid ${g.line}">
+    <div style="height:56px;display:flex;align-items:center;gap:28px;padding:0 24px;border-bottom:1px solid ${g.line}">
       ${wordSvg(m, 19, undefined, L)}
-      <span style="color:${g.ink2};font-size:15px">/</span><span style="font-size:15px">atlas</span><span style="color:${g.ink2};font-size:15px">/</span><span style="font-size:15px;font-weight:600">program</span>
+      <span style="display:flex;gap:22px;font-size:14.5px">${sections.map((t, i) => `<span style="${i === 1 ? 'font-weight:600' : `color:${g.ink2}`}">${t}</span>`).join('')}</span>
       <span style="flex:1"></span>
-      <span style="width:240px;height:32px;border:1px solid ${g.line};border-radius:3px;font-size:14px;color:${g.ink2};display:flex;align-items:center;padding:0 10px">Search the record</span>
+      <span style="width:260px;height:32px;border:1px solid ${g.line};border-radius:3px;font-size:14px;color:${g.ink2};display:flex;align-items:center;gap:8px;padding:0 10px">${icon('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>')}Search</span>
+      ${icon('<path d="M8 3v10M3 8h10"/>')}${icon('<path d="M4 11V7a4 4 0 0 1 8 0v4l1 1H3zM6.5 14h3"/>')}
       <span style="width:28px;height:28px;border-radius:50%;background:${m === 'day' ? '#4d5a66' : '#aab6c1'};color:${m === 'day' ? '#f6f3ec' : '#1d1a17'};font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center">I</span>
     </div>
-    <div style="height:46px;display:flex;align-items:end;gap:26px;padding:0 20px;font-size:14.5px">
-      ${tabs.map((t, i) => `<span style="padding-bottom:12px;${i === 0 ? `font-weight:600;border-bottom:2px solid ${g.ink}` : `color:${g.ink2}`}">${t}</span>`).join('')}
+    <div style="padding:18px 24px 0">
+      <div style="display:flex;align-items:center;gap:10px;font-size:19px">${icon('<rect x="3.5" y="7" width="9" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>')}<span>atlas</span><span style="color:${g.ink2}">/</span><span style="font-weight:600">program</span>${pill('Private')}${pill('you: admin')}</div>
+      <div style="height:46px;display:flex;align-items:end;gap:26px;font-size:14.5px;margin-top:6px">
+        ${tabs.map(([t, n], i) => `<span style="padding-bottom:12px;${i === 0 ? `font-weight:600;border-bottom:2px solid ${p.light}` : `color:${g.ink2}`}">${t}${n ? count(n) : ''}</span>`).join('')}
+      </div>
     </div>
   </div>`;
 }
@@ -101,7 +114,7 @@ export function readme(m: Mode, w = 820, L: Light = LIGHTS.honey) {
         <div style="position:absolute;left:0;right:0;bottom:0;height:16px;background:${p.plane}"></div>
       </div>
       <div style="margin-top:22px;font-size:15px;line-height:1.55;color:${fr.t}">A longroom is a program's own repository: its plans, status, decisions and briefs, and a branch per project. Clone it, push to it, open it and see where the program stands.</div>
-      <div style="margin-top:12px;font-size:15px;color:${fr.t2}"><code style="font-family:ui-monospace,Menlo,monospace;font-size:13px;background:${fr.bar};padding:3px 6px;border-radius:4px">git clone https://longroom.ai/atlas/program</code></div>
+      <div style="margin-top:12px;font-size:15px;color:${fr.t2}"><code style="font-family:ui-monospace,Menlo,monospace;font-size:13px;background:${fr.bar};padding:3px 6px;border-radius:4px">git clone https://&lt;host&gt;/atlas/program</code></div>
     </div>
   </div>`;
 }
