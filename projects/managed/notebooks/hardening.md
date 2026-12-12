@@ -55,7 +55,7 @@ The question: what can someone with a free account do to another account, or to 
   - A general admin setting allows private targets, off by default.
 - **Built** (harden-4): `hooks/target.ts` refuses non-public targets at save (422) and at delivery (logged as refused, not retried). The IPv4 and IPv6 special ranges are listed there, along with single-label names, `localhost`, `.local`, `.internal`, `.localdomain` and `home.arpa`. `WEBHOOK_PRIVATE_TARGETS=allow` is the operator's switch (docs/DEPLOY.md). Hostnames that *resolve* to private addresses aren't caught; that would need resolution at delivery, which a Worker can't do. On Cloudflare, fetch already refuses private addresses.
 
-**H4. Most surfaces aren't rate limited.** *Reported.* Status: decision made (platform-lead); next, after H6.
+**H4. Most surfaces aren't rate limited.** *Reported.* Status: **landed by platform** on githost main 7826b0b3 (1d5314b8..7826b0b3, plat-d1): legacy /api/* and git metered under core, UI writes charged, bad credentials count against the IP.
 - Only `/api/v3` and `/api/graphql` call `metered()`. Not limited:
   - legacy `/api/*`, including writes, repo creation and the long-poll;
   - git transport, anonymous included;
