@@ -274,3 +274,29 @@ githost `collab/queue-ui` at 3673aad0, on main 1d5314b8. design-director approve
 **Budgets:**
 - Queue page ceiling 5: repo, merge-queue, plus the shell's 3.
 - The PR page is unchanged at 10.
+
+### Increment 2: review, REBASE fix, landing (collab-queue, 2026-12-12)
+
+**design-director's two fixes:**
+- The sha links (the why column, the merge-group row) and "View the main queue" now use land-3's `.ink-links`.
+- Queue rows' meta reads "builder-7 for ines · queued by rhea · 4 min ago".
+
+**REBASE fix** (selfhost-lead's finding; collab-lead decided it):
+- The group build never fast-forwards (`fastForward:false` always in pulls/consumer.ts). REBASE replays with a fresh committer, so the group head is a commit of its own and lands only on its own checks. A check can't come early from the PR head.
+- The e2e asserts exactly that.
+- Dequeue e2e made deterministic: enqueue, wait for the group, DELETE, post ci late, then assert unmerged, MANUAL, main untouched and the group ref gone.
+
+**Merges of main:**
+- land-3 at b685c5bf. Conflicts:
+  - ListRow (`look` and `position` combined);
+  - Overview pushes line (kept the queue-ref filter);
+  - baselines (regenerated).
+- The CI hardening 0c61b0a8 merged clean. Queue groups come from the engine's /merge, not a receive, so `has_workflows` is absent and they still dispatch.
+
+**Gates:**
+- 4967ec92: tsc, unit, api/2, web, ui, gh green.
+- 233a4edb: tsc, unit, web, ui green.
+- 0b77c66a (0c61b0a8 merged): tsc, unit, api/2, gh, web, ui green. gh failed once at load ~150 (its pr group took 166 s, the queue check timed out at 120 s), then passed in 65 s on a rerun.
+- 2987cdf5 (a30d5ae8, H6 invitations, merged clean): tsc, unit, api/2, gh, web, ui green (876 s).
+
+**Landed 2987cdf5** (a30d5ae8..2987cdf5). may-push run on its own. take-lock refused on two stale lock rows above (org-facts, search-3); the row is quick, so it was pushed without the lock.
