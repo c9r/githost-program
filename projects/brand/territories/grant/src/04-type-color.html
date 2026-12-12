@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><script src="marks.js"></script><script src="wordmark.js"></script>
+<style>
+.ty{display:grid;grid-template-columns:1.25fr 1fr;gap:28px}
+.spec{padding:34px 38px;position:relative}
+.spec .k{margin-bottom:14px;display:block}
+.h1{font:500 64px/1.04 RHD;letter-spacing:-.028em;margin-bottom:18px}
+.lede{font:400 19px/1.5 RHT;max-width:640px;color:var(--ink)}
+.row{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:16px 0;border-top:1px solid var(--rule);align-items:baseline}
+.row .k{margin:0}
+.code{font:400 14px/1.6 RHM;background:var(--sunk);padding:12px 14px;color:var(--ink)}
+.roles{display:grid;grid-template-columns:1fr 1fr;margin-top:28px}
+.theme{padding:28px 30px 30px;border:1px solid var(--rule)}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.chip{border:1px solid var(--rule);height:96px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px;font:500 11px/1.35 RHM}
+.chip b{font:500 13px RHT;display:block}
+.states{display:flex;gap:10px;margin-top:10px}
+.st{flex:1;padding:8px 10px;font:500 12.5px RHT;border:1px solid}
+.ui{margin-top:16px;border:1px solid var(--rule);background:var(--raised)}
+.ui .r{padding:12px 16px;border-top:1px solid var(--rule);font-size:14px}
+.ui .r:first-child{border-top:0}
+.ui .m{color:var(--muted);font-size:13px}
+.nm{font-weight:500}
+.person{color:var(--accent);font-weight:500}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.L{--ground:#f6f5f2;--raised:#fdfdfb;--sunk:#edebe6;--ink:#1f1d1b;--muted:#67615a;--accent:#a8431c;--link:#2b5574;--rule:#dedad3;background:var(--ground);color:var(--ink)}
+.D{--ground:#151412;--raised:#1f1d1a;--sunk:#0e0d0c;--ink:#ece8e1;--muted:#a39b91;--accent:#e48a63;--link:#9cc0dc;--rule:#34302c;background:var(--ground);color:var(--ink)}
+.D .k{color:#a39b91}
+</style></head><body>
+<div class="top"><h1>04 · Type and color</h1><span>THE GRANT · githost identity, round 1 · brand-grant · December 11, 2026</span></div>
+<div class="ty">
+  <div class="sheet spec">
+    <span class="k">Red Hat Display 500 · headlines, the wordmark's source</span>
+    <div class="h1">Work you hand off<br>is still yours.</div>
+    <p class="lede">githost is a git host for people who delegate to agents. Every push, review and merge records who did it and who they did it for, so every change ends at a person, and you can hand off far more.</p>
+  </div>
+  <div class="sheet spec">
+    <div class="row"><span class="k">Display</span><span style="font:500 26px/1.15 RHD;letter-spacing:-.02em">Agents get the room you give them.</span></div>
+    <div class="row"><span class="k">Text 400 / 500</span><span>Grants scope each agent to the repositories and branches you choose. <span class="nm">builder-7</span> for <span class="nm">ines</span> pushed 3 commits.</span></div>
+    <div class="row"><span class="k">Mono</span><div class="code">git push https://githost.ai/ines/notes main</div></div>
+    <div class="row"><span class="k">Label</span><span class="k" style="color:var(--ink)">GRANTED BY INES · DECEMBER 9</span></div>
+    <p class="m" style="margin-top:14px">One family, three cuts. Red Hat Text stays the product's reading face (chosen by trial on the PR page). Red Hat Display, its sibling, carries headlines on the front page and docs, tighter and a little rounder, and is what the wordmark is drawn from. Red Hat Mono is proposed for code and the terminal so all three share proportions; JetBrains Mono, the product's code face now, is a fine fallback if design-director prefers it.</p>
+  </div>
+</div>
+
+<div class="roles">
+  <div class="theme L" id="L"></div>
+  <div class="theme D" id="D"></div>
+</div>
+<div class="sheet" style="margin-top:28px;padding:24px 30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px">
+  <div><span class="k">The point of view</span><p style="margin-top:8px">Drafting paper and ink. The grant is drawn like a good diagram, so the palette is the diagram's: a quiet paper ground, near-black ink, and one line color for what you follow.</p></div>
+  <div><span class="k">Clay means a person</span><p style="margin-top:8px">The product's clay keeps one job: the end of a chain. The "ines" in "builder-7 for ines", the root of a grant, the one act on a page. Rarer than today, which is what the owner asked for.</p></div>
+  <div><span class="k">Links are lines</span><p style="margin-top:8px">A deep slate blue for what you can follow: links, the path of a grant, provenance. Close to ink, so pages stay calm. It takes the link job off clay, so clay can mean the person. Less sand: the ground moves a step toward neutral.</p></div>
+</div>
+<script>
+const roles=(t)=>[
+['ground','page'],['raised','sheets, cards'],['sunk','code, wells'],['ink','text'],
+['muted','secondary text'],['accent','clay · the person'],['link','line · follow it'],['rule','hairlines']];
+const vals={L:{ground:'#f6f5f2',raised:'#fdfdfb',sunk:'#edebe6',ink:'#1f1d1b',muted:'#67615a',accent:'#a8431c',link:'#2b5574',rule:'#dedad3'},
+D:{ground:'#151412',raised:'#1f1d1a',sunk:'#0e0d0c',ink:'#ece8e1',muted:'#a39b91',accent:'#e48a63',link:'#9cc0dc',rule:'#34302c'}};
+const st={L:[['success','#1f7a3d','#e8f3e6'],['attention','#8a5200','#fbf1dc'],['danger','#b8302a','#fbeae6'],['done','#7c3b77','#f6ebf2']],
+D:[['success','#6dd08a','#17291b'],['attention','#e8b05a','#2f2412'],['danger','#ff8a7e','#35191a'],['done','#d9a3d3','#2e1f2c']]};
+for(const t of ['L','D']){const v=vals[t];const dark=t==='D';
+document.getElementById(t).innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="k">${dark?'Dark':'Light'} · roles</span><span style="color:var(--ink)">${MK.lockup(22)}</span></div>
+<div class="sw">${roles().map(([r,d])=>{const c=v[r];const light=['ground','raised','sunk','rule'].includes(r)?!dark:dark;const fg=['ground','raised','sunk','rule'].includes(r)?v.ink:(dark?'#151412':'#fdfdfb');return `<div class="chip" style="background:${c};color:${fg}"><b>${r}</b>${d}<br>${c}</div>`}).join('')}</div>
+<div class="states">${st[t].map(([n,f,b])=>`<div class="st" style="color:${f};background:${b};border-color:${f}">${n}</div>`).join('')}</div>
+<div class="ui">
+<div class="r"><span class="nm">builder-7</span> <span class="m">for</span> <span class="person">ines</span> pushed 3 commits to <span style="font:13px RHM;background:var(--sunk);padding:1px 5px">main</span> <span class="m">· 2 min ago</span></div>
+<div class="r"><a href="#">Say in the API doc that lookups ignore diacritics</a><div class="m">Granted by <span class="person">ines</span> → planner → docs-writer · write on <span style="font:12.5px RHM">docs/*</span></div></div>
+</div>`;}
+</script></body></html>

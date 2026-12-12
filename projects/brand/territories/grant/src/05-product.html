@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><script src="marks.js"></script><script src="wordmark.js"></script>
+<style>
+.shot{position:relative;overflow:hidden;border:1px solid var(--rule)}
+.shot img{display:block;width:1440px}
+.patch{position:absolute;display:flex;align-items:center}
+.cap{display:flex;justify-content:space-between;margin:10px 0 26px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule)}
+.chrome{padding:14px 16px 0;height:118px}
+.tabbar{display:flex;gap:2px;align-items:flex-end}
+.tab{height:36px;width:236px;display:flex;align-items:center;gap:9px;padding:0 12px;font:400 12.5px system-ui,RHT;border-radius:8px 8px 0 0}
+.tab.on{background:var(--tb)}
+.url{background:var(--tb);height:40px;display:flex;align-items:center;padding:0 14px;font:400 13px system-ui,RHT;gap:8px}
+.url span{background:var(--ub);border-radius:16px;padding:6px 14px;flex:1}
+.docs{display:grid;grid-template-columns:260px 1fr;margin-top:28px;border:1px solid var(--rule);background:#fdfdfb;height:470px}
+.side{border-right:1px solid var(--rule);padding:22px 22px;background:#f6f5f2}
+.side .grp{font:500 11px RHM;color:var(--mut);letter-spacing:.06em;margin:22px 0 8px}
+.side a{display:block;font-size:14px;color:var(--ink);text-decoration:none;padding:4px 0}
+.side a.on{font-weight:500;box-shadow:inset 2px 0 0 #a8431c;padding-left:10px;margin-left:-12px}
+.doc{padding:40px 64px}
+.doc h2{font:500 44px/1.1 RHD;letter-spacing:-.025em;margin:6px 0 16px}
+.doc p{max-width:640px;margin-bottom:14px;font-size:16.5px;line-height:1.6}
+.doc code{font:14.5px RHM;background:#edebe6;padding:1px 5px}
+.crumbs{font:500 12px RHM;color:var(--mut)}
+.zoom{display:flex;gap:14px;align-items:flex-end}
+</style></head><body>
+<div class="top"><h1>05 · In use: the product</h1><span>THE GRANT · githost identity, round 1 · brand-grant · December 11, 2026</span></div>
+<div class="shot" style="height:300px"><img src="ref/overview-light-top.webp" style="width:1472px">
+  <div class="patch" id="p1" style="left:100px;top:8px;width:110px;height:42px;background:rgb(230,227,219)"></div></div>
+<div class="cap"><span class="k">The app header, on the real Overview (githost main ecf3c32d), light · lockup at 20px</span><span class="k">mark: small master · wordmark: drawn</span></div>
+<div class="shot" style="height:220px"><img src="ref/pull-dark-top.webp" style="width:1472px">
+  <div class="patch" id="p2" style="left:100px;top:8px;width:110px;height:44px;background:rgb(12,10,8)"></div></div>
+<div class="cap"><span class="k">The same header on a pull request, dark</span><span class="k">one color: ink on chrome, never clay in the header</span></div>
+<div class="tabs" id="tabs"></div>
+<div class="cap"><span class="k">Favicon in a browser tab, light and dark, at 1x: the 16px master (two rings and a disc), one color, never clay</span><span class="k" id="zk"></span></div>
+<div class="docs">
+  <div class="side"><div style="color:#1f1d1b" id="dl"></div>
+    <div class="grp">START</div><a class="on">Getting started</a><a>The model in one sentence</a><a>Agents and grants</a>
+    <div class="grp">GUIDES</div><a>Hand off a branch</a><a>Review what came back</a><a>Revoke and hand back</a><a>Run githost yourself</a></div>
+  <div class="doc"><div class="crumbs">DOCS / START</div><h2>Getting started</h2>
+    <p>In about ten minutes, you'll go from nothing to an agent's first change in your repository, with its name and yours on it.</p>
+    <p>You'll create a repository, create an agent and give it write access to one branch, then watch its push arrive in the history, attributed: <code>builder-7 for ines</code>. After that, everything else in githost is one of five things: <b style="font-weight:500">projects</b> hold the work, <b style="font-weight:500">grants</b> say who may do what, <b style="font-weight:500">runs</b> do it, <b style="font-weight:500">conversations</b> steer it, and <b style="font-weight:500">git</b> keeps every step.</p></div>
+</div>
+<div class="cap"><span class="k">A docs page: Red Hat Display for the title, Red Hat Text to read, the lockup with "docs" set beside it</span><span class="k"></span></div>
+<script>
+const {svg,mark,lockup,wm}=MK;
+document.getElementById('p1').innerHTML=`<span style="color:#1f1d1b;--bg:rgb(230,227,219);margin-left:6px">${lockup(21)}</span>`;
+document.getElementById('p2').innerHTML=`<span style="color:#ece8e1;--bg:rgb(12,10,8);margin-left:6px">${lockup(21)}</span>`;
+const fav=(fg,bg)=>svg(mark.small(),16,fg,bg);
+const chrome=(dark)=>{const tb=dark?'#35363a':'#ffffff',bar=dark?'#202124':'#dee1e6',fg=dark?'#e8eaed':'#1f1f1f',ub=dark?'#202124':'#f1f3f4';
+return `<div class="chrome" style="background:${bar};color:${fg};--tb:${tb};--ub:${ub}"><div class="tabbar"><div class="tab on">${fav(dark?'#ece8e1':'#1f1d1b',tb)}<span>Overview · githost</span></div><div class="tab">${fav(dark?'#ece8e1':'#1f1d1b',bar)}<span>ines/notes #42 · githost</span></div><div class="tab"><span style="width:16px;height:16px;border-radius:50%;background:#888;display:inline-block"></span><span>Inbox</span></div></div>
+<div class="url"><span>githost.ai/ines/notes/pull/42</span></div></div>`};
+document.getElementById('tabs').innerHTML=chrome(false)+chrome(true);
+document.getElementById('dl').innerHTML=`<span style="display:inline-flex;align-items:flex-start;gap:8px">${lockup(22)}<span style="font:500 15px/1 RHT;color:#6b655e;margin-top:6px">docs</span></span>`;
+</script></body></html>

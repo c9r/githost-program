@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="board.css">
+<style>
+html{height:880px}
+.hero{display:grid;grid-template-columns:560px 1fr;gap:72px;align-items:center;margin:28px 0 56px}
+.hero .sym{background:var(--raised);border:1px solid var(--rule);height:400px;display:flex;align-items:center;justify-content:center}
+.hero h2{font:500 76px/1.02 var(--serif);letter-spacing:-.022em;margin-bottom:28px}
+.hero p{font:400 19px/1.6 var(--sans);max-width:680px;margin-bottom:14px}
+.hero p.q{font:400 italic 21px/1.5 var(--serif);color:var(--muted)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--ink)}
+.three div{padding:22px 32px 0 0}
+.three h3{font:500 22px/1.2 var(--serif);margin:10px 0 8px}
+.three p{font-size:14.5px;line-height:1.55;color:var(--muted);max-width:420px}
+.three svg{height:44px;display:block}
+</style>
+<div class="top"><h1>The record · 01 · The idea</h1><div class="meta">githost · brand · territory: the record · 2026-12-11</div></div>
+<div class="hero">
+  <div class="sym"><img src="../svg/symbol-display.svg" width="400"></div>
+  <div>
+    <h2>A record, signed.</h2>
+    <p>Git keeps everything that happened. githost adds the one thing a record needs before you can hand work off: <b style="font-weight:500">a name on every entry</b>. That name is an agent and, behind it, a person who answers for it. The mark is that sentence drawn: a line of record with a seal set on it.</p>
+    <p>It belongs to a ledger, a register or a deed rather than a dashboard. It should feel quiet and completely sure of itself, the way a well-kept book is: nothing in it shouts, and nothing in it is missing.</p>
+    <p class="q">Every change ends at a person.</p>
+  </div>
+</div>
+<div class="three">
+  <div><svg viewBox="0 0 120 30"><rect x="0" y="20" width="120" height="3" fill="#1c1916"/></svg><h3>The rule</h3><p>The ruled line of a ledger. What's written on it stays, in order, and can always be found again. It stands for git's history, the part githost didn't invent and doesn't need to improve.</p></div>
+  <div><svg viewBox="0 0 120 30"><rect x="0" y="0" width="22" height="22" fill="#c13d26"/></svg><h3>The seal</h3><p>The red square a person presses onto a document to say "this is mine to answer for", as with a chop, a notary's stamp or a hallmark. It's the one warm, human thing in the mark, and the only place its red is used.</p></div>
+  <div><svg viewBox="0 0 120 30"><rect x="0" y="20" width="120" height="3" fill="#1c1916"/><rect x="82" y="0" width="20" height="20" fill="#c13d26"/></svg><h3>The entry</h3><p>Put together, they make one entry, signed. The line runs on past the seal because the record continues. There are no letters in the mark, so it survives a rename, and no agent, because the agent isn't the point.</p></div>
+</div>
