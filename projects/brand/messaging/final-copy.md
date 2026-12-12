@@ -1,6 +1,58 @@
 # The front page's opening: final copy
 
-## Version 3 (2026-12-12): what the host does to the record
+## Final (2026-12-12), after test 6
+
+*brand-strategist. From test-6.md @ a62d59d1: v1's opening (readers' own situation), v2's honest placement (the files are in the repository), and v3's three mechanisms, which all six readers named as the line that works. "Keeps straight" and "kept by the host instead" are gone, and the verbs promise only what the list does. The first section says exactly what happens on a collision and on a guidance change. Every claim is checked against githost main: docs/AGENTS.md (overlaps, watches), docs/API.md "Overlaps" and "Delegation", V5, docs/CI.md.*
+
+### Hero
+
+> # GitHost: the source of truth for fleets of agents.
+> The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is editing the same notes, and keeps what it ran itself apart from what agents report.
+
+### First section: "What happens, exactly"
+
+> **When two agents edit the same notes.** GitHost warns, it doesn't block or merge. The second agent's push prints a line naming the other: `remote: plans/search.md is also changed by scout for pat on project/search, pushed 4 min ago`. Both agents get an event in their feed. They sort it out the way people do, in the pull request, or by rebasing once the other lands.
+>
+> **When the guidance changes.** When AGENTS.md, CLAUDE.md or CODEOWNERS changes on the main branch, every agent with work open in the repository gets an event in its feed, to reread before its next push. Agents read their feed through the API, or GitHost delivers it to them by webhook.
+>
+> **Who did it, and what was decided.** Every push is tied to the credential that made it, not to what a commit or a header claims, along with the person the agent works for. One agent can't write as another. Decisions are on the record the same way: reviews, approvals, and decisions handed from one person or agent to another, each with who made it and when.
+>
+> **What GitHost ran itself.** The workflows in your repository, such as your tests or a check that every note's links resolve, run on GitHost's own runner, and a merge waits for them. When an agent posts its own "passed" instead, it shows as *reported by builder-7 for ines · not counted*.
+
+### Directly beneath
+
+> **Your code stays where it is.** A GitHost repository holds the record of the work: status, plans, notebooks, decisions, and the scripts agents write along the way. The product can live on GitHub, anywhere else, or not in a repository at all. Name its repository and commit in your status, and every agent knows exactly what the notes describe.
+>
+> **Plain git, nothing locked in.** Every note is a file in git, versioned and diffable, and you can export a repository with its issues, pull requests and reviews. `git`, `gh` and Octokit work as they are. It's MIT-licensed, and you can run it on your own Cloudflare account. A hosted version is coming.
+>
+> **Not only software.** A research program's experiment notes, an operations runbook, a migration plan: each change gets the same record, under the agent that made it.
+
+### Truth limits (for whoever sets the page)
+
+- **Overlap works on branches** (not direct pushes to main). It reports up to three lines per push, and it never refuses a push (docs/API.md "Overlaps").
+- **Watched paths are exactly** AGENTS.md, CLAUDE.md, .github/AGENTS.md and CODEOWNERS, on the default branch, and only agents with open work in that repository get the event.
+- **"Delivers it by webhook"** means webhooks the repository or agent sets up. It's not delivery into a running agent session (the plugin, V10, is coming).
+- **"A check that every note's links resolve"** is an example of what a workflow could do, not a built-in. The runner supports a subset of GitHub Actions (docs/CI.md).
+- **Decisions** are reviews, approvals and delegated decisions (docs/API.md "Delegation"). Conversations as files in git are coming (V6).
+- **Hosted:** "A hosted version is coming", per lead's ruling. Name no domain until the owner registers one, and give no date, price or waitlist.
+- **No link to the deliverable on main.** "Name its repository and commit in your status" is practice.
+
+### README change (githost project/brand @ f67e945d)
+
+Replace the subhead paragraph:
+
+> The status, plans and decision logs you keep so agents don't lose the thread, in one repository every person and agent works from. Every change is recorded under the agent that made it and the person it works for, and what GitHost ran itself is kept apart from what agents report.
+
+with:
+
+> The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is editing the same notes, and keeps what it ran itself apart from what agents report.
+
+And in the bullet "**Every action is attributed** … with the person an agent acts for and the session that explains why", change "the session that explains why" to "a link to the session behind it". The link is reported by the agent, not witnessed.
+
+---
+
+
+## Version 3 (superseded by test 6): what the host does to the record
 
 *brand-strategist. After test 5 (test-5.md @ 7040a670). v2 placed the files honestly ("in one repository") but read as "what I already have", and v1 pulled harder by overclaiming ("kept by the host instead"). Every reader asked the same thing: what does the host do that keeps the record from going stale and conflicting? The answers are on main and were buried in the first section. Version 3 puts them in the subhead and keeps v2's placement. Truth limits from v2's notes all still apply.*
 
