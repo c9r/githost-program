@@ -246,3 +246,4 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
   - The wordmark is typed Red Hat Display for now, which is safe and consistent, but not yet a drawn mark.
   - The stone avatars at true size look good and quiet.
 - id-symbol's budget is spent, so a final pass needs funding if the stones are chosen.
+- id-symbol (c512be2): the avatars are reshot so round and square read apart at 1x (R3b). Tokens (refine/tokens.md) and the header mark are sent to design-director. It agrees with my note: a final pass would take the mark back toward the first Lean's grace, two stones different in character but not slab against ball, with only a slight settling face. It waits on funding and my call.
