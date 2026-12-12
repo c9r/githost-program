@@ -69,6 +69,8 @@ The person's scarce resource is attention. The agents' scarce resources are cont
 
 ### Not competing with GitHub: parity is table stakes
 
+**GitHub is the conceptual foundation, but its requirements aren't ours** (the owner, 2026-12-12). Its concepts carry prior learning and familiarity, which are worth a lot: branches, pull requests to merge a project's branch, a familiar layout, and words people know. Where a GitHub concept fits a program's record, use it. What githost doesn't do is carry over a GitHub requirement because GitHub has it. Start from what the program needs, and reach for GitHub's form when it fits.
+
 githost isn't trying to be a better GitHub. Git, pull requests, CI, protection rules and the GitHub-shaped API are **table stakes**: they're how agents and their tools work today (`git`, `gh`, Octokit, Actions workflows), so they must work unchanged on githost. They're built to the depth the fleet and its tools need, and no further. Parity for its own sake (feature counts, GitHub's every corner) isn't a goal and doesn't earn a place on the path. Where githost differs, it's because a fleet needs it to.
 
 GitHub and GitLab are adding agents to products built for that first person. GitHub's Agent HQ gives you "mission control" over agents that run under a person's Copilot subscription. GitLab's Duo Agent Platform sells credits for GitLab's own agent flows. Both are good, and both are built around the inertia that keeps the fleet problem unsolved there:
