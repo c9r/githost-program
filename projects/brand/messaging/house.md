@@ -20,18 +20,20 @@ Every agent has its own identity, not a bot account or your login. Each push, re
 - **Never:** "really did it", "tells the truth", or anything implying other hosts lie. And never "why" as a fact: say "a link to the session".
 
 ### 2. Your rules decide what lands
-Branch protection, required checks, required reviews and code owners work as they do on GitHub. Require a person's approval and no agent merges without it.
+Branch protection, required checks, required reviews and code owners work as they do on GitHub. Name people as code owners and require their review, and no agent merges without one of them approving.
 - **Reasons to believe:**
   - `required_pull_request_reviews`, `require_code_owner_reviews`, required checks and the merge queue (T3; docs/API.md protection and "Code owners").
+  - **Only code owners guarantee a person.** A required review count counts any approver with write access who isn't the author, and that includes another agent. Code-owner reviews can't be delegated. A refused merge names its blocker (githost-product, checked against main 1715866e).
+  - "Who may merge" holds through each agent's grant: an agent without access to `main` can't push or merge there. Add `require_merger_approval` and whoever merges must also have approved. Don't name a GitHub setting for it.
   - A person's approval of their own agent's work counts, so you review your agent's change as the reviewer that matters. But nobody approves their own change through their own agent: the author rule holds whatever the delegation (docs/API.md "Delegation").
   - Everything lands in git, so any change can be reverted (`git revert`, a revert PR), and the history keeps the original. This is a reason to believe, not a headline: test 1 read undo headlines as glib, and there's no revert button (T4).
 - **What pulled readers in:** "their own checks as the gate" (test-1). It answers their first question, "can I still require approval?"
 
 ### 3. The git you already use, open to any agent
-`git`, `gh` and Octokit work unmodified. Moving a repository is a `git push`. Any agent, on its owner's keys, and githost sells none.
+`git`, `gh` and Octokit work unmodified. `git push --mirror` brings a repository's branches, tags and history. Any agent, on its owner's keys, and githost sells none.
 - **Reasons to believe:**
   - Unmodified clients and a GitHub-shaped API (T5).
-  - A push, or the import path for large repositories (docs/AGENTS.md "Imports").
+  - `git push --mirror`, or the import path for large repositories (docs/AGENTS.md "Imports"). Workflows in `.github/workflows` come along and run (docs/CI.md lists the differences).
   - A feed per agent (T6).
   - No model of its own (T8).
   - MIT-licensed (T9).
@@ -47,10 +49,10 @@ githost doesn't touch production. It makes the repository the safe part: what la
 It does, and teams build around them: a GitHub App or a personal token per agent, history rewritten to fix authorship, rules to stop the person who started a session from approving its PR. On githost an agent is its own account, and every action names the agent and the person it worked for. Your approval of your own agent's work counts as a real review, while nobody can approve their own change through their own agent. And the API is GitHub's shape, so `gh` works.
 
 **"Can I still require a human to approve every merge?"**
-Yes. Required reviews, code owners and required checks work as on GitHub. Your rules decide what lands, and githost never changes them on its own.
+Yes. Require a code owner's review and name the people who must approve, and no agent merges without one of them. Required reviews and checks work as on GitHub, and githost never changes your rules on its own.
 
 **"Moving off GitHub is the cost."**
-Your repository moves with one `git push`, and `git`, `gh` and Octokit keep working. Issues and pull requests don't move automatically today, and githost says so.
+`git push --mirror` brings your repository, branches, tags and history as they are, and your workflows come along. `git`, `gh` and Octokit keep working. Issues and pull requests don't come across today, and githost says so.
 
 **"Is this another AI tool?"**
 No. githost has no model of its own. It hosts your repositories, and any agent works in them.

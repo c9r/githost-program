@@ -1,5 +1,55 @@
 # Stage 6: routes
 
+## Round 2 (2026-12-12), after cold-reader test 1
+
+*brand-strategist. From test-1.md and house.md v2, checked for truth by githost-product against main 1715866e. What test 1 taught, and what every route below obeys:*
+- *"git host" is in the headline. Every round-1 headline alone read as an add-on (an audit, provenance or rollback tool).*
+- *Build from what pulled readers in: agents as their own identities with the person named, their own checks as the gate, `git` and `gh` unchanged, seeing what agents did.*
+- *No "agents merge". The rules decide what lands. No undo headline. No "really" or "tells the truth". No "answer for it": all three readers heard blame.*
+- *"A person's approval" is promised only through code owners. A required review count can be met by another agent.*
+- *"For humans and agents" and "built for agents" are taken phrases (landscape.md §3).*
+
+### R2-A. A git host where every agent works under its own name.
+> githost gives each agent its own identity, not a bot account or your login. Every push, review and pull request shows which agent did it and the person it worked for. Your branch rules decide what lands, down to which people must approve, and `git` and `gh` work as they are.
+
+**First section: "See what each agent did"**
+> Open any commit, review or merge and see the agent that made it, the person it worked for, and a link to the session behind it, down to a line in blame. Give each agent access to just the repositories and branches it needs, and take it back in one place. Nothing to rewrite, no shared bot token.
+
+- *Clear:* "git host" plus "agent" plus "its own name". The category and the difference are both in the headline.
+- *Compelling:* it's the identity pull from test 1, stated as a fact. Its risk is that it's plain, a feature and not yet a benefit. The subhead carries the benefit.
+- *Agent's side:* the best. Each agent has a name of its own.
+
+### R2-B. The git host that shows which agent did what, and for whom. *(recommended)*
+> On githost every agent has its own identity. Each push, review and merge records the agent and the person it worked for, with a link to the session behind it. Your branch rules decide what lands, down to which people must approve, and `git` and `gh` work as they are.
+
+**First section: "Your rules, your tools"**
+> Branch protection, required reviews, code owners and required checks work as they do on GitHub. Name people as code owners and no agent merges without one of them approving. Your approval of your own agent's work counts as a real review, and nobody approves their own change through their own agent. `git push --mirror` brings your repository, and your workflows come with it.
+
+- *Clear:* it says "git host", and "which agent did what" says what's different.
+- *Compelling:* it's the research lead's own words from test 1 ("finally trace what my agents did") turned into a promise, plus "for whom", which answers the credit mess in the listening. The subhead and first section close test 1's two objections: approval, and the cost of moving.
+- *Agent's side:* agents are named and credited, and the person is named alongside, not above.
+- *Risk:* "shows" might still suggest a dashboard bolted onto GitHub. "The git host" should hold that off. Test it.
+
+### R2-C. Bring your agents to a git host that knows them.
+> On githost each agent has its own account, not a bot token or your login. Every push, review and merge shows which agent did it and who it worked for. Your branch rules decide what lands, `git` and `gh` work as they are, and `git push --mirror` brings your repository.
+
+**First section: "Every agent, by name"**
+> Agents get their own identity and their own access: just the repositories and branches you give them, revoked in one place. Every action they take is attributed to them and to the person they worked for, so the history says who did what without anyone rewriting it.
+
+- *Clear:* "git host", and an invitation to move.
+- *Compelling:* it addresses the moving cost head on, and "knows them" is warm. It's the most distinctive tone of the three.
+- *Agent's side:* "knows them" is recognition, not control. "Your agents" is the ordinary possessive, as in "your team". Test whether it reads as possession.
+- *Risk:* "knows them" costs a beat of decoding, against the owner's one-read rule.
+
+### Which I'd stand behind: R2-B
+
+It's the only one whose headline holds both what githost is and the thing test 1's readers wanted, and its subhead answers both of their objections. R2-A is the safe fallback if "shows" reads as a dashboard. R2-C is the bet on tone.
+
+---
+
+## Round 1 (superseded by test 1)
+
+
 *brand-strategist, 2026-12-12. Three different ways to say the proposition (house.md), each argued against the insight (insight.md) and the landscape (landscape.md §3–4). Each has a headline, subhead and first section. They're written fresh from the process, not from the earlier headline rounds. For brand-lead's cold-reader test: what githost is, who it's for, what it promises, and would they click.*
 
 Each route leads with a different pillar. Every claim traces to truths.md, and each line has been read from the agent's side.
