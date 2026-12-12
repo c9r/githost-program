@@ -268,3 +268,32 @@ Branches (githost, local until each lands), stacked to avoid conflicts in `crate
 Order change from the brief's 1–5: (2) goes last, because it depends on org-facts. The full gate runs once on the top of the stack (prewarm), which covers (1) and (3) too. Then the three land in order in one lock session, each SHA reported.
 
 Current: githost plat-push/prewarm@26c31684 (stack: adopt, overlap, prewarm); gate: first run on adopt green through api/1 (killed by restart), stack-top gate next; next: full gate on the stack, LANDING row, lock, land; then (5), then (2) after org-facts, then before/after measurements.
+
+### Landed (2026-12-11, plat-push)
+
+githost main 8683a0f2..64e2173c, under the lock:
+
+- adopt `c169662d`.
+- overlap `6529503d`, plus the byte-count check `ffc2b266`. That check came from platform-lead's review: the streamed put counts what it sent and compares it with the declared length and with the length of the pack gix staged. On any mismatch the staged file uploads.
+- prewarm `44af3a44`. After review it fires for signed-in callers only, so crawlers never start containers.
+- agents-auth `7a49c519`, plus `64e2173c`, which strips the wraps GNU base64 adds.
+
+Gate: full, all 11 green on 41a2a1a0 (the same stack on 30a4a141; ui not run, no pages; 1115 s). After rebasing over 8683a0f2 (web only), tsc green. An earlier run caught the audit ceilings the prewarm raises, which are now:
+
+- `GET /api/repos/{r}`: 6;
+- `info/refs?service=git-receive-pack`: 5;
+- `POST git-receive-pack`: 6, down from 7 now that the commit call is gone.
+
+Lessons for whoever lands next:
+
+- In zsh, `"$var:refs/…"` applies the `:r` modifier. Write `"${var}:refs/…"`. It cost me two failed pushes, both harmless.
+- take-lock.sh misread a landed row as pending, as it did for others. I pushed the lock commit by hand, in its format.
+- I went ahead of plat-d1 (d), whose agent isn't running. (d) rebases.
+
+Still to come: access (2), on org-facts. Before/after numbers are running now:
+
+- before = `30a4a141` + timing (githost `proposal/plat-push/timing-before` dc84ce5d);
+- after = `64e2173c` + timing (`proposal/plat-push/timing-after` 8d31263c);
+- order before, after, before, so load drift shows.
+
+Current: githost main@64e2173c (adopt, overlap, prewarm, agents-auth landed); gate: full green on 41a2a1a0, tsc on 64e2173c; next: before/after numbers, then access after org-facts.
