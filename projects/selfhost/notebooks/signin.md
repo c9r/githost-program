@@ -2,19 +2,24 @@
 
 *(sh-signin, started 2026-12-11. githost references are to branch signin/1 off main 50c603ee unless a SHA is given.)*
 
-## Where it stands
-- githost `signin/1` @ 64da06a3, rebased on main 84adc801, pushed; LANDING #146. It's waiting to gate: selfhost runs one heavy process at a time (sh-setup's gate first, then mine, then sh-durability's). The last full gate (on 94e1da76) passed signin, battery, upgrade, api, gh, cargo and serve. Its failures:
-  - unit: sh-durability's migrate test, since fixed on main (84adc801);
-  - web: my instance page wasn't requested (fixed), plus a search-page landmark failure (code-lead is checking it on plain main);
-  - ui: a 28 px diff on the Actions page (not mine, to be checked on main).
+## Where it stands (2026-12-12)
+- **Landed on githost main at 19a4f161** (47efb90d..19a4f161), LANDING #146.
+- Checks:
+  - On 19a4f161: tsc, unit, web, battery (the owner's) and signin are green.
+  - ui: 4 Actions shots differ by 28 px, in a seeded run duration. Not a sign-in page, so I left it.
+  - The full gate on ad804e4e had every other suite green.
 - Since the last record:
-  - design-director's notes;
-  - the verified-email option under Open;
-  - per-address rate limits on every start;
-  - the instance name (runtime setting) and the public `GET /api/instance` (managed-front adds `plans` to it);
-  - `/signin?join=1` copy;
-  - API.md section;
-  - the tables are signin aspect version 1 in REGISTRY_MIGRATIONS.
+  - setup's printed callbacks fixed (/signin/<p>/callback), with tests/selfhost asserting them against callbackUrl;
+  - the per-address sign-up limit (managed-lead asked);
+  - the second security review's fixes;
+  - __Host- cookies over https;
+  - the claim code moved out of the URL into a cookie.
+- Lesson: `Referrer-Policy: no-referrer` on a page makes browsers send `Origin: null` on its forms, and the same-origin check then refuses them. Use no-referrer only on the response whose URL carries the secret.
+- Open, and others' to do:
+  - sh-durability: signinRestoreIdentity and export of identities, settings and invites.
+  - design-pages: restyle.
+  - managed-front: its five commits on top.
+  - Only a real provider can prove the round trips (see below).
 
 ## Decisions, and why
 1. **The flow lives in the gateway**, at `POST /signin/<github|google|oidc>` (start), `GET /signin/<p>/callback` and `POST /signin/join` (a new person's username). Everything else under /signin is the web UI's pages. Why: the gateway has the secrets and the DOs, and /signin is already a reserved login, so there's no new reserved word. The callback URLs operators register are `${PUBLIC_ORIGIN}/signin/<p>/callback`.
