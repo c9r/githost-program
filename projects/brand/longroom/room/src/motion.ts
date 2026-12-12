@@ -57,7 +57,7 @@ const scenes: Record<string, { W: number; H: number; frame: (t: number) => strin
     frame: (t) => {
       const HOOK: Pt[] = [[34, 12], [30, 30], [36, 50], [54, 64], [72, 60], [76, 45], [66, 38], [57, 45]];
       const d: Pt = [0, 1.2 * Math.sin(2 * Math.PI * t / LOOP)];
-      return `<svg viewBox="0 0 100 100" width="600" height="600" style="display:block;background:#03050a"><defs>${glowFilter(2.6)}</defs><path d="${squircle(50, 50, 50, 50, 4.6)}" fill="#071019"/>${colony({ seed: 4, ctrl: swim(HOOK, t, 2.2, d), bells: 4, groups: 9, scale: 1.25, headEnd: 0.3, pal: NIGHT, glow: true, tentacles: 1, tentLen: 0.35, soft: true, bracts: false, bellScale: 1.25, taper: true, lightGlow: 1.6, stemW: 0.7, glass: true, spread: 0.42, t })}</svg>`;
+      return `<svg viewBox="0 0 100 100" width="600" height="600" style="display:block;background:#03050a"><defs>${glowFilter(2.6)}</defs><path d="${squircle(50, 50, 50, 50, 4.6)}" fill="#071019"/><g transform="translate(50,50) scale(.84) translate(-47,-41)">${colony({ seed: 4, ctrl: swim(HOOK, t, 2.2, d), bells: 4, groups: 9, scale: 1.25, headEnd: 0.3, pal: NIGHT, glow: true, tentacles: 1, tentLen: 0.35, soft: true, bracts: false, bellScale: 1.25, taper: true, lightGlow: 1.6, stemW: 0.7, glass: true, spread: 0.42, t })}</g></svg>`;
     },
   },
 };

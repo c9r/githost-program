@@ -16,13 +16,15 @@ const MARK = { bells: 4, groups: 9, scale: 1.25, headEnd: 0.3, pal: NIGHT, glow:
 // below 40px: fewer, larger bells and a thicker body, so the head and the curl survive
 const HOOK_S: Pt[] = [[36, 14], [32, 32], [38, 52], [56, 66], [74, 60], [76, 44], [64, 40]];
 const SMALL = { bells: 3, groups: 5, scale: 1.5, headEnd: 0.34, bellScale: 1.45, stemW: 1.2, lightGlow: 2.2 };
+/** On its tile the colony is drawn at 0.84 and centered by eye, so there's as much deep water above the head as below the lights. */
+const TILE_FIT = 'translate(50,50) scale(.84) translate(-47,-41)';
 let uid = 0;
 /** The mark: the curled colony. On its deep tile for icons; free on deep grounds. */
 function mark(size: number, opts: { tile?: boolean; tent?: number; seed?: number } = {}) {
   const id = 'g' + uid++;
   const g = size >= 300 ? 2.6 : size >= 100 ? 2 : size >= 40 ? 1.5 : 1.2;
   const t = opts.tile ? `<path d="${squircle(50, 50, 50, 50, 4.6)}" fill="${TILE}"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"><defs>${glowFilter(g).replace('lr-glow', id)}</defs>${t}${colony({ ...MARK, ...(size < 40 ? SMALL : {}), seed: opts.seed ?? 4, ctrl: size < 40 ? HOOK_S : HOOK, tentacles: opts.tent ?? 0 } as any).replace(/lr-glow/g, id)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"><defs>${glowFilter(g).replace('lr-glow', id)}</defs>${t}<g transform="${opts.tile ? TILE_FIT : ''}">${colony({ ...MARK, ...(size < 40 ? SMALL : {}), seed: opts.seed ?? 4, ctrl: size < 40 ? HOOK_S : HOOK, tentacles: opts.tent ?? 0 } as any).replace(/lr-glow/g, id)}</g></svg>`;
 }
 /** A long colony across a wide field: the illustration. */
 function wide(W: number, H: number, ctrl: Pt[], o: Partial<typeof MARK> & { seed: number; groups: number; bells?: number; scale: number; members?: string[]; tentacles?: number }, bg = DEEP) {
