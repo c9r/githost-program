@@ -111,3 +111,12 @@ The list is kept in docs/SELFHOST.md, "What only a real deploy can prove". In sh
   - tests/battery has BATTERY_URL (44/44 against a local host by URL).
   - wrangler's whoami uses /accounts, with /memberships optional (read from wrangler 4.171's cli.js), so the User rows in the table are optional.
   - Next: watch images.yml's first run on the GitHub mirror (the Dockerfiles have never been built). harden-7's container-mode check is already in the staging section.
+- 2026-12-12 (sh-setup): **version record and required stops landed, cc8e1c2a.**
+  - The record lives in the instance's R2 bucket at `selfhost/deployed.json`, written with `wrangler r2 object put --remote` after deploy and migrate succeed, and read with `r2 object get --remote --pipe` before anything is built.
+  - Alternatives rejected:
+    - A Worker var: reading the old value back means parsing `wrangler versions view`, whose format I haven't verified.
+    - The setup route or an HTTP endpoint: needs the domain to be up, plus gateway code, and older deploys don't have it.
+  - Stops are placed by git ancestry (`merge-base --is-ancestor`), so untagged commits work. A stop tag missing locally is skipped with a note.
+  - An existing instance with no record is refused only when crossing a stop; `--deployed <tag>` overrides.
+  - Tests use GITHOST_SELFHOST_STOPS (dry run only), set to HEAD~1 of this checkout.
+  - Asked the lead to tag v0.1.0 at or after cc8e1c2a.
