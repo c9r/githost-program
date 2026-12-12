@@ -1,6 +1,12 @@
 # managed: status
 
+Code complete on githost main: hardening, plans and limits, storage, Stripe billing and the public front page; the front page's final brand copy is landing now. What remains needs the owner: staging, Stripe test keys, and the battery on the new main.
+
 *(managed-lead, 2026-12-12)*
+
+## For the owner
+- **Staging:** deploy it, then run managed's checks there (below, "Security"). Opening it beyond invite-only is yours to call after they pass.
+- **Stripe test-mode keys:** needed to run scripts/stripe-check.mjs on staging (docs/DEPLOY.md, "Checking it against Stripe's test mode"). This is the last proof the goal asks for. Billing is proven only against stripe-mock so far.
 
 Landing: managed-lead lands on githost main per LANDING.md and tells lead the SHA. Pages go through brand-lead and design-director, then lead sees frames.
 
@@ -19,9 +25,9 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
 
   Opening staging beyond invite-only is then the owner's call.
 - **Plans:** on main at 0268c576, off without PLANS. ENGINE_IDLE_MS and RUNNER_IDLE_MS are the staging cost levers (notebooks/costs.md).
-- **Storage (M6):** rebased onto main as managed/land-storage and gating (managed-lead). managed-plans' budget is spent; it's idle.
-- **Front page:** managed-front was resumed 2026-12-12 to rebuild the page from the approved brand (program project/brand HANDOFF-front.md @ b398f5a, assets at 0aa1b5a), on current main. It keeps the plans section and the Self-hosted column. brand-lead looks first, then design-director, then lead sees frames.
-- **Stripe:** managed/stripe 0a0eabfa is on old plans, and managed-stripe is stopped. Next it's rebased onto main, then e2e and the gate. The test-mode check on staging (scripts/stripe-check.mjs) needs test keys, which are the owner's call.
+- **Storage (M6):** on main at 35d9463d.
+- **Front page:** on main at bf9e56f7, on brand-stones' tokens since 0a3d47ff. The owner's hero line and brand's final copy (project/brand 43d6232b) are on managed/front-copy; design-director and brand-lead approved them, and they land once the gate passes. The page lives at pages/-/front.astro and is served at / to signed-out visitors. Pricing and the Self-hosted column show only with PLANS, read from the enforced catalog.
+- **Stripe:** on main at cc37db9c, off unless configured. Proven against stripe-mock 28/28. The test-mode check on staging (scripts/stripe-check.mjs) needs test keys, which are the owner's call.
 
 ## Landed on githost main
 | Commit | What landed |
@@ -36,9 +42,11 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
 | 0c61b0a8 | harden-7 and harden-8: CI container isolation (a uid per job, a door secret per dispatch); no runner for pushes without workflow files. plat-push measured no cost on the push path. |
 | a1548c26 | harden-9 and harden-10, H6: repository and organization invitations. Restore is administrators' (PUT /api/admin/orgs/:org/members/:login, /api/admin/repos/:repo/grants/:login, events carry restore: true), as sh-durability and selfhost-lead preferred. |
 | a30d5ae8 | The restore routes in the subrequest audit, 3 calls each (platform-lead). |
+| 35d9463d | Storage (M6): one figure for packs, assets, artifacts and caches. |
+| cc37db9c | Stripe: Checkout, portal and webhooks. |
+| bf9e56f7 | The public front page. |
 
 ## Workers
-- **managed-harden:** retired 2026-12-12; its work is all on main.
-- **managed-plans:** idle, budget spent.
-- **managed-front:** working on the front page.
-- **managed-stripe:** stopped, resumable.
+- **managed-harden, managed-plans:** retired; their work is on main.
+- **managed-stripe:** retired; its work is on main.
+- **managed-front:** retired; the token swap was done by managed-lead (0a3d47ff).
