@@ -104,17 +104,20 @@ run)
   # the shared caches (write) too; the instance's own state stays unreadable to jobs.
   export GITHOST_RUNNER_ALLOW_READ="$HOME/.rustup:$HOME/.cargo/bin"
   export GITHOST_RUNNER_ALLOW_WRITE="$CACHE/cargo:$CACHE/pnpm-store:$CACHE/xdg:$R/ci-target"
-  # Where sandbox-exec can't apply (a session that is itself sandboxed), run jobs unisolated
-  # rather than refuse them: every workflow here is the program's own.
-  export GITHOST_RUNNER_ALLOW_UNISOLATED=1
+  # If sandbox-exec can't apply, the runner refuses every job and says why in the job's log
+  # (and at start). It never falls back to running a job as the owner.
   # One job at a time: the machine has one heavy slot, and gates are heavy. A waiting job reports
   # 'queued' every 30 s, so it isn't ended as silent (githost fc1dc3dc or later).
   export GITHOST_RUNNER_JOBS=1
   cd "$R/githost"
   # DOGFOOD_UNISOLATED=1 in dogfood.env: if the job sandbox fights the gate, serve inside an
   # allow-everything sandbox, so the runner can't apply its own (macOS doesn't nest them) and
-  # runs jobs unisolated, exactly as in an agent session (and the spike).
-  if [ "${DOGFOOD_UNISOLATED:-0}" = 1 ]; then exec /usr/bin/sandbox-exec -p '(version 1)(allow default)' node scripts/serve.mjs; fi
+  # runs jobs unisolated, exactly as in an agent session (and the spike). The owner's explicit
+  # choice, and the only path on which jobs run unisolated; each such job's log says so.
+  if [ "${DOGFOOD_UNISOLATED:-0}" = 1 ]; then
+    export GITHOST_RUNNER_ALLOW_UNISOLATED=1
+    exec /usr/bin/sandbox-exec -p '(version 1)(allow default)' node scripts/serve.mjs
+  fi
   exec node scripts/serve.mjs
   ;;
 start) loaded || launchctl bootstrap "$domain" "$PLIST"; launchctl kickstart "$domain/$LABEL" ;;
