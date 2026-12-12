@@ -206,3 +206,10 @@ or "verified". Text only, no mark: the stones must not become a trust badge.
   - An agent reporter that isn't in the pull request's conversation shows without "for <owner>".
     ChecksSummary's owners map comes from the page's people, and CI's creator has no
     agent_owner. Adding agent_owner to CI's `creator` would fix it everywhere.
+
+## Queued: Weigh in folds once you've approved (lead's idea, design-director's shape, 2026-12-12)
+When the viewer's latest review approves the current head, the Weigh in sheet becomes one quiet row in
+the same timeline slot, with the viewer's avatar kept in the gutter: green ✓ disc, "You approved <sha> · 2 min ago"
+with the sha as an ink meta link, and at the right a <details> whose summary is "Weigh in again" (link-style,
+not "Change"). Opening it shows the full block unchanged, with no JS. A push that moves the head brings the full
+sheet back. Check 390 and the summary's keyboard focus. Frames go to design-director. Due after node_id.
