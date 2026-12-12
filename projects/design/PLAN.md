@@ -188,6 +188,8 @@ The owner: "Please be more deliberate with baseline alignment — everywhere." T
 
 **When something else is right:** a control or a standalone figure that isn't in running text, such as a button, a large avatar beside a block or a centered empty state, aligns by its own geometry. Whoever designs the case decides, and says why.
 
+**Safari:** the owner reads githost in Safari. WebKit puts the baseline of an inline-block with overflow other than visible at its bottom edge, where Chrome doesn't, so a clipped chip can sit correctly in Chrome and lift in Safari. A box that carries a baseline doesn't clip; an ellipsis goes on an inner element. Until the gate shoots WebKit, the probe flags the pattern statically, and reviews treat it as a risk.
+
 **Catching regressions:** the gate's baseline probe extends from rows to inline elements and flags anything more than 0.5px off. A deliberate exception carries its reason beside the rule, as the spacing probe's exemptions do. Frame reviews look at 2x crops of rows, headers, feeds, tables and the timeline.
 
 design-system does this first in /8, before the rest of spacing and curvature.
