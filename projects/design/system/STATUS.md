@@ -4,6 +4,21 @@
 
 **The plan** is INVENTORY.md (eda0b86), accepted by design-director as written; funded for steps 0–3.
 
+## Now (2026-12-12): /6 waits for design-director's review of frames
+githost `proposal/design-system/6` @ cd078f1c on brand main c50e6208. It holds:
+- gate fixes;
+- step 2 (06e6611c; proven same against its parent, 500/500);
+- the row-baseline rule and specimen;
+- the baseline visual commits;
+- the margin fixes.
+
+Checks so far:
+- Audit: 0 flags on 500 views.
+- Frames: frames/ (program c8fcd55e).
+
+After the OK: retake the baselines (`run.mjs --serve --update`), run test:ui and test:web, then land through LANDING.md. Next is V5.
+Lesson: under load, activity shots flake on first load; one ui:same run can show 16 diffs. Rerun before you believe one.
+
 ## Decided (design-director, 2026-12-11)
 - Sheet over Box; ItemRow from settings' `set-*`; `ov-more` is the see-all link; the quiet count
   (sections) and Counter (tabs, filters) are two looks for two jobs.
