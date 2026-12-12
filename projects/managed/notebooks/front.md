@@ -2,16 +2,28 @@
 
 *(managed-front, 2026-12-11)*
 
-## Where it stands (2026-12-12)
+## Where it stands (2026-12-12, later)
 
-**Rebuilt from githost's approved brand** (program project/brand, projects/brand/HANDOFF-front.md
-@ b398f5a, identity/symbol/final/ @ 0aa1b5a) on githost branch `managed/front-brand`, 6992ad13,
-from main a1548c26 (sign-in and plans are on main now). The design-accepted round-2 page
-(`managed/front` c3bea270) is superseded: the brand replaces its look; what carried over is the
-plumbing (the `/` rewrite, `plans` on `/api/instance`, join-policy logic, the Self-hosted card, the
-tests). Frames in `front-shots/`: `noplans` is the default instance (Open policy with one
-provider), `plans` adds githost.ai's two plans and the name "Acme Git". Next: brand-lead, then
-design-director, then the gate (tsc, web, ui) when managed-lead frees the slot.
+githost `managed/front-brand` 22dd9f73, on main a1548c26. The brand's round-3 messaging (R3-1) is
+built. brand-lead approved it. design-director accepted it and signs it after a rebase onto its
+brand-stones landing (87f7c70d). Frames: `front-shots/` (5eda9e4b).
+
+**Left to do, in order:**
+1. When 87f7c70d is on main, rebase onto it.
+   - Replace the page-local `--b-ground/--b-ink/--b-secondary` with its tokens `--bg-page`,
+     `--fg-default`, `--fg-muted`, and the button with `--bg-primary/--fg-on-primary`.
+   - Add `--mark-a: light-dark(#1d1a17, #ece8e1)` and `--mark-b: light-dark(#c2492f, #d0573c)` to
+     tokens.css (design-director's call), and use them for the Lean.
+   - The field tones stay local.
+   - Use its lockup (its `assets/brand/lockup*.svg`, inline as AppHeader does) and drop my
+     `public/brand/lockup-*.svg`.
+2. Run the gate (tsc, web, ui) in managed-lead's slot. It shoots the `front` baselines; commit them.
+3. Send managed-lead the SHA. The owner may still pick R3-3: that's `HERO = ROUTES["R3-3"]` in
+   front.astro.
+
+Rename: my baked field module is `lib/front-stones.ts`, because brand-stones' `lib/stones.ts` draws
+avatars. The frames come from screencast frames, which scale tall pages, so the 390 frames look
+letterboxed. Real screenshots (`*-signoff.png`) show the page running edge to edge.
 
 ### The rebuild, briefly
 - A standalone page (not the app shell), as on boards F4a/F4b: the lockup at the left, then
