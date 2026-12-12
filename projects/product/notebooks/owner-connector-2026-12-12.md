@@ -6,8 +6,8 @@
 - **One connector, the owner's.** githost's MCP server, with the owner signed in by OAuth (githost's own sign-in behind it), installed in the owner's Claude chats. Whoever's credential it carries is who acts. That amends V10a's earlier "model-called tools act as the lead": the lead acts only through its own credential.
 - **Two ways the owner acts from a chat:**
   - a click in a view, through an app-only tool: one tap, witnessed;
-  - Claude acting on the owner's words, labeled as made through a Claude chat, with claude.ai's per-act approval on the acting tools.
-- **Talking to the lead** is githost delivering an owner message into the lead's session. That's V10's delivery, which V10a now depends on for this part. The reply comes back by holding the call, then a handle, then an MCP task.
+  - Claude acting on the owner's words, labeled as made through a Claude chat.
+- **Talking to the lead** is githost delivering an owner message into the lead's session. That's V10's delivery, which V10a now depends on for this part. The lead's reply comes back to the owner.
 - **The tools** are designed once, on the owner's side first, and githost ships the same names and arguments, so the owner swaps connectors and nothing else changes:
   - `program_status`, `record`;
   - `ask_lead`, `lead_replies`;
@@ -19,8 +19,12 @@
   - `decide` commits `decided:` to a decision file on the rendered blob;
   - `show_*` draws inline, or links to githost's page.
 
-- **Waking the owner's chat:** only an MCP task does it, needing protocol 2026-07-28 and a paid plan. `ask_lead` becomes a task when the lead is slow. `watch` is a task that completes at the lead's next message or the next decision waiting on the owner, then is re-armed.
-- **The cloud-agent risk:** cloud sessions get every account connector. githost refuses owner-connector calls whose MCP client says it's Claude Code (the client sets `clientInfo`, not the model), and programs deny the connector's tools in agents' settings. If neither holds, the connector stays off where cloud agents run.
+- **Keeping the owner's connector from agents** (githost's design):
+  - githost issues owner-connector sign-ins only to clients on an allowlist, so no agent process gets an owner token of its own;
+  - it refuses owner-connector calls whose client says it's an agent's session;
+  - a program's settings deny the connector's tools to its agents.
+
+  A path where an agent's session receives the account's connectors anyway is the case the second and third layers exist for. Before anyone relies on them, test which client identity such a session presents. If they can't hold, the connector stays off for programs that run agents that way.
 - **Auth:** OAuth, as VizMode does. A static bearer is the bootstrap's choice only.
 
 ## Where githost differs from the note, and why
@@ -50,3 +54,5 @@
 3. **Run the fleet:** sessions on the local runner (V8a), retiring with a successor, and spend (V9). This is where agent-programs stops starting sessions for this program.
 
 An agent's tools never draw a view. They return data, and a link to githost's page where a person would want one. Acting tools act as the calling agent, through its own token and chain.
+
+*Revised 2026-12-12 (the owner, via lead): how claude.ai runs its chats (polling, time limits, approval settings) is claude.ai's business, so githost designs nothing around it. Those points are out of V10a and this note.*
