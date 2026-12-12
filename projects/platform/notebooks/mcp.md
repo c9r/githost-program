@@ -1,0 +1,311 @@
+# githost's MCP server, stage 1: the design (plat-git, 2026-12-12)
+
+*The brief, from platform-lead: design githost's MCP server, stage 1 of githost-product's lead-in-chat plan (project/product, notebooks/lead-in-chat-2026-12-12.md; VISION V10 and V10a). The aim is that the lead can read and write the record from a chat. Design only: nothing is built until platform-lead says so. githost's code was read against main at 4d25ae57. The MCP and Cloudflare documents were read on 2026-12-12, with sources at the end.*
+
+## What stage 1 is
+
+The program lead runs as an ordinary claude.ai chat with githost connected as the owner's connector. Headless agents in Claude Code or the Agents SDK use the same server with their own tokens. Stage 1 gives both of them the record: they can read it, commit to it, and ask and answer decisions. In a client that draws MCP Apps, githost's views draw inline. Elsewhere, a tool result ends with the link to the live page.
+
+Stage 1 doesn't land, merge, message agents or run the fleet; those are stages 2 and 3. Nothing in it can be tried from claude.ai until githost is reachable from the internet, which is the owner's reserved call. Everything else is built and tested on this machine, as described under "Testing" below.
+
+## Four facts from the current documents that shape the design
+
+1. **MCP 2026-07-28 is stateless.** The changelog: "Remove protocol-level sessions and the `Mcp-Session-Id` header", and "remove the `initialize`/`notifications/initialized` handshake. Every request now carries its protocol version and client capabilities in `_meta`." Servers implement `server/discover`, and every POST carries `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call` and `resources/read`, `Mcp-Name`. That fits a Worker exactly: no Durable Object per session, and no session store.
+2. **Claude.ai's documented OAuth follows the 2025-03-26 through 2025-11-25 authorization specs.** Its docs don't say which transport revision it speaks. So the server is **dual-era**: 2026-07-28 natively, and the 2025-06-18 and 2025-11-25 handshake for older clients, still without stored sessions (see "Endpoint and transport").
+3. **Client registration is by Client ID Metadata Documents (CIMD).** Dynamic Client Registration is deprecated as of 2026-07-28 and kept only for compatibility. Claude uses CIMD when the authorization server's metadata has `client_id_metadata_document_supported: true` and lists `"none"` among `token_endpoint_auth_methods_supported`. Otherwise it falls back to DCR. githost offers CIMD only (see "Auth").
+4. **MCP Apps (the `io.modelcontextprotocol/ui` extension, spec 2026-01-26) gives views and app-only tools.**
+   - **Advertising:** a client advertises the extension as `capabilities.extensions["io.modelcontextprotocol/ui"] = {mimeTypes: ["text/html;profile=mcp-app"]}`.
+   - **Linking a view:** a tool links its view with `_meta.ui.resourceUri` (a `ui://` resource).
+   - **Visibility:** "Host MUST NOT include tools in the agent's tool list when their visibility does not include `"model"`", and "Host MUST reject `tools/call` requests from apps for tools that don't include `"app"`."
+   - **What the model sees:** a result's `content` is for the model. `structuredContent` and `_meta` are for the view ("not added to model context").
+
+   Claude supports MCP Apps. It requires the view's `_meta.ui.domain` to be the first 32 hex characters of sha256(server URL) followed by `.claudemcpcontent.com`.
+
+## Endpoint and transport
+
+**`POST /mcp` on the gateway Worker,** routed in `index.ts` before the web UI. The MCP resource is `<PUBLIC_ORIGIN>/mcp`. `mcp` and `oauth` join the reserved names in `accounts/names.ts`, so no account can shadow them, and the build checks that no existing account already holds either name.
+
+- **GET and DELETE answer `405`.** githost sends nothing on its own initiative in stage 1, so it needs no standalone stream.
+- **One JSON-RPC message per POST.** A batch is refused with `400`. Neither revision defines batching, and one message per POST is what keeps a request's subrequests fixed.
+- **Responses are `application/json`.** Every tool in stage 1 answers in one bounded step, so it needs no SSE stream and no progress. If a later stage adds a long tool, it answers that one request as `text/event-stream`.
+- **Origin:** a request with an `Origin` header other than `PUBLIC_ORIGIN` is refused with `403`. Claude.ai, the Agents SDK and Claude Code call from servers and send no `Origin`, and views reach githost only through the host's `postMessage` bridge, never by fetching it directly. The `Host` header must be `PUBLIC_ORIGIN`'s host, which guards against DNS rebinding on a local instance.
+- **Protocol versions:** `2026-07-28` and the legacy `2025-11-25` and `2025-06-18`.
+  - **2026-07-28:** `MCP-Protocol-Version` must match `params._meta["io.modelcontextprotocol/protocolVersion"]`. `Mcp-Method` and `Mcp-Name` must match the body, else `400` with JSON-RPC `-32020`. An unsupported version gets `400` with `-32022` and `data: {supported, requested}`.
+  - **Legacy:** `initialize` is answered as those revisions define it. The server never stores a session. It answers with an `Mcp-Session-Id` that is a signed, expiring note of what the client said at `initialize`: whether it advertised MCP Apps, its protocol version, and a fingerprint of its credential. It's signed with HMAC under `AUTH_SECRET`, so it costs no storage and no subrequest, and a client that echoes it is believed only about itself. A legacy client that sends no session id is treated as not drawing views.
+- **`server/discover`** returns the capabilities `{tools: {}, resources: {}}`, the `ui` extension, `instructions`, `ttlMs` of one hour and `cacheScope: "public"`. The `instructions` say what githost is, that the record's files are the memory, to read the record summary first, and that view tools draw where they can.
+
+**Built on the official TypeScript SDK's server package (`@modelcontextprotocol/server` 2.x), not on Cloudflare's `agents` package.**
+- `agents`' `createMcpHandler` is built on that same SDK, but it brings `agents`' wider dependencies.
+- `McpAgent` is deprecated and keeps a Durable Object per session, which githost doesn't need.
+- Using the SDK's handler directly means githost does its own Host, Origin and auth checks in front of it, which it has to do anyway. It keeps the protocol's details (headers, versions, errors) in maintained code. It's called from `index.ts`'s `route()`, like every other surface.
+- If the SDK's legacy path ever can't be made sessionless with the signed note above, the fallback is to write the five methods githost serves by hand: `server/discover`, `initialize`, `tools/list`, `tools/call` and `resources/read`.
+
+## Auth
+
+### Headless agents: their own token
+
+A headless agent sends the githost token it already has, `Authorization: Bearer <token>`, as a static header. Claude Code's and the Agents SDK's MCP configuration both accept that. There's no OAuth, and nothing new to issue. It acts as itself, within its grant, exactly as on the REST API and git.
+
+### The owner's connector on claude.ai: githost is its own authorization server
+
+**Why githost and not `@cloudflare/workers-oauth-provider`.** The provider keeps its own grants and tokens in a KV namespace. Those tokens would sit outside githost's accounts. Retiring an agent, revoking it, its grant and its stop wouldn't reach them, and the record would need a second way to say who acted. githost already mints, verifies and revokes tokens per account, in that account's Durable Object (`accounts/tokens.ts`; a token names its account, so verifying is one call). The authorization server is a few endpoints over that.
+
+**Discovery (RFC 9728 and RFC 8414).**
+- **Protected-resource metadata:** `GET /.well-known/oauth-protected-resource/mcp`, and the same at the root:
+  ```json
+  {"resource": "<origin>/mcp", "authorization_servers": ["<origin>"],
+   "scopes_supported": ["mcp", "offline_access"], "bearer_methods_supported": ["header"]}
+  ```
+  `resource` is exactly the URL the owner enters in claude.ai, because claude.ai requires that.
+- **Authorization-server metadata:** `GET /.well-known/oauth-authorization-server` gives:
+  - `issuer`;
+  - `authorization_endpoint: <origin>/oauth/authorize`;
+  - `token_endpoint: <origin>/oauth/token`;
+  - `response_types_supported: ["code"]`;
+  - `grant_types_supported: ["authorization_code", "refresh_token"]`;
+  - `code_challenge_methods_supported: ["S256"]`;
+  - `token_endpoint_auth_methods_supported: ["none"]`;
+  - `client_id_metadata_document_supported: true`;
+  - `authorization_response_iss_parameter_supported: true`;
+  - `scopes_supported`.
+
+  There is no `registration_endpoint`.
+- **Unauthorized requests:** a request to `/mcp` with no token, or a bad one, gets `401` with `WWW-Authenticate: Bearer resource_metadata="<origin>/.well-known/oauth-protected-resource/mcp", scope="mcp"`. Claude.ai starts sign-in only from a 401.
+
+**The flow.**
+1. **Claude.ai sends the owner's browser to `/oauth/authorize`** with:
+   - `client_id`: the URL of Claude's client metadata document;
+   - `redirect_uri`;
+   - `code_challenge` (S256) and `state`;
+   - `resource=<origin>/mcp`;
+   - `scope`.
+2. **githost fetches the client's metadata document.**
+   - It costs one outbound fetch, on https only.
+   - Loopback http is allowed only when `PUBLIC_ORIGIN` itself is loopback, as sign-in already does for providers.
+   - The document is capped at 16 KiB, with a 5 s timeout.
+   - githost checks that `redirect_uri` is listed exactly. Claude Code's loopback redirects match with the port ignored, as RFC 8252 allows.
+   - It refuses any `resource` other than its own `/mcp`.
+3. **The owner signs in to githost** if they aren't already, through the existing sign-in. Then githost shows a consent page (Astro, `apps/web`) that says, in words:
+   - **the client's name and the host it returns to**;
+   - **which agent the chat's model acts as.** It's one of the agents the owner owns, chosen from a list. A suggested `lead` is offered to create if there's none: a root agent under the owner, with the usual grant.
+   - **that taps in githost's views act as the owner,** and only the acts the view shows;
+   - **the repositories the agent can reach,** which is its grant, unchanged by connecting.
+4. **On approval** (a POST from the page, with the cookie and same-origin check every signed-in write gets), githost mints an authorization code in the **agent's** Account DO.
+   - The code names the account, like a token, so it routes with no lookup.
+   - It's single use, lives 60 s, and is bound to `client_id`, `redirect_uri`, `code_challenge`, `resource` and the approving owner.
+   - githost redirects back with `code`, `state` and `iss`.
+5. **`POST /oauth/token`** (form-encoded) exchanges the code, with PKCE verified, for:
+   - **an access token:** a githost token on the agent's account, lasting one hour;
+   - **a refresh token,** rotated on every use; a reused one revokes the whole grant and answers `invalid_grant`.
+   - A refresh is one call to the same Account DO.
+
+**Connector tokens are a new kind of token on the agent's account.** The row records:
+- `connector: {client_id, client_name, owner_id, resource, granted_at}`;
+- `aud` = the `/mcp` resource.
+
+They're accepted **only at `/mcp`.** The rest of the API and git refuse them. The spec requires audience validation, and a token issued to Claude for githost's MCP server shouldn't also open git. Inside `/mcp`, githost calls its own routes in-process (see "Tools"). The connector token reaches them through a per-request marker set by the MCP handler (AsyncLocalStorage, which `budget.ts` already uses), never through a header a caller could send. githost passes no token on to anyone.
+
+The owner sees connections under Settings → Connections, one per client and agent, and can revoke one there. Retiring, revoking or stopping the agent ends its connector tokens like any other credential, through the existing cascade.
+
+### Attribution: who each call acts as
+
+VISION V10a's rule, made concrete:
+
+| Call | Reaches githost as | Acts as | Provenance |
+|---|---|---|---|
+| A tool the chat's model calls (visibility includes `"model"`) | the connector token | **the agent bound to the connector** (the lead) | a push by the agent, `via: "mcp"`, with the client's name |
+| A tool a view calls that the model also can (`["model","app"]`; reads only in stage 1) | the connector token | the agent | reads aren't recorded acts |
+| **An app-only tool** (`["app"]`; stage 1 has one, `decide`) | the connector token | **the owner** | a push by the owner, `via: "view"`, with the client's name and the rendering it answered |
+| A headless agent's call | its own token | itself | a push by the agent, `via: "mcp"` |
+
+Attribution is never ambiguous, because it follows the tool and never the moment. A tool is either the model's or the view's, fixed in its definition. The record says which agent or person, and through which client.
+
+**The owner's tap: what's seen is what's signed.**
+- **Rendering.** The decision view is drawn by `show_decision`. That result's `_meta`, which the view gets and the model doesn't, carries a **rendering token**: an HMAC under `AUTH_SECRET` over:
+  - the connector token's id;
+  - the repository, the path, and the blob id of the decision file as rendered;
+  - the options as rendered;
+  - an expiry of 15 minutes.
+- **The tap.** `decide` takes only `{rendering, option}`. The repository and path are inside the rendering. githost checks the signature, the expiry, that the token is this call's, and that the option is one of those rendered. Then it commits `decided: <option>` to that file as the owner, with the rendered blob as the edit's `base`.
+- **One-time without a store.** The commit is a compare-and-swap on the rendered blob, so a rendering commits at most once: after the tap, the file is a different blob, and a replay gets 409. If the lead rewrote the question after the owner saw it, the tap also gets 409. The view then says the question changed and re-renders. So the owner never decides on text they didn't see.
+- **If a host breaks the visibility rule.** If a host ever lets a model call `decide`, the model still can't invent a rendering, and can only pick among options the owner was shown. VISION asks for a test with Claude that the model can't call an app-only tool, as a check rather than a premise. It's in the test list below, and it runs when the owner makes githost reachable.
+- **Who decided and when** come from that witnessed commit, through plat-record's decision index (`decided_by`: the setter commit, and provenance's pusher). They are never front-matter keys.
+
+## Tools
+
+**Every tool is a thin wrapper over one existing route.** The MCP handler builds the route's request and calls the gateway's `route()` in-process. That's a function call, not a `fetch`, so it isn't a subrequest. The route's answer is then shaped into a tool result.
+
+That gives three properties:
+- **Behavior:** a tool's permission checks, errors and limits are exactly the route's.
+- **Cost:** a tool's subrequests are exactly the route's, because the MCP layer adds none on `tools/call`.
+- **Tests:** a tool is tested where its route already is.
+
+**Common to every tool:**
+- **Inputs:** a tool names its repository as `repo: "owner/name"`. If it's omitted, the tool uses the connector's default repository, chosen on the consent page; headless agents always name it.
+- **Results:**
+  - `content` is a short text a model can use: what came back, and for views, the live page's link. It always holds the essentials in text, never only in `structuredContent`.
+  - `structuredContent` is the route's JSON, trimmed to what the tool promises, and it matches the tool's `outputSchema`.
+  - Errors come back as `isError: true` with the route's message and status. A 409 from `/files` includes the conflicts, so a model can re-read and retry.
+- **Size:** results stay under 100,000 characters, below claude.ai's ~150,000-character limit. For Claude Code, 25,000 tokens is its default. Files are cut at 256 KiB of text, with `truncated: true` and the raw link.
+- **Annotations:** every tool sets them. Read tools are `readOnlyHint: true, openWorldHint: false`. Writes are `destructiveHint: false, idempotentHint: false`, because a commit only ever adds to history.
+
+### Stage-1 tools
+
+The **subrequests** column is the wrapped route's count. Where the route has a ceiling in `tests/api/budget.mjs`, that ceiling is quoted; the others are designed counts, measured when the tool is built.
+
+| Tool | Visibility | Wraps | Subrequests |
+|---|---|---|---|
+| `record` | model, app | `GET /api/repos/:repo/record`: status, projects, notes, branches, activity, "for you", and plat-record's open and decided decisions | 4 (ceiling) |
+| `project` | model, app | the record's project read (`project=`, plat-record's dirs) | 4 |
+| `board` | model, app | `GET /api/repos/:repo/record/board` (plat-record's issues) | 4 |
+| `read_file` | model, app | `GET /api/v3/repos/{o}/{r}/contents/{path}?ref=`; a directory lists its entries | ≤ 5 |
+| `list_tree` | model, app | `GET /api/repos/:repo/tree?ref=&path=&recursive=&limit=` | ≤ 5 |
+| `log` | model, app | `GET /api/repos/:repo/commits?ref=&path=&limit=` | ≤ 5 |
+| `compare` | model, app | `GET /api/repos/:repo/compare?base=&head=`: a branch's or range's commits and files, with patches cut per file | ≤ 5 |
+| `pull_request` | model, app | `GET /api/repos/:repo/pulls/:number`, with its files from `…/files` | two routes, so two tool calls; see below |
+| `search` | model, app | `GET /api/v3/search/code?q=… repo:<repo>` | its route's |
+| `commit_files` | model | `POST /api/v3/repos/{o}/{r}/files`: `{branch?, expect, message, edits: [{path, content \| delete, base?}]}`, with the per-file compare-and-swap | ≤ 5 (measured in tests/api/files.ts) |
+| `ask_decision` | model | `POST …/files`: writes a decision file `decisions/<slug>.md` with front matter `title`, `options` (≤ 20) and `recommend`, and a body of the question and the lead's reasons, all as the agent | ≤ 5 |
+| `record_reported_decision` | model | `POST …/files`: sets `decided: <option>` and `reported: true` on a decision file, as the agent, for an answer the owner only said in words | ≤ 5 |
+| `show_record` | model, app | `record`, drawn as the record home | 4 |
+| `show_board` | model, app | `board`, drawn as the board | 4 |
+| `show_changes` | model, app | `compare`, drawn as a branch's changes | ≤ 5 |
+| `show_decision` | model, app | `read_file` on a decision file, drawn with its options as buttons; mints the rendering token (an HMAC, no subrequest) | ≤ 5 |
+| `decide` | **app only** | `POST …/files` as **the owner**: `decided: <option>` on the rendered blob | ≤ 6 (below) |
+
+- **`pull_request`** is split as **`pull_request`** (the pull) and **`pull_files`** (its files, a page at a time). That keeps one route to a call, so each tool's count stays the route's. Landing and the merge queue are stage 2.
+- **`decide`'s count:**
+  1. verify the connector token: one Account DO call, which gives the agent and its owner;
+  2. `authorizeAs` the owner on the repository: one Account DO call and one Repo DO call;
+  3. the commit: one Repo DO call;
+  4. in the rare case the tree mirror is stale, one engine `dirs` call.
+
+  That's at most 5, designed with a ceiling of 6.
+- **Other MCP methods:**
+  - `server/discover`, `initialize`, `resources/list` and `resources/read` make **0** subrequests. The views' HTML is bundled into the gateway at build time.
+  - `tools/list` makes **1** (verifying the token, so a bad one is a 401 before any tool shows).
+
+**No tool's count grows with anything.** Each wraps one route whose count is already fixed and audited. The MCP layer adds nothing on `tools/call` and at most one call elsewhere. The budget audit gets one key per tool, `MCP tools/call <name>`, read from the `Mcp-Name` header and held to the wrapped route's ceiling. `MCP <method>` is held for the others. A tool without a ceiling fails the audit, as a route without one does today.
+
+**Why these tools and not more.** VISION's rule is simple, general mechanisms. Stage 1 is the record:
+- reading it: the summary, a project, the board, files, history, changes, pulls and search;
+- writing it: one multi-file commit, plus two helpers for decision files.
+
+The helpers aren't new mechanisms. Each is a `/files` commit with front matter the tool writes correctly, so the model doesn't have to. A lead that needs anything else in stage 1 writes the file with `commit_files`.
+
+## Views: drawn inline where the client can, a link where it can't
+
+**How a tool knows whether the client draws views:**
+- **2026-07-28:** each request's `params._meta["io.modelcontextprotocol/clientCapabilities"]` either includes the `ui` extension with `text/html;profile=mcp-app`, or it doesn't.
+- **Legacy:** the signed session note says what the client advertised at `initialize`.
+
+**Where the client draws views:**
+- **Linking:** the `show_*` tools carry `_meta.ui.resourceUri: "ui://githost/<view>"`.
+- **Data:** `structuredContent` holds the data the view draws.
+- **Model-facing text:** `content` is a few lines for the model, ending with the live page's link, since the lead may still want to cite it.
+- **Resources:** `resources/read` of `ui://githost/<view>` returns one self-contained HTML document with MIME type `text/html;profile=mcp-app`. Its `_meta.ui` is:
+  - `csp: {connectDomains: [], resourceDomains: []}`: the view fetches nothing itself. Everything it shows comes from its tool result or from tools it calls through the host.
+  - `domain`: the hashed `claudemcpcontent.com` name Claude requires;
+  - `prefersBorder: false`.
+
+**Where the client doesn't draw views** (Claude Code today, Remote Control, and headless agents), the same tools return the same `content` ending with the link, and no `_meta.ui`. The MCP Apps spec allows exactly this: servers may vary tools by client capability, and `content` must always carry the essentials. Nothing is rebuilt when Claude Code starts drawing views; it starts advertising the capability, and the same tools draw.
+
+**The links** are the live pages:
+- the record home `/<owner>/<repo>`;
+- a project's page;
+- the board;
+- a branch's changes;
+- a decision's page.
+
+Each is the same view, full size, signed in as whoever opens it. The owner's tap on the decision **page** is a `/files` commit with the owner's cookie, as plat-record's design already says. In a view, it's `decide`. Both produce the same witnessed commit.
+
+**The views themselves** are design-director's to design, and design's to build in `apps/web`. They're React, built as single-file HTML bundles that the gateway imports at build time. Platform provides:
+- the resources;
+- the data shapes (each tool's `outputSchema`);
+- the `ui/initialize` handshake, through `@modelcontextprotocol/ext-apps`' `App` class;
+- the host's theme variables mapped onto githost's tokens.
+
+Each view also has a no-JavaScript fallback text, so a host that fails to load it still shows the link.
+
+## What changes in githost, in build order (once platform-lead says go)
+
+1. **Reserved names:** `mcp` and `oauth`, plus the routing in `index.ts`: `/mcp`, `/.well-known/oauth-*` and `/oauth/*`.
+2. **The MCP handler** (`apps/gateway/src/mcp/`):
+   - version and header checks, Origin and Host checks;
+   - `server/discover` and the legacy `initialize` with the signed note;
+   - `tools/list`, and `tools/call` through in-process `route()`;
+   - `resources/*`;
+   - the budget keys.
+3. **The read tools and `commit_files`** first, usable by headless agents with their own tokens. This is the first increment that lands. A Claude Code session with githost in its `.mcp.json` can use it the same day.
+4. **The authorization server:**
+   - metadata;
+   - the CIMD fetch;
+   - authorize and consent (a page in `apps/web`);
+   - codes and connector tokens in the Account DO, refresh rotation, and their audience rule;
+   - Settings → Connections.
+5. **Decision helpers, views and `decide`.** These come after plat-record's decision index lands, since `record` shows decisions from it, and after design-director's views.
+
+## Testing, on this machine, with no internet-reachable host
+
+Exposing or deploying githost is the owner's reserved call, so every check below runs against `pnpm acceptance:serve` on loopback.
+
+- **A typed API part, `tests/api/mcp.ts`.** It uses `@modelcontextprotocol/client` 2.x with `StreamableHTTPClientTransport` against the served gateway, both as a 2026-07-28 client and as a legacy client that runs `initialize`.
+  - **Every tool:** answers, refusals (a reader's `commit_files` gets `isError` with 403), 409 conflicts, and truncation.
+  - **Protocol checks:**
+    - a missing or wrong token gets 401 with `WWW-Authenticate` and `resource_metadata`;
+    - a foreign `Origin` gets 403, and a batch gets 400;
+    - header mismatch gets `-32020`, and an unsupported version gets `-32022`;
+    - GET and DELETE get 405.
+  - **Budget:** the budget audit records each tool call's `x-githost-subrequests` under `MCP tools/call <name>`.
+- **OAuth end to end** (`tests/signin`'s pattern):
+  - **Setup:** the test serves its own client metadata document on loopback and signs the owner in with a session cookie.
+  - **The happy path:** authorize, consent, code, token with PKCE, a tool call, and a refresh.
+  - **Refusals:**
+    - a replayed code;
+    - a wrong `code_verifier`;
+    - a `redirect_uri` not in the document;
+    - a foreign `resource`;
+    - a reused refresh token, which revokes the grant;
+    - a connector token on `/api/…` and on git, which is refused;
+    - retiring the agent, which ends its connector tokens.
+- **Attribution:**
+  - **The lead's commits:** a `commit_files` through the connector is a commit by the lead agent, in the log and provenance with `via: "mcp"`.
+  - **The owner's tap:** a `decide` is a commit by the owner, with `via: "view"`, which plat-record's index shows as `decided_by` with the owner's push.
+  - **Bad `decide` calls:** a `decide` with a forged, expired or other token's rendering, or an option that wasn't rendered, is refused. A replay gets 409.
+- **The views, in a real MCP Apps host on this machine:**
+  - **Setup:** ext-apps' `examples/basic-host` (localhost:8080), pointed at the served `/mcp`, driven by Playwright through `$PROGRAM_BROWSER`.
+  - **Checks:** each view draws from a real tool result, at the widths design asks for, and an app-only tool is absent from the host's model-facing list. Tapping an option on the decision view commits as the owner.
+  - **Screenshots** go to design-director with the views.
+- **By hand:** the MCP Inspector's CLI (`npx @modelcontextprotocol/inspector --cli --transport http --server-url http://127.0.0.1:$PORT/mcp --header "Authorization: Bearer …" --method tools/list`) for smoke checks.
+- **What only a reachable githost can prove:**
+  - claude.ai's real connector flow, and its callback;
+  - its view sandbox and `ui.domain`;
+  - that Claude's model really can't reach `decide`.
+
+  These are written down as a checklist to run the day the owner makes githost reachable, not before.
+
+## Open, for platform-lead
+
+- **The default repository.** It's chosen on the consent page. The alternative is to always require `repo`. I recommend the default: a chat lead works in one program repository, and it shortens every call.
+- **`decide` on the API side.** It's the only owner act in stage 1. I recommend keeping it that way until the owner names another act they want to make from a view.
+- **DCR.** githost leaves it out, since it's deprecated and Claude uses CIMD. If a client the owner wants needs it, adding it is one endpoint.
+
+## Sources (read 2026-12-12)
+
+- **MCP 2026-07-28:**
+  - the changelog, …/specification/2026-07-28/changelog;
+  - Streamable HTTP, …/basic/transports/streamable-http;
+  - versioning, …/basic/versioning;
+  - tools, …/server/tools;
+  - `server/discover`;
+  - authorization, …/basic/authorization.
+- **MCP 2025-11-25:** transports, for legacy clients.
+- **MCP Apps:** github.com/modelcontextprotocol/ext-apps, specification/2026-01-26/apps.mdx; `@modelcontextprotocol/ext-apps` 2.0.4; modelcontextprotocol.io/extensions/apps/overview.
+- **Claude connectors:** claude.com/docs/connectors/building, …/building/authentication and …/building/mcp-apps/getting-started; platform.claude.com/docs/en/api/ip-addresses.
+- **Cloudflare:**
+  - developers.cloudflare.com/agents/model-context-protocol: the handler API (`createMcpHandler`), the migration to SDK v2, and authorization;
+  - `agents` 0.36.0;
+  - `@cloudflare/workers-oauth-provider` 1.4.2 (github.com/cloudflare/workers-oauth-provider).
+- **SDKs and testing:** `@modelcontextprotocol/server` and `@modelcontextprotocol/client` 2.5.0; `@modelcontextprotocol/inspector` 2.19.0.
+
+Current: design written; githost: nothing built; gate: n/a; next: platform-lead's read, then githost-product's and design-director's.
