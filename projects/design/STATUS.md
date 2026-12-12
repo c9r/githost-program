@@ -105,3 +105,16 @@ Design headroom is about $22.
   the code page's file toolbar (URL, copy, credentials hint, and the tar.gz/zip downloads), and
   About drops its Clone field.
 - Heavy-slot order: pr-type's brand shoot, then design-pages' gate, then design-land's land-4.
+
+## 2026-12-11: brand trial judged (design-director)
+
+pr-type's brand-stones 998ae588 (frames at program b85cd51, brand-trial/). It's calm and
+coherent, and the icons are good. Fixes before brand-lead's look:
+- darker dark-mode avatars with paper initials;
+- spread avatar tones (3 of 7 read umber in light; the hue-width question is with brand-lead);
+- a 24px lockup;
+- settle dropped until there's an arrival to tie it to;
+- a 404/empty sheet about 40rem wide;
+- a merged #14 (plum) shot;
+- axe.
+V5 code proceeds without the slot; its shoot follows the brand landing's gate.
