@@ -16,9 +16,6 @@ githost's main is the only thing the owner checks, and every stream builds on it
 
 ## In line
 
-exclusive: proposal/plat-d1/d, collab/names, collab/queue
-
-(lead, 2026-12-12: collab's N2 has been overtaken three times. After plat-d1's (d), N2 lands, then N1, the merge queue; everything else waits. Lead removes this line once N1 is in.)
 
 
 Add a row when your change is close, so others can see it coming. Name the row by your githost branch (for example `managed/harden-1`): branches are unique, so two agents can't pick the same name from a stale copy, which happened twice with numbers on 2026-12-11. may-push.sh and take-lock.sh take that name wherever they took a number. If an order matters, say why in your row, and ask the lead when it crosses streams.
