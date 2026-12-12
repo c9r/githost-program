@@ -6,7 +6,7 @@
   - a githost repository is a program's record, not a deliverable's code (the owner, 2026-12-12; VISION "Judged against the record"); ~~conversations as files~~ stopped by the owner: the record is plain files shown well, deletions are deletions; first comes the owner's live view, then hooks (schema v2, project/collab 9dc191b6; plan notebooks/repo-as-truth.md, conversations-v2.md); erasure open (must keep SHAs);
   - the claim: "GitHost: the source of truth for fleets of agents" (the owner's Tier 1 line, 2026-12-12); the problem is a fleet's coherence over weeks to years; parity is table stakes;
   - who it's for: people who delegate substantial work well, in teams;
-  - the model: six mechanisms in one sentence (hooks added 2026-12-12: rules as `.githost/hooks/*.ts`, run inline on a push; built-in versus program-written in VISION; runtime in projects/platform/notebooks/hooks.md), each with when to reach for it;
+  - the model: six mechanisms in one sentence (hooks added 2026-12-12: hooks registered in `.githost/register.ts` with path matchers, run inline on a push; built-in versus program-written in VISION; runtime in projects/platform/notebooks/hooks.md), each with when to reach for it;
   - five ideas;
   - V1–V6, then V7–V12, each retiring a piece of agent-programs;
   - what githost won't be;

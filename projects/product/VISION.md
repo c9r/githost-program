@@ -115,9 +115,9 @@ A developer should be able to repeat that sentence and know which part to reach 
   - an outside resource (an environment is a grant over a credential that reaches the outside world).
 
   Its conditions come from a small, closed vocabulary: checks passed; approved by someone holding a named grant; within an amount; before an expiry; on a ref pattern; started from inside the tree, or else approved. Every grant reads as one English sentence on its page.
-- **A hook** is for a rule about what a change must be, or what should happen when one lands (2026-12-12, the owner: "Imagine if you could just write a TypeScript function to create a git hook… if all you have to do is create a file… think how powerful"). It's a TypeScript file in the repository, `.githost/hooks/<name>.ts`, run inline on a push in a sandbox with no network:
-  - **before the ref moves,** it accepts or refuses, and a refusal tells the pusher on `remote:` lines what to do instead;
-  - **after it moves** (later), it reacts: writes a file, notifies someone.
+- **A hook** is for a rule about what a change must be, or what should happen when one lands (2026-12-12, the owner: "Imagine if you could just write a TypeScript function to create a git hook… if all you have to do is create a file… think how powerful"). A program registers its hooks in one TypeScript file in its repository, `.githost/register.ts`, modeled on Claude Code's mods. Each hook names what it cares about (an event, a ref, path filters, whether it needs file content) and runs inline in a sandbox with no network:
+  - **`push`, before the ref moves:** it passes or refuses, and a refusal tells the pusher on `remote:` lines what to do instead;
+  - **`pushed`, after it moves:** it reacts, by writing a file or notifying someone.
 
   Adding a rule is a commit, so it's reviewed, attributed and undone like any other change. Agents can't run webhook servers for a session, but they can write a file. Grants say *who* may write where; hooks say *what* a change must be. Details under "Hooks: the record's rules are files" below.
 - **A run** is for making something happen: CI, an agent session, an eval, a schedule. It runs as a principal under a grant, somewhere: a githost container, where it's witnessed, or a runner elsewhere, where it's reported.
@@ -130,12 +130,20 @@ Everything else is a way of using these six: protection rules, budgets, environm
 
 **The rule is enforced where the record is written, at git** (the owner: "That's how it should be enforced, at the git level, not with some other bullshit"). A program that wants a rule kept doesn't hope its agents remember a brief. It commits a hook, and every push meets it, from any client, with the reason in the refusal.
 
+**The shape** (lead's call, on the owner's "Claude Code mods are a good model, maybe better than legacy git hooks"):
+- `.githost/register.ts` exports `register(on)`. `on(event, matcher?, hook)` adds a hook, for example `on('push', { ref: 'refs/heads/main', paths: ['issues/**/*.md'], content: true }, hook)`.
+- Every hook is `($, e, next)`. `e` is the event: the ref, its old and new commits, and the changed paths with their status. With `content: true`, it also has **the old and new content of each matched file** (the owner: "that would be killer"). `next(e)` returns the result of the hooks beneath, githost's built-ins among them. Returning `{ refuse: "message" }` answers for itself. `$` is the hook's bounded interface to the host, with no network.
+- **Matchers are the filters, and they're what keeps pushes fast.** githost runs `register` once, when `.githost/` changes on the default branch, and keeps the matchers. A push that touches nothing a hook cares about runs no hook code at all. A hook gets file content only for the paths it matched and asked content for.
+
 **What's host code, what's built in, and what a program writes:**
 - **Host code, not hooks: the things that must hold even when a hook is wrong.** Authentication, grants (who may push where, and later which paths), the size, ref and subrequest limits, the ref log the acceptance battery reads, and the ownership of githost's own machinery refs (the merge queue's `gh-readonly-queue/*`). A hook can't loosen any of them. It only adds refusals on top.
-- **Built-in hooks: githost's own rules about the record, written the same way.** They ship as files in `.githost/hooks/` from githost's template, so a program can read every rule it's under, and change or drop one by commit. They run through the same interface; only their author differs. The first candidates:
-  - **protection on a branch:** no force-push, linear history, lock (collab's push checks today, moved one at a time to prove the interface);
-  - **keep what others answered:** refuse removing a file a program keeps as a conversation from the tree, and point the writer to emptying it and setting `deleted: true` in its front matter instead (the owner's example). It checks only paths and status (a `D` in the change list), never content: what the file says afterward is the writer's business (the owner: "We don't need to check whether it contains deleted: true"). It's a rule a program opts into by having the file. The plain record's default stays: deletions are deletions.
-  - **no secrets:** refuse a change that adds text matching known secret patterns, naming the file and line.
+- **Built-in hooks: githost's own rules about the record, written the same way.** They sit beneath the program's hooks, through the same interface. A program sees them through `next`, and can wrap one, to reword a refusal in its own terms or add one of its own.
+  - **They can be wrapped, never bypassed.** githost always runs them, and a program's hook can't turn their refusal into a pass. A hook that forgets `next` must not silently drop protection (platform-lead's catch).
+  - **Turning one on or off is a file too:** `.githost/config` lists which built-ins are on and for which paths. It's changed by commit, admin-only like the rest of `.githost/`. The settings page is a view and editor of that file, not host state behind a page.
+  - The first candidates:
+    - **protection on a branch:** no force-push, linear history, lock (collab's push checks today, moved one at a time to prove the interface);
+    - **keep what others answered:** refuse removing a file a program keeps as a conversation from the tree, and point the writer to emptying it and setting `deleted: true` in its front matter instead (the owner's example). It checks only paths and status (a `D` in the change list), never content: what the file says afterward is the writer's business (the owner: "We don't need to check whether it contains deleted: true"). It's on where `.githost/config` says so, and a new repository's config turns it on for its conversation paths. Elsewhere, deletions are deletions.
+    - **no secrets:** refuse a change that adds text matching known secret patterns, naming the file and line.
 - **Program-written hooks: the program's own rules,** which githost has no opinion about. For example:
   - every note under `projects/*/notebooks/` starts with who wrote it and when;
   - a project's `STATUS.md` keeps its "Current / next" line;
@@ -145,8 +153,8 @@ Everything else is a way of using these six: protection rules, budgets, environm
 **The conditions, which make a hook safe to rely on** (platform's runtime: projects/platform/notebooks/hooks.md):
 - **The hooks that judge a push are the default branch's current ones, never the pushed commits' own.** Otherwise one push could disable a rule and pass it at once (GitHub's `pull_request_target` lesson).
 - **Changing `.githost/` is itself a grant:** admins only at first, a path grant once grants reach paths. A push by such a holder that changes only `.githost/` skips today's hooks, so a broken hook can't lock a repository.
-- **A hook fails closed and says so.** A refusal, a throw or a timeout refuses the push, and the message names the hook's file. A rule nobody can read the reason for doesn't ship.
-- **Bounded by construction:** a hook sees only the push (the refs, the changed paths and small changed text, capped), with no network, no bindings and a small CPU limit. Every hook runs in one sandboxed call per push, so the push's subrequests stay fixed however many hooks there are.
+- **A hook fails closed and says so.** A refusal, a throw or a timeout refuses the push, and the message names the hook. A hook's `.catch` can choose otherwise, in writing. A rule nobody can read the reason for doesn't ship.
+- **Bounded by construction:** a hook sees the push (the refs, the changed paths, and the old and new content of matched files, capped), with no network, no bindings and a small CPU limit. A push makes no hook call when nothing matches, and one sandboxed call when something does, however many hooks there are. So the push's subrequests stay fixed. What `$` may read beyond the event is platform's call under the same bound.
 - **Hooks don't rebuild githost's mechanisms.** Who may write where is a grant, landing order is the queue, and overlap is the host's. Hooks are for a program's rules about its own content.
 - **Webhooks and hooks coexist, for different jobs** (the owner: "We do still support webhooks because we still want to be compatible with the whole ecosystem. So they're not mutually exclusive"):
   - **Webhooks are for compatibility with the ecosystem:** CI services, chat tools and deploy systems built for GitHub's events get them in GitHub's shapes, as today.
@@ -239,7 +247,7 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
    - then Markdown reading with provenance.
 
    This is V4's first form, built from files that already exist. Files already are the record, so it needs nothing new from agents.
-2. **Hooks, starting before the ref moves** (notebooks/hooks-2026-12-12.md): `.githost/hooks/*.ts` on the default branch, refusing with a message on `remote:` lines, tested with the owner's example. It's the record's own way to keep its rules, and the next thing after the live view, not before it.
+2. **Hooks, starting before the ref moves** (notebooks/hooks-2026-12-12.md): `.githost/register.ts` on the default branch with `push`, a paths matcher and content on match, refusing with a message on `remote:` lines, tested with the owner's keep-comments example. It's the record's own way to keep its rules, and the next thing after the live view, not before it.
 3. **Reading the record well:** Markdown with provenance, activity across branches, and "what needs me" from the files' own words. It grows from use of the live view, not from a schema.
 4. **Grants on places:** path-scoped grants and protection on one ref, plus V2's remaining identity work (hand-back, cascade).
 5. **The dogfood moves from mirror to master:** the program writes to githost directly, instead of a mirror of 7711.
