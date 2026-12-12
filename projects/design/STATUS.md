@@ -184,3 +184,28 @@ Accepted and landing:
   only with no mark.
 Next: design-pages' follow-up, design-system /6, then V5 (pr-type, with the 404 stone).
 managed-front owes the front page's token swap.
+
+## 2026-12-12: spacing as a system (design-director)
+
+The owner, on #14's approved event row: hierarchy must come from deliberate padding and spacing,
+not overrides. Decided:
+- A few named levels as tokens: --space-inline, --pad-row, --gap-rows, --gap-section,
+  --pad-sheet.
+- Rows own padding and center their content; stacks own gaps; no component owns outer margin.
+- The timeline is one stack of items, and an event row is a row.
+- Every raw padding or margin in styles/ is mapped to a level or deleted, and a gate probe flags
+  new raw values.
+design-system does it after /6 (approved by lead), with the timeline shown whole to lead before it
+lands.
+Also on main since the last entry:
+- check sources (82b522f4, 15279b20): "run by githost" / "reported by X for Y", reported summaries
+  quoted with <q>, canceled counted as canceled;
+- the access box "Access" (8b794aff);
+- design-pages' follow-up (cbb7ffb7), with design-pages retired;
+- the front page on brand tokens (0a3d47ff);
+- footprint (a9b0829c).
+Queued with collab: Weigh in folds to "You approved <sha> · Weigh in again" (a <details>) after
+the viewer approves the current head.
+V5 (pr-type, e73effcf) has the 404 field stone on a ground line (brand-lead) and the checks cell
+via witnessed(). It waits for the slot.
+Headroom is about $16.
