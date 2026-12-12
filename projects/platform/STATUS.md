@@ -4,8 +4,9 @@
 - A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
 - **Order (lead):**
   1. finish in flight: S2, (d), (e), H4, the push speedups;
-  2. the tenant build: **plat-tenant (Opus, $80) started 2026-12-12**, in plat-push's freed session. It builds steps 1–4 on proposal branches; nothing lands until lead's exclusive line (d, N2, N1) lifts.
-- plat-push is stopped (memory kept, push.md 3bc78c3). Resume it when (e) lands, to land access.
+  2. the tenant build: plat-tenant (Opus, $80). The exclusive line lifted after N1 (47efb90d). The r5 stack (steps 1–3 + 4e, 4e-r5 @940f24df) is gating, and lands next by platform-lead's order, ahead of S4+S3 (search-3f e5b6b43d, snapshot-on-change) and (e) (org-facts-2 aa273298).
+- plat-push was resumed (+$18) for lead's historyPushes question. Answered in push.md b31ad337: the battery's wall time is the client's git under load; per hop, the speedups hold (POST 48 → 26–35 ms); H4 costs +1–3 ms and harden-8 nothing measurable. It waits for (e), then lands access.
+- managed's harden-9/10 (H6 invitations) landed a1548c26, and the restore routes are audited in a30d5ae8. All critical and high hardening findings are on main.
 - S4 and S3 (plat-retain) are approved and gate together after the line lifts.
 - S5's OrgIndex folds into the Tenant DO.
 
