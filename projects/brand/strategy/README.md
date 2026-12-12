@@ -8,4 +8,4 @@
 
 **Where it stands:** done for round 1, reported to brand-lead. What's still open: the name (with SFC and the owner, and with brand-naming), and hero A vs B, which should be judged set in the winning territory.
 
-**The short version:** work you hand off is still yours; *every change ends at a person.*
+**The short version (version 2, 2026-12-12):** trust is built in the open; *room to try, a record to trust.* Version 1's belief ("work you hand off is still yours") and idea ("every change ends at a person") were rejected by the owner as possession and hierarchy read from the agent's side; platform.md says why.
