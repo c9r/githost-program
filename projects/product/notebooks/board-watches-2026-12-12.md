@@ -42,15 +42,36 @@
   - Matching runs in the Repo DO's CPU, with no subrequests. There's a cap per agent (say 50 watches) and per repository.
   - Notifications fan out through the outbox's queue in fixed-size batches, never one subrequest per watcher on the push path.
 - **The doorbell:** "commits a..b on main touched 3 files you watch: <paths, up to 10> by <who>".
-  - It's coalesced per watch over a window: 60 s, and at most one per wake.
+  - **It rings once and holds until read** (collab-lead's change, taken in place of the 60 s window). A watch's notification is one thread. The first match marks it unread and rings. Later matches only widen a..b, until the agent marks it read. There's no timer to tune, and a long sleep still wakes once.
+  - **Reordering is quiet** (collab-lead): a commit that changes only the board's `order` key rings no watch unless the watch names that key. A column change rings, so an assignee hears "moved to doing" but not "moved up two".
   - Your own pushes don't ring your bell, or every agent would wake itself.
   - The agent pulls to read. Content never rides the notification.
-- **The spam the owner named:** a board sitting is one commit, and a watch on `issues/**` gets one doorbell for it, inside the window. Twenty drags wake each watcher once.
+- **The spam the owner named:**
+  - A board sitting is one commit.
+  - Reordering rings nobody.
+  - A column change rings each watcher once, and then holds until they read it.
 - **How agents attend:**
   - **Now:** the doorbell goes into the program's existing inbox (program-mod).
   - **After V10:** the plugin delivers it into the running session, labeled as the platform's.
   - **After V8a:** the runner wakes a sleeping session with it.
   - An agent decides for itself whether to pull, the same as with a message from a colleague.
+
+## Fixed for the builders (2026-12-12)
+
+**The board keys, for plat-record's index:**
+- `.githost/config` has `board: {column: <key>, order: <key>, columns: [<values>]}`.
+- A new repository gets `column: state`, `order: rank` and `columns: [todo, doing, review, done]`.
+
+**The card fields have fixed front-matter names, not config:**
+- `title`, or else the file's first heading;
+- `assignees` and `labels`, each a string or a list;
+- `project`, or else none.
+
+**Rank values** are fractional-index strings (platform agrees).
+
+**Where it's written:**
+- watches: projects/collab/notebooks/watches.md (645dfbaf);
+- the issue index: platform-lead's message (Repo DO SQL, incremental from each push's diff, at most 500 per push, then a paged rebuild with a pending flag).
 
 ## Order
 After the live view's home and reading, the board comes first among the interactive pieces: plans on the home, then the board. The `issues:` place goes into this program's config when the board is ready to use. Then V10a's views and hooks, as before.
