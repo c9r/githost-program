@@ -494,6 +494,12 @@ A Tenant DO serializes its reads. Most tenants are small, but a large org's dash
 - N is in the directory's tenant table and is 0 by default. It's raised when a tenant's read rate passes a threshold, measured from the Tenant DO's own counters.
 - The replicas still belong to the tenant, so isolation holds. That's my judgment on hot tenants.
 
+**Second option (the owner, 2026-12-12): an instantiated D1 per hot tenant**, the backend-d1 pattern from the owner's backend skills.
+- The hot tenant's Tenant DO provisions its own D1 through Cloudflare's REST API, stores the database id in its SQLite, mirrors to it the same way the Registry mirrors to DB_ACCOUNTS, and deprovisions it before clearing its own state.
+- **When:** the owner expects no tenant to exceed a DO's ~1,000 requests a second, so neither option is built now. Reach for replica DOs first (no credential, same local runtime). Use instantiated D1 if a tenant outgrows that, or needs D1's read replication across regions.
+- **Why it's postponed:** the code is easy; testing is the hard part. Miniflare has no mock of Cloudflare's API, so it means mocking that API (create, delete and query a database) and backing local D1 with node's SQLite.
+- Reading a database created at runtime still needs a binding or the REST API (see "The store per tenant" above). Whoever builds it decides how reads reach it then, for example through a Workers for Platforms user Worker on githost.ai.
+
 ### Build order (after the current goal; not started)
 
 1. TENANT DO class; tenant id in the directory (accounts and repositories); events carry their tenant.
