@@ -1,6 +1,6 @@
 # Platform status
 
-Building the data behind the owner's live view of this program: the record summary lands next, then projects as directories and the board's issue index. Agents owned by agents (V2): restore fails closed and retiring (V2-3) have landed; the cascading revoke, adoption, grant-limited listings, the orphan notice and last active are reviewed and land next. The fast write path is chosen and built (the Repo DO writes commits itself; a server-side file commit at 15–34 ms p50), and hooks-as-files is designed for after the live view.
+Building the data behind the owner's live view of this program: the record summary lands next, then projects as directories and the board's issue index. Agents owned by agents (V2) is complete on githost main: restore fails closed, retiring, and V2-2 (cascading revoke, grant-shaped listings, adoption, the orphan notice, last active) at 11b8c34e. Queued behind the record summary: the machine-paths gate, githost's move from JavaScript to TypeScript (three steps), and the server-side file commit that the board writes through (15–34 ms p50). Hooks-as-files is designed for after the live view.
 
 ## Detail (2026-12-12, evening)
 
