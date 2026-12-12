@@ -4,9 +4,45 @@
 
 *lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's line for it: "each agent has a window into the room".*
 
+## Round 5: a creature for everything, and the colony on paper
+
+*lr-room, 2026-12-12.* Two things the owner asked for after round 4.
+
+| Board | What it shows |
+|---|---|
+| `boards/D5-a-creature-for-everything.webp` | Every repository grows its own colony, and every organization is a school of colonies. One organization with its repositories and their members, sixteen repositories, six organizations, a repository growing, and an organization's repository list, day and night. |
+| `boards/D6-on-paper.webp` | Whether the colony can live on paper without its deep. The same colony by night and drawn for daylight, a front page with the colony on the page itself, the mark and individuals on paper by size, and the verdict. |
+
+**A creature for everything.** Longroom's own mark is one colony among many:
+- **A repository** grows its own colony, curled into its own square (`repoMark` in `src/creature.ts`):
+  - Its name sets its posture (hook, wave, loop or long arc), its heading and its head.
+  - Its members set its lights, warm for people and cool for agents.
+  - It grows as people and agents join: a small team is a head and a short body, small and centered in its water; a big one has the full curl.
+  - A colony never hangs from its tail. If the head falls below the middle, it's turned over.
+- **An organization** is a school of its colonies, swimming the same way at different depths (`orgMark`). I tried a ring of colonies first, and it tangled into a knot.
+- **A person or agent** is one individual (round 4's avatars).
+
+Nothing is picked by hand, and no two are alike, so across a whole host a creature tells you where you are. The first repository study had every colony head-up with a curl below, and they read like the numerals 3, J and 6. Varying the posture and the heading fixed that.
+
+**On paper** (the owner's question: can it work without the dark background?):
+- **As it is:** it vanishes, because its light is lighter than the page.
+- **Inverted:** it becomes a pinned specimen, with its lights gone dark.
+- **Drawn for daylight** (`paper: true` in `colony()`, `avatar()` and `repoMark()`), it works:
+  - The glass becomes blue ink and the body warm ink.
+  - Each light becomes a bloom of saturated color around a white core, the way a lamp is drawn by day, multiplied into the paper.
+  - It's a daylight cousin with about half the magic, but still alive and itself.
+
+The verdict:
+- **Large sizes:** yes for the illustration on paper: the front page, README headers, empty states, print.
+- **The mark:** no below about 48px. On paper it falls into a scribble, while the tile still reads at 16px. Icons and favicons keep their deep.
+- **Avatars:** they stay recognizable on paper down to 24px but read as drawings, not lights. Where warm and cool must be told apart at a glance, the deep round is better.
+- **The true version:** the night drawing stays the true one.
+
+`study18.ts` and `study19.ts` are the studies. `src/boards6.ts` renders both boards.
+
 ## Where it stands
 
-**Round 4, the colony alive, is my proposal.** It's round 3's creature, now moving, with a glass head and the name set in italic. Round 3's boards stay as history; rounds 1 and 2 are further below.
+**Round 4, the colony alive, is the core of my proposal; round 5 above extends it.** It's round 3's creature, now moving, with a glass head and the name set in italic. Round 3's boards stay as history; rounds 1 and 2 are further below.
 
 | Board | What it shows |
 |---|---|

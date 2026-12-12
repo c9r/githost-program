@@ -12,15 +12,17 @@ let uid = 0;
 export const MORPHS = ['flask', 'palpon', 'bell', 'berries', 'coil'] as const;
 
 /** One individual in its own round of deep water. `size` in CSS pixels. */
-export function avatar(name: string, kind: Kind, size: number, o: { ground?: string; ring?: boolean; morph?: (typeof MORPHS)[number] } = {}) {
+export function avatar(name: string, kind: Kind, size: number, o: { ground?: string; ring?: boolean; morph?: (typeof MORPHS)[number]; paper?: boolean } = {}) {
   const r = rng(hash(name + '/' + kind));
   const id = 'av' + uid++;
   const small = size < 28;
-  const lc = (kind === 'person' ? WARM : COOL)[Math.floor(r() * 5)];
+  const lc0 = (kind === 'person' ? WARM : COOL)[Math.floor(r() * 5)];
+  // on paper, light is a bloom of saturated color around a white core
+  const lc = o.paper ? (kind === 'person' ? ['#ff9a14', '#ff8a1f', '#f5a300', '#ff7a2e', '#f29a3a'] : ['#14aee6', '#1d9ff0', '#12b8b0', '#4f7bf0', '#1fc0e0'])[WARM.indexOf(lc0) >= 0 ? WARM.indexOf(lc0) : COOL.indexOf(lc0)] : lc0;
   const morph = o.morph ?? MORPHS[Math.floor(r() * MORPHS.length)];
   const tilt = (r() - 0.5) * 50;
-  const glass = `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity=".62" stroke-width="${small ? 2.6 : 1.3}"`;
-  const light = (x: number, y: number, R: number) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 2.1)}" fill="${lc}" opacity=".55" filter="url(#${id}g)"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${lc}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 0.45)}" fill="#fffaf0"/>`;
+  const glass = o.paper ? `fill="rgba(40,110,160,.07)" stroke="#1c5680" stroke-opacity=".7" stroke-width="${small ? 2.6 : 1.3}"` : `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity=".62" stroke-width="${small ? 2.6 : 1.3}"`;
+  const light = (x: number, y: number, R: number) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 2.1)}" fill="${lc}" opacity="${o.paper ? 0.45 : 0.55}" filter="url(#${id}g)"${o.paper ? ' style="mix-blend-mode:multiply"' : ''}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${lc}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 0.45)}" fill="#fffaf0"/>`;
   // a fragment of the body it belongs to, entering from the edge at its own angle
   const sa = r() * Math.PI * 2, sx = 50 + Math.cos(sa) * 70, sy = 50 + Math.sin(sa) * 70;
   let body = '', thread = '', cx = 50, cy = 50;
@@ -38,12 +40,12 @@ export function avatar(name: string, kind: Kind, size: number, o: { ground?: str
   } else if (morph === 'bell') {
     const w = (26 + r() * 8) * k, h = 34 + r() * 8;
     body = `<path d="M${f(-w)},${f(h / 2)} C${f(-w)},${f(-h * 0.9)} ${f(w)},${f(-h * 0.9)} ${f(w)},${f(h / 2)} Q0,${f(h / 2 - 16)} ${f(-w)},${f(h / 2)}Z" ${glass}/>` +
-      (small ? '' : `<path d="M${f(-w * 0.6)},${f(h / 2 - 3)} C${f(-w * 0.6)},${f(-h * 0.45)} ${f(w * 0.6)},${f(-h * 0.45)} ${f(w * 0.6)},${f(h / 2 - 3)}" fill="none" stroke="#cdeeff" stroke-opacity=".3" stroke-width=".8"/><path d="M${f(-w * 0.55)},${f(-h * 0.3)} Q${f(-w * 0.2)},${f(-h * 0.55)} ${f(w * 0.2)},${f(-h * 0.52)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>`) +
+      (small ? '' : `<path d="M${f(-w * 0.6)},${f(h / 2 - 3)} C${f(-w * 0.6)},${f(-h * 0.45)} ${f(w * 0.6)},${f(-h * 0.45)} ${f(w * 0.6)},${f(h / 2 - 3)}" fill="none" stroke="${o.paper ? "#1c5680" : "#cdeeff"}" stroke-opacity=".3" stroke-width=".8"/><path d="M${f(-w * 0.55)},${f(-h * 0.3)} Q${f(-w * 0.2)},${f(-h * 0.55)} ${f(w * 0.2)},${f(-h * 0.52)}" fill="none" stroke="${o.paper ? '#1c5680' : '#fff'}" stroke-opacity="${o.paper ? 0.35 : 0.7}" stroke-width="1.2" stroke-linecap="round"/>`) +
       light(0, -h * 0.05, 5.5 * k);
     cy = -h * 0.42;
   } else if (morph === 'berries') {
     const n = small ? 3 : 4 + Math.floor(r() * 3);
-    body = `<path d="M0,-30 Q${f(4 - r() * 8)},-8 0,6" fill="none" stroke="#cdeeff" stroke-opacity=".5" stroke-width="${small ? 2.4 : 1.2}"/>`;
+    body = `<path d="M0,-30 Q${f(4 - r() * 8)},-8 0,6" fill="none" stroke="${o.paper ? "#1c5680" : "#cdeeff"}" stroke-opacity=".5" stroke-width="${small ? 2.4 : 1.2}"/>`;
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + r(), d = i === 0 ? 0 : 9 + r() * 4; const R = (small ? 9 : 7 + r() * 3); const x = Math.cos(a) * d, y = 12 + Math.sin(a) * d * 0.9; body += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" ${glass}/>` + light(x, y, R * 0.38); }
     cy = -30;
   } else {
@@ -60,16 +62,16 @@ export function avatar(name: string, kind: Kind, size: number, o: { ground?: str
   // attachment: the body fragment runs from the edge to the individual's top
   // it hangs from the colony's body, which passes out of frame on either side
   const side = Math.cos(sa) > 0 ? 1 : -1, sag = 6 + r() * 10;
-  const stem = small ? '' : `<path d="M${f(-80 * side)},${f(cy - 30 - sag)} Q${f(-20 * side)},${f(cy - 4)} 0,${f(cy - 3)} T${f(80 * side)},${f(cy - 34 + sag)}" fill="none" stroke="#ffd9a8" stroke-opacity=".55" stroke-width="1.7" stroke-linecap="round"/><path d="M0,${f(cy - 3)} L0,${f(cy + 1)}" stroke="#ffd9a8" stroke-opacity=".55" stroke-width="1.4"/>`;
+  const stem = small ? '' : `<path d="M${f(-80 * side)},${f(cy - 30 - sag)} Q${f(-20 * side)},${f(cy - 4)} 0,${f(cy - 3)} T${f(80 * side)},${f(cy - 34 + sag)}" fill="none"  stroke="${o.paper ? '#c9772f' : '#ffd9a8'}" stroke-opacity=".55" stroke-width="1.7" stroke-linecap="round"/><path d="M0,${f(cy - 3)} L0,${f(cy + 1)}" stroke="${o.paper ? '#c9772f' : '#ffd9a8'}" stroke-opacity=".55" stroke-width="1.4"/>`;
   void sx; void sy;
   void cx; void thread;
   const g = small ? 2.2 : 3;
-  const ground = o.ground ?? '#071019';
+  const ground = o.ground ?? (o.paper ? '#f7f6f2' : '#071019');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${name}"><defs>
 <clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath>
 <filter id="${id}g" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${g}"/></filter>
 <radialGradient id="${id}r" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="${lc}" stop-opacity=".2"/><stop offset="1" stop-color="${lc}" stop-opacity="0"/></radialGradient></defs>
-<g clip-path="url(#${id}c)"><rect width="100" height="100" fill="${ground}"/><rect width="100" height="100" fill="url(#${id}r)"/>
+<g clip-path="url(#${id}c)"><rect width="100" height="100" fill="${ground}"/>${o.paper ? '' : `<rect width="100" height="100" fill="url(#${id}r)"/>`}
 <g transform="translate(50,${f(small ? 50 : 54)}) rotate(${f(tilt)}) scale(${small ? 1.22 : 1.08})">${stem}${body}</g></g>
 ${o.ring ? `<circle cx="50" cy="50" r="49.3" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1.4"/>` : ''}</svg>`;
 }
