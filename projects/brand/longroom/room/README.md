@@ -4,7 +4,31 @@
 
 *lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's line for it: "each agent has a window into the room".*
 
-## Round 6: by day
+## Round 7: by day, lit
+
+*lr-room, 2026-12-12.* The owner found D7 too far toward a cartoon: the glow matters. Day should still have its own, more approachable mood, but not at the cost of the luminescence. They noted that D6's daylight drawing kept more of the glow.
+
+| Board or file | What it shows |
+|---|---|
+| `boards/D8-by-day-lit.webp` | The three daylight attempts side by side (D6 ink and bloom, D7 picture book, D8 lit), then the lit colony: the front-page loop, the lockup, the mark breathing, night beside day for marks, people and agents, repositories and organizations, the product by day, and color by day. |
+| `motion/colony-lit-hero.mp4`, `.webp` | The front-page loop by day, lit: 1440 × 560, four seconds. |
+| `motion/colony-lit-mark.mp4`, `.webp` | The mark by day, lit, breathing on its tile of shallows: 600 × 600, four seconds. |
+
+**What lit is** (`lit: true` in `colony()`, `avatar()`, `repoMark()` and `orgMark()`). It starts from D6's paper drawing and brings over only what made D7 friendly:
+- **From D6:** the blue glass with a paper-white highlight, glowing at the lips, and the blooms of color around white cores.
+- **From D7:**
+  - The individuals are round, lit bulbs with graded white-hot centers. A single big white core read as googly eyes.
+  - The float is a sun: a white-hot core, an amber rim and a wide bloom.
+  - Lines are colored (glass blue, tangerine), not black ink, and their weight is set in pixels for each size.
+- **Blend:** on paper the blooms multiply into the page. On the shallows tile they blend normally, because multiplied amber over blue turned muddy brown.
+
+Night stays strange and deep; day is fresh, sunny and still lit from within. D6 (`paper`) and D7 (`toon`) stay in the generator as the record.
+
+**Open:** using both moods, or staying always on night, is still the owner's call.
+
+Study: `study23.ts`. `src/boards8.ts` renders D8. `src/motion.ts lit-hero|lit-mark` renders the loops.
+
+## Round 6: by day (superseded by round 7)
 
 *lr-room, 2026-12-12.* The owner saw D6's daylight colony and found it more approachable, a bit more cartoonish, and not worse for it. They asked for both modes to be pursued, with different moods rather than daylight being a weaker copy of the night.
 
