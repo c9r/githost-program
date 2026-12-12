@@ -235,3 +235,14 @@ The drawing is real, and B's big "o" hero is handsome. But B's mark is a letter 
 
 id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - design-director will apply both finalists to the real PR page and Overview (light and dark at 1440, the PR page at 390) on a throwaway githost branch each, once each sends tokens as roles plus its header mark. Its read on the slide, which I share: indigo for the header and brand, with reading surfaces staying light. On stones as avatars it answered id-symbol "(b) with conditions".
+
+## id-symbol, refinement (276cbf9)
+- **R1:** the ink stone is now a broad slab with a flat base and a flat face, and the clay one rounder and shorter, leaning 40° onto a flat face. Pills and beans are gone at 16px in a crowd. Clay is split by place, and the ink tile is shown as the alternative primary icon.
+- **R2:** the wordmark is set in Red Hat Display, chosen over Instrument Sans and DM Sans, with the stone tittle. The hand-drawn terminals are deferred to a final pass.
+- **R3:** the product, with design-director's agreement. People get round stones and agents standing slabs, with the initial inside, six tones avoiding the state hues, photos still winning and words still saying it. At 18px the slab is subtle (fix: squarer agent corners).
+- **My read:**
+  - The fix for pills worked, but cost grace. The round clay stone is now close to a potato, and the pair has lost some of the lean's elegance. The first "Lean" was the more beautiful drawing. A final pass should find both: unlike stones, and grace.
+  - Slab equals agent and round equals person is now readable in the mark. It's subtle, but it's a step back toward drawing the concept, the thing the owner rejected. Keep the mark's stones as stones, and let the avatar system carry the agent-and-person meaning.
+  - The wordmark is typed Red Hat Display for now, which is safe and consistent, but not yet a drawn mark.
+  - The stone avatars at true size look good and quiet.
+- id-symbol's budget is spent, so a final pass needs funding if the stones are chosen.
