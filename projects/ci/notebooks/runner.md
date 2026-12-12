@@ -915,3 +915,58 @@ Current: #84 ci/annotations@e95c50c1 full gate running (2nd in line, after #83);
   - cache still has no UI.
 
 Current: no entries of mine on the line; annotations, its Files tab and the R2 docs note are on githost main at a247501; gate: none running; next: stopped (lead's last item done).
+
+## 2026-12-11: the runner never holds INTERNAL_SECRET; fail closed without a sandbox (managed-harden)
+
+*For ci's lead, on return. Asked for by managed-lead while ci-lead was stopped; githost `managed/harden-2`. Threat review: projects/managed/notebooks/hardening.md, C1.*
+
+**What was wrong.** The runner had the gateway's INTERNAL_SECRET in its environment, and jobs fell back silently to no sandbox when bubblewrap didn't start (`auto`). So a step running `cat /proc/1/environ` got the key to every repository, CI secret and R2 object, and to every /internal route, which were also routed publicly.
+
+**What changed.**
+- **Dispatch tokens** (`apps/gateway/src/ci/dispatchtoken.ts`): `ghr_<claims>.<HMAC>`, with a key derived from INTERNAL_SECRET. The claims are {repo (DO name), dispatch id, exp ≤ 24 h}.
+  - Minted in `runner.ts` when a dispatch is sent (never stored), and carried as `Dispatch.token`.
+  - `internal()` takes a token only on `/internal/ci/*`; the routes check that the path's repository is the token's (`scopeCovers`).
+  - Every Repo DO `ci()` call from a scoped request carries `$dispatch` plus `$job`, `$run`, `$artifact` or `$register` (`scopeArgs`). `dispatchScope` in `store.ts` refuses:
+    - anything outside the dispatch;
+    - a re-run of a run that isn't the dispatch's;
+    - a dispatch it doesn't know;
+    - a dispatch that has ended: all runs completed more than SCOPE_GRACE_MS (15 min) ago;
+    - a request that names nothing.
+  - The git and workflows routes are scoped by repository only (no DO ci call there), within the 24 h expiry.
+- **The runner's own door** takes GITHOST_RUNNER_SECRET, derived (HMAC of INTERNAL_SECRET with the label "githost/ci/runner-inbound/v1"; serve.mjs derives it the same way). The runner refuses to start with GITHOST_INTERNAL_SECRET set.
+- **The runner's Http client** is scoped per dispatch (`Gateway::scoped`): `dispatch::handle` builds a per-dispatch `Shared` (runs and cancelled are now `Arc<Mutex<…>>`, shared across dispatches). The token is added to each job's masker.
+- **Fail closed:**
+  - `Sandbox::probe(allow_unisolated, …)`: no sandbox means `Kind::Refused`, and `handle_inner` registers one failed run per workflow, job "No sandbox on this runner", whose log says why. Nothing is fetched.
+  - `GITHOST_RUNNER_ALLOW_UNISOLATED=1` is the only way to run unisolated. It is loud at start and in every job log. `GITHOST_RUNNER_SANDBOX` is no longer read (it warns).
+  - bwrap now puts a tmpfs over the whole data dir and binds back the job's own directory. The probe uses the same shape, so if it doesn't work the runner refuses rather than half-sandboxing.
+- **RunnerEgress** serves only `/internal/ci/*` with a dispatch token.
+- **No public /internal in production:** `index.ts` doesn't route `/internal/*` on the public handler when the ENGINE binding exists.
+- **Tests and tools:** `tests/api/fake-runner.mjs` now makes the gateway's secret (callers pass it to serve as INTERNAL_SECRET) and takes the derived runner secret. serve.mjs accepts INTERNAL_SECRET from its environment (≥ 32 characters).
+
+**Not verified here.** That bubblewrap works in Cloudflare Containers (user namespaces). If it doesn't, CI on Cloudflare refuses jobs visibly instead of running them unisolated. That is deliberate (lead: fail closed), but it needs checking on the first deploy. bwrap's tmpfs-then-bind shape can't run on this macOS machine; only the Linux probe exercises it.
+
+**Left for ci** (later taken by managed-harden; see below): clamp `timeout-minutes`, limit concurrent dispatches, no triggers for pushes with very many refs (hardening.md H5, M2).
+
+## 2026-12-11: CI limits, and the container as the boundary (managed-harden)
+
+ci-lead was stopped, so managed-lead gave these to managed-harden. Each change is on its own githost branch.
+
+**Bounds** (`managed/harden-6`):
+- The runner clamps `timeout-minutes` at 360, as GitHub does. A huge value no longer panics.
+- A push emits events, and so CI dispatches, for the default branch and at most 20 other refs, and for no tags when it pushes more than 3, as GitHub does. Every ref still updates (`repo.ts quietRefs`).
+- **At most 20 dispatches of a repository in flight at once** (`CI_MAX_INFLIGHT_DISPATCHES`; 0 means no limit). In flight means sent, and either a run not yet completed or sent less than 10 minutes ago with no run. Further dispatches wait as pending: `newDispatch` marks them `held` so the API doesn't send them, and `retryDispatches` sends only into the room left. Migration ci/0005 adds `sent_at` and an index on `ci_runs(dispatch_id, status)`.
+- **Why per repository and not per owner** (managed-lead's decision): nothing tells githost when a dispatch ends if no workflow matched, because the runner registers no run and says nothing. A per-owner slot would therefore be held until a TTL ran out. Per repository, the count is exact and costs no extra subrequests. Per-owner money is managed-plans' minutes meter.
+- tests/api runs uncapped, because its fake runner leaves dispatches without completed runs. `test/ci-inflight.test.ts` checks the cap.
+
+**The container as the boundary** (`managed/harden-7`, lead's and managed-lead's decision):
+- In the Container image only, `GITHOST_RUNNER_ISOLATION=container`. Where bwrap can't start, the runner still runs jobs, and the container is the boundary.
+- The runner starts as root and runs each job's processes as a user of its own (20000 and up; setgroups, setgid, setuid before exec), bwrap or not. `give()` hands the job's directory to that user before each process. The data directory is 0711.
+- So a job can read neither the runner's environment, memory or files (door secret, dispatch token) nor another job's.
+- The door secret is now each dispatch's own when a container serves it: `runnerSecret(env, dispatchId)`, and the Runner DO gets the id from runnerFetch's `x-githost-dispatch`.
+- Native runners stay fail-closed. Container mode refuses if the runner isn't root.
+- **Not verified here:** no root and no Linux on this machine. The unit tests cover the decision (root, or a refusal) and `give`. Nobody has yet watched jobs actually drop to their users; that wants the first Linux or Container run (a step printing `id -u`, and reading `/proc/1/environ`, should fail).
+
+**Found: every push starts a container.** The gateway dispatches every push, and in production each dispatch starts a Runner container that then idles 5 minutes, even in a repository with no `.github/workflows`. The runner returns without a word when there are no files (dispatch.rs:105). The fix is managed-harden's next piece:
+- The engine already finds each new tip in `receive()` (crates/engine/src/main.rs, the per-tip loop). It adds `workflows: bool` to `TipInfo`: does the tip's tree have `.github/workflows` with a `.yml`/`.yaml`, the same check as code.rs `workflows()` without reading blobs.
+- The flag goes into `Update` (git.ts), then the push payload (repo.ts emitRefUpdate), then `dispatchFor` (trigger.ts), which skips only on an explicit `false`. Merges and other paths without the flag dispatch as today.
+- It adds no subrequests.
