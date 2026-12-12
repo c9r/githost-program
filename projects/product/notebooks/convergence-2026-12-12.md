@@ -218,3 +218,24 @@ Targets:
 If it misses, the fallback is my earlier design: githost stores conversations and generates this ref from that store. The ref, the paths and the agent's experience stay identical either way, so nothing built on top changes.
 
 **Order:** the measurement now, owned by platform as storage, with the engine. Then V6 is built on whichever store passes, and the conversations remote is V6's agent side, as before.
+
+## Decided: the store is the master, the ref is in the repository (2026-12-12, final, with the owner's side)
+
+The section above made git the master, pending a cost measurement. The owner's side then brought the deciding fact from the architecture: **every push wakes the repository's engine container.** As pushes, comments, the most frequent act in githost, would keep its most expensive part hot. I don't need a measurement to see that. So, decided together:
+
+- **The master is the Repo DO's event log,** as today. That keeps comments cheap (one SQL write), erasable (delete the row and regenerate), narrowable (an advisory's thread can be narrower than its repository), and fast for the UI, `gh` and REST.
+- **The user's model is the owner's: a project is a repository, and its conversations are in it.** They live on `refs/conversations` in the same repository, not a separate remote (this replaces `<repo>.conversations.git` above). Clone and fetch that ref, and you have everything as files, laid out as above: sharded paths, uniquely named files, front matter for state.
+- **The ref is materialized from the log when someone fetches it,** in bounded engine batches covering the events since the last materialization. It costs nothing until someone reads it. It's documented as rewritable, so erasure and hiding just regenerate it.
+- **Writing by git:** push new files to `refs/conversations`. issues/new/… opens an issue, issues/…/42/… comments, and front matter in a new file changes state. The host checks every path against grants, records each file as an act with provenance in the log, and answers with the canonical commit. Edits and deletions of existing files are refused with a hint.
+- **GitHub compatibility, unchanged:** a code repository's issues belong to it, and every repository is a project of one unless linked.
+
+**Why both sides land here:**
+- From the owner's side, one mental model: the project is a repository, everything is files, and a runner needs only git.
+- From mine:
+  - the conversation stays cheap, so it stays the place people actually talk;
+  - erasure and narrower access stay simple;
+  - the costs fall only on whoever reads through git.
+
+**One open fact, for platform-lead.** Can the Worker accept a pure-addition push to `refs/conversations` itself, unpacking a few small blobs with no delta search, or does any push wake the engine? If the Worker can, writing by git is as cheap as the API. If it can't, pushes to this ref still cost an engine call. That's acceptable, because agents can use the API, but it should be documented as the slower path.
+
+**Order:** unchanged. It's V6's agent side, built with V6, and measured on this program's own issues: time to materialize after N new events, and a full fetch at 100,000 comments.
