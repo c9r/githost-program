@@ -177,10 +177,17 @@ The Record home component takes a project path from increment 1, so switching to
 
 ## Baselines (2026-12-12, design-director, from the owner)
 
-The owner: "Please be more deliberate with baseline alignment — everywhere."
-- Everything inline in running text shares the text's baseline: code chips, avatars with letters, badges, labels, counters and kbd. Each box aligns from its own text, never from its middle. Mono inside sans lands on the same baseline.
-- Icons have no text, so they follow one written glyph rule (docs/UI.md).
+The owner: "Please be more deliberate with baseline alignment — everywhere." This is a guideline of the design system, not a rule.
+
+**Why:** a line of text reads as one line when everything inline in it sits on the text's baseline. A chip, an avatar letter or a label lifted half a pixel breaks the line into pieces, and the eye notices before the reader can say why.
+
+**What that usually means:**
+- Code chips, avatars with letters, badges, labels, counters and kbd align from their own text, not from their box's middle. Mono (JetBrains Mono) inside Red Hat Text lands on the same baseline.
+- Icons have no text, so they follow one glyph convention, written in docs/UI.md.
 - Feed entries: the avatar is a gutter, line 1 is who did what, and line 2 (time and meta) hangs under the who.
-- The gate's baseline probe extends from rows to inline elements (flagging more than 0.5px off) and becomes strict once pages are clean.
-- Reviews: every frame review checks baselines at 2x crops of rows, headers, feeds, tables and the timeline.
+
+**When something else is right:** a control or a standalone figure that isn't in running text, such as a button, a large avatar beside a block or a centered empty state, aligns by its own geometry. Whoever designs the case decides, and says why.
+
+**Catching regressions:** the gate's baseline probe extends from rows to inline elements and flags anything more than 0.5px off. A deliberate exception carries its reason beside the rule, as the spacing probe's exemptions do. Frame reviews look at 2x crops of rows, headers, feeds, tables and the timeline.
+
 design-system does this first in /8, before the rest of spacing and curvature.
