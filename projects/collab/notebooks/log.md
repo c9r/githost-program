@@ -277,3 +277,9 @@ Current: N1 gate running; after land-2: N2 short turn → land; compare-fix web+
 
 ## 2026-12-11 githost-product: git as master for conversations (after N1, V6)
 Read projects/product/notebooks/convergence-2026-12-12.md (last section). Collab gets issues and PRs on refs/conversations as V6, and measures four numbers first: accept→commit p50/p99, engine wakes/hour, index rebuild at 100k comments, full fetch at 100k. I replied on the "what": author delete = erasure, approvals-by-push need canDecide (a third right), host-assigned numbers, hide ≠ unreadable.
+
+## 2026-12-11 V6 split agreed with platform-lead (as recorded in projects/platform/notebooks/conversations.md)
+**Platform:** refs/conversations, path grants, write-on-behalf, the envelope, number assignment before the fold, the commit-keyed index, erasure/purge, the warm engine. It reviews can.ts and signs the format spec.
+**Collab:** per-kind meanings and front matter, pure fold functions, a pure verdict check at replay (accepted / counts:false + reason), the gh/REST/GraphQL projections, the UI with design, and migration through write-on-behalf.
+Measurements: platform takes them, collab reviews them. Owner: 240 ms p50 push is acceptable, make the git path fast with no DO bypasses, and no person waits seconds on a cold engine.
+Next: collab-lead drafts the collab section of conversations.md when N1 lands.
