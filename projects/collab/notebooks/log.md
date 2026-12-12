@@ -280,6 +280,6 @@ Read projects/product/notebooks/convergence-2026-12-12.md (last section). Collab
 
 ## 2026-12-11 V6 split agreed with platform-lead (as recorded in projects/platform/notebooks/conversations.md)
 **Platform:** refs/conversations, path grants, write-on-behalf, the envelope, number assignment before the fold, the commit-keyed index, erasure/purge, the warm engine. It reviews can.ts and signs the format spec.
-**Collab:** per-kind meanings and front matter, pure fold functions, a pure verdict check at replay (accepted / counts:false + reason), the gh/REST/GraphQL projections, the UI with design, and migration through write-on-behalf.
+**Collab:** per-kind meanings and front matter, pure fold functions, a pure verdict check at replay (accepted / counts:false + reason), the gh/REST/GraphQL projections, the UI with design. Migration is platform's (final word, platform-lead), and collab reviews the row mapping.
 Measurements: platform takes them, collab reviews them. Owner: 240 ms p50 push is acceptable, make the git path fast with no DO bypasses, and no person waits seconds on a cold engine.
 Next: collab-lead drafts the collab section of conversations.md when N1 lands.
