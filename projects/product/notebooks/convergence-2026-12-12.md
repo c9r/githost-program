@@ -350,3 +350,24 @@ Until the push meets them, the UI may show a comment optimistically while its co
 - the targets are goals for the git path, not a gate: **V6 doesn't wait on them**;
 - engineering effort goes into making the git path itself as fast as it can be, never into special cases in the DO layer to route around it;
 - the cold-engine requirement stays, because a person's first comment taking seconds is the one place latency would actually be noticed.
+
+## The push breakdown, and how agents push conversations (2026-12-12)
+
+From platform-lead (projects/platform/notebooks/push.md, project/platform 317bfa6):
+- **Warm, on a quiet machine:** 103 ms p50 wall time, 45 ms p50 and 63 ms p99 on the server. About 57 ms is git itself, including the 401 round trip before credentials. The 240 ms figure was machine load.
+- **Step 2,** being built now, cuts sequential remote steps from 6 to 3, aiming at warm server time p50 ≤ 50 ms in production, measured at the first deploy.
+- **Cold:** prewarm on intent (a page view, an API read, info/refs), with a 30-minute idle timeout.
+- **The finding:** git refuses a non-fast-forward push locally, before sending anything, so the host's replay never sees it.
+
+**Decided: agents push conversations to a fresh ref (platform's option b).**
+- An agent pushes `HEAD:refs/conversations/new/<unique name>`, for example its login plus a timestamp.
+- The host replays the pure additions onto `refs/conversations`, assigns numbers, deletes the temporary ref, and names the numbers and paths in the push's `remote:` lines. Then the agent fetches.
+
+Why (b), not a force refspec:
+- it's plain git, with no `+` that reads as force and that we'd have to explain is safe here;
+- a fresh ref can't conflict, so the race is gone by construction, not absorbed by retries;
+- it's githost's existing pattern: `refs/for/<branch>` already means "propose, and the host takes it from here".
+
+A plain push to `refs/conversations` itself is refused with a hint naming the fresh-ref form. docs/AGENTS.md gives the one-liner.
+
+**So the throughput target becomes:** 20 pushes a second to one repository's conversations, every one accepted, with the CAS and replay on the server as the only serialization.
