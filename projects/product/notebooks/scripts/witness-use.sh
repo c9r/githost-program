@@ -1,7 +1,7 @@
 #!/bin/bash
 # V5 witnessed-vs-reported use pass: an agent reports the required check itself before githost runs it.
 set -u
-G=<agents>/githost-product/githost
+G=${GITHOST_CHECKOUT:?set GITHOST_CHECKOUT to your githost checkout}
 H=$TMPDIR/use/qui; B=http://127.0.0.1:28731; A=prodtok
 rm -rf $H/state $H/wt; mkdir -p $H/state $H/wt $H/shots
 cd $G

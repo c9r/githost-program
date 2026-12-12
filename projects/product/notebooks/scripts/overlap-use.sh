@@ -1,7 +1,7 @@
 #!/bin/bash
 # V3 use pass: two agents change one file on two branches; a rule file changes on main.
 set -u
-G=<agents>/githost-product/githost
+G=${GITHOST_CHECKOUT:?set GITHOST_CHECKOUT to your githost checkout}
 H=$TMPDIR/use/qui; B=http://127.0.0.1:28731; A=prodtok
 rm -rf $H/state $H/v3; mkdir -p $H/state $H/v3 $H/shots
 cd $G

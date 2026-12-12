@@ -1,7 +1,7 @@
 #!/bin/bash
 # Serve githost, put three agents' PRs through a slow-check merge queue, and capture the PR and queue pages mid-flight.
 set -u
-G=<agents>/githost-product/githost
+G=${GITHOST_CHECKOUT:?set GITHOST_CHECKOUT to your githost checkout}
 H=$TMPDIR/use/qui; B=http://127.0.0.1:28731; A=prodtok
 rm -rf $H/state $H/w $H/shots; mkdir -p $H/state $H/w $H/shots
 cd $G
