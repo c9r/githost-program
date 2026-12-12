@@ -69,3 +69,13 @@ landing, rebased after land-3:
 Frames go to projects/design/brand-trial/. I judge, then brand-lead looks whole, then lead.
 githost.ai's front page is managed-front's (I review it for coherence). Product buttons stay radius
 0 (told id-symbol). V5 follows the brand landing.
+
+## 2026-12-11: land-3 on main at 1715866e (design-director)
+
+land-3 landed as a fast-forward from 7826b0b3; LANDING row at program main c2da18c1. Next, in
+order:
+- the brand landing (pr-type, brand-stones 0c9cf633, rebasing now);
+- land-4 (design-land, branch-picker etc., as decided above);
+- design-system /4 rebase, then step 2.
+ci-queue-budget timeout flake: ci-lead isn't running, so the note didn't reach it. Lead has it
+from my report.
