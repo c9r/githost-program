@@ -69,3 +69,18 @@ Current: proposal/plat-tenant/3@53923f60 (steps 1-3 on main 2f05033a); gate: gat
   - **4-contract:** wrangler `v9 deleted_classes: ["Index"]`, production exports `"state": "deleted"`, drop the DB_INDEX binding and d1-index migrations, and drop `index` from d1.ts's bookmark parser. This needs baseline.json re-pinned past 4-expand (UPGRADING.md :72-81 ties re-pinning to a tagged release), so I'll ask the lead first.
 - **Private search facts:** repo_facts/repos_fts in DB_ACCOUNTS have no visibility column. A private repository's name and description sit in the global copy, filtered only by readable handles at query time. Plan: DB_ACCOUNTS keeps public repositories' facts only. Each Tenant keeps facts plus an fts table for its private repositories, and receives fed view repositories' facts as it receives summaries. searchRepos = one DB_ACCOUNTS query (public) + one home-Tenant query (private, readable), merged by rank. Upgrade: the Registry stops mirroring private rows (a filtered mirror), and a D1 file deletes them.
 - Docs to fix when they go: ARCHITECTURE :43/:65/:67/:84, README idx/d1idx nodes, API.md :68/:1827/:2094, RETENTION.md :45, UPGRADING.md :9/:54, tests/selfhost fixture :88-98, budget.mjs :54/:62 comments.
+
+## Step-3 gate on 2f05033a, fixes, rebase r2 (2026-12-11, plat-tenant)
+- gate.mjs: build, cargo, tsc, unit, web, battery, serve and selfhost green. Red:
+  - **budget (api/1, api/2):** the expected +2 from hideRemoved (members 4→6, v3 members/memberships 5→7, v3 collaborators 4→6, approved by the lead). Also `/api/events?repo=&wait=` worst case 1+1+3 → ceiling 5.
+  - **pulls-engine:** still asked for review.suggestions_applied; now checks the synchronize twin.
+  - **upgrade (a real bug):** the admin token's /api/repos was tenant 1 only, so the instance backup missed `uporg/svc`. An administrator's list is now the directory's (`directoryRepoPage`, one D1 query; summary fields empty; API.md).
+  - **gh `run watch`:** the job had already finished at gh's first frame under load, so the test's `build (ID` string missed. Looks like a timing flake.
+  - **ui:** /acceptance/atlas/actions differs by 28 px in 4 shots. Not a page I touched; to recheck.
+- Rebased onto main 14e19737 (sign-in, durability). Conflict: REGISTRY_MIGRATIONS (sign-in kept, tenants v3 after it). signinJoin adapted to createAccount's `{id, tenant}`. New branches 1-r2 @ 68a0fe85, 2-r2 @ 48b0fb20, 3-r2 @ dd397443. Gateway 343 passed, 1 skipped.
+- Lead's decisions:
+  - 4-expand comes after 1-3 land.
+  - Private facts move after S4+S3 land.
+  - 4-contract: once 4-expand is on main, platform cuts a local release tag, tests/upgrade baseline.json is re-pinned to it, and UPGRADING.md says self-hosters pass through that release. I propose the tag's name to selfhost-lead when 4-expand is close, and don't land 4-contract until they agree.
+
+Current: proposal/plat-tenant/3-r2@dd397443 (steps 1-3 on main 14e19737); gate: gateway green, full re-gate queued after plat-d1 then plat-retain; next: land 1-3, then 4-expand.
