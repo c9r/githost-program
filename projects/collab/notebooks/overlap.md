@@ -137,3 +137,12 @@ Current: githost `collab/overlap` f16b1aaf (rebased on main 122bc21d, after Tena
   - A watch on AGENTS.md reaches the other agent as a Commit thread.
 - PR-page row accepted by design-director (bd08aef2 frames). /-/ui specimens: one group, and five groups (3 shown + "and 2 more", one group with 5 paths shows "+2"). The fixture times are getters, so they're taken at render (at module load they rendered 1969). The rebase took main's PNG baselines; the pull and /-/ui baselines get reshot from this gate's actuals.
 - Flakes seen under load ~140, each passing on rerun: gh's merge-queue group timed out once (the queue builds don't use the alarm), and api/2 had one v3 blob GET 502 (socket hang up), which isn't on the overlap path.
+
+### 2026-12-12, landed
+Current: **landed on githost main as bc7de27e** (d9704bef..bc7de27e, under my own lock, released). V3 overlap and watches are on main.
+- gate:quick passed all 13 suites, the outside battery included, across two runs: f16b1aaf (on main 122bc21d) and ab8f034c (web, ui and selfhost, on main 76ef8a9c). After rebasing onto queue-polish (d9704bef), tsc, web and ui passed on bc7de27e.
+- web found one real problem. The two new /-/ui MergeBox specimens repeated the "Ready to merge" landmark (axe landmark-unique). Specimen.astro now adds the specimen's title to the `aria-labelledby` of a scoped specimen, so repeated components stay distinct landmarks.
+- The queue-polish rebase conflicted only in MergeBox. The overlap row sits under "On this head", after "No conflicts". PR #11 has no queue entry, so its frame is unchanged.
+- Open questions for whoever's next:
+  - There's no web page for the overlap link; it's the API URL, by design for V3.
+  - Watches cover AGENTS.md, CLAUDE.md, .github/AGENTS.md and CODEOWNERS (a constant in overlap/store.ts). Repository-configurable watches would be V4.
