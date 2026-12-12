@@ -145,3 +145,23 @@ V5 code proceeds without the slot; its shoot follows the brand landing's gate.
 - Queue polish (collab-lead, 7ec5e7d2) is accepted. Overlap (collab-overlap) goes inside the
   MergeBox under "On this head", as a neutral row.
 - land-4 is landing (design-land), merging main twice.
+
+## 2026-12-12: land-4 on main at 46dcaec6 (design-director)
+
+land-4 is on main: the branch picker, Clone in the code toolbar, About without clone, counts
+once, "Canceled · didn't start", the blame strip, phone sub-nav wrap, tab snap with fade, diff and
+diagram behavior on phones, select chevrons inset, and no header rule on phones. design-land is
+retired (budget spent).
+Other landings and acceptances:
+- pages pass 4 is on main at 2d940812;
+- the front page is on main at bf9e56f7 (managed-front owes the token swap after the brand
+  landing);
+- the merge queue UI is at 2987cdf5, and queue polish (7ec5e7d2) is accepted;
+- overlap (bd08aef2) and /agents (plat-tenant 2e29f45d) are accepted;
+- the repository People page goes to collab after V3, to design's shape.
+Order now:
+1. the brand landing (pr-type merges land-4, retakes, sends repo frames to lead and me);
+2. design-system /6 (baseline rows, SubNav margin to the parent, step 2);
+3. V5;
+4. design-pages' invitations pass.
+Later: the 404 stone (lead), and the org inviter in the API (managed).
