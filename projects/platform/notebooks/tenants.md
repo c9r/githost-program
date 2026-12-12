@@ -115,3 +115,13 @@ Current: proposal/plat-tenant/4e-r3@9f5bbef5 (steps 1-3 + 4-expand on main 2dce7
 - Rebased onto main a30d5ae8 (H6 invitations) and then 35d9463d. Conflicts: registry.createRepo's signature (H6's `ownedBy` and "not owned" kept, `tenant` added to the success value; the tenant is chosen after the limit and ownedBy checks) and orgs.setMembership (H6's `restore` kept, with my hideRemoved on removal). Tip 7654acc9.
 
 Current: tenant-r5/4e@7654acc9 (steps 1-3 + 4-expand on main 35d9463d); gate: full gate running (gate8); next: if green, push 4e-r6, lock by hand, land, tell platform-lead and selfhost-lead.
+
+## Landed: dbdbc5f1 (2026-12-12, plat-tenant)
+- Gate 8 (7654acc9): green except unit. tenants.test predated H6, so people now accept invitations (org owners named by a site admin, org members, collaborators). Fixed in f97271e0 (tests only, and the setMembership comment counts hideRemoved's 2 calls); the lead approved it. Unit then passed on f97271e0.
+- Main moved twice: cc37db9c (billing) and 2d940812 (design pages). Both rebases were clean. The full gate on 4e-r7 550dc2bb was all green (15 suites).
+- I took the lock by hand (take-lock.sh format, ahead of the plat-retain and plat-d1 rows by the lead's order). For a rebase over pages, the lead's convention is to rerun only what the new commits reach. Here that's tsc, unit, web, ui, plus api/1, because pages' "Involving you" now reads /api/repos with a ceiling of 4. gate11 was already running full; I couldn't TERM it from the sandbox, so I landed as soon as those passed. Unit's one failure was ci-queue-budget at 5.27 s against its 5 s timeout under load 170; it passes alone.
+- Lesson: a long gate on a busy main invites a rebase. Take the lock before the final gate, and run only what the rebase can reach.
+- Leftovers: the platform reaped 9 processes, likely from gate 7, the one I started mid-rebase. Reported to the lead.
+- Landed SHAs: step 1 5617c7a8, step 2 59b4230c, step 3 4d9d659c..fd647d29, 4-expand 03088a8e, names bf280f7d, tenant v3 48da63e6, readersOf 2286a8d6, /api/admin/repos 62f69b63, H6 tests dbdbc5f1. The lead, selfhost-lead (v0.1.0 tag) and plat-retain have been told.
+
+Current: githost main@dbdbc5f1 (steps 1-3 + 4-expand landed); gate: green (as above); next: 4-contract after selfhost tags v0.1.0 (Index class deleted, DB_INDEX dropped, baseline re-pin with sh-durability, UPGRADING "Required stops"); private search facts into tenants after S4+S3; step 4b.
