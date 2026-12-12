@@ -31,7 +31,7 @@ Current: githost `collab/people` (stacked on plat-d1's `proposal/plat-d1/people-
 Decided yes: a shared link to a public repository should work without an account. It's its own piece, after V4 in PRODUCT.md's build order, and collab plans it when V4 is on its way. It needs a design for which pages, caching, crawler and rate limits under the subrequest rule, and what a signed-out viewer sees of people and agents (by default the non-member rule). Until then every repository page, /people included, redirects anonymous visitors to sign in (middleware.ts).
 
 ### 2026-12-12, design accepted (r2); waiting for plat-d1's trim on main
-Current: githost `collab/people` 2e0... (see the branch head), design-director's yes on round 2 (projects/collab/shots/people-r2) with its copy fixes in, collab-lead approved. It lands after plat-d1's people-trim reaches main, with gate:quick plus ui (new baselines: people, code, ui).
+Current: githost `collab/people` a7723716, design-director's yes on round 2 (projects/collab/shots/people-r2) with its copy fixes in, collab-lead approved. It lands after plat-d1's people-trim reaches main, with gate:quick plus ui (new baselines: people, code, ui).
 - Round 1 → 2, from design-director and collab-lead:
   - The group head carries the role, the meta line gives only the source, and the side shows a role only where it's more exact than the group (Maintain, Triage).
   - "for <owner>" comes through the shared Who (`mark={false}`, new): the stone leads the row. The missing "for" was my bug: `agent_owner` arrives as a login string.
