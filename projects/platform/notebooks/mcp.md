@@ -250,6 +250,17 @@ These are the note's tool names and arguments, so the bootstrap connector and gi
 | `approve(project, budget?)`, `set_goal(text)` | model and views | githost maps these once their mechanisms exist there (V9's amounts on grants; a project's goal in its files). Until then githost doesn't list them, and the bootstrap keeps them | not read-only |
 | `ask_lead(text)`, `lead_replies(after?)` | model | V10's delivery into the lead's session, which githost doesn't have yet. Until then githost doesn't list them | `ask_lead` not read-only |
 
+- **Waking the owner's chat: MCP tasks** (githost-product, 2026-12-12). An MCP task is the only thing that reaches an existing chat without the owner writing in it, and tasks need MCP 2026-07-28's tasks extension.
+  - `ask_lead` answers at once when the lead replies within the hold. When the lead is slow, it becomes a task that completes at the reply.
+  - `watch` is a task that completes at the lead's next message to the owner, or at the next decision waiting on the owner. The chat then arms it again.
+  - The server offers a task only when the request declares the tasks extension in its client capabilities. Otherwise these tools fall back to the hold and a handle.
+  - These tools come with V10's delivery, since they need the lead's messages to exist on githost.
+- **The owner's connector never serves Claude Code** (githost-product, 2026-12-12). Cloud agents must never carry the owner's credential.
+  - On the owner-token path, githost checks the request's `clientInfo` before anything acts, and refuses Claude Code's client.
+  - `clientInfo` is set by the client software, not by the model. It's a guard against the accident a cloud session's inherited connectors would cause, not proof of who is calling.
+  - Programs also deny the connector's tools in agents' settings.
+  - If neither holds, the connector stays off where cloud agents run, and githost says so on its setup page, Settings → Connections.
+  - Under 2026-07-28, `clientInfo` comes in each request's `_meta`. Under the 2025 handshake, it comes once at `initialize`. So the legacy path refuses at `initialize` and keeps nothing; every later call carries the owner's token, which then needs the 2026 `_meta` or a refused handshake to have stopped it. For that reason the owner's connector serves only 2026-07-28 clients, with no 2025 fallback.
 - **The view's tap and the model's ask are separate tools.** githost can't tell who called a tool, only which tool was called. A button that called the model's `decide` would be labeled as a Claude chat act, and a model that called the view's tool would be refused for want of a rendering.
 - **The other owner acts.** VISION names the owner's view acts as decide, approve, set a priority and merge. Each comes later as its own app-only tool once its view exists, bound to its rendering the same way.
 - **Where githost differs from the note.** The note's section 3 has weighty acts open githost for a passkey. VISION V10a has one tap for every owner act, with a passkey only where a program's hook on provenance asks for one. githost follows VISION, as githost-product's notebook says.
