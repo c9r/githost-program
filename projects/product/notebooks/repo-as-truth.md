@@ -101,7 +101,17 @@ One `git fetch origin refs/conversations` brings everything. The repository is t
 - **What the record says:** nothing, because nothing was committed.
 - **While the commit is in flight,** the UI may show the comment as "sending". Once it's acknowledged, it's committed. If the retries run out (sustained contention), it's a visible failure, with the text kept, never a silent drop.
 
-If step 0 shows neither path can meet the bar without accepting first, write-behind comes back here as a decision, with these rules: the accepted write is in a durable DO queue; its commit can only fail for the reasons above, and those are checked before accepting; and a later refusal is shown to the writer and recorded as a refused act. That's a fallback, not the plan.
+**No layers on top: if the bar is missed, git gets faster** (the owner, 2026-12-12): "if comments are slightly slow, [the answer] isn't add a bunch of bullshit layering on top. It's to make Git extremely fast. It's to make micro updates extremely fast." There's no write-behind fallback, no cache of unacknowledged writes, and no queue in front of git. If step 0 misses the bar, the work goes into a faster micro-commit.
+
+**Agents' small pushes are the same problem and take the same path.** A push of one or a few small files (a comment, an issue, a status edit, a one-line fix) needs no delta search, so it should take the micro-update path wherever it can: a small undeltified pack, one R2 put, and one transaction. The engine is used only for what needs it:
+- a large or deltified pack;
+- a connectivity check that the DO can't do from what it already holds;
+- repack, purge and rebuild.
+
+Where the line falls for code refs (which pushes the DO can verify alone) is platform's to measure and propose.
+
+**The headline number of step 0 is micro-update latency,** for both a browser comment and an agent's one-file push, p50 and p99, warm and cold. It's broken down hop by hop, so the report says where the time goes. Every later landing reports it before and after.
+
 
 ## 3. Decisions taken here (githost-product)
 
@@ -119,7 +129,7 @@ If step 0 shows neither path can meet the bar without accepting first, write-beh
 
 | # | Landing | Who | Budget |
 |---|---|---|---|
-| 0 | **The whole schema** (kinds, front matter, fold rules, `state.md`), signed by all three leads before any code. **Measurements** on synthetic data: a browser comment end to end at p50/p99 on **(E) and (W) side by side**, cold included (section 2b); replay at 20 pushes/s; full fetch and full fold at 100,000 comments. The path is chosen from these. | collab, platform | $15 + $20 (+ (W)'s prototype, platform to size) |
+| 0 | **The whole schema** (kinds, front matter, fold rules, `state.md`), signed by all three leads before any code. **Measurements** on synthetic data: **micro-update latency, the headline:** a browser comment and an agent's one-file push, end to end, p50/p99, warm and cold, on (E) and (W) side by side, broken down hop by hop (section 2b); replay at 20 pushes/s; full fetch and full fold at 100,000 comments. The path is chosen from these. | collab, platform | $15 + $20 (+ (W)'s prototype, platform to size) |
 | 1 | **Engine:** commit on behalf, with host files (`state.md`) in the same commit; batch chains, one commit per act; replay with number assignment; the receive answer's bounded diff. | platform (a fresh Rust/gix worker) | $70 |
 | 2 | **Fold in the CAS transaction** for issues and comments: platform's `built_from`, CAS, rebuild and check, with collab's per-kind fold and the test fold(migrated files) == today's rows. Behind a per-repository switch, with seeds and the battery green. | platform + collab (joint) | $50 + $25 |
 | 3 | **API routes write files** through write-on-behalf. Reads unchanged. | collab | $20 |
