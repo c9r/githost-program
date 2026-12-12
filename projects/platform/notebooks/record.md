@@ -51,3 +51,31 @@ The owner's model: a project is any directory holding a status or plan basename.
 - **Grants and watches** use project paths as ordinary path prefixes.
 This replaces the single summary blob with per-project rows. The current landing (status, plans, For the owner, branches) is the first step.
 Current: plat-record summary-2 (gating); gate: waiting on load; next: plat-record designs detection here, with its cost.
+
+## Next: projects as directories (design, plat-record, 2026-12-12)
+
+The model is decided (githost-product, hooks-2026-12-12.md "`.githost/config`: the format"; lead, platform-lead, design-director). A project is any directory holding a `status:` or `plan:` file name, nested, the root included. `projects: {include, exclude}` are globs from the root. `branch: project/{name}` names a project's branch. `issues:` is relative to each project. The old `projects: [projects/]` gets a warning and is ignored.
+
+**Tables (Repo DO; derived, NOT_EXPORTED):**
+- `projects(path PK, parent, name, status_path, plan_path, status_line, plan_heading, last_sha, last_at, branch, branch_ahead, branch_behind, branch_capped, for_owner JSON, people JSON)`.
+  - The root's path is `""`. `parent` is the nearest project ancestor, so sub-projects are the nearest project descendants, skipping directories that aren't projects. Children: `WHERE parent = ?`.
+  - below_count is a range count: `path > :p || '/' AND path < :p || '0'` (`'0'` follows `'/'`), indexed by the primary key.
+- `project_activity(project, sha, at, author_name, author_email, subject)`, with an index on (project, at). Each non-merge commit goes to the deepest project containing each changed path (longest prefix), at most once per project. The newest N per project are kept (N = 20; pruned in the same transaction).
+  - Roll-ups (a project and everything below it) are a range query on `project` with the same bounds, ordered by `at`, with a LIMIT.
+
+**Keeping them (the engine, after ref updates, as today):**
+- The `record` action gets the default branch's old tip (the summary's `built_from`) and new tip.
+  - With an old tip, it diffs old → new (trees only, budgeted), and reports projects born or gone: a status or plan file name appeared in, or left, a directory.
+  - Without one, or past the budget, it does a paged full detection. One page lists directories under a cursor, up to a tree-read budget. The DO stores the cursor and marks the table `pending`, and each later alarm turn takes the next page. Every turn stays engine 1 + D1 ≤1.
+- Attribution comes from the non-merge commits of old..new on the default branch (≤ SCAN). For each changed path, it picks the deepest project by walking up the path against the set of project paths the engine read from the tree.
+  - Each project branch (`branch:` pattern, `{name}` = the directory's name) is attributed the same way. Its ahead and behind count non-merges, as today.
+- Per project, recomputed only for projects the diff touched: the status line, plan heading, For the owner lines (from its branch when it has one), and people with kind (one D1 query per compute for the logins).
+- When a project is born or gone between others, the rows in its range are re-parented (`UPDATE … WHERE path in range`), paged past 500 rows.
+
+**Reads (one Repo DO call each):**
+- `GET /api/repos/:repo/record`: the root's row, its children, below_counts, and the root roll-up for activity and notes.
+- `GET /api/repos/:repo/record?project=<path>`: the same for any project. A project page sits at its directory's URL.
+
+**Costs beyond the summary as it is:** a new migration (record/2), engine detection with diff and paged full builds, attribution, the DO's projects and project_activity with paging, the route's `project=`, the e2e (nested projects, re-parenting, a paged build), docs, and a migration from the summary's `projects` to the table. The issue index keyed by project is plat-record's (b), costed separately.
+
+Current: githost proposal/plat-record/land-1@3f126466 (summary + plans + For the owner + non-merge projects, on main 568097e3); gate: full gate running; next: land under the lock, send the SHA, then the directories design above.
