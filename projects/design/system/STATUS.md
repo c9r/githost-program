@@ -62,6 +62,21 @@ notifications).
   (re-run too), and to the build's end before the cancel. Took reads 21 s every seed (the
   baseline had frozen a lucky 0 s; 4 Actions baselines retaken). Two seeds gave byte-identical
   shots. test:ui + test:web green. LANDING row added.
+- **Correction, landed 9b2ca179 (seed-ci-2):** 1d9e2ec5 still flaked under ui:same load (21 s vs
+  22 s). The API gives run times in whole seconds, truncated, so Took is a floor. A cancel at
+  21.4 s let a slow write cross into 22 s, and a fix at 20.8 s read 20 s. Each run's last write
+  now lands 50 ms past the whole second of its job's end. Two seeds match main's committed
+  baselines; test:ui and test:web green. Lesson: prove seed changes with ui:same (load), not
+  two quick seeds.
+- **Rebased onto land-3 (1715866e) as proposal/design-system/5 @ 0b7b39b6:** the gate fixes
+  (hydration wait, `hide`, warm of approved and rejected), with a07c53dd dropped. ui:same against
+  itself: 4/408, all the Took flake above, now fixed. Not landed yet: it goes with step 2.
+- **Next:** (1) the owner's baseline note. Extend tests/ui/rule.mjs with a flex-row pass (texts
+  of a row's items share a baseline; draft in the session's tmp), run it on every page for the
+  audit list, fix the rows as one named visual commit with frames and baselines, and add a
+  /-/ui specimen with a 1px guide. If this lands before land-4, exempt blame's strip with a
+  comment. (2) Step 2: ListRow and NextBand onto Disc and MetaLine (drafted), avoiding
+  tokens.css and avatars (brand) and land-4's files.
 - **githost proposal/design-system/4** (on step 1's b91bab04, not pushed yet), three commits:
   - 9c9702cb: the gate waits for islands to hydrate before normalize(). ActivityFeed
     (`client:visible`) re-rendered agent, me and activity rows from the wall clock after
