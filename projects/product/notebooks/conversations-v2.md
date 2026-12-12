@@ -108,8 +108,9 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
 - API and browser writes are commits the host makes on the current tip in the DO, merging key by key there. PATCH is last writer wins per key, and a real conflict gets a 409.
 - The verdict runs on each push's diff, and a push is refused whole with reasons on `remote:` lines.
 
-**4. Identity is witnessed.**
-- For a push, the ref log records the pusher's id, chain and time, and the commit range. Every commit in it is attributed to that push.
+**4. Identity is witnessed, and the witness is in git too.**
+- For a push, the host writes a git note on `refs/notes/githost` for each pushed commit (platform-lead's proposal, accepted). The note holds the pusher's id and login, the chain, the time and the push's old..new. It goes in the same micro-pack and transaction as the ref update.
+- `git log --notes=githost` shows "pushed by builder-7 at 10:55". The DO's ref log is a view of those notes, so the rebuild test holds for the witness too.
 - For API writes, the host is the committer and writes the `Githost-Actor-Id` trailers.
 - Views show the claimed author and date beside "pushed by X at T" where they differ.
 
@@ -128,7 +129,9 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
   - locked and hidden: triage, with `hidden: abuse` needing write;
   - reactions and reviewers: only adding or removing yourself, unless you have write;
   - resolved: the thread's author, the item's author, or write;
-  - a comment's body: its author, or write.
+  - a comment's body: its author, or write;
+  - a review's `verdict` (approve, request changes, comment) and `commit`: **immutable once pushed.** An approval gates a merge, so it can't later be edited into something else. A changed mind is a new review file. The review's body stays editable by its author.
+- **Keys on someone else's file:** reacting to a comment, or resolving a thread, edits that file. The verdict lets the editor change only their own entry in `reactions` (or `resolved`, with the role), and nothing else in it. Through the API, these merge per key, with set union for lists. Through pushes, two agents at once means one fetch-and-rebase, which is git's normal contract.
 
   A malformed value of a host key is refused with the values it accepts. Other keys are free for anyone who may write the file.
 
