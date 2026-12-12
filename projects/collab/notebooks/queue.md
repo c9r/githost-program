@@ -1,6 +1,8 @@
 # Merge queue (collab-queue)
 
-Current (2026-12-12, collab-queue): **N1 landed on githost main at 47efb90d** (2f05033a..47efb90d).
+Current (2026-12-12, collab-queue): **increment 2 (the queue in the browser) landed on githost main at 2987cdf5** (a30d5ae8..2987cdf5); see "Increment 2: review, REBASE fix, landing" below. Still open: real jump semantics, a min-entries wait beyond the first build, and the rulesets REST endpoint for merge_queue. HEADGREEN is refused (422), not built.
+
+Earlier: **N1 landed on githost main at 47efb90d** (2f05033a..47efb90d).
 - **Gate:** gate:quick 13/13 green on bfbf164b (an api/2 rerun after a restart killed the first run).
 - **Merge:** merged main with N2 2f05033a. Conflicts: repo/schema.ts (queue/1 appended after search/1 and ci/5) and BACKUP.md (both kept). Then tsc, unit, api/2, upgrade and gh green on 47efb90d.
 - **Landing:** pushed under my own lock (take-lock.sh) and released; LANDING row marked (program main 42125f8).
