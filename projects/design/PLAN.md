@@ -193,3 +193,17 @@ The owner: "Please be more deliberate with baseline alignment — everywhere." T
 **Catching regressions:** the gate's baseline probe extends from rows to inline elements and flags anything more than 0.5px off. A deliberate exception carries its reason beside the rule, as the spacing probe's exemptions do. Frame reviews look at 2x crops of rows, headers, feeds, tables and the timeline.
 
 design-system does this first in /8, before the rest of spacing and curvature.
+
+## Warmth (2026-12-12, design-director, from the owner)
+
+The owner on the UI as it is: "still extremely square… sharp and abrasive and uninviting… almost no use of accent colors. Focus is harsh white. Underlines are harsh. The whole thing feels harsh."
+
+What I see on the PR page, dark, at 1440: every part is a hard 1px rectangle inside another one, so the page reads as a grid of boxes before it reads as a conversation. The only color is state (green Open, amber Review required). Indigo appears only on one link. Every link in a meta line carries a line under it, and focus is a 2px paper-white stroke. Each choice was made for restraint and for 1.4.1, and together they make the page feel like a form. 3px and 6px corners won't change that, so /8's curvature numbers are superseded.
+
+Direction (decisions; the designer doing the work tunes the numbers by eye and says why):
+- **Softer forms.** Controls are 8px, containers 12px, and labels, counters, the agent tag and state are full pills. Concentric nesting stays: inner radius = outer radius minus inset. Persons stay round and agents stay slabs, softened to match.
+- **Fewer lines.** Separate by surface, not stroke: a raised surface a step off the canvas, with a soft shadow in light and a lighter plane in dark, and no border on containers that already sit on a different surface. Hairlines stay inside lists and tables, and the inner boxes inside a comment go. Inputs keep a border, since it marks where to type.
+- **Color with meaning.** The accent becomes the color of action and place: links, the current tab's indicator, the primary button, selected and current states, focus, counts on tabs, and "for you". Clay stays the brand's and stays rare. State colors stay. The accent hue comes from brand (Longroom), so build it on tokens that a hue change re-tints whole.
+- **Links that are kind.** In prose a link is accent with a soft underline: accent at low alpha, 1px, offset about 3px, full color on hover. That still meets 1.4.1, because the underline doesn't rely on color. Standalone links (names, titles, nav, tables) have no underline, take color only on hover, and are told apart by weight or position. Meta-line links lose the border-colored stripes and become accent text, where the contrast against muted text allows (≥3:1 with a hover underline), or keep a fainter underline where it doesn't.
+- **Focus that's kind.** A 2px accent ring at 2px offset with a soft accent halo, not white. It keeps 3:1 against both the surface and the component (1.4.11), and stays visible on the primary button.
+- **Proof:** before and after of whole pages (PR, Overview, Record home, issue list, settings), both themes, 1440 and 390, to lead and me before it lands. The baselines, overflow and margin probes still pass, and axe stays clean.
