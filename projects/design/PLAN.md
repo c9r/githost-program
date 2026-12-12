@@ -219,3 +219,15 @@ The owner chose lr-room's colony for the identity, with both a day mood (the cle
 - **Type:** if the name is Instrument Serif, Instrument Sans replaces Red Hat Text rather than sitting beside it, after a trial at 13, 14 and 15px in both themes against Red Hat Text, which won the first trial on even Regular and low dark bloom.
 - **Night ground:** #03050a is the creature's deep. The UI's dark ground stays warm, as warmth asks.
 Warmth's tokens are built so this is a re-tint, not a rework.
+
+## Critters and the role palette (2026-12-12, design-director)
+
+Lead passed these calls to design, with the owner's reactions as input: the critters look good beside agents' names, no borders around the icons, N1's role colors looked good, and the serif is gone. Evidence: projects/design/critter-preview/ (passes 1–3, NOTES.md).
+- **Critters land for people and agents,** as their avatars. Repositories and orgs keep their marks, because critters turn to mush under 24px and are heavy. The kit's `shape` (round for persons, slab for agents) and `tint` apply in both moods with no outline: by day the tint gives the weight, and by night it keeps the person/agent cue that doesn't rely on color. Inline SVG, about 2 KB each. The generator is lr-room's final individual(), with the tie-break.
+- **The role palette replaces indigo** (in /9, design-system's tokens):
+  - follow, glass #19648c by day and spark #8fe3ff by night, carries links, focus and the current tab;
+  - person-ink and agent-ink color the written kinds;
+  - the primary button is filled with action amber and ink text, and amber is never a state's only cue;
+  - attention takes the kit's attention color.
+  Why: the kinds' colors echo the avatars' lights, so person versus agent reads across a whole page. By night the kit is clearly better than indigo, and by day the deep blue-teal sits calmly on the warm paper.
+- **Refs:** blue means followable. A ref that links (most of them) takes follow as colored mono text. A ref that doesn't link stays neutral ink. That honors the owner's "blue refs" without dressing non-links up as links.
