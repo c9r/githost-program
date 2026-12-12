@@ -108,7 +108,7 @@ run)
   # rather than refuse them: every workflow here is the program's own.
   export GITHOST_RUNNER_ALLOW_UNISOLATED=1
   # One job at a time: the machine has one heavy slot, and gates are heavy. A waiting job reports
-  # 'queued' every 30 s, so it isn't ended as silent (needs githost with f70fe3c4).
+  # 'queued' every 30 s, so it isn't ended as silent (githost fc1dc3dc or later).
   export GITHOST_RUNNER_JOBS=1
   cd "$R/githost"
   # DOGFOOD_UNISOLATED=1 in dogfood.env: if the job sandbox fights the gate, serve inside an

@@ -95,7 +95,7 @@ The plist that `install` generates passes `plutil -lint`; nothing was loaded.
 - The org, repository, teams and protection of section 2.
 - The repository variables `CARGO_HOME=CACHE/cargo`, `RUSTUP_HOME=~/.rustup`, `CARGO_TARGET_DIR=ROOT/ci-target`, `PNPM_STORE=CACHE/pnpm-store` and `XDG_CACHE_HOME=CACHE/xdg`, which must match `GITHOST_RUNNER_ALLOW_WRITE`.
 
-**Needs githost with** gate.yml, the GATE_BASE fix and the runner changes (proposed below). The tag dogfood runs must include them. Without `GITHOST_RUNNER_JOBS` support, the variable is ignored and four jobs run at once.
+**Needs githost 419f1adc or later** (gate.yml, GATE_BASE, the runner's JOBS, heartbeat and ALLOW_WRITE) **and 2987cdf5** (collab's distinct group commits). The tag dogfood runs must include both.
 
 **Disk:** about 0.6 GB for the instance's target and 2.7 GB for the jobs' target (with the upgrade baseline), plus repositories and runs in state. Backups (section 6) are still to be added to the supervisor: a second LaunchAgent with `StartCalendarInterval`, or a line in `dogfood.sh`.
 
@@ -130,7 +130,7 @@ The runner adds nothing measurable. api/2 (14–22 min) is the gate's length eve
    - api/2 "a push without workflow files starts no runner" (once, on the landing branch: harden-8's test under load).
 10. Platform restarts: four during the spike. Each killed the in-session instance cleanly, with state intact. A run in flight then fails its entry, and auto-merge goes off, so it must be re-enabled. Dogfood has to live outside sessions (section 7).
 
-Fixes 2–8 and the signin fix are on githost `sh-dogfood/land`.
+Fixes 2–8 and the signin fix **landed on githost main as 419f1adc**.
 
 ## Steps and who
 1. **Spike (selfhost, a worker):** run `gate.mjs` as a githost workflow job on a local instance, then report time and failures. This decides whether the plan holds.
