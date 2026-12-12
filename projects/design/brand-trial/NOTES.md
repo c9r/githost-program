@@ -1,5 +1,25 @@
 # Brand landing on stones: trial frames and notes
 
+## Round 3 (pr-type, 2026-12-12): the landing gate
+
+githost `proposal/design-director/brand-stones` @ **97b6896f**, rebased on main 419f1adc. Frames: `frames/land/` (1440 and 390,
+light and dark, merged #14), shot at 97b6896f.
+
+- **Header:** lockup-small (F8, id-symbol), at a 20px mark and 18px on phones. It's lifted onto the nav's baseline, which I measured
+  with Red Hat Text 500 in the browser: centered, the word sat 4.5px low at 20px and 3.5px low at 18px. The phone's mark-alone stays
+  mark-small at 18px.
+- **Empty repo:** fills its column (design-director). The 40rem sheet is for page-level states only.
+- **Full gate on b851044d:** 14 of 15 green (build, cargo, tsc, api/1, api/2, web, battery, upgrade, signin, gh, billing, ui, serve,
+  selfhost). `unit` failed on axe target-size: an issue label on /acceptance/atlas/issues had 23.4px of clear space. That was my
+  `.who` link padding of 3px reaching it. At 2px (a 25px target), `unit` is green on 97b6896f. The remaining commit adds baselines
+  and that one CSS value.
+- **UI baselines:** all 36 retaken on b851044d (header, avatars, footer line). I looked at needs-you dark 1440 and pull light 390.
+- **axe** (2a/2aa/21aa/22aa) on pulls 11, 12 and 14, the Overview, the repo, the 404 and the empty repo, light and dark, 1440 and 390:
+  28 of 28 clean on 97b6896f.
+- **README shots:** not retaken. `scripts/ui-shots.mjs --shoot` failed twice on its first full-page strip with "the screencast gave no
+  usable frame", while tests/ui's own capture passed the same run. This looks like tooling or load, not the pages; design-pages has
+  been told. The README's images still show the old header until someone retakes them.
+
 ## Round 2 (pr-type, 2026-12-11): design-director's fixes
 
 githost `proposal/design-director/brand-stones` @ **405a1063**. The frames in `frames/stones2/` (1440, and 390 in `390/`, light/dark, now
