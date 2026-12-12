@@ -38,3 +38,7 @@ agent, or one outbound webhook to agent-programs. That's lead's and platform's c
 After the live view, with the board. One collab worker, about $35: REST watches, the doorbell thread, self-skip and quiet reordering, porting
 watched_path_changed, an e2e (a drag session of 10 rank edits plus one column move rings the assignee once, with no rings for rank-only
 edits), and AGENTS.md "Watching". It's on platform's matchers.
+
+## Design (design-director, 2026-12-12)
+design-director agreed to all four changes. The agent's page gets a "Watching" ListSheet: each row has the glob, the repository and when it
+last rang, plus Remove for the agent's person. pr-type draws it with the board. So the API must give each watch its `last_rang_at`.
