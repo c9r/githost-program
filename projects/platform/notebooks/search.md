@@ -1,6 +1,6 @@
 # Search per repository and per principal (plat-retain)
 
-Current: S1 on githost proposal/plat-retain/search-1 (on f8f14f2e), approved by platform-lead. Full gate 1 on cc75ea47: build, cargo (first compile of the engine op), tsc, api/2, battery, upgrade, gh, ui, serve green; unit (backfill test's 5 s timeout under load), api/1 and web (repository search: S1 had dropped the consumer's Search DO row upsert, which repository search still reads until S2) failed; fixed, rerunning those three. Lands after land-2 and managed/harden-4 (agreed). Next: S2.
+Current: S1 green on githost proposal/plat-retain/search-1 d45de1a1 (on f8f14f2e), approved by platform-lead; waits for land-2, then managed/harden-4, then lands under the lock. Next: S2 (repos_fts in DB_ACCOUNTS).
 
 Goal (platform-lead, 2026-12-11), from reads.md "Amendment: what githost holds globally", its additions, and the Storage audit's search rows. Plan approved 2026-12-11 with four changes (below).
 
@@ -46,5 +46,6 @@ Goal (platform-lead, 2026-12-11), from reads.md "Amendment: what githost holds g
 2. One release later, in one change: delete `searchDoPart` (consumer.ts) and its call in `indexRepo`; delete search/do.ts, meta.ts's schema, issues.ts; replace the class with a `deleted_classes` wrangler migration for `Search` in wrangler.jsonc and wrangler.production.jsonc; drop the SEARCH binding. Repositories whose first index here never ran by then just build from scratch (base null): the old segments under `search/<key>/` are orphans; sweep them with the repository's own R2 sweep prefix list (forks-gc.mjs already lists `search/<key>/`).
 
 ## Measurements
+- Gate reruns: web green on 03f69e56; unit + api/1 green on d45de1a1 (api/1: a commit search now starts the walk before the push's delayed index run writes the repository row, so the repositories check waits for it; and `repository deleted` still drops the Search DO's rows, else a recreated repository inherited the old `pushed_at`).
 - Gate 1 (cc75ea47, 963 s): the consumer had stopped writing the Search DO's repository row, so /search/repositories went empty for new repositories. Restored in the same Search DO call that reads the old manifest (`upsertRepoAndManifest`), keeping a `{repo}` message at 7 subrequests (14 of 16 for a batch of 2).
 - S1 targeted vitest: search-repo, search, search-walk (100k commits, ≤3+2·LOG_PAGES subrequests per step), export (FTS rebuilt on restore), migrate, retention, v3, routes, authorize-cap, jobauth: green.
