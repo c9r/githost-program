@@ -6,7 +6,7 @@
 
 ## Where it stands
 
-**Green at githost 90067957**, which contains main 82e5db27 (with plat-d1's reds). It is lists @
+**Landed on githost main as 95098e9b** (f8f14f2e..95098e9b, under lead's exclusive hold, after merging main three more times: collab pr-pages (one conflict in pulls/index.astro, both sides kept: land-2's sheet with collab's New pull request, recent pushes and the agents' line at the foot), managed and plat-d1 (b, c); reruns listed in the LANDING row). Earlier: **green at githost 90067957**, which contains main 82e5db27 (with plat-d1's reds). It is lists @
 eef8c1bc with main merged in, each merge clean. On top of that:
 - the Next fix on a phone, 4d7b49e2;
 - the README shots, cb5824ad;
