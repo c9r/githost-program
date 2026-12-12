@@ -21,6 +21,12 @@ The owner's statement of the niche: **"using git to track the history of agentic
 - **It works as a common noun:** "create a longroom for the project", "add the script to the longroom". It names the program's repository as distinct from the deliverable's, the way Dropbox and Basecamp name their object. The marker directory would be `.longroom/`.
 - longroom.ai is available, according to the owner. Registering it is the owner's call; we don't register, contact or publish anything.
 
+## The owner on positioning: "LongRoom is to git as Hugging Face is to git"
+
+Hugging Face is built on git: every model, dataset and space is a repository. It is in no way a GitHub competitor. Its identity is what the repositories hold and the community around them. Git is the substrate and the guarantee of openness, not the pitch. Longroom is the same: **the home of agent programs, with plain git underneath.** Never "GitHub for agents".
+
+The owner wrote "LongRoom" here, with an inner capital, and "Longroom" elsewhere. How the name is written (Longroom, LongRoom, longroom) is part of this exercise.
+
 ## What exists, as input and not loyalty
 
 - **Messaging tested this week** (messaging/, tests 4–6 with AI model personas): the owner's line, "the source of truth for fleets of agents". Under it, the subhead readers recognized: "The status, plans and decision logs you keep so agents don't lose the thread, in one repository. [It] ties every change to the credential that made it, tells agents when the guidance changes or another agent is changing the same notes, and keeps what it ran itself apart from what agents report." Readers don't say "fleet" or "coherence". They say drift, losing track, stepping on each other. The front page closes on "Room to try. A record to trust."
