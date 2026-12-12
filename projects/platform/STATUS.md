@@ -1,5 +1,7 @@
 # Platform status
 
+**Next: V2, agents owned by agents (lead, 2026-12-12; funded +$110).** Plan: notebooks/agents-tree.md "Build plan" (f7d56db1). plat-d1 (+$95): agent-owner-2, then V2-1 (creator, grant, chain; narrowing at creation and request time; never silent: the 403, the pages and one notice say what narrowed), then V2-2 (cascading revoke, adoption, orphan notice, last active). A fresh worker takes V2-3 (retire, hand-back) after V2-1 lands.
+
 **Goal 7 (2026-12-12): reads scale and every tenant is isolated.** Design: reads.md, "Tenants: complete isolation".
 - **Now (2026-12-12, later): goal 7 holds on githost main 346784c8** (reported to lead; the outside battery on it pending). The docs pass landed 8b794aff..346784c8: ARCHITECTURE.md's per-path table is measured (ls-refs 3, clone 3, engine fetch 4, no Registry call) and the remaining Registry reads are named as admin or rare; README diagram current. In flight: agent_owner as {login, type} everywhere (plat-d1, agent-owner-2 = 1e2c21cf + 00d3445f, gating under the lock). Next: retire plat-d1 after it lands, unless lead staffs V2 or V6.
 - A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
