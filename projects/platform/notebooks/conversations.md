@@ -86,3 +86,60 @@ Current: none; gate: n/a; next: push step 2 (plat-push), then the schema with co
 - Code refs never count toward content creation, so the battery is unaffected. That follows H4, where receive-pack counts toward core only.
 - A push that would exceed the limit is refused whole, before anything is recorded, with the API's message and retry-after in the push response (report-status plus a remote: line).
 - My "how": count at receive. The engine's diff already lists the new conversation paths. Verify runs before the pack arrives, so the count isn't known then. The gateway makes one more Account DO call to charge n creations at once, after the engine's answer and before the CAS, so a refusal happens before anything is recorded. That's one extra subrequest, on pushes that carry conversation files only.
+
+## Plan (2026-12-12): engine and storage for git as master (platform-lead, for lead's one plan)
+
+The owner via lead: everything is in the repository and every index is a materialized view of it. This section is platform's part: the write path, the push path, how views stay fresh within the subrequest bounds, migration, order and budget. githost-product assembles the plan (model and layout). collab-lead writes the schema, the folding rules and V6.
+
+**1. An API or browser write becomes a commit (write on behalf).**
+- POST …/issues/42/comments → the Worker authorizes as today (Account 1 + Repo 1) and asks the Repo DO to write.
+- The Repo DO asks the engine for one commit on refs/conversations: parent = the current tip, adding the one file (collab's schema), with the caller as author and githost as committer. Provenance (chain, on_behalf_of) goes in the commit's trailers.
+- The DO then CASes the ref and folds the commit's diff into its view in one transaction, so the ref and the view never disagree. The API answers with the view row plus the commit SHA (ETag).
+- **Batching:** writes that arrive while an engine call is in flight queue in the DO, and the next call commits them as a chain, one commit per principal and act, so the acceptance log and provenance stay per act. One engine call per batch keeps 20 writes/s per repository within one engine stream.
+- **Latency:** today's small push is median 240 ms, p90 330 ms (push.md). The write-on-behalf path skips pack upload and connectivity checks (the engine builds from its cache), so the target is githost-product's: warm p50 ≤ 100 ms, p99 ≤ 250 ms. The engine stays warm while a repository has activity. Measured before switching reads (step b).
+- **Subrequests:** the Worker request is unchanged (Account 1 + Repo 1). The DO makes 1 engine call per batch, plus the outbox send it already makes.
+
+**2. A push of a file becomes an issue.**
+- An agent pushes to refs/conversations/new/<name> (decided). The engine receives and checks connectivity, and its answer carries the added paths with bounded front matter and bodies (≤ 1 MiB of conversation text per push, else refused with a hint).
+- The gateway checks path grants (speaking = adding new files under issues/; never edits or deletes) and charges n content creations (1 Account call, before the CAS).
+- The Repo DO asks the engine to **replay** the additions onto the tip: assign numbers for issues/new/…, move paths, one commit per added act. Then it CASes and folds as in (1), deletes the temporary ref, and answers with remote: lines naming numbers and paths.
+- A plain push to refs/conversations is refused with a hint. Subrequests are the push's today (Account 1 + Repo 2 + engine 1) + Account 1 (charge) + engine 1 (replay).
+
+**3. Views stay fresh, keyed by commit.**
+- **The Repo DO's conversation tables are a view** with `built_from`. Each fold applies one diff in the CAS transaction.
+- A diff over the bound, or a `built_from` that isn't the old tip, triggers a re-fold from `built_from` in bounded pieces on the alarm (each piece: engine 1, ≤ N files). It's the same code as a full rebuild from the empty tree.
+- Reads answer with the commit (ETag and a header), so "is it current?" is ETag equals the tip.
+- **Downstream views** (Tenant feed and views, Inbox involvement, search FTS, D1 copies) are fed by the outbox as today, but each event carries (old, new). A consumer whose recorded commit for the repository isn't `old` asks the Repo DO for the diff from its recorded commit, in bounded pages, instead of trusting delivery order. Tenant and Inbox keep a per-repository cursor.
+- **Check:** a daily sample rebuilds a repository's view from `built_from` and compares row hashes, which catches fold bugs. Any view can be dropped and rebuilt.
+- REST, GraphQL and gh shapes are read from the Repo DO's view as today (collab). Nothing on a read path calls the engine.
+
+**4. What stays outside git, and why.** Credentials, sessions, rate counters, the D1 directory, and the code refs' own storage (packs in R2) are infrastructure, not the work. Access config (collaborators, teams, protections) could live on refs/meta/config as files. That's githost-product's call to make in the model, and I've asked. If yes, it's a later step with the same fold machinery, because the policy path is the hottest read and needs its view in place first.
+
+**5. Migration (before githost.ai opens, so only this program's instance and test seeds).**
+- Per repository, the Repo DO writes its existing rows as files by writing on behalf: original author, time and provenance; a bounded page per alarm (≤ 100 acts → 1 engine call).
+- When it reaches the end, the view's `built_from` is the tip, and the old tables become the view. They're the same tables, so there's no read switch.
+- Selfhost: a required stop (the migration must finish before the old write path is deleted), with tests/upgrade covering it.
+- New repositories start on the git path from the first write.
+
+**6. Landing order (platform).**
+- a. Measure, on synthetic data: write on behalf at p50/p99 warm and cold; replay at 20 pushes/s; a full fetch and a full fold at 100,000 comments. This settles the batch size and the warm policy.
+- b. Engine: commit-on-behalf, batch chains, replay with number assignment, and the receive answer's bounded diff (Rust, Container).
+- c. Repo DO: `built_from`, the fold-in-CAS for issues and comments first, rebuild and check. Behind a per-repository switch, with seeds and the battery green.
+- d. Collab's V6 schema goes on top (collab), kind by kind.
+- e. Downstream views keyed by (old, new), with catch-up by diff.
+- f. Migrate existing repositories. Delete the old write path. Required stop.
+- g. The push path for refs/conversations/new.
+
+Each is its own landing with the full gate. (c) can't start before (b), and (b) can't start before (a)'s numbers.
+
+**7. Budget (platform):** about $210.
+- (a) $20;
+- (b) $70, Rust, a fresh worker who knows gix;
+- (c) $50;
+- (e) $25;
+- (f) $25;
+- my reviews $20.
+
+**Staffing:** V2-2 and V2-3 finish first: they're identity, independent, and close to landing. A fresh engine worker starts (a) now, in parallel.
+
+Current: design for lead's plan; gate: n/a; next: githost-product assembles, then (a).
