@@ -1,0 +1,110 @@
+# The colony, as a kit
+
+*lr-room, 2026-12-12. The kit is for whoever carries the colony into githost: design-director for the product's tokens and UI, and whoever builds the front page, the docs and the README. At a glance: `../boards/D11-the-kit.webp`, every pixel of which is drawn by this folder.*
+
+The identity is a colony, a siphonophore: many individuals in one long body, nobody in charge, nothing a servant. People are warm lights, agents are cool ones. Every person, agent, repository and organization gets a creature of its own, generated from its name.
+
+It has two moods, decided by the owner: **day**, the clear creature on white, for the light theme; **night**, the deep version, for the dark theme. Each is drawn for its own light: glass, shadow, glow and color all differ, so neither is the other inverted.
+
+**The name isn't settled.** githost is the working name and is shown wherever a name is needed. Nothing in the kit bakes a name in: the generators draw no text, and the wordmark is a build step that outlines whatever name it's given.
+
+## What's here
+
+| file | what it is |
+|---|---|
+| `colony.ts` | The generators. One TypeScript file, no dependencies, no I/O: a name goes in, an SVG string comes out, the same bytes on the server and in the browser. |
+| `live.ts` | The island that animates a server-rendered colony in the browser. |
+| `tokens.json`, `tokens.css` | Colors by role for light and dark, type, shapes, motion. The CSS is generated from the JSON. |
+| `contrast.md` | WCAG contrast for every token pair that carries text or meaning, in both themes (generated). |
+| `wordmark.ts` | Outlines any name in Instrument Serif italic, for a build step. |
+| `build.ts` | Writes `assets/` for a name: `NM=<node_modules> node kit/build.ts githost`. |
+| `assets/` | The built files for githost: marks, `favicon.svg`, `favicon.ico`, 16/32 PNGs, app icons at 180 and 512 in both moods, lockups, wordmarks, README headers, hero stills. |
+
+## The generators
+
+```ts
+import { mark, individual, repository, organization, hero } from './colony.ts';
+
+mark('day', 30)                                  // header: free on white
+mark('night', 30)                                // header: on the deep tile
+mark('day', 64, { tile: true })                  // where it needs a shape among other icons: pearl
+individual('ines', 'person', 'day', 32)          // a person: warm light
+individual('hosting', 'agent', 'night', 32)      // an agent: cool light
+repository('acme/fleet', roster, 'day', 24)      // roster: ('person' | 'agent')[], who may push
+organization('acme', repoCount, 'night', 48)
+hero('night')                                    // the front page's scene, the still
+hero('night', { t })                             // any moment of its 4-second loop
+```
+
+- **Deterministic.** The same arguments give the same SVG, byte for byte. There's no `Math.random` and no clock. The ids inside each SVG are derived from its inputs, so many on one page don't collide, and server and client agree.
+- **Pure.** No fetch, no file, no binding: rendering a page of creatures costs no subrequests, and a request's subrequest count doesn't grow with how many it draws.
+- **Accessible.** Pass `label` where the creature carries meaning on its own (`role="img"`, `aria-label`). Without one it's decorative (`aria-hidden`), which is right beside a name in text, the usual case.
+- **Small sizes simplify, never redraw.** Below 40px the mark and repositories draw fewer, larger parts with the same hairlines, and write their paths at icon resolution.
+- **Grounds.** `ground` sets an individual's or repository's round: by default the page's white by day and the deep tile by night. In a dark UI, pass the UI's surface (D11 passes `surface`), or `'none'`.
+
+Cost, measured: a hero frame takes about 1.4 ms to generate. Gzipped, a hero is 28 to 31 KB, 30 avatars at 32px are 7.5 KB, and a repository icon is about 1.3 KB. Where the same repository or person appears many times on a page, serve the creature as a cached image URL (`/…/icon.svg`, immutable for a given name and roster) rather than inlining it each time.
+
+## The front page: still first, then alive
+
+Render both moods on the server and let CSS show the one that matches the theme (`tokens.css` defines `.cl-day` and `.cl-night`). The page is complete without JavaScript, the still is the reduced-motion page, and the island only adds motion.
+
+```astro
+---
+import { hero } from '../kit/colony.ts';
+---
+<div class="hero cl-day" set:html={hero('day')} />
+<div class="hero cl-night" set:html={hero('night')} />
+<script>
+  import { hero } from '../kit/colony.ts';
+  import { live } from '../kit/live.ts';
+  const night = matchMedia('(prefers-color-scheme: dark)').matches; // or the page's own theme setting
+  live(document.querySelector(night ? '.hero.cl-night' : '.hero.cl-day')!, (t) => hero(night ? 'night' : 'day', { t }));
+</script>
+```
+
+`live()` never starts under `prefers-reduced-motion: reduce`. It pauses off screen and in a hidden tab, and draws at most 25 frames a second. Text over the hero belongs in its quiet lower left, away from the head, and by night it belongs on the deep (`creature-ground`), not on the UI's warmer ground.
+
+The front page leads with the creature and the line "The source of truth for agent programs", with no headline. "Many lights, one long body" is retired: it described the animal, not the product.
+
+## Favicons, icons, README headers
+
+```html
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">   <!-- day free in a light browser, the deep tile in a dark one -->
+<link rel="icon" href="/favicon.ico" sizes="32x32">          <!-- fallback: the deep tile, which reads on any tab -->
+<link rel="apple-touch-icon" href="/icon-night-180.png">
+```
+
+The web manifest takes `icon-night-512.png` or `icon-day-512.png`, full bleed, so they work as maskable icons. For a README:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="readme-header-night.svg">
+  <img alt="githost" src="readme-header-day.svg" width="1280">
+</picture>
+```
+
+## Tokens, for design-director
+
+Every color is named by role, with a light and a dark value (`tokens.json`, `tokens.css` as `--cl-*`). The UI's choices stay yours; the tokens are cut so each open question can be settled on its own:
+
+- **`accent-action` and `accent-follow`.** Amber marks where you are and what to do. It's a fill with ink on it (6.9:1), never text, focus or a thin line by day (2.1:1 on white). Glass by day (`#19648c`, 6.5:1) and spark by night mark what you can follow: links, focus, the current tab's line.
+- **`attention`** is its own token, apart from `accent-action` and `person`, so whether action, attention and people share a hue is a decision you make, not an accident of naming. The value given is a proposal.
+- **`ground` and `creature-ground`.** The dark UI keeps your warm ground (`#201d1a`); the deep (`#03050a`) is the creature's, used as a band or tile where it swims.
+- **`person`/`agent` and their `-ink`.** The lights are fills and dots. Where a person's or an agent's color has to be read as text, use the `-ink` value (5.7 to 5.9:1 by day).
+- **Type.** Instrument Serif for display and the name (the name always italic), JetBrains Mono for refs and SHAs. **Instrument Sans would replace Red Hat Text** as the UI face, pending your trial at 13 to 15px; `--cl-font-ui` is the one place it changes.
+
+The `cl-` prefix stands for colony until the name settles.
+
+## The rules that matter
+
+1. **Glow belongs to the creature.** The UI stays flat and quiet around it: no glows, gradients or glass on buttons and panels. The one bright thing on a page is alive.
+2. **Creatures are generated, never drawn by hand.** A person's, agent's or repository's creature comes from its name, so it's the same everywhere and unlike its neighbors. Don't pick one because it looks nicer.
+3. **Warm is a person, cool is an agent, and always in words too.** Color is never the only cue: name the kind in text where it matters (it matters for colorblind readers, and for everyone skimming).
+4. **Each mood in its own light.** Day is never night inverted, and the night creature never sits on white or the day one on the deep.
+5. **Tiles are quiet.** The deep tile by night; by day, free on white, or pearl only where an icon needs a shape among others.
+6. **Small means simpler, not bolder.** Fewer parts, same hairlines.
+7. **Still by default, alive when welcome.** Every moving colony has a still. Reduced motion, print and no JavaScript get the still.
+
+## Where it came from
+
+The reasoning, round by round, is in `../README.md`. The studies and boards there include daylight versions that were tried and dropped (paper, picture book, lit). Their code stays in `../src/` and isn't part of the kit.

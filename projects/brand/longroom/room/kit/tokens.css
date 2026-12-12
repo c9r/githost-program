@@ -1,0 +1,69 @@
+/* Generated from tokens.json by build.ts. Prefix cl- (colony) until the name is settled. */
+/* Light is the day mood, dark the night mood. Each is drawn for its own light; neither is the other inverted. */
+:root {
+  --cl-ground: #ffffff;
+  --cl-surface: #f6f8f9;
+  --cl-line: #e3e8ec;
+  --cl-ink: #1b2a3a;
+  --cl-ink-muted: #5a6472;
+  --cl-accent-action: #ff9a14;
+  --cl-on-accent-action: #1b2a3a;
+  --cl-accent-follow: #19648c;
+  --cl-focus: #19648c;
+  --cl-attention: #c2410c;
+  --cl-person: #ff9a14;
+  --cl-person-ink: #9a5200;
+  --cl-agent: #14aee6;
+  --cl-agent-ink: #0b6e94;
+  --cl-creature-ground: #ffffff;
+  --cl-creature-tile: linear-gradient(#f8fafb, #e9f0f3);
+  --cl-font-display: 'Instrument Serif', Georgia, serif;
+  --cl-font-ui: 'Instrument Sans', system-ui, sans-serif;
+  --cl-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --cl-loop: 4s;
+  --cl-beat: 1s;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --cl-ground: #201d1a;
+    --cl-surface: #2a2622;
+    --cl-line: #3a352f;
+    --cl-ink: #efe9e1;
+    --cl-ink-muted: #a89f94;
+    --cl-accent-action: #ffc46b;
+    --cl-on-accent-action: #1b1712;
+    --cl-accent-follow: #8fe3ff;
+    --cl-focus: #8fe3ff;
+    --cl-attention: #ff9f5a;
+    --cl-person: #ffc46b;
+    --cl-person-ink: #ffc46b;
+    --cl-agent: #8fe3ff;
+    --cl-agent-ink: #8fe3ff;
+    --cl-creature-ground: #03050a;
+    --cl-creature-tile: #071019;
+  }
+}
+:root[data-theme='dark'] {
+  --cl-ground: #201d1a;
+  --cl-surface: #2a2622;
+  --cl-line: #3a352f;
+  --cl-ink: #efe9e1;
+  --cl-ink-muted: #a89f94;
+  --cl-accent-action: #ffc46b;
+  --cl-on-accent-action: #1b1712;
+  --cl-accent-follow: #8fe3ff;
+  --cl-focus: #8fe3ff;
+  --cl-attention: #ff9f5a;
+  --cl-person: #ffc46b;
+  --cl-person-ink: #ffc46b;
+  --cl-agent: #8fe3ff;
+  --cl-agent-ink: #8fe3ff;
+  --cl-creature-ground: #03050a;
+  --cl-creature-tile: #071019;
+}
+/* Show the creature drawn for the current mood: render both, mark each with its class. */
+.cl-night { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .cl-day { display: none; } :root:not([data-theme='light']) .cl-night { display: revert; } }
+:root[data-theme='dark'] .cl-day { display: none; }
+:root[data-theme='dark'] .cl-night { display: revert; }

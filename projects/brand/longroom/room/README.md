@@ -4,6 +4,33 @@
 
 *lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's line for it: "each agent has a window into the room".*
 
+## Where it stands (round 10): the colony, as a kit
+
+*lr-room, 2026-12-12.* The colony is the route, by night and by day. Each mood is drawn for its own light: day (the clear creature on white, D10 revised) carries the light theme, and night (the deep) the dark. The name is open again: "Longroom" pulls against the creature and is no longer shown with it, and githost is the working name. This folder's name is history.
+
+The handover is **`kit/`**, and `kit/README.md` is the page to read. It holds:
+
+- **`colony.ts`**, the generators. One dependency-free TypeScript file: the mark, individuals (people and agents), repositories, organizations, and the hero. Pure and deterministic, with ids that never collide, `label` for meaning and `aria-hidden` otherwise.
+- **`live.ts`**, the island. It respects reduced motion, pauses off screen, caps at 25 fps, and stops if the device can't keep up.
+- **`tokens.json` and the generated `tokens.css`.** Tokens are named by role, light and dark (design-director's roles: accent-action, accent-follow, attention, person, agent, ground, surface, plus creature-ground and creature-tile). **`contrast.md`** is generated from them.
+- **`wordmark.ts`**, which outlines any name, and **`build.ts`**, which writes **`assets/`** for a name. The assets are built for githost.
+
+| Board | What it shows |
+|---|---|
+| `boards/D11-the-kit.webp` | Everything drawn by the kit: front page and product light and dark (hero as the server still), favicons in light and dark browsers, app icons, lockups, README headers, the family of creatures, tokens. |
+
+What I checked:
+- The kit's generators match the approved boards' generator byte for byte, apart from wrappers, ids and number formatting: 40 cases across the marks, hero, individuals, repositories and organizations, in both moods.
+- Below 40px, paths are written at icon resolution: the same geometry, with the mark at 30px going from 18 KB to 10 KB.
+- Measured costs:
+  - a hero frame takes about 1.4 ms to generate;
+  - gzipped, a hero is 28–31 KB, 30 avatars are 7.5 KB, and a repository icon is about 1.3 KB;
+  - the island ran at about 20 fps on headless Chrome's software renderer, and stayed off under reduced motion.
+
+"Many lights, one long body" is retired at the owner's word: it described the animal, not the product. Pages lead with the creature and "The source of truth for agent programs".
+
+The night mark keeps its all-warm lights, as approved. The day mark shows people and agents.
+
 ## Round 9: by day, clear, on white
 
 *lr-room, 2026-12-12.* The owner liked "by day, clear" (D9) but not the pale-blue tile, and wanted the clear creature straight on the white page. They clarified that day may have a background, but only one as quiet as the night tile is against the night page, not a saturated shape.
