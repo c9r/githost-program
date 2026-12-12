@@ -1,6 +1,6 @@
 # Search per repository and per principal (plat-retain)
 
-Current: S1 green on githost proposal/plat-retain/search-1 d45de1a1 (on f8f14f2e), approved by platform-lead; waits for land-2, then managed/harden-4, then lands under the lock. Next: S2 (repos_fts in DB_ACCOUNTS).
+Current: S1 landed on githost main at 08a66561 (2026-12-12, rebased as search-1b over land-2 and harden-4; tsc, unit, api/1, api/2, web, ui green on it). Next: S2 (repos_fts in DB_ACCOUNTS), design below.
 
 Goal (platform-lead, 2026-12-11), from reads.md "Amendment: what githost holds globally", its additions, and the Storage audit's search rows. Plan approved 2026-12-11 with four changes (below).
 
@@ -40,6 +40,14 @@ Goal (platform-lead, 2026-12-11), from reads.md "Amendment: what githost holds g
 - **Multi-repository paging:** one repo pages in SQL; several each return their first offset+per (≤1,000), merged by the sort key.
 - **The web page** (minimal, design-pages redesigns it): a missing-scope 422 shows as plain text in place of results (`.scope-hint`); hints name repo:. Design asked: keep `errors[0].message` and `incomplete_results` as they are.
 - **Forks:** named by repo: → searched; `fork:only` → only forks; `fork:true` accepted. With repo: required, GitHub's "forks out unless fork:true" reduces to this; tests/web/run.mjs checks both.
+
+## S2 design (plat-retain, 2026-12-12)
+Where repository search's facts come from, so that no order of messages matters and the Registry isn't written per push:
+- **Source: the Repo DO's `githost.state` message**, which the `index` queue already gets and which `v` orders per repository. A new optional field `registry: {description, default_branch, pushed_at}` is set only when the description or default branch changed since the last one sent, or the last push is ≥1 h past the pushed_at last sent (meta `registry_sent`, recorded when the batch is sent). So the field rides ≤1 message per repository per hour, plus edits.
+- **One Registry call per index batch, only if a message carries the field**: `indexGrants(grants, facts)` (the call the index consumer already makes for grants). Facts are keyed by **repository id** (`RepoRef.id`, the Registry's AUTOINCREMENT id), so a deleted-and-recreated repository's late message matches no row: platform-lead's delete/recreate concern goes away. Description and default branch apply when `v` > the row's `state_v`; pushed_at applies only when it is ≥1 h past the stored value. The Registry writes, and so mirrors, only rows that change.
+- **D1 (d1-accounts 0002):** repos gains description, default_branch, pushed_at; `repos_fts(name, description)` is a regular FTS5 table (it keeps its own content), rowid = repos.id, kept by triggers. The mirror's drain upserts with INSERT OR REPLACE, whose implicit delete fires no delete trigger (recursive_triggers is off). So the insert trigger deletes the rowid first; deleting a rowid an FTS5 table with content doesn't have is a no-op, which an external-content table wouldn't allow.
+- **Read:** /search/repositories = verify + Index (readable names, as today) + one DB_ACCOUNTS query: 3. The Search DO's repository rows and upsertRepo go; `upsertRepoAndManifest` becomes the manifest read only, so the consumer no longer clobbers descriptions.
+- **Existing repositories:** a Repo migration marks state dirty, so the next outbox send carries `registry`; until then a quiet repository is found by name with no description.
 
 ## Removing the Search DO (S4, then one release later)
 1. S4: delete every call to `searchStub` except `searchDoPart` in search/consumer.ts, which then only reads the old manifest (`Search.upsertRepoAndManifest` becomes `manifest`); repository search reads D1 (S2). The Search class stays exported, its migrations untouched.
