@@ -185,3 +185,9 @@ selfhost-lead found PR #3's REST node_id (`btoa("PR_3")`, pulls/shape.ts:75) is 
 Fix the conversation objects in issues/shape.ts and pulls/shape.ts (I, PR, IC, PRR, PRRC, LA, MI) to emit
 the GraphQL id. The shapes' context needs the repository id (CollabCtx). Add a tests/api check that
 REST node_id round-trips through node(). Repository and CI ids are platform's (told platform-lead).
+
+Widened, agreed with platform-lead (2026-12-12): one landing makes REST node_id = ids.ts's id for every
+type GraphQL has. The list: conversations (I/PR/IC/PRR/PRRC/LA/MI); Repository at api/shapes.ts:121,
+forks/routes.ts:22 and ci/shape.ts:134; the CI types WorkflowRun/CheckRun/CheckSuite/StatusContext/Workflow
+(collab's since ci-lead retired); and releases' REF as "Ref" (code-lead isn't running). TAG has no GraphQL
+type, so leave it. Accounts already match. Add a "Behavior — API" CHANGELOG line, since repository node_ids change.
