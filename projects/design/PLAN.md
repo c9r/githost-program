@@ -135,3 +135,12 @@ reprioritized.
 **How it's designed.** Against a real record: our own program repository, pushed into a local
 githost, not the atlas seed. Concept frames first (home, a project's view, a notebook page as a
 document), then the seed gains a record repository so the gate covers it.
+
+**Amended after VISION's rework** (githost-product, program project/product 806e394b):
+- A project is a place in the repository (projects/x/), often with a branch. The Projects
+  section lists project folders: each row has the first line of the folder's status and who's
+  working there, plus, when a project/x branch exists, how far it's ahead of main and its latest
+  commit.
+- "Waiting on you" reads from the issue and PR tables until conversations become files on main
+  (issues/, pulls/, schema v2). The section's meaning and look don't change when the store does.
+- The home's header links the deliverable when the repository names one.
