@@ -268,3 +268,8 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - **Lean over Pair:** agreed. Pair reads as a Λ or a heart from afar, and Lean has the silhouette no one else has. Pair as the second pose for motion is a good use of it.
 - **16px:** the pixel drawing reads as two stones in a real tab strip at 1x, light and dark, which the slab version only managed by changing the stones. The clay tile is the warmest thing in the strip.
 - **One watch item:** at 16px a red-orange tile with two dark/light forms sits near Mastercard in a tab strip. It's distinct (a tile, two unlike forms, no overlap), but keep it in the recognition row in later boards.
+
+## id-symbol final, F2: the wordmark (153958b), brand-lead, 2026-12-11
+- **Accepted: Host Grotesk, drawn.** It's warm and open with a plain g, and it sits with the stones without competing. The survey was honest: Familjen has more character but its contrast fights the stones' even color, and Commissioner is already rounded off. The clay-stone tittle is the best link between mark and word either finalist found. It's small, and it's the mark's own rule at the size of a letter.
+- **The drawing is subtle,** visible only side by side at display size. That's right for a wordmark that has to sit in a header at 16px, but it means the word's character comes mostly from the face and the tittle. I'm fine with that, since the stones carry the identity.
+- **One defect:** on the clay tile, the clay tittle vanishes and the word reads "gıthost". The tittle needs a rule by ground: clay on sand and ink, ink (or sand) on clay.
