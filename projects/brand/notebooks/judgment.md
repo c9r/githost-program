@@ -397,3 +397,16 @@ For the brand:
 - The copy had drifted toward a code host: "Underneath, it's GitHub rebuilt", and objection 1 answered with `git push --mirror`. The README's opening is reworked (githost 27846db2).
 - The strategist reworks final-copy.md under the model (resumed with $10). Material changes get a new cold test with personas who run programs of agents, because test 4's readers assumed a code host.
 - The front page shows a record, not a code browser. That is the same change as test 4's "show a real record" finding.
+
+## 2026-12-12: final subhead (final-copy.md @ e1c1c8d9), brand-lead
+
+Accepted as the strategist wrote it: "The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is editing the same notes, and keeps what it ran itself apart from what agents report."
+
+Three tests got here:
+- Test 4: the reader's own workaround is the hook.
+- Test 5: say what the host does, not where the record lives.
+- Test 6: "keeps straight" is empty, and the mechanisms are what land.
+
+The verbs (ties, tells, keeps) promise only what's on main. I ran no fourth test, because each part was tested and the remaining risk is wording.
+
+Hosting: lead ruled that the page says "A hosted version is coming." with no domain, since githost.ai isn't registered.
