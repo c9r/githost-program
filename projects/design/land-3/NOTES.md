@@ -30,9 +30,21 @@ merge queue and N2's renames). On top of that:
 6. Main's `/-/ui` conflict on merge (c5a810da's "pull request" renames against the library's
    specimen rewrite): the library's page, with the renames applied. None of the old strings remain.
 7. Baselines (ff3c6573) and the README shots (afb6b18b).
-
-Still to do: merge design-system's seed-durations fix when it lands, retake the Actions baselines,
-then run the full gate.
+8. Main again at dd29ab24, bringing design-system's seed-ci fix (1d9e2ec5), so a canceled run's
+   "Took" is always 21 s. The Actions baselines were retaken on that fix, not refreshed to hide it.
+9. **Markdown diagrams are busy until drawn** (7cf71d71). The code baselines flaked between the raw
+   flowchart source and the drawn diagram (heights 1908 and 2064 at 1440). Mermaid.astro now marks
+   each diagram's `pre` with `aria-busy="true"` until it's drawn, or left as code, and
+   `tests/ui/shoot.mjs` waits (up to 15 s) until nothing on the page is busy. That's also what assistive
+   tech should hear. The retake gave all four code baselines the same height at each width, each with
+   the diagram drawn. The 7 retaken baselines are 4 Actions shots and 3 code shots.
+10. **tests/web caught up with compare's copy** (d2b67dbe). pr-type's f04f7772 reworded compare
+    without updating the web suite: "Create draft" (was "Create draft pull request"), "Already open
+    for <branch>" (was "… is already open for"), and identical branches now say "main and main are
+    identical." with no "Nothing to propose" line. The assertions follow the repo branch's content.
+11. Main again at 1715866e (7826b0b3: H4 rate limits, durability, the CI runner's final refusals).
+    One conflict: compare.astro, where main's ea42b2f2 had patched the old page (the stray period,
+    phone stacking). land-3's compare already has both, so land-3's side was kept whole.
 
 ## How the pages were checked
 
@@ -84,3 +96,16 @@ starts with "·", in either theme.
   dark at 390.
 
 ## The full gate
+
+**1715866e: every suite green.** gate:quick ran in full (`work/gate4.log`): build, cargo, tsc, api/1,
+api/2, web, battery, upgrade, signin, gh, ui, serve and selfhost passed; unit failed on one test,
+then passed when rerun alone (`--only unit`, 72 s).
+
+That test is `apps/gateway/test/ci-queue-budget.test.ts`, "100 messages across 20 repositories".
+It hits vitest's default 5 s timeout under machine load: 6445 ms at load ≈400 and 5289 ms at ≈60.
+It's main's test (ci-runner's 26154754), and land-3 has no gateway diff from main. Its fix is a
+longer per-test timeout, its owner's to make.
+
+The earlier full run at 7cf71d71 turned up the stale compare strings above, and one other failure:
+api/2's merge-queue dequeue got a 404 at load ≈400. The queue had moved the entry on before the
+DELETE ran. That test is collab's; it passed in both later runs.
