@@ -41,3 +41,13 @@ The owner's live view of the program: one bounded read that gives the Record hom
 - Lead approved 0c800d56 with two asks: the alarm's worst case, and the spoofable-login line in the docs. Both are done in adc6434c. Collab-lead's follow-ups are also in adc6434c: settled asks leave, the phrase list is final, and fenced code and quotes are skipped. Docs: API.md "The record summary", ARCHITECTURE.md. Rebased onto main 61d2fe5b as proposal/plat-record/summary-2.
 
 Current: githost proposal/plat-record/summary-2@adc6434c (on main 61d2fe5b); gate: full gate running; next: land under the lock, then message lead, pr-type and design-director with the SHA.
+
+## Projects are directories (owner via lead, 2026-12-12; platform-lead's mechanics)
+The owner's model: a project is any directory holding a status or plan basename. The root counts, projects nest, and there is no projects/ convention. Config can include or exclude paths. Places (issues) are relative to each project, a project's page lives at its directory's URL, and branches link to a project only through `branch:` in config.
+- **Detection, kept from diffs:** `projects(path, status, plan, …)` in Repo DO SQL, changed only when a push adds or deletes a file with one of the basenames, or config changes. That's O(changed paths), with no tree walk. Import and config changes rebuild it in bounded engine pages, with a pending flag meanwhile.
+- **Attribution by longest prefix:** each commit's changed paths map to their deepest project, giving one `project_activity` row per (project, commit). A commit records at most 50 projects, with a truncated flag beyond. Rows are pruned to the newest N per project, come from commits on any branch, and are deduplicated by sha.
+- **A roll-up is one indexed range query** on path (`path >= 'x/' AND path < 'x0'`). Nothing is stored for roll-ups, so nothing goes stale when projects nest or move.
+- **A project page is one DO call:** its row, the sub-projects one level down, activity and people, and issues (the index keyed by project path).
+- **Grants and watches** use project paths as ordinary path prefixes.
+This replaces the single summary blob with per-project rows. The current landing (status, plans, For the owner, branches) is the first step.
+Current: plat-record summary-2 (gating); gate: waiting on load; next: plat-record designs detection here, with its cost.
