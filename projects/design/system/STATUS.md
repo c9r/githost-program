@@ -46,7 +46,7 @@ Markdown files now read as documents: provenance, Facts from front matter, a 68c
 - Waiting for the heavy slot to: build, check (`pnpm test:web` with the browser, astro check),
   shoot the new `ui` baseline, and run ui:same against main on every page.
 - Process notes: stop heavy runs with bounded.sh's TERM, never TaskStop (orphans workerd). After
-  moving target/, `cargo clean -p githost-runner` in cache/target-design-system before a gate.
+  moving target/, `cargo clean -p githost-runner` in the agent folder's target/ before a gate.
 
 ## Verified, ready for land-3: githost proposal/design-system/3 @ b91bab04 (on main fd928b91)
 *design-system, 2026-12-11.* Steps 0 and 1 replayed onto main (land-2 included), supersedes
@@ -194,4 +194,4 @@ from /-/ui's own baseline.
   baselines for the visual commits.
 
 ## Disk
-One githost checkout; cargo target at cache/target-design-system (`CARGO_TARGET_DIR`).
+One githost checkout; cargo target in the agent folder, `<design-system>/target` (`CARGO_TARGET_DIR`; moved from cache/target-design-system on 2026-12-12, so ending the agent cleans it).
