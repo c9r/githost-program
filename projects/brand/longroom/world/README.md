@@ -18,7 +18,11 @@ Earlier rounds are kept for the record: `01-sheet-worlds` (round 1, material wor
 - **A character, not a diagram.** The owner pointed at the octocat, which says nothing about git and is loved anyway. A dachshund is a warm pun on the name, a dog that's mostly room. It doesn't explain agents or repositories, and it isn't servile: it's company, someone you'd be glad to find in the room when you open it in the morning.
 - **The hand is scissors.** Every piece is cut. The outlines are smooth curves resampled into short, slightly wandering cuts, with a sharp turn where the scissors would turn (the tail tip, the paws). The pieces overlap with a faint paper lift, and the ground has a fine grain. It's Matisse's cutouts as a spirit, not a quotation. No other route in this round has this hand, and it's what keeps the dog from being clip art.
 - **It's as long as the room.** The body stretches while the head, legs and tail stay the same, so one character makes the favicon (short), the README banner (long) and the front page (screen-wide). That's the whole system, with nothing to learn beyond it.
-- **Two moods.** It stands, and it sleeps, chin on paws, for waiting, empty states and overnight runs.
+- **It moves.** brand-lead found the first hero dog stiff, with legs like stumps, so each leg is now cut as one articulated piece (thigh, wrist and a forward paw) and swung from its hip. That gives the dog four things to do:
+  - **Trot:** the hero pose. Diagonal pairs move together, the ear flies back, the head comes up and the tail is up in a sickle with a flick.
+  - **Stand:** it listens.
+  - **Play bow:** chest down on its forearms, rump up on straight hind legs. On a body this long the bow becomes a long slope, which only this dog can do. It's for invitations: "Create a longroom", a first push.
+  - **Sleep:** chin on paws, for waiting and overnight runs.
 - **The word is cut from the same paper.** Bricolage Grotesque 800 (OFL) is run through the same scissors as the dog. Red Hat Text stays the interface face.
 - **The colors are paper colors:**
   - cobalt `#2340c4` and coral `#ff6a4d`, with blush `#ffd5c2`, for brand moments: the README, stickers, the icon;
@@ -35,14 +39,14 @@ Earlier rounds are kept for the record: `01-sheet-worlds` (round 1, material wor
 
 - The 16px favicon, placed by hand on the pixel grid. For now it's the head drawing scaled down.
 - A few more seeds of the cut, so the dog isn't identical everywhere: the same dog, cut again.
-- A motion study: the dog wakes, stretches longer, and settles.
+- A motion study: the trot as a loop, and the dog waking, stretching longer and settling. The legs are already separate pieces on hips, so it's a matter of animating angles.
 
 ## Source
 
 All of it is TypeScript in `src/`. It runs with `NM` pointing at a node_modules holding `playwright-core`, `opentype.js` and the `@fontsource` packages (Bricolage Grotesque, Red Hat Text). Nothing in it names a machine path.
 
 - `paper.ts`: the scissors (smoothing, the cut, corners, grain and lift, glyph contours);
-- `creatures.ts`: the dog (stretch and sleep), plus the heron and caterpillar studies;
+- `creatures.ts`: the dog (stretch, and the stand, trot, bow and sleep poses), plus the heron and caterpillar studies;
 - `pword.ts`: the cut-paper wordmark;
 - `dogapps.ts`: the colors, icon, hero, app header and README banner;
 - `b05-dog.ts`, `b06-dog-in-use.ts`: the boards;

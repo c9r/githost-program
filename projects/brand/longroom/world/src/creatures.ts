@@ -11,26 +11,61 @@ const sheet = (inner: string, c: Colors, vb = '0 0 1000 700') =>
  * The long dog. `len` stretches the body (default 520): the dog is as long as the room it's in.
  * Pieces, back to front: far legs, tail, body, near legs, head, ear, eye, nose.
  */
-export function dog(c: Colors, seed = 1, o: { len?: number; x?: number; y?: number; sleep?: boolean } = {}) {
+export function dog(c: Colors, seed = 1, o: { len?: number; x?: number; y?: number; sleep?: boolean; pose?: 'stand' | 'trot' | 'bow' } = {}) {
   const L = o.len ?? 520, X = o.x ?? 0, Y = o.y ?? 0;
   const bx = 200 + X, fx = bx + L; // rump and chest
   const P = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x, y + Y]);
-  const leg = (x: number, front: boolean, far: boolean, i: number) => piece(P(front
-    ? [[x, 372], [x + 36, 372], [x + 34, 430], [x + 50, 452], [x + 46, 466], [x - 4, 466], [x + 2, 428]]
-    : [[x - 6, 362], [x + 40, 366], [x + 30, 424], [x + 46, 452], [x + 42, 466], [x - 6, 466], [x - 2, 420]]), far ? c.b : c.a, seed + 10 + i, CUT);
+  const pose = o.pose ?? 'stand';
+  const G = (inner: string, t: string) => `<g transform="${t}">${inner}</g>`;
+  /** A leg cut as one piece: a thigh that tapers to the wrist, and a paw that points forward. Drawn hanging from its hip, then swung. */
+  const leg = (hipX: number, hipY: number, ang: number, front: boolean, far: boolean, i: number, flat = false, stretch = 1) => {
+    const base: Pt[] = flat
+      ? [[-10, -16], [60, -12], [112, -6], [124, 4, 1], [110, 14], [40, 16], [-14, 18]]
+      : front
+        ? [[-26, -30], [24, -30], [20, 34], [16, 66], [30, 78], [46, 88], [48, 100, 1], [-12, 100, 1], [-16, 70], [-20, 30]]
+        : [[-32, -34], [28, -30], [26, 22], [10, 52], [14, 74], [34, 86], [38, 100, 1], [-14, 100, 1], [-16, 68], [-22, 42], [-34, 10]];
+    // stretch lengthens the leg above the wrist (the bow's straight hind legs)
+    const pts: Pt[] = base.map(([x, y, k]) => { const ny = y < 64 ? y * stretch : y + 64 * (stretch - 1); return (k ? [x, ny, k] : [x, ny]) as Pt; });
+    return G(piece(pts, far ? c.b : c.a, seed + 10 + i, CUT), `translate(${hipX} ${hipY + Y}) rotate(${ang})`);
+  };
   const body = piece(P([[bx + 20, 300], [bx + L * 0.3, 284], [bx + L * 0.7, 288], [fx + 8, 292], [fx + 58, 330], [fx + 52, 378], [fx - 10, 404], [bx + L * 0.55, 400], [bx + L * 0.25, 392], [bx - 8, 384], [bx - 22, 340]]), c.a, seed + 1, CUT);
+  const tailStand = piece(P([[bx - 6, 322], [bx - 42, 298], [bx - 72, 262], [bx - 86, 222], [bx - 82, 198, 1], [bx - 66, 230], [bx - 40, 272], [bx + 8, 340]]), c.a, seed + 2, CUT);
+  // In motion the tail flies: a high sickle with a flick at the tip.
+  const tailUp = piece(P([[bx - 4, 330], [bx - 40, 300], [bx - 58, 250], [bx - 54, 200], [bx - 30, 166], [bx - 4, 158, 1], [bx - 22, 184], [bx - 30, 222], [bx - 22, 262], [bx, 292], [bx + 22, 318]]), c.a, seed + 2, CUT);
   const tail = o.sleep
     ? piece(P([[bx - 2, 372], [bx - 60, 388], [bx - 118, 392, 1], [bx - 60, 400], [bx + 6, 396]]), c.a, seed + 2, CUT)
-    : piece(P([[bx - 6, 322], [bx - 42, 298], [bx - 72, 262], [bx - 86, 222], [bx - 82, 198, 1], [bx - 66, 230], [bx - 40, 272], [bx + 8, 340]]), c.a, seed + 2, CUT);
+    : pose === 'stand' ? tailStand : tailUp;
   const hx = fx + 30;
   if (o.sleep) return sleeping();
-  const head = piece(P([[hx, 270], [hx + 54, 214], [hx + 118, 220], [hx + 196, 258], [hx + 214, 282], [hx + 190, 304], [hx + 120, 308], [hx + 60, 330], [hx + 16, 334], [hx - 6, 300]]), c.a, seed + 3, CUT);
-  const ear = piece(P([[hx + 40, 236], [hx + 84, 240], [hx + 98, 298], [hx + 84, 362], [hx + 52, 360], [hx + 32, 300]]), c.c, seed + 4, CUT);
+  const headPts: Pt[] = [[hx, 270], [hx + 54, 214], [hx + 118, 220], [hx + 196, 258], [hx + 214, 282], [hx + 190, 304], [hx + 120, 308], [hx + 60, 330], [hx + 16, 334], [hx - 6, 300]];
+  const head = piece(P(headPts), c.a, seed + 3, CUT);
+  const earAng = pose === 'trot' ? 52 : pose === 'bow' ? -14 : 0;
+  const ear = G(piece(P([[hx + 40, 236], [hx + 84, 240], [hx + 98, 298], [hx + 84, 362], [hx + 52, 360], [hx + 32, 300]]), c.c, seed + 4, CUT), `rotate(${earAng} ${hx + 62} ${240 + Y})`);
   const eye = `<circle cx="${hx + 122}" cy="${256 + Y}" r="7.5" fill="${c.eye ?? c.ground}"/>`;
   const nose = piece(P([[hx + 204, 270], [hx + 218, 276], [hx + 216, 292], [hx + 202, 290]]), c.c, seed + 5, { step: 6, wander: 0.3, per: 6 });
-  const far = leg(bx + 52, false, true, 0) + leg(fx - 74, true, true, 1);
-  const near = leg(bx + 8, false, false, 2) + leg(fx - 28, true, false, 3);
-  return far + tail + body + near + head + ear + eye + nose;
+  const face = head + ear + eye + nose;
+  const H = 376; // hip height
+  if (pose === 'trot') {
+    // A trot: diagonal pairs together. Near front reaches, far front pushes off; near hind drives back, far hind swings under.
+    const far = leg(bx + 58, H - 4, -24, false, true, 0) + leg(fx - 66, H, 26, true, true, 1);
+    const near = leg(bx + 14, H - 4, 30, false, false, 2) + leg(fx - 20, H, -34, true, false, 3);
+    return G(far + tail + body + near + G(face, `rotate(-7 ${hx + 10} ${310 + Y})`), `rotate(-1.5 ${bx + L / 2} ${420 + Y})`);
+  }
+  if (pose === 'bow') {
+    // The play bow: chest down on its forearms, rump up on straight hind legs, tail going.
+    // On a body this long the bow is a long slope.
+    const rise = 70, tilt = -Math.atan2(rise, L) * 180 / Math.PI, pivot = `${fx} ${H + 40 + Y}`;
+    const rearHip = (x: number) => H + 40 - (fx - x) * Math.tan(-tilt * Math.PI / 180);
+    const st = (x: number) => 1 + (H + 40 + 100 - rearHip(x) - 100) / 64 - 0.35;
+    const farRear = leg(bx + 58, rearHip(bx + 58), -6, false, true, 0, false, st(bx + 58));
+    const nearRear = leg(bx + 14, rearHip(bx + 14), 5, false, false, 2, false, st(bx + 14));
+    const fore = leg(fx - 60, H + 60, 0, true, true, 1, true) + leg(fx - 14, H + 66, 0, true, false, 3, true);
+    const drop = `translate(0 40)`;
+    return farRear + G(G(tail, `rotate(-12 ${bx} ${330 + Y})`) + body, `${drop} rotate(${-tilt} ${pivot})`) + nearRear + G(fore, '') + G(face, `translate(-6 52) rotate(-6 ${hx + 10} ${310 + Y})`);
+  }
+  const far = leg(bx + 58, H - 4, 3, false, true, 0) + leg(fx - 66, H, -3, true, true, 1);
+  const near = leg(bx + 14, H - 4, -2, false, false, 2) + leg(fx - 20, H, 2, true, false, 3);
+  return far + tail + body + near + face;
 
   // Asleep: lying flat, legs tucked, chin on its front paws, eye shut. For waiting, and for overnight.
   function sleeping() {
@@ -47,7 +82,7 @@ export function dog(c: Colors, seed = 1, o: { len?: number; x?: number; y?: numb
   }
 }
 const CUT = { step: 9, wander: 0.6, per: 24 };
-export const dachshund = (c: Colors, seed = 1, o: { len?: number; sleep?: boolean } = {}) => sheet(dog(c, seed, { len: o.len, sleep: o.sleep, x: -(o.len ?? 520) / 2 + 260 - 60 }), c);
+export const dachshund = (c: Colors, seed = 1, o: { len?: number; sleep?: boolean; pose?: 'stand' | 'trot' | 'bow' } = {}) => sheet(dog(c, seed, { len: o.len, sleep: o.sleep, pose: o.pose, x: -(o.len ?? 520) / 2 + 260 - 60 }), c);
 export { sheet };
 
 /** The heron: the patient watcher, on one leg. */

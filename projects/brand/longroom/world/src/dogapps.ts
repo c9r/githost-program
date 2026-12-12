@@ -17,11 +17,11 @@ export const DOG: Record<string, Colors> = {
 };
 
 /** The dog on its own, cropped to its body; `len` stretches it. Returns an SVG of the given height. */
-export function dogSvg(c: Colors, h: number, o: { len?: number; seed?: number; sleep?: boolean; ground?: boolean } = {}) {
+export function dogSvg(c: Colors, h: number, o: { len?: number; seed?: number; sleep?: boolean; ground?: boolean; pose?: 'stand' | 'trot' | 'bow' } = {}) {
   const L = o.len ?? 520;
-  const x0 = 90, x1 = 200 + L + 30 + 230, y0 = o.sleep ? 330 : 180, y1 = 480;
+  const x0 = 90, x1 = 200 + L + 30 + 240, y0 = o.sleep ? 330 : 150, y1 = 482;
   const W = x1 - x0, H = y1 - y0;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${W} ${H}" width="${(W * h / H).toFixed(1)}" height="${h}">${paperDefs()}${o.ground ? `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="${c.ground}"/>` : ''}${dog(c, o.seed ?? 3, { len: L, sleep: o.sleep })}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${W} ${H}" width="${(W * h / H).toFixed(1)}" height="${h}">${paperDefs()}${o.ground ? `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="${c.ground}"/>` : ''}${dog(c, o.seed ?? 3, { len: L, sleep: o.sleep, pose: o.pose })}</svg>`;
 }
 
 /** The icon: the dog's head, looking out of a tile. */
@@ -43,7 +43,7 @@ export const fonts = `
 export function hero(mode: 'day' | 'night', w = 1440, h = 860) {
   const d = mode === 'day';
   const bg = d ? K.paper : K.night, ink = d ? K.ink : K.ntext, ink2 = d ? K.ink2 : K.ntext2, c = d ? DOG.paper : DOG.night;
-  const dh = 205, L = 1200;
+  const dh = 230, L = 1180;
   return `<div style="position:relative;width:${w}px;height:${h}px;background:${bg};color:${ink};overflow:hidden">
     <div style="position:absolute;left:96px;right:96px;top:40px;display:flex;justify-content:space-between;align-items:center">
       <span style="display:flex;align-items:center;gap:12px">${iconSvg(d ? DOG.cobalt : DOG.cobalt, 36)}${word(ink, 34)}</span>
@@ -58,7 +58,7 @@ export function hero(mode: 'day' | 'night', w = 1440, h = 860) {
         <span style="font-family:RHT;font-weight:600;font-size:16px;padding:15px 8px;border-bottom:2px solid ${ink}">Read the docs</span>
       </div>
     </div>
-    <div style="position:absolute;left:56px;bottom:18px">${dogSvg(c, dh, { len: L })}</div>
+    <div style="position:absolute;left:56px;bottom:18px">${dogSvg(c, dh, { len: L, pose: 'trot' })}</div>
   </div>`;
 }
 
@@ -95,7 +95,7 @@ export function readme(mode: 'day' | 'night', w = 820) {
       <div style="border-radius:6px;overflow:hidden;background:${K.cobalt};height:230px;position:relative">
         <div style="position:absolute;left:36px;top:30px">${word(K.paper, 58)}</div>
         <div style="position:absolute;left:38px;top:96px;font-family:RHT;font-size:16px;color:${K.blush}">The source of truth for agent programs.</div>
-        <div style="position:absolute;left:14px;bottom:10px">${dogSvg(DOG.cobalt, 100, { len: 1100 })}</div>
+        <div style="position:absolute;left:14px;bottom:10px">${dogSvg(DOG.cobalt, 108, { len: 1100, pose: 'trot' })}</div>
       </div>
       <div style="margin-top:20px;font-size:15px;line-height:1.55;color:${fr.t}">A longroom is a program's own repository: its plans, status, decisions and briefs, and a branch per project.</div>
       <div style="margin-top:10px"><code style="font-family:ui-monospace,Menlo,monospace;font-size:13px;background:${fr.bar};color:${fr.t2};padding:3px 6px;border-radius:4px">git clone https://&lt;host&gt;/atlas/program</code></div>

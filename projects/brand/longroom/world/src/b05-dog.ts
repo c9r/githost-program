@@ -12,7 +12,7 @@ process.stdout.write(`<!doctype html><meta charset=utf-8><style>${fonts}
   <div class="lab" style="color:${K.blush}">Longroom · world · 05</div>
   <div style="font-family:BG;font-weight:800;font-size:64px;letter-spacing:-0.03em;color:${K.paper};margin-top:12px;line-height:1">The long dog</div>
   <p style="font-size:19px;line-height:1.5;color:${K.blush};max-width:780px;margin-top:18px">Longroom's mark is a dachshund, cut from paper with scissors. It's a warm pun on the name: a dog that's mostly room. It doesn't explain git or agents, any more than an octocat does. It's someone you'd be glad to find in the room when you open it in the morning.</p>
-  <div style="position:absolute;left:60px;bottom:44px">${dogSvg(DOG.cobalt, 480, { len: 640, seed: 3 })}</div>
+  <div style="position:absolute;left:60px;bottom:30px">${dogSvg(DOG.cobalt, 500, { len: 660, seed: 3, pose: 'trot' })}</div>
 </div>
 <div style="padding:56px 72px 64px">
   <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:64px">
@@ -26,8 +26,12 @@ process.stdout.write(`<!doctype html><meta charset=utf-8><style>${fonts}
       </div>
     </div>
     <div>
-      <div class="lab">Asleep</div>
-      <p class="cap" style="margin:8px 0 18px">For waiting, empty states and overnight runs: chin on its paws, eye shut, tail out flat. It's the only other pose. A character with two moods is plenty.</p>
+      <div class="lab">Four things it does</div>
+      <p class="cap" style="margin:8px 0 18px">It <b>trots</b>, with its ears flying and its tail up: that's the front page, work under way. It <b>stands</b> and listens. It <b>bows</b> to play, chest down and rump up. On a body this long, the bow is a long slope, and only this dog can do it. Use it for invitations: "Create a longroom", or a first push. And it <b>sleeps</b>, for waiting and overnight runs.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+        <div style="background:${K.paper2};border-radius:6px;padding:18px">${dogSvg(DOG.paper, 96, { len: 300, seed: 21 })}</div>
+        <div style="background:${K.paper2};border-radius:6px;padding:18px">${dogSvg(DOG.paper, 96, { len: 300, seed: 22, pose: 'bow' })}</div>
+      </div>
       <div style="background:${K.night};border-radius:6px;padding:30px 26px 22px">${dogSvg(DOG.night, 120, { len: 430, sleep: true, seed: 4 })}<p style="font-size:14px;color:${K.ntext2};margin-top:14px">Nothing has changed since last night.</p></div>
       <div class="lab" style="margin-top:36px">The icon: the dog looks out of its tile</div>
       <div style="display:flex;gap:22px;align-items:end;margin-top:14px">${iconSvg(DOG.cobalt, 128)}${iconSvg(DOG.cobalt, 64)}${iconSvg(DOG.cobalt, 32)}${iconSvg(DOG.cobalt, 16)}${iconSvg(DOG.paper, 64)}</div>
