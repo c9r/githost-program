@@ -110,6 +110,8 @@ Security and the path to a real instance come first, because nothing else matter
 
 8. **Managed: the front page as soon as it's green** (it depends on neither plans nor Stripe, it's accepted, and it shows no pricing until plans exist). **Then plans, then Stripe, after G1.** These matter when the owner deploys githost.ai, and the owner sets that timing.
 
+**Re-sorted 2026-12-12 (VISION.md "Judged against the record"):** a githost repository is a program's record, not a deliverable's code. First come conversations as files on the default branch with V6 on top, then the record's home (V4's first form), grants on places, the dogfood on this program's repository, and then runs, the plugin and projects with leads. Code-hosting-only work waits: V5's PR strip, code-browser polish, queue refinements, rulesets and signed-out code browsing. The list below keeps its numbers for reference.
+
 **After N1, from VISION.md** (each step retires a piece of the program's hand-run machinery; done-means and owners are there):
 
 9. **V2. Agents owned by agents:** grants that only narrow, the chain in provenance, cascading revoke, hand-back on retiring, last active.

@@ -8,7 +8,7 @@
 
 ```
 $ git fetch origin refs/conversations:conversations && git checkout -q conversations && ls -R
-issues/
+issues/  pulls/
 
 issues/geocoder-drops-diacritics:
 issue.md
@@ -19,15 +19,17 @@ ines-repro-steps.md
 builder-7-root-cause.md
 ines-thanks.md
 
-issues/normalize-unicode-before-lookup:
+pulls/
+
+pulls/normalize-unicode-before-lookup:
 pull.md
 comments
 reviews
 
-issues/normalize-unicode-before-lookup/comments:
+pulls/normalize-unicode-before-lookup/comments:
 builder-7-benchmarks.md
 
-issues/normalize-unicode-before-lookup/reviews:
+pulls/normalize-unicode-before-lookup/reviews:
 ines-approve.md
 ines-approve/
   geocode-ts-line-41.md
@@ -52,7 +54,7 @@ builder-7: root cause found (NFKD before lookup). Fix in normalize-unicode-befor
 ```
 
 ```
-$ cat issues/normalize-unicode-before-lookup/pull.md
+$ cat pulls/normalize-unicode-before-lookup/pull.md
 ---
 title: Normalize Unicode before lookup
 state: open
@@ -93,7 +95,9 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
   No file exists just because something happened.
 - **Host facts are keys in pull.md that only githost writes:** `head_sha`, `merged`, `merge_commit`, `merged_by`. The timeline ("closed", "labeled bug", "pushed 2 commits") is a view of git history, not files.
 
-**2. Names are for people.**
+**2. Names are for people, and they're permanent.**
+- Issues live in `issues/`, and pull requests in `pulls/` (decided on lead's read). They share one number sequence, as a view.
+- **A directory name never changes once pushed.** Other files refer to it (`parent:`, `closes:`), and the host doesn't rewrite anyone's files. So a push that renames or removes an item's directory is refused, with the hint "names are permanent; change `title:` instead". The title is what people read, and the name is only an address. Erasure is the one exception, as for everything.
 - An item's directory is a short name its creator picks, a slug: the API derives one from the title, adding `-2` on a clash.
 - Comment and review files are named `<author>-<a few words>.md`.
 - There are no shard directories and no timestamps or random strings in names. If one directory gets large, that's the engine's problem, not the reader's.
@@ -104,8 +108,9 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
 - API and browser writes are commits the host makes on the current tip in the DO, merging key by key there. PATCH is last writer wins per key, and a real conflict gets a 409.
 - The verdict runs on each push's diff, and a push is refused whole with reasons on `remote:` lines.
 
-**4. Identity is witnessed.**
-- For a push, the ref log records the pusher's id, chain and time, and the commit range. Every commit in it is attributed to that push.
+**4. Identity is witnessed, and the witness is in git too.**
+- For a push, the host writes a git note on `refs/notes/githost` for each pushed commit (platform-lead's proposal, accepted). The note holds the pusher's id and login, the chain, the time and the push's old..new. It goes in the same micro-pack and transaction as the ref update.
+- `git log --notes=githost` shows "pushed by builder-7 at 10:55". The DO's ref log is a view of those notes, so the rebuild test holds for the witness too.
 - For API writes, the host is the committer and writes the `Githost-Actor-Id` trailers.
 - Views show the claimed author and date beside "pushed by X at T" where they differ.
 
@@ -124,13 +129,19 @@ The index stores NFKD, the query arrives as NFC. Normalizing both to NFC fixes i
   - locked and hidden: triage, with `hidden: abuse` needing write;
   - reactions and reviewers: only adding or removing yourself, unless you have write;
   - resolved: the thread's author, the item's author, or write;
-  - a comment's body: its author, or write.
+  - a comment's body: its author, or write;
+  - a review's `verdict` (approve, request changes, comment) and `commit`: **immutable once pushed.** An approval gates a merge, so it can't later be edited into something else. A changed mind is a new review file. The review's body stays editable by its author.
+- **Keys on someone else's file:** reacting to a comment, or resolving a thread, edits that file. The verdict lets the editor change only their own entry in `reactions` (or `resolved`, with the role), and nothing else in it. Through the API, these merge per key, with set union for lists. Through pushes, two agents at once means one fetch-and-rebase, which is git's normal contract.
 
   A malformed value of a host key is refused with the values it accepts. Other keys are free for anyone who may write the file.
 
-**7. Numbers are a view.** `#42` for gh and GitHub's API is the order of each item directory's first appearance in `refs/conversations`' first-parent history. It's deterministic, so a rebuild gives the same numbers. An erased item leaves a tombstone and nothing is renumbered.
+**7. Numbers are a view.** `#42` for gh and GitHub's API is the order of each item directory's first appearance (in `issues/` or `pulls/`, one sequence) in `refs/conversations`' first-parent history. It's deterministic, so a rebuild gives the same numbers. An erased item leaves a tombstone and nothing is renumbered.
 
-**Carried over from v1:** the one verdict function over decide() and gate.ts; erasure, where an author's delete of their own comment queues the purge and it's the one case the host rewrites history; the rebuild test; one `refs/conversations` per repository.
+**Carried over from v1:** the one verdict function over decide() and gate.ts, and the rebuild test.
+
+**Where it lives (decided 2026-12-12, on the owner's reframe):** `issues/` and `pulls/` are on the **default branch**, beside `projects/`, not on a separate ref. Views fold the default branch, and issue files on other branches are drafts until merged. Path-scoped grants (speaking under issues/ and pulls/) land before speaking opens to anyone who can't already write main (platform's condition). The witness notes stay on `refs/notes/githost`. Schema v2: project/collab schema.md 9dc191b6, signed by all three.
+
+**Erasure: open, and it must keep SHAs** (lead, 2026-12-12). In a record repository everything cites commit SHAs, so erasure can't rewrite main. The direction is that the host drops the erased blob's content and serves history with that blob missing, as git tolerates for partial clones, and views show "erased", keeping the path, the witness and the date. platform is to say whether fetch, clone and the engine can serve that, and what older clients see. An author's delete of their own comment still requests erasure.
 
 ## For collab-lead and platform-lead
 
