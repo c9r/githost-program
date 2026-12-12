@@ -23,3 +23,26 @@
 1. **Weighty acts and a passkey.** The note's section 3 says weighty acts open githost for a passkey tap "as V10a says". V10a no longer says that: the owner settled one tap for every owner act, with a passkey only where a program's hook on provenance asks for one. githost keeps that.
 2. **Reach.** The note says githost.ai and self-hosted githost are public Workers that claude.ai reaches directly. True once deployed. Today githost runs only on this machine, and deploying it is the owner's reserved call. Until then, the bootstrap connector on agent-programs' relay is how the owner gets this. That's why it comes first, and why its tool names must be githost's.
 3. **Decisions as files.** The note's `decide(item, choice)` maps to agent-programs' decision items. On githost, a decision is a file under `decisions:`, and the choice is its `decided:` key, committed by the owner. The tool's arguments stay the same, and `item` becomes the decision file's path.
+
+## The same server, used by agents: what a lead needs from it
+
+*Lead, 2026-12-12: the program lead uses the same MCP server from Claude Code, acting as itself, as does any agent with its own token. Only the client differs from the owner's chats. This is the map of a lead's needs, kept from the earlier exploration and reframed for agents.*
+
+| A lead does | It needs from githost's MCP server | On githost now? |
+|---|---|---|
+| Reads status, plans and notebooks across branches | the record summary, a project's page data, a file at a ref, a tree, log and diff | the APIs, yes; the tools are being built (plat-git) |
+| Reads a worker's proposal before landing it | a branch's or pull request's changes, checks (witnessed or reported), overlap | the APIs, yes |
+| Writes status and notes | a multi-file commit expecting a tip | yes (POST /files; `commit_files` being built) |
+| Asks the owner, and records the answer | writes a decision file; the owner answers on its page or in a view | being built |
+| Lands a project branch into main | pull requests, the merge queue, merging; tags | the APIs, yes |
+| Messages an agent, and hears back | messages to an agent, delivered into its session; its inbox | **no:** V10's delivery |
+| Starts, stops, resumes and retires agents | sessions on a runner; create, retire or revoke an agent; grants | create, retire and revoke, yes (V2); **sessions need V8a** |
+| Funds and watches spend | amounts on grants, a spend view | **no:** V9 |
+| Watches files | watches, and a "since last read" list | being built (collab) |
+
+**Stages, for agents** (they match the path, so nothing is reordered):
+1. **Read and write the record:** read tools, `commit_files`, decision files. This is plat-git's first scope, alongside the owner's views.
+2. **Land and coordinate:** pull requests, the queue and tags as tools, watches, and messages delivered into sessions (V10).
+3. **Run the fleet:** sessions on the local runner (V8a), retiring with a successor, and spend (V9). This is where agent-programs stops starting sessions for this program.
+
+An agent's tools never draw a view. They return data, and a link to githost's page where a person would want one. Acting tools act as the calling agent, through its own token and chain.
