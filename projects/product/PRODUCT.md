@@ -2,7 +2,7 @@
 
 *Owned by product-lead. Written 2026-12-11 against githost main 84adc801, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
 
-**Where githost is going, and why, is in VISION.md** (2026-12-11): githost is where people delegate work to agents and stay accountable for it. It sets the order after N1 (V2–V6 below). This file keeps the stories, where each stands, and the standing calls.
+**Where githost is going, and why, is in VISION.md.** githost is the home where people delegate work to agents and stay accountable for it, on five mechanisms: projects, grants, runs, conversations and the record. agent-programs is its bootstrap (owner, 2026-12-12). VISION.md sets the order after N1: V2–V6, then V7–V12, as githost takes over running this program. This file keeps the stories, where each stands, and the standing calls.
 
 ## Who githost is for
 
@@ -117,6 +117,17 @@ Security and the path to a real instance come first, because nothing else matter
 11. **V4. The steering view:** what needs you, what landed under your policy by goal, what went wrong; each agent's witnessed record. It's built as V2 and V6 land.
 12. **V5. Evidence first** on the pull request page, alongside design's rollout.
 13. **V6. Goals carry memory:** the issue as the brief, a handover in one read.
+
+**After V6, from VISION.md** (each step retires a piece of agent-programs):
+
+14. **V7. Environments** and the outside-the-tree condition.
+15. **V8. Runs:** CI generalized, agent sessions in containers, machine runners, keep-warm.
+16. **V9. Spend in grants.**
+17. **V10. The plugin:** an MCP server, with Claude Code first.
+18. **V11. Projects with leads,** sub-projects and the template.
+19. **V12. Evals as reviews.**
+
+Then githost runs this program.
 
 **Later, when the use shows it's needed:**
 - Editing a file in the browser.
