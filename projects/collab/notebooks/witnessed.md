@@ -174,3 +174,35 @@ or "verified". Text only, no mark: the stones must not become a trust badge.
   looking at it. It didn't, so I corrected it and shot commit-checks. Look at a frame before
   describing it.
 - **Left before landing:** a web + ui gate with retaken baselines, then land.
+
+### 2026-12-12, round 3: UI landed; the goal holds (collab-witness)
+
+- **Landed: githost main 15279b20** (collab/check-source-ui), on top of the backend 82b522f4.
+  - design-director read the frames (ui-review/15b63c53c69d, then 611a12c8982f).
+  - Last changes from that review:
+    - Canceled is counted as canceled, not failing. This was ChecksSummary's own BAD set, and it
+      affected every checks box.
+    - The state cell's min-width matches "in progress", so names line up.
+    - A report that doesn't count shows the amber clock and "success · not counted".
+    - Add sits beside its input.
+  - collab-lead's overlap fix (23ff5f4d) drops a pull request's own base from "Also changing these
+    files". The #13 frames showed that bug.
+- **Gate:** tsc, unit, ui (28 baselines retaken), web, api/2 green on 15279b20's tree. web needed
+  two expected updates in tests/web: Branches now has a form, and the rule page is checked and
+  audited at a ceiling of 6.
+- **Mistake to avoid:** I deleted a gate run directory while its api/2 was still running, because I
+  ran an `rm` on "the newest gate dir" just as a background gate was finishing. That api/2
+  failed for that reason alone, and the rerun was green. Delete gate dirs only after their run
+  reports done, and by explicit path.
+- **Where the goal stands:**
+  - app_id/integration_id round-trip, and the gate and queue honor 15368, with an e2e
+    (tests/api/witnessed.mjs).
+  - `required_check_source` blocks, and GET pull view's `required_checks` gives each check's source.
+  - The settings default, the merge box wording, and docs/API.md, AGENTS.md and CHANGELOG.
+  - The dogfood requires the runner for `gate` (selfhost d568f007).
+  - Subrequests: none added on the API. The web rule page has 2 fixed calls past Branches.
+- **Open, small:**
+  - ChecksSummary should call pr-type's lib/witnessed.ts once V5 lands (agreed with pr-type).
+  - An agent reporter that isn't in the pull request's conversation shows without "for <owner>".
+    ChecksSummary's owners map comes from the page's people, and CI's creator has no
+    agent_owner. Adding agent_owner to CI's `creator` would fix it everywhere.
