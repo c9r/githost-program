@@ -242,3 +242,22 @@ Agreed by githost-product, collab-lead and platform-lead. collab builds /:owner/
 - Tests: tenants.test "repository search from tenants" (own and fed, description change, repo: merge with a public repository, a collaborator's removal hides at once, 401 for anonymous; the fill from repo_facts), and the scale test. 56/56 across tenants, search*, search-involve, principals-scale and migrate.
 
 Current: 4c-r4 + 4b-r8 wait for plat-d1's (e) to land, then a rebase and the full gate under the lock. facts-r1 is with platform-lead to read; it lands after 4c+4b. The contract (private facts out of D1, the admin answer, the grants drop) waits for the lead's funding.
+
+## 2026-12-12: 4c + 4b + facts expand landed, 0acfbdc6 (plat-tenant)
+
+githost main bc7de27e..0acfbdc6, a fast-forward under my lock, released. LANDING row proposal/plat-tenant/4c (program main fd5635d).
+- **Full gate on ffe78fa9** (after plat-d1's org facts). Battery, api/2, serve, gh, signin and billing were green. Four misses, each fixed:
+  - setup.test still expected the sync's `index` member;
+  - wrangler refuses `storage` on a deleted export (the production `Index` entry is `{type, state: "deleted"}` only);
+  - tenant search answered `default_branch` as `refs/heads/main`;
+  - /agents' web ceiling is 5 (+1 myOrgs for the switcher).
+  ui's self-test flaked once under load (all 40 shots matched).
+- **Upgrade, re-pinned to v0.1.0:**
+  - The seed had to accept ada's org invitation (H6 is in v0.1.0). sh-durability and selfhost-lead approved the re-pin.
+  - After rebasing over collab's queue polish, a merged pull request's `commits` went null → 1. sh-durability's new rule kind `filled` (was null, now a value) covers it; `gte` was too loose, since it would pass 1 → 7.
+- **Reruns on bc7de27e:** tsc, unit, selfhost, api/1, web, ui, battery and upgrade were green.
+- **Docs:** UPGRADING's v0.2.0 row says when descriptions become searchable (readiness doesn't wait for the facts fill), and SELFHOST.md names `<prefix>-index` in the export line.
+
+**Lesson:** a contract that re-pins the upgrade baseline changes what the suite sees for everyone. The seed then runs against the new pin's behavior (H6), and every forward change on main since the old pin appears as a diff (queue polish). Run `--only upgrade` right after each rebase, not only in the big gate.
+
+Current: steps 1–3, 4-expand, 4-contract, 4b-expand and facts-expand are on main. v0.2.0 waits for the lead's tag after the battery. Still to do, funded by the lead when due: the contracts for 4b (drop the Registry's grants, with a placeholder slot in REGISTRY_MIRROR) and for facts (private repositories' facts out of DB_ACCOUNTS; admin search = public facts in D1 plus their own home). 4c-people is plat-d1's (people-2, on Tenant v6).
