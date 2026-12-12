@@ -101,3 +101,18 @@ first shots came from a cold server. There, the shooter's aria-busy wait (15 s) 
 mermaid chunk loaded, and the wait swallowed its timeout and shot anyway. Now (1b9f71cd) the wait is
 30 s, and running out fails the capture instead of shooting the half-drawn page. The frame is the
 baseline.
+
+## Lead's look (approved, three changes before landing)
+
+1. **The dark frame's commit reads 00000000.** It's the UI gate masking ids, not the page: the
+   shooter's normalize writes every commit id as zeros (tests/ui/shoot.mjs:41, :51), so baselines
+   don't change with the seed's shas. The s14 frames come from my shooter, which doesn't mask, and
+   show the real id (9ce34668).
+2. **The code toolbar keeps the branch picker and Clone ▾ only** (d7a948dc). The sub-nav right
+   above it has Branches and Tags.
+3. **Diagrams on phones keep their natural size** (d7a948dc). Below 640px a mermaid figure keeps
+   the SVG at mermaid's own width and scrolls sideways. When it overflows, it becomes focusable
+   (`tabindex="0"`, region "Diagram, scrollable"). Desktop is unchanged when the diagram fits.
+
+Then main was merged (4a90751e, H6 invitations). Next: the needs-you and notifications baselines
+retaken on the merge, then tsc, web and ui.
