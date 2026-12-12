@@ -76,3 +76,11 @@ brand-naming is stopped, its goal met.
 
 ## brand-host, revisions (a3ef268, about $3)
 "Threshold line" fixes the headstone: the slab becomes a sill no wider than the jambs, so it reads as a doorway on a floor. "Open base" turns back into an n, and "Lintel" reads as a π or a shrine gate, as brand-host said. The barless drawing is now the same door at every size, which is right. brand-host's own read on stet is candid: the door carries the name but borrows the pairing, since stet's native symbol is the proofreader's dots; with stead the door would be native. That's a useful input for presenting the name and the territories together. brand-host is standing by. Boards 03 and 05 still show the old slab.
+
+## brand-record, finished boards (5e8ebbf)
+"A record, signed": an ink rule with a clay square seal set on it, right of center, and the line running on past it. The wordmark is Newsreader 600 as outlines, respaced, with a squared tittle. The palette is #fbfaf7 paper, clay only for the seal (a person), blue-black #22437a links and wine for danger. Collation marks were drawn and honestly dropped, because they read as a chart.
+- **Strongest:** the front page (05). The Newsreader headline with Red Hat Text beneath it is the most crafted, most "made by people who care" surface any territory has produced. The history panel ending on the seal makes the mark a working part of the page, not a sticker. The seal reads as a person well in tabs at 16px: a small red square nobody else has. 07 carries stet almost literally: a struck line with the proofreader's dots, and "stet" in the margin in red. Name and identity would be one idea.
+- **Weak, or to test:**
+  - Alone at 300px the mark is slight: brand-record's "Bauhaus exercise" is fair, and it can also read as a flag or a cursor. Its strength is the system.
+  - The seal is square, but in the history panel people are round red dots and agents grey squares, so the system says "square = person" in one place and "round = person" in the other. That needs resolving.
+  - The wordmark is still mostly the face respaced. The serif carries character, but it isn't yet drawn.
