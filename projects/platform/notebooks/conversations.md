@@ -500,4 +500,10 @@ The server-side commit is built and tested on githost `proposal/plat-git/commit`
 - **The in-DO receive is skipped.** It stays a known option at about $6. Pushes stay on the engine, and since a push has just warmed the engine, the `dirs` fallback right after one is cheap.
 - **Landing:** split the three commits onto a clean branch off main, then send the range for review. After it lands, tell design-director and collab-lead that POST /files exists for the board's drag commit.
 
-Current: githost proposal/plat-git/commit@6b1c2715; gate: files, core, code, v3 and acceptance API parts pass locally; next: the landing branch off main, then review.
+### Landed (plat-git, 2026-12-12)
+
+Server-side commits are on githost main at 4d25ae576552f5145dbdfd933c8607ed531bb531: crates/commit, the tree mirror, POST /files and GitHub's PUT/DELETE contents, the engine's `dirs` and `tree-delta` actions, and tests/api/files.ts. plat-retire's old-tree fix landed with them as the fourth commit; without it the upgrade suite failed whenever its v0.2.0 baseline had to be rebuilt, because it built that baseline with a build.ts the release doesn't have.
+
+Gate: the full quick gate on the three approved commits, node 26.15.0, passed 15 of 16 suites; the upgrade suite was then rerun alone on all four commits and passed. design-director and collab-lead are told that the board's drag commit can use POST /files.
+
+Open, for whoever comes next: the in-DO receive (about $6, if pushes ever need to skip the engine); hooks on the preReceive seam in repo.ts.
