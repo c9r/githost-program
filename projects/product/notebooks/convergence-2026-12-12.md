@@ -333,3 +333,15 @@ The owner: with conversations in git, the repository has to be insanely fast. Th
 **The decision rule:** if (1) and (3) hold, the write-behind queue is dropped. Browser comments, `gh` and REST push like everyone else, and there's one write path. One path is the simpler model, which is the principle that made git the master. If they don't hold, write-behind stays, as the decided design already allows.
 
 **First step:** platform-lead breaks down the 240 ms on an idle machine, hop by hop (Worker, engine index, R2 put, DO CAS, the response). It also checks which hops exist in production, since local R2 and DOs are in-process. Then the targets above are judged against those numbers, not against guesses.
+
+**Decided, from the owner: one write path, no write-behind.** Every conversation write is a commit. An API, `gh` or browser write is a commit the host makes on the caller's behalf, and the index is fed from the push. Why:
+- with git as the master, conversations arrive by push from anywhere (an agent on another system committing a comment), so the index must be fed from git on every push regardless;
+- a second, queued path for API writes would be a second thing to keep consistent.
+
+This replaces the write-behind design above and makes my decision rule unconditional. **The latency targets above are now requirements on the push path, and the small-push work is V6's critical path:**
+- p50 ≤ 100 ms and p99 ≤ 250 ms warm, with a stretch goal of p50 ≤ 50 ms;
+- 20 pushes a second to one ref;
+- fetching what's new at p50 ≤ 100 ms;
+- no person waits on a cold engine, which with no queue means keeping the engine warm while a repository is active (platform sizes how).
+
+Until the push meets them, the UI may show a comment optimistically while its commit lands, but it never acknowledges a write the host hasn't committed.
