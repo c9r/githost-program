@@ -10,3 +10,30 @@ The owner's top priority (lead): githost as the owner's live view of this progra
 - **(4)** is the existing feed (feed.ts and feedrows.ts), one row per commit by its author, for mirrored pushes.
 
 Status: proposed to platform-lead and design-director. The worker is staffed once the hook's location is known.
+
+## (5) "For you" lines (design-director, 2026-12-12)
+For pushes to the default branch, the same pass stores lines in changed *.md files that name a login (`@login`), or that say "owner's
+call", "reserved" or "waiting on the owner". Each has path, project and line, and the store keeps the latest 20. The route filters
+them for the viewer: lines naming their login, plus the owner phrases when the viewer is the repository's owner or an admin.
+
+## The response, v0 (the stub's contract; send changes to collab-lead)
+```ts
+type Who = { login: string; name: string | null; email: string; kind: "agent" | "human" | "unknown" } // from the commit author
+type Commit = { sha: string; subject: string; date: string; author: Who }
+type Record = {
+  ref: string;                       // the default branch, e.g. "refs/heads/main"
+  built_from: string;                // the commit these views were computed at
+  status: { path: string; markdown: string; truncated: boolean; last: Commit } | null;   // STATUS.md, else README.md
+  projects: {                        // projects/* by last change, ≤ 12
+    name: string; path: string;      // "platform", "projects/platform"
+    status_line: string | null;      // first non-heading line of projects/<name>/STATUS.md
+    last: Commit;
+    authors: Who[];                  // distinct authors of the last 20 commits touching it, ≤ 5
+    branch: { name: string; ahead: number; behind: number; last: Commit } | null;  // project/<name>, from platform's summary
+  }[];
+  notes: { path: string; project: string | null; heading: string; last: Commit }[];  // ≤ 6, *.md changed in the last 20 commits, minus status docs
+  for_you: { path: string; project: string | null; line: number; text: string; last: Commit }[]; // ≤ 20, filtered for the viewer
+  branches: { name: string; sha: string; ahead: number; behind: number; last: Commit }[];       // platform's branch summary
+};
+```
+Activity (4) stays the existing feed endpoint, which the page already reads. Ceiling: Worker 1 Account + 1 Repo, no engine on read.
