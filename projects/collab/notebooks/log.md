@@ -297,3 +297,6 @@ search-1 landed (08a66561), and main is 30a4a141. The lock is now plat-d1 bookma
 
 ## 2026-12-12 N2 landed (collab-lead)
 N2 landed 2f05033a (cbea5175..2f05033a): gate:quick 13/13 on 97d2037e, with tsc, unit and api/2 on 2f05033a. Lead and githost-product told. collab-names retired. collab-queue resumed (+$8) for N1.
+
+## 2026-12-12 N1 landed (collab-lead)
+N1 landed 47efb90d (2f05033a..47efb90d): gate:quick 13/13 on bfbf164b; after merging N2, tsc, unit, api/2, upgrade and gh on 47efb90d. Lead and githost-product told. collab-queue retired; increments 2/3 (HEADGREEN, jump positions, min-entries, pages) are in queue.md. compare-fix rebased to a46adc77, gate tsc,web,ui,battery running (battery confirms N1+N2 on main).

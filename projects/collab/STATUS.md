@@ -1,4 +1,4 @@
-Collab on githost main (2f05033a): N3 (browser pull requests, 85cc5694) and N2 ("pull request" is the only name, 2f05033a) have landed. N1 (collab-queue, merge queue, green at bfbf164b) has the heavy turn and lands next under lead's exclusive: merge main, recheck, land. collab-lead's compare fix follows. collab-names is retired.
+Collab on githost main (47efb90d): N3 (browser pull requests, 85cc5694), N2 ("pull request" is the only name, 2f05033a) and N1 (merge queue, 47efb90d) have all landed. collab-lead is running tsc, web, ui and battery on main + the compare fix (collab/compare-fix@a46adc77) to confirm the battery on N1+N2 and land the fix. Next: V3 design note, then V5 and V6 (with platform, split agreed). collab-names and collab-queue are retired; queue increments 2/3 are listed in notebooks/queue.md.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
