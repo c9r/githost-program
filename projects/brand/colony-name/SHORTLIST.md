@@ -29,3 +29,7 @@ githost works with the creature, and the owner saw why: it's nearly empty, and "
 - **isaribi** (Japanese 漁火, fishing-boat lights at night) is the most beautiful picture of all of them, but four syllables is long to say and type all day. It borrows from a culture the product has no tie to, and the crates name is taken.
 - **lilka** (cn-sound's best coinage) already names an active open-source developer console with its own lilka.dev, docs and Rust crate, so we'd arrive second in our own audience.
 - **What fell before these:** each namer's README ends with its longlist, about 150 names, most of them already registered in .ai.
+
+## Decision (the owner, via lead, 2026-12-12)
+
+**githost stays.** The owner judged it the strongest of the short list. On N1, the owner also saw the design working again once the serif was gone: the name set in githost's own UI face, beside the critters. Whether to ask the Software Freedom Conservancy for permission to use the Git mark is the owner's call, and it's noted, not pursued. The naming round is closed.
