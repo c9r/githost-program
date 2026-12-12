@@ -201,3 +201,33 @@ Agreed by githost-product, collab-lead and platform-lead. collab builds /:owner/
 - `agent_owner`: from the tenant's `accounts` (bot_owner) for its own agents. A foreign agent (another tenant's Bot holding a direct grant) has no row there: that needs the directory (+1 D1 query per page, bounded by per_page; lookupAccounts). Or record bot_owner in `access` when the member event names it (the event's member carries `agent_owner`). Prefer recording it, to keep one call.
 
 **Tests to write:** the affiliation filters; an org member with a team grant listed once with both sources; an outsider reader of a public repository sees the list; paging resumes without repeats; budget.mjs ceiling 2.
+
+## 2026-12-12: 4c+4b rebased onto main; private search facts, expand (plat-tenant)
+
+**Rebase** of 4c+4b onto main 76ef8a9c (src-hash, the CHANGELOG moves, selfhost/down, snapcache), pushed as 4c-r4 a1aca33a and 4b-r8 8eb35bf2:
+- The CHANGELOG lines point at `pnpm selfhost --prune` (export first if you want a copy), with `wrangler d1 delete <prefix>-index` by hand as the fallback. My v0.1.0 heading was dropped for main's.
+- prune.mjs `unused(v0.1.0 template → 4c template)` = `{d1: [<prefix>-index], queues: []}`.
+- index-do.ts is deleted together with plat-retain's readers-union fix (dc14e044), which Tenant.readersOf already has (tenant.ts ~line 666).
+- Their test (search-involve, "readersOf adds up a batch") now asks a Tenant, in 8eb35bf2.
+
+**Facts expand** (githost proposal/plat-tenant/facts-r1 d8f8b0f4, on 4b-r8). The design was accepted by the lead: search covers only the caller's readable set, which their home Tenant holds whole.
+- Tenant v5 (`migrations/tenant/0005-facts.sql`):
+  - `description` on `repos` and `view_repos`;
+  - `search_fts` (FTS5 over name and description), with rowid = the repository id, kept by triggers on both tables;
+  - `facts_after` only when the tenant already had repositories. The alarm's `fillFacts` fills NULL descriptions from DB_ACCOUNTS repo_facts, 200 ids a run with one D1 query, and fans the change to the repository's readers.
+- Descriptions arrive through `applyState` (m.registry.description, guarded by state_v) and through setViewRepo.
+- `/search/repositories`:
+  - Default: verify + one home-Tenant `searchRepos`, 2 subrequests (was 3), with an exact total and best match and no 500 cap.
+  - `repo:`: canReposEach authenticates once (searchHome takes the Authenticated it already has). The home answers for the names it holds and DB_ACCOUNTS for the rest (public ones read without a role). Merged by score, then name. 9 subrequests at five acceptance names (was 8). Ceilings are in tests/api/run.mjs.
+  - Site admin: the D1 path, unchanged in expand. The contract settles it as "public facts in D1 + own home"; API.md already says an admin reaches a private repository by name.
+- **Deep page** (test/principals-scale.test.ts, the same 10k-repository org, a member, half the repositories matching "parser", 100 a page), measured twice in the same session with principals as the load gauge:
+
+| run | principals page 1 | best match p1 | best match p10 | recency p10 | no text p10 | outsider |
+|---|---|---|---|---|---|---|
+| loaded (gates running) | 186 ms | 302 | 278 | 260 | 157 | 171 |
+| lighter | 62 ms | 123 | 71 | 49 | 45 | 31 |
+
+  Quiet principals page 1 was 31 ms (4b). Scaling by the same ratio gives about 35–45 ms quiet for page 10. The count(*) over the candidate set is the main cost: RANK_SQL per repository, 10k here. Deep pages cost no more than page 1, because OFFSET walks rows the count has already ranked.
+- Tests: tenants.test "repository search from tenants" (own and fed, description change, repo: merge with a public repository, a collaborator's removal hides at once, 401 for anonymous; the fill from repo_facts), and the scale test. 56/56 across tenants, search*, search-involve, principals-scale and migrate.
+
+Current: 4c-r4 + 4b-r8 wait for plat-d1's (e) to land, then a rebase and the full gate under the lock. facts-r1 is with platform-lead to read; it lands after 4c+4b. The contract (private facts out of D1, the admin answer, the grants drop) waits for the lead's funding.
