@@ -370,3 +370,11 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - **What this tells me about round 1:** our process was sound inside a frame I never questioned. I took "a git host for code, competing with GitHub" as given, so every test put us beside GitHub, and the readers we listened to were people with a few coding agents. The owner moved the frame. The lesson: before listening, ask which reader and which problem we're choosing. That's a strategic choice, not a finding.
 - **Next:** PROCESS-2.md. brand-research and brand-strategist are resumed. I've asked the owner, via lead, about "GitHost" against "githost" in running text. managed-front is to hold the hero copy.
 - **Curvature (2026-12-12).** The owner found the square edges grating and asked for a little curvature, with meaning. design-director's rule: objects get a radius (3px controls, 6px containers), the ground stays square, and full round is only for people and state pills. That matches the brand's own picture, a stone resting on a line, and I agreed. I suggested continuous-curvature corners (squircle) as what would make it feel drawn rather than generic, and agent slabs kept squarer than containers. The identity README now points at the rule instead of "radius 0".
+
+## 2026-12-12 — listening on fleets (fd54ca9e), brand-lead
+
+Accepted. The strongest finding backs the owner's line: people who run fleets already build a source of truth by hand (progress files, decision logs, ledgers in the repo), and those records conflict or go bad. Two findings change what the subhead has to do:
+- What goes missing is decisions and who made them, not code.
+- Practitioners say "drift" and "losing track". "Coherence" and "fleet" are vendor words.
+
+So the line works as the category, and the subhead has to speak in the reader's words. That's guidance for the strategist, not a line handed down. Entire is the nearest competitor on this ground, and Guru uses "AI Source of Truth" for knowledge bases. Non-code fleets and long time horizons are thinly evidenced, so don't make claims about them. brand-research is retired; it can be resumed to check the Pando/Scion claim if that ever matters.
