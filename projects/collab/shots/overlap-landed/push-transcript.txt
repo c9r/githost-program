@@ -1,0 +1,16 @@
+$ git push origin fix/diacritics   # builder-7
+To http://127.0.0.1:7891/geo.git
+ * [new branch]      fix/diacritics -> fix/diacritics
+$ git push origin agents/intern-bot/tiles   # intern-bot
+remote: src/geocode.ts is also changed on builder-7's fix/diacritics (for acceptance; pushed just now)        
+remote: src/index.ts is also changed on builder-7's fix/diacritics (for acceptance; pushed just now)        
+remote: Overlaps of agents/intern-bot/tiles with 1 other branch: http://127.0.0.1:7891/api/v3/repos/acceptance/geo/overlaps?ref=refs%2Fheads%2Fagents%2Fintern-bot%2Ftiles        
+To http://127.0.0.1:7891/geo.git
+ * [new branch]      agents/intern-bot/tiles -> agents/intern-bot/tiles
+$ git push origin agents/intern-bot/tiles   # intern-bot, again after the index step
+remote: src/index.ts is also changed on builder-7's fix/diacritics (for acceptance; pushed just now)        
+remote: Overlaps of agents/intern-bot/tiles with 1 other branch: http://127.0.0.1:7891/api/v3/repos/acceptance/geo/overlaps?ref=refs%2Fheads%2Fagents%2Fintern-bot%2Ftiles        
+To http://127.0.0.1:7891/geo.git
+   9569590..54d8263  agents/intern-bot/tiles -> agents/intern-bot/tiles
+--- GET overlaps (http://127.0.0.1:7891/geo)
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest","status":"404"}
