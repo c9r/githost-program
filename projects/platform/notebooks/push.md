@@ -240,3 +240,31 @@ Current: githost proposal/plat-push/timing@727c2117 (instrumentation only, not f
 plat-push builds step 2 (funded to $60).
 
 Current: proposal/plat-push/timing@727c2117 (instrumentation, not for main); gate: n/a; next: step 2 branches 1 to 5 (plat-push).
+
+## Step 2: building what platform-lead decided (2026-12-11, plat-push)
+
+Decisions (platform-lead): (1) /commit off the push path, with lazy adoption and staging swept by age; (2) packList and advertise ride on auth's Repo DO call, on plat-d1's `access()` shape (org-facts 6644b6ff); (3) the R2 put overlaps in the engine; (4) prewarm on intent plus IDLE_MS of 30 min; (5) AGENTS.md pre-sends credentials. Each lands on its own branch, under the lock, with the full gate.
+
+Branches (githost, local until each lands), stacked to avoid conflicts in `crates/engine/src/main.rs` and ARCHITECTURE.md:
+
+- `plat-push/adopt` 6269958a: (1).
+  - `ensure_packs` adopts a staged pack whose key the live list names, before linking or fetching.
+  - Each receive runs `sweep_staging`, which drops stages untouched for an hour. Age is the newest mtime of the stage and its pack files, so an in-flight receive is never swept.
+  - The gateway's /commit and /discard calls are gone from git.ts and imports.ts, as are the engine endpoints. A refused pack's R2 delete stays in the gateway.
+  - Engine tests: adopting a staged pack needs no fetch (the gateway in the test is unreachable); the sweep keeps fresh and in-progress stages.
+  - Gate: tsc, cargo, gh, unit, serve, web, upgrade, battery and api/1 green. A platform restart killed api/2 and ui.
+- `plat-push/overlap` 4fd7ce72, on adopt: (3).
+  - When the body declares its length and the pack fits one put, the received bytes are teed (through a bounded channel of 16 chunks) into a streamed PUT while index-pack reads them. Otherwise the staged file uploads while it's checked.
+  - A failed streamed put is retried from the file.
+  - A pack that fails to index or check, or holds only duplicates, has its object deleted through the new `DELETE /internal/packs/<key>` (one R2 call).
+  - Checked on a local serve: one 201 PUT per push, no fallbacks.
+- `plat-push/prewarm` 26c31684, on overlap: (4).
+  - `src/prewarm.ts` sends `POST /repos/<key>/warm` under waitUntil, at most once a minute per repository per isolate.
+  - It fires from `GET /api/repos/<r>` (which every repository page makes), v3 `GET /repos/<o>/<r>`, and `GET info/refs?service=git-receive-pack`. That's one subrequest when it fires; the web pages' own budgets don't change, since it's the gateway's call.
+  - IDLE_MS is now 30 min. Unit test: throttles, and never throws past the budget.
+- `plat-push/agents-auth` bba064fa, off main: (5), docs only. `git config --global http.$GH/.extraHeader "Authorization: Basic …"`.
+- (2) waits for plat-d1's org-facts to land, then builds on `access()`.
+
+Order change from the brief's 1–5: (2) goes last, because it depends on org-facts. The full gate runs once on the top of the stack (prewarm), which covers (1) and (3) too. Then the three land in order in one lock session, each SHA reported.
+
+Current: githost plat-push/prewarm@26c31684 (stack: adopt, overlap, prewarm); gate: first run on adopt green through api/1 (killed by restart), stack-top gate next; next: full gate on the stack, LANDING row, lock, land; then (5), then (2) after org-facts, then before/after measurements.
