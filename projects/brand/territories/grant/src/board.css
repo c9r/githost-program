@@ -1,0 +1,18 @@
+@font-face{font-family:RHT;src:url(fonts/red-hat-text-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:RHT;src:url(fonts/red-hat-text-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:RHT;src:url(fonts/red-hat-text-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:RHD;src:url(fonts/red-hat-display-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:RHD;src:url(fonts/red-hat-display-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:RHD;src:url(fonts/red-hat-display-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:RHM;src:url(fonts/red-hat-mono-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:RHM;src:url(fonts/red-hat-mono-latin-500-normal.woff2);font-weight:500}
+:root{--ink:#1f1d1b;--mut:#6b655e;--clay:#b4481f;--line:#2b5574;--paper:#f6f5f2;--sheet:#fdfdfb;--sunk:#eeece7;--rule:#dedad3;--bg:var(--sheet)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.5 RHT;width:1600px;padding:56px 64px 64px}
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:36px}
+.top h1{font:500 26px RHD;letter-spacing:-.015em}.top span{font:500 12px RHM;color:var(--mut);letter-spacing:.04em}
+.k{font:500 11.5px RHM;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.sheet{background:var(--sheet);border:1px solid var(--rule)}
+.dark{--bg:#161513;background:#161513;color:#ece8e1;--mut:#a39b91;--rule:#34302c;--clay:#e0835c;--line:#9cc0dc}
+p.t{max-width:560px;color:var(--ink)}
+p.m{color:var(--mut);font-size:13.5px}
