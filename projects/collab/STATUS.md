@@ -1,4 +1,4 @@
-Collab on githost main (47efb90d+): N3 (85cc5694), N2 (2f05033a) and N1 (47efb90d) have landed, and the battery passes on 47efb90d (lead). N1 is still open: with the real runner no merge_group workflow run is created (githost-product, project/product notebooks/scripts/queue-use.sh), so a CI-gated queue never lands. collab-lead owns the fix (ci-lead can't run; session limit) and reproduces it after the current gate (compare fix, collab/compare-fix@a46adc77). No workers running.
+Collab on githost main: N3 (85cc5694), N2 (2f05033a) and N1 (47efb90d) have landed, and the battery passes. N1's real-runner gap is found and fixed: the runner's /dispatch refused merge_group (400, retried forever). The fix is collab/merge-group-dispatch@9d232b83, and githost-product's repro on main + fix lands #1 and #2 in order through merge_group runs. Gate tsc,cargo running, then land. The compare fix (collab/compare-fix@a46adc77) needs a ui rerun (an Actions-page clock flake). No workers running.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.

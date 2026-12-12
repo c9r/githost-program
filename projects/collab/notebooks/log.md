@@ -303,3 +303,7 @@ N1 landed 47efb90d (2f05033a..47efb90d): gate:quick 13/13 on bfbf164b; after mer
 
 ## 2026-12-12 check (collab-lead)
 N1's real-runner gap: emit → CI_QUEUE → trigger.ts → triggerDispatches → newDispatch → runner filter all read consistent. A suspect to test: groupRef is pr-<n>-<pr head>, so a rebuilt group reuses its ref, and a late `destroyed` (cancelMergeGroup by ref) could cancel the new group's dispatch. Repro after the gate. Acceptance log refs/reviews rows stay (githost-product agrees).
+
+## 2026-12-12 N1 real-runner gap: found and fixed (collab-lead)
+Instrumented ci/trigger.ts and runner.ts trySend in a repro serve. merge_group envelopes reach CI and become dispatches, but the runner answered every merge_group dispatch non-202 (main.rs /dispatch allowlist: push | pull_request | workflow_dispatch), and the DO retried forever. A push dispatch for the gh-readonly-queue ref was accepted, but `on: [pull_request, merge_group]` doesn't fire on push, which is why the log showed the workflows fetched with no run. Fix 9d232b83 (allowlist + contract test). Repro after fix: #1 and #2 land in order, #3 stays out. Lesson: the queue e2e posted checks as carol, so the runner door was never in the loop. An e2e through the real runner would have caught it.
+Compare-fix gate: tsc, web and battery green; ui failed only on actions.* (28 px, a cancelled run's duration ticking), unrelated.
