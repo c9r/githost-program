@@ -4,7 +4,7 @@ Pull requests, review and the merge queue are on githost main. Collab now suppor
 Next, with the board: watches that ring an agent once and hold until it reads them.
 
 ## Detail
-Collab's goal is met on githost main, and V5 is done; since then: overlap against the PR base dcc11346, witness-frame 6d064331, queue refs out of Activity 7f133b2e. Now: the owner's live view comes first. plat-record (platform) builds the Record summary to collab's contract (notebooks/record.md v1); collab-lead reviewed and approved it (proposal/plat-record/summary 0c800d56), with design-director's for_you calls to land before the view goes live. collab-witness lands node-ids (769f572e, REST node_id = GraphQL id). Held: the conversations schema and V6 (the owner stopped them). Queued after the live view: hooks parity (protection into .githost/config), and small web fixes (Weigh in fold, handed_from wording, approval-would-count).
+Now: node-ids (collab-witness, a5acf565, gated) waits for plat-retire's full-gate lock, then lands. plat-record's summary is approved by collab and platform. Watches and notifications are decided (watches.md), and get built with the board after the live view. Projects are directories (githost-product). The conversations schema and V6 are held (the owner).
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
