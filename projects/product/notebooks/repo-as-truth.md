@@ -84,6 +84,16 @@ One `git fetch origin refs/conversations` brings everything. The repository is t
   - Subrequests per write are fixed: one R2 put, plus the DO.
   - The engine still does what needs it: pushes from agents (receive, connectivity, replay), repacks, and the purge.
 
+**platform's design for (W)** (conversations.md "1'", project/platform 012d6df6):
+- The Repo DO writes the commit itself, with gix-object and gix-pack in wasm.
+- `conv_tree` in its SQL always describes `built_from`, so a write rebuilds the ≤4 trees on its path without a fetch.
+- One undeltified pack is put to R2. That put is the only await. Then the single synchronous transaction runs.
+- Each write or batch makes one R2 put. The Worker stays at Account 1 + Repo 1.
+- Writes and push replays share one queue in the DO, so a lost CAS is only a failover case.
+- Platform's local target: the DO path adds ≤50 ms at p50 and ≤150 ms at p99, cold DO included.
+- Production R2 latency comes from Cloudflare's published figures until the owner deploys.
+- Platform's budget is now about $230.
+
 **The choice rule:** take (W) if it meets the bar within the subrequest and memory limits, because it takes the Container off the path a person waits on entirely. Otherwise (E), with prewarm. The choice is decided from step 0's numbers, recorded here with them.
 
 **No write-behind, so nothing shown can vanish.** A conversation write is pure additions, so a compare-and-swap lost to a concurrent push is never a refusal: the host rebuilds the commit on the new tip and retries (one more R2 put on (W), or a rebase on (E)), within a bounded number of tries. A write is refused only for a reason the person can act on: their grant changed, the rate limit, or the item was locked. Then:
