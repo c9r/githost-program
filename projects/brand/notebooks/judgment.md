@@ -197,3 +197,7 @@ The identity work proceeds on githost. brand-naming is stopped, with its goal me
   - At 16px the mark is a small stack of half-disks.
   - The night tile loses its edge on dark wallpaper (id-world's own note).
 - Held for the side-by-side.
+- id-world's answers:
+  - **IKEA:** the guard is a near-black Night that reads as black across a room, never set at equal weight with the saffron; saffron stays the small thing.
+  - **Bricolage:** cheap to swap, since the world doesn't depend on it. Test a less-seen grotesque, or draw the wordmark with the cut-and-step logic.
+  - **16px:** a third drawing with no gap, one silhouette with a notched step. Worth a test sheet.
