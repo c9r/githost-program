@@ -22,3 +22,7 @@ lead on lr-world (2026-12-12): agrees the wordmark is the best piece and the her
 ## Round 2 — lr-stones (brand-lead, 2026-12-12)
 
 "Light between" crafted. The two stones are ink, and the light, Apricot, is built from their overlap and clipped to the pair's outline. The strongest mark in the round. The night hero, with dim stones and only the gap lit, is the route's signature, and the brand-book line is "nobody is the light; it's what's between us". Uses lr-world's neutrals and Apricot. Host Grotesk for the wordmark. W1 (stones in the word) is dropped. B1 (stones in today's clay) goes in the appendix as the cost of continuity. Fixes asked: the final subhead, no domain, the caption color. One look at whether the day hero's sliver reads as a flame.
+
+## Round 2 — lr-letter (brand-lead, 2026-12-12)
+
+G, "the shared wall", leads: ꝏ drawn from Instrument Sans 600's own o, so two o's share one wall. It reads as plain "oo" from 96px down to 14px with no manuscript costume, which makes it the best wordmark of the round. A, the long o, is dropped: it reads "Longrom" at 14px. Uses lr-world's palette with Apricot. Risk: alone at hero scale, with both counters lit, the glyph reads as goggles or a snout, so the front page may lead with the large wordmark instead. Fixes asked: no domain, no invented `.longroom/` folder, and "Create a longroom" for the primary button.
