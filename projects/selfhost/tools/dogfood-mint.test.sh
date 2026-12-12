@@ -18,7 +18,7 @@ ok() { echo "ok   $*"; }; bad() { echo "FAIL $*"; FAILS=$((${FAILS:-0}+1)); }
 # The program repository as a local bare copy: the mirror's other side.
 git clone -q --bare "$ORIGIN" "$T/old.git" || { echo "can't clone $ORIGIN"; exit 1; }
 
-DOGFOOD_ORIGIN=$T/old.git node "$R/tools/dogfood-setup.mjs" --owner ownr >"$T/setup.log" 2>&1 && ok "setup: githost/program imported, private; the mirror agent made" || { bad "setup"; cat "$T/setup.log"; exit 1; }
+DOGFOOD_RECORD_ORIGIN=$T/old.git node "$R/tools/dogfood-setup.mjs" --owner ownr --enroll >"$T/setup.log" 2>&1 && ok "setup: githost/program imported, private; the mirror agent made" || { bad "setup"; cat "$T/setup.log"; exit 1; }
 v=$(curl -s -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program" | node -e 'const j=JSON.parse(require("fs").readFileSync(0));console.log(j.private,j.visibility)')
 [ "$v" = "true private" ] && ok "repository is private" || bad "visibility: $v"
 c=$(curl -s -o /dev/null -w '%{http_code}' "$U/githost/program"); [ "$c" != 200 ] && ok "not readable signed out ($c)" || bad "readable signed out"
