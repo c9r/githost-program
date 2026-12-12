@@ -4,6 +4,7 @@ set -u
 G=${GITHOST_CHECKOUT:?set GITHOST_CHECKOUT to your githost checkout}
 H=$TMPDIR/use/qui; B=http://127.0.0.1:28731; A=prodtok
 rm -rf $H/state $H/w $H/shots; mkdir -p $H/state $H/w $H/shots
+D=$(cd "$(dirname "$0")" && pwd); cp "$D/queue-ui-walk.ts" $H/walk.ts; ln -sfn $G/node_modules $H/node_modules  # playwright-core resolves from the script's folder
 cd $G
 PORT=28731 ACCEPTANCE_TOKEN=$A GITHOST_STATE_DIR=$H/state GITHOST_RUNNER_ALLOW_UNISOLATED=1 node scripts/serve.mjs > $H/serve.log 2>&1 &
 SP=$!
@@ -38,13 +39,13 @@ N1=$(pr qa1 $T1 a1 one.txt); N2=$(pr qa2 $T2 a2 two.txt); N3=$(pr qa3 $T3 a3 FAI
 for i in $(seq 1 20); do sleep 3; s=$(api $T1 GET /api/v3/repos/acceptance/q/pulls/$N2 | j .mergeable_state); [ "$s" = clean ] && break; done; echo "#2 $s"
 S1=$(sess qa1 $T1); S2=$(sess qa2 $T2); SR=$(sess qr $TR)
 export BASE=$B OUT=$H/shots N1 N2 N3 S1 S2 SR
-cd $G; node $H/walk.mjs before
+cd $G; node $H/walk.ts before
 cd $H/w
 for pair in "$N3 $T3" "$N1 $T1" "$N2 $T2"; do set -- $pair; api $2 PUT /api/v3/repos/acceptance/q/pulls/$1/auto-merge -d '{}' -o /dev/null -w "auto-merge #$1 %{http_code}\n"; done
 sleep 6
-cd $G; node $H/walk.mjs during
+cd $G; node $H/walk.ts during
 cd $H/w
 for i in $(seq 1 30); do sleep 4; s=$(api $T1 GET "/api/v3/repos/acceptance/q/merge-queue?branch=main" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);console.log((o.entries||[]).map(e=>"#"+e.pull_number+":"+e.state).join(" ")||"empty")})'); echo "t=$((i*4))s queue: $s"; [ "$s" = empty ] && break; done
-cd $G; node $H/walk.mjs after
+cd $G; node $H/walk.ts after
 cd $H/w; git clone -q http://qa1:$T1@127.0.0.1:28731/acceptance/q.git final 2>/dev/null; git -C final log --oneline main
 curl -s $B/acceptance/repos/q/log -H "authorization: Bearer $A"; echo
