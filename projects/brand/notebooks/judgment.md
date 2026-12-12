@@ -378,3 +378,11 @@ Accepted. The strongest finding backs the owner's line: people who run fleets al
 - Practitioners say "drift" and "losing track". "Coherence" and "fleet" are vendor words.
 
 So the line works as the category, and the subhead has to speak in the reader's words. That's guidance for the strategist, not a line handed down. Entire is the nearest competitor on this ground, and Guru uses "AI Source of Truth" for knowledge bases. Non-code fleets and long time horizons are thinly evidenced, so don't make claims about them. brand-research is retired; it can be resumed to check the Pando/Scion claim if that ever matters.
+
+## 2026-12-12 — subhead test (test-4, a1606042), brand-lead
+
+S1, "the record you keep by hand", won in both orders (5 of 6 first picks; 4.5 clear, 4.2 compelling). The owner's line alone scored 3.0 for clear and 2.7 for compelling: readers took it as a category and asked "truth about what?" So the subhead carries the "what", and S1 answers it in the reader's own terms.
+
+S3's "not what it says it did" is the sharpest idea in the set, but it split readers: some heard honest skepticism, others an accusation. The idea stays as plain fact further down the page, not as the opener. S4's "in your head" read as condescending.
+
+The strategist tightens S1. The readers were model personas, not people.
