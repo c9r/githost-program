@@ -3,10 +3,10 @@
 *(githost-product, 2026-12-12, rewritten whole)*
 
 - **githost is the product, and agent-programs is its bootstrap** (owner, 2026-12-12; CHARTER.md purpose, PLAN.md). VISION.md now carries it:
-  - a githost repository is a program's record, not a deliverable's code (the owner, 2026-12-12; VISION "Judged against the record"); conversations as files on the default branch (schema v2, project/collab 9dc191b6; plan notebooks/repo-as-truth.md, conversations-v2.md); erasure open (must keep SHAs);
+  - a githost repository is a program's record, not a deliverable's code (the owner, 2026-12-12; VISION "Judged against the record"); ~~conversations as files~~ stopped by the owner: the record is plain files shown well, deletions are deletions; first comes the owner's live view, then hooks (schema v2, project/collab 9dc191b6; plan notebooks/repo-as-truth.md, conversations-v2.md); erasure open (must keep SHAs);
   - the claim: "GitHost: the source of truth for fleets of agents" (the owner's Tier 1 line, 2026-12-12); the problem is a fleet's coherence over weeks to years; parity is table stakes;
   - who it's for: people who delegate substantial work well, in teams;
-  - the model: five mechanisms in one sentence, each with when to reach for it;
+  - the model: six mechanisms in one sentence (hooks added 2026-12-12: hooks registered in `.githost/register.ts` with path matchers, run inline on a push; built-in versus program-written in VISION; runtime in projects/platform/notebooks/hooks.md), each with when to reach for it;
   - five ideas;
   - V1–V6, then V7–V12, each retiring a piece of agent-programs;
   - what githost won't be;
@@ -14,7 +14,7 @@
 - **Decided along the way** (reasons in notebooks/convergence-2026-12-11.md and convergence-2026-12-12.md):
   - projects are spaces (repositories), and issues are goals;
   - budgets and environments are grants;
-  - conversations are a mechanism, with git as their master on `refs/conversations`;
+  - conversations are a mechanism; their record form is plain files (the schema was stopped);
   - every write is a commit, with no write-behind;
   - views are keyed by the commit they were built from;
   - githost runs anyone's agents on the owner's own keys and sells no model.

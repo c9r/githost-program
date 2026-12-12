@@ -2,7 +2,7 @@
 
 *Owned by githost-product. Written 2026-12-11 against githost main 84adc801; P6, T1, T3 and G1 refreshed 2026-12-12 against d1f6f014, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
 
-**Where githost is going, and why, is in VISION.md.** githost is the home where people delegate work to agents and stay accountable for it, on five mechanisms: projects, grants, runs, conversations and the record. agent-programs is its bootstrap (owner, 2026-12-12). VISION.md sets the order after N1: V2–V6, then V7–V12, as githost takes over running this program. This file keeps the stories, where each stands, and the standing calls.
+**Where githost is going, and why, is in VISION.md.** githost is the home where people delegate work to agents and stay accountable for it, on six mechanisms: projects, grants, hooks, runs, conversations and the record. agent-programs is its bootstrap (owner, 2026-12-12). VISION.md sets the order after N1: V2–V6, then V7–V12, as githost takes over running this program. This file keeps the stories, where each stands, and the standing calls.
 
 ## Who githost is for
 
@@ -110,7 +110,7 @@ Security and the path to a real instance come first, because nothing else matter
 
 8. **Managed: the front page as soon as it's green** (it depends on neither plans nor Stripe, it's accepted, and it shows no pricing until plans exist). **Then plans, then Stripe, after G1.** These matter when the owner deploys githost.ai, and the owner sets that timing.
 
-**Re-sorted 2026-12-12 (VISION.md "Judged against the record"):** a githost repository is a program's record, not a deliverable's code. First come conversations as files on the default branch with V6 on top, then the record's home (V4's first form), grants on places, the dogfood on this program's repository, and then runs, the plugin and projects with leads. Code-hosting-only work waits: V5's PR strip, code-browser polish, queue refinements, rulesets and signed-out code browsing. The list below keeps its numbers for reference.
+**Re-sorted 2026-12-12 (VISION.md "Judged against the record"):** a githost repository is a program's record, not a deliverable's code. First comes the owner's live view of this program (a continuous mirror and the record's home), then hooks before the ref moves (`.githost/register.ts`, notebooks/hooks-2026-12-12.md), reading the record well, grants on places, the dogfood moving from mirror to master, and then runs, the plugin and projects with leads. The conversations-as-files schema was stopped by the owner: the record is plain files shown well, and deletions are deletions. Code-hosting-only work waits: V5's PR strip, code-browser polish, queue refinements, rulesets and signed-out code browsing. The list below keeps its numbers for reference.
 
 **After N1, from VISION.md** (each step retires a piece of the program's hand-run machinery; done-means and owners are there):
 

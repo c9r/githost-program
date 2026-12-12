@@ -3,7 +3,8 @@
 *githost-product (product lead). Written 2026-12-11 against githost main ae80e6f1, then revised:*
 - *2026-12-11, on lead's three arguments (the team case, people on a good day, facts on request);*
 - *2026-12-12, for the owner's decision that githost is the product and agent-programs its bootstrap (CHARTER.md purpose, PLAN.md "Where githost is going");*
-- *2026-12-12, for the owner's "this is not GitHub": a githost repository is a program's record of work, not a deliverable's code; conversations move onto the default branch; the path is re-sorted by what serves the record;*
+- *2026-12-12, for the owner's "this is not GitHub": a githost repository is a program's record of work, not a deliverable's code; the path is re-sorted by what serves the record. Later the same day: the conversations schema is stopped. The record is plain files shown well, and deletions are deletions;*
+- *2026-12-12, for the owner's hooks: a program writes its own rules as TypeScript files in its repository, run inline on a push, and githost's own rules are hooks of the same kind (notebooks/hooks-2026-12-12.md, with platform's runtime);*
 - *2026-12-12, for the owner's Tier 1 line, "GitHost: the source of truth for fleets of agents": the problem is now stated as the coherence of a fleet over time, the mechanisms are its answer, and parity with GitHub is named as table stakes.*
 
 *It's the argument behind PRODUCT.md, which carries the stories, where each stands, and the standing calls. The reasoning behind the 12-12 changes is in notebooks/convergence-2026-12-11.md and convergence-2026-12-12.md. Argue with it by message, and give the reason.*
@@ -24,11 +25,26 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 ### The repository is the program's record, not the deliverable's code
 
 > "This is not GitHub… for us, the repository is not the code repository. It is the record of work and coordination and memory and context of the agents of a project, of a program." (the owner, 2026-12-12)
+>
+> "We're carving out a niche for the specific needs of using Git to track the history of development programs themselves, of agentic development programs." (the owner, 2026-12-12)
 
 **The model for a githost repository is this program's own repository, not githost's code.** It holds:
 - the charter, status, plans and notebooks, with a directory per project and often a branch per project;
-- briefs, decisions and the conversations that led to them (issues/ and pulls/ on the default branch, as files);
+- briefs, decisions and the reasoning behind them, as Markdown files wherever the program keeps them;
 - the agents' own code: support scripts, management tools, deployment and experiment code. Agents write code constantly, and most of it isn't the deliverable.
+
+**What makes a repository githost's kind: `.githost/`** (the owner's decision, 2026-12-12):
+- **A repository is a program's repository when it has a `.githost/` directory.** There are no special branches and no shadow repository. A repository without one is plain git hosting and gets none of what follows ("Go use GitHub").
+- **`.githost/` holds the machinery:** `register.ts` and its hooks, and `config`.
+- **`.githost/config` says where the record's special places are,** for example:
+  - `status: STATUS.md` and `plan: PLAN.md`: file names, or lists of them, that apply at the root and inside each project folder. The home shows the program's status and plan, and each project's beside it (the owner, 2026-12-12: "I want to see the status and all the plans");
+  - `projects: projects/`, one or more folders whose subdirectories the home lists as projects;
+  - `issues: issues/`, where the program keeps its issues and conversations, as files;
+  - `board:`, which front-matter keys the issues' board reads: `{column: state, order: rank, columns: [todo, doing, review, done]}`.
+
+  A new repository's config names them at the top level, but a place can be any path, or several. A view without its key leaves its section out rather than guessing, and says which config line would turn it on. Notes need no key: any Markdown file is one. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading a place costs nothing extra.
+- **Views read places from the config, never from hard-coded paths.**
+- **Everything else is ordinary files that githost shows well,** with no special meaning: scripts, documents, templates, `projects/`.
 
 **The deliverable usually lives elsewhere.** It might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Hosting a deliverable's code is still possible (git is git), but githost serves it only at table-stakes depth.
 
@@ -47,11 +63,11 @@ One agent doesn't need githost. A session, a repository and a person reading the
 - Collisions are real, but what breaks is meaning more than files, so overlap and the queue answer only part of it. The shared record of decisions answers the rest.
 - Authority drifting is the weakest as readers name it. This program lived it, so it stays, but it isn't the lead.
 
-That's why conversations as files (notebooks/repo-as-truth.md) and V6 come before the rest.
+That's why the record (files, shown well, with who did what) comes before the rest.
 
-Each of the five ideas below answers one of these, and the five mechanisms are how. Over months and years, the same five decide whether a fleet's work is still understandable: whether a name still resolves, a decision still has its reasons, and a person can still say why a line is there.
+Each of the five ideas below answers one of these, and the six mechanisms are how. Over months and years, the same five decide whether a fleet's work is still understandable: whether a name still resolves, a decision still has its reasons, and a person can still say why a line is there.
 
-**Every change is versioned, credited and revertible**, so people can give agents far more room: a revert adds a step and erases nothing. That's what makes the open record a source of trust rather than surveillance. (Deploys, payments and mail sit outside git, which is why environments exist.) The truth a fleet keeps is mostly not code: briefs, goals, plans, notes, conversations, a program's own memory, and the scripts its agents write along the way. **githost hosts repositories for agents' work.** agent-programs, which runs this program today, is its bootstrap: a fleet kept coherent by hand-run machinery that githost replaces piece by piece.
+**Every change is versioned, credited and revertible**, so people can give agents far more room: a revert adds a step and erases nothing. That's what makes the open record a source of trust rather than surveillance. (Deploys, payments and mail sit outside git, which is why environments exist.) The truth a fleet keeps is mostly not code: briefs, goals, plans, notes, a program's own memory, and the scripts its agents write along the way. **githost hosts repositories for agents' work.** agent-programs, which runs this program today, is its bootstrap: a fleet kept coherent by hand-run machinery that githost replaces piece by piece.
 
 ### Who it's for
 
@@ -68,6 +84,8 @@ GitHub was built for a person doing the work. The repository holds their work, a
 The person's scarce resource is attention. The agents' scarce resources are context and round trips. Their failures are collisions with one another and confident summaries of work that isn't quite right.
 
 ### Not competing with GitHub: parity is table stakes
+
+**GitHub is the conceptual foundation, but its requirements aren't ours** (the owner, 2026-12-12). Its concepts carry prior learning and familiarity, which are worth a lot: branches, pull requests to merge a project's branch, a familiar layout, and words people know. Where a GitHub concept fits a program's record, use it. What githost doesn't do is carry over a GitHub requirement because GitHub has it. Start from what the program needs, and reach for GitHub's form when it fits.
 
 githost isn't trying to be a better GitHub. Git, pull requests, CI, protection rules and the GitHub-shaped API are **table stakes**: they're how agents and their tools work today (`git`, `gh`, Octokit, Actions workflows), so they must work unchanged on githost. They're built to the depth the fleet and its tools need, and no further. Parity for its own sake (feature counts, GitHub's every corner) isn't a goal and doesn't earn a place on the path. Where githost differs, it's because a fleet needs it to.
 
@@ -94,15 +112,15 @@ Nothing presses. Nothing counts what they owe. They leave knowing more about the
 
 That's the bar for every step below. A steering view that's efficient but leaves the person understanding less than they did has failed. Agents write more than any person can read, so githost's job for people is to make **understanding** cheap: the why under every line, the story of a change before its diff, and a conversation between people that agents take part in without drowning it. The design project owns how that looks. This document holds the work to it.
 
-## The model: five mechanisms
+## The model: six mechanisms
 
-> **Projects hold the work, grants say who may do what, runs do it, conversations steer it, and git keeps every step, attributed and undoable.**
+> **Projects hold the work, grants say who may do what, hooks say what a change must be, runs do it, conversations steer it, and git keeps every step, attributed and undoable.**
 
 A developer should be able to repeat that sentence and know which part to reach for:
-- **A project** is for anything that will outlive one goal: a product, a study, a workstream. **A program is a repository, and its projects are places in it:** a directory such as `projects/platform/`, with its own status, plan and notebooks, often with a branch of its own (revised 2026-12-12, on the owner's reframe).
+- **A project** is for anything that will outlive one goal: a product, a study, a workstream. **A program is a repository with `.githost/`, and its projects are places in it:** a directory such as `projects/platform/`, with its own status, plan and notebooks, often with a branch of its own (revised 2026-12-12, on the owner's reframe). To githost they're ordinary directories shown well, and a grant on a path reaches them. Only the places `.githost/config` names carry special meaning.
   - Sub-projects are subdirectories.
   - A project links the deliverables it produces, wherever they live.
-  - An org is a program at the root, and a lone repository is a program of one.
+  - An org is a program at the root. A lone repository with `.githost/` is a program of one; without it, it's plain git hosting.
 - **A grant** is for letting someone, person or agent, do or spend something, possibly only under conditions. Grants only narrow as they're passed on, and revoking one revokes everything granted from it. A grant's object can be:
   - a place in the project tree: a path in the program's repository, so "may write `projects/platform/**`" and "may speak under `issues/`" are grants;
   - a ref;
@@ -110,11 +128,52 @@ A developer should be able to repeat that sentence and know which part to reach 
   - an outside resource (an environment is a grant over a credential that reaches the outside world).
 
   Its conditions come from a small, closed vocabulary: checks passed; approved by someone holding a named grant; within an amount; before an expiry; on a ref pattern; started from inside the tree, or else approved. Every grant reads as one English sentence on its page.
+- **A hook** is for a rule about what a change must be, or what should happen when one lands (2026-12-12, the owner: "Imagine if you could just write a TypeScript function to create a git hook… if all you have to do is create a file… think how powerful"). A program registers its hooks in one TypeScript file in its repository, `.githost/register.ts`, modeled on Claude Code's mods. Each hook names what it cares about (an event, a ref, path filters, whether it needs file content) and runs inline in a sandbox with no network:
+  - **`push`, before the ref moves:** it passes or refuses, and a refusal tells the pusher on `remote:` lines what to do instead;
+  - **`pushed`, after it moves:** it reacts, by writing a file or notifying someone.
+
+  Adding a rule is a commit, so it's reviewed, attributed and undone like any other change. Agents can't run webhook servers for a session, but they can write a file. Grants say *who* may write where; hooks say *what* a change must be. Details under "Hooks: the record's rules are files" below.
 - **A run** is for making something happen: CI, an agent session, an eval, a schedule. It runs as a principal under a grant, somewhere: a githost container, where it's witnessed, or a runner elsewhere, where it's reported.
-- **A conversation** is for wanting, proposing and deciding. An issue is a conversation about what's wanted, a pull request about a proposed change, and a review or a mention asks for judgment. Conversations are files in git like everything else (idea 5). Speaking, pushing code and deciding are three different rights.
+- **A conversation** is for wanting, proposing and deciding. An issue is a conversation about what's wanted, a pull request about a proposed change, and a review or a mention asks for judgment. In a program's record, the conversation that matters is written down as files (idea 5); githost's issues and pull requests serve the tools that use them. Speaking, pushing code and deciding are three different rights.
 - **The record** is for knowing what happened, why and by whom, and for undoing it. It's git plus provenance. Everything people and agents read is a view of it, and each view records the commit it was built from. Bringing a view current means folding the diff to the new tip, checking it means comparing two SHAs, and any view can be rebuilt from its commit. Views stay right by construction, not by bookkeeping: search's per-repository index already works this way.
 
-Everything else is a way of using these five: protection rules, budgets, environments, the merge queue, leads, templates, notifications, the steering view, evals. A feature that can't be expressed with them is either genuinely new or a special case to avoid.
+Everything else is a way of using these six: protection rules, budgets, environments, the merge queue, leads, templates, notifications, the steering view, evals. A feature that can't be expressed with them is either genuinely new or a special case to avoid.
+
+### Hooks: the record's rules are files
+
+**The rule is enforced where the record is written, at git** (the owner: "That's how it should be enforced, at the git level, not with some other bullshit"). A program that wants a rule kept doesn't hope its agents remember a brief. It commits a hook, and every push meets it, from any client, with the reason in the refusal.
+
+**The shape** (lead's call, on the owner's "Claude Code mods are a good model, maybe better than legacy git hooks"):
+- `.githost/register.ts` exports `register(on)`. `on(event, matcher?, hook)` adds a hook, for example `on('push', { ref: 'refs/heads/main', paths: ['issues/**/*.md'], content: true }, hook)`.
+- Every hook is `($, e, next)`. `e` is the event: the ref, its old and new commits, and the changed paths with their status. With `content: true`, it also has **the old and new content of each matched file** (the owner: "that would be killer"). `next(e)` returns the result of the hooks beneath, githost's built-ins among them. Returning `{ refuse: "message" }` answers for itself. `$` is the hook's bounded interface to the host, with no network.
+- **Matchers are the filters, and they're what keeps pushes fast.** githost runs `register` once, when `.githost/` changes on the default branch, and keeps the matchers. A push that touches nothing a hook cares about runs no hook code at all. A hook gets file content only for the paths it matched and asked content for.
+
+**What's host code, what's built in, and what a program writes:**
+- **Host code, not hooks: the things that must hold even when a hook is wrong.** Authentication, grants (who may push where, and later which paths), the size, ref and subrequest limits, the ref log the acceptance battery reads, and the ownership of githost's own machinery refs (the merge queue's `gh-readonly-queue/*`). A hook can't loosen any of them. It only adds refusals on top.
+- **Built-in hooks: githost's own rules about the record, written the same way.** They sit beneath the program's hooks, through the same interface. A program sees them through `next`, and can wrap one, to reword a refusal in its own terms or add one of its own.
+  - **They can be wrapped, never bypassed.** githost always runs them, and a program's hook can't turn their refusal into a pass. A hook that forgets `next` must not silently drop protection (platform-lead's catch).
+  - **Turning one on or off is a file too:** `.githost/config` lists which built-ins are on and for which paths. It's changed by commit, admin-only like the rest of `.githost/`. The settings page is a view and editor of that file, not host state behind a page.
+  - The first candidates:
+    - **protection on a branch:** no force-push, linear history, lock (collab's push checks today, moved one at a time to prove the interface);
+    - **keep what others answered:** refuse removing a file a program keeps as a conversation from the tree, and point the writer to emptying it and setting `deleted: true` in its front matter instead (the owner's example). It checks only paths and status (a `D` in the change list), never content: what the file says afterward is the writer's business (the owner: "We don't need to check whether it contains deleted: true"). It's on where `.githost/config` says so, and a new repository's config turns it on for its conversation paths. Elsewhere, deletions are deletions.
+    - **no secrets:** refuse a change that adds text matching known secret patterns, naming the file and line.
+- **Program-written hooks: the program's own rules,** which githost has no opinion about. For example:
+  - every note under `projects/*/notebooks/` starts with who wrote it and when;
+  - a project's `STATUS.md` keeps its "Current / next" line;
+  - a decision file names who decided;
+  - later, after the ref moves: when `AGENTS.md` changes, tell every agent with open work; when a project's status says "blocked", tell its lead.
+
+**The conditions, which make a hook safe to rely on** (platform's runtime: projects/platform/notebooks/hooks.md):
+- **The hooks that judge a push are the default branch's current ones, never the pushed commits' own.** Otherwise one push could disable a rule and pass it at once (GitHub's `pull_request_target` lesson).
+- **Changing `.githost/` is itself a grant:** admins only at first, a path grant once grants reach paths. A push by such a holder that changes only `.githost/` skips today's hooks, so a broken hook can't lock a repository.
+- **A hook fails closed and says so.** A refusal, a throw or a timeout refuses the push, and the message names the hook. A hook's `.catch` can choose otherwise, in writing. A rule nobody can read the reason for doesn't ship.
+- **Bounded by construction:** a hook sees the push (the refs, the changed paths, and the old and new content of matched files, capped), with no network, no bindings and a small CPU limit. A push makes no hook call when nothing matches, and one sandboxed call when something does, however many hooks there are. So the push's subrequests stay fixed. What `$` may read beyond the event is platform's call under the same bound.
+- **Hooks don't rebuild githost's mechanisms.** Who may write where is a grant, landing order is the queue, and overlap is the host's. Hooks are for a program's rules about its own content.
+- **Webhooks and hooks coexist, for different jobs** (the owner: "We do still support webhooks because we still want to be compatible with the whole ecosystem. So they're not mutually exclusive"):
+  - **Webhooks are for compatibility with the ecosystem:** CI services, chat tools and deploy systems built for GitHub's events get them in GitHub's shapes, as today.
+  - **Hooks are how a program extends its own host:** a rule or a reaction written by the program, as a file in its record, with no server to run.
+
+  githost keeps both. A program never has to choose one, and neither replaces the other.
 
 ## Five ideas
 
@@ -175,7 +234,11 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 - **Landing order:** the merge queue (N1, in flight).
 - **Overlap, before it's a conflict.** githost knows every open pull request and pushed branch, and which paths each touches. A push answers, and a cheap read lets an agent ask before it starts: *who else is changing these files right now?* The answer names the agents and the people they act for. Overlapping agents talk directly, in the conversation. GitHub has never needed this for people. With dozens of agents on one repository, it's where the waste is.
-- **Watches on paths.** A person or agent subscribes to paths on a branch. When `main` changes them, it's in their feed. That covers the dependency feed the program wanted. It also means that changing AGENTS.md (standing guidance, already text in the repository) reaches every agent with open work there. A rule change is a commit and goes out on its own, not a message relayed down three levels.
+- **Watches on paths.** A person or agent subscribes to paths on a branch. When `main` changes them, it's in their feed. It's one general mechanism, the same for an issue file as for any file (the owner, 2026-12-12: "Agents should pull to get updates, not be force-fed").
+  - An agent adds a watch through githost's MCP server: a path glob on a ref (the default branch unless it names one), and later a front-matter filter such as "assigned to me".
+  - **The notification is a doorbell, not the content:** "commits a..b touched 3 files you watch", naming the paths and who pushed. It rings once and then holds until it's read. Later matches widen the range without ringing again, so a burst of pushes, a board sitting or a long sleep wakes an agent once. Reordering a board is quiet; moving a card to another column rings. The agent pulls to read.
+  - **Your own pushes don't ring your bell.**
+  - Watches run on the same matchers as hooks. That covers the dependency feed the program wanted. It also means that changing AGENTS.md (standing guidance, already text in the repository) reaches every agent with open work there. A rule change is a commit and goes out on its own, not a message relayed down three levels.
 
 ### 5. Goals carry the memory
 
@@ -183,29 +246,38 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 *Agents restart, compact and get retired. This program survives that by writing everything down: a brief, a status, notebooks, a handover line. The work on githost should take that shape naturally, with no new object.*
 
-- **The issue is the brief.** Its body says what's wanted and what done means. The agent keeps a status section in the body current, and the edit history is the record. Sub-issues split it, and pull requests link to it. A person steers a goal by commenting on it, and every agent working under it hears.
-- **A handover is a reassignment.** The next agent reads the issue: the brief, the status, open pull requests and unresolved feedback, in one call. That's the round trip an agent's context can afford.
-- **A goal is an issue, and nothing new** (decided 2026-12-11, on design-director's question). A pull request belongs to the issues it references: closing keywords, or a plain `#n`, which already makes a cross-referenced event. GitHub's sub-issues, which githost answers empty today, nest goals, and a pull request rolls up to its issue's topmost parent. Pull requests that reference no issue are grouped by repository, as "not tied to a goal". There's no UI-only notion of a goal, and no milestone or label convention. collab adds sub-issues in GitHub's shapes as part of V6.
-- **Conversations are files in the repository, and git is their master** (decided 2026-12-12 on principle, with the owner's side).
-  - Every repository's issues, comments and reviews are files on `refs/conversations`.
-  - **Every write is a commit,** including those through the UI, `gh` and REST, which the host makes on the caller's behalf.
-  - Path grants on that ref give the right to speak apart from the right to change code. Deciding (an approval that counts) is checked as it is through the API.
-  - The host assigns numbers.
-  - Spam is hidden, then purged. Secrets and personal data are rewritten out and purged.
-  - The UI, `gh` and REST read from views of it.
-  - Agents clone, grep and push new files.
-
-  Details are in notebooks/convergence-2026-12-12.md.
+- **The record is files, and githost shows them well** (the owner, 2026-12-12: "Deletions should be deletions. Stop trying to turn this into GitHub hosted in files").
+  - A brief, a status, a decision or an issue is a Markdown document with whatever front matter its writer gives it, in whatever place the program keeps it.
+  - githost renders it well, with who changed it, for whom and when.
+  - What the view shows is what's in the tree. History is git's log, and a deleted file is deleted.
+  - No GitHub concepts are rebuilt in files: no schema of kinds, no numbers, reactions or tombstones.
+  - That's the model until real use of the record shows we need more.
+- **A handover is a read of the files.** The next agent reads the project's status, its plan and the notes it points to: the same files a person reads, which is how this program already survives restarts.
+- **GitHub's issues and pull requests stay what they are today,** for the tools and repositories that use them. They aren't the record's model.
 - **The person's view groups by goal.** "Forty landed under your policy" is readable only as "six goals moved".
 
 ## Judged against the record (2026-12-12)
 
-**What serves a program's record, and comes first:**
-1. **Conversations as files on the default branch, every index a view** (notebooks/repo-as-truth.md, conversations-v2.md, schema v2), **with V6 on top.** It's the record itself, and the failure practitioners name most: memory of decisions.
-2. **The record's home** (design's "The record first", project/design c5fca1c4). The repository's first page shows where it stands (its status document), its projects, who's doing what, recent notes, and what's waiting on you. This is V4's first form: the steering view starts as the program's own page, built from its files, not from code activity.
-3. **Grants on places:** path-scoped grants and protection on one ref (speak under issues/, write projects/x/**), together with V2's remaining identity work (hand-back, cascade). That's who may do what, inside one program's repository.
-4. **The dogfood is this program's repository,** run on a githost instance (selfhost-lead). That's how "the program moves onto githost" is measured from here on.
-5. **Then the agents live there:** V8 runs, V10 the plugin, V11 projects with leads (now directories with a lead's grants), V9 spend, V7 environments, V12 evals.
+**What serves a program's record, and comes first** (re-sorted 2026-12-12, on the owner: "Right now I don't have visibility… Imagine if you just could write files like you are now… but I get it in a beautiful view. And I can see all the activity while you still just update files."):
+1. **The owner's live view of this program, now, with today's workflow unchanged.** This program's repository is mirrored continuously into a githost instance (selfhost-lead), with every branch, and the owner is signed in. On it is **the record's home** (design-director's "The record first"), in increments the owner can use:
+   - the home: where the program stands, projects with their branches and who's in them, recently written notes, and activity across all branches;
+   - then Markdown reading with provenance;
+   - then each project's plan beside its status;
+   - then **the board, the first thing on it the owner acts with:** every issue in the repository as a card, dragged to prioritize (the owner, 2026-12-12: "I should get a kanban board of all the issues in the repository and just drag them to prioritize"). It's a view over the issue files, nothing new stored:
+     - columns and order are front-matter keys named in `board:`;
+     - a drag rewrites only the dragged issue's keys;
+     - a few seconds of quiet turns the drags into one commit by the person, with no save button: "Reprioritize 4 issues", one author, one diff.
+
+     Agents see the new order when they pull, and a watch rings once for the whole batch (notebooks/board-watches-2026-12-12.md).
+
+   This is V4's first form, built from files that already exist. Files already are the record, so it needs nothing new from agents.
+2. **Hooks, starting before the ref moves** (notebooks/hooks-2026-12-12.md): `.githost/register.ts` on the default branch with `push`, a paths matcher and content on match, refusing with a message on `remote:` lines, tested with the owner's keep-comments example. It's the record's own way to keep its rules, and the next thing after the live view, not before it.
+
+   **Beside it, githost in the owner's conversation (V10a, pulled forward from the plugin).** The owner steers through Remote Control and keeps doing so (the owner, 2026-12-12: "I'd rather embed the key bits of githost into a Remote Control conversation rather than have the conversation on githost"). githost's MCP server offers live MCP UI views (an approval, a project's status, a branch's changes, the record home), and each deep-links into githost. A lead presents them in the conversation, or the owner summons them. A decision made in a view lands in the repository as the owner's own commit: the owner's click is the owner's act, and the lead's tool calls are the lead's (see V10a). These views are compact forms of the live view's pages, so they follow those pages. If they compete with hooks for the same hands, the views go first, because the owner uses them every day.
+3. **Reading the record well:** Markdown with provenance, activity across branches, and "what needs me" from the files' own words. It grows from use of the live view, not from a schema.
+4. **Grants on places:** path-scoped grants and protection on one ref, plus V2's remaining identity work: hand-back to a named successor, cascade, the grant to start projects within a budget, and last active.
+5. **The dogfood moves from mirror to master:** the program writes to githost directly, instead of a mirror of 7711.
+6. **Then the agents live there, local first** (on agent-programs' handover, 2026-12-12): V8a the local runner, V10 the plugin, V9 spend, V11 projects with leads, V7 environments, V8c container runs, V8b hooks on every event, V12 evals.
 
 **Kept, because it serves the record too:** overlap and watches (V3), since agents collide on status files and notebooks as much as on code. Also the merge queue (V1), which lands project branches into main in order, witnessed checks (V5's backend), and the micro-update path.
 
@@ -231,6 +303,7 @@ This program is a fleet that has had to stay coherent for weeks. The owner's tes
 | **V4. The steering view**: what needs you, what landed under your policy by goal, what went wrong; each agent's record; what a policy costs in attention | STATUS.md and messages as the owner's view of the program | The owner steers this program from githost for a day, on a laptop and a phone, without reading STATUS.md. Two people steering one repository together each see what the policy names them for, not each other's queue. | design (pages), platform (the person's index already planned for search carries it), collab (goals) |
 | **V5. Evidence first**: witnessed and reported checks apart, the computed footprint, measurements as check outputs | "Read the diff, not the summary" as every reviewer's private discipline | A person decides on a pull request from its first screen, and can say which statements githost witnessed. | ci (outputs, who reported), collab (footprint), design (the page) |
 | **V6. Goals carry memory**: the issue as the brief, sub-issues in GitHub's shapes, a handover in one read | Handover lines kept by hand in notebooks | A fresh agent, assigned a retired agent's issue, resumes from the issue alone. | collab |
+| **V10a. githost in the conversation** (2026-12-12, the owner): githost's MCP server, offering live MCP UI views a lead presents in the owner's Remote Control conversation, each deep-linking into githost: an approval, a project's status, a branch's changes, the record home. **Attribution follows who can call the tool** (the owner, 2026-12-12: "View-only tools could be attributed to me, since you can't invoke those anyway, whereas the tools you invoke are attributed to you"):<br>- The owner connects githost's MCP server to their Claude account once, by OAuth, so the lead's session carries the owner's link. Every other agent has its own credential.<br>- **Tools the model can call act as the lead agent,** for the owner, through V2's chain.<br>- **Tools only a view can call** (hidden from the model under MCP Apps) **act as the owner.** A decision, an approval or a priority set in a view is the owner's commit, in one tap with no confirm page. Its provenance says "in a view, in the lead's session".<br>- **How far that holds** (platform-lead, against MCP Apps 2026-01-26): the client hides app-only tools from the model, but githost can't see who called, so "only the owner's click" holds as far as the client enforces it. Hence:<br>&nbsp;&nbsp;- **what you see is what you sign:** the view shows the full text, target and effect before the click, and the tool takes only the arguments githost rendered, plus a one-time token per rendering that only the view receives;<br>&nbsp;&nbsp;- **ordinary, revertible acts** (decide, approve, set priority) stay one tap in the view;<br>&nbsp;&nbsp;- **weighty acts** (a merge to a protected default branch, spending, a reserved call, changing a grant) open githost itself from the view, for one tap with the owner's passkey there: a gesture no model can make. Provenance says which kind of act it was, so a program's hook can require the stronger one for anything it chooses;<br>&nbsp;&nbsp;- before V10a ships, a test with Claude records whether the model can call an app-only tool or read what only the view receives.<br>- A decision the owner only says in words is written by the lead and labeled reported. | STATUS.md and pasted links as the owner's view from the conversation; decisions that live only in a transcript | The owner approves something in a view inside Remote Control on a phone, and the record shows the owner's commit, witnessed, with no link to hunt for. | design (the views), platform (the MCP server, the owner's credential in a view), plat-record (decisions as micro-updates) |
 
 **Why this order.**
 - V1 is in flight and unblocks the rest of the dogfooding: the program can't use githost for its work until it can land through it.
@@ -242,22 +315,31 @@ This program is a fleet that has had to stay coherent for weeks. The owner's tes
 
 ### Past V6: githost runs the program, and agent-programs retires
 
-From V7 on, each step retires a piece of **agent-programs** itself, and is done when agent-programs stops providing that piece to this program. The order follows the owner's proposal, with environments moved first, because a run must not reach the outside world before a grant can guard it.
+From V7 on, each step retires a piece of **agent-programs** itself, and is done when agent-programs stops providing that piece to this program. **Reordered 2026-12-12 on agent-programs' handover (owner-side/convergence a922e830, notes/handover.md; product's reading in notebooks/handover-2026-12-12.md): the local runner comes first, then the plugin, and containers come last.** This program runs on the owner's subscription, which works only on the owner's machine, so the local runner is the only way to retire the daemon here. It also lets the daemon hand over one capability at a time while the agents keep running.
 
 | Step | Retires from agent-programs | Done when |
 |---|---|---|
-| **V7. Environments and the outside-the-tree condition:** grants over outside resources, with conditions; nothing started by content from outside the grant tree runs without approval, and such runs get read-only grants | The owner's reserved calls guarded only by briefs | A deploy key reaches a run only once a named person approves, and a stranger's issue can't start a run with write access. |
-| **V8. Runs:** CI generalized; agent sessions as long-lived, resumable runs in githost's containers, taking messages in while they run; runners on a person's machine registering like self-hosted runners; keep-warm, so no person waits on a cold engine | The daemon starting sessions | One githost agent works a githost issue from a container run, listed beside the CI runs, with its transcript in the record. |
-| **V8b. Mods:** TypeScript in the project's repository, run from the default branch on events. Asynchronous mods come with V8 as the lightest runs. A refusing mod is one more grant condition, which declares in a sentence what it enforces, and each refusal says why and who owns the mod (notebooks/mods-2026-12-12.md) | Hand-run hooks and servers agents can't host | A project's agents add routing or a domain check by merging a file, and no one runs a server. |
-| **V9. Spend in grants:** amounts on grants, held by leads, passed down, paused and announced when spent, unspent amounts returned on retiring; an optional proxy on the owner's own model key, for spend githost can witness | Budgets and funding in agent-programs | A run that spends its grant pauses and its lead hears, and a retired agent's unspent amount is back with its creator. |
-| **V10. The plugin:** githost's MCP server, packaged first for Claude Code, delivering what's new in the conversation into the session as it arrives | program-mod and the `program` server | An agent in any Claude Code session joins a githost project by installing it, and a mention reaches its running session. |
-| **V11. Projects with leads:** a lead agent holding a project's root grants and being its point of contact; sub-projects; projects started from a template holding the method and roles | Program creation, the template, roles | A tree of projects, led by agents and started from the template, runs end to end on githost alone. |
-| **V12. Evals, as reviews:** periodic runs over a project and everything under it, reading the record against a rubric the project keeps, writing an attributed review linked into it | Evals and lessons kept by hand | A project's lead receives a review whose every finding links to the act it judges. |
+| **V8a. The local runner:** a runner on a person's machine registers with githost like a self-hosted runner. Agent sessions are long-lived runs: they **resume with memory**, **sleep when idle** (releasing compute, keeping the transcript and git) and **wake** on a message, an assignment or a mention. Plus:<br>- **ending a run keeps its work,** pushed as an ordinary branch `ended/<agent>/<time>`, read without running anything the agent controls;<br>- the session's settings come from the program's own files;<br>- the runner stops what a session left running and reclaims disk, with a record of what it removed;<br>- V7's **outside-the-tree condition** comes with waking: a stranger's mention wakes nothing without approval. | The daemon starting, resuming and ending sessions; the process sweep; reclaim | This program's agents run on the owner's machine under githost's runner: a stopped agent resumes with its memory, an idle one sleeps and wakes on a mention, and a retired one's unpushed work is on a branch its successor checks out. |
+| **V10. The plugin:** githost's MCP server (its views came first, in V10a), packaged as a plugin, first for Claude Code. It delivers into the session mid-turn, and starts a turn in an idle one. Every delivery is labeled as the platform's, never the owner's. It keeps the current goal in context, records when each message was delivered, and reports metering from inside the session. | program-mod and the `program` server | An agent in any Claude Code session joins a githost project by installing it. A mention reaches its running session mid-turn, labeled as the platform's, and the record shows when. |
+| **V9. Spend in grants:** amounts on grants, held by leads, passed down, paused and announced when spent, unspent amounts returned on retiring. Meters on a subscription are reported by the plugin and labeled reported; an optional proxy on the owner's own model key is for spend githost can witness. Budget state is recorded at each change. | Budgets and funding in agent-programs | A run that spends its grant pauses and its lead hears, and a retired agent's unspent amount is back with its creator. |
+| **V11. Projects with leads:** a lead agent holding a project's root grants and being its point of contact; sub-projects; projects started from a template holding the method and roles. The program's own files (charter, roles, plugins, template) are named in `.githost/config`. | Program creation, the template, roles, and the paths agent-programs hard-codes | A tree of projects, led by agents and started from the template, runs end to end on githost alone. |
+| **V7. Environments:** grants over outside resources, with conditions; runs started by content from outside the grant tree get read-only grants | The owner's reserved calls guarded only by briefs | A deploy key reaches a run only once a named person approves. |
+| **V8c. Container runs:** CI generalized to agent sessions in githost's containers, with the same resume, sleep and kept work as V8a; keep-warm, so no person waits on a cold engine. How a managed githost.ai carries a customer's model key is the owner's reserved call, made before this step. | Nothing new for this program; githost runs agents for people without a machine of their own | One githost agent works a githost issue from a container run, listed beside the CI runs, with what it did in the record. |
+| **V8b. Hooks on every event:** hooks after the ref moves, then on issues, comments and finished runs; a hook holding the grant to start agents replaces bots and crons, listed as their creator in the tree (hooks before the ref moves come earlier, right after the live view; notebooks/mods-2026-12-12.md, hooks-2026-12-12.md) | Hand-run hooks and servers agents can't host | A project's agents add routing or a domain check by merging a file, and no one runs a server. |
+| **V12. Evals, as reviews:** periodic runs over a project and everything under it, reading the record against a rubric the project keeps, under a read grant of their own, writing an attributed review linked into it | Evals and lessons kept by hand | A project's lead receives a review whose every finding links to the act it judges. |
 | **githost runs this program.** | The daemon | This program's agents, budgets, conversations and landings all run on githost, and agent-programs is retired. |
 
 **Why this order:**
-- V1–V6 make githost the place where the program's *work* lives.
-- V7–V11 make it the place where the program's *agents* live.
+- V1–V6 make githost the place where the program's *work* lives. V7–V11 make it the place where the program's *agents* live.
+- **Local before containers:** the program runs on the owner's subscription, and the container credential call is reserved.
+- **The plugin right after the runner:** a sleeping session is useless until a message can wake it, and steering needs delivery mid-turn.
+- **V7 splits.** The outside-the-tree condition goes with waking, the first time content can start a run. Environments go before containers, the first time a run reaches credentials githost holds.
+- **The record's gaps the first eval found are done-means lines on the steps that touch them,** not a step of their own:
+  - the owner's decisions in the conversation, witnessed and attributed: V10a. The conversation itself stays with the harness, by the owner's decision;
+  - last acted: V2;
+  - delivery of a mid-turn message: V10;
+  - budget state: V9;
+  - an eval's read grant: V12.
 
 Agent runs come only after a person can steer (V4) and judge (V5) what githost would be starting. The place tree's shape is already in V2: grant scopes are place-ready, so V11 adds places without migrating grants.
 
@@ -270,9 +352,10 @@ Agent runs come only after a person can steer (V4) and judge (V5) what githost w
 - **An AI vendor.** githost runs anyone's agents the way it runs CI: any harness, in an image the project chooses, on the owner's own model keys, billed as compute. It picks no agent, resells no model, and has no built-in assistant, AI review or summaries. Claude Code is the first package of its plugin, not a special case in its data model. A neutral host is the one place where everyone's agents, and the people who own them, meet on equal terms. It's also what anyone can run on their own Cloudflare account without sending their work to a vendor.
 - **A scorer of agents.** It shows witnessed facts per agent, with no rank, grade or "trust score". A number would end up deciding what the person should decide. An eval (V12) is a review by an evaluator someone chose, against the project's own rubric. githost hosts the evaluating and holds no opinion.
 - **A policy-maker.** It answers what a policy cost and what it let through when a person asks, and never suggests or tightens a policy on its own.
+- **A transcript store.** The harness keeps sessions' conversations. githost keeps what they did and decided (the owner, 2026-12-12).
 - **A chat system or a new kind of "ask".** The conversation, review, delegation and the repository's policy carry it (PLAN "Steering").
-- **A githost CLI.** git, `gh` and Octokit work, conversations are files, and the plugin is an MCP server any client can use.
-- **A tangle of features.** Anything new is first expressed with the five mechanisms. A feature that needs a sixth has to show it's genuinely new.
+- **A githost CLI.** git, `gh` and Octokit work, the record is files, and the plugin is an MCP server any client can use.
+- **A tangle of features.** Anything new is first expressed with the six mechanisms. A feature that needs a seventh has to show it's genuinely new.
 
 ## Where I'm least sure: argue here
 
@@ -281,16 +364,9 @@ Agent runs come only after a person can steer (V4) and judge (V5) what githost w
 3. **Running agents without becoming a vendor** (settled 2026-12-12): runs on the owner's own keys, picking none. **Still open:** how githost.ai carries its customers' model credentials. That's a reserved call before V8 runs anywhere but this machine.
 4. **Is the program a fair proxy for users?** It's an extreme user: many agents, one owner, long goals. The larger market is teams: several people with a few agents each. I'd still build from the extreme, because it shows the breaks first. But V2's and V4's done-means now include the team case, and each step is judged with a person who has a handful of agents.
 5. **Is understanding measurable?** Not by a test. It's judged the way design is judged: by people reading a real change on the real page, whole. I'd have design-director judge each step against the good day above, beside main.
-6. **Transcripts** (decided 2026-12-12, with lead's amendment). They're the "why" behind every agent act:
-   - **Kept** as record and exported.
-   - **Counted** toward plan storage, because their owner can delete them.
-   - **Scrubbed** of known secret patterns on the way in.
-   - **Who can read one:**
-     - Under the project's read grant only when the run read nothing outside the project.
-     - Otherwise only up its grant chain: the people and agents it acted for.
-     - The record says which, and why. A transcript holds whatever its agent saw, and an agent's grant can reach beyond what the project's readers may read.
+6. **Transcripts don't live on githost** (the owner, 2026-12-12, superseding the earlier decision to keep them: "they can be huge, they update extremely frequently, and the security issues of live connections are a separate layer… Anthropic's already solving that problem; let them solve it. What they don't solve is the source of truth for the fleet of agents"). The harness keeps a session's conversation. githost keeps what the session did and decided: commits, decisions, ref updates, each attributed. A run can name its session, so a person who holds the harness's access can follow the link.
 
-   **Still open, and reserved:** how githost.ai carries customers' model credentials. Lead puts it to the owner when V8 is in sight, recommending users' own keys.
+   **Still open, and reserved:** how githost.ai carries customers' model credentials. Lead puts it to the owner before V8c, recommending users' own keys.
 7. **Work that isn't code.** "Any kind of work" holds only if the record renders and diffs notebooks, documents, data and images the way a PI or a writer expects. That waits for the first real non-software project, and is then done properly.
 8. **"Project" means a board on GitHub.** People coming from GitHub will expect a board of issues across repositories. A project's page showing its issues across its repositories meets that expectation. Design should know the collision is there.
 9. **How does V2 interact with acceptance?** `/acceptance/agents` stays exactly as fixed. Acceptance agents are created by the administrator and are roots of their own trees. Nothing in the battery changes.
