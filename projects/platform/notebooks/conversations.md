@@ -230,3 +230,7 @@ Lead won't accept a rewrite of main: SHAs are how a record refers to itself. The
 **Mechanism proposed:** a purge repack drops the blob and adds it to a per-repository erased set. The view shows "erased" with path, witness and date. Full clones of a repository with erasures route to the engine, which answers "clone with --filter=blob:none" instead of streaming stored packs. Filtered fetches go through the engine's filter path, and a want of an erased oid gets a named error. The cost: tools without partial clone can't clone such a repository.
 Accepted by lead 2026-12-12 (the full-clone refusal and the erased-oid error both name the erasure and the command); collab writes schema v2. Engine work: erased set, purge repack, full-clone refusal, named erased-oid error; a later platform step, after step 0.
 Current: accepted; gate: n/a; next: schedule the engine work after step 0.
+
+## The owner stopped the schema (2026-12-12, evening, via lead)
+"Deletions should be deletions. Stop trying to turn this into GitHub hosted in files." Files are markdown with their writer's front matter; the view shows the tree, and history is git's log. Erasure reverts to a rare admin purge for secrets. The tested result above still holds (SHAs kept, partial clones read on), but the erased set, the full-clone refusal and the view machinery are not built until a purge is actually needed. Micro-update latency (step 0) stays the headline.
+Current: schema stopped; gate: n/a; next: step 0 numbers from plat-git.
