@@ -97,3 +97,9 @@ The list is kept in docs/SELFHOST.md, "What only a real deploy can prove". In sh
   
   The gate has never got past the load wait (load 130-500 for hours). Lead's order: harden-2, then plat-d1's reds, then this. Disk cleanup freed 0.5 GB (2.2 → 1.7 GB). Builds now use CARGO_TARGET_DIR=cache/target-sh-setup.
 - Dead end: on this machine the sandbox hides earlier processes from `ps`/`pgrep`, so a backgrounded gate can't be sent TERM by pid from a later command. I stopped the two queued gates with TaskStop only while they were still in the load wait, before they had started any children. Next time, start the gate so its own command can be TERMed (bounded.sh with a deadline).
+- 2026-12-11, evening (sh-setup):
+  - The setup route moved to `POST /-/setup/migrate`, so it no longer carves into `/internal`. The token expires after 30 minutes and wrong tokens get 404 (managed-harden). It calls plat-d1's `mirrorSync` until `pending` is 0, and setup turns D1 read replication on. `--rotate NAME` was added.
+  - gate6 on 72b37e74 (1655 s): every suite green except unit, which had 2 × 5 s timeouts in ci-queue-budget and search-walk while load was ~240. Both files pass on their own (28 s). Three platform restarts killed gate4, gate5 and one battery run. Each time the server vanished mid-test ("Couldn't connect"), which is not a real failure.
+  - Rebased onto eddb29bc: 56b7a902 (index.ts was the only overlap and merged cleanly). tsc, setup.test.ts and battery are green.
+  - Lock: plat-d1's #144 (c) holds it, then design's land-2 is exclusive. I land after both, with a small recheck (land-2 is web-only).
+  - Held, pending harden-7 on main: the real-deploy check for the runner's container mode (one-step workflow `id -u; cat /proc/1/environ; ls /data`; uid ≥ 20000; cat and ls fail; the job log's "Sandbox:" line). `GITHOST_RUNNER_ISOLATION` isn't on main yet, so documenting it now would describe a mode main doesn't have.
