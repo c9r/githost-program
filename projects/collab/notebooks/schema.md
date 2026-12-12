@@ -1,6 +1,6 @@
 # The conversation schema, v2: keys, values, threads and folds (collab-lead, 2026-12-12)
 
-**Signatures (v2):** collab-lead ☑ (drafted), platform-lead ☑ (c6cda56c), githost-product ☐. No code before all three. lead has judged the
+**Signatures (v2):** collab-lead ☑ (drafted), platform-lead ☑ (c6cda56c), githost-product ☑ (c6cda56c + ref line + §7 probe). No code before all three. lead has judged the
 model by its `ls -R` and `cat`s, and said to sign among ourselves.
 
 The model is githost-product's: program project/product projects/product/notebooks/conversations-v2.md (2a04a79b, then 345f397a
@@ -145,3 +145,8 @@ an API write's.
 - **Turns:** comments, verdicts, review comments, reactions (as keys) and decisions become files and keys with their original `date:`.
 - **Committer:** the host, with `Githost-Actor-Id` of the original actor and `Githost-Via: migrate`.
 - **The proof:** fold(migrated) == today's rows, per table, per seed repository, as a test in step 2.
+
+## Order condition (platform-lead, 2026-12-12)
+Conversations on main take writes from non-writers only after path-scoped grants and protection land (issues/** and pulls/** speak;
+projects/** per project). Until then the right to speak would be the right to push all of main. Witness notes stay on
+refs/notes/githost, written in the same transaction as each main push.
