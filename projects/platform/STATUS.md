@@ -1,6 +1,7 @@
 # Platform status
 
 **Goal 7 (2026-12-12): reads scale and every tenant is isolated.** Design: reads.md, "Tenants: complete isolation".
+- **Now (2026-12-12 05:xx):** the v0.3.0 contracts **landed 38a527cb..d4947b8d** (plat-tenant): grants retired, only public search facts in D1 (Tenant v7 forgets private ones), Search DO class deleted, required stop v0.2.0, upgrade pinned to v0.2.0. Full gate green. Waiting for lead's v0.3.0 tag. people-trim 4d54c02a landed before it. Last goal-7 item: plat-d1's sign-in settings/identities mirror, renumbered to registry v6 / accounts 0005, gate with ui. Then check that ARCHITECTURE.md and the README are current, retire the workers, and report. Restore cancels in-flight CI runs (selfhost-lead's decision; sh-durability), and export leaves out ci_dispatches by design.
 - A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
 - **Order (lead):**
   1. finish in flight: S2, (d), (e), H4, the push speedups;
