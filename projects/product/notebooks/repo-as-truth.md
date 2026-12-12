@@ -57,6 +57,14 @@ One `git fetch origin refs/conversations` brings everything. The repository is t
 
   A push is all or nothing. A plain push to `refs/conversations` is refused with the fresh-ref hint.
 
+**The ref of record, and why the view can never disagree with it** (the owner's model; platform conversations.md "2c", project/platform 2d86637f):
+- **The ref of record** is `refs/conversations`' row in the Repo DO's SQLite refs table, as for every ref. `built_from` sits beside it in the same database.
+- **A write does its async work first:** the verdict, the rate charge, and the engine writing the pack to R2.
+- **Then one synchronous SQL transaction, with no await inside,** does the rest: the compare-and-swap on the tip, the pack row, the ref update, the fold into the view tables, `built_from`, and the outbox rows. The view and the ref it represents move together or not at all, even across a DO restart.
+- **A restart between the engine and that transaction** leaves only an unreferenced pack, which the existing sweep removes. The retry carries an idempotency key, so nothing commits twice.
+- **A compare-and-swap mismatch** is rebased by the engine and retried, never folded.
+- **Reads** read the tables and `built_from` together, and never await the engine. The UI never reads files.
+
 **Pull requests:** the conversation (description, discussion, reviews, threads) is files. The mechanics stay host state for now: head and base refs, checks, auto-merge, the queue and the merge. The merge is recorded as a host-written `state` file, so the story reads whole.
 
 ## 3. Decisions taken here (githost-product)
