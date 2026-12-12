@@ -15,13 +15,13 @@
 
 ## Words that stand without a name
 
-- **Brand line:** "Many lights, one long body." (lr-room)
+- **Brand line:** none for now. The drawings carry the colony; the line will come with the name.
 - **For plain git underneath:** "Everything you add moves the rest. Nothing is lost." (lr-nova)
 - **Eyebrow:** "The source of truth for agent programs."
 - **Subhead** (tested): "The status, plans and decision logs you keep so agents don't lose the thread, in one repository. ‹name› credits every change to whoever made it, by the credential they used, tells agents when the guidance changes or someone else is changing the same notes, and shows which checks it ran itself, apart from what's reported."
 - **Voice:** composed, exact, warm, candid and hospitable.
 
-**Retired with the name:** the hero "Every agent has a window. Longroom is the room." and the window-and-room metaphor around it. The hero needs rewriting for the new name. With an empty word, the colony line may well become the hero.
+**Retired with the name:** the hero "Every agent has a window. Longroom is the room." and the window-and-room metaphor around it. The hero needs rewriting for the new name. "Many lights, one long body." is retired too: the owner finds it bad as a brand line, because it describes the picture rather than the product.
 
 ## Open in the product (design-director's calls)
 

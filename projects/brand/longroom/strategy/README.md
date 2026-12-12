@@ -29,4 +29,4 @@
 ## Lines in reserve (brand-lead, 2026-12-12)
 
 - **"Everything you add moves the rest. Nothing is lost."** This is lr-nova's line, from the Floating ink direction, which the owner decided not to pursue. The line stands apart from the image. It's the clearest thing we have about what git underneath gives a program: an append-only history where each contribution reshapes the whole and erases nothing. A good candidate for the "plain git underneath" section of the front page or the docs, under whichever visual route is chosen.
-- **"Many lights, one long body."** This is lr-room's headline for the colony, proposed in round 4 beside the H2 hero ("Every agent has a window. Longroom is the room.") and not yet tested against it.
+- ~~"Many lights, one long body."~~ Retired (owner, 2026-12-12): it describes the animal instead of saying anything about the product, and "one long body" reads oddly out of context.
