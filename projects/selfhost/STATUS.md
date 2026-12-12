@@ -10,6 +10,8 @@ Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
 - **84adc801 (sh-durability/migtest):** the migration test builds pre-version state from baselines, so new aspects start with a plain CREATE TABLE.
 - **2c8066ec (#147, sh-durability):** per-repository export and restore in bounded pieces, `pnpm backup export|restore|backup|verify`, docs/BACKUP.md. The upgrade suite exports, restores on two instances and backs up.
 
+- **ad804e4e (sh-setup):** `pnpm selfhost` with its dry-run suite, images.yml, docs/SELFHOST.md (plan and cost, staging first deploy, API token table, upgrades and rollback, real-deploy list), private GHCR images, CHANGELOG.md, `--rotate`, and /acceptance 404 when unset.
+
 ## In flight
 - **sh-setup:** `pnpm selfhost`, its dry-run suite, images.yml, docs/SELFHOST.md, and /acceptance 404 when unset, on githost `selfhost/setup`. I reviewed SELFHOST.md and sent three fixes (no tags yet, wording on migrations, the rollback claim). It lands after the gate.
 - **sh-signin:** providers, claim, join policy. To be general on every instance (owner: no "managed mode", only billing differs).
