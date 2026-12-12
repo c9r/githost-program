@@ -528,3 +528,22 @@ Each step keeps the subrequest rule: every read is one tenant call, and every wr
 - Sizing: steps 1–4 about $80 with one worker; step 5 when a hot tenant is measured.
 
 Current: design accepted; gate: n/a; next: in-flight work lands, then staff the tenant build.
+
+## Sign-in settings and identities from D1 (plat-d1, 2026-12-12; platform-lead's brief)
+
+GET /api/instance and /api/signin (every public front-page view) and GET /api/me/identities asked the
+Registry DO each time. Now the Registry mirrors `SignInSetting` (name, join, claimed, policy, domains:
+one key/value table) and `SignInIdentity` into DB_ACCOUNTS (accounts D1 0004, registry v5 in githost
+4f137e83, renumbered if plat-tenant's v0.3.0 lands first). Reads go through the request's D1 session:
+settings are one query; identities one batch (marker + rows by loginLc, ≤ MAX_IDENTITIES). Registry
+migration queues the existing rows and then a `mirrored` marker row; until the marker is in D1 a read
+falls back to the DO, so a deploy never shows an empty sign-in page. Settings writes (instance name,
+policy, unlink) return `{value, bookmark}` and the route sets x-githost-bookmark, so the admin reads
+their own change. Budget audit: each of the three routes ≤ 2 subrequests; test/signin-mirror.test.ts
+reads with a REGISTRY that throws.
+
+Stays on the DO, and why:
+- writes and resolves (signinLink, signinResolve, signinJoin, setRevoked, createRepo, ...): the DO is the truth and serializes them.
+- accountsForWrite: read-after-write right before a write; a lagging replica would be wrong.
+- mirror sync / remirror: the mirror's own machinery.
+- admin-only reads (exportAccounts, signinAdmin with its invites, the admin account export's identities): the operator's traffic, where read-your-write matters and volume is tiny.
