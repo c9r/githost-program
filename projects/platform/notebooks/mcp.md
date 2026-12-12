@@ -255,19 +255,19 @@ These are the note's tool names and arguments, so the bootstrap connector and gi
   - `watch` is a task that completes at the lead's next message to the owner, or at the next decision waiting on the owner. The chat then arms it again.
   - The server offers a task only when the request declares the tasks extension in its client capabilities. Otherwise these tools fall back to the hold and a handle.
   - These tools come with V10's delivery, since they need the lead's messages to exist on githost.
-- **The owner's connector never serves Claude Code** (githost-product and platform-lead, 2026-12-12). Cloud agents must never carry the owner's credential. Three checks, strongest first:
-  1. **Which OAuth clients can get an owner-connector grant at all:** an allowlist of `client_id`s, which is the real boundary.
-     - With CIMD, a `client_id` is the URL of the client's metadata document, and the `redirect_uri` must be listed in that document. So a code only ever goes back to that client.
-     - The allowlist is claude.ai's by default, kept in instance settings by an administrator.
-     - The consent page refuses any other client, Claude Code's included, with a plain explanation: this connection acts as you, and Claude Code sessions run agents.
-     - Loopback `redirect_uri`s are refused for owner-connector grants whatever the client says, since they hand the code to a process on some machine.
-     - A token minted for claude.ai lives in claude.ai's backend and is never handed to a Claude Code process.
-  2. **`clientInfo`, as a second check.** On the owner-token path, githost reads the request's `clientInfo` before anything acts, and refuses Claude Code's.
-     - `clientInfo` is declared by the client software, so any process holding the token can claim to be anything. This check only catches an honest client in the wrong place.
-     - It comes in each request's `_meta` under 2026-07-28, so the owner's connector serves only 2026-07-28 requests. There's no 2025 handshake for it, since that sends `clientInfo` once and githost keeps no state.
-  3. **Settings:** programs deny the connector's tools in agents' settings.
-
-  If the allowlist can't hold for an instance, the connector stays off where cloud agents run, and githost says so on its setup page, Settings → Connections.
+- **The owner's connector never serves cloud agents** (githost-product and platform-lead, 2026-12-12).
+  - **The risk.** Claude Code cloud sessions receive the account's connectors, which are the very connector the owner installed on claude.ai. Those calls carry the token minted for claude.ai's client, through Anthropic's side. The cloud session never holds the token, but its calls still carry the owner's authority.
+  - **Three layers, strongest first:**
+    1. **The program's settings deny the connector's tools to its agents,** and cloud agents load those settings.
+    2. **githost refuses owner-connector calls whose MCP `clientInfo` says Claude Code.**
+       - `clientInfo` is set by the client software, not the model. It comes in each request's `_meta` under 2026-07-28, so the owner's connector serves only 2026-07-28 requests: the 2025 handshake sends it once, and githost keeps no state.
+       - Any process holding a token could claim anything, so this catches honest clients in the wrong place, which is exactly the cloud-session case.
+       - Nobody relies on it until it's tested: it's on the reachable-githost checklist below.
+    3. **An allowlist of OAuth `client_id`s for owner-connector grants,** claude.ai's by default, kept by an administrator in instance settings. It closes every other route to an owner token.
+       - With CIMD, a `client_id` is the URL of the client's metadata document, and the `redirect_uri` must be listed in it, so a code only ever goes back to that client.
+       - The consent page refuses any other client, Claude Code's included, with a plain explanation. Loopback redirects are refused for owner grants.
+       - It doesn't stop the risk above, because those calls use claude.ai's own token.
+  - **If (1) and (2) both fail,** the connector stays off where cloud agents run, and githost says so on its setup page, Settings → Connections.
 - **The view's tap and the model's ask are separate tools.** githost can't tell who called a tool, only which tool was called. A button that called the model's `decide` would be labeled as a Claude chat act, and a model that called the view's tool would be refused for want of a rendering.
 - **The other owner acts.** VISION names the owner's view acts as decide, approve, set a priority and merge. Each comes later as its own app-only tool once its view exists, bound to its rendering the same way.
 - **Where githost differs from the note.** The note's section 3 has weighty acts open githost for a passkey. VISION V10a has one tap for every owner act, with a passkey only where a program's hook on provenance asks for one. githost follows VISION, as githost-product's notebook says.
@@ -363,6 +363,7 @@ Exposing or deploying githost is the owner's reserved call, so every check below
   - claude.ai's real connector flow, and its callback;
   - its view sandbox and `ui.domain`;
   - that Claude's model really can't reach `view_decide`.
+  - which `clientInfo` arrives from a Claude Code cloud session that inherits the owner's connector: install a test connector, open a cloud session, call a read tool, and record it. Layer (2) above relies on it.
 
   These are written down as a checklist to run the day the owner makes githost reachable, not before.
 
