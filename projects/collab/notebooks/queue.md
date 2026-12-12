@@ -3,7 +3,8 @@
 Current (2026-12-11 16:40, collab-queue): githost collab/queue bfbf164b (main merged at 68fa360d).
 - **test:api `--shard core,collab`: green.** It includes all five merge-queue checks and the audit. The steps measured: build 3, land 5, enqueue 1, tick 1; the routes are within 4–5.
 - **tests/gh `--only pr`: green.** Real gh 2.107 runs `gh pr merge --auto` on a queue base, the repository's own workflow runs on the gh-readonly-queue push, and the PR lands.
-- **gate:quick:** running (bounded.sh).
+- **gate:quick on bfbf164b: green.** The first run passed tsc, cargo, gh, unit, serve, upgrade, web, api/1 and battery (ui skipped, no page changes) before a platform restart killed it mid api/2. A rerun of `--only api/2` passed in 484s.
+- **Landing order after land-2 (collab-lead):** collab-names lands N2 first. Then I merge main (N2 included), rerun tsc, unit, api/2 and gh, and land N1.
 - **Landing:** after plat-d1 and design land-2 (LANDING.md exclusive). Then I merge main, rerun what the merge touches, and give collab-names a short turn.
 - **Lesson:** seeding a target dir with `cp -Rc` from another agent's made cargo think my changed engine was fresh (mtimes). Touch the crates' .rs files after seeding.
 
