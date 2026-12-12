@@ -61,7 +61,8 @@ Both are open (OFL) and loaded from `@fontsource`.
 - **Hero:** "Room to try. A record to trust." Set in Host Grotesk 600, with the subhead verbatim. The big Lean sits beside it and a stone field runs under it.
 - **Stone field** (`ground()` in `src/pattern.mjs`): stones resting on a hairline ground line, every one whole, never cropped by an edge. Upright, round and lying stones of different sizes stand at the brand gap, in stone tones, with at most one clay stone in a row. On the hero and the social card the big Lean stands on the same ground at the right.
 - **Corners** follow the product's curvature rule (design-director, project/design PLAN.md "Curvature"):
-  - Objects have a small radius: 3px for controls such as buttons, 6px for containers.
+  - Objects have a small radius: `--radius-control` (3px) for controls such as buttons, `--radius-container` (6px) for containers.
+  - Avatars keep their own drawn shapes, outside the radius tokens.
   - The ground stays square: bars, rules, and rows inside sheets.
   - Full round is only for people and state pills, so the stones stay the one truly soft form.
   - Primary buttons are ink on paper by day and paper on ink by night.
