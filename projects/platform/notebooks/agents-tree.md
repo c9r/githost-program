@@ -207,3 +207,30 @@ repository). So "roles narrow" caps the agent's own role by each ancestor's role
 
 Lesson (plat-d1): one githost checkout means no edits while a gate runs from it; a gate built from
 a half-edited tree is invalid and can't be stopped from a later sandboxed command.
+
+## V2-1 as built (plat-d1, 2026-12-12; githost e5f32a93 on 677e9107, gating)
+
+Where it departs from the plan above, and why:
+- **limited_by needs the ancestors' roles, which a page doesn't always hold.** The CTE gives each
+  Bot's chain in the same D1 query (`lookupAccountsWithChain`). Ancestor roles come from the merged
+  answer when it's complete for them (`all`, after < login ≤ through) or from the owner of a
+  person's repository. Otherwise one more Tenant call, `roles(rid, logins ≤ 64)`, is made. So the
+  collaborators ceiling is 5→6, and budget.mjs now requests pages 2 and 3 to exercise it. A
+  trimmed list shows no limits, since an ancestor's org/team role is the org's to show. When the
+  tenant doesn't have the repository yet, the role counts as unknown and no limit is claimed.
+- **Grant before cap in can().** An agent's grant (expiry, repositories) is checked before the
+  chain's cap. Outside the grant the answer is 404, as for a token; the chain's 403 only says
+  "limited to what X can do" where the grant allows it.
+- **Provenance:** Repo provenance v2 adds `chain` to ref_log/commit_pushes, and decisions v2 adds
+  `by_chain` to verdicts, so the gate applies the author rule by chain when it later counts a
+  verdict. Push events and the /api log carry `chain`; feed rows don't, to keep them slim (reads.md
+  storage audit).
+- **GET /users/:agent:** creator and chain are public. grant and narrowed are shown only to the
+  agent, its chain, its owner and site admins, because they name repositories.
+- **Walk:** `accounts/narrow.ts`. The alarm makes 1 tenant repoPage call and ≤ 8 Repo access(chain)
+  calls; it compares roleOf with and without the chain. "by" is the nearest link whose prefix
+  gives the capped role. The notice event id is `agents:<login>:narrowed`, to the chain's last link.
+- Tests: apps/gateway/test/agents-tree.test.ts covers the four-level tree, 422 on excess
+  (repository, permission), grant vs cap, limited_by, the team case, the author rule by chain,
+  and the backfill walk. tests/api/provenance.mjs checks the chain in provenance, the webhook and
+  the log.
