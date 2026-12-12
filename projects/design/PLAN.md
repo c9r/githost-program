@@ -55,3 +55,48 @@ The bar (VISION.md "For a person, on a good day"): understanding is cheap, a ple
 - **V5, the PR page leads with evidence.** A "What githost saw" strip in the head band, beside Next and provenance: checks, diffstat, what it touches and who owns it, the session. The description stays the first comment, as on GitHub, and reads as the author's account because the strip above is plainly githost's voice. Compose both this and a version with the description moved, then judge whole; the familiar one wins unless the other plainly reads better.
 - **V4, the steering view** replaces the Overview's "what the agents did" (by agent, which breaks past ~10 agents). A goal is an issue: a PR belongs to the issues it references (closing keyword or #n); sub-issues roll up to the topmost parent once collab's V6 lands, one level until then; PRs tied to no issue group by repository as "not tied to a goal". It shows what policy names you for, what landed under your policy by goal, and what went wrong. Phone first, with two people steering one repository as the test case.
 - **The tree of projects and grants** (githost-product, VISION.md 9d9832a): a first-class page after the rollout, with every grant readable as one sentence, extending the agents list's "Writes atlas · Reads ledger" into "builder-7 may push to agents/* in atlas, for ines, until Friday". On GitHub, "Project" means a board, so a project page shows its issues across repositories, as people will expect.
+
+## Curvature: what is soft, what stays square, and why (design-director, 2026-12-12)
+
+The owner: the sharp edges grate; githost needs some curvature, a small amount, with meaning and
+hierarchy, not slapped on. The square edges date from milestone 1, before the identity existed.
+The identity is now the stones: soft objects resting on a ground line.
+
+**The meaning.** A radius marks an object: something you can pick up, press or open. Square marks
+the ground: the page's structure, the lines things rest on. That's the stones' own grammar
+(rounded forms on a straight ground), carried into the interface. Curvature is not decoration, and
+it's not uniform.
+
+**The levels.** Three, as tokens, beside the spacing levels:
+- `--radius-control` 3px. Things you touch: buttons, inputs, selects, menu triggers, checkboxes,
+  chips and labels, code spans, kbd, the search field.
+- `--radius-container` 6px. Things that hold: sheets and cards, the merge box, menus and
+  popovers, dialogs, code blocks and diffs (the outer frame only), the Weigh in choices, flash
+  messages.
+- `0`. The ground and the parts of a whole:
+  - full-bleed bars (app header, repo header band, footer), tab underlines, rules and dividers,
+    the timeline rail;
+  - rows inside a sheet, diff and blame lines, table cells: the container's radius clips them, and
+    they never round themselves;
+  - segments of a joined control (button groups, the Code/Blame toggle): only the outer corners
+    round.
+- Full round stays for its two existing meanings: a person (round avatar) and a state pill (Open,
+  Merged, Closed). Agents keep their slab, F3's own shape. Discs (icons in circles) stay round.
+
+**The rules that keep it from becoming combinatorial.**
+1. Concentric nesting: an element inset inside a rounded container gets
+   radius = outer − inset, floored at 0, never more than its container. One calc, in the
+   component, never a per-page override.
+2. Flush content doesn't round itself; the container clips (`overflow: clip` on the sheet), so
+   first and last rows, headers and footers need no corner rules.
+3. Focus rings follow the element's radius (outline with offset, plus radius + offset).
+4. Small and fixed: 3 and 6, never scaled by size. A big sheet and a small card hold things the
+   same way.
+5. In forced-colors mode, shapes stay as they are; nothing depends on radius to be understood.
+
+**Why these sizes.** At 1px hairlines on sand, 3px reads as "finished edge" without reading as
+soft UI, and 6px gives containers a held quality that still sits squarely on the grid. Anything
+larger starts to compete with the stones, which should stay the only truly soft forms.
+
+Execution: design-system, in the same token pass as the spacing levels. Before/after on the PR,
+Overview, code and settings pages, light and dark, at 1440 and 390, shown to lead before it lands.
