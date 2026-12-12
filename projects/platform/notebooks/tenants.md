@@ -202,6 +202,16 @@ Agreed by githost-product, collab-lead and platform-lead. collab builds /:owner/
 
 **Tests to write:** the affiliation filters; an org member with a team grant listed once with both sources; an outsider reader of a public repository sees the list; paging resumes without repeats; budget.mjs ceiling 2.
 
+**Built, 2026-12-12 (plat-d1): proposal/plat-d1/people-1 190df5b0 on facts-r2, in review.** Where it departs from the spec:
+- **The merge:** `all` merges the Repo DO's direct grants with the tenant's other sources (owner, org, teams, site admins).
+  - The Repo DO's grants are strongly consistent and have exact roles and ref patterns. The settings page lists right after a change, and the upgrade snapshot compares them.
+  - `Tenant.people(rid, "others" | "outside", after, n)` returns rows plus `through`, the last login its answer is complete to. The handler adds direct logins only up to `through`.
+- **`direct`:** the Repo DO's grants alone, as before. The web settings page and tests/upgrade/snapshot.mjs ask for it.
+- **`outside`:** the tenant's direct grants to non-members, leaving out the owner (a repository's creation records the owner as a grant).
+- **Tenant v6:** adds an `exact` column to access and team_grants, so role_name can be maintain or triage. Older rows report write or read.
+- **`agent_owner` and ids:** one lookupAccounts query a page. The tenant has no ids for members, and GitHub's user shape needs them. That makes 5 calls, 6 for a Bot-owned repository (its tenant comes from the directory).
+- **Measured (principals-scale fixture):** a page of 100 takes 6 ms, a deep page 3 ms; all 1,001 people come back in 11 pages, worst 4 ms, with no repeats.
+
 ## 2026-12-12: 4c+4b rebased onto main; private search facts, expand (plat-tenant)
 
 **Rebase** of 4c+4b onto main 76ef8a9c (src-hash, the CHANGELOG moves, selfhost/down, snapcache), pushed as 4c-r4 a1aca33a and 4b-r8 8eb35bf2:
