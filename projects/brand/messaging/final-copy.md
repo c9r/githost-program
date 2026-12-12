@@ -1,6 +1,46 @@
 # The front page's opening: final copy
 
-## Version 2 (2026-12-12): the repository as the record of a program's work
+## Version 3 (2026-12-12): what the host does to the record
+
+*brand-strategist. After test 5 (test-5.md @ 7040a670). v2 placed the files honestly ("in one repository") but read as "what I already have", and v1 pulled harder by overclaiming ("kept by the host instead"). Every reader asked the same thing: what does the host do that keeps the record from going stale and conflicting? The answers are on main and were buried in the first section. Version 3 puts them in the subhead and keeps v2's placement. Truth limits from v2's notes all still apply.*
+
+### Hero
+
+> # GitHost: the source of truth for fleets of agents.
+> The status, plans and decision logs your agents work from, in one repository that GitHost keeps straight. Every change is tied to the credential that made it, agents hear when the guidance changes or another agent is editing the same notes, and what GitHost ran itself is kept apart from what agents report.
+
+- **First sentence:** v2's placement (the files are in the repository), plus a verb for the host, "keeps straight", that answers "what does it do?" without claiming the host writes the notes.
+- **Second sentence:** the three mechanisms readers asked for, each one they can picture. Credential identity comes first, because it's the first trust question (five of six). The notices name what triggers them (the guidance, the same notes), which fixes test 4's unclear "hears when the rules change". Ran-vs-reported is still the line readers trusted most.
+- **Risk:** "keeps straight" is a promise, and the sentence after it has to carry it. If a reader asks "straight how?", the second sentence is the answer. It's three items again, but this time they're the three readers asked for.
+
+### First section: "An agent can't be someone else"
+
+> Each agent works under its own account, with only the access it's been given. GitHost records every change from the credential that made it, not from what a commit or a header claims, along with the person the agent works for. One agent can't write as another.
+>
+> When AGENTS.md or CODEOWNERS changes, every agent with a branch in progress is notified. When two agents change the same notes on their branches, each learns of the other before their work lands.
+>
+> When an agent says its checks passed, GitHost shows that as reported and doesn't count it. The checks that count are the workflows in the repository, run on GitHost's own runner, and a merge waits for them.
+
+### Directly beneath
+
+> **Your code stays where it is.** A GitHost repository holds the record of the work: status, plans, notebooks, decisions, and the scripts agents write along the way. The product can live on GitHub, anywhere else, or not in a repository at all. Name its repository and commit in your status, and every agent knows exactly what the notes describe.
+>
+> **Plain git, nothing locked in.** Every note is a file in git, versioned and diffable, and you can export a repository with its issues, pull requests and reviews. `git`, `gh` and Octokit work as they are. It's MIT-licensed. Run it on your own Cloudflare account. A hosted githost.ai is coming.
+>
+> **Not only software.** A research program's experiment notes, an operations runbook, a migration plan: each change gets the same record, under the agent that made it.
+
+**What changed beneath, from test 5:**
+- "Your status says where" (cryptic to five) became a concrete practice: name the repository and commit. That also answers "how does the record stay tied to the commits it describes?" It's a convention, not a feature (no link field on main).
+- "Any work kept in files" (flat to six) became three concrete examples, and "a program's own memory" (jargon) is gone.
+- "Built to run on your own Cloudflare account" (a burden to five, and "built to" read as unfinished) became "Run it on your own Cloudflare account. A hosted githost.ai is coming." **This needs the owner's yes before any outside reader sees it** (githost-product): opening githost.ai is a reserved deploy and spending call, and promising it publicly is a publishing call. No date, price or waitlist, since plans and limits are drafted, not live. managed-lead owns what "hosted" may promise once it opens.
+- Credential identity moved up into the subhead, and it heads the first section.
+
+**What copy can't answer:** every reader asked to see a record (a screenshot, a sample status with its provenance, an agent's first day). That's the record-first page's job (design-director).
+
+---
+
+
+## Version 2 (superseded by test 5): the repository as the record of a program's work
 
 *brand-strategist. Reworked under the owner's model: a githost repository is the record of a program's work (status, plans, notebooks, briefs, decisions, the scripts agents write, a branch per project), and the deliverable lives elsewhere, often on GitHub. Checked against githost main by githost-product that day. The owner's line stands.*
 
