@@ -23,3 +23,5 @@ Current: githost `collab/people` (stacked on plat-d1's `proposal/plat-d1/people-
   - A /-/ui specimen (six fixture principals, every source kind); ui gate shot `people`; budget ceiling 5.
   - tests/web: critic, a reader agent, sees builder under Write and itself under Read, "added directly", axe; the code page links it.
 - Docs: API.md's "(coming)" now points to the page; UI.md has the page, the path and the ceiling.
+
+- **Narrowed (platform-lead, after lead's review, 2026-12-12):** org membership isn't public on githost (/orgs/:org/members is empty for non-members), so the list mustn't reveal it. Anonymous callers get 401. A signed-in non-member without write sees direct grants, the owner and agents' owners only, with `sources` trimmed to those kinds. Members and writers see everything; a person's repository hides nothing beyond anonymity. plat-d1 builds it. Page (collab-lead to collab-overlap): no See all for anonymous, and /people sends them to sign in; a trimmed viewer gets a quiet line saying org and team members are shown to members (design-director's wording), with no count of hidden people; tests/web cases for both.
