@@ -60,3 +60,74 @@ Measured:
 - The cost: editing any file in an input directory, a README included, rebuilds that binary.
 
 Full gate green, 1048 s. v0.1.1 carries the check (selfhost-lead): it landed ahead of 4-contract.
+
+## 25. Backups, the restore drill, and the setup script (sh-dogfood, 2026-12-12)
+
+Built at selfhost-lead's request. Everything ran on two scratch instances at v0.1.1 (b577d0b2), on ports 7890 (A) and 7891 (B), outside launchd; the plan is in LANDING-ON-GITHOST.md sections 6 and 7.
+- **The setup, on A:**
+  - `dogfood-setup.mjs` on an empty instance took 6.3 s: the owner, org, teams and repository; an import from 7711 (468 branches and tags, 5 s); the variables; the gate.yml check; enrolling lead, a maintainer and 2 agents; protection with the queue.
+  - A rerun made nothing new, and agents kept their working tokens. `--shadow` dropped only `merge_queue` from main's rules, and a rerun without it brought it back.
+- **The agent's view:** with `include.path` of its gitconfig, agent-a cloned and pushed its branch. Its push to main was refused ("protected: merge a pull request instead"), and so was its push to a `gh-readonly-queue/` ref. Its PR with auto-merge showed blockers `required_status_checks` (pending) and `merge_queue`.
+- **The owner's push to main (the shadow sync's path)** went through, logged with `reason: bypass`.
+- **Backups:**
+  - `dogfood.sh backup` took 1 s and 62 MB (accounts.jsonl, 7 accounts, plus program/githost), and `verify` said whole.
+  - BACKUP_KEEP=2 over 3 runs kept 2. Names need seconds, since two runs in one minute collided as `%H%M`.
+  - With the instance down, the run is kept as `<time>.failed`, the latest stays the last good one, and the exit is non-zero.
+- **Restore:**
+  - `restore-all` onto a fresh B took 2.5 s: 1 repository, 6 accounts made, 1 already there (the built-in `acceptance` org, presumably).
+  - A snapshot of B (refs and their hash, the last 3 log entries with agent and reason, teams, members, team grants, visibility, rules, variables, PR #1, the owner's agents) was identical to A's.
+  - Every old token answered 401 (docs/BACKUP.md).
+  - The setup rerun on B repaired them in 0.4 s. It now also rotates the owner's token when `secrets/owner-token` exists but is dead, and leaves alone an owner who claimed the instance without the file.
+  - Clone and `fsck` of B were clean, and agent-a pushed to B.
+- **Gotchas:**
+  - `/api/repos/:repo` takes the full name as one encoded segment (`program%2Fgithost`); `/api/v3` takes owner/name.
+  - In an agent session, the runner refuses jobs: sandbox-exec can't nest, and ALLOW_UNISOLATED is no longer set.
+- **Open, for lead and the owner:**
+  - `ROOT/secrets` sits under `cache/`, which every agent sandbox can read, so the administrator token isn't private to lead. My recommendation is to move the secrets out of `cache/` before cutover.
+
+## 26. ROOT out of agents' reach (sh-dogfood, 2026-12-12)
+
+From lead and selfhost-lead's review of 1380590. `cache/` is readable *and writable* from every agent sandbox, and launchd runs ROOT's script and checkout as the owner. With ROOT there, any agent could run code as the owner or rewrite the state. The fix, in dogfood.sh and LANDING-ON-GITHOST.md sections 6 and 7:
+- **ROOT moves to `<root>`:**
+  - `install` refuses a ROOT inside <platform>, checked as given and once resolved, before creating anything.
+  - The caches are ROOT's own (`ROOT/cache`). `serve` refuses a CACHE outside ROOT.
+  - The four tools are copied into `ROOT/tools`; the plists and the docs use those copies only. The Node tools find ROOT from their own location.
+- **The commit is checked:** `install ROOT TAG SHA` and `upgrade TAG SHA` refuse unless HEAD is exactly the full 40-hex SHA, checked before `pnpm install`.
+- **What the service touches:** nothing it reads or execs is in <platform>. node, pnpm and openssl are under /opt/homebrew, git under /usr/bin, cargo under ~/.cargo/bin. `AGENTS_DIR` is only written to, by enrollment.
+
+Checked from my sandbox, with ROOT under my folder and `DOGFOOD_ALLOW_AGENT_ROOT=1`, the switch that exists for testing only:
+- **Refusals:**
+  - A ROOT under <platform>: refused, with the reason, and nothing was created.
+  - A short SHA (`b577d0b2`): refused.
+  - v0.1.0's full SHA for v0.1.1: refused, naming both commits, with no node_modules made.
+- **A real `prepare`:** 140 s with fresh caches from crates.io and npm. Caches: pnpm-store 1.8 GB, cargo 184 MB, xdg 79 MB, about 2.1 GB extra. ROOT came to 3.6 GB before any CI. ROOT and secrets are 700.
+- **From ROOT/tools:**
+  - `serve` was ready on 7892.
+  - `dogfood-setup.mjs --shadow` imported 472 refs in 4 s, with variables pointing into ROOT/cache.
+  - `backup` took 2 s for 62 MB, and `status` showed v0.1.1 at the full SHA, healthz ok and the last backup.
+- **New issue:** the gateway logged `EMFILE: too many open files, watch` three times, which wasn't fatal. launchd's default soft maxfiles is 256, so both plists now set `SoftResourceLimits NumberOfFiles 65536`. Both lint.
+- **Open, for the shadow day:**
+  - The ui suite launches Chrome from /Applications inside a job's sandbox, and that's untried.
+  - The owner's `install` is the real test of everything here.
+
+## 27. Enrollment against planted symlinks (sh-dogfood, 2026-12-12)
+
+From selfhost-lead's review of d5d723a. `enroll` runs as the owner, unsandboxed, in `agents/<name>/.githost`, which the agent controls.
+- **(a)** A `token` symlinked to ROOT's admin token was read, passed `/api/me`, was "kept", and was written into the agent's git-credentials.
+- **(b)** Writes followed planted links.
+
+Fixed in dogfood-lib.mjs:
+- The name must be a plain login.
+- `lstat` the agent's folder and `.githost`, refusing a symlink or a non-directory, and require `realpath(.githost)` to be exactly `realpath(AGENTS_DIR)/<name>/.githost`. Checked again just before writing.
+- The token is read with `O_NOFOLLOW`, and kept only if `/api/me` says `login` is the agent and `kind` is agent.
+- Each file is written to a fresh random name with flag `wx`, then renamed over the target. The rename replaces a link; it never follows one.
+- **What remains:** a race between check and write by an agent swapping its folder, since enrollment and the agent share a uid. That's a window now, not a plant.
+
+Tested with a stand-in for githost's API, planting each case in a test agents dir: 16/16 passed.
+- The agent's own working token is kept.
+- A token symlinked to the admin token is replaced by the agent's own; the admin token appears nowhere, and its file is untouched.
+- Another agent's working token, as a plain file, isn't kept.
+- gitconfig and git-credentials symlinked to an owner's file: the file is untouched and the link replaced.
+- `.githost` as a symlink, as a plain file, or the agent folder as a symlink: refused.
+- `../x`, `a/b`, `..`, `-x`, `x-` and 40 characters: refused.
+- No temp files are left.
