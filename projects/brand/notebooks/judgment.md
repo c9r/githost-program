@@ -85,3 +85,13 @@ brand-naming is stopped, its goal met.
   - The seal is square, but in the history panel people are round red dots and agents grey squares, so the system says "square = person" in one place and "round = person" in the other. That needs resolving.
   - The wordmark is still mostly the face respaced. The serif carries character, but it isn't yet drawn.
 - brand-record on square versus round: its preference is to keep the square seal as "the house's signature" and leave people round in the product. A round seal reads as a dot on a line, git's node glyph. My concern is that calling the seal the house's weakens the idea that the seal *is* the person. The alternative is to flip the product: people get the square seal and agents something else. Today's UI gives agents square letter tiles and people round discs, so that's a design-director conversation. Decide after the side-by-side.
+
+## brand-grant, finished boards (a8767ad), and the side-by-side
+The grant's mark is A01, circles tangent at the person, with no dot. The wordmark is Red Hat Display with right-armed t's and a square tittle. The front-page hero, three labeled grants nesting down to ines, is the clearest picture of the product anyone has made. But at 16–22px the mark is generic rings.
+
+Side by side (presentation-1/compare.webp, built from each designer's own SVGs):
+- The record is the most distinctive in tabs and headers: a red seal nobody else has, and a serif with character.
+- The host reads as a small arch, a "∩".
+- The grant reads as rings.
+
+**Recommendation to the owner:** the record carries, named stet, with the grant's nested circles as the explanatory diagram for grants and the host's color discipline. Presentation 1 is in presentation-1/README.md. Metered spend so far is about $23 of $200, which is far below what the workers estimated.
