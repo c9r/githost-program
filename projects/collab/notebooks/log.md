@@ -325,3 +325,6 @@ platform-lead found why 2fba858b (author-owner) landed with stale pulls baseline
 platform-lead's runtime design is project/platform hooks.md (bb7058c3): preReceive in a Dynamic Worker, read from the default branch's
 tip, one Loader call per push. It's queued after the live view. When it's built, collab moves one existing push check (pulls/push.ts
 protection, refs/for, or the queue's ref ownership) onto the interface to prove parity, as offered.
+Also collab's, after the hooks' first landing (platform-lead, hooks.md 0d375823): branch protection's switch moves from host state
+into `.githost/config`. That file changes by commit, admin-only, is read from the default branch's tip, and the settings page edits
+it by committing. The first landing switches only keep-comments.
