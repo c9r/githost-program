@@ -10,3 +10,7 @@ Round 1 is curated, and the designers are crafting. The name check came back "go
 - **lr-letter:** A, the long o (owned here; three designers reached the oo independently). G, the scribe's ꝏ ligature, pushed modern.
 - **A test for every oo idea:** it must read "Longroom" at a glance at 14px.
 - **The name is written** Longroom for the product and longroom for the object, the CLI and `.longroom/`. Every designer and the strategist reached this independently.
+
+## Round 2 — lr-world (brand-lead, 2026-12-12)
+
+Re-derived from light after the owner's "cutting edge AI, not a bank". Accepted: the near-neutral grounds, one plane of light, the hard-edge rules, and Honey as the recommended light (Apricot carries today's clay into light). Offered to the other three routes as a shared palette. The mark (a figure standing on a floor of light, forming the L) works as a composition in the hero but is generic on its own; lr-world gets one try at giving it character, or it's presented as the system route with a plain mark. Fixes asked: use the product's real header in the app mock, and no domain in the README mock (the domain is the owner's call).
