@@ -64,7 +64,7 @@ import { hero } from '../kit/colony.ts';
 
 `live()` never starts under `prefers-reduced-motion: reduce`. It pauses off screen and in a hidden tab, and draws at most 25 frames a second. Text over the hero belongs in its quiet lower left, away from the head, and by night it belongs on the deep (`creature-ground`), not on the UI's warmer ground.
 
-The front page leads with the creature and the line "The source of truth for agent programs", with no headline. "Many lights, one long body" is retired: it described the animal, not the product.
+The front page leads with the creature and the line "The source of truth for agent programs", with no headline.
 
 ## Favicons, icons, README headers
 
@@ -87,7 +87,7 @@ The web manifest takes `icon-night-512.png` or `icon-day-512.png`, full bleed, s
 
 Every color is named by role, with a light and a dark value (`tokens.json`, `tokens.css` as `--cl-*`). The UI's choices stay yours; the tokens are cut so each open question can be settled on its own:
 
-- **`accent-action` and `accent-follow`.** Amber marks where you are and what to do. It's a fill with ink on it (6.9:1), never text, focus or a thin line by day (2.1:1 on white). Glass by day (`#19648c`, 6.5:1) and spark by night mark what you can follow: links, focus, the current tab's line.
+- **`accent-action` and `accent-follow`.** Amber marks where you are and what to do. It's a fill with ink on it (6.9:1), never text, focus or a thin line by day (2.1:1 on white), and never a state's sole cue: tab underlines, selected edges and progress take `accent-follow` or an ink edge. Glass by day (`#19648c`, 6.5:1) and spark by night mark what you can follow: links, focus, the current tab's line.
 - **`attention`** is its own token, apart from `accent-action` and `person`, so whether action, attention and people share a hue is a decision you make, not an accident of naming. The value given is a proposal.
 - **`ground` and `creature-ground`.** The dark UI keeps your warm ground (`#201d1a`); the deep (`#03050a`) is the creature's, used as a band or tile where it swims.
 - **`person`/`agent` and their `-ink`.** The lights are fills and dots. Where a person's or an agent's color has to be read as text, use the `-ink` value (5.7 to 5.9:1 by day).
@@ -99,7 +99,7 @@ The `cl-` prefix stands for colony until the name settles.
 
 1. **Glow belongs to the creature.** The UI stays flat and quiet around it: no glows, gradients or glass on buttons and panels. The one bright thing on a page is alive.
 2. **Creatures are generated, never drawn by hand.** A person's, agent's or repository's creature comes from its name, so it's the same everywhere and unlike its neighbors. Don't pick one because it looks nicer.
-3. **Warm is a person, cool is an agent, and always in words too.** Color is never the only cue: name the kind in text where it matters (it matters for colorblind readers, and for everyone skimming).
+3. **Warm is a person, cool is an agent, and always in words too.** Color is never the only cue: name the kind in text where it matters (it matters for colorblind readers, and for everyone skimming). In the UI, design-director also tells them apart by shape: a round dot for a person, a slab for an agent.
 4. **Each mood in its own light.** Day is never night inverted, and the night creature never sits on white or the day one on the deep.
 5. **Tiles are quiet.** The deep tile by night; by day, free on white, or pearl only where an icon needs a shape among others.
 6. **Small means simpler, not bolder.** Fewer parts, same hairlines.

@@ -8,6 +8,8 @@
 
 *lr-room, 2026-12-12.* The colony is the route, by night and by day. Each mood is drawn for its own light: day (the clear creature on white, D10 revised) carries the light theme, and night (the deep) the dark. The name is open again: "Longroom" pulls against the creature and is no longer shown with it, and githost is the working name. This folder's name is history.
 
+**Status: the kit is finished and with brand-lead for handover** to design-director (product tokens and UI) and whoever builds the front page, docs and README. Waiting on a name: when one settles, run `NM=<node_modules> node kit/build.ts "<name>"` and the wordmark, lockups and headers follow. Nothing else in the kit names the product.
+
 The handover is **`kit/`**, and `kit/README.md` is the page to read. It holds:
 
 - **`colony.ts`**, the generators. One dependency-free TypeScript file: the mark, individuals (people and agents), repositories, organizations, and the hero. Pure and deterministic, with ids that never collide, `label` for meaning and `aria-hidden` otherwise.
@@ -27,7 +29,7 @@ What I checked:
   - gzipped, a hero is 28–31 KB, 30 avatars are 7.5 KB, and a repository icon is about 1.3 KB;
   - the island ran at about 20 fps on headless Chrome's software renderer, and stayed off under reduced motion.
 
-"Many lights, one long body" is retired at the owner's word: it described the animal, not the product. Pages lead with the creature and "The source of truth for agent programs".
+Pages lead with the creature and "The source of truth for agent programs", with no headline.
 
 The night mark keeps its all-warm lights, as approved. The day mark shows people and agents.
 
