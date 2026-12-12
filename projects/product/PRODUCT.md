@@ -167,6 +167,8 @@ Then githost runs this program.
 - plat-search builds it.
 - docs/AGENTS.md "Find code" changes from "every repository you can read" to "the repository you name".
 
+**Tenants (product-lead, 2026-12-12, from the owner):** each root project (an org, or a person's own) is a tenant whose data lives in stores of its own. Only a thin directory (names, identities, sessions, instance settings) is shared. Caps apply per tenant. A person's cross-tenant view is fed into their own tenant and re-checked against grants on read. How it's built is platform's call. See notebooks/mods-2026-12-12.md.
+
 ## How long githost keeps things (product-lead, 2026-12-11)
 
 Every store stays under 10 GB or splits along a scope that keeps it under (the owner's size point, via lead; platform audits each store in reads.md). Where a window keeps a store small, how long something stays visible is a product decision.
