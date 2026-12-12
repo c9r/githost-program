@@ -57,3 +57,46 @@ and an e2e pins the counts, samples, unowned, and truncated with counts.
 ## Budget
 
 One worker at about $25: one engine change, a shape, docs and an e2e. collab-lead reviews and lands.
+
+## collab-footprint: the counts (2026-12-12)
+
+githost branch `collab/footprint` (f44b264c on 879d93bf).
+
+**Shape**, on `GET …/pulls/:n` (and the legacy route, same shape.ts):
+
+```json
+"code_owners": {
+  "file": ".github/CODEOWNERS",
+  "sets": [{"pattern": "/src/", "owners": ["planner", "rhea"], "paths": 4, "sample": ["src/a.ts", "src/b.ts", "src/c.ts"]}],
+  "unowned": 2, "unowned_sample": ["README.md", "vendor/x.c"],
+  "truncated": false
+}
+```
+
+Decisions, and why:
+- **Unowned includes paths whose last matching line names no owners,** not only paths no line
+  matches. The brief said "no line matches", but GitHub and our own owners.rs treat an ownerless
+  line as "these paths are unowned", and the reader's question is "who owns this?"; counting only
+  the unmatched ones would call `/vendor/` (deliberately disowned) owned by nobody-and-nothing.
+- **Samples are in path order:** gix's tree diff walks breadth-first, so the engine now sorts the
+  ≤100,001 paths before deciding (cheap; the paths are already in memory). "src/a.ts and 3 more"
+  then reads like a file list.
+- **Sets merge by owners, as before:** two lines with the same owners are one set, named by the first
+  line that decided a path; `paths` counts all of them.
+- **A rename counts twice** (old and new path), as the existing pass already did.
+- **Truncation:** counts are of the paths decided before a cap. Listed sets' counts are exact for
+  the paths looked at (lower bounds if the path or step cap hit); paths of sets past the 50th are
+  in no count shown. The path being matched when the step budget runs out is in no count.
+- **Older stored results** pass through without `paths`/`sample`/`unowned`/`unowned_sample`
+  (absent, never 0): shape.ts `codeOwnersJson` only emits what the store has. They fill on the next
+  pass (a new head or base tip); no migration, no forced recompute (that would cost GET pull an
+  engine call).
+- I didn't expose the engine's top-level `paths` (paths looked at): `changed_files` covers the
+  reader's need, and it would be a second number to explain.
+
+Cost: +0 subrequests (same engine call, same consumer job); the stored JSON grows by at most
+50×3 + 3 paths. Tests: owners.rs `counts_and_samples` (+ the old tests on the new return type),
+gateway owners.test.ts `codeOwnersJson` (new and old stored shapes), tests/api/collab.mjs (per-set
+counts and samples, 4 unowned via an ownerless `/vendor/` line), tests/api/collab-audit.mjs (51 sets:
+50 listed, truncated, each listed count exact, the left-out set holds the rest of 300); the audit's
+GET pull ceilings are untouched.
