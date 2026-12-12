@@ -207,3 +207,13 @@ Direction (decisions; the designer doing the work tunes the numbers by eye and s
 - **Links that are kind.** In prose a link is accent with a soft underline: accent at low alpha, 1px, offset about 3px, full color on hover. That still meets 1.4.1, because the underline doesn't rely on color. Standalone links (names, titles, nav, tables) have no underline, take color only on hover, and are told apart by weight or position. Meta-line links lose the border-colored stripes and become accent text, where the contrast against muted text allows (≥3:1 with a hover underline), or keep a fainter underline where it doesn't.
 - **Focus that's kind.** A 2px accent ring at 2px offset with a soft accent halo, not white. It keeps 3:1 against both the surface and the component (1.4.11), and stays visible on the primary button.
 - **Proof:** before and after of whole pages (PR, Overview, Record home, issue list, settings), both themes, 1440 and 390, to lead and me before it lands. The baselines, overflow and margin probes still pass, and axe stays clean.
+
+## When Longroom comes in (2026-12-12, design-director)
+
+The owner chose lr-room's colony for the identity, with both a day mood (the clear creature on white, D10) and a night mood (the deep, D2). It comes into githost after the name is settled, and until then nothing changes in code. When it comes, light and dark each carry their own mood; neither is the other inverted. What I'd do then, and why:
+- **Two roles, not one accent.** Amber or lamp marks where you are and what to do: primary buttons as a fill with ink text, selected pills, "for you". Amber on white is about 2.1:1, too faint for link text, focus or a thin indicator. Glass marks what you can follow: by day glass rim #19648c (about 6.5:1) carries links and focus; by night glass or spark does.
+- **Attention moves off amber.** Today's attention state is amber; it moves to a red-orange so action and warning don't blur.
+- **Identity color and action color** (people are amber, agents cyan) are decided together, so an amber button doesn't read as "a person".
+- **Type:** if the name is Instrument Serif, Instrument Sans replaces Red Hat Text rather than sitting beside it, after a trial at 13, 14 and 15px in both themes against Red Hat Text, which won the first trial on even Regular and low dark bloom.
+- **Night ground:** #03050a is the creature's deep. The UI's dark ground stays warm, as warmth asks.
+Warmth's tokens are built so this is a re-tint, not a rework.
