@@ -84,3 +84,17 @@ Current: proposal/plat-tenant/3@53923f60 (steps 1-3 on main 2f05033a); gate: gat
   - 4-contract: once 4-expand is on main, platform cuts a local release tag, tests/upgrade baseline.json is re-pinned to it, and UPGRADING.md says self-hosters pass through that release. I propose the tag's name to selfhost-lead when 4-expand is close, and don't land 4-contract until they agree.
 
 Current: proposal/plat-tenant/3-r2@dd397443 (steps 1-3 on main 14e19737); gate: gateway green, full re-gate queued after plat-d1 then plat-retain; next: land 1-3, then 4-expand.
+
+## 4-expand built (proposal/plat-tenant/4e @ 55c7df92, on 3-r2), 2026-12-11 (plat-tenant)
+- The index consumer writes only the Tenants; queue ceiling 13 → 12.
+- The Index keeps its class, tables and DB_INDEX for v0.1.0, and fills the Tenants: `Index.sync()` (post-deploy) runs one backfill page a call and adds 1 to `pending` until done. Empty tables are passed in one call. So serve and selfhost wait for the backfill, which also closes a step-3 gap: an upgraded instance served empty tenant lists until the Index's alarm finished.
+- events/feed.ts holds the shared shapes and helpers. index-reads.ts and index-mirror.test are deleted. The Index's semantic tests are ported to test/tenant-index.test.ts (deletion, ids, public, org facts, team mentions, Bot owner). The rid-backfill test is dropped (Index-only).
+- **Found by the port:** a repository recreated under a used name didn't take the name over in a Tenant when the old deletion hadn't arrived. Fix in `current()`: the newest id holds a name; older ones get applyDeleted + recheck, and their late events are stale.
+- `review.*` emits are removed from pulls/store.ts and issues/store.ts. Older repo_events rows keep them, and every reader skips them.
+- Agreed for 4-contract (lead, selfhost-lead, sh-durability):
+  - Tag v0.1.0 on 4e's battery-passed main commit; 4-contract ships in v0.2.0.
+  - Re-pin baseline.json in 4-contract's landing, with sh-durability reviewing. The commit message says "no request reads the Index after expand" and `back.stale` stays out.
+  - UPGRADING.md gets "Required stops"; CHANGELOG gets the v0.1.0/v0.2.0 sections.
+  - sh-setup adds the version check.
+
+Current: proposal/plat-tenant/4e@55c7df92 (4-expand on 3-r2@dd397443); gate: gateway green, full gate in my slot after plat-d1 and plat-retain; next: gate 1-3 (+4e if lead agrees), land, then 4-contract.
