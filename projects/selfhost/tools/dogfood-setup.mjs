@@ -19,7 +19,7 @@
 //      --maintainers (leads) and --agents. Their tokens go into their own folders, which needs
 //      this to run outside the agent sandbox.
 //   8. Protection on main: a pull request (no approvals: landers judge their own work), required
-//      check `gate`, linear history, no force pushes or deletions, admins not enforced (lead's
+//      check `gate` run by githost's runner (app_id 15368), linear history, no force pushes or deletions, admins not enforced (lead's
 //      break-glass, and the shadow sync's push), and the merge queue (REBASE, one group at a
 //      time, 60-minute check timeout). --shadow leaves the queue off, for the shadow day.
 // Node built-ins only. selfhost (sh-dogfood), 2026-12-12.
@@ -144,9 +144,12 @@ try {
   for (const a of list("--agents")) await enroll(I, a, { team: "agents" });
 
   // 8. Protection.
+  const GITHOST_RUNNER_APP = 15368;
   const rule = {
     required_pull_request_reviews: { required_approving_review_count: 0, dismiss_stale_reviews: false },
-    required_status_checks: { strict: false, contexts: ["gate"] },
+    // `gate` counts only when githost's runner ran it (GitHub's app_id; 15368 is githost's runner,
+    // githost 6e71ee80 or later). By name alone, any agent could post its own green `gate`.
+    required_status_checks: { strict: false, checks: [{ context: "gate", app_id: GITHOST_RUNNER_APP }] },
     enforce_admins: false,
     required_linear_history: true,
     allow_force_pushes: false,
@@ -166,7 +169,15 @@ try {
         }),
   };
   await api("PUT", `/api/repos/${R}/branches/main/protection`, rule);
-  const rules = (await api("GET", `/api/repos/${R}/rules/branches/main`)).json.map((r) => r.type);
+  const ruleset = (await api("GET", `/api/repos/${R}/rules/branches/main`)).json;
+  // An instance older than 6e71ee80 ignores app_id and would require `gate` by name alone: refuse.
+  const witnessed = ruleset
+    .filter((r) => r.type === "required_status_checks")
+    .flatMap((r) => r.parameters?.required_status_checks ?? [])
+    .some((c) => c.context === "gate" && c.integration_id === GITHOST_RUNNER_APP);
+  if (!witnessed)
+    throw new Error(`main requires gate by name only, not from githost's runner: this instance is older than githost 6e71ee80. Upgrade dogfood (dogfood.sh upgrade TAG SHA) to a release with it, then rerun.`);
+  const rules = ruleset.map((r) => r.type);
   say(`main: ${rules.join(", ")}${shadow ? " (shadow: no queue; run again without --shadow at cutover)" : ""}`);
   say(`done: ${url}/${REPO}`);
 } catch (e) {
