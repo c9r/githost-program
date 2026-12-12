@@ -1,6 +1,6 @@
 # Search per repository and per principal (plat-retain)
 
-Current: S1 (per-repository search in the Repo DO) written on githost proposal/plat-retain/search-1; targeted tests green; full gate not yet run (waits for the slot); landing waits for design's land-2 (LANDING.md `exclusive:`). Next: gate S1, then S2 (repos_fts in DB_ACCOUNTS).
+Current: S1 on githost proposal/plat-retain/search-1 (on f8f14f2e), approved by platform-lead. Full gate 1 on cc75ea47: build, cargo (first compile of the engine op), tsc, api/2, battery, upgrade, gh, ui, serve green; unit (backfill test's 5 s timeout under load), api/1 and web (repository search: S1 had dropped the consumer's Search DO row upsert, which repository search still reads until S2) failed; fixed, rerunning those three. Lands after land-2 and managed/harden-4 (agreed). Next: S2.
 
 Goal (platform-lead, 2026-12-11), from reads.md "Amendment: what githost holds globally", its additions, and the Storage audit's search rows. Plan approved 2026-12-11 with four changes (below).
 
@@ -42,8 +42,9 @@ Goal (platform-lead, 2026-12-11), from reads.md "Amendment: what githost holds g
 - **Forks:** named by repo: → searched; `fork:only` → only forks; `fork:true` accepted. With repo: required, GitHub's "forks out unless fork:true" reduces to this; tests/web/run.mjs checks both.
 
 ## Removing the Search DO (S4, then one release later)
-1. S4: delete every call to `searchStub` except `adoptedManifest` in search/consumer.ts; repository search reads D1 (S2). The Search class stays exported, its migrations untouched.
-2. One release later, in one change: delete `adoptedManifest` (consumer.ts) and its call in `indexRepo`; delete search/do.ts, meta.ts's schema, issues.ts; replace the class with a `deleted_classes` wrangler migration for `Search` in wrangler.jsonc and wrangler.production.jsonc; drop the SEARCH binding. Repositories whose first index here never ran by then just build from scratch (base null): the old segments under `search/<key>/` are orphans; sweep them with the repository's own R2 sweep prefix list (forks-gc.mjs already lists `search/<key>/`).
+1. S4: delete every call to `searchStub` except `searchDoPart` in search/consumer.ts, which then only reads the old manifest (`Search.upsertRepoAndManifest` becomes `manifest`); repository search reads D1 (S2). The Search class stays exported, its migrations untouched.
+2. One release later, in one change: delete `searchDoPart` (consumer.ts) and its call in `indexRepo`; delete search/do.ts, meta.ts's schema, issues.ts; replace the class with a `deleted_classes` wrangler migration for `Search` in wrangler.jsonc and wrangler.production.jsonc; drop the SEARCH binding. Repositories whose first index here never ran by then just build from scratch (base null): the old segments under `search/<key>/` are orphans; sweep them with the repository's own R2 sweep prefix list (forks-gc.mjs already lists `search/<key>/`).
 
 ## Measurements
+- Gate 1 (cc75ea47, 963 s): the consumer had stopped writing the Search DO's repository row, so /search/repositories went empty for new repositories. Restored in the same Search DO call that reads the old manifest (`upsertRepoAndManifest`), keeping a `{repo}` message at 7 subrequests (14 of 16 for a batch of 2).
 - S1 targeted vitest: search-repo, search, search-walk (100k commits, ≤3+2·LOG_PAGES subrequests per step), export (FTS rebuilt on restore), migrate, retention, v3, routes, authorize-cap, jobauth: green.
