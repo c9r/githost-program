@@ -35,6 +35,26 @@
 - Process notes: stop heavy runs with bounded.sh's TERM, never TaskStop (orphans workerd). After
   moving target/, `cargo clean -p githost-runner` in cache/target-design-system before a gate.
 
+## Step 0 verification (2026-12-11, heavy slot): proposal/design-system/1 @ 697cbd8c
+- Build passes; `pnpm test:web` 104/104; new "ui" baselines (4 of 36 changed, only ui.*).
+- The checks caught three /-/ui bugs, fixed in c5cece04, 2ca191e6 and 697cbd8c:
+  - **Every Dark pane rendered light.** Lightning CSS compiles light-dark() to
+    --lightningcss-light/-dark variables, and custom properties resolve where declared, so
+    tokens on :root alone ignore a pane's color-scheme. tokens.css declares them on
+    `:root, [data-scheme]` (only Specimen's panes carry data-scheme).
+  - axe target-size at 390px: the frame's 16px inset narrowed components below a page's width
+    (pane side padding is 8px on a phone now), and two samples wrapped linked names.
+  - Box's flush example had dropped the meta line that baseline-aligns .box-row icons.
+  - `_samples.ts` moved to lib/ui-samples.ts (budget.mjs counts every file in pages/).
+- **ui:same against 94e1da76: not yet done.** Run 1 lost its browser in a platform restart;
+  run 2 was stopped (TaskStop: the sandbox can't TERM another command's processes) when
+  design-land needed the slot to land land-2. Next slot: one full run.
+- Search's landmark-unique failure appeared once in test:web and not in the next run: it
+  depends on indexing timing, and step 0 doesn't touch search.
+- Process: a serve in one background command can't be stopped from another (no process list
+  in the sandbox). Start a measuring serve inside the command that uses it ($TMPDIR/withserve.mjs
+  pattern: spawn serve, wait for "ready", run, TERM).
+
 ## Step 1, drafting (githost proposal/design-system/2 @ e3deec4b: land-2 7f4a5b2d + step 0)
 Unbuilt (load hold). Lands after land-2; ui:same against land-2's head must say "same", apart
 from /-/ui's own baseline.
@@ -73,6 +93,10 @@ from /-/ui's own baseline.
   - 26727b8e visual (call 4): `.markdown pre` and Body's `.code-block` on `--bg-inset`; the
     contrast test now checks text and syntax colors there (lowest 5.3:1).
   - cf0fa618 visual (call 1): Comment's verdict is StateLabel review sm.
+  - f43ffbee visual: ink links in ListRow's why and EventRow's sentence (design-director).
+  - 00774e11 merges step 0's checks; f2d98c71 visual: Comment's head and MergeBox's merged
+    line give links 24px targets (they wrap a link under a name at narrow widths; axe
+    target-size), /-/ui's long samples restored to show it.
 - Left as page-specific: Files changed's tree (one user); the PR page's station and diffstat
   (until a second user); the Overview's agent rows and layout.
 - Not in step 1: call 2 (SubNav `tabs`) is ListSheet's tabs, which come with the repo branch:
