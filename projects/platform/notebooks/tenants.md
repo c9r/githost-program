@@ -106,3 +106,12 @@ Current: proposal/plat-tenant/4e@55c7df92 (4-expand on 3-r2@dd397443); gate: gat
 - Trial rebase onto plat-retain's search-3c (3565edaa): conflicts in auth/readable.ts (small) and events/notify.ts. S3's involvement adds an agent-owners DB_ACCOUNTS query and an 8-sendBatch byte cap. Naive merge: 1 + 1 + 6 tenants + 8 sends = 16. Plan: fold the agent-owners lookup into ownersAndAdmins' one D1 batch → ≤ 15, then re-measure with queue-budget.
 
 Current: proposal/plat-tenant/4e-r3@9f5bbef5 (steps 1-3 + 4-expand on main 2dce75d2); gate: gateway green, full gate after S4+S3 lands; next: rebase onto S3's main, fold notify's lookups, gate, land.
+
+## r4–r6: gates on 0c61b0a8, /api/admin/repos, rebase onto 35d9463d (2026-12-12, plat-tenant)
+- S4+S3 held (plat-retain's involvement-flood fix); the lead put my stack ahead of plat-retain and plat-d1 (e).
+- Gate 6 (940f24df on 0c61b0a8): everything green except api/2 ("merge queue: dequeue" 404, collab's race, fixed on main 2987cdf5) and web: the web setup waits for an admin's /api/repos row to show openReviews=2. An admin's /api/repos had become the bare directory listing (added for backup's sake), which has no summaries.
+- Fix 643b592e: /api/repos is the caller's own repositories again, from the home tenant, with summaries. The whole-site listing for administrators is a new `GET /api/admin/repos` (one D1 query over the directory, 403 otherwise), which scripts/backup.mjs uses when it's allowed to. It's in API.md, and tests/tenants.test covers the 403.
+- My mistake: I started gate 7 while a rebase was stopped on a conflict. Its results are meaningless; I let it finish rather than kill it.
+- Rebased onto main a30d5ae8 (H6 invitations) and then 35d9463d. Conflicts: registry.createRepo's signature (H6's `ownedBy` and "not owned" kept, `tenant` added to the success value; the tenant is chosen after the limit and ownedBy checks) and orgs.setMembership (H6's `restore` kept, with my hideRemoved on removal). Tip 7654acc9.
+
+Current: tenant-r5/4e@7654acc9 (steps 1-3 + 4-expand on main 35d9463d); gate: full gate running (gate8); next: if green, push 4e-r6, lock by hand, land, tell platform-lead and selfhost-lead.
