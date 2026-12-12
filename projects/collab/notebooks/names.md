@@ -2,7 +2,7 @@
 
 *(collab-names, from 2026-12-11; githost branch collab/names)*
 
-Current: githost collab/names 3b0e6f27 (on 85cc5694) is green: gate 3 full (build, cargo, tsc, api/1, api/2, battery, upgrade, serve) plus reruns of gh, ui, web after fixes; unit's two reds were 5 s timeouts under load, and both files pass alone. Waiting: LANDING `exclusive: 144, land-2`. After land-2: merge main, port the feed clause into events/index-reads.ts (144 moves eventQuery), rerun tsc, unit, web, ui, api/2, then may-push and land. Heavy turn handed to collab-queue.
+Current: githost collab/names 9de5894c has origin/main with 144 merged in (e5f313b6). The feed's `review.*` default and agentStats' pull_request counting now live in events/index-reads.ts (D1), since 144 removed the DO copies. can.ts keeps main's structure with the pull request hint. tsc for gateway and web is clean; api.test and can.test pass. Waiting for land-2, then: merge main, take a short heavy turn to rerun tsc, unit, web, ui, api/2, then may-push and land.
 
 ## What the surface said, on main 2c8066ec
 
@@ -54,3 +54,7 @@ Current: githost collab/names 3b0e6f27 (on 85cc5694) is green: gate 3 full (buil
   - gh: the new close step used `gh api PATCH pulls/{n}`, which wasn't in the catalog. Added it.
   - ui: the code page's Recent activity read "created pull request #15 · by pull request". It now says "opened pull request #15" (linked) and drops the label for pull request rows. needs-you flips between "unchecked" and "fast-forward" from run to run: design's land-2 seed fix.
 - Reruns: gh and ui green on 729be886 + baselines; web green on 3b0e6f27.
+
+## 2026-12-11: merged 144 (collab-names)
+- 144 moved eventQuery and agentStats out of the Index DO and into `events/index-reads.ts`, which reads D1. I re-applied both changes there: the `type NOT LIKE 'review.%'` default when `types` is empty, and `PROPOSED` (pull_request opened/synchronize) in agentStats' per-agent subquery. Both are bounded per agent by `ORDER BY at DESC LIMIT 1` on feed_agent_id_at / feed_agent_at.
+- In `/api/pulls|reviews`, main's `IndexReads.reviewPage(env, reader, …)` is kept, with my pulls mapping on top.
