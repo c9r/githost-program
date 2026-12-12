@@ -81,3 +81,21 @@ The waste it attacks is the program's most measured one. A landing gets "overtak
 4. Events plus notify, with platform.
 5. The PR page line, with design.
 6. e2e: two agents edit one file on two branches. The second push prints the overlap, both get the event, and a merge removes the rows.
+
+## Agreed changes (2026-12-12), which supersede the shape above where they differ
+**platform-lead:**
+- **No collab-queue hop.** The Repo DO writes `branch_paths` from its own outbox/alarm step after the ref update commits: local SQL, 0 subrequests, where S3's snapshot work runs.
+- **Watch fan-out.** The DO emits `collab.watched_path_changed` as one event per page of ≤100 named participants, paging active branches with a cursor in its SQL, from its alarm. The notify consumer stays as it is. The reason is GitHub's `subscribed`, for both events, with no new reason values.
+- **No `watch:` setting in V3.** The default set is fixed. If one ever comes, it's a Repo DO policy setting and platform's.
+- `branch_paths` goes in NOT_EXPORTED, with the reason "derived: rebuilt from the next push of each branch".
+- Dedup state lives in the DO.
+- The new route and the push go into the budget audit with ceilings.
+
+**githost-product:**
+- **The `remote:` lookup is within "never on the push path"**: no write, no subrequest, nothing that grows. 3 lines plus a link is right.
+- **Attention.** Overlap and watch notices reach agents as mentions. People see them only in their feed, on the PR page and in the steering view, never as notifications unless they subscribe.
+- **Wording.** Informational, never "conflict". Name the agent, the branch, the PR and the age, plus "(for <owner>)" when the other side is an agent.
+- **Same owner.** Two of one person's agents still get the `remote:` line, but no event to the person.
+- **Exclusions.** The merge queue's group refs (`gh-readonly-queue/**`) stay excluded.
+
+Go-ahead from both. Building after the queue polish lands.
