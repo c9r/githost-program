@@ -36,7 +36,7 @@ The owner, via lead:
 One `git fetch origin refs/conversations` brings everything. The repository is the access boundary for both, and the project's own memory (charter, plans) stays on the default branch.
 
 **Layout:** `issues/<floor(n/1000)>/<n>/`, one directory per issue or pull request, in one number sequence. Inside it:
-- **one file per act, never edited**, uniquely named with a timestamp and a random suffix;
+- *(superseded by decision 5 in section 3: the item is an edited file; appended acts are one file each)* uniquely named files with a timestamp and a random suffix;
 - Markdown with a `kind:` in front matter: `open`, `comment`, `edit`, `state`, `label`, `assign`, `milestone`, `parent`, `review`, `resolve`, `react`, `hide` (collab's table);
 - **an edit is a new file naming the one it supersedes,** so edit history is `git log`;
 - **a host-written `state.md`** per item, committed with each act that changes it. It's a view kept in git, so `cat issues/0/42/state.md` answers "is it open?". It's refused from any client, and checked on rebuild.
@@ -124,6 +124,16 @@ Where the line falls for code refs (which pushes the DO can verify alone) is pla
 2. **The push path moves up** from platform's last step to right after the API writes. "An agent creates an issue by creating a file" is the owner's premise, not a convenience: agents are the main writers. The verdict checks land before it (collab).
 3. **`state.md` is accepted:** a derived file in git, written only by the host, checked by rebuild. It's what makes a clone useful without the fold.
 4. **For the owner: `refs/conversations` rather than the default branch.** I recommend the ref, for the three reasons in section 2. If the owner wants conversations on main, the layout and the fold don't change; only the ref and the rights do.
+
+5. **An item is a file you edit (decided 2026-12-12, on lead's challenge to schema v1; supersedes "one file per act" and `state.md`).**
+   - `issues/<shard>/<n>/issue.md` (or `pull.md`) holds the front matter and the body. Clients edit it; host-only keys are refused.
+   - Comments are files their author may edit or delete.
+   - Appended files stay one per act: comment creation, reviews (verdict immutable), reactions, ask/delegate/decide, hides, and the host's revision, merged, reference and handed records.
+   - The verdict diffs key by key. An edit you lack the role for is refused, with "say it in a comment".
+   - A write is a rebase onto the tip with a three-way merge: front matter key by key, the body by line. A real conflict means "fetch and retry", or a 409.
+   - The timeline is the fold's diff of front matter across commits. Edit history is `git log` on the file.
+
+   **Why, for the people and agents who use it:** an agent closes an issue by editing a file and committing, which it already knows how to do. `cat` is the truth, and `git log -p` and `git blame` are the history, with no event log rebuilt on top of git. The event log mostly served the fold, and the owner's premise is to make git do that work. Collab redoes the schema as v2, and all three sign again.
 
 ## 4. Landing order
 
