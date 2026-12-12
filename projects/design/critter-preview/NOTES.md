@@ -26,7 +26,7 @@ Two frames come from later shoots on new seeds:
 
 On those two, times and commit ids differ from their "before". Nothing else does.
 
-**Pending, in this first commit:** the repository list's "after" frames and pair still show the crowded gutter, from before its fix. They are replaced when the kit pass lands.
+The repository list's pass-2 "after" still shows the crowded 20px gutter. The fix is in the code, and the kit pass shows it.
 
 ## Decisions
 
@@ -94,6 +94,47 @@ On those two, times and commit ids differ from their "before". Nothing else does
 So the split shows only as each creature's light: amber for people, blue to teal for agents. That light is a dot of a few pixels at 16–20px. It is a bright point by night, and a small saturated dot on a pale drawing by day.
 
 The frames are therefore a fair test of the creatures alone, and not of N1's look. If the owner liked N1's colors, the next step is for design-system to give the interface the same warm and cool roles. That would mean the kind labels in person and agent ink, and perhaps refs in blue. Then this preview could be reshot on that palette with no change to the critter code: only the token values change.
+
+## Pass 3: critters with the kit palette, and the new small faces (critter-preview, later the same day)
+
+**What changed since passes 1 and 2:**
+- **The owner, via design-director: no outline.** The tile became a fill tinted by kind.
+- **The faces:** lr-room's D12 small faces, vendored unchanged. Agents now vary in form, light count and placement, and girth.
+- **The tile is the kit's own:** `shape` for round or slab, and `tint` for the fill by kind, in both moods. My CSS tile and `corner` are gone.
+
+**Where things are:**
+- **`pairs-kit/`:** stones | critters with the kit palette, all seven pages, 1440, light and dark.
+- **`pairs-new-faces/`:** stones | the new faces on today's indigo palette, for the Overview, the agents list and People.
+- **`frames/kit/` and `frames/new-faces-indigo/`:** the whole pages at 1440 and 390.
+- **`crops/*.kit.2x.webp`:** the 2x crops.
+- **`checks-kit.json`:** axe, **0 violations** on all seven pages in both moods.
+
+**The kit palette, as token overrides behind `preview_palette=kit`:**
+- links, refs, focus and the current tab's line in accent-follow: glass `#19648c` by day, spark `#8fe3ff` by night;
+- the primary button filled with accent-action amber, with on-accent-action text;
+- attention in the kit's attention token;
+- written kinds ("agent", "person", the profile's kind label) in agent-ink and person-ink.
+
+Amber is never a state's sole cue: by day the current tab's line is follow, not amber.
+
+**The new faces:**
+- planner is a bell with two lights, auditor and rhea-scout are berries, and intern-bot and license-scanner are wider tubes with their lights in different places.
+- At 16–24px, neighbors now differ in silhouette and not only in tint.
+- One look-alike pair is left: auditor and rhea-scout are both berries. lr-room is adding a tie-break for it.
+- The tinted fill gives the day mood the weight the outline lacked. Round versus slab reads in both moods, without the line the owner disliked.
+
+**Indigo or the kit palette: my read.**
+- **The kit palette ties the text to the avatars.** On the PR page, "agent" in cyan and "person" in amber in the sidebar echo the creatures' lights. Person versus agent then reads at a glance across a whole page, in the avatar, the tile and the word. That is N1's quality, and it's real.
+- **It costs calm and the difference between links and refs.**
+  - Links, refs and the current tab are all one blue. A ref chip now looks like a link and isn't one.
+  - With cyan agent labels beside them, a dense page (the PR timeline, the Overview) carries a lot of blue.
+  - Indigo was one quiet accent; the kit palette has three working colors.
+- **What I would take:**
+  - person-ink and agent-ink for written kinds;
+  - follow (glass) for links, focus and the current tab, replacing indigo. It is calmer than it sounds by day: a deep blue-teal that sits well on the warm paper.
+  - Refs keep their neutral chip, so a ref doesn't pass for a link.
+  - The amber primary is fine as a fill. Pages have few primaries, and it reads as "do this" rather than as a state.
+- **By night, the kit palette is the better of the two.** Spark links and amber and cyan labels on the warm charcoal look as if they belong to the creatures. Indigo by night is grayer.
 
 ## Cleanup
 
