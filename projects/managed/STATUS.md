@@ -1,44 +1,44 @@
 # managed: status
 
-*(managed-lead, 2026-12-11)*
+*(managed-lead, 2026-12-12)*
 
-Landing: managed-lead lands on githost main per LANDING.md and tells lead the SHA; pages through design-director first (lead, 2026-12-11).
+Landing: managed-lead lands on githost main per LANDING.md and tells lead the SHA. Pages go through brand-lead and design-director, then lead sees frames.
 
-Started. Branches: program `project/managed`, githost `project/managed` (from main 50c603ee). Plan and decisions in PLAN.md.
+Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
+- free: 500 CI minutes, 1 GB;
+- paid: $10, 3,000 CI minutes, 25 GB;
+- pushes are never charged for time.
 
-## In flight
-- managed-front: the public front page, the same on every instance, pricing only with plans; composed with design-director.
-- managed-plans: cost study, then plans, metering and enforcement (off by default).
-- managed-stripe: Stripe Checkout, portal and webhooks, proven with stripe-mock and signed fixtures.
-- managed-harden: threat review of cross-account isolation and abuse; sign-up rate limit in signin join() (sh-signin adds 'require verified email' under Open itself).
+## Where it stands
+- **Security:** every critical and high finding is on main (C1, H1–H3, H4 by platform, H5, H6), as of a1548c26. Lead says the code side of opening staging is met. What's left needs the owner's staging deploy:
+  - CI isolation in a real Container;
+  - /internal → 404;
+  - a webhook to 10.0.0.1 refused;
+  - the 61st anonymous request → 403;
+  - real container costs.
 
-Limits decided (PLAN.md "Limits", revised after the owner's view): free 500 CI minutes, 1 GB; paid $10, 3,000 CI minutes, 25 GB; pushes never charged for time.
-Account deletion doesn't exist yet (only revocation, platform's), so 'cancel the subscription first' waits until it does.
-
-## Waiting on
-- sh-signin's sign-in landing on main (githost signin/1, 19e36346; expected 2026-12-11), after sh-durability's migration runner.
-
-## Security: CI runner holds the master secret (found 2026-12-11 by managed-harden, on main 50c603ee)
-A CI job could likely read INTERNAL_SECRET: it's in the runner's environment, the sandbox silently fell back to none, and /internal is routed publicly. The fix is managed-harden's first landing, for everyone:
-- a per-dispatch, repo-scoped, expiring, masked token replaces the secret in the runner;
-- every runner fails closed without its sandbox;
-- production doesn't route /internal publicly;
-- a test job tries /proc, inherited file descriptors, the runner's endpoints and /internal/packs, and each is refused.
-platform-lead reads the diff before it lands (lead's ask). Then selfhost-lead's docs/SELFHOST.md tells operators to rotate INTERNAL_SECRET.
-
-## 2026-12-11, later
-- No "managed mode" (owner via lead): one product, and the plans block is the only switch. See PLAN.md.
-- selfhost's migration runner is on main (githost 94e1da76). githost project/managed is fast-forwarded to it, and every branch moves its tables into src/migrate.ts's lists.
-- Reviewed so far: managed/plans 6266b688 (push path; rework under way for the new limits, the limit experience and the rename to src/plans), and managed/stripe ea694884 (billing core is good; it moves onto migrate.ts and shows failed payments).
+  Opening staging beyond invite-only is then the owner's call.
+- **Plans:** on main at 0268c576, off without PLANS. ENGINE_IDLE_MS and RUNNER_IDLE_MS are the staging cost levers (notebooks/costs.md).
+- **Storage (M6):** rebased onto main as managed/land-storage and gating (managed-lead). managed-plans' budget is spent; it's idle.
+- **Front page:** managed-front was resumed 2026-12-12 to rebuild the page from the approved brand (program project/brand HANDOFF-front.md @ b398f5a, assets at 0aa1b5a), on current main. It keeps the plans section and the Self-hosted column. brand-lead looks first, then design-director, then lead sees frames.
+- **Stripe:** managed/stripe 0a0eabfa is on old plans, and managed-stripe is stopped. Next it's rebased onto main, then e2e and the gate. The test-mode check on staging (scripts/stripe-check.mjs) needs test keys, which are the owner's call.
 
 ## Landed on githost main
-- 6310107a: H1, a fine-grained token can't rotate itself into a full-access token.
-- ae80e6f1: C1. The CI runner never holds INTERNAL_SECRET, runners without a sandbox refuse jobs, and /internal isn't public in production. Operators rotate INTERNAL_SECRET (wording sent to selfhost-lead). The web suite still needs a rerun on ae80e6f1 once load allows.
-- 26811caf: H2, fine-grained tokens refused on account/org writes (except repo creation); lists narrowed to the token.
-- fd928b91: H3+M3, webhooks to public addresses only; response excerpts bounded.
+| Commit | What landed |
+|---|---|
+| 6310107a | H1: a fine-grained token can't rotate itself into a full-access token. |
+| ae80e6f1 | C1: the CI runner never holds INTERNAL_SECRET; runners without a sandbox refuse jobs; /internal isn't public in production. Operators rotate INTERNAL_SECRET. |
+| 26811caf | H2: fine-grained tokens refused on account and org writes. |
+| fd928b91 | H3+M3: webhooks to public addresses only. |
+| e4a79a4b | M1: forks. |
+| 30a4a141 | H5+M2: CI ceilings; 20 dispatches in flight per repository. |
+| 0268c576 | Plans: CI minutes and storage, warnings, refusal at 110%, the Plan page. |
+| 0c61b0a8 | harden-7 and harden-8: CI container isolation (a uid per job, a door secret per dispatch); no runner for pushes without workflow files. plat-push measured no cost on the push path. |
+| a1548c26 | harden-9 and harden-10, H6: repository and organization invitations. Restore is administrators' (PUT /api/admin/orgs/:org/members/:login, /api/admin/repos/:repo/grants/:login, events carry restore: true), as sh-durability and selfhost-lead preferred. |
+| a30d5ae8 | The restore routes in the subrequest audit, 3 calls each (platform-lead). |
 
-## Queue (2026-12-12)
-harden-5 (forks, ed579efb) after plat-retain's search-1, then harden-6 (CI ceilings, 61abf8e2), harden-7 (container mode; platform-lead to glance), harden-8 (no runner for pushes without workflows). Then plans (bbbd3aa5), storage (2941c202), stripe (e0349d67), and front (bb4a937d, waits for signin/1 on main). H6 invitations to build.
-## Stopped, resumable (2026-12-12, freeing sessions at lead's ask)
-- managed-stripe: managed/stripe 0a0eabfa (one commit on plans 2195908b), unit tests green, e2e and gate not yet run. Resume after plans lands.
-- managed-front: managed/front bb4a937d (accepted by the owner and design-director; on signin/1 64da06a3). Resume when signin/1 is on main.
+## Workers
+- **managed-harden:** retired 2026-12-12; its work is all on main.
+- **managed-plans:** idle, budget spent.
+- **managed-front:** working on the front page.
+- **managed-stripe:** stopped, resumable.
