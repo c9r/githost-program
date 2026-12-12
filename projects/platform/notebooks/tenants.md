@@ -261,3 +261,28 @@ githost main bc7de27e..0acfbdc6, a fast-forward under my lock, released. LANDING
 **Lesson:** a contract that re-pins the upgrade baseline changes what the suite sees for everyone. The seed then runs against the new pin's behavior (H6), and every forward change on main since the old pin appears as a diff (queue polish). Run `--only upgrade` right after each rebase, not only in the big gate.
 
 Current: steps 1–3, 4-expand, 4-contract, 4b-expand and facts-expand are on main. v0.2.0 waits for the lead's tag after the battery. Still to do, funded by the lead when due: the contracts for 4b (drop the Registry's grants, with a placeholder slot in REGISTRY_MIRROR) and for facts (private repositories' facts out of DB_ACCOUNTS; admin search = public facts in D1 plus their own home). 4c-people is plat-d1's (people-2, on Tenant v6).
+
+## 2026-12-12: v0.3.0 contracts built (plat-tenant), v03-r1 354c4fa0
+
+Funded by the lead after v0.2.0 was tagged on 0acfbdc6. The required stop is v0.2.0.
+- **4b contract:** the Registry stops writing direct grants. Registry v5 drops `grants` and `grant_seq` and deletes their outbox keys; D1 accounts 0004 drops `grants`.
+  - `REGISTRY_MIRROR` keeps the entry as `retired: true`, because the prune cursor counts tables by place.
+  - The Mirror skips retired tables everywhere (no triggers, seed, drain or prune), and a drain discards outbox keys of retired or unknown tables, so a leftover key can't wedge the outbox.
+- **Facts contract:** the directory's `repo_facts` covers public repositories only.
+  - createRepo now takes the visibility and writes facts only for public repositories.
+  - `repo_vis(id, seq, public)` records the latest publicized/privatized event (from the index consumer's `visibilityChanges`), so a late event can't undo a newer one.
+  - Turning private deletes the row (the mirror deletes D1's); turning public inserts it. The Repo DO's setVisibility resets `registry_sent` and touches state, so the next state message carries the facts whole.
+- **Backfill:** Tenant v6 "forget-private" sets `private_after` when the tenant has private repositories.
+  - The alarm pages 200 ids per run to `Registry.forgetFacts`, which skips anything repo_vis says is public.
+  - It runs only after the tenant's v5 `facts_after` fill is gone, because that fill reads these very facts from D1. That ordering is why v0.2.0 must be a stop.
+- **Admin search:** D1's public facts plus the admin's home's private repositories (`searchRepos(…, privateOnly)`).
+  - The two sets are disjoint, so totals add; each side contributes its first offset+per rows (≤1100 by the 1000-result cap) and they're merged by the query's key, then id.
+  - With `repo:`, the named repositories come from their own tenants: one D1 query plus ≤5 tenant calls. For acceptance's five that's still 9 subrequests.
+- **Upgrade suite:** pinned to v0.2.0. Going back is impossible: v0.2.0's Mirror makes triggers on `grants`, so its serve exits before it's ready.
+  - sh-durability's design: baseline.json `back: {skip, for}`. A `for` that isn't the pinned commit fails the run; when it matches, step 3 logs "skip …" and never "ok".
+  - UPGRADING's step 3 says so.
+- **Selfhost:** stops.mjs has `{stop: v0.2.0, contract: v0.3.0}`. CHANGELOG and SELFHOST.md say never to run v0.2.x's setup against v0.3.0+, because v0.2.0's setup predates selfhost-lead's rollback floor.
+- **Tests:** gateway 388/388; tsc, selfhost and upgrade green.
+- **Migration clash:** my Tenant v6 and plat-d1's people-2 v6. Whoever lands second renumbers.
+
+Current: v03-r1 is with platform-lead, sh-durability and selfhost-lead to read. Then a full gate under the lock, then landing. After that, my goal's steps are all on main.
