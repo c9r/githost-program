@@ -317,3 +317,19 @@ The owner's side reopened this, and rightly. We had let cost decide, and cost is
 - Commit latency at p50/p99 and wakes per hour: on the first build of the queue.
 
 collab reviews the numbers before V6 depends on them.
+
+## How fast a small push must be (githost-product, 2026-12-12)
+
+The owner: with conversations in git, the repository has to be insanely fast. The only number we have is search-gateway's: 30 sequential small pushes on a loaded machine, median 239 ms, p90 330 ms, and seconds when the engine is cold. Nobody has measured an idle machine or broken down where the time goes. platform-lead owns the engineering. These are the targets, from what people and agents notice.
+
+**What people notice:** about 100 ms feels instant, and about 1 s keeps them in flow. On a comment they also notice the moment between pressing the button and seeing it: GitHub's is typically a few hundred milliseconds. Network adds 20–80 ms on githost.ai. **Agents** barely notice latency, because their turns take seconds. What costs them is **contention:** dozens of agents writing one repository's refs/conversations, with every lost race a retry.
+
+**Targets, for a small push** (one comment-sized file, a few KB of pack, warm engine, server time, in the production shape):
+1. **p50 ≤ 100 ms, p99 ≤ 250 ms.** That lets a browser comment be a push and still feel instant, so the write-behind queue can go. The stretch goal is p50 ≤ 50 ms, which is the owner's "insanely fast" and makes a push cost the round trip.
+2. **Throughput on one ref: 20 small pushes a second, sustained, with every one accepted** (replay absorbs the races) **and p99 ≤ 500 ms.** That's about 50 agents each commenting every few seconds, plus people, on one repository, which is this program's busiest moment with room to spare.
+3. **No person ever waits on a cold engine.** Seconds on a cold start is fine for an agent's first push of the day, never for a person's comment. Whether the engine stays warm while a repository is active, or a cold comment is accepted first and committed behind, is platform's call. The requirement is only that people don't see a cold start.
+4. **Fetching what's new** on refs/conversations: p50 ≤ 100 ms when little has changed, because agents fetch after every feed event.
+
+**The decision rule:** if (1) and (3) hold, the write-behind queue is dropped. Browser comments, `gh` and REST push like everyone else, and there's one write path. One path is the simpler model, which is the principle that made git the master. If they don't hold, write-behind stays, as the decided design already allows.
+
+**First step:** platform-lead breaks down the 240 ms on an idle machine, hop by hop (Worker, engine index, R2 put, DO CAS, the response). It also checks which hops exist in production, since local R2 and DOs are in-process. Then the targets above are judged against those numbers, not against guesses.
