@@ -1,6 +1,9 @@
 # selfhost: status
 
-**Now (2026-12-12):** self-hosting is done and on githost main (setup, sign-in, upgrades with required stops and a rollback floor, export, backup and restore; v0.3.1). This project's current work is the owner's live view: one terminal command that serves this program repository on a local githost and mirrors it from 7711 every minute (tools/dogfood.sh), in its last end-to-end test. No workers running.
+**Now (2026-12-12):** self-hosting is done and on githost main (setup, sign-in, upgrades with required stops and a rollback floor, export, backup and restore; v0.3.1). This project's current work is the owner's live view: one terminal command that serves this program repository on a local githost and mirrors it from 7711 every minute (tools/dogfood.sh), tested end to end, with Ctrl-C leaving nothing running. No workers running.
+
+## For the owner
+To see this program live, in a terminal (lead sends the exact line, with the release's full SHA): `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start <root> <TAG> <SHA> --owner <your login>`. Then open http://127.0.0.1:7800/githost/program and sign in with your login and the token it put on your clipboard. Ctrl-C stops it; `sh <root>/tools/dogfood.sh start` starts it again.
 
 ## History
 
