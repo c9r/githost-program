@@ -1,4 +1,4 @@
-Collab's goal is met on githost main: N3 (85cc5694), N2 (2f05033a), N1 (47efb90d) plus the runner fix d1f6f014 (githost-product verified a CI-gated queue landing by hand), and the compare fix ea42b2f2. In flight: collab-lead's runner-refusal follow-up (collab/runner-refusal@890e2a3d, gate tsc,unit running), and collab-queue resumed ($25) for the queue in the browser (increments 2/3, with design-director). Then V3's design note.
+Collab's goal is met on githost main: N3 (85cc5694), N2 (2f05033a), N1 (47efb90d) with the runner fix d1f6f014, plus the compare fix ea42b2f2 and the runner-refusal follow-up 1d5314b8. In flight: collab-queue's queue-in-the-browser (collab/queue-ui; design-director approved the shape, HEADGREEN refused with 422, dequeue flake fixed), now in its heavy turn (shots, tests/web, unit, api/2, ui). Then V3's design note.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
