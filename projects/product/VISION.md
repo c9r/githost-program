@@ -200,12 +200,16 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 ## Judged against the record (2026-12-12)
 
-**What serves a program's record, and comes first:**
-1. **Conversations as files on the default branch, every index a view** (notebooks/repo-as-truth.md, conversations-v2.md, schema v2), **with V6 on top.** It's the record itself, and the failure practitioners name most: memory of decisions.
-2. **The record's home** (design's "The record first", project/design c5fca1c4). The repository's first page shows where it stands (its status document), its projects, who's doing what, recent notes, and what's waiting on you. This is V4's first form: the steering view starts as the program's own page, built from its files, not from code activity.
-3. **Grants on places:** path-scoped grants and protection on one ref (speak under issues/, write projects/x/**), together with V2's remaining identity work (hand-back, cascade). That's who may do what, inside one program's repository.
-4. **The dogfood is this program's repository,** run on a githost instance (selfhost-lead). That's how "the program moves onto githost" is measured from here on.
-5. **Then the agents live there:** V8 runs, V10 the plugin, V11 projects with leads (now directories with a lead's grants), V9 spend, V7 environments, V12 evals.
+**What serves a program's record, and comes first** (re-sorted 2026-12-12, on the owner: "Right now I don't have visibility… Imagine if you just could write files like you are now… but I get it in a beautiful view. And I can see all the activity while you still just update files."):
+1. **The owner's live view of this program, now, with today's workflow unchanged.** This program's repository is mirrored continuously into a githost instance (selfhost-lead), with every branch, and the owner is signed in. On it is **the record's home** (design-director's "The record first"), in increments the owner can use:
+   - the home: where the program stands, projects with their branches and who's in them, recently written notes, and activity across all branches;
+   - then Markdown reading with provenance.
+
+   This is V4's first form, built from files that already exist. Files already are the record, so it needs nothing new from agents.
+2. **Conversations as files on the default branch, every index a view** (notebooks/repo-as-truth.md, conversations-v2.md, schema v2), **with V6 on top.** It deepens the record: issues and decisions become files the same view shows.
+3. **Grants on places:** path-scoped grants and protection on one ref, plus V2's remaining identity work (hand-back, cascade).
+4. **The dogfood moves from mirror to master:** the program writes to githost directly, instead of a mirror of 7711.
+5. **Then the agents live there:** V8 runs, V10 the plugin, V11 projects with leads (directories with a lead's grants), V9 spend, V7 environments, V12 evals.
 
 **Kept, because it serves the record too:** overlap and watches (V3), since agents collide on status files and notebooks as much as on code. Also the merge queue (V1), which lands project branches into main in order, witnessed checks (V5's backend), and the micro-update path.
 
