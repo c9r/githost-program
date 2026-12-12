@@ -80,7 +80,7 @@ The question: what can someone with a free account do to another account, or to 
 - *Superseded:* managed-harden would own a per-owner counter, `Account.admitDispatch(dispatchId)`. It takes a slot per dispatch, released on completion or by the watchdog, and slots also expire by TTL. The default is 20 per owner on every instance. managed-plans folds its plan check (`admitCompute`) into the same call. It is called from `ci/runner.ts trySend()`, one subrequest.
 - **Built** (harden-6): the runner clamps `timeout-minutes` at 360. A push emits events (and so CI dispatches) for the default branch and at most 20 other refs, and for no tags when it pushes more than 3, as GitHub does. Every ref still updates and is logged.
 
-**H6. Anyone can be added to a repo or an org without consent.** *Verified (`api/v3-repos.ts:185`, `api/orgs.ts:84`).* Status: decision made (managed-lead: consent on every instance; managed-harden builds it, after H2 and H3; platform-lead reads it).
+**H6. Anyone can be added to a repo or an org without consent.** *Verified (`api/v3-repos.ts:185`, `api/orgs.ts:84`).* Status: repositories built (`managed/harden-9`), waiting on the gate and platform-lead's read; org memberships next.
 - **Effect:** a stranger can add you to their private repo, then @-mention you, which notifies you (the mention filter counts you as a reader). They can fill your repo lists and feed, and push your real orgs out of `memberships()` (`LIMIT 500`).
 - **Confused deputy:** other people's autonomous agents gain roles on repos the attacker controls.
 - **Recommendation:** an invitation the invitee accepts, for every add to a repo or an org. That is GitHub's rule, and general. Agents owned by the inviter (or the org) are added directly.
@@ -91,6 +91,15 @@ The question: what can someone with a free account do to another account, or to 
   4. Invitations expire in 7 days, at most 50 new ones per repo or org per 24 h. Pending ones don't count as memberships, and each sends one inbox notification.
   5. Pending invitations live in the Repo DO (or the org's Account DO) and in the invitee's Account DO, with a fixed number of calls per step.
   6. design-director owns the accept and decline UI.
+- **Built, repositories** (`managed/harden-9`, a384c274; managed-harden, 2026-12-11). Org memberships come next, on their own branch.
+  - PUT collaborator (v3, and the legacy `PUT /api/repos/:r/grants/:u`) is 201 with an invitation, or 204 when the add is direct. A repeat PUT while one is pending updates that invitation and gives it a new week; it doesn't count again toward the 50.
+  - The owner-id check reads the agent's Account DO `profile().ownerId`, one call for agents only. The Registry's `AccountRef` has the owner's login only.
+  - `POST /api/repos` grants may name only agents the creator or the owner owns. That check is by login, from the one Registry call, because by id it would take a call per grant. Anything else is 422 "invite them once it exists". `/acceptance/repos` is unchanged.
+  - **An addition to the design:** `GET/PATCH/DELETE /api/v3/users/:agent/repository_invitations[/:id]`, where the agent's owner (or, for an org's agent, the org's owners) answers for it, with a session or a full-access token. Without it, an agent made under `/user/agents` could never accept, because its owner can mint it only fine-grained tokens. Site admins can't. This needs platform-lead's read.
+  - Notifications are a new `subject.type` `RepositoryInvitation` with `reason` `invitation` (GitHub's values), delivered directly to the invitee's inbox: one call.
+  - Subrequests: PUT is at most 8 (authorize 3, Registry, agent's Account DO, Repo DO, invitee's Account DO, inbox). Accept is 3, or 5 for an agent's. The ceilings are in tests/api/budget.mjs.
+  - **Left open:** one person can be invited by many repositories, at 50 per repository per day, so a stranger with many repositories can still fill an inbox. Their list shows the newest 100. A per-invitee limit would need a check in the invitee's DO at invite time, which is one more call. It is recorded here, not built.
+  - A repository renamed while an invitation is pending: the invitee's copy names the old handle, and accepting answers 404. Renames aren't supported yet ("rename not supported yet").
 
 ### Medium
 
