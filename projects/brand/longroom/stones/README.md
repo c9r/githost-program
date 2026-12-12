@@ -4,7 +4,42 @@
 
 *lr-stones, 2026-12-12. One of four designers on the Longroom visual identity (brief: [../BRIEF.md](../BRIEF.md)). My starting place is what exists: the stones ([identity/symbol/final/](../../identity/symbol/final/)), which the owner chose and liked. The question I'm answering is what of them belongs in Longroom, kept, changed or left behind, and where continuity helps or holds Longroom back.*
 
-## Where it stands
+## Where it stands: the otter (round 3)
+
+*After the owner's reset ("be creative and artistic… I want to see variety"; the octocat), brand-lead voided the earlier rules. The rounds below are kept as the record.*
+
+**The mark is a sea otter, floating on its back and holding its stone.** Sea otters keep a favorite stone for life, tucked in a fold of skin under the arm. When they sleep they hold paws in a raft so that none of them drifts away. Drift is the readers' own word for what goes wrong on an agent program.
+
+The owner's stones carry through as the thing the otter holds. Every part of the otter is drawn with the stones' construction: four nodes and one curve per quadrant. The body is a single crescent.
+
+| Board | What it shows |
+|---|---|
+| [`boards/O1-otter.webp`](boards/O1-otter.webp) | The otter by day, by night and in one color; its construction from stones; the lockup; the app icon on three wallpapers; the colors. |
+| [`boards/O2-raft-in-use.webp`](boards/O2-raft-in-use.webp) | The world, calm water. The front page by day and by night ("Nobody drifts."), the product header at 1×, the raft as a band, and the README header by day and by night. |
+
+**What I see in it:**
+- **Character.** The otter has warmth, and a story that's true rather than invented for the brand.
+- **Not a bank.** No bank has an otter.
+- **Never servitude.** The otters are peers, each with a stone of its own.
+- **One coat everywhere.** The otter keeps the same colors on every ground, as a character does: coat `#5a4335`, face `#eadfce`, stone `#ef6a3c`. The world around it is paper and night, with the sea in sea-glass by day and deep teal by night.
+- **The stone's orange is the only loud color.** In the product it marks the unread dot and the eyebrow rule.
+- **The raft is the world.** It's the hero, the footers, empty states and loading, where the otters bob out of step.
+
+**Still to do, if it's chosen:**
+- A 16px drawing placed by hand (head, stone and feet).
+- The bobbing animation.
+- A pose of two otters holding paws.
+- A second look at whether the wordmark wants a warmer face than Host Grotesk.
+
+**Dropped this round:** a pierced, Hepworth-like stone. In flat color it reads as an eye or an egg, and even with a lit tunnel inside it reads as an egg yolk (`src/pierced.ts`, `src/study-p.ts`, `src/study-t.ts`).
+
+**Light between (round 2)** stays as the floor: it's well made and I'd still stand behind it, but the otter has more character.
+
+Code: `src/otter.ts` draws the otter, `src/raft.ts` holds its colors, the lockup, the water scenes and the raft, and `src/otterboards.ts` builds O1 and O2.
+
+## Round 2: Light between
+
+
 
 **Round 2 is done; brand-lead accepted it for lead.** Light between is the route. B1 goes in the appendix as the cost of continuity, and W1 is dropped. brand-lead curated the wide sheet (`boards/S1-wide.webp`, round 1, kept below):
 - **05 Light between** is the lead.
