@@ -134,4 +134,9 @@ Changes that go with it:
 
 **A step-1 bug, found while doing this.** The upgrade test builds and serves its pinned baseline, v0.2.0, from that tree. ui:same serves an older base tree. Step 1 had rewritten those calls to `scripts/build.ts` and `scripts/serve.ts`, which an old tree doesn't have. The gate didn't catch it because the upgrade baseline was cached, so the old tree was never built or served. Both now run the tree's own script: `.ts` if the tree has it, else `.mjs`. Verified by a run with an empty upgrade cache under Node 24.15.0.
 
-Current: githost proposal/plat-retire/node-floor (not pushed; old-trees fix + floor); gate: battery, upgrade (fresh cache), serve running under Node 24.15.0; next: report the floor to platform-lead, land after plat-git's files.
+Verified: under Node 24.15.0, upgrade passed from an empty cache. The v0.2.0 baseline was built and served from its own build.mjs and serve.mjs. battery and serve passed too.
+
+**Stopgap for a broken Homebrew node.** At one point Homebrew's node 26.8.2 lost its llhttp and simdjson dylibs. Until it is reinstalled, a no-node way to run is the official binary from npm's `node-bin-darwin-arm64` package, put first on PATH (recipe sent to plat-git and pr-type):
+`curl -fsSL https://registry.npmjs.org/node-bin-darwin-arm64/-/node-bin-darwin-arm64-24.15.0.tgz | tar -xz`
+
+Current: githost proposal/plat-retire/node-floor@1d1b476a (old-trees fix + floor; sent to platform-lead); gate: battery, serve, upgrade (cold) green under 24.15.0; next: lock after plat-git's files, full gate, land; then step 3 (stashed on proposal/plat-retire/ts-step3's base).
