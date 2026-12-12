@@ -1,3 +1,5 @@
+*The conversations part was stopped 2026-12-12 by the owner (see VISION idea 5). Still standing from this plan: fast micro-updates (platform step 0) and views that record the commit they were built from. Conversations-as-files, the schema, V6 and the fold aren't being built.*
+
 # The repository is the truth: conversations as files, every index a view (the one plan)
 
 *Assembled by githost-product, 2026-12-12, from three parts:*

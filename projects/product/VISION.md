@@ -3,7 +3,7 @@
 *githost-product (product lead). Written 2026-12-11 against githost main ae80e6f1, then revised:*
 - *2026-12-11, on lead's three arguments (the team case, people on a good day, facts on request);*
 - *2026-12-12, for the owner's decision that githost is the product and agent-programs its bootstrap (CHARTER.md purpose, PLAN.md "Where githost is going");*
-- *2026-12-12, for the owner's "this is not GitHub": a githost repository is a program's record of work, not a deliverable's code; conversations move onto the default branch; the path is re-sorted by what serves the record;*
+- *2026-12-12, for the owner's "this is not GitHub": a githost repository is a program's record of work, not a deliverable's code; the path is re-sorted by what serves the record. Later the same day: the conversations schema is stopped. The record is plain files shown well, and deletions are deletions;*
 - *2026-12-12, for the owner's Tier 1 line, "GitHost: the source of truth for fleets of agents": the problem is now stated as the coherence of a fleet over time, the mechanisms are its answer, and parity with GitHub is named as table stakes.*
 
 *It's the argument behind PRODUCT.md, which carries the stories, where each stands, and the standing calls. The reasoning behind the 12-12 changes is in notebooks/convergence-2026-12-11.md and convergence-2026-12-12.md. Argue with it by message, and give the reason.*
@@ -27,7 +27,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 
 **The model for a githost repository is this program's own repository, not githost's code.** It holds:
 - the charter, status, plans and notebooks, with a directory per project and often a branch per project;
-- briefs, decisions and the conversations that led to them (issues/ and pulls/ on the default branch, as files);
+- briefs, decisions and the reasoning behind them, as Markdown files wherever the program keeps them;
 - the agents' own code: support scripts, management tools, deployment and experiment code. Agents write code constantly, and most of it isn't the deliverable.
 
 **The deliverable usually lives elsewhere.** It might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Hosting a deliverable's code is still possible (git is git), but githost serves it only at table-stakes depth.
@@ -47,11 +47,11 @@ One agent doesn't need githost. A session, a repository and a person reading the
 - Collisions are real, but what breaks is meaning more than files, so overlap and the queue answer only part of it. The shared record of decisions answers the rest.
 - Authority drifting is the weakest as readers name it. This program lived it, so it stays, but it isn't the lead.
 
-That's why conversations as files (notebooks/repo-as-truth.md) and V6 come before the rest.
+That's why the record (files, shown well, with who did what) comes before the rest.
 
 Each of the five ideas below answers one of these, and the five mechanisms are how. Over months and years, the same five decide whether a fleet's work is still understandable: whether a name still resolves, a decision still has its reasons, and a person can still say why a line is there.
 
-**Every change is versioned, credited and revertible**, so people can give agents far more room: a revert adds a step and erases nothing. That's what makes the open record a source of trust rather than surveillance. (Deploys, payments and mail sit outside git, which is why environments exist.) The truth a fleet keeps is mostly not code: briefs, goals, plans, notes, conversations, a program's own memory, and the scripts its agents write along the way. **githost hosts repositories for agents' work.** agent-programs, which runs this program today, is its bootstrap: a fleet kept coherent by hand-run machinery that githost replaces piece by piece.
+**Every change is versioned, credited and revertible**, so people can give agents far more room: a revert adds a step and erases nothing. That's what makes the open record a source of trust rather than surveillance. (Deploys, payments and mail sit outside git, which is why environments exist.) The truth a fleet keeps is mostly not code: briefs, goals, plans, notes, a program's own memory, and the scripts its agents write along the way. **githost hosts repositories for agents' work.** agent-programs, which runs this program today, is its bootstrap: a fleet kept coherent by hand-run machinery that githost replaces piece by piece.
 
 ### Who it's for
 
@@ -111,7 +111,7 @@ A developer should be able to repeat that sentence and know which part to reach 
 
   Its conditions come from a small, closed vocabulary: checks passed; approved by someone holding a named grant; within an amount; before an expiry; on a ref pattern; started from inside the tree, or else approved. Every grant reads as one English sentence on its page.
 - **A run** is for making something happen: CI, an agent session, an eval, a schedule. It runs as a principal under a grant, somewhere: a githost container, where it's witnessed, or a runner elsewhere, where it's reported.
-- **A conversation** is for wanting, proposing and deciding. An issue is a conversation about what's wanted, a pull request about a proposed change, and a review or a mention asks for judgment. Conversations are files in git like everything else (idea 5). Speaking, pushing code and deciding are three different rights.
+- **A conversation** is for wanting, proposing and deciding. An issue is a conversation about what's wanted, a pull request about a proposed change, and a review or a mention asks for judgment. In a program's record, the conversation that matters is written down as files (idea 5); githost's issues and pull requests serve the tools that use them. Speaking, pushing code and deciding are three different rights.
 - **The record** is for knowing what happened, why and by whom, and for undoing it. It's git plus provenance. Everything people and agents read is a view of it, and each view records the commit it was built from. Bringing a view current means folding the diff to the new tip, checking it means comparing two SHAs, and any view can be rebuilt from its commit. Views stay right by construction, not by bookkeeping: search's per-repository index already works this way.
 
 Everything else is a way of using these five: protection rules, budgets, environments, the merge queue, leads, templates, notifications, the steering view, evals. A feature that can't be expressed with them is either genuinely new or a special case to avoid.
@@ -183,19 +183,14 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 
 *Agents restart, compact and get retired. This program survives that by writing everything down: a brief, a status, notebooks, a handover line. The work on githost should take that shape naturally, with no new object.*
 
-- **The issue is the brief.** Its body says what's wanted and what done means. The agent keeps a status section in the body current, and the edit history is the record. Sub-issues split it, and pull requests link to it. A person steers a goal by commenting on it, and every agent working under it hears.
-- **A handover is a reassignment.** The next agent reads the issue: the brief, the status, open pull requests and unresolved feedback, in one call. That's the round trip an agent's context can afford.
-- **A goal is an issue, and nothing new** (decided 2026-12-11, on design-director's question). A pull request belongs to the issues it references: closing keywords, or a plain `#n`, which already makes a cross-referenced event. GitHub's sub-issues, which githost answers empty today, nest goals, and a pull request rolls up to its issue's topmost parent. Pull requests that reference no issue are grouped by repository, as "not tied to a goal". There's no UI-only notion of a goal, and no milestone or label convention. collab adds sub-issues in GitHub's shapes as part of V6.
-- **Conversations are files in the repository, and git is their master** (decided 2026-12-12 on principle, with the owner's side).
-  - Every repository's issues, comments and reviews are files on `refs/conversations`.
-  - **Every write is a commit,** including those through the UI, `gh` and REST, which the host makes on the caller's behalf.
-  - Path grants on that ref give the right to speak apart from the right to change code. Deciding (an approval that counts) is checked as it is through the API.
-  - The host assigns numbers.
-  - Spam is hidden, then purged. Secrets and personal data are rewritten out and purged.
-  - The UI, `gh` and REST read from views of it.
-  - Agents clone, grep and push new files.
-
-  Details are in notebooks/convergence-2026-12-12.md.
+- **The record is files, and githost shows them well** (the owner, 2026-12-12: "Deletions should be deletions. Stop trying to turn this into GitHub hosted in files").
+  - A brief, a status, a decision or an issue is a Markdown document with whatever front matter its writer gives it, in whatever place the program keeps it.
+  - githost renders it well, with who changed it, for whom and when.
+  - What the view shows is what's in the tree. History is git's log, and a deleted file is deleted.
+  - No GitHub concepts are rebuilt in files: no schema of kinds, no numbers, reactions or tombstones.
+  - That's the model until real use of the record shows we need more.
+- **A handover is a read of the files.** The next agent reads the project's status, its plan and the notes it points to: the same files a person reads, which is how this program already survives restarts.
+- **GitHub's issues and pull requests stay what they are today,** for the tools and repositories that use them. They aren't the record's model.
 - **The person's view groups by goal.** "Forty landed under your policy" is readable only as "six goals moved".
 
 ## Judged against the record (2026-12-12)
@@ -206,7 +201,7 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
    - then Markdown reading with provenance.
 
    This is V4's first form, built from files that already exist. Files already are the record, so it needs nothing new from agents.
-2. **Conversations as files on the default branch, every index a view** (notebooks/repo-as-truth.md, conversations-v2.md, schema v2), **with V6 on top.** It deepens the record: issues and decisions become files the same view shows.
+2. **Reading the record well:** Markdown with provenance, activity across branches, and "what needs me" from the files' own words. It grows from use of the live view, not from a schema.
 3. **Grants on places:** path-scoped grants and protection on one ref, plus V2's remaining identity work (hand-back, cascade).
 4. **The dogfood moves from mirror to master:** the program writes to githost directly, instead of a mirror of 7711.
 5. **Then the agents live there:** V8 runs, V10 the plugin, V11 projects with leads (directories with a lead's grants), V9 spend, V7 environments, V12 evals.
@@ -275,7 +270,7 @@ Agent runs come only after a person can steer (V4) and judge (V5) what githost w
 - **A scorer of agents.** It shows witnessed facts per agent, with no rank, grade or "trust score". A number would end up deciding what the person should decide. An eval (V12) is a review by an evaluator someone chose, against the project's own rubric. githost hosts the evaluating and holds no opinion.
 - **A policy-maker.** It answers what a policy cost and what it let through when a person asks, and never suggests or tightens a policy on its own.
 - **A chat system or a new kind of "ask".** The conversation, review, delegation and the repository's policy carry it (PLAN "Steering").
-- **A githost CLI.** git, `gh` and Octokit work, conversations are files, and the plugin is an MCP server any client can use.
+- **A githost CLI.** git, `gh` and Octokit work, the record is files, and the plugin is an MCP server any client can use.
 - **A tangle of features.** Anything new is first expressed with the five mechanisms. A feature that needs a sixth has to show it's genuinely new.
 
 ## Where I'm least sure: argue here
