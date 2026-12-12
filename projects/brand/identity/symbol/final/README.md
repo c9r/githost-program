@@ -60,7 +60,13 @@ Both are open (OFL) and loaded from `@fontsource`.
 
 - **Hero:** "Room to try. A record to trust." Set in Host Grotesk 600, with the subhead verbatim. The big Lean sits beside it and a stone field runs under it.
 - **Stone field** (`ground()` in `src/pattern.mjs`): stones resting on a hairline ground line, every one whole, never cropped by an edge. Upright, round and lying stones of different sizes stand at the brand gap, in stone tones, with at most one clay stone in a row. On the hero and the social card the big Lean stands on the same ground at the right.
-- **Buttons** are square, radius 0, as in the product (agreed with design-director). Primary is ink on paper by day and paper on ink by night. Round is kept for people.
+- **Corners** follow the product's curvature rule (design-director, project/design PLAN.md "Curvature"):
+  - Objects have a small radius: `--radius-control` (3px) for controls such as buttons, `--radius-container` (6px) for containers.
+  - Avatars keep their own drawn shapes, outside the radius tokens.
+  - The ground stays square: bars, rules, and rows inside sheets.
+  - Full round is only for people and state pills, so the stones stay the one truly soft form.
+  - Primary buttons are ink on paper by day and paper on ink by night.
+  - *(This replaces "square, radius 0" from F4, after the owner asked for a little curvature, with meaning.)*
 - **Motion:**
   - *Settle* (600 ms, ease-out, no bounce): the clay stone arrives upright and slightly high, leans in, overshoots by 3°, and comes to rest against the ink stone. Used for app launch, a merge landing, and the front page on load.
   - *Breath* (2.4 s loop): the clay stone eases a few degrees off the ink stone and back, for waiting.
@@ -75,6 +81,7 @@ Both are open (OFL) and loaded from `@fontsource`.
 | Mark | `mark.svg`, `mark-on-ink.svg`, `mark-on-clay.svg` (ink and sand stones, icon contexts only), `mark-mono.svg`, `mark-small.svg`, `mark-small-on-ink.svg`, `mark-pair.svg` |
 | Wordmark | `wordmark-paper.svg`, `wordmark-ink.svg` |
 | Lockups | `lockup-paper.svg`, `lockup-ink.svg`, `lockup-mono.svg` |
+| Small lockup | `lockup-small-paper.svg`, `lockup-small-ink.svg`, `lockup-small-mono.svg`, for a mark drawn 18–20px tall (the product header). The stone gap opens to 6.5, which is 1.9px at 18px; the big lockup's gap closes below 1px there. Set the height to 1.817 × the mark height (`boards/F8-lockup-small.webp`). |
 | Icons | `app-icon.svg` (clay tile), `app-icon-ink.svg`, `favicon.svg` (vector), `favicon-16.svg` + `favicon-16.png` (pixel-drawn) |
 | Social | `social-card.png` |
 | Fallback name | `lockup-longroom-paper.svg`, for longroom. The stones carry over unchanged, and only the word is redrawn. |

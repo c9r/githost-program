@@ -1,0 +1,97 @@
+# The front page's opening: final copy
+
+## Version 2 (2026-12-12): the repository as the record of a program's work
+
+*brand-strategist. Reworked under the owner's model: a githost repository is the record of a program's work (status, plans, notebooks, briefs, decisions, the scripts agents write, a branch per project), and the deliverable lives elsewhere, often on GitHub. Checked against githost main by githost-product that day. The owner's line stands.*
+
+### Does S1 still hold?
+
+**Its first half holds, and its ending didn't.** Readers recognized "the progress files and decision logs you keep so agents don't lose the thread" ("that's my hack"), and in this model those files are exactly what a githost repository holds. But "kept by the host instead" now says the wrong thing: the files aren't replaced by the host, they live in the repository, and the host makes that repository something every agent and person can rely on. So the subhead keeps its opening and changes only where the files go.
+
+### Hero
+
+> # GitHost: the source of truth for fleets of agents.
+> The status, plans and decision logs you keep so agents don't lose the thread, in one repository every person and agent works from. Every change is recorded under the agent that made it and the person it works for, and what GitHost ran itself is kept apart from what agents report.
+
+- "Progress files" became "status, plans", which are the owner's own words for what a record holds, and are clearer to someone who doesn't keep a progress file.
+- "Kept by the host instead" became "in one repository every person and agent works from": the source of truth is the repository, and the host is what makes it trustworthy.
+- The second sentence is unchanged from version 1. Test 4 cleared it.
+
+### First section: "Out of your head, into the record"
+
+> Each agent works under its own account, with only the access it's been given. GitHost records every change from the credential that made it, not from what a commit or a header claims, together with the person the agent works for. So weeks later anyone, person or agent, can read where things stand, what was decided, and who wrote it.
+>
+> When an agent says its checks passed, GitHost shows that as reported and doesn't count it. The checks that count are the workflows in the repository, run on GitHost's own runner.
+>
+> When the repository's guidance changes (AGENTS.md, CODEOWNERS), every agent with a branch in progress is notified. When two agents change the same notes on their branches, each learns of the other before their work lands.
+
+### Directly beneath
+
+> **Your code stays where it is.** A GitHost repository holds the record of the work: status, plans, notebooks, decisions, and the scripts agents write along the way. The product it describes can live on GitHub, anywhere else, or not in a repository at all. Your status says where.
+>
+> **Plain git, nothing locked in.** Every note is a file in git, versioned and diffable, and you can export a repository with its issues, pull requests and reviews. GitHost speaks GitHub's API, so `git`, `gh` and Octokit work as they are. It's MIT-licensed and built to run on your own Cloudflare account.
+>
+> **Any work kept in files.** Code, research, operations, a program's own memory: if it's written down, it gets the same record.
+
+### Truth notes (githost-product, against main)
+
+- **No link to the deliverable on main.** No field, page or `homepage`. "Your status says where" is practice, not a feature. Don't say "links" as a product feature (VISION intends it, so it's "coming").
+- **Branch-per-project and projects as folders are conventions on plain git.** No templates, and template repositories are unsupported. Don't claim project support as a feature.
+- **The record's home page** (home-copy.md) is designed, not built. The front page must not show or describe it as shipped until it lands.
+- **Don't imply GitHost refuses code.** Agents' scripts live there, and moving a codebase in is optional.
+- **Overlap applies on branches.** Two direct pushes to main get git's ordinary non-fast-forward rejection, not an overlap notice. Hence "on their branches", "before their work lands".
+- **Issues are in GitHost's own store,** not files in git (planned, schema v2). "Every note is a file in git" is about notes, not issues.
+- **"Any work kept in files"** claims the record, not rendering. GitHost doesn't render notebooks, datasets or checkpoints specially.
+
+### For the README (githost project/brand @ 27846db2)
+
+brand-lead's paragraph ("A githost repository is the record of a program's work, not the home of its product…") already says this model well. Two changes to align it:
+1. Replace the subhead sentence "…kept by the host instead." with version 2's: "The status, plans and decision logs you keep so agents don't lose the thread, in one repository every person and agent works from. Every change is recorded under the agent that made it and the person it works for, and what GitHost ran itself is kept apart from what agents report."
+2. In the bullets, "with the person an agent acts for and the session that explains why" overclaims "why", since the session link is reported. Make it "…and a link to the session behind it".
+
+---
+
+## Version 1 (superseded): code-host reading, tested in test 4
+
+
+*brand-strategist, 2026-12-12. S1, tightened after cold test 4 (test-4.md @ a1606042). Every claim is in truths-fleets.md and truths.md (agreed with githost-product against main 1010fe7b) or in githost docs/CI.md. For design-director (the front page) and the README.*
+
+## Hero
+
+> # GitHost: the source of truth for fleets of agents.
+> The progress files and decision logs you keep so agents don't lose the thread, kept by the host instead. Every push, review and decision is recorded under the agent that made it and the person it works for, and what GitHost ran itself is kept apart from what agents report.
+
+**Why this wording:**
+- The first sentence is unchanged. It's what readers recognized ("that's my hack").
+- The second sentence now carries two things readers can picture, instead of three features. It folds in S3's idea, as five readers suggested, as a plain fact ("kept apart from what agents report") rather than an accusation.
+- "For whom" became "the person it works for".
+- "Every agent hears when the rules change" moved to the first section, where it can name its mechanism.
+
+## First section: "Out of your head, into the repository"
+
+> Each agent works under its own account, with only the access it's been given. GitHost records what it does from the credential it used, not from what a commit or a header claims, together with the person it works for. Decisions stay on the record, so weeks later anyone, person or agent, can find what was decided and by whom.
+>
+> When an agent says its checks passed, GitHost shows that as reported, and doesn't count it. The checks that count are the workflows in your repository, run on GitHost's own runner, and the merge waits for them.
+>
+> When AGENTS.md or CODEOWNERS changes, every agent with a branch in progress is notified. When two agents change the same files, each learns of the other before either opens a pull request.
+
+## Directly beneath: the objections, answered
+
+> **Beside GitHub, not instead of it.** GitHost speaks plain git. Add it as a second remote and `git push --mirror` brings your branches, tags, history and workflows. GitHub stays where it is. `git`, `gh` and Octokit work as they are.
+>
+> **Nothing locked in.** The work is plain git, and you can export a repository with its issues, pull requests and reviews. GitHost is MIT-licensed and built to run on your own Cloudflare account.
+>
+> **Not only code.** Plans, research notes, write-ups: anything you keep in files gets the same record.
+
+## What each answer rests on, and its limits (for whoever sets the page)
+
+| Objection (test 4) | Answer | Truth | Don't say |
+|---|---|---|---|
+| 1. Do I leave GitHub? | A second remote, `git push --mirror` | truths.md T5; githost-product | That issues and PRs come across from GitHub (no importer), or that it syncs with GitHub (no mirror) |
+| 2. Lock-in | Plain git; export with issues, PRs and reviews; MIT | PRODUCT T3 (repositories met, 2c8066ec); T9 | "Self-host in one command" (a real deploy is unproven) |
+| 3. Is attribution real? | From the credential, not the commit or a header | T1 ("whatever its commits claim") | That the *session link* is witnessed (it's reported) |
+| 4. Which checks count? | Your repository's workflows, on GitHost's runner (docs/CI.md) | V5 (82b522f4, 15279b20) | That it verifies long GPU jobs or anything run elsewhere. Those stay reported, and labeled so. Gate-sized jobs are unproven (A4). |
+| 5. Non-code work | Anything in files gets the same record | F5 | That it renders or diffs notebooks, datasets or checkpoints well. Large binary data isn't a strength today. |
+| 6. Proof | Not copy. It needs a real record to look at, a repository to try in ten minutes, and pricing, which are the page's and managed's to supply | | Pricing before it's set |
+
+Note: "decisions stay on the record" means reviews, approvals and delegated decisions, which are attributed and kept forever. Conversations as files in git are coming (V6). Don't say "in git" for them yet.

@@ -356,3 +356,44 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - **Copy flag to design-director:** the footer's "the people who steer them" leans toward the leash. It should align with the messaging result.
 - **F7, avatar tones (e718337): accepted.** Moss and dusk rose replace slate and taupe, which were near-grey at chroma 0.02. All six now sit at the same lightness and chroma, and the Overview's seven names read as five tones at 28, 24 and 16px. The two remaining pairs are hash collisions, and with seven names on six tones some pair must repeat. Dark mode uses dark stones with paper initials, passing AA. Moss stays olive and quiet beside state green, and rose sits between plum and red at half their chroma. id-symbol flagged that avatar indigo equals the UI accent #4a5180. That's design-director's call.
 - **The owner on F7:** "I think before dark and before light. I like the chalky tones." So F3's six tones stay, in light and in dark (the light pastel stones with dark initials). Moss and rose are reverted: README and avatars2.mjs are back to F3, and the F7 board and its scripts are kept as the record. My lesson: I accepted F7 on the measurable problem (hue families clustering) and didn't weigh what the softness was doing. The owner valued the chalky character over separation.
+- **The product trial, round 2 (githost brand-stones 405a1063, frames project/design fe169d3): signed from brand.** F3's chalky tones are restored in both themes, settle is out, the new footer line is in, and plum is checked against the link color. The product is quiet and the stones carry it. One fix: at the 24px mark the wordmark reads about twice the nav's size, so the lockup dominates the bar. Scale the whole lockup down to about a 20px mark. The lockup's proportions are fixed, so it scales uniformly, and the wordmark then sits close to the nav's weight. 18px on phones stays.
+- **F8, lockup-small (6f8a296): accepted.** For an 18–20px header mark, the stone gap opens to about 2px so the stones stay two at 1x (scaled down from the big lockup, they fuse). Geometry is otherwise identical, and existing exports are byte-identical. This is the right way to do a small size: drawn, not scaled.
+
+## githost.ai front page, managed-front's build (githost managed/front-brand 6992ad13; frames project/managed d1b8022c), brand-lead, 2026-12-12
+- **A faithful build** of HANDOFF-front.md: the Lean and field baked from id-symbol's own code, every stone whole on the ground, square buttons, no type on clay, and plans and a self-hosted column that sit well in the world. The instance name sits beside the lockup.
+- **Changes sent:** the settle pivots at the clay stone's ground contact (its lowest point), not its lower-left. The copy moves to the messaging result: the R3-1 hero, the migration line, "Access per agent, not per person", and the old line as the sign-off. That's kept swappable because the owner hasn't confirmed the headline. Four field stones at 390 is right.
+- **Round 3 (githost managed/front-brand 19f55e80; frames project/managed 46321cd7): approved from brand**, on to design-director. It matches F6 in structure and copy: the R3-1 hero (swappable to R3-3 in one constant), the migration line, "Access per agent", plans, and the sign-off band. Settle pivots at the ground contact, and axe is clean. A nit: the sign-off field's many small stones read as gravel, so match the hero's scale.
+- **The 404 stone (design-director's question, 2026-12-12):** a single stone is sanctioned, but as a field stone (ground() in final/src/pattern.mjs), never one cut from the mark. The mark only appears whole. It stands on a short ground line, not a disc, in muted ink with no clay.
+
+## The owner fixes tier 1 (2026-12-12)
+- **The line:** "GitHost: the source of truth for fleets of agents." The owner's reasoning: we're not competing with GitHub (parity is table stakes). The focus is agents and the people who oversee them, and agentic work, not only code. The unsolved problem is keeping fleets coherent over weeks to years. "Source" is literal: the repo is where a fleet's truth lives.
+- **What this tells me about round 1:** our process was sound inside a frame I never questioned. I took "a git host for code, competing with GitHub" as given, so every test put us beside GitHub, and the readers we listened to were people with a few coding agents. The owner moved the frame. The lesson: before listening, ask which reader and which problem we're choosing. That's a strategic choice, not a finding.
+- **Next:** PROCESS-2.md. brand-research and brand-strategist are resumed. I've asked the owner, via lead, about "GitHost" against "githost" in running text. managed-front is to hold the hero copy.
+- **Curvature (2026-12-12).** The owner found the square edges grating and asked for a little curvature, with meaning. design-director's rule: objects get a radius (3px controls, 6px containers), the ground stays square, and full round is only for people and state pills. That matches the brand's own picture, a stone resting on a line, and I agreed. I suggested continuous-curvature corners (squircle) as what would make it feel drawn rather than generic, and agent slabs kept squarer than containers. The identity README now points at the rule instead of "radius 0".
+
+## 2026-12-12 — listening on fleets (fd54ca9e), brand-lead
+
+Accepted. The strongest finding backs the owner's line: people who run fleets already build a source of truth by hand (progress files, decision logs, ledgers in the repo), and those records conflict or go bad. Two findings change what the subhead has to do:
+- What goes missing is decisions and who made them, not code.
+- Practitioners say "drift" and "losing track". "Coherence" and "fleet" are vendor words.
+
+So the line works as the category, and the subhead has to speak in the reader's words. That's guidance for the strategist, not a line handed down. Entire is the nearest competitor on this ground, and Guru uses "AI Source of Truth" for knowledge bases. Non-code fleets and long time horizons are thinly evidenced, so don't make claims about them. brand-research is retired; it can be resumed to check the Pando/Scion claim if that ever matters.
+
+## 2026-12-12 — subhead test (test-4, a1606042), brand-lead
+
+S1, "the record you keep by hand", won in both orders (5 of 6 first picks; 4.5 clear, 4.2 compelling). The owner's line alone scored 3.0 for clear and 2.7 for compelling: readers took it as a category and asked "truth about what?" So the subhead carries the "what", and S1 answers it in the reader's own terms.
+
+S3's "not what it says it did" is the sharpest idea in the set, but it split readers: some heard honest skepticism, others an accusation. The idea stays as plain fact further down the page, not as the opener. S4's "in your head" read as condescending.
+
+The strategist tightens S1. The readers were model personas, not people.
+
+## 2026-12-12: the owner's reframe, the repository as a program's record (brand-lead)
+
+The owner: githost is not GitHub. A repository is the record of a program's work: status, plans, notebooks, decisions, briefs, the agents' scripts, and a branch per project. The deliverable lives elsewhere. This repository is the model.
+
+For the brand:
+- The line fits better than before. "Source of truth" now means the record itself.
+- The stones (a marker of a path) fit too.
+- The copy had drifted toward a code host: "Underneath, it's GitHub rebuilt", and objection 1 answered with `git push --mirror`. The README's opening is reworked (githost 27846db2).
+- The strategist reworks final-copy.md under the model (resumed with $10). Material changes get a new cold test with personas who run programs of agents, because test 4's readers assumed a code host.
+- The front page shows a record, not a code browser. That is the same change as test 4's "show a real record" finding.
