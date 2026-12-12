@@ -165,3 +165,22 @@ Order now:
 3. V5;
 4. design-pages' invitations pass.
 Later: the 404 stone (lead), and the org inviter in the API (managed).
+
+## 2026-12-12: the stones are on main at c50e6208 (design-director)
+
+The brand landing (pr-type) is on main: lockup-small header, favicon and icon, color roles in
+tokens.css (paper/ink grounds, F3 --stone-1..6, ink primary, indigo accent), stone avatars, the og
+card, error and empty states, and the footer "A git host where people and agents work together, in
+the open." It's signed by brand-lead and lead.
+Also on main since the last entry:
+- the merge queue polish (d9704bef);
+- V3 overlap (bc7de27e);
+- the repository People page (41bb6d5c, to design's shape);
+- pages pass 5 (f0a548bd).
+Accepted and landing:
+- design-pages' follow-up (invitation specimens, search "for ines");
+- the access box retitled "Access" with "Everyone with access";
+- collab-witness's wording: "run by githost" / "reported by X for Y", amber when waiting, text
+  only with no mark.
+Next: design-pages' follow-up, design-system /6, then V5 (pr-type, with the 404 stone).
+managed-front owes the front page's token swap.
