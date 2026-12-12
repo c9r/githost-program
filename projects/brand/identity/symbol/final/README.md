@@ -59,7 +59,8 @@ Both are open (OFL) and loaded from `@fontsource`.
 ## The world (F4)
 
 - **Hero:** "Room to try. A record to trust." Set in Host Grotesk 600, with the subhead verbatim. The big Lean sits beside it and a stone field runs under it.
-- **Stone field** (`src/pattern.mjs`): stones in rows at the brand gap, in stone tones, with one clay stone in about every eleven. It is used as a band and as texture, never as a clay field.
+- **Stone field** (`ground()` in `src/pattern.mjs`): stones resting on a hairline ground line, every one whole, never cropped by an edge. Upright, round and lying stones of different sizes stand at the brand gap, in stone tones, with at most one clay stone in a row. On the hero and the social card the big Lean stands on the same ground at the right.
+- **Buttons** are square, radius 0, as in the product (agreed with design-director). Primary is ink on paper by day and paper on ink by night. Round is kept for people.
 - **Motion:**
   - *Settle* (600 ms, ease-out, no bounce): the clay stone arrives upright and slightly high, leans in, overshoots by 3°, and comes to rest against the ink stone. Used for app launch, a merge landing, and the front page on load.
   - *Breath* (2.4 s loop): the clay stone eases a few degrees off the ink stone and back, for waiting.
