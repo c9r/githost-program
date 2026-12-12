@@ -62,4 +62,5 @@ What tends to work here, and why. Where the work calls for something else, do th
 - **The program repository is shared memory.** Commit what's yours, look at what you're committing, and write for whoever comes next.
 - **Cloudflare, Astro and gix move fast.** Read their current documentation rather than trusting memory.
 - **Reports are for the reader:** what landed (with its SHA), what's measured, what's blocking, briefly.
+- **Cite a commit only where a reader needs that exact commit:** a landing on `main`, a release, the baseline a measurement was taken against. Otherwise say in words what changed. A SHA on a branch that will be rebased or deleted is dead within hours, and a page full of them is noise nobody follows up.
 - **Reserved calls** are listed above, with how the owner decides them. The owner asked for American English everywhere, with GitHub's own wire values kept as GitHub spells them.
