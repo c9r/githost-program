@@ -297,3 +297,56 @@ Still to come: access (2), on org-facts. Before/after numbers are running now:
 - order before, after, before, so load drift shows.
 
 Current: githost main@64e2173c (adopt, overlap, prewarm, agents-auth landed); gate: full green on 41a2a1a0, tsc on 64e2173c; next: before/after numbers, then access after org-facts.
+
+### Before and after: adopt, overlap, prewarm (2026-12-11 18:17–18:28, plat-push)
+
+**Method.** Same as warm2 and cold1: `tools/pushbench` with `measure.sh` (in my agent folder), one serve per run, a fresh state dir, 150 warm pushes and 120 cold ones (engine cache wiped before each push) on a small repository.
+
+- **before:** `30a4a141` + timing (githost `proposal/plat-push/timing-before` dc84ce5d).
+- **after:** `64e2173c` + timing (`proposal/plat-push/timing-after` 8d31263c).
+- **Order:** b1, a1, b2, a2, b3, so that load drift shows.
+
+**Load.** The machine was busy throughout, and runs taken minutes apart differ more from load than from the change:
+- b1: ~70;
+- a1: ~120;
+- b2: ~49 warm, ~37 cold;
+- a2: ~42 warm, ~33 cold, ~27 with pre-sent credentials;
+- b3: ~170.
+
+I compare the two pairs whose load matched: b2 against a2. In a2-warm the p90/p99 tails are inflated by load spikes during the run (load ran 42–47, and spikes elsewhere on the machine reached the tails), so **only p50 is a fair comparison. Tails need a quieter machine.**
+
+#### Warm (before b2 at load 49, after a2 at load 42), ms p50 (p90 / p99)
+
+| measure | before | after | after, credentials pre-sent (load 27) |
+|---|---|---|---|
+| git push wall | 88.3 (100 / 116) | 86.0 (195 / 312) | 84.8 (262 / 686) |
+| server, all requests | 37.0 (46 / 54) | 30.2 (73 / 94) | 28.4: two requests, no 401 |
+| GET 401 challenge (front) | 4.1 | 5.3 | none |
+| GET info/refs (front) | 4.3 | 5.4 | 5.7 |
+| POST receive-pack (front) | 28.0 (36 / 43) | 17.9 (38 / 58) | 20.4 |
+| POST gateway total | **24.0** (31 / 37) | **13.0** (24 / 43) | 15.0 |
+| … engine receive | 9.0 | 9.0 | 11.0 |
+| …… upload wait after the check | 4.1 (upload, sequential) | 2.3 (residual; the put streamed during index) | 1.0 |
+| … engine /commit | 12.0 | gone | gone |
+| … Repo DO update | 2.0 | 2.0 | 2.0 |
+| … auth / packList | 1 / 0 | 1 / 1 | 1 / 1 |
+
+#### Cold (before b2 at load 37, after a2 at load 33)
+
+| measure | before | after |
+|---|---|---|
+| git push wall | 113.9 (152 / 227) | 100.0 (137 / 192) |
+| POST gateway total | 48.0 (82 / 113) | 27.0 (61 / 86) |
+| … engine ensure (cache refill) | 16.1 | 11.9 |
+| … engine /commit | 13.0 | gone |
+
+#### Reading
+
+- **The receive-pack request's gateway time halves at p50,** from 24 to 13 ms warm and from 48 to 27 ms cold. /commit's ~12 ms is gone; that was a full Worker→Engine DO→Container round trip in production. The upload that used to follow the check overlaps it: 4.1 ms became a ~2 ms residual.
+- **Server time over the whole push** drops 37 → 30 ms. With credentials sent up front it's 28 ms in two requests instead of three, and in production that saves one client↔edge round trip per push.
+- **Client wall time barely moves at p50** (88 → 86 ms), because git's own process work (~55 ms) dominates locally. In production the saved round trips (one to the engine, and one client↔edge with pre-sent credentials) count for more than locally.
+- **Unconfounded runs agree:** at load 120 (a1) the POST gateway total was 20 ms, still below before's 24 at load 49 and 44 at load 70.
+- **The cold refill is unchanged** by these changes, as expected; its p50 differences are noise. Prewarm hides the container start in production; it can't be measured locally, where the engine never sleeps. Per platform-lead's follow-up, once access lands the warm request can carry the live pack list and refill the cache too.
+- **Subrequests per push:** receive-pack 7 → 6 (audited), info/refs for receive-pack 4 → 5 when the prewarm fires (once a minute per repository).
+
+Current: githost main@64e2173c; gate: full green on 41a2a1a0; next: access (2) once org-facts lands, then the same before/after for it, quiet machine permitting.
