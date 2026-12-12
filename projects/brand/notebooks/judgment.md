@@ -170,3 +170,16 @@ The method is sound. .ai availability comes from the .ai registry's own RDAP, .c
 - Either way it's spending and outside contact, so it's the owner's call.
 
 The identity work proceeds on githost. brand-naming is stopped, with its goal met.
+
+## id-symbol, finished boards (0450b6a)
+"Lean": two stones, ink and clay, different shapes and equal mass, one leaning its crown toward the other. "Pair" is a second pose, and "Step" the geometric contrast. The world:
+- clay as the brand's ground;
+- a Bricolage Grotesque SemiBold wordmark with the i's dot as a clay stone;
+- "everyone gets a stone": generated pebble avatars for people and agents.
+- **Best so far of either round.** It's the first work that feels like a brand rather than a diagram. The clay hero with "Room to try." in heavy type has a voice. "Everyone gets a stone" is a real system idea, the kind of thing that makes a page feel like githost without the mark. And the mark is warm and could be drawn from memory.
+- **To test, or weak:**
+  - At icon and tab size, two dark-and-red ovals can read as coffee beans, seeds or pills. Ownable, or just "two blobs"? The owner's "modern without being weird" is the test.
+  - Bricolage Grotesque is a 2023–24 fashion face: it's distinct now and may date.
+  - Clay as the ground is the opposite of the owner's "less clay" in the UI. That's fine for the brand world if the product keeps clay rare, but it must be said.
+  - Stones replacing round people and square agents is a design-director conversation.
+- Held until the other three are in.
