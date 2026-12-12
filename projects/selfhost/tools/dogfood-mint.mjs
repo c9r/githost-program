@@ -2,13 +2,13 @@
 // dogfood-mint.mjs: lead staffs dogfood from its own sandbox, with no one outside it per agent.
 //
 //   node dogfood-mint.mjs <worker> [--maintainer] [--days N]   at spawn: make the worker an agent of
-//        org `program` (a Bot the org owns), in team `agents` (or `maintainers`), and print a
-//        fine-grained token for its brief: program/githost only; contents, pull requests and
-//        issues write; checks, actions and metadata read; expiring in N days (7).
+//        org `githost` (a Bot the org owns), in team `agents` (or `maintainers`), and print a
+//        fine-grained token for its brief: githost/program (the program's record) only;
+//        contents, pull requests and issues write; metadata read; expiring in N days (7).
 //   node dogfood-mint.mjs --renew <worker> [--days N]          end the worker's dogfood tokens and
 //        mint a fresh one (a long-lived worker, every week).
 //   node dogfood-mint.mjs --revoke <worker>                    at retire: every token it has ends
-//        (POST /api/v3/orgs/program/agents/<worker>/restore undoes it).
+//        (POST /api/v3/orgs/githost/agents/<worker>/restore undoes it).
 //   node dogfood-mint.mjs --list [--reports a,b,c]             the org's agents; flags strays: no
 //        live token, or (with --reports, lead's current reports) not among them. Prints the
 //        --revoke line for each.
@@ -20,15 +20,15 @@
 // provenance chained), this switches to POST /user/agents with a grant, so workers are lead's,
 // under the owner (LANDING-ON-GITHOST.md, "Staffing").
 //
-// Authenticated as lead: an owner of org `program` with a full-access token, which
+// Authenticated as lead: an owner of org `githost` with a full-access token, which
 // dogfood-setup.mjs put in lead's own folder (<lead's folder>/.githost/token): found by walking
 // up from the current directory, or DOGFOOD_TOKEN_FILE. The instance: DOGFOOD_URL
 // (http://127.0.0.1:7800). Node built-ins only. selfhost (selfhost-lead), 2026-12-12.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-const ORG = "program";
-const REPO = "program/githost";
+const ORG = "githost";
+const REPO = "githost/program";
 const TOKEN_NAME = "dogfood";
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 const args = process.argv.slice(2);
@@ -72,7 +72,7 @@ async function mint(worker) {
   const t = (
     await api("POST", `/api/v3/users/${worker}/tokens`, {
       name: TOKEN_NAME,
-      permissions: { contents: "write", pull_requests: "write", issues: "write", checks: "read", actions: "read", metadata: "read" },
+      permissions: { contents: "write", pull_requests: "write", issues: "write", metadata: "read" },
       repositories: [REPO],
       expires_at: new Date(Date.now() + days * 86400e3).toISOString(),
     })

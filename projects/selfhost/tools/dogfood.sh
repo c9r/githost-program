@@ -1,19 +1,26 @@
 #!/bin/sh
 # dogfood.sh: the program's long-running githost instance ("dogfood"), supervised by launchd.
 #
-#   sh dogfood.sh install ROOT TAG SHA  once, by the owner, in their own terminal: check out githost
+#   sh dogfood.sh install ROOT TAG SHA [--owner LOGIN]  once, by the owner, in their own terminal: check out githost
 #                                    at TAG under ROOT (<root>), refuse unless it is the
 #                                    full 40-hex commit SHA, make the secrets and caches, copy the
 #                                    tools to ROOT/tools, write and load both LaunchAgents. Rerun to
-#                                    refresh ROOT's tools and plists.
+#                                    refresh ROOT's tools and plists. With --owner, then runs
+#                                    dogfood-setup.mjs (the record, you, the mirror) and puts your
+#                                    sign-in token on the clipboard.
 #   sh dogfood.sh prepare ROOT TAG SHA  install without loading anything into launchd
 # Everything else runs from ROOT's copy, ROOT/tools/dogfood.sh:
 #   start|stop|restart|status
 #   upgrade TAG SHA                  stop, check out TAG, verify SHA, install, start
 #   backup                           accounts and every repository into ROOT/backups/<time>,
 #                                    keeping the newest 7 (BACKUP_KEEP); launchd runs it nightly
-#   schedule                         (re)load the nightly backup's LaunchAgent alone
-#   uninstall                        unload both LaunchAgents and remove them (keeps ROOT)
+#   schedule                         (re)load the nightly backup's and the mirror's LaunchAgents
+#   mirror                           one pass of MIRROR (dogfood.env): `in` (the shadow) brings
+#                                    7711's program repository into githost/program; `out` (after
+#                                    cutover) sends dogfood's to 7711; `off`. launchd runs it every
+#                                    minute. Never forces, never deletes: a diverged branch is
+#                                    logged and left for a person
+#   uninstall                        unload the LaunchAgents and remove them (keeps ROOT)
 #   run                              what launchd runs: serve in the foreground (not by hand)
 #
 # Why ROOT is outside <platform> (install refuses otherwise): launchd runs ROOT's tools and
@@ -25,7 +32,8 @@
 # place, once, by the owner: read it first.
 #
 # ROOT: tools/  dogfood.env  githost/ (the checkout)  state/  secrets/ (700)  cache/ (cargo home,
-# pnpm store, xdg)  target/ (the instance's build)  ci-target/ (gate jobs' build)  logs/  backups/
+# pnpm store, xdg)  target/ (the instance's build)  ci-target/ (CI jobs' build)  logs/  backups/
+# mirror.git (the mirror's bare copy). Dogfood hosts the program's record, githost/program.
 # Port 7800 on loopback (DOGFOOD_PORT at first install). selfhost (sh-dogfood), 2026-12-12.
 # Plan: projects/selfhost/LANDING-ON-GITHOST.md, sections 6 and 7.
 set -eu
@@ -34,6 +42,7 @@ LABEL=dev.githost.dogfood
 AGENTS_PLISTS="$HOME/Library/LaunchAgents"
 PLIST="$AGENTS_PLISTS/$LABEL.plist"
 BPLIST="$AGENTS_PLISTS/$LABEL.backup.plist"
+MPLIST="$AGENTS_PLISTS/$LABEL.mirror.plist"
 SELF_DIR=$(cd "$(dirname "$0")" && pwd -P)
 die() { echo "dogfood: $*" >&2; exit 1; }
 domain="gui/$(id -u)"
@@ -95,11 +104,14 @@ schedule() { # ROOT: the nightly backup; launchd runs a missed one when the Mac 
   write_plist "$1" "$LABEL.backup" "$BPLIST" backup \
     '  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>17</integer></dict>'
   load "$LABEL.backup" "$BPLIST"
+  write_plist "$1" "$LABEL.mirror" "$MPLIST" mirror '  <key>StartInterval</key><integer>60</integer>'
+  load "$LABEL.mirror" "$MPLIST"
 }
 
 case "${1:-}" in
 install|prepare)
-  R=${2:?usage: dogfood.sh $1 ROOT TAG SHA}; TAG=${3:?usage: dogfood.sh $1 ROOT TAG SHA}; SHA=${4:?usage: dogfood.sh $1 ROOT TAG SHA}
+  R=${2:?usage: dogfood.sh $1 ROOT TAG SHA [--owner LOGIN]}; TAG=${3:?usage: dogfood.sh $1 ROOT TAG SHA [--owner LOGIN]}; SHA=${4:?usage: dogfood.sh $1 ROOT TAG SHA [--owner LOGIN]}
+  OWNER_LOGIN=; [ "${5:-}" = --owner ] && OWNER_LOGIN=${6:?--owner LOGIN: the githost login you sign in as}
   AP=$(cd "$PLATFORM_DIR" 2>/dev/null && pwd -P || echo "$PLATFORM_DIR")
   refuse_inside() { # checked as given and once resolved (symlinks)
     case "$1/" in "$AP"/*|"$PLATFORM_DIR"/*)
@@ -121,7 +133,7 @@ install|prepare)
   # Made once and kept (the setup adds OWNER). AGENTS_DIR: where enrollment writes agents' tokens.
   if [ ! -f "$R/dogfood.env" ]; then
     case "$SELF_DIR" in */agents/*) AGENTS="${SELF_DIR%%/agents/*}/agents" ;; *) AGENTS= ;; esac
-    printf '# Read by ROOT/tools. Edit, then: sh %s/tools/dogfood.sh restart\nPORT=%s\nCACHE=%s\nAGENTS_DIR=%s\n' \
+    printf '# Read by ROOT/tools. Edit, then: sh %s/tools/dogfood.sh restart\nPORT=%s\nCACHE=%s\nAGENTS_DIR=%s\nMIRROR=in\n' \
       "$R" "${DOGFOOD_PORT:-7800}" "$R/cache" "$AGENTS" > "$R/dogfood.env"
   fi
   for f in dogfood.sh dogfood-setup.mjs dogfood-enroll.mjs dogfood-lib.mjs; do
@@ -136,10 +148,18 @@ install|prepare)
   <key>ExitTimeOut</key><integer>30</integer>'
   load "$LABEL" "$PLIST"
   schedule "$R"
-  echo "dogfood: installed $TAG ($SHA) in $R; loaded $PLIST and $BPLIST. Admin token: $R/secrets/acceptance-token"
+  echo "dogfood: installed $TAG ($SHA) in $R; loaded its LaunchAgents (serve, nightly backup, mirror). Admin token: $R/secrets/acceptance-token"
   echo "dogfood: waiting for ready (the first start builds)..."
-  for _ in $(seq 1 120); do grep -q "githost ready" "$R/logs/serve.out.log" 2>/dev/null && { tail -1 "$R/logs/serve.out.log"; exit 0; }; sleep 5; done
-  die "not ready after 10 minutes; see $R/logs/serve.err.log"
+  up=; for _ in $(seq 1 120); do grep -q "githost ready" "$R/logs/serve.out.log" 2>/dev/null && { up=1; break; }; sleep 5; done
+  [ -n "$up" ] || die "not ready after 10 minutes; see $R/logs/serve.err.log"
+  tail -1 "$R/logs/serve.out.log"
+  [ -n "$OWNER_LOGIN" ] || exit 0
+  # The record, you, and the mirror (dogfood-setup.mjs; safe to run again). Then sign in.
+  node "$R/tools/dogfood-setup.mjs" --owner "$OWNER_LOGIN" || die "setup failed; fix and rerun: node $R/tools/dogfood-setup.mjs --owner $OWNER_LOGIN"
+  . "$R/dogfood.env"
+  if [ -s "$R/secrets/owner-token" ] && command -v pbcopy >/dev/null; then pbcopy < "$R/secrets/owner-token"; how="it's on your clipboard"; else how="it's in $R/secrets/owner-token"; fi
+  echo "dogfood: open http://127.0.0.1:$PORT/githost/program and choose Sign in with a token: $how."
+  echo "dogfood: the mirror follows 7711 every minute (log $R/logs/mirror.out.log)."
   ;;
 serve) # what launchd runs
   R=$(root); . "$R/dogfood.env"
@@ -203,11 +223,35 @@ backup)
     die "backup $T FAILED after $(( $(date +%s) - t0 )) s; see $B/$T.failed/backup.json"
   fi
   ;;
-schedule) R=$(root); schedule "$R"; echo "dogfood: loaded $BPLIST (nightly at 03:17; log $R/logs/backup.out.log)" ;;
+schedule) R=$(root); schedule "$R"; echo "dogfood: loaded $BPLIST (nightly at 03:17) and $MPLIST (every minute); logs in $R/logs" ;;
+mirror)
+  # The program's record between 7711 (the platform's program repository) and githost/program,
+  # pushed as agent `mirror` (ROOT/secrets/mirror-token, made by setup), its token given to git in
+  # the environment, never argv. `in` copies exactly: new, moved, rewritten and deleted branches
+  # and tags all follow 7711. `out` (after cutover) never forces or deletes: a diverged branch is
+  # logged and left for a person.
+  R=$(root); . "$R/dogfood.env"
+  case "${MIRROR:-in}" in off) exit 0 ;; in|out) ;; *) die "MIRROR=$MIRROR: in, out or off" ;; esac
+  OLD=${MIRROR_ORIGIN:-http://127.0.0.1:7711/git/program.git}; NEW="http://127.0.0.1:$PORT/githost/program.git"
+  [ -s "$R/secrets/mirror-token" ] || die "no secrets/mirror-token: run dogfood-setup.mjs first"
+  export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.http://127.0.0.1:$PORT/.extraHeader"
+  export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'mirror:%s' "$(cat "$R/secrets/mirror-token")" | base64 | tr -d '\n')"
+  M="$R/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
+  if [ "$MIRROR" = in ]; then FROM=$OLD TO=$NEW FORCE="--force --prune"; else FROM=$NEW TO=$OLD FORCE=; fi
+  git -C "$M" fetch -q --prune "$FROM" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*' || die "mirror $MIRROR: fetch from $FROM failed"
+  # shellcheck disable=SC2086
+  if git -C "$M" push --porcelain $FORCE "$TO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' > "$R/logs/mirror.last" 2>&1; then
+    n=$(grep -c '^[-*+ ]' "$R/logs/mirror.last" | tr -d ' '); u=$(grep -cE '^[-*+]' "$R/logs/mirror.last" | tr -d ' ')
+    [ "$u" = 0 ] || echo "$(date -u +%FT%TZ) mirror $MIRROR: $u of $n refs updated"
+    date -u +%FT%TZ > "$R/logs/mirror.ok"
+  else
+    echo "$(date -u +%FT%TZ) mirror $MIRROR: refused, left for a person:"; grep -E '^!|error' "$R/logs/mirror.last"; exit 1
+  fi
+  ;;
 uninstall)
   R=$(root)
-  for l in "$LABEL" "$LABEL.backup"; do ! loaded "$l" || launchctl bootout "$domain/$l"; done
-  rm -f "$PLIST" "$BPLIST"; echo "dogfood: unloaded; $R kept"
+  for l in "$LABEL" "$LABEL.backup" "$LABEL.mirror"; do ! loaded "$l" || launchctl bootout "$domain/$l"; done
+  rm -f "$PLIST" "$BPLIST" "$MPLIST"; echo "dogfood: unloaded; $R kept"
   ;;
 *) sed -n '2,29p' "$0"; exit 2 ;;
 esac

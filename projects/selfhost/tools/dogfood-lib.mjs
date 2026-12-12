@@ -7,8 +7,10 @@ import { chmodSync, closeSync, constants, existsSync, lstatSync, mkdirSync, open
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const ORG = "program";
-export const REPO = `${ORG}/githost`;
+// The program's record: this program repository, under an org named for the program (owner,
+// 2026-12-12: githost hosts agents' record of work; githost's own code stays where it is).
+export const ORG = "githost";
+export const REPO = `${ORG}/program`;
 
 /** dogfood.env as an object (PORT, CACHE, OWNER, …). */
 export function readEnv(root) {
@@ -36,11 +38,22 @@ export function instance() {
   // The administrator: ACCEPTANCE_TOKEN as serve has it, or GITHOST_TOKEN for an admin person's token.
   const token = process.env.GITHOST_TOKEN || readFileSync(join(root, "secrets/acceptance-token"), "utf8").trim();
   const api = async (method, path, body, { ok = [200, 201, 204], auth } = {}) => {
-    const r = await fetch(url + path, {
-      method,
-      headers: { authorization: auth ?? `Bearer ${token}`, ...(body ? { "content-type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    // A connection that fails outright (the instance busy after a large import, or restarting)
+    // is retried for half a minute; an answer of any status is not.
+    let r;
+    for (let i = 0; ; i++) {
+      try {
+        r = await fetch(url + path, {
+          method,
+          headers: { authorization: auth ?? `Bearer ${token}`, ...(body ? { "content-type": "application/json" } : {}) },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        break;
+      } catch (e) {
+        if (i >= 10) throw new Error(`${method} ${path}: ${e.message} (${url} not answering)`);
+        await new Promise((res) => setTimeout(res, 3000));
+      }
+    }
     const text = await r.text();
     const json = text ? (() => { try { return JSON.parse(text); } catch { return text; } })() : null;
     if (!ok.includes(r.status)) throw new Error(`${method} ${path} → ${r.status} ${text.slice(0, 400)}`);
@@ -108,7 +121,7 @@ function writeSecret(dir, file, content) {
 }
 
 /**
- * An agent's identity on dogfood: a Bot owned by the owner, a member of org `program` (an owner of
+ * An agent's identity on dogfood: a Bot owned by the owner, a member of org `githost` (an owner of
  * it with `orgOwner`), in team `agents` (or `maintainers`), and its token in its own folder:
  * <agents>/<name>/.githost/{token, git-credentials, gitconfig}. Idempotent: an agent that exists
  * keeps its token if its folder has a working one; `rotate` (or a missing or dead token) mints a
