@@ -105,6 +105,7 @@ The question: what can someone with a free account do to another account, or to 
   - **Owners a site admin names at `POST /api/orgs` are now invited**, not added. MAX_OWNERS drops from 3 to 2 to keep org creation within budget, at 11 subrequests.
   - Org invitations count toward the same 100 per account. The notification's thread uses the org as its "repository" because the inbox keys threads by repository. Its subject type is `OrganizationInvitation`, which is ours; GitHub doesn't notify for this.
   - The `member_added` event now names the joiner as its actor, not the inviter.
+- **Gated** (harden-10 299c91f1, which includes harden-9, on main fa021792; managed-harden, 2026-12-11). The gate added two rules for direct adds, sent to platform-lead to read. First, an agent with no owner (only administrators make them, through `/api/principals`) is the site's, and a site admin adds it at once. Second, a site admin's `POST /api/repos` into the acceptance org takes direct grants, as `/acceptance/repos` does. Also: accepting's event carries `inviter`, and a site admin can re-invite the owners of an org that has none.
   - A repository renamed while an invitation is pending: the invitee's copy names the old handle, and accepting answers 404. Renames aren't supported yet ("rename not supported yet").
 
 ### Medium
