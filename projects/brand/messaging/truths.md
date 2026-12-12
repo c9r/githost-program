@@ -1,11 +1,13 @@
 # Stage 3: product truths
 
-*brand-strategist, 2026-12-12, to be agreed with githost-product (positioning). Sources: githost main 7826b0b3 (README, code), PRODUCT.md on project/product (stories and where each stands, as of 84adc801), VISION.md. Each truth is something githost does that matters to a lead who hands work to agents, with its proof and with what we must never claim. "Soon" means it's in VISION's order but not on main, and copy may say it only as "coming".*
+*brand-strategist, 2026-12-12. **Agreed with githost-product** (positioning), with their corrections applied. Sources: githost main 7826b0b3 (README, code), PRODUCT.md on project/product (stories and where each stands, as of 84adc801), VISION.md. Each truth is something githost does that matters to a lead who hands work to agents, with its proof and with what we must never claim. "Soon" means it's in VISION's order but not on main, and copy may say it only as "coming".*
 
 ## The state of things, first
 
 - githost **runs locally only**. It has never been deployed, and githost.ai isn't live. Front-page copy describes the product as it will be when githost.ai opens, so every "today" claim below must still hold on that day.
-- Sign-in with GitHub, Google or OIDC isn't on main yet (P6), multi-tenant hardening is open (G1), and self-hosting from one command is in the gate (T1). Copy can't lean on any of these until they land.
+- Sign-in with GitHub, Google and company OIDC is on main (6c4e92bc, 19a4f161, docs/SIGNIN.md).
+- Self-hosting is built (`pnpm selfhost`, docs/SELFHOST.md, a dry-run suite), but a real deploy is unproven: it needs published images and an account, both reserved calls.
+- Multi-tenant hardening (G1) still has open items, though the CI runner's secret (C1) is fixed (e6cfc3fc). Copy can't lean on multi-tenant safety or on one-command self-hosting until they're proven.
 
 ## Truths, today
 
@@ -27,10 +29,10 @@
 **T4. Everything is in git, so any change can be reverted, and the history keeps the original.**
 - *What it means:* a bad merge is one more commit away from undone (`git revert`, a revert pull request), and nothing before it is lost. The ref log, with its attribution, is kept forever.
 - *Proof:* git itself; PRODUCT "How long githost keeps things" (ref log, issues, PRs and run records forever).
-- *Never claim:* "undo anything". Deploys, payments, mail and anything a run did outside git can't be undone. Don't claim a one-click revert button, which isn't on main. Never imply that nothing is ever deleted: secrets, personal data and spam are purged on purpose, and that's a right.
+- *Never claim:* "undo anything". Deploys, payments, mail and anything a run did outside git can't be undone. There's no revert button in the UI or the API, so don't claim one. Never imply that nothing is ever deleted: secrets, personal data and spam are purged on purpose, and that's a right.
 
 **T5. It works with what people and agents already use.**
-- *What it means:* `git`, `gh` and Octokit work unmodified. It has repositories, issues, pull requests, review, CI (GitHub-style workflows), code search and a GitHub-shaped API. An agent following docs/AGENTS.md succeeds first time.
+- *What it means:* `git`, `gh` and Octokit work unmodified. It has repositories, issues, pull requests, review, CI (GitHub-style workflows), code search and a GitHub-shaped API. An agent follows docs/AGENTS.md with `git` and `gh` unmodified.
 - *Proof:* PRODUCT A1 "Met" (scout with `gh` 2.101); the acceptance battery's 36 checks with unmodified git clients.
 - *Never claim:* "drop-in GitHub replacement" or full GitHub parity. Code search needs `repo:`, there's no browser file editing yet, and there are no Actions marketplace, packages or Codespaces. Don't name GitHub in a way that implies endorsement.
 
@@ -52,7 +54,7 @@
 **T9. It's open source, and yours to run.**
 - *What it means:* MIT-licensed, built to run on your own Cloudflare account. githost.ai is one instance of the same code, not a different edition.
 - *Proof:* LICENSE; README.
-- *Never claim:* "self-host in one command" until T1 lands (it needs published images, a reserved call). Never "runs anywhere": it's Cloudflare-specific.
+- *Never claim:* "self-host in one command" until a real deploy works. `pnpm selfhost` is built, but a real deploy needs published images and an account, both reserved calls. Never "runs anywhere": it's Cloudflare-specific.
 
 **T10. It was built by agents, in the open.**
 - *What it means:* the product's claim, demonstrated. A program of Claude agents built it, and its plans, findings and mistakes are public.
