@@ -45,7 +45,18 @@ AUTH_SECRET, ADMIN_CLAIM (secrets); AUTH_GITHUB_CLIENT_ID/_SECRET, AUTH_GITHUB_U
 - **Claim not bound to its code (low, fixed):** rotating ADMIN_CLAIM didn't stop a claim already started. The flow and join cookies now carry sha256(code), compared with the current secret at callback and join. Codes under 32 characters never claim; claim starts go through ANON_LIMITER.
 - **Pending cookie could exceed 4 KB (low, fixed):** name, suggest and emails truncated before sealing.
 - **Hardening applied:** identities keyed by (provider, issuer, subject), so repointing a provider doesn't sign anyone in as an old account. For Google, company-domain addresses count only with a matching `hd` (gmail.com as is). Providers must be https (http only on loopback). ASCII-only emails. ID tokens with `crit` refused. Referer fallback when Origin and Sec-Fetch-Site are both absent. Linked identities capped at 10. The unlink guard counts only identities whose provider is still enabled at the same issuer.
-- **Not done, recorded:** the `__Host-` prefix for the session cookie (it would change the existing cookie shared with web and every test; worth doing as its own change); the claim code in the GET URL reaches logs (single use; the page's Referrer-Policy is same-origin and the redirect's no-referrer); GitHub keeps an address verified after someone leaves a company, which is documented as a caveat of Email domains with GitHub.
+- **Later done (selfhost-lead asked, 2026-12-12):** `__Host-` cookies over https for the session, flow, join and claim cookies. Plain names stay on http, which local development needs. Both names are read, and sign-out clears both, so existing sessions survive the change. The claim link's code now moves into a 30-minute HttpOnly cookie at `GET /signin/claim?code=…`, and the browser is sent on to a clean `/signin/claim`. The code is out of history, and no page sends a Referer. Access logs still see that one GET. Still a caveat: GitHub keeps an address verified after someone leaves a company, which SIGNIN.md documents for Email domains with GitHub.
+
+## Second security review (independent agent, 2026-12-12, on 61dd3fdc..614acd2d)
+No high findings. Fixed in e671f1c1:
+- (medium) Public `GET /api/instance` woke the Registry unthrottled. It's now limited per address, like anonymous API calls.
+- (low) The `as` text on the refused and username pages came from the URL, so a crafted link could put sentences on the instance's pages. It's now shown only when shaped like an email or a username.
+- (low) One `as` value was uncapped.
+- (low) Leaving `verifiedEmail` out of a policy change silently turned it off. It now keeps its value.
+- (low) The limiter failed closed on error. It now lets requests through, as authorize.ts does.
+- (nit) Instance names now refuse zero-width and bidi characters, and the subrequest comment is updated.
+Found sound: admin authorization; no public leak of domains, invites or emails; join re-checks inside one transaction; busyJoin (fixed path, no forwarded cookies); verified-email enforcement; email and domain matching; CSRF; nothing but the claim makes an administrator; Written semantics.
+- managed-lead asked for the per-address sign-up limit (ANON_LIMITER `signup:<ip>`, 429 with the username page, Retry-After 60). It's the binding's 60 a minute. The real brake is that each account needs an identity not yet linked.
 
 ## Decisions since (2026-12-11, later)
 11. **One product (owner via lead):** githost.ai and self-hosted instances differ only in billing. Join policy is one admin setting everywhere. Anti-abuse applies to every instance: sign-in starts go through ANON_LIMITER per address, and managed-harden is adding a per-address join limit inside Registry.signinJoin (SIGNUP_LIMIT, default 10/hour, as signin migration 2).
