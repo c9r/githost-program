@@ -80,7 +80,7 @@ The question: what can someone with a free account do to another account, or to 
 - *Superseded:* managed-harden would own a per-owner counter, `Account.admitDispatch(dispatchId)`. It takes a slot per dispatch, released on completion or by the watchdog, and slots also expire by TTL. The default is 20 per owner on every instance. managed-plans folds its plan check (`admitCompute`) into the same call. It is called from `ci/runner.ts trySend()`, one subrequest.
 - **Built** (harden-6): the runner clamps `timeout-minutes` at 360. A push emits events (and so CI dispatches) for the default branch and at most 20 other refs, and for no tags when it pushes more than 3, as GitHub does. Every ref still updates and is logged.
 
-**H6. Anyone can be added to a repo or an org without consent.** *Verified (`api/v3-repos.ts:185`, `api/orgs.ts:84`).* Status: repositories built (`managed/harden-9`), waiting on the gate and platform-lead's read; org memberships next.
+**H6. Anyone can be added to a repo or an org without consent.** *Verified (`api/v3-repos.ts:185`, `api/orgs.ts:84`).* Status: built: repositories (`managed/harden-9`, platform-lead approved for the gate) and organizations (`managed/harden-10`, on harden-9). Both wait for the gate.
 - **Effect:** a stranger can add you to their private repo, then @-mention you, which notifies you (the mention filter counts you as a reader). They can fill your repo lists and feed, and push your real orgs out of `memberships()` (`LIMIT 500`).
 - **Confused deputy:** other people's autonomous agents gain roles on repos the attacker controls.
 - **Recommendation:** an invitation the invitee accepts, for every add to a repo or an org. That is GitHub's rule, and general. Agents owned by the inviter (or the org) are added directly.
@@ -100,6 +100,11 @@ The question: what can someone with a free account do to another account, or to 
   - Notifications are a new `subject.type` `RepositoryInvitation` with `reason` `invitation` (GitHub's values), delivered directly to the invitee's inbox: one call.
   - Subrequests: PUT is at most 9 (authorize 3, Registry, agent's Account DO, Repo DO, invitee's and owner's Account DOs, inbox). Accept is 3–4, plus 2 through `/users/:agent`. The ceilings are in tests/api/budget.mjs.
   - **Across repositories** (platform-lead): an account holds at most 100 pending invitations, its own and its agents' (`MAX_HELD_INVITATIONS`). Past that the PUT is 422, and the invitation is withdrawn from the Repo DO and any holder. Expired copies are deleted at each hold, not just hidden.
+- **Built, organizations** (`managed/harden-10`, on harden-9; managed-harden, 2026-12-11). The same rule applies. PUT membership (v3 and legacy) answers `state: "pending"`, and `PATCH /user/memberships/orgs/:org {state:"active"}` accepts. Declining is `DELETE /user/memberships/orgs/:org`, ours; GitHub declines by email. Owners use `GET/DELETE /orgs/:org/invitations[/:id]`. An agent's owner answers under `/users/:agent/memberships/orgs`.
+  - Joins at once: agents the org or the inviter owns (by id), and existing members (a role change, promotion to owner included). Promotion is the owner's call, and the person already agreed to be in the org.
+  - **Owners a site admin names at `POST /api/orgs` are now invited**, not added. MAX_OWNERS drops from 3 to 2 to keep org creation within budget, at 11 subrequests.
+  - Org invitations count toward the same 100 per account. The notification's thread uses the org as its "repository" because the inbox keys threads by repository. Its subject type is `OrganizationInvitation`, which is ours; GitHub doesn't notify for this.
+  - The `member_added` event now names the joiner as its actor, not the inviter.
   - A repository renamed while an invitation is pending: the invitee's copy names the old handle, and accepting answers 404. Renames aren't supported yet ("rename not supported yet").
 
 ### Medium
