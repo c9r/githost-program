@@ -252,3 +252,25 @@ Shape sent to design-director before code.
 **HEADGREEN** is refused at configuration (422 with the reason) instead of quietly run as ALLGREEN. Each entry lands on its own group's checks.
 
 **Dequeue flake** (selfhost-lead's gate on 0612bce4): the test now restores MERGE before the dequeue check. The group is then a fresh commit, and its check is posted only after the DELETE. The test asserts MANUAL, main untouched, and the group ref gone.
+
+### Increment 2 built (collab-queue, 2026-12-12)
+
+githost `collab/queue-ui` at 3673aad0, on main 1d5314b8. design-director approved the shape; screenshots are in `projects/collab/shots/queue-ui/`.
+
+**Green on 3673aad0:**
+- tsc, unit, api/1 and api/2 green (unit after the alias fix; api on 817250f0 and earlier).
+- web and ui green. ui needed new needs-you baselines, because the seed's relay queue shows up in "Your view is wanted".
+
+**Found and fixed along the way:**
+- `/api/repos/:r/merge-queue` wasn't routed (only v3 was). The web calls /api/repos, so the queue page answered 404.
+- The PR page's two extra calls for the group's checks would break its ceiling of 10. Instead, `merge_queue_entry.checks` carries them from the Repo DO, for 0 calls.
+- "Merge when ready" first tries `PUT /queue`, so a ready PR is in line at once. On a 422 it turns on auto-merge, which enters through a queued step.
+- /activity runs: a ref created and deleted within one run showed "created at 00000000". It now reads "created at X, then deleted".
+- The Overview leaves gh-readonly-queue ref moves out of "what the agents did". The landing on the base still counts.
+- /pulls repository links are underlined (axe link-in-text-block, surfaced by the new data).
+- The gateway vitest alias for `../build/wire.wasm` is now a regex pattern. The string key stopped matching in my checkout: every DO test failed with Module not found, at apps/build/wire.wasm.
+- The serve's web Worker doesn't pick up `astro build` output: restart it to see page changes.
+
+**Budgets:**
+- Queue page ceiling 5: repo, merge-queue, plus the shell's 3.
+- The PR page is unchanged at 10.
