@@ -17,6 +17,8 @@ act log, b99f5288) is superseded, and its history is this file's log.
 - **A review's `verdict` and `commit` are immutable.** A changed mind is a new review file. Its body stays editable by its author.
 
 ## 1. Layout
+On the repository's **default branch**, beside projects/ and the rest of the record (githost-product, after the owner's reframe).
+The folds read the default branch only. Issue files on another branch are drafts until merged, like any notebook there.
 ```
 issues/<name>/issue.md                 the issue
 issues/<name>/comments/<file>.md        comments, and replies
@@ -30,7 +32,7 @@ milestones/<name>.md                    a milestone
 - `<name>` is `[a-z0-9][a-z0-9-]{0,79}`. The API derives it from the title and adds `-2`… on a clash.
 - `<file>` is `[a-z0-9][a-z0-9._-]{0,99}.md`, conventionally `<author>-<a few words>`. Nothing reads meaning from it.
 - Any other path under issues/ or pulls/ (an extra directory level, a non-.md file) is refused, with this layout as the hint.
-  Elsewhere on the ref, files are free and unindexed: notes, attachments.
+  Everywhere else in the tree is the rest of the record: free, and not folded as conversations.
 
 ## 2. Keys with host meaning
 Every other key is kept, indexed and queryable, and never refused. Values are YAML. A host-meaning key with the wrong shape is
