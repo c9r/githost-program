@@ -4,36 +4,58 @@
 
 ## Where it stands
 
-**Round 1, the wide sheet, is with brand-lead for curation.** Nothing is drawn carefully yet.
+**Round 2, crafted, is with brand-lead.** brand-lead curated the wide sheet (`boards/S1-wide.webp`, round 1, kept below):
+- **05 Light between** is the lead.
+- **02** became the continuity baseline, shown in today's clay rather than oak, after the owner's note ("cutting-edge AI, not a bank").
+- **03** got one careful attempt.
+- The rest were dropped.
+
+| Board | What it settles |
+|---|---|
+| [`boards/L1-light-mark.webp`](boards/L1-light-mark.webp) | **Light between, the mark.** Day, night in the product, and the night hero pose; the construction; a size ladder from 160 to 16px, with the small drawing at 32px and below; the 16px pixel drawing; tabs; the app icon on three wallpapers. |
+| [`boards/L2-light-color-type.webp`](boards/L2-light-color-type.webp) | **Color and type.** The color moves from the stone to the light. The palette is lr-world's (neutrals plus Apricot), with roles and measured contrast. The wordmark and lockups. |
+| [`boards/L3-light-in-use.webp`](boards/L3-light-in-use.webp) | **In use.** The product header and tabs at 1×, the front-page hero day and night with the new eyebrow and headline, and the README header day and night. |
+| [`boards/B1-stones-baseline.webp`](boards/B1-stones-baseline.webp) | **The baseline.** The stones as they are, named Longroom, in the same places, with where continuity helps and where it holds Longroom back. |
+| [`boards/W1-stones-in-word.webp`](boards/W1-stones-in-word.webp) | **The stones in the word.** The careful attempt and its 14px test. Verdict: it reads, but it doesn't earn a place, so drop it. |
+
+### Light between: the decisions and why
+
+- **The mark** is the owner's two stones, the one that stands and the one that leans, with the same shapes. Both are now ink. The clay has left the stone and become the light in the gap between them: the brand's old measure, now each agent's window into the room.
+  - Brand-book line: *nobody is the light; it's what's between us.*
+  - The rule that follows: light only ever sits between two forms, never on its own.
+- **The light's shape is constructed, not drawn** (`src/light.ts`). Each stone is grown by the same reach, and the light is where the two grown stones overlap, clipped to the pair's convex hull.
+  - Without the clip, the light's tips poke past the stones and it reads as a flame or a candle. That was the failure in every early study.
+  - With the clip, it is a hard-edged seam: widest where the stones are closest, tapering as they part.
+  - The large mark uses gap 6 and reach 8. At 32px and below the small drawing takes over, with gap 10 and reach 14, so the light runs the length of the gap and stays about 2px wide at 20px.
+- **The light is Apricot, from lr-world's palette** (`longroom/world/`). I first drew my own vermilion. lr-world then rebuilt the palette from light, and Apricot is "today's clay, turned from earth into light", which is this route's story exactly. So the route adopts lr-world's neutrals and Apricot, and the presentation reads as one system with different marks.
+  - By day the light uses the mark tone `#e35a2a` (3.5:1). By night it uses the glow `#ff8a5c` (8.3:1).
+  - It is never a gradient or a glow, and it is never text. If it ever has to be text, use `#a93612` (6.2:1).
+- **The icon and favicon are the mark at night**: an ink tile, bone stones, and Apricot between them, with a hand-placed 16px drawing.
+  - I tried an Apricot tile with ink stones. There the gap just opens onto orange and the idea is lost (studies in `src/kit.ts` history).
+  - A dark tile also follows lr-world's rule that light at 16px is a solid on dark.
+- **Night is the signature.** In the hero pose the stones go dim on night and only the gap is lit. That is the image to remember, and the one to use for the night hero, the social card and launch moments.
+- **Type: Host Grotesk 600, drawn** (with the stones' softened terminals) for the wordmark and display; Red Hat Text in the UI. These are the faces the product already uses. lr-world's Instrument Sans would also fit. If brand-lead wants one display face across routes, the wordmark can be redrawn from it with the same softening (`src/word.ts` takes any face).
+- **Spelling:** Longroom for the brand and in prose; `longroom` on disk and in commands.
+
+### Continuity: where it helps, where it holds Longroom back
+
+- **It helps:**
+  - The forms, the gap rule and the 16px drawing carry over nearly intact.
+  - The owner keeps the stones they chose.
+  - The avatar system (round stones for people, slabs for agents) and the settle motion still belong to this world.
+- **It holds Longroom back, in the baseline:**
+  - Nothing in the mark says Longroom. It was drawn for githost.
+  - The i's stone tittle has nowhere to go, because Longroom has no i.
+  - The clay is earthy, which reads closer to "bank" than to "now".
+  - The new headline has nothing in the mark to point at.
+- **Light between keeps the stones and fixes all four.** The mark now carries the "window", the warmth comes from light rather than earth, and the color system is shared with lr-world.
+- **The cost is that the two stones are no longer two colors.** Their difference is carried by shape alone. At 20px and below that is subtle, though the light keeps them apart.
+
+## Round 1: the wide sheet
 
 ![](boards/S1-wide.webp)
 
-[`boards/S1-wide.webp`](boards/S1-wide.webp): twelve rough directions, ordered from keeping the stones to leaving them behind. Each one is shown large on paper and on ink, as a lockup, and as a browser tab at true 16px and at 32px, with its palette.
-
-| # | Direction | Stones | In one line |
-|---|---|---|---|
-| 01 | The Lean, as it is | Keep | Only the word changes. |
-| 02 | The Lean in oak | Keep | Clay becomes oak. |
-| 03 | The stones in the word | Change | The double o of "room" *is* the Lean. |
-| 04 | The L | Change | One stone stands and one lies long: an L. |
-| 05 | Light between | Change | Both stones go dark and the gap is lit: a window into the room. |
-| 06 | Room for many | Change | The stone field, a row on a ground line, becomes the mark. |
-| 07 | The standing stone | Change | One tall stone, "long" as in time, with a small one at its foot. |
-| 08 | The cairn | Change | A record built by many, each adding a stone. Doubted: the spa cliché. |
-| 09 | Stone into letter | Change | A soft, worn L holding a brass stone; library green. Doubted: the Trinity cliché. |
-| 10 | The long o | Leave behind | The oo of "room" becomes one long o. |
-| 11 | The long floor | Leave behind | Fraunces, with an oak line under the whole word. |
-| 12 | Inscription | Leave behind | Wide serif caps, with no mark. Tests whether a symbol is needed at all. |
-
-**What I lean toward before curation:**
-- **03 makes the strongest case for continuity.** Longroom has a place in its name where the Lean already fits, so the stones gain a reason to be there and are not just carried over.
-- **05 keeps the stones but makes the gap the figure.** The gap is the owner's "window into the room".
-- **07 is the best evolution toward "long".**
-- **The clean breaks (10–12) are honest, and they show the cost.** Each one is quieter than the stones.
-
-**How to write the name:** I recommend **Longroom**. It's a proper name that still works as a noun ("create a longroom"). LongRoom reads as two words and as dated camel case. `longroom` stays the directory's name.
-
-## Continuity: first read
+## Continuity: first read (round 1)
 
 - **It helps:**
   - The owner already loves the stones, and the product already carries them (avatars, stone field, motion).
@@ -44,6 +66,12 @@
 
 ## Files
 
-- `src/lib.ts` holds the shared helpers. It reuses the stone geometry from `identity/symbol/final/src`; nothing is copied.
-- `src/sheet1.ts` builds the wide sheet. Run `node src/sheet1.ts` and it writes `$TMPDIR/build/sheet1.html`.
-- Render with `node $TMPDIR/tools/shot.ts <html> <png> 3200 2860 1`, then run `magick … -quality 86` to get the webp. Set up the tools and open fonts (`@fontsource` Host Grotesk, Red Hat Text, Fraunces, Instrument Serif, Newsreader, Bricolage Grotesque, Young Serif, plus playwright-core) under `$TMPDIR/tools` as described in [../../tools/README.md](../../tools/README.md), with `"type": "module"` in that package.json.
+- `src/lib.ts` holds the shared helpers and fonts. It reuses the stone geometry from `identity/symbol/final/src`; nothing is copied.
+- `src/light.ts` builds the Light between construction: the gap, the reach and the hull clip.
+- `src/word.ts` draws the wordmark from Host Grotesk outlines, using the stones' `soften.ts`, and the stone o's for 03.
+- `src/kit.ts` holds the palettes, the marks, the lockups, the pixel favicons and the stone row (tried for the hero and dropped: the lit seams read as flames).
+- `src/apps.ts` holds the applications (tabs, product header, hero, README). `src/ids.ts` describes each route as an identity.
+- `src/boards.ts` builds L1–L3, B1 and W1. Run `node src/boards.ts [L1|…]`.
+- `src/render.ts` renders a board at its full height: `node src/render.ts $TMPDIR/build/L1.html out.png`.
+- `src/sheet1.ts` builds the wide sheet (round 1). The `src/study*.ts` scripts are the working studies, kept for the record.
+- Convert to webp with `magick … -quality 86`. Set up the tools and open fonts (`@fontsource` Host Grotesk, Red Hat Text, Fraunces, Instrument Serif, Newsreader, Bricolage Grotesque, Young Serif, plus playwright-core and opentype.js) under `$TMPDIR/tools` as described in [../../tools/README.md](../../tools/README.md), with `"type": "module"` in that package.json.
