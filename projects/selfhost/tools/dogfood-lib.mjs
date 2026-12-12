@@ -2,7 +2,8 @@
 // token from the dogfood ROOT these copies live in (ROOT/tools, put there by dogfood.sh install;
 // run them from there only), a JSON API client, and enrollment.
 // Node built-ins only. selfhost (sh-dogfood), 2026-12-12.
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { chmodSync, closeSync, constants, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -52,10 +53,58 @@ export function instance() {
 
 export const say = (s) => console.log(`dogfood: ${s}`);
 
-function writeSecret(path, content) {
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  writeFileSync(path, content, { mode: 0o600 });
-  chmodSync(path, 0o600);
+// Enrollment runs as the owner, unsandboxed, in folders the agents control: an agent can plant a
+// symlink where we read or write (its token pointing at the admin token, its gitconfig at a file of
+// the owner's). So: no symlink anywhere on the path, the directory's real path exactly where it
+// should be, reads that don't follow links, and writes to a fresh name renamed over the target
+// (rename replaces a link; it never follows one). A swap between our check and our write is still
+// possible for a determined agent, since we share a uid with it; the checks make it a race against
+// a short window instead of a plant.
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+
+/** <agents>/<name>/.githost, checked: made if missing; refused if anything on the way is a link. */
+function agentDir(agentsDir, name) {
+  if (!LOGIN.test(name)) throw new Error(`${JSON.stringify(name)} isn't a plain login`);
+  const base = realpathSync(agentsDir);
+  const want = join(base, name, ".githost");
+  for (const p of [join(base, name), want]) {
+    let st = null;
+    try {
+      st = lstatSync(p);
+    } catch {}
+    if (!st) mkdirSync(p, { mode: 0o700 });
+    else if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`refusing ${p}: it is ${st.isSymbolicLink() ? "a symlink" : "not a directory"}`);
+  }
+  if (realpathSync(want) !== want) throw new Error(`refusing ${want}: it resolves to ${realpathSync(want)}`);
+  return want;
+}
+
+/** A regular file's contents, or null (missing, a link, anything else): never follows a link. */
+function readPlain(path) {
+  let fd;
+  try {
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch {
+    return null;
+  }
+  try {
+    return readFileSync(fd, "utf8");
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** Write a fresh file (wx: never an existing one, never through a link), then rename it into place. */
+function writeSecret(dir, file, content) {
+  const tmp = join(dir, `.${file}.${randomBytes(6).toString("hex")}`);
+  writeFileSync(tmp, content, { mode: 0o600, flag: "wx" });
+  try {
+    chmodSync(tmp, 0o600);
+    renameSync(tmp, join(dir, file));
+  } catch (e) {
+    try { unlinkSync(tmp); } catch {}
+    throw e;
+  }
 }
 
 /**
@@ -70,7 +119,7 @@ export async function enroll(I, name, { team = "agents", orgOwner = false, rotat
   const owner = env.OWNER;
   if (!owner) throw new Error("dogfood.env has no OWNER: run dogfood-setup.mjs first");
   if (!agentsDir) throw new Error("no AGENTS_DIR in dogfood.env (or DOGFOOD_AGENTS_DIR): where are the agents' folders?");
-  const dir = join(agentsDir, name, ".githost");
+  const dir = agentDir(agentsDir, name);
   const tokenFile = join(dir, "token");
   let token = null;
   const acct = await api("GET", `/api/admin/accounts/${name}`, null, { ok: [200, 404] });
@@ -79,8 +128,11 @@ export async function enroll(I, name, { team = "agents", orgOwner = false, rotat
     say(`${name}: made (a Bot owned by ${owner})`);
   } else {
     if (acct.json.type !== "Bot") throw new Error(`${name} exists and isn't an agent (${acct.json.type})`);
-    const kept = !rotate && existsSync(tokenFile) ? readFileSync(tokenFile, "utf8").trim() : null;
-    const works = kept && (await api("GET", "/api/me", null, { ok: [200, 401], auth: `Bearer ${kept}` })).status === 200;
+    const kept = rotate ? null : readPlain(tokenFile)?.trim() || null;
+    // Kept only if it is this agent's own token: any other that works (the admin's, another
+    // agent's) must never be written into this agent's folder.
+    const me = kept && (await api("GET", "/api/me", null, { ok: [200, 401], auth: `Bearer ${kept}` }));
+    const works = me?.status === 200 && me.json?.login === name && me.json?.kind === "agent";
     if (works) {
       token = kept;
       say(`${name}: exists, its token works`);
@@ -92,10 +144,12 @@ export async function enroll(I, name, { team = "agents", orgOwner = false, rotat
   await api("PUT", `/api/admin/orgs/${ORG}/members/${name}`, { role: orgOwner ? "owner" : "member" });
   await api("PUT", `/api/orgs/${ORG}/teams/${team}/members/${name}`);
   const host = new URL(url);
-  writeSecret(tokenFile, `${token}\n`);
-  writeSecret(join(dir, "git-credentials"), `${host.protocol}//${name}:${token}@${host.host}\n`);
+  agentDir(agentsDir, name); // again, just before writing
+  writeSecret(dir, "token", `${token}\n`);
+  writeSecret(dir, "git-credentials", `${host.protocol}//${name}:${token}@${host.host}\n`);
   writeSecret(
-    join(dir, "gitconfig"),
+    dir,
+    "gitconfig",
     `# git config --global include.path ${join(dir, "gitconfig")}\n[credential "${url}"]\n\thelper = store --file=${join(dir, "git-credentials")}\n\tusername = ${name}\n`,
   );
   say(`${name}: ${orgOwner ? "owner of" : "member of"} ${ORG}, team ${team}; token in ${tokenFile}`);

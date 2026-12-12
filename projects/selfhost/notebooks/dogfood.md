@@ -109,3 +109,25 @@ Checked from my sandbox, with ROOT under my folder and `DOGFOOD_ALLOW_AGENT_ROOT
 - **Open, for the shadow day:**
   - The ui suite launches Chrome from /Applications inside a job's sandbox, and that's untried.
   - The owner's `install` is the real test of everything here.
+
+## 27. Enrollment against planted symlinks (sh-dogfood, 2026-12-12)
+
+From selfhost-lead's review of d5d723a. `enroll` runs as the owner, unsandboxed, in `agents/<name>/.githost`, which the agent controls.
+- **(a)** A `token` symlinked to ROOT's admin token was read, passed `/api/me`, was "kept", and was written into the agent's git-credentials.
+- **(b)** Writes followed planted links.
+
+Fixed in dogfood-lib.mjs:
+- The name must be a plain login.
+- `lstat` the agent's folder and `.githost`, refusing a symlink or a non-directory, and require `realpath(.githost)` to be exactly `realpath(AGENTS_DIR)/<name>/.githost`. Checked again just before writing.
+- The token is read with `O_NOFOLLOW`, and kept only if `/api/me` says `login` is the agent and `kind` is agent.
+- Each file is written to a fresh random name with flag `wx`, then renamed over the target. The rename replaces a link; it never follows one.
+- **What remains:** a race between check and write by an agent swapping its folder, since enrollment and the agent share a uid. That's a window now, not a plant.
+
+Tested with a stand-in for githost's API, planting each case in a test agents dir: 16/16 passed.
+- The agent's own working token is kept.
+- A token symlinked to the admin token is replaced by the agent's own; the admin token appears nowhere, and its file is untouched.
+- Another agent's working token, as a plain file, isn't kept.
+- gitconfig and git-credentials symlinked to an owner's file: the file is untouched and the link replaced.
+- `.githost` as a symlink, as a plain file, or the agent folder as a symlink: refused.
+- `../x`, `a/b`, `..`, `-x`, `x-` and 40 characters: refused.
+- No temp files are left.
