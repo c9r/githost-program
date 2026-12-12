@@ -85,7 +85,14 @@
 - export2 (ff5ed7ee): full gate:quick green, 12 suites. Waits for the exclusive order (plat-d1/d, collab N2, N1), then signin/1.
 - accounts2 (fa71597a, on export2): accounts export and restore-all, PITR, the Registry remirror wait, and the export reading the Registry DO. The upgrade suite is green with restore-all onto a second instance, accounts compared field by field. The only fix needed was matching collaborators by login, because the new instance has new ids. Identities come after signin/1 lands (signinRestoreIdentity on SignInOps.link).
 
+### 11. Sign-in in the accounts backup (2026-12-11, on accounts2 7d1a7504)
+- **Identities:** the admin profile carries a person's `identities` (provider, issuer, subject, email, createdAt, lastUsedAt) from `Registry.signinIdentities`, adding 1 subrequest (budget 3). Restore uses `POST /api/admin/accounts/:login/identities` → `Registry.signinRestoreIdentity`: one transaction, people only ("missing" → 404), through `SignInOps.link`. link now takes optional times, so `createdAt`/`lastUsedAt` survive. Refusals: other → 409, full → 409.
+- **Settings and invites** go in the accounts.jsonl header (`signin: {name, join, domains, verifiedEmail, invites}`), from `GET /api/admin/signin`. **The claim is left out:** the target has its own first admin. Restore uses the existing `PUT /api/admin/instance`, `PUT /api/admin/signin`, and `POST /api/admin/signin/invites`, which now also accepts `invitedBy/createdAt/usedBy/usedAt` (one mechanism rather than a restore-only endpoint).
+- **Order matters:** invites come after identities. link uses up a matching open invite, which would stamp usedAt as now, so restoring invites last with their recorded usedBy/usedAt keeps their history exact.
+- The upgrade export-check seeds a person with an identity, a domains policy, and two invites, one used by that identity. It checks the header and identities match exactly on the second instance (green).
+
 ## Landings
+- **14e19737** (sh-durability/export2): copy-on-write export, pins, coverage test, retention rule. Rebased on 19a4f161 (signin/1). Full gate green on ff5ed7ee; tsc, unit, upgrade and export+migrate vitest green on the rebase.
 - **94e1da76** (LANDING #145): migrate.ts, every DO class's frozen baselines, the R2 layout in each Repo DO (core/2, the first `.sql` entry), docs/UPGRADING.md, and the gate's `upgrade` suite.
   - Checked: gate:quick all 10 green (api/2 took 1,649 s at load ~400), plus `--only upgrade` green. Main hadn't moved.
 - **84adc801** (sh-durability/migtest): migrate.test builds pre-version state from the baselines alone, so later entries can be plain DDL (managed-plans hit this). tsc and unit green.
