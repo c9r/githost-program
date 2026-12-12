@@ -154,3 +154,26 @@ Current: **githost main a2b9b80b**. The transcript follow-up from collab-lead an
 - **Bug fixed:** the first pusher was told about its own branch. collab.overlap is now one event (one feed row) whose participants each carry their own `subject`, so each side's notification names the other branch and threads on its own `?ref=`. This needed a small, general change on platform's side: a notify participant may carry `subject` (events/emit.ts, events/notify.ts). collab-lead approved it; platform-lead got an FYI.
 - **Per-push lines are intended,** and API.md says so: a later push reports only what it changed. The branch's whole set is in the API and on the pull request page.
 - The e2e opens the printed link verbatim as a signed-in reader (200), for both the pull request files and the compare link, and pins both sides' subjects.
+
+## Measuring against the pull request's base (collab-lead, 2026-12-12, after githost-product's review of 23ff5f4d)
+
+23ff5f4d stopped a branch and its PR's base reporting each other. The cause stays: paths are
+measured against the default branch, so a branch cut from `stable` with a PR into stable carries
+stable's divergence from main as its own paths, and a third branch touching those files gets a
+false overlap with it. False overlaps teach agents to ignore the line.
+
+**Decision: once a pull request exists, the branch's paths are what the PR changes.** The collab
+queue already asks the engine, on every new PR head (opened, synchronize, reopened, base edited),
+for the paths changed between merge-base(base, head) and head, for code owners (pulls/consumer.ts
+codeOwners, one mergeability call). The engine returns that path list too (capped at the index's
+1,000), and the DO call it already makes (noteCheck) replaces the branch's branch_paths rows with
+it. That's +0 subrequests and +0 engine calls. A branch's rows are then right from the moment its
+PR is opened, and stay right on every push.
+
+**Why not the merge base with the default branch.** It doesn't fix the case: a branch cut from
+stable still has stable's commits since main. The default-tip measure already ignores what main
+gained. What git can't know is the intended base. A pull request states it.
+
+**Left over, documented:** branches stacked on each other with no PR between them are still
+measured against the default branch. Between a push and the queue's owners pass (seconds), the
+push-time rows are the default-measured ones.
