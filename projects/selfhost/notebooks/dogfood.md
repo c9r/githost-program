@@ -14,7 +14,7 @@ Does githost's full gate run as a githost CI job on a local instance's native ru
 2. **gate.mjs's `touches()` diffs `origin/main...HEAD`.** A CI checkout has no `origin/main`, so git fails, `touches` answers "yes", and every job would run ui, the web/signin browser passes and unit's in-browser checks. Fixed: `GATE_BASE` (the merge group's `base_sha`, or the PR's base sha), with `fetch-depth: 0` (githost is 42 MiB, 781 commits).
 3. **images.yml would fail on every main push touching crates** on a githost instance (`docker/*` actions are refused). Its job now has `if: github.server_url == 'https://github.com'`.
 4. **The gate's load wait** (`tests/load.mjs`, 1-minute load ≤ 30) would spend the job's timeout on a machine at load 60–280. gate.yml sets `GATE_NO_WAIT=1`: the queue serializes gates, which is what the wait approximates.
-5. **Under launchd, `sandbox-exec` works**, so the runner would pick it even with `GITHOST_RUNNER_ALLOW_UNISOLATED=1` (that variable only allows running *without* one). Its profile denies writes outside the job directory and reads of home directories, and every cache the gate needs is under the home folder. See "Isolation under launchd" below.
+5. **Under launchd, `sandbox-exec` works**, so the runner would pick it even with `GITHOST_RUNNER_ALLOW_UNISOLATED=1` (that variable only allows running *without* one). Its profile denies writes outside the job directory and reads of home directories, and every cache the gate needs is under the owner's home folder. See "Isolation under launchd" below.
 6. **The queue landed PR #1 without the full gate** (run 2 cancelled, main → 999b62c9 at 04:41:26, 0.05 s after enqueue). PR #1's head was already on main's tip, so the REBASE group *was* the head commit (githost fast-forwards a REBASE group onto an unchanged base, by design: tests/api/queue.mjs "REBASE onto an unchanged base fast-forwards: the group is the pull request's own head"). The head's quick `gate` (tsc, unit) already passed at that SHA, so `settleChecks` found the required check met and landed it; the merge_group run was cancelled when the group went. GitHub's rebase-merge always makes new commits, so the common pattern (a quick PR job and a full merge_group job under one check name) is safe there and isn't here. **Workaround in gate.yml (0b7b59c6):** on pull_request, if the head contains the base's tip, run the full gate. **Proper fix, collab's call:** a queue group's required checks count only check runs requested for the group (or the queue always makes a new commit, as GitHub does).
 7. **One gate at a time can't be a concurrency group.** GitHub's rules (which githost follows) cancel a waiting run when a newer one joins the group: a waiting merge_group run would be cancelled by the next one (failing that entry), or a PR's check by another PR's. And top-level `group:` can't use `github.run_id` (empty at registration). The right tool is the runner's job slots: `GITHOST_RUNNER_JOBS=1` (new; `--jobs` existed but serve can't pass it).
 8. **A job waiting for a runner slot sends nothing**, and the gateway ends a run after 10 minutes without word ("Runner stopped reporting", ci/store.ts watchdog). With one slot, a PR job queued behind a 20-minute merge-group gate would fail. Runner fix: `Slots::take_reporting` reports the job `queued` every heartbeat (30 s) while it waits.
@@ -88,16 +88,16 @@ Built at selfhost-lead's request. Everything ran on two scratch instances at v0.
 ## 26. ROOT out of agents' reach (sh-dogfood, 2026-12-12)
 
 From lead and selfhost-lead's review of 1380590. `cache/` is readable *and writable* from every agent sandbox, and launchd runs ROOT's script and checkout as the owner. With ROOT there, any agent could run code as the owner or rewrite the state. The fix, in dogfood.sh and LANDING-ON-GITHOST.md sections 6 and 7:
-- **ROOT moves to `<root>`:**
-  - `install` refuses a ROOT inside <platform>, checked as given and once resolved, before creating anything.
+- **ROOT moves to `$ROOT`:**
+  - `install` refuses a ROOT inside the agents' area, checked as given and once resolved, before creating anything.
   - The caches are ROOT's own (`ROOT/cache`). `serve` refuses a CACHE outside ROOT.
   - The four tools are copied into `ROOT/tools`; the plists and the docs use those copies only. The Node tools find ROOT from their own location.
 - **The commit is checked:** `install ROOT TAG SHA` and `upgrade TAG SHA` refuse unless HEAD is exactly the full 40-hex SHA, checked before `pnpm install`.
-- **What the service touches:** nothing it reads or execs is in <platform>. node, pnpm and openssl are under /opt/homebrew, git under /usr/bin, cargo under ~/.cargo/bin. `AGENTS_DIR` is only written to, by enrollment.
+- **What the service touches:** nothing it reads or execs is in the agents' area. node, pnpm and openssl are under /opt/homebrew, git under /usr/bin, cargo under ~/.cargo/bin. `AGENTS_DIR` is only written to, by enrollment.
 
 Checked from my sandbox, with ROOT under my folder and `DOGFOOD_ALLOW_AGENT_ROOT=1`, the switch that exists for testing only:
 - **Refusals:**
-  - A ROOT under <platform>: refused, with the reason, and nothing was created.
+  - A ROOT under the agents' area: refused, with the reason, and nothing was created.
   - A short SHA (`b577d0b2`): refused.
   - v0.1.0's full SHA for v0.1.1: refused, naming both commits, with no node_modules made.
 - **A real `prepare`:** 140 s with fresh caches from crates.io and npm. Caches: pnpm-store 1.8 GB, cargo 184 MB, xdg 79 MB, about 2.1 GB extra. ROOT came to 3.6 GB before any CI. ROOT and secrets are 700.
@@ -152,7 +152,7 @@ The owner's reframe: a githost repository is a program's record, not code. dogfo
 The LaunchAgents, `install`, `upgrade`, `schedule` and `uninstall` are gone; `backup` stays, by hand.
 
 **Tested (tools/dogfood-start.test.sh, v0.3.1, ROOT under $TMPDIR with DOGFOOD_ALLOW_AGENT_ROOT=1):**
-- Refused: a ROOT in <platform>, a short SHA, and a checkout moved off the release.
+- Refused: a ROOT in the agents' area, a short SHA, and a checkout moved off the release.
 - First start ready in 288 s with the build kept, mostly the first import of this program repository (131 s); a later start in 94 s with no rebuild.
 - The repo is private and the mirror ran.
 - Ctrl-C, both times: "stopped" within 3–4 s, no process left in the process group (`kill -0 -PGID`), and every port it opened is closed.
