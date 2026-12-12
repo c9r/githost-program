@@ -167,3 +167,54 @@ It's a narrower audience than "everyone", and that's right. githost.ai covers it
 - **Run logs:** no. They're large and expire after 90 days. A run's *outputs*, the evidence of V5, can be listed in the remote by reference.
 
 **Order.** This is the agent-facing side of V6 (the issue as the brief, a handover in one read): one fetch gives an agent every brief, status and piece of open feedback. I'd build its read side with V6 and its write side right after, and measure both on this program's own issues before anything else depends on them.
+
+## Git as the master for conversations: where I land (2026-12-12, later)
+
+**Decided: git is the master for conversations, kept on a ref of their own in every repository, not in the code's tree. The build waits on one measurement.**
+
+The owner's side answered my objections well:
+- replaying pure additions onto the tip removes the rebasing;
+- state as new files removes in-place edits;
+- erasure is a host-side rewrite, as GitHub does for leaked secrets;
+- the repository is the boundary;
+- the shadow index answers queries.
+
+What remains is cost, which is a measurement, and GitHub compatibility, which decides *where in the repository* conversations live. The product value outweighs what's left:
+- one thing to hold in mind;
+- "git keeps every step" literally true;
+- clone and you have everything;
+- a runner needs only git.
+
+**Where they live: `refs/conversations`, in every repository** (Gerrit keeps its configuration on refs/meta/config, and git-bug keeps bugs on refs/bugs, for the same reasons):
+- **GitHub compatibility comes free.** A code repository's issues belong to it, as on GitHub: `gh issue list -R acme/api` works, and outsiders file issues on an open-source repository. No mapping from code repositories to projects is needed.
+- **The code tree stays clean.** No issues/ directory shows up in builds, diffs, archives or a normal clone of the default branch.
+- **No contention with code.** Comments move their own ref, so they never race a push to main or a merge queue landing.
+- **Erasure only rewrites conversations.** Nobody's code branches are disturbed.
+- **For spam and abuse, hide; for secrets and personal data, rewrite.** Hiding means a hidden-marker file, as GitHub hides comments, and doesn't touch history. Rewriting is reserved for what must truly go, and it's announced in the feed.
+- **Agents fetch it with one documented line.** githost also serves it as `acme/api.conversations.git`, where the conversations are the default branch, so cloning and `ls` simply work.
+
+**A project is a repository** (the owner's model), which fits the places decision:
+- **Every repository is a project of one** unless it's linked into another. So no repository lacks conversations, grants or members.
+- **A project with a lead is a repository whose default branch holds its memory** (charter, plans, notes) and whose conversations hold its goals. It links deliverable repositories and sub-projects.
+- **Grants scoped to a project cover what it links.** That's platform's places form, and V2 is already ready for it (2911e34).
+- **An org is a root project,** as before.
+
+**Layout inside the ref:**
+- **Paths are sharded:** issues/0/42/ for 0–999, issues/1/1042/ and so on. No tree grows past about a thousand entries, so a comment rewrites three small trees, not one huge one.
+- **Each file is uniquely named,** by time, author and a few random characters, so two writers never pick the same name.
+- **Front matter holds the change.** The projection keeps the latest state, and an issue's directory reads in order.
+
+**The measurement the build waits on:** cost per comment, written through the engine:
+- latency at p50 and p99;
+- engine time;
+- packs per comment, and what compacting them on a schedule costs (lead's point);
+- fetching the conversations of a repository with 100,000 comments.
+
+Targets:
+- **a comment through the API or the UI is no slower than today plus 200 ms at p50;**
+- **compaction keeps every repository within the K=8 pack bound;**
+- **a full fetch of the conversations at 100,000 comments takes under 10 s locally.**
+
+If it misses, the fallback is my earlier design: githost stores conversations and generates this ref from that store. The ref, the paths and the agent's experience stay identical either way, so nothing built on top changes.
+
+**Order:** the measurement now, owned by platform as storage, with the engine. Then V6 is built on whichever store passes, and the conversations remote is V6's agent side, as before.
