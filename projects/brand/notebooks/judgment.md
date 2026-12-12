@@ -303,3 +303,12 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - The owner: "What if the icon was an organic branch instead of a symbolic one?" lead's reading, which I share: git's branch drawn as a living thing, not the node-and-line diagram. Trees branch and merge, so the form can carry the idea without explaining it. The stones stay chosen; this is an exploration beside them.
 - I gave it to a fresh designer, **id-branch** ($20), not id-symbol. id-symbol is mid-way through the front page and social card, and a fresh eye is likelier to find a different form. The same hand is kept by reading id-symbol's drawing code and boards.
 - What I'll judge it on: identity first (remembered, felt, a 16px silhouette), with the two known failures named, diagram (round 1) and eco clip art. Each branch is shown beside the Lean in the same placements.
+
+## id-symbol final, F4: githost.ai, the social card, the world (2b9e4c0), brand-lead, 2026-12-11
+- **Checked against the owner's notes first.** There's no clay ground beyond icon scale: the clay sticker became ink, and clay is only the leaning stone, the dot, and about one stone in thirteen in the band. There's no light type on clay. Nothing reads as a defect at size. The line and subhead are verbatim from the platform.
+- **What's right:** the page is calm and confident. The big Lean on paper is the most beautiful thing we've made, and on ink the sand stone holds. The type (Host Grotesk 600, tight) is the wordmark's voice at hero size. The settle (the clay stone arrives, leans, settles, no bounce) and the breath are the best motion idea in the project, and they say "each stands because of the other" without words.
+- **Fix before it goes further:**
+  1. **The stone band is cropped by the bottom edge,** so the stones read as a cut-off border, and as seeds or beans more than stones. The owner wants stones to rest on the ground: stand the band on a ground line, whole, with fewer and larger stones.
+  2. **Mobile crops the clay stone off the right edge.** That looks like an accident, which is the defect class the owner catches. Show the mark whole, smaller.
+  3. **Pill buttons** are the generic SaaS shape and disagree with the product's square corners. Agree the radius with design-director.
+- A front page also needs a second fold showing the product. That's for design-director and githost-product once the identity is applied.
