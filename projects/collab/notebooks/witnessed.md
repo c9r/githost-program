@@ -219,3 +219,8 @@ plat-retire's V2-3 (proposal/plat-retire/v2-3 e66f0658, read and approved) adds 
 review_requested, review_request_removed and auto_merge_disabled events when an agent is retired. The PR and issue
 timeline should read "handed back from <agent>" for those, not show the retirer assigning themselves. It's small,
 web-only, and goes with the Weigh in fold.
+
+## Queued nit (githost-product, re-run on 6d064331, 2026-12-12)
+All three earlier findings are fixed. Remaining: when blocked only on checks, the merge box subline adds "Your approval
+would count." even when the rule requires no reviews. Drop that sentence unless a review rule exists. It goes with the next
+UI landing (the Weigh in fold).
