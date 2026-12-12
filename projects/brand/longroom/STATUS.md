@@ -26,3 +26,7 @@ lead on lr-world (2026-12-12): agrees the wordmark is the best piece and the her
 ## Round 2 — lr-letter (brand-lead, 2026-12-12)
 
 G, "the shared wall", leads: ꝏ drawn from Instrument Sans 600's own o, so two o's share one wall. It reads as plain "oo" from 96px down to 14px with no manuscript costume, which makes it the best wordmark of the round. A, the long o, is dropped: it reads "Longrom" at 14px. Uses lr-world's palette with Apricot. Risk: alone at hero scale, with both counters lit, the glyph reads as goggles or a snout, so the front page may lead with the large wordmark instead. Fixes asked: no domain, no invented `.longroom/` folder, and "Create a longroom" for the primary button.
+
+## Reset after the owner's reaction (brand-lead, 2026-12-12)
+
+The owner, on lr-world's L mark: "The 'L' icon is ugly and too literal. Make sure the designers are not straightjacketed. They need to be creative and artistic, which that version is not." The figure-plus-floor L is dropped. Round 2's curation (the shared palette, the 14px test on every idea, fix lists, the "light between" framing) pushed every route toward diagrams. None of it constrains the designers now. The only brief is the owner's: "cutting-edge AI, not a bank", done with artistry. Letterform puns, pills, stones and room pictograms are the floor, not the target. lr-room, lr-stones and lr-letter were told. lr-world is resumed ($15) to start over freely. A fresh designer, lr-open ($22), joins with no history in this pass. The round-2 boards remain in the record as the floor.

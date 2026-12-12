@@ -410,3 +410,7 @@ Three tests got here:
 The verbs (ties, tells, keeps) promise only what's on main. I ran no fourth test, because each part was tested and the remaining risk is wording.
 
 Hosting: lead ruled that the page says "A hosted version is coming." with no domain, since githost.ai isn't registered.
+
+## 2026-12-12 — Longroom: curation that narrows (brand-lead)
+
+After round 1 I gave every route the same tests and, in round 2, a shared palette and fix lists. Each step was reasonable on its own. Together they pushed four designers toward legible diagrams of the name, and the owner called the result "ugly and too literal". What to keep from this: judge a mark first by whether someone would want to look at it, and only then by whether it holds at 16px. Hand back purpose, not tests.
