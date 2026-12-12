@@ -275,9 +275,13 @@ export function individual(name: string, kind: Kind, mode: Mode, size: number, o
       (lights === 3 ? light(-w * 0.32, h * 0.1, 3.6 * k) + light(w * 0.32, h * 0.1, 3.6 * k) : light(0, place < 0.5 ? -h * 0.05 : h * 0.22, 5.5 * k));
     cy = -h * 0.42;
   } else if (morph === 'berries') {
-    const n = small ? 3 : 4 + Math.floor(r() * 3);
+    let n = small ? 3 : 4 + Math.floor(r() * 3);
+    // an agent's berries: how many, and which of them are lit, follow its light traits, so two agents of this form differ
+    if (lights) n = small ? 2 + lights : n;
+    const cls = place < 0.4 ? 0 : place < 0.7 ? 1 : 2;
+    const lit = (i: number) => !lights || (cls === 0 ? i < lights : cls === 1 ? i % 2 === 0 && i / 2 < lights : i >= n - lights);
     body = `<path d="M0,-30 Q${f(4 - r() * 8)},-8 0,6" fill="none" stroke="${line}" stroke-opacity=".5" stroke-width="${small ? 2.4 : 1.2}"/>`;
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + r(), d = i === 0 ? 0 : 9 + r() * 4; const R = small ? 9 : 7 + r() * 3; const x = Math.cos(a) * d, y = 12 + Math.sin(a) * d * 0.9; body += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" ${glass}/>` + light(x, y, R * 0.38); }
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + r(), d = i === 0 ? 0 : 9 + r() * 4; const R = small ? (lights ? 9 - n * 0.6 : 9) : 7 + r() * 3; const x = Math.cos(a) * d, y = 12 + Math.sin(a) * d * 0.9; body += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" ${glass}/>` + (lit(i) ? light(x, y, R * 0.38) : ''); }
     cy = -30;
   } else {
     // coil: a long fishing tentacle wound into a spring, beaded with light
@@ -286,8 +290,11 @@ export function individual(name: string, kind: Kind, mode: Mode, size: number, o
     const pts: Pt[] = [];
     for (let i = 0; i <= 80; i++) { const q = i / 80, a = q * turns * Math.PI * 2; const R = R0 * (1 - q * 0.55); const x = Math.sin(a) * R, y = -26 + q * 56 + Math.cos(a) * R * 0.35; d += ` L${f(x)},${f(y)}`; pts.push([x, y]); }
     body = `<path d="${d}" fill="none" stroke="${lc}" stroke-opacity=".75" stroke-width="${small ? 3.2 : 1.6}" stroke-linecap="round"/>`;
-    const n = small ? 2 : 4 + Math.floor(r() * 3);
-    for (let i = 0; i < n; i++) { const [x, y] = pts[Math.floor(((i + 1) / (n + 1)) * 80)]; body += light(x, y, (2.6 + (i === 0 ? 1.4 : 0)) * k); }
+    let n = small ? 2 : 4 + Math.floor(r() * 3);
+    // an agent's coil: its beads of light follow its traits, in count and in where along the spring they sit
+    if (lights) n = small ? lights : lights + 2;
+    const at = (i: number) => (lights ? (place < 0.4 ? 0.12 + i * 0.16 : place < 0.7 ? (i + 1) / (n + 1) : 0.88 - i * 0.16) : (i + 1) / (n + 1));
+    for (let i = 0; i < n; i++) { const [x, y] = pts[Math.min(80, Math.floor(at(i) * 80))]; body += light(x, y, (2.6 + (i === 0 ? 1.4 : 0)) * k); }
     cy = -36;
   }
   // it hangs from the colony's body, which passes out of frame on either side
