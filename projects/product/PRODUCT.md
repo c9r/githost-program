@@ -203,3 +203,4 @@ I re-run the use pass (notebooks/) when a milestone lands and update the "Now" c
     - the org's owners are notified when an agent stops this way, and the agent's page and its refusals say why ("its creator left acme; an org owner can adopt it");
     - an agent's page shows a cascade in progress until it's done.
   - An immutable grant is fine because a person still narrows a live agent through repository Access, without recreating it.
+- **V2's grant scopes can become places later without migration** (platform-lead, 2026-12-12). The scope is a tagged form, `"all"` or a repository list, and `{"places": [...]}` can be added beside them. Repository lists are stored by repository id, so a later rename or move never silently changes what a grant covers. That keeps the convergence's nested projects (notebooks/convergence-2026-12-12.md) additive.
