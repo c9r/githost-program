@@ -71,12 +71,23 @@ notifications).
 - **Rebased onto land-3 (1715866e) as proposal/design-system/5 @ 0b7b39b6:** the gate fixes
   (hydration wait, `hide`, warm of approved and rejected), with a07c53dd dropped. ui:same against
   itself: 4/408, all the Took flake above, now fixed. Not landed yet: it goes with step 2.
-- **Next:** (1) the owner's baseline note. Extend tests/ui/rule.mjs with a flex-row pass (texts
-  of a row's items share a baseline; draft in the session's tmp), run it on every page for the
-  audit list, fix the rows as one named visual commit with frames and baselines, and add a
-  /-/ui specimen with a 1px guide. If this lands before land-4, exempt blame's strip with a
-  comment. (2) Step 2: ListRow and NextBand onto Disc and MetaLine (drafted), avoiding
-  tokens.css and avatars (brand) and land-4's files.
+- **proposal/design-system/6 @ 92ee9ad2** (pushed, on land-4 46dcaec6). Lands after brand
+  (director's order: land-4, brand, /6, V5). Commits:
+  - gate fixes (hydration wait, `hide`, warm approved and rejected): no change expected.
+  - 814ad726 step 2: ListRow and NextBand on Disc and MetaLine. No change expected; land-4's
+    queue-position disc (.lr-pos) and meta separators kept.
+  - 9ae21422 ui rule row pass (the owner's baseline note), with a self-test plant (self-test
+    passes).
+  - 1517983f /-/ui Baselines specimen with 1px guides (visual).
+  - e13db1d8 visual: 19 rows (594 views) put on one baseline. The audit ran on 0b7b39b6+;
+    list in the commit message. Footnote sup and sub exempt. Still to check: /repos at 390, a
+    td flagged -10.5px, probably a card layout.
+  - 57aee7c1 SubNav owns no outer margin (.page > .code-nav keeps code pages unchanged).
+  - 92ee9ad2 `--rule margins` probe: outer margins inside gap containers. Candidates:
+    .page-header 16px below, .pagination 16px above, breadcrumbs 8px below.
+- **Next, after brand lands (pr-type tells me):** rebase; run the audit and margins probe;
+  ui:same for the no-change commits; ui:same of the visual commits (the frames for the
+  director); baselines; test:web; send frames to the director; land.
 - **githost proposal/design-system/4** (on step 1's b91bab04, not pushed yet), three commits:
   - 9c9702cb: the gate waits for islands to hydrate before normalize(). ActivityFeed
     (`client:visible`) re-rendered agent, me and activity rows from the wall clock after
