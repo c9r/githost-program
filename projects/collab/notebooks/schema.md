@@ -11,8 +11,8 @@ recomputed from host state at fold time, because grants and roles aren't in git 
   number space as today. Repository-level definitions are `labels/` and `milestones/<n>/` (§5).
 - **Depth:** an item past 1,000 acts continues in subdirectories (platform's rule, sized by step 0). The fold reads every
   file under the item's directory, at any depth, in commit order, so the rule can change without changing meaning.
-- **Names:** `<UTC yyyymmddThhmmssZ>-<author login>-<6 random [a-z0-9]>.md`. Names are unique, never reused, and never
-  carry meaning. **Order is commit order, not name order:** the fold walks first-parent history.
+- **Names:** `<UTC yyyymmddThhmmssZ>-<8 random [a-z0-9]>.md`. Names are unique, never reused, and never carry meaning.
+  No login is in a path, since paths are in every tree and a login is personal data that erasure would have to chase. **Order is commit order, not name order:** the fold walks first-parent history.
 - **Format:** front matter (a strict YAML subset: strings, integers, booleans, lists of strings, one level of maps),
   then a Markdown body, ≤ 65,536 characters (GitHub's limit).
 - **Strict keys:** a key the kind doesn't define is refused at write ("unknown key `x` for kind `comment`"). The
@@ -23,8 +23,10 @@ recomputed from host state at fold time, because grants and roles aren't in git 
 
 ## 2. What the host writes
 - **Commit:** author = the principal (login, `<login>@<host>`), committer = githost. Trailers:
-  - `Githost-Actor: <login> <kind>`
-  - `Githost-On-Behalf-Of: <login>` (an agent's owner, from V2's chain)
+  - `Githost-Actor: <login> <kind>` and `Githost-Actor-Id: <account id>`
+  - `Githost-On-Behalf-Of: <login> <account id>` (an agent's owner, from V2's chain)
+  - The fold keys principals by **account id** and shows the current login. Logins are renamed and re-registered, and a
+    re-registered login is someone else (API.md), so a rebuild years later still says who did it.
   - `Githost-Via: api|web|push|migrate`
   - `Githost-Counts: false; <reason>` only when the verdict (§6) recorded the act as speech that changes no state.
 - **`issues/<shard>/<n>/state.md`:** written by the host in the same commit as every act that changes the item's state.
@@ -41,7 +43,7 @@ recomputed from host state at fold time, because grants and roles aren't in git 
 | `open` | title; labels?, assignees?, milestone?, parent?; pull?: {head, base, head_repo?, draft?} | the item. First file only; a second `open` is refused | anyone who may speak; labels, assignees and milestone count only with triage |
 | `comment` | review?: <file>; path?, line?, side?, start_line?, commit?; in_reply_to?: <file> | an issue comment, or a review comment (path and line), or a reply in a thread | anyone who may speak; refused when locked, unless write |
 | `edit` | of: <file>; title? | replaces the body (and the title, if `of` is the `open`) of `of`. userContentEdits = the chain | the author of `of`, or write. Otherwise refused |
-| `delete` | of: <file> | `of` disappears from views (GitHub's delete). The file stays until an erasure | the author of `of`, or write |
+| `delete` | of: <file>; erase?: bool | `of` disappears from views at once (GitHub's delete). **From the file's author, a `delete` always queues the file for the next erasure batch** (rewritten out and purged). From someone with write, it's a hide unless `erase: true` | the author of `of`, or write |
 | `state` | state: open \| closed; reason?: completed \| not_planned \| duplicate \| reopened | close and reopen | the item's author, or triage |
 | `label` | add?: [names]; remove?: [names] | labeled and unlabeled | triage |
 | `assign` | add?: [logins]; remove?: [logins] | assigned and unassigned (≤ 10) | triage; anyone may assign or unassign themselves |
@@ -53,7 +55,7 @@ recomputed from host state at fold time, because grants and roles aren't in git 
 | `dismiss` | of: <review file>; reason | the review is dismissed | write |
 | `resolve` | thread: <root comment file>; resolved: bool | the thread is resolved or unresolved | the thread's author, the item's author, or write |
 | `react` | of: <file> \| open; content: +1 \| -1 \| laugh \| confused \| heart \| hooray \| rocket \| eyes; remove?: bool | reactions | anyone who may speak |
-| `hide` | of: <file>; reason: spam \| abuse \| off_topic \| outdated \| duplicate \| resolved; undo?: bool | minimized | write |
+| `hide` | of: <file>; reason: spam \| abuse \| off_topic \| outdated \| duplicate \| resolved; undo?: bool | minimized | triage; `abuse` needs write |
 | `ask` | of: decision kind (review \| merge \| …); question; holder: <login> | a decision asked (repo/decisions.ts) | per decisions' rules |
 | `delegate` | of: <ask file>; to: <login>; note? | a hop | the holder |
 | `decide` | of: <ask file>; answer; note? | decided | the holder |
