@@ -88,7 +88,16 @@ Also:
 ## Frames
 
 `frames/`:
-- from s14: repo light 390 and dark 1440; blame light 1440; compare dark 390; tags dark 390;
+- from s14: repo light 390; blame light 1440; compare dark 390; tags dark 390;
   run-attempt light 1440; activity light 1440;
 - from s15: actions light 390; pull-files light 390; blame light 390;
-- baselines: settings light 390; /-/ui light 1440; pull dark 390.
+- baselines (a920067a, the gate's own shooter): repo dark 1440 (`code.dark.1440`, the diagram drawn); settings light 390; /-/ui light 1440; pull dark 390.
+
+## The diagram in s14's dark frame
+
+s14's repo.dark.1440 showed the README's mermaid as source. The baseline the gate took on a920067a
+(`code.dark.1440`) shows it drawn, and the gate's ui matched against it, so it draws in dark. s14's
+first shots came from a cold server. There, the shooter's aria-busy wait (15 s) ran out before the
+mermaid chunk loaded, and the wait swallowed its timeout and shot anyway. Now (1b9f71cd) the wait is
+30 s, and running out fails the capture instead of shooting the half-drawn page. The frame is the
+baseline.
