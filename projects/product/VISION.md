@@ -37,9 +37,10 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - **A repository is a program's repository when it has a `.githost/` directory.** There are no special branches and no shadow repository. A repository without one is plain git hosting and gets none of what follows ("Go use GitHub").
 - **`.githost/` holds the machinery:** `register.ts` and its hooks, and `config`.
 - **`.githost/config` says where the record's special places are,** for example:
-  - `status: STATUS.md` and `plan: PLAN.md`: file names, or lists of them, that apply at the root and inside each project folder. The home shows the program's status and plan, and each project's beside it (the owner, 2026-12-12: "I want to see the status and all the plans");
-  - `projects: projects/`, one or more folders whose subdirectories the home lists as projects;
-  - `issues: issues/`, where the program keeps its issues and conversations, as files;
+  - `status: STATUS.md` and `plan: PLAN.md`: file names, or lists of them. **Any directory holding one is a project,** the root included (the owner, 2026-12-12: "By default, any directory with a PLAN.md or STATUS.md is treated as a project… There's nothing special about a projects/ directory"). The home shows the program's status and plan, and each project's beside it;
+  - `projects: {include: [...], exclude: [...]}`, optional overrides to that detection;
+  - `issues: issues/`, where each project keeps its issues as files, **relative to the project:** `<project>/issues/`. The root's issues are the program's;
+  - `branch: project/{name}`, optional: which branch belongs to which project, by the project's directory name. Without it, branches stay unlinked; whether a program uses branches is its own business;
   - `board:`, which front-matter keys the issues' board reads: `{column: state, order: rank, columns: [todo, doing, review, done]}`.
 
   A new repository's config names them at the top level, but a place can be any path, or several. A view without its key leaves its section out rather than guessing, and says which config line would turn it on. Notes need no key: any Markdown file is one. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading a place costs nothing extra.
@@ -117,8 +118,11 @@ That's the bar for every step below. A steering view that's efficient but leaves
 > **Projects hold the work, grants say who may do what, hooks say what a change must be, runs do it, conversations steer it, and git keeps every step, attributed and undoable.**
 
 A developer should be able to repeat that sentence and know which part to reach for:
-- **A project** is for anything that will outlive one goal: a product, a study, a workstream. **A program is a repository with `.githost/`, and its projects are places in it:** a directory such as `projects/platform/`, with its own status, plan and notebooks, often with a branch of its own (revised 2026-12-12, on the owner's reframe). To githost they're ordinary directories shown well, and a grant on a path reaches them. Only the places `.githost/config` names carry special meaning.
-  - Sub-projects are subdirectories.
+- **A project** is for anything that will outlive one goal: a product, a study, a workstream. **A program is a repository with `.githost/`, and its projects are the directories in it that hold a status or a plan** (revised 2026-12-12, the owner: "It should degenerate to single-project use simply and extend naturally to multiple projects. Fleets don't work unless they can break down scope").
+  - A one-project repository is just a root STATUS.md.
+  - **Projects nest:** a project inside a project is a sub-project. That's how a fleet breaks its scope down, recursively.
+  - **A project is its path.** A grant on it, a watch on it, its activity (commits touching it, on any branch), its people and its board are all scoped by that one path, and roll up everything below it.
+  - **Navigation is the tree.** A project directory renders as the project's page at the directory's own URL: where it stands, what needs you, sub-projects one level down, latest changes, issues, notes, then its files. The repository's home is the root project's page. A breadcrumb goes up and the sub-projects list goes down, with no separate projection to keep in sync.
   - A project links the deliverables it produces, wherever they live.
   - An org is a program at the root. A lone repository with `.githost/` is a program of one; without it, it's plain git hosting.
 - **A grant** is for letting someone, person or agent, do or spend something, possibly only under conditions. Grants only narrow as they're passed on, and revoking one revokes everything granted from it. A grant's object can be:

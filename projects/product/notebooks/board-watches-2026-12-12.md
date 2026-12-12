@@ -65,7 +65,7 @@
 **The card fields have fixed front-matter names, not config:**
 - `title`, or else the file's first heading;
 - `assignees` and `labels`, each a string or a list;
-- `project`, or else none.
+- ~~`project`~~: dropped. An issue's project is the project whose `issues/` holds it (projects as directories, 2026-12-12).
 
 **Rank values** are fractional-index strings (platform agrees).
 
