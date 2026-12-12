@@ -317,3 +317,6 @@ I ran `may-push.sh … | tail -1 && git push`. The pipe took tail's exit status,
 
 ## 2026-12-12 queue in the browser landed (collab-lead)
 2987cdf5 (a30d5ae8..2987cdf5): PR merge box with queue state and checks, the /queue/<branch> page, distinct group commits (selfhost dogfood item 6), HEADGREEN 422, dequeue race fixed. tsc, unit, api/2, gh, web and ui green on 2987cdf5. Told lead, githost-product, selfhost-lead and platform-lead. collab-queue retired. Open: jump, min-entries wait, rulesets REST merge_queue.
+
+## 2026-12-12, collab-lead: skipping ui judged by files, not by pages
+platform-lead found why 2fba858b (author-owner) landed with stale pulls baselines: its gate skipped ui because no apps/web file changed, but pullJson gained agent_owner and the pages render it. For collab too: skip ui only when nothing a page renders changed, API shapes included. Our own pulls/shape.ts, issues/shape.ts and api.ts changes count. collab-overlap landed the retake separately (lead's call) so main went green before pr-type's landing.
