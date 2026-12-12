@@ -125,6 +125,8 @@ No read path calls the owner's DO: clone, fetch and the API are untouched, and s
 - **Soft under concurrency** like pushes: concurrent reservations are each checked against the same figure until the repo reports.
 - **Conservative for caches:** a cache entry is checked at its full size, even when it would evict within the repo's own cap.
 - **Not covered:** abandoned imports, which R2's 7-day abort rule bounds.
-- **Tests (written, not yet run: the machine is under one-heavy-process rule):** plans.test.ts (`storageRoom`); tests/api/plans.mjs check "storage is one figure for everything kept (M6)": asset counts, an over-limit asset is refused, an artifact counts at once, cache and artifact are refused past 110%, and deleting the asset frees room.
+- **Tests:** plans.test.ts (`storageRoom`); tests/api/plans.mjs check "storage is one figure for everything kept (M6)": asset counts, an over-limit asset is refused, an artifact counts at once, cache and artifact are refused past 110%, and deleting the asset frees room.
+- **State (2026-12-11):** `managed/storage` 696d6258, rebased onto the plans landing (`managed/land-plans` 6b20abbc, registry migration v3 after search's v2). plans.mjs alone: 11/11. Full gate: all 13 suites passed (1662 s). With managed-lead for review; plans itself lands after the exclusive platform landings (plat-d1, collab/names, collab/queue).
+- **On the plans landing (lead's rebase onto push-perf):** a storage refusal deletes only the R2 object (the engine sweeps unadopted staged packs); `ENGINE_IDLE_MS` defaults to 30 min; prewarm fires only for a push the plan admits (6745c08d); engine minutes documented as pushes only, not the whole engine bill (c7782c4a); discovery's budget ceiling is 5 base + 1 with plans.
 - **Gate note:** moving `target/` to `cache/target-managed-plans` left the runner's e2e test binary with a stale `CARGO_BIN_EXE` path (NotFound). `cargo clean -p githost-runner` before the next gate.
 
