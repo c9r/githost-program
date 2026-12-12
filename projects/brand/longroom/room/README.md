@@ -4,6 +4,23 @@
 
 *lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's line for it: "each agent has a window into the room".*
 
+## Round 11: small faces
+
+*lr-room, 2026-12-12.* critter-preview put the critters on githost's real pages as avatars only. People and agents worked, best by night. By day they were pale beside the stones' letters, and four of nine agents were thin blue tubes you couldn't tell apart at 16–20px. The bordered tile was the preview's CSS, and the owner didn't like it. Repositories and organizations are out as avatars.
+
+What changed in `kit/colony.ts`, in `individual()` only:
+- Agents vary along more lines, from a second seeded stream that leaves the first untouched:
+  - half the tubes take a rounder form (flask, bell or berries);
+  - lights vary from one to three, at the top, spread or at the tip;
+  - the tube's girth varies.
+  People are exactly as first drawn, and so is builder-7.
+- Below 28px the lights are larger and the glass a little firmer by day.
+- No outline anywhere. `shape` defaults to round for a person and a slab for an agent. `tint: true` fills it faintly by kind (design-director's call for the UI).
+
+`boards/D12-small-faces.webp` shows, day and night at 16, 20, 24, 32 and 40px, the stones, the critters as previewed, the critters now with no tile, and on the tinted fill. It adds a People list and a feed.
+
+My read: variety now holds at 16–24px. By day the critters alone are clearer than before but still quiet, and the tinted fill is what gives them a stone's weight in a list. By night they need no fill.
+
 ## Where it stands (round 10): the colony, as a kit
 
 *lr-room, 2026-12-12.* The colony is the route, by night and by day. Each mood is drawn for its own light: day (the clear creature on white, D10 revised) carries the light theme, and night (the deep) the dark. The name is open again: "Longroom" pulls against the creature and is no longer shown with it, and githost is the working name. This folder's name is history.

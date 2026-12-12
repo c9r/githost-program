@@ -236,36 +236,43 @@ export type GroundOpts = Common & {
   ground?: string;
 };
 /** A person or an agent: one individual of the colony, alone in its round. Warm light for people, cool for agents. */
-export function individual(name: string, kind: Kind, mode: Mode, size: number, o: GroundOpts & { morph?: (typeof MORPHS)[number] } = {}) {
+export function individual(name: string, kind: Kind, mode: Mode, size: number, o: GroundOpts & { morph?: (typeof MORPHS)[number]; /** A faint ground tinted by kind (day 10–11%, night a lighter step), filling the shape: no outline. */ tint?: boolean; /** Default: round for a person, slab for an agent. */ shape?: 'round' | 'slab' } = {}) {
   const day = mode === 'day';
   const r = rng(hash(name + '/' + kind));
-  const id = o.id ?? idFor('individual', name, kind, mode, size, o.ground, o.morph);
+  const id = o.id ?? idFor('individual', name, kind, mode, size, o.ground, o.morph, o.tint);
+  // a second stream for the traits that tell neighbors apart (form, light count and place); it never disturbs the first
+  const v = rng(hash(name + '/' + kind + '/traits'));
   const small = size < 28;
   const pick = Math.floor(r() * 5);
   const lc = (day ? (kind === 'person' ? WARM_DAY : COOL_DAY) : kind === 'person' ? WARM : COOL)[pick];
-  const morph = o.morph ?? MORPHS[Math.floor(r() * MORPHS.length)];
+  let morph = o.morph ?? MORPHS[Math.floor(r() * MORPHS.length)];
+  // the tube is the least distinct form when small: half of those that land on it take a rounder one
+  const reroll = v(), alt = (['flask', 'bell', 'berries'] as const)[Math.floor(v() * 3)];
+  const agentTraits = kind === 'agent'; // people were never alike enough to need it; their faces stay as first drawn
+  if (agentTraits && !o.morph && morph === 'palpon' && reroll < 0.5) morph = alt;
+  const lights = agentTraits ? 1 + Math.floor(v() * 3) : 0, place = agentTraits ? v() : -1, girth = agentTraits ? [1, 1.6, 2.2][Math.floor(v() * 3)] : 1;
   const tilt = (r() - 0.5) * 50;
   const line = day ? '#1c5680' : CREATURE.night.glass;
-  const glass = day ? `fill="rgba(40,110,160,.07)" stroke="#1c5680" stroke-opacity=".7" stroke-width="${small ? 2.6 : 1.3}"` : `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity=".62" stroke-width="${small ? 2.6 : 1.3}"`;
-  const light = (x: number, y: number, R: number) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 2.1)}" fill="${lc}" opacity="${day ? 0.45 : 0.55}" filter="url(#${id}b)"${day ? ' style="mix-blend-mode:multiply"' : ''}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${lc}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 0.45)}" fill="#fffaf0"/>`;
+  const glass = day ? `fill="rgba(40,110,160,${small ? '.12' : '.07'})" stroke="#1c5680" stroke-opacity="${small ? '.95' : '.7'}" stroke-width="${small ? 2.6 : 1.3}"` : `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity=".62" stroke-width="${small ? 2.6 : 1.3}"`;
+  const light = (x: number, y: number, R0: number) => { const R = R0 * (small ? 1.3 : 1); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 2.1)}" fill="${lc}" opacity="${day ? 0.45 : 0.55}" filter="url(#${id}b)"${day ? ' style="mix-blend-mode:multiply"' : ''}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${lc}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 0.45)}" fill="#fffaf0"/>`; };
   const sa = r() * Math.PI * 2;
   let body = '', cy = 0;
   const k = small ? 1.25 : 1;
   if (morph === 'flask') {
     const pw = (13 + r() * 7) * k, pl = 50 + r() * 10, nk = 0.15 + r() * 0.25;
-    body = `<path d="M0,${f(-pl / 2)} C${f(pw * 0.45)},${f(-pl / 2 + pl * nk)} ${f(pw * 1.05)},${f(pl * 0.12)} 0,${f(pl / 2)} C${f(-pw * 1.05)},${f(pl * 0.12)} ${f(-pw * 0.45)},${f(-pl / 2 + pl * nk)} 0,${f(-pl / 2)}Z" ${glass}/>` + light(0, pl * 0.18, pw * 0.42);
+    body = `<path d="M0,${f(-pl / 2)} C${f(pw * 0.45)},${f(-pl / 2 + pl * nk)} ${f(pw * 1.05)},${f(pl * 0.12)} 0,${f(pl / 2)} C${f(-pw * 1.05)},${f(pl * 0.12)} ${f(-pw * 0.45)},${f(-pl / 2 + pl * nk)} 0,${f(-pl / 2)}Z" ${glass}/>` + (lights === 3 ? light(0, -pl * 0.02, pw * 0.3) + light(0, pl * 0.26, pw * 0.36) : light(0, place < 0.7 ? pl * 0.18 : -pl * 0.05, pw * 0.42));
     cy = -pl / 2;
   } else if (morph === 'palpon') {
-    const pl = 64 + r() * 10, pw = (6 + r() * 3) * k, bend = (r() - 0.5) * 30;
+    const pl = 64 + r() * 10, pw = (6 + r() * 3) * k * girth, bend = (r() - 0.5) * 30;
     body = `<path d="M${f(-pw)},${f(-pl / 2)} Q${f(-pw + bend)},0 ${f(-pw * 0.4)},${f(pl / 2)} Q0,${f(pl / 2 + pw)} ${f(pw * 0.4)},${f(pl / 2)} Q${f(pw + bend)},0 ${f(pw)},${f(-pl / 2)}Z" ${glass}/>`;
-    const n = small ? 2 : 3;
-    for (let i = 0; i < n; i++) { const q = (i + 0.7) / (n + 0.2); body += light(bend * 0.5 * Math.sin(q * Math.PI), -pl / 2 + q * pl * 0.92, (3.2 - i * 0.5) * k); }
+    const n = lights || (small ? 2 : 3);
+    for (let i = 0; i < n; i++) { const q = place < 0 ? (i + 0.7) / (n + 0.2) : n === 1 ? (place < 0.5 ? 0.25 : 0.85) : place < 0.4 ? 0.15 + i * 0.22 : place < 0.7 ? (i + 0.7) / (n + 0.2) : 0.9 - i * 0.22; body += light(bend * 0.5 * Math.sin(q * Math.PI), -pl / 2 + q * pl * 0.92, (3.2 - i * 0.5) * k); }
     cy = -pl / 2;
   } else if (morph === 'bell') {
     const w = (26 + r() * 8) * k, h = 34 + r() * 8;
     body = `<path d="M${f(-w)},${f(h / 2)} C${f(-w)},${f(-h * 0.9)} ${f(w)},${f(-h * 0.9)} ${f(w)},${f(h / 2)} Q0,${f(h / 2 - 16)} ${f(-w)},${f(h / 2)}Z" ${glass}/>` +
       (small ? '' : `<path d="M${f(-w * 0.6)},${f(h / 2 - 3)} C${f(-w * 0.6)},${f(-h * 0.45)} ${f(w * 0.6)},${f(-h * 0.45)} ${f(w * 0.6)},${f(h / 2 - 3)}" fill="none" stroke="${line}" stroke-opacity=".3" stroke-width=".8"/><path d="M${f(-w * 0.55)},${f(-h * 0.3)} Q${f(-w * 0.2)},${f(-h * 0.55)} ${f(w * 0.2)},${f(-h * 0.52)}" fill="none" stroke="${day ? '#1c5680' : '#fff'}" stroke-opacity="${day ? 0.35 : 0.7}" stroke-width="1.2" stroke-linecap="round"/>`) +
-      light(0, -h * 0.05, 5.5 * k);
+      (lights === 3 ? light(-w * 0.32, h * 0.1, 3.6 * k) + light(w * 0.32, h * 0.1, 3.6 * k) : light(0, place < 0.5 ? -h * 0.05 : h * 0.22, 5.5 * k));
     cy = -h * 0.42;
   } else if (morph === 'berries') {
     const n = small ? 3 : 4 + Math.floor(r() * 3);
@@ -287,7 +294,7 @@ export function individual(name: string, kind: Kind, mode: Mode, size: number, o
   const side = Math.cos(sa) > 0 ? 1 : -1, sag = 6 + r() * 10, sc = day ? '#c9772f' : CREATURE.night.body;
   const stem = small ? '' : `<path d="M${f(-80 * side)},${f(cy - 30 - sag)} Q${f(-20 * side)},${f(cy - 4)} 0,${f(cy - 3)} T${f(80 * side)},${f(cy - 34 + sag)}" fill="none" stroke="${sc}" stroke-opacity=".55" stroke-width="1.7" stroke-linecap="round"/><path d="M0,${f(cy - 3)} L0,${f(cy + 1)}" stroke="${sc}" stroke-opacity=".55" stroke-width="1.4"/>`;
   const ground = o.ground ?? (day ? CREATURE.day.ground : CREATURE.night.tile);
-  return `${svgOpen('0 0 100 100', size, o)}<defs><clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath>${blur(id + 'b', small ? 2.2 : 3).replace('-50%', '-80%').replace('-50%', '-80%').replace(/200%/g, '260%')}${day ? '' : `<radialGradient id="${id}r" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="${lc}" stop-opacity=".2"/><stop offset="1" stop-color="${lc}" stop-opacity="0"/></radialGradient>`}</defs><g clip-path="url(#${id}c)">${ground === 'none' ? '' : `<rect width="100" height="100" fill="${ground}"/>`}${day ? '' : `<rect width="100" height="100" fill="url(#${id}r)"/>`}<g transform="translate(50,${f(small ? 50 : 54)}) rotate(${f(tilt)}) scale(${small ? 1.22 : 1.08})">${stem}${body}</g></g></svg>`;
+  return `${svgOpen('0 0 100 100', size, o)}<defs><clipPath id="${id}c">${kind === 'agent' && o.shape !== 'round' ? '<rect width="100" height="100" rx="24"/>' : '<circle cx="50" cy="50" r="50"/>'}</clipPath>${blur(id + 'b', small ? 2.2 : 3).replace('-50%', '-80%').replace('-50%', '-80%').replace(/200%/g, '260%')}${day ? '' : `<radialGradient id="${id}r" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="${lc}" stop-opacity=".2"/><stop offset="1" stop-color="${lc}" stop-opacity="0"/></radialGradient>`}</defs><g clip-path="url(#${id}c)">${ground === 'none' ? '' : `<rect width="100" height="100" fill="${ground}"/>`}${o.tint ? `<rect width="100" height="100" fill="${day ? (kind === 'person' ? 'rgba(255,154,20,.11)' : 'rgba(20,174,230,.10)') : kind === 'person' ? 'rgba(255,214,160,.09)' : 'rgba(170,225,255,.08)'}"/>` : ''}${day ? '' : `<rect width="100" height="100" fill="url(#${id}r)"/>`}<g transform="translate(50,${f(small ? 50 : 54)}) rotate(${f(tilt)}) scale(${small ? 1.22 : 1.08})">${stem}${body}</g></g></svg>`;
 }
 
 // ——— repositories and organizations ———
