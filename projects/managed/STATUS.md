@@ -27,7 +27,7 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
   Opening staging beyond invite-only is then the owner's call.
 - **Plans:** on main at 0268c576, off without PLANS. ENGINE_IDLE_MS and RUNNER_IDLE_MS are the staging cost levers (notebooks/costs.md).
 - **Storage (M6):** on main at 35d9463d.
-- **Front page:** on main at bf9e56f7, on brand-stones' tokens since 0a3d47ff. The owner's hero line and brand's final copy landed at 92aab958, and the `remote:` line wraps with a hanging indent at every width since 4fbd2b96 (design-director, brand-lead). Its Sign in and Get started buttons move onto the shared primary button (managed/front-button, waiting for the landing slot), so design-system's warmth pass reaches them. The page lives at pages/-/front.astro and is served at / to signed-out visitors. Pricing and the Self-hosted column show only with PLANS, read from the enforced catalog.
+- **Front page:** on main at bf9e56f7, on brand-stones' tokens since 0a3d47ff. The owner's hero line and brand's final copy landed at 92aab958, and the `remote:` line wraps with a hanging indent at every width since 4fbd2b96 (design-director, brand-lead). Its Sign in and Get started buttons are the shared primary button since 768e5d51, so design-system's warmth pass reaches them. The page lives at pages/-/front.astro and is served at / to signed-out visitors. Pricing and the Self-hosted column show only with PLANS, read from the enforced catalog.
 - **Stripe:** on main at cc37db9c, off unless configured. Proven against stripe-mock 28/28. The test-mode check on staging (scripts/stripe-check.ts) needs test keys, which are the owner's call.
 
 ## Landed on githost main
@@ -48,6 +48,7 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
 | bf9e56f7 | The public front page. |
 | 92aab958 | The front page's final copy. |
 | 4fbd2b96 | The front page's `remote:` line wraps. |
+| 768e5d51 | The front page's buttons on the shared Button. |
 
 ## Workers
 - **managed-harden, managed-plans:** retired; their work is on main.
