@@ -8,13 +8,13 @@ const mark=(st,c)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100
 const L=mk(VF),Ls=mk(VF,5.5),P=mk(PAIR);
 W('mark.svg',mark(L,[INK,CLAY]));W('mark-on-ink.svg',mark(L,[PAPERINK,CLAYD]));W('mark-on-clay.svg',mark(L,[INK,SAND]));W('mark-mono.svg',mark(L,['currentColor','currentColor']));
 W('mark-small.svg',mark(Ls,[INK,CLAY]));W('mark-small-on-ink.svg',mark(Ls,[PAPERINK,CLAYD]));W('mark-pair.svg',mark(P,[INK,CLAY]));
-// lockups (baseline, crown at ascender, 3/4-stone gap). Dot: clay on paper and ink; ink on clay. A clay field is large, so the clay lockup is all ink (the owner: no light shapes on a large clay field). The small icon keeps sand on clay.
-const G={paper:{ink:INK,stones:[INK,CLAY],tittle:CLAY},ink:{ink:PAPERINK,stones:[PAPERINK,CLAYD],tittle:CLAYD},clay:{ink:INK,stones:[INK,INK],tittle:INK},mono:{ink:'currentColor',stones:['currentColor','currentColor'],tittle:'currentColor'}};
+// lockups (baseline, crown at ascender, 3/4-stone gap). Clay dot on paper and ink. No clay-ground lockup: clay ground exists only at icon scale (app icon, favicon); the owner, "Why are there still oceans of clay?"
+const G={paper:{ink:INK,stones:[INK,CLAY],tittle:CLAY},ink:{ink:PAPERINK,stones:[PAPERINK,CLAYD],tittle:CLAYD},mono:{ink:'currentColor',stones:['currentColor','currentColor'],tittle:'currentColor'}};
 for(const [g,x] of Object.entries(G))W(`lockup-${g}.svg`,strip(lockupB('host',{h:100,gapStone:.75,...x})));
 W('lockup-longroom-paper.svg',strip(lockupB('host',{h:100,gapStone:.75,text:'longroom',...G.paper})));
 // wordmark alone
 const w=drawWord('host');const m=w.m;const wsvg=(ink,tit)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 ${(-m.asc).toFixed(1)} ${(w.w+2).toFixed(1)} ${(m.asc-m.desc).toFixed(1)}"><path d="${w.d}" fill="${ink}"/><path d="${w.tit}" fill="${tit}"/></svg>`;
-W('wordmark-paper.svg',wsvg(INK,CLAY));W('wordmark-ink.svg',wsvg(PAPERINK,CLAYD));W('wordmark-clay.svg',wsvg(INK,INK));
+W('wordmark-paper.svg',wsvg(INK,CLAY));W('wordmark-ink.svg',wsvg(PAPERINK,CLAYD));
 // icons
 W('app-icon.svg',appIcon('clay'));W('app-icon-ink.svg',appIcon('ink'));
 const fav32=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${CLAY}"/><g transform="translate(50 50) scale(.84) translate(-50 -50)">${Ls.map((s,i)=>`<path d="${s.d}" fill="${[INK,SAND][i]}"/>`).join('')}</g></svg>`;W('favicon.svg',fav32);
