@@ -34,6 +34,8 @@ platform-lead reads the diff before it lands (lead's ask). Then selfhost-lead's 
 ## Landed on githost main
 - 6310107a: H1, a fine-grained token can't rotate itself into a full-access token.
 - ae80e6f1: C1. The CI runner never holds INTERNAL_SECRET, runners without a sandbox refuse jobs, and /internal isn't public in production. Operators rotate INTERNAL_SECRET (wording sent to selfhost-lead). The web suite still needs a rerun on ae80e6f1 once load allows.
+- 26811caf: H2, fine-grained tokens refused on account/org writes (except repo creation); lists narrowed to the token.
+- fd928b91: H3+M3, webhooks to public addresses only; response excerpts bounded.
 
-## Queue (one heavy process for managed at a time, lead's rule while load is high)
-harden-3 (narrow tokens; platform-lead approved), then front (e8cb9969; owner and design-director accepted), plans (694f0ea6), stripe (e0349d67), storage (2f43bf3c), then harden-4, -5, -6 and H6 invitations.
+## Queue (2026-12-12)
+harden-5 (forks, ed579efb) after plat-retain's search-1, then harden-6 (CI ceilings, 61abf8e2), harden-7 (container mode; platform-lead to glance), harden-8 (no runner for pushes without workflows). Then plans (bbbd3aa5), storage (2941c202), stripe (e0349d67), and front (bb4a937d, waits for signin/1 on main). H6 invitations to build.
