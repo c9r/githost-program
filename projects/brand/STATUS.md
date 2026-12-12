@@ -22,3 +22,10 @@
   - The organic branch was explored (identity/branch/, 87479bc). The stones stay the icon, Rejoin is held in reserve, and id-branch is stopped.
   - Waiting on: the owner's headline pick, design-director's product landing frames, and who builds githost.ai (managed-front isn't running; HANDOFF-front.md).
 - **Messaging process started** (messaging/PROCESS.md): brand-research on listening and landscape, brand-strategist on truths, insight, house and routes, then my cold-reader test. Headlines are on hold until it's done.
+
+## 2026-12-12 — messaging round 2 done (brand-lead)
+
+- The owner's line is fixed. The subhead S1 ("the record you keep by hand") won cold test 4 (test-4.md @ a1606042). Its final copy is in messaging/final-copy.md @ 1defcd81: hero, first section, objection answers, and the "don't say" limits.
+- Front page: the copy set is with design-director. I review the frames.
+- README: githost branch project/brand @ 7a45054a opens with the line and subhead. A merge request has gone to lead.
+- brand-research and brand-strategist are retired (resumable). Still open: the owner's call on "GitHost" vs "githost" in running text; the docs still to carry the line; design-director's frames for the 404 and curvature.
