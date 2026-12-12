@@ -37,4 +37,13 @@ Current: none (design only); gate: n/a; next: staff the synthetic measurements a
 - Correction to my first answer: githost advertises no-thin, so a push's pack is self-contained. A push needs the engine for the connectivity check against stored packs.
 - plat-push ($15) is breaking the push down hop by hop: notebooks/push.md.
 
-Current: none; gate: n/a; next: the push breakdown (plat-push), then size step 2 (hops removed, keep-warm).
+## Views keyed by commit (the owner via lead, 2026-12-12; how far, platform-lead)
+
+Git is the master, and views stay: the Repo DO's conversation index, the per-repository search index, the code manifest, and the cross-repository views fed from them. Each view is keyed by the commit it was built from. How far I take it:
+- **The Repo DO index records `built_from`** for refs/conversations. On a push the engine already reads the pack, so its receive answer adds the diff of the conversation paths (old tip to new tip: added paths and their bounded front matter and bodies). The DO folds that diff in the same transaction as the ref CAS. The ref and its view move together, so they can't disagree. A diff over a bound, or a `built_from` that isn't the old tip, makes the DO ask the engine for a re-fold from `built_from`, done in bounded pieces. That's the same path as a full rebuild from the empty tree.
+- **Readers see which commit they're reading:** conversation lists and items answer with the commit as their ETag, plus a header naming it. "Is it current?" is ETag equals the ref tip.
+- **Downstream views** (the Inbox involvement index, OrgIndex, D1 mirrors of conversation data) record the last commit they folded per repository. Each outbox event carries (old, new). A consumer whose recorded commit isn't `old` has missed something, so it asks for the diff from its recorded commit, instead of trusting delivery order.
+- **Check and rebuild:** any view can be rebuilt from its commit and compared. A periodic check on a sample of repositories rebuilds from `built_from` and compares row hashes. That catches fold bugs, not just missed events.
+- Search's per-repository index and the code manifest already key by commit (plat-retain's S1). The conversation FTS gets folded with the same diff.
+
+Current: none; gate: n/a; next: the push breakdown (plat-push), then size step 2 (hops removed, keep-warm); the commit-keyed views go in the V6 build design.
