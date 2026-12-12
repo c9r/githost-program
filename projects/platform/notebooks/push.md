@@ -1,53 +1,228 @@
 # Push: where a small push's time goes
 
-plat-push, 2026-12-11. Brief: platform-lead (where the ~240 ms of a small push goes; a measurement round, no fixes built). The owner's correction (via platform-lead, 2026-12-11): no engine-free or Repo-DO special path. Work goes into making the git path itself fast. For the cold engine: what it costs to keep the engine warm while a repository is active.
+plat-push, 2026-12-11. From platform-lead's brief: find where the ~240 ms of a small push goes. This was a measurement round, so no fixes were built.
+
+The owner's correction (via platform-lead, 2026-12-11): no engine-free or Repo-DO special path. Work goes into making the git path itself fast. For the cold engine: what it costs to keep the engine warm while a repository is active. Today's 240 ms is acceptable, so this isn't urgent.
+
+## Summary
+
+- **Where the time goes (warm, load 22):** `git push` takes 103 ms p50 and 127 ms p99.
+  - **About 57 ms is git itself.** It forks `git-remote-http` and `pack-objects` (47 ms of CPU) and makes three HTTP requests, because it always takes a 401 before sending credentials.
+  - **Server time is 45 ms p50 across the three requests:**
+    - the POST's gateway hops take 29 ms;
+    - the GETs take ~9 ms;
+    - the local front/wrangler proxy takes the rest.
+  - **Inside the POST:**
+    - engine `/commit`: 14 ms, of which 0.7 ms is work and ~11 ms is a local-only workerd↔engine response delay;
+    - engine receive: 9 ms (index 1.1, connectivity check 1.7, R2 put through `/internal/packs` 4.0, HTTP ~2);
+    - Repo DO CAS: 2 ms;
+    - auth: 1 ms;
+    - packList: 1 ms.
+  - **Load:** search-gateway's 239 ms was mostly machine load. The same push is 135 ms at load 84 and 97 ms at load 11.
+  - **D1:** the git push path makes no D1 calls. Auth is three parallel DO calls (Account DO verify, Repo DO policy, Account DO ownerView), `auth/authorize.ts:196`.
+- **Cold engine (cache wiped before every push):**
+  - small repo (1.8 MB of packs): +29 ms p50;
+  - githost's own history (21 MB): +198 ms p50, 294 ms total.
+  - Locally the engine process starts in 4.5 ms. Production adds the container start: "1-3 seconds" per Cloudflare. That start is what makes a person wait.
+- **20 pushes a second to one ref doesn't hold today: 1.3 accepted a second with 10 clients, 0.3 with 40.**
+  - 108 of 109 refusals happen inside git, client side ("fetch first": the advertised tip isn't in local history), so they never reach the server.
+  - Only 1 reached the Repo DO CAS.
+  - The server's per-push work (Repo DO CAS 2–3 ms) isn't the limit. The limit is one ref under optimistic concurrency, with each loser paying fetch, rebase and a new push.
+- **Production shape:**
+  - A warm push today crosses, on the server, ~5 Worker→DO round trips, 2 Worker→Engine DO→Container round trips, and one Container→egress Worker→R2 put.
+  - Three can go or come off the critical path: `/commit` (async or lazy), packList (folded into auth's Repo DO call), and the R2 put (overlapped with the engine's index).
+  - Production numbers for DO and R2 latency aren't in Cloudflare's docs. They need a post-deploy measurement, which is a reserved call.
 
 ## Method
 
-- **Host:** githost main `f8f14f2e`, plus timing instrumentation on `proposal/plat-push/timing` (githost; first commit `a3447672`). The instrumentation doesn't go to main. It adds:
-  - **gateway:** each hop timed around its `await` (`apps/gateway/src/timing.ts`). Each git request logs one `timing {json}` line and answers a `Server-Timing` header. `/internal/packs` PUT logs its R2 put.
-  - **engine:** `receive-pack` returns `timing` (parse, ensure, index, check, upload, handler, arrival time). `/commit` returns its own time.
-  - **front** (`scripts/front.mjs`): every request tagged `x-push-id` logs body-received, upstream-headers and end times. This is the server time as the client's socket sees it, minus loopback.
-- **Served** by `pnpm acceptance:serve` under `projects/web/tools/bounded.sh`, with a state dir in `$TMPDIR`.
-- **Driver:** `agents/plat-push/tools/pushbench.py` (not committed; it lives in my agent folder). Each push is one commit of 1–3 new files of about 50 bytes each, sent with `git push -q origin HEAD:refs/heads/main` and `-c http.extraHeader=x-push-id: <case>-<i>`. Per push the driver records wall time, git's child CPU (getrusage) and the load average. `analyze.py` joins the records with serve's log by push id.
-- **Machine:** shared Mac, load average logged with every push. Workers' clocks advance only across I/O, so a gateway hop that is pure isolate CPU reads 0. That cost shows up as front total minus gateway total.
+- **Host:** githost main `f8f14f2e`, plus timing instrumentation on githost `proposal/plat-push/timing` (`a3447672`, `727c2117`). The instrumentation doesn't go to main.
+  - **gateway:**
+    - each hop is timed around its `await` (`apps/gateway/src/timing.ts`);
+    - every git request logs one `timing {json}` line and answers `Server-Timing`;
+    - `/internal/packs` PUT logs its R2 put;
+    - wall-clock stamps go on each engine call's send and receipt.
+  - **engine:** `receive-pack` returns `timing` (parse, ensure, index, check, upload, handler, arrival epoch ms). `/commit` returns its own time and arrival.
+  - **front** (`scripts/front.mjs`): for every request tagged `x-push-id`, logs when the body was received, when upstream headers arrived, and when the request ended. That is the server time as git's socket sees it.
+- **Serves:** `pnpm acceptance:serve` under `projects/web/tools/bounded.sh`, with state in `$TMPDIR`.
+- **Tools:** `projects/platform/tools/pushbench/pushbench.py` (driver) and `analyze.py` (joins driver records with serve's log by push id; p50/p90/p99 by linear interpolation).
+- **Push shape:** each push is one commit of 1–3 new ~50-byte files, sent with `git push -q origin HEAD:refs/heads/main` and `-c http.extraHeader=x-push-id: <case>-<i>`.
+- **Per push, the driver records:**
+  - wall time;
+  - git's CPU (user+sys of all git processes, getrusage children);
+  - the load average.
+- **Cold:** `rm -rf <engine data>/<repo>` before each push. It forces `ensure_packs` to refetch every live pack from R2 through `/internal/packs`, as a freshly started container does. Locally I couldn't restart the engine alone: serve treats its exit as fatal. A process restart costs 4.5 ms locally (measured ×5), so the local cold cost is the cache refill.
+- **Clock caveat:** Workers' clocks advance only across I/O. A gateway hop that is pure isolate CPU reads 0 ms; its cost shows only as front total minus gateway total, which is ≤4 ms p50 here, including the local proxies.
 
-## A push is three HTTP requests, not two
+## A push is three HTTP requests
 
-git sends `GET info/refs` without credentials first, gets the 401 challenge, and only then sends them, even with the credentials in the URL. Each push therefore pays: GET (401), GET info/refs (200), POST git-receive-pack. Locally the 401 round trip costs ~7 ms p50. In production it's a full client↔edge RTT. A credential helper or `http.<url>.extraHeader: Authorization: Basic …` removes it on the client side. It's worth a line in docs/AGENTS.md.
+git sends `GET info/refs` without credentials, gets the 401 challenge, and only then sends credentials, even with them in the URL. So every push pays GET (401), GET info/refs (200), POST.
 
-## Warm engine, first run (warm1)
+- **Locally:** the 401 round trip costs 4.4 ms p50.
+- **In production:** it's a full client↔edge round trip.
+- **Fix:** client-side config, for example `http.<url>.extraHeader=Authorization: Basic …` or a credential helper with `credential.<url>.useHttpPath`. Worth a line in docs/AGENTS.md. The server can't skip the 401: git sends nothing until it is challenged.
 
-150 sequential pushes, 2026-12-11 16:48–16:49, load1 84 p50 (65–101).
+## Warm engine: warm2, the main case
 
-| measure (ms) | p50 | p90 | p99 |
+150 sequential pushes, small repository, 2026-12-11 16:52, load1 22 (20–25). This was the quietest window of the session.
+
+| measure (ms) | p50 | p90 | p99 | production? |
+|---|---|---|---|---|
+| **git push, wall** | **102.6** | **110.8** | **127.1** | client |
+| git's own CPU (all git processes) | 46.6 | 50.6 | 54.8 | client |
+| wall − server (git processes, scheduling, loopback) | 56.6 | 64.0 | 70.3 | client |
+| **server, all 3 requests (front, end to end)** | **45.1** | **53.4** | **63.4** | |
+| GET 401 challenge (front) | 4.4 | 11.5 | 15.0 | yes: client↔edge RTT + Worker + auth |
+| GET info/refs (front) | 4.7 | 11.0 | 16.3 | |
+| … gateway total | 1.0 | 2.0 | 2.5 | |
+| … auth: 3 DO calls in parallel | 1.0 | 1.0 | 2.0 | yes: Worker→Account DO ∥ Repo DO ∥ Account DO |
+| … advertise | 0.0 | 1.0 | 2.0 | yes: Worker→Repo DO |
+| POST receive-pack (front) | 33.3 | 40.7 | 46.7 | |
+| … front + wrangler proxy (front − gateway) | 3.7 | 8.4 | 11.6 | **local only** (edge→Worker in production) |
+| … gateway total | 29.0 | 35.1 | 42.5 | |
+| … auth | 1.0 | 1.0 | 2.0 | yes: 3 DO calls ∥ |
+| … Repo DO packList | 1.0 | 1.0 | 1.0 | yes: Worker→Repo DO |
+| … engine receive-pack (gateway's view) | 9.0 | 16.1 | 23.5 | yes: Worker→Engine DO→Container |
+| …… request leg (gateway send → engine handler) | 1.9 | 2.6 | 7.4 | local: workerd→loopback; prod: 2 hops |
+| …… parse command list | 0.0 | 0.0 | 0.0 | yes |
+| …… ensure (live packs cached?) | 0.0 | 0.1 | 0.2 | yes |
+| …… index-pack (read from request stream; no separate spool) | 1.1 | 1.4 | 4.6 | yes |
+| …… connectivity check (opens every live `.idx`, ≤8) | 1.7 | 2.7 | 6.7 | yes |
+| …… R2 put through gateway `/internal/packs` | 4.0 | 6.8 | 15.5 | yes: Container→EngineEgress Worker→R2 |
+| ……… of which the R2 put itself (miniflare) | 1.0 | 2.0 | 3.0 | prod R2 PUT: no documented number |
+| …… response leg | 0.1 | 0.7 | 6.4 | |
+| … Repo DO update (CAS + pack row, one transaction) | 2.0 | 3.0 | 5.5 | yes: Worker→Repo DO |
+| … engine /commit (gateway's view) | 14.0 | 19.0 | 23.0 | yes: Worker→Engine DO→Container |
+| …… request leg | 1.9 | 2.8 | 7.8 | |
+| …… engine work (rename staged pack into the cache) | 0.7 | 1.0 | 2.1 | yes |
+| …… response leg | 10.6 | 16.7 | 19.9 | **local artifact** (below) |
+| … building the response (report-status) | ~0 | | | yes; isolate CPU, unmeasurable by clock, ≤ the 1 ms residue |
+| live packs before the push | 5 | 8 | 8 | |
+
+**The /commit response leg is local only.** The engine finishes `/commit` in 0.7 ms and curl gets an answer from it in 0.5 ms. The receive-pack response leg is 0.1 ms. Yet workerd takes 10.6 ms p50 to receive `/commit`'s tiny JSON reply. The difference: `/commit` is a bodiless POST, and the engine's handler never reads its (empty) body. I didn't isolate the cause. A Nagle/delayed-ACK interaction between tiny_http's two writes and workerd is my first suspect. In production this call goes Worker→Engine DO→container port and won't show this. It goes away anyway if `/commit` leaves the critical path (below).
+
+### Load moves the numbers
+
+| run | pushes | load1 p50 | git push wall p50 / p99 | server p50 | git CPU p50 |
+|---|---|---|---|---|---|
+| warm1 (small repo) | 150 | 84 | 134.7 / 278.0 | 61.6 | 55.2 |
+| warm2 (small repo) | 150 | 22 | 102.6 / 127.1 | 45.1 | 46.6 |
+| bigwarm (githost history, 21 MB) | 50 | 11 | 96.5 / 153.8 | 41.8 | — |
+
+- **From load 22 to 84:** wall +31% at p50 and ×2.2 at p99; server time +37%. Every hop grows (engine receive 9→15, /commit 14→18, check 1.7→3.0, upload 4.0→6.5 ms).
+- **search-gateway's 239 ms / p90 330 ms** fits a load above 100 (this machine has been seen at 158).
+- **Repository size** doesn't change the warm push: 21 MB of history costs the same as 1.8 MB. The check opens at most 8 indexes and never walks history (ARCHITECTURE.md "Push").
+
+## Cold engine
+
+| run | pushes | load1 | git push wall p50 / p90 / p99 | engine ensure p50 / p90 / p99 |
+|---|---|---|---|---|
+| cold1: small repo, 1.8 MB of packs | 120 | 13.5 | 128.8 / 151.1 / 166.8 | 28.6 / 44.9 / 50.5 |
+| bigcold: githost history, 21 MB | 30 | 11 | 294.4 / 374.4 / 402.0 | 197.7 / 234.4 / 252.8 |
+
+All other hops are unchanged from warm. Locally the refill is miniflare's R2 (files on local disk), streamed through `/internal/packs`, then indexed: about 100 MB/s.
+
+**Production cold** = container start + refill.
+
+- **Container start:** "Container cold starts can often be in the 1-3 second range, but this is dependent on image size and code execution time" (developers.cloudflare.com/containers/faq/). `container.ts` also polls `/health` every 100 ms after start.
+- **Refill:** every live pack, read from R2 through the egress Worker, then indexed. For a githost-sized repository that's probably a few hundred ms more. R2 read throughput from a container isn't documented.
+- **Total:** a person pushing to a repository whose engine slept waits ~1.5–4 s. That breaks "no person waits on a cold engine".
+
+### Keeping the engine warm while a repository is active: cost and options
+
+**Today:** `IDLE_MS` = 10 minutes (`container.ts`, `setInactivityTimeout`). Docs: max 6 hours; "Charges stop after the container instance goes to sleep." Memory and disk are billed on provisioned size and CPU on active use only. So an idle, running container keeps paying for memory and disk (my reading of developers.cloudflare.com/containers/pricing/).
+
+**Idle cost per instance, Workers Paid rates beyond the included allowance:**
+
+| instance | memory / disk | idle $/hour | 24×7 $/month |
 |---|---|---|---|
-| **git push, wall (client)** | 134.7 | 168.5 | 278.0 |
-| git's own CPU (user+sys, all git processes) | 55.2 | 59.2 | 66.6 |
-| server, all 3 requests (front, end to end) | 61.6 | 80.8 | 101.1 |
-| wall − server (git processes, scheduling, loopback) | 70.4 | 94.5 | 177.9 |
-| GET 401 challenge (front) | 6.7 | 11.4 | 22.3 |
-| GET info/refs (front) | 7.6 | 11.5 | 18.8 |
-| … gateway total | 2.0 | 2.0 | 3.5 |
-| … auth (Account DO verify ∥ Repo DO policy ∥ Account DO ownerView) | 1.0 | 2.0 | 3.0 |
-| … advertise (Repo DO) | 1.0 | 1.0 | 1.0 |
-| POST receive-pack (front) | 45.5 | 61.5 | 75.5 |
-| … gateway total | 39.0 | 52.0 | 66.5 |
-| … auth | 1.0 | 2.0 | 3.5 |
-| … Repo DO packList | 1.0 | 1.0 | 2.0 |
-| … engine receive-pack (gateway's view) | 15.0 | 23.0 | 39.5 |
-| …… engine parse / ensure | 0.0 / 0.1 | 0.0 / 0.1 | 0.0 / 0.3 |
-| …… engine index-pack (from the request stream; no separate spool) | 1.4 | 2.3 | 8.4 |
-| …… engine connectivity check (reads every live .idx) | 3.0 | 5.1 | 12.5 |
-| …… engine R2 put through gateway /internal/packs | 6.5 | 10.4 | 17.5 |
-| ……… of which the R2 put inside the gateway | 2.0 | 4.0 | 7.5 |
-| …… gateway↔engine HTTP (gateway view − engine handler) | 3.2 | 5.8 | 18.6 |
-| … Repo DO update (CAS + pack row) | 3.0 | 4.0 | 7.0 |
-| … engine /commit | 18.0 | 24.1 | 33.0 |
-| … front − gateway (front + wrangler's proxy) | 5.6 | 10.1 | 17.2 |
+| standard-2 (today: 1 vCPU, 6 GiB, 12 GB) | 6 × $0.0000025 + 12 × $0.00000007 per s | $0.057 | ~$42 |
+| standard-1 (1/2 vCPU, 4 GiB, 8 GB) | | $0.038 | ~$28 |
+| basic (1/4 vCPU, 1 GiB, 4 GB) | | $0.010 | ~$7 |
 
-**First reading.** Server time is ~60 ms of the 135 ms. The rest is git's own processes: `git push` forks `git-remote-http` and `pack-objects`, and git's CPU alone is 55 ms. search-gateway's 239 ms came from a more loaded machine.
+The included allowance (25 GiB-hours of memory a month) covers about 4 standard-2 idle hours.
 
-The largest server hop is the engine's `/commit`, at 18 ms. Yet the engine does that commit in 0.6 ms (its own timer, probe of 20 pushes), and curl reaches the engine in 0.5 ms. So ~11–17 ms sits between workerd's outbound fetch and the engine. That's under investigation: wall-clock timestamps on both sides are next.
+**Options, cheapest first:**
 
-Current: githost proposal/plat-push/timing@a3447672 (instrumentation); gate: serve up locally, warm1 done; next: split the /commit hop with timestamps, then warm ×2 at different loads, cold, and 20/s.
+1. **Prewarm on intent.** Start the repository's container, with `waitUntil` and without blocking, whenever a signal says a push or a person is coming:
+   - a repository page view;
+   - a sign-in landing on the repository;
+   - an API read of the repository;
+   - `GET info/refs?service=git-receive-pack` itself.
+   
+   `info/refs` alone precedes the POST by only ~60–100 ms (git's own work plus one RTT), which hides the refill for small repositories but not a 1–3 s start. Page views and API reads usually come seconds earlier. Cost: one Engine DO call (one subrequest) on those paths, plus the container hours this causes.
+2. **Activity-based timeout:** raise `IDLE_MS` from 10 min to 30–60 min. Every engine call already resets the timer. Cost: one tail of idle time per active session, $0.03–0.06 at standard-2. Combined with prewarming, a person waits only on the first push of a session that started cold with no page view first, for example an agent's first push of the day.
+3. **Pinned warm repositories:** an alarm keeps chosen repositories (busy, or marked by their owner) warm: $42/month per repository at standard-2, $28 at standard-1. Worth it only for repositories with a steady stream of host-made commits.
+4. **Smaller instance for warmth:** a push needs little memory: no delta search, and index-pack streams. But repack and engine-served clones run in the same container, and the instance type is fixed per container class. Splitting push and fetch from repack (a second class) would let the warm one be `basic` at $7/month. That's a design change; flagged, not proposed for now.
+
+Recommendation: 1 + 2 now (cheap, general); 3 only once real activity data exists. Container boot time on deploy, and R2 refill throughput, are the two production numbers to measure first, as part of a deploy, which is a reserved call.
+
+## 20 pushes a second to one ref
+
+`pushbench.py rate`: a ticker at 20/s hands a push to an idle client. Each client clones once, commits on top of what it has, and pushes. On refusal it fetches, rebases and goes back to idle. Busy clients make the ticker skip that tick.
+
+| run | clients | load1 | ticks | pushes attempted | accepted | refused | accepted/s |
+|---|---|---|---|---|---|---|---|
+| rate1 (15 s) | 10 | 10 → 19 | 300 | 130 | 21 | 109 | 1.3 |
+| rate2 (10 s) | 40 | 33 → 159 | 200 | 102 | 4 | 98 | 0.3 |
+
+- **Where refusals happen (rate1):**
+  - 108 of 109 were refused by git itself before any POST ("Updates were rejected because the remote contains work that you do not have"): the advertised tip had moved since the client last fetched.
+  - 1 reached the Repo DO CAS (`stale info (fetch first)`, engine work discarded, R2 batch delete).
+  - 22 POSTs reached the server in 16 s.
+- **Latency under contention:**
+  - accepted pushes' wall: 413 / 904 / 997 ms (p50/p90/p99);
+  - the server's POST: 99 / 199 / 316 ms. 10 git clients and their fetches share this machine; engine receive was 58 ms p50.
+- **rate2** drove the machine to load 159 and only made it worse. More clients means more lost races.
+
+**Reading:** sustaining 20 accepted pushes a second to one ref needs each win → learn new tip → push cycle to take ≤ 50 ms, across every client, end to end. A client's fetch + rebase + push alone takes ~250+ ms. The server's serialized step, the Repo DO CAS, takes 2–3 ms, so the server could take ~300 a second to one ref. The protocol is what limits it: git's push to one ref is compare-and-swap, and losers redo their work.
+
+The general mechanisms that change this are a design question for platform-lead and githost-product, not measured here:
+
+- **Spread writes over refs.** The conversations design already shards by conversation. Different refs don't conflict, and 20/s across refs is easy for the server.
+- **A server-side rebase of a fast-forward-failing push** whose changes don't touch the same paths, as a merge queue does. That is a general git-path mechanism, not a Repo DO special case. It would need the engine, so the warm engine matters again.
+
+## Which hops exist in production, and what each should cost
+
+What production has per warm push today (`ARCHITECTURE.md` "Subrequest budget": Registry 1 + Repo 2 + engine 2 per POST):
+
+| hop | production | expected production cost |
+|---|---|---|
+| client ↔ edge, ×3 requests (incl. 401) | yes | 3 × client RTT to the nearest Cloudflare location |
+| front + wrangler proxy | **no** (local only) | 0; the edge hands the Worker the request (body buffering at the edge is unverified, `scripts/front.mjs` header) |
+| auth, ×2 (GET and POST) | yes: 3 DO calls in parallel each | 1 Worker→DO RTT each. DOs are "instantiated in a data center close to where the initial get() request is made" (durable-objects/reference/data-location/): ~1 ms if colocated with the Worker, a cross-region RTT if not. No number documented |
+| advertise (GET) | yes: Worker→Repo DO | 1 DO RTT |
+| packList | yes: Worker→Repo DO | 1 DO RTT |
+| engine receive-pack | yes: Worker→Engine DO→Container | DO RTT + DO→container hop. "Durable Objects and their associated Container instances are not guaranteed to run in the same location" (containers/concepts/architecture/) |
+| index-pack + connectivity check | yes | ~3 ms on 1 vCPU (as measured here, quiet) |
+| R2 put through `/internal/packs` | yes: Container→`interceptOutboundHttp`→EngineEgress Worker→R2 | one Worker invocation + one R2 PUT. No R2 PUT latency in the docs I read; likely the largest single production hop |
+| Repo DO update (CAS) | yes: Worker→Repo DO | 1 DO RTT + one SQLite transaction (~2 ms locally) |
+| engine /commit | yes: Worker→Engine DO→Container | DO RTT + container hop (the local 10.6 ms response leg won't exist; the round trip will) |
+| response | yes | ~0 |
+
+Server-side in production that is ~5 sequential DO round trips, 2 Worker→Engine DO→Container round trips and one R2 PUT. With everything colocated, it probably stays inside the 100 ms p50 target. If the Repo DO, Engine DO or container land in another location than the Worker, each crossing adds a cross-region RTT, two of them per engine call. That makes placement the production risk, not CPU. Unverified until a deploy.
+
+## Which hops can go away or merge (proposals; nothing built)
+
+In order of what they save on the warm critical path:
+
+1. **Take `/commit` off the critical path.** It only renames the staged pack into the engine's local cache: R2 and the Repo DO already hold the truth.
+   - (a) Run it in `ctx.waitUntil` after the response; or
+   - (b) drop it: `ensure_packs` adopts a staged pack whose key appears in the gateway's live pack list, instead of fetching it from R2, and staging is garbage-collected by age (which also covers discard).
+   
+   Saves one Worker→Engine DO→Container round trip per push: 14 ms p50 locally. (b) also removes a subrequest. The risk is small: until the rename, a fetch that lands on the engine just takes the existing `ensure_packs` path.
+2. **Fold packList into auth's Repo DO call** for receive-pack. `policy(login)` already runs on the same DO in parallel with the credential check; it can return the live pack keys too. Saves 1 sequential DO RTT and a subrequest. Likewise, `advertise` could ride on the GET's `policy` call, saving 1 DO RTT on the GET.
+3. **Overlap the R2 put with index-pack.** The pack git sends is self-contained (`no-thin`), and its bytes are exactly what the engine stores (`write_to_directory` keeps the received pack). So the engine can start the PUT while it indexes, or the gateway can tee small bodies (say ≤ 8 MiB, so memory stays bounded) straight to R2 (`PACKS.put`) in parallel with the engine call. The engine then skips its upload. Either way the PUT leaves the critical path whenever index + check ≥ PUT. Production saves most of the R2 PUT latency. The gateway tee also drops the Container→Worker→R2 detour for small pushes, at the cost of one more R2 call in the Worker's budget, which still fits (16).
+4. **Client:** pre-send credentials (docs/AGENTS.md) and save one RTT plus a Worker invocation per push. git's own ~57 ms (process forks, pack-objects) is the client's, not ours.
+
+With 1–3, the warm POST's critical path becomes: auth+packList (1 DO RTT) → engine receive with overlapped R2 put (DO→container + ~3 ms) → CAS (1 DO RTT) → respond. That's about 3 sequential remote steps instead of 6. Locally, the POST's gateway total would drop from 29 ms to roughly 10–12 ms p50.
+
+Per the owner's correction, I make no estimate for an engine-free path.
+
+## Notes for whoever runs this next
+
+- **Session cost:** the measurement session stayed under $15.
+- **Stopping serve:** start serve from the same shell command that will stop it. The sandbox lets a command signal only processes it started itself, and `TaskStop` sends SIGKILL, which `bounded.sh` warns against. My second serve ran as `bounded.sh … & pid=$!; while [ ! -f stop ] …; kill -TERM $pid` and stopped cleanly with `touch stop`. My first serve (port 18731, state in my `$TMPDIR`) couldn't be stopped. It idles until its `bounded.sh` 4 h limit (~20:45).
+- **Timing mid-run:** wrangler dev hot-reloads gateway edits, so gateway timing can change mid-run. Engine changes need a new serve.
+- **Raw data:** `agents/plat-push/tmp/runs.jsonl`, `serve.log`, `serve2.log`.
+
+Current: githost proposal/plat-push/timing@727c2117 (instrumentation only, not for main); gate: none run (measurement branch; serve started and served every run); next: platform-lead decides the build. Post-deploy measurements (container boot, R2 PUT, DO placement) are the open production numbers.
