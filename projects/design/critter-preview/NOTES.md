@@ -1,0 +1,100 @@
+# Critter preview: notes
+
+*critter-preview, 2026-12-12. For design-director, then lead and the owner.*
+
+**The question:** the owner thinks the critters look good as avatars beside names. Would they work as githost's avatars, on the real pages, if nothing else changed?
+
+**The answer, in short:** for **people and agents**, mostly yes. They are charming and they hold at every size we use. At night they are better than the stones. By day they are pale, and many agents look alike. For **repositories and organizations**, no. Under 24px they turn to mush, and they are 10 to 40 times heavier than a person's creature.
+
+## Where things are
+
+- **Code:** githost branch `proposal/design-director/critter-preview`. It is a preview and is not for landing. Its base is design-system's /8 with a clean merge of `proposal/design-director/record`, which brings the Record home and seeds `orbit`. Neither /8 nor main has them.
+- **`pairs/`:** before | after, side by side, at 1440 (the top 1300px), light and dark, for all seven pages. Start here.
+- **`frames/before/` and `frames/after/`:** the whole pages, at 1440 and 390, light and dark (WebP).
+  - The pages: the PR page (the seed's #11, `pull-branch`), the Overview (`needs-you`), the Record home (`record`, orbit), the repository list (`repos`), the agents list (`agents`), an agent's page (`agent-busy`, builder-7), and People (`people`, atlas).
+- **`crops/`:** 2x crops, each a before row stacked over its after row, light and dark. They show the feed (the Overview's agent rows, `lately`) and the timeline's comment heads (`comment-head`).
+- **`webkit/`:** the PR page and the Record home in WebKit, in both moods, before and after. These are screencast frames (JPEG); there are no screenshots anywhere.
+- **`checks.json`:** the axe results for every page, both passes and both moods. It also has each mark's position against its name, in Chrome and in WebKit.
+
+### What "before" means here
+
+"Before" is /8's stones, not main's. It is the same build and the same seed, with the old marks brought back by a preview-only cookie (`preview_avatars=stones`). So the only thing that differs between a pair is the avatars.
+
+Two frames come from later shoots on new seeds:
+- the PR page "after", reshot after the gutter fix below;
+- the repository list "after", reshot after its gutter fix.
+
+On those two, times and commit ids differ from their "before". Nothing else does.
+
+**Pending, in this first commit:** the repository list's "after" frames and pair still show the crowded gutter, from before its fix. They are replaced when the kit pass lands.
+
+## Decisions
+
+- **The test is avatars only.** People, agents and orgs everywhere (`IdentityMark` and the feed island). Repositories in the repository list, the repository header and search results, where an octicon stood. The rest of the interface is untouched: no hero, no glow, no kit colors, today's lockup.
+- **Person versus agent, without color.** The creature has no ground of its own. It sits on its tile:
+  - a round for a person, a slab for an agent;
+  - softer corners for repositories (22%) and orgs (20%);
+  - the tile is a breath of fill and a hairline outline.
+
+  I added one option to the vendored generator, `corner`, so an agent's creature clips to its slab rather than the kit's round. The kit's warm and cool lights add a second cue, by color.
+- **Both moods are drawn, and CSS shows one.** Day creatures by day, night ones by night, by `prefers-color-scheme`, and by `[data-scheme]` for /-/ui's specimen panes. The creature draws on the page's own surface (`ground: 'none'`), as brand-lead asked: white-ish sheets by day, the UI's surface by night.
+- **Baselines.** A critter has no letter, so the mark keeps its letter, invisible, as its baseline. Every mark in a line therefore keeps exactly the stones' geometry, its middle on the name's capitals. `checks.json` shows the same offsets before and after, in Chrome and in WebKit.
+- **Deterministic, with no fetches.** The generator is pure. The same name gives the same bytes on the server and in the island, and a page adds no subrequests.
+- **A repository's creature comes from its name alone.** The kit can grow a repository from its roster. But an avatar that changes when a writer is added stops being the repository's face, and most pages don't have the roster. So every repository is drawn with the same fixed roster.
+- **Ids are per instance.** No creature can borrow a clip or blur from a hidden copy of itself. In the island they come from `useId`, so hydration matches.
+
+## What the port needed
+
+1. **The generator,** vendored as `apps/web/src/lib/critters/colony.ts`, plus `corner`. For brand to take upstream if this goes ahead.
+2. **A wrapper,** `critter(name, shape, size)` in `lib/critters/index.ts`. It maps githost kinds to the kit: human/User is a person; agent, Bot and admin are agents; Organization and Repository map to their own kinds.
+3. **`IdentityMark` and the `ActivityFeed` island.** The island is the one place that drew its own marks.
+4. **CSS:** the tile, and which mood shows (`components.css`, `.mark.critter`).
+   - The tile's edge is an **outline**, not a box-shadow. The timeline gutter rings marks with a page-colored box-shadow, which erased the edge, and with it the round/slab cue, on the PR page. Fixed, and that page reshot.
+5. **Two gutters,** in the repository list and search hits, went from 1.25rem to 2rem. A repository's creature is a 32px avatar there, where the octicon was 16px. Fixed, and that page reshot.
+6. **Tools, kept on the branch:** `ui-shots.mjs --passes` (one serve and seed, a pass per cookie) and `--then` (a script run against the same host: axe and WebKit here). There is also a `comment-head` row target.
+
+## Measured
+
+- **axe** (WCAG 2.0/2.1/2.2 A and AA): **0 violations** on all seven pages, light and dark, before and after. The critters are `aria-hidden` beside visible names, as the stones were.
+- **Geometry:** a mark's middle against its name is identical before and after, at 16 and 20px, in Chrome and WebKit.
+- **WebKit:** renders the creatures, their blur and their multiply blend as Chrome does.
+- **Weight, inline, both moods** (the page carries both):
+
+  | creature | at 16–24px | at 32px | at 40px and over |
+  |---|---|---|---|
+  | person or agent | ~1.8 KB | ~2.2–2.8 KB | ~2.2–2.8 KB |
+  | repository | ~17 KB | ~17 KB | ~31 KB |
+  | organization | ~38 KB | ~38 KB | ~92 KB |
+
+  A repository list of 15 rows carries about 250 KB of repository creatures before gzip.
+
+## Verdict, as someone opening githost for the first time
+
+- **People and agents at 32–40px** (the timeline gutter, People, the Overview's agent rows): they give every identity a face. builder-7's blue flask and rhea's amber palpon become things you remember, where a letter on a stone was a label. The round/slab tile reads at a glance once its edge is drawn.
+- **By night they are the strongest thing in this preview.** Each one is a small lantern on the dark surface, warm for people and cool for agents. That is the owner's "they look good next to the agents", and it holds on real pages.
+- **By day they are pale.** They are hairline drawings with one bright dot, on near-white sheets. They sit quietly in the paper UI, which is right, but they carry less weight than the stones did. In a dense list your eye finds the names, not the faces.
+- **They are less distinct than they look on a board.** The kit has five forms (bell, palpon, flask, berries, coil) and five lights per kind. On atlas's People page, four of nine identities are tall thin palpons with blue dots: auditor, intern-bot, license-scanner and planner. rhea-scout, on the Overview, is a fifth. At 16–20px you can't tell them apart. The stones told them apart by letter and tone. If this goes ahead, brand would need more variation among small agents: more forms, or the light's position or count.
+- **At 16–20px, in meta lines and the feed,** people and agents hold. They don't turn to mush, thanks to the kit's simplified small forms. But they read as "a figure with a light" more than as a particular someone: a cue for kind (warm or cool, round or slab), not a face.
+- **Repositories and organizations: they fail as avatars.**
+  - Under 24px they are mush. The 24px repository in the repository header is a smudge on both moods.
+  - At 32px, in the repository list, a repository is a spidery scribble that doesn't say "repository" and is hard to tell from the next one.
+  - An org's school of colonies at 16–32px is noise.
+  - My recommendation: keep the octicon for repositories and orgs in rows and headers. A repository's creature could appear only at 64px or more, where it is beautiful (a repository's home or an org's page), if the owner wants it at all.
+- **If it lands:** creatures shouldn't be inlined per row. Each one would be served as a static SVG, immutable for its seed and size, cached by the browser. A person's creature at ~2 KB is affordable inline. A repository's at 17 KB, or an org's at 40 KB, is not.
+
+**Overall:** critters for people and agents, yes, with more variety among small agents, and the night mood is a pleasure. For repositories and orgs, no, except perhaps large on their own pages. The day mood needs the owner's eye: quiet and right for the paper, or too faint to be a face.
+
+## Do these pages carry N1's warm-and-cool split? (the owner's reading, via design-director)
+
+**Only inside the creatures, not in the interface.** On N1, githost's own palette carried the split: people warm, agents cool, the PERSON and AGENT labels in those hues, and refs in blue. These pages keep /8's interface exactly, as briefed:
+- the "agent" chip and the "person" and "agent" words on People and the agents list are neutral gray;
+- refs are neutral mono chips;
+- links and the current tab are /8's indigo.
+
+So the split shows only as each creature's light: amber for people, blue to teal for agents. That light is a dot of a few pixels at 16–20px. It is a bright point by night, and a small saturated dot on a pale drawing by day.
+
+The frames are therefore a fair test of the creatures alone, and not of N1's look. If the owner liked N1's colors, the next step is for design-system to give the interface the same warm and cool roles. That would mean the kind labels in person and agent ink, and perhaps refs in blue. Then this preview could be reshot on that palette with no change to the critter code: only the token values change.
+
+## Cleanup
+
+The serves are stopped. My Rust target, the test instance (the shots' seed directories are removed on exit) and the shot cache are deleted after this commit. The frames here are the copies to keep.
