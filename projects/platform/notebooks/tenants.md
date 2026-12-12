@@ -125,3 +125,19 @@ Current: tenant-r5/4e@7654acc9 (steps 1-3 + 4-expand on main 35d9463d); gate: fu
 - Landed SHAs: step 1 5617c7a8, step 2 59b4230c, step 3 4d9d659c..fd647d29, 4-expand 03088a8e, names bf280f7d, tenant v3 48da63e6, readersOf 2286a8d6, /api/admin/repos 62f69b63, H6 tests dbdbc5f1. The lead, selfhost-lead (v0.1.0 tag) and plat-retain have been told.
 
 Current: githost main@dbdbc5f1 (steps 1-3 + 4-expand landed); gate: green (as above); next: 4-contract after selfhost tags v0.1.0 (Index class deleted, DB_INDEX dropped, baseline re-pin with sh-durability, UPGRADING "Required stops"); private search facts into tenants after S4+S3; step 4b.
+
+## 4-contract built (2026-12-12, plat-tenant)
+- v0.1.0 is tagged on dbdbc5f1 (the outside battery passed 36/36).
+- After landing, gate11 on dbdbc5f1: api/2 failed because its serve died about 1500 s in (connection refused, then kill ESRCH), and every budget part after that said "fetch failed". The same gateway code passed api/2 on 550dc2bb. I read it as the environment (load 170, or a reap). 4c's full gate reruns it.
+- 4c-r1 @ c51a425b on v0.1.0:
+  - Index class deleted (local v9 deleted_classes; production exports "state": "deleted"); INDEX and DB_INDEX bindings gone.
+  - index-do.ts, migrations/index and migrations/d1-index deleted. d1.ts has one database, and an old client's `index=` bookmark is ignored.
+  - mirror sync answers {pending, accounts}. Tenant.absorb and AbsorbRows are gone.
+  - Tests: migrate, d1 and tenants updated (the backfill test went with the backfill). selfhost's sync stand-ins use the new shape; the selfhost fixture with two D1s stays, since it tests the general mechanism.
+  - Docs: UPGRADING "Required stops", plus a note that a deletion is one-way. CHANGELOG has "Unreleased (v0.2.0)" with the Action line.
+  - tsc is clean; 6 gateway files pass 62/62.
+- Cloudflare's exports docs (read 2026-12-12): the class must be gone from code in the deploy that tombstones it, and "Rollbacks cannot cross a lifecycle change". What redeclaring a deleted name does is undocumented. So v0.2.0 is one-way; I told selfhost-lead (stops.mjs could refuse going down).
+- Re-pin: sh-durability says if the back compare is empty, add nothing, and say so in the commit. Done.
+- Order (lead): search-3, then sh-dogfood's source-hash check (v0.1.1), then selfhost's CHANGELOG move, then 4c. I rebase over the last two before gating. Row added to LANDING.
+
+Current: proposal/plat-tenant/4c-r1@c51a425b (on v0.1.0); gate: tsc + 6 gateway files green, full gate in turn; next: platform-lead's read, rebase over the source-hash check and the CHANGELOG move, full gate (upgrade against v0.1.0), land; meanwhile 4b.
