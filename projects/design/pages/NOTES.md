@@ -300,3 +300,11 @@ the Repositories list already uses. It's where you work, not what you glanced at
 state, and it leaves no private repository names in a shared browser. The checkbox is the real control;
 Backspace-to-remove is only an enhancement. Build when plat-search's API is on main and the slot is
 handed over.
+
+**Owner of the API: plat-retain** (not plat-search). S1 changes /search minimally: Code, Commits and
+Issues show the 422's "add repo:" hint, and Issues defaults to `involves:@me`. Forks are out of code
+search unless `fork:true`/`fork:only`. Involvement queries are global (author:, assignee:,
+mentions:, review-requested:, involves:, with @me, a login, or one of your agents). `org:`
+metadata queries come later. `incomplete_results: true` while a repository's index is being built →
+"atlas is still being indexed; results may be missing" as a muted line. The redesign builds on S1
+once plat-retain sends its SHA.
