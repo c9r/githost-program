@@ -82,7 +82,7 @@ Current: githost proposal/plat-record/land-1@3f126466 (summary + plans + For the
 
 ## Projects as directories: as built, first cut (plat-record, 2026-12-12)
 
-On githost branch `proposal/plat-record/dirs`, based on land-1. The engine commit is e9e5d5c4; the gateway, e2e and docs are uncommitted as of this entry.
+On githost branch `proposal/plat-record/dirs`, based on land-1. The engine part is committed; the gateway, e2e and docs were uncommitted as of this entry.
 
 - **Engine.**
   - `config.rs` reads `status`, `plan`, `branch`, and nested `projects: {include, exclude}`. The old `projects: [..]` list becomes a warning.
@@ -104,4 +104,25 @@ On githost branch `proposal/plat-record/dirs`, based on land-1. The engine commi
   - `projects` is never null.
   - `notes[].project` and `for_you[].project` are paths now (`"projects/web"`), null for the root.
 
-Current: githost proposal/plat-record/dirs@e9e5d5c4 + uncommitted gateway/e2e/docs (on land-1, which lands first); gate: land-1's full gate running, dirs typecheck running; next: typecheck, record+budget shard, commit, message pr-type/design-director with the shape.
+Current: githost proposal/plat-record/dirs (engine committed; gateway/e2e/docs uncommitted; on land-1, which lands first); gate: land-1's full gate running, dirs typecheck running; next: typecheck, record+budget shard, commit, message pr-type/design-director with the shape.
+
+## Round: lead's conditions, design-director's asks, two scheduling fixes (plat-record, 2026-12-12)
+
+**land-1 fixes.**
+- **No ref update, no compute.** The full gate failed one unit test: `ci.test.ts` expects the Repo DO's next alarm to be the CI watchdog's. `recordStale` counted "no summary yet" as stale, so any DO write armed a record compute 1.5 s out. Now a repository whose refs never moved arms nothing and has no record (404).
+- **Upgraded repositories get their first record on read.** platform-lead caught the case the first fix opened: a repository with branches from before records existed (an upgrade, a restore) would 404 until its next push. `recordFirst`, called by GET /record and the repository's GET, counts one ref update when there is no summary, no count, and a branch. The read answers `pending` and the compute is armed. New `test/record.test.ts` (3 tests) covers it, and ci.test.ts is 24/24 again.
+
+**dirs** is rebased on land-1 with both fixes.
+- **platform-lead's conditions.**
+  - Every walk is bounded in entries read as well as trees: detection 400k entries, the default walk 1M, other branches 600k, everything else 400k.
+  - Detection that stops early sets `projects_truncated`. A test checks that it stops and says so.
+- **design-director (1).** A project's page carries its own `status` (`{path, branch, markdown, truncated, last}`) and `plan`, the same fields as the root. The status comes from its branch when it has one. Bounds: 16 KiB a project and 2 MiB for all; past that, markdown is null. It's stored in `record_projects.doc`, so the children listing doesn't carry it.
+- **design-director (2).** A project's activity, `last` and authors count non-merge commits on any branch.
+  - That covers the default branch's recent history plus other branches' commits that aren't on it: newest branches first, 2000 commits in all, each sha once and labeled with the first branch that has it.
+  - Ties keep the walk's order: on a tie, the other branch's commit (the live work) comes first.
+  - The root's For the owner `last` stays its status document's last change.
+- **Checks:** engine record and config tests 15/15; record and budget shards green (the record is current about 1.6 s after a push); record.test.ts and ci.test.ts 27/27; tsc clean.
+
+**Agreed with pr-type:** dirs lands together with their project pages, after land-1 and their increment 1. They build on dirs' shape only.
+
+Current: githost proposal/plat-record/land-1 (full gate green); dirs on it; gate: land-1 green; next: land land-1 under the lock, send the SHA, then the dirs range to platform-lead, then (b) the issues index.
