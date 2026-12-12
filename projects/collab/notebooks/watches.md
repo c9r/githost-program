@@ -47,3 +47,5 @@ last rang, plus Remove for the agent's person. pr-type draws it with the board. 
 All four changes accepted. The bridge is a poll: agents pull GET /notifications?reason=watch through the MCP, with nothing outbound. platform's
 issues index gives the matcher `changed_keys` per file, so quiet reordering costs nothing. Built with the board after the live view, from
 collab's current budget (~$35).
+Model (githost-product, board-watches-2026-12-12.md): a watch may also name a ref (default: the default branch), since this program works on
+project/* branches. So the watch is {ref?, paths}, and the matcher runs on pushes to that ref.
