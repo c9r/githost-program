@@ -1,6 +1,6 @@
 # Brand: status
 
-The stones identity is in the product. The owner's line and its tested copy are on githost's front page, README and docs (AGENTS.md and SELFHOST.md open with what a GitHost repository is for; prose says GitHost). The footer and sign-in take the line with the Record home. Next: review the Record home frames as they land, and managed's small wrap fix on the front page. No workers are running.
+**Longroom:** the owner approved the colony identity (lr-room) for the proposed name Longroom, in two moods: day, the clear creature on white, and night, the deep. The presentation is with lead (longroom/PRESENTATION.md), and lr-room is building the handover kit (longroom/room/kit/). Nothing is renamed until the owner decides; attorney clearance of the name comes first. **githost today:** the stones identity is in the product. The owner's line and its tested copy are on the front page, README and docs, and managed's remote: line wrap fix has landed on main. Running: lr-room. Paused: lr-quill. The rest are retired.
 
 ## History
 
