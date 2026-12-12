@@ -103,3 +103,11 @@ The list is kept in docs/SELFHOST.md, "What only a real deploy can prove". In sh
   - Rebased onto eddb29bc: 56b7a902 (index.ts was the only overlap and merged cleanly). tsc, setup.test.ts and battery are green.
   - Lock: plat-d1's #144 (c) holds it, then design's land-2 is exclusive. I land after both, with a small recheck (land-2 is web-only).
   - Held, pending harden-7 on main: the real-deploy check for the runner's container mode (one-step workflow `id -u; cat /proc/1/environ; ls /data`; uid ≥ 20000; cat and ls fail; the job log's "Sandbox:" line). `GITHOST_RUNNER_ISOLATION` isn't on main yet, so documenting it now would describe a mode main doesn't have.
+- 2026-12-12, ~01:45Z (sh-setup): **landed on githost main as ad804e4e**. It contains selfhost/setup plus the staging follow-up (branch selfhost/staging):
+  - SELFHOST.md has "First real deploy: a staging instance": `--config githost.staging.jsonc --host staging.githost.ai --prefix githost-staging --acceptance`, with rateLimitNamespace 1002, plus the checks.
+  - SELFHOST.md has "The API token" table. Sources, read 2026-12-11: Cloudflare's permissions list (modified 2026-11-26) and the Workers roles page (2026-11-25), which say custom domains need Zone Workers Routes write. Neither settles DNS Edit or Zone Read, so both are in as "may be needed". Neither documents a minimum for containers.
+  - Images decision (lead approved): private GHCR plus a classic read:packages token in GITHOST_GHCR_TOKEN, sent only to the token endpoint. Rejected: images.yml pushing into the account's CF registry, which would need a CF token in GitHub, would tie CI to one account, and would add more secrets.
+  - Bug found and fixed: a dry run saved its pretend accountId into the config, so the real run after it would have stopped.
+  - tests/battery has BATTERY_URL (44/44 against a local host by URL).
+  - wrangler's whoami uses /accounts, with /memberships optional (read from wrangler 4.171's cli.js), so the User rows in the table are optional.
+  - Next: watch images.yml's first run on the GitHub mirror (the Dockerfiles have never been built). harden-7's container-mode check is already in the staging section.
