@@ -14,3 +14,4 @@
 - lead showed the owner the slide's R4 and R5, the four-way comparison, and the stones' marks, labeled as work in progress.
 - From now on, send lead each round's key boards as they're judged, with the judgment (lead's ask).
 - The slide is ahead (judgment.md @ 96bbb59). Waiting on design-director's in-product trial of both finalists before the call.
+- **The owner chose the stones** (2026-12-11). id-world stopped. id-symbol funded to $50 for the final pass (identity/symbol/final/). The slide trial is dropped. Next: judge id-symbol's mark round and forward the boards to lead.
