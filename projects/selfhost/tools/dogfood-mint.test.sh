@@ -11,15 +11,15 @@ U=${U:-http://127.0.0.1:7851}; PORT=${U##*:}
 ORIGIN=${ORIGIN:-http://127.0.0.1:7711/git/program.git}
 R=$T/froot A=$T/fagents
 rm -rf "$T"; mkdir -p "$R/tools" "$R/secrets" "$R/logs" "$A/lead" "$A/w1/program"
-cp "$TOOLS"/dogfood.sh "$TOOLS"/dogfood-setup.mjs "$TOOLS"/dogfood-lib.mjs "$TOOLS"/dogfood-enroll.mjs "$R/tools/"
+cp "$TOOLS"/dogfood.sh "$TOOLS"/dogfood-setup.ts "$TOOLS"/dogfood-lib.ts "$TOOLS"/dogfood-enroll.ts "$R/tools/"
 printf 't0k3n\n' > "$R/secrets/acceptance-token"
 printf 'PORT=%s\nCACHE=%s/cache\nAGENTS_DIR=%s\nMIRROR=in\n' "$PORT" "$R" "$A" > "$R/dogfood.env"
 ok() { echo "ok   $*"; }; bad() { echo "FAIL $*"; FAILS=$((${FAILS:-0}+1)); }
 # The program repository as a local bare copy: the mirror's other side.
 git clone -q --bare "$ORIGIN" "$T/old.git" || { echo "can't clone $ORIGIN"; exit 1; }
 
-DOGFOOD_RECORD_ORIGIN=$T/old.git node "$R/tools/dogfood-setup.mjs" --owner ownr --enroll >"$T/setup.log" 2>&1 && ok "setup: githost/program imported, private; the mirror agent made" || { bad "setup"; cat "$T/setup.log"; exit 1; }
-v=$(curl -s -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program" | node -e 'const j=JSON.parse(require("fs").readFileSync(0));console.log(j.private,j.visibility)')
+DOGFOOD_RECORD_ORIGIN=$T/old.git node "$R/tools/dogfood-setup.ts" --owner ownr --enroll >"$T/setup.log" 2>&1 && ok "setup: githost/program imported, private; the mirror agent made" || { bad "setup"; cat "$T/setup.log"; exit 1; }
+v=$(curl -s -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program" | node "$TOOLS/json-field.ts" private visibility)
 [ "$v" = "true private" ] && ok "repository is private" || bad "visibility: $v"
 c=$(curl -s -o /dev/null -w '%{http_code}' "$U/githost/program"); [ "$c" != 200 ] && ok "not readable signed out ($c)" || bad "readable signed out"
 
@@ -28,22 +28,22 @@ git clone -q "$T/old.git" "$T/oldw" && cd "$T/oldw"
 git checkout -q -b project/mirrortest && echo m > M.md && git add M.md && git -c user.name=agent-x -c user.email=x@agents.invalid commit -qm "on 7711's side" && git push -q origin project/mirrortest
 git checkout -q -b project/gone && git push -q origin project/gone
 MIRROR_ORIGIN=$T/old.git sh "$R/tools/dogfood.sh" mirror >"$T/mirror.log" 2>&1 || { bad "mirror in"; cat "$T/mirror.log"; }
-br() { curl -s -o /dev/null -w '%{http_code}' -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program/branches/$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$1")"; }
+br() { curl -s -o /dev/null -w '%{http_code}' -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program/branches/$(printf %s "$1" | sed 's|/|%2F|g')"; }
 [ "$(br project/mirrortest)" = 200 ] && ok "mirror in: a new branch arrives" || bad "mirror in: new branch"
 git checkout -q project/mirrortest && git commit -q --amend -m "rewritten on 7711" && git push -q --force origin project/mirrortest && git push -q origin :project/gone
 t0=$(date +%s); MIRROR_ORIGIN=$T/old.git sh "$R/tools/dogfood.sh" mirror >"$T/mirror.log" 2>&1 || { bad "mirror in (2)"; cat "$T/mirror.log"; }; echo "     (a mirror pass: $(( $(date +%s) - t0 )) s)"
-sha=$(curl -s -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program/branches/project%2Fmirrortest" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0)).commit.sha)')
+sha=$(curl -s -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program/branches/project%2Fmirrortest" | node "$TOOLS/json-field.ts" commit.sha)
 [ "$sha" = "$(git rev-parse HEAD)" ] && ok "mirror in: a rewritten branch follows" || bad "mirror in: rewrite ($sha)"
 [ "$(br project/gone)" = 404 ] && ok "mirror in: a deleted branch goes" || bad "mirror in: deletion"
-a=$(curl -s -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program/commits/project%2Fmirrortest" | node -e 'const j=JSON.parse(require("fs").readFileSync(0));console.log(j.commit.author.name)')
+a=$(curl -s -H "authorization: Bearer t0k3n" "$U/api/v3/repos/githost/program/commits/project%2Fmirrortest" | node "$TOOLS/json-field.ts" commit.author.name)
 [ "$a" = agent-x ] && ok "commits keep their authors ($a)" || bad "author: $a"
 cd "$T"
 
 export DOGFOOD_URL=$U DOGFOOD_TOKEN_FILE=$A/lead/.githost/token
-node "$TOOLS/dogfood-mint.mjs" w1 >"$T/mint.log" 2>&1 && ok "lead mints w1 from its own token" || { bad "mint"; cat "$T/mint.log"; exit 1; }
+node "$TOOLS/dogfood-mint.ts" w1 >"$T/mint.log" 2>&1 && ok "lead mints w1 from its own token" || { bad "mint"; cat "$T/mint.log"; exit 1; }
 TOK=$(sed -n '/<<.TOKEN./{n;p;}' "$T/mint.log")
-(cd "$A/w1/program" && printf '%s\n' "$TOK" | DOGFOOD_URL=$U node "$TOOLS/dogfood-join.mjs" w1 >"$T/join.log" 2>&1) && ok "w1 joins (token on stdin)" || { bad "join"; cat "$T/join.log"; }
-(cd "$A/w1/program" && printf '%s\n' "$TOK" | DOGFOOD_URL=$U node "$TOOLS/dogfood-join.mjs" w2 >/dev/null 2>&1) && bad "join accepted another name" || ok "join refuses a token that isn't the worker's"
+(cd "$A/w1/program" && printf '%s\n' "$TOK" | DOGFOOD_URL=$U node "$TOOLS/dogfood-join.ts" w1 >"$T/join.log" 2>&1) && ok "w1 joins (token on stdin)" || { bad "join"; cat "$T/join.log"; }
+(cd "$A/w1/program" && printf '%s\n' "$TOK" | DOGFOOD_URL=$U node "$TOOLS/dogfood-join.ts" w2 >/dev/null 2>&1) && bad "join accepted another name" || ok "join refuses a token that isn't the worker's"
 
 export GIT_CONFIG_GLOBAL=$T/gitconfig-w1; printf '[include]\n\tpath = %s\n[user]\n\tname = w1\n\temail = w1@x\n' "$A/w1/.githost/gitconfig" > "$GIT_CONFIG_GLOBAL"
 git clone -q "$U/githost/program.git" "$T/w1" 2>"$T/git.log" && ok "w1 clones the record" || { bad "clone"; cat "$T/git.log"; exit 1; }
@@ -59,13 +59,13 @@ c=$(api -X POST "$U/api/v3/user/tokens" -d '{"name":"x","permissions":{"contents
 c=$(api -X PATCH "$U/api/v3/repos/githost/program" -d '{"private":false}'); [ "$c" = 403 ] || [ "$c" = 404 ] && ok "can't make the record public ($c)" || bad "visibility change: $c"
 
 cd "$T"
-node "$TOOLS/dogfood-mint.mjs" --list --reports w9 >"$T/list.log" 2>&1; grep -q "w1.*STRAY: not a current report" "$T/list.log" && ok "list flags w1 as not a report" || { bad "list"; cat "$T/list.log"; }
-node "$TOOLS/dogfood-mint.mjs" --renew w1 >"$T/renew.log" 2>&1 && ok "renew" || { bad "renew"; cat "$T/renew.log"; }
+node "$TOOLS/dogfood-mint.ts" --list --reports w9 >"$T/list.log" 2>&1; grep -q "w1.*STRAY: not a current report" "$T/list.log" && ok "list flags w1 as not a report" || { bad "list"; cat "$T/list.log"; }
+node "$TOOLS/dogfood-mint.ts" --renew w1 >"$T/renew.log" 2>&1 && ok "renew" || { bad "renew"; cat "$T/renew.log"; }
 TOK2=$(sed -n '/<<.TOKEN./{n;p;}' "$T/renew.log")
 c=$(curl -s -o /dev/null -w '%{http_code}' -H "authorization: Bearer $TOK" "$U/api/me"); [ "$c" = 401 ] && ok "old token dead after renew" || bad "old token $c"
-node "$TOOLS/dogfood-mint.mjs" --revoke w1 >/dev/null 2>&1 && ok "revoke" || bad "revoke"
+node "$TOOLS/dogfood-mint.ts" --revoke w1 >/dev/null 2>&1 && ok "revoke" || bad "revoke"
 c=$(curl -s -o /dev/null -w '%{http_code}' -H "authorization: Bearer $TOK2" "$U/api/me"); [ "$c" = 401 ] && ok "token dead after revoke" || bad "token after revoke $c"
-DOGFOOD_TOKEN_FILE=$R/secrets/acceptance-token node "$TOOLS/dogfood-mint.mjs" w3 >/dev/null 2>&1 && bad "minted with the admin token" || ok "refuses the admin token"
+DOGFOOD_TOKEN_FILE=$R/secrets/acceptance-token node "$TOOLS/dogfood-mint.ts" w3 >/dev/null 2>&1 && bad "minted with the admin token" || ok "refuses the admin token"
 
 # Mirror out (after cutover): dogfood's branches, w1's included, reach the old side; never forced.
 export GIT_CONFIG_GLOBAL=/dev/null

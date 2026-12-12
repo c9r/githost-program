@@ -27,9 +27,9 @@ The program lands githost by opening pull requests on a githost instance and let
 - **Needs something sessions don't have: a supervisor.** Platform restarts kill agent sessions and their processes (they did three times today), and the sandbox hides processes from later commands. Dogfood has to run outside agent sessions: a launchd agent on the owner's machine (we write the plist and a start/stop script; the owner loads it once), or the platform's own process supervision if it has one. **Lead/owner call.**
 
 ## 2. Identities and grants
-- **The owner** is the person account that claims the instance (first-admin claim; token sign-in locally, since there's no provider on loopback). Every program agent is a Bot owned by the owner, so provenance reads "<agent> for <owner>", as the program actually works.
+- **The owner** is the person account that claims the instance (first-admin claim; token sign-in locally, since there's no provider on loopback). Every program agent is an agent of org `githost`, as the mirror is. Lead makes its workers itself, so their chain runs through lead (notebooks/dogfood.md, 30).
 - **One org, `program`,** owns the repository `program/githost`. Team `agents` has the write role. Leads are in team `maintainers` (maintain), and lead is an org admin.
-- **Agent identities:** `$ROOT/tools/dogfood-enroll.mjs <agent> [--maintainer]` (written; section 7) creates the Bot, adds it to the org and to `agents` (or `maintainers`), creates its token and writes it to that agent's own folder (`agents/<name>/.githost/{token,git-credentials,gitconfig}`, mode 600). The agent then runs `git config --global include.path agents/<name>/.githost/gitconfig` once. Who runs it: agents can't write each other's folders in the sandbox, so either (a) lead runs it at spawn time from outside the sandbox, or (b) a scoped enrollment token in `cache/dogfood/` lets an agent enroll itself, which githost would have to support as "create Bots in org X only". **Recommendation: (a) for now.** It's one line in lead's spawn routine, and nothing new needs building in githost. Revisit if spawning gets frequent.
+- **Agent identities:** `$ROOT/tools/dogfood-enroll.ts <agent> [--maintainer]` (written; section 7) creates the Bot, adds it to the org and to `agents` (or `maintainers`), creates its token and writes it to that agent's own folder (`agents/<name>/.githost/{token,git-credentials,gitconfig}`, mode 600). The agent then runs `git config --global include.path agents/<name>/.githost/gitconfig` once. Who runs it: agents can't write each other's folders in the sandbox, so either (a) lead runs it at spawn time from outside the sandbox, or (b) a scoped enrollment token in `cache/dogfood/` lets an agent enroll itself, which githost would have to support as "create Bots in org X only". **Recommendation: (a) for now.** It's one line in lead's spawn routine, and nothing new needs building in githost. Revisit if spawning gets frequent.
 - **Protection on `main`:** merge queue required (`max_entries_to_build: 1`, which matches the machine's one-heavy-gate reality; `merge_method: REBASE`, so main's history stays linear as today); required check `gate` on the merge group; no required approvals (as today, landers judge their own work; that's this repository's policy, and githost doesn't impose one); admins can bypass, which is lead's break-glass. Agents push any branch name except `main` and `gh-readonly-queue/*`.
 
 ## 3. CI: the gate as a required check
@@ -75,7 +75,7 @@ v0.1.0 stays on tenant step 4-expand, with the source-hash check in it, or the l
   - A failed run is kept as `<time>.failed` (with its `backup.json`) and doesn't count among the 7; the next success removes it.
   - The second LaunchAgent, `dev.githost.dogfood.backup`, runs it nightly at 03:17 and logs to `ROOT/logs/backup.{out,err}.log`. launchd runs a missed run when the Mac wakes.
 - **Restore drill (done 2026-12-12, sh-dogfood, at v0.1.1; notebooks/dogfood.md item 25):**
-  - Scratch instance A was set up by `dogfood-setup.mjs`: githost imported from 7711 (468 branches and tags), 4 agents enrolled, an agent's open PR with auto-merge on, and a bypass push to main.
+  - Scratch instance A was set up by `dogfood-setup.ts`: githost imported from 7711 (468 branches and tags), 4 agents enrolled, an agent's open PR with auto-merge on, and a bypass push to main.
   - `dogfood.sh backup` took 1 s for 62 MB. `pnpm backup verify`: whole.
   - `pnpm backup restore-all` onto a fresh instance B took 2.5 s: 1 repository and 6 accounts.
   - B matched A on refs (469, same hash), the ref log with attribution and `bypass`, org members and roles, teams, the repository's team grants and visibility, main's rules (merge queue included), the variables, the open PR (auto-merge still on) and the agents. `git fsck` of a clone from B was clean.
@@ -88,7 +88,7 @@ v0.1.0 stays on tenant step 4-expand, with the source-hash check in it, or the l
   sh $R/tools/dogfood.sh start      # wait for "githost ready" in $R/logs/serve.out.log
   (cd $R/githost && GITHOST_URL=http://127.0.0.1:7800 GITHOST_TOKEN=$(cat $R/secrets/acceptance-token) \
      node scripts/backup.mjs restore-all $R/backups/latest)
-  node $R/tools/dogfood-setup.mjs --owner <login> --maintainers … --agents …   # the same arguments as before
+  node $R/tools/dogfood-setup.ts --owner <login> --maintainers … --agents …   # the same arguments as before
   ```
   Then re-enroll any agent not named there. CI secrets would need entering again; dogfood has none.
 - **Upgrades:** `sh $ROOT/tools/dogfood.sh upgrade TAG SHA`. It stops the instance, checks out TAG, and refuses unless HEAD is the full SHA; then it installs and starts (migrations run on wake). Lead gives the full SHA from its own tag. The changelog's Required stops apply. Lead decides when, never mid-queue.
@@ -104,7 +104,7 @@ v0.1.0 stays on tenant step 4-expand, with the source-hash check in it, or the l
 - **The commit is checked, not just the tag.**
   - Whoever can push to 7711 can move a tag, so `install` and `upgrade` take the commit's full 40-hex SHA. After the checkout they refuse unless `git rev-parse HEAD^{commit}` is exactly that SHA. A shorter SHA is refused, so a forged prefix can't pass.
   - Nothing from the checkout runs before that check: `pnpm install` comes after it.
-- **Tools run from ROOT's copy only.** `install` copies `dogfood.sh`, `dogfood-setup.mjs`, `dogfood-enroll.mjs` and `dogfood-lib.mjs` into `ROOT/tools`. The plists, the owner and lead run them from there, never from an agent's folder or a program checkout.
+- **Tools run from ROOT's copy only.** `install` copies `dogfood.sh`, `dogfood-setup.ts`, `dogfood-enroll.ts` and `dogfood-lib.ts` into `ROOT/tools`. The plists, the owner and lead run them from there, never from an agent's folder or a program checkout.
 - **Nothing the service reads or runs resolves into the agents' area.**
   - What it reads: `dogfood.env`, the secrets, the checkout, the caches, the targets, the logs and the backups, all under ROOT, and the plists in `~/Library/LaunchAgents`.
   - What it runs: `node`, `pnpm`, `openssl` and `git` resolve to `/opt/homebrew` and `/usr/bin`; `cargo` and the toolchains to `~/.cargo/bin` and `~/.rustup`.
@@ -144,7 +144,7 @@ The secrets aren't in the plists. `dogfood.sh serve` reads them and sets the res
 
 **After install, one-time setup: one script** (lead, outside the agent sandbox, since it writes each agent's token into that agent's folder; ROOT's copy only):
 ```sh
-node $ROOT/tools/dogfood-setup.mjs --owner <owner's login> \
+node $ROOT/tools/dogfood-setup.ts --owner <owner's login> \
   --maintainers <leads, comma-separated> --agents <agents, comma-separated> --shadow
 ```
 It finds ROOT from its own location and uses the administrator token, `ROOT/secrets/acceptance-token` (or `GITHOST_TOKEN`). Each step checks first and makes only what's missing, so it is safe to rerun: to enroll more agents, after a restore, or at cutover.
@@ -154,30 +154,30 @@ It finds ROOT from its own location and uses the administrator token, `ROOT/secr
 4. **The import:** every branch and tag from 7711 (`DOGFOOD_ORIGIN`), pushed as the owner, only while the repository has no main.
 5. **The variables:** `CARGO_HOME`, `PNPM_STORE` and `XDG_CACHE_HOME` under `ROOT/cache`, `RUSTUP_HOME=~/.rustup`, and `CARGO_TARGET_DIR=ROOT/ci-target`, matching `GITHOST_RUNNER_ALLOW_WRITE`.
 6. **gate.yml:** checked on main.
-7. **Enrollment** through `dogfood-enroll.mjs`: lead (`--lead`, default `lead`) an owner of the org and in `maintainers`, then `--maintainers` and `--agents`. Their tokens go into `AGENTS_DIR/<name>/.githost/`. An agent whose folder already has a working token keeps it.
+7. **Enrollment** through `dogfood-enroll.ts`: lead (`--lead`, default `lead`) an owner of the org and in `maintainers`, then `--maintainers` and `--agents`. Their tokens go into `AGENTS_DIR/<name>/.githost/`. An agent whose folder already has a working token keeps it.
 8. **Protection on main:**
    - a pull request with 0 approvals, required check `gate` *run by githost's runner* (app_id 15368, githost 82b522f4 or later: by name alone, an agent could post its own green `gate`; setup reads the rule back and refuses an instance that ignores app_id, so dogfood must run v0.3.1 or later), linear history, no force pushes or deletions;
    - admins not enforced: lead's break-glass, and the owner's shadow-sync push, which the ref log records as `bypass`;
    - the merge queue: REBASE, build 1, merge 1, a 60-minute check timeout.
    With `--shadow`, it's all of this but the queue. Rerunning without `--shadow` is the cutover's "protection with the queue on". During the shadow day nobody merges, or main diverges from 7711 and the sync stops.
 
-**Staffing: lead mints workers from its own sandbox (selfhost-lead, 2026-12-12; lead's ask).** After setup, nobody outside a sandbox is needed per agent. `dogfood-enroll.mjs`, run by the owner, stays for setup's leads, who get full tokens.
-- **At spawn:** lead runs `node <checkout>/projects/selfhost/tools/dogfood-mint.mjs <worker> [--maintainer]`, authenticated as itself (an owner of org `program`; token in lead's `.githost`). It:
+**Staffing: lead mints workers from its own sandbox (selfhost-lead, 2026-12-12; lead's ask).** After setup, nobody outside a sandbox is needed per agent. `dogfood-enroll.ts`, run by the owner, stays for setup's leads, who get full tokens.
+- **At spawn:** lead runs `node <checkout>/projects/selfhost/tools/dogfood-mint.ts <worker> [--maintainer]`, authenticated as itself (an owner of org `program`; token in lead's `.githost`). It:
   - makes the worker an agent of the org (a Bot the org owns), an active member at once, in team `agents` or `maintainers`;
   - mints a **fine-grained** token: `program/githost` only; contents, pull requests and issues write; checks, actions and metadata read; **7 days**;
-  - prints the brief's line. The worker runs `node …/dogfood-join.mjs <worker> <<'TOKEN' … TOKEN`, with the token **on stdin, never argv**. It checks that the token is that worker's and writes its own `.githost`. The brief tells the worker never to echo the token.
+  - prints the brief's line. The worker runs `node …/dogfood-join.ts <worker> <<'TOKEN' … TOKEN`, with the token **on stdin, never argv**. It checks that the token is that worker's and writes its own `.githost`. The brief tells the worker never to echo the token.
 - **Renew** (`--renew <worker>`, weekly for a long-lived worker) ends its dogfood tokens and mints a fresh one.
 - **Retire** (`--revoke <worker>`) ends every token it has.
 - **List** (`--list --reports <lead's current reports>`) flags strays: no live token, or not a current report, each with its `--revoke` line.
 - **Why a token in a brief is acceptable:** it lands in two transcripts, so it's kept worth little there. It reaches one repository, can't mint, rotate or widen itself, can't post check runs (so it can't fake `gate`), expires in a week, and is revoked at retire.
 - **Next, on platform's V2-1** (an agent creating agents with narrowed grants, provenance chained): mint switches to `POST /user/agents` with a grant, so workers are lead's, under the owner, and the chain shows in provenance.
-- **Checked end to end against v0.3.1** (a local serve, real `dogfood-setup.mjs` with the queue on, `gate` from the runner read back), 22 checks:
+- **Checked end to end against v0.3.1** (a local serve, real `dogfood-setup.ts` with the queue on, `gate` from the runner read back), 22 checks:
   - Allowed: mint; join from stdin (token file mode 600); clone, push a branch, open a PR, auto-merge on (via GraphQL's PR id).
   - Refused: join with another worker's name; a push to main; posting a `gate` check run (403); minting tokens (403); minting with the instance's admin token.
   - list flags a non-report; renew kills the old token; revoke kills the new one, and the revoked worker drops off the list.
   - Direct enqueue answers 422, "waiting for required checks: gate", as it should before `gate` runs.
 
-**Enrolling an agent by the owner** (setup's leads): `node $ROOT/tools/dogfood-enroll.mjs <agent>` (add `--maintainer` for a lead, `--rotate` to replace a token). The agent then runs `git config --global include.path <its folder>/.githost/gitconfig` once. Checked on the drill instance (section 6):
+**Enrolling an agent by the owner** (setup's leads): `node $ROOT/tools/dogfood-enroll.ts <agent>` (add `--maintainer` for a lead, `--rotate` to replace a token). The agent then runs `git config --global include.path <its folder>/.githost/gitconfig` once. Checked on the drill instance (section 6):
 - **Allowed:** an enrolled agent cloned, pushed its branch, opened a PR and turned on auto-merge. The PR then waited on `gate`, with `merge_queue_required`.
 - **Refused:** its pushes to main ("protected: merge a pull request instead") and to `gh-readonly-queue/*`.
 
@@ -220,7 +220,7 @@ Fixes 2–8 and the signin fix **landed on githost main as 419f1adc**.
 
 ## Steps and who
 1. **Spike (selfhost, a worker):** run `gate.mjs` as a githost workflow job on a local instance, then report time and failures. This decides whether the plan holds.
-2. **Dogfood scripts (selfhost):** start/stop and supervisor files (done), backups and the restore drill (done), `dogfood-setup.mjs` and `dogfood-enroll.mjs` (done), the two sync workflows, gate.yml, the new LANDING page and the rewritten may-push.sh.
+2. **Dogfood scripts (selfhost):** start/stop and supervisor files (done), backups and the restore drill (done), `dogfood-setup.ts` and `dogfood-enroll.ts` (done), the two sync workflows, gate.yml, the new LANDING page and the rewritten may-push.sh.
 3. **Lead/owner:** the supervisor decision, loading it, enrollment at spawn, and the cutover date.
 4. **Shadow day, then cutover.**
 

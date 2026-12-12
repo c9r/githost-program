@@ -53,7 +53,7 @@ ctrl_c() { # LOG: SIGINT the group; nothing may remain
 
 run "$T/first.log" "$TOOLS/dogfood.sh" start "$R" "$TAG" "$SHA" --owner ownr --record "$T/record.git" --checkout "$T/Code/githost" && ok "first start: built, served, record made, ready" || { bad "first start"; tail -30 "$T/first.log"; exit 1; }
 grep -q "sign in as ownr" "$T/first.log" && ok "ready line names the URL and the token" || bad "ready line"
-v=$(curl -s -H "authorization: Bearer $(cat "$R/secrets/acceptance-token")" "http://127.0.0.1:$PORT/api/v3/repos/githost/program" | node -e 'const j=JSON.parse(require("fs").readFileSync(0));console.log(j.private)')
+v=$(curl -s -H "authorization: Bearer $(cat "$R/secrets/acceptance-token")" "http://127.0.0.1:$PORT/api/v3/repos/githost/program" | node "$TOOLS/json-field.ts" private)
 [ "$v" = true ] && ok "githost/program is private" || bad "private: $v"
 until [ -f "$R/logs/mirror.last" ]; do sleep 2; done; ok "the mirror ran its first pass"
 [ -s "$R/tools/dogfood.sh" ] && [ "$(git -C "$R/release" rev-parse HEAD)" = "$SHA" ] && ok "ROOT/release is at the SHA, and ROOT has its own tools" || bad "ROOT tools/release"
@@ -69,10 +69,10 @@ grep -q "building githost" "$T/again.log" && bad "rebuilt on a plain start" || o
 ADM="authorization: Bearer $(cat "$R/secrets/acceptance-token")"; U=http://127.0.0.1:$PORT
 curl -s -o /dev/null -X DELETE -H "$ADM" "$U/api/v3/repos/githost/program"
 sed -i '' 's|^RECORD_ORIGIN=.*|RECORD_ORIGIN='"$REC7711"'|' "$R/dogfood.env"
-node "$R/tools/dogfood-setup.mjs" --owner ownr >"$T/noauth.log" 2>&1 && bad "imported from 7711 with no credential" || { grep -q "403\|unknown agent" "$T/noauth.log" && ok "7711 without a credential: refused, and says so" || { bad "no-credential case"; tail -5 "$T/noauth.log"; }; }
+node "$R/tools/dogfood-setup.ts" --owner ownr >"$T/noauth.log" 2>&1 && bad "imported from 7711 with no credential" || { grep -q "403\|unknown agent" "$T/noauth.log" && ok "7711 without a credential: refused, and says so" || { bad "no-credential case"; tail -5 "$T/noauth.log"; }; }
 curl -s -o /dev/null -X DELETE -H "$ADM" "$U/api/v3/repos/githost/program"
 (umask 077; printf '%s\n' "${AUTH#Authorization: }" > "$R/secrets/record-auth")
-node "$R/tools/dogfood-setup.mjs" --owner ownr >"$T/auth.log" 2>&1 && grep -q "imported .* from $REC7711" "$T/auth.log" && ok "setup imports from 7711 with secrets/record-auth" || { bad "import with credential"; tail -5 "$T/auth.log"; }
+node "$R/tools/dogfood-setup.ts" --owner ownr >"$T/auth.log" 2>&1 && grep -q "imported .* from $REC7711" "$T/auth.log" && ok "setup imports from 7711 with secrets/record-auth" || { bad "import with credential"; tail -5 "$T/auth.log"; }
 # A pass already under way raced the delete and reimport above, and may be refused; wait for a clean pass after it.
 : > "$T/since"; t0=$(date +%s)
 until { [ "$R/logs/mirror.last" -nt "$T/since" ] && ! grep -q '^!\|error' "$R/logs/mirror.last"; } || [ $(( $(date +%s) - t0 )) -gt 300 ]; do sleep 3; done
