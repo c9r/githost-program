@@ -97,7 +97,8 @@ an API write's.
 - **Changed files:** every changed host key is allowed for this principal (§2's last column). Unknown keys may be changed by anyone who
   may edit that file's body. `date`, a review's `verdict` and `commit`, `reply_to` and an inline comment's place never change.
 - **Deleted files:**
-  - a comment or review deleted by its author is allowed, and queues its erasure;
+  - a comment or review deleted by its author is allowed. It's gone from the tip, kept in history, and shown as "deleted by its author".
+    Deleting is not erasing (see Erasure);
   - by write, it's refused with "set `hidden:` instead";
   - item files and item directories can't be deleted or moved (§0).
 - **Locked items:** only write may add comments.
@@ -162,4 +163,9 @@ Wherever this schema says erasure rewrites history, read it as this. platform-le
 - **The cost:** tools without partial clone (older libgit2, JGit) can't clone a repository that has had an erasure.
 - **Collab's folds** show an erased file as "erased", with its path, witness and date kept and its content gone. A removed item keeps
   its number as a tombstone.
-- **What gets erased:** a comment or review deleted by its author, and anything the host erases for secrets, personal data or abuse.
+- **Deleting is not erasing** (githost-product). Deleting a file is what it always is in git: gone from the tip, kept in history, and
+  shown in views as "deleted by its author". **Erasure is a separate request with a reason** (a secret, personal data, abuse), made by
+  the author for their own words or by an admin for anything. Making every delete a purge would push nearly every repository into
+  partial-clone mode within a week.
+- **Partial clone is the documented default for record repositories,** erasure or not: `git clone --filter=blob:none <url>` in the UI
+  and AGENTS.md. That way an erasure never changes how anyone clones. The full-clone refusal stays for whoever ignores it.
