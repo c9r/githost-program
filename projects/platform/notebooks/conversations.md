@@ -26,3 +26,15 @@ Plan for the "now" measurements, staffed when the current gates clear (one heavy
 - engine wakes per hour from the engine's request log under the program's own load.
 
 Current: none (design only); gate: n/a; next: staff the synthetic measurements after S1 and (d) land.
+
+**Superseded (2026-12-12, later), by the owner via lead and githost-product:** there's one write path. Every conversation write is a commit, API and browser writes included, and the host makes those on the caller's behalf. The index is fed from the push, and the write-behind queue is gone.
+- Today's small push (median 240 ms, p90 330 ms) is acceptable. githost-product's targets steer the git path; they don't gate V6:
+  - warm p50 ≤ 100 ms and p99 ≤ 250 ms, stretch p50 ≤ 50 ms;
+  - 20 pushes a second to one ref;
+  - fetching what's new at p50 ≤ 100 ms.
+- No person waits seconds on a cold engine: keep the engine warm while a repository is active.
+- Effort goes into the git path, never into DO special cases. So there's no engine-free path for refs/conversations.
+- Correction to my first answer: githost advertises no-thin, so a push's pack is self-contained. A push needs the engine for the connectivity check against stored packs.
+- plat-push ($15) is breaking the push down hop by hop: notebooks/push.md.
+
+Current: none; gate: n/a; next: the push breakdown (plat-push), then size step 2 (hops removed, keep-warm).
