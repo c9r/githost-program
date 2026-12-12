@@ -72,9 +72,17 @@ notifications).
     48/48. Outside design's scope: the director should route it.
   - 054637e3: per-page `hide` (display:none) in the gate; job-live hides the log's sticky "Jump
     to latest", which a strip shot's scrolling added and removed.
-- ui:same of 054637e3 against itself: 5/404 left, down from ~100. reviews and reviews-all at 390
-  (1221 px each), and search-bad dark 390 (looks like load noise). Not yet traced. Needs the
-  heavy slot, which went back to design-land for land-3.
+- ui:same of 054637e3 against itself: 5/404 left, down from ~100. Traced from the diff images:
+  - reviews and reviews-all at 390: #4 (changes requested) showed "+1 −1" in one pass only. The
+    warm step opened state=open alone, so #4's size came from whichever context shot its pull
+    page first. Fixed in f1140000 (warm open, approved and rejected).
+  - search-bad dark 390: glyph rasterization differs throughout (the same text, different
+    spacing), and the retake didn't clear it. That's load noise, not data.
+- a07c53dd gets dropped at the rebase onto main: plat-retain says S1 (08a66561) replaced
+  issues/search.ts with live queries. If a stale time still shows on main, send them the page
+  and query.
+- Next with the slot: rebase /4 onto main, then ui:same against itself to confirm 0 (or only
+  load noise).
 
 ## Step 0 verification (2026-12-11, heavy slot): proposal/design-system/1 @ 697cbd8c
 - Build passes; `pnpm test:web` 104/104; new "ui" baselines (4 of 36 changed, only ui.*).
