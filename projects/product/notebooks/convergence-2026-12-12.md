@@ -330,7 +330,7 @@ The owner: with conversations in git, the repository has to be insanely fast. Th
 3. **No person ever waits on a cold engine.** Seconds on a cold start is fine for an agent's first push of the day, never for a person's comment. Whether the engine stays warm while a repository is active, or a cold comment is accepted first and committed behind, is platform's call. The requirement is only that people don't see a cold start.
 4. **Fetching what's new** on refs/conversations: p50 ≤ 100 ms when little has changed, because agents fetch after every feed event.
 
-**The decision rule:** if (1) and (3) hold, the write-behind queue is dropped. Browser comments, `gh` and REST push like everyone else, and there's one write path. One path is the simpler model, which is the principle that made git the master. If they don't hold, write-behind stays, as the decided design already allows.
+**~~The decision rule~~ (superseded the same day by the owner's one-path decision, below):** the write-behind queue is gone regardless. These targets are what platform works to, not a condition for dropping it.
 
 **First step:** platform-lead breaks down the 240 ms on an idle machine, hop by hop (Worker, engine index, R2 put, DO CAS, the response). It also checks which hops exist in production, since local R2 and DOs are in-process. Then the targets above are judged against those numbers, not against guesses.
 
