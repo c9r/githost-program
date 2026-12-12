@@ -106,4 +106,32 @@ Rebased after step 1, V2-2 and the record summary landed.
 - ALLOWED has no step-2 entries left.
 - The stripped-types comparison against main's .mjs files still shows only type-level differences, so the V2-2 and record test lines all came through the merge.
 
-Current: githost proposal/plat-d1/ts-api-2 (one commit on main 5700a35e; tsc clean, sources check clean); next: plat-git's files lands, then rebase to fold in files.ts, full gate, review by platform-lead against the suites' counts, land.
+## The Node floor (plat-retire, 2026-12-12)
+
+The lead asked for the lowest Node githost needs instead of 26. The owner then set the line: Node 24, the active LTS. What sets the exact floor within 24:
+
+- **Type stripping without flags:** from 22.18 and 23.6. On a real 22.23.4 and a real 24.15.0 (`npx node@…`), the scripts run with nothing on stderr. No ExperimentalWarning appears, so the `ready` line and every other parsed output are unaffected.
+- **Runtime dependencies' engines**, from a scan of every package installed:
+  - astro 7.4 and @astrojs/*: >=22.23.4;
+  - jsdom 31: ^22.22.2 || ^24.15.0 || >=26;
+  - vitest 5: ^22.12 || ^24 || >=26;
+  - graphql 17: ^22 || ^24 || >=26;
+  - undici 8: >=22.19;
+  - wrangler and miniflare: >=22.12.
+
+  On the 24 line, that means **24.15.0**. The odd majors 23 and 25 are excluded by vitest, graphql and jsdom.
+- **Node APIs used:** with @types/node pinned to 24.19.5, `tsc -p .` over scripts/ and tests/ is clean, so nothing there needs 26. Earlier it was also clean at 22.20.8, so nothing needs more than 22. The pin is what holds the floor: an API added after 24 fails `pnpm typecheck`.
+
+The floor is `engines.node` `^24.15.0 || >=26.0.0`.
+
+Changes that go with it:
+- **CI:**
+  - gate.yml runs on githost's own runner, which installs offline, so it checks the machine's Node against the floor rather than downloading one.
+  - images.yml (GitHub) uses actions/setup-node@v7 with node-version 24, because its tag step runs scripts/selfhost/images.ts.
+- **README, docs/SELFHOST.md and the CHANGELOG line** say 24 (24.15 or later) or 26.
+
+`node --test <dir>` doesn't work on 22: it takes the directory as a module. A glob works on every line, so the gate's paths suite runs `tests/paths/*.test.ts` and apps/web's test script runs `test/*.test.*`. apps/web gives the same counts on 24 and 26 (37 tests: 33 pass, 4 skipped).
+
+**A step-1 bug, found while doing this.** The upgrade test builds and serves its pinned baseline, v0.2.0, from that tree. ui:same serves an older base tree. Step 1 had rewritten those calls to `scripts/build.ts` and `scripts/serve.ts`, which an old tree doesn't have. The gate didn't catch it because the upgrade baseline was cached, so the old tree was never built or served. Both now run the tree's own script: `.ts` if the tree has it, else `.mjs`. Verified by a run with an empty upgrade cache under Node 24.15.0.
+
+Current: githost proposal/plat-retire/node-floor (not pushed; old-trees fix + floor); gate: battery, upgrade (fresh cache), serve running under Node 24.15.0; next: report the floor to platform-lead, land after plat-git's files.
