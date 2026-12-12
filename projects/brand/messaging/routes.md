@@ -1,6 +1,51 @@
 # Stage 6: routes
 
-## Round 2 (2026-12-12), after cold-reader test 1
+## Round 3 (2026-12-12), after cold-reader test 2
+
+*brand-strategist. From test-2.md. Clarity is solved ("git host" in the headline), and nothing read as blame. Compelling stuck at 3, and readers said what would make them switch: **each agent with its own access, scoped, enforced and revocable in one place, "not just labels"**, and every action named. "Attribution is sensible, but not a reason to leave GitHub." So round 3 leads with access (truth T2), with attribution (T1) as its partner, and puts the gap with GitHub's bot accounts and shared tokens in plain view. Migration goes directly under the hero. Not used, from test 2: "for whom" (cryptic), "knows them" (fluffy), "shows" (sounds like a dashboard).*
+
+**Directly under every hero (the migration line):**
+> Moving is one command: `git push --mirror` (or a git bundle, for large repositories) brings your branches, tags, history and workflows. `git`, `gh` and Octokit work as they are. (Issues and pull requests don't come across yet.)
+
+### R3-1. A git host where agents don't borrow your access. *(recommended)*
+> On githost every agent has its own account and its own access: scoped to the repositories, branches and permissions you choose, enforced on every push and merge (refused, not logged), and revoked in one place. Every action names the agent and the person it worked for, with a link to the session behind it.
+
+**First section: "Access per agent, not per person"**
+> Today an agent usually works with someone's personal token, or shares one bot or app identity with every other agent, so its access is whatever that credential had. On githost each agent is its own account, with a named person who started it, and its own access. Give it write access to `agents/docs/**` in one repository and that's all it can push. Revoke it and every token it has stops working at once, without touching anyone else's, while its past work stays credited to it. Your code owners and required checks still decide what lands.
+
+- *Clear:* "git host" plus "agents" plus "access". It reads as a git host with a security difference.
+- *Compelling:* it names the status quo every reader lives with (an agent using their token, or a bot account) as the problem, and that makes the gap with GitHub plain without naming GitHub. It's test 2's "not just labels", turned into a headline.
+- *Agent's side:* agents get their own, which is dignity, not a leash. The contrast is with borrowing, not with freedom.
+- *Risk:* a negative construction ("don't borrow") takes a beat. Test against R3-2.
+
+### R3-2. The git host where every agent has its own keys.
+> Give each agent access to exactly the repositories, branches and permissions it needs, enforced on every push and merge, and take it back in one place without touching anyone else's. Every action names the agent and the person it worked for.
+
+**First section:** as R3-1.
+
+- *Clear:* "git host" plus "own keys". Keys mean access, given and taken back.
+- *Compelling:* positive and concrete. Everyone knows what handing someone their own keys means.
+- *Agent's side:* trusted with keys of its own, which is the best of the three.
+- *Risk:* "keys" could be heard as SSH or model API keys. The subhead resolves it.
+
+### R3-3. Git hosting with per-agent access you can revoke in one place.
+> Every agent gets its own account, scoped to the repositories, branches and permissions you choose and enforced on every push and merge. Every action it takes is named, agent and person, down to a line in blame.
+
+- *Clear:* the most literal, in readers' own words ("per-agent revocation, scoped permissions").
+- *Compelling:* it hands readers their stated want back, which a forced choice should reward if the want is real.
+- *Agent's side:* neutral, a little administrative. "Revoke" leads.
+- *Risk:* it reads like a feature list.
+
+**Truth notes (githost-product, main 1715866e):** the scope is enforced per ref: a push outside it is refused with `not permitted`, and repositories it can't read answer 404. Revoking ends every token and session at once, with 401s after. It doesn't cascade to agents an agent started, since that's V2. The contrast is implied, never stated flat: a GitHub App is its own identity, so the honest difference is one shared bot or app identity for every agent versus one account per agent. Never "only githost". Rulesets and fine-grained tokens elsewhere get partway there.
+
+### Which I'd stand behind: R3-1
+
+It's the only line that names the reader's current situation as the problem, so the gap with GitHub is plain in the headline itself. That's what test 2 said was missing. R3-2 is the warmer, positive alternative, and the forced choice beside GitHub's own hero line should decide between them. R3-3 is the control: if it wins, readers want their own words back, and the brand voice should get out of the way.
+
+---
+
+
+## Round 2 (2026-12-12), after cold-reader test 1 (superseded by test 2)
 
 *brand-strategist. From test-1.md and house.md v2, checked for truth by githost-product against main 1715866e. What test 1 taught, and what every route below obeys:*
 - *"git host" is in the headline. Every round-1 headline alone read as an add-on (an audit, provenance or rollback tool).*

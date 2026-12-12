@@ -2,6 +2,14 @@
 
 *brand-strategist. Version 2, 2026-12-12, after cold-reader test 1 (test-1.md) and githost-product's truth read. Reasons to believe come only from truths.md, cited by number, and from githost main where marked. Version 1 (54f386df) led with "agents merge" and "undo". Test 1 showed those push skeptics away: they hold the merge themselves, and undo read as glib. The truthful record, their own rules and unchanged tools pulled them in, so this version is built from those.*
 
+## After test 2: the reason to switch
+
+Test 2 showed attribution alone is "sensible, but not a reason to leave GitHub". What readers would switch for is **each agent with its own access, scoped, enforced and revoked in one place**, with every action named. So the proposition now leads with pillar 3's access truth (T2) and pairs it with pillar 1 (T1):
+
+> **githost is a git host where agents don't borrow your access: each has its own, scoped to what you choose, enforced on every push and merge, and revoked in one place, and every action names the agent and the person it worked for.**
+
+The version below stays as the record of round 2.
+
 ## The proposition
 
 > **githost is a git host where every agent works as itself, so you can see which agent did what and for whom, while your own rules decide what lands, and `git` and `gh` work as they are.**
