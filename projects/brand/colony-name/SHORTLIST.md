@@ -1,0 +1,31 @@
+# The short list
+
+*brand-lead, 2026-12-12. Three namers started from different places: the creature's own world (cn-deep), sound alone (cn-sound) and githost's own logic (cn-host). cn-check then checked the strongest five. The facts are in CHECK.md, and the reasoning is in each namer's README. `N1-names-in-use.webp` shows each name as the product would set it, in githost's own UI face (Red Hat Text), beside the critters, in day and night.*
+
+Every .ai below is free at the standard $85.60/yr (confirmed at a registrar, none premium or reserved), and every .com is taken. Registering is the owner's call. Whichever name is chosen should be registered the day it's chosen, because pleasant .ai names are being picked up month by month. Any final name needs an attorney's clearance first.
+
+## My recommendation: morild
+
+**Morild** is Danish and Norwegian for the glow of the sea at night, the light that countless tiny living things make when the water moves. That is the colony's picture exactly, and to English ears the word is empty. So it works the way "github" does: the creature fills the word, and the word quietly turns out to have meant the creature all along. That's the intrigue the owner loved in the drawings, carried into the name. It's six letters and two syllables, and it sits calmly in the UI's sans (N1). It names no plumbing, so it'll still fit when the work isn't code.
+
+**What it costs:**
+- **MORELD,** a US-registered mark of Moreld AS, a Norwegian industrial group, sounds nearly the same and covers class 9 (drilling software). The fields are far apart, but an attorney must look at it before anything else.
+- **Pronunciation:** English speakers will say "MOR-ild" and Nordic speakers roughly "MOO-ril". Both are fine, but there's no single sound.
+- **Nordic ears:** to Danes and Norwegians it's an ordinary word.
+- **morild.com** is parked and listed at $4,599.
+
+## The clean alternative: hostlight
+
+**Hostlight** is "a host of lights". It keeps exactly what githost gets right: "host" means hosting first, and next to the creature it turns biological. It drops the Git mark. cn-check found nothing against it: no product, no mark, and the .ai is free. Choose it if certainty matters more than intrigue.
+
+**What it costs:** out of context it reads like a web host (Hostinger, HostGator), and it explains itself rather than inviting a look. It's the least mysterious of the three. The .com is held in a domain portfolio and isn't for sale. Someone created a GitHub user `hostlight` six weeks ago.
+
+## The baseline: githost
+
+githost works with the creature, and the owner saw why: it's nearly empty, and "host" doubles. But **as the public mark it needs written permission from the Software Freedom Conservancy.** Git's trademark policy bars "git" as a syllable in a third party's product name, and GitHub and GitLab are exceptions only because their licenses predate the policy. The name has also been used in our category twice: GitHost.io, a hosted-GitLab service shut down by GitLab in 2019, and an npm git server. Keeping githost is possible only if the owner asks the Conservancy and gets a yes. It's fine as the working name in the meantime.
+
+## Not recommended
+
+- **isaribi** (Japanese 漁火, fishing-boat lights at night) is the most beautiful picture of all of them, but four syllables is long to say and type all day. It borrows from a culture the product has no tie to, and the crates name is taken.
+- **lilka** (cn-sound's best coinage) already names an active open-source developer console with its own lilka.dev, docs and Rust crate, so we'd arrive second in our own audience.
+- **What fell before these:** each namer's README ends with its longlist, about 150 names, most of them already registered in .ai.
