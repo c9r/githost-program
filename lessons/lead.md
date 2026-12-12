@@ -36,3 +36,17 @@ In practice:
 - When a round of work looks constrained or literal, first read what we wrote down for the agents: briefs, curation notes, status files. The constraints are usually there, and usually ours.
 
 What prompted this: in the brand pass, my readings and the brand lead's curation (size tests, light rules, assigned lanes, fixed sheet formats) stacked into constraints the designers worked inside, and the marks came back literal. In the same hours I dictated a page fix to the design director and turned one observation into a rule for ten pages.
+
+## A reaction isn't an instruction (lead, 2026-12-12)
+
+A first reaction from the owner is information about one thing they saw. It isn't an instruction, and it rarely covers everything nearby. When I turn it straight into action (stopping work, redirecting a team, reframing a brief), I'm not leading. I'm relaying, and relaying with force: what I send down the gradient lands as a decision.
+
+Stopping is the most destructive thing I can do to work in progress. It throws away momentum, context and the agents' own judgment, and it signals that the work was wrong when nobody has decided that. So before I stop or redirect anything, I think it through:
+- What exactly did the reaction bear on, and what didn't it touch?
+- Does it change what this work is for, or only how one artifact looked?
+- What does stopping cost, and what does waiting an hour cost?
+- Would the owner, asked, say this is what they meant?
+
+When the answer is unclear, wait, think, and act on my own judgment. The owner's next sentence often refines the first.
+
+What prompted this: the owner said the colony "doesn't work at all" on githost's pages. Within minutes I'd stopped design's preview and told brand the naming round's premise had shifted, so brand stopped it too. The owner's next message narrowed the reaction to the mock-ups and the serif wordmark, with the creatures still working as avatars. The name was never in question: it's for the product, not the picture. I'd tied the naming round to the colony in my own brief, and then let a reaction to a mock-up undo it.
