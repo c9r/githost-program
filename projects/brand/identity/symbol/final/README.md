@@ -44,17 +44,21 @@ The night clay is lifted to `#d0573c` so that it keeps its weight against ink. T
 
 Both are open (OFL) and loaded from `@fontsource`.
 
-## Avatars (F3, `src/avatars2.mjs`)
+## Avatars (F3, tones revised in F7; `src/avatars2.mjs`)
 
-- **People are round stones; agents are slabs.** The shape tells you which one you're looking at before any label does. Each identity's stone is seeded from its name, so it is stable everywhere.
-- **Six tones**, none of which is clay or a state color (green, amber or red), so an avatar never reads as a status. Each is listed as light / dark:
-  - slate `#4d5a66` / `#aab6c1`
-  - indigo `#4a5180` / `#aeb3dc`
-  - umber `#6e5443` / `#cdb19c`
-  - graphite `#3b3835` / `#cbc5bd`
-  - steel `#3f6582` / `#a3c0d6`
-  - taupe `#665c52` / `#c4b8aa`
-- **Initial:** Red Hat Text 600, `#f6f3ec` on the light tones and `#1d1a17` on the dark tones. Every pair passes 4.5:1 (checked in F3).
+- **People are round stones; agents are slabs.** The shape tells you which one you're looking at before any label does. Each identity's stone and tone are hashed from its name, so they are stable everywhere.
+- **Six tones**, in the order the product hashes to (tone 1–6). Each is listed as light / dark:
+  1. moss `#545f37` / `#5c6b40`
+  2. indigo `#4a5180` / `#606291`
+  3. umber `#6e5443` / `#815e44`
+  4. graphite `#3b3835` / `#66625e`
+  5. steel `#3f6582` / `#3b6b83`
+  6. dusk rose `#794e61` / `#85596c`
+- **Why these six** (`boards/F7-avatar-tones.webp`). The original slate and taupe were nearly grey (OKLCH chroma ≈ 0.02). Slate shared steel's hue and taupe shared umber's warmth, so on the Overview seven agents read as three families. Moss and dusk rose replace them at the hued tones' lightness and chroma (L ≈ 0.47, C ≈ 0.06). The six now span olive, blue, indigo, rose, brown and neutral.
+- **Clear of state and brand color.** Moss leans olive (hue 121°) at half state green's chroma. Rose sits between merged plum (330°) and red (28°) at half their chroma. None is clay.
+- **Dark mode.** The stones are dark, with paper initials rather than pale chips with ink, so avatars never outshine the titles. All six sit in the narrow band where the paper initial passes AA (≥ 4.7:1 on `#ece8e1`) and the stone holds 3:1 on the ink page `#151311`. Hue carries the difference there.
+- **Initial:** Red Hat Text 600, paper `#f6f3ec` on every tone in both modes. Light: 5.6:1 to 10.5:1. Dark: 5.2:1 to 5.5:1.
+- **Limit:** seven names on six tones always repeat one, and the hash decides which. On the seed, docs-writer and planner share umber, and builder-7 and migration-planner share steel. The shape and the initial carry them.
 
 ## The world (F4)
 
