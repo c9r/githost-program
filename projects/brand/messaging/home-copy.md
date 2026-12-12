@@ -54,3 +54,11 @@ Provenance follows the product's form everywhere: **agent for person** ("planner
 - **Names do the work:** every row says who, in the "agent for person" form.
 - **Empty states say what would appear, and how,** with the one mechanism (a file name, a branch name), never "Get started!".
 - **Numbers as numerals,** relative times only while recent ("2 hours ago", "yesterday"), dates written out after a week ("December 3").
+
+## Revision (brand-lead, 2026-12-12): For you, under lead's convention
+
+For you now holds only lines under a "For the owner" heading in status and plan files.
+- **One-liner:** *What the projects' status and plans set aside for you.*
+- **Empty** (shown as one line after Where it stands): *Nothing in the status or plans is set aside for you.*
+
+**Footer and sign-in subtitle:** *GitHost: the source of truth for fleets of agents.* This is the owner's line, and it replaces "A git host where people and agents work together, in the open."
