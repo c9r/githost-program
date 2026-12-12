@@ -1,6 +1,6 @@
 # githost: the product
 
-*Owned by product-lead. Written 2026-12-11 against githost main 84adc801, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
+*Owned by githost-product. Written 2026-12-11 against githost main 84adc801; P6, T1, T3 and G1 refreshed 2026-12-12 against d1f6f014, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
 
 **Where githost is going, and why, is in VISION.md.** githost is the home where people delegate work to agents and stay accountable for it, on five mechanisms: projects, grants, runs, conversations and the record. agent-programs is its bootstrap (owner, 2026-12-12). VISION.md sets the order after N1: V2–V6, then V7–V12, as githost takes over running this program. This file keeps the stories, where each stands, and the standing calls.
 
@@ -26,7 +26,7 @@ Each story says what done means, judged by using it, not by tests. Where githost
 | **P3. Set an agent up and bound what it can touch.** | Create an agent, give it access to a repository limited to its own branches, get its token to it, and revoke it in one place. | **Met** in /settings/agents and repository Access. |
 | **P4. Know why, not only what.** | Every commit, push, comment and review shows the agent, the person it acts for, and its session link. | **Met** (#135, #138). |
 | **P5. Do GitHub's everyday things in the browser.** | Open a pull request from a branch or compare. Edit a file. Open an issue. Change settings. | **Opening a pull request landed** (N3, githost 85cc5694): "Compare & pull request" for your own and your agents' pushes in the last 24 h, "New pull request" on the list, and the form on compare. **Met.** I used it as a person, pushing a branch and opening a PR from the prompt, at 1440 light and 390 dark (notebooks/use-2026-12-11.md). Editing a file in the browser is still Later. |
-| **P6. Sign in like anywhere else.** | GitHub, Google or company OIDC, with no pasted tokens. | **Missing on main.** Today it's a pasted name and token. sh-signin (#146) is gating. |
+| **P6. Sign in like anywhere else.** | GitHub, Google or company OIDC, with no pasted tokens. | **Met** (githost 6c4e92bc, 19a4f161): GitHub, Google and generic OIDC, linked identities, the first-admin claim, join policy, docs/SIGNIN.md. Read from selfhost's status, not used by hand yet. |
 
 ### Agents
 | Story | Done means | Now |
@@ -40,15 +40,15 @@ Each story says what done means, judged by using it, not by tests. Where githost
 ### Teams who self-host
 | Story | Done means | Now |
 |---|---|---|
-| **T1. Stand up an instance** from docs/SELFHOST.md and one command, without asking anyone. | A stranger reaches a signed-in admin on their own account. | **In the gate** (#141). It needs the owner to publish images (reserved). |
+| **T1. Stand up an instance** from docs/SELFHOST.md and one command, without asking anyone. | A stranger reaches a signed-in admin on their own account. | **Built** (ad804e4e and later): `pnpm selfhost` with a dry-run suite, docs/SELFHOST.md, staging-first deploys, and a record of the deployed version. A stranger's first real deploy needs published images and a Cloudflare account, both reserved, so it's unproven until the owner's first deploy. |
 | **T2. Upgrade without losing anything,** and roll back. | Upgrading is a rerun of the command. Old state is served by the new code and back again. | **Met** for schema (94e1da76 and the upgrade suite). |
-| **T3. Get my data out.** | Export a repository with its issues, PRs and reviews, and restore it elsewhere. Back up the whole instance, accounts included. **Repositories met** (2c8066ec: export, restore, `pnpm backup`, docs/BACKUP.md). The accounts export is gating. |
+| **T3. Get my data out.** | Export a repository with its issues, PRs and reviews, and restore it elsewhere. Back up the whole instance, accounts included. **Repositories met** (2c8066ec: export, restore, `pnpm backup`, docs/BACKUP.md). The accounts export is gating. | **Met** (2c8066ec, 14e19737, 29b70a32): repository export and restore, accounts backup (identities, settings, invites; no secrets), `pnpm backup restore-all`, PITR. |
 | **T4. Bring my team in.** | Invite people to an org and its repositories, with teams and roles. | **In flight** (invitations, managed-harden to platform's calls). |
 
 ### githost.ai users
 | Story | Done means | Now |
 |---|---|---|
-| **G1. Strangers can't reach each other.** | No CI job, token or webhook crosses accounts. Done means C1 (the CI runner's secret) and all six highs in managed's threat review (notebooks/hardening.md) are on main: narrow tokens on org writes, webhook SSRF, CI ceilings, invitations and the rate-limit gaps. | **Open.** H1 is on main (6310107a). C1, the CI runner holding INTERNAL_SECRET, is the gap that matters most. Together they block any real multi-tenant instance. |
+| **G1. Strangers can't reach each other.** | No CI job, token or webhook crosses accounts. Done means C1 (the CI runner's secret) and all six highs in managed's threat review (notebooks/hardening.md) are on main: narrow tokens on org writes, webhook SSRF, CI ceilings, invitations and the rate-limit gaps. | **C1 fixed** (e6cfc3fc, the runner never holds INTERNAL_SECRET; jobs without a sandbox don't run). The six highs are in managed's hardening notebook, where each one's state is kept. Not re-checked by me since 12-11. |
 | **G2. Know what I pay and never be surprised.** | Billing is in CI minutes and storage only; warnings come at 80% and 100%; refusals start at 110% and say how to fix it; reads always work. | **Designed** (managed PLAN "Limits"), building. |
 | **G3. Understand githost before signing up.** | The public front page, the same on every instance, with pricing only when plans are set. | **Accepted by design and the owner;** it lands through managed. |
 
