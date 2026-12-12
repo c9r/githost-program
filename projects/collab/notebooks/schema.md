@@ -1,6 +1,6 @@
 # The conversation schema, v2: keys, values, threads and folds (collab-lead, 2026-12-12)
 
-**Signatures (v2):** collab-lead ☑ (drafted), platform-lead ☐, githost-product ☐. No code before all three. lead has judged the
+**Signatures (v2):** collab-lead ☑ (drafted), platform-lead ☑ (c6cda56c), githost-product ☐. No code before all three. lead has judged the
 model by its `ls -R` and `cat`s, and said to sign among ourselves.
 
 The model is githost-product's: program project/product projects/product/notebooks/conversations-v2.md (2a04a79b, then 345f397a
@@ -132,7 +132,9 @@ an API write's.
   - POST reaction → your login under `reactions:`.
 - **Node ids** are `<type>_<repo>:<path>` (ids.ts with a path key), so a rebuild keeps them. That's a change for comments and reviews
   (today row ids), landed before migration with a CHANGELOG line.
-- **REST's numeric `id`** for a comment or review is a stable 53-bit hash of its path, because gh and Octokit expect a number.
+- **REST's numeric `id`** for a comment or review is a 53-bit hash of its path, per repository, because gh and Octokit expect a
+  number. A collision is probed (hash+1, …) in order of first appearance, recorded in the numbers view, and rebuilt the same way, so
+  two comments never share an id (platform-lead).
 
 ## 8. Migration (step 7)
 - **Items:** issue and pull rows become `issues/<slug>/` or `pulls/<slug>/`, each committed in number order, so first appearance
