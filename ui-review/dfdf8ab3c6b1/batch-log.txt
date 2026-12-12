@@ -1,0 +1,40 @@
+37 captures; captures.screenshots = 0; captures.n = 37
+overview.light.1440
+pr.light.1440
+files.light.1440
+overview.light.390
+pr.light.390
+files.light.390
+files.light.1440.scrolled
+files.light.390.scrolled
+keyboard-up light: 30px of work visible below the decision row
+files.light.390.keyboard
+x2.lately.light
+x2.overview-row.light
+x2.timeline.light
+x2.diff-thread.light
+strip.light
+overview.dark.1440
+pr.dark.1440
+files.dark.1440
+overview.dark.390
+pr.dark.390
+files.dark.390
+files.dark.1440.scrolled
+keyboard-up dark: 30px of work visible below the decision row
+files.dark.390.keyboard
+x2.lately.dark
+x2.overview-row.dark
+x2.timeline.dark
+x2.diff-thread.dark
+strip.dark
+diffview.gr.quiet
+diffview.gr.strong
+diffview.bo.quiet
+diffview.bo.strong
+variant.system-face.overview
+variant.system-face.files
+variant.no-band.overview
+variant.no-band.files
+variant.magenta-current.overview
+variant.magenta-current.files

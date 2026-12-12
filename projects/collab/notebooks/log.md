@@ -230,3 +230,90 @@ Current: waiting on gql-7 landing; project/collab ready to merge.
 ## 2026-12-11T02:04Z
 plat-graphql #95 landed ce423115: pulls/:n/view bundle (pr view/checks 10) and GraphQL createPullRequest from a fork; gh pr create from a fork in tests/gh. Collab done.
 Current: done; project/collab ready to merge.
+
+## 2026-12-11T17:56Z check
+No workers. #139 cross-reference source state on collab/xref@90b6ce48: tsc green; collab API part green incl. new asserts (the audit check fails on a single part only); gate:quick waiting on load (60-69 > 30). Unit: 3 failures in advertise/routes also fail on clean main here.
+Current: githost main@12905844; next: gate green → push → tell lead.
+
+## 2026-12-11T18:25Z check
+#139 gate:quick all 10 green on 12905844 (1100 s); main moved to a9d689d3 (web-only design land-1); rebased clean as 4897f286; rerunning tsc, api/1, api/2, web.
+Current: githost main@a9d689d3; next: rerun green → may-push → push → LANDING landed → tell lead.
+
+## 2026-12-11T18:38Z
+#139 landed 4897f286 (a9d689d3..4897f286). LANDING marked. Lead told.
+Current: githost main@4897f286; nothing open.
+
+## 2026-12-11T21:09Z
+New goal (lead, product-lead PRODUCT.md N3/N2/N1). Spawned collab-pr-pages, collab-names, collab-queue (after a concurrency refusal; lead freed a slot). Confirmed ci-lead merge_group contract; platform routing asked by ci-lead.
+Current: githost main@2c8066ec; workers starting.
+
+## 2026-12-11T21:25Z check
+pr-pages: design agreed, WIP ecb8800c, first build next ($5 of 20). names: 6b0dce09 whole change, reviewed OK; waits heavy turn ($7 of 20). queue: design v1 approved; coding ($6 of 32). One heavy process at a time across collab (lead, load 200).
+Current: githost main@4897f286+; nothing landed for N1-N3.
+
+## 2026-12-11T21:55Z check
+All three recorded since last check. pr-pages 6ef94b1b (shots looked at: compare light 1440 reads well); names 6b0dce09 waiting; queue c0695ce7 e2e incl. land actor and rebase cases, waiting. CI merge_group on main 127ce622.
+Current: nothing of N1-N3 landed.
+
+## 2026-12-11T22:25Z check
+pr-pages ab8f5409 in gate:quick (design agreed; told to push when green, after any priority row green on tip); asked to update its Current line. names, queue waiting for heavy turn.
+Current: githost main@82e5db27; nothing of N1-N3 landed.
+
+## 2026-12-11T22:55Z check
+pr-pages: Current updated (ab8f5409, gate:quick running under load). names, queue waiting for heavy turn. Main moved (retention, platform) without collab changes.
+Current: githost main@9ebffa64; nothing of N1-N3 landed.
+
+## 2026-12-11T23:25Z check
+N3 landed 85cc5694 (lead, githost-product told); pr-pages retired. Lead flagged compare still old design: design-director has it in land-3; I fixed the stray period and phone select width (collab/compare-fix a539df36, tsc green, web+ui run after names). names: no record since heavy turn handed over, chased. queue waiting.
+Current: githost main@85cc5694.
+
+## 2026-12-11 check (collab-lead)
+Two platform restarts. The second caught collab-names' gate 2 mid-run (428 s), so it may have orphaned serves; I asked lead to check githost-gate-D3WGQv from outside. Gate 3 is queued behind load ≤30. collab-queue is intact at c0695ce7 and holding. Main moved to 26811caf (managed), with nothing from collab.
+Current: N2 gate 3 waiting → compare-fix web+ui → N1.
+
+## 2026-12-11 check 2 (collab-lead)
+Lead made land-2 exclusive in LANDING (#144, then land-2). N2 is green on 3b0e6f27 (two unit timeouts under load, both pass alone) and waits. The heavy turn went collab-names → collab-queue, skipping my compare fix, because web/ui would rerun after land-2 anyway.
+Current: N1 gate running; after land-2: N2 short turn → land; compare-fix web+ui → land.
+
+## 2026-12-11 githost-product: git as master for conversations (after N1, V6)
+Read projects/product/notebooks/convergence-2026-12-12.md (last section). Collab gets issues and PRs on refs/conversations as V6, and measures four numbers first: accept→commit p50/p99, engine wakes/hour, index rebuild at 100k comments, full fetch at 100k. I replied on the "what": author delete = erasure, approvals-by-push need canDecide (a third right), host-assigned numbers, hide ≠ unreadable.
+
+## 2026-12-11 V6 split agreed with platform-lead (as recorded in projects/platform/notebooks/conversations.md)
+**Platform:** refs/conversations, path grants, write-on-behalf, the envelope, number assignment before the fold, the commit-keyed index, erasure/purge, the warm engine. It reviews can.ts and signs the format spec.
+**Collab:** per-kind meanings and front matter, pure fold functions, a pure verdict check at replay (accepted / counts:false + reason), the gh/REST/GraphQL projections, the UI with design. Migration is platform's (final word, platform-lead), and collab reviews the row mapping.
+Measurements: platform takes them, collab reviews them. Owner: 240 ms p50 push is acceptable, make the git path fast with no DO bypasses, and no person waits seconds on a cold engine.
+Next: collab-lead drafts the collab section of conversations.md when N1 lands.
+
+## 2026-12-11 check 3 (collab-lead)
+144 landed f8f14f2e and land-2 landed 95098e9b. N1 is gate:quick green on bfbf164b (api/2 rerun after a restart), and I reviewed its engine merge `commit` field: OK. Turn → collab-names for N2.
+Current: N2 merge+rerun+land → N1 merge+rerun+land → compare-fix.
+
+## 2026-12-11 check 4 (collab-lead)
+Program at the 24-session limit, so I stopped collab-queue (idle until N2) and collab-names (N2 green at 1b2a7b21, may-push refused: search-1 holds the landing lock). The lock is still search-1's. Main is fd928b91 (managed/harden-4 hooks).
+Current: wait for search-1 → resume collab-names → N2 → resume collab-queue → N1 → compare-fix.
+
+## 2026-12-11 check 5 (collab-lead)
+search-1 landed (08a66561), and main is 30a4a141. The lock is now plat-d1 bookmark-cookie's. I resumed collab-names (+$8) to merge main, recheck and land N2.
+
+## 2026-12-12 N2 landed (collab-lead)
+N2 landed 2f05033a (cbea5175..2f05033a): gate:quick 13/13 on 97d2037e, with tsc, unit and api/2 on 2f05033a. Lead and githost-product told. collab-names retired. collab-queue resumed (+$8) for N1.
+
+## 2026-12-12 N1 landed (collab-lead)
+N1 landed 47efb90d (2f05033a..47efb90d): gate:quick 13/13 on bfbf164b; after merging N2, tsc, unit, api/2, upgrade and gh on 47efb90d. Lead and githost-product told. collab-queue retired; increments 2/3 (HEADGREEN, jump positions, min-entries, pages) are in queue.md. compare-fix rebased to a46adc77, gate tsc,web,ui,battery running (battery confirms N1+N2 on main).
+
+## 2026-12-12 check (collab-lead)
+N1's real-runner gap: emit → CI_QUEUE → trigger.ts → triggerDispatches → newDispatch → runner filter all read consistent. A suspect to test: groupRef is pr-<n>-<pr head>, so a rebuilt group reuses its ref, and a late `destroyed` (cancelMergeGroup by ref) could cancel the new group's dispatch. Repro after the gate. Acceptance log refs/reviews rows stay (githost-product agrees).
+
+## 2026-12-12 N1 real-runner gap: found and fixed (collab-lead)
+Instrumented ci/trigger.ts and runner.ts trySend in a repro serve. merge_group envelopes reach CI and become dispatches, but the runner answered every merge_group dispatch non-202 (main.rs /dispatch allowlist: push | pull_request | workflow_dispatch), and the DO retried forever. A push dispatch for the gh-readonly-queue ref was accepted, but `on: [pull_request, merge_group]` doesn't fire on push, which is why the log showed the workflows fetched with no run. Fix 9d232b83 (allowlist + contract test). Repro after fix: #1 and #2 land in order, #3 stays out. Lesson: the queue e2e posted checks as carol, so the runner door was never in the loop. An e2e through the real runner would have caught it.
+Compare-fix gate: tsc, web and battery green; ui failed only on actions.* (28 px, a cancelled run's duration ticking), unrelated.
+
+## 2026-12-12 landings (collab-lead)
+Runner fix d1f6f014 (tsc, cargo, repro). Compare fix ea42b2f2 (tsc, web, battery earlier; shots looked at, 390/1440 light/dark).
+Follow-ups: runner 4xx → dispatch ends visibly (githost-product); queue increments 2/3 (queue.md); V3 note.
+
+## 2026-12-12 runner-refusal landed 1d5314b8, under plat-d1's lock (collab-lead's mistake)
+I ran `may-push.sh … | tail -1 && git push`. The pipe took tail's exit status, so the refusal ("lock held … plat-d1 h4") didn't stop the push. plat-d1 was told, and it's harmless (h4 doesn't touch ci/); plat-d1 rebases. Lesson: never pipe may-push. Run it alone, or with `set -o pipefail`, and push only on its own exit 0.
+
+## 2026-12-12 queue in the browser landed (collab-lead)
+2987cdf5 (a30d5ae8..2987cdf5): PR merge box with queue state and checks, the /queue/<branch> page, distinct group commits (selfhost dogfood item 6), HEADGREEN 422, dequeue race fixed. tsc, unit, api/2, gh, web and ui green on 2987cdf5. Told lead, githost-product, selfhost-lead and platform-lead. collab-queue retired. Open: jump, min-entries wait, rulesets REST merge_queue.

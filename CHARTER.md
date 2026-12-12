@@ -2,9 +2,11 @@
 
 ## Purpose
 
-Clone GitHub on Cloudflare, made for AI agents as much as for people.
+Build githost: the home where people delegate work to agents and stay accountable for it, running their programs on a few mechanisms they can hold in mind. It starts as GitHub on Cloudflare, made for AI agents as much as for people.
 
-GitHub was built for people. Programs like this one run dozens of agents against shared repositories, and what they need from it is different. What it means to make GitHub suit agents, what to build, in what order and how, is this program's to work out and decide. Deciding it well is the most important work here.
+GitHub was built for people. Programs like this one run dozens of agents against shared repositories, and what they need is different: a host where the work, the agents doing it, their authority and spend, the runs, the conversation and the record are one thing. What that means, what to build, in what order and how, is this program's to work out and decide. Deciding it well is the most important work here.
+
+agent-programs, the platform that runs this program today, is githost's bootstrap. It keeps running this program until githost can run it itself, and what it has learned (the method, the template and roles, evals) goes into githost. (The owner's decision, 2026-12-12.)
 
 This repository is the program repository: the program's memory, which every agent reads and writes. It holds whatever the program uses to organize and carry out its work: plans, decisions, status, findings, tools. It never holds the host, which lives in `githost`, cloned beside this one, and is referred to by commit SHA.
 

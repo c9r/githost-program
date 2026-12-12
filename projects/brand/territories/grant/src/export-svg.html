@@ -1,0 +1,15 @@
+<script src="marks.js"></script><script src="wordmark.js"></script>
+<script>
+const {tangent,corner,mark,wm}=MK;
+const S=(inner,c)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="${c}"><title>githost</title>${inner.replaceAll('currentColor',c)}</svg>\n`;
+const W=window.WM.m500;const [x0,y0,vw,vh]=W.vb.split(' ').map(Number);
+const lock=(c,mk)=>{const H=vh,ms=H*0.80,gap=H*0.3,top=H*0.749-ms+H*0.008;const sc=ms/64;
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${(-Math.max(0,-top)).toFixed(2)} ${(ms+gap+vw).toFixed(2)} ${(H+Math.max(0,-top)).toFixed(2)}"><title>githost</title><g transform="translate(0 ${top.toFixed(2)}) scale(${sc.toFixed(4)})">${mk.replaceAll('currentColor',c)}</g><g transform="translate(${(ms+gap-x0).toFixed(2)} ${(-y0).toFixed(2)})"><path fill="${c}" d="${W.d}"/></g></svg>\n`};
+window.OUT={
+'mark-large.svg':S(mark.large(),'#1f1d1b'),'mark-mid.svg':S(mark.mid(),'#1f1d1b'),'mark-small-16.svg':S(mark.small(),'#1f1d1b'),
+'mark-large-dark.svg':S(mark.large(),'#ece8e1'),'favicon.svg':`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>g{color:#1f1d1b}@media (prefers-color-scheme:dark){g{color:#ece8e1}}</style><g>${mark.small()}</g></svg>\n`,
+'lockup-light.svg':lock('#1f1d1b',mark.large()),'lockup-dark.svg':lock('#ece8e1',mark.large()),
+'alt-corner-mark.svg':S(corner({strokes:[3.0,2.4,1.9],ratios:[1,.64,.31]}),'#1f1d1b'),
+};
+document.title='ready';
+</script>

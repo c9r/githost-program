@@ -1,0 +1,37 @@
+import fs from 'node:fs';import {COL,SMALL,mark,head,S,icon,markSvg} from './common.mjs';
+const T=(bg,inner,r=22.5)=>`<rect width="100" height="100" rx="${r}" fill="${bg}"/>${inner}`;
+const brands={
+ Spotify:T('#121212',`<circle cx="50" cy="50" r="34" fill="#1ED760"/><path d="M30 40Q52 33 72 43M33 51Q51 46 67 54M36 61Q50 57 63 64" stroke="#121212" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+ Instagram:`<defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs>`+T('url(#ig)',`<rect x="24" y="24" width="52" height="52" rx="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff" stroke-width="6"/><circle cx="66" cy="34" r="3.5" fill="#fff"/>`),
+ Target:T('#fff',`<circle cx="50" cy="50" r="34" fill="#CC0000"/><circle cx="50" cy="50" r="23" fill="#fff"/><circle cx="50" cy="50" r="12" fill="#CC0000"/>`),
+ Mastercard:T('#1A1A1A',`<circle cx="38" cy="50" r="20" fill="#EB001B"/><circle cx="62" cy="50" r="20" fill="#F79E1B"/><path d="M50 34A20 20 0 0 1 50 66A20 20 0 0 1 50 34Z" fill="#FF5F00"/>`),
+ Figma:T('#1E1E1E',`<rect x="34" y="18" width="16" height="16" rx="8" fill="#F24E1E"/><rect x="34" y="18" width="16" height="16" fill="#F24E1E" style="clip-path:inset(0 0 0 50%)"/><circle cx="58" cy="26" r="8" fill="#FF7262"/><rect x="34" y="34" width="16" height="16" fill="#A259FF"/><circle cx="58" cy="42" r="8" fill="#1ABCFE"/><path d="M42 50H50V58A8 8 0 1 1 42 50Z" fill="#0ACF83"/>`),
+ Vercel:T('#000',`<path d="M50 26L76 72H24Z" fill="#fff"/>`),
+ Pepsi:T('#fff',`<clipPath id="pc"><circle cx="50" cy="50" r="32"/></clipPath><g clip-path="url(#pc)"><rect x="0" y="0" width="100" height="100" fill="#004B93"/><path d="M0 0H100V44Q70 34 50 46Q30 56 0 48Z" fill="#C9002B"/><path d="M0 48Q30 56 50 46Q70 34 100 44V54Q70 46 50 56Q30 66 0 56Z" fill="#fff"/></g>`),
+ Notion:T('#fff',`<rect x="24" y="22" width="52" height="56" rx="6" fill="#fff" stroke="#000" stroke-width="5"/><text x="50" y="66" font-family="Georgia,serif" font-size="40" font-weight="700" text-anchor="middle">N</text>`),
+ Medium:T('#000',`<circle cx="32" cy="50" r="16" fill="#fff"/><ellipse cx="60" cy="50" rx="8" ry="15" fill="#fff"/><ellipse cx="76" cy="50" rx="3" ry="13" fill="#fff"/>`),
+ Airbnb:T('#FF385C',`<path d="M50 24C44 24 40 32 32 50S30 76 38 76C44 76 48 70 50 66C52 70 56 76 62 76C70 76 76 68 68 50S56 24 50 24ZM50 60C46 54 44 50 44 46C44 42 47 40 50 40S56 42 56 46C56 50 54 54 50 60Z" fill="#fff" fill-rule="evenodd"/>`),
+ githost:''
+};
+const ours=(sz)=>icon(sz);
+const tile=(n,sz)=>n=='githost'?ours(sz):S(brands[n],'0 0 100 100',sz,sz);
+const order=['Spotify','Instagram','Target','Mastercard','githost','Figma','Vercel','Pepsi','Airbnb','Notion','Medium'];
+const order2=['Notion','Pepsi','Medium','Spotify','Figma','Airbnb','Vercel','githost','Target','Instagram','Mastercard'];
+const homescreen=(bg,txt,ord,sz)=>`<div style="background:${bg};border-radius:8px;padding:28px 32px;display:flex;gap:${sz>40?26:16}px;flex-wrap:wrap">${ord.map(n=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:${sz+10}px">${tile(n,sz)}${sz>40?`<span style="font:500 11px RHT;color:${txt}">${n}</span>`:''}</div>`).join('')}</div>`;
+const fav=n=>n=='githost'?icon(16,20):S(brands[n],'0 0 100 100',16,16);
+const tabs=(dark)=>{const bar=dark?'#1F1F23':'#DEE1E6',act=dark?'#35363A':'#fff',tx=dark?'#E8EAED':'#1F1F1F';const list=[['Spotify','Spotify – Daily Mix'],['Notion','Roadmap · Notion'],['githost','atlas · githost'],['Figma','Hero – Figma'],['Vercel','Deployments · Vercel'],['Airbnb','Lisbon stays · Airbnb']];
+ return `<div style="background:${bar};border-radius:8px 8px 0 0;padding:8px 10px 0;display:flex;gap:2px">${list.map(([n,t],i)=>`<div style="background:${i==2?act:'transparent'};border-radius:8px 8px 0 0;padding:9px 14px;display:flex;gap:8px;align-items:center;width:205px;font:400 12.5px system-ui,RHT;color:${tx};white-space:nowrap;overflow:hidden">${fav(n)}<span>${t}</span></div>`).join('')}</div><div style="background:${act};height:14px"></div>`};
+const conf=[
+ ['Internet Explorer’s “e”',`<text x="50" y="74" font-family="Georgia,serif" font-size="80" font-style="italic" fill="#1EBBEE" text-anchor="middle">e</text><ellipse cx="50" cy="52" rx="42" ry="14" fill="none" stroke="#F5B400" stroke-width="5" transform="rotate(-20 50 52)"/>`,'#fff','The cut sits high and the step is wide, so there is no bowl or counter to read as a letter. An “e” needs a closed upper loop; this has none.'],
+ ['A burger, as icon',`<path d="M22 46A28 22 0 0 1 78 46Z" fill="#E8A33D"/><rect x="20" y="50" width="60" height="7" rx="3" fill="#7A3E1D"/><rect x="22" y="58" width="56" height="10" rx="5" fill="#E8A33D"/>`,'#fff','A burger is three stacked layers and symmetric. The slide is two pieces, unequal, out of line: read as one disk moved.'],
+ ['Pepsi’s globe',brands.Pepsi.replace(/<rect width="100" height="100" rx="22.5" fill="#fff"\/>/,''),'#fff','Closest family: a divided disk in two colors. Pepsi’s divide is a wave inside an intact circle; the slide breaks the circle’s outline. Different silhouette, different shape at 16px.'],
+ ['Sunset, as weather glyph',`<path d="M26 60A24 24 0 0 1 74 60Z" fill="#F5A623"/><path d="M14 68H86" stroke="#333" stroke-width="5" stroke-linecap="round"/><path d="M50 22V36M42 30L50 38L58 30" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>`,'#fff','The good reading, and the intended one. No glyph uses the slid step; the dusk lives in the color, not in a horizon line.'],
+];
+let h=head(`.g{padding:0 56px;display:grid;gap:16px}.cf{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.cf>div{background:#fff;border-radius:6px;padding:18px;font-size:13px;color:#3B4270}.pair{display:flex;align-items:center;gap:14px;margin-bottom:12px}`)+
+`<div class=bh><h1>Recognition: among the marks people already know</h1><p>Drawn as stand-ins of the real marks, at real sizes, to test what a stranger meets: a home screen, a strip of tabs. The test for memory: look at the first row for two seconds, then find githost in the second row, which is shuffled. Night-indigo is the only dark blue tile on the screen and the only one with a step in it. One honest weakness: on a near-black wallpaper the night tile loses its edge, and the mark has to carry it alone, which it does.</div>
+<div class=g>${homescreen('#0E1018','#C9CCD8',order,64)}${homescreen('#E8E4DA','#3B4270',order2,64)}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${homescreen('#0E1018','#C9CCD8',order,29)}${homescreen('#F6F6F6','#333',order2,29)}</div>
+<div><div class=cap style="margin:6px 0 8px">Browser tabs, 16px favicons, light and dark</div>${tabs(false)}<div style="height:14px"></div>${tabs(true)}</div>
+<div class=cap style="margin-top:10px">The readings brand-lead asked us to test: the slide beside what it could be mistaken for</div>
+<div class=cf>${conf.map(([n,svgi,bg,v])=>`<div><div class=pair>${S(svgi,'0 0 100 100',64,64)}<span style="font:600 22px Brico;color:#5A6290">vs</span>${markSvg(COL.night,COL.saffron,44)}${icon(32,20)}${icon(16,20)}</div><b style="color:${COL.night};font:600 15px RHT">${n}</b><div>${v}</div></div>`).join('')}</div></div><div style="height:56px"></div>`;
+fs.writeFileSync(process.env.TMPDIR+'/w/b09.html',h);
