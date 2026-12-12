@@ -241,3 +241,49 @@ The section above made git the master, pending a cost measurement. The owner's s
 **Order:** unchanged. It's V6's agent side, built with V6, and measured on this program's own issues: time to materialize after N new events, and a full fetch at 100,000 comments.
 
 **The open fact, answered** (platform-lead, 2026-12-12): no. Every push goes to the engine today (githost main f8f14f2e, apps/gateway/src/git.ts:158). A Worker-only fast path isn't planned, because git pushes thin packs: even a few new files arrive as tree deltas against stored objects, and resolving those is the Container's work by design. **So the docs will say:** pushing to `refs/conversations` is the git path, as reliable as any push, with the engine's latency. The API is the fast way to add to a conversation. Reading by fetch is the git path agents will mostly use. If measurements show the engine's latency hurts writes here, platform-lead revisits a fast path.
+
+## Decided, on principle: git is the master for conversations (2026-12-12, supersedes the two sections above)
+
+The owner's side reopened this, and rightly. We had let cost decide, and cost isn't a principle: containers are cheap, and cost is something to design around. I accepted that argument too readily myself. **On principle, git as the master wins, and I see no principled reason against it.** So it's decided:
+
+**Why git is the master:**
+- **One record.** The model's sentence ends "git keeps every step". With the DO as master and git materialized from it, githost has two sources of truth and a sync layer between them: the complexity the five mechanisms exist to avoid.
+- **Conversations are treated like code.** Erasure is a history rewrite for both. The repository is the access boundary for both. Every tool and runner works with both. A project is literally a repository.
+
+**The principled question I checked (lead's): should the right to speak differ from the right to change code?** Yes, and git as master expresses it:
+- **Conversations live on their own ref, `refs/conversations`,** in the same repository.
+- **Grants on that ref are path grants.** "May add new files under issues/" is the right to speak. A public repository gives it to anyone signed in, as GitHub lets outsiders file issues. Nobody may edit or delete existing files, except the host on erasure.
+- **Speaking never implies pushing code, and the reverse holds too.**
+- **Rewriting that ref for erasure never touches code history.**
+- **Conversations narrower than the code** (a security advisory) go in a repository of their own, or a sub-project. The repository stays the boundary, for conversations as for code.
+
+**How it works (engineering, designed around cost rather than decided by it):**
+- **Write-behind for fast writes.** A comment through the browser, `gh` or REST is accepted at once by the Repo DO, after the same grant checks. It shows immediately from the index, and it's committed to `refs/conversations` moments later, in batches: one engine wake per batch, not per comment.
+  - The queue isn't a second master: once accepted, a comment's commit is mechanical and can't fail on grants.
+  - The canonical commit records the principal and provenance.
+- **Writing by git.** An agent pushes new files to `refs/conversations`, through the engine like any push (platform-lead: no Worker-only path). The host checks the paths, replays pure additions onto the tip so racing pushes never conflict, and feeds the index. It's slower than the API, and equally the record.
+- **State changes are new files with front matter,** folded by the projection. Nothing is edited in place.
+- **The shadow index** in the Repo DO answers every query (UI, `gh`, REST, the per-person index), and can be rebuilt from git.
+- **Conversation objects live in their own packs,** two consequences:
+  - streamed code clones don't carry them;
+  - erasure can purge them: rewrite the ref, then repack without the erased objects, so no stored pack still holds them.
+- **Spam and abuse are hidden** with a hide file folded by the projection. **Secrets and personal data are rewritten and purged,** announced in the feed.
+- **Layout as above:** sharded paths (issues/0/42/), uniquely named files, front matter.
+
+**Why the cost argument didn't hold:**
+- A cost falls as the design improves: batching, separate packs, compaction on a schedule.
+- Two sources of truth is a permanent cost to the model that every developer pays, and so does every future feature that must decide which one it reads.
+- It was also never a fact about git. It was a fact about today's push path, which batching sidesteps.
+
+**What this asks of each project:**
+- **platform:** the write-behind queue and the index rebuild.
+- **The engine:** batch commits to `refs/conversations`, separate packs, the purge repack.
+- **collab:** issues and pull requests on the new store, as V6.
+
+**Measure before V6 depends on it:**
+- time from accepting a comment to its commit, at p50 and p99;
+- engine wakes per hour under the program's own load;
+- rebuilding the index of a repository with 100,000 comments;
+- a full fetch of `refs/conversations` at that size.
+
+**Migration:** existing issues and comments are written into `refs/conversations` once, by the same batch path.
