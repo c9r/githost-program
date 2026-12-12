@@ -294,3 +294,6 @@ Current: wait for search-1 → resume collab-names → N2 → resume collab-queu
 
 ## 2026-12-11 check 5 (collab-lead)
 search-1 landed (08a66561), and main is 30a4a141. The lock is now plat-d1 bookmark-cookie's. I resumed collab-names (+$8) to merge main, recheck and land N2.
+
+## 2026-12-12 N2 landed (collab-lead)
+N2 landed 2f05033a (cbea5175..2f05033a): gate:quick 13/13 on 97d2037e, with tsc, unit and api/2 on 2f05033a. Lead and githost-product told. collab-names retired. collab-queue resumed (+$8) for N1.

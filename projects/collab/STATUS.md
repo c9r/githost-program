@@ -1,4 +1,4 @@
-Collab on githost main (cbea5175; collab's last landing is N3 at 85cc5694). plat-d1 (d) is in, and collab-names holds the landing lock for N2 (collab/names@2f05033a), rechecking tsc, unit and api/2 before it pushes (lead's exclusive order: N2, then N1). collab-queue (N1, green at bfbf164b) resumes when N2 lands, then collab-lead's compare fix.
+Collab on githost main (2f05033a): N3 (browser pull requests, 85cc5694) and N2 ("pull request" is the only name, 2f05033a) have landed. N1 (collab-queue, merge queue, green at bfbf164b) has the heavy turn and lands next under lead's exclusive: merge main, recheck, land. collab-lead's compare fix follows. collab-names is retired.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
