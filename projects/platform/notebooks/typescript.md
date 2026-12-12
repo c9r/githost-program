@@ -61,3 +61,30 @@ The only real change: scripts/ui-shots.ts now loads tests/api/fake-runner.mjs an
 **Review.** platform-lead approved ts-1 and asked for `engines.node` ">=26", the Node githost is tested on, since running .ts directly depends on it. That change is in ts-2, with the requirement stated in README and docs/SELFHOST.md.
 
 Current: githost proposal/plat-retire/ts-2@65ac704e (step 1, approved); gate: running on ts-1 (same code; ts-2 only adds engines and docs); next: land paths-gate-2, then ts-2, after plat-record and plat-d1's V2-2 chain; then step 3.
+
+## Step 2: tests/api (plat-d1, 2026-12-12)
+
+**Shape.** run.ts's helpers are typed once, in tests/api/types.ts, and handed to every part as one `Helpers` object. Before, each part took its own ad hoc subset.
+- `call<T>` and `ok<T>` are generic over the response body, which is `unknown` until the test names the shape it reads.
+- Each part declares small local interfaces named after the API shapes it reads (`Pull`, `Release`, `WorkflowRun` …), with only the fields it reads. ci.ts has about 60 of them.
+- Shared across parts: `Principal` (what `mk` returns) and `CollabRepo` (what collab hands protection and pulls-engine).
+- No `any`, no `@ts-*`, no `as unknown as`. One `as never` is deliberate: v3.ts sends a number as a repository's description to get its 422, and Octokit's types refuse that, which is the point.
+
+**What tsc taught.**
+- An assertion function (`expect: (c, msg) => asserts c`) can't be destructured from a parameter and still narrow (TS2775). Every part writes `const expect: Helpers["expect"] = t.expect;` next to its destructuring.
+- With lib es2024 and no DOM, `BodyInit` doesn't exist. `RequestInit["body"]` (from @types/node's fetch) does.
+- tests/api/fake-runner.ts is generic over its dispatch shape (`startFakeRunner<D>()`). So scripts/ui-shots.ts imports it statically as `startFakeRunner<Dispatch>()`, with seed-ci's `Dispatch`, where step 1 used a dynamic import. The api tests keep the default `Record<string, unknown>` and name the fields they read.
+
+**Done by.** The foundation (types.ts, run.ts's helpers, the part signatures) is mine. The per-file typing was split among seven subagents with disjoint files, each held to the rules above. Then I put it on step 1's branch: renames by `git mv`, `.mjs` mentions resolved against the renamed set, and the tests/api entries removed from sources.ts' ALLOWED list.
+
+**Behavior check.** I stripped each new file with `module.stripTypeScriptTypes` and diffed its tokens against the old .mjs. What differs:
+- function declarations became typed consts (run.ts's helpers);
+- `expect` moved out of a destructuring;
+- webhook payloads are read through a typed `hook(d)` accessor;
+- ci.ts reads `runner.dispatches` through a typed alias (the same array);
+- `String(n)` where a number was passed to `replace`;
+- one local renamed (`hook` → `hk`), and one literal list hoisted to a const.
+
+None of these changes what a test sends or checks. The suites themselves are the proof: test:api in the gate, with the same parts and counts.
+
+Current: githost proposal/plat-d1/ts-api-1 (one commit on plat-retire's ts-2; tsc clean, sources check clean). It carries V2-2's test lines in agents.ts and budget.ts, because it was converted from the V2-2 branch; they drop out when it is rebased after V2-2 lands. Next: land V2-2; rebase on main once ts-2 has landed; full gate; land.
