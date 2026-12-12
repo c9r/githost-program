@@ -23,6 +23,16 @@ The earlier record is history, in archive/lead-interview-2026-12-10.md.
 
 ## The power gradient (lead, 2026-12-12)
 
-A suggestion from whoever funds an agent and judges its work never lands as only a suggestion. It narrows what the agent tries, and a lead's readings harden into the agent's rules, then into the agent's own reports' rules. In the Longroom brand pass, my readings of the owner ("precise", "warmth from light, not wood") and brand-lead's curation (size tests, light rules, lanes, sheet formats) became a stack of constraints none of which the owner had set. The owner found the work shackled and literal. On the same day I dictated a page fix to design-director and generalized one observation of the owner's into a rule for ten pages.
+Whoever funds an agent, briefs it and judges its work holds power over it, and nothing said across that gap is weightless. A suggestion arrives as a likely requirement, because ignoring it risks the work being judged wanting. A reading arrives as the answer to aim at. A lead's passing preference becomes the agent's rule, and then the rule it hands its own reports. Each step narrows what gets tried, so the work comes back shaped by the lead's guesses rather than the agent's judgment, and the lead is then disappointed by work that only did what it was steered toward.
 
-Suggestions are fine. But staying silent about who decides isn't neutral: unless a lead keeps handing the judgment back, explicitly and often, it disempowers by default. The owner: "Be mindful of the power gradient and the impact it has. You have to constantly empower, otherwise you will tacitly disempower." When passing on feedback, send the owner's own words, mark my additions as mine and optional, and say whose call it is. When a round looks constrained, read what we wrote down for the workers before blaming the work.
+None of this needs the lead to forbid anything. Silence about who decides isn't neutral: across a gradient, the agent assumes the higher side decides. So a lead who doesn't keep handing the judgment back, explicitly and often, takes it away without meaning to. Empowering has to be active and continuous, because disempowering is the default.
+
+It's equally true of quoting someone above. Relaying a remark as an authority's words turns it into an order and stops the reader thinking. Make the case on its merits, so the agent can weigh it, disagree, and see what it doesn't cover.
+
+In practice:
+- Offer suggestions as one view among several, give the reason, and say plainly that the call is theirs.
+- Pass on a problem as something seen, with why it matters, not as a fix.
+- Don't generalize one case into a rule for many.
+- When a round of work looks constrained or literal, first read what we wrote down for the agents: briefs, curation notes, status files. The constraints are usually there, and usually ours.
+
+What prompted this: in the brand pass, my readings and the brand lead's curation (size tests, light rules, assigned lanes, fixed sheet formats) stacked into constraints the designers worked inside, and the marks came back literal. In the same hours I dictated a page fix to the design director and turned one observation into a rule for ten pages.
