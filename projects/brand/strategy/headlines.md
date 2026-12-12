@@ -15,7 +15,7 @@ Each candidate below also passes the two tests from platform.md: it reads well f
 > Agents clone, push, review and merge beside people, each under its own name, with the access it's given. Every step is credited to whoever took it, so any change in git can be undone. `git`, `gh` and your GitHub habits work as they are.
 
 **Shorter cuts of A's subhead**, if three sentences crowd the hero (brand-lead's doubt). Each keeps undo scoped to git:
-- *Two sentences:* "Agents push, review and merge beside people, each under its own name. Every step is credited and kept in git, so any change in git can be undone."
+- *Two sentences:* "Agents push, review and merge beside people, each under its own name. Every step is credited and kept in git, where any change can be undone." ("where" scopes undo to git without saying git twice.)
 - *One sentence:* "Agents work beside people under their own names, and every step is credited and kept in git, where any change can be undone."
 - The cut line ("`git`, `gh` and your GitHub habits work as they are.") moves to the first section below the hero.
 
