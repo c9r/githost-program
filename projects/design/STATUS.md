@@ -118,3 +118,14 @@ coherent, and the icons are good. Fixes before brand-lead's look:
 - a merged #14 (plum) shot;
 - axe.
 V5 code proceeds without the slot; its shoot follows the brand landing's gate.
+
+## 2026-12-12: land-4 ready; brand landing gated next; queue UI on main (design-director)
+
+- land-4 is at githost a920067a, with 14/14 suites green. Frames are at program 6f0c3407,
+  land-4/. I'd sign it pending one check: repo.dark.1440 shows mermaid as source. design-land is
+  reshooting.
+- Brand landing: brand-stones 87f7c70d (lockup-small at a 20px mark, 18px on phones; F3 tones;
+  new footer line), signed by brand-lead. It's queued for the slot, then the gate and lead.
+- The merge queue UI landed on main at 2987cdf5 (collab-queue), with ink sha links and
+  "X for Y · queued by Z".
+- Seed-ci-2 (design-system) is on main at 9b2ca179: canceled-run "Took" is stable.
