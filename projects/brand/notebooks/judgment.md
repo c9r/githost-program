@@ -212,3 +212,25 @@ The identity work proceeds on githost. brand-naming is stopped, with its goal me
   - Clay, again warmer and more orange than the product's.
 - Held for the side-by-side.
 - id-gesture on the redo risk: the leap isn't a redo glyph, since it has no arrowhead and its dot is detached and larger than the stroke. But as a monochrome icon at 16–20px without the wordmark, it can pass for a generic "jump to" or "bounce" glyph. The clay dot and the stroke's taper hold it apart. The proposed fixes are never shipping it in monochrome under 24px without the wordmark or tile, and a favicon cut with a heavier dot and more swell. A test row beside Material and Lucide icons is cheap if it's carried.
+
+## id-letter, finished boards (cb4f9cf)
+Three letter-led directions, drawn as outlines and each redrawn for longroom:
+- A, "Through-line": gh on one stem.
+- B, "Buoyant": heavy round letters with counters floating up and right. id-letter recommends it.
+- C, "Joined": soft-square letters joined on the x-height.
+
+The drawing is real, and B's big "o" hero is handsome. But B's mark is a letter in a tile, the most default form of app icon, and it lives or dies with the name.
+
+## Round 2, the four side by side (identity/compare/compare.webp)
+- **The slide (id-world) and the stones (id-symbol) are the two worth carrying.**
+  - The slide's indigo tile is the most brand-like object on the page: crisp, ownable color, and recognized in the dock at once. Its world is the strongest (hero, cut-and-step type, motion).
+  - The stones are the warmest, and "everyone gets a stone" is the best system idea.
+- **The leap (id-gesture) is the reserve.** It's finely crafted, but it's the most "explained", and small it reads as a UI glyph.
+- **Letter is out:** a letter in a tile is the default icon, and it's name-dependent.
+
+**Next: refine both finalists before the owner sees anything**, on what each still lacks.
+- **Both:** draw the wordmark from a less-seen base (three of four designers reached for Bricolage), a proper small-size drawing, and the identity in the product. design-director offered this.
+- **The slide:** the IKEA guard, the dark-wallpaper tile, a 16px silhouette.
+- **The stones:** unlike stones against "pills", and clay split by place.
+
+id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
