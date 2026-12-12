@@ -4,7 +4,25 @@
 
 *lr-letter, 2026-12-12. One of four designers on the Longroom identity (brief: `../BRIEF.md`). This route starts from the word, Longroom: l at the start, m at the end, three o's (two of them together), one ascender and one descender.*
 
-## Where it stands
+## Where it stands (round 3, after the reset)
+
+**The signature: sent to brand-lead.** After the owner's reset ("creative and artistic", "a form with character, like the octocat", "variety"), the earlier rules no longer bind, and round 2 below is kept as the record.
+
+| Board | What it shows |
+|---|---|
+| `boards/W1-signature.webp` | **The signature.** The name lettered with a pen, its story, how it's drawn, day, night and blue, the g as the mark, the icon, and color. |
+| `boards/W2-signature-day.webp`, `W3-signature-night.webp` | In use: the front page (the signature runs across the hero, its tail to the page's edge), the app header 1:1, browser tabs, and the README header. |
+| `boards/R3`–`R7` | The path here: the woven word (dropped, because it reads as IBM's striped logo), an otter (lr-stones' line, so dropped), and the pen studies. |
+
+**What it is.** "longroom", lowercase, lettered rather than set. Each letter is a skeleton traced by a simulated elliptical nib held at −24° (`src/pen.ts`, `src/letters.ts`), so the strokes swell and thin as a hand's do. The g is single-story. Its stem drops, loops left, and its tail swings back right, running long under "room" and tapering as the pen lifts.
+
+**Why.** In a longroom every change is signed by whoever made it, so the name is a signature, flourish and all. The tail is the long line of the record, carried under everything after it. On the front page it runs to the edge of the page, as long as the room. The mark is the g alone: a letter with a gesture, and the g in git, underneath.
+
+**Color.** Paper `#f7f5f0`, ink `#15141a`, and one signing blue `#2f45ff` (night `#8290ff`): the blue of a pen's ink, pushed electric. It's used where the name is signed. Headlines are Instrument Sans 600, the UI stays Red Hat Text, and the only drawn thing is the name.
+
+**Still to do.** Optical refinement of individual letters (the r's arm, the m's last leg, the loop's knot), the small sizes (the 16px g is still a reduction, not a drawing), and motion: the tail drawn on as the page loads.
+
+## Round 2 (superseded by the reset): where it stood
 
 **Round 2 is crafted and sent to brand-lead.** Brand-lead picked two of round 1's fourteen directions, A (the long o) and G (the scribe's ꝏ). Both are now drawn properly and shown at real sizes, in day and night, in the applications. The owner's note "cutting edge AI, not a bank" moved both toward a precise contemporary sans and lr-world's palette of light.
 

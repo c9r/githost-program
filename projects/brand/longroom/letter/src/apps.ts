@@ -40,11 +40,11 @@ export function favicon(dir: DirKey, px: number, _t: Theme) {
   return tileSvg(dir, px, { bg: PAL.night.ground, ring: PAL.night.light, weight: 700, fill: 0.8, radius: 0.22 });
 }
 
-/** The big mark beside the headline. A: the long o as a ring of light (ember by day, apricot by night), never filled.
- * G: the ꝏ in ink with both rooms lit. */
+/** The mark at large sizes. A: the long o as a ring of light (ember by day, apricot by night), never filled.
+ * G: the ꝏ alone, unlit: filled with light at large sizes it turns into a face (goggles, a snout), so the light lives in the word. */
 export function heroMark(dir: DirKey, t: Theme, h = 280) {
   const p = T(t);
-  return dir === 'A' ? markSvg(dir, t === 'day' ? p.ember : p.light, h, { weight: 600 }) : markSvg(dir, p.ink, h, { lit: p.light, weight: 600 });
+  return dir === 'A' ? markSvg(dir, t === 'day' ? p.ember : p.light, h, { weight: 600 }) : markSvg(dir, p.ink, h, { weight: 600 });
 }
 /** The README banner / large wordmark treatment per direction. */
 export function bannerWord(dir: DirKey, t: Theme, h: number) {
@@ -53,18 +53,19 @@ export function bannerWord(dir: DirKey, t: Theme, h: number) {
 }
 export function hero(dir: DirKey, t: Theme) {
   const p = T(t);
-  return `<div class="hero" style="background:${p.ground};color:${p.ink}">
+  return `<div class="hero${dir === 'G' ? ' lead-word' : ''}" style="background:${p.ground};color:${p.ink}">
   <nav class="hnav"><a>${wordSvg(dir, p.ink, 26)}</a><span style="flex:1"></span><a>Product</a><a>Docs</a><a>Pricing</a><a>Sign in</a></nav>
   <div class="hbody">
     <div class="htext">
       <div class="eyebrow" style="color:${p.emberText}">${COPY.eyebrow}</div>
       <h1>${COPY.h1}</h1>
       <p style="color:${p.muted}">${COPY.sub}</p>
-      <div class="cta"><span class="btn" style="background:${p.ink};color:${p.ground}">Get started</span><span class="lnk" style="border-color:${p.ink}">Read the docs</span></div>
+      <div class="cta"><span class="btn" style="background:${p.ink};color:${p.ground}">Create a longroom</span><span class="lnk" style="border-color:${p.ink}">Read the docs</span></div>
     </div>
-    <div class="hmark">${heroMark(dir, t)}</div>
+    ${dir === 'A' ? `<div class="hmark">${heroMark(dir, t)}</div>` : ''}
   </div>
-  <div class="hfoot" style="border-color:${p.rule};color:${p.muted}"><span>longroom.ai</span><span>Plain git underneath: clone it, push to it, take it with you.</span></div>
+  ${dir === 'G' ? `<div class="hword">${wordSvg(dir, p.ink, 200, { lit: p.light })}</div>` : ''}
+  <div class="hfoot" style="border-color:${p.rule};color:${p.muted}"><span>Plain git underneath: clone it, push to it, take it with you.</span></div>
 </div>`;
 }
 
@@ -121,8 +122,7 @@ export function readme(dir: DirKey, t: Theme) {
   <div class="rmbody">
     <div class="banner" style="background:${p.ground}">${bannerWord(dir, t, 58)}<div class="bsub" style="color:${p.muted}">${COPY.eyebrow}</div></div>
     <p>Longroom keeps the record of a program’s work: its plans, status, decisions and briefs, and the scripts agents write along the way, with a branch per project. Every change is credited to the credential that made it.</p>
-    <pre style="background:${code}">git clone https://longroom.ai/ines/field-study
-cd field-study &amp;&amp; ls .longroom/</pre>
+    <pre style="background:${code}">git clone https://&lt;host&gt;/ines/field-study</pre>
   </div>
 </div>`;
 }
@@ -136,6 +136,7 @@ export const appCSS = `
 .hero p{font-size:19px;line-height:1.55;max-width:690px;margin-top:28px}
 .cta{display:flex;gap:28px;align-items:center;margin-top:36px;font-weight:600;font-size:17px}.btn{padding:15px 26px;border-radius:3px}.lnk{border-bottom:2px solid;padding-bottom:3px}
 .hmark{display:flex;justify-content:flex-end}
+.hero.lead-word{height:auto}.lead-word .hbody{grid-template-columns:1fr;padding:56px 0 64px}.hword{padding-bottom:40px}.hword svg{width:100%!important;height:auto!important}
 .hfoot{display:flex;justify-content:space-between;border-top:1px solid;height:64px;align-items:center;font-size:15px}
 .app{width:1440px;border:1px solid;font-family:'Red Hat Text';font-size:14px}
 .ahdr{height:56px;display:flex;align-items:center;gap:8px;padding:0 24px;border-bottom:1px solid}

@@ -21,7 +21,7 @@ type Poly = Pt[];
 const S = 100; // clipper scale
 
 // flatten an opentype path (y-down already, in px at the size given) to polygons
-function flatten(p: any, steps = 20): Poly[] {
+export function flatten(p: any, steps = 20): Poly[] {
   const out: Poly[] = [];
   let cur: Poly = [];
   let x = 0, y = 0;

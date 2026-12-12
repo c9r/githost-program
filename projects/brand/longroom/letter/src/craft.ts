@@ -27,11 +27,11 @@ const STORY: Record<DirKey, { title: string; name: string; line: string; story: 
     story: [
       'Scribes had a letter for two o’s sharing a wall: ꝏ (U+A74F). This drawing is a modern sans one, built from Instrument Sans’s o, with no manuscript costume. In the word it reads simply as “oo”, set close. Alone, it is a mark nobody else has: two rooms side by side, with one wall between them.',
       'The story: people and agents each keep their own room, their own context and their own work, and share one wall, which is the record. Neither owns the other. Each sees through to the other.',
-      'Light goes into both counters on large surfaces. At icon size the ꝏ is solid, and both rooms are open.',
+      'The light lives in the word: both rooms of the wordmark’s ꝏ are lit on the front page and the README banner. The front page leads with the wordmark itself, large, rather than the glyph alone. Alone and large, with both rooms lit, the ꝏ turns into a face, goggles or a snout; in the word it never does.',
     ],
     rules: [
       'The shared wall is exactly one stroke: never two, and never a gap. That stroke is the idea.',
-      'The light fills both rooms or neither, never one: the rooms are equal.',
+      'The light fills both rooms or neither, never one: the rooms are equal. It fills them only in the wordmark. The ꝏ alone goes unlit at large sizes, and in Apricot on night at icon size.',
       'The wordmark is always set from the drawing. In running text, write Longroom; on disk and in commands, longroom.',
     ],
   },
@@ -86,7 +86,7 @@ function identityBoard(dir: DirKey) {
     </div><p class="cap">The neutrals and the lights are lr-world’s, so all four routes read as one system with different marks. I use Apricot rather than Honey because the oo is a ring: at ring weight on paper, Honey’s mark tone reads brown, while Apricot’s holds and keeps today’s clay. One light per surface, with a hard edge and never a gradient.</p></div>
   </section>
   <section class="g2">
-    <div><h3>Type</h3><div class="ty"><div class="t1">Instrument Sans 600</div><div class="t2">Every agent has a window.</div><div class="t3">Red Hat Text stays the UI and body face. It is in the product today and reads well at 14px.</div><div class="t4">JetBrains Mono · git clone https://longroom.ai/ines/field-study</div></div>
+    <div><h3>Type</h3><div class="ty"><div class="t1">Instrument Sans 600</div><div class="t2">Every agent has a window.</div><div class="t3">Red Hat Text stays the UI and body face. It is in the product today and reads well at 14px.</div><div class="t4">JetBrains Mono · git clone https://&lt;host&gt;/ines/field-study</div></div>
     <p class="cap">Instrument Sans 600 (OFL), as in lr-world’s system: precise and contemporary, with a round o to build the oo from. It is for display and headlines, and the wordmark is drawn from it.</p></div>
     <div><h3>Rules</h3><ul>${s.rules.map((r) => `<li>${r}</li>`).join('')}</ul></div>
   </section>
