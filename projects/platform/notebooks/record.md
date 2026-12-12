@@ -126,3 +126,25 @@ Current: githost proposal/plat-record/dirs (engine committed; gateway/e2e/docs u
 **Agreed with pr-type:** dirs lands together with their project pages, after land-1 and their increment 1. They build on dirs' shape only.
 
 Current: githost proposal/plat-record/land-1 (full gate green); dirs on it; gate: land-1 green; next: land land-1 under the lock, send the SHA, then the dirs range to platform-lead, then (b) the issues index.
+
+## 2026-12-12: CI's version on alarm turns; issues and boards built (plat-record)
+
+**Why land-1 didn't land.** On the rebase onto main, the full gate was green except api/2. Its CI conditional-requests check got 200 where it wanted 304. ciAlarm bumped CI's version on every alarm turn, and the record pass adds one alarm turn about 1.5 s after a push. So every CI ETag moved with nothing changed. I released the lock.
+
+**The fix, platform-lead's option 1, in ci/store.ts (ciAlarm).**
+- The turn still bumps before its work, so a read during the work can't pair new content with the old number.
+- If SQLite's total_changes() shows that nothing was written during the turn (by the turn, or by a request served meanwhile), it puts the version back.
+- platform-lead's catch: putting it back must not reuse a number. A client may have cached the ETag the turn showed. So the turn records that number as `burned`, and bumpCiVersion goes to max(version, burned) + 1.
+- The reuse was latent: a write op bumps twice (before and after), so today it skipped the burned number anyway. The test checks the rule with a single bump, and fails without the burn.
+- Tests in ci.test.ts: an idle turn keeps the version; a turn that fails a stalled run moves it; an ETag cached during an idle turn gets a full response after a real change.
+- Approved by platform-lead.
+
+**Checks.** ci.test.ts and record.test.ts 29/29; the api ci part 42/42; tsc clean.
+
+**(b) Issues and boards, on the issues branch (on dirs).**
+- The engine keeps an issue index of front matter: one diff per push (up to 500 files), or a rebuild in pages of 500 that fills a staging table and swaps it in at the end.
+- GET /api/repos/:repo/record/board answers in one SQL query (columns by state, ranked, 50 cards a column), rolled up from the projects below.
+- Issue files stay out of notes.
+- The record and budget parts are green, including the first board end-to-end run; the budget audit now holds 66 routes.
+
+Current: githost proposal/plat-record/land-1-main (CI fix approved); gate: last full run green but api/2, which the fix addresses; next: after V2-2 lands, rebase, take the lock, full gate, land, then dirs and issues for review.
