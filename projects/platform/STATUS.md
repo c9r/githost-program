@@ -13,7 +13,9 @@
   - **Retention landed: githost main 9ebffa64** (outbox prune, windows, CI logs, CI archive; full gate green). plat-retain is now on the can.ts 403 wording and a 2 GB size warning per store.
   - **D1 (b) landed: githost main f3b4e1bb.** Every Registry read on a request path comes from DB_ACCOUNTS. Also in it: remirror({prune}) for PITR, and POST /api/admin/mirror/sync as the post-deploy call.
   - Next: (c) Index, after harden-3, with the feed's 90-day window. Then the org-facts 60 s cache, then plat-search (per-repo search, the involvement index, the org index). V2 (agents owned by agents) is designed (notebooks/agents-tree.md) and gets built after N1.
-  - plat-retain: the plain 403 wording and the 2 GB size warning, approved, rebasing onto (b).
+  - **Plain 403s and the 2 GB size warning landed: githost main eddb29bc** (plat-retain).
+  - plat-retain now builds search per notebooks/reads.md (plan approved with changes; S1 per-repo FTS and code manifest first). It's funded to $60.
+  - (c) is gating under the lock (f8f14f2e), with harden-3's token filter ported. plat-d1 is funded to $58.
   - harden-2, the CI secret fix read by platform-lead, landed on main (e6cfc3fc..4630b663).
 - **The reds fix landed: githost main 82e5db27** (limits test made load-independent, search results labeled by repository).
 - **The storage audit is recorded** (reads.md 2762f0f2). plat-retain (Opus, $40, lead-funded) builds the retention windows: outbox prune first, then hooks, inbox and PATs, then CI logs, checks and annotations. plat-d1 adds the feed's 90-day window with (c).
