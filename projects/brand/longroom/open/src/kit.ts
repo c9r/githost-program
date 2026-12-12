@@ -48,6 +48,7 @@ p.lede b{color:#17161C}
 .cap{font-size:13.5px;line-height:1.5;color:#55535D;margin:12px 0 0;max-width:640px}
 .panel{border-radius:14px;overflow:hidden;position:relative}
 .grid{display:grid;gap:24px}
+span>svg,div.panel>span>svg{width:100%;height:100%;display:block}
 `;
 
 const ICON = {
