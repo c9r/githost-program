@@ -1,6 +1,6 @@
 # Brand: status
 
-The stones identity is in the product. The owner's line, with its tested copy, is on the README (githost main 61d2fe5b), and the front page lands with it (managed). Next: the Record home's copy as it lands, then carrying the line into the docs. No workers are running.
+The stones identity is in the product. The owner's line and its tested copy are on githost's front page, README and docs (AGENTS.md and SELFHOST.md open with what a GitHost repository is for; prose says GitHost). The footer and sign-in take the line with the Record home. Next: review the Record home frames as they land, and managed's small wrap fix on the front page. No workers are running.
 
 ## History
 
