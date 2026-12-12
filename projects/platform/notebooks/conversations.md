@@ -91,7 +91,36 @@ Current: none; gate: n/a; next: push step 2 (plat-push), then the schema with co
 
 The owner via lead: everything is in the repository and every index is a materialized view of it. This section is platform's part: the write path, the push path, how views stay fresh within the subrequest bounds, migration, order and budget. githost-product assembles the plan (model and layout). collab-lead writes the schema, the folding rules and V6.
 
-**1. An API or browser write becomes a commit (write on behalf).**
+**1'. Revised (2026-12-12, the owner via lead: "updates from the UI have to be written through to Git"). The Repo DO writes the commit itself; the Container isn't on a person's write path.**
+
+*Why:* a comment adds a few small blobs, the trees above them and a commit, with no delta search. By the charter that's Worker and DO work, in Rust compiled to wasm. A cold Container takes seconds, and a person must never wait on one to comment. So:
+
+- **The DO keeps the conversation tree in SQL:** `conv_tree(dir, name, mode, oid)`, one row per entry of every tree under refs/conversations' tip. It's updated in the same transaction as the ref, so it always describes `built_from`. Rewriting a file's path never fetches an old tree: the DO reads the ≤ 4 directories on the path (root, kind, shard, item) from its own SQL.
+- **A UI or API write, step by step:**
+  1. *Sync, in wasm* (gix-object, gix-pack; no await): verdict (collab); serialize the act's file and the host's state.md as blobs; rebuild the ≤ 4 trees on each path from conv_tree; build the commit (author = the caller, committer = githost, provenance trailers); write the objects as one small undeltified pack (typically 6–8 objects, a few KB).
+  2. *Async, one call:* put the pack to R2 under the repository's storage key. This is the only await before the record changes.
+  3. *One `transactionSync`* (2c): the CAS on the tip; the pack row; the refs row; the conv_tree rows; the fold into the view; `built_from`; the outbox rows.
+  4. The response carries the view row and the commit SHA.
+- **Subrequests:** the Worker is unchanged (Account 1 + Repo 1). The DO makes 1 R2 put per write (or per batch: writes queued during the put go into the next pack as a chain of commits).
+- **The pack bound:** each write adds a small pack. The DO's existing repack policy (K=8, repack.md) asks the engine to merge packs on its alarm, off every person's path. Measuring it, (a) adds packs per hour under the program's load and the merge cost.
+- **Large items:** an item's directory grows by one entry per act. Items past 1,000 entries shard their acts the same way (item/0/, item/1/), so no rewritten tree exceeds about a thousand entries (≈ 40 KB).
+- **The engine stays on the git path only:** pushes to refs/conversations/new (connectivity check and replay), repack, and rebuild-from-empty. A push's replay result goes through the same DO queue and transaction, and its diff updates conv_tree.
+
+**No write-behind.** The person's write is committed to git (the ref moved, the pack in R2) before the response, so nothing shown can later vanish.
+- **A lost CAS:** conversation writes and push replays share one queue in the DO with one write in flight, so a CAS loses only if that invariant breaks (a bug, or a second isolate after a failover). Then the DO rebuilds the same act onto the new tip, synchronously from conv_tree, puts the new pack, and retries the transaction. The person sees one success, after the record holds it.
+- **A failed R2 put:** the person sees an error and can retry (with the same idempotency key). Nothing was recorded, and the view never showed it.
+- **A restart between the put and the transaction:** an orphan pack that the 15-minute sweep removes. The client's retry commits once.
+- So "shown" always means "in git". Optimistic display in the browser, if design wants it, is the page's own pending state, replaced by the response, never a record.
+
+**Numbers (a) must produce, beside each other:**
+- the DO path, warm and with a cold DO (wasm instantiated), p50 and p99, for a comment from the browser (route → render);
+- the engine path, warm and with a cold Container, same measure;
+- R2 put latency is local here (miniflare). Production R2 latency gets taken from Cloudflare's published figures, and is measured only if the owner deploys, which is a reserved call;
+- packs per hour and the merge cost at the program's own write rate;
+- the largest rewritten tree at 100,000 comments with the sharding above.
+**Targets:** a comment's added latency over today's SQL write is ≤ 50 ms p50 and ≤ 150 ms p99 locally on the DO path, cold DO included. The engine path is measured to show why it isn't used.
+
+**(Superseded by 1' above for API and browser writes.)** **1. An API or browser write becomes a commit (write on behalf).**
 - POST …/issues/42/comments → the Worker authorizes as today (Account 1 + Repo 1) and asks the Repo DO to write.
 - The Repo DO asks the engine for one commit on refs/conversations: parent = the current tip, adding the one file (collab's schema), with the caller as author and githost as committer. Provenance (chain, on_behalf_of) goes in the commit's trailers.
 - The DO then CASes the ref and folds the commit's diff into its view in one transaction, so the ref and the view never disagree. The API answers with the view row plus the commit SHA (ETag).
@@ -148,9 +177,9 @@ The owner via lead: everything is in the repository and every index is a materia
 
 Each is its own landing with the full gate. (c) can't start before (b), and (b) can't start before (a)'s numbers.
 
-**7. Budget (platform):** about $210.
+**7. Budget (platform):** about $230.
 - (a) $20;
-- (b) $70, Rust, a fresh worker who knows gix;
+- (b) $90: the DO-side writer (gix-object and gix-pack to wasm, conv_tree, the pack put) $50, and engine replay and repack $40; a fresh worker who knows gix;
 - (c) $50;
 - (e) $25;
 - (f) $25;
