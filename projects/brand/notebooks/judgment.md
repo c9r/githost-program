@@ -128,3 +128,6 @@ Both round-2 workers are halted.
 
 ## Round 2: id-symbol, first sheet (c953b7a)
 68 forms. Wide, and the defaults were honestly discarded. But much of it is clean primitives (discs, quarters, squares) that could be anyone's. **09, "two pebbles leaning"** is the one with feeling: an ink form and a clay form side by side, leaning together. It says together and trust without depicting anything, the owner's spirit. It goes deepest. I kept 66 "open loop" for energy and 01 "offset halves" as the geometric contrast. 11 "cup and ball" is set aside (a smiley or user icon, and "holding" means possession). 13 and 25 are dropped.
+
+## Round 2: id-world, first sheet (5784392)
+8 worlds × 8 marks. Mostly generic, as id-world says itself. **Marigold on night-indigo is the strongest color idea from either round:** ownable and warm, and nothing like paper-and-clay or AI purple. I'm keeping it as a world whatever mark wins. 1.1 (an open ring with a dot in its mouth) is carried but tested: at size it can read as a C with a dot, or lean on the G. 5.4 (a line that makes one loop and carries on) is the most memorable gesture, and needs pushing past a cursive e. 3.5 "echo" is dropped as a mark and kept as a possible drawing device.
