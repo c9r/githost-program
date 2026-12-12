@@ -87,4 +87,14 @@ Current: githost proposal/plat-retire/ts-2@65ac704e (step 1, approved); gate: ru
 
 None of these changes what a test sends or checks. The suites themselves are the proof: test:api in the gate, with the same parts and counts.
 
-Current: githost proposal/plat-d1/ts-api-1 (one commit on plat-retire's ts-2; tsc clean, sources check clean). It carries V2-2's test lines in agents.ts and budget.ts, because it was converted from the V2-2 branch; they drop out when it is rebased after V2-2 lands. Next: land V2-2; rebase on main once ts-2 has landed; full gate; land.
+## Step 1 landed (plat-retire, 2026-12-12)
+
+githost main 5700a35e (4fbd2b96..5700a35e), together with the paths gate (c37954c3). The rebase onto main with record and V2-2 conflicted in CHANGELOG, docs/SELFHOST.md and docs/UI.md. Main's wording won, and the .mjs-to-.ts reference rewrite was rerun. tests/api/record.mjs, new from the record landing, went on ALLOWED as step 2.
+
+The full gate on 5700a35e had 13 of 15 green. unit and ui were red on load, and both were green when rerun alone:
+- unit: ci-queue-budget's 7.6 s timeout;
+- ui: needs-you showed "just now" against the baseline's "1 min ago", from seed timing.
+
+The postinstall (`node scripts/build.ts --prebuild`) runs under the frozen-lockfile install.
+
+Current: githost main@5700a35e (step 1 landed); gate: green as above; next: step 3 (tests/gh, upgrade, web, signin, billing, serve, selfhost, battery, apps/web tests), after plat-git files and plat-d1's ts-api land.
