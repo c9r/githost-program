@@ -60,3 +60,27 @@ Measured:
 - The cost: editing any file in an input directory, a README included, rebuilds that binary.
 
 Full gate green, 1048 s. v0.1.1 carries the check (selfhost-lead): it landed ahead of 4-contract.
+
+## 25. Backups, the restore drill, and the setup script (sh-dogfood, 2026-12-12)
+
+Built at selfhost-lead's request. Everything ran on two scratch instances at v0.1.1 (b577d0b2), on ports 7890 (A) and 7891 (B), outside launchd; the plan is in LANDING-ON-GITHOST.md sections 6 and 7.
+- **The setup, on A:**
+  - `dogfood-setup.mjs` on an empty instance took 6.3 s: the owner, org, teams and repository; an import from 7711 (468 branches and tags, 5 s); the variables; the gate.yml check; enrolling lead, a maintainer and 2 agents; protection with the queue.
+  - A rerun made nothing new, and agents kept their working tokens. `--shadow` dropped only `merge_queue` from main's rules, and a rerun without it brought it back.
+- **The agent's view:** with `include.path` of its gitconfig, agent-a cloned and pushed its branch. Its push to main was refused ("protected: merge a pull request instead"), and so was its push to a `gh-readonly-queue/` ref. Its PR with auto-merge showed blockers `required_status_checks` (pending) and `merge_queue`.
+- **The owner's push to main (the shadow sync's path)** went through, logged with `reason: bypass`.
+- **Backups:**
+  - `dogfood.sh backup` took 1 s and 62 MB (accounts.jsonl, 7 accounts, plus program/githost), and `verify` said whole.
+  - BACKUP_KEEP=2 over 3 runs kept 2. Names need seconds, since two runs in one minute collided as `%H%M`.
+  - With the instance down, the run is kept as `<time>.failed`, the latest stays the last good one, and the exit is non-zero.
+- **Restore:**
+  - `restore-all` onto a fresh B took 2.5 s: 1 repository, 6 accounts made, 1 already there (the built-in `acceptance` org, presumably).
+  - A snapshot of B (refs and their hash, the last 3 log entries with agent and reason, teams, members, team grants, visibility, rules, variables, PR #1, the owner's agents) was identical to A's.
+  - Every old token answered 401 (docs/BACKUP.md).
+  - The setup rerun on B repaired them in 0.4 s. It now also rotates the owner's token when `secrets/owner-token` exists but is dead, and leaves alone an owner who claimed the instance without the file.
+  - Clone and `fsck` of B were clean, and agent-a pushed to B.
+- **Gotchas:**
+  - `/api/repos/:repo` takes the full name as one encoded segment (`program%2Fgithost`); `/api/v3` takes owner/name.
+  - In an agent session, the runner refuses jobs: sandbox-exec can't nest, and ALLOW_UNISOLATED is no longer set.
+- **Open, for lead and the owner:**
+  - `ROOT/secrets` sits under `cache/`, which every agent sandbox can read, so the administrator token isn't private to lead. My recommendation is to move the secrets out of `cache/` before cutover.

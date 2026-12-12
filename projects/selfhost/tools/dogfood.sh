@@ -6,20 +6,28 @@
 #                                    LaunchAgent. ROOT is the run's cache/dogfood directory.
 #   sh dogfood.sh start|stop|restart|status
 #   sh dogfood.sh upgrade TAG        stop, check out TAG, install, start (migrations run on wake)
-#   sh dogfood.sh uninstall          unload and remove the LaunchAgent (keeps ROOT and its state)
+#   sh dogfood.sh uninstall          unload and remove both LaunchAgents (keeps ROOT and its state)
+#   sh dogfood.sh backup             back up every repository and the accounts into
+#                                    ROOT/backups/<time>, keeping the newest 7 (BACKUP_KEEP)
+#   sh dogfood.sh schedule           (re)write and load the nightly backup LaunchAgent alone
 #   sh dogfood.sh run                what launchd runs: serve in the foreground (not by hand)
 #
 # Layout under ROOT (install copies this script there, so the LaunchAgent never depends on an
 # agent's folder):
 #   dogfood.sh  githost/ (checkout at the tag)  state/ (GITHOST_STATE_DIR)  secrets/ (mode 700)
 #   logs/ (launchd's stdout and stderr)  target/ (the instance's own cargo target)
-#   ci-target/ (the gate jobs' shared cargo target)
+#   ci-target/ (the gate jobs' shared cargo target)  backups/ (nightly, newest 7, `latest` links
+#   the newest)
+# Two LaunchAgents: dev.githost.dogfood (serve, kept alive) and dev.githost.dogfood.backup
+# (`dogfood.sh backup` at 03:17 every night; launchd runs a missed one when the Mac wakes).
 # Port 7800 on loopback (DOGFOOD_PORT overrides at install).
 # selfhost (sh-dogfood), 2026-12-11. Plan: projects/selfhost/LANDING-ON-GITHOST.md.
 set -eu
 
 LABEL=dev.githost.dogfood
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+BLABEL=$LABEL.backup
+BPLIST="$HOME/Library/LaunchAgents/$BLABEL.plist"
 SELF_DIR=$(cd "$(dirname "$0")" && pwd)
 # The run's cache: ROOT's parent, where the program's cargo home, pnpm store and xdg cache live.
 root_of() { if [ -f "$SELF_DIR/dogfood.env" ]; then echo "$SELF_DIR"; else echo "${1:?ROOT}"; fi; }
@@ -59,7 +67,37 @@ EOF
   plutil -lint "$PLIST" >/dev/null
 }
 
-loaded() { launchctl print "$domain/$LABEL" >/dev/null 2>&1; }
+loaded() { launchctl print "$domain/${1:-$LABEL}" >/dev/null 2>&1; }
+
+write_backup_plist() { # ROOT
+  R=$1
+  mkdir -p "$HOME/Library/LaunchAgents" "$R/logs"
+  cat > "$BPLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$BLABEL</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>$R/dogfood.sh</string><string>backup</string></array>
+  <key>WorkingDirectory</key><string>$R/githost</string>
+  <!-- Nightly; a run missed while the Mac slept happens when it wakes. -->
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>17</integer></dict>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>$R/logs/backup.log</string>
+  <key>StandardErrorPath</key><string>$R/logs/backup.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>DOGFOOD_ROOT</key><string>$R</string>
+  </dict>
+</dict>
+</plist>
+EOF
+  plutil -lint "$BPLIST" >/dev/null
+  ! loaded "$BLABEL" || launchctl bootout "$domain/$BLABEL"
+  launchctl bootstrap "$domain" "$BPLIST"
+}
 
 case "${1:-}" in
 install)
@@ -84,7 +122,8 @@ EOF
   write_plist "$R"
   loaded && launchctl bootout "$domain/$LABEL" || true
   launchctl bootstrap "$domain" "$PLIST"
-  echo "dogfood: installed $TAG; loaded $PLIST. Logs: $R/logs. Admin token: $R/secrets/acceptance-token"
+  write_backup_plist "$R"
+  echo "dogfood: installed $TAG; loaded $PLIST and $BPLIST. Logs: $R/logs. Admin token: $R/secrets/acceptance-token"
   echo "dogfood: waiting for ready (the first start builds)..."
   for _ in $(seq 1 120); do grep -q "githost ready" "$R/logs/serve.out.log" 2>/dev/null && { tail -1 "$R/logs/serve.out.log"; exit 0; }; sleep 5; done
   die "not ready after 10 minutes; see $R/logs/serve.err.log"
@@ -138,6 +177,29 @@ upgrade)
   launchctl bootstrap "$domain" "$PLIST"
   echo "dogfood: $TAG starting; watch $R/logs/serve.out.log for ready"
   ;;
-uninstall) ! loaded || launchctl bootout "$domain/$LABEL"; rm -f "$PLIST"; echo "dogfood: unloaded; $(root_of "${2:-$SELF_DIR}") kept" ;;
-*) sed -n '2,20p' "$0"; exit 2 ;;
+backup)
+  # pnpm backup backup (docs/BACKUP.md) with the administrator token: the accounts, then every
+  # repository, one bounded request at a time, into a new dated directory. Only a complete backup
+  # takes a slot among the newest BACKUP_KEEP; a failed one is kept as <time>.failed for a look
+  # (the next success removes it) and the command exits non-zero, which launchd logs.
+  R=${DOGFOOD_ROOT:-$(root_of "${2:-}")}
+  . "$R/dogfood.env"
+  B="$R/backups"; T=$(date -u +%Y-%m-%dT%H%M%SZ); mkdir -p "$B"
+  echo "dogfood backup $T: starting"
+  t0=$(date +%s)
+  if (cd "$R/githost" && GITHOST_URL="http://127.0.0.1:$PORT" GITHOST_TOKEN="$(cat "$R/secrets/acceptance-token")" \
+      node scripts/backup.mjs backup "$B/$T.partial"); then
+    mv "$B/$T.partial" "$B/$T" && ln -sfn "$T" "$B/latest"
+    rm -rf "$B"/*.failed
+    # Keep the newest BACKUP_KEEP complete backups (names sort by time).
+    ls -1d "$B"/20*Z 2>/dev/null | sort -r | tail -n +$((${BACKUP_KEEP:-7} + 1)) | while read -r old; do rm -rf "$old"; done
+    echo "dogfood backup $T: done in $(( $(date +%s) - t0 )) s, $(du -sh "$B/$T" | cut -f1); kept: $(ls -1d "$B"/20*Z | wc -l | tr -d ' ')"
+  else
+    mv "$B/$T.partial" "$B/$T.failed" 2>/dev/null || true
+    echo "dogfood backup $T: FAILED after $(( $(date +%s) - t0 )) s; see $B/$T.failed/backup.json"; exit 1
+  fi
+  ;;
+schedule) R=$(root_of "${2:-}"); write_backup_plist "$R"; echo "dogfood: loaded $BPLIST (nightly at 03:17; log $R/logs/backup.log)" ;;
+uninstall) ! loaded || launchctl bootout "$domain/$LABEL"; ! loaded "$BLABEL" || launchctl bootout "$domain/$BLABEL"; rm -f "$PLIST" "$BPLIST"; echo "dogfood: unloaded; $(root_of "${2:-$SELF_DIR}") kept" ;;
+*) sed -n '2,24p' "$0"; exit 2 ;;
 esac

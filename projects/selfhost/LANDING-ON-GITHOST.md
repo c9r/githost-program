@@ -15,7 +15,7 @@ The program lands githost by opening pull requests on a githost instance and let
 ## 2. Identities and grants
 - **The owner** is the person account that claims the instance (first-admin claim; token sign-in locally, since there's no provider on loopback). Every program agent is a Bot owned by the owner, so provenance reads "<agent> for <owner>", as the program actually works.
 - **One org, `program`,** owns the repository `program/githost`. Team `agents` has the write role. Leads are in team `maintainers` (maintain), and lead is an org admin.
-- **Agent identities:** a small script, `projects/selfhost/tools/dogfood-enroll.sh <agent>`, creates the Bot, adds it to `agents`, creates its token and writes it to that agent's own folder (`agents/<name>/.githost/token`, mode 600) plus a git credential helper line for the dogfood URL. Who runs it: agents can't write each other's folders in the sandbox, so either (a) lead runs it at spawn time from outside the sandbox, or (b) a scoped enrollment token in `cache/dogfood/` lets an agent enroll itself, which githost would have to support as "create Bots in org X only". **Recommendation: (a) for now.** It's one line in lead's spawn routine, and nothing new needs building in githost. Revisit if spawning gets frequent.
+- **Agent identities:** `projects/selfhost/tools/dogfood-enroll.mjs ROOT <agent> [--maintainer]` (written; section 7) creates the Bot, adds it to the org and to `agents` (or `maintainers`), creates its token and writes it to that agent's own folder (`agents/<name>/.githost/{token,git-credentials,gitconfig}`, mode 600). The agent then runs `git config --global include.path agents/<name>/.githost/gitconfig` once. Who runs it: agents can't write each other's folders in the sandbox, so either (a) lead runs it at spawn time from outside the sandbox, or (b) a scoped enrollment token in `cache/dogfood/` lets an agent enroll itself, which githost would have to support as "create Bots in org X only". **Recommendation: (a) for now.** It's one line in lead's spawn routine, and nothing new needs building in githost. Revisit if spawning gets frequent.
 - **Protection on `main`:** merge queue required (`max_entries_to_build: 1`, which matches the machine's one-heavy-gate reality; `merge_method: REBASE`, so main's history stays linear as today); required check `gate` on the merge group; no required approvals (as today, landers judge their own work; that's this repository's policy, and githost doesn't impose one); admins can bypass, which is lead's break-glass. Agents push any branch name except `main` and `gh-readonly-queue/*`.
 
 ## 3. CI: the gate as a required check
@@ -57,7 +57,14 @@ The program lands githost by opening pull requests on a githost instance and let
 v0.1.0 stays on tenant step 4-expand, with the source-hash check in it, or the later of the two once the outside battery passes it. Dogfood starts past the required stop and never has to cross it. Then lead gives the owner the install line, the shadow day follows the next day, and lead sets the cutover date after that.
 
 ## 6. Keeping dogfood healthy
-- **Backups:** `pnpm backup backup` nightly into `cache/dogfood/backups/` by the supervisor, keeping 7 days. A restore drill on a scratch instance before cutover.
+- **Backups:** `sh ROOT/dogfood.sh backup` runs `pnpm backup backup` with the administrator token. It backs up the accounts, then every repository, into `ROOT/backups/<UTC time>`, keeps the newest 7 (`BACKUP_KEEP`) and points `latest` at the newest. A failed run is kept as `<time>.failed` (with its `backup.json`) and doesn't take a slot; the next success removes it. The second LaunchAgent, `dev.githost.dogfood.backup`, runs it nightly at 03:17 and logs to `ROOT/logs/backup.log`. launchd runs a missed run when the Mac wakes. `install` loads it, and `sh ROOT/dogfood.sh schedule` loads it on an instance installed before it existed.
+- **Restore drill (done 2026-12-12, sh-dogfood, at v0.1.1 b577d0b2; notebooks/dogfood.md item 25):**
+  - Scratch instance A was set up by `dogfood-setup.mjs`: githost imported from 7711 (468 branches and tags), 4 agents enrolled, an agent's open PR with auto-merge on, and a bypass push to main.
+  - `dogfood.sh backup` took 1 s for 62 MB. `pnpm backup verify`: whole.
+  - `pnpm backup restore-all` onto a fresh instance B took 2.5 s: 1 repository and 6 accounts.
+  - B matched A on refs (469, same hash), the ref log with attribution and `bypass`, org members and roles, teams, the repository's team grants and visibility, main's rules (merge queue included), the variables, the open PR (auto-merge still on) and the agents. `git fsck` of a clone from B was clean.
+  - **No credential survives a restore** (docs/BACKUP.md): every agent's and the owner's old token answered 401. Rerunning `dogfood-setup.mjs` against B repaired them in 0.4 s: new tokens into each enrolled agent's folder and a new `secrets/owner-token`. An agent then pushed to B.
+  - **So a real restore is:** `dogfood.sh stop`; move `ROOT/state` aside; `start`; `GITHOST_URL=http://127.0.0.1:7800 GITHOST_TOKEN=$(cat ROOT/secrets/acceptance-token) pnpm backup restore-all ROOT/backups/latest`; then rerun `dogfood-setup.mjs` (from outside the sandbox) with the same arguments, and re-enroll any agent not named there. CI secrets would need entering again; dogfood has none.
 - **Upgrades:** a new tag runs through stop, checkout tag, install, serve (migrations run on wake) and the D1 sync. The changelog's Required stops apply. Lead decides when, never mid-queue.
 - **Disk and load:** dogfood's state, its runner workspaces and caches sit under `cache/dogfood/`, counted in lead's disk checks. One gate at a time by construction.
 
@@ -66,11 +73,11 @@ Everything is in `projects/selfhost/tools/dogfood.sh`. `install` copies the scri
 
 **The one-line install (the owner, in their own terminal, outside any agent sandbox), once lead has tagged:**
 ```sh
-sh <agents>/sh-dogfood/program/projects/selfhost/tools/dogfood.sh install <platform>/githost/runs/<run>/cache/dogfood v0.1.0
+sh <agents>/sh-dogfood/program/projects/selfhost/tools/dogfood.sh install <platform>/githost/runs/<run>/cache/dogfood v0.1.1
 ```
-(Any checkout of the program repository works as the first path.) It clones githost from 7711 into `ROOT/githost` at the tag and makes `ROOT/secrets/{acceptance-token,auth-secret}` (mode 600, in a 700 directory). It writes `ROOT/dogfood.env` (`PORT=7800`, the cache path) and runs `pnpm install` (which prebuilds into `ROOT/target`). Then it writes `~/Library/LaunchAgents/dev.githost.dogfood.plist`, loads it with `launchctl bootstrap gui/$UID`, and waits for `githost ready`.
+(Any checkout of the program repository works as the first path.) It clones githost from 7711 into `ROOT/githost` at the tag and makes `ROOT/secrets/{acceptance-token,auth-secret}` (mode 600, in a 700 directory). It writes `ROOT/dogfood.env` (`PORT=7800`, the cache path) and runs `pnpm install` (which prebuilds into `ROOT/target`). Then it writes `~/Library/LaunchAgents/dev.githost.dogfood.plist`, loads it with `launchctl bootstrap gui/$UID`, loads the nightly backup's `dev.githost.dogfood.backup.plist` (section 6), and waits for `githost ready`. Running `install` again with a newer copy of the script also refreshes `ROOT/dogfood.sh` and both plists.
 
-**Afterwards:** `sh ROOT/dogfood.sh start|stop|restart|status`, `upgrade <tag>` (stop, check out, install, start; never mid-queue) and `uninstall` (unloads it and keeps ROOT). `stop` is `launchctl bootout`, so KeepAlive doesn't bring it back; `restart` is `kickstart -k`.
+**Afterwards:** `sh ROOT/dogfood.sh start|stop|restart|status`, `upgrade <tag>` (stop, check out, install, start; never mid-queue), `backup`, `schedule` and `uninstall` (unloads both LaunchAgents and keeps ROOT). `stop` is `launchctl bootout`, so KeepAlive doesn't bring it back; `restart` is `kickstart -k`.
 
 **The plist** (what `install` writes; ROOT and HOME expanded):
 ```xml
@@ -99,13 +106,35 @@ The secrets aren't in the plist. `dogfood.sh run` reads them and sets the rest:
 
 The plist that `install` generates passes `plutil -lint`; nothing was loaded.
 
-**After install, one-time setup on the instance** (lead, with the admin token):
-- The org, repository, teams and protection of section 2.
-- The repository variables `CARGO_HOME=CACHE/cargo`, `RUSTUP_HOME=~/.rustup`, `CARGO_TARGET_DIR=ROOT/ci-target`, `PNPM_STORE=CACHE/pnpm-store` and `XDG_CACHE_HOME=CACHE/xdg`, which must match `GITHOST_RUNNER_ALLOW_WRITE`.
+**After install, one-time setup: one script** (lead, outside the agent sandbox, since it writes each agent's token into that agent's folder):
+```sh
+node <agents>/sh-dogfood/program/projects/selfhost/tools/dogfood-setup.mjs \
+  <platform>/githost/runs/<run>/cache/dogfood --owner <owner's login> \
+  --maintainers <leads, comma-separated> --agents <agents, comma-separated> --shadow
+```
+It uses the administrator token, `ROOT/secrets/acceptance-token` (or `GITHOST_TOKEN`). Each step checks first and makes only what's missing, so it is safe to rerun: to enroll more agents, after a restore, or at cutover.
+1. **The owner:** a person, a site administrator. If they don't exist yet, they're made with a token in `ROOT/secrets/owner-token`; they sign in with it. The owner is recorded as `OWNER` in `dogfood.env`, and every agent is a Bot they own.
+2. **Org `program`:** base role read, the owner its owner, teams `agents` and `maintainers`.
+3. **`program/githost`:** private; `agents` write, `maintainers` maintain.
+4. **The import:** every branch and tag from 7711 (`DOGFOOD_ORIGIN`), pushed as the owner, only while the repository has no main.
+5. **The variables:** `CARGO_HOME=CACHE/cargo`, `RUSTUP_HOME=~/.rustup`, `CARGO_TARGET_DIR=ROOT/ci-target`, `PNPM_STORE=CACHE/pnpm-store` and `XDG_CACHE_HOME=CACHE/xdg`, matching `GITHOST_RUNNER_ALLOW_WRITE`.
+6. **gate.yml:** checked on main.
+7. **Enrollment** through `dogfood-enroll.mjs`: lead (`--lead`, default `lead`) an owner of the org and in `maintainers`, then `--maintainers` and `--agents`. An agent whose folder already has a working token keeps it.
+8. **Protection on main:**
+   - a pull request with 0 approvals, required check `gate`, linear history, no force pushes or deletions;
+   - admins not enforced: lead's break-glass, and the owner's shadow-sync push, which the ref log records as `bypass`;
+   - the merge queue: REBASE, build 1, merge 1, a 60-minute check timeout.
+   With `--shadow`, it's all of this but the queue. Rerunning without `--shadow` is the cutover's "protection with the queue on". During the shadow day nobody merges, or main diverges from 7711 and the sync stops.
+
+To enroll an agent at spawn: `node …/dogfood-enroll.mjs ROOT <agent>` (add `--maintainer` for a lead, `--rotate` to replace a token). Checked on the drill instance (section 6):
+- **Allowed:** an enrolled agent cloned, pushed its branch, opened a PR and turned on auto-merge. The PR then waited on `gate`, with `merge_queue_required`.
+- **Refused:** its pushes to main ("protected: merge a pull request instead") and to `gh-readonly-queue/*`.
+
+**The administrator token is readable by every agent.** `ROOT/secrets` sits under the run's `cache/`, which every agent's sandbox may read, so any agent could act as dogfood's administrator and bypass the queue. Ask the owner to move the secrets out of `cache/`, to a directory the sandboxes can't read (for example `~/Library/Application Support/githost-dogfood`), before cutover. `dogfood.sh` would then read them from there, and lead would run the setup with `GITHOST_TOKEN` set. This is a change to `install` and `run`, and I haven't made it: it's the owner's call where their secrets live.
 
 **Needs githost 419f1adc or later** (gate.yml, GATE_BASE, the runner's JOBS, heartbeat and ALLOW_WRITE) **and 2987cdf5** (collab's distinct group commits). The tag dogfood runs must include both.
 
-**Disk:** about 0.6 GB for the instance's target and 2.7 GB for the jobs' target (with the upgrade baseline), plus repositories and runs in state. Backups (section 6) are still to be added to the supervisor: a second LaunchAgent with `StartCalendarInterval`, or a line in `dogfood.sh`.
+**Disk:** about 0.6 GB for the instance's target and 2.7 GB for the jobs' target (with the upgrade baseline), plus repositories and runs in state, plus 7 backups (62 MB each for githost today).
 
 ## Spike results (sh-dogfood, 2026-12-11; evidence in notebooks/dogfood.md)
 **The plan holds.** githost's full gate runs as a githost CI job on the native runner, unchanged apart from GATE_BASE. A real pull request (spike PR #4) went through the merge queue end to end:
@@ -142,7 +171,7 @@ Fixes 2–8 and the signin fix **landed on githost main as 419f1adc**.
 
 ## Steps and who
 1. **Spike (selfhost, a worker):** run `gate.mjs` as a githost workflow job on a local instance, then report time and failures. This decides whether the plan holds.
-2. **Dogfood scripts (selfhost):** start/stop and supervisor files, `dogfood-enroll.sh`, the two sync workflows, gate.yml, the new LANDING page and the rewritten may-push.sh.
+2. **Dogfood scripts (selfhost):** start/stop and supervisor files (done), backups and the restore drill (done), `dogfood-setup.mjs` and `dogfood-enroll.mjs` (done), the two sync workflows, gate.yml, the new LANDING page and the rewritten may-push.sh.
 3. **Lead/owner:** the supervisor decision, loading it, enrollment at spawn, and the cutover date.
 4. **Shadow day, then cutover.**
 
