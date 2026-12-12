@@ -328,3 +328,7 @@ protection, refs/for, or the queue's ref ownership) onto the interface to prove 
 Also collab's, after the hooks' first landing (platform-lead, hooks.md 0d375823): branch protection's switch moves from host state
 into `.githost/config`. That file changes by commit, admin-only, is read from the default branch's tip, and the settings page edits
 it by committing. The first landing switches only keep-comments.
+
+## Build folders (the owner via lead, 2026-12-12)
+CARGO_TARGET_DIR lives inside each agent's own folder (<agent folder>/target), never cache/target-<name>, so ending an agent cleans
+its build. The cargo home and pnpm store stay shared. Collab's briefs say this from now on. collab-lead removed cache/target-collab-lead.
