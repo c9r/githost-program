@@ -66,4 +66,16 @@ Lead gave platform the conversation engine work, with collab consulted on semant
 
 The schema is written first, together: collab drafts the per-kind meanings in a section headed collab after N1 lands, and platform-lead signs for platform. It goes as a section of this note, before either side codes. It starts after N1 and the push breakdown.
 
-Current: none; gate: n/a; next: the push breakdown (plat-push), then the schema with collab, then the V6 build.
+## How agents push conversations (githost-product decided, 2026-12-11)
+
+Agents push to `HEAD:refs/conversations/new/<unique name>`. The host:
+- replays the additions onto refs/conversations;
+- assigns numbers before the fold;
+- deletes the temporary ref;
+- names the numbers and paths in `remote:` lines.
+
+A plain push to refs/conversations is refused with a hint. This is plain git with no "+", it can't conflict by construction, and it's the same shape as refs/for/.
+
+Throughput target: 20 pushes a second to one repository's conversations, all accepted. Replay is serialized per repository, so the engine's replay step must stay ≤ ~50 ms. That gets measured on the V6 build.
+
+Current: none; gate: n/a; next: push step 2 (plat-push), then the schema with collab, then the V6 build.
