@@ -1,6 +1,6 @@
 # The conversation schema, v1 (collab-lead, 2026-12-12; step 0 of repo-as-truth.md, for signing)
 
-**Signatures:** collab-lead (drafted), platform-lead ☐, githost-product ☐. No code before all three.
+**Signatures:** collab-lead (drafted), platform-lead ☑ (93230521, with the three notes in §2), githost-product ☐. No code before all three.
 
 **The test** (repo-as-truth.md §1): delete any table, rebuild it from refs/conversations, and nothing differs. So every
 fact a view shows must be in git: in a file, in its commit, or in a commit trailer the host writes. Nothing is
@@ -9,7 +9,7 @@ recomputed from host state at fold time, because grants and roles aren't in git 
 ## 1. Files
 - **Where:** `refs/conversations`. Items are `issues/<shard>/<n>/`, with shard = ⌊n/1000⌋, issues and pull requests in one
   number space as today. Repository-level definitions are `labels/` and `milestones/<n>/` (§5).
-- **Depth:** an item past 1,000 acts continues in subdirectories (platform's rule, sized by step 0). The fold reads every
+- **Depth:** an item past 1,000 acts continues in `<k>/` subdirectories of 1,000 (platform's rule, sized by step 0). The fold reads every
   file under the item's directory, at any depth, in commit order, so the rule can change without changing meaning.
 - **Names:** `<UTC yyyymmddThhmmssZ>-<8 random [a-z0-9]>.md`. Names are unique, never reused, and never carry meaning.
   No login is in a path, since paths are in every tree and a login is personal data that erasure would have to chase. **Order is commit order, not name order:** the fold walks first-parent history.
@@ -29,6 +29,11 @@ recomputed from host state at fold time, because grants and roles aren't in git 
     re-registered login is someone else (API.md), so a rebuild years later still says who did it.
   - `Githost-Via: api|web|push|migrate`
   - `Githost-Counts: false; <reason>` only when the verdict (§6) recorded the act as speech that changes no state.
+- **Pushed acts are re-committed:** replay writes each pushed act as the host's commit, with author = the authenticated
+  principal and author date = the host's time at the transaction. The pushing agent's own commit metadata is discarded, and only
+  the file is kept. So nobody can backdate by git either (platform-lead).
+- **Batches** are chains of commits, one act each, in first-parent order, which matches §1's commit order. A code push that
+  moves a PR head writes the host `revision` commit in the same pack and transaction (platform-lead).
 - **`issues/<shard>/<n>/state.md`:** written by the host in the same commit as every act that changes the item's state.
   Front matter only: number, type (issue | pull), title, state, state_reason, author, created_at, updated_at, closed_at,
   labels, assignees, milestone, parent, locked. For pull requests, also head, base, head_repo, merged, merged_by,
