@@ -4,6 +4,28 @@
 
 *lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's line for it: "each agent has a window into the room".*
 
+## Round 9: by day, clear, on white
+
+*lr-room, 2026-12-12.* The owner liked "by day, clear" (D9) but not the pale-blue tile, and wanted the clear creature straight on the white page. They clarified that day may have a background, but only one as quiet as the night tile is against the night page, not a saturated shape.
+
+| Board or file | What it shows |
+|---|---|
+| `boards/D10-by-day-on-white.webp` | The clear colony on white: the front-page loop, the lockup free on the page, the mark breathing, small sizes free on white, on pearl and on the night tile (with three-times enlargements), people, repositories and organizations on white, the product on white, and color. |
+| `motion/colony-clear-hero.mp4`, `.webp`, `motion/colony-clear-mark.mp4`, `.webp` | Re-rendered on pure white. The mark loop is free on the page, with no tile. |
+
+**What changed:**
+- **No pale-blue tile.** The mark, avatars, repositories and organizations sit free on white (`ground` options in `avatar()`, `repoMark()` and `orgMark()`).
+- **Pearl** (`#f1f5f7`, graded to `#e9f0f3`, with a 7% hairline) is the day's version of the night tile. It's a near-white barely cooler than the page, and only for where an icon needs a shape among other icons. It nearly vanishes on white, which is the point.
+- **Small sizes are redrawn, as the night mark is.** Below 48px:
+  - The bells are fewer and tinted, not clear.
+  - Their rim is a single soft pixel at 35% and their lips a light cyan.
+  - The lights are bigger and the body is a warmer, wider line.
+  - Below 28px there are two bells on a shorter curl.
+- **What failed first:** a stronger 1px rim read as a dark cartoon outline at 48–64px, and dark lips made the tiny bells read as mugs.
+- **Result:** free on white, the mark holds down to 24px. At 16 it's a soft glass head with a sun and a few lights, about as legible as the night mark at that size.
+
+Study: `study25.ts`. `src/boards10.ts` renders D10.
+
 ## Round 8: by day, clear
 
 *lr-room, 2026-12-12.* The owner asked to see daylight with the cartoonishness taken out entirely: same creature, same light, by day, and none of the picture-book register.
@@ -11,7 +33,7 @@
 | Board or file | What it shows |
 |---|---|
 | `boards/D9-by-day-clear.webp` | All four daylight attempts side by side (D6 ink and bloom, D7 picture book, D8 lit, D9 clear), then the clear colony: the front-page loop, the lockup, the mark breathing, night beside day for marks, people and agents, repositories and organizations, the product by day, and color. |
-| `motion/colony-clear-hero.mp4`, `.webp` | The front-page loop by day, clear: 1440 × 560, four seconds. |
+| `motion/colony-clear-hero.mp4`, `.webp` | The front-page loop by day, clear: 1440 × 560, four seconds (re-rendered on white in round 9). |
 | `motion/colony-clear-mark.mp4`, `.webp` | The mark by day, clear, breathing: 600 × 600, four seconds. |
 
 **What clear is** (`clear: true` in `colony()`, `avatar()`, `repoMark()` and `orgMark()`). It's the night drawing itself, with its hairline glass, slim flasks and fine threads, under daylight physics, like a living specimen photographed in a light box:

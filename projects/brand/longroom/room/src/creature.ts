@@ -67,7 +67,7 @@ export function repoMark(name: string, roster: Member[], size: number, o: { tile
 }
 
 /** An organization: a school of its repositories' colonies, swimming the same way at different depths. */
-export function orgMark(name: string, repos: number, size: number, o: { toon?: boolean; lit?: boolean; clear?: boolean } = {}) {
+export function orgMark(name: string, repos: number, size: number, o: { toon?: boolean; lit?: boolean; clear?: boolean; ground?: string } = {}) {
   const h = hash('org/' + name), r = rng(h);
   const id = 'om' + uid++;
   const small = size < 40;
@@ -86,6 +86,6 @@ export function orgMark(name: string, repos: number, size: number, o: { toon?: b
     const m = Array.from({ length: 6 }, () => (r() > 0.6 ? PERSON : AGENT));
     out += `<g opacity="${(1 - depth * (o.toon || o.lit || o.clear ? 0.35 : 0.45)).toFixed(2)}">` + colony({ seed: (h + i) % 997, ctrl, bells: small ? 2 : 3, groups: small ? 3 : 5, scale: (small ? 1.1 : 0.8) * (sc / 0.6), headEnd: 0.24, pal: NIGHT, glow: true, tentacles: 0, soft: true, bracts: false, bellScale: 1.0, taper: true, lightGlow: 1.8, stemW: small ? 1.1 : 0.75, glass: true, spread: 0.42, t: 0.35 + i * 0.3, members: m, toon: o.toon, lit: o.lit, clear: o.clear, glowBlend: o.lit || o.clear ? 'normal' : undefined, bold: o.toon, wash: false, lineW: o.toon || o.lit ? (100 / size) * (size >= 64 ? 1.4 : 1) : undefined } as any).replace(/lr-glow/g, id) + '</g>';
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${name}"><defs>${glowFilter(size >= 100 ? 1.6 : 1.1).replace('lr-glow', id)}<clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="100" height="100" fill="${o.lit || o.clear ? '#bfe5f0' : o.toon ? '#a9dcec' : '#071019'}"/>${out}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${name}"><defs>${glowFilter(size >= 100 ? 1.6 : 1.1).replace('lr-glow', id)}<clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="100" height="100" fill="${o.ground ?? (o.lit || o.clear ? '#bfe5f0' : o.toon ? '#a9dcec' : '#071019')}"/>${out}</g></svg>`;
 }
 void f;
