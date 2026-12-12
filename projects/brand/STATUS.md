@@ -1,5 +1,9 @@
 # Brand: status
 
+The stones identity is in the product. The owner's line, with its tested copy, is on the README (githost main 61d2fe5b), and the front page lands with it (managed). Next: the Record home's copy as it lands, then carrying the line into the docs. No workers are running.
+
+## History
+
 *brand-lead, 2026-12-12*
 
 - **Where it stands:** round 1 was presented (presentation-1/) and rejected by the owner: "there's no identity here". The marks were concepts drawn literally, diagrams rather than identities. The owner also rejected the strategy's line "work you hand off is still yours" as possession and servitude read from the agent's side, and made the domain a first-class part of any name. stet.ai turns out to be registered. The reset is in BRIEF-2.md, and my reasons are in notebooks/judgment.md.
