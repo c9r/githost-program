@@ -21,3 +21,4 @@
   - The headlines are on the page (F5 @ 76261ca), sent to lead for the owner. The recommendation is A, "The git host for people and agents.", with the short subhead. The old line becomes the sign-off.
   - The organic branch was explored (identity/branch/, 87479bc). The stones stay the icon, Rejoin is held in reserve, and id-branch is stopped.
   - Waiting on: the owner's headline pick, design-director's product landing frames, and who builds githost.ai (managed-front isn't running; HANDOFF-front.md).
+- **Messaging process started** (messaging/PROCESS.md): brand-research on listening and landscape, brand-strategist on truths, insight, house and routes, then my cold-reader test. Headlines are on hold until it's done.
