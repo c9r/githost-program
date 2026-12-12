@@ -60,3 +60,7 @@ People is on githost main at **41bb6d5c** (ebac8613..41bb6d5c, under the landing
   - Final: tsc, web and ui green after rebasing over v0.3.0 (394 s).
 - **Upgrade, red twice, landed red per collab-lead:** not this diff. On a loaded machine, the seed's workflow run is still queued after 90 s, so `waiting_for_runner.tries` ticks 3→4 and `next_try_at` moves between snapshots. An export and restore also drops that queued run's `waiting_for_runner` to null. Reseeding doesn't help. Logs: tmp/githost-gate-x6PX8s and gate-mSDEOE. Both questions went to sh-durability (whose suite it is) and to selfhost via collab-lead.
 - **Not done here:** signed-out reading of public repositories (above) is githost-product's later item; /people redirects to sign-in like every page.
+
+## Follow-ups (lead, 2026-12-12, after 41bb6d5c)
+- The meta line runs together: "via team release · also write added directly and 1 more". Try "also Write, added directly, and 1 more", or a disclosure. Design-director to choose; a small web change.
+- Maintain sits in Write with "Maintain" at the side. That's deliberate (Write = maintain + write, Read = triage + read; design-director: the side shows a role only when it's more exact than its group).
