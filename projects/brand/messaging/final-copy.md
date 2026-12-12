@@ -7,7 +7,7 @@
 ### Hero
 
 > # GitHost: the source of truth for fleets of agents.
-> The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is editing the same notes, and keeps what it ran itself apart from what agents report.
+> The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is changing the same notes, and keeps what it ran itself apart from what agents report.
 
 ### First section: "What happens, exactly"
 
@@ -45,7 +45,7 @@ Replace the subhead paragraph:
 
 with:
 
-> The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is editing the same notes, and keeps what it ran itself apart from what agents report.
+> The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is changing the same notes, and keeps what it ran itself apart from what agents report.
 
 And in the bullet "**Every action is attributed** … with the person an agent acts for and the session that explains why", change "the session that explains why" to "a link to the session behind it". The link is reported by the agent, not witnessed.
 
@@ -59,7 +59,7 @@ And in the bullet "**Every action is attributed** … with the person an agent a
 ### Hero
 
 > # GitHost: the source of truth for fleets of agents.
-> The status, plans and decision logs your agents work from, in one repository that GitHost keeps straight. Every change is tied to the credential that made it, agents hear when the guidance changes or another agent is editing the same notes, and what GitHost ran itself is kept apart from what agents report.
+> The status, plans and decision logs your agents work from, in one repository that GitHost keeps straight. Every change is tied to the credential that made it, agents hear when the guidance changes or another agent is changing the same notes, and what GitHost ran itself is kept apart from what agents report.
 
 - **First sentence:** v2's placement (the files are in the repository), plus a verb for the host, "keeps straight", that answers "what does it do?" without claiming the host writes the notes.
 - **Second sentence:** the three mechanisms readers asked for, each one they can picture. Credential identity comes first, because it's the first trust question (five of six). The notices name what triggers them (the guidance, the same notes), which fixes test 4's unclear "hears when the rules change". Ran-vs-reported is still the line readers trusted most.
