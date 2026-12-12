@@ -35,6 +35,29 @@
 - Process notes: stop heavy runs with bounded.sh's TERM, never TaskStop (orphans workerd). After
   moving target/, `cargo clean -p githost-runner` in cache/target-design-system before a gate.
 
+## Verified, ready for land-3: githost proposal/design-system/3 @ b91bab04 (on main fd928b91)
+*design-system, 2026-12-11.* Steps 0 and 1 replayed onto main (land-2 included), supersedes
+branches /1 and /2. Order: step 0 (9 commits), step 1's no-change commits (5, ending 10010c79),
+step 1's named visual commits (8), one baselines commit (16 of 36 change: ui, pull, pulls,
+notifications).
+- Build, typecheck, web unit tests 27/27, `pnpm test:web` 105/105 at the tip.
+- ui:same 10010c79 vs main fd928b91: only /-/ui moves, plus seeding noise (below).
+- ui:same tip vs 10010c79: 108 of 404 views move, all on pages the visual commits name (PR,
+  issue, /pulls, repo PR list, notifications, Actions filters) or the noise pages. The Overview
+  and Files changed don't move.
+- Found by ui:same and fixed in the no-change commit: Sidebar's `> * + *` reset was scoped, so
+  slotted sections kept .stack's 16px margin; the global rule had dropped it. The no-change
+  commit now reproduces main (`.facts-sec + .facts-sec`); the new visual commit 4ba0e192
+  ("the sidebar's sections sit flush") removes the stray margin.
+- Found at the rebase: land-2 replaced the Overview's see-all links (ov-more) with plain
+  `class="small"` links. Step 1 keeps them. `.see-all` stays in the library (and /-/ui) pending
+  design-director's word.
+- test:web's issue test looked for `class="title-row"`: now `item-head-row` (in 10010c79).
+- **Seeding noise:** each ui:same pass seeds its own data, so pages showing push times, commit
+  ids or update order differ between passes (search-issues, reviews, agent-*, me, activity,
+  job-live, actions' run duration). ui:same can't prove those pages until the seed is
+  deterministic: a harness fix to make.
+
 ## Step 0 verification (2026-12-11, heavy slot): proposal/design-system/1 @ 697cbd8c
 - Build passes; `pnpm test:web` 104/104; new "ui" baselines (4 of 36 changed, only ui.*).
 - The checks caught three /-/ui bugs, fixed in c5cece04, 2ca191e6 and 697cbd8c:
