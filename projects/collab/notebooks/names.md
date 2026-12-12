@@ -2,7 +2,7 @@
 
 *(collab-names, from 2026-12-11; githost branch collab/names)*
 
-Current: githost collab/names 9de5894c has origin/main with 144 merged in (e5f313b6). The feed's `review.*` default and agentStats' pull_request counting now live in events/index-reads.ts (D1), since 144 removed the DO copies. can.ts keeps main's structure with the pull request hint. tsc for gateway and web is clean; api.test and can.test pass. Waiting for land-2, then: merge main, take a short heavy turn to rerun tsc, unit, web, ui, api/2, then may-push and land.
+Current: githost collab/names has main 30a4a141 merged in (search S1, selfhost, harden). Full gate:quick is running. Next: may-push once plat-d1's bookmark-cookie lock frees, land, then tell collab-lead and collab-queue the SHA.
 
 ## What the surface said, on main 2c8066ec
 
@@ -58,3 +58,8 @@ Current: githost collab/names 9de5894c has origin/main with 144 merged in (e5f31
 ## 2026-12-11: merged 144 (collab-names)
 - 144 moved eventQuery and agentStats out of the Index DO and into `events/index-reads.ts`, which reads D1. I re-applied both changes there: the `type NOT LIKE 'review.%'` default when `types` is empty, and `PROPOSED` (pull_request opened/synchronize) in agentStats' per-agent subquery. Both are bounded per agent by `ORDER BY at DESC LIMIT 1` on feed_agent_id_at / feed_agent_at.
 - In `/api/pulls|reviews`, main's `IndexReads.reviewPage(env, reader, …)` is kept, with my pulls mapping on top.
+
+## 2026-12-12: land-2, then search S1 (collab-names)
+- In the land-2 merge (74823788) I took main's needs-you baselines. ui then differed only in N2's Overview tallies, so I regenerated them (1b2a7b21). tsc, unit, api/2, web, gh and ui went green there. may-push refused because plat-retain held the lock for search-1.
+- Mistake: I ran `git merge` while a pre-run gate was using the same tree. That run's api/2 reds (a hooks "not a public address" 422, a 503) came from main changing under it. Don't change the tree under a running gate.
+- Merging main 30a4a141: CHANGELOG.md was add/add, because main started an operator changelog with `Unreleased`. N2 is now one Unreleased bullet plus its own section, "Deprecated in 0.1.0, removed in 0.2.0" (0.1.0 being the first tag), with 0.2.0 (planned) after it.
