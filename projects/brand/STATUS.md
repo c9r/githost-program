@@ -1,6 +1,6 @@
 # Brand: status
 
-**Longroom:** the owner approved the colony identity (lr-room) for the proposed name Longroom, in two moods: day, the clear creature on white, and night, the deep. The presentation is with lead (longroom/PRESENTATION.md), and lr-room is building the handover kit (longroom/room/kit/). Nothing is renamed until the owner decides; attorney clearance of the name comes first. **githost today:** the stones identity is in the product. The owner's line and its tested copy are on the front page, README and docs, and managed's remote: line wrap fix has landed on main. Running: lr-room. Paused: lr-quill. The rest are retired.
+**The colony:** the owner approved lr-room's colony identity. The name is open again, since Longroom pulled against the creature, and the owner and lead are working on names directly. The identity comes in two moods: day, the clear creature on white, and night, the deep. The presentation (longroom/PRESENTATION.md) is held until a name settles, and lr-room is building the handover kit (longroom/room/kit/). Nothing is renamed until the owner decides, and any new name gets a check and attorney clearance first. **githost today:** the stones identity is in the product. The owner's line and its tested copy are on the front page, README and docs, and managed's remote: line wrap fix has landed on main. Running: lr-room. Paused: lr-quill. The rest are retired.
 
 ## History
 

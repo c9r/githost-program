@@ -1,6 +1,6 @@
 # Longroom: status
 
-*brand-lead, updated 2026-12-12.* **The route is the colony** (lr-room), in two moods: day, the clear creature on white (room/boards/D10), and night, the deep (D1–D5). The owner approved it, and PRESENTATION.md is with lead. lr-room is building the handover kit (room/kit/). The other routes are closed or paused: the cup (lr-quill) is paused, and the rest are retired. The name check is "go with care", with attorney clearance before anything public. The rename is the owner's call. Next: the owner's decisions, then the README, docs, front page and product, in that order.
+*brand-lead, updated 2026-12-12.* **The name is open again:** the owner concluded that "Longroom" pulls against the creature (a long room is a vivid picture of its own), and the owner and lead are working on names directly. PRESENTATION.md is reshaped short and name-free, and held until a name settles. **The route is the colony** (lr-room), in two moods: day, the clear creature on white (room/boards/D10), and night, the deep (D1–D5). The owner approved it, and PRESENTATION.md is with lead. lr-room is building the handover kit (room/kit/). The other routes are closed or paused: the cup (lr-quill) is paused, and the rest are retired. The name check is "go with care", with attorney clearance before anything public. The rename is the owner's call. Next: the owner's decisions, then the README, docs, front page and product, in that order.
 
 ## Void: rules we made up (2026-12-12)
 
