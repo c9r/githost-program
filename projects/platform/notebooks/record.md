@@ -148,3 +148,12 @@ Current: githost proposal/plat-record/land-1 (full gate green); dirs on it; gate
 - The record and budget parts are green, including the first board end-to-end run; the budget audit now holds 66 routes.
 
 Current: githost proposal/plat-record/land-1-main (CI fix approved); gate: last full run green but api/2, which the fix addresses; next: after V2-2 lands, rebase, take the lock, full gate, land, then dirs and issues for review.
+
+## 2026-12-12: the record summary landed on githost main (plat-record)
+
+Landed **0517ee62** (11b8c34e..0517ee62): the record summary, the CI version fix, and CHANGELOG v0.5.0 with a fresh Unreleased section.
+- The full gate on the rebase after V2-2 was green; ui was skipped (no page changes).
+- api/2 was killed by a platform restart partway through, with no failure in its log. Rerun alone on the same tip, it passed, including CI's conditional-requests check that failed before the fix.
+- design-director, pr-type and platform-lead have the SHA.
+
+Current: githost main@0517ee62 (record summary landed); gate: green; next: rebase dirs onto main and send its range to platform-lead, then issues on top.
