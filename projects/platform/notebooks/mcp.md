@@ -255,12 +255,19 @@ These are the note's tool names and arguments, so the bootstrap connector and gi
   - `watch` is a task that completes at the lead's next message to the owner, or at the next decision waiting on the owner. The chat then arms it again.
   - The server offers a task only when the request declares the tasks extension in its client capabilities. Otherwise these tools fall back to the hold and a handle.
   - These tools come with V10's delivery, since they need the lead's messages to exist on githost.
-- **The owner's connector never serves Claude Code** (githost-product, 2026-12-12). Cloud agents must never carry the owner's credential.
-  - On the owner-token path, githost checks the request's `clientInfo` before anything acts, and refuses Claude Code's client.
-  - `clientInfo` is set by the client software, not by the model. It's a guard against the accident a cloud session's inherited connectors would cause, not proof of who is calling.
-  - Programs also deny the connector's tools in agents' settings.
-  - If neither holds, the connector stays off where cloud agents run, and githost says so on its setup page, Settings → Connections.
-  - Under 2026-07-28, `clientInfo` comes in each request's `_meta`. Under the 2025 handshake, it comes once at `initialize`. So the legacy path refuses at `initialize` and keeps nothing; every later call carries the owner's token, which then needs the 2026 `_meta` or a refused handshake to have stopped it. For that reason the owner's connector serves only 2026-07-28 clients, with no 2025 fallback.
+- **The owner's connector never serves Claude Code** (githost-product and platform-lead, 2026-12-12). Cloud agents must never carry the owner's credential. Three checks, strongest first:
+  1. **Which OAuth clients can get an owner-connector grant at all:** an allowlist of `client_id`s, which is the real boundary.
+     - With CIMD, a `client_id` is the URL of the client's metadata document, and the `redirect_uri` must be listed in that document. So a code only ever goes back to that client.
+     - The allowlist is claude.ai's by default, kept in instance settings by an administrator.
+     - The consent page refuses any other client, Claude Code's included, with a plain explanation: this connection acts as you, and Claude Code sessions run agents.
+     - Loopback `redirect_uri`s are refused for owner-connector grants whatever the client says, since they hand the code to a process on some machine.
+     - A token minted for claude.ai lives in claude.ai's backend and is never handed to a Claude Code process.
+  2. **`clientInfo`, as a second check.** On the owner-token path, githost reads the request's `clientInfo` before anything acts, and refuses Claude Code's.
+     - `clientInfo` is declared by the client software, so any process holding the token can claim to be anything. This check only catches an honest client in the wrong place.
+     - It comes in each request's `_meta` under 2026-07-28, so the owner's connector serves only 2026-07-28 requests. There's no 2025 handshake for it, since that sends `clientInfo` once and githost keeps no state.
+  3. **Settings:** programs deny the connector's tools in agents' settings.
+
+  If the allowlist can't hold for an instance, the connector stays off where cloud agents run, and githost says so on its setup page, Settings → Connections.
 - **The view's tap and the model's ask are separate tools.** githost can't tell who called a tool, only which tool was called. A button that called the model's `decide` would be labeled as a Claude chat act, and a model that called the view's tool would be refused for want of a rendering.
 - **The other owner acts.** VISION names the owner's view acts as decide, approve, set a priority and merge. Each comes later as its own app-only tool once its view exists, bound to its rendering the same way.
 - **Where githost differs from the note.** The note's section 3 has weighty acts open githost for a passkey. VISION V10a has one tap for every owner act, with a passkey only where a program's hook on provenance asks for one. githost follows VISION, as githost-product's notebook says.
