@@ -4,7 +4,9 @@
 - A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
 - **Order (lead):**
   1. finish in flight: S2, (d), (e), H4, the push speedups;
-  2. the tenant build, funded +$80 by lead. A fresh worker (plat-tenant) starts when one of plat-d1, plat-retain or plat-push frees its session; no extra session is taken while the program is at its limit.
+  2. the tenant build: **plat-tenant (Opus, $80) started 2026-12-12**, in plat-push's freed session. It builds steps 1–4 on proposal branches; nothing lands until lead's exclusive line (d, N2, N1) lifts.
+- plat-push is stopped (memory kept, push.md 3bc78c3). Resume it when (e) lands, to land access.
+- S4 and S3 (plat-retain) are approved and gate together after the line lifts.
 - S5's OrgIndex folds into the Tenant DO.
 
 **Now (2026-12-11, late): goal 6, D1 read paths. (a), (b) and (c) are on githost main.** Design: notebooks/reads.md.
