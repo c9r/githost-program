@@ -54,7 +54,7 @@ export function heroField(bg: string, lit: string, other: string) {
   });
 }
 
-const markTile = (bg: string, lit: string, other: string) => tile('t4', 9, lit, other, bg);
+const markTile = (bg: string, lit: string, other: string) => tile('t4', 6, lit, other, bg);
 
 function hero(mode: 'night' | 'day') {
   const night = mode === 'night';
