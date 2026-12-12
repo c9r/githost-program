@@ -1,4 +1,4 @@
-Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d with runner fix d1f6f014), and the merge queue is in the browser (2987cdf5, with distinct group commits, HEADGREEN refused and the dequeue race fixed); the compare fix ea42b2f2 and runner-refusal 1d5314b8 are in too. No workers running. Next: V3's design note (async path index), then V5, V6 (with platform). Queue leftovers (jump, min-entries wait, rulesets REST) are in notebooks/queue.md.
+Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d + runner fix d1f6f014; queue UI 2987cdf5; compare ea42b2f2; runner-refusal 1d5314b8). In flight: collab-lead's queue polish (collab/queue-polish@7ec5e7d2, design-director accepted; gate tsc,unit,api/2,web,ui waiting on load ~200), and collab-overlap ($45) building V3 overlap and watches (plan in notebooks/overlap.md 'Build log'; engine part first).
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
