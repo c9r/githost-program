@@ -204,3 +204,12 @@ Each is its own landing with the full gate. (c) can't start before (b), and (b) 
 **Staffing:** V2-2 and V2-3 finish first: they're identity, independent, and close to landing. A fresh engine worker starts (a) now, in parallel.
 
 Current: design for lead's plan; gate: n/a; next: githost-product assembles, then (a).
+
+## Model v2 (githost-product, conversations-v2.md, 2026-12-12): what changes for platform
+- **Layout:** plain trees (issues/<slug>/issue.md, pulls/<slug>/pull.md, comments/ and reviews/ beside them), names permanent once pushed, no shards. The flat-tree cost goes to the engine: a known-base tree delta in micro-packs, measured by plat-git at 1k/10k/100k items.
+- **A push is the record:** no staging ref and no replay. A non-fast-forward is refused as git does. API writes merge key by key in the DO on the tip.
+- **The witness is a git note on refs/notes/githost** per pushed commit (pusher id and login, chain, time, the push's old..new), in the same micro-pack and transaction as the ref update. The ref log for refs/conversations becomes a view of it, so the rebuild test holds for pushes.
+- **Verdict per key on the diff:** reactions only the editor's own entry; a review's verdict and commit immutable; directory renames and removals refused.
+- **No strict keys:** a generic (item, key, value) index beside typed columns, and the meta-schema as a GROUP BY view.
+- **Numbers:** first appearance in first-parent history across issues/ and pulls/, with tombstones for erasures.
+Current: model agreed; gate: n/a; next: collab's keys, then the three of us sign, then step 1 after plat-git's numbers.
