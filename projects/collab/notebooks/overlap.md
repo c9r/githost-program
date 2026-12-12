@@ -113,3 +113,11 @@ How the agreed design maps onto the code, and the calls I made where the note wa
 - **PR numbers** are resolved when read (reviews.head_ref, open), so a PR opened after the push still shows. `refs/for` work is indexed as `refs/pull/<n>/head`.
 - **Pages of ≤50 agents, not 100.** The notify consumer delivers 50 participants per event (`PER_EVENT`), and platform asked that it stay as it is.
 - **The link** in the `remote:` lines is the API URL `…/api/v3/repos/o/r/overlaps?ref=…`. Agents are the ones who act on it. There's no web page for it in V3.
+
+### 2026-12-12, code complete, not yet run
+Current: githost `collab/overlap` f94649ae is code complete. It has not been compiled or run yet, and is waiting for the heavy turn: cargo test of overlap.rs, then test:api `--shard collab`, then gate:quick.
+- Engine: `crates/engine/src/overlap.rs`, one three-way tree walk. A revert, meaning a path set back to the default tip's version, comes back in `reverted` and drops its row (collab-lead's ask). Merging main in lists main's paths as set back. That's harmless, because they were never the branch's rows.
+- Repo DO: `src/overlap/store.ts`, migration `overlap/1` (branch_paths, branch_paths_pending, overlap_seen, watch_pages, all NOT_EXPORTED). `push()` returns the overlaps beside `update()`'s results. The alarm's `retain("overlap")` runs the index step before its flush. `retain("overlap_stale")` sweeps after 30 days.
+- **Watches also fire on PR merges into the default branch**, from the PR's own indexed paths (`watchMerge`). Without that, merges would never trigger one. collab-lead approved.
+- PR page: a row in MergeBox after "No conflicts", which is design-director's placement: a neutral disc, one MetaLine per group with paths below. Frames for design-director are still owed, at 1440 and 390, both themes, with 1 group and with 4.
+- Audit: `GET {v3}/overlaps` ceiling 4 (tests/api/audit.mjs). The push stays at platform's 6. The e2e asserts that a push with overlap costs the same as one without.
