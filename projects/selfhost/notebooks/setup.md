@@ -120,3 +120,8 @@ The list is kept in docs/SELFHOST.md, "What only a real deploy can prove". In sh
   - An existing instance with no record is refused only when crossing a stop; `--deployed <tag>` overrides.
   - Tests use GITHOST_SELFHOST_STOPS (dry run only), set to HEAD~1 of this checkout.
   - Asked the lead to tag v0.1.0 at or after cc8e1c2a.
+- 2026-12-12 (sh-setup): **selfhost/down landed, b577d0b2.**
+  - Stops are {stop, contract}. Going down from the contract (v0.2.0) or later to before it is refused, and the message says to restore from a point in time. Until the contract is tagged in the checkout, anything past the stop counts.
+  - `--prune`: unused = what the instance used before (the record's resources, or for older records the production template at the recorded commit) minus the current template, plus what was carried forward. It is never matched by prefix.
+  - Found by the suite: a first deploy whose sync stopped early left no record, so its rerun was refused as "unrecorded, past v0.1.0". The record is now written right after the deploy.
+  - Earlier: 2dce75d2 (the sync stops cleanly when SETUP_TOKEN runs out); cc8e1c2a (version record and required stops).
