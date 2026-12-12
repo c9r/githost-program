@@ -48,7 +48,7 @@ function fit(pts: Pt[], lo: number, hi: number): Pt[] {
 
 export type Member = 'person' | 'agent';
 /** A repository's colony, curled on its tile. The roster sets its lights; its name sets everything else. */
-export function repoMark(name: string, roster: Member[], size: number, o: { tile?: boolean; t?: number; paper?: boolean } = {}) {
+export function repoMark(name: string, roster: Member[], size: number, o: { tile?: boolean; t?: number; paper?: boolean; toon?: boolean; ground?: string } = {}) {
   const h = hash('repo/' + name), r = rng(h);
   // it grows: a small team is the head and a short body; the full curl belongs to a big one
   const full = fit(curl(h), 24, 76);
@@ -61,13 +61,13 @@ export function repoMark(name: string, roster: Member[], size: number, o: { tile
   const id = 'rm' + uid++;
   const g = size >= 100 ? 2 : size >= 40 ? 1.5 : 1.2;
   const small = size < 40;
-  const c = colony({ seed: h % 997, ctrl, bells: small ? 3 : 3 + Math.floor(r() * 3), groups: small ? Math.min(n, 5) : n, scale: small ? 1.45 : 1.15 - n * 0.012, headEnd: 0.22 + r() * 0.08, pal: NIGHT, glow: true, tentacles: 0, soft: true, bracts: false, bellScale: small ? 1.4 : 1.1 + r() * 0.3, taper: true, lightGlow: small ? 2.2 : 1.6, stemW: small ? 1.15 : 0.7, glass: true, spread: 0.42, t: o.t ?? 0.35, members, paper: o.paper } as any).replace(/lr-glow/g, id);
-  const tile = o.tile === false || o.paper ? '' : `<rect width="100" height="100" rx="22" fill="#071019"/>`;
+  const c = colony({ seed: h % 997, ctrl, bells: small ? 3 : 3 + Math.floor(r() * 3), groups: small ? Math.min(n, 5) : n, scale: small ? 1.45 : 1.15 - n * 0.012, headEnd: 0.22 + r() * 0.08, pal: NIGHT, glow: true, tentacles: 0, soft: true, bracts: false, bellScale: small ? 1.4 : 1.1 + r() * 0.3, taper: true, lightGlow: small ? 2.2 : 1.6, stemW: small ? 1.15 : 0.7, glass: true, spread: 0.42, t: o.t ?? 0.35, members, paper: o.paper, toon: o.toon, bold: o.toon, wash: false, lineW: o.toon ? (100 / size) * (size >= 64 ? 1.7 : size >= 32 ? 1.25 : 0.9) : undefined } as any).replace(/lr-glow/g, id);
+  const tile = o.tile === false || o.paper ? '' : `<rect width="100" height="100" rx="22" fill="${o.ground ?? (o.toon ? '#a9dcec' : '#071019')}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${name}"><defs>${glowFilter(g).replace('lr-glow', id)}</defs>${tile}${c}</svg>`;
 }
 
 /** An organization: a school of its repositories' colonies, swimming the same way at different depths. */
-export function orgMark(name: string, repos: number, size: number) {
+export function orgMark(name: string, repos: number, size: number, o: { toon?: boolean } = {}) {
   const h = hash('org/' + name), r = rng(h);
   const id = 'om' + uid++;
   const small = size < 40;
@@ -84,8 +84,8 @@ export function orgMark(name: string, repos: number, size: number) {
     const c = Math.cos(heading), sn = Math.sin(heading);
     const ctrl = base.map(([x, y]) => [cx + (x * c - y * sn) * sc * 1.4 + Math.cos(heading) * len * sc * 0.6, cy + (x * sn + y * c) * sc * 1.4] as Pt);
     const m = Array.from({ length: 6 }, () => (r() > 0.6 ? PERSON : AGENT));
-    out += `<g opacity="${(1 - depth * 0.45).toFixed(2)}">` + colony({ seed: (h + i) % 997, ctrl, bells: small ? 2 : 3, groups: small ? 3 : 5, scale: (small ? 1.1 : 0.8) * (sc / 0.6), headEnd: 0.24, pal: NIGHT, glow: true, tentacles: 0, soft: true, bracts: false, bellScale: 1.0, taper: true, lightGlow: 1.8, stemW: small ? 1.1 : 0.75, glass: true, spread: 0.42, t: 0.35 + i * 0.3, members: m } as any).replace(/lr-glow/g, id) + '</g>';
+    out += `<g opacity="${(1 - depth * (o.toon ? 0.35 : 0.45)).toFixed(2)}">` + colony({ seed: (h + i) % 997, ctrl, bells: small ? 2 : 3, groups: small ? 3 : 5, scale: (small ? 1.1 : 0.8) * (sc / 0.6), headEnd: 0.24, pal: NIGHT, glow: true, tentacles: 0, soft: true, bracts: false, bellScale: 1.0, taper: true, lightGlow: 1.8, stemW: small ? 1.1 : 0.75, glass: true, spread: 0.42, t: 0.35 + i * 0.3, members: m, toon: o.toon, bold: o.toon, wash: false, lineW: o.toon ? (100 / size) * (size >= 64 ? 1.4 : 1) : undefined } as any).replace(/lr-glow/g, id) + '</g>';
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${name}"><defs>${glowFilter(size >= 100 ? 1.6 : 1.1).replace('lr-glow', id)}<clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="100" height="100" fill="#071019"/>${out}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${name}"><defs>${glowFilter(size >= 100 ? 1.6 : 1.1).replace('lr-glow', id)}<clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="100" height="100" fill="${o.toon ? '#a9dcec' : '#071019'}"/>${out}</g></svg>`;
 }
 void f;

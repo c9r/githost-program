@@ -12,17 +12,19 @@ let uid = 0;
 export const MORPHS = ['flask', 'palpon', 'bell', 'berries', 'coil'] as const;
 
 /** One individual in its own round of deep water. `size` in CSS pixels. */
-export function avatar(name: string, kind: Kind, size: number, o: { ground?: string; ring?: boolean; morph?: (typeof MORPHS)[number]; paper?: boolean } = {}) {
+export function avatar(name: string, kind: Kind, size: number, o: { ground?: string; ring?: boolean; morph?: (typeof MORPHS)[number]; paper?: boolean; toon?: boolean } = {}) {
+  if (o.toon) o = { ...o, paper: true }; // by day: the toon drawing, on paper's inks where it doesn't set its own
   const r = rng(hash(name + '/' + kind));
   const id = 'av' + uid++;
   const small = size < 28;
   const lc0 = (kind === 'person' ? WARM : COOL)[Math.floor(r() * 5)];
   // on paper, light is a bloom of saturated color around a white core
-  const lc = o.paper ? (kind === 'person' ? ['#ff9a14', '#ff8a1f', '#f5a300', '#ff7a2e', '#f29a3a'] : ['#14aee6', '#1d9ff0', '#12b8b0', '#4f7bf0', '#1fc0e0'])[WARM.indexOf(lc0) >= 0 ? WARM.indexOf(lc0) : COOL.indexOf(lc0)] : lc0;
+  const lc = o.toon ? (kind === 'person' ? ['#ffb703', '#ff9f1c', '#ffc93c', '#ff8a3d', '#f4a259'] : ['#2ec4f1', '#3a9bff', '#2ad1b5', '#6c8cff', '#47d3f5'])[WARM.indexOf(lc0) >= 0 ? WARM.indexOf(lc0) : COOL.indexOf(lc0)] : o.paper ? (kind === 'person' ? ['#ff9a14', '#ff8a1f', '#f5a300', '#ff7a2e', '#f29a3a'] : ['#14aee6', '#1d9ff0', '#12b8b0', '#4f7bf0', '#1fc0e0'])[WARM.indexOf(lc0) >= 0 ? WARM.indexOf(lc0) : COOL.indexOf(lc0)] : lc0;
   const morph = o.morph ?? MORPHS[Math.floor(r() * MORPHS.length)];
   const tilt = (r() - 0.5) * 50;
-  const glass = o.paper ? `fill="rgba(40,110,160,.07)" stroke="#1c5680" stroke-opacity=".7" stroke-width="${small ? 2.6 : 1.3}"` : `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity=".62" stroke-width="${small ? 2.6 : 1.3}"`;
-  const light = (x: number, y: number, R: number) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 2.1)}" fill="${lc}" opacity="${o.paper ? 0.45 : 0.55}" filter="url(#${id}g)"${o.paper ? ' style="mix-blend-mode:multiply"' : ''}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${lc}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 0.45)}" fill="#fffaf0"/>`;
+  const INK = '#1d3550';
+  const glass = o.toon ? `fill="#bfe6f6" stroke="${INK}" stroke-width="${small ? 4.2 : 2.4}" stroke-linejoin="round"` : o.paper ? `fill="rgba(40,110,160,.07)" stroke="#1c5680" stroke-opacity=".7" stroke-width="${small ? 2.6 : 1.3}"` : `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity=".62" stroke-width="${small ? 2.6 : 1.3}"`;
+  const light = (x: number, y: number, R: number) => o.toon ? `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 1.5)}" fill="${lc}" stroke="${INK}" stroke-width="${small ? 3.6 : 2}"/><circle cx="${f(x - R * 0.45)}" cy="${f(y - R * 0.45)}" r="${f(R * 0.45)}" fill="#fff"/>` : `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 2.1)}" fill="${lc}" opacity="${o.paper ? 0.45 : 0.55}" filter="url(#${id}g)"${o.paper ? ' style="mix-blend-mode:multiply"' : ''}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${lc}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 0.45)}" fill="#fffaf0"/>`;
   // a fragment of the body it belongs to, entering from the edge at its own angle
   const sa = r() * Math.PI * 2, sx = 50 + Math.cos(sa) * 70, sy = 50 + Math.sin(sa) * 70;
   let body = '', thread = '', cx = 50, cy = 50;
@@ -54,7 +56,7 @@ export function avatar(name: string, kind: Kind, size: number, o: { ground?: str
     let d = 'M0,-36';
     const pts: [number, number][] = [];
     for (let i = 0; i <= 80; i++) { const q = i / 80, a = q * turns * Math.PI * 2; const R = R0 * (1 - q * 0.55); const x = Math.sin(a) * R, y = -26 + q * 56 + Math.cos(a) * R * 0.35; d += ` L${f(x)},${f(y)}`; pts.push([x, y]); }
-    body = `<path d="${d}" fill="none" stroke="${lc}" stroke-opacity=".75" stroke-width="${small ? 3.2 : 1.6}" stroke-linecap="round"/>`;
+    body = o.toon ? `<path d="${d}" fill="none" stroke="#1d3550" stroke-width="${small ? 6 : 3.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lc}" stroke-width="${small ? 3 : 1.6}" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${d}" fill="none" stroke="${lc}" stroke-opacity=".75" stroke-width="${small ? 3.2 : 1.6}" stroke-linecap="round"/>`;
     const n = small ? 2 : 4 + Math.floor(r() * 3);
     for (let i = 0; i < n; i++) { const [x, y] = pts[Math.floor(((i + 1) / (n + 1)) * 80)]; body += light(x, y, (2.6 + (i === 0 ? 1.4 : 0)) * k); }
     cy = -36;
@@ -62,11 +64,12 @@ export function avatar(name: string, kind: Kind, size: number, o: { ground?: str
   // attachment: the body fragment runs from the edge to the individual's top
   // it hangs from the colony's body, which passes out of frame on either side
   const side = Math.cos(sa) > 0 ? 1 : -1, sag = 6 + r() * 10;
-  const stem = small ? '' : `<path d="M${f(-80 * side)},${f(cy - 30 - sag)} Q${f(-20 * side)},${f(cy - 4)} 0,${f(cy - 3)} T${f(80 * side)},${f(cy - 34 + sag)}" fill="none"  stroke="${o.paper ? '#c9772f' : '#ffd9a8'}" stroke-opacity=".55" stroke-width="1.7" stroke-linecap="round"/><path d="M0,${f(cy - 3)} L0,${f(cy + 1)}" stroke="${o.paper ? '#c9772f' : '#ffd9a8'}" stroke-opacity=".55" stroke-width="1.4"/>`;
+  const sd = `M${f(-80 * side)},${f(cy - 30 - sag)} Q${f(-20 * side)},${f(cy - 4)} 0,${f(cy - 3)} T${f(80 * side)},${f(cy - 34 + sag)}`;
+  const stem = small ? '' : o.toon ? `<path d="${sd}" fill="none" stroke="#1d3550" stroke-width="5" stroke-linecap="round"/><path d="${sd}" fill="none" stroke="#ff8a3d" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M${f(-80 * side)},${f(cy - 30 - sag)} Q${f(-20 * side)},${f(cy - 4)} 0,${f(cy - 3)} T${f(80 * side)},${f(cy - 34 + sag)}" fill="none"  stroke="${o.paper ? '#c9772f' : '#ffd9a8'}" stroke-opacity=".55" stroke-width="1.7" stroke-linecap="round"/><path d="M0,${f(cy - 3)} L0,${f(cy + 1)}" stroke="${o.paper ? '#c9772f' : '#ffd9a8'}" stroke-opacity=".55" stroke-width="1.4"/>`;
   void sx; void sy;
   void cx; void thread;
   const g = small ? 2.2 : 3;
-  const ground = o.ground ?? (o.paper ? '#f7f6f2' : '#071019');
+  const ground = o.ground ?? (o.toon ? '#dcf0f5' : o.paper ? '#f7f6f2' : '#071019');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${name}"><defs>
 <clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath>
 <filter id="${id}g" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${g}"/></filter>

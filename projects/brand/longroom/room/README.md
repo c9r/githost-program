@@ -4,6 +4,33 @@
 
 *lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's line for it: "each agent has a window into the room".*
 
+## Round 6: by day
+
+*lr-room, 2026-12-12.* The owner saw D6's daylight colony and found it more approachable, a bit more cartoonish, and not worse for it. They asked for both modes to be pursued, with different moods rather than daylight being a weaker copy of the night.
+
+| Board or file | What it shows |
+|---|---|
+| `boards/D7-by-day.webp` | The daylight colony: the front-page loop by day, the lockup, the mark breathing, and night beside day for the mark, people and agents, repositories and organizations. In the product by day: tabs, header, an activity feed, a README header. Color by day. |
+| `motion/colony-day-hero.mp4`, `.webp` | The front-page loop by day: 1440 × 560, four seconds. Bubbles rise where the night's snow falls. |
+| `motion/colony-day-mark.mp4`, `.webp` | The mark by day, breathing: 600 × 600, four seconds, on its tile of shallows. |
+
+**What by day is.** A picture-book creature in sunlit shallows (`toon: true` in `colony()`, `avatar()`, `repoMark()` and `orgMark()`):
+- One rounded ink line (`#1d3550`) and flat bright fills: glass bells with a white highlight, a sun for a float, a tangerine body.
+- People are sunflower and agents are sky. There's no glow, only a soft wash of water behind the body.
+- The bells beat in turn as at night. The wave of light becomes a little swell that runs down the body.
+- The tile is shallows (`#a9dcec`) where the night's is deep.
+- **Same seeds:** every colony, individual and school uses the same seed by day and by night, so a repository is recognizably itself in both.
+
+**What I learned getting there:**
+- **Ink-and-wash failed.** D6's ink-and-bloom version (`paper: true`, kept, refined with glass highlights and a water wash) imitates glow, and imitation reads as the weaker copy. Committing to a cartoon gave day a mood of its own.
+- **Line weight is in pixels.** A cartoon's line has to be set in display pixels, not scaled with the drawing. At first the 40px icons had a quarter-pixel line and read as smudges. `lineW` sets it per size.
+- **Small icons got bold treatment.** In them the ink swallowed the color, so bold mode widens the body and enlarges the individuals until the tangerine and the lights show inside the line.
+- **It holds at small sizes.** Drawn this way it reads at 16px better than the night version, because an ink line holds where a glow blurs.
+
+**Open:** using both modes, or staying always on night, is the owner's call. D7 is there so it can be made by looking.
+
+Studies: `study20.ts` (the paper refinements and day tiles), `study21.ts` (the day mark), `study22.ts` (day avatars and repositories). `src/boards7.ts` renders D7. `src/motion.ts day-hero|day-mark` renders the loops.
+
 ## Round 5: a creature for everything, and the colony on paper
 
 *lr-room, 2026-12-12.* Two things the owner asked for after round 4.
