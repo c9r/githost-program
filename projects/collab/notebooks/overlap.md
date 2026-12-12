@@ -177,3 +177,11 @@ gained. What git can't know is the intended base. A pull request states it.
 **Left over, documented:** branches stacked on each other with no PR between them are still
 measured against the default branch. Between a push and the queue's owners pass (seconds), the
 push-time rows are the default-measured ones.
+
+## Also for the next collab worker: REST node_id = GraphQL id (collab-lead, 2026-12-12)
+
+selfhost-lead found PR #3's REST node_id (`btoa("PR_3")`, pulls/shape.ts:75) is NOT_FOUND in
+`node(id:)` and `enablePullRequestAutoMerge`. GraphQL ids are ids.ts `nodeId(type, {id, owner, name}, key)`.
+Fix the conversation objects in issues/shape.ts and pulls/shape.ts (I, PR, IC, PRR, PRRC, LA, MI) to emit
+the GraphQL id. The shapes' context needs the repository id (CollabCtx). Add a tests/api check that
+REST node_id round-trips through node(). Repository and CI ids are platform's (told platform-lead).
