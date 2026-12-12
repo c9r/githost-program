@@ -213,3 +213,10 @@ Current: design for lead's plan; gate: n/a; next: githost-product assembles, the
 - **No strict keys:** a generic (item, key, value) index beside typed columns, and the meta-schema as a GROUP BY view.
 - **Numbers:** first appearance in first-parent history across issues/ and pulls/, with tombstones for erasures.
 Current: model agreed; gate: n/a; next: collab's keys, then the three of us sign, then step 1 after plat-git's numbers.
+
+## Conversations on the default branch (githost-product, 2026-12-12, after the owner's reframe: a repository is a program's record)
+- issues/ and pulls/ live on main beside projects/. The fold reads the default branch's issues/ and pulls/; issue files on other branches are drafts until merged. The witness notes stay on refs/notes/githost.
+- **Platform's order changes:** path-scoped grants and protection on one ref (V2's places form: issues/** and pulls/** speak, projects/** per project) land before conversations on main take writes from anyone who can't already push main. So: (c) fold-in-CAS on main's issues/ and pulls/; then path-aware can() for one ref; then opening speak to non-writers.
+- Contention: comments and record edits share main. plat-git measures 5 and 20 agents with mixed traffic on a repository shaped like this program's.
+- Erasure now rewrites main (rare; announced; client recovery documented).
+Current: model settled; gate: n/a; next: plat-git's numbers, then step 1.
