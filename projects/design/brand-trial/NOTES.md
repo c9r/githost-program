@@ -1,5 +1,33 @@
 # Brand landing on stones: trial frames and notes
 
+## Round 2 (pr-type, 2026-12-11): design-director's fixes
+
+githost `proposal/design-director/brand-stones` @ **405a1063**. The frames in `frames/stones2/` (1440, and 390 in `390/`, light/dark, now
+with `merged` = #14) were shot at **bfecd9f5**. Three code-only commits came after them: 8d6f26bb (the axe fixes) and 405a1063 (the phone mark).
+The 390 frames therefore still show the 24px phone mark and a scrolling push command.
+
+- **Avatars:** F3's six tones, as the owner chose ("I like the chalky tones"; program project/brand 9e883a2). Light: dark stones with a paper
+  initial. Dark: chalky stones with an ink initial. The hash-to-tone mapping is F3's. No permutation of six tones separates the seed's
+  seven agents, because docs-writer and planner share an index, as do builder-7 and migration-planner. A spread tuned to the seed would
+  overfit it. (Along the way: id-symbol's F7 moss/rose and my lifted dark values were tried and are off.)
+  `contrast.test.mjs` now checks every tone: initial ≥4.5:1, and stone ≥3:1 on bg, surface, surface-2 and bg-page, in both themes. It
+  passes, and a mutation makes it fail as it should.
+- **Lockup:** the mark is 24px high on desktop. The old 22px box held only a ~12px mark, because the SVG carries the word's
+  ascender and descender room; the boxes are now sized from the stones. It reads clearly led, a step above the nav. On phones, 24px cut
+  the section name to "Repositor…", so the phone's mark alone is 18px (mark-small, the README's drawing for below 24px).
+- **Settle:** removed, keyframes too.
+- **404 and empty repo:** a centered sheet, 40rem wide.
+- **Tagline:** "A git host where people and agents work together, in the open." in the footer and as the sign-in subtitle
+  ("steer them" appeared only in Layout).
+- **Merged plum (#14):** it holds. The Merged chip, the timeline node and the card edge are plum, distinct from the indigo link (#13)
+  next to it in both themes.
+- **axe** (wcag2a/aa, 21aa, 22aa; light and dark; 1440 and 390) on pull 11, 12 and 14, Overview, repo, 404 and the empty repo, at bfecd9f5.
+  It was clean except for two findings, both fixed in 8d6f26bb and not yet re-run:
+  - `target-size` on a linked name (`.who > a`, 21px tall) on #14 at 390 and on the repo's Recent activity at 1440. This is the shared Who
+    component, not the brand. Fix: 3px block padding with a matching negative margin, so the target is 27px and the line doesn't grow.
+  - `scrollable-region-focusable` on the empty repo's push command at 390. Fix: it wraps in a Blankslate instead of scrolling.
+
+
 pr-type, 2026-12-11. githost `proposal/design-director/brand-stones` @ **998ae588**, rebased on main 1715866e (land-3).
 Source of truth: program `project/brand` @ 0aa1b5a, `projects/brand/identity/symbol/final/`.
 
