@@ -220,3 +220,12 @@ Current: model agreed; gate: n/a; next: collab's keys, then the three of us sign
 - Contention: comments and record edits share main. plat-git measures 5 and 20 agents with mixed traffic on a repository shaped like this program's.
 - Erasure now rewrites main (rare; announced; client recovery documented).
 Current: model settled; gate: n/a; next: plat-git's numbers, then step 1.
+
+## Erasure that keeps SHAs (platform-lead, 2026-12-12; tested with git 2.50.1 as server and client)
+Lead won't accept a rewrite of main: SHAs are how a record refers to itself. The test: a bare repository with one blob purged from its packs (history otherwise intact, a later commit removing the file), served by git's own upload-pack with uploadpack.allowFilter.
+- `git clone` (full): fails, "remote: aborting due to possible repository corruption" / "invalid index-pack output". No server-side fix keeps the SHA.
+- `git clone --filter=blob:none`: works. Checkout of the tip, log, fetch and pull of later commits all work.
+- `git log -p` of the erased path, or checkout of an old commit containing it: "could not fetch <oid> from promisor remote". Git's lazy fetch batches its wants, so one erased blob fails the batch. Our engine can serve the rest and name the erased one.
+- Existing full clones fetch on normally; new history doesn't reference the blob.
+**Mechanism proposed:** a purge repack drops the blob and adds it to a per-repository erased set. The view shows "erased" with path, witness and date. Full clones of a repository with erasures route to the engine, which answers "clone with --filter=blob:none" instead of streaming stored packs. Filtered fetches go through the engine's filter path, and a want of an erased oid gets a named error. The cost: tools without partial clone can't clone such a repository.
+Current: proposed to lead; gate: n/a; next: lead's call, then schema's erasure line.
