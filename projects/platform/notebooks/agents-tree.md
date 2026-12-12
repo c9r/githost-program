@@ -259,3 +259,41 @@ the lock; LANDING row a4c73438. Next: V2-2 (cascading revoke in bounded queue pa
 orphaned org agent notice, last active from agentStats), plus restore fidelity for agent-made agents
 (export creator and grant by repository name, restore Bots in chain-depth order; agree format with
 sh-durability first).
+
+## V2-3: retire and hand-back (plat-retire, 2026-12-12)
+
+**Design, as approved by platform-lead** (collab-lead OK on the collab op):
+- **Children survive and move up; they aren't revoked** (lead's call): revoke stops a subtree (V2-2); retire
+  ends one agent and moves its people and its work up. A child stays within its own grant, which the
+  creator's caps. Retire = revoke only the retiring agent + V2-2's `reparent(child, creator)` per child.
+- `POST /api/v3/users/:agent/retire`: creator, anyone in the chain, its owner, an owner of its org (the
+  Account answers `{check: org}`, then ownerView + ask again), or a site admin. Request: Account 1
+  (+ ownerView 1 + Account 1 for an org owner outside the chain) + Registry 1; budget.mjs ceiling 5 with
+  authentication. 202 with retired_at and cascade; 200 when already retired. Restore of a retired agent: 404.
+- **Pages on the retired agent's own Account DO alarm** (plat-d1's pattern, no central queue), state in
+  account.retire (JSON). Phase children: V2-2's seam (`moveChildren` in accounts/retire.ts, a stub until
+  V2-2 lands). Phase work: `Inbox.openWork(login, afterId, 9)`: open items where it's author, assignee
+  or requested reviewer, by involved row id. Then ≤ 8 `Repo.collab({op: "handBack"})`. Per alarm:
+  Inbox 1 + ≤ 8 Repo (+ owner list markAgent once, + one notice sendBatch at the end). The page waits
+  while the V2-1 narrowing walk still has pages, so one alarm never runs both.
+- **handBack (pulls/store.ts)**, one tx per item: assignment from→to (assignIssue), review request
+  from→to (requestReviewers, so the review decision moves too; teams stay), authored PR gains `to` as
+  assignee (≤ 10 cap respected), auto-merge `from` enabled → disableAutoMerge("enabler retired") unless
+  queued (collab-lead: never transfer it). Events carry handed_from. `record()` gained `self`, so `to`
+  is notified even when it's the one retiring (it's usually the actor).
+- **Mentions:** ownersAndAdmins' D1 batch gains one statement when a mention is present: a recursive CTE
+  up creator_id (≤ 8) to the nearest account neither retired nor revoked. 0 new subrequests. The notify
+  consumer delivers the mention to that heir with `retired_mention`; Inbox v6 keeps it on the thread;
+  the notifications API shows `retired_mention: {login}`. Before D1 has accounts 0007, it retries the
+  batch without the statement (one extra D1 call, only in that window).
+- Schema: Account v7 (retired_at, retire), Registry v8 + accounts D1 7 (retired_at, mirrored; no
+  re-queue, NULL everywhere), Inbox v6 (threads.retired_mention).
+
+**Measured:** test/retire.test.ts 4/4 (handBack's three kinds + auto-merge + idempotent retry, heirs
+past a retired creator, authority, no restore). tests/api/retire.mjs, the four-level tree with git
+clients: 6/6, and the budget audit held (ceiling 5).
+
+**Open:** the children phase is V2-2's reparent (plat-d1 pings with its branch); V2-3 lands after V2-2.
+The web Inbox doesn't render retired_mention yet (design's, with the agent pages).
+
+Current: githost proposal/plat-retire/v2-3@e66f0658 (V2-3 minus children wiring); gate: gateway vitest running, api/retire green; next: full vitest, review by lead and collab-lead, wire reparent when V2-2 exists.
