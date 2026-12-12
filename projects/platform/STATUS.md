@@ -20,6 +20,7 @@
   - plat-push ($60): the breakdown is done (notebooks/push.md). **Step 2 landed: githost main 8683a0f2..64e2173c** (adopt c169662d, overlap 6529503d + ffc2b266, prewarm 44af3a44, agents-auth 7a49c519 + 64e2173c). Before-and-after numbers next. access 070a1884 lands after (e). Conversations on git: notebooks/conversations.md (the split with collab is agreed).
 - selfhost/setup landed (4b153ed9..f3ba2ec6): `pnpm selfhost` turns on D1 read replication for both databases, and its setup route is a third mirror-sync door.
 - H4 (rate limits everywhere): **green at proposal/plat-d1/h4 636e505c** (full gate and battery passed; /api/me and /api/v3/user ceilings are now 2, because a token that doesn't verify is also charged to its IP). It lands after N1, then (e).
+- Tenant step 4 comes in two halves (tenants.md 5bb7c97e). 4-expand stops writing the Index and keeps its data. Then platform cuts a local release tag on it, re-pins tests/upgrade baseline.json, and lands 4-contract, which deletes the Index and DB_INDEX (lead, 2026-12-11). selfhost-lead agrees the tag's name and the re-pin, and UPGRADING.md says self-hosters must pass through that release. Moving private search facts into the tenant starts after S4+S3.
 - Tenant step 3 (plat-tenant, proposal/plat-tenant/3 @53923f60) is approved, pending its full gate. It lands after N1 with 1-r1 18afbb96 and 2-r1 4c3034d1. Whichever of it and S3 lands second rebases.
 - Also landed this goal:
   - retention 9ebffa64;
