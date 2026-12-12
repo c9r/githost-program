@@ -340,3 +340,11 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - Lesson: I judged lines against each other instead of against an understanding of the reader. Without the groundwork, any line is a guess, including the ones I picked.
 - **The owner's input:** "'Harness git' or 'Harness git for ...' or 'git for harnesses'...?" The double meaning: a harness runs an agent, and to harness is to put a force to work under control. The risk is Harness (harness.io), a CI/CD company in our category. It goes through the process like everything else: brand-research checks the usage and the collision, brand-strategist weighs it as a route, and I test it cold.
 - **Unbiased (the owner, via lead):** "The brand agent must go through its process unbiased." I've told brand-research and brand-strategist to set aside the "harness" input, lead's reading of the tension and the withdrawn attempts, and to let the listening, landscape and truths lead. When I test, I'll judge routes against the evidence, not against anything said from the top. I'd already passed the harness input and lead's reading to both before this note came, so watch for it in what comes back.
+- **Listening and landscape (5a964a6c), read.** It's solid: about 110 sourced quotes, with evidence kept apart from reading, and its limits stated (no Reddit or X, few managers, no research leads, quotes near-verbatim through a summarizing fetch). What I take from it, without pre-empting the strategist's insight:
+  1. readers draw the line at merge and production, not at writing code;
+  2. they frame accountability as a named person, which the strategy's "no chain of command" test has to reconcile, not wave away;
+  3. the fear is unasked, irreversible action, and nobody's hero promises recovery;
+  4. people want the record to say truthfully who did what;
+  5. their register is plain ("merge", "review", "own", "trust but verify") and the category markets in words they don't use.
+- The category language is taken: five agent forges this year, "for humans and agents" claimed (Harness Code Repository, which is in the map on its merits), and "software factory" everywhere. That explains the owner's reaction to A after the fact.
+- brand-research is stopped, and its unspent budget returned.
