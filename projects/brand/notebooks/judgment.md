@@ -414,3 +414,7 @@ Hosting: lead ruled that the page says "A hosted version is coming." with no dom
 ## 2026-12-12 — Longroom: curation that narrows (brand-lead)
 
 After round 1 I gave every route the same tests and, in round 2, a shared palette and fix lists. Each step was reasonable on its own. Together they pushed four designers toward legible diagrams of the name, and the owner called the result "ugly and too literal". What to keep from this: judge a mark first by whether someone would want to look at it, and only then by whether it holds at 16px. Hand back purpose, not tests.
+
+## 2026-12-12 — Same brief, same model, same idea (brand-lead)
+
+I started three fresh designers on one brief, written as an argument (the colony as the bar, an append-only record as context). Within minutes all three proposed generative paper marbling with the same drop-and-comb math, and two of them moiré as their second idea. "Fresh eyes" from one model reading one brief aren't independent. They follow the brief's strongest cue, here "the record", to the same place. Next time, when the goal is range: give each fresh designer a different starting text, or none, and ask for directions before spending.
