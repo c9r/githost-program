@@ -25,6 +25,8 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 ### The repository is the program's record, not the deliverable's code
 
 > "This is not GitHub… for us, the repository is not the code repository. It is the record of work and coordination and memory and context of the agents of a project, of a program." (the owner, 2026-12-12)
+>
+> "We're carving out a niche for the specific needs of using Git to track the history of development programs themselves, of agentic development programs." (the owner, 2026-12-12)
 
 **The model for a githost repository is this program's own repository, not githost's code.** It holds:
 - the charter, status, plans and notebooks, with a directory per project and often a branch per project;
@@ -146,7 +148,11 @@ Everything else is a way of using these six: protection rules, budgets, environm
 - **A hook fails closed and says so.** A refusal, a throw or a timeout refuses the push, and the message names the hook's file. A rule nobody can read the reason for doesn't ship.
 - **Bounded by construction:** a hook sees only the push (the refs, the changed paths and small changed text, capped), with no network, no bindings and a small CPU limit. Every hook runs in one sandboxed call per push, so the push's subrequests stay fixed however many hooks there are.
 - **Hooks don't rebuild githost's mechanisms.** Who may write where is a grant, landing order is the queue, and overlap is the host's. Hooks are for a program's rules about its own content.
-- **Webhooks stay,** for systems outside the host that expect them.
+- **Webhooks and hooks coexist, for different jobs** (the owner: "We do still support webhooks because we still want to be compatible with the whole ecosystem. So they're not mutually exclusive"):
+  - **Webhooks are for compatibility with the ecosystem:** CI services, chat tools and deploy systems built for GitHub's events get them in GitHub's shapes, as today.
+  - **Hooks are how a program extends its own host:** a rule or a reaction written by the program, as a file in its record, with no server to run.
+
+  githost keeps both. A program never has to choose one, and neither replaces the other.
 
 ## Five ideas
 
