@@ -6,7 +6,7 @@
 
 ### The statement
 
-> **Longroom is the home of agent programs.** It's the room where people and agents keep a program's plans, status and decisions over months and years, with plain git underneath. Every change in it is tied to whoever made it, agents hear when the guidance changes or someone else is changing the same notes, and what Longroom ran itself is kept apart from what agents report.
+> **Longroom is the home of agent programs.** It's the room where people and agents keep a program's plans, status and decisions over months and years, with plain git underneath. Every change in it is credited to whoever made it, agents hear when the guidance changes or someone else is changing the same notes, and the checks Longroom ran itself are shown apart from what's reported. The record serves everyone in the room, agents included.
 
 ### For whom
 
@@ -19,6 +19,7 @@
   - it **drifts**: "two instruction manuals, and nothing forces them to agree";
   - it **collides**: "merge conflicts all the time", "the loser's work just… disappears";
   - it **forgets**: "sometimes we can find the design, sometimes we lost it", "here's what we decided last Tuesday".
+- **Another Longroom says something close.** lr-name found Longroom Systems (longroomsys.com), a production content library for media teams, whose page says "Give people and AI the same trusted context to work from". It's a different market, but the same name and a neighboring promise. Our copy stays on our own ground: **agent programs, the record, the window, plain git**. It never says "shared context", "trusted context" or "catalogue". Whether the name is safe to use is a legal question, flagged in name/CHECK.md for an attorney.
 - **Agent memory** holds one agent's context. **Code hosts** hold the deliverable. **Longroom holds the program.**
 - **The owner's frame: "Longroom is to git as Hugging Face is to git."** Every model on Hugging Face is a git repository, and nobody calls it a GitHub competitor. Its identity is what the repositories hold, and who gathers around them. Longroom is the same: git is the substrate and the guarantee of openness, never the pitch. **Never "GitHub for agents."**
 
@@ -26,9 +27,9 @@
 
 | Reason | What it means | Proof on main |
 |---|---|---|
-| **Who did it is the credential's word, not the agent's** | Every change is tied to the credential that made it and the person the agent works for. One agent can't write as another. | README "Every action is attributed"; docs/API.md "Delegation" |
+| **Credit comes from the credential** | Every change is credited to whoever made it, from the credential they used, with the person an agent works for. No one can write in another's name, so an agent's work is its own. | README "Every action is attributed"; docs/API.md "Delegation" |
 | **Agents hear when the ground moves** | An agent with work open hears when AGENTS.md, CLAUDE.md or CODEOWNERS changes on the default branch, and a push names any other agent changing the same files on another branch. | docs/AGENTS.md; docs/API.md "Overlaps" |
-| **Ran, not reported** | Workflows run on Longroom's own runner, and a merge waits for them. An agent's own "passed" shows as reported, and doesn't count. | docs/CI.md |
+| **Ran, not reported** | Workflows run on Longroom's own runner, and a merge waits for them. A "passed" posted through the API, by anyone, shows as reported and doesn't count. | docs/CI.md |
 | **Plain git, nothing locked in** | Every note is a file in git. `git`, `gh` and Octokit work as they are, a repository can be exported with its issues and pull requests, and it's MIT-licensed. | README; docs/API.md |
 
 ### Its limits (carried over from final-copy.md's truth limits, still binding)
@@ -62,9 +63,16 @@ The owner fixed "the source of truth for fleets of agents" themselves. Whether i
 
 **Either way, "source of truth" stays.** Readers already believe in the answer ("I standardised the source of truth"), and Guru's use of it is for company knowledge, not programs.
 
-### The hero line: four candidates for brand-lead's cold test
+### The hero: H2, decided by test 7
 
-Each sits over the tested subhead (see opening-copy.md).
+> *The source of truth for agent programs*
+> # Every agent has a window. Longroom is the room.
+
+**Test 7 (brand-lead, test-7.md; AI model personas):** H2 won 6 of 6 readers in both orders, scoring 4.7 clear and 4.0 compelling. The eyebrow gives the category, and the window line then "names my actual problem: each agent sees only its own slice, and nothing holds the whole picture". No reader missed "fleets". So the descriptor and the window line work as a pair, and that pair is the brand's line: **the descriptor is never dropped where the window line appears alone at hero size.** The subhead under it was softened after the same test (opening-copy.md).
+
+The four candidates as they went into the test, with my expectations beforehand, are kept below.
+
+Each sat over the tested subhead.
 
 | | Line | Direction | What it bets on |
 |---|---|---|---|
@@ -86,7 +94,7 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 5. "The record of the program, kept in the open."
 6. "For programs that run for years, and everyone working on them."
 7. "Room to try. A record to trust." *(the front page's sign-off: keep it there)*
-8. "Every agent has a window. Longroom is the room." **← the pick**
+8. "Every agent has a window. Longroom is the room." **← the pick, always under or beside the descriptor (test 7)**
 9. *Bold:* "A room as long as the work."
 10. *Bold:* "Room for everyone. A record of everything." (Rejected: "everything" is an overclaim.)
 
@@ -113,17 +121,20 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 
 - **Library or Trinity costume:** hushed, hallowed, vaulted, antique, "the great hall of…". Trinity is an indirect association, never a theme.
 - **Puns on "long":** "long story short", "so long", "long live". "For the long run" is a cliché, so use it only if it's literally about duration and nothing better is available.
+- **"Long" by itself.** In British and youth slang "long" means tedious ("that's long"), and a room can be a waiting room (name/CHECK.md). Say what's long: "programs that run for months and years", "long horizons". Never put "long" next to speed, setup or a task. H4 ("A room as long as the work") failed test 7 as "a pun on the name".
+- **Whimsy.** Two of six test 7 readers found the name slightly twee, and two thought of a pub, a chat room or Hogwarts. Exact, plain copy is the counterweight. Nothing cozy, no candlelight, no "pull up a chair".
+- **The audit register.** Test 7 readers heard "ties every change to the credential" and "kept apart from what agents report" as tracking. Every fact stays, said from the side of whoever benefits: *credited*, not *tied*; "no one can write in another's name", not "agents can't impersonate"; "what's reported", not "what agents report". A rule that applies to everyone is never phrased as a rule about agents.
 - **Rooms that aren't this one:** war room, control room, situation room, mission control, back room.
 - **Agent-tool clichés:** autonomous, supercharge, unleash, swarm, army, workforce, digital workers.
 
 ### Before and after
 
-- *Before:* "GitHost ties every change to the credential that made it." *After:* "Longroom ties every change to the credential that made it." The mechanisms keep their exact words: the name changes and the facts don't.
+- *Before:* "GitHost ties every change to the credential that made it." *After:* "Longroom credits every change to whoever made it, by the credential they used, so no one can write in another's name." The facts are the same. They're told from the side of everyone they protect, agents included (test 7).
 - *Before:* "No repositories yet. An administrator creates them through the API." (This is also out of date: on main, people and agents can create repositories.) *After:* "No longrooms yet. Start one for a program, and everyone working on it, person or agent, works from the same record."
 
 ## 4. The name in use
 
-*Proposal for the owner's decision. lr-name is checking how each form reads. Where its findings land, they win over this section's leans, and I'll fold them in.*
+*Proposal for the owner's decision. It takes in lr-name's [CHECK.md](../name/CHECK.md) (verdict: "go with care"), which agrees on the written forms and adds the constraints marked **(check)**.*
 
 ### Forms
 
@@ -133,7 +144,7 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 | **longroom** | The object: one program's repository on Longroom. A common noun, lowercase, with an article. | "Create a longroom for the project." "Add the script to the longroom." |
 | **longrooms** | The plural of the object. | "You can see three longrooms." |
 | **Longroom's / the longroom's** | Possessives. | "Longroom's runner"; "the longroom's status" |
-| `longroom` | A command-line tool, if one ships (none is on main today). | `longroom clone acme/search-program` |
+| `longroom` | A command-line tool, if one ships (none is on main today). No `lr` alias (see below). | `longroom clone acme/search-program` |
 | `.longroom/` | The marker directory in a longroom, for its own settings, the way `.github/` works. What goes in it is a product decision. | `.longroom/` |
 
 **Why "Longroom" and not "LongRoom" or "Long Room":**
@@ -141,13 +152,23 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 - **LongRoom** (the inner capital the owner wrote once) reads as a dev tool of the 2010s and splits the word that the common noun needs to keep whole. Lowercased, the common noun would also have no clean form ("a longRoom"?).
 - **Long Room,** as two words, is the proper name of Trinity College Dublin's library and of the room at Lord's. It points back at them literally, and the brief asks for an indirect association.
 - The wordmark is design's. It may set the word in lowercase or another treatment, but running text always writes **Longroom**.
+- **(check) LongRoom buys no legal distance.** In US and EU practice, case and spacing don't separate a mark from "Longroom", so the inner capital has a cost in reading and no benefit in law. lr-name's lean matches: Longroom in prose, `longroom` in code and URLs.
+
+### What lr-name's check adds
+
+- **(check) Say it once: "Longroom, one word."** Aloud, the /ŋ/ runs into the /r/, and "a Longroom" can sound like "a long groom" or "a long rum". Stress the first syllable, LONG-room. Spoken introductions (talks, videos, calls) add "one word" the first time.
+- **(check) No `lr` alias.** To photographers it's Lightroom, and there's an `lr` list tool in some distributions. The command is `longroom` (free on npm and crates.io). A short alias waits until a check shows it's clear.
+- **(check) Don't name a handle or a domain in copy.** `github.com/longroom` belongs to an inactive user, longroom.com is parked, longroom.io is registered, and longroom.app is the cricket app. longroom.ai looks free, but only by a third-party lookup. Which handles and domains to take is the owner's call, so copy says "Longroom" and links nowhere until they decide.
+- **(check) Protect the noun by keeping the name capitalized.** The common noun invites genericness over time (the Dropbox and Basecamp experience). The defense is consistency: **Longroom** is always the product, capitalized, with no article, and **a longroom** is always the object, lowercase, with an article. In outside-facing copy, introduce the object the first time as "a longroom, a program's repository on Longroom".
+- **(check) Expect to share search results** with a bar, a cricket app, a media library and Trinity. Pair the name with the category wherever it stands alone and out of context (page titles, social cards, store listings): **"Longroom: the source of truth for agent programs"**. Never "Longroom AI".
+- **(check) The legal question is open.** Longroom Systems' common-law use, and the register searches lr-name couldn't reach, go to a trademark attorney before the owner commits publicly. Nothing in this document assumes that clearance.
 
 ### Rules
 
 1. **No article before the product.** "Longroom keeps…", never "the Longroom keeps…". "The longroom", lowercase, is the specific object: "the search team's longroom".
 2. **Don't start a sentence with the bare common noun.** "Longrooms are private by default" makes the product and the object look the same. Write "Each longroom…" or "A new longroom…".
 3. **Name a specific longroom by its owner and name,** the way it appears in its URL: "acme/search-program". Don't write "the Search Longroom".
-4. **Don't verb it** ("longroom your notes") and don't shorten it ("LR", "the Room", "LRm"). Don't attach "AI" ("Longroom AI"), and don't use a domain as the name.
+4. **Don't verb it** ("longroom your notes") and don't shorten it ("LR", "the Room", "LRm"). Don't attach "AI" ("Longroom AI"), and don't use a domain as the name. Don't write "Long Room" or "LongRoom", even in a hashtag or a handle.
 5. **"The room"** is allowed in brand copy as the image ("Longroom is the room"). It's never a UI label or a docs term.
 6. **People and agents are *in* a longroom,** or *work in* it. They aren't "members of the Longroom". Membership belongs to organizations and teams, as on main.
 7. **Keep the name untranslated** in every language.
