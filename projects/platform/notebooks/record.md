@@ -79,3 +79,29 @@ The model is decided (githost-product, hooks-2026-12-12.md "`.githost/config`: t
 **Costs beyond the summary as it is:** a new migration (record/2), engine detection with diff and paged full builds, attribution, the DO's projects and project_activity with paging, the route's `project=`, the e2e (nested projects, re-parenting, a paged build), docs, and a migration from the summary's `projects` to the table. The issue index keyed by project is plat-record's (b), costed separately.
 
 Current: githost proposal/plat-record/land-1@3f126466 (summary + plans + For the owner + non-merge projects, on main 568097e3); gate: full gate running; next: land under the lock, send the SHA, then the directories design above.
+
+## Projects as directories: as built, first cut (plat-record, 2026-12-12)
+
+On githost branch `proposal/plat-record/dirs`, based on land-1. The engine commit is e9e5d5c4; the gateway, e2e and docs are uncommitted as of this entry.
+
+- **Engine.**
+  - `config.rs` reads `status`, `plan`, `branch`, and nested `projects: {include, exclude}`. The old `projects: [..]` list becomes a warning.
+  - `record.rs` detects projects by a budgeted BFS over the default branch's tree: DETECT_TREES 20000 tree reads, at most 500 projects (`projects_truncated`), dot-directories skipped, include/exclude globs applied.
+  - It attributes each non-merge commit's changed paths to the deepest project (WALK_TREES 60000).
+  - Each row carries `path`, `name`, `parent` (nearest project above), `status_path`, `status_line`, `plan`, `last`, `authors`, `branch` (from `branch: project/{name}`), `for_owner` and `activity` (≤20).
+  - Engine tests: 13 pass, including nested projects and globs.
+  - On the real program repository: 15 projects, the root plus 14 under projects/. `projects/design/system` has parent `projects/design`. The program config's old `projects:` list is flagged. No project branches show because the config has no `branch: project/{name}`; githost-product should add it.
+- **Decision: a full detection on every compute, not the incremental or paged build designed above.** Detection is bounded by its tree budget and the 500 cap, and it runs in the Container, so every compute is still engine 1 + D1 ≤1. The diff-driven, paged build only pays off past those caps. When a real repository hits `projects_truncated`, that is the time to build it.
+- **Gateway.** Migration record/0002 adds `record_projects(path PK, parent, last_at, body)` and `record_activity(project, sha, at, body)`, both NOT_EXPORTED. Each compute replaces them whole in one transaction.
+  - Stored parents: NULL only for the root, `""` for a top project, so the root page's children are `WHERE parent = ''` whether or not the root is a project.
+  - `below` is a correlated range count (`path > p||'/' AND path < p||'0'`).
+  - A project page's activity is the roll-up over the same range, GROUP BY sha, newest 30.
+  - `GET /record?project=<path>` returns the same type: `project`, `projects` (children ≤100, active first), `projects_total`. On a project page, `status`, `plan` and `branches` are empty, and notes and for_you are filtered to the range. An unknown project is a 404.
+  - Still one DO call. The budget drive reads `?project=` under the same ceiling of 4.
+- **Shape changes for pr-type and design-director** (docs/API.md has the type):
+  - `places` is now lists: `{status[], plan[], include[], exclude[], branch}`.
+  - New fields: `config_warnings`, `project`, `projects_total`.
+  - `projects` is never null.
+  - `notes[].project` and `for_you[].project` are paths now (`"projects/web"`), null for the root.
+
+Current: githost proposal/plat-record/dirs@e9e5d5c4 + uncommitted gateway/e2e/docs (on land-1, which lands first); gate: land-1's full gate running, dirs typecheck running; next: typecheck, record+budget shard, commit, message pr-type/design-director with the shape.
