@@ -21,7 +21,7 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
 - **Plans:** on main at 0268c576, off without PLANS. ENGINE_IDLE_MS and RUNNER_IDLE_MS are the staging cost levers (notebooks/costs.md).
 - **Storage (M6):** on main at 35d9463d.
 - **Front page:** on main at bf9e56f7, built from the approved brand. It lives at pages/-/front.astro and is served at / to signed-out visitors. Pricing and the Self-hosted column show only with PLANS, read from the enforced catalog (GET /api/instance). Still open:
-  - managed-front swaps to brand-stones' tokens and lockup once design lands brand-stones (design-director's condition);
+  - on brand-stones' tokens and the shared lockup since 0a3d47ff (design-director's condition, met);
   - the headline waits on the owner's choice, R3-1 or R3-2, which is one constant.
 - **Stripe:** on main at cc37db9c, off unless configured. Proven against stripe-mock 28/28. The test-mode check on staging (scripts/stripe-check.mjs) needs test keys, which are the owner's call.
 - **Left for the owner:** the staging deploy and its checks (above), Stripe test keys, and the battery on the new main.
@@ -45,5 +45,5 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
 
 ## Workers
 - **managed-harden, managed-plans:** retired; their work is on main.
-- **managed-stripe:** stopped; its work is on main.
-- **managed-front:** the brand-stones token swap remains.
+- **managed-stripe:** retired; its work is on main.
+- **managed-front:** retired; the token swap was done by managed-lead (0a3d47ff).
