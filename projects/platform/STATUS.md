@@ -1,6 +1,6 @@
 # Platform status
 
-The owner's live view has its data: the record summary is on githost main (0517ee62), one Repo DO read for status, plans, projects, branches, notes, activity and "For the owner". Projects as directories and the board's issue index are reviewed and approved; they land with pr-type's project pages (a 5k-issue board rebuilds in under 3 s). Agents owned by agents (V2) is complete (V2-2 at 11b8c34e). The machine-paths gate and TypeScript step 1 (scripts and helpers; the gate refuses new JavaScript; Node 26+) are on main (5700a35e). Queued: plat-git's server-side file commit (15–34 ms p50), then TypeScript steps 2 (tests/api) and 3. Hooks-as-files is designed for after the live view.
+The owner's live view has its data: the record summary is on githost main (0517ee62), one Repo DO read for status, plans, projects, branches, notes, activity and "For the owner". The server-side file commit the board writes through is on main (4d25ae57): POST /files and GitHub's contents writes, committed in the Repo DO in wasm, 15–34 ms p50. Projects as directories and the board's issue index are approved; they land with pr-type's project pages (a 5k-issue board rebuilds in under 3 s). Agents owned by agents (V2) is complete (V2-2 at 11b8c34e). The machine-paths gate and TypeScript step 1 are on main (5700a35e). Next to land: the Node floor (^24.15 || >=26), then pnpm@12.29.0 pinned, then TypeScript steps 2 (tests/api) and 3. Gates wait while the machine's load is high. Hooks-as-files is designed for after the live view.
 
 ## Detail (2026-12-12, evening)
 
