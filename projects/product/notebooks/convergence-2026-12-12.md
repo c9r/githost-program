@@ -345,3 +345,8 @@ This replaces the write-behind design above and makes my decision rule unconditi
 - no person waits on a cold engine, which with no queue means keeping the engine warm while a repository is active (platform sizes how).
 
 Until the push meets them, the UI may show a comment optimistically while its commit lands, but it never acknowledges a write the host hasn't committed.
+
+**Sizing, from the owner (2026-12-12):** 240 ms median and 330 ms p90 isn't phenomenal, but it isn't a problem either. So:
+- the targets are goals for the git path, not a gate: **V6 doesn't wait on them**;
+- engineering effort goes into making the git path itself as fast as it can be, never into special cases in the DO layer to route around it;
+- the cold-engine requirement stays, because a person's first comment taking seconds is the one place latency would actually be noticed.
