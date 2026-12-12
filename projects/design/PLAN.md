@@ -210,6 +210,8 @@ Direction (decisions; the designer doing the work tunes the numbers by eye and s
 
 ## When Longroom comes in (2026-12-12, design-director)
 
+**Superseded (2026-12-12):** the owner saw the kit board (D11) and said the colony doesn't fit the tool and the serif wordmark doesn't work. The colony isn't coming into githost; the preview was stopped. What still holds from this section, whatever identity comes: tokens by role (action, follow, attention, person, agent, ground), each mood drawn for its own light, and an accent that is never the sole cue for a state where its contrast is low.
+
 The owner chose lr-room's colony for the identity, with both a day mood (the clear creature on white, D10) and a night mood (the deep, D2). It comes into githost after the name is settled, and until then nothing changes in code. When it comes, light and dark each carry their own mood; neither is the other inverted. What I'd do then, and why:
 - **Two roles, not one accent.** Amber or lamp marks where you are and what to do: primary buttons as a fill with ink text, selected pills, "for you". Amber on white is about 2.1:1, too faint for link text, focus or a thin indicator. Glass marks what you can follow: by day glass rim #19648c (about 6.5:1) carries links and focus; by night glass or spark does.
 - **Attention moves off amber.** Today's attention state is amber; it moves to a red-orange so action and warning don't blur.
