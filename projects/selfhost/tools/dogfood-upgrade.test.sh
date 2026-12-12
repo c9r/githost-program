@@ -10,10 +10,12 @@ FROM_TAG=${1:?FROM_TAG}; FROM_SHA=${2:?FROM_SHA}; TO_TAG=${3:?TO_TAG}; TO_SHA=${
 TOOLS=$(cd "$(dirname "$0")" && pwd)
 T=${TMPDIR:?}/dogfood-upgrade; R=$T/root; A=$T/agents; PORT=${DOGFOOD_PORT:-7853}
 export DOGFOOD_PORT=$PORT DOGFOOD_ALLOW_AGENT_ROOT=1
+export DOGFOOD_CARGO_TARGET_DIR=${DOGFOOD_CARGO_TARGET_DIR:-$TMPDIR/dogfood-build/target} DOGFOOD_CACHE=${DOGFOOD_CACHE:-$TMPDIR/dogfood-build/cache}
 U=http://127.0.0.1:$PORT
 ok() { echo "ok   $*"; }; bad() { echo "FAIL $*"; FAILS=$((${FAILS:-0}+1)); }
 J() { node "$TOOLS/json-field.ts" "$@"; }
 rm -rf "$T"; mkdir -p "$T" "$A/lead" "$A/w1/program"
+trap '[ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT   # the instance goes when the result is in (KEEP=1 keeps it)
 git clone -q --bare http://127.0.0.1:7711/git/program.git "$T/record.git" || { echo "can't copy the record from 7711"; exit 1; }
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 

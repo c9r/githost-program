@@ -183,3 +183,5 @@ Two changes to dogfood.sh came with it:
 
 - **It refuses to move the release while something answers on its port.** Before, it would have checked out the new tag under the running instance.
 - **It keeps the state as it was:** `ROOT/state.before-upgrade` (an APFS clone, so instant), with `.release` beside it naming the release it came from. githost's migrations go forward only, so that release with this copy is the only way back.
+
+The tests now share one build target and cache (`DOGFOOD_CARGO_TARGET_DIR`, `DOGFOOD_CACHE`; 2.6 GB). Each test deletes its instance when it exits, unless `KEEP=1`. The platform had removed 16 GB of test instances when the disk ran low. The owner's ROOT keeps its own build, as before. The v0.5.0 fresh start passes 22/22.

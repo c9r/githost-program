@@ -13,9 +13,11 @@ export DOGFOOD_PORT=$PORT
 [ -n "${3:-}" ] && export DOGFOOD_ORIGIN=$3   # else dogfood.sh's default, GitHub
 REC7711=http://127.0.0.1:7711/git/program.git
 ok() { echo "ok   $*"; }; bad() { echo "FAIL $*"; FAILS=$((${FAILS:-0}+1)); }
-# Keep the build between runs (KEEP_BUILD=0 for a from-scratch run); everything else starts fresh.
-if [ "${KEEP_BUILD:-1}" = 1 ] && [ -d "$R/target" ]; then mkdir -p "$T.keep"; mv "$R/target" "$R/cache" "$T.keep/" 2>/dev/null; fi
+# One build cache shared by every test instance (outside each ROOT, so it outlives them); each
+# instance itself is deleted when its result is in (KEEP=1 keeps it).
+export DOGFOOD_CARGO_TARGET_DIR=${DOGFOOD_CARGO_TARGET_DIR:-$TMPDIR/dogfood-build/target} DOGFOOD_CACHE=${DOGFOOD_CACHE:-$TMPDIR/dogfood-build/cache}
 rm -rf "$T"; mkdir -p "$T"
+trap '[ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT   # the instance goes when the result is in (KEEP=1 keeps it)
 # The record as a path (the platform's on-disk repository, as the owner may give it): a bare copy,
 # made while this session still has its 7711 credential. Its header too, for the URL case below.
 git clone -q --bare "$REC7711" "$T/record.git" || { echo "can't copy the record from 7711"; exit 1; }
@@ -25,7 +27,6 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 sh "$TOOLS/dogfood.sh" start "$R" "$TAG" "$SHA" --owner ownr >"$T/refuse.log" 2>&1 && bad "a ROOT in the agents' area was accepted" || { grep -q "refusing ROOT" "$T/refuse.log" && ok "refuses a ROOT inside the agents' area" || { bad "refusal"; cat "$T/refuse.log"; }; }
 export DOGFOOD_ALLOW_AGENT_ROOT=1
-[ -d "$T.keep" ] && { mkdir -p "$R"; mv "$T.keep"/* "$R/"; rmdir "$T.keep"; }
 sh "$TOOLS/dogfood.sh" start "$R" "$TAG" "${SHA%????????}" --owner ownr >"$T/short.log" 2>&1 && bad "a short SHA was accepted" || { grep -q "full 40-hex" "$T/short.log" && ok "refuses a short SHA" || { bad "short SHA"; cat "$T/short.log"; }; }
 
 # Run in its own process group, as a terminal would; Ctrl-C is SIGINT to that group.

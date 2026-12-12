@@ -11,6 +11,7 @@ U=${U:-http://127.0.0.1:7851}; PORT=${U##*:}
 ORIGIN=${ORIGIN:-http://127.0.0.1:7711/git/program.git}
 R=$T/froot A=$T/fagents
 rm -rf "$T"; mkdir -p "$R/tools" "$R/secrets" "$R/logs" "$A/lead" "$A/w1/program"
+trap '[ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT   # the instance goes when the result is in (KEEP=1 keeps it)
 cp "$TOOLS"/dogfood.sh "$TOOLS"/dogfood-setup.ts "$TOOLS"/dogfood-lib.ts "$TOOLS"/dogfood-enroll.ts "$R/tools/"
 printf 't0k3n\n' > "$R/secrets/acceptance-token"
 printf 'PORT=%s\nCACHE=%s/cache\nAGENTS_DIR=%s\nMIRROR=in\n' "$PORT" "$R" "$A" > "$R/dogfood.env"

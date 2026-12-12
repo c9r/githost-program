@@ -154,13 +154,16 @@ start)
       say "upgrading from ${OLD_TAG:-$OLD_SHA} to $TAG; the state as it was is in $R/state.before-upgrade (to go back: that release, with this state)"
     fi
     checkout "$R" "$TAG" "$SHA" "$CHECKOUT"
-    mkdir -p "$R/tools" "$R/state" "$R/logs" "$R/target" "$R/cache/cargo" "$R/cache/pnpm-store" "$R/cache/xdg"
+    # The build's caches are ROOT's own unless DOGFOOD_CACHE / DOGFOOD_CARGO_TARGET_DIR name shared
+    # ones (the tests share one across their instances, so the same Rust isn't built again).
+    C=${DOGFOOD_CACHE:-$R/cache}
+    mkdir -p "$R/tools" "$R/state" "$R/logs" "${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" "$C/cargo" "$C/pnpm-store" "$C/xdg"
     mkdir -m 700 -p "$R/secrets"
     for s in acceptance-token auth-secret; do [ -s "$R/secrets/$s" ] || (umask 077; openssl rand -hex 32 > "$R/secrets/$s"); done
     if [ ! -f "$R/dogfood.env" ]; then
       # AGENTS_DIR: where enrollment writes agents' tokens (the run this checkout belongs to).
       case "$SELF_DIR" in */agents/*) AGENTS="${SELF_DIR%%/agents/*}/agents" ;; *) AGENTS= ;; esac
-      printf '# Read by ROOT/tools at each start.\nPORT=%s\nCACHE=%s\nAGENTS_DIR=%s\nMIRROR=in\n' "${DOGFOOD_PORT:-7800}" "$R/cache" "$AGENTS" > "$R/dogfood.env"
+      printf '# Read by ROOT/tools at each start.\nPORT=%s\nCACHE=%s\nAGENTS_DIR=%s\nMIRROR=in\n' "${DOGFOOD_PORT:-7800}" "$C" "$AGENTS" > "$R/dogfood.env"
     fi
     setenv() { grep -v "^$1=" "$R/dogfood.env" > "$R/dogfood.env.new" || true; echo "$1=$2" >> "$R/dogfood.env.new"; mv "$R/dogfood.env.new" "$R/dogfood.env"; }
     [ -z "$OWNER_LOGIN" ] || setenv OWNER_LOGIN "$OWNER_LOGIN"
@@ -178,7 +181,7 @@ start)
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh start, or the first time: dogfood.sh start ROOT TAG SHA --owner LOGIN"
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; refuse_inside "$R" "${AGENTS_AREA:-}"
   SHA=$(cat "$R/release.sha"); verify "$R" "$SHA"
-  export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="$R/target" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
+  export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
   if [ "$(cat "$R/installed" 2>/dev/null)" != "$SHA" ]; then
     say "building githost at $SHA (the first time takes a while)"
     (cd "$R/release" && pnpm install --frozen-lockfile) && echo "$SHA" > "$R/installed"
