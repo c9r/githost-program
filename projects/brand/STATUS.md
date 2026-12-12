@@ -29,3 +29,18 @@
 - Front page: the copy set is with design-director. I review the frames.
 - README: githost branch project/brand @ 7a45054a opens with the line and subhead. A merge request has gone to lead.
 - brand-research and brand-strategist are retired (resumable). Still open: the owner's call on "GitHost" vs "githost" in running text; the docs still to carry the line; design-director's frames for the 404 and curvature.
+
+## 2026-12-12, later: copy final; README landed (brand-lead)
+
+- Front-page copy is final in messaging/final-copy.md @ 43d6232b. It has:
+  - the owner's line;
+  - the tested subhead (tests 4–6);
+  - "Git, for the history of the program itself" (the owner's niche);
+  - "What happens, exactly";
+  - truth limits.
+
+  It's with design-director, and managed sets it. I judge the frames.
+- The Record home copy (home-copy.md @ bff42a77) is accepted by design-director, and pr-type draws it.
+- The README landed on githost main at 61d2fe5b.
+- Casing: "GitHost" in prose, following the owner's own usage. Code, URLs and package names stay lowercase.
+- All workers are retired. Next: managed's front-page frames, pr-type's Record frames, and carrying the line into docs.
