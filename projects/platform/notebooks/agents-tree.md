@@ -402,3 +402,19 @@ Chain of proposals, to land in order after V2-3 (platform-lead): revoke-cascade 
 - **last-active 36dff76a** (not yet reviewed): agentStats returns activeAt, the max feed `at` by agent_id (new index feed(agent_id, at), Tenant v8) plus legacy rows by login. /user/agents carries `last_active_at`. The AgentsPanel shows "active …" or "not active in the last 90 days", which is a rendered change for web and ui. tests/api/agents.mjs checks it.
 - **Machine hygiene:** builds use <checkout>/target. I deleted the stale shared cache target (5.6 GB).
 - **Still open in V2-2:** nothing beyond landing these. A process note: I force-pushed a proposal branch once (adopt) and restored it at once. Always use a new branch name.
+
+Checkpoint (plat-retire, 2026-12-12).
+- V2-3: rebased cleanly onto 504bd0c0 as 9b41fb2a (proposal/plat-retire/v2-3c). I took the landing
+  lock (ffa65354) and started the full gate. Green so far: tsc, signin, cargo, billing, gh, unit,
+  api/1, serve, web, battery, upgrade, selfhost. api/2 still running.
+- Paths gate step (lead's ask via platform-lead): built locally in a second clone, committed, not
+  pushed yet.
+  - scripts/paths.mjs is the one matcher (pathHits; the planned hook reuses it): home paths naming
+    a real account, Windows profile paths, the program's machine folders. Placeholders never hit,
+    and a `paths-ok` line is skipped.
+  - gate.mjs preflight runs checkPaths over git grep of the tree and over the messages of
+    origin/main..HEAD.
+  - New `paths` suite (tests/paths, 3 tests, green). ARCHITECTURE.md "Gates" describes it.
+  - main is clean under it today.
+
+Current: githost proposal/plat-retire/v2-3c@9b41fb2a (V2-3, full gate nearly done; lock ffa65354 held) and local proposal/plat-retire/paths-gate (not pushed); gate: as above; next: land V2-3, then land the paths step.
