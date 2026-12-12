@@ -1,6 +1,6 @@
 # Brand: status
 
-**The colony:** the owner approved lr-room's colony identity. The name is open again, since Longroom pulled against the creature, and the owner and lead are working on names directly. The identity comes in two moods: day, the clear creature on white, and night, the deep. The presentation (longroom/PRESENTATION.md) is held until a name settles, and lr-room is building the handover kit (longroom/room/kit/). Nothing is renamed until the owner decides, and any new name gets a check and attorney clearance first. **githost today:** the stones identity is in the product. The owner's line and its tested copy are on the front page, README and docs, and managed's remote: line wrap fix has landed on main. Running: lr-room. Paused: lr-quill. The rest are retired.
+**The colony is set aside** (the owner, 2026-12-12, on D11: "it doesn't work at all"). The serif wordmark looks terrible, and mainly, the colony motif doesn't fit the tool. design-director stopped the in-product preview. I stopped the naming round (colony-name/, briefed as a name for the colony) and lr-room; what each had is kept in its folder. No fix is proposed; the owner hasn't asked for one. My reading is in notebooks/judgment.md ("The colony in the tool"). githost stays the name. **githost today:** the stones identity is in the product. The owner's line and its tested copy are on the front page, README and docs. Nobody is running. Stopped: lr-room, lr-quill, and the namers once they've committed.
 
 ## History
 

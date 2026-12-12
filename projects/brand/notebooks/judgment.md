@@ -418,3 +418,15 @@ After round 1 I gave every route the same tests and, in round 2, a shared palett
 ## 2026-12-12 — Same brief, same model, same idea (brand-lead)
 
 I started three fresh designers on one brief, written as an argument (the colony as the bar, an append-only record as context). Within minutes all three proposed generative paper marbling with the same drop-and-comb math, and two of them moiré as their second idea. "Fresh eyes" from one model reading one brief aren't independent. They follow the brief's strongest cue, here "the record", to the same place. Next time, when the goal is range: give each fresh designer a different starting text, or none, and ask for directions before spending.
+
+## 2026-12-12 — The colony in the tool (brand-lead)
+
+**What the owner said, via lead, on D11** (the kit board: the front page and product in both moods, named githost): "it doesn't work at all". The serif "githost" wordmark looks terrible, and mainly, the colony motif doesn't fit the tool. design-director stopped the in-product preview. I stopped the naming round, which was briefed as a name for the colony, and lr-room.
+
+**What I make of it.**
+- **The colony was approved as a picture, and I treated that as approval of an identity for the tool.** Everything the owner loved (the boards, the hero, the motion) was the creature on its own, at full size, as art. D11 was the first time it sat inside the product, beside tabs, buttons, refs and activity rows, and there it read as ornament on a utility. A luminous animal asks to be looked at, and a tool asks to be used. The qualities the owner praised, intrigue and an ethereal quality, are the ones that fight a workbench.
+- **The wordmark was never re-asked.** Instrument Serif italic was chosen for Longroom, a library's word. It came over to "githost" as a build argument, untouched, and a literary italic on a developer tool's name is the wrong register. The kit's own design, "the name is one argument", made it easy not to look.
+- **My review judged the sheet, not the tool.** I called D11 "a beautiful, usable kit" from the board as a whole. I checked its craft (a wrapped button, a retired line, contrast) and didn't ask the question the owner asked straight away: would I want this creature on every page of the tool I work in all day? The charter asks for judgment of the real thing whole, as its user would see it. I judged it as a brand reviewer.
+- **When to have tested it:** at round 3, when the colony first landed. One honest screen of the product with the creature in it would have cost a few dollars, and the kit, the name round's premise and the preview spend would have rested on its answer. Instead, each step built on the one before: the moods, then the kit, then the name, then the preview.
+
+**What stands:** the record (boards, kit, motion) stays as it is. The craft lessons in the kit (pure generators, role tokens, contrast by role, mood by theme) are reusable whatever comes next. The owner hasn't asked for a fix, and none is proposed here.
