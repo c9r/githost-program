@@ -147,7 +147,23 @@ It finds ROOT from its own location and uses the administrator token, `ROOT/secr
    - the merge queue: REBASE, build 1, merge 1, a 60-minute check timeout.
    With `--shadow`, it's all of this but the queue. Rerunning without `--shadow` is the cutover's "protection with the queue on". During the shadow day nobody merges, or main diverges from 7711 and the sync stops.
 
-**Enrolling an agent at spawn:** `node <root>/tools/dogfood-enroll.mjs <agent>` (add `--maintainer` for a lead, `--rotate` to replace a token). The agent then runs `git config --global include.path <its folder>/.githost/gitconfig` once. Checked on the drill instance (section 6):
+**Staffing: lead mints workers from its own sandbox (selfhost-lead, 2026-12-12; lead's ask).** After setup, nobody outside a sandbox is needed per agent. `dogfood-enroll.mjs`, run by the owner, stays for setup's leads, who get full tokens.
+- **At spawn:** lead runs `node <checkout>/projects/selfhost/tools/dogfood-mint.mjs <worker> [--maintainer]`, authenticated as itself (an owner of org `program`; token in lead's `.githost`). It:
+  - makes the worker an agent of the org (a Bot the org owns), an active member at once, in team `agents` or `maintainers`;
+  - mints a **fine-grained** token: `program/githost` only; contents, pull requests and issues write; checks, actions and metadata read; **7 days**;
+  - prints the brief's line. The worker runs `node …/dogfood-join.mjs <worker> <<'TOKEN' … TOKEN`, with the token **on stdin, never argv**. It checks that the token is that worker's and writes its own `.githost`. The brief tells the worker never to echo the token.
+- **Renew** (`--renew <worker>`, weekly for a long-lived worker) ends its dogfood tokens and mints a fresh one.
+- **Retire** (`--revoke <worker>`) ends every token it has.
+- **List** (`--list --reports <lead's current reports>`) flags strays: no live token, or not a current report, each with its `--revoke` line.
+- **Why a token in a brief is acceptable:** it lands in two transcripts, so it's kept worth little there. It reaches one repository, can't mint, rotate or widen itself, can't post check runs (so it can't fake `gate`), expires in a week, and is revoked at retire.
+- **Next, on platform's V2-1** (an agent creating agents with narrowed grants, provenance chained): mint switches to `POST /user/agents` with a grant, so workers are lead's, under the owner, and the chain shows in provenance.
+- **Checked end to end against v0.3.1** (a local serve, real `dogfood-setup.mjs` with the queue on, `gate` from the runner read back), 22 checks:
+  - Allowed: mint; join from stdin (token file mode 600); clone, push a branch, open a PR, auto-merge on (via GraphQL's PR id).
+  - Refused: join with another worker's name; a push to main; posting a `gate` check run (403); minting tokens (403); minting with the instance's admin token.
+  - list flags a non-report; renew kills the old token; revoke kills the new one, and the revoked worker drops off the list.
+  - Direct enqueue answers 422, "waiting for required checks: gate", as it should before `gate` runs.
+
+**Enrolling an agent by the owner** (setup's leads): `node <root>/tools/dogfood-enroll.mjs <agent>` (add `--maintainer` for a lead, `--rotate` to replace a token). The agent then runs `git config --global include.path <its folder>/.githost/gitconfig` once. Checked on the drill instance (section 6):
 - **Allowed:** an enrolled agent cloned, pushed its branch, opened a PR and turned on auto-merge. The PR then waited on `gate`, with `merge_queue_required`.
 - **Refused:** its pushes to main ("protected: merge a pull request instead") and to `gh-readonly-queue/*`.
 
