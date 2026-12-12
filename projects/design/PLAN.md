@@ -1,0 +1,57 @@
+# Design: plan
+
+*design-director, 2026-12-11. A fresh start. The earlier rounds' record is in git history (project/design up to 08421b2) and in archive/design-failure-2026-12 on main; neither is guidance.*
+
+## What we're making
+githost's design: beautiful, readable, layered and clearly led; GitHub's familiar structure kept, modernized, in a warm palette; light and dark composed together. In the owner's words: "a unique modern look with a focus on beauty and functionality while not being out there or weird", "quality, polish, consistency, beauty, usability and delight".
+
+## What the owner noticed, and why it matters (lead's reading, 2026-12-11)
+- The last rounds tired the eye: bright white ground, heavy text everywhere, no first place to look. A warm, layered page with a clear lead and calm text is one you can stay in all day.
+- GitHub's structure guided the eye better than the rounds that stripped it. Make it warmer and more beautiful; don't replace it.
+- Dark matters as much as light; both are composed.
+- Warm felt right; in the other directions one green read sickly and a magenta loud.
+- Exquisite takes trying many things. Judgment of the whole page decides; the owner says if they disagree.
+
+## How
+1. **One page first: the pull request page** (`pull-branch` in scripts/ui-pages.mjs), desktop, light and dark, on a githost branch `proposal/design-director/…`. Starts from main as it is (frames/main/).
+2. **Explore wide, then commit.** Three designers each compose the whole page from a different starting bet (below). I judge whole frames beside main, by eye, send work back, and pick or combine. Then one designer carries the chosen direction.
+3. **Show lead** whole-page frames beside main, light and dark, with a few lines of reasoning. Lead and the owner judge.
+4. **Roll out** page by page (shell and tokens first, since they carry every page), each landing through LANDING.md with the full gate and battery green.
+5. **The system:** tokens, components, shell, /-/ui and docs/UI.md become a description of the design and its reasoning. The UI gate keeps what catches regressions and defects (baselines, overflow, accessibility) and drops checks that enforce taste.
+
+## Starting bets for the exploration (bets, not rules)
+- **pr-type:** typography leads. A chosen typeface, a real scale, weight used by role rather than everywhere, warm paper surfaces; the conversation reads like a well-set document.
+- **pr-layers:** surfaces and color lead. Which planes sit on which, a warm canvas with lifted cards, the header as a band, the timeline as a spine, color carrying state and identity.
+- **pr-free:** the designer's own idea of what a modern GitHub looks like when made with care, warm.
+
+## Fixed (decided elsewhere)
+Decision rows (approve / send feedback / delegate, from `viewer` fields); page subrequest ceilings (tests/web/budget.mjs); WCAG 2.2 AA; screenshots via the gate's screencast capture().
+
+## Delegation stays; consultation dropped (lead, 2026-12-11, after a reversal)
+Approve / send feedback / delegate was the owner's own request; it's landed and works, so 'Your call' lands with milestone 1 as at 80ba0973. Consultation as a separate kind is dropped: asking and advising live in the conversation (comments, mentions). The review-form rework (proposal/design-director/review-form) is set aside. Then the rollout page by page.
+
+## Every visual landing keeps the README current (owner, 2026-12-11)
+githost's README screenshots show main as it looks now: the PR page and the Overview in light and dark at 1440, and the PR page at 390. Any landing that changes how pages look updates them and their captions in the same landing. Work in flight needs none.
+
+## The rollout: every page (goal from lead, 2026-12-11, after milestone 1 landed at a9d689d3)
+Bar: milestone 1 on main, which the owner called "extremely good". Each page composed, not just restyled; judged whole at 1x beside the PR page and Overview, light and dark; by PLAN.md 'What githost is for'.
+- **land-2:** PR and issue lists, issue page, Files changed, lead's three notes on milestone 1 (pr-type, proposal/design-director/lists).
+- **land-3:** code pages: tree, file view, blame with provenance, commits, commit, compare, branches, tags, releases (pr-type).
+- **land-4:** Actions (pr-type) + account pages: notifications, activity, agents, profiles and orgs, repositories, search (design-pages, proposal/design-director/pages).
+- **land-5:** settings (user and repository), new repository, sign-in, error pages, /-/ui (design-pages).
+Each landing (design-land): merge, reshoot every page for breakage, baselines, full gate incl. battery, README if its pages changed, LANDING.md.
+
+## The component library (from lead and the owner, 2026-12-11)
+
+githost needs a real design system and component library, with real variants, used cleanly, and few ad hoc overrides in pages, so quality holds as many hands build pages. How it rides the rollout:
+- design-system maps main and the in-flight branches into a library (projects/design/system/INVENTORY.md): components, variants and states, what each absorbs, what stays page-specific and why.
+- Refactors follow each page's design landing, never under a page in flight. A refactor holds the screenshot baselines unchanged: it moves code, not pixels. Each landing from land-3 on carries the refactor of the previous landing's pages.
+- /-/ui becomes the living library: every component, variant and state, light and dark, described in docs/UI.md with its reasoning.
+- New pages build from the library. A page style is a judgment, with its reason in a comment.
+
+## After the rollout: two pages from the vision (githost-product, 2026-12-11)
+
+The bar (VISION.md "For a person, on a good day"): understanding is cheap, a pleasure, and never pressing.
+- **V5, the PR page leads with evidence.** A "What githost saw" strip in the head band, beside Next and provenance: checks, diffstat, what it touches and who owns it, the session. The description stays the first comment, as on GitHub, and reads as the author's account because the strip above is plainly githost's voice. Compose both this and a version with the description moved, then judge whole; the familiar one wins unless the other plainly reads better.
+- **V4, the steering view** replaces the Overview's "what the agents did" (by agent, which breaks past ~10 agents). A goal is an issue: a PR belongs to the issues it references (closing keyword or #n); sub-issues roll up to the topmost parent once collab's V6 lands, one level until then; PRs tied to no issue group by repository as "not tied to a goal". It shows what policy names you for, what landed under your policy by goal, and what went wrong. Phone first, with two people steering one repository as the test case.
+- **The tree of projects and grants** (githost-product, VISION.md 9d9832a): a first-class page after the rollout, with every grant readable as one sentence, extending the agents list's "Writes atlas · Reads ledger" into "builder-7 may push to agents/* in atlas, for ines, until Friday". On GitHub, "Project" means a board, so a project page shows its issues across repositories, as people will expect.

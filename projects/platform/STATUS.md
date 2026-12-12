@@ -1,6 +1,51 @@
 # Platform status
 
-**Now (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
+**Goal 7 (2026-12-12): reads scale and every tenant is isolated.** Design: reads.md, "Tenants: complete isolation".
+- A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
+- **Order (lead):**
+  1. finish in flight: S2, (d), (e), H4, the push speedups;
+  2. the tenant build: plat-tenant (Opus, $80). The exclusive line lifted after N1 (47efb90d). The r5 stack (steps 1–3 + 4e, 4e-r5 @940f24df) is gating, and lands next by platform-lead's order, ahead of S4+S3 (search-3f e5b6b43d, snapshot-on-change) and (e) (org-facts-2 aa273298).
+- plat-push was resumed (+$18) for lead's historyPushes question. Answered in push.md b31ad337: the battery's wall time is the client's git under load; per hop, the speedups hold (POST 48 → 26–35 ms); H4 costs +1–3 ms and harden-8 nothing measurable. It waits for (e), then lands access.
+- managed's harden-9/10 (H6 invitations) landed a1548c26, and the restore routes are audited in a30d5ae8. All critical and high hardening findings are on main.
+- S4 and S3 (plat-retain) are approved and gate together after the line lifts.
+- S5's OrgIndex folds into the Tenant DO.
+
+**Now (2026-12-11, late): goal 6, D1 read paths. (a), (b) and (c) are on githost main.** Design: notebooks/reads.md.
+- **(a) ad75426e:** bindings, and D1 migrations owned by their writer DOs.
+- **(b) f3b4e1bb:** Registry reads come from DB_ACCOUNTS, with remirror({prune}) and POST /api/admin/mirror/sync.
+- **(c) f8f14f2e:** Index reads come from DB_INDEX through events/index-reads.ts: the feed, repo lists, the review index and readableRepos. `wait=` is ≤3 probes, and the Index joins mirror-sync. The full gate is green.
+- No request reads through the Registry or Index DO; checked by grep on main after (c). ARCHITECTURE.md and the README diagram were updated in (b) and (c). Reported to lead.
+- **What's left for the goal:**
+  - The Search DO is still read by search requests. plat-retain ($60) builds search per reads.md: **S1 (per-repo search) landed: githost main 08a66561.** Only repository search (search/metaapi.ts) still reads the Search DO, until S2. **S2 landed: githost main fa021792** (repos_fts in DB_ACCOUNTS from the Registry's repo_facts). S4 (Search DO removal, 37b8ec2c) gates after (d), then S3. S2 moves repo search to DB_ACCOUNTS. S3 is the involvement index, S4 removes the Search DO, and S5 is the org index.
+  - plat-d1 (resumed after S1, +$15): **the bookmark cookie landed: githost main 8683a0f2**; **(d) the feed window landed: githost main cbea5175** and (e) the org-facts cache (2fc5eabb) are all approved. It's rebasing and landing them in that order.
+  - plat-push ($60): the breakdown is done (notebooks/push.md). **Step 2 landed: githost main 8683a0f2..64e2173c** (adopt c169662d, overlap 6529503d + ffc2b266, prewarm 44af3a44, agents-auth 7a49c519 + 64e2173c). Before-and-after numbers next. access 070a1884 lands after (e). Conversations on git: notebooks/conversations.md (the split with collab is agreed).
+- selfhost/setup landed (4b153ed9..f3ba2ec6): `pnpm selfhost` turns on D1 read replication for both databases, and its setup route is a third mirror-sync door.
+- H4 (rate limits everywhere) **landed: githost main 7826b0b3** (2026-12-11). Landing order now: S4+S3 (search-3d 3596f1cc) → tenant r3 stack + 4e → (e).
+- Tenant step 4 comes in two halves (tenants.md 5bb7c97e). 4-expand stops writing the Index and keeps its data. Then platform cuts a local release tag on it, re-pins tests/upgrade baseline.json, and lands 4-contract, which deletes the Index and DB_INDEX (lead, 2026-12-11). Agreed with selfhost-lead: lead tags **v0.1.0** on 4-expand's battery-passed main commit and moves CHANGELOG's Unreleased under it. 4-contract ships in v0.2.0, re-pins baseline.json to v0.1.0 (sh-durability reviews), keeps the rollback step expecting a stale Index, and adds UPGRADING.md "Required stops". sh-setup refuses v0.2.0+ over instances older than v0.1.0. Moving private search facts into the tenant starts after S4+S3.
+- Tenant step 3 (plat-tenant, proposal/plat-tenant/3 @53923f60) is approved, pending its full gate. It lands after N1 with 1-r1 18afbb96 and 2-r1 4c3034d1. Whichever of it and S3 lands second rebases.
+- Also landed this goal:
+  - retention 9ebffa64;
+  - plain 403s and the 2 GB size warning, eddb29bc;
+  - the reds fix, 82e5db27;
+  - harden-1, 6310107a; harden-2, e6cfc3fc..4630b663; harden-3/H2, 26811caf.
+- Still to read from managed-harden: H6 invitations (notebooks/invitations.md) and H4 rate limits.
+- V2 (agents owned by agents) is designed (notebooks/agents-tree.md) and gets built after N1.
+
+**Before that (~17:50 UTC): no live workers.** plat-undeleg's three landings are on githost main (handover: delegation.md 5019b8f):
+- **A, #136 046fdf18:** @org/team mentions notify, and comment webhooks carry GitHub's objects.
+- **B, #137 888d9972:** delegation trimmed (lead's decision). Standing rules and allow_delegated_self_approval are removed; the author rule is the author plus the author's Bots; MAX_AGENTS is 10,000.
+- **C, #138 12905844:** `agent_owner` on Bot users in comments, reviews and review comments; the Bot clause compares owners by id.
+- collab has a note on its own branch listing platform's changes in its code: project/collab 96da4c9, projects/collab/notebooks/from-platform.md.
+- Consultation was dropped (PLAN.md "What githost is for"); delegation stays as trimmed. Standing guidance is AGENTS.md.
+
+**Goal 5, agent provenance: MET (2026-12-11).** githost main b433fce0 (#135, lock, full gate + battery 46/46, no pages).
+- Sessions attach by trailer, `-o session=` or API. Agent and on_behalf_of (by id) plus the session are recorded per ref update and commit.
+- `provenance` appears on commits, pull commits, blame, pulls, provenance/{sha}, the feed, push events and webhooks. Squash and rebase carry sessions.
+- Reviews: my invariant read (must-fix: another writer's -o could tag a commit) plus code-lead and collab-lead on 35989cbc; I verified their points on 9d93d37f.
+- Handover: notebooks/provenance.md cc717df. plat-prov is retired.
+- Later: job tokens' on_behalf_of, refs/for → pull_sessions, UI rendering (after R1).
+
+**Goal 4 (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
 - On githost main:
   - step 1, #110 354e178: Decisions, canDecide, /decisions API, standing rules with expiry warnings, events, notifications, webhooks, ?for=@me;
   - step 2, #117 991d0f86: review requests as decisions, every review and merge settle through canDecide, merge decisions bound to the head, close and merge withdraw;

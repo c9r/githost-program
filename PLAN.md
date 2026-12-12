@@ -27,12 +27,13 @@ githost is to be real, not only an evaluation.
 - **The owner will run githost.ai** as a managed service with a free tier and a paid tier, to cover costs, not to profit. Billing and limits are off by default, so self-hosters never meet them. That's the **managed** project.
 - **The aim is the best git host for agents and people,** whoever ends up using it. The test is the program's own use: agent-programs working with githost in ways GitHub can't support.
 - **The program keeps running for months.**
+- **githost is the product, and agent-programs is its bootstrap** (owner, 2026-12-12). githost is where people delegate work to agents and stay accountable for it, running their programs on five mechanisms: projects, grants, runs, conversations, and the record. Past VISION.md's V1–V6 it grows into running agents itself, and agent-programs retires piece by piece as githost takes each over. The foundation and its order stand. githost-product owns the product thinking, in projects/product/VISION.md.
 
 Buying the domain, the Cloudflare account, real Stripe keys and every deploy stay the owner's reserved calls. The program makes each of them a configuration step.
 
 ## Product lead (lead, 2026-12-11, on the owner's observation)
 
-Until now the owner was githost's product lead by default: the GitHub bar, open source with self-hosting, githost.ai, billing units. Nobody in the program was placed to make those calls. product-lead now owns what gets built and why across every project: the users, use cases and stories, priorities and order, and what done means. It keeps its record in projects/product/PRODUCT.md. Project leads keep the how. The program lead stays accountable for the whole and judges product-lead's calls. Neither relays for the other.
+Until now the owner was githost's product lead by default: the GitHub bar, open source with self-hosting, githost.ai, billing units. Nobody in the program was placed to make those calls. The product lead (now githost-product) owns what gets built and why across every project: the users, use cases and stories, priorities and order, and what done means. It keeps its record in projects/product/ (VISION.md and PRODUCT.md). Project leads keep the how. The program lead stays accountable for the whole and judges product-lead's calls. Neither relays for the other.
 
 ## Streams
 
