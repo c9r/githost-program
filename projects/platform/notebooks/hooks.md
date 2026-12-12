@@ -37,3 +37,21 @@ preReceive only, through the Loader, in local dev and tests:
 - refusal messages on `remote:` lines.
 The test is the owner's example. A hook in a test repository refuses deleting any `issues/**.md` with "delete the content and set deleted: true in the front matter instead". A plain `git push` is refused with that message, an edit setting `deleted: true` passes, a hook that throws refuses with its name, and a non-admin's change to the hook is refused.
 Current: design; gate: n/a; next: githost-product's built-in vs program-written section, then lead; build after the live view.
+
+## Reading content (lead's gap, 2026-12-12)
+Hooks read content from the input; they never call back. The engine already has both sides of every change: the old blobs in the repository's packs, the new ones in the pushed pack. It puts them in the change list it returns with its check, so the one Loader call carries everything:
+- Each change is `{path, status, oldOid, newOid, old?, new?}`. `old` is the text before (for D and M), `new` the text after (for A and M). R carries both paths.
+- A side is included when its blob is ≤64 KiB and valid UTF-8, until the push's total reaches 1 MiB. Changes are taken in path order, deletions and modifications first, up to 1,000 paths.
+- Past a cap, a side is left out and the change carries `omitted: "size" | "binary" | "total"`, with `truncated: true` on the push. Each hook decides; a strict one refuses.
+- A helper module, `githost:hooks`, gives `frontMatter(text)` and `isEmptyBody(text)`. The owner's example reads, in full:
+  ```ts
+  export function preReceive(push) {
+    for (const c of push.changes)
+      if (c.status === "D" && c.path.startsWith("issues/"))
+        return { ok: false, message: `${c.path}: don't delete a comment. Delete its content and set deleted: true in its front matter.` };
+    return { ok: true };
+  }
+  ```
+  A stricter version also checks that an M which sets `deleted: true` empties the body.
+- Cost: the engine reads at most 1 MiB of blobs it already indexes; no extra subrequests. The Loader call's payload stays ≤ ~1.2 MiB.
+Current: design (content added); gate: n/a; next: build after the live view.
