@@ -1,5 +1,14 @@
 # Brand landing on stones: trial frames and notes
 
+## Landed (pr-type, 2026-12-12)
+
+**githost main c50e6208** (e49b2d7b..c50e6208), under the landing lock. Lead and design-director signed it. Between round 4 and the push,
+main moved five times (land-4, design-pages, collab queue-polish, overlap and People, plat-tenant, plat-d1). Each time I merged and
+retook the baselines, and ran tsc/unit/web/ui. The final tip got tsc and unit; its last merge touched no web code. LANDING row: program main 83ac4035.
+
+Follow-ups: the 404's warning triangle becomes a quiet stone (V5's round); ui-shots' table-row state crops are broken on main
+(not brand); managed-lead swaps the front page to these tokens.
+
 ## Round 4 (pr-type, 2026-12-12): ready to land
 
 githost brand-stones @ **ac102eef**, merged with main e31b4302 (land-4, design-pages, collab queue-polish and overlap, plat-tenant 4c).
