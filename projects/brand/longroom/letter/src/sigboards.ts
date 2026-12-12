@@ -1,7 +1,12 @@
 // Boards for the signature. usage: node src/sigboards.ts [id|day|night|all]
 import { dataPng, fontCSS, rasterize, render } from './board.ts';
 import { g, L } from './letters.ts';
-import { C, markSvg, NIB, NIB_SMALL, tileSvg, word, wordSvg } from './sig.ts';
+import { C, NIB, word } from './sig.ts';
+import { gSvg, gTile, MARKER, QUICK, sig, write } from './sig2.ts';
+const wordSvg = (fill: string, h: number, o: { reachTo?: number } = {}) => sig(fill, h, o.reachTo ? { tailTo: o.reachTo } : {});
+const markSvg = (fill: string, h: number) => gSvg(fill, h);
+const tileSvg = (px: number, bg: string, fill: string, _n?: unknown) => gTile(px, bg, fill);
+const NIB_SMALL = NIB;
 
 type Th = 'day' | 'night';
 const COPY = {
@@ -15,14 +20,14 @@ function hero(t: Th) {
   // the tail runs to the page's right edge: the word is drawn 0.86 px per unit across a 1248px column
   const unit = 0.86, reachTo = 1248 / unit - 30;
   return `<div class="hero" style="background:${p.ground};color:${p.ink}">
-  <nav class="hnav">${wordSvg(p.ink, 40)}<span style="flex:1"></span><a>Product</a><a>Docs</a><a>Pricing</a><a>Sign in</a></nav>
+  <nav class="hnav">${sig(p.ink, 52, { small: true, tailTo: 760 })}<span style="flex:1"></span><a>Product</a><a>Docs</a><a>Pricing</a><a>Sign in</a></nav>
   <div class="htext">
     <div class="eyebrow" style="color:${p.blue}">${COPY.eyebrow}</div>
     <h1>${COPY.h1}</h1>
     <p style="color:${p.muted}">${COPY.sub}</p>
     <div class="cta"><span class="btn" style="background:${p.ink};color:${p.ground}">Create a longroom</span><span class="lnk" style="border-color:${p.ink}">Read the docs</span></div>
   </div>
-  <div class="hsig">${wordSvg(p.blue, 262 * unit, { reachTo })}</div>
+  <div class="hsig">${sig(p.blue, 300, { tailTo: 1180, style: 'width:100%;height:auto' })}</div>
 </div>`;
 }
 const ICON = (d: string, c: string) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -31,7 +36,7 @@ function appHeader(t: Th) {
   const fg = t === 'day' ? '#1d1a17' : '#ece8e1', muted = t === 'day' ? '#4a443d' : '#c9c2b8';
   return `<div class="app" style="background:${canvas};color:${fg};border-color:${border}">
   <div class="ahdr" style="background:${chrome};border-color:${border}">
-    <span class="abrand">${wordSvg(fg, 34)}</span>
+    <span class="abrand">${sig(fg, 42, { small: true, tailTo: 760 })}</span>
     <span class="asec cur" style="border-color:${fg}">Overview</span><span class="asec">Repositories</span><span class="asec">Agents</span><span class="asec">Activity</span>
     <span style="flex:1"></span>
     <span class="asearch" style="border-color:${border};background:${canvas};color:${muted}">${ICON('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>', muted)} Search or jump to…<kbd style="border-color:${border}">/</kbd></span>
@@ -48,7 +53,7 @@ function readme(t: Th) {
   const bg = t === 'day' ? '#ffffff' : '#0d1117', fg = t === 'day' ? '#1f2328' : '#e6edf3', mut = t === 'day' ? '#59636e' : '#9198a1', bd = t === 'day' ? '#d1d9e0' : '#3d444d', code = t === 'day' ? '#f6f8fa' : '#151b23';
   const p = C[t];
   return `<div class="rm" style="background:${bg};color:${fg};border-color:${bd}"><div class="rmbar" style="border-color:${bd};color:${mut}">README.md</div>
-  <div class="rmbody"><div class="banner" style="background:${p.ground}">${wordSvg(p.blue, 120, { reachTo: 1000 })}<div class="bsub" style="color:${p.muted}">${COPY.eyebrow}</div></div>
+  <div class="rmbody"><div class="banner" style="background:${p.ground}">${wordSvg(p.blue, 150)}<div class="bsub" style="color:${p.muted}">${COPY.eyebrow}</div></div>
   <p>Longroom keeps the record of a program’s work: its plans, status, decisions and briefs, and the scripts agents write along the way, with a branch per project. Every change is credited to the credential that made it.</p>
   <pre style="background:${code}">git clone https://&lt;host&gt;/ines/field-study</pre></div></div>`;
 }
@@ -60,17 +65,9 @@ function tabs(t: Th) {
 }
 
 function construction() {
-  const w = word();
-  // skeletons, unswept, over the drawn word; nib ellipses at a few points
-  const chars = [...'longroom'];
-  const GAPS = [26, 26, 26, 22, 33, 20, 26];
-  let x = 0; const xs: number[] = [];
-  chars.forEach((ch, i) => { xs.push(x); x += (ch === 'g' ? 74 : L[ch].adv) + GAPS[i]; });
-  const sk = chars.map((ch, i) => `<path d="${(ch === 'g' ? g(w.reachTo - xs[3], { kind: 'loop', lift: 12 }).d : L[ch].d)}" transform="translate(${xs[i]})" fill="none" stroke="${C.day.blue}" stroke-width="1.2"/>`).join('');
-  const nibs = [[xs[0], -140], [xs[1] + 2, -50], [xs[1] + 48, -101], [xs[3] + 200, 40]].map(([nx, ny]) => `<ellipse cx="${nx}" cy="${ny}" rx="${NIB.w / 2}" ry="${NIB.h / 2}" transform="rotate(${NIB.angle} ${nx} ${ny})" fill="none" stroke="${C.day.ink}" stroke-width="1.2"/>`).join('');
-  return `<svg viewBox="-20 -195 ${w.width + 40} 280" style="width:100%;height:auto;display:block"><path d="${w.d}" fill="${C.day.ink}" opacity=".12"/>${sk}${nibs}</svg>`;
+  const w = write({ hand: MARKER, quick: QUICK });
+  return `<svg viewBox="${w.box.join(' ')}" style="width:100%;height:auto;display:block"><path d="${w.d}" fill="${C.day.ink}" opacity=".14"/><polyline points="${w.skel.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${C.day.blue}" stroke-width="1.3"/></svg>`;
 }
-
 const CSS = `
 *{margin:0;box-sizing:border-box}body{font-family:'Red Hat Text';color:#2a2622}
 .b{width:1680px;padding:72px 80px 80px;display:flex;flex-direction:column;gap:48px}
@@ -109,13 +106,13 @@ function idBoard() {
   const d = C.day, n = C.night;
   const fav = (px: number, bg: string) => `<img class="z" src="${dataPng(rasterize(`sig-fav${px}-z`, tileSvg(px, d.blue, '#f7f5f0'), px, bg))}">`;
   return `<!doctype html><meta charset="utf-8"><style>${fontCSS()}${CSS}body{background:#ebe8e1}</style><div class="b">
-  <div><div class="kick">Longroom · the letter route · round 3</div><h1 class="t">The signature</h1></div>
-  <div class="big" style="background:${d.ground}">${wordSvg(d.ink, 330)}</div>
+  <div><div class="kick">Longroom · the letter route · round 3</div><h1 class="t">The signature, written</h1></div>
+  <div class="big" style="background:${d.ground}">${wordSvg(d.ink, 380)}</div>
   <div class="g2"><div class="txt"><h2>Longroom, signed</h2>
-    <p>The name is lettered, not set: drawn with a pen, so the strokes swell and thin the way a hand’s do, and the g’s tail runs long under the rest of the word. Everything else in this field is set by machines. This one is written.</p>
-    <p>That’s the idea, and the story for the brand book. In a longroom every change is signed by whoever made it, person or agent, and the record is made of signatures. So the name is one, flourish and all. The tail is the long line of the record, carried under everything after it. On the front page it runs to the edge of the page.</p>
-    <p>The mark is the g alone: a letter with a gesture, a loop and a flick. It is also the g in git, the plain git underneath.</p></div>
-    <div><h3>How it’s drawn</h3>${construction()}<p class="cap">Each letter is a skeleton (blue) traced by an elliptical nib held at −24° (black outlines). Contrast and terminals come from the pen, not from a font. The tail tapers as the pen lifts. Source: <code>src/pen.ts</code>, <code>src/letters.ts</code>.</p></div></div>
+    <p>The name is written, not set: one connected stroke, leaning forward, with a marker’s pressure. It’s heavy where the hand pulls down and a hairline where it lifts, and it settles lower as the hand moves on, as a signature does. The last stroke trails out and keeps going. Everything else in this field is set by machines. This one is signed.</p>
+    <p>That’s the idea, and the story for the brand book. In a longroom every change is signed by whoever made it, person or agent, and the record is made of signatures. So the name is one, written in a second by someone who means it. The trailing stroke is the long line of the record, still going. On the front page it runs out to the edge of the page.</p>
+    <p>The mark is the g, lifted out of the signature as written: a loop and a flick. It is also the g in git, the plain git underneath.</p></div>
+    <div><h3>How it’s written</h3>${construction()}<p class="cap">One path (blue) through hand-placed points, drawn as a smooth spline, slanted 0.34, then inked with a pressure pen: heavy going down, hairline going up, the trailing stroke tapering as the pen lifts. Source: <code>src/sig2.ts</code>.</p></div></div>
   <div class="g2" style="grid-template-columns:1fr 1fr">
     <div class="big" style="background:${n.ground};padding:70px 0 50px">${wordSvg(n.ink, 200)}</div>
     <div class="big" style="background:${d.blue};padding:70px 0 50px">${wordSvg('#f7f5f0', 200)}</div></div>
@@ -123,7 +120,7 @@ function idBoard() {
     <div class="mk" style="background:${d.ground}">${markSvg(d.ink, 250)}</div>
     <div class="mk" style="background:${n.ground}">${markSvg(n.blue, 250)}</div>
     <div class="mk" style="background:${d.blue}">${markSvg('#f7f5f0', 250)}</div></div></div>
-  <div class="g2"><div><h3>App icon and favicon · drawn heavier below 48px</h3><div class="sizes">
+  <div class="g2"><div><h3>App icon and favicon · written heavier below 48px</h3><div class="sizes">
     ${[128, 64, 32, 16].map((px) => `<div>${tileSvg(px, d.blue, '#f7f5f0', px < 48 ? NIB_SMALL : NIB)}<span>${px}</span></div>`).join('')}
     <div>${fav(16, '#ffffff')}<span>16 at 8×</span></div></div></div>
     <div><h3>Color · paper, ink and a signing blue</h3><div class="pal">
@@ -131,7 +128,7 @@ function idBoard() {
       <div class="sw"><i style="background:${d.ink}"></i><b>Ink</b><code>${d.ink}</code></div>
       <div class="sw"><i style="background:${d.blue}"></i><b>Signing blue</b><code>${d.blue} · night ${n.blue}</code></div>
       <div class="sw"><i style="background:${n.ground}"></i><b>Night</b><code>${n.ground}</code></div></div>
-      <p class="cap">One color besides paper and ink: the blue of a pen’s ink, pushed electric. It’s used where the name is signed (the hero, the README banner, the icon), and for links. Headlines are Instrument Sans 600, the UI stays Red Hat Text, and the only drawn thing is the name.</p></div></div>
+      <p class="cap">One color besides paper and ink: the blue of a pen’s ink, pushed electric. It’s used where the name is signed (the hero, the README banner, the icon), and for links. Headlines are Instrument Sans 600 and the UI stays Red Hat Text. The only written thing is the name.</p></div></div>
 </div>`;
 }
 function useBoard(t: Th) {
@@ -144,7 +141,7 @@ function useBoard(t: Th) {
 </div>`;
 }
 const which = process.argv[2] ?? 'all';
-if (which === 'all' || which === 'id') render('W1-signature', idBoard(), 1680, 3600, 1);
-if (which === 'all' || which === 'day') render('W2-signature-day', useBoard('day'), 1600, 2600, 1, true, '#ebe8e1');
-if (which === 'all' || which === 'night') render('W3-signature-night', useBoard('night'), 1600, 2600, 1, true, '#1a1a1f');
+if (which === 'all' || which === 'id') render('W4-written', idBoard(), 1680, 3600, 1);
+if (which === 'all' || which === 'day') render('W5-written-day', useBoard('day'), 1600, 2600, 1, true, '#ebe8e1');
+if (which === 'all' || which === 'night') render('W6-written-night', useBoard('night'), 1600, 2600, 1, true, '#1a1a1f');
 void word;

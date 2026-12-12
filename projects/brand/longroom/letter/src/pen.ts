@@ -50,7 +50,7 @@ function nibPoly(cx: number, cy: number, nib: Nib, scale = 1): Pt[] {
   return pts;
 }
 // convex hull of two nib positions (so consecutive samples join without scallops)
-function hull(pts: Pt[]): Pt[] {
+export function hull(pts: Pt[]): Pt[] {
   const p = [...pts].sort((a, b) => a.X - b.X || a.Y - b.Y);
   const cross = (o: Pt, a: Pt, b: Pt) => (a.X - o.X) * (b.Y - o.Y) - (a.Y - o.Y) * (b.X - o.X);
   const lo: Pt[] = [], up: Pt[] = [];
