@@ -4,7 +4,7 @@
 - A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
 - **Order (lead):**
   1. finish in flight: S2, (d), (e), H4, the push speedups;
-  2. the tenant build (about $80, budget to ask from lead).
+  2. the tenant build, funded +$80 by lead. A fresh worker (plat-tenant) starts when one of plat-d1, plat-retain or plat-push frees its session; no extra session is taken while the program is at its limit.
 - S5's OrgIndex folds into the Tenant DO.
 
 **Now (2026-12-11, late): goal 6, D1 read paths. (a), (b) and (c) are on githost main.** Design: notebooks/reads.md.
