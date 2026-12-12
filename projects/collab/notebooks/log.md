@@ -314,3 +314,6 @@ Follow-ups: runner 4xx → dispatch ends visibly (githost-product); queue increm
 
 ## 2026-12-12 runner-refusal landed 1d5314b8, under plat-d1's lock (collab-lead's mistake)
 I ran `may-push.sh … | tail -1 && git push`. The pipe took tail's exit status, so the refusal ("lock held … plat-d1 h4") didn't stop the push. plat-d1 was told, and it's harmless (h4 doesn't touch ci/); plat-d1 rebases. Lesson: never pipe may-push. Run it alone, or with `set -o pipefail`, and push only on its own exit 0.
+
+## 2026-12-12 queue in the browser landed (collab-lead)
+2987cdf5 (a30d5ae8..2987cdf5): PR merge box with queue state and checks, the /queue/<branch> page, distinct group commits (selfhost dogfood item 6), HEADGREEN 422, dequeue race fixed. tsc, unit, api/2, gh, web and ui green on 2987cdf5. Told lead, githost-product, selfhost-lead and platform-lead. collab-queue retired. Open: jump, min-entries wait, rulesets REST merge_queue.
