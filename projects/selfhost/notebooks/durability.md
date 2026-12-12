@@ -78,6 +78,13 @@
 - **Edge, accepted:** an UPDATE that changes an INTEGER PRIMARY KEY would show the moved row twice. githost never updates ids.
 - **Open:** that DO SQLite allows CREATE TRIGGER (first test run). Scale numbers come from GITHOST_SCALE.
 
+### 10. Measured and gated (resumed 2026-12-11)
+- Copy-on-write snapshot at 10k issues and 100k comments (110,007 rows, 53.4 MiB): fixing the moment takes **29 ms** and adds **0.4 MiB**. The cost is a count and a max(rowid) per table, so it grows with the number of tables, not rows. No chunking needed. The number is in BACKUP.md.
+- Triggers work in DO SQLite: export.test's CoW case (update twice, delete, REPLACE, insert, reused rowid) passes.
+- Search S2 put FTS5 tables in the Repo DO. export.ts skips their shadow tables, and the coverage test now does too.
+- export2 (ff5ed7ee): full gate:quick green, 12 suites. Waits for the exclusive order (plat-d1/d, collab N2, N1), then signin/1.
+- accounts2 (fa71597a, on export2): accounts export and restore-all, PITR, the Registry remirror wait, and the export reading the Registry DO. The upgrade suite is green with restore-all onto a second instance, accounts compared field by field. The only fix needed was matching collaborators by login, because the new instance has new ids. Identities come after signin/1 lands (signinRestoreIdentity on SignInOps.link).
+
 ## Landings
 - **94e1da76** (LANDING #145): migrate.ts, every DO class's frozen baselines, the R2 layout in each Repo DO (core/2, the first `.sql` entry), docs/UPGRADING.md, and the gate's `upgrade` suite.
   - Checked: gate:quick all 10 green (api/2 took 1,649 s at load ~400), plus `--only upgrade` green. Main hadn't moved.
