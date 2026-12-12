@@ -1,4 +1,4 @@
-Collab's goal is met on githost main: N3 (85cc5694), N2 (2f05033a) and N1 (47efb90d), with the runner fix d1f6f014 that lets a CI-gated merge queue land with the real runner. The compare fix landed ea42b2f2. Next: githost-product's follow-up (a permanent runner refusal ends the dispatch visibly), then V3's design note, V5 and V6 (split with platform agreed). No workers running.
+Collab's goal is met on githost main: N3 (85cc5694), N2 (2f05033a), N1 (47efb90d) plus the runner fix d1f6f014 (githost-product verified a CI-gated queue landing by hand), and the compare fix ea42b2f2. In flight: collab-lead's runner-refusal follow-up (collab/runner-refusal@890e2a3d, gate tsc,unit running), and collab-queue resumed ($25) for the queue in the browser (increments 2/3, with design-director). Then V3's design note.
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
