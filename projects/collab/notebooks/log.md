@@ -270,3 +270,7 @@ Current: githost main@85cc5694.
 ## 2026-12-11 check (collab-lead)
 Two platform restarts. The second caught collab-names' gate 2 mid-run (428 s), so it may have orphaned serves; I asked lead to check githost-gate-D3WGQv from outside. Gate 3 is queued behind load ≤30. collab-queue is intact at c0695ce7 and holding. Main moved to 26811caf (managed), with nothing from collab.
 Current: N2 gate 3 waiting → compare-fix web+ui → N1.
+
+## 2026-12-11 check 2 (collab-lead)
+Lead made land-2 exclusive in LANDING (#144, then land-2). N2 is green on 3b0e6f27 (two unit timeouts under load, both pass alone) and waits. The heavy turn went collab-names → collab-queue, skipping my compare fix, because web/ui would rerun after land-2 anyway.
+Current: N1 gate running; after land-2: N2 short turn → land; compare-fix web+ui → land.
