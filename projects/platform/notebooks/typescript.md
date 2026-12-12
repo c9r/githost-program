@@ -46,4 +46,18 @@ So tests read API shapes as `unknown`, narrowed into local interfaces. They impo
   Behavior is unchanged, apart from four lines that rewrite a check with the same truth table: INTERNAL_SECRET's length test in serve.ts and the cargo target-name test in build.ts, for example.
 - The mechanical typing of backup, seed-*, selfhost/* and ui-*, stripe-check and front was split among three subagents with disjoint files. I typed build, gate, serve, paths, deploy-dry-run and the tests.
 
-Current: githost proposal/plat-retire/ts-1 (not pushed; step 1 typing in progress); gate: not run; next: finish typing, run the scripts that run without a host, full gate, send platform-lead the range.
+## Step 1: review and state (plat-retire, 2026-12-12)
+
+**Behavior check.** I stripped the types from each new .ts with `module.stripTypeScriptTypes` and diffed it token by token against the old .mjs. Every difference is a type-level edit, or a change that is the same at runtime:
+- `return r.json()` became `return await r.json()`;
+- `JSON.parse(buf)` became `JSON.parse(buf.toString())`;
+- `server.close(r)` became `server.close(() => r())`;
+- `opt("--only")` is read once into a const.
+
+The only real change: scripts/ui-shots.ts now loads tests/api/fake-runner.mjs and tests/ui/shoot.mjs by dynamic import with a local shape, because tsc can't type a static import of an untyped .mjs. These become static imports when steps 2 and 3 convert those files. I pulled tests/billing/fetch-pinned forward from step 3 so stripe-check could import it statically.
+
+**Why tests don't import gateway types** (platform-lead asked to keep this): an `import type` makes tsc check the imported module's whole graph inside the importing program. For the gateway, that graph means `cloudflare:workers`, its .sql and .wasm declarations, and its RPC stub types. Under node types plus workers types, two of the gateway's own files fail, so the two programs can't share a config cleanly.
+
+**Review.** platform-lead approved ts-1 and asked for `engines.node` ">=26", the Node githost is tested on, since running .ts directly depends on it. That change is in ts-2, with the requirement stated in README and docs/SELFHOST.md.
+
+Current: githost proposal/plat-retire/ts-2@65ac704e (step 1, approved); gate: running on ts-1 (same code; ts-2 only adds engines and docs); next: land paths-gate-2, then ts-2, after plat-record and plat-d1's V2-2 chain; then step 3.
