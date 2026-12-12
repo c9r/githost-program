@@ -19,11 +19,16 @@ The program lands githost by opening pull requests on a githost instance and let
 - **Protection on `main`:** merge queue required (`max_entries_to_build: 1`, which matches the machine's one-heavy-gate reality; `merge_method: REBASE`, so main's history stays linear as today); required check `gate` on the merge group; no required approvals (as today, landers judge their own work; that's this repository's policy, and githost doesn't impose one); admins can bypass, which is lead's break-glass. Agents push any branch name except `main` and `gh-readonly-queue/*`.
 
 ## 3. CI: the gate as a required check
-- **`.github/workflows/gate.yml`** in githost:
-  - on `merge_group`: the full `node scripts/gate.mjs` (plus `ui` when `apps/web/` changed), with `concurrency: gate` so only one runs on the machine at a time.
-  - on `pull_request`: only `tsc` and `unit`, a fast signal. The full gate runs once per landing, in the queue, against exactly what will land. Today agents run a full gate, rebase, run again and often lose the race. The queue removes the race and halves the load.
-- **The runner on macOS:** the native runner refuses jobs without a sandbox unless `GITHOST_RUNNER_ALLOW_UNISOLATED=1`, and bubblewrap is Linux-only. Dogfood's runner sets it, recorded and visible in every job log. The jobs are our own agents' branches, the same code they run unsandboxed today. **Spike first (step 1 below):** whether `gate.mjs` runs inside a runner job at all (workerd, cargo with the shared `CARGO_TARGET_DIR`, playwright's Chrome, loopback ports, `bounded.sh`), and how long it takes against today's ~10–15 minutes.
-- **Timeouts:** `check_response_timeout_minutes: 60` for the queue. A run killed by a platform restart fails the entry, which then re-enters (auto-merge stays on).
+*(Revised after the spike, sh-dogfood 2026-12-11; numbers and evidence in "Spike results" below and notebooks/dogfood.md.)*
+- **`.github/workflows/gate.yml`** in githost (githost branch `sh-dogfood/gate-ci`): one job, named `gate`, the required check.
+  - on `merge_group`: the full `node scripts/gate.mjs` (ui when `apps/web/` or `tests/ui/` changed, decided from `GATE_BASE` = the group's base).
+  - on `pull_request`: `--only tsc,unit`, a fast signal. It must carry the same name: the queue admits a pull request only once the rule's required checks pass **at its head**.
+  - **Except** a pull request whose head already contains its base's tip, which gets the full gate on `pull_request`. githost's queue fast-forwards a REBASE group onto an unchanged base, so that group *is* the head commit, and a quick `gate` at the head would land it with no full gate (this happened to the spike's PR #1). GitHub's rebase always makes new commits, so there it can't. Proper fix: collab's (see "Spike results").
+  - **No concurrency group for "one at a time".** GitHub's rules cancel a waiting run when a newer one joins its group, which would fail queue entries and other PRs' checks. The runner runs one job at a time instead (`GITHOST_RUNNER_JOBS=1`), and only a PR's own superseded run is cancelled.
+  - The runner passes jobs only PATH, USER and LOGNAME, and HOME is the empty job directory, so the toolchains and caches come from **repository variables**: `CARGO_HOME`, `RUSTUP_HOME`, `CARGO_TARGET_DIR` (shared between runs: a warm build takes 36 s instead of a cold 161 s), `PNPM_STORE` and `XDG_CACHE_HOME` (tests/gh's pinned gh). Install sets `GITHOST_SKIP_PREBUILD=1` (2.3 s, against 5 min with the prebuild), and the job sets `GATE_NO_WAIT=1` (the load wait would only burn the job's timeout).
+- **The runner on macOS:** inside an agent session, `sandbox-exec` can't nest, so the runner runs jobs unisolated with `GITHOST_RUNNER_ALLOW_UNISOLATED=1`, as in the spike. **Under launchd it works**, and the runner always prefers it: writes only in the job's directory, no reads under `/Users`. So dogfood gives it `GITHOST_RUNNER_ALLOW_READ` (rustup, `~/.cargo/bin`) and the new `GITHOST_RUNNER_ALLOW_WRITE` (the cargo home, pnpm store, xdg cache and the jobs' cargo target). Jobs stay unable to read dogfood's own state and secrets. That profile couldn't be tried from a sandboxed session: the shadow day is its first test, and if it fights, `DOGFOOD_UNISOLATED=1` in `dogfood.env` serves inside an allow-everything sandbox, so the runner can't apply its own (macOS doesn't nest them) and runs jobs unisolated, exactly as in the spike.
+- **Timeouts:** `check_response_timeout_minutes: 60` for the queue, job `timeout-minutes: 60`. A full gate takes about 15 minutes at load 45, and a job waiting for the slot reports `queued` every 30 s, so a PR's quick check queued behind a merge group's gate isn't ended as silent (the gateway ends runs after 10 minutes without word).
+- **Shadow day:** gate.yml has no `push` trigger, so a shadow day that gates each synced main commit adds `push: branches: [main]` for the day, or dispatches by hand. Either way it runs in the same single slot.
 
 ## 4. Where main goes: dogfood is the source, 7711 stays downstream
 - **Today:** githost lives on the platform's git server (`127.0.0.1:7711/git/githost.git`). The outside battery checks out its `main` on every move, and lead mirrors it to GitHub.
@@ -45,6 +50,52 @@ The program lands githost by opening pull requests on a githost instance and let
 - **Backups:** `pnpm backup backup` nightly into `cache/dogfood/backups/` by the supervisor, keeping 7 days. A restore drill on a scratch instance before cutover.
 - **Upgrades:** a new tag runs through stop, checkout tag, install, serve (migrations run on wake) and the D1 sync. The changelog's Required stops apply. Lead decides when, never mid-queue.
 - **Disk and load:** dogfood's state, its runner workspaces and caches sit under `cache/dogfood/`, counted in lead's disk checks. One gate at a time by construction.
+
+## 7. The supervisor: a user LaunchAgent (sh-dogfood, 2026-12-11)
+Everything is in `projects/selfhost/tools/dogfood.sh`. `install` copies the script to `ROOT/dogfood.sh`, so the LaunchAgent never depends on an agent's folder, and that copy does the rest.
+
+**The one-line install (the owner, in their own terminal, outside any agent sandbox), once lead has tagged:**
+```sh
+sh <agents>/sh-dogfood/program/projects/selfhost/tools/dogfood.sh install <platform>/githost/runs/<run>/cache/dogfood v0.1.0
+```
+(Any checkout of the program repository works as the first path.) It clones githost from 7711 into `ROOT/githost` at the tag and makes `ROOT/secrets/{acceptance-token,auth-secret}` (mode 600, in a 700 directory). It writes `ROOT/dogfood.env` (`PORT=7800`, the cache path) and runs `pnpm install` (which prebuilds into `ROOT/target`). Then it writes `~/Library/LaunchAgents/dev.githost.dogfood.plist`, loads it with `launchctl bootstrap gui/$UID`, and waits for `githost ready`.
+
+**Afterwards:** `sh ROOT/dogfood.sh start|stop|restart|status`, `upgrade <tag>` (stop, check out, install, start; never mid-queue) and `uninstall` (unloads it and keeps ROOT). `stop` is `launchctl bootout`, so KeepAlive doesn't bring it back; `restart` is `kickstart -k`.
+
+**The plist** (what `install` writes; ROOT and HOME expanded):
+```xml
+<dict>
+  <key>Label</key><string>dev.githost.dogfood</string>
+  <key>ProgramArguments</key><array><string>/bin/sh</string><string>ROOT/dogfood.sh</string><string>run</string></array>
+  <key>WorkingDirectory</key><string>ROOT/githost</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>60</integer>      <!-- a broken tag restarts once a minute, not in a spin -->
+  <key>ExitTimeOut</key><integer>30</integer>           <!-- serve cleans up on SIGTERM in ~10 s -->
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>ROOT/logs/serve.out.log</string>
+  <key>StandardErrorPath</key><string>ROOT/logs/serve.err.log</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>PATH</key><string>HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>DOGFOOD_ROOT</key><string>ROOT</string>
+  </dict>
+</dict>
+```
+The secrets aren't in the plist. `dogfood.sh run` reads them and sets the rest:
+- `PORT`, `GITHOST_STATE_DIR=ROOT/state`, `ACCEPTANCE_TOKEN` and `AUTH_SECRET`. AUTH_SECRET is fixed so sign-in sessions survive restarts. `INTERNAL_SECRET` and job-token keys stay fresh per start, since nothing persistent depends on them: repository secrets are sealed by keys in the Repo DO.
+- `CARGO_HOME`, `CARGO_TARGET_DIR=ROOT/target`, the pnpm store and the xdg cache.
+- `GITHOST_RUNNER_ALLOW_READ`, `GITHOST_RUNNER_ALLOW_WRITE` (the caches and `ROOT/ci-target`), `GITHOST_RUNNER_ALLOW_UNISOLATED=1` and `GITHOST_RUNNER_JOBS=1`.
+- Then `exec node scripts/serve.mjs`.
+
+The plist that `install` generates passes `plutil -lint`; nothing was loaded.
+
+**After install, one-time setup on the instance** (lead, with the admin token):
+- The org, repository, teams and protection of section 2.
+- The repository variables `CARGO_HOME=CACHE/cargo`, `RUSTUP_HOME=~/.rustup`, `CARGO_TARGET_DIR=ROOT/ci-target`, `PNPM_STORE=CACHE/pnpm-store` and `XDG_CACHE_HOME=CACHE/xdg`, which must match `GITHOST_RUNNER_ALLOW_WRITE`.
+
+**Needs githost with** gate.yml, the GATE_BASE fix and the runner changes (proposed below). The tag dogfood runs must include them. Without `GITHOST_RUNNER_JOBS` support, the variable is ignored and four jobs run at once.
+
+**Disk:** about 0.6 GB for the instance's target and 2.7 GB for the jobs' target (with the upgrade baseline), plus repositories and runs in state. Backups (section 6) are still to be added to the supervisor: a second LaunchAgent with `StartCalendarInterval`, or a line in `dogfood.sh`.
 
 ## Steps and who
 1. **Spike (selfhost, a worker):** run `gate.mjs` as a githost workflow job on a local instance, then report time and failures. This decides whether the plan holds.

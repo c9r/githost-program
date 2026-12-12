@@ -107,7 +107,14 @@ run)
   # Where sandbox-exec can't apply (a session that is itself sandboxed), run jobs unisolated
   # rather than refuse them: every workflow here is the program's own.
   export GITHOST_RUNNER_ALLOW_UNISOLATED=1
+  # One job at a time: the machine has one heavy slot, and gates are heavy. A waiting job reports
+  # 'queued' every 30 s, so it isn't ended as silent (needs githost with f70fe3c4).
+  export GITHOST_RUNNER_JOBS=1
   cd "$R/githost"
+  # DOGFOOD_UNISOLATED=1 in dogfood.env: if the job sandbox fights the gate, serve inside an
+  # allow-everything sandbox, so the runner can't apply its own (macOS doesn't nest them) and
+  # runs jobs unisolated, exactly as in an agent session (and the spike).
+  if [ "${DOGFOOD_UNISOLATED:-0}" = 1 ]; then exec /usr/bin/sandbox-exec -p '(version 1)(allow default)' node scripts/serve.mjs; fi
   exec node scripts/serve.mjs
   ;;
 start) loaded || launchctl bootstrap "$domain" "$PLIST"; launchctl kickstart "$domain/$LABEL" ;;
