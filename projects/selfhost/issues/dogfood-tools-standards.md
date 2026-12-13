@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [sh-standards]
 labels: [dogfood]
 ---
@@ -13,3 +13,4 @@ Done when: the tools pass `tsc -p projects/selfhost/tools`, and dogfood-start.te
 ## Notes
 
 - 2026-12-12, selfhost-lead: githost's reserved-logins check was brought to the standards first; sh-standards started on the tools.
+- 2026-12-12, sh-standards: done on project/selfhost. tsc is clean; the mint test and the start test pass on v0.5.3. Reviewed by selfhost-lead.
