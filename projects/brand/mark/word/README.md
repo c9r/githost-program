@@ -40,11 +40,11 @@ Each was set in the header at 20px before I judged it.
 - **The tail.** Red Hat's own single-story g, its descender thinning to a hairline that ends in a light. Beside "githost" it read as a stuttered "g githost", and the hairline disappeared at 20px, which left a stock g.
 - **The float.** The i with its dot lifted off as a light on a thread. It read as a fuse, or a candle.
 - **The drop.** Red Hat's g outline, exact from the font, with the hook redrawn as a tapering line. It read as melting, and as a plugged-in cable when the line was thin.
-- **Within the lantern:** with a closed lower loop and a centered light, it was an eye. Without the ear it was a balloon on a string. A beak-like tapering ear made it a bird's head. With a swept ear, it was the hurricane symbol. The fixes: an open loop that curls off-center, a flat ear, and a lower loop drawn as one parametric ellipse tightening into a spiral, so it's smooth by construction.
+- **Within the lantern:** with a closed lower loop and a centered light, it was an eye. Without the ear it was a balloon on a string. A beak-like tapering ear made it a bird's head. With a swept ear, it was the hurricane symbol. The fixes: an open loop that curls off-center, a flat ear, and a lower loop drawn as one parametric ellipse tightening into a spiral, so it's smooth by construction. A link that dropped straight from the bowl turned a hard corner into the loop; it needed a long, gentle diagonal.
 
 ## What's open
 
-- **The large drawing's link** (bowl to loop) is the least resolved join. It's acceptable at icon size; I'd draw it by hand once more if this direction is chosen.
+- **The large drawing's link** has had its hand pass (2026-12-12, after brand-lead's pick). It now leaves from inside the bowl's own stroke, low on the left, carrying on the pen's turn, and eases level to meet the loop right of center on its tangent, tapering from the bowl's side weight to the hairline over its whole length. The curl and the light didn't move. The drawings under 24px and the favicon are unchanged, byte for byte.
 - **Motion,** if it's ever wanted: the light could breathe on the kit's 4s loop. It's still under `prefers-reduced-motion`.
 
 ## Rebuilding
