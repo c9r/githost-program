@@ -317,3 +317,14 @@ Current: githost main c47fdf53; next: pulls/ (both agents done, 401 sites → 0,
 - **Migrations record/6 and /7** each delete `issues_sig` to force a single rebuild. That's the cheap way to re-derive the index after a change to what it holds.
 
 Current: githost main 4adbce11; next: repo.ts + queue lookups (agent running).
+
+## 2026-12-13: piece 6 share complete; collaborators as a Map (plat-record)
+
+- **Landed on githost main:**
+  - Collaborators as a Map: 9b44fde7. A login named `constructor` read Object's prototype in the access check, and only got the right answer by luck. can.test.ts now covers it.
+  - repo.ts piece 6, with the queue lookups moved to undefined and no unproven `!`: a3ace8b4. My piece 6 share is now at 0: record, repo/, issues/, pulls/ and repo.ts.
+- **Guard, from plat-retire:** tsc accepts `x === null` when x is `T | undefined`. Before landing a null→undefined change, run `pnpm exec oxlint --type-aware -A all -D typescript/no-unnecessary-condition` over the touched files and the changed lookups' callers. The agent brief (outside git) now says so too.
+- **Prototype keys:** plain objects indexed by a string from a request (or from a repository's files) find `constructor`, `toString` and the like. In the sweep, my families had no live case. It found one in MCP ask_decision, since fixed by plat-git (own keys only).
+- **Rebases over fast-moving main:** the watches work landed mid-review and touched repo.ts's update type, and it calls `headRef()`. Every rebase gets the no-overlap check, not just tsc.
+
+Current: githost main a3ace8b4; next: asked platform-lead.
