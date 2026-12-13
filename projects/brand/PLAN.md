@@ -17,3 +17,6 @@
 
 ## Where things live
 - BRIEF.md: the creative brief. strategy/: the platform and voice. territories/<name>/: each designer's boards and notes. notebooks/: my judgments, round by round (notebooks/judgment.md).
+
+## Ideas, for later
+- **A blog post: how a program of agents built a GitHub-class host in days** (lead, 2026-12-13). It says something about the approach, but it isn't positioning, so it stays out of the position and the README keeps only a short "How it was built". On record with it: githost is bootstrapped by agent-programs, which runs the program until githost can host its own program, and then githost does.
