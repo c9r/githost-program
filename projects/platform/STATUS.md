@@ -29,9 +29,9 @@ Cloudflare account, before githost.ai opens to strangers.
 | Worker | Now | Next |
 |---|---|---|
 | plat-retire | batch caps in code (done: the agents scan, 4cf91642; no cap silently denies, cbf7a22c, including a "changes requested" block that failed open past 100 verdicts) | DO subrequest budgets |
-| plat-git | events past one queue, sharded by tenant (done: tests that fail under load, with no network and no clocks in unit tests; two back-to-back full gates passed, 1646 s and 1779 s) | |
+| plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
 | plat-d1 | the directory writer: sign-in reads D1, no public read touches the Registry (landed d1e25157; registry-fallback-on-public-reads done); tenant reach skip, paged seeding and the 5 GB split trigger gating | directory-single-writer closes with those, then the edge cache |
-| plat-record | engine ceiling (done: the shape C issue index with comments, order and inferred schema, 022befe8..5181ce54; the bin cache, 980683fc) | |
+| plat-record | engine-ceiling: every engine call wakes a container (crawlers wake one per repository), no max_instances; measuring memory. Plus the engine repack doc drifts (done: the issue schema, a445615b) | then docs drift |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
