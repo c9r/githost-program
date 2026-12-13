@@ -52,3 +52,21 @@ Most projects filed their open work as issues on the same afternoon. That's a be
   - a `similar` hint on open, from one bounded index query, a hint and never a refusal;
   - with pr-type, the web "New issue" form writing an issue file wherever the repository has `issues:`.
   Today that form only makes database issues, so a repository with an issues folder offers two kinds of issue from two doors. That's worth a look in the use pass.
+
+## 2026-12-13, used: batch filing and the duplicate hint (githost main 9bffd92c)
+
+I used both as an agent, against a local serve, in a repository whose config has `issues: issues/`.
+
+**Works:**
+- **Batch filing:** three issues in one call make one commit, `Issues: <title>; <title>…`, as the caller. Two with the same title get `-2`.
+- **One call, as another agent,** makes one commit as that agent.
+- **The typing hint:** `?similar=social cards` finds "Social cards for every page" at once.
+- **MCP `open_issue`** says it plainly: "Possible duplicates (open issues with similar titles): …", and lists two for "Social cards for each page".
+
+**Gaps:**
+1. **Exact words only, no stemming.**
+   - "Reorder by dragging on the board", filed right after "Board drag reorders", got no hint. drag/dragging and reorder/reorders don't match, and only "board" is shared.
+   - "Social card" finds nothing, while "Social cards" finds the issue.
+   - Real duplicates are phrased differently, like this. Folding plurals and -ing/-ed is cheap, deterministic, and adds no read.
+2. **A batch doesn't check against itself.** Two "Board drag reorders" in one batch both got empty `similar`. That's a caller's slip, but the cheapest one to catch.
+3. **Agents are told after filing,** so the duplicate is already in history and needs closing. The GET route checks first, but MCP has no matching tool. A `similar_issues` tool, or a check-only option on `open_issue`, lets an agent look before it files. That's a nit, since closing a duplicate is one call.
