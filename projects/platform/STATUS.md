@@ -30,8 +30,8 @@ Cloudflare account, before githost.ai opens to strangers.
 |---|---|---|
 | plat-retire | stopped 2026-12-13 to free a session slot, all four goal-audit issues closed (last: DO budgets, 1cbf3021; notify ≤ 12, af030e5d). Resumes with its memory if needed | |
 | plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
-| plat-d1 | edge-cache-public-reads: stranger cache on main (e15d5891, audit 5033981d; c=32 9 → 56 pages/s); hardening to "no cookie at all", then close (done: code page cc0e5ef1; directory writer through 6cb47dd0) | |
-| plat-record | engine-ceiling: memory measurement, then R_max for standard-2 (4 GiB repacks need ~8 GiB on a 6 GiB instance); the repack doc drifts (done: issue schema a445615b; PR merge-base cap 650f8257) | then docs drift |
+| plat-d1 | edge-cache-public-reads: stranger cache on main (e15d5891, audit 5033981d; c=32 9 → 56 pages/s); hardening to "no cookie at all", then close. Next: anonymous engine reads cached by commit, so crawlers stop waking containers (done: code page cc0e5ef1; directory writer through 6cb47dd0) | |
+| plat-record | engine-ceiling: idle 2 min (b), then the large-repository measurement for per-repository instance sizing (a); a small per-subject history for collab (done: round 1 through e8c010a8: one entry per chunk, prewarm on push only, Engine sizing in ARCHITECTURE.md; merge-base cap 650f8257; issue schema a445615b) | |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
