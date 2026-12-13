@@ -4,10 +4,125 @@
 
 ## Where it stands
 
-- **Landing 1, slots and settling:** on githost branch `notify/slots`, gated and sent to
-  notify-lead for review. Not yet on main.
-- **Next:** decisions as reasons (lead's re-order), then the long-poll and MCP (`take_delivery`
-  and `ack_delivery`, wire agreed with notify-plugin below).
+- **Landing 1, slots and settling: on githost main at 797f0e78** (2026-12-13).
+- **Landing 2, the long-poll, MCP and notify-plugin's plugin:** githost `notify/plugin-restacked`
+  (on `notify/longpoll`), restacked on slots. It is in the full gate plus the `plugin` suite.
+- **Landing 3, the record pass's reasons:** githost `notify/record-reasons`, the types
+  collab-conversations writes the emitter against. It lands after landing 2.
+- **Then:** decisions on slots (built on `Inbox.feed`).
+
+## Round 3 (2026-12-13): landing slots; record-pass types
+
+- **Main moved under slots three times.** Each time
+  I checked that the patch was the same over the same base tree (`git diff base tip` compared
+  byte for byte), then rebased the whole stack with `git rebase --update-refs`.
+- **Per-invocation ceilings came to main** (`src/ceilings.ts`, `src/counted.ts`, enforced in
+  tests). For the Inbox: the alarm makes ≤ 9 (settle's one `readersOf`, then 8 pushes); RPC
+  makes ≤ 1 (`readersOf` only when `NOTIFY_SETTLE=0`). This is written in ARCHITECTURE.md
+  "Subrequest budgets".
+- **What gated slots:**
+  - the full gate on identical content;
+  - then on 797f0e78: tsc, fmt, paths, api/1, battery, the `record` and `conversations` API
+    parts, and the gateway unit suite (599 tests).
+  - Not mine: apps/web's routes test fails on main as it stands (the changelog page isn't in
+    names.ts RESERVED), and a failing `pnpm -r test` stops the gateway suite midway (EPIPE). So
+    when apps/web fails, run gateway's vitest on its own.
+  - lint once failed on stale generated Astro types and passed on a rerun.
+- **The long-poll on main's MCP:** main has its own `issue` tool, by subject (`issue:<n>`,
+  `file:<path>`). Mine is dropped, and main's tool reads the notification first:
+  `POST /notifications/read` takes `{repo, type: "File", path}` as well.
+- **Record-pass types** (`notify/record-reasons`):
+  - Subject type `File` with `path`, keyed `repo|File|<path>`.
+  - Reason `next`: facet `top` 0/1, meaning "this card is the top of your column". It was the
+    top card's id before; 0/1 per card makes drag-and-back net-nil per card.
+  - Reason `goal_closed`: facet `state`.
+  - PRIORITY: goal_closed and next rank just under assign.
+  - Copy: "You're next", "Goal closed: confirm it".
+  - The plugin reads `path` and `goal_closed`.
+- **goal_closed's recipient** (planning-lead): for each assignee, `assigned_by.by` if it is known
+  and isn't the assignee; else the filer, if not the assignee; else the parent's assignee; else no
+  one. The emitter dedupes; slots would fold a duplicate anyway.
+
+## Round 2 (2026-12-13): the fold rule, push and mutes, the long-poll, rebases
+
+### The fold rule (lead's change to round 1's call 1)
+
+An unread thread rings again only when its strongest reason rises in PRIORITY. Otherwise a later
+net change folds in silently: subject, actor, watch range and `change` are updated, while
+`updated_at`, the reason and `fired` stay. So the watch tool's "one ring until you read" holds as
+before, and the docs and tests for it are main's again. The test "a comment, then 3 more comments,
+gives one ring; a review request then gives a second ring" pins the rule. `by` (who changed it) is
+kept across fires and reset on a read, a look-close or a net nil.
+
+### collab-lead's read: four fixes, all done
+
+- Unassigning yourself: the look carries the actor's own facets (`spec.look`), so the actor's
+  `assigned` goes 1→0 in its own `seen`.
+- Guards (`isRecord`, `changedFrom`) instead of casts in `issues/store.ts`.
+- One `comments` count covers both conversation and review-thread comments, deliberately. A
+  comment says so.
+- collab's shard of api/2 was run.
+
+### Wired to notify-push (it landed first, at f8fba7cb)
+
+- Settle calls `queuePushes(sql, settled, t)` inside its transaction, then `retainBy("push", t)`.
+- `deliver` skips the slot of a muted subject (a look still passes). Settle drops muted slots.
+  `clearMuted` drops what waits (`dropSlot`, or `dropSlotsOfRepo` by key range).
+- `Change`, `NetChange` and `Settled` live in slots.ts, and channels.ts re-exports them.
+- Presence (push v3 "viewing", from main): `viewing(repo, n)` reads the subject's slots first.
+- Stats (`delivery:inbox`, `delivery:plugin`) go into whichever of my branches lands after
+  notify-push's `events/stats.ts`.
+
+### The long-poll (githost `notify/longpoll`)
+
+- Migration notify/2 adds `rings`. `fired = "<rings>:<token>"`, so a slot that returns to an
+  earlier token still gets a new delivery id. notify-plugin found the collision.
+- `Inbox.take(wait ≤ 50 s)` returns up to 20 ready lines under a 120 s lease. A line is ready
+  when it has fired and is not delivered, not leased, and its thread is unread and not done.
+  Waiters are held in DO memory, and settle wakes them. `ack` marks delivered only the slots whose
+  `fired` is still the leased token.
+- REST:
+  - `GET /api/v3/notifications?wait=`;
+  - `POST /notifications/deliveries/:id/ack`;
+  - `POST /notifications/read {repo, type, number}`.
+- MCP: `take_delivery` and `ack_delivery`. The `issue` and `pull_request` reads close the slot.
+  `subject.url` is an absolute page URL; notify-plugin's second finding.
+- Budget ceilings are in tests/api/budget.ts:
+  - ack 2, read 2;
+  - MCP `issue` 6, `pull_request` 9;
+  - `take_delivery` 2, `ack_delivery` 2.
+
+### Queued after the long-poll: record-pass reasons (agreed with collab-lead and notify-lead)
+
+- The reasons:
+  - "you're next" (reason `next`, facet `top`, 60 s);
+  - assigned to you;
+  - body edits and comments, to the assignee;
+  - `goal_closed`.
+- collab builds the emitter to this spec:
+  - `was` comes from the index's previous `record_issues` row;
+  - `top` is sent only to those whose column's top changed;
+  - the subject key is `repo|File|<path>`.
+- `goal_closed` goes to the confirmer: whoever assigned it, else the filer, else the parent's
+  assignee, else no one. Never the assignee. The record pass resolves this and sends one
+  participant, with the state token open/closed.
+- When "you're next" is live, tell design-director and pr-type. pr-type is building the board
+  Move route.
+
+### Gates and rebases
+
+- gate3 (on f8fba7cb): tsc, fmt, lint, paths, unit, api, web, battery, upgrade and ui all pass;
+  api/2 took 3408 s.
+- gate4 (after rebasing on e0476c7c): unit and ui hit browser timeouts (apps/web axe and
+  connectOverCDP). api/2 was killed by my own 3600 s bound. All three were environmental, so the
+  bound is now 5400 s.
+- The rebase on 3ce620b6 brought main's bounded notify packing (MAX_SENDS=4, `resume_after`). The
+  queue-budget drain harness dropped resumed remainders: `NOTIFY_QUEUE` was not faked. It now
+  re-feeds them. Runs are now asserted as the batches' worth plus at most one, since an event cut
+  short resumes in its own message.
+- **Lesson:** a commit on `notify/slots` had swept in formatter churn: `package.json` key order,
+  the wrangler configs and `decision.css`. It was dropped in the rebase. Stage paths, never
+  `-A`, after running a formatter over the tree.
 
 ## Round 1 (2026-12-13): slots and settling
 
@@ -67,7 +182,7 @@
   the author, an assignee and a mentioned person each care about different parts. A map of facets
   lets each delivery say only what it changed, lets the net change be listed ("assigned to you,
   3 comments by ana, bo"), and makes "dragged and dragged back" a plain equality, facet by facet.
-- **Every fire with a net change rings,** including a widening of an unread thread. The thread
+- **Every fire with a net change rings** (superseded in round 2 by the fold rule), including a widening of an unread thread. The thread
   says the net since the last read, and channels supersede by subject (Topic/collapse key; the
   plugin's delivery replaces). Today's watch rule, "nothing more until you read", would hide a
   review request that comes after a comment on the same subject. The settle window already folds

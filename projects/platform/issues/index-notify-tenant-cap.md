@@ -1,5 +1,6 @@
 ---
-state: todo
+state: doing
+assignees: [plat-git]
 labels: [scale, queues]
 ---
 
@@ -19,3 +20,4 @@ Done when:
 ## Notes
 
 - Filed by plat-retire, 2026-12-13, from the goal audit (projects/platform/notebooks/goal-audit.md, clause 6). Related: event-queues-single-ceiling.
+- 2026-12-13, platform-lead: closed by events part A and B with event-queues-single-ceiling (plat-git).

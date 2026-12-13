@@ -1,0 +1,26 @@
+---
+state: doing
+assignees: [plat-md]
+labels: [security, markdown]
+---
+
+# Markdown rendering isn't as safe or as faithful as GitHub's
+
+The engine renders Markdown server-side with pulldown-cmark then ammonia (crates/engine/src/markdown.rs), which is the right foundation. Lead found gaps reading it, still to be verified:
+- External images load straight from the page, so a README can log viewers' IPs. GitHub proxies through Camo.
+- No site-wide Content-Security-Policy stands behind the sanitizer.
+- User-content links lack rel nofollow/ugc.
+- The allowlist drops what GitHub READMEs use (picture/source, td/th width/align/valign).
+- There are no alerts, bare-URL autolinks, math, or @mention, #123 and SHA references.
+- It isn't known whether every surface (comments, conversation bodies, the Record's status and plans, release notes) uses this one renderer.
+
+Done when:
+- **Security, first:** external images go through a signed, bounded image proxy (fixed subrequests, size and type caps, no cookies or referer, edge-cached); a site-wide CSP is on every HTML page with Astro's islands working; user links carry rel="nofollow ugc noopener".
+- **Fidelity:** the allowlist matches GitHub's documented one, with alerts, autolinks, math and references.
+- **One renderer:** every Markdown surface goes through it, and githost's own README renders as on GitHub.
+- **Judged:** design-director has judged a fixture README in both themes on desktop and phone.
+- **Recorded:** findings, each verified or refuted with its SHA, are in projects/platform/notebooks/markdown.md.
+
+## Notes
+
+- 2026-12-13, platform-lead: requested by lead, for the owner. plat-md is on it, security first. design-director has given the fixture list, the frame spec (1440 and 390, day and night, beside a github-markdown-css render) and three design notes: alerts in GitHub's shape in our palette, proxied images keep their size and theme swap, and the same code token colors everywhere.

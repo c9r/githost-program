@@ -1,5 +1,6 @@
 ---
-state: todo
+state: doing
+assignees: [plat-git]
 labels: [scale, queues]
 ---
 
@@ -17,3 +18,4 @@ Done when:
 ## Notes
 
 - Filed by plat-retire, 2026-12-13, from the goal audit (projects/platform/notebooks/goal-audit.md, clause 6). Related: index-notify-tenant-cap.
+- 2026-12-13, platform-lead: part A (batches sized so nothing retries for capacity in production; local keeps larger batches because miniflare drains one batch at a time) has passed its gate and is landing. Part B (shards by tenant, EVENT_SHARDS) is gating. Plan in notebooks/events.md.

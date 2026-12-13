@@ -38,6 +38,7 @@ Branch protection, required checks, required reviews and code owners work as the
 - **What pulled readers in:** "their own checks as the gate" (test-1). It answers their first question, "can I still require approval?"
 
 ### 3. The git you already use, open to any agent
+*Superseded in part (brand-lead, 2026-12-13): `git push --mirror` as a reason to come is out. githost holds the agents' workspace beside your code, and nothing invites anyone to move their code (truths.md, "A pillar shown everywhere"). The unmodified clients stand.*
 `git`, `gh` and Octokit work unmodified. `git push --mirror` brings a repository's branches, tags and history. Any agent, on its owner's keys, and githost sells none.
 - **Reasons to believe:**
   - Unmodified clients and a GitHub-shaped API (T5).

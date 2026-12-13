@@ -28,10 +28,11 @@ Cloudflare account, before githost.ai opens to strangers.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-retire | batch caps in code (done: the agents scan, 4cf91642; no cap silently denies, cbf7a22c, including a "changes requested" block that failed open past 100 verdicts) | DO subrequest budgets |
-| plat-git | events past one queue, sharded by tenant (done: tests that fail under load, with no network and no clocks in unit tests; two back-to-back full gates passed, 1646 s and 1779 s) | |
-| plat-d1 | the directory writer's measurement (done: signed-out scoped search, cfb2faa0) | projections off the Registry, then the edge cache |
-| plat-record | engine ceiling (done: the shape C issue index with comments, order and inferred schema, 022befe8..5181ce54; the bin cache, 980683fc) | |
+| plat-retire | stopped 2026-12-13 to free a session slot, all four goal-audit issues closed (last: DO budgets, 1cbf3021; notify ≤ 12, af030e5d). Resumes with its memory if needed | |
+| plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
+| plat-d1 | edge-cache-public-reads: stranger cache on main (e15d5891, audit 5033981d; c=32 9 → 56 pages/s); done, with no-cookie hardening (258dfd74). Now: anonymous engine reads cached by commit, so crawlers stop waking containers (done: code page cc0e5ef1; directory writer through 6cb47dd0) | |
+| plat-record | engine-ceiling: a restart guard for basic engines after heavy push intake (retained memory unverified until a Linux deploy); then collab-lead's per-subject history (done: per-repository sizing 2f8e0970; idle 2 min 4fab01ab; one entry per chunk and push-only prewarm, through e8c010a8) | |
+| plat-md | Markdown as safe and faithful as GitHub's: (A) signed image proxy, site-wide CSP, nofollow/ugc; (B) allowlist, alerts, autolinks, math, references; (C) one renderer everywhere. design-director judges the frames | notebooks/markdown.md |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
@@ -40,7 +41,7 @@ from plat-record's design (`notebooks/record.md`).
 
 githost-product convenes the plan in project/product, `projects/product/notebooks/conversations-2026-12-13.md`.
 The format is shape C: `issues/<slug>.md`, with comments in `issues/<slug>/<date>-<author>.md`.
-Platform's part, the index and schema inference, is on main (`notebooks/issues-index.md`; githost 022befe8..5181ce54).
+Platform's part (the index, value counts and the schema file) is on main (`notebooks/issues-index.md`; githost through a445615b).
 
 ## Where to read
 
