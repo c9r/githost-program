@@ -1,0 +1,28 @@
+---
+state: todo
+assignees: []
+labels: [limits, notifications]
+---
+
+# Past 50 recipients, an event's notifications are dropped without a word
+
+The notify consumer sends one event to at most `PER_EVENT` = 50 people
+(`events/notify.ts:38,197,267`, githost main b8a00fd5). It cuts the list of participants and
+involved people with `.slice(0, PER_EVENT)`, and `add` stops at 50 deliveries. A mentioned team
+expands to its first 50 members by login, over at most 10 teams (`TEAM_MEMBERS`, `MAX_TEAMS`;
+`tenant.ts:1919-1923`, `events/feed.ts:259`), and `notifyAccount` takes the first 100 owners
+(`notify.ts:423,443`). Nothing caps mentions when a comment or issue is written
+(`issues/store.ts:408-412,618-650`).
+
+So the 51st person mentioned, or a large team's 51st member, is never told, and neither the author
+nor the recipient learns of it. Nobody is denied access, but notifications the goal says should
+arrive don't. One honest answer is a limit at write time that says so; another is to deliver to everyone, in
+bounded pages.
+
+Done when: every recipient an event names is either notified, or refused at write time with a
+message saying why. A team mention reaches every member who may read the
+repository, in bounded pages, as `resume_after` already does for one event's sends.
+
+## Notes
+
+- 2026-12-13, plat-d1: found by the goal audit (notebooks/goal-audit-2.md, clause 5).

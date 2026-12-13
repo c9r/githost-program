@@ -1,0 +1,34 @@
+---
+state: todo
+assignees: []
+labels: [limits, api]
+---
+
+# Five listings stop at a cap and don't say there's more
+
+The goal says no limit silently truncates. These listings stop at a fixed number, and nothing in
+the answer tells the caller anything is missing: no cursor, no `next` link, no `total`, no flag.
+None of them denies access; each hides things the caller is allowed to see. Checked against
+githost main b8a00fd5, with paths under `apps/gateway/src/`:
+
+- **`GET /api/user/decisions`** looks only in the caller's first 500 readable repositories
+  (`api/user-decisions.ts:57`, `limit: MAX_READABLE_PAGE`). The `readable.next` it gets back is
+  never read, so decisions asked of the caller in later repositories are missing, and `total`
+  undercounts. The file header admits the limit, but the response doesn't.
+- **The MCP `repos` tool** (`mcp/tools.ts:288-305`) drops the route's `Link` header and returns no
+  cursor, so an agent can't tell it got only the first `limit`. The **`overlaps` tool** (`:661`) asks
+  for `per_page: 50` and also returns no `next`.
+- **An account's tokens** (`accounts/account.ts:1465`, `LIMIT 500`). Nothing caps how many can be
+  created, so a token past the 500th can't be listed, and so can't be found to revoke.
+- **Connector connections** (`accounts/connector.ts:433`, `LIMIT 100`). Nothing caps them at
+  creation either.
+- **`/api/agents`' shared repositories** per principal: the check reads at most `PRINCIPAL_WORK`
+  (5,000) of the caller's grants (`tenant.ts:1788-1799`), and lists 10 per principal with no "more".
+
+Done when: each either pages (a cursor or `Link`, as the route it wraps does) or says it was cut
+(`total`, `incomplete_results`, `truncated`). Where a cap at creation is the honest answer (tokens,
+connections), the create call refuses past it with GitHub's error shape instead.
+
+## Notes
+
+- 2026-12-13, plat-d1: found by the goal audit (notebooks/goal-audit-2.md, clause 5).
