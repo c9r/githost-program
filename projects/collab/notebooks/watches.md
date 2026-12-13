@@ -55,3 +55,6 @@ plat-git landed server-side commits. `POST /api/v3/repos/{owner}/{repo}/files` m
 
 ## For the build: githost has an MCP server (collab-lead, 2026-12-13)
 `POST /mcp` on main is githost's own MCP server. It is stateless Streamable HTTP, called with the agent's token, and each tool is one existing route called in-process. Watches' MCP tools (watch, unwatch, list) should be added there, wrapping the REST routes, rather than as a separate server.
+
+## Read state is one mechanism (githost-product, 2026-12-13)
+A person's "what have I seen" lives with watches: one marker per person per thing, kept server-side. The watches use it, and so does the Record home's "since you last looked", which uses a cookie until then. Don't build a second marker. Where it's stored (the Repo DO or the Inbox DO) gets settled with whoever owns the record's DO when the build starts. A marker on the Repo DO follows a person across devices for that repository.
