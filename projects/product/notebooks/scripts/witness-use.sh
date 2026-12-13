@@ -1,9 +1,10 @@
 #!/bin/bash
 # V5 witnessed-vs-reported use pass: an agent reports the required check itself before githost runs it.
 set -u
-G=<agents>/githost-product/githost
+G=${GITHOST_CHECKOUT:?set GITHOST_CHECKOUT to your githost checkout}
 H=$TMPDIR/use/qui; B=http://127.0.0.1:28731; A=prodtok
 rm -rf $H/state $H/wt; mkdir -p $H/state $H/wt $H/shots
+D=$(cd "$(dirname "$0")" && pwd); cp "$D/witness-shot.ts" $H/wshot.ts; ln -sfn $G/node_modules $H/node_modules  # playwright-core resolves from the script's folder
 cd $G
 PORT=28731 ACCEPTANCE_TOKEN=$A GITHOST_STATE_DIR=$H/state GITHOST_RUNNER_ALLOW_UNISOLATED=1 node scripts/serve.mjs > $H/serve5.log 2>&1 &
 SP=$!; trap 'kill $SP 2>/dev/null' EXIT
@@ -41,7 +42,7 @@ echo "merge attempt (bot): $(api $TB PUT /api/v3/repos/olive/site/pulls/$N/merge
 echo "blockers: $(api $TO GET /api/v3/repos/olive/site/pulls/$N | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);console.log(o.mergeable_state,JSON.stringify(o.merge_blockers))})')"
 SO=$(curl -s -X POST $B/api/session -H 'content-type: application/json' -d "{\"name\":\"olive\",\"token\":\"$TO\"}" | j .session)
 export BASE=$B OUT=$H/shots SO N
-cd $H; node $H/wshot.mjs reported "/olive/site/pull/$N" "/olive/site/settings/branches" "/olive/site/settings/branches/main"
+cd $H; node $H/wshot.ts reported "/olive/site/pull/$N" "/olive/site/settings/branches" "/olive/site/settings/branches/main"
 cd $H/wt; for i in $(seq 1 30); do sleep 4; s=$(api $TO GET /api/v3/repos/olive/site/pulls/$N | j .mergeable_state); [ "$s" = clean ] && break; done; echo "after run: $s"
-cd $H; node $H/wshot.mjs ran "/olive/site/pull/$N"
+cd $H; node $H/wshot.ts ran "/olive/site/pull/$N"
 cd $H/wt; echo "merge (bot): $(api $TB PUT /api/v3/repos/olive/site/pulls/$N/merge -d '{}' | head -c 200)"
