@@ -31,7 +31,7 @@ Below is only how the code is brought up to that standard, and in what order. Th
 ## Principles
 
 - **Main keeps building and serving.** Every piece lands quick: none needs main to hold still.
-- **A rule turns on in the gate only once main passes it.** Leads get a day's notice before any rule that will fail their open branches, along with the command that fixes a branch.
+- **A rule turns on in the gate only once main passes it.** Before a rule or the reformat lands, the leads whose open branches it would fail are told, along with the one command that rebases a branch. It lands once main passes. There is no waiting period: the program moves in hours (lead).
 - **Real types, not quieter casts.**
   - Index access narrows with a check.
   - Boundaries (JSON, DO RPC, `env`) get one typed parse each.
@@ -48,7 +48,7 @@ Below is only how the code is brought up to that standard, and in what order. Th
    - oxfmt (printWidth 80) reformats the whole tree in a single commit, listed in `.git-blame-ignore-revs`.
    - That commit touches every file. So:
      - leads get notice;
-     - it lands at a quiet moment;
+     - its moment is picked by the landing queue (right after whatever is landing then), not by waiting for quiet;
      - `scripts/fmt-rebase.ts` (or one documented command) rebases an open branch by reformatting it rather than hand-merging.
    - `fmt:check` turns on in the gate the same day.
 3. **oxlint's correctness rules in the gate.** Main is fixed first, then they turn on.
