@@ -96,3 +96,12 @@ What comes after issues, written now so that nothing in the issue work blocks it
   - Boards across repositories are the org-level program's projects.
   - **The constraint on the issue work now:** don't reserve or interpret any front matter key beyond `state`, `assignees`, `labels`, and `rank` for order. Keep the index's per-issue front matter whole, so later views read it without a re-index.
 - **Rerun the eval on the real repository** (lead, 2026-12-13). The fixtures were small and tidy. Once the program's own issues adopt C, rerun it on the program repository, with dozens of issues and mixed habits, and report what agents guess wrong. That's the iteration the owner expects.
+
+## Issue schema files (settled with collab-lead, 2026-12-13)
+
+Lead's decision: the inferred schema by default, and an explicit plain JSON Schema file when wanted. Pages flag front matter that doesn't match it and never refuse it (a repository that wants refusal writes a hook). Settled here:
+- **Name and place: `<issues folder>/schema.json`,** e.g. `issues/schema.json` and `projects/docs/issues/schema.json`. It's JSON Schema draft 2020-12 for the issues' front matter, with `$schema` set so editors pick it up. It's guessable from the folder alone, and it can't be read as an issue or a comment, because only `*.md` files are entries.
+- **Inheritance follows the project tree.** A project's issues use its own `schema.json`. Without one, they use the parent project's effective schema, and so on up to the root's. Without any file, they use the inferred schema. "Nearest" means the project tree, not directories: `issues/` at the root isn't a directory ancestor of `projects/docs/issues/`, but the root is that project's ancestor. A program gets one convention everywhere and overrides it per project by committing a file.
+- **The nearest file wins whole.** There's no merging, because a rule for merging two schemas is one nobody can guess. `$ref` to other files waits until someone asks for it.
+- **Subfolders inside an issues folder** use their project's schema, with no per-subfolder files.
+- **The route:** `{ schema, source: "<path>" | "inferred", counts }`. The counts sit outside `schema`, so an agent can commit `schema` exactly as received to make the inferred one explicit. collab's write routes and the New issue form read the same route.
