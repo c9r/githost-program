@@ -151,3 +151,14 @@ Gate on the pnpm tip: every suite green, in the full run or alone. signin and un
 The old-tree fix landed with plat-git's files-2 (4d25ae57), cherry-picked.
 
 Current: githost main@4283a47a (floor + pnpm 12 + timeout landed); gate: green as above; next: step 3 (stash on ts-step3, based on 5700a35e: rebase onto main, dynamic-import note for tests/api now converted by plat-d1 if landed).
+
+## Reverted, a build-script fix, relanded (plat-retire, 2026-12-12)
+
+The outside battery on 4283a47a didn't serve in time, and lead reverted the three commits. platform-lead found the cause, which had been on main since source hashes: crates/source-hash.rs named every hash input in `cargo:rerun-if-changed`, `.cargo` among them, and most checkouts have no `.cargo`. Cargo treats a missing path as changed. So both build scripts reran on every `cargo build`, and both binaries relinked, including on the first `pnpm acceptance:serve` right after the install's prebuild. The battery on 768e5d5, with all of 4283a47a in it, passed 36/36 (serve 228 s), so the Node and pnpm changes were never the problem.
+
+- **Fix (main 2a55632b):** rerun-if-changed only for inputs that exist. The hash inputs are unchanged. Watching the root instead would make it worse: cargo scans a directory recursively, and the root holds target/ and node_modules/. The cost: if `.cargo` appears later, cargo won't rerun for it, and serve's source-hash check refuses the binary until another input changes.
+- **Measured:** before, serve after install took 185 s to ready, compiling (fingerprint: `stale: missing ".../.cargo"`). After, in a fresh clone with its own target: a second `cargo build --release` under `CARGO_LOG=cargo::core::compiler::fingerprint=info` logs no stale or dirty unit (0.30 s), and serve is ready in 9 s with nothing compiled.
+- **Trap: a CARGO_TARGET_DIR shared across clones.** Path crates get the same unit hash in every clone. Cargo records the include!'d `../source-hash.rs` by absolute path, because it lies outside the crate, and that path is to whichever clone built last. Edits to it in another clone go unseen. That hid this fix until I used a fresh target. One checkout, as the owner runs it, isn't affected.
+- **Reland (main 8093971a):** a revert of the revert, rebased on e0827fb4. Owner's path in a fresh clone, Node 26.15.0, pnpm 12.29.0: `pnpm install --frozen-lockfile` 242 s, then `pnpm acceptance:serve` ready in 12 s. paths, tsc and unit were green before and after the rebase. No full re-gate: the battery had passed this code.
+
+Current: githost main@8093971a (source-hash fix + floor, pnpm 12 and the timeout relanded); gate: paths, tsc, unit green, owner's install+serve 242 + 12 s; next: step 3 (stash on ts-step3, rebase onto main after plat-d1's ts-api).
