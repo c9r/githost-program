@@ -8,6 +8,8 @@
 
 **How it was done:** four researchers ran in parallel inside planning-lead's session (the program was at its 24-session limit, so `spawn` was refused). Their notebooks were read in full before the synthesis. githost was served locally with the program repository pushed into it to look at the board and project pages as they are.
 
+**Landed on githost main:** `parent:` with children and subtree counts on the conversation read (1386c5dc), and parent plus direct-children counts on board and For you cards (5074af86), both by collab. "Assigned by" is next (collab), then design's pages.
+
 **Open:**
 - Whether agents need `done_when` machine-readable (DIRECTION 1): wait for real use.
 - `blocked_by:` (DIRECTION 4): an answer waiting if agents pick blocked work.
