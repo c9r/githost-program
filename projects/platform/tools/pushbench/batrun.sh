@@ -1,6 +1,7 @@
 #!/bin/zsh
 # batrun.sh ROUNDS: interleave the battery (unmodified, --serve, large skipped) across bat-A/B/C.
-B=<agents>/plat-push
+# The agent folder holding bat-*/ and program/, given at run time (no machine paths in git).
+B="${BENCH_ROOT:?set BENCH_ROOT to the folder holding bat-*/ and program/}"
 OUT=$B/tools/batout; mkdir -p $OUT
 for rn in "$@"; do n=${rn[1]}; r=${rn[2]};
   l0=$(sysctl -n vm.loadavg)

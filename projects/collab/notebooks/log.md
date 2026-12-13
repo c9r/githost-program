@@ -328,3 +328,14 @@ protection, refs/for, or the queue's ref ownership) onto the interface to prove 
 Also collab's, after the hooks' first landing (platform-lead, hooks.md 0d375823): branch protection's switch moves from host state
 into `.githost/config`. That file changes by commit, admin-only, is read from the default branch's tip, and the settings page edits
 it by committing. The first landing switches only keep-comments.
+
+## Build folders (the owner via lead, 2026-12-12)
+CARGO_TARGET_DIR lives inside each agent's own folder (<agent folder>/target), never cache/target-<name>, so ending an agent cleans
+its build. The cargo home and pnpm store stay shared. Collab's briefs say this from now on. collab-lead removed cache/target-collab-lead.
+
+## For the next worker's brief (collab-lead, 2026-12-13)
+githost main now runs oxfmt and oxlint in the gate (`pnpm fmt:check`, `pnpm lint`), and no gate waits on load. plat-d1's strict TypeScript adds noUncheckedIndexedAccess, exactOptionalPropertyTypes, noImplicitOverride, noImplicitReturns and noUnusedLocals in every project. Fix what these flags catch with real checks, not casts or `!`: route params through `param(c, "name")` (api/param.ts), and `must(v, what)` from tests/api/types.ts in tests. There is no landing lock any more (lead, 2026-12-13). Land when ready. If main moved, rebase and judge what the commits you rebased over could have touched, and git's fast-forward check does the rest. Scripts are plain .ts.
+
+Landing (lead, 2026-12-13): run what your change could break, not a ritual set of suites. No sign-off rounds; the worker lands when satisfied, and others react on main. No landing waits on a screenshot retake. LANDING rows are optional notes. Main must build, serve and pass the outside battery.
+
+Coding standards: githost has a CLAUDE.md at its root, which every collab brief points to. It covers types that say exactly what can arrive (fix the type, not the call sites), ?: versus | undefined, undefined over null for scalars, one representation per state, no any or lying casts, and explicit conditions.

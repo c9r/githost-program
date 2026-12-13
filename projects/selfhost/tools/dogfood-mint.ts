@@ -46,11 +46,12 @@ function die(s: string): never {
   console.error(`dogfood-mint: ${s}`);
   process.exit(1);
 }
-if (!(days > 0 && days <= 365)) die("--days must be 1 to 365");
-const checkName = (w: string | undefined): string => (w && LOGIN.test(w) ? w : die(USAGE));
+if (Number.isNaN(days) || days <= 0 || days > 365) die("--days must be 1 to 365");
+const checkName = (w: string | undefined): string => (w !== undefined && LOGIN.test(w) ? w : die(USAGE));
 
 function tokenFile(): string {
-  if (process.env.DOGFOOD_TOKEN_FILE) return process.env.DOGFOOD_TOKEN_FILE;
+  const given = process.env.DOGFOOD_TOKEN_FILE;
+  if (given !== undefined && given !== "") return given;
   for (let d = resolve(process.cwd()), i = 0; i < 4; d = dirname(d), i++) if (existsSync(join(d, ".githost/token"))) return join(d, ".githost/token");
   die("no .githost/token above this directory (lead's, from dogfood-setup.ts); set DOGFOOD_TOKEN_FILE");
 }
@@ -59,14 +60,16 @@ const token = readFileSync(tokenFile(), "utf8").trim();
 async function api<T = unknown>(method: string, path: string, body?: unknown, ok: number[] = [200, 201, 204]): Promise<{ status: number; json: T }> {
   const r = await fetch(url + path, {
     method,
-    headers: { authorization: `Bearer ${token}`, accept: "application/json", ...(body ? { "content-type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
+    headers: { authorization: `Bearer ${token}`, accept: "application/json", ...(body !== undefined ? { "content-type": "application/json" } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const text = await r.text();
   if (!ok.includes(r.status)) die(`${method} ${path} → ${r.status} ${text.slice(0, 300)}`);
-  return { status: r.status, json: (text ? JSON.parse(text) : null) as T };
+  const json: unknown = text !== "" ? JSON.parse(text) : undefined;
+  return { status: r.status, json: json as T };
 }
 
+// These carry null where the wire does (a timestamp that isn't set, an agent with no creator).
 interface Token {
   id: number;
   name: string;
@@ -81,7 +84,8 @@ interface Agent {
   creator?: { login: string } | null;
 }
 
-const live = (t: Token): boolean => !t.revoked_at && (!t.expires_at || Date.parse(t.expires_at) > Date.now());
+const isSet = (s: string | null | undefined): s is string => s !== undefined && s !== null && s !== "";
+const live = (t: Token): boolean => !isSet(t.revoked_at) && (!isSet(t.expires_at) || Date.parse(t.expires_at) > Date.now());
 const tokensOf = async (w: string): Promise<Token[]> => (await api<Token[]>("GET", `/api/v3/users/${w}/tokens`)).json;
 
 async function mint(worker: string): Promise<void> {
@@ -98,47 +102,51 @@ async function mint(worker: string): Promise<void> {
 }
 
 const me = (await api<{ login: string; admin?: boolean }>("GET", "/api/me")).json;
-if (me.admin) die("this is an administrator's token: use lead's own (an org owner), not the instance's");
+if (me.admin === true) die("this is an administrator's token: use lead's own (an org owner), not the instance's");
 
+const revoke = opt("--revoke");
+const renew = opt("--renew");
 if (flag("--list")) {
   const reportList = opt("--reports");
-  const reports = reportList ? new Set(reportList.split(",").map((s) => s.toLowerCase())) : null;
+  const reports = reportList !== undefined && reportList !== "" ? new Set(reportList.split(",").map((s) => s.toLowerCase())) : undefined;
   let strays = 0;
   for (let after = ""; ; ) {
-    const agents = (await api<Agent[]>("GET", `/api/v3/user/agents?per_page=100${after ? `&after=${after}` : ""}`)).json;
+    const agents = (await api<Agent[]>("GET", `/api/v3/user/agents?per_page=100${after !== "" ? `&after=${after}` : ""}`)).json;
     for (const a of agents) {
-      if (a.revoked || a.suspended_at) continue;
+      if (a.revoked === true || isSet(a.suspended_at)) continue;
       const n = (await tokensOf(a.login)).filter(live).length;
-      const why = [n ? null : "no live token", reports && !reports.has(a.login.toLowerCase()) ? "not a current report" : null].filter(Boolean);
-      console.log(`${a.login}\t${n} live token(s)${why.length ? `\tSTRAY: ${why.join(", ")}\tnode dogfood-mint.ts --revoke ${a.login}` : ""}`);
-      strays += why.length ? 1 : 0;
+      const why: string[] = [];
+      if (n === 0) why.push("no live token");
+      if (reports !== undefined && !reports.has(a.login.toLowerCase())) why.push("not a current report");
+      console.log(`${a.login}\t${n} live token(s)${why.length > 0 ? `\tSTRAY: ${why.join(", ")}\tnode dogfood-mint.ts --revoke ${a.login}` : ""}`);
+      strays += why.length > 0 ? 1 : 0;
     }
     if (agents.length < 100) break;
     after = agents[agents.length - 1]?.login ?? "";
   }
   console.log(`dogfood-mint: ${strays} stray(s)`);
-} else if (opt("--revoke")) {
-  const w = checkName(opt("--revoke"));
+} else if (revoke !== undefined && revoke !== "") {
+  const w = checkName(revoke);
   // The org's agent (lead made it, the org owns it): its owners revoke it.
   await api("DELETE", `/api/v3/orgs/${ORG}/agents/${w}`);
   console.log(`dogfood-mint: ${w} revoked (every token ended)`);
-} else if (opt("--renew")) {
-  const w = checkName(opt("--renew"));
+} else if (renew !== undefined && renew !== "") {
+  const w = checkName(renew);
   for (const t of (await tokensOf(w)).filter((t) => live(t) && t.name === TOKEN_NAME)) await api("DELETE", `/api/v3/users/${w}/tokens/${t.id}`);
   await mint(w);
 } else {
   const worker = checkName(positional[0]);
   const team = flag("--maintainer") ? "maintainers" : "agents";
   const grant = { permissions: PERMISSIONS, repositories: [REPO] };
-  const made = await api<{ message?: string } | null>("POST", "/api/v3/user/agents", { login: worker, grant }, [201, 422]);
+  const made = await api<{ message?: string } | undefined>("POST", "/api/v3/user/agents", { login: worker, grant }, [201, 422]);
   if (made.status === 422) {
-    const a = await api<Agent | null>("GET", `/api/v3/users/${worker}`, null, [200, 404]);
+    const a = await api<Agent | undefined>("GET", `/api/v3/users/${worker}`, undefined, [200, 404]);
     if (a.status !== 200 || a.json?.type !== "Bot" || a.json?.creator?.login.toLowerCase() !== me.login.toLowerCase())
       die(`${worker} exists and isn't an agent ${me.login} made: ${made.json?.message ?? ""}`);
     console.error(`dogfood-mint: ${worker} is already ${me.login}'s agent (use --renew for a fresh token)`);
   }
   // Lead's own agent joins at once, as an org's own agents do (no invitation).
-  const mem = (await api<{ state?: string } | null>("PUT", `/api/v3/orgs/${ORG}/memberships/${worker}`, { role: "member" })).json;
+  const mem = (await api<{ state?: string } | undefined>("PUT", `/api/v3/orgs/${ORG}/memberships/${worker}`, { role: "member" })).json;
   if (mem?.state !== "active") die(`${worker}'s membership of ${ORG} is ${mem?.state}, not active`);
   await api("PUT", `/api/orgs/${ORG}/teams/${team}/members/${worker}`);
   await mint(worker);

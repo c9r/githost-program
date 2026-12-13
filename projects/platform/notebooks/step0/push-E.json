@@ -1,0 +1,102 @@
+{
+  "at": "2026-12-12T17:22:52.076Z",
+  "mode": "E",
+  "load": 153.39892578125,
+  "sequential": {
+    "comment": {
+      "wall": {
+        "n": 50,
+        "p50": 322.83,
+        "p90": 421.54,
+        "p99": 571.46,
+        "max": 647.92
+      },
+      "server": {
+        "n": 50,
+        "p50": 51,
+        "p90": 104.3,
+        "p99": 144.73,
+        "max": 156
+      }
+    },
+    "notebook": {
+      "wall": {
+        "n": 50,
+        "p50": 292.05,
+        "p90": 425.51,
+        "p99": 560.3,
+        "max": 578.47
+      },
+      "server": {
+        "n": 50,
+        "p50": 56,
+        "p90": 153,
+        "p99": 238.92,
+        "max": 284
+      }
+    }
+  },
+  "concurrent": [
+    {
+      "clients": 5,
+      "seconds": 30,
+      "accepted": 41,
+      "refused": 79,
+      "kinds": {
+        "comment": 39,
+        "notebook": 2
+      },
+      "wall": {
+        "n": 41,
+        "p50": 577.82,
+        "p90": 770.61,
+        "p99": 1764.67,
+        "max": 2309.3
+      },
+      "accepted_per_s": 1.37,
+      "retry_rate": 1.93,
+      "server": {
+        "n": 42,
+        "p50": 202,
+        "p90": 355.6,
+        "p99": 388.93,
+        "max": 400
+      }
+    },
+    {
+      "clients": 20,
+      "seconds": 30,
+      "accepted": 41,
+      "refused": 369,
+      "kinds": {
+        "comment": 22,
+        "notebook": 19
+      },
+      "wall": {
+        "n": 41,
+        "p50": 620.63,
+        "p90": 1084.36,
+        "p99": 3679.94,
+        "max": 5136.35
+      },
+      "accepted_per_s": 1.37,
+      "retry_rate": 9,
+      "server": {
+        "n": 134,
+        "p50": 145.5,
+        "p90": 614,
+        "p99": 886.56,
+        "max": 1499
+      }
+    }
+  ],
+  "setup": {
+    "repo": "push-emxkonsxb",
+    "pushMs": 9319.637375
+  },
+  "verify": {
+    "fsck": "ok",
+    "commits": 189,
+    "ref_updates": 189
+  }
+}

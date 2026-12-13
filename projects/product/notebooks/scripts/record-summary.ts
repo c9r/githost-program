@@ -1,0 +1,12 @@
+import { readFileSync } from "node:fs";
+const r = JSON.parse(readFileSync("rec.json", "utf8"));
+const who = (w: any) => w ? (w.login ?? w.name) + (w.kind === "agent" ? "" : `(${w.kind})`) : "-";
+console.log("pending", r.pending, "computed", r.computed_at ? new Date(r.computed_at).toISOString() : null, "places", JSON.stringify(r.places));
+console.log("status last:", r.status?.last?.subject, "by", who(r.status?.last?.author), r.status?.last?.date);
+console.log("plan:", JSON.stringify(r.plan));
+console.log("\nPROJECTS", r.projects?.length);
+for (const p of r.projects ?? []) console.log(`- ${p.name}: ${p.status_line?.slice(0, 110)}\n    plan=${p.plan?.heading ?? "-"} last=${p.last?.date?.slice(0, 16)} ${who(p.last?.author)} | authors=${p.authors.map(who).join(",")} | branch=${p.branch ? `${p.branch.name} +${p.branch.ahead}/-${p.branch.behind} last ${p.branch.last.date.slice(0, 16)}: ${p.branch.status_line?.slice(0, 80)}` : "-"}`);
+console.log("\nNOTES", r.notes.length); for (const n of r.notes.slice(0, 8)) console.log(`- ${n.path} [${n.project}] "${n.heading}" ${who(n.last.author)}`);
+console.log("\nBRANCHES", r.branches_total, r.branches_truncated);
+console.log("\nACTIVITY", r.activity.length); for (const a of r.activity.slice(0, 10)) console.log(`- ${a.date.slice(0, 16)} ${a.branch} ${who(a.author)}: ${a.subject.slice(0, 80)}`);
+console.log("\nFOR_YOU", r.for_you.length); for (const f of r.for_you.slice(0, 12)) console.log(`- ${f.path}@${f.branch}:${f.line} ${f.text.slice(0, 110)}`);

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 labels: [scale, directory]
 ---
 
@@ -25,3 +25,15 @@ The deliberate admin-only Registry reads, `GET /api/admin/export/accounts` (`api
 ## Notes
 
 - Filed by plat-retire, 2026-12-13, from the goal audit.
+
+- Done, githost main d1e25157 (plat-d1, 2026-12-13):
+  - A returning sign-in reads its identity from D1's primary and writes the Registry only when
+    something changed. `lastUsedAt` is to the day.
+  - Identity keys drain ahead of every other table, so an unlink is in D1 before it returns.
+  - `GET /api/instance` and `/api/me/identities` read D1 alone (defaults without the marker). The
+    admin export and `searchNamed` go through registry-client and `query()`.
+  - The test, as a header rather than a throwing binding: every response that called the Registry
+    carries `x-githost-registry`, and tests/api's audit fails on any GET or HEAD that did, across
+    both shards, except the two admin reads named above. That covers every GET route the suite
+    drives, on a real serve, which a throwing binding in a unit test couldn't. A write is asserted
+    to carry the header, so the check isn't vacuous.

@@ -82,3 +82,16 @@ api/2's "delegation: the delegate is notified with reason 'delegated'" failed tw
 
 ## Why author-owner's landing left main's ui red (2026-12-12, platform-lead)
 2fba858b's gate skipped ui ("no web change"). No apps/web file changed, but pullJson began carrying agent_owner, and the pull rows render it ("for ines"), so the baselines no longer matched. Lesson: skipping ui is safe only when nothing the pages render changed, API shapes included. collab-overlap retook the pulls baselines.
+
+## Signed-out search, scoped to public repositories (plat-d1, 2026-12-13; githost main cfb2faa0)
+
+- Code, commit, and issue search answer a stranger when every `repo:` names a public repository.
+  The answer goes through the stranger scrub, and the search is charged to the address's anonymous
+  limit (`ip:`; the 61st in a minute is refused).
+- A private or missing repository answers 404, as its pages do (it was 401). Signed in, an outsider
+  still gets GitHub's 422. Without `repo:`, 422 as before.
+- `/search/repositories` with `repo:` still answers 401 signed out (metaapi.ts); nothing asked for
+  it to change.
+- Cost, local serve: anonymous code search 3 subrequests (the limiter, the Repo DO, the engine), the
+  same as a member's (tests/api asserts the two are equal); issue search 2. Latency c=1 p50 21 ms,
+  c=32 112/s, about one repository read; a code page makes about 10 reads.

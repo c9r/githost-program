@@ -115,6 +115,25 @@ Where the line falls for code refs (which pushes the DO can verify alone) is pla
 **The headline number of step 0 is micro-update latency,** for both a browser comment and an agent's one-file push, p50 and p99, warm and cold. It's broken down hop by hop, so the report says where the time goes. Every later landing reports it before and after.
 
 
+### 2b result: step 0 measured (plat-git, via platform-lead, 2026-12-12; written up in projects/platform conversations.md, "Step 0 measurements")
+
+**The bar is met, cold included, with W: the Repo DO writes the commit itself (gix in wasm).**
+
+| Measure | p50 | p99 |
+|---|---|---|
+| Browser act, route to rendered row | 52 ms | 219 ms |
+| Browser act, cold | 56 ms | 118 ms |
+| The DO's write | 10 ms | 49 ms |
+| The DO's write, cold | 13 ms | 57 ms |
+
+- **Subrequests are fixed:** one R2 put, one outbox.
+- **Footprint:** 590 KB of wasm, 2–6 MB of memory.
+- **A lost CAS** lands each act exactly once, and fsck is clean.
+- **E (the engine)** meets the bar only warm. In production, a cold container adds 1–3 s, so E isn't the write-through path.
+- **The one miss is a flat directory of 10k–100k files** (80–250 ms p50). A fix that keeps flat names is being measured. With projects as directories, each project has its own issues/, so it rarely gets that large. **Product's view:** don't change the record's layout for this. A program's files stay where the program puts them.
+- **The known limit:** many agents pushing to one ref reach 1–3 accepted pushes per second, bounded by each client's fetch-rebase-push. That's fine for this program's shape (project branches, merged into main by a lead), and the merge queue serves a busy main. Accepting non-fast-forward pushes isn't proposed, because a push is the record.
+- **Next (platform):** W becomes a general server-side commit in the DO: "these file edits, on this ref, expecting this tip". The board's debounced drag commit is its first user, then decisions from V10a's views.
+
 ## 3. Decisions taken here (githost-product)
 
 1. **Access config (collaborators, teams, protection, grants) as files: yes in principle, not in this plan.** "What each agent may do" is part of the fleet's truth, so it belongs in the repository, as Gerrit keeps `refs/meta/config`. It's its own plan after this one lands, because:

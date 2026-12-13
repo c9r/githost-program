@@ -23,7 +23,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ORG, REPO, enroll, instance, say, setEnv } from "./dogfood-lib.ts";
+import { ORG, REPO, enroll, errorMessage, instance, nonEmpty, say, setEnv } from "./dogfood-lib.ts";
 import type { Account, Me } from "./dogfood-lib.ts";
 
 const args = process.argv.slice(2);
@@ -31,9 +31,9 @@ const opt = (k: string): string | undefined => {
   const i = args.indexOf(k);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const list = (k: string): string[] => (opt(k) ?? "").split(",").filter(Boolean);
-const owner = opt("--owner");
-if (!owner) {
+const list = (k: string): string[] => (opt(k) ?? "").split(",").filter((s) => s !== "");
+const owner = nonEmpty(opt("--owner"));
+if (owner === undefined) {
   console.error("usage: node ROOT/tools/dogfood-setup.ts --owner LOGIN [--enroll [--lead NAME] [--maintainers a,b] [--agents c,d]]");
   process.exit(2);
 }
@@ -45,21 +45,21 @@ try {
   const I = instance();
   const { api, env, url } = I;
   const me = (await api<Me>("GET", "/api/me")).json;
-  if (!me.admin) throw new Error(`the token is ${me.name}'s, not an administrator's`);
+  if (me.admin !== true) throw new Error(`the token is ${me.name}'s, not an administrator's`);
 
   // 1. The owner.
   const ownerFile = join(I.root, "secrets/owner-token");
-  const o = await api<Account>("GET", `/api/admin/accounts/${owner}`, null, { ok: [200, 404] });
+  const o = await api<Account>("GET", `/api/admin/accounts/${owner}`, undefined, { ok: [200, 404] });
   if (o.status === 404) {
     const t = (await api<{ token: string }>("POST", "/api/principals", { name: owner, kind: "human", admin: true })).json.token;
     writeFileSync(ownerFile, `${t}\n`, { mode: 0o600 });
     say(`${owner}: made, a site administrator; their token is in ${ownerFile} (sign in with it, then link a provider)`);
   } else {
-    if (o.json.type !== "User" || !o.json.siteAdmin) throw new Error(`${owner} exists but isn't a person who is a site administrator`);
+    if (o.json.type !== "User" || o.json.siteAdmin !== true) throw new Error(`${owner} exists but isn't a person who is a site administrator`);
     // A token this script wrote that no longer works (after a restore, nobody's does): a new one.
     // An owner without the file (they claimed the instance themselves) is left alone.
-    const kept = existsSync(ownerFile) ? readFileSync(ownerFile, "utf8").trim() : null;
-    if (kept && (await api("GET", "/api/me", null, { ok: [200, 401], auth: `Bearer ${kept}` })).status === 401) {
+    const kept = existsSync(ownerFile) ? nonEmpty(readFileSync(ownerFile, "utf8").trim()) : undefined;
+    if (kept !== undefined && (await api("GET", "/api/me", undefined, { ok: [200, 401], auth: `Bearer ${kept}` })).status === 401) {
       const t = (await api<{ token: string }>("POST", `/api/principals/${owner}/token`)).json.token;
       writeFileSync(ownerFile, `${t}\n`, { mode: 0o600 });
       say(`${owner}: exists; the token in ${ownerFile} no longer worked, so it has a new one`);
@@ -69,7 +69,7 @@ try {
   env.OWNER = owner;
 
   // 2. The org and its teams.
-  if ((await api("GET", `/api/orgs/${ORG}`, null, { ok: [200, 404] })).status === 404) {
+  if ((await api("GET", `/api/orgs/${ORG}`, undefined, { ok: [200, 404] })).status === 404) {
     await api("POST", "/api/orgs", { login: ORG, baseRole: "read" });
     say(`org ${ORG}: made`);
   } else say(`org ${ORG}: exists`);
@@ -82,14 +82,14 @@ try {
 
   // 3. The repository, private (program main holds the owner's private work: never public), and
   // its team grants.
-  let repo = await api<{ url: string }>("GET", `/api/repos/${R}`, null, { ok: [200, 404] });
+  let repo = await api<{ url: string }>("GET", `/api/repos/${R}`, undefined, { ok: [200, 404] });
   if (repo.status === 404) {
     await api("POST", "/api/repos", { name: REPO.split("/")[1], owner: ORG, visibility: "private" });
     repo = await api<{ url: string }>("GET", `/api/repos/${R}`);
     say(`${REPO}: made, private`);
   } else say(`${REPO}: exists`);
   const v3 = (await api<{ private?: boolean; visibility?: string }>("GET", `/api/v3/repos/${REPO}`)).json;
-  if (v3.private !== true || (v3.visibility && v3.visibility !== "private"))
+  if (v3.private !== true || (v3.visibility !== undefined && v3.visibility !== "" && v3.visibility !== "private"))
     throw new Error(`${REPO} is ${v3.visibility ?? "not private"}: it holds the owner's private work and must be private. Make it private, then rerun.`);
   await api("PUT", `/api/repos/${R}/teams/agents`, { role: "write" });
   await api("PUT", `/api/repos/${R}/teams/maintainers`, { role: "maintain" });
@@ -99,12 +99,12 @@ try {
   // `dogfood.sh mirror` pushes with, so every mirrored push says it came from the mirror, never from
   // a person or another agent. Commits keep their authors: the agents who wrote them.
   const mirrorFile = join(I.root, "secrets/mirror-token");
-  const mb = await api("GET", `/api/admin/accounts/mirror`, null, { ok: [200, 404] });
-  let mirrorToken: string | null = existsSync(mirrorFile) ? readFileSync(mirrorFile, "utf8").trim() : null;
+  const mb = await api("GET", `/api/admin/accounts/mirror`, undefined, { ok: [200, 404] });
+  let mirrorToken = existsSync(mirrorFile) ? nonEmpty(readFileSync(mirrorFile, "utf8").trim()) : undefined;
   if (mb.status === 404) {
     mirrorToken = (await api<{ token: string }>("POST", "/api/principals", { name: "mirror", kind: "agent", owner: ORG, fullName: "Mirror of the program repository" })).json.token;
     say("mirror: made, an agent of the org");
-  } else if (!mirrorToken || (await api("GET", "/api/me", null, { ok: [200, 401], auth: `Bearer ${mirrorToken}` })).status === 401) {
+  } else if (mirrorToken === undefined || (await api("GET", "/api/me", undefined, { ok: [200, 401], auth: `Bearer ${mirrorToken}` })).status === 401) {
     mirrorToken = (await api<{ token: string }>("POST", `/api/principals/mirror/token`)).json.token;
     say("mirror: exists; new token");
   } else say("mirror: exists");
@@ -117,7 +117,7 @@ try {
   const refs = (await api("GET", `/api/repos/${R}/refs`)).json;
   const hasMain = JSON.stringify(refs).includes("refs/heads/main");
   if (!hasMain) {
-    const origin = process.env.DOGFOOD_RECORD_ORIGIN || env.RECORD_ORIGIN || "http://127.0.0.1:7711/git/program.git";
+    const origin = nonEmpty(process.env.DOGFOOD_RECORD_ORIGIN) ?? nonEmpty(env.RECORD_ORIGIN) ?? "http://127.0.0.1:7711/git/program.git";
     // A credential for an http(s) origin, from ROOT/secrets/record-auth, given to git in its
     // environment (never argv), as dogfood.sh's mirror does.
     const authFile = join(I.root, "secrets/record-auth");
@@ -135,7 +135,7 @@ try {
       const u = new URL(repo.json.url);
       const pushEnv = { ...process.env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `http.${u.origin}/.extraHeader`, GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`mirror:${mirrorToken}`).toString("base64")}` };
       execFileSync("git", ["-C", tmp, "push", "-q", u.toString(), "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env: pushEnv });
-      const n = execFileSync("git", ["-C", tmp, "for-each-ref", "--format=x"], { encoding: "utf8" }).split("\n").filter(Boolean).length;
+      const n = execFileSync("git", ["-C", tmp, "for-each-ref", "--format=x"], { encoding: "utf8" }).split("\n").filter((l) => l !== "").length;
       say(`${REPO}: imported ${n} branches and tags from ${origin} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
@@ -155,6 +155,6 @@ try {
   // deleted). Rules come when agents write here directly, decided then from how they work.
   say(`done: ${url}/${REPO}`);
 } catch (e) {
-  console.error(`dogfood-setup: ${(e as Error).message}`);
+  console.error(`dogfood-setup: ${errorMessage(e)}`);
   process.exit(1);
 }

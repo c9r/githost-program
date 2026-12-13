@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [accessibility, system]
 ---
@@ -13,3 +13,4 @@ Done when: every repository page has one h1, its subject (the pull request, issu
 ## Notes
 
 - 2026-12-13, design-director: raised by githost-product while using the decision page; agreed.
+- 2026-12-13, design-director: done on githost main (b855cc5c, lint fixed in 2d873cfd). The header is a heading only on the front page. Markdown inside a page with its own subject (README, status, board about, release notes, decision context) nests one level deeper through lib/nest.ts. The ui gate's h1Rule counts the level-1 headings assistive tech reads on every page, and all pass.

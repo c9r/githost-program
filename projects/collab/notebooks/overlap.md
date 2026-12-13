@@ -233,7 +233,7 @@ collab-lead read and approved it.
   protected means PR-only. The web test covers a rule without reviews whose check is green.
 - **#13.** Its overlap list is gone after dcc11346, which is the visible check of overlap-base.
 
-**REST node_id = GraphQL id** (githost collab/node-ids a084a3dc; see LANDING for its SHA on main).
+**REST node_id = GraphQL id: landed e0827fb4** on githost main.
 - **Shared context.** CollabCtx.node is `{id, owner, name}` and comes from the auth policy. Every
   shape calls ids.ts `nodeId`, with the same key GraphQL's resolvers use:
   - Issue and PullRequest: number.
@@ -251,6 +251,13 @@ collab-lead read and approved it.
 - **Upgrade.** A `graphqlId` snapshot rule accepts old opaque ids that became `<P>_…` ids.
   export-check's DIFFERS adds check_suite_node_id, because a node id names its repository by id,
   so a restore as a new repository gives new ids.
-- **Mistake made.** I reported 437fa572 as landed when its push had been rejected because main
-  had moved. I corrected it with collab-lead, selfhost-lead and in LANDING. Lesson: read the push
-  output and `git log -1 origin/main` before announcing.
+- **Mistake made.** I once reported node-ids as landed when its push had been rejected because main
+  had moved. Lesson: read the push output and `git log -1 origin/main` before announcing.
+- **Gate history.**
+  - One api/2 run failed and its log was deleted before I read it (my cleanup): unread, passed on
+    rerun.
+  - Platform restarts cut two later runs, so the last check ran api in shards, all green. retire's
+    20 s involvement-index poll timed out once under heavy load, then passed.
+  - tsc was green after the final rebase, which shared no files with what landed ahead.
+- **selfhost.** Nothing there depends on node_id now: dogfood mirrors the record with no protection
+  or auto-merge, and its tools make no GraphQL calls (selfhost-lead).
