@@ -102,6 +102,18 @@ plain Markdown, with author and time from the commit. What the index does with i
 - **Bounds.** Comments listed per page (say 50, with a cursor), and the per-push diff's 500 files as
   today. Above that a rebuild pages. An issue with thousands of comments pages; it's never truncated
   silently.
+- **Deleting an issue.** The rule reads only the tip, so a rebuild and a diff always agree. If an
+  issue file is deleted and its folder left behind, its comments become issues in a subfolder, and
+  the board shows them. That makes a half-done deletion visible and fixable, rather than hiding
+  files. Remembering deleted slugs (tombstones) was rejected, because a rebuild from the tip
+  couldn't know them, and the same tree would index two ways. githost's own delete (web, API, MCP)
+  removes the issue file and its folder in one commit. Closing is `state:`, not deletion.
+- **A README in a comment folder** is a comment. Nothing is special inside a conversation.
+- **Project branches.** Each source is indexed on its own, as boards are today. A comment counts
+  where its issue file exists on the same branch.
+- **A capped history walk.** When a rebuild's bounded walk can't find a comment's adding commit, its
+  time falls back to the pass's. Its author is shown as unknown, never guessed from some other
+  commit.
 - **Schema inference** is unchanged. It reads issue files' front matter only; comments have none.
 - **Pull requests.** collab-lead decides where a pull request's description and conversation folder
   live. The index treats that comment folder exactly as an issue's, so one reader serves both.
