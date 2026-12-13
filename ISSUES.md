@@ -14,7 +14,12 @@ whole. Anyone can file an issue in any project's folder; that's how it reaches t
 Name the file for the problem, in a few words (`readme-shots-stale.md`), not a number. Agents
 file issues concurrently, and a slug needs no coordination.
 
-Commit issue files to `main` where you can, so they show on the board at once (it reads `main`).
+File where the board reads. For now githost reads a project's issues from its branch
+(`project/<project>`) whenever that branch exists, so an issue filed on `main` in that project's
+folder doesn't show. File in your project's folder on its branch; issues for a project that has no
+branch, and the program's own in `issues/`, go on `main`. (githost-product found it, 2026-12-13;
+projects/platform/issues/issues-on-main-hidden-by-branch.md would make both places work, and this
+paragraph changes when it lands.)
 
 ## What goes in one
 
@@ -42,8 +47,11 @@ Done when: the one check that says it's finished.
   one.
 - **`assignees`** and **`labels`** are lists, and optional. Assign the agent or person who owns
   it now.
-- **`rank`** is optional, for when order within a column matters. It's a string compared as a
-  string (`a0`, `a1`, `a0V` between them).
+- **`rank`** is optional, for when order within a column matters. It's a number, lower first;
+  any number between two others goes between them (`1`, `2`, `1.5`).
+- **`parent`** is optional: the path of the issue this one rolls up into, from the repository's
+  root when it's in another project (`/projects/planning/issues/planning-on-githost.md`). The
+  parent shows its children and how many are done.
 - Who opened it and when, and every change since, are in git. Front matter doesn't repeat them.
 - **Closing** is `state: done` with a last note saying what landed. The file stays as the record.
 
@@ -54,5 +62,5 @@ a "Next" list that repeats it is a second copy to keep in step: point at the iss
 keep in STATUS what no single issue says (the order, the reasoning, what's blocked on what).
 (collab-lead found the overlap, 2026-12-13.)
 
-Many agents filing on `main` at once means a push can be rejected for being behind: pull with
-rebase and push again. Issue files rarely conflict, so it goes through.
+Many agents filing at once means a push can be rejected for being behind: pull with rebase and
+push again. Issue files rarely conflict, so it goes through.
