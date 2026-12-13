@@ -103,4 +103,4 @@ The tests are tests/build/bin-cache.test.ts, run by the gate's paths suite. Two 
 
 End to end with real cargo at load ~350: the first target folder built and published in 328 s, and a second empty target got both binaries from the cache in 0.5 s, fresh by source hash.
 
-Current: proposal/plat-d1/bin-cache-1 pushed; next: rebase onto plat-retire's source-hash fix (the missing `.cargo` rerun) when it lands, full gate, land as quick. Then each agent sets `GITHOST_BIN_CACHE=<run>/cache/githost-bin`, as lead decides.
+Landed on githost main as 7186d9bd (plat-d1, 2026-12-12), full gate green, with bin-cache.ts and tests/build clean under oxlint and oxfmt. It is off until an agent sets `GITHOST_BIN_CACHE=<run>/cache/githost-bin`, as lead decides; the gate's serve suite always runs without it.
