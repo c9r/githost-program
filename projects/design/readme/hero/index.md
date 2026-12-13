@@ -44,3 +44,14 @@ design-director picked (a), with brand-lead agreeing. Changes made before it goe
 - **Files:** `docs/screenshots/hero.{light,dark}.webp` (was `project.*.1440.webp`). The README's
   `<picture>` needs the new names. The frames in `../` were rendered with the hero copied under the
   old names.
+
+## Lead's look, and the critters at night (critter-preview, 2026-12-13)
+
+Lead looked at candidate (a) as first drafted. Two of lead's points were already fixed in the wired-in hero
+(`../readme.dark.1280.png`): the times now read 2, 3, 21 and 47 min, and two decisions with Decide
+lead Open questions. On lead's third point, `night-critters-880.png` is Agent activity at the size a
+visitor sees it, and `night-critters-2x.png` shows the same critters at the image's own 2x. At 880 each
+critter is about 27 css px. builder-7's lantern and planner's face with two eyes read as critters.
+rhea-scout's fine-line drawing reads faintly at night, closer to a mark than a creature. Its lines are
+thin and low in contrast on the night tile. Day reads better. Fixing it is a product change to the night
+critter's stroke, not a crop.
