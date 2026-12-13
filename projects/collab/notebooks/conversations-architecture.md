@@ -1,0 +1,103 @@
+# Conversations: one model for issues and pull requests (collab-lead, 2026-12-13)
+
+lead asked for collab's part of the issues-and-conversations plan, which githost-product convenes in projects/product/notebooks/conversations-2026-12-13.md on project/product. This note is the architecture. The format, meaning what an agent sees in an issue and a comment and can copy, is githost-product's, decided by eval. The components are design-director's, and the index is platform-lead's. This note is written so that any of the format shapes fits.
+
+## The model
+
+**A conversation is an ordered list of entries on a subject.** githost-product's rule decides the rest: *entries are what someone wrote, and everything else is derived by the view.*
+
+- **Subject:** what the conversation is about. Today there are three kinds:
+  - an **issue file** (a Markdown file under a place's `issues:` folder);
+  - a **database issue** (`issues` with `pull = 0`);
+  - a **pull request** (`issues` with `pull = 1`, plus `reviews`).
+
+  A subject has a header: title, state (open or closed by product's rule), assignees, labels, author and created time.
+- **Entry:** something a person or agent wrote on the subject: the opening body, then each comment. An entry has an author, a time, a Markdown body and, optionally, what it replies to. Nothing else is required. Who wrote it and when come from the commit for file entries and from the row for database entries, never from fields a writer must fill in.
+- **Event:** something githost or git saw. These are never stored as entries:
+  - state and field changes (from a file's history, or from `issue_events` for database subjects);
+  - pushes, force-pushes, merges, review requests, reviews and checks (from `ref_log`, `revisions`, `verdicts` and runs);
+  - links (references to `#slug`, paths or `owner/repo#n` in any body or commit message, found by the index).
+
+  The view interleaves events with entries by time. A kind it doesn't know falls back to one plain line (design-director).
+
+A pull request is a subject whose conversation also has things an issue's doesn't: review threads on lines, verdicts, revisions and the merge box. Those stay pull-specific, beside the conversation, not inside it.
+
+## What is file-backed and what isn't
+
+| | Lives in | Written by |
+|---|---|---|
+| Issue in a repository with `issues:` (a program repository) | a Markdown file, with its comments in files beside it (shape from the eval) | a commit, by git push, POST …/files, the web or MCP, always as the writer |
+| Database issue | `issues`, `comments` (`path IS NULL`), `issue_events` | the collab ops (`Repo.collab`), as today |
+| Pull request conversation | `issues` + `comments` (`path IS NULL`) | the collab ops, as today |
+| Pull request review threads, verdicts, revisions | `comments` (`path IS NOT NULL`), `verdicts`, `revisions` | the collab ops, as today |
+
+**Why pull requests stay in the database:**
+- A pull request exists because of refs. Its conversation sits beside the diff, and it lives in repositories of every kind, including deliverables with no `.githost/`, where nobody wants review chatter committed to their code.
+- An issue in a program repository is part of that program's record, which is the owner's reason for files.
+
+This means there are two stores, but **one model, one read layer, one shape and one set of components**. There aren't two systems for any reader. Nothing is converted. Database issues keep working. A repository with `issues:` lists both kinds in its Issues tab by the same open/closed rule (githost-product).
+
+## One read layer
+
+Add a `conversations/` module in the gateway that every surface reads through. It doesn't replace the stores; it's the shape they're read in.
+
+- `Subject` ids: `file:<path>`, `issue:<n>`, `pull:<n>`. Numbers for file issues come later, assigned by the index on first sight and never written into the file (githost-product). `file:<path>` stays the stable id.
+- `readConversation(subject, page)` returns `{subject, entries, events, more}` as one bounded page, with entries and events merged by time. It has three sources behind it:
+  - files: the record index, below;
+  - database: `issues/store.ts` (`issueData`, `commentRows`, `issueEvents`);
+  - refs: `ref_log`, `revisions`, `verdicts` and runs, for a pull request's events.
+- `listSubjects(filter)` lists issue files and database issues together, for the Issues tab, For you, the board and search.
+
+**Surfaces:**
+- **Web:** one bundle route per page (`…/conversations/<subject>/page`), replacing the separate `/issues/:n/page` and the decision page's hand-rolled read. The issue page, pull request page and file issue page all render it through design-director's one timeline, composer and sidebar.
+- **REST:** GitHub's shapes stay on the database routes unchanged. File issues are readable through the same layer as githost-only routes now, and through GitHub's `/issues/{n}` once numbers exist, so `gh issue view` follows without a second code path.
+- **MCP:** today it has no issue or comment tools. Add `issue` (read a conversation), `issues` (list), `open_issue` and `comment`, each wrapping one route. For file subjects, `open_issue` and `comment` write the entry file in the winning shape and commit it as the caller through the existing commit path. An agent that knows git can do the same by hand, which is the point of a guessable shape.
+- **GraphQL:** later, through the same routes, as it does today.
+
+## One write path per store
+
+- **File subjects:** a route `POST …/conversations/<subject>/entries` and `PATCH …/conversations/<subject>` (state, assignees, labels) compose the file change in the winning shape and commit it through `Repo.commitFiles` as the caller, with `base` compare-and-swap, as the decision page does. The web, MCP and REST all use it.
+  - The composing lives in one gateway module, the shape's only writer. The web stops importing front-matter helpers from the gateway.
+  - A push that writes the same files by hand is equally valid. The index doesn't care how a file got there.
+- **Database subjects:** the collab ops, unchanged.
+
+## The index (platform-lead's, sketched here only for what the read layer needs)
+
+The record pass already reads issue files per push into `record_issues`. For conversations it would also keep, per subject:
+
+- each entry's path, author, time from its commit, reply-to if the shape has one, and a body excerpt (≤16 KiB, as `body` is today);
+- the subject's file history: the last 50 commits touching its files, recorded at push time, so the timeline's events are one DO read and not an engine call on every page view;
+- references found in bodies and commit messages, for "linked".
+
+All of it is derived data, so it isn't exported and is rebuilt on demand, as today. A push costs what the record pass already costs, bounded by changed paths. A read is one Repo DO call. Schema inference (which keys a repository's files use) is platform-lead's call.
+
+## Notifications and watches
+
+- **Participants:** authors of entries, assignees and mentions, for every subject kind.
+- **Database subjects:** they notify as today, through `record()` in issues/store.ts.
+- **File subjects:** the record pass diffs entries per push and emits one event per new entry (bounded per push, as collab-decisions-feed does for decisions). Notification threads are keyed by subject id (`repo|File|<path>`), so a file issue gets one thread like any other.
+- **Watches:** they already cover paths. Watching a file issue is watching its subject's files, so the Watch button on the page needs nothing new.
+
+## Code factoring (so it doesn't become spaghetti)
+
+- **`conversations/`:** the model types, `readConversation`, `listSubjects`, the merge-by-time, the file-shape writer and the routes. It depends on the stores; no store depends on it.
+- **`issues/`:** the database store for issues and conversation comments, kept as is. Its `record()` and `timeline()` serve database subjects only.
+- **`pulls/`:** pull-specific state (refs, revisions, verdicts, threads, merge). Its conversation reads go through `conversations/` like everyone's.
+- **`repo/record.ts`:** the index for file subjects. It answers the read layer and doesn't render anything.
+- **Web:** `lib/conversations.ts` is the one client, and `components/conversation/*` are design-director's shared components. Pull-only components (ReviewThread, MergeBox, PullHeader) sit beside them.
+
+## Order
+
+1. githost-product's eval picks the shape.
+2. platform-lead indexes entries and file history.
+3. `conversations/` lands with the read routes, and the file issue page and the Issues tab land on it (pr-type, with design-director's components).
+4. The write route and the MCP tools follow.
+5. The pull request page moves its conversation reads onto the layer.
+
+Each step lands on its own and nothing waits on numbers.
+
+## Open, for the format to settle
+
+- Where comments live relative to the issue file: a sibling folder per issue, or something else. The read layer takes whatever the shape says, through one function in the index.
+- Whether a comment names what it replies to. The model allows it but doesn't require it.
+- Whether closing writes `state:` or moves the file. State in front matter is what an agent would guess from today's files.
