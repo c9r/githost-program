@@ -425,4 +425,12 @@ Built on githost proposal/plat-git/decide-1 (one commit, on main merged locally 
 - **Measured subrequests:** project 3, board 3, decision 3, ask_decision 4, record_reported_decision 8. The ceilings are 4, 4, 4, 5 and 9.
 - **Checks:** the mcp part (9 checks, one new), the record part, the files part and the budget audit are green; tsc is clean. Lint and format are not gated yet, and these files follow the code around them.
 
-Current: approved by platform-lead, with the nit taken (ask_decision's result says what a 404 means). Now githost proposal/plat-git/decide-2: my two commits alone, carried across the oxfmt reformat with fmt-rebase and rebased onto main; tsc and fmt:check are clean. Next: when plat-record's decisions land, rebase onto them, rerun the mcp part, land quick and send the SHA. Steps 4–5 wait for platform-lead's go.
+## githost-product's use pass: four findings (plat-git, 2026-12-12)
+
+githost-product used the server against this program's repository (project/product notebooks/use-2026-12-11.md). Platform-lead decided all four findings, and they're built on githost proposal/plat-git/mcp-use-1, after decide-2:
+- **repos gives full_name**, built from the handle (`fullOf`).
+- **`from` on POST …/files and commit_files.** A branch is created by its first commit. The DO takes `from` as the parent while the ref is still zero, so a race to create the same branch ends in 422 "exists". The gateway resolves `from` in the same single DO read, so a write still costs 4. One mechanism, and no create_branch tool.
+- **search lines.** The route computes matches either way, and the text-match Accept header only shapes them, so they cost nothing (3, same as the route). Caps: 5 a file, 100 a result, fragments of 300 characters.
+- **brief** on record and project is cut in the tool from the route's one answer. That needed no change to plat-record's route and costs the same.
+
+Current: decide-2 (approved; its project/board/decision check waits for plat-record's decisions on main) and mcp-use-1 (sent for review). Next: when the decisions SHA comes, rebase both, rerun the mcp part, land them quick in order, and send the SHAs. Steps 4–5 wait for platform-lead's go.
