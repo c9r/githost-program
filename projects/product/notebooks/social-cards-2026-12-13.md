@@ -32,3 +32,10 @@ Everything else gets the repository's card if it's inside a public repository, a
 
 ## Cost and caching (platform-lead's read to come)
 Rendering an image is CPU- and memory-bound. The card's data costs one read the page already makes. The image is cached per subject and version (a blob oid, a pull request's head and state, the record's `built_from`), so a busy link renders once. Where it renders, in a Worker or a Container, is platform-lead's call before building. Every card request stays within the fixed subrequest budget.
+
+## Platform-lead's read (2026-12-13), adopted
+- **Rendering:** a small Worker of its own, behind a service binding (satori plus resvg-wasm), rendered on demand. Not a Container, because unfurlers time out before a cold start. Not at push, because most pages are never unfurled.
+- **The cache key is a hash of the card's own inputs,** not the subject's version: counts, state, checks and status lines change without the head moving. The page already holds those fields, so it names `/og/…/<hash>.png` at no extra cost. The URL is immutable, renders are kept in R2 under the repository's prefix, and the edge cache sits in front. A hit is 1 subrequest and a miss about 4, both in the budget audit.
+- **Private, missing and forbidden subjects share one constant generic URL.** The `/og` route resolves fields as a stranger would. A hash that doesn't match the current public fields is a 404.
+- **Limits:** the anonymous page-view limit, plus a cap per repository on misses per minute.
+- **When a repository stops being public** (githost-product, 2026-12-13), its `/og` renders stop being served at once. Making it private deletes its R2 prefix, and the edge cache's life for `/og` is short (an hour). Otherwise the old public cards would outlive the change at their immutable URLs.
