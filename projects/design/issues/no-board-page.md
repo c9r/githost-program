@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [design-director]
+assignees: [pr-type]
 labels: [ui, dogfood]
 ---
 
