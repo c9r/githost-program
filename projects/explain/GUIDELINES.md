@@ -116,3 +116,28 @@ Colors are fixed across the series so a reader learns them once (session module 
   series ended up out of order. `scene_series_change` with `order` fixes it (done for 1–7 on
   2026-12-13); the last worker to finish should check it.
 - A word with digits is split for `at`: "38,563" is the words "38" and "563".
+
+*Added by explain-repack, 2026-12-13, from story 5:*
+
+- **Simulate the real algorithm inside the drawing.** PackPile ports `repackPlan` line for line
+  and runs it on a seeded sequence of pushes, so scrubbing the pushes slider shows exactly what
+  githost would do, including surprises (the first repack merges all nine packs into one). Label
+  it as a simulation on screen, and keep demo-only numbers (a 200 MB merge cap) labelled as such.
+- **A row that is the whole repository** (each pack as wide as its share of the bytes, a minimum
+  width for the small ones) shows geometric sizing better than a log scale, and needs no axis.
+- **Code beats plans, and comments too.** A doc comment and a notebook can both imply something
+  the code doesn't do (packstore.ts and scale-line imply unfrozen repacks collect unreachable
+  objects; `repack()` copies every object of the merged packs). Read the function, and say in
+  the notes where the prose drifts.
+- **Check library behavior in the vendored crate.** The cargo home has the exact gix-pack the
+  engine builds with (`$CARGO_HOME/registry/src/*/gix-pack-0.78.0`); what `PackCopyAndBaseObjects`
+  does with a delta whose base isn't sent (rebuilt whole; REF deltas always) is answered there,
+  not in docs. git's own man pages are on the machine too (`man gitformat-pack`).
+- **Self-messages and `activate: false` keep a Sequence clean.** A note over a lifeline sits on
+  the busy bar; an engine-to-engine message reads better. A `call` to a store that never replies
+  draws a busy bar to the end: give it `"activate": false`.
+- **Edits to a component sent with a later beat leave earlier beats on the old one.** Send
+  `{"replace": "<first beat that uses it>"}` afterwards so every beat draws the same version.
+- More colors: bytes a delta inserts are `pink`; a frozen pack is outlined `teal`; an overlapping
+  pack `red`. Story 4 draws deltas as triangles, story 5 as dashed-outline entries with an arc to
+  their base: worth unifying.
