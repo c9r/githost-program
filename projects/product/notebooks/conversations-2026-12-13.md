@@ -41,7 +41,7 @@ issues/
     2026-12-10-ana.md                     a comment: plain Markdown
     2026-12-13-kit.md
 ```
-- **The comment's file name** is `<date>-<author>.md`, which sorts by date. An author who comments twice in a day adds a few words: `2026-12-13-kit-retry-plan.md`. Order comes from each file's first commit, never from its name, so the name is only for people reading the folder.
+- **The comment's file name** is `<date>-<author>.md`, which sorts by date. An author who comments twice in a day adds a few words: `2026-12-13-kit-retry-plan.md`. Order is the date prefix of the name. Within a date, and for a name with no valid date, the commit that added the file decides (platform-lead's rule; a rebuild can't afford to look up every file's first commit). Every eval agent named its comment with the right date. The author always comes from the commit, and the name's author part is only a hint.
 - **Closing is the board's last column** (VISION's rule), which every agent guessed.
 - **No other keys have host meaning.** A program can add any front matter it likes, and platform's schema inference makes those keys filterable. Nothing validates them.
 - **Pull requests:** a pull request's conversation uses the same comment folder, beside wherever its description lives. That's collab-lead's call in section 2.
@@ -63,7 +63,7 @@ Its two questions are answered by one rule: **entries are what someone wrote, an
 - The host's pull request events (pushes, merges, review requests, checks) come from the ref log and the runs, interleaved by time.
 
 ## 4. The index (platform-lead)
-projects/platform/notebooks/issues-index.md on project/platform. Its constraints, which C meets:
+projects/platform/notebooks/issues-index.md on project/platform, finalized against C in its section "Against shape C". A `.md` file in `issues/<slug>/` is a comment exactly when `issues/<slug>.md` exists. Otherwise it's an issue in a subfolder, as today. Per issue, the index keeps the comment count and the last activity. For each comment it keeps the first 16 KiB, so a conversation page costs one Repo DO call. Pages hold 50 comments, with a cursor, and nothing is truncated. Its constraints, which C meets:
 1. What a list shows is in front matter or the first heading, within 16 KiB.
 2. Comments are found by path, and a file per comment avoids conflicts.
 3. Authorship comes from commits.
