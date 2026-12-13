@@ -69,7 +69,7 @@
 
 **F2. A program of agents built it.** It's interesting, but a reader choosing a host cares what it does for them, not how it was made. It gets a short, factual "How it was built" at the end of the README, and nothing in the position. The larger story is a blog post for later (PLAN, Ideas).
 - *Proof:* README "How it was built".
-- *Never claim:* that it was built autonomously without human intervention. The README says plainly that it "isn't a clean test of autonomy". And "public" holds only once the owner has published it (a reserved call).
+- *Never claim:* that it was built autonomously without human intervention. Copy doesn't say either way; the README's caveats about autonomy and deployment were the program's inside story and came out (lead, 2026-12-13). Deployment status is internal and isn't stated in copy. Self-hosting is described plainly: what it is and where the guide is, with no proof claim and no disclaimer. "Public" holds only once the owner has published it (a reserved call).
 
 ## Soon (VISION order; "coming", never present tense)
 
