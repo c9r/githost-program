@@ -25,23 +25,40 @@ Each fault is listed under the worker who fixes it. A fault that turns out to be
 These are faults in what pages say or show. Fix each where it lives; if one needs an API field, tell me and the owner of that API.
 
 1. **Feeds out of order.** /activity and an agent's activity say "newest first" but put "3 h ago" and "9 h ago" above "5 min ago"; /repos' Recent activity too. Find out whether it's the seed's clock or the sort, and fix the cause.
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f: the seed's clock went backwards (the orbit record was seeded last, stamped 9 h ago); the feeds sort right. The seed now writes it in the story's order.
 2. **Pull request NEXT line.** On a conflicted pull request (review-conflict), it says "addressing review comments". The conflict is the block: say who needs to update the branch with main. On pull-blocked, the merge box leads with "Review required" while NEXT names the failing check: they agree, and lead with the check. /pulls shows "addressing review comments" in error red; it's not an error.
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f: a conflict waits on the author to update the branch (NEXT, merge box, /pulls, Overview); failing required checks lead the merge box and NEXT; /pulls' author lines aren't red.
 3. **"from pull/N/head".** Pull requests opened by a push to refs/for/ show an internal ref as their branch. When there's no branch, drop "from …".
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f: no branch, no "from …".
 4. **Conversation pages.** Two stacked "Leave a comment" boxes (the review form's note and Add a comment): keep one. The review form's Send looks disabled. "Approve" is still offered after you approved: show "You approved". The "Ask …" card offers the author as their own reviewer.
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f: one note box, Send reads as a button, "You approved" at this head, Ask suggests someone other than the author. collab-pr-fixes is folding the approved form on top of it.
 5. **Issues.** A merged pull request under Development shows the open icon (issue-fixed); "closed as not planned" uses the completed check (issue-closed); edit mode loses its sheet and head (issue-edit: an "Edit issue #6" sheet); a wide gap before "by" in list rows; "assigned to No one" (lowercase). Sidebar empties are "No one", "None yet", "No milestone": pick one pattern, GitHub's.
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f. Sidebar empties are GitHub's own: "No reviews", "No one assigned", "None yet", "No milestone".
 6. **Phone pull request and issue sidebar.** It is split (Assignees, Labels, Milestone at the top; Reviewers and Participants at the bottom), and its Edit buttons hang 8px off their labels (pr-type knows the Edit one; take it if pr-type hasn't). One sidebar block, in one place. Send left but Comment and Close right: one side.
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f: one block below the conversation (the top copy is gone, and with it the hanging Edit); every action sits right.
 7. **Wrong tab current.** A repository's People page highlights Code.
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f.
 8. **Settings › Sign-in methods** says "link a provider below" with nothing below.
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f: "This instance has no sign-in providers set up."
 9. **Not-found pages** drop the header's nav, search and avatar, so a signed-in person looks signed out. Keep the whole header.
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f: the middleware loads the viewer for the /404 rewrite.
 10. **The commit a merged pull request landed** never links to it: "Merged in #2" by the title.
+   - *critter-preview, 2026-12-13:* Fixed: merge commits in 4b22389f; squash and rebase in ba600ab1, on collab's new GET …/commits/:sha/pulls.
 11. **Run after a re-run** says a new attempt started while showing attempt 1 finished; "Attempt 2 of 2: #1, #2" → "Attempt 2 · attempt 1".
+   - *critter-preview, 2026-12-13:* Fixed in 4b22389f: the shot had faked the flash on a run never re-run (now the re-run one); attempts read "2 · attempt 1".
 12. **commit-checks** says "canceled" while 2 checks run; "pushed by builder-7 · pushed by rhea"; authored after pushed.
+   - *critter-preview, 2026-12-13:* Fixed in ba600ab1 (the head says running while checks run; "Author and pusher" labels the line) and 69020f34 (engine commits take the host's clock, so authored no longer follows pushed).
 13. **Record home.** "For you" appears twice (side card and the STATUS body), and "Recent work" repeats "Latest changes". Decide which the page keeps; the STATUS file's own text stays as written.
+   - *critter-preview, 2026-12-13:* Fixed in ba600ab1: For you leaves out the status lines shown whole beside it; "Recent work" goes, "Latest changes" stays. The STATUS text is untouched.
 14. **Overview "Ready to merge" cards** have an outline the Open questions cards don't.
+   - *critter-preview, 2026-12-13:* Fixed in ba600ab1: the cards drop the verdict tone; the green Merge button says it.
 15. **Plain words.** "ref updates" → "pushes" (Overview, agent pages); "fast-forward" on the Overview's pills → "can merge cleanly" (keep the merge method's own name in the merge box); "direct push" as a protection value → "not protected"; "Protected: nothing" → "None"; "refs/heads/agents/builder-7/**" → "branches under agents/builder-7/"; "own refs", "pushes to any ref" → branches; "the acceptance battery owns them"; "Providers are configuration"; "Access comes from a grant"; "threads you take part in"; "merge group", "This head", "Built on" on the queue; the GET /api/v3 line on repository search; a raw regex parser error; "Rotating later restores access" vs "Issue a new token". Plain, GitHub's words where they exist.
+   - *critter-preview, 2026-12-13:* Fixed in ba600ab1, every item; the GET /api/v3 line on repository search was already gone on main.
 16. **Smaller.** The sign-in redirect says where it will return you; the token form's repository picker stays active under "All repositories"; the only owner of an org is offered "Make member"; "Add rule" sits 20px below its input; the tree has no file and folder icons and spends a column on "Type"; a PNG says "Binary file, not shown" (preview images); ".." → "Up to <parent>"; one commit-id length per page; "main and main are identical." → "Choose a branch to compare with main."; /agents' "Open to see their repositories" filler → a count.
+   - *critter-preview, 2026-12-13:* Fixed in ba600ab1, except /agents' count: a site administrator's list carries no repositories (one bounded query for the directory), so the filler line goes and the count waits on platform's repos_count (already asked for in lib/agents.ts).
 
 ## Shot artifacts, not page faults
 
 - repo.light: the README's diagram is raw `flowchart LR` because it hadn't rendered when shot; night renders it. Its clipping at night's right edge is real (critter-preview, with 16).
+   - *critter-preview, 2026-12-13:* on phones the diagram scrolls at its natural size on purpose; in ba600ab1 a figure that scrolls shades its edge until scrolled to the end.
 - issue-done, review-done: `?done=` is faked by the shot, so "Comment posted" sits beside no comment.
