@@ -97,20 +97,22 @@ const ellipse = (cx: number, cy: number, rx: number, ry: number, cw = true) =>
 // swings out and round, and curls in to hold a light, the way a critter's light hangs from its line.
 /** The lantern's lower story, large drawing: a neck off the bowl's foot that meets an ellipse tangentially, and the
  *  ellipse, once round, tightening into a curl whose center drifts left so the light never sits dead center. */
-function neckAndCurl(foot: P): Seg[] {
+function neckAndCurl(foot: P, footDir: number): { link: Seg[]; curl: Seg[] } {
   const c: P = [50.5, 71], c2: P = [33, 70], rx = 31, ry = 16.5, tilt = (-5 * Math.PI) / 180;
-  const t0 = -1.45, t1 = t0 + 2 * Math.PI * 0.62, t2 = t0 + 2 * Math.PI * 1.12;
+  const t0 = -1.2, t1 = 2.446, t2 = 5.587; // the curl's turn and end are fixed; t0 is where the link arrives
   const at = (t: number): P => {
     const u = smooth(t1, t2, t), k = 1 - 0.7 * u, ctr: P = [c[0] + (c2[0] - c[0]) * u, c[1] + (c2[1] - c[1]) * u];
     const x = rx * k * Math.cos(t), y = ry * k * Math.sin(t) * (1 + 0.5 * u);
     return [ctr[0] + x * Math.cos(tilt) - y * Math.sin(tilt), ctr[1] + x * Math.sin(tilt) + y * Math.cos(tilt)];
   };
   const pts: P[] = [];
-  for (let i = 0; i <= 120; i++) pts.push(at(t0 + ((t2 - t0) * i) / 120));
+  for (let i = 0; i <= 140; i++) pts.push(at(t0 + ((t2 - t0) * i) / 140));
   const start = pts[0], next = pts[1], dir = Math.atan2(next[1] - start[1], next[0] - start[0]) * (180 / Math.PI);
-  const neck = through([[foot[0], foot[1], 100], [start[0], start[1], dir]], 1.25);
+  // the link: drawn as the pen would, leaving from inside the bowl's own stroke and carrying on its turn,
+  // then easing level to meet the loop's top on its tangent
+  const link = through([[foot[0], foot[1], footDir], [start[0], start[1], dir]], 1.35);
   const curl: Seg[] = pts.slice(1).map((p, i) => [pts[i], pts[i], p, p]);
-  return neck.concat(curl);
+  return { link, curl };
 }
 
 export function lantern(o: Opts = {}) {
@@ -127,12 +129,21 @@ export function lantern(o: Opts = {}) {
   const earW = (s: number) => cap * (1.0 - 0.18 * smooth(0.3, 1, s));
   // the lower story, one fine line: off the bowl's foot, out to the right, round under, up the left, and curling in
   // small: no inner curl (it closes up under 24px); the line comes up the left and ends in the light
-  const line = sm
-    ? through([[cx - R[0] * 0.4, cy + R[1] * 0.8, 105], [cx + 1, 55, 4], [74, 60, 28], [86, 74, 90], [72, 89, 165], [46, 93.5, 180], [22, 87, 210], [15, 75, 275]])
-    : neckAndCurl([cx - R[0] * 0.38, cy + R[1] * 0.8]);
-  const lineW = (s: number) => hair + (cap * 0.95 - hair) * (1 - smooth(0, sm ? 0.1 : 0.06, s)) ** 1.5;
   const lr = sm ? 11 : 6.6;
-  const lc: P = sm ? [25, 70] : [line.at(-1)![3][0], line.at(-1)![3][1] + lr * 0.95];
-  const body = `<path d="${ring}" fill="${ink}" fill-rule="evenodd"/><path d="${taper(ear, earW)}" fill="${ink}"/><path d="${taper(line, lineW)}" fill="${ink}"/>`;
+  let lower: string, lc: P;
+  if (sm) {
+    const line = through([[cx - R[0] * 0.4, cy + R[1] * 0.8, 105], [cx + 1, 55, 4], [74, 60, 28], [86, 74, 90], [72, 89, 165], [46, 93.5, 180], [22, 87, 210], [15, 75, 275]]);
+    lower = taper(line, (s) => hair + (cap * 0.95 - hair) * (1 - smooth(0, 0.1, s)) ** 1.5);
+    lc = [25, 70];
+  } else {
+    // the foot sits on the ring's center line, low on the left, so the link grows out of the bowl's stroke with no seam
+    const a = (114 * Math.PI) / 180;
+    const foot: P = [cx + (R[0] - side / 2) * Math.cos(a), cy + (R[1] - cap / 2) * Math.sin(a)];
+    const { link, curl } = neckAndCurl(foot, 40);
+    lower = taper(link, (s) => hair + (side * 0.8 - hair) * (1 - smooth(0, 0.9, s)) ** 1.25) + taper(curl, () => hair);
+    const end = curl.at(-1)![3];
+    lc = [end[0], end[1] + lr * 0.95];
+  }
+  const body = `<path d="${ring}" fill="${ink}" fill-rule="evenodd"/><path d="${taper(ear, earW)}" fill="${ink}"/><path d="${lower}" fill="${ink}"/>`;
   return svg(o, defs(id, sm ? 2.4 : 2.8) + body + light(lc, lr, o, id));
 }
