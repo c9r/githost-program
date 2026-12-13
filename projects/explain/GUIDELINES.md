@@ -94,3 +94,25 @@ Colors are fixed across the series so a reader learns them once (session module 
   annotated tag is a `gold-light` diamond; a shallow boundary is a gray dashed line.
 - Code changes since a notebook was written: scale-line's "4 fixed + 12 gets" is 3 + 13 on main
   (the streamed clone's header reads 3). Quote the code's number and note the notebook's.
+
+*Added by explain-packs, 2026-12-13, from story 2:*
+
+- **Use the real bytes, and carry one example through.** Story 2 reads githost's own pack with
+  `xxd` and `git verify-pack -v`, then follows one delta (offset 1,943,122) to its base (blob
+  af3d225a), and later looks that same blob up in the .idx and lands on the same offset. A
+  number the reader saw two beats ago coming back as an answer is the strongest "it all fits" a
+  story can give, and real bytes can't drift from the format the way invented ones can. Mark
+  anything invented ("example rows", "(example)") on screen and in the notes.
+- **A lens for bytes.** To zoom into a long structure without camera tricks, draw the whole thing
+  as a strip at the top and a lens panel below, joined by dashed lines from a highlight box; one
+  `lens` param picks the region (keyframes slide the box) and `between()` crossfades the views.
+  Order the views in narration order, so each `animate` moves to a neighbor and never flashes
+  through views in between.
+- **Keep heavy components off the animation path.** The checker warns when a component that draws
+  thousands of numbers re-renders every frame. Draw 256 bars as one polygon (a staircase), and to
+  hide a part of a node, `remove` its keyed part ("pack.lens") rather than animating an opacity
+  prop.
+- **Series order.** A story joins its series at the end; workers made stories in parallel, so the
+  series ended up out of order. `scene_series_change` with `order` fixes it (done for 1–7 on
+  2026-12-13); the last worker to finish should check it.
+- A word with digits is split for `at`: "38,563" is the words "38" and "563".
