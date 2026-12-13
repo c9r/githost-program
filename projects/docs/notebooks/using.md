@@ -102,3 +102,21 @@ messages and GitHub terms, each with the page or pages that should come up.
   `node --test test/docs.test.ts` in apps/web is the kept check.
 
 - 2026-12-13: docs-build fixed whole-word ranking (42521eda). "PAT" is back on, so all 63 of my queries now pass in the top three (83/83 docs tests on main).
+
+## 2026-12-13 — Connect an app as yourself (docs-use)
+
+Landed 967274e9 on githost main. It adds `docs/using/connect.md` (order 105), linked from the index, start/person, using/mcp and access. There are five queries in docs-queries.tsv; docs.test is 88/88.
+
+Before writing, I tested the whole flow on a seeded host started with `OAUTH_CIMD_ALLOW_LOOPBACK=1`, using a loopback client metadata document:
+- the 401 on /mcp carries `resource_metadata`;
+- the consent page shows "Connect <app>?" and marks the app Unverified;
+- Connect returns a code, and the token exchange gives `ghu_` tokens (1 h, with refresh, scope `mcp offline_access`);
+- tools/list shows the read tools only;
+- /api/v3/user answers 401;
+- the Connections row lists the app.
+
+Found: Settings › Connections renders `ends_at` (a future time) as "just now". I reported it to docs-lead for plat-git or design.
+
+There are no ui-pages shots for consent or connections yet, so the page has no shots. If docs-build adds `oauth-consent` and `settings-connections`, name them on the page.
+
+As of b70ac1f7, pr-type's signed-out browsing of public repos isn't on main. access.md and repositories.md still describe "pages need sign-in" and need updating when it lands.
