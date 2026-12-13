@@ -17,3 +17,8 @@
 
 ## Docs read (2026-12-13)
 developers.cloudflare.com/dynamic-workers/ (api-reference, getting-started, limits, pricing; newest page 2026-12-08). `get(id, cb)` caches by id, so the id must change with the code: `<repo id>:<bundle oid>`. At most 4 distinct dynamic Workers in flight per request, 10 per DO: we use one per push. Workers Paid, billed per unique Worker per day past 1,000/month, per request and per CPU ms: turning it on at deploy is the owner's call.
+
+## Can a spinning hook be kept off the caller's thread locally? No (hooks-push, 2026-12-13)
+- Tried the Loader call from inside a Durable Object, with the gateway racing it against a 300 ms timer: the race still resolved only after the hook's 3 s spin. Local workerd runs the gateway, its DOs and the dynamic workers on one thread, so no in-process arrangement (DO, service binding in the same `wrangler dev`) helps. A second workerd process would, and isn't worth its cost for a local-only gap.
+- **So it's a local-only limit, documented as such:** under `pnpm acceptance:serve` a hook stuck in a synchronous loop hangs the push that runs it (and that serve's other requests meanwhile). In production the Loader's `limits.cpuMs` (50) ends it and the push is refused naming the hook.
+- **The production path relies on `limits`**, not the gateway's wall-clock race. The race (5 s) only covers a hook that awaits something that never settles, which yields and so can be timed out locally too; that case is tested.
