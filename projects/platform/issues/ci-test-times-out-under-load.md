@@ -85,3 +85,8 @@ that says why it needs one, and the full gate's unit suite passes under a parall
   conversations, collab): a team member's inbox never got the thread within 60 s. It passed with
   core and conversation alone, on main and on the branch under test. Same shape as above: a queue
   consumer (here notify's team expansion) that starves under load.
+- 2026-12-13, plat-git: the oauth real-host decision view's Chromium tap again, in api/2 of the full
+  gate for events parts A and B: "the tap decided decisions/host-chromium.md: not caught up after
+  15 s", with the host recording no call (`calls: []`). So the tap never reached githost; the wait
+  is on the browser, not the server. The oauth part alone passed straight after, in 29 s, with two
+  event shards.
