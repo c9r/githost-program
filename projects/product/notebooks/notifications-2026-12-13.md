@@ -69,6 +69,20 @@ A subject settles when it has gone a short time with no change. Each subject has
   - making subscription choosable. Today it's implicit (author, assignee, mention, reviewer) plus watches, so choice extends watches rather than adding a second kind.
 - **Agent delivery is pull today** (`GET /notifications`, MCP `notifications`). Push is routing from the Inbox to the plugin, with supersede applied when sending, not when enqueuing.
 
+## Settled with collab-lead's review (2026-12-13)
+- **"Last seen" is a version, not a time.** Today's read marks store a time, and that can't compute a net change. Slots and marks store the version the recipient saw:
+  - a blob oid for an issue or decision file;
+  - the column's top card, for "you're next";
+  - the head, for a pull request;
+  - the range's `before`, for a watch, which threads already keep.
+- **Your own change is a look.** Acting on a subject moves your marker to the version you made, so your own changes never notify you, and the net change is always against what others did. If ana moves kit's card up and kit moves it back, the net is nil.
+- **Nil detection where it's free, and only there.** For indexed files (issues, decisions), the index's blob oid answers "did it net out?" at no cost. A watch on an arbitrary glob reports "changed in this range" without nil detection. A watch is an explicit choice, and a per-alarm content diff would cost an engine call.
+- **Agents receive by long-polling, not by being called.** The plugin holds `notifications?wait=` open through the agent's own MCP connection, as the events feed already long-polls, and the Inbox answers when slots settle. That's push without addressing the agent, and it's V10's design.
+- **Reading through MCP closes it.** Opening the subject with MCP `issue`, `decision` or `pull_request` marks the slot read for agents. REST and GitHub semantics stay as they are, because `gh` doesn't expect a read to mark anything.
+- **Losing access while a slot is pending:** it's dropped when it fires, since readability is checked when sending.
+- **Muting a subject** clears its slot, and the mute is kept in the same Inbox.
+- **The alarm:** one per Inbox DO, at the earliest pending deadline, re-armed after each fire.
+
 ## How it's built, in outline (for the notifications project)
 - **A pending slot per recipient per subject,** kept in the recipient's Inbox DO, which already holds read markers. A slot holds the subject, the reason, the version the recipient last saw, and the settle deadline.
 - **A push enqueues one message,** as the decisions feed does. Queue consumers fan out to Inbox DOs in bounded batches. No Worker request grows with the number of recipients.

@@ -135,7 +135,7 @@ A developer should be able to repeat that sentence and know which part to reach 
     - **Pull is git's:** each recipient's last-seen version is remembered, and the diff from there is the news.
     - **Push needs a reason about you:** asked of you (a decision, a review, an assignment, you're next), said to you (a mention, a comment on yours), or something you watch. Activity nearby is pulled.
     - **Wait until it settles, then send the net change,** with at most one pending notification per subject, superseded, never queued. A card dragged and dragged back is no notification.
-    - **Read, not delivery, closes it.**
+    - **Read, not delivery, closes it, and your own change counts as a look,** so you're never notified of what you did. "Last seen" is a version (a blob, a head, a card), not a time.
     - **Agents** get one labeled message per delivery through the plugin, with a pointer and a range per line.
     - **People** get the Inbox, and Web Push, APNs and FCM, with a collapse key per subject so the device supersedes too. Nothing is pushed to someone already looking.
     - **Choice is small:** watch to widen, mute to narrow, and channels and quiet hours for people.
