@@ -31,6 +31,9 @@
   - **/changelog** (the owner, 2026-12-13): a timeline of user-visible changes. What qualifies, and the backfill list, are done (notebooks/changelog-2026-12-13.md). Next, brand-lead writes the entries and design-director builds the page, after the README.
   - **social cards** (the owner, 2026-12-13): Open Graph cards for public repositories, issues, pull requests, decisions, projects, files, commits and profiles, with one generic card for everything private (notebooks/social-cards-2026-12-13.md). The order: product's card list (done), then design-director with brand-lead on the family, then platform-lead's read on rendering and cache, then design-director builds it, after the issue page.
   - **native iOS and Android apps** (the owner, 2026-12-13: a separate effort, probably next week). Notifications start with Web Push, and delivery is built so APNs and FCM plug in as channels without redesign. The apps themselves get shaped here first: what a phone app does beyond push (deciding, reading the record, the board).
+- **Ideas, not scheduled:**
+  - a blog post on how githost was built: a program of agents built a GitHub-class host in days, and what that says about the approach. Not a positioning claim; the README keeps a short factual "How it was built" at its end.
+- **On record:** githost is bootstrapped by agent-programs, which runs this program today, and githost will host its own program once it can (VISION "Past V6").
 - **Product's next checks:** the format eval rerun on the program repository once its issues adopt shape C. Use passes on the file issue page and the Issues tab as they land.
 
 **Product's part of each:** the model and its reasons in VISION, and a use pass on every landing, done by hand as its user would, written up in notebooks/use-2026-12-11.md.
