@@ -224,3 +224,29 @@ web-only, and goes with the Weigh in fold.
 All three earlier findings are fixed. Remaining: when blocked only on checks, the merge box subline adds "Your approval
 would count." even when the rule requires no reviews. Drop that sentence unless a review rule exists. It goes with the next
 UI landing (the Weigh in fold).
+
+## Done: the three PR-page follow-ups (collab-pr-fixes, 2026-12-13; githost 851a5000)
+- **Fold.** ReviewForm takes `approved: {at, href} | undefined`. index.astro passes it when the viewer's latest
+  verdict is APPROVED at the current head. Folded, the sheet is one row in its card: a green ✓ disc, "You approved
+  <sha> · <time>", and a link-style `<details>` summary "Review again" at the right (under the sentence at 390).
+  Opened, it shows the rest of the sheet without Approve and without the old "You approved" tile, which is gone.
+  No JS. design-director agreed the shape before code and renamed "Weigh in again" to "Review again". The frames are
+  on project/design at projects/design/review/fold/. Keyboard: Tab goes from the sha link to the summary. /-/ui has
+  a folded specimen.
+- **handed_from.** The gateway's timeline JSON didn't send it: issues/shape.ts now sends `handed_from` as a user.
+  EventRow reads "took this on, handed back from P" (assigned to the actor), "assigned X, handed back from P",
+  "unassigned P, who was retired", "removed the review request for P, who was retired", and "took over the review"
+  for a review request to the actor. auto_merge_disabled had no row at all; it now reads "turned off auto-merge"
+  (", set by P, who was retired" when handed back). I didn't claim the actor did the retiring: the event doesn't
+  say so.
+- **"Your approval would count."** It now needs the rule's "approval required" blocker, not just a viewer who could
+  review. Checked both ways on a host with admins enforced.
+- **tests/web**: three new checks (fold and push, hand-back wording on an issue, the merge box with and without a
+  review rule), all axe-audited. tests/api retire also checks `handed_from` on the timeline.
+- **A flake found on the way:** ada writes in bulk all through tests/web. On a quiet machine the late checks
+  (settings agents, org agents, the public repository) ran 3 to 6 times faster than under load, so ada passed 80
+  writes a minute and was refused at random; main itself passed under load. Fixed the sanctioned way: tests/web
+  lifts ada's caps through PATCH /api/v3/admin/users/ada/rate_limit (UNTHROTTLED, tests/api/unthrottle.ts). The
+  new checks act as a second admin, hale.
+- Green before landing: tsc, fmt, oxlint (no findings in new lines), tests/web 123/123, tests/api `--shard retire`,
+  and the UI gate (test:ui, before the last rebase, which touched nothing near this).
