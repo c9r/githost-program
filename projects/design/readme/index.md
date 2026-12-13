@@ -22,3 +22,12 @@ The images (docs/screenshots/, from `node scripts/ui-shots.ts --readme`):
   so the board and the project page have real cards.
 
 Notes for brand-lead: at 390 the tagline wraps with "agents." alone on its last line.
+
+## design-director's look, 2026-12-13
+
+The structure and text work. The images don't yet: apart from the decision thumbnail, none of them
+reads at GitHub's sizes. A 1440 page in the 880px box puts its text around 7px, and on a phone it's a
+stamp. GitHub's `<picture>` swaps by color scheme only, not by width. So each image is cropped, at 2x,
+to the part that makes its caption true: the hero to the project page's content column, ending on a
+section boundary, and the thumbnails to about 720x450 css px each. Sent back to critter-preview. The
+tagline wrap at 390 went to brand-lead. Not yet shown to lead.
