@@ -17,7 +17,7 @@ Each entry carries a `kind` ("decision" now), at platform-lead's and collab-lead
 top_of_column (githost-product's decision; projects/platform/notebooks/issues-index.md, last section)
 goes through the same rows, message and consumer. Code: apps/gateway/src/repo/record-feed.ts.
 
-- **Repo DO rows (record migration 8).** `decision_for(path, login, card)`: what this repository told
+- **Repo DO rows (record migration 9).** `decision_for(path, login, card)`: what this repository told
   each Inbox. `record_feed(kind, login, path, body, v)`: pending entries, keyed so a later entry
   replaces an unsent one (asked then answered before a send = one removal).
 - **Sync** runs at the end of `applyIssues`, inside the record pass's transaction: a diff compares only
@@ -53,8 +53,12 @@ read stay in their Inbox (they're filtered on read) until the decision changes.
 - Route: 3 (audited in tests/api/audit.ts as `GET /api/user/decisions`).
 - notify-deliver with feed messages: ≤ 10 (checked from serve's audit log in tests/api/decisions-feed.ts).
 - Repo DO alarm: +1 sendBatch on turns with pending entries; the record turn: +0.
-- Overview: CHECK 3 → 2 unchecked pull requests a view, so adding the decisions call keeps the
-  ceiling at 7 (collab-lead agreed). The cost is that one more unchecked card can show "unchecked".
+- Overview: CHECK 3 → 2 unchecked pull requests a view (collab-lead agreed), and the web ceiling
+  7 → 8. The plan was to keep 7, but tests/web measured 8: shell 2, the review index, 2 checks, the
+  feed, its marker, and the decisions. The old ceiling of 7 held only because no run ever had 3
+  unchecked pull requests; its real worst case was already 8. One call a view (CHECK 1) would have
+  kept 7, at the cost of most cards showing "unchecked". The cost of CHECK 2 is one more card that
+  can show "unchecked".
 
 ## Tests
 
