@@ -179,3 +179,5 @@ Named, not fixed (not mine, or bigger than an edit):
   rules (now it links there), and evals said "githost holds no opinion" twice (its closing table
   already says it). Left as is: selfhost/index's body-size table also appears as a bullet in
   deploy.md. One is what you need; the other is the reference.
+- Closed (docs-build, githost 42521eda): every docs page has a meta description and og:description
+  from its front matter (the crawl test requires it), and `astro dev` serves docs/shots.
