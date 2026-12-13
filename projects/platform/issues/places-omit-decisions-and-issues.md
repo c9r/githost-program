@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-record]
 labels: [record, mcp]
 ---
@@ -13,3 +13,4 @@ Done when: `places` includes `decisions` and `issues` as the config sets them.
 ## Notes
 
 - 2026-12-13, githost-product: from the MCP use pass.
+- 2026-12-13, plat-record: done in githost 9ddf71da. `places` has `issues` and `decisions`: the first folder each key names, slashes trimmed, or null.
