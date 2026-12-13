@@ -20,7 +20,7 @@ const NM = process.env.NM ?? '';
 fs.mkdirSync(OUT, { recursive: true });
 const write = (f: string, s: string) => { fs.writeFileSync(path.join(OUT, f), s); return f; };
 const strip = (svg: string) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-const WORD = { day: '#1d1a17', night: '#ece8e1' }; // the name is plain ink, githost's header ink (design-director's call), so the kit's lockup is the shipped one
+const WORD = { day: '#1d1a17', night: '#ebe8e3' }; // the name is plain ink, githost's header ink (design-director's call), so the kit's lockup is the shipped one
 
 // ——— the mark: the curl-G, curl H3 (lr-room/curl/) mirrored and trimmed to its ink, otherwise unchanged ———
 // The colony's mark() stays a generator in colony.ts, but it's no longer githost's mark and leaves the lockups.
@@ -115,7 +115,7 @@ if (process.env.PROGRAM_BROWSER && NM) {
   };
   // the .ico fallback: the same drawing on the night ground, which reads on any tab
   const sq = (() => { const b = G.big, e = Math.max(b.w, b.h) * 1.08; return { x: b.x + b.w / 2 - e / 2, y: b.y + b.h / 2 - e / 2, w: e, h: e }; })();
-  const tabIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb(sq)}"><rect x="${sq.x}" y="${sq.y}" width="${sq.w}" height="${sq.h}" rx="${sq.w * 0.2}" fill="#201d1a"/>${gMark('night')}</svg>`;
+  const tabIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb(sq)}"><rect x="${sq.x}" y="${sq.y}" width="${sq.w}" height="${sq.h}" rx="${sq.w * 0.2}" fill="#1a1e24"/>${gMark('night')}</svg>`;
   for (const px of [16, 32]) await png(tabIcon, px, `favicon-${px}.png`);
   execFileSync('magick', [path.join(OUT, 'favicon-16.png'), path.join(OUT, 'favicon-32.png'), path.join(OUT, 'favicon.ico')]);
   for (const mode of ['day', 'night'] as Mode[]) for (const px of [180, 512]) await png(G.files[`app-icon-${mode}.svg`], px, `icon-${mode}-${px}.png`);

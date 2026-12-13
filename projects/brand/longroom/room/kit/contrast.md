@@ -4,15 +4,15 @@ WCAG 2 contrast ratios. Body text needs 4.5, large text and non-text (focus ring
 
 | pair | day | night | used for |
 |---|---|---|---|
-| ink on ground | 14.6 | 13.9 | text |
-| ink-muted on ground | 6.0 | 6.4 | text |
-| ink on surface | 13.7 | 12.4 | text |
-| accent-follow on ground | 6.5 | 11.7 | links, focus (needs 4.5 / 3) |
-| accent-follow on surface | 6.1 | 10.4 | links on panels |
-| accent-action on ground | 2.1 | 10.7 | fill only, never a state's sole cue |
+| ink on ground | 14.6 | 13.7 | text |
+| ink-muted on ground | 6.0 | 9.5 | text |
+| ink on surface | 13.7 | 12.9 | text |
+| accent-follow on ground | 6.5 | 11.6 | links, focus (needs 4.5 / 3) |
+| accent-follow on surface | 6.1 | 11.0 | links on panels |
+| accent-action on ground | 2.1 | 10.6 | fill only, never a state's sole cue |
 | on-accent-action on accent-action | 6.9 | 11.3 | button label |
 | attention on ground | 5.2 | 8.3 | text |
-| person-ink on ground | 5.9 | 10.7 | text |
-| agent-ink on ground | 5.7 | 11.7 | text |
-| person on ground | 2.1 | 10.7 | dot or fill (non-text) |
-| agent on ground | 2.6 | 11.7 | dot or fill (non-text) |
+| person-ink on ground | 5.9 | 10.6 | text |
+| agent-ink on ground | 5.7 | 11.6 | text |
+| person on ground | 2.1 | 10.6 | dot or fill (non-text) |
+| agent on ground | 2.6 | 11.6 | dot or fill (non-text) |

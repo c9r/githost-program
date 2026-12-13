@@ -236,7 +236,7 @@ export type GroundOpts = Common & {
   ground?: string;
 };
 /** A person or an agent: one individual of the colony, alone in its round. Warm light for people, cool for agents. */
-export function individual(name: string, kind: Kind, mode: Mode, size: number, o: GroundOpts & { morph?: (typeof MORPHS)[number]; /** A faint ground tinted by kind, as faint by day as by night (about 4%), filling the shape: no outline. */ tint?: boolean; /** Default: round for a person, slab for an agent. */ shape?: 'round' | 'slab'; /** Night only. false skips the radial glow that fills the round, for a UI's own dark ground (githost's warm charcoal), where it reads as a tinted box. Default true. */ glow?: boolean } = {}) {
+export function individual(name: string, kind: Kind, mode: Mode, size: number, o: GroundOpts & { morph?: (typeof MORPHS)[number]; /** A faint ground tinted by kind, as faint by day as by night (about 4%), filling the shape: no outline. */ tint?: boolean; /** Default: round for a person, slab for an agent. */ shape?: 'round' | 'slab'; /** Night only. false skips the radial glow that fills the round, for a UI's own dark ground (githost's night ground), where it reads as a tinted box. Default true. */ glow?: boolean } = {}) {
   const day = mode === 'day';
   const r = rng(hash(name + '/' + kind));
   const id = o.id ?? (o.glow === false ? idFor('individual', name, kind, mode, size, o.ground, o.morph, o.tint, 'noglow') : idFor('individual', name, kind, mode, size, o.ground, o.morph, o.tint));

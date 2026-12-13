@@ -1,7 +1,7 @@
 // lr-room's mark directions for githost: what the colony is that no single critter is.
 // Pure SVG strings in a 100 box. `ink` draws the one-color silhouette; `color` the full mark for a ground.
 export type Ground = 'day' | 'night';
-export const GROUND = { day: { paper: '#fbfaf7', ink: '#1f2328', glass: '#19648c', glassHi: '#4aa3cf', amber: '#ff9a14' }, night: { paper: '#201d1a', ink: '#efe9e1', glass: '#8fe3ff', glassHi: '#d6f6ff', amber: '#ffc46b' } };
+export const GROUND = { day: { paper: '#fbfaf7', ink: '#1f2328', glass: '#19648c', glassHi: '#4aa3cf', amber: '#ff9a14' }, night: { paper: '#1a1e24', ink: '#ebe8e3', glass: '#8fe3ff', glassHi: '#d6f6ff', amber: '#ffc46b' } };
 const f = (n: number) => n.toFixed(2);
 
 // ——— A. The float: the crested sail at the colony's head, from which every individual hangs. ———
