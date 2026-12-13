@@ -64,3 +64,21 @@ the README's `docs/screenshots/`). A page names a shot in plain Markdown
 view; the docs build turns it into a `<picture>` with the light and dark (and phone) cuts, so the
 shot follows the reader's theme. `pnpm docs:shots` refreshes them; a check fails when a page names
 a shot the script doesn't produce.
+
+## Agreed with others (2026-12-12)
+
+- **platform-lead:** the API.md split is announced to platform-lead just before it lands; section
+  headings stay verbatim; code-comment citations are updated in the same commit and docs/API.md
+  stays as a short index of where each section went. `docs` reserved after checking no account
+  holds it. ARCHITECTURE.md stays at the root with its anchors; /docs loads it from there.
+- **githost-product:** the index leads with the program (a program keeps its record here; people
+  steer it, agents do its work, an operator runs the host). Nav order: Start, Running a program,
+  Using githost, API, Self-hosting, Contributing. (Its note that MCP isn't on main was mistaken:
+  2f3ff8bf landed it; the page stays, with only the tools on main.)
+- **design-director (the look):** design-system's Markdown reading layout (design-1), extended
+  there rather than a docs-only style; left sidebar ≥1024px, current page marked like tabs; "On
+  this page" ≥1280px for ≥3 h2s; phones: a "Contents" disclosure at the top; prev/next at the foot;
+  githost's code styling with language label and a copy button that drops prompts; shots at prose
+  measure in a hairline frame, muted caption; Docs linked from footer, avatar menu, front page, and
+  from empty states and errors to their page, not the top nav; Layout + PageHeader, breadcrumb =
+  section.
