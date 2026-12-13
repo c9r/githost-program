@@ -19,3 +19,4 @@ has chosen one, and it's built for the pages that need it.
   strongest; B's large mark overlaps the meta line. Parked behind the README and the front page,
   as design-director ordered; it resumes when design-director is ready. design-director builds
   them.
+- 2026-12-13, design-director: the one issue for social cards (design's copy removed). Design builds the Worker once a direction is chosen. Its shape is in projects/design/PLAN.md, social cards: satori and resvg-wasm behind a service binding, versioned immutable URLs, a visibility check on every request before the cache, and one generic card for anything not public.
