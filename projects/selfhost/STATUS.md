@@ -2,8 +2,12 @@
 
 **Now (2026-12-12):** self-hosting is done and on githost main (setup, sign-in, upgrades with required stops and a rollback floor, export, backup and restore; v0.3.1). This project's current work is the owner's live view: one terminal command that serves this program repository on a local githost and mirrors it from 7711 every minute (tools/dogfood.sh), tested end to end against v0.4.0 (start 22/22, with no 7711 credential in the environment; staffing 24/24), all in TypeScript; v0.5.0 too: a fresh start 22/22, and the upgrade from v0.4.0 28/28, keeping the old state for a way back; the upgrade from v0.5.0 to v0.5.1 28/28 as well, with Ctrl-C leaving nothing running. No workers running. Waiting on: the owner's choice of record source.
 
-## For the owner
-To see this program live, in a terminal (lead sends the exact line, with the release's full SHA): `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start $ROOT v0.5.1 e0827fb4dfadd831d8e384e629741a5fb22ca100 --owner <your login> --checkout <your githost checkout> --record <path or URL of the program repository>`. A URL that needs a credential takes it from `$ROOT/secrets/record-auth`. It builds and serves its own copy of the release in `$ROOT/release`, so your edits in your checkout don't change what runs. Then open http://127.0.0.1:7800/githost/program and sign in with your login and the token it put on your clipboard. Ctrl-C stops it; `sh $ROOT/tools/dogfood.sh start` starts it again. To upgrade, after Ctrl-C: the same command with the new tag and SHA (lead sends it); the rest is remembered, and the state as it was is kept in `$ROOT/state.before-upgrade`.
+## For you
+- **Your live view can move to v0.5.1 whenever you like.** After Ctrl-C in its terminal, run `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start $ROOT v0.5.1 e0827fb4dfadd831d8e384e629741a5fb22ca100`. Everything else is remembered, and your data as it was stays in `$ROOT/state.before-upgrade`. It's tested from v0.5.0 with real use carried through.
+- **One choice is yours: where it reads this program repository from.** It can be a path or a URL; a URL that needs a credential reads it from `$ROOT/secrets/record-auth`. Until you say, it's 7711's.
+
+## Running the live view
+The first time: `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start $ROOT <tag> <full SHA> --owner <your login> --checkout <your githost checkout> --record <path or URL>`. It builds and serves its own copy of the release in `$ROOT/release`, so edits in your checkout never change what runs. Open http://127.0.0.1:7800/githost/program and sign in with your login and the token it put on your clipboard. Ctrl-C stops everything; `sh $ROOT/tools/dogfood.sh start` starts it again; `sh $ROOT/tools/dogfood.sh mirror` runs a mirror pass now; `sh $ROOT/tools/dogfood.sh backup` takes a backup.
 
 ## History
 

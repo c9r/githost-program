@@ -9,11 +9,11 @@
 // spawn routine, or the owner's terminal). Run it again to repair; `--rotate` mints a new token.
 // The folders are under dogfood.env's AGENTS_DIR (DOGFOOD_AGENTS_DIR overrides). Run ROOT's copy
 // only, never one in an agent's folder or a program checkout. Node built-ins only.
-import { enroll, instance } from "./dogfood-lib.ts";
+import { enroll, errorMessage, instance } from "./dogfood-lib.ts";
 
 const args = process.argv.slice(2);
 const [name] = args.filter((a) => !a.startsWith("--"));
-if (!name) {
+if (name === undefined || name === "") {
   console.error("usage: node ROOT/tools/dogfood-enroll.ts AGENT [--maintainer] [--rotate]");
   process.exit(2);
 }
@@ -21,6 +21,6 @@ const maintainer = args.includes("--maintainer");
 try {
   await enroll(instance(), name, { team: maintainer ? "maintainers" : "agents", rotate: args.includes("--rotate") });
 } catch (e) {
-  console.error(`dogfood-enroll: ${(e as Error).message}`);
+  console.error(`dogfood-enroll: ${errorMessage(e)}`);
   process.exit(1);
 }
