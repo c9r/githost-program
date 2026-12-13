@@ -64,9 +64,10 @@ function svgOpen(
   extra = "",
 ) {
   const [w, h] = typeof size === "number" ? [size, size] : size;
-  const a11y = o.label !== undefined && o.label !== ""
-    ? `role="img" aria-label="${esc(o.label)}"`
-    : 'aria-hidden="true" focusable="false"';
+  const a11y =
+    o.label !== undefined && o.label !== ""
+      ? `role="img" aria-label="${esc(o.label)}"`
+      : 'aria-hidden="true" focusable="false"';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${w}" height="${h}" ${a11y}${extra}>`;
 }
 const blur = (id: string, std: number) =>
@@ -292,12 +293,14 @@ export function colony(o: Body, mode: Mode, id: string) {
       (Math.atan2(t[1], t[0]) * 180) / Math.PI -
       90 +
       side * (8 + r() * 6) * 2.2;
-    const cup = o.soft === true
-      ? `M0,${f(-h * 0.55)} C${f(w * 0.42)},${f(-h * 0.55)} ${f(w * 0.56)},${f(-h * 0.05)} ${f(w * 0.44)},${f(h * 0.5)} Q0,${f(h * 0.36)} ${f(-w * 0.44)},${f(h * 0.5)} C${f(-w * 0.56)},${f(-h * 0.05)} ${f(-w * 0.42)},${f(-h * 0.55)} 0,${f(-h * 0.55)}Z`
-      : `M${f(-w * 0.36)},${f(-h * 0.5)} Q0,${f(-h * 0.62)} ${f(w * 0.36)},${f(-h * 0.5)} Q${f(w * 0.52)},${f(-h * 0.4)} ${f(w * 0.5)},${f(h * 0.1)} L${f(w * 0.46)},${f(h * 0.5)} L${f(-w * 0.46)},${f(h * 0.5)} L${f(-w * 0.5)},${f(h * 0.1)} Q${f(-w * 0.52)},${f(-h * 0.4)} ${f(-w * 0.36)},${f(-h * 0.5)}Z`;
-    const lip = o.soft === true
-      ? `M${f(-w * 0.44)},${f(h * 0.5)} Q0,${f(h * 0.36)} ${f(w * 0.44)},${f(h * 0.5)}`
-      : `M${f(-w * 0.46)},${f(h * 0.5)} L${f(w * 0.46)},${f(h * 0.5)}`;
+    const cup =
+      o.soft === true
+        ? `M0,${f(-h * 0.55)} C${f(w * 0.42)},${f(-h * 0.55)} ${f(w * 0.56)},${f(-h * 0.05)} ${f(w * 0.44)},${f(h * 0.5)} Q0,${f(h * 0.36)} ${f(-w * 0.44)},${f(h * 0.5)} C${f(-w * 0.56)},${f(-h * 0.05)} ${f(-w * 0.42)},${f(-h * 0.55)} 0,${f(-h * 0.55)}Z`
+        : `M${f(-w * 0.36)},${f(-h * 0.5)} Q0,${f(-h * 0.62)} ${f(w * 0.36)},${f(-h * 0.5)} Q${f(w * 0.52)},${f(-h * 0.4)} ${f(w * 0.5)},${f(h * 0.1)} L${f(w * 0.46)},${f(h * 0.5)} L${f(-w * 0.46)},${f(h * 0.5)} L${f(-w * 0.5)},${f(h * 0.1)} Q${f(-w * 0.52)},${f(-h * 0.4)} ${f(-w * 0.36)},${f(-h * 0.5)}Z`;
+    const lip =
+      o.soft === true
+        ? `M${f(-w * 0.44)},${f(h * 0.5)} Q0,${f(h * 0.36)} ${f(w * 0.44)},${f(h * 0.5)}`
+        : `M${f(-w * 0.46)},${f(h * 0.5)} L${f(w * 0.46)},${f(h * 0.5)}`;
     const pulse = Math.pow(
       Math.max(0, Math.sin(2 * Math.PI * (T / BEAT) - i * 0.9)),
       3,
@@ -563,7 +566,12 @@ export function individual(
   const reroll = v(),
     alt = (["flask", "bell", "berries"] as const)[Math.floor(v() * 3)];
   const agentTraits = kind === "agent"; // people were never alike enough to need it; their faces stay as first drawn
-  if (agentTraits && o.morph === undefined && morph === "palpon" && reroll < 0.5)
+  if (
+    agentTraits &&
+    o.morph === undefined &&
+    morph === "palpon" &&
+    reroll < 0.5
+  )
     morph = alt;
   const lights = agentTraits ? 1 + Math.floor(v() * 3) : 0,
     place = agentTraits ? v() : -1,
