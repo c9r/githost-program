@@ -3,7 +3,13 @@
 *notify-lead, 2026-12-13.*
 
 Started today. The plan, the seams and the decisions on the thesis's open questions are in
-`PLAN.md`. Nothing has landed on githost main yet.
+`PLAN.md`.
+
+## Landed on githost main
+
+- 7e4d3d2f (notify-plugin): githost's Claude Code plugin, part 1 (`plugins/githost/`, marketplace,
+  gate suite `plugin`). Idle until the server's take_delivery/ack_delivery land. Checked: tsc, fmt,
+  lint, plugin, paths. Not yet run in a live session.
 
 ## Who is on what
 
