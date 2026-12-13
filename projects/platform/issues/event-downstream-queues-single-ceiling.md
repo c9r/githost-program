@@ -1,5 +1,6 @@
 ---
 state: todo
+assignees: [plat-git]
 labels: [scale, queues]
 ---
 

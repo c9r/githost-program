@@ -24,3 +24,4 @@ best (platform-lead, 2026-12-13).
 
 - Watcher: design-director (apps/web's pages and components).
 - Filed by plat-d1, 2026-12-13. "web/src at 0" in piece 6 means its `.ts` and `.tsx` files.
+- 2026-12-13, platform-lead: waits for TypeScript 7.1, which the Astro checker needs. Nothing to do until it ships.

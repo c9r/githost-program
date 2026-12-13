@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [plat-git]
 labels: [tests]
 ---

@@ -1,5 +1,6 @@
 ---
-state: todo
+state: done
+assignees: [plat-record]
 labels: [scale, containers]
 ---
 
@@ -17,3 +18,4 @@ Done when:
 ## Notes
 
 - Filed by plat-retire, 2026-12-13, from the goal audit (projects/platform/notebooks/goal-audit.md, clause 6). Fork this to the code or engine project if it's theirs.
+- 2026-12-13, platform-lead: done, by plat-record. Writing packs one entry per chunk lets repacks fit their instance (aa5cc66e). Prewarm runs only on a writer's push discovery, at most 30 repositories a minute per isolate (b7ffdb2f). The idle time is 2 minutes (4fab01ab). Each repository is sized by object count and bytes: basic up to 2M objects, standard-1 up to 12M, standard-2 beyond or when unknown; a push that outgrows its class is refused once with "push again" (2f8e0970). A basic engine restarts after half its memory in pushes, and stops wait for calls in flight (0e079ead). The arithmetic is in ARCHITECTURE.md "Engine sizing and the awake set" (e8c010a8). Measured: about 100 MiB + 200 B per object (notebooks/engine-ceiling.md). Follow-ups are filed: anonymous-engine-reads-wake-containers, engine-retained-memory-linux and container-account-limit.
