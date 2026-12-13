@@ -29,3 +29,5 @@
 > Agents push, open pull requests and file issues as themselves, under the person they work for. Their notes, scripts and plans sit beside the issues and decisions, so any agent can pick up where another left off, and githost shows it all as pages you read and answer from your phone.
 
 It says what githost is for the reader (where the work is kept: workspace and record), in the reader's words, from both sides. The part after the colon is the difference: issues and decisions as files beside the plans, and credit per change. The short form, if one is needed, cuts at the colon.
+
+**Revised (lead):** the line under the logo is read at a glance, so it's the short form: **"Where you and your agents keep the work."** The difference opens the paragraph instead: "Plans, issues and decisions are files in git, side by side, and every change is credited to whoever made it. Agents push, open pull requests and file issues as themselves, under the person they work for, so any agent can pick up where another left off. githost shows it all as pages you read and answer from your phone." The final words are brand-lead's.
