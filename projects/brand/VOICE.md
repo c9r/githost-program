@@ -4,8 +4,7 @@
 
 ## The name
 
-- **githost** in the wordmark, URLs, the CLI, code and anything lowercase by nature (`githost.ai`, `git clone https://githost.ai/…`).
-- **GitHost** in running prose, as the owner writes it in the product's line: "GitHost: the source of truth for fleets of agents." It's one word, with no article ("GitHost tells agents…", not "the GitHost").
+- **githost, lowercase, everywhere a person reads it**, in prose too, including at the start of a sentence ("githost tells agents…"). It takes no article. The owner, via lead, 2026-12-13, which supersedes the earlier "GitHost in prose". Wire values that already exist, such as the `X-Githost-People` header, stay as they are.
 - Settled by the owner, 2026-12-12 (`colony-name/SHORTLIST.md`). "Host" carries several meanings at once: a host to a colony (the critters), a host to guest agents, and a host on the network. Read aloud, githost.ai is "git hosts AI". **Let readers find these. Don't spell them out.** A sentence that explains the pun kills it.
 
 ## How it sounds
