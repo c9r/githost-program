@@ -28,3 +28,19 @@ Notes:
 - Capturing a tall page at 2x needed the screencast frame capped near 5,500 device px on this
   machine: tests/ui/capture.ts's MAX_FRAME (8000) asks for a window taller than the platform gives,
   so the pull request's band never fit. Reported to design-system.
+
+## The pick, wired in (critter-preview, 2026-12-13)
+
+design-director picked (a), with brand-lead agreeing. Changes made before it goes to lead:
+- **Another person:** rhea-scout, rhea's agent, now heads Agent activity, beside ines's builder-7 and
+  planner. The seed also gives docs-writer to rhea, but at an hour ago it falls below the crop.
+- **Times spread, day and night alike:** 2, 3, 21 and 47 min. The relay's queue was moved to 30,
+  21 and 9 minutes ago. ui-shots --readme now reads each page at one fixed now (SEED_NOW, or the
+  current minute), its relative times settled the way the docs' are. Before, the browser's own clock
+  drew them, so night read a minute later than day.
+- **The crop** is 1024x590 css px at 2x, with the subtitle line kept. It ends where both columns do:
+  after planner's row on the left, and after the second open question on the right.
+- **Open questions** now lead with two decisions waiting on you (Decide), from the busier seed.
+- **Files:** `docs/screenshots/hero.{light,dark}.webp` (was `project.*.1440.webp`). The README's
+  `<picture>` needs the new names. The frames in `../` were rendered with the hero copied under the
+  old names.
