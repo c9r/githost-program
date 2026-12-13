@@ -84,3 +84,15 @@ bounded fan-outs. Lead also added a clause: no limit silently truncates and deni
 truncation-at-500 goes first, and plat-retire also sweeps for other silent caps on authorization,
 protection and membership reads. Lead funded the plan with +$400. Workers were funded from it:
 plat-retire +$60, plat-git +$80, plat-d1 +$100, plat-record +$80.
+
+**Changed by measurement, 2026-12-13 (plat-d1, `directory-writer.md`):** the directory writer's cost is
+latency coupling, not throughput. Concurrent Registry writes coalesce their D1 drains: 200 writes at
+32 concurrent took 28 drains. `indexFacts` and `setReach` are already one call per batch or alarm, a
+few calls a second at 300k tenants. So they stay on the Registry, and skip it when nothing changed.
+Owner-written D1 projections would add a second writer to mirrored tables, with prune and version
+guards, for nothing at these rates. They're recorded as the step to take if index or alarm call rates
+pass about 100 a second. What changes now:
+- sign-in writes only on change, with `lastUsedAt` stepped to a day;
+- public reads lose their Registry fallbacks;
+- seeding and the reach backfill are paged;
+- the growth trigger is recorded.
