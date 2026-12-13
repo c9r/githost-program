@@ -10,7 +10,7 @@ Now: someone reading only because a repository is public sees just its owner on 
 - collab-watches: retired after landing (handover in notebooks/watches.md).
 - collab-commit-pulls: retired after landing (notebooks/commit-pulls.md).
 - collab-pr-fixes: retired after landing the pull request page follow-ups (851a5000).
-- No workers running. Open work is in projects/collab/issues/: hooks parity, which waits on platform's hooks.
+- Running: collab-decisions-feed (the cross-repository decisions feed, `GET /api/user/decisions`, coordinating with notify; the top-of-column notification is held). Next: the conversations layer (see notebooks/conversations-architecture.md), once the plan is agreed and platform's index lands. Open issues are in projects/collab/issues/: hooks parity, which waits on platform's hooks.
 - collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
 
 ## Landing
