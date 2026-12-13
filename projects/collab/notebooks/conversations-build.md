@@ -144,12 +144,12 @@ presence. plat-record owns the record pass and agrees each entry point first.
 - The battery passed 56/56 before the rebase. After it, the conversations and record shards
   passed.
 
-### Board family (from planning-lead via collab-lead), before (2)
+### Board family (from planning-lead via collab-lead), before (2): landed at 3d452a2e
 - Board and for_you cards gain `parent {path, title|null}` and `children {total, closed}|null`:
   direct children only, closed by the page schema's closed value.
 - `familyOf` makes two queries bounded by the page's cards, in the same DO read: +0 subrequests.
 
-### (2) assigned-by, in progress: record migration 13 (plat-record agreed; their history is 14)
+### (2) assigned-by: landed at githost 177679bc (record migration 13; plat-record's history is 14)
 - `assigned_by` JSON `{login: pusher|null}` per issue row. It's computed in putIssueFile from the
   old row against the new front matter:
   - a login already assigned keeps its pusher;
@@ -158,3 +158,44 @@ presence. plat-record owns the record pass and agrees each entry point first.
   - else null.
   The rule stays that strict (plat-record).
 - noteCommitted records the caller. A rebuild page carries over the old row's map.
+- Exposed as `assigned_by: {assignee, by}[]` on the conversation read. A database issue's `by` is
+  its latest `assigned` event's actor. The default branch's ref is the latest ref_log ref moved to
+  the index tip; a branch pushed to the same commit since gives null, never a wrong pusher
+  (plat-record's nit, commented).
+
+### (4) checklist promotion: landed at githost f21172cd, then 3a9ef77e
+- `POST …/conversations/<subject>/promote {item, title?, markdown?}` and MCP `promote`. One commit
+  as the caller: the child beside its parent with the schema's parent key naming it, and the
+  parent's first unticked `- [ ] item` made a plain link, `- [item](child.md)`. There's no box,
+  ticked or not (planning DIRECTION §3, 3d940350): the child carries its own state.
+- Compare-and-swap on the parent's blob; a taken child name or a changed parent is retried once,
+  then 409. Its ceiling is 8 (as PATCH), and the collab audit's worst case measures exactly 8.
+- The API's conversations dispatch in api.ts splits `/entries` and `/promote` off a file subject
+  with slashes; a file subject ends in .md, so neither is ever part of it.
+
+### (3) the record pass's notifications: built, under review (2026-12-13)
+- Branch proposal/collab-conversations/record-events, on notify-core's notify/record-reasons
+  (subject File, reasons next and goal_closed), which isn't on main yet.
+- Engine: record/issues.rs `notes` (plat-record asked me to propose it) runs after the index's own
+  reads, with what's left of the budget: .md added or changed on the default branch outside the
+  issue and decision folders and .githost/, as {count, paths ≤5, truncated}.
+- Gateway: src/repo/record-notify.ts, wired into applyIssues' diff mode. A snapshot is taken
+  before, and the comparison runs after and before the tips move (soloPusher needs the old tip).
+  Events go to the outbox in the record's own turn, so there are no subrequests there, and they
+  leave with the next alarm flush.
+- **Found while testing:** read-your-writes notes made API writes invisible to the diff (the row
+  already matched). noteCommitted now keeps what the index held before (meta
+  `notify_was:<path>`, first note wins); the diff compares against it and clears it, and a
+  rebuild clears them all.
+- Confirmers are per assignee (planning-lead): `by` if it isn't the assignee, else the filer, else
+  the parent's first assignee; merged one per login. A confirmer who is the actor is dropped by the
+  consumer, not the emitter.
+- Unknown pusher (several agents between passes): the actor is `githost`, and no tallies event is
+  sent. I asked notify-core whether they want another actor.
+- Waiting on: notify-core's and plat-record's reads, and record-reasons landing. Then I rebase and
+  run the battery.
+
+### (5) presence: waiting for notify-push's presence-2 on main
+- main's push/presence.ts still has viewingKeys(repo, n) only. When `viewing(c, "File", path)` and
+  threadKey land, call it beside the file read (Promise.all, first page only), +1 on GET
+  {subject}'s ceiling.
