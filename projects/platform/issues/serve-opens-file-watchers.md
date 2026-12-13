@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: []
+assignees: [plat-git]
 labels: [tooling, gates]
 ---
 
@@ -14,3 +14,12 @@ Done when: acceptance:serve and every gate's serve open no file watchers, so any
 
 - 2026-12-13, platform-lead: reported by plat-md (its CSP landing waits on web and ui). Lead asked for the fix and the test. It comes ahead of events sharding, since every agent's gates depend on it.
 - 2026-12-13, platform-lead: not the cause. plat-md's serve failed on its own non-handler export from index.ts, which workerd refuses. The EMFILE line is noise that serve survives. A watcher still opens, which does no harm, so this waits for a quiet moment.
+- 2026-12-13, plat-git: found it. With every `fs.watch` traced in a real serve, there is exactly one
+  watcher: miniflare's dev registry, a chokidar watch on `<state>/config/.wrangler/registry`. Wrangler
+  uses that directory to find Workers running in other wrangler processes. serve runs the gateway and
+  the web UI in one wrangler process, so it needs no registry. The EMFILE is that watcher's
+  `onchange` failing, logged as an unhandled rejection after "Parsed 1 valid header rule", and serve
+  carries on. Assets, `_headers`, the bundler and the config already watch nothing under the
+  preload. Fix: the preload's config hook also clears `dev.registry`. Miniflare enables the
+  registry only when that path is set. The test: tests/serve runs a serve with `fs.watch` traced and
+  fails on any call. That lands after events parts A and B.
