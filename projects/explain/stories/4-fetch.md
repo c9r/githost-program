@@ -53,7 +53,7 @@ CopyPack (the engine copying entries into a new pack); Budget and palette from s
 - 4 packs → 7; at 8 packs → 11 of 16.
 - "Three fixed calls plus thirteen gets would spend all sixteen": arithmetic on today's fixed 3.
   **Note:** the scale-line notebook says "4 fixed calls + 12 R2 gets = 16"; it was written at
-  c80defc, when the clone's header read 4 (break table). On main the header reads 3, so I used 3
+  c80defcd, when the clone's header read 4 (break table). On main the header reads 3, so I used 3
   and 13. Either way 8 leaves headroom and can't grow with the repository.
 - Repack keeps ≤ 8 packs; past 8, clones go to the engine: ARCHITECTURE.md "Repack", git.ts
   comment "past that a repack is due and the engine serves the clone".

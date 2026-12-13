@@ -103,7 +103,7 @@ story 1 (carried, unused).
   and "Container sizing". packstore.ts REPACK_MAX_BYTES comment says the same.
 - "Copying holds no window, but today the engine's repack holds" the bytes: scale-line "Past those
   limits": "Repack copies, it doesn't search … The 2× merged-bytes figure says it holds them today
-  … Streaming the copy is the fix." (Measured at c80defc; repack() on main still builds `counts`
+  … Streaming the copy is the fix." (Measured at c80defcd; repack() on main still builds `counts`
   and writes through gix's in-order iterator; I didn't re-measure.)
 - R_max default 4 GiB, "keeps a merge inside standard-4's 12 GiB": packstore.ts
   REPACK_MAX_BYTES; engine main.rs `repack_max()` (GITHOST_REPACK_MAX_BYTES, refuses a merge over

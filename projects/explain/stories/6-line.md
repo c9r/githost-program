@@ -1,7 +1,7 @@
 # Story 6 · Where the line falls, measured
 
 *explain-lead, 2026-12-13. Session 20261213-183037-b04ea228, https://vizmode.ai/s/20261213-183037-b04ea228.
-Measurements are scale-line's (githost c80defc, 2026-12-10) and its follow-ups; caps checked on
+Measurements are scale-line's (githost c80defcd, 2026-12-10) and its follow-ups; caps checked on
 githost main 6e96192b.*
 
 Beats: shapes, flat, worker-memory, engine-memory, disk, rule.
