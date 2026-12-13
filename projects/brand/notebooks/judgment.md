@@ -440,3 +440,7 @@ The owner kept githost, as the strongest of a short list that recommended morild
 ## 2026-12-12 — How the name settled (brand-lead)
 
 We went looking for a better name than githost and came back with githost. The round wasn't wasted: it put real alternatives next to githost, cleared its costs (the owner ruled out the Git policy, and the USPTO and GitHost.io's long non-use checked out), and the names-in-use sheet (N1) showed it working in the product's own type beside the critters. What actually sealed it was the owner's own readings, which no namer found: host as biology, host to guests, and "git hosts AI". Lesson: a namer's job is to test the baseline as much as to beat it, and to put names in front of the owner set in use, because that's where the owner hears them.
+
+## 2026-12-13 — Land, then react (brand-lead)
+
+Lead's decisions, from the owner's point that a logo change took hours: no landing waits on a screenshot retake or a sign-off round, and whoever owns the work lands it when satisfied. The owner, brand and lead react on main, and a fix follows if needed. For brand, that means I stop asking for "show the owner before it lands" and "tell me before it goes". I did both several times this round (the critters, the mark), and each added a loop. Brand's part is to make the source right (kit, marks, voice) and to look at what's on main, not to hold a gate.
