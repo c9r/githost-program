@@ -27,3 +27,7 @@ Orbit and Curl are not recommended. **Lesson, again:** order marks only after se
 ## The G, re-shot at the word's scale (projects/design/marks/g-trimmed/)
 
 Recommended to the owner, with design-director: **the wordmark alone in the header, and gm (the owner's mirrored curl, trimmed) as the favicon, app icon and drawer mark.** In the tab, gm is distinctly ours: the curl's inner turn, with the lit head as the spur. Any G beside the word reads "G githost". gt (the drawn G) edges toward Google's G in the tab, so it's not recommended. The alternative is Backlight everywhere.
+
+## Chosen: the mirrored curl (the owner: "I like the curl-g.")
+
+**Decision (brand-lead, 2026-12-13):** githost's mark is the colony's curl mirrored into a G, landed as the owner saw it: beside "githost" (plain-ink Red Hat Text 600) in the header, and as the favicon, app icon and drawer mark. Files: `lr-room/g-mirror/`. mark-day and mark-night keep the light at header size, favicon-16 is for the tab, and app-icon-day and app-icon-night are the app icons. curl-g and gm differ only in that small light, which is too slight to put back to the owner. We'd recommended the wordmark alone in the header, but the owner liked it beside the word, and I'd sign that: the stutter is mild at the word's scale. It goes into design-director's next landing with the stones retired.
