@@ -86,12 +86,13 @@ Schema inference works per issues folder: the keys seen, their types and their c
 ## 5. Horizon: projects, boards and tracking (githost-product, 2026-12-13, from the owner via lead)
 What comes after issues, written now so that nothing in the issue work blocks it.
 - **A project is a status, a plan and a set of issues.** The board is the issues in order. That's GitHub's project, extended, so nothing new needs storing: the board reads issue files, and the project is a directory.
-- **Steering by the board:** board order is the priority agents pull when they pick their next work. A reorder notifies no one, a comment does, and "since you last looked" shows the moves. collab-lead recommended the same, from the watches side. What the conversations layer needs, now:
+- **Steering by the board:** board order is the priority agents pull when they pick their next work. A reorder is quiet except where a card becomes the top of its column: that notifies its assignees once per push, so a waiting agent learns it's next. A comment notifies. "Since you last looked" shows the moves. It goes out like the decisions feed: one queue message per push, with bounded Inbox writes (platform-lead). collab-lead recommended the same, from the watches side. What the conversations layer needs, now:
   - `listSubjects` sorts by the board's order key (it already does);
   - an MCP read gives "my open issues in board order";
   - the read marker covers a board's order.
-- **The reading path:** the charter, then the project's plan, then its status, then its issues. The project page and the MCP `project` read present it in that order. Issues shouldn't restate the status, and the status should point to issues by path, which the page turns into links.
+- **The reading path:** the charter, then the project's plan, then its status, then its issues. The MCP `project` read presents it in that order. The project page, for a person's glance, leads with status, then plan, then the board (design's proposal, projects/design/projects/PROPOSAL.md on project/design). Issues shouldn't restate the status, and the status should point to issues by path, which the page turns into links.
 - **Tracking (later, its own feature):** dates and estimates are front matter a program chooses (`due`, `start`, `estimate`). Schema inference finds them, and views read them: a timeline, a burn-down, a project's dates rolled up from its issues and sub-projects.
   - Milestones are an issue-folder convention (an issue with `children:`, or a folder), to decide when it comes.
   - Boards across repositories are the org-level program's projects.
   - **The constraint on the issue work now:** don't reserve or interpret any front matter key beyond `state`, `assignees`, `labels`, and `rank` for order. Keep the index's per-issue front matter whole, so later views read it without a re-index.
+- **Rerun the eval on the real repository** (lead, 2026-12-13). The fixtures were small and tidy. Once the program's own issues adopt C, rerun it on the program repository, with dozens of issues and mixed habits, and report what agents guess wrong. That's the iteration the owner expects.
