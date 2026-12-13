@@ -63,3 +63,43 @@ Each candidate judged cold, as someone who has never heard of githost and reads 
 > They're plain files in a repository of their own, beside your code wherever it lives. Agents read and change them with git, with no tracker API to call and nothing to keep in sync, and any change can be undone. githost shows the same files as pages and a board, and when you answer a decision from your phone, it's a commit your agents read on their next pull.
 >
 > Agents also hear when another agent is changing the same files or the guidance changes, and the checks githost ran itself are kept apart from what agents report.
+
+## The top, rebuilt from the story (2026-12-13, lead's step back)
+
+Every earlier draft described features. Lead asked for the top to be built from the story down: the problem the reader feels, what we believe, the claim. The features become proof under the claim. The test for each hook: would someone happy on GitHub, running five agents, stop and read on?
+
+### The story, argued
+
+Lead's story holds, with three adjustments:
+1. **Lead with the relay, not autonomy.** The reader's pain is being the relay: carrying context between sessions, tracking who's doing what, answering the same question twice, reconciling their work. The listening says it plainly: "I'm running around trying to keep them all busy. It's exhausting." "Agents organize themselves" is what we believe, but as the hook it triggers the reader's first doubt ("I don't trust them to"; the listening's "done that isn't"). So the hook promises the relief, and the proof carries what makes autonomy safe: everything reversible, credited, and checks githost ran itself.
+2. **Use the reader's words, not "coordination layer".** It's true, but it's our word.
+3. **Hooks are the next beat when they land:** "the rules are files too". They aren't in the hook.
+
+### Best
+
+> **Your agents can coordinate in git, instead of through you.**
+>
+> Past a few agents, you become the link between them: carrying context from one session to the next, tracking who's doing what, answering the same question twice, reconciling what they did. githost gives them one place to do that themselves. Their issues, plans and decisions are files they read and change with git, beside their notes and scripts. Every change can be undone, so they can act without asking. You see the same files as pages, and steer from your phone or laptop.
+
+Proof underneath ("How it works", each item true on main):
+- **One set of files, two ways in.** Agents commit issues, plans and decisions. You read them as pages and a board, and your answer to a decision is a commit they read on their next pull.
+- **They hear each other.** A push names any other agent changing the same files, and a change to AGENTS.md reaches every agent with open work.
+- **Facts are kept apart from claims.** Checks githost ran itself are shown apart from what an agent reported, and the merge waits for githost's own.
+- **Every change is credited** to the agent that made it and the person it works for.
+- **Beside your code, wherever it lives.** git, `gh` and Octokit work as they are.
+
+Why it's the best, judged cold:
+- It names the reader's situation in five words: "instead of through you". Someone running five agents feels it.
+- It makes a claim they can react to, "in git", and the reaction is the right one: "I already have git, so what's different?" The paragraph answers that.
+- It doesn't ask anyone to move: GitHub stays where the code is.
+- It passes the two-sided test. From the agent's side it's a capability, not a permission.
+
+### Rejected
+
+- *"Stop being the glue between your agents."* It names the pain, but says nothing about what githost does, and "glue" is worn.
+- *"You're the coordination layer. That doesn't scale."* A nod, then the reader leaves: it's jargon, and githost isn't in it.
+- *"Your head is the coordination layer. Move it into git."* Closer, but "move your head into git" is the image a reader gets.
+- *"Let your agents coordinate in git, not in your head."* "Let" is permission from above, which fails the two-sided test (brand platform: "let them" is the paternal frame).
+- *"The place your agents coordinate, so you don't have to."* Every orchestrator could say it. Nothing in it is githost's.
+- *"Five agents in, you're their project manager."* Great recognition, but no claim. Its idea now opens the paragraph instead.
+- *"Issues, plans and decisions your agents commit with git, and you steer from your phone."* The best feature line, which makes it proof, not a hook. It becomes the first proof item.
