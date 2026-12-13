@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { page, render } from '../../../longroom/room/src/lib.ts';
 import { individual } from '../../../longroom/room/kit/colony.ts';
-import { swoop, squircleless, GROUND, type Ground } from './marks.ts';
+import { curl3 as swoop, squircleless, GROUND, type Ground } from './marks.ts';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(HERE, '..', 'curl');
@@ -25,7 +25,7 @@ const header = (g: Ground, scale = 1) => { const c = GROUND[g]; return `<div sty
   <span style="margin-left:auto;display:flex;gap:12px;align-items:center"><span style="font:13px 'Red Hat Text';opacity:.7">Search</span>${individual('ines', 'person', g, 26, { ground: 'none', tint: true })}</span></div>`; };
 const tab = (g: Ground) => `<div style="display:flex;align-items:flex-end;background:${g === 'day' ? '#dfe1e5' : '#1f2023'};height:42px;padding:0 8px;border-radius:8px 8px 0 0"><div style="display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:8px 8px 0 0;background:${g === 'day' ? '#fff' : '#35363a'};color:${g === 'day' ? '#1f1f1f' : '#e8eaed'};font:12px system-ui;width:230px">${svg(swoop(g, { small: true }), 16)}<span>Overview · githost</span></div><div style="display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;font:12px system-ui;color:${g === 'day' ? '#444' : '#bdc1c6'}">${individual('ines', 'person', g, 16, { ground: 'none' })}<span>ines · githost</span></div></div>`;
 const body = `<h1>githost's mark: the colony, curled</h1>
-<p class="lede">The critters are the individuals. The mark is what they belong to: the colony's long body curled into its resting spiral, its float at the head, two of its lights cut through. It's drawn solid where every critter is glass and hairline, so beside a person's critter in the header it reads as githost's, not as one more avatar. In one color it's a single shape with its lights as holes.</p>
+<p class="lede">The critters are the individuals. The mark is what they belong to: the colony's long body curled into its resting spiral, its float grown to a lit head that holds at 16px, one light cut through the body. It's drawn solid where every critter is glass and hairline, so beside a person's critter in the header it reads as githost's, not as one more avatar. In one color it's a single shape with its lights as holes.</p>
 <div class="frame">${header('day', 2)}</div><div class="frame" style="margin-top:12px">${header('night', 2)}</div>
 <div class="two" style="margin-top:16px"><div class="frame">${header('day')}</div><div class="frame">${header('night')}</div></div>
 <div class="two" style="margin-top:16px"><div>${tab('day')}</div><div>${tab('night')}</div></div>

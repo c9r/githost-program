@@ -127,3 +127,49 @@ export function swoop(g: Ground | 'ink', o: { small?: boolean } = {}) {
 export function squircleless(g: Ground, inner: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="githost"><rect width="100" height="100" fill="${GROUND[g].paper}"/><g transform="translate(50,50) scale(.68) translate(-50,-50)">${inner}</g></svg>`;
 }
+
+// ——— G. Glass back, the float first. Body: translucent glass with a hairline highlight inside, no outline.
+// The float: a warm lit core that survives at 16px. The body: an open hook, never a closed spiral (not a spinner). ———
+const HOOK2: [number, number][] = [[52, 52], [60, 64], [62, 78], [52, 90], [38, 90], [32, 80], [38, 72]];
+const HOOK1: [number, number][] = [[58, 50], [70, 60], [74, 76], [64, 90], [48, 92], [38, 84], [42, 74]];
+function glassBody(g: Ground, d: string, hi: string, id: string) {
+  const c = GROUND[g];
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.glassHi}" stop-opacity="${g === 'day' ? 0.9 : 0.95}"/><stop offset="1" stop-color="${c.glass}" stop-opacity="${g === 'day' ? 0.9 : 0.75}"/></linearGradient></defs><path d="${d}" fill="url(#${id})"/><path d="${hi}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>`;
+}
+function lamp(g: Ground, cx: number, cy: number, r: number, id: string) {
+  const c = GROUND[g];
+  return `<defs><radialGradient id="${id}" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="${c.amber}"/><stop offset="1" stop-color="${g === 'day' ? '#f07f00' : '#ffb347'}"/></radialGradient><filter id="${id}b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${r * 0.28}"/></filter></defs>
+  <circle cx="${cx}" cy="${cy}" r="${r * 1.25}" fill="${c.amber}" opacity="${g === 'day' ? 0.28 : 0.4}" filter="url(#${id}b)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id})"/>`;
+}
+const pathAlong = (pts: [number, number][]) => { let d = `M${pts[0][0]},${pts[0][1]}`; for (let i = 1; i < pts.length; i++) { const p0 = pts[Math.max(0, i - 2)], p1 = pts[i - 1], p2 = pts[i], p3 = pts[Math.min(pts.length - 1, i + 1)]; d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${p2[0]},${p2[1]}`; } return d; };
+/** G2: the curl reworked. A big lit float; the body one open hook of glass. */
+export function lantern(g: Ground | 'ink', o: { small?: boolean } = {}) {
+  const t = taper(HOOK2, o.small ? 18 : 15, o.small ? 8 : 5);
+  const R = o.small ? 25 : 22;
+  if (g === 'ink') return `<path d="${t.d}" fill="currentColor"/><circle cx="40" cy="34" r="${R}" fill="currentColor"/>`;
+  return glassBody(g, t.d, pathAlong(HOOK2.slice(0, 5).map(([x, y]) => [x + 2.2, y - 1] as [number, number])), 'lt' + g[0] + (o.small ? 's' : '')) + lamp(g, 40, 34, R, 'ltl' + g[0] + (o.small ? 's' : ''));
+}
+/** G1: the lit float. A glass float holding one warm core; the body a short hook below it. */
+export function litFloat(g: Ground | 'ink', o: { small?: boolean } = {}) {
+  const t = taper(HOOK1, o.small ? 16 : 13, o.small ? 7 : 4.5);
+  const F = 'M14,38 C14,20 30,10 48,10 C68,10 84,22 84,38 C84,52 70,58 50,58 C28,58 14,52 14,38Z';
+  if (g === 'ink') { const r = o.small ? 9 : 8; return `<path d="${t.d}" fill="currentColor"/><path d="${F}M${49 - r},36 a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0Z" fill="currentColor" fill-rule="evenodd"/>`; }
+  const c = GROUND[g], id = 'lf' + g[0] + (o.small ? 's' : '');
+  return glassBody(g, t.d, pathAlong(HOOK1.slice(0, 5).map(([x, y]) => [x + 2, y - 1] as [number, number])), id + 'b') +
+    `<defs><radialGradient id="${id}f" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff" stop-opacity="${g === 'day' ? 0.95 : 0.35}"/><stop offset="1" stop-color="${c.glassHi}" stop-opacity="${g === 'day' ? 0.85 : 0.55}"/></radialGradient></defs><path d="${F}" fill="url(#${id}f)"/><path d="${F}" fill="none" stroke="${c.glass}" stroke-opacity="${g === 'day' ? 0.55 : 0.6}" stroke-width="1.8"/>` +
+    lamp(g, 49, 36, o.small ? 14 : 12, id + 'l') + `<path d="M24,30 C28,21 38,17 47,17" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.4" stroke-linecap="round"/>`;
+}
+
+// ——— H, third drawing: the solid curl with its float grown to a head that survives at 16px. ———
+const SWOOP3: [number, number][] = [[40, 30], [58, 26], [74, 36], [80, 54], [72, 71], [55, 79], [39, 73], [33, 59], [40, 48], [52, 47], [57, 56]];
+export function curl3(g: Ground | 'ink', o: { small?: boolean } = {}) {
+  const { d, raw } = taper(SWOOP3, o.small ? 17 : 15, o.small ? 7 : 4.5);
+  const R = o.small ? 18 : 16, cx = 24, cy = 30;
+  const at = (q: number) => raw[Math.floor(q * (raw.length - 1))];
+  const L = o.small ? [] : [{ p: at(0.42), r: 3.4 }];
+  const hole = (x: number, y: number, r: number) => `M${f(x - r)},${f(y)} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0Z`;
+  const core = o.small ? 6.5 : 6;
+  if (g === 'ink') return `<path d="${d}${L.map((l) => hole(l.p[0], l.p[1], l.r)).join('')}" fill="currentColor" fill-rule="evenodd"/><path d="M${cx - R},${cy} a${R},${R} 0 1,0 ${2 * R},0 a${R},${R} 0 1,0 ${-2 * R},0Z${hole(cx - 2, cy - 2, core)}" fill="currentColor" fill-rule="evenodd"/>`;
+  const c = GROUND[g];
+  return `<path d="${d}" fill="${c.glass}"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="${c.amber}"/><circle cx="${cx - 2}" cy="${cy - 2}" r="${core}" fill="#fffaf0"/>${L.map((l) => `<circle cx="${f(l.p[0])}" cy="${f(l.p[1])}" r="${l.r}" fill="#ffffff"/>`).join('')}`;
+}
