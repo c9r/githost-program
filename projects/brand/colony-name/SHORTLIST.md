@@ -41,3 +41,9 @@ githost works with the creature, and the owner saw why: it's nearly empty, and "
 **Why githost works, in the owner's words (via lead):** it's the biological sense of "host" that pushed githost over the edge, not the network one. The network sense was a little bland. The biological one, together with the colony identity, makes it work: a host is what a colony lives on. The owner adds a third reading: **host to guests**, since githost hosts guest agents. So the meanings layer, and that layering is part of why the name works: a host to a colony (biological), a host to guests (hospitality), and a host on the network. For copy and voice, let the critters bring out that second reading rather than spelling it out. The name stays plain, and the creatures do the work.
 
 **Read aloud, githost.ai is a sentence** (the owner noticed): "git hosts AI". That's one more layer, and it's true of the product: git, the record, is the host the agents work in. It's best left for people to find. A line that says it outright would turn a pleasant discovery into a pun.
+
+## Settled (the owner, via lead, 2026-12-12)
+
+> "That's it. That pushes it over the edge. That seals it. Git host AI. And the colony of agents. It's as friendly or as AGI-pilled as you want to set the dial."
+
+**The name is githost, at githost.ai.** Naming is closed. What carried it: an empty word the creatures fill, with readings that layer (a host to a colony, to guest agents, on the network), and the address read as a sentence, "git hosts AI". The owner's "dial" is a note for the voice: the same name can be friendly or sound the far future, depending on the setting, and copy chooses where to set it.

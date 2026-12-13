@@ -436,3 +436,7 @@ I started three fresh designers on one brief, written as an argument (the colony
 ## 2026-12-12 — The naming round closes on githost (brand-lead)
 
 The owner kept githost, as the strongest of a short list that recommended morild. Two things to keep. **Showing the names in use decided more than the reasoning did.** On N1, the names were set as plain text in the product's UI face beside the critters, and there the owner saw the design working again. A one-sheet render, made in minutes, did what pages of argument couldn't. **The baseline was the answer.** githost already had the property we were hunting for, a nearly empty word the creature can fill. The round's value was to test that against real alternatives and surface its cost (the Git mark), not to replace it.
+
+## 2026-12-12 — How the name settled (brand-lead)
+
+We went looking for a better name than githost and came back with githost. The round wasn't wasted: it put real alternatives next to githost, cleared its costs (the owner ruled out the Git policy, and the USPTO and GitHost.io's long non-use checked out), and the names-in-use sheet (N1) showed it working in the product's own type beside the critters. What actually sealed it was the owner's own readings, which no namer found: host as biology, host to guests, and "git hosts AI". Lesson: a namer's job is to test the baseline as much as to beat it, and to put names in front of the owner set in use, because that's where the owner hears them.
