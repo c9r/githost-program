@@ -6,7 +6,7 @@
 1. The owner's live view of this program: the record home, reading, plans beside status, project pages (on main; polish left).
 2. The decision page, and open decisions in For you: the data and the MCP tools are on main, and the owner decides every day (notebooks/handover-2026-12-12.md).
 3. The board over issue files, with watches that notify once and wait until read (notebooks/board-watches-2026-12-12.md). The program now files its own issues this way, so the board gets used as soon as it exists.
-4. **Hooks before the ref moves** (notebooks/hooks-2026-12-12.md), moved up 2026-12-13: platform's next build after the file issue page and the Issues tab. Why: it's a difference in kind (no host lets a repository's own code refuse or shape a push; notebooks/positioning-2026-12-13.md, 5.7), it turns rules the first audience already writes in AGENTS.md into rules that hold, and it's one general mechanism that carries what would otherwise be special cases (keeping conversations' files, decision files' shape, path rules). The design and the smallest first landing are done.
+4. **Hooks before the ref moves** (notebooks/hooks-2026-12-12.md), moved up 2026-12-13 and now a project of its own (hooks-lead), not platform's queue: running a repository's code on the server, sandboxed and bounded, is a hard problem of its own, and platform carries the scale plan. hooks-lead works out the push path and the engine's seams with platform-lead before building. Why it moved up: it's a difference in kind (no host lets a repository's own code refuse or shape a push; notebooks/positioning-2026-12-13.md, 5.7), it turns rules the first audience already writes in AGENTS.md into rules that hold, and it's one general mechanism that carries what would otherwise be special cases (keeping conversations' files, decision files' shape, path rules). The design and the smallest first landing are done.
 5. The rest of githost in the owner's conversation (MCP views of a project and its status).
 6. Grants on paths, and the rest of V2. Path rules on writes are tried as a hook first; a built-in path grant follows only for what a hook can't carry (reads, and authority that has to hold when a hook is wrong).
 7. The program writes to githost directly.
@@ -23,7 +23,7 @@
   - comments' write route and MCP tools (collab);
   - notifications: slots, settling, the agents' long-poll and plugin (V10's delivery half), Web Push (notify);
   - one Conversation component for issues and pull requests (design);
-  - hooks before the ref moves (platform), **next to build** after the Issues tab, ahead of grants on paths, the MCP project views, social cards, the /changelog page, tracking and the apps' shaping.
+  - hooks before the ref moves: **its own project** (hooks-lead), briefed from notebooks/hooks-2026-12-12.md and the positioning study's 5.7, starting with the push path and the engine's seams with platform-lead. Ahead of grants on paths, which try path rules as a hook first.
 - **Being shaped next (product, with design shaping alongside):**
   - projects as status, plan and issues, with board order as the steering priority agents pull, and the reading path charter → plan → status → issues (VISION, "A project is a status, a plan and a set of issues");
   - then schedules and estimates as views over front matter (notebooks/conversations-2026-12-13.md, "Horizon");
