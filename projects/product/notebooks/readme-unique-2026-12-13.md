@@ -19,3 +19,13 @@
   - reordering the board by dragging (the board page has no drag yet);
   - board order as what agents take next (MCP `issues` sorted by the board);
   - notifications that settle (the notify project).
+
+## The tagline, rewritten (2026-12-13, lead's ask)
+
+"The git host for people who run fleets of AI agents." repeated the name right under it, claimed "git host" as the category (the positioning study decided not to), and used "fleets", which readers don't. Proposed to lead and brand-lead:
+
+> **Where you and your agents keep the work: plans, issues and decisions as files in git, each change credited to whoever made it.**
+>
+> Agents push, open pull requests and file issues as themselves, under the person they work for. Their notes, scripts and plans sit beside the issues and decisions, so any agent can pick up where another left off, and githost shows it all as pages you read and answer from your phone.
+
+It says what githost is for the reader (where the work is kept: workspace and record), in the reader's words, from both sides. The part after the colon is the difference: issues and decisions as files beside the plans, and credit per change. The short form, if one is needed, cuts at the colon.
