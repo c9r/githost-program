@@ -11,4 +11,20 @@
 6. The program writes to githost directly.
 7. The agents move, local first: the runner, the plugin, spend, projects with leads, environments, containers, hooks on every event, evals.
 
+**The pipeline** (the owner, 2026-12-13: "product managing ahead and architecting ahead… future items in flight at the product and design level before they get to implementation"). Updated as items move.
+- **Being built:**
+  - the decision page's polish;
+  - signed-out search and the role badge;
+  - the conversations index (platform);
+  - design's conversation refactors;
+  - next, the file issue page and the Issues tab on the shared read layer (pr-type).
+- **Being designed:**
+  - comments' write route and MCP tools (collab);
+  - one Conversation component for issues and pull requests (design);
+  - hooks before the ref moves (platform).
+- **Being shaped next (product, with design shaping alongside):**
+  - projects as status, plan and issues, with board order as the steering priority agents pull, and the reading path charter → plan → status → issues (VISION, "A project is a status, a plan and a set of issues");
+  - then schedules and estimates as views over front matter (notebooks/conversations-2026-12-13.md, "Horizon");
+  - then grants on paths.
+
 **Product's part of each:** the model and its reasons in VISION, and a use pass on every landing, done by hand as its user would, written up in notebooks/use-2026-12-11.md.
