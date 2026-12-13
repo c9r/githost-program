@@ -1,7 +1,7 @@
 # Collab
 
 Pull requests, review and the merge queue are on githost main. Collab now supports the owner's live view: it wrote the Record summary's contract and reviewed platform's build. REST ids match GraphQL's (githost e0827fb4).
-Watches are on main (49547fba, 3c7921d6): a path an agent cares about rings once when someone else changes it, then holds until read, and the Record home's "since you last looked" follows a person across devices. GitHub's commits/{sha}/pulls is on main (9c731405), so the commit page can say "Merged in #N" for squash and rebase landings.
+Watches are on main (49547fba, 3c7921d6): a path an agent cares about rings once when someone else changes it, then holds until read, and "since you last looked" follows a person across devices, on the Record home and the Overview alike. GitHub's commits/{sha}/pulls is on main (9c731405), so the commit page can say "Merged in #N" for squash and rebase landings.
 
 ## Detail
 Now: someone reading only because a repository is public sees just its owner on People (githost 254a23bc, with plat-d1's public reads). A push's overlap lines leave out the pusher's own branches (be9ba3ba). Open work is in projects/collab/issues/. After that comes the board with watches, and the small web fixes in witnessed.md. V2-3's hand-back is on main, so the timeline's handed_from wording can follow. plat-record's summary is approved by collab and platform. Watches and notifications are decided (watches.md), and get built with the board after the live view. Projects are directories (githost-product). The conversations schema and V6 are stopped (the owner).
@@ -9,6 +9,7 @@ Now: someone reading only because a repository is public sees just its owner on 
 ## Workers
 - collab-watches: retired after landing (handover in notebooks/watches.md).
 - collab-commit-pulls: retired after landing (notebooks/commit-pulls.md).
+- No workers running. Open work is in projects/collab/issues/: the pull request page fixes and hooks parity.
 - collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
 
 ## Landing
