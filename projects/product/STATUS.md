@@ -16,7 +16,7 @@ The model in VISION.md:
   2. the decision page and decisions in For you (decided 2026-12-12: tools and data exist, the owner decides daily);
   3. the board;
   4. the rest of the V10a views, and hooks;
-  5. grants on places, plus V2's remainder;
+  5. grants on paths, plus V2's remainder;
   6. the mirror becomes master;
   7. the agents move, local first: V8a runner, V10, V9, V11, V7, V8c containers, V8b, V12.
 - **Decided today, with each design:**
