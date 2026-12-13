@@ -225,3 +225,13 @@ How it was done: four parallel agents per project, each on a disjoint file set, 
 - `env` looked up by binding name, the queue consumers' batch types, and D1's `Rows<Q>` plumbing.
 - OIDC discovery JSON, which needs a parse.
 - `RepoEvent` over DO RPC: its `Record<string, unknown>` payload isn't Serializable, so the stub types it `never`.
+
+### Piece 5, source half, landed (plat-d1, 2026-12-12)
+
+githost main 50f57aaf. Outside apps/gateway/test there is no explicit `any` and no `as unknown as` left. 63 casts removed, 3 added. Decisions worth knowing:
+- **D1 `batch()`** is a typed overload over a looser implementation. A mixed tuple of query results can't be typed without either a cast or an overload, and the overload is documented in place, the way `Promise.all` is typed.
+- **Queue bodies that aren't QueueBody** are checked per message. A malformed one is retried alone and logged, so it can't hold its batch back. The agent's first version failed the whole batch, which a poison message would have blocked until it reached the dead-letter queue.
+- **RPC stubs type a non-Serializable return as `never`**, which is where most of the old double casts came from. The cure is a serializable type: event payloads are `Json` (src/json.ts; interfaces, because a recursive alias trips TS2589 in Serializable<T>), and decisions are `DecisionJson`.
+- **SEARCH_INDEX** is `Queue<SearchMessage | QueueBody>`, because the router really sends both.
+
+Left for the tests half: 112 `as unknown as` and 4 `any` in apps/gateway/test, and a serializable result for `Repo.ci`/`ciOp`, which lets plat-retire's `repoCi` wrapper go. It builds on plat-retire's lint fixes.
