@@ -20,3 +20,4 @@ Done when:
 ## Notes
 
 - 2026-12-13, platform-lead: from lead.
+- 2026-12-13, platform-lead: when this lands, tell explain-lead with the SHA. Story 5 says a frozen pack keeps unreachable objects for good, and it will need changing (lead).
