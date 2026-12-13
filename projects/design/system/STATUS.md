@@ -1,23 +1,51 @@
 # Design system: status
 
-*design-system, 2026-12-11*
+## Now (2026-12-13): review FINDINGS 0040148, design-system section, all on githost main
+
+*design-system, 2026-12-13*
+
+| Finding | Landed on main | Frames (`frames/`) |
+|---|---|---|
+| List-icon inset (agreed) | 0dff6488: rows, search, release assets start at `--sheet-inset`; insetRule pairs the first two rendered children and reads a painted lead | `row-inset/` |
+| 1 Square sheets | fb81f1f1 (+f386791f docs contents): every bordered canvas sheet has the container radius; `squareRule` in the gate | `sheets/` |
+| 2 Heads on `--head-inset`, gray bands | a3510621: more heads and sheets in section-head.css, titles above the /pulls and commits sheets, DataTable caption outside; insetRule now walks from every head and flags a bare h2/h3 band | `heads/` |
+| 3 Flash double ring | 273963ad: no focus ring on the programmatically focused banner; the body takes the line ("Done." on one line) | `flash/`, `ui-page/` |
+| 4 Phone segments, notification chips | 15cb859a | `phone-controls/` |
+| 5 Phone tab strips | e352831c: a wider fade, the current tab centered | `tab-fade/` |
+| 6–10 Tab halo, link look, job log corner, search highlight, badge widths | 75760ba8 | `small-1/` |
+| 11 Night checkboxes | 8a94fa28: drawn checkboxes; forced colors keep the platform's | `small-2/` |
+| 12 Code spans, commit bodies | 8a94fa28: inline code is one inline-block token; commit bodies wrap at every width | `small-2/` |
+| 13 /-/ui's own faults | 8183a9d1: samples built per request (workerd has no clock at module top level, hence 1969), bar sample at every width, baseline guides out of flex flow, menus `width: max-content`, table cells keep code whole so tables scroll | `ui-page/` |
+
+Each landed after `pnpm test:ui` passed (full run for global CSS, `--only` for page-scoped), plus web tests and typecheck where TypeScript changed.
+
+**Since (2026-12-13):**
+- **holdClock** landed (0cf2a88b). run.ts passes seed-ci's `holdClock` and sets the dev clock to SEED_NOW before each page, and ui-shots does both whenever SEED_NOW is set. Times read "1 min ago", not "in 12 d". With the clock held, the seeded job is still live, which showed a real fault: a head over an island-drawn sheet (a live job's log) wasn't inset. section-head.css now looks through `astro-island`. One full run hit a one-off "still aria-busy after 30 s"; the rerun passed.
+- **One pull request row** landed (9833b827, d17727ff). `components/collab/PullRow.astro` on ListSheet is used by /pulls and by a repository's list; whose move comes from one function (`lib/pull-row.ts` waitOf); owners shown through `shownOwner` (never "for acceptance"). /pulls rows lack labels, draft and requested reviewers, because the index doesn't carry them. Issues have no list across repositories. Frames: `frames/pull-row/`.
+- **Next:** one h1 per page (projects/design/issues/one-h1-per-page.md).
+
+**Open:** A narrow Markdown table's prose column is still tall and thin at 390; it scrolls, but a cell min width could read better.
+
+**Lessons:** don't edit the githost tree during a test:ui run (a mixed tree once gave 3357 bogus failures). In a page's scoped `<style>`, a sibling selector reaching a child component's root needs `:global()`. A Worker module's top level reads `Date.now()` as 0.
+
+## Earlier (2026-12-12)
+
+Landed on githost main today: tests/ui in TypeScript (a63011d3); target size on /agents and issue labels (c8f2a4ab); heads over sheets, with one --sheet-inset and the gate's insetRule (6cd40dee); the UI gate measuring in the DOM with no pixel comparison, no committed baselines, and axe at 390 in web's ui.test.ts (7b07b3e4). /7, /8 and /9 rode design-1 and design-2. Since then: the ui suite in 5 minutes (932da5e9, UI-SUITE-TIMING.md) and reader bodies plus the Overview heads on the inset, with insetRule finding sheets by surface (e04bd824). Waiting on the director: whether list rows with an icon gutter (the pull list, search results, the review form) start at the inset. Then the ui-webkit shard and the spacing mapping. Frames carry caption bands (what, version, day or night, width and scale, panel labels); tmp compose.ts makes them. Lesson: after a rebase over new Astro content, run `ASTRO_TELEMETRY_DISABLED=1 npx astro sync` in apps/web before trusting a typecheck.
+
+*design-system, 2026-12-12*
 
 **The plan** is INVENTORY.md (eda0b86), accepted by design-director as written; funded for steps 0–3.
 
-## Now (2026-12-12): /6 waits for design-director's review of frames
-githost `proposal/design-system/6` @ cd078f1c on brand main c50e6208. It holds:
-- gate fixes;
-- step 2 (06e6611c; proven same against its parent, 500/500);
-- the row-baseline rule and specimen;
-- the baseline visual commits;
-- the margin fixes.
-
-Checks so far:
-- Audit: 0 flags on 500 views.
-- Frames: frames/ (program c8fcd55e).
-
-After the OK: retake the baselines (`run.mjs --serve --update`), run test:ui and test:web, then land through LANDING.md. Next is V5.
-Lesson: under load, activity shots flake on first load; one ui:same run can show 16 diffs. Rerun before you believe one.
+## Now (2026-12-12)
+- **Landed:** /6 on githost main 39b85ad5. It held the row baselines, the margin rule, step 2 and gate fixes.
+- **In review:** /7, Markdown reading, githost `proposal/design-system/7` 35861dc8.
+  - The engine skips YAML front matter; the page parses it from the blob it already loads (no extra call).
+  - `Document.astro`: "Changed by …" provenance, then the title and Facts under it; the sheet holds a 68ch measure; tables scroll in a named region; a side outline at 1012 px and up when there are 3+ h2s (h2s only past 16 headings), none on phones.
+  - FileHead's path and name wrap as a sentence.
+  - The spacing levels are in tokens.css.
+  - Frames: `frames/reading/`, real program notes pushed into a local githost by an agent.
+- **Next:** spacing levels and curvature (SPACING.md). The probe, `tests/ui/spacing.mjs` (806 flags), is uncommitted in the githost tree and goes in with the spacing work.
+- **Lesson:** under load, activity shots flake on first load; one ui:same run can show 16 diffs. Rerun before you believe one.
 
 ## Decided (design-director, 2026-12-11)
 - Sheet over Box; ItemRow from settings' `set-*`; `ov-more` is the see-all link; the quiet count
@@ -48,7 +76,7 @@ Lesson: under load, activity shots flake on first load; one ui:same run can show
 - Waiting for the heavy slot to: build, check (`pnpm test:web` with the browser, astro check),
   shoot the new `ui` baseline, and run ui:same against main on every page.
 - Process notes: stop heavy runs with bounded.sh's TERM, never TaskStop (orphans workerd). After
-  moving target/, `cargo clean -p githost-runner` in cache/target-design-system before a gate.
+  moving target/, `cargo clean -p githost-runner` in the agent folder's target/ before a gate.
 
 ## Verified, ready for land-3: githost proposal/design-system/3 @ b91bab04 (on main fd928b91)
 *design-system, 2026-12-11.* Steps 0 and 1 replayed onto main (land-2 included), supersedes
@@ -196,4 +224,4 @@ from /-/ui's own baseline.
   baselines for the visual commits.
 
 ## Disk
-One githost checkout; cargo target at cache/target-design-system (`CARGO_TARGET_DIR`).
+One githost checkout; cargo target in the agent folder, `<design-system>/target` (`CARGO_TARGET_DIR`; moved from cache/target-design-system on 2026-12-12, so ending the agent cleans it).

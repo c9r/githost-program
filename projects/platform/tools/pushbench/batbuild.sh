@@ -2,7 +2,8 @@
 # Build one bat-X checkout and copy its binaries into bat-X/prebin (GITHOST_PREBUILT).
 set -e
 D=$(cd "$(dirname $0)/.." && pwd)/bat-$1
-export CARGO_TARGET_DIR=<run>/cache/target-plat-push
+# The caller's own agent folder (owner, 2026-12-12): ending the agent cleans its build.
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:?set CARGO_TARGET_DIR to <your agent folder>/target}"
 cd $D
 find crates -name "*.rs" -exec touch {} +
 node scripts/build.mjs

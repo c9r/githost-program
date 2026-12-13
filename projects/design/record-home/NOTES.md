@@ -31,3 +31,15 @@ githost `proposal/design-director/record` @ 4b46be51, from main 7f133b2e with pl
 - On a phone, For you comes after Recent notes, because the aside follows the main column. If the owner reads it on a phone, For you probably belongs first there. That needs the layout reordered, not only CSS.
 - plat-record's follow-up adds: bylines skipped, status_line capped at 200 characters, and `plan`.
 - Pages other than Record show the tab only once `RepoDetail.record` is served (it is, on plat-record's branch).
+
+## Round 2 (pr-type, 2026-12-12): after lead, brand-lead and design-director
+Shot from the real program repository, pushed whole into a local serve in 59 s, using plat-record's land-1. Frames are in `frames-real/`.
+- **Latest changes:** activity by project, then author. Each author's merges fold into one row ("merged a, b, c"). 10 rows show, the rest behind a disclosure.
+- **For you:** the lines under "For the owner" headings, shown to admins only (plat-record). In one column (phones, narrow windows) it comes first when it has rows. When empty it's brand's single line after Where it stands. Excerpts clamp to 2 lines, with "project · file · time" below and the path in the title.
+- **Files:** the code tab is named Files in a record repository.
+- **Tagline:** "GitHost: the source of truth for fleets of agents." (footer, sign-in), per brand-lead.
+- **Path-scoped:** RecordHome is a component taking a project path, so project directories reuse it.
+- **Gate seed:** `orbit`, a record repository with documents written for it (status with For the owner, PLAN.md with front matter, two projects, a long notebook with a table). It adds UI baselines `record` and `notebook`.
+- **Dot-directories:** skipped by the summary (plat-record's land-1).
+- **Results:** axe is clean at 1440 and 390 in both themes. The page makes one record read plus one status render.
+- **Lands** right after plat-record's land-1.

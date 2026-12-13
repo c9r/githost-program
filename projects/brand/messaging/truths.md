@@ -51,15 +51,15 @@
 - *Proof:* VISION "What githost won't be"; nothing in the code calls a model.
 - *Never claim:* that githost *runs* agents for you today. Agent runs in githost's containers are V8, so "coming". Today agents run wherever their owners run them, and connect over git and the API.
 
-**T9. It's open source, and yours to run.**
-- *What it means:* MIT-licensed, built to run on your own Cloudflare account. githost.ai is one instance of the same code, not a different edition.
+**Facts, not positioning** (lead, 2026-12-13). These two are true, and copy states them where a reader looks for them, but they aren't among what's different and copy doesn't argue for them.
+
+**F1. It's MIT-licensed, and yours to run.** Open source is how githost is licensed, not a feature or a benefit. Say it plainly on the license line and in self-hosting (the front page's Self-hosted plan and footer, the README's License). Trust and self-hosting stand on what they give a reader, not on the license. githost.ai is one instance of the same code, not a different edition.
 - *Proof:* LICENSE; README.
 - *Never claim:* "self-host in one command" until a real deploy works. `pnpm selfhost` is built, but a real deploy needs published images and an account, both reserved calls. Never "runs anywhere": it's Cloudflare-specific.
 
-**T10. It was built by agents, in the open.**
-- *What it means:* the product's claim, demonstrated. A program of Claude agents built it, and its plans, findings and mistakes are public.
+**F2. A program of agents built it.** It's interesting, but a reader choosing a host cares what it does for them, not how it was made. It gets a short, factual "How it was built" at the end of the README, and nothing in the position. The larger story is a blog post for later (PLAN, Ideas).
 - *Proof:* README "How it was built".
-- *Never claim:* that it was built autonomously without human intervention. The README says plainly that it "is not a clean test of autonomy". And "public" holds only once the owner has published it (a reserved call).
+- *Never claim:* that it was built autonomously without human intervention. The README says plainly that it "isn't a clean test of autonomy". And "public" holds only once the owner has published it (a reserved call).
 
 ## Soon (VISION order; "coming", never present tense)
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # People page use pass: an org with an owner, a team member, a member's agent, and an outside reader.
 set -u
-G=<agents>/githost-product/githost
+G=${GITHOST_CHECKOUT:?set GITHOST_CHECKOUT to your githost checkout}
 H=$TMPDIR/use/qui; B=http://127.0.0.1:28731; A=prodtok
 rm -rf $H/state; mkdir -p $H/state $H/shots
 cd $G

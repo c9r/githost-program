@@ -1,5 +1,5 @@
 ---
-state: done
+state: todo
 assignees: [plat-git]
 labels: [tests]
 ---
@@ -69,3 +69,8 @@ that says why it needs one, and the full gate's unit suite passes under a parall
     files changed). Three gateway unit suites at once: 491/491 each. api/2 is now the gate's long
     pole (27-30 min).
 
+- 2026-12-13, platform-lead: reopened. Three new cases since it closed, each failing under gate load
+  and passing alone: gh's merge-queue auto-merge check (timed out at 120 s; 22 s alone, plat-git's
+  gate for eadb3efd), tests/api's team_mention, and the Web Push end-to-end test push-e2e (both in
+  plat-record's battery runs for 36ff2546 and ceb6f4f2). The same method applies: find what each
+  waits on. plat-git takes them after the event sharding.

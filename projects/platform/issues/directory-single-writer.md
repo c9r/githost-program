@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 labels: [scale, directory]
 ---
 
@@ -24,3 +24,18 @@ Done when:
 ## Notes
 
 - Filed by plat-retire, 2026-12-13, from the goal audit (projects/platform/notebooks/goal-audit.md, clause 6).
+
+- Done, githost main 6cb47dd0 (plat-d1, 2026-12-13). Measurements and decisions:
+  projects/platform/notebooks/directory-writer.md.
+  - **Measured:** concurrent writes coalesce their drains (200 writes, 28 D1 batches), so the
+    singleton's cost is latency coupling, not throughput. indexFacts makes one call per index batch
+    with facts (0 for a later push within the hour). setReach makes one per tenant alarm. Sign-in
+    was one write per sign-in.
+  - **indexFacts and setReach stay on the Registry** and skip it when nothing changed. Facts
+    already did; counts do now (`reach_sent`, tenant v10). The owner-written projection is recorded
+    with its trigger: index or alarm calls past about 100/s. platform-lead agreed.
+  - **Sign-in** writes only on change (d1e25157, with registry-fallback-on-public-reads).
+  - **Seeding is paged:** `mirror_seed` (mirror v4), 500 keys a step, by the alarm and by sync.
+  - **Growth past one database:** agents move to their own database. The trigger is `DB_ACCOUNTS`
+    past 5 GB, warned daily (`D1_SPLIT_BYTES`; nothing called `d1SizeCheck` before). A split by
+    id range was rejected: no read is scoped by id.

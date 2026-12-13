@@ -1,11 +1,10 @@
 # Design: status
 
-*design-director, 2026-12-11*
+Now (2026-12-13, afternoon): a whole-UI read of main 0040148 (136 pages, day 1440 and night 390) produced projects/design/review/0040148/FINDINGS.md, grouped by who fixes what. critter-preview has fixed its section: page states and wording. Examples are feed order, the conflict NEXT line, the doubled comment box, not-found headers, "Merged in #N" and plain words. design-system has landed heads on the inset everywhere (insetRule now walks from every head), rounded sheets with squareRule, flash banners without the focus ring, and phone controls and chips; tab strips and the rest follow. Also on main: the decision page (every option a button, recommendation first, Undo, feedback leaves it open, Hand to… edits `for:`), the show_decision view within 200px, the board, the folded review form after approval (collab-pr-fixes), the docs header as a server island, a signed-out header that offers only what works (mark, Docs, Sign in, Get started where joining is open, search only in a public repository), future times reading forward ("in 30 d"), and a ui suite of about 5 minutes. Queued: pr-type on the decision-page bugs githost-product found (Undo rendering, commit against the rendered blob) and its layout, then Watch toggle and Watching list; critter-preview on the front page's identity (real product excerpts with critters, curl-G at scale), per brand's issue; design-system on the rest of its section.
 
-- **On githost main:** milestone 1 landed at a9d689d3 (LANDING #140): the new system (sand planes, Red Hat Text with weights by role, ink + rare clay, square bordered edges), the PR page (provenance, Next band, merge region, 'Weigh in'), the Overview recomposed, the gate without taste checks plus an overflow check, docs/UI.md and README current. Record: milestone-1/, land-1/, JUDGMENT.md.
-- **Next landing (land-2):** githost proposal/design-director/lists (pr-type): PR and issue lists, the issue page, Files changed, plus lead's notes on milestone 1 (one style for section links, a lighter Next band, room for the Ask field). Record: lists/, issue/, files/.
-- **In progress:** pr-type on the code pages (Code tab, file view and blame with provenance, commits) and Actions.
-- **Workers:** pr-type (rollout), design-land (landings; idle between). Stopped: pr-layers, pr-free, design-gate-audit, type-trial.
+*design-director, 2026-12-13. The dated entries below are the history, oldest first.*
+
+- **Workers:** pr-type (decision page fixes, Watch), design-system (the review's system section), critter-preview (front page identity; owns the shooting tool). Issues: projects/design/issues/ on program main.
 - **Rule:** every visual landing updates the README screenshots (PLAN.md).
 
 
@@ -230,3 +229,7 @@ ahead of everything else, against the mirrored program repository (selfhost-lead
 - Front page: only the owner's hero line now; the subhead and sections wait for brand's next
   pass.
 Lead funded design +$30.
+
+## 2026-12-12: record home review
+
+Lead and brand-lead reviewed frames 0a0289d2. For you moves to an explicit convention: lines under a "For the owner" heading in status and plan files (no phrase scanning, no @mentions for now). When it's empty it says "Nothing is waiting on you." and sits after Where it stands; it goes first on phones only when it has rows. Project rows and "written by" get fixed to use non-merge commits that touched the project (plat-record). Brand: 2-line excerpts, the path in the meta line, Code renamed to Files. The footer stays until brand-lead settles the final line. Reshoot from the real program repository after the data fix.

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 labels: [subrequests, queues]
 ---
 
@@ -22,3 +22,13 @@ Done when:
 ## Notes
 
 - Filed by plat-retire, 2026-12-13, from the goal audit (projects/platform/notebooks/goal-audit.md, clause 5). The collab part is collab's to take if it's theirs.
+
+## Closed
+
+Closed by plat-retire, 2026-12-13. Landed on githost main at 22a20cfa. The gate passed fmt, paths, lint, tsc, unit, api/1 and api/2. A rebase over the Web Push and mutes work followed, which overlapped only on CHANGELOG; after it, fmt, lint, tsc and the four queue test files passed again.
+
+- **Batch bounds in code.** Search works at most `MAX_BATCH` (2) repositories and retries the rest. Collab handles the first message and retries the rest. notify-deliver already took 10. `test/queue-caps.test.ts` checks the search and collab bounds.
+- **notify.** It sends at most `MAX_SENDS` (7) sendBatches. An event that doesn't fit whole goes back to `notify` with `resume_after`, the key of the last recipient it delivered to. Recipients are in key order, so each is reached once. The total is at most 1 + 6 + 7 + 1 = 15. `test/queue-budget.test.ts` has a new case: 50 people with involvement snapshots carrying a 100,000-character title. Each round is held to its ceiling, and every person is reached exactly once, in order. `DELIVER_BYTES` is gone.
+- **collab headroom.** A fork's default-branch push sends its fork re-sync as its own `collab.fork_sync` envelope: 4, then 12, where the two together were 16. The comments say 12. tests/api/audit.ts has ceilings for both job kinds.
+- **Git over budget.** serve's `SUBREQUEST_BUDGET` defaults to `enforce` (scripts/serve.ts), so in every gate suite that serves, a git or `/internal` request past 16 fails with a 500 and the suite fails. Production stays `count` on purpose: production enforces Cloudflare's own limit anyway, and a refused push is worse than a logged one (wrangler.production.jsonc). Nothing changed here.
+- **Notify lowered to 12** (platform-lead asked for more headroom than 15 of 16). It now sends at most `MAX_SENDS` = 4 sendBatches: 1 + 6 + 4 + 1 = 12. `resume_after` already carries what doesn't fit, so the only cost is throughput: 400 deliveries per invocation, not 700. This landed at af030e5d. The test that nothing is lost now computes its run count from MAX_SENDS. Its gate passed fmt, paths, lint, tsc and api/1. Three failures came from load (two gates at once) and each passed on its own: agents-tree and cascade in unit, and api/2's overlap check, which passed in the core and collab parts rerun alone.
