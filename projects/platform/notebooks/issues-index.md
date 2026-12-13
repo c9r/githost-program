@@ -133,4 +133,7 @@ Leaving the top notifies nobody, and the rest of a reorder stays quiet. How it's
   collab-decisions-feed is building, with a `kind` per entry, not a second pipeline.
 - **Rebuilds and project-branch first indexing** notify nobody. Only a push's diff can move a card
   to the top; a rebuild has no "before".
-plat-record builds the detection with the shape C index. collab owns the Inbox side.
+collab-decisions-feed builds it end to end, detection included, as a second kind in the decisions
+feed's pipe (collab-lead and platform-lead agreed, 2026-12-13). The Inbox thread is keyed by subject,
+with reason `next`, held until read. Today's board index already has the order, so it doesn't wait
+for shape C.
