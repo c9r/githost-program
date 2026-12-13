@@ -128,3 +128,38 @@ other); every page ending onward; gaps filled or named to docs-lead. Plus the ow
 (via lead): plain language, clear and direct, in the words people already use; no coinages of ours
 where a common word exists, no borrowed phrasing for its own sake, no talking down. Candidates to
 check from my own pages: "places", "the record", "witnessed", "acts", "rollups", "operator's path".
+
+### Editor's pass, round 1 (docs-program, 2026-12-13)
+
+Read in the browser (headless Chrome over CDP, screencast frames) against a local
+`acceptance:serve`: all 45 pages answer 200 at 1440 and 390, light and dark; nothing overflows
+sideways at 390; tables wrap cleanly; nav order follows `order` in every section.
+
+What the site does that changed the criteria:
+- **Every page already ends onward**: the template's footer pager (Previous / Next, in global
+  nav order). A bare `**Next:** [X](x.md)` line repeats it, so the 14 on the API pages went. The
+  ones on program/ and selfhost/ stay: they say *why* to go there, which the pager can't.
+- **Descriptions** show only as the subtitle under each page's title. Search is by section, with
+  excerpts, not descriptions. No page has `<meta name="description">` (Layout has no prop for
+  it); named to docs-build, whose template it is.
+
+Landed:
+- a4661c0c: source paths out of the API pages; v3's "no rate limits" corrected.
+- c4b2827f: GitHub-shape conventions (base path, GH_HOST/baseUrl, casing, errors, paging,
+  credentials) said once, in api/index "Conventions"; code, ci, releases and v3 link there instead
+  of repeating it with leftovers from the single API.md ("unlike the rest of this file", "as
+  above") and a stale claim that `{owner}` is ignored until namespaces land. api/index ends with
+  its page list (dev clock moved up). Bare Next lines removed. No program-repository citations on
+  public pages (releases, deploy, ci: a githost reader has no program repo). selfhost/index lost a
+  second tagline ("git for the history of an agentic program"). "the runner's door" → "the
+  runner's endpoints".
+- 8b34bde5: glossary gains status, plan, issue file, board, eval; decision files; alphabetical.
+
+Named, not fixed (not mine, or bigger than an edit):
+- No meta description on docs pages (docs-build).
+- `docs/shots/*.webp` aren't in a local build, so the home and quickstarts show blank space where
+  their shots go (docs-build's generated shots).
+- api/ci.md "The runner's endpoints (internal)" documents routes no caller can use; it belongs
+  with the contributors' docs.
+- contributing/ui.md cites program-repository paths (design's notebooks); fine for contributors
+  who have it, opaque for anyone else.
