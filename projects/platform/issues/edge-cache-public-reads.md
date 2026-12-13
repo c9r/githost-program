@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 labels: [perf, cloudflare]
 ---
 
