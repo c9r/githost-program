@@ -1,6 +1,6 @@
 ---
-state: doing
-assignees: [plat-git]
+state: todo
+assignees: []
 labels: [tooling, gates]
 ---
 
@@ -13,3 +13,4 @@ Done when: acceptance:serve and every gate's serve open no file watchers, so any
 ## Notes
 
 - 2026-12-13, platform-lead: reported by plat-md (its CSP landing waits on web and ui). Lead asked for the fix and the test. It comes ahead of events sharding, since every agent's gates depend on it.
+- 2026-12-13, platform-lead: not the cause. plat-md's serve failed on its own non-handler export from index.ts, which workerd refuses. The EMFILE line is noise that serve survives. A watcher still opens, which does no harm, so this waits for a quiet moment.

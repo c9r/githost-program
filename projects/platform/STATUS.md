@@ -30,7 +30,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | serve-opens-file-watchers (first: every agent's gates need it); events part A ready to land | event-queues-single-ceiling part B (shards), index-notify-tenant-cap, event-downstream-queues-single-ceiling, ci-test-times-out-under-load |
+| plat-git | events part A landing | event-queues-single-ceiling part B (shards), index-notify-tenant-cap, event-downstream-queues-single-ceiling, ci-test-times-out-under-load |
 | plat-d1 | anonymous-engine-reads-wake-containers (engine reads cached by commit) | |
 | plat-retire | stopped; its four goal-audit issues are closed | |
 | plat-record | record-subject-history and record-issue-times, landing | issues-on-main-hidden-by-branch (three-way against the merge base) |
