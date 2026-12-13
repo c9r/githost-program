@@ -100,3 +100,5 @@ messages and GitHub terms, each with the page or pages that should come up.
   (searchable, and each error can link its anchor).
 - To rerun locally: a throwaway script calling `search(buildIndex(root), q)` that prints the misses.
   `node --test test/docs.test.ts` in apps/web is the kept check.
+
+- 2026-12-13: docs-build fixed whole-word ranking (42521eda). "PAT" is back on, so all 63 of my queries now pass in the top three (83/83 docs tests on main).
