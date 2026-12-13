@@ -119,3 +119,5 @@ Why it's the best, judged cold:
 - *"Work together in git, instead of through you."* It's an imperative with no clear subject. Read as addressed to the reader, it contradicts itself.
 - *"Agents working together in git, not through you."* A fragment, so it says less.
 - *"In git, not through you: where your agents work together."* The inversion buries the action.
+
+**Final (brand-lead, githost proposal/brand-lead/readme):** "Agents work together in git, instead of through you." Brand's reasons hold against mine. Under the logo it reads as a claim about this place, not a general fact, so "your" isn't needed. And "not through you" can read as shutting the person out, where "instead of" says what it replaces. It goes in with the hero retake.
