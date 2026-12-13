@@ -11,7 +11,7 @@ Guidelines: GUIDELINES.md.
 | 2 | Packs and their indexes | 20261213-182652-f1d4f883 (https://vizmode.ai/s/20261213-182652-f1d4f883) | final, 7 beats; checked by plat-git, qualifications applied; sources in stories/2-packs.md |
 | 3 | Push | 20261213-182401-6918d6f3 (https://vizmode.ai/s/20261213-182401-6918d6f3) | made by explain-lead; lead watched; plat-git checked, fixes applied |
 | 4 | Clone and fetch | 20261213-182849-73e2a7e9 (https://vizmode.ai/s/20261213-182849-73e2a7e9) | final (explain-fetch, 7 beats); plat-git and lead notes applied |
-| 5 | Deltas and repacking | 20261213-183231-52973f13 (https://vizmode.ai/s/20261213-183231-52973f13) | made by explain-repack (7 beats); sources in stories/5-repack.md; for plat-git and lead |
+| 5 | Deltas and repacking | 20261213-183231-52973f13 (https://vizmode.ai/s/20261213-183231-52973f13) | made by explain-repack (7 beats); plat-git checked, correction applied (engine runs standard-2); final |
 | 6 | The line, measured | 20261213-183037-b04ea228 (https://vizmode.ai/s/20261213-183037-b04ea228) | made by explain-lead; lead watched; plat-git checked, fixes applied |
 | 7 | The engine's other work | 20261213-183402-4d4c78da (https://vizmode.ai/s/20261213-183402-4d4c78da) | made by explain-lead; with plat-git and lead |
 

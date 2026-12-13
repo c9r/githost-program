@@ -109,6 +109,13 @@ story 1 (carried, unused).
   REPACK_MAX_BYTES; engine main.rs `repack_max()` (GITHOST_REPACK_MAX_BYTES, refuses a merge over
   its own cap before any work). standard-4 is the largest instance (12 GiB): scale-line "Container
   sizing".
+- **Corrected after plat-git's check (2026-12-13):** githost runs the engine as standard-2
+  (1 vCPU, 6 GiB, 12 GB disk): apps/gateway/src/container.ts `INSTANCE = "standard-2"` (l.22),
+  wrangler.production.jsonc's containers comment. At ~2× merged bytes, a full 4 GiB merge
+  wouldn't fit in 6 GiB. Narration now: "four gibibytes by default, sized for the largest
+  Container's twelve. But githost runs its engine on the six-gibibyte size, where a full
+  four-gibibyte merge wouldn't fit." plat-git is raising it with platform-lead as a possible
+  production problem (checked on main a445615b).
 - A pack over R_max/2 is frozen, never merges again; any two unfrozen packs fit one merge:
   packstore.ts repackPlan comment and `p.bytes > rMax / 2`.
 - Frozen packs count toward 8; unfrozen keep `max(8 - frozen, 4)`: `share = Math.max(max -
