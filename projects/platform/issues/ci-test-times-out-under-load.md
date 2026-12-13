@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [plat-retire]
+assignees: [plat-git]
 labels: [tests]
 ---
 
@@ -23,3 +23,7 @@ that says why it needs one, and the full gate's unit suite passes under a parall
   that fail under gate load": find what each waits on, and make it wait on the event, not a clock.
 - 2026-12-13, platform-lead: a third, in tests/api/collab: the overlap test "two agents of one person"
   failed once under load in plat-retire's guards run (17c9c20c) and passed 68/68 alone.
+- 2026-12-13, platform-lead: a fourth, in tests/api/oauth: the real-host decision view's Chromium tap
+  failed to decide once in four runs (2927f2cf), not reproduced; the check now prints the view's text
+  and every tools/call on failure. Reassigned to plat-git, whose MCP work is done and who wrote that
+  check; plat-retire keeps the gate.
