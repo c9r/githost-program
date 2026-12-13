@@ -18,3 +18,6 @@ that says why it needs one, and the full gate's unit suite passes under a parall
 
 - 2026-12-13, platform-lead: filed from two landing reports. CI is plat-retire's piece 6 family,
   so it's assigned there; take it between pieces.
+- 2026-12-13, platform-lead: a second one, in tests/api: delegation's notification wait failed once
+  under load during plat-record's run (9b44fde7) and passed alone. Treat this issue as "tests
+  that fail under gate load": find what each waits on, and make it wait on the event, not a clock.
