@@ -382,3 +382,62 @@ This supersedes the request-time read (and its memo and replica variants) above.
 - **People:** an administrator's revoke of a person cascades to the agents they created, the same way.
 - **Tests.** (1) Three levels: revoke the middle agent, and the grandchild is refused on the next request (the synchronous page). (2) A subtree bigger than a page: 20 children, each with a child. Revoke the root, and every agent is refused within a time the test records and bounds (e.g. ≤ 15 s locally). tests/api/agents.mjs:63-79 stays green.
 - **Migrations:** account v8, after plat-retire's v7. No Registry or D1 change: creator_id is already there for the one-time fill.
+
+## V2-2 revocation, as built (plat-d1, 2026-12-12; githost proposal/plat-d1/revoke-cascade 51911654 on plat-retire's v2-3c 9b41fb2a)
+
+- **Account.revokeTree(by, budget, listed)** (accounts/account.ts, accounts/cascade.ts): it revokes itself, then cascadePage(budget). That revokes ≤ min(8, budget) children in parallel, each given an even share of the budget that's left, so one call makes at most `budget` Account calls whatever the tree's shape. Whatever remains goes a page per alarm (CASCADE_PAGE 8) on every DO at once. The cursor is the child id, and it stops before a failed child, which the alarm retries.
+- **Change from the design: the Worker's subrequests didn't move.** The cascade calls are the DOs' own, and so is the creator's list: the owner's `agentMade` tells a creator other than itself (an agent, or an org's member) from inside its DO. So POST/DELETE ceilings in budget.mjs are unchanged.
+- **Lists from before V2-2** fill lazily from D1 (`children_filled`, 100 per page), the first time a revoke, retire or re-chain needs them. New accounts start `done`.
+- **V2-3:** moveChildren and rechainPage now read the DO's own list (Account.childPage) instead of D1. reparent adds the child to its new creator's list, and the retired DO drops what it moved, so revoking a retired agent never reaches agents that moved up.
+- **Measured (vitest, local workerd, a loaded machine):** a 20×2 subtree (40 agents below the root). The DELETE answered in 34 ms, and all 40 were refused 1219 ms after it was sent. Three levels: the child and grandchild are refused on the next request (inside the 204's budget).
+- Tests: test/cascade.test.ts (three levels with restore-per-agent; 20×2 timed, bounded at 15 s; an administrator's revoke of a person). All 417 gateway tests pass.
+
+## V2-2 rest, as built (plat-d1, 2026-12-12)
+
+Chain of proposals, to land in order after V2-3 (platform-lead): revoke-cascade → grant-listings → adopt-2 → orphan → last-active.
+- **revoke-cascade 7bd4bb6a** (approved): see "V2-2 revocation, as built". Plus the review fix (bae86d03): addChild on a revoked account restarts its cascade or moves its cursor back. Plus 7bd4bb6a: GET /users/:agent shows a revoke's cascade, not only a retirement's. The 20×2 test had passed without checking the field; it now requires it and waits for it to clear.
+- **grant-listings b4a6a962** (on 568097e3; approved): Reader.grant holds the grant's repository ids, and Tenant.only() filters by id in the query a fine-grained token's list already uses, so there are no extra calls. That covers /user/repos, GET /api/repos, repository search and the feeds. An empty grant lists nothing. The test was checked to fail without the filter.
+- **adopt-2 3d863f98** (approved; the same content as adopt 7da8c787, rebased): POST /api/v3/users/:agent/adopt, by its owner or an org owner. reparent moves the agent between children lists inside its DO. The grant stays, a retired agent gets 409 and an acceptance agent 403, at most 6 subrequests. Adopting doesn't restore a revoked agent.
+- **orphan 56d6d7ee** (approved): removeMember queues an orphan job in the org DO. The alarm pages the member's children list and creatorLeft marks the org's agents that member made `stopped {reason: creator_left, org}`, then sends the owners one accountNotice. Refusals name the org and how to adopt the agent. A rejoin (orphaned rows) or adoption clears it. The web agent page shows a Stopped flash, and a flash while a cascade runs. Account v8 also gains stopped, orphan_jobs and orphaned. Gap: the vitest can't see the notice queue delivered, so it checks the org's record instead.
+- **last-active 36dff76a** (not yet reviewed): agentStats returns activeAt, the max feed `at` by agent_id (new index feed(agent_id, at), Tenant v8) plus legacy rows by login. /user/agents carries `last_active_at`. The AgentsPanel shows "active …" or "not active in the last 90 days", which is a rendered change for web and ui. tests/api/agents.mjs checks it.
+- **Machine hygiene:** builds use <checkout>/target. I deleted the stale shared cache target (5.6 GB).
+- **Still open in V2-2:** nothing beyond landing these. A process note: I force-pushed a proposal branch once (adopt) and restored it at once. Always use a new branch name.
+
+Checkpoint (plat-retire, 2026-12-12).
+- V2-3: rebased cleanly onto 504bd0c0 as 9b41fb2a (proposal/plat-retire/v2-3c). I took the landing
+  lock (ffa65354) and started the full gate. Green so far: tsc, signin, cargo, billing, gh, unit,
+  api/1, serve, web, battery, upgrade, selfhost. api/2 still running.
+- Paths gate step (lead's ask via platform-lead): built locally in a second clone, committed, not
+  pushed yet.
+  - scripts/paths.mjs is the one matcher (pathHits; the planned hook reuses it): home paths naming
+    a real account, Windows profile paths, the program's machine folders. Placeholders never hit,
+    and a `paths-ok` line is skipped.
+  - gate.mjs preflight runs checkPaths over git grep of the tree and over the messages of
+    origin/main..HEAD.
+  - New `paths` suite (tests/paths, 3 tests, green). ARCHITECTURE.md "Gates" describes it.
+  - main is clean under it today.
+
+Current: githost proposal/plat-retire/v2-3c@9b41fb2a (V2-3, full gate nearly done; lock ffa65354 held) and local proposal/plat-retire/paths-gate (not pushed); gate: as above; next: land V2-3, then land the paths step.
+
+V2-3 landed (plat-retire, 2026-12-12): githost main 32ec039e. The full gate passed 15/15 (ui
+skipped, no pages). Afterwards only CHANGELOG moved, under "## Unreleased"; the code was unchanged.
+- **What's on main:**
+  - retire: revokes the agent at once, and its login is never freed;
+  - its agents move up to its creator, their chains following down the tree;
+  - its open work is handed back where the creator reaches;
+  - mentions of it go to its nearest active ancestor;
+  - the cascade shows while it runs.
+- **Next for me:** the paths gate step. It's rebased onto main and passes its own check; it goes to
+  platform-lead for review, then lands.
+
+Current: githost main 32ec039e (V2-3 landed); gate: full, green; next: paths gate step, review then land.
+
+## V2-2 landed (plat-d1, 2026-12-12)
+
+V2-2 (the revoke cascade, adoption, the orphaned org agent notice, last active, grant-shaped listings) landed on githost main as 11b8c34e.
+- Gate: one full run on the chain rebased over main, with the load wait skipped (platform-lead's call). Every suite was green except web.
+- web: its settings check still read "never pushed". The agents row now says "no activity yet" until the agent acts, then "active … ago" (last_active_at comes before pushed_at).
+- Fix: a test-only commit on top, and web alone was then green.
+- Lesson: a change to rendered text needs a grep of tests/web and tests/ui for the old words before the gate, not after it.
+
+Current: githost main 11b8c34e (V2-2 landed); gate: full, green; next: plat-d1's TypeScript step 2 (tests/api) rebases after the queue (paths-gate-2, ts-2, plat-git files).

@@ -1,0 +1,82 @@
+{
+  "wasm_bytes": 590233,
+  "compileMs": 1.94,
+  "instantiateMs": 0.099,
+  "flat": [
+    {
+      "items": 1000,
+      "mode": "a: undeltified",
+      "build_p50": 0.935,
+      "build_p99": 137.409,
+      "pack_bytes": 27012,
+      "largest_tree": 29893,
+      "objects": 5,
+      "deltas": 0,
+      "wasm_memory": 2424832
+    },
+    {
+      "items": 1000,
+      "mode": "b: delta",
+      "build_p50": 0.94,
+      "build_p99": 84.016,
+      "pack_bytes": 1014,
+      "largest_tree": 29893,
+      "objects": 5,
+      "deltas": 1,
+      "wasm_memory": 2424832
+    },
+    {
+      "items": 10000,
+      "mode": "a: undeltified",
+      "build_p50": 60.92,
+      "build_p99": 242.867,
+      "pack_bytes": 266344,
+      "largest_tree": 308894,
+      "objects": 5,
+      "deltas": 0,
+      "wasm_memory": 6291456
+    },
+    {
+      "items": 10000,
+      "mode": "b: delta",
+      "build_p50": 34.068,
+      "build_p99": 267.413,
+      "pack_bytes": 1016,
+      "largest_tree": 308894,
+      "objects": 5,
+      "deltas": 1,
+      "wasm_memory": 6946816
+    },
+    {
+      "items": 100000,
+      "mode": "a: undeltified",
+      "build_p50": 831.623,
+      "build_p99": 1324.197,
+      "pack_bytes": 2660266,
+      "largest_tree": 3188895,
+      "objects": 5,
+      "deltas": 0,
+      "wasm_memory": 45023232
+    },
+    {
+      "items": 100000,
+      "mode": "b: delta",
+      "build_p50": 716.611,
+      "build_p99": 1429.065,
+      "pack_bytes": 1016,
+      "largest_tree": 3188895,
+      "objects": 5,
+      "deltas": 1,
+      "wasm_memory": 55050240
+    }
+  ],
+  "sharded_100k": {
+    "build_p50": 2.016,
+    "build_p99": 116.049,
+    "pack_bytes": 59592,
+    "largest_tree": 65054,
+    "objects": 6,
+    "rows_read": 2101
+  },
+  "item_1000_acts_tree_bytes": 65034
+}

@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-12T16:55:06.148Z",
+  "items": 1000,
+  "n": 0,
+  "cold": 0,
+  "think": 2000,
+  "delta_min": null,
+  "setup": {
+    "repo": "conv-1000-mxkno2q8",
+    "rows": 2001,
+    "pushMs": 362.116208,
+    "key": "r5"
+  },
+  "runs": [],
+  "lostcas": {
+    "responses": [
+      {
+        "post": 347.8,
+        "rendered": true
+      },
+      {
+        "post": 675.7,
+        "rendered": true
+      }
+    ],
+    "writes": [
+      {
+        "lost": 0,
+        "do_total": 331
+      },
+      {
+        "lost": 1,
+        "do_total": 641
+      }
+    ]
+  },
+  "stats": {
+    "conv_tree": 2003,
+    "packs": 3,
+    "db_bytes": 942080,
+    "wasm_mem": 2424832,
+    "tip": "2117411c96ac82cb8499f522efc4321997ed6080",
+    "built_from": "2117411c96ac82cb8499f522efc4321997ed6080",
+    "key": "r5",
+    "pack_keys": [
+      "r5/1797094505824-d80ec350-3906-4705-84ab-103b6f95823e.pack",
+      "r5/conv-1797094506177-1e768772d970-0.pack",
+      "r5/conv-1797094506193-06216508738b-1.pack"
+    ]
+  },
+  "verify": {
+    "fsck": "ok",
+    "fetchMs": 215.9,
+    "tip": "2117411c96ac82cb8499f522efc4321997ed6080",
+    "acts": 2,
+    "act_commits": 2,
+    "comment_files": 2,
+    "missing_or_duplicated": 0
+  }
+}
