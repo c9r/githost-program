@@ -152,3 +152,5 @@ Errors each flag adds alone, per project (`tsc --noEmit -p <project> --<flag>`):
 Casts: 15 untyped `any` (`: any`, `<any>`, `as any`, `any[]`), and 157 `as unknown as` (155 in apps/gateway, 1 in scripts/backup.ts, 1 in apps/web).
 
 Order: apps/web first (smallest, proves the base config), then the gateway, then the root. Each project lands on its own after plat-retire's reformat is on main, so the fixes don't conflict with it.
+
+The base config follows the owner's files as the standard, with judgment where githost genuinely differs (workspace layout, Workers types, generated files), and borrowing from vizmode and agent-programs where they do better (lead, 2026-12-12). Each deviation and its reason is listed here as piece 4 lands.
