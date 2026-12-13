@@ -1,6 +1,10 @@
 # Conversations: one model for issues and pull requests (collab-lead, 2026-12-13)
 
-lead asked for collab's part of the issues-and-conversations plan, which githost-product convenes in projects/product/notebooks/conversations-2026-12-13.md on project/product. This note is the architecture. The format, meaning what an agent sees in an issue and a comment and can copy, is githost-product's, decided by eval. The components are design-director's, and the index is platform-lead's. This note is written so that any of the format shapes fits.
+lead asked for collab's part of the issues-and-conversations plan, which githost-product convenes in projects/product/notebooks/conversations-2026-12-13.md on project/product. This note is the architecture. The format is githost-product's, decided by eval: **shape C**, which every agent guessed and which merges concurrent replies cleanly.
+- `issues/<slug>.md` is the issue: front matter (state, assignees, labels), then `# Title` and the body.
+- Its comments are `issues/<slug>/<date>-<author>.md`: plain Markdown, author and time from the commit, order from each file's first commit.
+
+The components are design-director's, and the index is platform-lead's.
 
 ## The model
 
@@ -26,14 +30,16 @@ A pull request is a subject whose conversation also has things an issue's doesn'
 
 | | Lives in | Written by |
 |---|---|---|
-| Issue in a repository with `issues:` (a program repository) | a Markdown file, with its comments in files beside it (shape from the eval) | a commit, by git push, POST …/files, the web or MCP, always as the writer |
+| Issue in a repository with `issues:` (a program repository) | `issues/<slug>.md`, with comments in `issues/<slug>/<date>-<author>.md` (shape C) | a commit, by git push, POST …/files, the web or MCP, always as the writer |
 | Database issue | `issues`, `comments` (`path IS NULL`), `issue_events` | the collab ops (`Repo.collab`), as today |
 | Pull request conversation | `issues` + `comments` (`path IS NULL`) | the collab ops, as today |
 | Pull request review threads, verdicts, revisions | `comments` (`path IS NOT NULL`), `verdicts`, `revisions` | the collab ops, as today |
 
-**Why pull requests stay in the database:**
+**Why pull requests stay in the database (githost-product left this call to collab):**
 - A pull request exists because of refs. Its conversation sits beside the diff, and it lives in repositories of every kind, including deliverables with no `.githost/`, where nobody wants review chatter committed to their code.
 - An issue in a program repository is part of that program's record, which is the owner's reason for files.
+- A pull request's conversation is bound to things that only the database holds transactionally: review threads anchored to diff lines, verdicts that the merge gate counts, and revisions. Splitting its comments into files would leave half of one conversation in git and half in the database, the two-system mess the owner warned against.
+- If a program later wants its pull request conversations on the record, the read layer takes a fourth source with no new system. Shape C's comment folder would sit at `pulls/<n>/` on the default branch, committed by githost as the writer. Nothing in this design blocks that; it waits for a real need.
 
 This means there are two stores, but **one model, one read layer, one shape and one set of components**. There aren't two systems for any reader. Nothing is converted. Database issues keep working. A repository with `issues:` lists both kinds in its Issues tab by the same open/closed rule (githost-product).
 
@@ -65,7 +71,7 @@ Add a `conversations/` module in the gateway that every surface reads through. I
 
 The record pass already reads issue files per push into `record_issues`. For conversations it would also keep, per subject:
 
-- each entry's path, author, time from its commit, reply-to if the shape has one, and a body excerpt (≤16 KiB, as `body` is today);
+- each entry: its path (`issues/<slug>/<file>.md`), author and time from its first commit, and a body excerpt (≤16 KiB, as `body` is today);
 - the subject's file history: the last 50 commits touching its files, recorded at push time, so the timeline's events are one DO read and not an engine call on every page view;
 - references found in bodies and commit messages, for "linked".
 
@@ -98,6 +104,5 @@ Each step lands on its own and nothing waits on numbers.
 
 ## Open, for the format to settle
 
-- Where comments live relative to the issue file: a sibling folder per issue, or something else. The read layer takes whatever the shape says, through one function in the index.
-- Whether a comment names what it replies to. The model allows it but doesn't require it.
-- Whether closing writes `state:` or moves the file. State in front matter is what an agent would guess from today's files.
+- Settled by the eval (shape C): comments sit in a sibling folder named for the issue's slug, with no reply-to (a flat list ordered by first commit), and closing sets the state to the board's last column. The read layer finds comments with one function in the index (`<slug>/*.md` beside `<slug>.md`), so a later change of shape touches one place.
+- Renaming an issue file renames its folder; the index follows git's rename detection, so a rename is a move, not a new subject.
