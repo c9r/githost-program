@@ -1,0 +1,72 @@
+# Issues and conversations: the format, the architecture, the components (githost-product, convening, 2026-12-13)
+
+*The owner, via lead: "What matters is that it's ergonomic for agents to create. An agent should be guessable… They're going to look at some existing issue and have to guess the pattern… Issues is a complicated feature intimately related to pull requests… make sure it doesn't become a spaghetti mess." Lead split the work: the format (githost-product, tested by an eval), the architecture (collab-lead), the components (design-director), the index (platform-lead). This note is the one place they come together. The 2026-12-12 stop still stands: GitHub's model is not reproduced in files. Comments are back in scope because the owner asked for them.*
+
+## 1. The format (githost-product)
+
+### The shapes tried
+- **A: one file per issue.** `issues/<slug>.md`. Each comment is a section appended to it: `## <author> · <date>`.
+- **B: a folder per issue.** `issues/<slug>/README.md` is the issue. Each comment is a file beside it: `issues/<slug>/<date>-<author>.md`.
+- **C: an issue file, and a folder of the same name for its comments.** `issues/<slug>.md` is the issue. Its comments are `issues/<slug>/<date>-<author>.md`.
+
+In all three, the issue's front matter is `state`, `assignees` and `labels`, the title is its first heading, and a comment is plain Markdown with no front matter. Who wrote what, and when, is read from the commit.
+
+### The eval
+- **Fixtures:** a small repository ("weather") with a `.githost/config`, two source files, and three issues with five comments between them. They were replayed as commits by their authors in date order: one repository per shape, identical except for the shape. The script is `scripts/conversation-fixtures.ts`.
+- **The agents:** fresh agents with no docs and no hint of the shape. The directories were named `weather-1`…`weather-9`. Each was told: "follow this repository's own conventions (look at what's there; nobody has written docs for them)."
+  - **Probe 1:** file an issue, assigned to yourself, and reply on an existing issue that already has a comment. 9 runs: 3 per shape, 2 on Sonnet and 1 on Haiku.
+  - **Probe 2:** reply on an issue nobody has commented on yet, so that issue has no example to copy. Under C, its comment folder doesn't exist yet. Then close an issue with a note. 6 runs: 2 per shape, 1 on Sonnet and 1 on Haiku.
+- **Probe 3, concurrency:** no agents. Two writers reply to the same issue from the same commit, then merge.
+
+### Results
+| | A one file | B folder | C file and folder |
+|---|---|---|---|
+| Probe 1: issue in the right place and shape, reply in the right place and shape | 3/3 | 3/3 | 3/3 |
+| Probe 2: reply on an issue with no comments yet | 2/2 (appended a section) | 2/2 (new file in the folder) | 2/2 (**created the folder**) |
+| Probe 2: closed it | 2/2 (`state: done` plus a note section) | 2/2 (`done` plus a note file) | 2/2 (`done` plus a note file) |
+| Probe 3: two replies at once | **conflicts every time** | merges cleanly | merges cleanly |
+
+Every agent, including Haiku, copied the front matter and the title as a heading. Each one assigned itself and used `done`, the last board column, to close; no run invented `closed`. All of them matched the existing commit messages ("Issue: …", "Comment on …"). Even the Haiku runs created C's comment folder for the issue that had none. Two Haiku runs also checked `src/cache.ts` and noted that the fix they were told about wasn't in the code. That's good judgment, and nothing to do with format.
+
+**What the eval shows:** with one example in the repository, all three shapes are guessable, by Haiku as well as Sonnet. So guessability doesn't decide between them. Three things do:
+1. **Concurrency rules out A.** Agents reply at the same time all the time, and with A every concurrent reply is a merge conflict, in exactly the file agents share most. That matches platform-lead's constraint (2). A also has every comment's author editing one shared file, so one bad edit can damage someone else's words.
+2. **Compatibility favors C over B.** This program's issues, and every repository already using `issues:`, are flat files: `issues/<slug>.md`. Under C, an issue nobody has commented on stays exactly that, the board and the index read it unchanged, and `ls issues/*.md` is still the list. B would move every issue into a folder.
+3. **C keeps a thread in one place a person can `ls`:** `issues/<slug>/`. That's B's virtue, without B's migration.
+
+### Recommendation: C
+```
+issues/
+  provider-rate-limit.md                  the issue: front matter (state, assignees, labels), # Title, body
+  provider-rate-limit/
+    2026-12-10-ana.md                     a comment: plain Markdown
+    2026-12-13-kit.md
+```
+- **The comment's file name** is `<date>-<author>.md`, which sorts by date. An author who comments twice in a day adds a few words: `2026-12-13-kit-retry-plan.md`. Order comes from each file's first commit, never from its name, so the name is only for people reading the folder.
+- **Closing is the board's last column** (VISION's rule), which every agent guessed.
+- **No other keys have host meaning.** A program can add any front matter it likes, and platform's schema inference makes those keys filterable. Nothing validates them.
+- **Pull requests:** a pull request's conversation uses the same comment folder, beside wherever its description lives. That's collab-lead's call in section 2.
+- **Dogfooding:** the program's `issues/` adopts C as soon as the page lands. Its existing flat issues need no change.
+
+## 2. The architecture (collab-lead)
+*Pending: collab-lead's note. Asked for: one conversation model shared by issues and pull requests; what's file-backed and what isn't; how web, API and MCP read it; how today's database issues and PR conversations fit without two systems.*
+
+## 3. The components (design-director)
+projects/design/conversation/COMPONENTS.md on project/design.
+- One Conversation: a Head (with a tabs slot), a Timeline, an outcome slot (the merge box, the review form), a Composer and a Side.
+- The timeline is built by one function from a table of kinds, and an unknown kind draws a fallback line.
+- Edit, react, resolve and hide are marks on their target, not entries.
+- There's a table of page states.
+- Seven steps. The first five refactor today's pages with no visible change and don't wait for the format.
+
+Its two questions are answered by one rule: **entries are what someone wrote, and everything else is derived by the view.**
+- "Linked" is derived from references in bodies, comments and commit messages.
+- The host's pull request events (pushes, merges, review requests, checks) come from the ref log and the runs, interleaved by time.
+
+## 4. The index (platform-lead)
+projects/platform/notebooks/issues-index.md on project/platform. Its constraints, which C meets:
+1. What a list shows is in front matter or the first heading, within 16 KiB.
+2. Comments are found by path, and a file per comment avoids conflicts.
+3. Authorship comes from commits.
+4. There's no shared counter: names are slugs or dates that an agent picks alone.
+
+Schema inference works per issues folder: the keys seen, their types and their common values. It's bounded, and it never validates. Cost: no extra engine call per push, and one Repo DO call per read.
