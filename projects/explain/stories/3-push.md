@@ -27,8 +27,12 @@ Beats: request, pipe, tee, check, cas, race, adopt.
 - Worker checks ref names and that branches point to commits; then the Repo DO's update(): CAS of
   every ref in one transactionSync, pack row in the same transaction only if a ref moved; stale
   `old` gives `stale info (fetch first)`; atomic: all or none: git.ts, repo.ts update (~l.3005).
-- Subrequests: Account 1 + Repo 2 + engine 1 = 4, +1 search queue send when the default branch
-  moves (+1 R2 delete if refused): ARCHITECTURE.md per-path table.
+- Subrequests: Account 1 + Repo 2 + engine 1 = 4 (+1 R2 delete if refused). ARCHITECTURE.md's
+  per-path table adds "+1 search queue send if the default branch moved", but nothing in the
+  push path calls `enqueueIndex` (search/seam.ts) any more: a push's events, search's included,
+  leave from the Repo DO's outbox (repo.ts ~439, events/emit.ts), not the Worker request. The cas
+  beat said "or five"; corrected 2026-12-13 (explain-lead). The table's line is item 13 of
+  projects/platform/issues/architecture-docs-drift.md.
 - Refused pushes: the Worker deletes the R2 object (git.ts `settle`, deletePacks).
 - The engine isn't told the outcome; a later request's live list naming the key adopts the staged
   pack (ensure_packs → adopt_staged); unnamed stages swept after 1 h (STAGING_MAX_AGE);
