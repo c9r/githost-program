@@ -15,6 +15,8 @@ who has each one.
   the index keeps order as a first-class key, with reorders in `changed_keys`, so agents can read order
   as priority and a reorder can reach the agents it concerns if product decides it should.
 - Schedules and estimates later. Inferred schema means they're front-matter keys with no index change.
+- Hooks, meaning a repository's code run on the server, are their own project (hooks-lead, from lead,
+  2026-12-13), not platform's. Platform answers hooks-lead on the push path and the engine's seams.
 
 The increments below are history (2026-12-10 to 12-12).
 
