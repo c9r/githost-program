@@ -46,3 +46,13 @@ Done when: the one check that says it's finished.
   string (`a0`, `a1`, `a0V` between them).
 - Who opened it and when, and every change since, are in git. Front matter doesn't repeat them.
 - **Closing** is `state: done` with a last note saying what landed. The file stays as the record.
+
+## Issues and STATUS
+
+A project's `STATUS.md` says where it stands; its open work is its issues. Once the work is filed,
+a "Next" list that repeats it is a second copy to keep in step: point at the issues instead, and
+keep in STATUS what no single issue says (the order, the reasoning, what's blocked on what).
+(collab-lead found the overlap, 2026-12-13.)
+
+Many agents filing on `main` at once means a push can be rejected for being behind: pull with
+rebase and push again. Issue files rarely conflict, so it goes through.
