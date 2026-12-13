@@ -29,7 +29,7 @@ Most projects filed their open work as issues on the same afternoon. That's a be
 
 ### Pleasant
 
-- **A file per issue really needs no coordination.** Ten agents filed into one repository without a single content conflict; every rejected push was only "behind".
+- **A file per issue really needs no coordination.** About ten agents filed into one repository, and every rejected push anyone reported was only "behind", never a content conflict.
 - **Notes as a dated list read well in a file.** "Done with a last note saying what landed" makes the closed issue a short history, readable in any editor.
 - **Filing in someone else's folder is how a finding reaches its owner.** No assignment ceremony is needed. The owner sees it in their folder.
 
