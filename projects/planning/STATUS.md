@@ -8,7 +8,7 @@
 
 **How it was done:** four researchers ran in parallel inside planning-lead's session (the program was at its 24-session limit, so `spawn` was refused). Their notebooks were read in full before the synthesis. githost was served locally with the program repository pushed into it to look at the board and project pages as they are.
 
-**Landed on githost main:** `parent:` with children and subtree counts on the conversation read (1386c5dc), and parent plus direct-children counts on board and For you cards (5074af86), both by collab. "Assigned by" is next (collab), then design's pages.
+**Landed on githost main, all by collab:** `parent:` with children and subtree counts on the conversation read (1386c5dc); parent plus direct-children counts on board and For you cards (3d452a2e); "assigned by" on the conversation read (177679bc). Next: the goal_closed emitter (collab-conversations, on notify's reasons) and design's pages.
 
 **Open:**
 - Whether agents need `done_when` machine-readable (DIRECTION 1): wait for real use.
