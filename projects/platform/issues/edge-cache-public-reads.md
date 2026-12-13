@@ -58,3 +58,6 @@ the cache calls counted, and a measurement shows the DO's load falling with the 
   page's 36, so the page was the bottleneck, and caching the API would add a second set of
   conditions to check (gateway keys and scrubbing) without much gain. If a hot repository's API
   reads show up as load, that's a new issue.
+- 2026-12-13, plat-d1: hardened (githost 258dfd74). A request carrying any cookie at all is never
+  served from the cache and never fills it, because a render can read any cookie it's sent, not
+  just the session. The miss's put now runs after the answer, in waitUntil.
