@@ -58,3 +58,37 @@ invites) is human-rate.
 3. `indexFacts`, then `setReach`, move to their owners' own D1 upserts, with the tables retired from
    the Registry's mirror.
 4. Paged seeding; growth past one database decided with the numbers, and its trigger recorded.
+
+## Measured: the Registry's writes and drains (local serve, githost main c7c622b6)
+
+How: a scratch checkout logs every Registry RPC call (name, time) and every mirror drain (keys, ms).
+A script then drives the operations below, and counts what reached the Registry while they ran and
+in the seconds after (tenant alarms, index batches). The script is measurement only, never
+committed. Local D1 is SQLite on this disk, so a drain's milliseconds here are a floor; the counts
+are exact.
+
+| Operation | Registry calls | Drains | Latency (the write, incl. its flush) |
+|---|---|---|---|
+| create a person, c=1 | 1 write each | 1 each, 3 keys, 2 ms | p50 3 ms |
+| create a person, c=32 (200) | 1 write each | **28 for 200 writes** (coalesced), p50 19 ms, max 125 | p50 32 ms, max 131 |
+| create an agent, c=8 (50) | 1 write + 4 reads each | 22 for 50 | p50 41 ms, max 149 |
+| create a public repository, c=4 (20) | 1 write + 3 reads each; then **5 setReach** and 1 indexFacts in the alarms/batches after | 11 | p50 204 ms (the write waits behind drains) |
+| first push to a repository (20) | **1 indexFacts per index batch** (19 here: one-message batches) | 1 each, 1 key | p50 4 ms |
+| a later push within the hour (20) | **0** (`pushed_at` steps by an hour) | 0 | — |
+| a returning sign-in (from the code) | 1 write, always (`lastUsedAt = now`), so 1 flush | 1 | — |
+
+What it says:
+- **Concurrent writes coalesce.** `flush()` chains onto the drain in flight, and the next drain
+  takes everything queued: 200 writes cost 28 D1 batches. So D1 round trips don't bound throughput;
+  the Registry's own work does, and that's well under a millisecond per write here. The cost of
+  the singleton is **latency coupling**: every write waits for the drain in flight plus its own, and
+  for any backlog (a re-queue) ahead of it. Repository creation's 204 ms p50 at c=4 is that wait.
+- **indexFacts and setReach are already batched**: one call per index batch with facts, and one per
+  tenant alarm with due logins (≤100). Later pushes in the hour make no call. At 300k tenants and
+  3M repositories with 10% pushing in an hour, that's about 83 facts/s, which is 1–5 calls/s once
+  queue batches fill. Not a rate problem.
+- **Sign-in is the steady per-request writer.** At 1M people signing in twice a day, that's about
+  23/s on average and a few hundred at peaks. Every one is a flush, purely to stamp `lastUsedAt`.
+- **The burst risk is migrations, not traffic.** Tenant migration 0009 marks every login due, so the
+  first wake of each tenant after that deploy pages its population through `setReach`. setReach
+  also calls and flushes when no count changed.
