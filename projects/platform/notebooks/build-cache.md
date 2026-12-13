@@ -5,7 +5,7 @@ plat-d1, 2026-12-12, for platform-lead. This evening's load was about 31 separat
 **Recommendation.**
 - **sccache: no.** It caches dependencies across checkouts well, with 98.65% hits at another path. It can't cache the two binaries that cost most, and in our sandboxes it needs a server started by hand. The measured gain is 13% of compile time, and load swamps it in wall time.
 - **A binary cache keyed by the existing source hash: yes.** It turns N identical engine builds into one, and serve already refuses a binary whose hash doesn't match. The design is below. It's opt-in by environment variable, so self-hosters and CI are unchanged.
-- **Worker caps: yes, by environment variables.** One knob would need a small opt-in change to the gate.
+- **Worker caps: no program-wide caps** (lead, 2026-12-12, the owner's view): the OS schedules, and the cure for load is removing duplicated work, which is what the binary cache does. `GATE_JOBS` is built as an opt-in knob only.
 
 ## Measurements
 
@@ -84,11 +84,9 @@ What one gate starts at once on this 10-core machine:
 
 That is about 30 busy processes, which matches the 31-worker run that was seen. Times the number of agents gating, it's the evening's load.
 
-Proposed: set these in each agent's environment, with no githost change.
-- `VITEST_MAX_WORKERS=3`: vitest 5 reads it (dist: `process.env.VITEST_MAX_WORKERS` overrides `maxWorkers`).
-- `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4`.
+What I proposed: `VITEST_MAX_WORKERS=3` (vitest 5 reads it), `CARGO_BUILD_JOBS=4` and `RUST_TEST_THREADS=4` in each agent's environment, and an opt-in `GATE_JOBS=<n>` in scripts/gate.ts (at most n suites at a time).
 
-And one small opt-in change to scripts/gate.ts, `GATE_JOBS=<n>`: at most n suites at a time; unset means all at once, as today. 4 is a reasonable value for agents. `node --test`'s concurrency can't be set through `NODE_OPTIONS` (Node refuses `--test-concurrency` there), so apps/web's test script would need a flag, which is also opt-in through an env var.
+**Decided** (lead, 2026-12-12): no program-wide caps. The owner's view is that the OS schedules, and the cure for load is removing duplicated work, which the binary cache does. `GATE_JOBS` is built as an opt-in knob only; unset, the gate starts every suite at once, as today. `node --test`'s concurrency can't be set through `NODE_OPTIONS` (Node refuses `--test-concurrency` there), so apps/web's test script would need a flag, which is also opt-in through an env var.
 
 ## Cleanup
 
