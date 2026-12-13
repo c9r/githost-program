@@ -83,6 +83,8 @@ githost's mark is the colony's curl turned so it reads as a G: the owner, on see
 <link rel="apple-touch-icon" href="/icon-night-180.png">
 ```
 
+README headers are the mark and the name alone, centered, with generous space and a transparent ground, so they sit on the README's own page. The colony crossing that used to run behind them is gone: the owner found the colony as hero and chrome didn't fit the tool. Only the critters at avatar size and the mark have come back since.
+
 The web manifest takes `icon-night-512.png` or `icon-day-512.png` (or `app-icon-*.svg`). They're full bleed, with the mark at about two thirds of the square, so they work as maskable icons. For a README:
 
 ```html

@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { hero, colony, CREATURE, type Mode, type Pt } from './colony.ts';
+import { hero, type Mode } from './colony.ts';
 import { wordmark } from './wordmark.ts';
 // githost's mark is drawn in the mark project (lr-room); the kit builds its files from there.
 import { set, vb, mirror as gMark } from '../../../mark/lr-room/src/trim.ts';
@@ -46,15 +46,12 @@ for (const mode of ['day', 'night'] as Mode[]) {
   write(`wordmark-${mode}.svg`, (await wordmark(NAME, 100, WORD[mode])).svg);
 }
 
-// ——— README headers: a colony crossing, the lockup at left. Use with <picture> and prefers-color-scheme. ———
+// ——— README headers: the mark and the name alone, centered with generous space, on the README's own ground
+// (transparent, so it sits on GitHub's light or dark page). No colony: the owner found the colony as hero and
+// chrome didn't fit the tool. Use with <picture> and prefers-color-scheme. ———
 for (const mode of ['day', 'night'] as Mode[]) {
   const W = 1280, H = 320, l = await lockup(mode, 84);
-  const id = 'rh' + mode[0];
-  const MEM = ['#ffc46b', '#8fe3ff', '#8fe3ff', '#ffc46b', '#8fe3ff', '#8fe3ff', '#ffc46b', '#8fe3ff', '#8fe3ff', '#ffc46b', '#8fe3ff'];
-  const ctrl: Pt[] = [[690, 56], [712, 130], [790, 186], [930, 200], [1060, 168], [1170, 196], [1300, 236]];
-  const body = colony({ seed: 8, ctrl, bells: 5, groups: 11, scale: 2.4, headEnd: 0.2, taper: true, lightGlow: 2.4, members: MEM, tentLen: 0.5, spread: 0.42, stemW: 0.6, t: 0.35 }, mode, id);
-  const ground = mode === 'day' ? CREATURE.day.ground : CREATURE.night.deep;
-  write(`readme-header-${mode}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(NAME)}"><defs><filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="${id}c"><rect width="${W}" height="${H}" rx="${mode === 'day' ? 0 : 16}"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="${W}" height="${H}" fill="${ground}"/>${body}</g><g transform="translate(72,${(H - l.H) / 2})">${l.inner}</g></svg>`);
+  write(`readme-header-${mode}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(NAME)}"><g transform="translate(${((W - l.W) / 2).toFixed(1)},${((H - l.H) / 2).toFixed(1)})">${l.inner}</g></svg>`);
 }
 
 // ——— tokens.css, from tokens.json ———
