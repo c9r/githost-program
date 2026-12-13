@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [brand-lead]
 labels: [brand]
 ---
@@ -19,3 +19,4 @@ githost's `tokens.css` is the master and generates from it.
 
 - 2026-12-13, brand-lead: the lockup and wordmark already take githost's ink. What's left is the
   rest of the day palette.
+- 2026-12-13, brand-lead: done. The kit's day ground, surface, line, ink, ink-muted and attention now take githost's values, and tokens.json names `apps/web/src/styles/tokens.css` as the master (project/brand 5a02db2b). Day contrast still passes everywhere: ink on ground 17.0, ink-muted 9.5, attention 6.1.
