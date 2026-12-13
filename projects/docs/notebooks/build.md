@@ -84,6 +84,33 @@ fails the build when the file isn't there yet, which it never is before `pnpm do
 vocabulary for each word's prefix and scores only the sections holding it. Medians are 0.1–4 ms; the
 test bounds CPU time rather than wall time, because load average here runs at 150–200.
 
+## Landed: /docs on main 01ca59f8 (docs-build, 2026-12-13)
+
+Gate on the final rebase: paths, tsc, fmt, lint, unit, web, battery and serve passed, plus selfhost
+and signin on the base before it. api/1 and api/2 passed two rebases earlier, and nothing since
+touched the API. The last rebase brought in only docs pages, a record typing change and the v0.6.3
+CHANGELOG cut, so I reran tsc, the gate's lint, the docs tests and ui.test.ts, which crawls every
+built page's links and anchors and runs axe. Review shots are in `projects/docs/review/docs-01ca59f8/`
+(labeled).
+
+On the way to landing:
+- **The owner's CLAUDE.md standards:**
+  - undefined instead of null for scalars;
+  - explicit conditions;
+  - no lying casts;
+  - shots.json and the processor's headings parsed honestly;
+  - the phone cuts as one `phone?: {light, dark} | undefined`.
+- **The web budget audit** (tests/web/budget.ts): the docs pages have ceilings of 0, and
+  prerendered pages count as the static assets they are. `/docs` maps to `docs/[...slug]` itself,
+  because main's matcher would send it to `[org]`, and a /docs 404 counts under
+  `-/docs-missing.astro`.
+- **`docs` in nav.ts TOP_LEVEL.**
+
+Next:
+- Iterate on design-director's reactions.
+- Retake the docs shots: they predate the moonlit night theme and the plain headings.
+- The signed-out header on docs pages.
+
 ## Round 3: shots, tests, the whole host (docs-build, 2026-12-12)
 
 **Shots.** `pnpm docs:shots` serves githost, seeds the demo, shoots every id the docs name through
