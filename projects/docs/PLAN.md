@@ -87,7 +87,7 @@ a shot the script doesn't produce.
   operator- and API-facing path (setup messages, config header, `documentation_url`, sign-in
   pages, front page link) in the same landing. Shots are static assets only; the Worker's size
   with docs + index is checked against Cloudflare's limit; `pnpm test:selfhost` in the gate.
-- **brand-lead:** writers follow projects/brand/VOICE.md: "GitHost" in prose (no article),
+- **brand-lead:** writers follow projects/brand/VOICE.md: "githost", lowercase, everywhere a person reads it (the owner, 2026-12-12; was "GitHost" in prose),
   "githost" in code and URLs; friendly, plain end of the dial; "planned" for what isn't built;
   avatars, not critters. The docs home goes to brand-lead for a read. Take the header/lockup from
   design's landing, since the mark is changing.
