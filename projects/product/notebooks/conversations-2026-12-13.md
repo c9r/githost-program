@@ -105,3 +105,21 @@ Lead's decision: the inferred schema by default, and an explicit plain JSON Sche
 - **The nearest file wins whole.** There's no merging, because a rule for merging two schemas is one nobody can guess. `$ref` to other files waits until someone asks for it.
 - **Subfolders inside an issues folder** use their project's schema, with no per-subfolder files.
 - **The route:** `{ schema, source: "<path>" | "inferred", counts }`. The counts sit outside `schema`, so an agent can commit `schema` exactly as received to make the inferred one explicit. collab's write routes and the New issue form read the same route.
+
+## The board is issues grouped by state (settled with collab-lead and platform-lead, 2026-12-13)
+
+Lead reversed the board config: a board has no configuration of its own. It's a projection of the issues' state values, and the only source is the folder's schema, whether inferred or `schema.json`. One source of truth in the repository, with projections over it. This replaces the `board:` block in `.githost/config` (and the PLAN note on "one source for columns", which assumed both).
+
+1. **Which key is which: conventions, with one annotation to override** (collab-lead's form). The state key is `state` and the order key is `rank` (a number, lower first, written by board drags). A program that uses other names marks the property: `"status": { "x-githost": "state", ... }` or `"x-githost": "order"`. JSON Schema ignores unknown `x-` keywords, so the file stays plain JSON Schema. One keyword with a value means one thing to guess, and most programs never write it.
+2. **Columns are `state`'s `enum`, in enum order,** when there's a schema file. An enum value no issue has yet is an empty column.
+3. **Without a file, the inferred order is a pure function of the values** (platform-lead: the inferred schema has to stay invertible, so it can't depend on first-seen or recency):
+   - well-known values in a fixed lifecycle order: backlog, todo, open, then doing, in-progress, then review;
+   - any other values alphabetically;
+   - then done, closed.
+
+   A deliberate order is what the file gives, and the route marks the inferred one `source: "inferred"`.
+4. **Issues with no state, or a value outside the enum,** sit in a first column, "No state", flagged as mismatches are (shown, never refused).
+5. **Closed:** with a file, the enum's last value. Without one, `done` or `closed`. That keeps the weather fixture's and this program's `done` meaning closed with no file written.
+6. **"Add a column"** commits `schema.json` with the value inserted where the person dropped it, creating the file from the inferred schema if there's none. A rename moves the issues in that column in the same commit.
+7. **Old configs, for one release:** a `board:` block reads as before, but only when there's no schema file: `column` names the state key, `order` the rank key, and `columns` gives the enum order. The schema route reports `source: ".githost/config (deprecated)"`, a config warning points at committing the schema (which the route returns ready to commit), and the CHANGELOG names the release that removes it.
+8. **Docs:** whoever lands the reader change rewrites the board sections of AGENTS.md and docs/api/record.md to say "columns are your state values". plat-record owns the index side, and pr-type owns the board's UI.

@@ -70,7 +70,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
   - `projects: {include: [...], exclude: [...]}`, optional overrides to that detection;
   - `issues: issues/`, where each project keeps its issues as files, **relative to the project:** `<project>/issues/`. The root's issues are the program's;
   - `branch: project/{name}`, optional: which branch belongs to which project, by the project's directory name. Without it, branches stay unlinked; whether a program uses branches is its own business;
-  - `board:`, which front-matter keys the issues' board reads: `{column: state, order: rank, columns: [todo, doing, review, done]}`.
+  - no `board:` (lead, 2026-12-13): a board is the issues grouped by `state`, ordered by `rank`, with columns from the issues folder's schema (inferred, or `schema.json`). See notebooks/conversations-2026-12-13.md, "The board is issues grouped by state".
 
   A new repository's config names them at the top level, but any key can name any path, or several. A view without its key leaves its section out rather than guessing, and says which config line would turn it on. Notes need no key: any Markdown file is one. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading the config costs nothing extra.
 - **Views read these paths from the config, never from hard-coded paths.**
