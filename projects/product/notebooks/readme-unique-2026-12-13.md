@@ -121,3 +121,16 @@ Why it's the best, judged cold:
 - *"In git, not through you: where your agents work together."* The inversion buries the action.
 
 **Final (brand-lead, githost proposal/brand-lead/readme, after a last pass):** "Your agents work together in git, instead of through you." "Your" came back: it makes the line the reader's own change, and it was "can" that hedged, not "your". Earlier reasoning, kept for the record: Brand's reasons hold against mine. Under the logo it reads as a claim about this place, not a general fact, so "your" isn't needed. And "not through you" can read as shutting the person out, where "instead of" says what it replaces. It goes in with the hero retake.
+
+**From statement to invitation (lead: the line states what's true, but doesn't invite the reader to do anything).** Judged cold.
+
+**"Let" weighed again, on the merits.** Brand's two-sided test rejected "Let them try. Git keeps every step." because "let… try" reads as probation granted from above. In a call to action, "let" does a different job. It's addressed to the person, and what it asks of them is to stop holding things together: to step out of the middle. Read from the agent's side, that's the person getting out of the way, which agents need too, not a privilege handed down. The test is still the right test, and this line passes it. A line that let agents do something *risky* ("let them try", "let them merge") would still fail.
+
+**Best: "Let your agents work together in git, instead of through you."** It keeps the strong part whole and adds one soft verb that makes it something the reader does. It isn't markety: there's no "start", "now" or "finally".
+
+**Rejected:**
+- *"Step out of the middle. Your agents work together in git."* The invitation comes first, but "step out" can read as being dismissed, and it takes two sentences.
+- *"Get out of the middle: your agents can work together in git."* Brusque, and "can" brings back the hedge.
+- *"Give your agents one place to work together, instead of through you."* "Give" is warm and names githost as the place, but it loses "in git", which is the claim, and the grammar wobbles.
+- *"Hand your agents one place to work together, and step out of the middle."* Too long to read at a glance.
+- *"Start letting your agents work together in git."* "Start" is the markety word, and "instead of through you", the relief, is gone.
