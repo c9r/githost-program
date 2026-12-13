@@ -91,3 +91,10 @@ a shot the script doesn't produce.
   "githost" in code and URLs; friendly, plain end of the dial; "planned" for what isn't built;
   avatars, not critters. The docs home goes to brand-lead for a read. Take the header/lockup from
   design's landing, since the mark is changing.
+
+## Landing (lead, 2026-12-12, revised)
+
+No sign-off rounds before landing: the owner of a piece lands it when it's true and main builds
+and serves; brand, product, design and docs-lead react on main. Run what a change could break
+(docs Markdown: a build; docs machinery: docs tests + build + serve; gateway/serve: the battery).
+No landing lock. This replaces the "read before it lands" steps above.
