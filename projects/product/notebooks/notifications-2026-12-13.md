@@ -83,6 +83,15 @@ A subject settles when it has gone a short time with no change. Each subject has
 - **Muting a subject** clears its slot, and the mute is kept in the same Inbox.
 - **The alarm:** one per Inbox DO, at the earliest pending deadline, re-armed after each fire.
 
+## Settled with platform-lead's review (2026-12-13): keep each alarm turn fixed-cost
+- **The net change is computed inside the Inbox, with no call back to the Repo.** Each event message carries the subject's comparable state: the top card per column, a decision's fields, a comment count and range, a blob oid. A slot keeps the state the recipient last saw and the latest state, and the alarm compares the two locally.
+- **Ordering is by version, not by arrival.** Queues are unordered and at-least-once. A slot keeps the highest subject version it has seen, a commit or a generation, so a stale or duplicate message changes nothing. That's what makes supersede correct.
+- **An alarm turn handles at most 50 settled slots, then re-arms.** It makes one delivery per channel (plugin, Web Push, APNs, FCM), so a turn makes a fixed number of egress calls. 50 is a starting value, to tune.
+- **Access** is checked against a readable set in the Inbox, kept fresh by membership events. Every message carries the repository id, so a line someone can no longer read is dropped without a call.
+- **Presence costs no heartbeat.** Opening a subject marks it read and sets a short "viewing until" (about 2 minutes) on the slot, which is one Inbox write per view. Nothing is pushed while it holds.
+- **Fan-out:** one queue message per push. A consumer invocation writes at most a fixed number of Inboxes, each call carrying all of that recipient's slots. A subject with 10,000 watchers is 10,000 Inbox writes spread over batches: bounded per invocation, with a delivery lag of seconds to about a minute at that size. That's acceptable, because the settle window is already that long.
+- **A subject deleted while a slot is pending** delivers "removed" to someone who had seen it, and nothing to someone who never had.
+
 ## How it's built, in outline (for the notifications project)
 - **A pending slot per recipient per subject,** kept in the recipient's Inbox DO, which already holds read markers. A slot holds the subject, the reason, the version the recipient last saw, and the settle deadline.
 - **A push enqueues one message,** as the decisions feed does. Queue consumers fan out to Inbox DOs in bounded batches. No Worker request grows with the number of recipients.
