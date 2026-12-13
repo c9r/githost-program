@@ -29,4 +29,4 @@
 
 - `svg/`: `lockup-githost-{light,dark}` (the drawn wordmark, outlined), `app-icon` (lifted tile), `favicon-16-pixel`, `favicon-32`. The mark masters are unchanged in `../svg/`.
 - `roles.md`: the product's color roles.
-- `src/`: the generators. They reuse `../src/slide.mjs` and `../src/marks.mjs`, and need `@fontsource/schibsted-grotesk` and the other faces in `$TMPDIR/tools`.
+- `src/`: the generators. They reuse `../src/slide.ts` and `../src/marks.ts`, and need `@fontsource/schibsted-grotesk` and the other faces in `$TMPDIR/tools`.

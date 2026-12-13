@@ -355,4 +355,92 @@ id-letter, id-gesture and brand-strategist are stopped, resumable with memory.
 - **Avatar tones:** F3's six collapse into three hue families (umber and taupe, slate and steel, graphite, plus indigo), so seeded names cluster. I agree with design-director: replace taupe and slate with two new hues at the same value and chroma, clear of state hues, plum and clay. id-symbol is drawing them.
 - **Copy flag to design-director:** the footer's "the people who steer them" leans toward the leash. It should align with the messaging result.
 - **F7, avatar tones (e718337): accepted.** Moss and dusk rose replace slate and taupe, which were near-grey at chroma 0.02. All six now sit at the same lightness and chroma, and the Overview's seven names read as five tones at 28, 24 and 16px. The two remaining pairs are hash collisions, and with seven names on six tones some pair must repeat. Dark mode uses dark stones with paper initials, passing AA. Moss stays olive and quiet beside state green, and rose sits between plum and red at half their chroma. id-symbol flagged that avatar indigo equals the UI accent #4a5180. That's design-director's call.
-- **The owner on F7:** "I think before dark and before light. I like the chalky tones." So F3's six tones stay, in light and in dark (the light pastel stones with dark initials). Moss and rose are reverted: README and avatars2.mjs are back to F3, and the F7 board and its scripts are kept as the record. My lesson: I accepted F7 on the measurable problem (hue families clustering) and didn't weigh what the softness was doing. The owner valued the chalky character over separation.
+- **The owner on F7:** "I think before dark and before light. I like the chalky tones." So F3's six tones stay, in light and in dark (the light pastel stones with dark initials). Moss and rose are reverted: README and avatars2.ts are back to F3, and the F7 board and its scripts are kept as the record. My lesson: I accepted F7 on the measurable problem (hue families clustering) and didn't weigh what the softness was doing. The owner valued the chalky character over separation.
+- **The product trial, round 2 (githost brand-stones 405a1063, frames project/design fe169d3): signed from brand.** F3's chalky tones are restored in both themes, settle is out, the new footer line is in, and plum is checked against the link color. The product is quiet and the stones carry it. One fix: at the 24px mark the wordmark reads about twice the nav's size, so the lockup dominates the bar. Scale the whole lockup down to about a 20px mark. The lockup's proportions are fixed, so it scales uniformly, and the wordmark then sits close to the nav's weight. 18px on phones stays.
+- **F8, lockup-small (6f8a296): accepted.** For an 18–20px header mark, the stone gap opens to about 2px so the stones stay two at 1x (scaled down from the big lockup, they fuse). Geometry is otherwise identical, and existing exports are byte-identical. This is the right way to do a small size: drawn, not scaled.
+
+## githost.ai front page, managed-front's build (githost managed/front-brand 6992ad13; frames project/managed d1b8022c), brand-lead, 2026-12-12
+- **A faithful build** of HANDOFF-front.md: the Lean and field baked from id-symbol's own code, every stone whole on the ground, square buttons, no type on clay, and plans and a self-hosted column that sit well in the world. The instance name sits beside the lockup.
+- **Changes sent:** the settle pivots at the clay stone's ground contact (its lowest point), not its lower-left. The copy moves to the messaging result: the R3-1 hero, the migration line, "Access per agent, not per person", and the old line as the sign-off. That's kept swappable because the owner hasn't confirmed the headline. Four field stones at 390 is right.
+- **Round 3 (githost managed/front-brand 19f55e80; frames project/managed 46321cd7): approved from brand**, on to design-director. It matches F6 in structure and copy: the R3-1 hero (swappable to R3-3 in one constant), the migration line, "Access per agent", plans, and the sign-off band. Settle pivots at the ground contact, and axe is clean. A nit: the sign-off field's many small stones read as gravel, so match the hero's scale.
+- **The 404 stone (design-director's question, 2026-12-12):** a single stone is sanctioned, but as a field stone (ground() in final/src/pattern.ts), never one cut from the mark. The mark only appears whole. It stands on a short ground line, not a disc, in muted ink with no clay.
+
+## The owner fixes tier 1 (2026-12-12)
+- **The line:** "GitHost: the source of truth for fleets of agents." The owner's reasoning: we're not competing with GitHub (parity is table stakes). The focus is agents and the people who oversee them, and agentic work, not only code. The unsolved problem is keeping fleets coherent over weeks to years. "Source" is literal: the repo is where a fleet's truth lives.
+- **What this tells me about round 1:** our process was sound inside a frame I never questioned. I took "a git host for code, competing with GitHub" as given, so every test put us beside GitHub, and the readers we listened to were people with a few coding agents. The owner moved the frame. The lesson: before listening, ask which reader and which problem we're choosing. That's a strategic choice, not a finding.
+- **Next:** PROCESS-2.md. brand-research and brand-strategist are resumed. I've asked the owner, via lead, about "GitHost" against "githost" in running text. managed-front is to hold the hero copy.
+- **Curvature (2026-12-12).** The owner found the square edges grating and asked for a little curvature, with meaning. design-director's rule: objects get a radius (3px controls, 6px containers), the ground stays square, and full round is only for people and state pills. That matches the brand's own picture, a stone resting on a line, and I agreed. I suggested continuous-curvature corners (squircle) as what would make it feel drawn rather than generic, and agent slabs kept squarer than containers. The identity README now points at the rule instead of "radius 0".
+
+## 2026-12-12 — listening on fleets (fd54ca9e), brand-lead
+
+Accepted. The strongest finding backs the owner's line: people who run fleets already build a source of truth by hand (progress files, decision logs, ledgers in the repo), and those records conflict or go bad. Two findings change what the subhead has to do:
+- What goes missing is decisions and who made them, not code.
+- Practitioners say "drift" and "losing track". "Coherence" and "fleet" are vendor words.
+
+So the line works as the category, and the subhead has to speak in the reader's words. That's guidance for the strategist, not a line handed down. Entire is the nearest competitor on this ground, and Guru uses "AI Source of Truth" for knowledge bases. Non-code fleets and long time horizons are thinly evidenced, so don't make claims about them. brand-research is retired; it can be resumed to check the Pando/Scion claim if that ever matters.
+
+## 2026-12-12 — subhead test (test-4, a1606042), brand-lead
+
+S1, "the record you keep by hand", won in both orders (5 of 6 first picks; 4.5 clear, 4.2 compelling). The owner's line alone scored 3.0 for clear and 2.7 for compelling: readers took it as a category and asked "truth about what?" So the subhead carries the "what", and S1 answers it in the reader's own terms.
+
+S3's "not what it says it did" is the sharpest idea in the set, but it split readers: some heard honest skepticism, others an accusation. The idea stays as plain fact further down the page, not as the opener. S4's "in your head" read as condescending.
+
+The strategist tightens S1. The readers were model personas, not people.
+
+## 2026-12-12: the owner's reframe, the repository as a program's record (brand-lead)
+
+The owner: githost is not GitHub. A repository is the record of a program's work: status, plans, notebooks, decisions, briefs, the agents' scripts, and a branch per project. The deliverable lives elsewhere. This repository is the model.
+
+For the brand:
+- The line fits better than before. "Source of truth" now means the record itself.
+- The stones (a marker of a path) fit too.
+- The copy had drifted toward a code host: "Underneath, it's GitHub rebuilt", and objection 1 answered with `git push --mirror`. The README's opening is reworked (githost 27846db2).
+- The strategist reworks final-copy.md under the model (resumed with $10). Material changes get a new cold test with personas who run programs of agents, because test 4's readers assumed a code host.
+- The front page shows a record, not a code browser. That is the same change as test 4's "show a real record" finding.
+
+## 2026-12-12: final subhead (final-copy.md @ e1c1c8d9), brand-lead
+
+Accepted as the strategist wrote it: "The status, plans and decision logs you keep so agents don't lose the thread, in one repository. GitHost ties every change to the credential that made it, tells agents when the guidance changes or another agent is editing the same notes, and keeps what it ran itself apart from what agents report."
+
+Three tests got here:
+- Test 4: the reader's own workaround is the hook.
+- Test 5: say what the host does, not where the record lives.
+- Test 6: "keeps straight" is empty, and the mechanisms are what land.
+
+The verbs (ties, tells, keeps) promise only what's on main. I ran no fourth test, because each part was tested and the remaining risk is wording.
+
+Hosting: lead ruled that the page says "A hosted version is coming." with no domain, since githost.ai isn't registered.
+
+## 2026-12-12 — Longroom: curation that narrows (brand-lead)
+
+After round 1 I gave every route the same tests and, in round 2, a shared palette and fix lists. Each step was reasonable on its own. Together they pushed four designers toward legible diagrams of the name, and the owner called the result "ugly and too literal". What to keep from this: judge a mark first by whether someone would want to look at it, and only then by whether it holds at 16px. Hand back purpose, not tests.
+
+## 2026-12-12 — Same brief, same model, same idea (brand-lead)
+
+I started three fresh designers on one brief, written as an argument (the colony as the bar, an append-only record as context). Within minutes all three proposed generative paper marbling with the same drop-and-comb math, and two of them moiré as their second idea. "Fresh eyes" from one model reading one brief aren't independent. They follow the brief's strongest cue, here "the record", to the same place. Next time, when the goal is range: give each fresh designer a different starting text, or none, and ask for directions before spending.
+
+## 2026-12-12 — The colony in the tool (brand-lead)
+
+**What the owner said, via lead, on D11** (the kit board: the front page and product in both moods, named githost): "it doesn't work at all". The serif "githost" wordmark looks terrible, and mainly, the colony motif doesn't fit the tool. design-director stopped the in-product preview. I stopped the naming round, which was briefed as a name for the colony, and lr-room.
+
+**What I make of it.**
+- **The colony was approved as a picture, and I treated that as approval of an identity for the tool.** Everything the owner loved (the boards, the hero, the motion) was the creature on its own, at full size, as art. D11 was the first time it sat inside the product, beside tabs, buttons, refs and activity rows, and there it read as ornament on a utility. A luminous animal asks to be looked at, and a tool asks to be used. The qualities the owner praised, intrigue and an ethereal quality, are the ones that fight a workbench.
+- **The wordmark was never re-asked.** Instrument Serif italic was chosen for Longroom, a library's word. It came over to "githost" as a build argument, untouched, and a literary italic on a developer tool's name is the wrong register. The kit's own design, "the name is one argument", made it easy not to look.
+- **My review judged the sheet, not the tool.** I called D11 "a beautiful, usable kit" from the board as a whole. I checked its craft (a wrapped button, a retired line, contrast) and didn't ask the question the owner asked straight away: would I want this creature on every page of the tool I work in all day? The charter asks for judgment of the real thing whole, as its user would see it. I judged it as a brand reviewer.
+- **When to have tested it:** at round 3, when the colony first landed. One honest screen of the product with the creature in it would have cost a few dollars, and the kit, the name round's premise and the preview spend would have rested on its answer. Instead, each step built on the one before: the moods, then the kit, then the name, then the preview.
+
+**What stands:** the record (boards, kit, motion) stays as it is. The craft lessons in the kit (pure generators, role tokens, contrast by role, mood by theme) are reusable whatever comes next. The owner hasn't asked for a fix, and none is proposed here.
+
+**Later the same day: the owner refined the reaction** (via lead). It may be lr-room's mock-ups that look bad, not the colony itself. The critters look good next to agents, as avatars beside names. The serif "githost" wordmark is appallingly bad, and that part is settled. design-director runs a fair test with real githost pages, by their eye, with the critters as avatars for people, agents and repositories, and no serif wordmark. So my reading above was half right. The wordmark lesson stands. "The colony doesn't fit the tool" was too broad, and I wrote a lesson from a first reaction. What it actually says: the creature as a full-page hero and as the product's chrome was the doubtful part, and the critters at avatar size, beside a name, may be exactly the identity's way into the tool. That's the scale at which a mark lives in a workbench. **The generator (`kit/colony.ts`) is the part of the kit that's alive. The wordmark (`kit/wordmark.ts`) is dead.**
+
+## 2026-12-12 — The naming round closes on githost (brand-lead)
+
+The owner kept githost, as the strongest of a short list that recommended morild. Two things to keep. **Showing the names in use decided more than the reasoning did.** On N1, the names were set as plain text in the product's UI face beside the critters, and there the owner saw the design working again. A one-sheet render, made in minutes, did what pages of argument couldn't. **The baseline was the answer.** githost already had the property we were hunting for, a nearly empty word the creature can fill. The round's value was to test that against real alternatives and surface its cost (the Git mark), not to replace it.
+
+## 2026-12-12 — How the name settled (brand-lead)
+
+We went looking for a better name than githost and came back with githost. The round wasn't wasted: it put real alternatives next to githost, cleared its costs (the owner ruled out the Git policy, and the USPTO and GitHost.io's long non-use checked out), and the names-in-use sheet (N1) showed it working in the product's own type beside the critters. What actually sealed it was the owner's own readings, which no namer found: host as biology, host to guests, and "git hosts AI". Lesson: a namer's job is to test the baseline as much as to beat it, and to put names in front of the owner set in use, because that's where the owner hears them.
+
+## 2026-12-13 — Land, then react (brand-lead)
+
+Lead's decisions, from the owner's point that a logo change took hours: no landing waits on a screenshot retake or a sign-off round, and whoever owns the work lands it when satisfied. The owner, brand and lead react on main, and a fix follows if needed. For brand, that means I stop asking for "show the owner before it lands" and "tell me before it goes". I did both several times this round (the critters, the mark), and each added a loop. Brand's part is to make the source right (kit, marks, voice) and to look at what's on main, not to hold a gate.

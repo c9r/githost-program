@@ -4,11 +4,16 @@
 
 ## Where it stands
 
-- githost `managed/stripe` e0349d67 (one commit). It sits on managed-plans' `managed/plans` 58c4ef15, rebased onto main 6310107a (H1). It builds against the real `src/plans` and main's migration runner (`src/migrate.ts`).
-- design-director accepted the Billing box at ea694884. Since then it has only gained the plan's `price` (managed-plans' field).
-- A failed payment shows in the Billing box (past_due flash, portal button) and as an inbox notice (managed-plans' `accountNotice`, deduped by `billing:<login>:<event id>`). It is listed by `GET /api/v3/user/notices`. A lapse to the default plan sends a notice too. A late event that changes nothing sends none.
-- Measured on e0349d67: billing.test.ts and plans.test.ts pass 15 of 15. tests/billing/run.mjs passes all checks, including both notices in the inbox. Gateway and web tsc are clean. The full gate is running.
-- Still open: landing (security first, then plans, then this), and the owner's run of scripts/stripe-check.mjs with a test-mode key.
+*(updated 2026-12-12)*
+
+- githost `managed/stripe` cc37db9c: one commit on main 35d9463d (plans and storage are on main).
+- Rebase notes:
+  - `ACCOUNT_MIGRATIONS` keeps main's entries first and appends queue/1 and billing/1. The unit test asserts that they are last.
+  - **`/api/billing/webhook` is outside main's H4 meter.** Stripe calls it signed but anonymous, and an anonymous caller's limit would refuse Stripe's retries. The checkout and portal routes are metered as writes.
+  - DEPLOY.md: Stripe's secrets are put by the operator (`pnpm selfhost` can't generate them) into `wrangler.selfhost.jsonc`. selfhost has no `plans` block yet.
+- Measured on cc37db9c: gateway and web tsc are clean; billing.test.ts passes 12/12; tests/billing/run.mjs (stripe-mock) passes 28/28. The gate (tsc, unit, api/1, api/2, upgrade, web) is running, with CARGO_TARGET_DIR in the cache.
+- A failed payment shows in the Billing box and as an inbox notice (`accountNotice`). A lapse to the default plan sends one too.
+- Left to the owner: `STRIPE_TEST_KEY=sk_test_… node scripts/stripe-check.mjs` with a real test-mode key (DEPLOY.md, "Checking it against Stripe's test mode").
 
 ## Decisions and why
 
@@ -45,3 +50,10 @@
 - Ordering by event `created` with a per-subscription guard: wrong on same-second ties.
 - Numbering re-reads inside the DO so that concurrent RPC deliveries couldn't apply an older read last. It worked, but the actor queue makes it unnecessary.
 - Starting a background server with `( … &)` from a sandboxed command orphans it: the sandbox can't see or stop it afterwards. Run servers inside the command that waits for them.
+
+## Billing across a restore onto another instance (managed-lead, 2026-12-12)
+Found by sh-durability. The `billing` row (customerId) and the subscriptions are keyed by accountId, and Stripe's metadata points at that id. A restore onto *another* instance gives accounts new ids, so a paying account's webhooks find nothing there. PITR and same-instance restores keep ids and are unaffected. The plan assignment itself is restored with its source (sh-durability/plans), so the customer keeps their plan. What's lost is Stripe's later changes (cancellation, failed payment) until billing is linked again; an administrator reconciles against Stripe's dashboard meanwhile.
+
+Decision: not before launch. It's a disaster path only, and the gap is bounded and documented in BACKUP.md and the CHANGELOG. The follow-up, when it's worth it:
+- export {customerId, subscriptions} per account (no secrets);
+- an admin "relink customer" route that records the customer under the new id and rewrites Stripe's metadata to it.

@@ -1,5 +1,11 @@
 # Brand: status
 
+**The lockup, set optically** (brand-lead, 2026-12-13). The curl-G overshoots the baseline and the ascender by the font's own 1.2 units at size 100, as the o and s do. The owner rejected tangent ("that's not how baselines work"), then 3 units ("dips too far"), and settled it: "Just use the same as the font." The name is Host Grotesk 600, drawn (tracked tight, stroke ends softened), the word githost has shipped since the stones; its i took the font's own dot, softened, when the stones' leaning-stone tittle went (githost main 7758ca8a); Red Hat Text is the UI face. githost's `apps/web/src/assets/brand/lockup.svg` is the master; the README headers are built from it, and the kit's generator matches it. Images for the owner say inside them what they show: version, mode and scale.
+
+**The colony, refined** (the owner, 2026-12-12). The first reaction to D11 was "it doesn't work at all". The owner then refined it: the critters look good as avatars beside agents' names, and the serif wordmark is appallingly bad and dead. design-director is running a fair test with real githost pages, critters as avatars for people, agents and repositories, and no serif wordmark. Hero and mark are their call. The generator (longroom/room/kit/colony.ts) is the live part of the kit. **The name is githost, at githost.ai: settled** (the owner, 2026-12-12: "That seals it. Git host AI. And the colony of agents."). Naming is closed; the reasons and the readings are in colony-name/SHORTLIST.md. The Git mark isn't a cost (the owner): githost is an open-source git tool, like git-lfs. The owner saw the design working on N1: the name set in the UI's own face beside the critters, with no serif. My reading is in notebooks/judgment.md, "The colony in the tool". **The mark is chosen:** the colony's curl mirrored into a G (the owner: "I like the curl-g"), beside a plain-ink Red Hat Text 600 wordmark, landing with design-director. The stones retire. **githost today:** the stones identity is in the product. The owner's line and its tested copy are on the front page, README and docs. **Critters are landing** (brand-lead and design-director's call, 2026-12-12; lead confirmed it's ours). People and agents get critter avatars on a tinted round or slab fill, in both moods, inline (about 2 KB each, design-director's call). Repositories and orgs keep their mark, and there's no serif anywhere. design-director lands them in githost and sends lead before-and-after shots for the owner. lr-room is resumed for the generator's tie-break. The namers and cn-check are retired. Paused: lr-quill. The rest are retired. On the Git mark, the owner's word: githost.ai is a deployment of the open-source project, so githost stands with git-lfs, git-subrepo and the other open-source git tools, and the trademark isn't a cost.
+
+## History
+
 *brand-lead, 2026-12-12*
 
 - **Where it stands:** round 1 was presented (presentation-1/) and rejected by the owner: "there's no identity here". The marks were concepts drawn literally, diagrams rather than identities. The owner also rejected the strategy's line "work you hand off is still yours" as possession and servitude read from the agent's side, and made the domain a first-class part of any name. stet.ai turns out to be registered. The reset is in BRIEF-2.md, and my reasons are in notebooks/judgment.md.
@@ -22,3 +28,25 @@
   - The organic branch was explored (identity/branch/, 87479bc). The stones stay the icon, Rejoin is held in reserve, and id-branch is stopped.
   - Waiting on: the owner's headline pick, design-director's product landing frames, and who builds githost.ai (managed-front isn't running; HANDOFF-front.md).
 - **Messaging process started** (messaging/PROCESS.md): brand-research on listening and landscape, brand-strategist on truths, insight, house and routes, then my cold-reader test. Headlines are on hold until it's done.
+
+## 2026-12-12 — messaging round 2 done (brand-lead)
+
+- The owner's line is fixed. The subhead S1 ("the record you keep by hand") won cold test 4 (test-4.md @ a1606042). Its final copy is in messaging/final-copy.md @ 1defcd81: hero, first section, objection answers, and the "don't say" limits.
+- Front page: the copy set is with design-director. I review the frames.
+- README: githost branch project/brand @ 7a45054a opens with the line and subhead. A merge request has gone to lead.
+- brand-research and brand-strategist are retired (resumable). Still open: the owner's call on "GitHost" vs "githost" in running text; the docs still to carry the line; design-director's frames for the 404 and curvature.
+
+## 2026-12-12, later: copy final; README landed (brand-lead)
+
+- Front-page copy is final in messaging/final-copy.md @ 43d6232b. It has:
+  - the owner's line;
+  - the tested subhead (tests 4–6);
+  - "Git, for the history of the program itself" (the owner's niche);
+  - "What happens, exactly";
+  - truth limits.
+
+  It's with design-director, and managed sets it. I judge the frames.
+- The Record home copy (home-copy.md @ bff42a77) is accepted by design-director, and pr-type draws it.
+- The README landed on githost main at 61d2fe5b.
+- Casing: "GitHost" in prose, following the owner's own usage. Code, URLs and package names stay lowercase.
+- All workers are retired. Next: managed's front-page frames, pr-type's Record frames, and carrying the line into docs.

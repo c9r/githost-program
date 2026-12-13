@@ -1,19 +1,19 @@
-/* Local font paths (regenerate with src/README); not committed fonts. */
-@font-face{font-family:"RHD";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-400-normal.woff2");font-weight:400}
-@font-face{font-family:"RHD";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-500-normal.woff2");font-weight:500}
-@font-face{font-family:"RHD";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-600-normal.woff2");font-weight:600}
-@font-face{font-family:"RHD";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-700-normal.woff2");font-weight:700}
-@font-face{font-family:"RHT";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/red-hat-text/files/red-hat-text-latin-400-normal.woff2");font-weight:400}
-@font-face{font-family:"RHT";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/red-hat-text/files/red-hat-text-latin-500-normal.woff2");font-weight:500}
-@font-face{font-family:"RHT";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/red-hat-text/files/red-hat-text-latin-600-normal.woff2");font-weight:600}
-@font-face{font-family:"RHM";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/red-hat-mono/files/red-hat-mono-latin-400-normal.woff2");font-weight:400}
-@font-face{font-family:"JBM";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2");font-weight:400}
-@font-face{font-family:"Fraunces";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2");font-weight:100 900}
-@font-face{font-family:"Newsreader";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2");font-weight:200 800}
-@font-face{font-family:"NewsreaderI";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2");font-weight:200 800}
-@font-face{font-family:"Young";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/young-serif/files/young-serif-latin-400-normal.woff2")}
-@font-face{font-family:"Gloock";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/gloock/files/gloock-latin-400-normal.woff2")}
-@font-face{font-family:"Instrument";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2")}
-@font-face{font-family:"Bricolage";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2");font-weight:200 800}
-@font-face{font-family:"Figtree";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2");font-weight:300 900}
-@font-face{font-family:"Literata";src:url("file://<agents>/brand-host/tmp/tools/node_modules/@fontsource-variable/literata/files/literata-latin-wght-normal.woff2");font-weight:200 900}
+/* Local font paths: replace <tools> with the folder where @fontsource was installed (see src/README). Fonts aren't committed. */
+@font-face{font-family:"RHD";src:url("<tools>/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-400-normal.woff2");font-weight:400}
+@font-face{font-family:"RHD";src:url("<tools>/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-500-normal.woff2");font-weight:500}
+@font-face{font-family:"RHD";src:url("<tools>/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-600-normal.woff2");font-weight:600}
+@font-face{font-family:"RHD";src:url("<tools>/node_modules/@fontsource/red-hat-display/files/red-hat-display-latin-700-normal.woff2");font-weight:700}
+@font-face{font-family:"RHT";src:url("<tools>/node_modules/@fontsource/red-hat-text/files/red-hat-text-latin-400-normal.woff2");font-weight:400}
+@font-face{font-family:"RHT";src:url("<tools>/node_modules/@fontsource/red-hat-text/files/red-hat-text-latin-500-normal.woff2");font-weight:500}
+@font-face{font-family:"RHT";src:url("<tools>/node_modules/@fontsource/red-hat-text/files/red-hat-text-latin-600-normal.woff2");font-weight:600}
+@font-face{font-family:"RHM";src:url("<tools>/node_modules/@fontsource/red-hat-mono/files/red-hat-mono-latin-400-normal.woff2");font-weight:400}
+@font-face{font-family:"JBM";src:url("<tools>/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2");font-weight:400}
+@font-face{font-family:"Fraunces";src:url("<tools>/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2");font-weight:100 900}
+@font-face{font-family:"Newsreader";src:url("<tools>/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2");font-weight:200 800}
+@font-face{font-family:"NewsreaderI";src:url("<tools>/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2");font-weight:200 800}
+@font-face{font-family:"Young";src:url("<tools>/node_modules/@fontsource/young-serif/files/young-serif-latin-400-normal.woff2")}
+@font-face{font-family:"Gloock";src:url("<tools>/node_modules/@fontsource/gloock/files/gloock-latin-400-normal.woff2")}
+@font-face{font-family:"Instrument";src:url("<tools>/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2")}
+@font-face{font-family:"Bricolage";src:url("<tools>/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2");font-weight:200 800}
+@font-face{font-family:"Figtree";src:url("<tools>/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2");font-weight:300 900}
+@font-face{font-family:"Literata";src:url("<tools>/node_modules/@fontsource-variable/literata/files/literata-latin-wght-normal.woff2");font-weight:200 900}

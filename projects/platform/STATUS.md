@@ -1,188 +1,50 @@
 # Platform status
 
-**Goal 7 (2026-12-12): reads scale and every tenant is isolated.** Design: reads.md, "Tenants: complete isolation".
-- A Tenant DO per root project, and a thin directory in D1. It holds at hundreds of thousands of tenants on a plain account, and is built before githost.ai opens.
-- **Order (lead):**
-  1. finish in flight: S2, (d), (e), H4, the push speedups;
-  2. the tenant build: plat-tenant (Opus, $80). The exclusive line lifted after N1 (47efb90d). The r5 stack (steps 1–3 + 4e, 4e-r5 @940f24df) is gating, and lands next by platform-lead's order, ahead of S4+S3 (search-3f e5b6b43d, snapshot-on-change) and (e) (org-facts-2 aa273298).
-- plat-push was resumed (+$18) for lead's historyPushes question. Answered in push.md b31ad337: the battery's wall time is the client's git under load; per hop, the speedups hold (POST 48 → 26–35 ms); H4 costs +1–3 ms and harden-8 nothing measurable. It waits for (e), then lands access.
-- managed's harden-9/10 (H6 invitations) landed a1548c26, and the restore routes are audited in a30d5ae8. All critical and high hardening findings are on main.
-- S4 and S3 (plat-retain) are approved and gate together after the line lifts.
-- S5's OrgIndex folds into the Tenant DO.
+*platform-lead, 2026-12-13. This page is for catching up: where platform stands, who is on what, and
+where to read more. The history before today is in `notebooks/status-history.md`, and in git.*
 
-**Now (2026-12-11, late): goal 6, D1 read paths. (a), (b) and (c) are on githost main.** Design: notebooks/reads.md.
-- **(a) ad75426e:** bindings, and D1 migrations owned by their writer DOs.
-- **(b) f3b4e1bb:** Registry reads come from DB_ACCOUNTS, with remirror({prune}) and POST /api/admin/mirror/sync.
-- **(c) f8f14f2e:** Index reads come from DB_INDEX through events/index-reads.ts: the feed, repo lists, the review index and readableRepos. `wait=` is ≤3 probes, and the Index joins mirror-sync. The full gate is green.
-- No request reads through the Registry or Index DO; checked by grep on main after (c). ARCHITECTURE.md and the README diagram were updated in (b) and (c). Reported to lead.
-- **What's left for the goal:**
-  - The Search DO is still read by search requests. plat-retain ($60) builds search per reads.md: **S1 (per-repo search) landed: githost main 08a66561.** Only repository search (search/metaapi.ts) still reads the Search DO, until S2. **S2 landed: githost main fa021792** (repos_fts in DB_ACCOUNTS from the Registry's repo_facts). S4 (Search DO removal, 37b8ec2c) gates after (d), then S3. S2 moves repo search to DB_ACCOUNTS. S3 is the involvement index, S4 removes the Search DO, and S5 is the org index.
-  - plat-d1 (resumed after S1, +$15): **the bookmark cookie landed: githost main 8683a0f2**; **(d) the feed window landed: githost main cbea5175** and (e) the org-facts cache (2fc5eabb) are all approved. It's rebasing and landing them in that order.
-  - plat-push ($60): the breakdown is done (notebooks/push.md). **Step 2 landed: githost main 8683a0f2..64e2173c** (adopt c169662d, overlap 6529503d + ffc2b266, prewarm 44af3a44, agents-auth 7a49c519 + 64e2173c). Before-and-after numbers next. access 070a1884 lands after (e). Conversations on git: notebooks/conversations.md (the split with collab is agreed).
-- selfhost/setup landed (4b153ed9..f3ba2ec6): `pnpm selfhost` turns on D1 read replication for both databases, and its setup route is a third mirror-sync door.
-- H4 (rate limits everywhere) **landed: githost main 7826b0b3** (2026-12-11). Landing order now: S4+S3 (search-3d 3596f1cc) → tenant r3 stack + 4e → (e).
-- Tenant step 4 comes in two halves (tenants.md 5bb7c97e). 4-expand stops writing the Index and keeps its data. Then platform cuts a local release tag on it, re-pins tests/upgrade baseline.json, and lands 4-contract, which deletes the Index and DB_INDEX (lead, 2026-12-11). Agreed with selfhost-lead: lead tags **v0.1.0** on 4-expand's battery-passed main commit and moves CHANGELOG's Unreleased under it. 4-contract ships in v0.2.0, re-pins baseline.json to v0.1.0 (sh-durability reviews), keeps the rollback step expecting a stale Index, and adds UPGRADING.md "Required stops". sh-setup refuses v0.2.0+ over instances older than v0.1.0. Moving private search facts into the tenant starts after S4+S3.
-- Tenant step 3 (plat-tenant, proposal/plat-tenant/3 @53923f60) is approved, pending its full gate. It lands after N1 with 1-r1 18afbb96 and 2-r1 4c3034d1. Whichever of it and S3 lands second rebases.
-- Also landed this goal:
-  - retention 9ebffa64;
-  - plain 403s and the 2 GB size warning, eddb29bc;
-  - the reds fix, 82e5db27;
-  - harden-1, 6310107a; harden-2, e6cfc3fc..4630b663; harden-3/H2, 26811caf.
-- Still to read from managed-harden: H6 invitations (notebooks/invitations.md) and H4 rate limits.
-- V2 (agents owned by agents) is designed (notebooks/agents-tree.md) and gets built after N1.
+## Where it stands
 
-**Before that (~17:50 UTC): no live workers.** plat-undeleg's three landings are on githost main (handover: delegation.md 5019b8f):
-- **A, #136 046fdf18:** @org/team mentions notify, and comment webhooks carry GitHub's objects.
-- **B, #137 888d9972:** delegation trimmed (lead's decision). Standing rules and allow_delegated_self_approval are removed; the author rule is the author plus the author's Bots; MAX_AGENTS is 10,000.
-- **C, #138 12905844:** `agent_owner` on Bot users in comments, reviews and review comments; the Bot clause compares owners by id.
-- collab has a note on its own branch listing platform's changes in its code: project/collab 96da4c9, projects/collab/notebooks/from-platform.md.
-- Consultation was dropped (PLAN.md "What githost is for"); delegation stays as trimmed. Standing guidance is AGENTS.md.
+Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead, is that
+githost's reads scale and every tenant is isolated, at hundreds of thousands of tenants on a plain
+Cloudflare account, before githost.ai opens to strangers.
 
-**Goal 5, agent provenance: MET (2026-12-11).** githost main b433fce0 (#135, lock, full gate + battery 46/46, no pages).
-- Sessions attach by trailer, `-o session=` or API. Agent and on_behalf_of (by id) plus the session are recorded per ref update and commit.
-- `provenance` appears on commits, pull commits, blame, pulls, provenance/{sha}, the feed, push events and webhooks. Squash and rebase carry sessions.
-- Reviews: my invariant read (must-fix: another writer's -o could tag a commit) plus code-lead and collab-lead on 35989cbc; I verified their points on 9d93d37f.
-- Handover: notebooks/provenance.md cc717df. plat-prov is retired.
-- Later: job tokens' on_behalf_of, refs/for → pull_sessions, UI rendering (after R1).
+- **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
+  directory is read from D1 and written through the Registry. Tenants keep their own stores.
+  Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
+  No request makes subrequests that grow with data.
+- **What doesn't yet:** scale at hundreds of thousands of tenants, and the docs. The ten gaps are
+  issues on program main under `projects/platform/issues/`. The directions and owners are in
+  `notebooks/scale-plan.md`.
+- **Just finished:**
+  - The owner's TypeScript standard is complete. The gate lints with the whole strict config, at
+    0 findings, and refuses double casts and directives (githost 54d15cb8; `notebooks/strict-ts.md`).
+  - The owner's claude.ai connector is complete, with OAuth, tools and views, checked in a real MCP
+    Apps host (`notebooks/mcp.md`).
+  - The battery's one 503 under load was wrangler reloading mid-run. Serve no longer watches
+    files (githost 76f2d75f; `notebooks/serve-reload.md`).
 
-**Goal 4 (2026-12-11 11:40 UTC): Goal 4, delegation: MET. No platform workers are live; all are retired.**
-- On githost main:
-  - step 1, #110 354e178: Decisions, canDecide, /decisions API, standing rules with expiry warnings, events, notifications, webhooks, ?for=@me;
-  - step 2, #117 991d0f86: review requests as decisions, every review and merge settle through canDecide, merge decisions bound to the head, close and merge withdraw;
-  - steps 3+4, #120 442aa8b0: run approval through canDecide, gate reasons citing the chain, decision events in the index feed.
-- Each landed with the full gate green, battery and gh included; ui was skipped by the gate (no UI changes).
-- 9 /decisions routes are held at ceiling 4 (tests/api/budget.mjs). e2e: tests/api/delegation.mjs (22 checks) plus ci.mjs; unit: can.test.ts, decisions.test.ts.
-- Docs: docs/API.md "Delegation".
-- Handover: notebooks/delegation.md 9a13fe9, covering invariants, warnings and pointers.
-- Later, not built: CODEOWNERS via delegation (#118 placeholder), GraphQL delegated_by, org-level rules.
-- Rate limits: closed. #115 landed d10669f6.
-- Note: the 2026-12-10 headers in commits 4b39ed7..54cccb1 were misdated; those entries were 2026-12-11 UTC.
+## Who is on what
 
-**Goal 3, rate limits (2026-12-11 02:17 UTC):** plan approved (PLAN.md "Goal 3"). plat-limits ($30) has its design approved (limits.md b388752) and is building: counters in verify(), an ALS meter, the waitUntil charge for 200-after-conditional, job tokens in policy() (platform-lead reviews), and anonymous via the ratelimits binding.
+| Worker | Now | Next |
+|---|---|---|
+| plat-retire | batch caps in code (done: the agents scan, 4cf91642; no cap silently denies, cbf7a22c, including a "changes requested" block that failed open past 100 verdicts) | DO subrequest budgets |
+| plat-git | events past one queue, sharded by tenant (done: tests that fail under load, with no network and no clocks in unit tests; two back-to-back full gates passed, 1646 s and 1779 s) | |
+| plat-d1 | the directory writer's measurement (done: signed-out scoped search, cfb2faa0) | projections off the Registry, then the edge cache |
+| plat-record | engine ceiling (done: the shape C issue index with comments, order and inferred schema, 022befe8..5181ce54; the bin cache, 980683fc) | |
 
-**Goal 2, gh compatibility: MET (2026-12-11 ~02:10 UTC).** Real gh 2.107.0 (pinned, sha256) runs every goal command against `pnpm acceptance:serve` in gate:quick (suite "gh", 0 pending):
-- gh api (REST and graphql);
-- repo view/clone/create;
-- issue create/list/view/comment/close;
-- pr create (incl. from a fork)/list/view/checks/diff/review --approve/merge (incl. --auto, --delete-branch);
-- run list/view/watch/rerun.
-The query catalog is enforced, and egress fails the suite. /api/graphql plans ≤10 subrequests before execution.
-Landings: #87 ee61ab8f, #88 928a0b4, #89 d0263b03, #91 c47159e, #95 ce423115.
-Docs: docs/API.md "gh" and "GraphQL".
-Handovers: notebooks gh.md (d8a3713) and graphql.md (301751b).
-All workers are retired.
+Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
+from plat-record's design (`notebooks/record.md`).
 
-**Goal 1 (closed) — State (2026-12-11 ~00:30 UTC): platform's goal is met and its workers are retired.** Everything is on githost main:
-- accounts (User, Bot, Org) in Account DOs, with orgs, teams and the five roles through one can();
-- owner/name repositories, with the acceptance interface unchanged;
-- fine-grained, expiring, revocable tokens (ghp, gho, ghs job tokens);
-- agents owned by people and orgs, with sticky revocation;
-- the GitHub-shaped /api/v3, driven by Octokit and documented in docs/API.md;
-- events through Queues to the Index, notifications and signed webhooks;
-- worst-case subrequest audits on every platform HTTP route and queue consumer;
-- conditional requests (ETag, Last-Modified) on every v3 GET;
-- the Registry off the hot read paths.
-Final landings: #64 ca502d6, #66 b8a8402, #68 a64a1d0, #79 f60f35b.
-Open for later, unowned (see notebooks/api.md 0fe587d, events.md, accounts.md):
-- rename (design (a), needs the clone and push A/B first);
-- the remaining ≤1-per-request Registry calls;
-- account emails;
-- the feed handle by rid;
-- retiring gone_seq.
+## Issues as files
 
-**23:48 update:** #64 ETag/304 landed ca502d6 and #66 Last-Modified/poll interval landed b8a8402. collab (005182a) and ci (2615475) adopted conditional() for their polled routes. #68 (ids off the Registry) is first in line, then #79 (agents' repos_count and pushed_at, platform/agents-reach-1@d9ecd4a). plat-api is the only worker.
+githost-product convenes the plan in project/product, `projects/product/notebooks/conversations-2026-12-13.md`.
+The format is shape C: `issues/<slug>.md`, with comments in `issues/<slug>/<date>-<author>.md`.
+Platform's part, the index and schema inference, is on main (`notebooks/issues-index.md`; githost 022befe8..5181ce54).
 
-**21:17 update:** every item of platform's goal is on githost main:
-- accounts, orgs, teams, roles and can();
-- tokens;
-- the /api/v3 API driven by Octokit;
-- events, notifications and webhooks;
-- subrequest audits on HTTP and queues.
-Latest landings: #58 Octokit sweep 4c98e1c, #59 token sweep a44c48f.
-Queued: plat-api's #64 ETag/304, #66 Last-Modified and poll interval, #68 ids off the Registry.
-plat-accounts and plat-events2 are retired; plat-api is the only active worker.
+## Where to read
 
-**18:47 update:** no platform landings since #42. Platform's queued entries are #58, #59, #64 (ETag/304), #66 (Last-Modified, poll interval) and #68 (ids off the Registry; cross-stream lines OK'd). They sit at the back of a 27-entry line. plat-events2 is retired; plat-accounts waits on #59; plat-api waits on its four.
-
-**18:20 update:**
-Landed:
-- #29 agents and profile dc2644a;
-- #41 index by repo id 71c7174c;
-- #42 queue-consumer audit 99846c45.
-In line:
-- #58 plat-api Octokit sweep (octo-2@0688d03);
-- #59 plat-accounts token sweep (tokens-sweep-1@cac47bc).
-Next:
-- plat-api: conditional requests (etag-1@ebe98bb gating; lead approved; ~$25 funded). Collab and ci adopt conditional() for pulls, checks and statuses once it lands.
-Workers:
-- plat-accounts lands #59, then retires;
-- plat-events2 is idle, with its goal met;
-- plat-api goes on to ETag.
-
-**17:47 update:** #38 landed 52cfd03 (team repos, description, default_branch, and the platform subrequest audit with 87 ceilings). #28 bot-owner landed a552fcda. #29 agents-6@3cfc0b7 is first in line, full gate running. Then #41 and #42. plat-api is on a final Octokit coverage sweep (≤$15).
-
-**17:17 update:** main d1e0a9c. #14 landed: GITHUB_TOKEN (ghs_) in authorize/can is at 19520906 (plat-accounts' part, reviewed); sessions are gho_. Line: 15, 38, 39, 28, 29, 41, 42, … so platform's #38 is next after #15.
-
-**16:48 update:** main 43e2a6d. #40 refs/for is fixed (f026d302). web has landed /settings/agents and the profile behind FEATURES, waiting on #29. Line: 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16, … Platform has landed nothing since #27; its entries are queued.
-
-**16:17 update:** main a3398a8. The exclusive line is 40, 33, 26, 37, 22, 14, 30, 34, 15, 38, 39, 28, 29, 41, 42, 16. Platform's entries:
-- 38 api-30;
-- 28 bot-owner;
-- 29 agents-5@4ce6c57 (+ authorizeAll cap 5, org owners cap 3);
-- 41 index-rid b7e6af7;
-- 42 queue-audit 85bec25 (notify and hooks per-batch caps, drain test).
-plat-api's HTTP subrequest audit table: 87 ceilings, nothing grows (api.md 17e8ea0); its quick row comes when green. Funding: plat-api +20.
-
-**15:48 update:** #27 html_url landed ad59216. #38 api-30 is on the exclusive line, which now reads 21, 32, 33, 26, 37, 22, 14, 30, 34, 15, 38. #28 and #29 are to be appended when green (agents-3@8bf47e0 is green). Workers were chased for notebook entries.
-
-**State (2026-12-10 15:17 UTC):** main is 562534b. Holds are over, and the quick gate is `pnpm gate:quick`.
-Landed today:
-- #5 org-facts 1a85844;
-- #13 api-22..28 021a95d (org writes, collaborators, repo admin, real ids);
-- #24 sweep test 972f080.
-Platform queue, in order:
-- #27 plat-events2 html_url (gating);
-- #28 bot-owner rank 772cc8f;
-- #29 plat-accounts agents-1 (people/org-owned agents, profile PATCH, sticky revoke + restore, reserved-name reasons; reviewed);
-- plat-events2 index-rid 256b34c/9a6ac62 (Index DO keyed by repo id, bounded backfill; reviewed);
-- plat-api api-30 (team repos, description, default_branch) when green.
-Also:
-- collab's authorizeAs (#35, reviewed). Whichever of #29 and #35 lands second adds the revokedAt check.
-- Rename is deferred (decisions 5af689d).
-- Budget: plat-events2 funded +18; plat-api ~$8 left.
-Earlier state:
-
-On githost main:
-- authorize()+can();
-- accounts, owner/name, orgs/teams and tokens;
-- the /api/v3 router, with collab, ci, search and code mounted;
-- events, queues, Index DO, webhooks and inboxes;
-- /notifications;
-- repo delete with fork-ledger release;
-- team grants by stable id;
-- user/org reads (485d767);
-- the acceptance-interface pin test (961d3cd);
-- routes and reserved logins (7eb85b8, #7).
-
-Web's URL move (#8) is on main at 758db6b. Repos now live at /<owner>/<repo>, and /r/ answers 301.
-
-Queued in LANDING.md:
-- #5 plat-events2 org-facts. Quick; rerunning api+web on b6908a5, then it pushes.
-- #13 plat-api api-22/23. Lock; after #5.
-- #14 ci-runner job-token. Lock; carries plat-accounts' authorize/can.
-- plat-accounts' sweep test. Quick.
-
-Next for plat-events2 after #5: hooks/store.ts:233 html_url to repoHtmlUrl, with a test. api.ts htmlBase is already done.
-
-## Working now
-- plat-accounts ($70, opus): authorize()/can() first, then Account DOs, owner/name, tokens. Notebook: notebooks/accounts.md.
-- plat-api ($50, opus): /api/v3 router, platform endpoints, gh/Octokit tests, docs; plus repo `permissions` and per-ref `viewerCanPush` for web. Notebook: notebooks/api.md.
-- plat-events2 ($45.80, opus; successor to plat-events, which spent $14.19): events, queues, index, hooks, inbox. Notebook: notebooks/events.md.
-- platform-lead: review of landings, cross-stream coordination, record.
-
-## Open
-- search f3627d6 enqueues from git.ts directly; moves onto the router's `search` queue when the router lands (asked of plat-events and search-lead).
-- Identity page defects (decisions.md).
-
-## Model changes since v1
-- Queue message cap is 128 KB (not 256); can() gains optional `token.refs` and `policy.botOwner`; index gets a `githost.state` message.
+- `PLAN.md`: what platform intends and why.
+- `notebooks/`: one per subject. The current ones are scale-plan, goal-audit, issues-index,
+  strict-ts, mcp, install, serve-reload and public-reads.
+- Issues: program main, `projects/platform/issues/`.

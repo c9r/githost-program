@@ -1,213 +1,258 @@
 #!/bin/sh
-# dogfood.sh: the program's long-running githost instance ("dogfood"), supervised by launchd.
+# dogfood.sh: the owner's live view of this program. A githost serving this program repository
+# (githost/program, private), mirrored from 7711 every minute, in one terminal. Ctrl-C stops it
+# all and leaves nothing running.
 #
-#   sh dogfood.sh install ROOT TAG SHA  once, by the owner, in their own terminal: check out githost
-#                                    at TAG under ROOT (<root>), refuse unless it is the
-#                                    full 40-hex commit SHA, make the secrets and caches, copy the
-#                                    tools to ROOT/tools, write and load both LaunchAgents. Rerun to
-#                                    refresh ROOT's tools and plists.
-#   sh dogfood.sh prepare ROOT TAG SHA  install without loading anything into launchd
-# Everything else runs from ROOT's copy, ROOT/tools/dogfood.sh:
-#   start|stop|restart|status
-#   upgrade TAG SHA                  stop, check out TAG, verify SHA, install, start
-#   backup                           accounts and every repository into ROOT/backups/<time>,
-#                                    keeping the newest 7 (BACKUP_KEEP); launchd runs it nightly
-#   schedule                         (re)load the nightly backup's LaunchAgent alone
-#   uninstall                        unload both LaunchAgents and remove them (keeps ROOT)
-#   run                              what launchd runs: serve in the foreground (not by hand)
+#   sh <checkout>/projects/selfhost/tools/dogfood.sh start ROOT TAG SHA --owner LOGIN [--record SRC] [--checkout DIR]
+#        The first time (and to move to a new release): check out githost at TAG under ROOT
+#        (a folder of your own), refuse unless it is commit SHA (the full 40 hex), build it, copy
+#        these tools to ROOT/tools, then start. The first start makes the record: the private
+#        repository, the `mirror` agent, the first import (a few minutes), your sign-in token.
+#        SRC: the program repository to show and mirror, a path or a URL (default 7711's); a
+#        URL that needs a credential reads it from ROOT/secrets/record-auth. DIR: your own githost
+#        checkout (cloned from GitHub if absent); dogfood builds and serves ROOT/release, its own
+#        copy at SHA, never DIR, so your edits there don't change what runs.
+#   sh ROOT/tools/dogfood.sh start
+#        Every time after: start again from ROOT's own copy, at the release it has.
+#   sh ROOT/tools/dogfood.sh backup
+#        While it runs, from another terminal: accounts and every repository into
+#        ROOT/backups/<time>, keeping the newest 7 (BACKUP_KEEP).
+#   sh ROOT/tools/dogfood.sh mirror
+#        While it runs, from another terminal: one pass of the mirror now, without waiting a minute.
 #
-# Why ROOT is outside <platform> (install refuses otherwise): launchd runs ROOT's tools and
-# checkout as the owner, unsandboxed, and ROOT holds the admin token and the instance's state.
-# Agent sandboxes can read and write the run's folders, and see nothing else of ~ but ~/.rustup and
-# ~/.cargo/bin, which they can't write. So nothing the service reads or execs is under
-# <platform>: ROOT has its own caches (ROOT/cache), and the commit is checked by SHA because
-# whoever can push to 7711 can move a tag. This file is the one thing run from an agent-writable
-# place, once, by the owner: read it first.
+# While it runs: githost on http://127.0.0.1:7800 (DOGFOOD_PORT at the first start), its log in
+# this terminal, and every minute a pass of the mirror (MIRROR in ROOT/dogfood.env): `in` copies
+# 7711's program repository exactly, rewritten and deleted branches included, pushing as agent
+# `mirror` so no push reads as yours; commits keep their authors, the agents who wrote them.
 #
-# ROOT: tools/  dogfood.env  githost/ (the checkout)  state/  secrets/ (700)  cache/ (cargo home,
-# pnpm store, xdg)  target/ (the instance's build)  ci-target/ (gate jobs' build)  logs/  backups/
-# Port 7800 on loopback (DOGFOOD_PORT at first install). selfhost (sh-dogfood), 2026-12-12.
-# Plan: projects/selfhost/LANDING-ON-GITHOST.md, sections 6 and 7.
+# Safety. ROOT is outside the agents' area (refused otherwise): this runs as you, unsandboxed,
+# and ROOT holds the admin token and the instance's state, which agents must not be able to
+# write. The commit is checked by full SHA because whoever can push to 7711 can move a tag. The
+# repository must be private (setup refuses otherwise): program main holds your private work.
+# Only the first line above runs from an agent-writable place: read this file first. Later
+# starts run ROOT's copy.
+#
+# ROOT: tools/ dogfood.env release/ (what runs, at the verified SHA) state/ secrets/ (700) cache/ target/ logs/
+# backups/ mirror.git. selfhost (selfhost-lead, from sh-dogfood's), 2026-12-12.
 set -eu
 
-LABEL=dev.githost.dogfood
-AGENTS_PLISTS="$HOME/Library/LaunchAgents"
-PLIST="$AGENTS_PLISTS/$LABEL.plist"
-BPLIST="$AGENTS_PLISTS/$LABEL.backup.plist"
 SELF_DIR=$(cd "$(dirname "$0")" && pwd -P)
 die() { echo "dogfood: $*" >&2; exit 1; }
-domain="gui/$(id -u)"
-loaded() { launchctl print "$domain/$1" >/dev/null 2>&1; }
-# Commands other than install and prepare run from ROOT/tools; ROOT is its parent.
-root() { [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh (this copy isn't in a ROOT)"; (cd "$SELF_DIR/.." && pwd -P); }
+say() { echo "dogfood: $*"; }
+# One of the release's own scripts, as it has it: scripts/NAME.ts, or scripts/NAME.mjs in releases
+# from before githost moved to TypeScript.
+release_script() { for x in ts mjs; do [ -f "$R/release/scripts/$1.$x" ] && { echo "scripts/$1.$x"; return; }; done; die "the release has no scripts/$1.ts"; }
+# The agents' area: where the platform keeps runs and agents' folders, which agent sandboxes can
+# read and write. Found from where this script runs (a checkout inside an agent's folder: the
+# path above its run's runs/ or agents/), never named here; recorded in ROOT/dogfood.env at the
+# first start, so later starts from ROOT's copy check it too.
+area_of() { # DIR: the agents' area DIR is inside, or nothing
+  case "$1/" in */runs/*/agents/*) echo "${1%%/runs/*}" ;; */agents/*) echo "${1%%/agents/*}" ;; esac
+}
+refuse_inside() { # ROOT AREA: checked as given and once resolved (symlinks)
+  [ -n "$2" ] || return 0
+  a=$(cd "$2" 2>/dev/null && pwd -P || echo "$2")
+  case "$1/" in "$a"/*|"$2"/*)
+    # DOGFOOD_ALLOW_AGENT_ROOT=1 is for testing this script inside an agent's sandbox only.
+    [ "${DOGFOOD_ALLOW_AGENT_ROOT:-0}" = 1 ] || die "refusing ROOT $1: it is inside the agents' area ($2), which agent sandboxes can read and write. This runs as you, unsandboxed, and ROOT holds the admin token and the instance's state, so an agent could run code as you or rewrite the instance. Use a folder of your own outside it." ;;
+  esac
+}
 
-# Check out TAG in ROOT/githost and refuse unless HEAD is SHA, before anything from it runs.
-checkout() { # ROOT TAG SHA
+# What runs is ROOT/release: dogfood's own clone, checked out at the verified SHA. It is never the
+# owner's checkout (--checkout, where they may work): their edits never change what runs.
+checkout() { # ROOT TAG SHA [OWNER_CHECKOUT]
   echo "$3" | grep -Eq '^[0-9a-f]{40}$' || die "SHA must be the full 40-hex commit (got '$3'): a prefix could be forged"
-  ORIGIN=${DOGFOOD_ORIGIN:-http://127.0.0.1:7711/git/githost.git}
-  [ -d "$1/githost/.git" ] || git clone -q --no-checkout "$ORIGIN" "$1/githost"
-  git -C "$1/githost" fetch -q --force --tags origin
-  git -C "$1/githost" -c advice.detachedHead=false checkout -q --force "$2"
-  got=$(git -C "$1/githost" rev-parse "HEAD^{commit}")
-  [ "$got" = "$3" ] || die "$2 is $got on $ORIGIN, not $3: refusing to build or run it (a moved tag?)"
+  # githost's code is public on GitHub, every release tag with it; the full-SHA check below is
+  # what makes any origin safe. DOGFOOD_ORIGIN for another (a path or URL).
+  ORIGIN=${DOGFOOD_ORIGIN:-https://github.com/c9r/githost.git}
+  SRC=$ORIGIN
+  if [ -n "${4:-}" ]; then
+    # The owner's checkout: cloned from ORIGIN if absent; otherwise only its tags are fetched.
+    if [ ! -e "$4" ]; then say "cloning githost into $4 (yours to work in)"; git clone -q "$ORIGIN" "$4"; fi
+    git -C "$4" rev-parse --git-dir >/dev/null 2>&1 || die "$4 isn't a git checkout"
+    git -C "$4" fetch -q --tags "$ORIGIN" 2>/dev/null || say "couldn't fetch tags into $4 from $ORIGIN; using what it has"
+    SRC=$4
+  fi
+  [ -d "$1/release/.git" ] || git clone -q --no-checkout "$SRC" "$1/release"
+  git -C "$1/release" remote set-url origin "$SRC"
+  git -C "$1/release" fetch -q --force --tags origin
+  git -C "$1/release" -c advice.detachedHead=false checkout -q --force "$2"
+  verify "$1" "$3"
+}
+verify() { # ROOT SHA: HEAD must still be SHA (also at every start: nothing may have moved it)
+  got=$(git -C "$1/release" rev-parse "HEAD^{commit}")
+  [ "$got" = "$2" ] || die "ROOT/release is at $got, not $2: refusing to build or run it (a moved tag, or a changed copy?)"
 }
 
-pnpm_install() { # ROOT
+# The record's source (RECORD_ORIGIN in dogfood.env): a path or a URL. A URL that needs a
+# credential reads it from ROOT/secrets/record-auth (an Authorization header value, such as
+# "Bearer …" or "Basic …"), given to git in the environment, never argv.
+record_auth() { # ROOT ORIGIN: sets GIT_CONFIG_* index 1 when there's a credential for an http(s) origin
+  GIT_CONFIG_COUNT=1
+  case "$2" in http://*|https://*) ;; *) return 0 ;; esac
+  [ -s "$1/secrets/record-auth" ] || return 0
+  a=$(head -1 "$1/secrets/record-auth"); case "$a" in Authorization:*) ;; *) a="Authorization: $a" ;; esac
+  GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1="http.$2.extraHeader" GIT_CONFIG_VALUE_1=$a
+  export GIT_CONFIG_KEY_1 GIT_CONFIG_VALUE_1
+}
+
+# One mirror pass. As agent `mirror`, its token given to git in the environment, never argv.
+mirror() { # ROOT
   . "$1/dogfood.env"
-  (cd "$1/githost" && CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="$1/target" pnpm_config_store_dir="$CACHE/pnpm-store" \
-    XDG_CACHE_HOME="$CACHE/xdg" pnpm install --frozen-lockfile)
+  case "${MIRROR:-in}" in off) return 0 ;; in|out) ;; *) echo "dogfood: MIRROR=$MIRROR: in, out or off"; return 1 ;; esac
+  OLD=${MIRROR_ORIGIN:-${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}}; NEW="http://127.0.0.1:$PORT/githost/program.git"
+  M="$1/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
+  if [ "$MIRROR" = in ]; then FROM=$OLD TO=$NEW FORCE="--force --prune"; else FROM=$NEW TO=$OLD FORCE=; fi
+  (
+    record_auth "$1" "$OLD"
+    export GIT_CONFIG_COUNT GIT_CONFIG_KEY_0="http.http://127.0.0.1:$PORT/.extraHeader"
+    GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'mirror:%s' "$(cat "$1/secrets/mirror-token")" | base64 | tr -d '\n')"
+    export GIT_CONFIG_VALUE_0
+    git -C "$M" fetch -q --prune "$FROM" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*' || { echo "dogfood: mirror $MIRROR: fetch from $FROM failed"; exit 1; }
+    # shellcheck disable=SC2086
+    if git -C "$M" push --porcelain $FORCE "$TO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' > "$1/logs/mirror.last" 2>&1; then
+      u=$(grep -cE '^[-*+]' "$1/logs/mirror.last" | tr -d ' ')
+      [ "$u" = 0 ] || echo "dogfood: mirror $MIRROR: $u refs updated"
+    else
+      echo "dogfood: mirror $MIRROR: refused, left for a person:"; grep -E '^!|error' "$1/logs/mirror.last"
+    fi
+  )
 }
 
-# One LaunchAgent: label, plist, the dogfood.sh command, and extra plist keys.
-write_plist() { # ROOT LABEL PLIST COMMAND EXTRA
-  mkdir -p "$AGENTS_PLISTS" "$1/logs"
-  cat > "$3" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>$2</string>
-  <key>ProgramArguments</key>
-  <array><string>/bin/sh</string><string>$1/tools/dogfood.sh</string><string>$4</string></array>
-  <key>WorkingDirectory</key><string>$1/githost</string>
-  <key>ProcessType</key><string>Background</string>
-  <!-- launchd's default soft limit is 256 files; workerd, wrangler's watcher and the runner need more. -->
-  <key>SoftResourceLimits</key><dict><key>NumberOfFiles</key><integer>65536</integer></dict>
-  <key>StandardOutPath</key><string>$1/logs/$4.out.log</string>
-  <key>StandardErrorPath</key><string>$1/logs/$4.err.log</string>
-  <key>EnvironmentVariables</key>
-  <dict>
-    <key>PATH</key><string>$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
-  </dict>
-$5
-</dict>
-</plist>
-EOF
-  plutil -lint "$3" >/dev/null
-}
+cmd=${1:-}
+case "$cmd" in
+start)
+  if [ $# -ge 4 ]; then
+    # From a checkout: (re)install at TAG/SHA under ROOT, then start ROOT's copy.
+    R=$2 TAG=$3 SHA=$4 OWNER_LOGIN= RECORD= CHECKOUT=; shift 4
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --owner) OWNER_LOGIN=${2:?--owner LOGIN: the githost login you sign in as}; shift 2 ;;
+        --record) RECORD=${2:?--record PATH_OR_URL: the program repository to show and mirror}; shift 2 ;;
+        --checkout) CHECKOUT=${2:?--checkout PATH: your githost checkout}; shift 2 ;;
+        *) die "unknown option $1 (--owner LOGIN, --record PATH_OR_URL, --checkout PATH)" ;;
+      esac
+    done
+    case "$R" in /*) ;; *) R="$PWD/$R" ;; esac
+    AREA=$(area_of "$SELF_DIR")
+    refuse_inside "$R" "$AREA"; mkdir -p "$R"; R=$(cd "$R" && pwd -P); refuse_inside "$R" "$AREA"; chmod 700 "$R"
+    [ -z "$CHECKOUT" ] && [ -f "$R/dogfood.env" ] && CHECKOUT=$(sed -n 's/^CHECKOUT=//p' "$R/dogfood.env")
+    if [ -n "$CHECKOUT" ]; then case "$CHECKOUT" in /*) ;; *) CHECKOUT="$PWD/$CHECKOUT" ;; esac; fi
+    # An earlier dogfood ran from ROOT/githost; ROOT/release replaces it.
+    [ -d "$R/githost/.git" ] && [ ! -d "$R/release" ] && { say "replacing ROOT/githost with ROOT/release"; rm -rf "$R/githost"; }
+    # Never move the release under a running instance.
+    P=$(sed -n 's/^PORT=//p' "$R/dogfood.env" 2>/dev/null || true); P=${P:-${DOGFOOD_PORT:-7800}}
+    curl -fsS -o /dev/null "http://127.0.0.1:$P/healthz" 2>/dev/null && die "something answers on 127.0.0.1:$P: if it is this dogfood, stop it (Ctrl-C in its terminal) before moving it to another release; otherwise set DOGFOOD_PORT"
+    # Moving to another release: keep the state as it was. githost's migrations go forward only,
+    # so this copy, with the old release, is the way back (an APFS clone: instant, no extra space).
+    OLD_SHA=$(cat "$R/release.sha" 2>/dev/null || true)
+    if [ -n "$OLD_SHA" ] && [ "$OLD_SHA" != "$SHA" ] && [ -d "$R/state" ] && [ -n "$(ls -A "$R/state")" ]; then
+      OLD_TAG=$(sed -n 's/^TAG=//p' "$R/dogfood.env" 2>/dev/null || true)
+      rm -rf "$R/state.before-upgrade" "$R/state.before-upgrade.release"
+      cp -cRp "$R/state" "$R/state.before-upgrade" 2>/dev/null || { rm -rf "$R/state.before-upgrade"; cp -Rp "$R/state" "$R/state.before-upgrade"; } || die "couldn't copy ROOT/state before the upgrade"
+      echo "${OLD_TAG:-?} $OLD_SHA" > "$R/state.before-upgrade.release"
+      say "upgrading from ${OLD_TAG:-$OLD_SHA} to $TAG; the state as it was is in $R/state.before-upgrade (to go back: that release, with this state)"
+    fi
+    checkout "$R" "$TAG" "$SHA" "$CHECKOUT"
+    # The build's caches are ROOT's own unless DOGFOOD_CACHE / DOGFOOD_CARGO_TARGET_DIR name shared
+    # ones (the tests share one across their instances, so the same Rust isn't built again).
+    C=${DOGFOOD_CACHE:-$R/cache}
+    mkdir -p "$R/tools" "$R/state" "$R/logs" "${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" "$C/cargo" "$C/pnpm-store" "$C/xdg"
+    mkdir -m 700 -p "$R/secrets"
+    for s in acceptance-token auth-secret; do [ -s "$R/secrets/$s" ] || (umask 077; openssl rand -hex 32 > "$R/secrets/$s"); done
+    if [ ! -f "$R/dogfood.env" ]; then
+      # AGENTS_DIR: where enrollment writes agents' tokens (the run this checkout belongs to).
+      case "$SELF_DIR" in */agents/*) AGENTS="${SELF_DIR%%/agents/*}/agents" ;; *) AGENTS= ;; esac
+      printf '# Read by ROOT/tools at each start.\nPORT=%s\nCACHE=%s\nAGENTS_DIR=%s\nMIRROR=in\n' "${DOGFOOD_PORT:-7800}" "$C" "$AGENTS" > "$R/dogfood.env"
+    fi
+    setenv() { grep -v "^$1=" "$R/dogfood.env" > "$R/dogfood.env.new" || true; echo "$1=$2" >> "$R/dogfood.env.new"; mv "$R/dogfood.env.new" "$R/dogfood.env"; }
+    [ -z "$OWNER_LOGIN" ] || setenv OWNER_LOGIN "$OWNER_LOGIN"
+    [ -z "$RECORD" ] || setenv RECORD_ORIGIN "$RECORD"
+    [ -z "$CHECKOUT" ] || setenv CHECKOUT "$CHECKOUT"
+    [ -z "$AREA" ] || setenv AGENTS_AREA "$AREA"
+    setenv TAG "$TAG"
+    echo "$SHA" > "$R/release.sha"
+    for f in dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts; do
+      [ "$SELF_DIR/$f" -ef "$R/tools/$f" ] || cp "$SELF_DIR/$f" "$R/tools/$f"
+    done
+    rm -f "$R/installed"
+    exec sh "$R/tools/dogfood.sh" start
+  fi
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh start, or the first time: dogfood.sh start ROOT TAG SHA --owner LOGIN"
+  R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; refuse_inside "$R" "${AGENTS_AREA:-}"
+  SHA=$(cat "$R/release.sha"); verify "$R" "$SHA"
+  export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
+  if [ "$(cat "$R/installed" 2>/dev/null)" != "$SHA" ]; then
+    say "building githost at $SHA (the first time takes a while)"
+    (cd "$R/release" && pnpm install --frozen-lockfile) && echo "$SHA" > "$R/installed"
+  fi
+  ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
+  curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "something already answers on 127.0.0.1:$PORT: is dogfood running in another terminal?"
 
-load() { # LABEL PLIST
-  ! loaded "$1" || launchctl bootout "$domain/$1"
-  launchctl bootstrap "$domain" "$2"
-}
-
-schedule() { # ROOT: the nightly backup; launchd runs a missed one when the Mac wakes.
-  write_plist "$1" "$LABEL.backup" "$BPLIST" backup \
-    '  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>17</integer></dict>'
-  load "$LABEL.backup" "$BPLIST"
-}
-
-case "${1:-}" in
-install|prepare)
-  R=${2:?usage: dogfood.sh $1 ROOT TAG SHA}; TAG=${3:?usage: dogfood.sh $1 ROOT TAG SHA}; SHA=${4:?usage: dogfood.sh $1 ROOT TAG SHA}
-  AP=$(cd "$PLATFORM_DIR" 2>/dev/null && pwd -P || echo "$PLATFORM_DIR")
-  refuse_inside() { # checked as given and once resolved (symlinks)
-    case "$1/" in "$AP"/*|"$PLATFORM_DIR"/*)
-      # DOGFOOD_ALLOW_AGENT_ROOT=1 is for testing this script inside an agent's sandbox only.
-      [ "${DOGFOOD_ALLOW_AGENT_ROOT:-0}" = 1 ] || die "refusing ROOT $1: it is inside <platform>, which agent sandboxes can read and write. launchd runs ROOT's tools and checkout as you, unsandboxed, and ROOT holds the admin token and the instance's state, so an agent could run code as you or rewrite the instance. Use <root>." ;;
-    esac
+  # Serve in the background of this shell; everything it starts goes when we stop it.
+  SERVE= LOOP=
+  stop() { # STATUS
+    trap - INT TERM HUP EXIT
+    say "stopping"
+    [ -z "$LOOP" ] || kill "$LOOP" 2>/dev/null || true
+    if [ -n "$SERVE" ] && kill -0 "$SERVE" 2>/dev/null; then
+      kill -TERM "$SERVE" 2>/dev/null || true
+      for _ in $(seq 1 30); do kill -0 "$SERVE" 2>/dev/null || break; sleep 1; done
+      kill -0 "$SERVE" 2>/dev/null && { say "serve didn't stop in 30 s; killing it"; kill -KILL "$SERVE" 2>/dev/null || true; }
+    fi
+    wait 2>/dev/null || true
+    say "stopped; nothing left running"
+    exit "$1"
   }
-  case "$R" in /*) ;; *) R="$PWD/$R" ;; esac
-  refuse_inside "$R"
-  mkdir -p "$R" && R=$(cd "$R" && pwd -P)
-  refuse_inside "$R"
-  chmod 700 "$R"
-  checkout "$R" "$TAG" "$SHA"
-  mkdir -p "$R/tools" "$R/state" "$R/logs" "$R/target" "$R/ci-target" "$R/cache/cargo" "$R/cache/pnpm-store" "$R/cache/xdg"
-  mkdir -m 700 -p "$R/secrets"
-  for s in acceptance-token auth-secret; do
-    [ -s "$R/secrets/$s" ] || (umask 077; openssl rand -hex 32 > "$R/secrets/$s")
+  trap 'stop 130' INT; trap 'stop 143' TERM; trap 'stop 129' HUP; trap 'stop $?' EXIT
+  SERVE_SCRIPT=$(release_script serve) || exit 1
+  (
+    cd "$R/release"
+    export PORT GITHOST_STATE_DIR="$R/state"
+    ACCEPTANCE_TOKEN="$(cat "$R/secrets/acceptance-token")"; AUTH_SECRET="$(cat "$R/secrets/auth-secret")"
+    export ACCEPTANCE_TOKEN AUTH_SECRET
+    exec node "$SERVE_SCRIPT"
+  ) &
+  SERVE=$!
+  until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null; do
+    kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped before it was ready (its log is above)"; }
+    sleep 2
   done
-  # Made once and kept (the setup adds OWNER). AGENTS_DIR: where enrollment writes agents' tokens.
-  if [ ! -f "$R/dogfood.env" ]; then
-    case "$SELF_DIR" in */agents/*) AGENTS="${SELF_DIR%%/agents/*}/agents" ;; *) AGENTS= ;; esac
-    printf '# Read by ROOT/tools. Edit, then: sh %s/tools/dogfood.sh restart\nPORT=%s\nCACHE=%s\nAGENTS_DIR=%s\n' \
-      "$R" "${DOGFOOD_PORT:-7800}" "$R/cache" "$AGENTS" > "$R/dogfood.env"
-  fi
-  for f in dogfood.sh dogfood-setup.mjs dogfood-enroll.mjs dogfood-lib.mjs; do
-    [ "$SELF_DIR/$f" -ef "$R/tools/$f" ] || cp "$SELF_DIR/$f" "$R/tools/$f"
+  # The record, you and the mirror: made the first time, checked every time (dogfood-setup.ts).
+  node "$R/tools/dogfood-setup.ts" --owner "${OWNER_LOGIN:?no OWNER_LOGIN in $R/dogfood.env: start once with --owner LOGIN}" || die "setup failed (above); Ctrl-C is not needed, fix and start again"
+  where="in $R/secrets/owner-token"
+  # The clipboard is a convenience: a Mac without one (or a session that can't reach it) still starts.
+  if [ -s "$R/secrets/owner-token" ] && command -v pbcopy >/dev/null && pbcopy < "$R/secrets/owner-token" 2>/dev/null; then where="on your clipboard (also $where)"; fi
+  echo
+  say "serving githost ${TAG:-} ($SHA) from $R/release, dogfood's own copy at that commit${CHECKOUT:+: your edits in $CHECKOUT do not change what runs}."
+  say "ready: http://127.0.0.1:$PORT/githost/program, sign in as $OWNER_LOGIN with your token, $where."
+  say "the mirror follows 7711 every minute. Ctrl-C stops everything."
+  echo
+  while :; do
+    kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped (its log is above)"; }
+    mirror "$R" || true
+    sleep 60 & LOOP=$!; wait "$LOOP" || true; LOOP=
   done
-  pnpm_install "$R" # fetches the crates and packages into ROOT/cache (the network, once)
-  [ "$1" = install ] || { echo "dogfood: prepared $TAG ($SHA) in $R; nothing loaded"; exit 0; }
-  write_plist "$R" "$LABEL" "$PLIST" serve \
-    '  <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
-  <key>ThrottleInterval</key><integer>60</integer>
-  <key>ExitTimeOut</key><integer>30</integer>'
-  load "$LABEL" "$PLIST"
-  schedule "$R"
-  echo "dogfood: installed $TAG ($SHA) in $R; loaded $PLIST and $BPLIST. Admin token: $R/secrets/acceptance-token"
-  echo "dogfood: waiting for ready (the first start builds)..."
-  for _ in $(seq 1 120); do grep -q "githost ready" "$R/logs/serve.out.log" 2>/dev/null && { tail -1 "$R/logs/serve.out.log"; exit 0; }; sleep 5; done
-  die "not ready after 10 minutes; see $R/logs/serve.err.log"
-  ;;
-serve) # what launchd runs
-  R=$(root); . "$R/dogfood.env"
-  case "$CACHE" in "$R"/*) ;; *) die "CACHE=$CACHE is outside ROOT: reinstall to give ROOT its own caches" ;; esac
-  export PORT GITHOST_STATE_DIR="$R/state"
-  export ACCEPTANCE_TOKEN="$(cat "$R/secrets/acceptance-token")"
-  # Fixed, so sign-in sessions survive a restart (INTERNAL_SECRET and job-token keys may be fresh).
-  export AUTH_SECRET="$(cat "$R/secrets/auth-secret")"
-  export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="$R/target"
-  export pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
-  # The runner sandboxes every job (macOS sandbox-exec): writes only in the job's directory, no
-  # reads under /Users, but for the toolchains (read) and ROOT's caches and the jobs' target
-  # (write). ROOT's state and secrets stay unreadable to jobs. If sandbox-exec can't apply, the
-  # runner refuses every job and says why; it never runs one unisolated on its own.
-  export GITHOST_RUNNER_ALLOW_READ="$HOME/.rustup:$HOME/.cargo/bin"
-  export GITHOST_RUNNER_ALLOW_WRITE="$CACHE/cargo:$CACHE/pnpm-store:$CACHE/xdg:$R/ci-target"
-  # One job at a time (one heavy slot); a waiting job reports 'queued', so it isn't ended as silent.
-  export GITHOST_RUNNER_JOBS=1
-  cd "$R/githost"
-  # DOGFOOD_UNISOLATED=1 in dogfood.env, the owner's explicit choice and the only path to unisolated
-  # jobs: serve inside an allow-everything sandbox, so the runner can't apply its own (macOS
-  # doesn't nest them) and runs jobs unisolated, each job's log saying so.
-  if [ "${DOGFOOD_UNISOLATED:-0}" = 1 ]; then
-    export GITHOST_RUNNER_ALLOW_UNISOLATED=1
-    exec /usr/bin/sandbox-exec -p '(version 1)(allow default)' node scripts/serve.mjs
-  fi
-  exec node scripts/serve.mjs
-  ;;
-start) R=$(root); loaded "$LABEL" || launchctl bootstrap "$domain" "$PLIST"; launchctl kickstart "$domain/$LABEL" ;;
-stop) R=$(root); ! loaded "$LABEL" || launchctl bootout "$domain/$LABEL" ;;
-restart) R=$(root); launchctl kickstart -k "$domain/$LABEL" ;;
-status)
-  R=$(root); . "$R/dogfood.env"
-  launchctl print "$domain/$LABEL" 2>/dev/null | grep -E "state =|pid =|last exit" || echo "not loaded"
-  echo "githost: $(git -C "$R/githost" describe --tags --always) $(git -C "$R/githost" rev-parse HEAD)"
-  curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null && echo "healthz: ok on $PORT" || echo "healthz: no answer on $PORT"
-  ls -1d "$R"/backups/20*Z 2>/dev/null | tail -1 | sed 's/^/last backup: /'
-  ;;
-upgrade)
-  R=$(root); TAG=${2:?usage: dogfood.sh upgrade TAG SHA}; SHA=${3:?usage: dogfood.sh upgrade TAG SHA}
-  ! loaded "$LABEL" || launchctl bootout "$domain/$LABEL"
-  checkout "$R" "$TAG" "$SHA"
-  pnpm_install "$R"
-  launchctl bootstrap "$domain" "$PLIST"
-  echo "dogfood: $TAG ($SHA) starting; watch $R/logs/serve.out.log for ready"
   ;;
 backup)
   # pnpm backup backup (docs/BACKUP.md) with the admin token, into a new dated directory. Only a
-  # complete backup counts among the newest BACKUP_KEEP; a failed one stays as <time>.failed for a
-  # look (the next success removes it), and the exit is non-zero, which launchd logs.
-  R=$(root); . "$R/dogfood.env"
-  B="$R/backups"; T=$(date -u +%Y-%m-%dT%H%M%SZ); mkdir -p "$B"; t0=$(date +%s)
-  echo "dogfood backup $T: starting"
-  if (cd "$R/githost" && GITHOST_URL="http://127.0.0.1:$PORT" GITHOST_TOKEN="$(cat "$R/secrets/acceptance-token")" \
-      node scripts/backup.mjs backup "$B/$T.partial"); then
+  # complete backup counts among the newest BACKUP_KEEP; a failed one stays as <time>.failed.
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh backup"
+  R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"
+  B="$R/backups"; T=$(date -u +%Y-%m-%dT%H%M%SZ); mkdir -p "$B"; t0=$(date +%s); BACKUP_SCRIPT=$(release_script backup) || exit 1
+  if (cd "$R/release" && GITHOST_URL="http://127.0.0.1:$PORT" GITHOST_TOKEN="$(cat "$R/secrets/acceptance-token")" \
+      node "$BACKUP_SCRIPT" backup "$B/$T.partial"); then
     mv "$B/$T.partial" "$B/$T" && ln -sfn "$T" "$B/latest" && rm -rf "$B"/*.failed
     ls -1d "$B"/20*Z | sort -r | tail -n +$((${BACKUP_KEEP:-7} + 1)) | while read -r old; do rm -rf "$old"; done
-    echo "dogfood backup $T: done in $(( $(date +%s) - t0 )) s, $(du -sh "$B/$T" | cut -f1); kept $(ls -1d "$B"/20*Z | wc -l | tr -d ' ')"
+    say "backup $T: done in $(( $(date +%s) - t0 )) s, $(du -sh "$B/$T" | cut -f1)"
   else
     mv "$B/$T.partial" "$B/$T.failed" 2>/dev/null || true
     die "backup $T FAILED after $(( $(date +%s) - t0 )) s; see $B/$T.failed/backup.json"
   fi
   ;;
-schedule) R=$(root); schedule "$R"; echo "dogfood: loaded $BPLIST (nightly at 03:17; log $R/logs/backup.out.log)" ;;
-uninstall)
-  R=$(root)
-  for l in "$LABEL" "$LABEL.backup"; do ! loaded "$l" || launchctl bootout "$domain/$l"; done
-  rm -f "$PLIST" "$BPLIST"; echo "dogfood: unloaded; $R kept"
+mirror)
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh mirror"
+  R=$(cd "$SELF_DIR/.." && pwd -P); mkdir -p "$R/logs"; mirror "$R"
   ;;
-*) sed -n '2,29p' "$0"; exit 2 ;;
+*) sed -n '2,26p' "$0"; exit 2 ;;
 esac

@@ -1,0 +1,90 @@
+# Conversations: the build (collab-conversations, 2026-12-13)
+
+Steps 3 and 4 of [conversations-architecture.md](conversations-architecture.md): the gateway's
+`conversations/` read layer, the write path, and the MCP tools. The reference is githost's
+docs/api/record.md, "Conversations, one model"; this note keeps the reasons behind it.
+
+## Where it stands
+- **The module** is `apps/gateway/src/conversations/`, split into four files:
+  - `model.ts`: the types and subject ids;
+  - `read.ts`: DO-side SQL, `readConversation` and `listSubjects`, plus the write targets;
+  - `shape.ts`: shape C's only writer;
+  - `routes.ts`: the HTTP routes, in collab's `Route[]` style.
+
+  The Repo DO methods are `conversation`, `subjects` and `conversationTarget`. `record.ts` gained
+  `issueKeys(sql)`: the issue folder, the board's column and order keys, and the closing value.
+- **Routes**, under `/api/repos/:repo`:
+  - `GET conversations` and `GET conversations/<subject>`;
+  - `POST conversations` (open an issue);
+  - `POST conversations/<subject>/entries` (comment);
+  - `PATCH conversations/<subject>` (state, assignees, labels).
+- **Subjects** are `file:<path>` and `issue:<n>`, one percent-encoded URL segment. api.ts also takes
+  the raw path with slashes. `pull:<n>` is a 404: pull requests keep their own reads ("not toxic DRY").
+- **MCP:** `issues`, `issue`, `open_issue` and `comment` each wrap one route.
+- **Tests:** tests/api/conversations.ts (a part of its own, in the gate's second api shard with
+  collab), plus a block in tests/api/mcp.ts. The ceilings are in tests/api/audit.ts (collab) and
+  tests/api/budget.ts (MCP).
+
+## Decisions, with reasons
+- **One SQL query lists both kinds.** `record_issues` and `issues` live in the same Repo DO, so
+  `listSubjects` is one `UNION ALL` with ORDER BY and LIMIT/OFFSET. The cursor is an offset, which
+  is fine inside one DO. Merging two paged sources in the Worker would have needed a cursor per
+  source. `sort=board` covers files only, since database issues have no rank.
+- **Closed** means the column key (`board.column`, else `state`) equals the board's last listed
+  column, else `done`. That is the eval's and VISION's rule. Reopening removes the key, putting
+  the issue back in "No state". I'd rather not guess a first column.
+- **The comment cursor** is the index's opaque `next` (plat-record's 00861dcc), passed through
+  unchanged. Database issues page by number.
+- **Events:** for `issue:<n>`, the issue_events over the page's span (closed, reopened, labeled,
+  unlabeled, assigned, unassigned, renamed). For files, `[]` until platform indexes file history.
+  I didn't fake that.
+- **No `html` on entries.** pr-type asked for it. The web renders with lib/markdown.ts
+  in-process, at no subrequest per entry, and a second renderer would drift.
+- **Who.kind** for files comes from the index's stored author (`asked_author.kind`), and is null
+  when unknown.
+- **Writes on files** commit as the caller through `Repo.commitFiles` (author, committer and
+  pusher), as POST …/files does.
+  - New files (issues and comments) use `base: null`. A taken name, from the same author the same
+    day or a race, returns a conflict on that path. We then try `-2` and `-3`, so two comments at
+    once both land, which the test checks.
+  - PATCH reads the blob from the engine at the tip and commits with `base` = that blob. If the
+    file moved, it reads again once at `conflict.tip`, else 409.
+  - Front matter is set in place (`shape.ts withFront`): other keys, their order and their
+    formatting are untouched. The test checks `rank` and `due` survive.
+- **Permission** for file writes is `contents:write` on the issue's branch, and a protected
+  branch refuses (422). That's stricter than POST …/files, which runs branch protection's own
+  push rules (`protectedPush`). Good enough while program repositories don't protect their
+  default branch. Revisit if one does.
+- **Database subjects** write through their GitHub routes, run in-process with `dispatch`, so
+  permissions and side effects (notifications, webhooks) stay the issue routes' own. Note that a
+  reader may comment on a database issue, as on GitHub. Only file writes are pushes.
+- **Opening:** with `issues:` in the config, open_issue writes a file to
+  `<project>/<folder>/<slug>.md` on the project's branch when it has one. Without it, it opens a
+  database issue.
+- **Commit messages** follow the eval's convention: `Issue: <title>`, `Comment on <title>`,
+  `Close …`, `Reopen …`, `Update …`.
+
+## Status (2026-12-13)
+Reads, writes and MCP are built and pass the conversations, collab, record and mcp shards, plus
+tsc and lint. The battery is running, then I land on githost main. pr-type agreed the route shapes
+early on, and its asks are answered above.
+
+## Subrequests (measured in test:api)
+Measured: reads 3, POST conversations 5, entries 6, PATCH 6.
+- Reads cost 3: authorize plus one Repo DO read. The ceiling is 4.
+- POST conversations and entries have a ceiling of 7: authorize 3, the target 1, and at most 3
+  commits.
+- PATCH has a ceiling of 8: authorize 3, the target 1, then blob and commit up to twice.
+- The MCP tools cost the same as the routes they wrap.
+
+## Left out, or for later
+- The web still imports `repo/front-matter.ts` for the decision page. That's decisions, not
+  conversations. Move it when the decision page moves onto a gateway write route.
+- Editing and deleting comments: not built. A comment file is edited with git or POST …/files.
+- File-history events and "linked" wait on the index. plat-record will add per-subject history
+  (the last 50 commits, with front-matter changes) to recordConversation and send its shape.
+  `events` on the page is the place it goes.
+- Notifications for file comments: none are emitted by the write route; the record pass would
+  emit them. When they are, each event carries `state: {now: {comments: n}, was: {comments: n-1}}`
+  on its NotifySpec (notify-core's facet slots, events/emit.ts FacetChange).
+- Record migrations 10 and 11 are taken; this build adds none.
