@@ -369,3 +369,24 @@ The landings, in order:
 - **The gate skips ui when nothing under apps/web or tests/ui changed.** To check main's own ui, run `node tests/ui/run.ts --serve --rule all --every-page`.
 - **A flag set inside a `replace()` callback reads as always false to TypeScript.** Compare the text before and after instead of casting.
 - **tests/api's `call<T>` types `json` as T, but it's null for a non-JSON body.** toolCall refuses that at its boundary. Elsewhere, a failing check on a non-JSON answer throws a TypeError instead of printing its message. A follow-up, if anyone wants clearer failures: `json: T | null`, with each read narrowing.
+
+### Piece 6 done: main at 0, the gate runs the whole config (plat-retire, 2026-12-13)
+
+githost main at 54d15cb8: `pnpm lint` (the whole .oxlintrc.json) finds 0 in 644 files under 109 rules, and the gate's lint suite runs it. The config now has every strict-boolean allowance false and no-unnecessary-condition. A `**/*.d.ts` override allows `import()` type annotations (`disallowTypeAnnotations: false`), with a one-line note. `lint:correctness` and `lint:gate` are gone. The sources check (scripts/sources.ts, in paths) refuses `as unknown as`, eslint-/oxlint-disable and `@ts-ignore`/`-expect-error`/`-nocheck` in every .ts, .tsx and .astro file, with no list.
+
+My landings, in order:
+- gateway/src root files plus ci/, search, auth, accounts and setup (976b6218)
+- pulls, repo, events, oauth and issues (dd2dd9ba)
+- the gate (54d15cb8)
+
+The first two each passed unit, api/1, api/2, serve and battery before their final rebase. The first also passed upgrade, signin and gh. After the rebase, fmt, paths, lint and tsc passed on each landed tree.
+
+**Found on the way, each now refused at the boundary, most with a red-then-green test:**
+- An empty push option `-o title=` made a pull request titled "".
+- An import's `complete` with a null body or a bad `old` answered 500.
+- A restore manifest of the right format but the wrong shape threw. It's now 422, and the stored manifest keeps only what restore reads (`RestoreManifest`).
+- OAuth consent with a `null` body answered 500. It's now 400.
+- A multipart `complete` passed the client's parts to R2 unchecked (no test: it needs a real multipart upload).
+- A Repo DO's alarm ran CI's step without the repository's name (355cfc4d).
+
+**Still unchecked:** .astro frontmatter. oxlint doesn't read .astro, and `astro check` refuses TS 7.0 (issue astro-frontmatter-unchecked).
