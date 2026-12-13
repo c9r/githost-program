@@ -32,3 +32,14 @@ Beats: shapes, flat, worker-memory, engine-memory, disk, rule.
   the partial engine cache", scale-line "Container sizing".
 - Worker streams what exists; Container builds and walks; >8 packs or overlap → repack:
   code PLAN.md "Decision".
+
+## Revised (explain-lead, 2026-12-13)
+
+Measurements are kept as current evidence only, with no dates, history or names. The flat beat's
+table takes its counts from ARCHITECTURE.md's subrequest budget table, which the budget audits pin
+(streamed clone 3 + one per pack ≤ 11, engine fetch 6, push 4 (+1 refused), ref advertisement 2
+(+1 when the owner's facts aren't cached)). Engine memory: blame uncapped 4.6 GB / 95 s at 1M
+commits, capped ~360 MB; repack ~largest object (+63 MiB for 453 MB). Disk: per-repository
+engine classes (ARCHITECTURE.md "Engine sizing", engine-size.ts): basic 4 GB disk ≤ 1.5 GB packs,
+standard-1 8 GB ≤ 3.5 GB, standard-2 12 GB about 5.5 GB with room for a merge and a push
+(disk ÷ 2, less a push). The partial cache is explained as design (projects/code/PLAN.md).

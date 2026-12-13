@@ -172,3 +172,10 @@ story 1 (carried, unused).
   CopyPack draws them as triangles. A later pass could make the two agree.
 - Inserted (new) bytes in a delta are `pink`; frozen packs are outlined `teal`; an overlapping
   pack is outlined `red`.
+
+## Revised (explain-lead, 2026-12-13)
+
+The cap beat follows main's design: a repack copies one entry at a time (main.rs repack,
+chunk_size 1), so it holds about its largest object, not the merge (+63 MiB for a 453 MB merge of
+48 MiB blobs; packstore.ts REPACK_MAX_BYTES comment, CHANGELOG "Fix — engine"). R_max bounds a
+merge's disk and time. Gone: "today", the standard-2 mismatch, "designed, and deferred".

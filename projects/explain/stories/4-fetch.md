@@ -116,3 +116,13 @@ plat-git and lead reviewed. Applied: the negotiate line now says each request "r
 known common and adds the next haves" (plat-git); R2's caption in copy reads "deleted after
 streaming" (lead). Also fixed a History bug where the tip's walk ring showed before the walk.
 Final.
+
+## Revised to explain the architecture (explain-lead, 2026-12-13)
+
+The owner asked that the series explain the design, with no implementation status. The ask beat
+now explains Worker-streamed incremental fetches that line up with a push as part of the design
+(program PLAN.md, "Incremental fetches aligned to push boundaries are streamed too": each pack
+records the ref tips after it landed; a client that `have`s every tip as of push k gets packs
+k+1..n), and its panel shows the routing rule rather than gateway code. The count beat explains
+deepen-not, tree:depth, object:type and combine with the rest. The copy beat's list of unbuilt
+pieces is gone. Implementation status is tracked in platform's issues, not here.
