@@ -366,3 +366,26 @@ The Overview's Open questions needs every open decision whose `for:` names the v
 - **A bounded consumer.** It writes at most N logins per invocation, one Inbox DO call each, and requeues the rest. Each login's Inbox keeps `(repo id, path) → card`, an upsert or delete, and is idempotent, so a redelivery is harmless.
 - **The read.** One Inbox DO call returns the page and `total`. Readability is checked on read, because access changes after the write. Filter by the viewer's readable repo ids, which the Overview already has, or drop entries whose repository the viewer can no longer read. Keyed by repo id, so a rename doesn't orphan entries.
 - **Seeding.** Existing decisions need one paged backfill per repository, either on the record's next rebuild or as a marker that sends its current open set once.
+
+## 2026-12-13: comments in the issue index (shape C), conversations in one read (plat-record)
+
+Landed on githost main 022befe8.
+
+What it does:
+- **Engine** (record/issues.rs `comment_of`): a `*.md` directly in `<dir>/<slug>/` is a comment on `<dir>/<slug>.md` when that file exists at the same tip. A README there counts as a comment too. The rule is tip-only, per platform-lead.
+- Issues and comments carry their body (at most 16 KiB) and `added_by`, the adding commit found by the same setter walk decisions use. When the walk doesn't find it, `added_by` is null and the author shows as unknown.
+- A diff rebuilds when an issue file comes or goes beside files that didn't come or go with it: comments turning into issues, or back.
+- **Repo DO:** comments are `record_issues` rows of kind 'comment' with an `issue` column (migration 8, which forces one rebuild). The adder lives in `asked_*`. An edit keeps the adder it was indexed with, and so does a rebuild whose walk was capped (`keptAdder`).
+- **Read:** `GET …/record/conversation?path=&cursor=` returns the issue and 50 comments in file-name order, with a cursor and the total count. It's one Repo DO read, held at 4 in tests/api's audit.
+- Board and assigned cards gain `comments`, `last_comment` and `activity`.
+
+Ran:
+- engine record tests, including the new shape C test: rebuild, diff, filing with a first comment, reclassification both ways, deleting an issue with its folder;
+- cargo, unit, tsc, fmt, lint;
+- API record (with a new conversations check: order, authors, paging, refusals), budget and mcp;
+- battery.
+
+Not done yet:
+- **Ordering:** "the adding commit's time corrects an obviously wrong date" isn't done; order is file name only.
+- **History and links:** the per-subject file history (the last 50 commits) and references are collab's sketch. They come next if collab-lead's read layer needs them.
+- **Inferred schema per folder:** next.
