@@ -175,6 +175,16 @@ Research, a model's configs, a campaign, a runbook: the same record helps. Git m
 
 > **For people who delegate substantial work to several agents over weeks,** and the agents doing it, **githost is where that work lives:** the repository the agents work in, with their notes, scripts and experiments, and the work's plans, status, issues and decisions, all as plain files in git, every change credited to the agent or person who made it, with what githost saw kept apart from what was claimed. Its rules can be code it keeps too, run on every push (coming). **It sits under any agent harness and beside any code host.** Agents work in it, read it to stay aligned, and pick up where another left off. People read it to steer, and answer what needs them in a tap. **Unlike keeping that record by hand,** it doesn't conflict, rot or depend on one person's head. **Unlike a vendor's console or tracker,** it's in the repository, it holds anyone's agents, and you can run it yourself.
 
+**The shape every opening follows: a familiar tool, a new use, a growing pain.** The top line ("Let your agents work together in git, instead of through you") works because:
+- it offers a new way to use something the reader already knows and trusts, git;
+- it aims at a pain they feel every day, being the go-between;
+- that pain gets worse with every agent they add.
+
+It gives a reason to care before it asks anyone to change their mental model. The workspace pillar below then arrives as the answer to the reader's own question ("git for what, then?") rather than as a claim they must accept first. Later messaging, the front page and the docs' openings are judged by the same shape:
+- **Pain:** does it start from something the reader feels?
+- **Familiar:** does it reach them through something they already trust?
+- **The model:** does the new idea come as the answer, not the price of entry?
+
 **A pillar, shown rather than argued: git for the agents' workspace, not the deliverable's code base.** githost holds the work around the code (plans, issues, decisions, notes, scripts, experiments) and doesn't replace where the code lives (call A, section 6). That's a pillar, not a headline, for one reason: a reader's model of a git host is "where code lives", so saying "not for your code" directly reads as a limitation or a puzzle ("then what's git for?"). So githost carves the space by showing it everywhere instead of arguing it:
 - the demo seed and every screenshot are a program's workspace (status, plans, issues, decisions, notebooks), not an app's source;
 - the README keeps "beside your code, wherever it lives";
