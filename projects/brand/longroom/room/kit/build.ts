@@ -38,8 +38,9 @@ write('favicon.svg', G.files['favicon-16.svg'].replace('width="16" height="16"',
 // Set tangent to the lines, it looks as if it floats above the baseline (the owner, 2026-12-13).
 async function lockup(mode: Mode, size = 100) {
   const w = await wordmark(NAME, size, WORD[mode]);
-  // A bigger round overshoots more: scale the o's overshoot by the mark's height against the o's.
-  const o = w.over * (w.ink / (w.oh - 2 * w.over));
+  // The heavy bowl needs more than the o's own overshoot to read as resting on the line: 3 units at a 72.7 ascender,
+  // design-director's call by eye (at the o's 1.2 it still read as tangent), as githost's header sets it.
+  const o = w.ink * 3 / 72.7;
   // The trimmed box carries 0.6 units of padding round the ink (trim.ts), so size and place the ink itself.
   const b = G.big, PAD = 0.6, ink = w.ink + 2 * o, h = ink * b.h / (b.h - 2 * PAD), pad = PAD * h / b.h, mw = h * b.w / b.h;
   // 14 units of air from the mark's ink to the g's at a 72.7 ascender, as githost's header sets it.
