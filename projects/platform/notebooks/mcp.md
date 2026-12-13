@@ -256,11 +256,9 @@ These are the note's tool names and arguments, so the bootstrap connector and gi
 
 ## Views: drawn inline where the client can, a link where it can't
 
-**How a tool knows whether the client draws views:**
-- **2026-07-28:** each request's `params._meta["io.modelcontextprotocol/clientCapabilities"]` either includes the `ui` extension with `text/html;profile=mcp-app`, or it doesn't.
-- **Legacy:** the signed session note says what the client advertised at `initialize`.
+**View tools don't ask what the client draws** (githost-product, VISION V10a, 2026-12-13). Claude Code passes views along without drawing them, so a client's capabilities say little. Every `show_*` result carries the data (structured content and JSON text), the view, and the live page's link, to every client.
 
-**Where the client draws views:**
+**What each view tool returns:**
 - **Linking:** the `show_*` tools carry `_meta.ui.resourceUri: "ui://githost/<view>"`.
 - **Data:** `structuredContent` holds the data the view draws.
 - **Model-facing text:** `content` is a few lines for the model, ending with the live page's link, since the lead may still want to cite it.
@@ -269,7 +267,7 @@ These are the note's tool names and arguments, so the bootstrap connector and gi
   - `domain`: the hashed `claudemcpcontent.com` name Claude requires;
   - `prefersBorder: false`.
 
-**Where the owner's client doesn't draw views** (any client of the owner's connector that doesn't advertise MCP Apps), the same `show_*` tools return the same `content` ending with the link, and no `_meta.ui`. The MCP Apps spec allows exactly this: servers may vary tools by client capability, and `content` must always carry the essentials. Nothing is rebuilt when a client starts drawing views; it starts advertising the capability, and the same tools draw. Agents never get `show_*`: their tools return data and links.
+A client that draws nothing still has `content` ending with the link, as the MCP Apps spec requires. Agents never get `show_*`: their tools return data and links.
 
 **The links** are the live pages:
 - the record home `/<owner>/<repo>`;
