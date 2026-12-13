@@ -1,3 +1,4 @@
 status: STATUS.md
 plan: PLAN.md
 projects: [projects/]
+branch: project/{name}
