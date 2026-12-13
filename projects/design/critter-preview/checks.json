@@ -1,0 +1,772 @@
+{
+ "chrome after light pull-branch": {
+  "axe": [],
+  "geometry": [
+   {
+    "mark": 1.9,
+    "size": 20,
+    "name": "builder-7",
+    "tb": 18
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "auditor",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "builder-7",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "docs-writer",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "ines",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "intern-bot",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "license-scanner",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "migration-planne",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "planner",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "reviewer-sam",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "rhea",
+    "tb": 0
+   },
+   {
+    "mark": -440.1,
+    "size": 0,
+    "name": "builder-7",
+    "tb": 18
+   }
+  ]
+ },
+ "chrome after light needs-you": {
+  "axe": [],
+  "geometry": [
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "planner",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "docs-writer",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "planner",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "migration-planne",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   }
+  ]
+ },
+ "chrome after light record": {
+  "axe": [],
+  "geometry": [
+   {
+    "mark": 1.2,
+    "size": 16,
+    "name": "planner",
+    "tb": 16
+   },
+   {
+    "mark": 1.9,
+    "size": 20,
+    "name": "builder-7",
+    "tb": 18
+   },
+   {
+    "mark": 1.9,
+    "size": 20,
+    "name": "planner",
+    "tb": 18
+   },
+   {
+    "mark": 1.9,
+    "size": 20,
+    "name": "planner",
+    "tb": 18
+   },
+   {
+    "mark": 1.2,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 16
+   },
+   {
+    "mark": 1.2,
+    "size": 16,
+    "name": "planner",
+    "tb": 16
+   },
+   {
+    "mark": 1.2,
+    "size": 16,
+    "name": "planner",
+    "tb": 16
+   }
+  ]
+ },
+ "chrome after light repos": {
+  "axe": [],
+  "geometry": [
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "docs-writer",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "rhea-scout",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   }
+  ]
+ },
+ "chrome after light agents": {
+  "axe": [],
+  "geometry": []
+ },
+ "chrome after light agent-busy": {
+  "axe": [],
+  "geometry": []
+ },
+ "chrome after light people": {
+  "axe": [],
+  "geometry": []
+ },
+ "chrome after dark pull-branch": {
+  "axe": []
+ },
+ "chrome after dark needs-you": {
+  "axe": []
+ },
+ "chrome after dark record": {
+  "axe": []
+ },
+ "chrome after dark repos": {
+  "axe": []
+ },
+ "chrome after dark agents": {
+  "axe": []
+ },
+ "chrome after dark agent-busy": {
+  "axe": []
+ },
+ "chrome after dark people": {
+  "axe": []
+ },
+ "chrome before light pull-branch": {
+  "axe": [],
+  "geometry": [
+   {
+    "mark": 1.9,
+    "size": 20,
+    "name": "builder-7",
+    "tb": 18
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "auditor",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "builder-7",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "docs-writer",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "ines",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "intern-bot",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "license-scanner",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "migration-planne",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "planner",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "reviewer-sam",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "rhea",
+    "tb": 0
+   },
+   {
+    "mark": -440.1,
+    "size": 0,
+    "name": "builder-7",
+    "tb": 18
+   }
+  ]
+ },
+ "chrome before light needs-you": {
+  "axe": [],
+  "geometry": [
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "planner",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "docs-writer",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "planner",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "migration-planne",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   }
+  ]
+ },
+ "chrome before light record": {
+  "axe": [],
+  "geometry": [
+   {
+    "mark": 1.2,
+    "size": 16,
+    "name": "planner",
+    "tb": 16
+   },
+   {
+    "mark": 1.9,
+    "size": 20,
+    "name": "builder-7",
+    "tb": 18
+   },
+   {
+    "mark": 1.9,
+    "size": 20,
+    "name": "planner",
+    "tb": 18
+   },
+   {
+    "mark": 1.9,
+    "size": 20,
+    "name": "planner",
+    "tb": 18
+   },
+   {
+    "mark": 1.2,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 16
+   },
+   {
+    "mark": 1.2,
+    "size": 16,
+    "name": "planner",
+    "tb": 16
+   },
+   {
+    "mark": 1.2,
+    "size": 16,
+    "name": "planner",
+    "tb": 16
+   }
+  ]
+ },
+ "chrome before light repos": {
+  "axe": [],
+  "geometry": [
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "docs-writer",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "rhea-scout",
+    "tb": 17
+   },
+   {
+    "mark": 1.55,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 17
+   }
+  ]
+ },
+ "chrome before light agents": {
+  "axe": [],
+  "geometry": []
+ },
+ "chrome before light agent-busy": {
+  "axe": [],
+  "geometry": []
+ },
+ "chrome before light people": {
+  "axe": [],
+  "geometry": []
+ },
+ "chrome before dark pull-branch": {
+  "axe": []
+ },
+ "chrome before dark needs-you": {
+  "axe": []
+ },
+ "chrome before dark record": {
+  "axe": []
+ },
+ "chrome before dark repos": {
+  "axe": []
+ },
+ "chrome before dark agents": {
+  "axe": []
+ },
+ "chrome before dark agent-busy": {
+  "axe": []
+ },
+ "chrome before dark people": {
+  "axe": []
+ },
+ "webkit after light pull-branch": {
+  "geometry": [
+   {
+    "mark": 1.34,
+    "size": 20,
+    "name": "builder-7",
+    "tb": 18.5
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "auditor",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "builder-7",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "docs-writer",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "ines",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "intern-bot",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "license-scanner",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "migration-planne",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "planner",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "reviewer-sam",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "rhea",
+    "tb": 0
+   },
+   {
+    "mark": -440.44,
+    "size": 0,
+    "name": "builder-7",
+    "tb": 18.5
+   }
+  ]
+ },
+ "webkit after light record": {
+  "geometry": [
+   {
+    "mark": 1.36,
+    "size": 16,
+    "name": "planner",
+    "tb": 15.9
+   },
+   {
+    "mark": 1.34,
+    "size": 20,
+    "name": "builder-7",
+    "tb": 18.5
+   },
+   {
+    "mark": 1.34,
+    "size": 20,
+    "name": "planner",
+    "tb": 18.5
+   },
+   {
+    "mark": 1.34,
+    "size": 20,
+    "name": "planner",
+    "tb": 18.5
+   },
+   {
+    "mark": 1.36,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 15.9
+   },
+   {
+    "mark": 1.36,
+    "size": 16,
+    "name": "planner",
+    "tb": 15.9
+   },
+   {
+    "mark": 1.36,
+    "size": 16,
+    "name": "planner",
+    "tb": 15.9
+   }
+  ]
+ },
+ "webkit before light pull-branch": {
+  "geometry": [
+   {
+    "mark": 1.34,
+    "size": 20,
+    "name": "builder-7",
+    "tb": 18.5
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "auditor",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "builder-7",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "docs-writer",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "ines",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "intern-bot",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "license-scanner",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "migration-planne",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "planner",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "reviewer-sam",
+    "tb": 0
+   },
+   {
+    "mark": 4.9,
+    "size": 0,
+    "name": "rhea",
+    "tb": 0
+   },
+   {
+    "mark": -440.44,
+    "size": 0,
+    "name": "builder-7",
+    "tb": 18.5
+   }
+  ]
+ },
+ "webkit before light record": {
+  "geometry": [
+   {
+    "mark": 1.36,
+    "size": 16,
+    "name": "planner",
+    "tb": 15.9
+   },
+   {
+    "mark": 1.34,
+    "size": 20,
+    "name": "builder-7",
+    "tb": 18.5
+   },
+   {
+    "mark": 1.34,
+    "size": 20,
+    "name": "planner",
+    "tb": 18.5
+   },
+   {
+    "mark": 1.34,
+    "size": 20,
+    "name": "planner",
+    "tb": 18.5
+   },
+   {
+    "mark": 1.36,
+    "size": 16,
+    "name": "builder-7",
+    "tb": 15.9
+   },
+   {
+    "mark": 1.36,
+    "size": 16,
+    "name": "planner",
+    "tb": 15.9
+   },
+   {
+    "mark": 1.36,
+    "size": 16,
+    "name": "planner",
+    "tb": 15.9
+   }
+  ]
+ }
+}
