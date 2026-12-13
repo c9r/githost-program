@@ -2,6 +2,22 @@
 
 *platform-lead. The contract is MODEL.md; this is how it gets built.*
 
+## Now (2026-12-13)
+
+Platform's goal is scale and tenant isolation at hundreds of thousands of tenants, before githost.ai
+opens. The plan is `notebooks/scale-plan.md`: the audit's gaps, a direction for each design gap, and
+who has each one.
+
+**Ahead of the build:**
+- Issues as files (`notebooks/issues-index.md`): the index and schema inference behind the format
+  githost-product chose.
+- Board order as priority: the owner wants to steer by reordering a board. Platform's part is that
+  the index keeps order as a first-class key, with reorders in `changed_keys`, so agents can read order
+  as priority and a reorder can reach the agents it concerns if product decides it should.
+- Schedules and estimates later. Inferred schema means they're front-matter keys with no index change.
+
+The increments below are history (2026-12-10 to 12-12).
+
 ## Increments (each lands on githost main, battery green)
 1. **Accounts and namespaces** (worker `plat-accounts`): Account DO, Registry as name lookups, orgs/teams/members, `owner/name` repos, acceptance on `acceptance/*`, new token format, `authorize()` + `can()` with five roles on git and today's `/api/*`. Web pages keep working (UI links via web's lib/format.ts).
 2. **Fine-grained tokens** (same worker, after 1): token table, expiry, revocation, permissions ∩ role, `/settings/tokens`.
