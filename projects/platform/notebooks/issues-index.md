@@ -123,6 +123,10 @@ parse, the Repo DO's tables, and the read API's ceilings in the budget audit.
 
 ## A card that becomes the top of its column (githost-product's decision, 2026-12-13)
 
+**On hold (lead, 2026-12-13):** this waits for githost-product's notifications thesis, covering debounce,
+supersede and subscription, and for the notifications project lead will start from it. Rapid card
+dragging is exactly the case the thesis has to settle. Nothing below gets built until then.
+
 When a push makes a card the top of its column, the card's assignees are notified, once per push.
 Leaving the top notifies nobody, and the rest of a reorder stays quiet. How it's delivered:
 - **Detection** happens in the index's apply step, where the board's order is already computed.
