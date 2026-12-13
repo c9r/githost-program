@@ -1,8 +1,8 @@
 # Running a program: notebook
 
-*docs-program, from 2026-12-12. Current: draft of docs/program/ on githost branch
-proposal/docs-program/1 (47839ada), sent to githost-product for a read for truth. Next: their
-answers, then land through LANDING.md (gate:quick), then tell docs-lead the SHA.*
+*docs-program, from 2026-12-12. Current: landed on githost main ce16f455 (docs/program/ index, status-and-plans,
+decisions, evals), read for truth by githost-product and read by docs-lead. Next: rewrite
+`../API.md#…` links when the API split lands; check using/*.md links once docs-use lands.*
 
 ## What's on githost main, checked 2026-12-12 (main 48741be5)
 
@@ -48,3 +48,16 @@ and any view of `issues:`, CI `on: schedule` (accepted, never triggers), githost
 
 - githost-product's read (asked: implied-but-absent things; the evals/** shape; decisions' two kinds).
 - Rewrite `../API.md#…` links when the split lands.
+
+## Round 2 (2026-12-13): reads and landing
+
+- githost-product's read: truthful; fixes taken: events route is `GET /api/events?repo=&wait=`
+  (per-repo path exists too, but this is the documented long poll); Record tab shows ahead only,
+  not behind; decisions' planned list gains the decision file with options in front matter and
+  the person's tap as their own commit (VISION V10a, decided not built). `refs/heads/evals/**`
+  confirmed as the shape to show before path grants.
+- docs-lead's read: four parts listed as four; the example judgment's first finding swapped
+  for a timeless one (the "behind" mistake product caught — a real finding of the kind an eval
+  would make).
+- Landed ce16f455 after waiting out two locks (critters, collab/own-overlaps). Ran paths, fmt,
+  tsc only: docs-only, new files.
