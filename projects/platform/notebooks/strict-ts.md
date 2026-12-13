@@ -269,3 +269,14 @@ This came over from plat-d1. apps/gateway/test now has no `as unknown as` and no
 6. **Then the checks say what they test:** `x !== undefined`, `count > 0`, `flag === true`, `s !== ""` only where an empty string is a real value distinct from absence. If a site would need two or three guards, the type is fixed upstream instead.
 
 **How it lands.** In reviewable pieces by type family, each with its sites fixed: CI store types, records and summaries (pulls, issues, repo), accounts and registry, events and notifications, search, API/v3 shapes, DO RPC results, web lib types, then scripts and tests. The rule turns on at the gate with the last piece. platform-lead reads the first piece's diff before it lands.
+
+### Piece 6: the family map (who has what)
+
+- **plat-retire:** CI (apps/gateway/src/ci), accounts and registry, auth, then scripts and tests. Reviews the others' first pieces.
+- **plat-record:** pulls, issues, repo/ and repo.ts, record.
+- **plat-git:** api/v3, events, MCP.
+
+**Deferred across families, so they don't fall between them** (2026-12-13):
+- From events (plat-git): Reader, RepoSummaryRow, RepoListItem, IndexedReview and OutEvent (events/feed.ts), and tenant-reads' `number | null` lookups. These belong with tenant and search, which go to plat-retire with accounts unless reassigned.
+- From CI (plat-retire): `Who` (ci/store.ts), which repo/decisions.ts takes structurally (plat-record, with decisions); the retention protocol's `number | null` returns (src/retention.ts, with its test); and `CiEvent.action: string | null`, which follows emitRepoEvent (plat-git, with events).
+- From events, for platform-lead's two points: the repo and org `id` sentinel (0 for "no id") becomes `id: number | undefined`; and whether a stored tenant 0 meant "no tenant" (plat-git).
