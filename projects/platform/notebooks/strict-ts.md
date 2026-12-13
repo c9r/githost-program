@@ -71,7 +71,73 @@ Below is only how the code is brought up to that standard, and in what order. Th
 
 ## Measurements
 
-To be filled in by piece 1.
+### Piece 1: tooling and first counts (plat-retire, 2026-12-12)
+
+Measured on githost main 14a34718 plus proposal/plat-retire/ox-1. The pins are oxlint 1.97.0, oxlint-tsgolint 7.0.2009 (the type-aware backend) and oxfmt 0.82.0, all exact.
+
+The configs are the notebook's settings until lead's copies arrive.
+- `.oxlintrc.json`:
+  - plugins typescript and oxc, `correctness` as error, `options.typeAware`;
+  - as errors: no-explicit-any, no-unsafe-{argument,assignment,call,member-access,return}, strict-boolean-expressions, no-floating-promises, no-misused-promises, await-thenable, consistent-type-imports and no-unnecessary-type-assertion;
+  - ignored: dist, .astro, gateway build, target and .wrangler.
+- `.oxfmtrc.json`: printWidth 80, double quotes, trailing commas `all`, semicolons. oxfmt honors .gitignore and skips lockfiles.
+
+oxlint type-aware finds each file's nearest tsconfig on its own. A full run over 554 files takes about 4 s.
+
+**Lint, the full set: 8,618 diagnostics.**
+- By area: apps/gateway 6,758, tests/ui (still .mjs) 820, apps/web 301, tests/api 249, the rest under 70 each.
+- By rule:
+
+| rule | count |
+|---|---|
+| no-unsafe-member-access | 2,667 |
+| strict-boolean-expressions | 1,951 |
+| no-unsafe-call | 1,561 |
+| no-unsafe-assignment | 944 |
+| no-unsafe-argument | 411 |
+| no-unsafe-return | 349 |
+| no-unnecessary-type-assertion | 266 |
+| (correctness, below) | 383 |
+| no-explicit-any | 57 |
+| no-misused-promises | 16 |
+| consistent-type-imports | 13 |
+
+**Lint, `correctness` only (piece 3): 383 diagnostics.**
+- By rule:
+  - eslint no-unused-expressions 96;
+  - no-base-to-string 60;
+  - restrict-template-expressions 51;
+  - no-floating-promises 50;
+  - eslint no-unused-vars 39;
+  - await-thenable 23;
+  - unbound-method 18;
+  - require-array-sort-compare 13;
+  - no-useless-escape 10;
+  - no-redundant-type-constituents 9;
+  - no-control-regex 8;
+  - six others, 1 to 2 each.
+- Of these, tests/ui has 2. The rest are on main's TypeScript.
+- One is a parse error, TS(2499), in apps/gateway/test/env.d.ts: `interface Env extends import("../src/env").Env {}`. tsc accepts it, but oxc's parser and oxfmt refuse it, so oxfmt can't format that file until it's rewritten (an `import type` and a named extend).
+
+**Format: what printWidth 80 does.**
+- `oxfmt --list-different`: 448 of the tree's files.
+- `oxfmt` over the tree: 439 files, +106,177 / −27,268 lines. Most of it rewraps lines that were written about 150 wide.
+
+| kind | files | + / − |
+|---|---|---|
+| .ts | 393 | +102,461 / −25,706 |
+| .tsx | 2 | +561 / −81 |
+| .md | 14 | +925 / −674 (tables realigned, lists) |
+| .css | 12 | +748 / −156 |
+| .json / .jsonc | 11 | +365 / −302 |
+| .toml | 3 | +47 / −9 |
+| tests/ui .mjs | 4 | +1,070 / −340 |
+
+- oxfmt doesn't format .astro (140 files); rustfmt has the .rs.
+- The reformat roughly quadruples the TypeScript's line count. That's the owner's printWidth, so it stands.
+- What it means for piece 2: one commit, about 100k lines. Every open branch conflicts on nearly every TypeScript file it touches, so the one-command rebase (reformat each commit of the branch, then rebase) carries piece 2.
+
+**`pnpm lint` and `pnpm fmt:check`** both run and both fail on main today. The gate runs neither.
 
 ### Pieces 4–5 baseline (plat-d1, 2026-12-12, githost main after TS step 2, tsc 7.0.2)
 
