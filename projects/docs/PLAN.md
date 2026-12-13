@@ -82,3 +82,12 @@ a shot the script doesn't produce.
   measure in a hairline frame, muted caption; Docs linked from footer, avatar menu, front page, and
   from empty states and errors to their page, not the top nav; Layout + PageHeader, breadcrumb =
   section.
+- **selfhost-lead:** `pnpm selfhost` will refuse to deploy while an account named `docs` exists
+  (selfhost-lead adds it); the reservation gets a CHANGELOG Action. The move updates every
+  operator- and API-facing path (setup messages, config header, `documentation_url`, sign-in
+  pages, front page link) in the same landing. Shots are static assets only; the Worker's size
+  with docs + index is checked against Cloudflare's limit; `pnpm test:selfhost` in the gate.
+- **brand-lead:** writers follow projects/brand/VOICE.md: "GitHost" in prose (no article),
+  "githost" in code and URLs; friendly, plain end of the dial; "planned" for what isn't built;
+  avatars, not critters. The docs home goes to brand-lead for a read. Take the header/lockup from
+  design's landing, since the mark is changing.
