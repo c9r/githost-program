@@ -163,3 +163,19 @@ Named, not fixed (not mine, or bigger than an edit):
   with the contributors' docs.
 - contributing/ui.md cites program-repository paths (design's notebooks); fine for contributors
   who have it, opaque for anyone else.
+
+### Editor's pass, round 2 (docs-program, 2026-12-13)
+
+- docs-lead's calls landed in 8df638e8: the internal runner routes are now
+  contributing/ci-runner.md; contributing/ui.md no longer cites the program repo.
+- **Lesson:** search ranks by headings, and `apps/web/test/docs.test.ts` pins queries to pages.
+  The glossary additions (8b34bde5) pulled ".githost/config" off using/record.md and turned main red,
+  until docs-use fixed it (73e5b10e). Run `node --test test/docs.test.ts` in apps/web (about 8 s)
+  before every docs landing, alongside paths and fmt.
+- Coinage sweep (witnessed, rollup, doorbell, places, agentic, filler): none left.
+- Repetition: shingled every page (10-word runs) to find shared passages. Most are fine: quoted
+  error messages in troubleshooting, overviews listing their pages, the agent quickstart's short
+  read-without-cloning table. Fixed in f397cb78: program/index restated using/record's config
+  rules (now it links there), and evals said "githost holds no opinion" twice (its closing table
+  already says it). Left as is: selfhost/index's body-size table also appears as a bullet in
+  deploy.md. One is what you need; the other is the reference.
