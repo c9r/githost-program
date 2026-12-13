@@ -31,7 +31,7 @@ Cloudflare account, before githost.ai opens to strangers.
 | plat-retire | team grants truncated at 500, plus a sweep for other silent caps (the agents scan is done: 4cf91642, every directory query indexed, a query-plan test) | batch caps in code, DO subrequest budgets |
 | plat-git | tests that fail under gate load (no network and no clocks in unit tests, 32ba2172; forks part 309 → 170 s, b8e1e992); repeated gates running | events past one queue, sharded by tenant |
 | plat-d1 | signed-out search in one public repository | projections off the Registry, then the edge cache |
-| plat-record | the per-user binary cache (lead approved it; `notebooks/install.md`) | the issue index for shape C, then the engine ceiling |
+| plat-record | engine ceiling measurement (the per-user binary cache landed, 980683fc: a fresh clone installs in 34 s when Rust is unchanged; `notebooks/install.md`) | the issue index for shape C once collab-lead's architecture is agreed |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
