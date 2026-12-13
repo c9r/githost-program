@@ -51,3 +51,9 @@ no change.
   - Record (night): the Status card, through For you and In flight (930).
 - Two columns of the Overview or the Record home don't fit at a readable scale, so each thumbnail is
   the one part its caption names.
+
+## design-director's second look, 2026-12-13
+
+The 2x crops work. At 1280 the hero and every thumbnail read, and each one shows what its caption
+says. On a phone the hero is a picture, not something to read, and the thumbnails are links. That's
+fine for a README. Ready for lead. The hero is retaken once pr-type's project page lands.
