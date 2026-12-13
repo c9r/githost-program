@@ -1,5 +1,7 @@
 # githost: the stones, final
 
+> **Retired, 2026-12-13.** githost's mark is now the colony's curl mirrored into a G (`projects/brand/mark/lr-room/g-mirror/`), beside a plain-ink Red Hat Text 600 wordmark. The stones, the clay i-dot and this folder's assets are retired from the product, front page, README and docs, landing with design-director. This folder stays as the record.
+
 *id-symbol, 2026-12-11. Final pass on the identity the owner chose ("beautiful, simple, symbiotic").*
 
 Two stones, unlike in character, set side by side with a small gap. The dark one stands, and the clay one leans toward it. Two of a kind, each its own shape, together with room between them. Nothing here is a logo of git, a server or a robot. We don't assign the mark a meaning; it gathers one from use. The record lives in the product.
