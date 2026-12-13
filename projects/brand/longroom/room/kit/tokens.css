@@ -1,16 +1,16 @@
 /* Generated from tokens.json by build.ts. Prefix cl- (colony) until the name is settled. */
 /* Light is the day mood, dark the night mood. Each is drawn for its own light; neither is the other inverted. */
 :root {
-  --cl-ground: #ffffff;
-  --cl-surface: #f6f8f9;
-  --cl-line: #e3e8ec;
-  --cl-ink: #1b2a3a;
-  --cl-ink-muted: #5a6472;
+  --cl-ground: #fefdfb;
+  --cl-surface: #f8f6f2;
+  --cl-line: #dfd9d0;
+  --cl-ink: #1d1a17;
+  --cl-ink-muted: #4a443d;
   --cl-accent-action: #ff9a14;
   --cl-on-accent-action: #1b2a3a;
   --cl-accent-follow: #19648c;
   --cl-focus: #19648c;
-  --cl-attention: #c2410c;
+  --cl-attention: #ad390a;
   --cl-person: #ff9a14;
   --cl-person-ink: #9a5200;
   --cl-agent: #14aee6;
