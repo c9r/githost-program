@@ -438,6 +438,15 @@ So a push (2 git requests) went from 2 ownerView calls to ~0: one per agent per 
 
 Current: cookie and (d) approved and queued; (e) in review; next: land cookie, then (d), under the lock after search-1; port subjectHere into (e) after search-1.
 
+### Round: all three landed, plus H4, 2026-12-12 (plat-d1)
+- Bookmark cookie: **landed 8683a0f2.** (d) the feed window: **landed cbea5175.** H4 rate limits everywhere: **landed 7826b0b3.** (e) org facts: **landed ffe78fa9.**
+- (e) as it landed is five commits: the cache; Want.write and coalescing; subjectHere on ownerFacts(); tests that accept H6 invitations; and **Want.fresh** (3022c868).
+- **What the gate found:** the first full gate failed api/1 and api/2. `GET /api/repos/:r` and `GET /api/v3/repos/:o/:r` reported the cached role for up to a minute after a base role was raised or a team grant given. These answers *are* the caller's role, and no refusal ever made them re-ask.
+- **Rule (platform-lead approved):** decisions keep the cache, and a refusal re-asks. Answers that report the caller's role ask fresh (`Route.fresh` in v3, `repoCtx(..., fresh)` in /api). Both cost the same Worker subrequests, because the Repo DO makes the owner call.
+- The code-budget ref-only push went from exactly 6 to ≤6: 5 on cached facts.
+- **Dead end:** a gate on a stale node_modules fails at build (managed/front's @fontsource). Run `pnpm install --frozen-lockfile` after main adds packages.
+- **Still open, small:** keepNewest counts only *listed* events (platform-lead's follow-up to (d)). Branch plat-d1/keep-listed exists with no commits. The next piece is 4c-people (tenants.md spec), built now, landing after plat-tenant's 4c+4b and facts and plat-push's access.
+
 ## Tenants: complete isolation (platform-lead, 2026-12-12; the owner's direction via lead, githost-product's constraints)
 
 **The principle (owner, agreed by githost-product, PRODUCT.md "Tenants"):** a tenant is a root project, an org or a person's own account. Everything that holds a tenant's content lives in stores of its own, mods' dispatch namespace included. Only a thin directory is shared, and the 10 GB caps apply per tenant.
@@ -519,3 +528,41 @@ Each step keeps the subrequest rule: every read is one tenant call, and every wr
 - Sizing: steps 1–4 about $80 with one worker; step 5 when a hot tenant is measured.
 
 Current: design accepted; gate: n/a; next: in-flight work lands, then staff the tenant build.
+
+## Sign-in settings and identities from D1 (plat-d1, 2026-12-12; platform-lead's brief)
+
+GET /api/instance and /api/signin (every public front-page view) and GET /api/me/identities asked the
+Registry DO each time. Now the Registry mirrors `SignInSetting` (name, join, claimed, policy, domains:
+one key/value table) and `SignInIdentity` into DB_ACCOUNTS (accounts D1 0004, registry v5 in githost
+4f137e83, renumbered if plat-tenant's v0.3.0 lands first). Reads go through the request's D1 session:
+settings are one query; identities one batch (marker + rows by loginLc, ≤ MAX_IDENTITIES). Registry
+migration queues the existing rows and then a `mirrored` marker row; until the marker is in D1 a read
+falls back to the DO, so a deploy never shows an empty sign-in page. Settings writes (instance name,
+policy, unlink) return `{value, bookmark}` and the route sets x-githost-bookmark, so the admin reads
+their own change. Budget audit: each of the three routes ≤ 2 subrequests; test/signin-mirror.test.ts
+reads with a REGISTRY that throws.
+
+Stays on the DO, and why:
+- writes and resolves (signinLink, signinResolve, signinJoin, setRevoked, createRepo, ...): the DO is the truth and serializes them.
+- accountsForWrite: read-after-write right before a write; a lagging replica would be wrong.
+- mirror sync / remirror: the mirror's own machinery.
+- admin-only reads (exportAccounts, signinAdmin with its invites, the admin account export's identities): the operator's traffic, where read-your-write matters and volume is tiny.
+
+Landed githost e49b2d7b (plat-d1, 2026-12-12), after v0.3.0: registry v6, accounts D1 0005. The
+gate's signin suite caught a read-after-write gap: linking an identity (signinLink), restoring one
+(signinRestoreIdentity) and signing in (signinResolve stamps lastUsedAt and email) changed mirrored
+rows without flushing, so the next read of /api/me/identities from D1 missed them until the alarm.
+They now return `Written` through registryWrite like every other mirrored write (c7957309). The rule
+for whoever adds a write to a mirrored table: if a person reads it back next, flush (this.written).
+The Worker's subrequest count is unchanged (the flush runs in the Registry DO). The sign-in callback
+isn't in tests/api/budget.mjs.
+
+## agent_owner: one shape (platform-lead approved, 2026-12-12; plat-d1 building)
+
+`agent_owner` is `{login, type} | null` everywhere (was a bare login except GET /user/agents); type is
+User | Organization | Bot, or null when unknown. Directory reads (lookupAccounts/accountsQuery) self-join
+accounts on the owner in the same D1 query: always current, and a renamed or deleted owner gives null.
+Account DO: AccountInfo.ownerType, written at agent creation. Actor rows: one `*_owner_type` column per
+table that already keeps the owner, one migration per DO aspect (in this release's migration where the
+aspect already has one), written from Actor.ownerType. Rows and agents from before show type null: no
+lookup at read, no guessed type. API.md says so; CHANGELOG "Behavior — API" under Unreleased.

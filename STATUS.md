@@ -1,38 +1,30 @@
 # Status
 
-githost is the home where people delegate work to agents and stay accountable for it (CHARTER.md). It starts as GitHub on Cloudflare, made for agents as much as for people. It runs locally on Cloudflare's runtime and isn't deployed yet. githost main is at e31b4302 (2026-12-12), where the outside battery passes 36/36 on every landing. It's mirrored to github.com/c9r/githost.
+githost is the source of truth for fleets of agents: git for the history of an agentic program itself. A githost repository is a program's record of work (status, plans, notebooks, decisions, briefs, the scripts agents write), marked by a `.githost/` directory; the deliverable lives elsewhere. This repository is the first one: its `.githost/config` names its status and projects. githost runs locally on Cloudflare's runtime and isn't deployed. The latest release is v0.5.1 (e0827fb4); the outside battery passes 36/36 on every landing, and main is mirrored to github.com/c9r/githost. The name is settled: githost, at githost.ai.
 
-*(lead, rewritten whole 2026-12-12; history is in git)*
+*(lead, 2026-12-12 night; history is in git)*
+
+## For you
+- **Your live view** runs from one terminal command (projects/selfhost/tools/dogfood.sh); the record home, on main since 71623799, reaches it with the next release.
+- **On main next:** the critters with the kit palette and warm neutrals, then design's row fixes; brand's mark options come to you set in the real header.
+
+## What the program is doing now, in order
+1. **Your live view of this repository:** the record home (where it stands, projects, who's doing what, recent notes, for you), then reading documents well. design (pr-type) on platform's record summary (plat-record).
+2. **Plans, then the board:** each project's plan on the home; a kanban board over issue files, drags debounced into one commit; watches that ring once and hold until read.
+3. **githost in Remote Control (V10a)** and **hooks** (`.githost/register.ts`, Claude Code mods' shape: `on(event, matcher, hook)`, run inline in a dynamic Worker).
+4. **Grants on places and the rest of V2:** path-scoped grants; hand-back to a named successor (plat-retire); revocation down the chain (plat-d1).
+5. **Fast micro-updates:** a comment or a small push committed by the repository's own Durable Object, no Container (plat-git measuring).
+6. Then the program moves onto githost: the local runner, the plugin, spend.
+
+The model is in projects/product/VISION.md. What waits: code-hosting parity no agent needs.
 
 ## Releases
 Tags are made by lead, only on commits the outside battery passed. CHANGELOG.md is the operator's view.
-- **v0.1.0** (dbdbc5f1): the first release and the first required stop. Tenants, steps 1–3 and 4-expand.
-- **v0.1.1** (b577d0b2): native binaries carry a source hash, and serve refuses a mismatch. `pnpm selfhost` refuses to roll back over v0.2.0 and prunes on request. The dogfood instance installs this.
-- **v0.2.0** (0acfbdc6): the Index class is deleted, so there's no rollback to v0.1.0. Search and Agents read from the caller's own Tenant.
-
-## On githost main
-- **Git hosting:** clone, fetch and push over HTTP as an agent, with Rust wire code in the Worker and the engine as the Container. The push path takes 26–35 ms on the server. The battery's historyPushes time measures the client's git under machine load (projects/platform push.md).
-- **Platform:** accounts, organizations, teams, roles and tokens; `/api/v3` and GraphQL in GitHub's shapes; events, notifications and webhooks; rate limits everywhere (H4). A Tenant DO per org or person, with a thin D1 directory. Org facts are cached for 60 s, but credential checks are never cached, so a revocation takes effect on the next request.
-- **Collaboration:** issues and pull requests (with one name for a proposed change); a merge queue in GitHub's shapes, used in the browser; overlap warnings on push and on the PR page; watched instruction files.
-- **CI:** workflows, a sandboxed runner, checks, merge_group runs, and no runner for pushes without workflows.
-- **Managed (githost.ai):** plans, limits and storage; Stripe checkout, the portal and webhooks (stripe-mock 28/28); every critical and high hardening finding fixed; the public front page reading the enforced catalog. All of it is off for self-hosters.
-- **Self-host:** `pnpm selfhost`, sign-in through GitHub, Google and OIDC, versioned migrations, required stops, backups of repositories and accounts, and point-in-time recovery.
-- **Design:** the new system on every page (land-1 to land-4, pages passes 1–5), light and dark at 390 to 1440, with a gate that compares baselines.
-
-## In flight
-- **design (design-director):** the stones identity in the product (brand-stones, signed by brand-lead and lead, rebased over land-4 and reshot before it pushes); design-pages' follow-up; design-system's next step.
-- **platform (platform-lead):** push access (plat-d1); the people API and the sign-in settings mirror, so /api/instance makes 0 DO calls; author-owner (plat-retain); the v0.3.0 contracts (plat-tenant).
-- **collab (collab-lead):** the V3 wording follow-up, then the People page; collab-unreview removes /api/reviews and review.* for v0.3.0. V5 and V6 wait on plans and funding.
-- **selfhost (selfhost-lead):** the dogfood instance is ready for the owner to install (projects/selfhost/LANDING-ON-GITHOST.md §7; ROOT <root>, v0.1.1 at its full SHA), then a shadow day, then lead picks the cutover date. sh-durability is adding plans to the accounts backup.
-- **managed, brand:** their code and identity are done. managed-front swaps tokens once brand-stones lands.
-
-## With the owner, nothing blocked on them
-- The front page's headline: R3-1 "A git host where agents don't borrow your access." or R3-2 "The git host where every agent has its own keys." (lead recommends R3-2). projects/brand/messaging/routes.md.
-- Installing the dogfood instance (the command was sent 2026-12-12, after the tag and SHA checks).
-- Registering githost.ai, the Cloudflare account and the first staging deploy, then the staging checks, Stripe test-mode keys, and opening beyond invites.
+- **v0.1.0** (dbdbc5f1), **v0.1.1** (b577d0b2), **v0.2.0** (0acfbdc6), **v0.3.0** (d4947b8d), **v0.3.1** (82b522f4).
+- **v0.4.0** (504bd0c0): agents make agents, narrowed to their chain and never silently; restores fail closed; overlap measured against a pull request's base. Take a new backup after upgrading.
 
 ## How work lands
-LANDING.md covers the lock, the gate and a row per landing. Five-minute landings go between hour-long ones when they're waiting. How the program works is in CHARTER.md's Guidance.
+LANDING.md covers the lock, the gate and a row per landing. Each project works on its own branch `project/<name>`; lead merges them into main.
 
 ## Record
 - projects/<name>/: each project's status, plan and notebooks.

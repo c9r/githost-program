@@ -317,3 +317,14 @@ I ran `may-push.sh … | tail -1 && git push`. The pipe took tail's exit status,
 
 ## 2026-12-12 queue in the browser landed (collab-lead)
 2987cdf5 (a30d5ae8..2987cdf5): PR merge box with queue state and checks, the /queue/<branch> page, distinct group commits (selfhost dogfood item 6), HEADGREEN 422, dequeue race fixed. tsc, unit, api/2, gh, web and ui green on 2987cdf5. Told lead, githost-product, selfhost-lead and platform-lead. collab-queue retired. Open: jump, min-entries wait, rulesets REST merge_queue.
+
+## 2026-12-12, collab-lead: skipping ui judged by files, not by pages
+platform-lead found why 2fba858b (author-owner) landed with stale pulls baselines: its gate skipped ui because no apps/web file changed, but pullJson gained agent_owner and the pages render it. For collab too: skip ui only when nothing a page renders changed, API shapes included. Our own pulls/shape.ts, issues/shape.ts and api.ts changes count. collab-overlap landed the retake separately (lead's call) so main went green before pr-type's landing.
+
+## Hooks as files (2026-12-12)
+platform-lead's runtime design is project/platform hooks.md (bb7058c3): preReceive in a Dynamic Worker, read from the default branch's
+tip, one Loader call per push. It's queued after the live view. When it's built, collab moves one existing push check (pulls/push.ts
+protection, refs/for, or the queue's ref ownership) onto the interface to prove parity, as offered.
+Also collab's, after the hooks' first landing (platform-lead, hooks.md 0d375823): branch protection's switch moves from host state
+into `.githost/config`. That file changes by commit, admin-only, is read from the default branch's tip, and the settings page edits
+it by committing. The first landing switches only keep-comments.

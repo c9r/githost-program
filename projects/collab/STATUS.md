@@ -1,4 +1,10 @@
-Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d + runner fix d1f6f014; queue UI 2987cdf5; compare ea42b2f2; runner-refusal 1d5314b8). In flight: queue polish (collab/queue-polish ce9f8ef4 on dbdbc5f1, green) waits for the landing lock (now plat-d1's full gate on org-facts); V3 (collab/overlap f16b1aaf, rebased on 122bc21d) running its full gate:quick. Next: the repository People page (notebooks/people.md; platform builds the API as 4c-people), after V3.
+# Collab
+
+Pull requests, review and the merge queue are on githost main. Collab now supports the owner's live view: it wrote the Record summary's contract and reviewed platform's build, and it's landing REST ids that match GraphQL's.
+Next, with the board: watches that ring an agent once and hold until it reads them.
+
+## Detail
+Collab's goal is met on githost main, and V5 is done; since then: overlap against the PR base dcc11346, witness-frame 6d064331, queue refs out of Activity 7f133b2e. Now: the owner's live view comes first. plat-record (platform) builds the Record summary to collab's contract (notebooks/record.md v1); collab-lead reviewed and approved it (proposal/plat-record/summary 0c800d56), with design-director's for_you calls to land before the view goes live. collab-witness lands node-ids (769f572e, REST node_id = GraphQL id). Held: the conversations schema and V6 (the owner stopped them). Queued after the live view: hooks parity (protection into .githost/config), and small web fixes (Weigh in fold, handed_from wording, approval-would-count).
 
 ## Workers
 - collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.

@@ -165,3 +165,68 @@ Order now:
 3. V5;
 4. design-pages' invitations pass.
 Later: the 404 stone (lead), and the org inviter in the API (managed).
+
+## 2026-12-12: the stones are on main at c50e6208 (design-director)
+
+The brand landing (pr-type) is on main: lockup-small header, favicon and icon, color roles in
+tokens.css (paper/ink grounds, F3 --stone-1..6, ink primary, indigo accent), stone avatars, the og
+card, error and empty states, and the footer "A git host where people and agents work together, in
+the open." It's signed by brand-lead and lead.
+Also on main since the last entry:
+- the merge queue polish (d9704bef);
+- V3 overlap (bc7de27e);
+- the repository People page (41bb6d5c, to design's shape);
+- pages pass 5 (f0a548bd).
+Accepted and landing:
+- design-pages' follow-up (invitation specimens, search "for ines");
+- the access box retitled "Access" with "Everyone with access";
+- collab-witness's wording: "run by githost" / "reported by X for Y", amber when waiting, text
+  only with no mark.
+Next: design-pages' follow-up, design-system /6, then V5 (pr-type, with the 404 stone).
+managed-front owes the front page's token swap.
+
+## 2026-12-12: spacing as a system (design-director)
+
+The owner, on #14's approved event row: hierarchy must come from deliberate padding and spacing,
+not overrides. Decided:
+- A few named levels as tokens: --space-inline, --pad-row, --gap-rows, --gap-section,
+  --pad-sheet.
+- Rows own padding and center their content; stacks own gaps; no component owns outer margin.
+- The timeline is one stack of items, and an event row is a row.
+- Every raw padding or margin in styles/ is mapped to a level or deleted, and a gate probe flags
+  new raw values.
+design-system does it after /6 (approved by lead), with the timeline shown whole to lead before it
+lands.
+Also on main since the last entry:
+- check sources (82b522f4, 15279b20): "run by githost" / "reported by X for Y", reported summaries
+  quoted with <q>, canceled counted as canceled;
+- the access box "Access" (8b794aff);
+- design-pages' follow-up (cbb7ffb7), with design-pages retired;
+- the front page on brand tokens (0a3d47ff);
+- footprint (a9b0829c).
+Queued with collab: Weigh in folds to "You approved <sha> · Weigh in again" (a <details>) after
+the viewer approves the current head.
+V5 (pr-type, e73effcf) has the 404 field stone on a ground line (brand-lead) and the checks cell
+via witnessed(). It waits for the slot.
+Headroom is about $16.
+
+## 2026-12-12: the owner's live view is the top priority (design-director)
+
+The owner wants githost as their live view of this program. Design builds "The record first"
+ahead of everything else, against the mirrored program repository (selfhost-lead's mirror).
+- **Increment 1, the Record home** (pr-type, funded +12), tested against githost-product's five
+  questions: each project's state, what changed since I looked, who's working on what, For you,
+  and reading notes well.
+  - Data comes from one route, GET /api/record/:owner/:repo, one DO read: platform's push-time
+    branch summary plus collab's pass for notes, status, projects and For-you lines.
+  - Activity comes from the event feed, per commit by author. Mirrored commits show the author,
+    with a muted "mirrored" mark, and "mirrored N s ago" sits in the header.
+- **Increment 2, Markdown reading** (design-system, after /6): a reading measure, an outline,
+  provenance, and front matter as quiet facts.
+- Spacing and curvature (PLAN.md) resume after.
+- The phone header without the mark (pr-type) lands if ready, else it's parked.
+- V5 is parked at 58cd566e.
+- The owner stopped the conversations schema: files are files, deletions are deletions.
+- Front page: only the owner's hero line now; the subhead and sections wait for brand's next
+  pass.
+Lead funded design +$30.
