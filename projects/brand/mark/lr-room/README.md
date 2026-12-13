@@ -2,6 +2,14 @@
 
 *lr-room, 2026-12-12. Sheet: `sheet-curl.webp`. Files: `curl/`. Sources: `src/marks.ts` (pure TypeScript, hand-tuned geometry), `src/build.ts`.*
 
+## G: the colony curled into a G (`g/`)
+
+The owner, on the curl in the real header: "If the curl went the other way, it would look like a G." critter-preview is shooting a straight mirror of H3, so this is drawn as a capital G instead (`src/g.ts`, spine `c`). The lit float is the G's top terminal. The body runs counterclockwise round the bowl, climbs the right side and turns in flat as the G's bar, where the tail ends. It stays solid, like H3. The one light moved to the lower left of the bowl. The core still sits up and to the left in the float, lit from the upper left like the critters. In one color it's one shape with the lights as holes. `g/explore.webp` shows H3, the mirror and three G spines at 120/40/20/16. Spine `c` won because its bar is flattest, which is what makes a G and not a hook.
+
+- **Small sizes.** The drawing at 20px and below is heavier (the body 17→9.5 instead of 14→6.5), has a bigger float and has no light hole. At 16 and 20 it reads as a G, not a ring. The open right side and the bar do what the closed spiral couldn't.
+- **The stutter.** Beside the wordmark it says "G githost", just as the lantern's g did. A letter-mark next to the word it begins always will. So my recommendation is the wordmark alone in the header, with the G as favicon, app icon, avatar and anywhere the name isn't spelled out. `g/sheet.webp` shows both headers, day and night, plus tabs, app icons, sizes and mono.
+- **Files.** `g/mark-day.svg`, `mark-night.svg`, `mark-mono.svg` (currentColor), `favicon-16.svg` (switches with prefers-color-scheme), `app-icon-day.svg`, `app-icon-night.svg`. Regenerate with `node src/g-build.ts`.
+
 ## The direction: the colony, curled
 
 The critters are the individuals: each person and each agent is one, glass and hairline, with its own light. The mark is what they belong to. It's the colony's long body curled into its resting spiral, the float grown to a warm lit head, one light cut through the body.

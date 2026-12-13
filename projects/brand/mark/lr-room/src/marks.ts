@@ -90,7 +90,7 @@ export function body(g: Ground | 'ink') {
 }
 
 // ——— H. The colony's curl: one tapered stroke from the float, curling back, its lights cut through it. ———
-function taper(pts: [number, number][], w0: number, w1: number) {
+export function taper(pts: [number, number][], w0: number, w1: number) {
   // sample a Catmull-Rom through pts and emit a filled outline whose width falls from w0 to w1
   const raw: [number, number][] = [];
   for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)]; for (let t = 0; t < 1; t += 0.05) { const t2 = t * t, t3 = t2 * t; raw.push([0, 1].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)) as [number, number]); } }
