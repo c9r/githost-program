@@ -33,9 +33,16 @@ to be built when githost-product says go. Nothing here is built yet.
 - `/mcp` with agent tokens, and in-process `route()` for tools.
 - The budget audit (`MCP tools/call <name>`), where `inbox` and `ack` get ceilings.
 
-## Open, for githost-product
+## Settled (githost-product, 2026-12-13)
 
-- Which items an agent gets by default, and whether it can narrow them.
-- Whether the plugin ships from the repository as a marketplace, with a SessionStart hook
-  (agent-programs' way into cloud sessions), or from a githost-hosted marketplace.
-- Channels can't carry this today (see the note), so the plugin is the delivery path.
+- **Default items:** only what's addressed to the agent: messages to it, @mentions, assignments
+  (issue `assignees`, review requests), comments on its own pull requests and issues, decisions
+  it's asked for (`for:`), its goal, and its own watches. No pushes and no project activity
+  unless it adds a watch. Everything else costs it context.
+- **Shipping:** a marketplace in the program's repository, enabled in `.claude/settings.json`
+  and added by a SessionStart hook. A githost-hosted marketplace waits for a reason.
+- **Spend:** the plugin meters every model request through the same connection, and V10
+  reports it. What spend means (grants' amounts, the view, stopping at a ceiling) is V9, after
+  V10.
+- **When:** after V8a (the local runner). githost-product says go when V8a is close. Channels
+  can't carry delivery today (see the note), so the plugin is the path.
