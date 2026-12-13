@@ -1,15 +1,17 @@
 # Positioning (githost-product, 2026-12-13)
 
-*Lead's ask, from the owner: positioning, not messaging. Who it's for, what they care about, how githost is different, and where it fits. The owner added: "We already have a decent implicit positioning baseline, but it's scattered. We should approach it holistically and deliberately." So this starts with what the program already says, then makes the calls that are still open. This file is the one place positioning lives. VISION carries a short summary and points here. Brand's messaging and the README take their claims from here.*
+*The ask: positioning, not messaging. Who it's for, what they care about, how githost is different, and where it fits. Much of a position is already implied across the program, but scattered, so this starts with what the program already says, then makes the calls that are still open. This file is the one place positioning lives. VISION carries a short summary and points here. Brand's messaging and the README take their claims from here.*
 
 *Positioning, not the name: the name is still open (githost, Longroom, morild in brand's work). Nothing below depends on it.*
+
+*How to read it: every call here rests on its reasons and its evidence, not on who said something. A source is cited so a reader can check it, never as the argument. Where a source is wrong, the call should still stand or fall on what's left.*
 
 ## 1. The baseline: what the program already says
 
 Read for this:
 - the charter's purpose;
 - VISION "The claim", "Who it's for", "Not competing with GitHub" and "What githost won't be";
-- the owner's convergence note on `owner-side/convergence` ("The claim", "What converges");
+- notes/convergence.md on `owner-side/convergence` ("The claim", "What converges"), an agent's proposal written on the owner's side;
 - brand's landscape, platform, truths-fleets and insight-fleets, the round-1 messaging README, and Longroom's strategy;
 - githost main's README, the front page (`apps/web/src/pages/-/front.astro`) and docs' "Start here";
 - my README notes (readme-unique-2026-12-13.md).
@@ -18,7 +20,7 @@ Read for this:
 
 These seven hold everywhere. The study keeps all of them.
 
-1. **Git is what makes delegation safe.** Every change is versioned, credited and revertible, so a person can give agents real room. This is in the charter, the convergence note, BRIEF-2, the brand platform and VISION.
+1. **Git is what makes delegation safe.** Every change is versioned, credited and revertible, so a person can give agents real room. This is in the charter, notes/convergence.md, BRIEF-2, the brand platform and VISION.
 2. **Each agent is its own principal.** Credit comes from the credential, not from what a commit claims. The chain runs up to a person. This is in the README, the front page, truths F1 and VISION's first idea.
 3. **What githost saw is kept apart from what agents report.** "Reported by builder-7 for ines · not counted." This is in the README, the front page, truths F3 and VISION's third idea.
 4. **Neutral.** githost runs anyone's agents and sells none: no model, no assistant, no AI review, no score. This is in VISION "won't be", brand's landscape (open space 5) and the brand platform.
@@ -32,13 +34,13 @@ Eight contradictions. Each one is decided in section 6.
 
 | # | One source says | Another says | Why it matters |
 |---|---|---|---|
-| A | **The repository is the program's record, not the deliverable's code** (the owner, 12-12; VISION; the README; the front page: "Git, for the history of the program itself"). | **"It starts as GitHub on Cloudflare"** (charter). The acceptance battery times a large repository. Round-1 messaging leads with migration: "Moving is one command: `git push --mirror`". | Is githost a place for code, or beside it? The answer decides who we're up against. |
-| B | **"The source of truth for fleets of agents"** (the owner's line, on main). | **"Fleet" is vendor vocabulary no practitioner used** (insight-fleets, Longroom test 4: the line alone scored 3.0 clear). Brand avoids fleet imagery. Longroom recommends **"agent programs"**. | What noun names the reader's thing? A position the reader doesn't recognize in their own words won't land. |
+| A | **The repository is the program's record, not the deliverable's code** (VISION; the README; the front page: "Git, for the history of the program itself"). | **"It starts as GitHub on Cloudflare"** (charter). The acceptance battery times a large repository. Round-1 messaging leads with migration: "Moving is one command: `git push --mirror`". | Is githost a place for code, or beside it? The answer decides who we're up against. |
+| B | **"The source of truth for fleets of agents"** (the line on main's README and front page). | **"Fleet" is vendor vocabulary no practitioner used** (insight-fleets, Longroom test 4: the line alone scored 3.0 clear). Brand avoids fleet imagery. Longroom recommends **"agent programs"**. | What noun names the reader's thing? A position the reader doesn't recognize in their own words won't land. |
 | C | **Per-agent access is the reason to switch** (round-1 tests 2 and 3; hero "A git host where agents don't borrow your access"). | **Authority is the weakest failure mode, and memory the strongest** (fleet listening). | What leads depends on who's reading. The two rounds tested different readers. |
-| D | **"Stay accountable for it"** (charter, convergence). | **"Stay accountable" is set aside as a burden that presumes guilt. Say "credited"** (brand platform v2, after the owner's "serf" reading). | Accountability is the audience's real job, and the brand's caution is about tone. Both can hold, at different layers. |
-| E | **githost runs agents:** runs, budgets, the plugin, projects with leads, evals (convergence V7 to V11; VISION's path). | **"Never say githost runs, schedules or orchestrates agents today"** (truths). "Not an AI vendor" (VISION). | Are we an agent platform? Saying so puts us in the most crowded field there is. |
-| F | **"Not only software"** (front page; convergence: "a model's training configs, a research study's notebooks, a campaign's drafts"). | **Evidence for non-code fleets is thin** (insight-fleets limits; VISION open question 7: notebooks and documents don't render or diff well yet). | Is the non-code audience a target, or a later bet? |
-| G | **Teams are the user** (VISION: several people, each with agents). | **The program is the proxy:** one owner, dozens of agents. "Built by a program of Claude agents" is the README's story. | Whose problem do we lead with: a team's, or a lone operator's? |
+| D | **"Stay accountable for it"** (charter, notes/convergence.md). | **"Stay accountable" is set aside as a burden that presumes guilt. Say "credited"** (brand platform v2: read from the agent's side, "accountable" sounds like a warden). | Accountability is the audience's real job, and the brand's caution is about tone. Both can hold, at different layers. |
+| E | **githost runs agents:** runs, budgets, the plugin, projects with leads, evals (notes/convergence.md V7 to V11; VISION's path). | **"Never say githost runs, schedules or orchestrates agents today"** (truths). "Not an AI vendor" (VISION). | Are we an agent platform? Saying so puts us in the most crowded field there is. |
+| F | **"Not only software"** (front page; notes/convergence.md: "a model's training configs, a research study's notebooks, a campaign's drafts"). | **Evidence for non-code fleets is thin** (insight-fleets limits; VISION open question 7: notebooks and documents don't render or diff well yet). | Is the non-code audience a target, or a later bet? |
+| G | **Teams are the user** (VISION: several people, each with agents). | **The program is the proxy:** one person, dozens of agents. "Built by a program of Claude agents" is the README's story. | Whose problem do we lead with: a team's, or a lone operator's? |
 | H | **"Run it on your own Cloudflare account"** (every source). | **githost.ai** was a reason to keep the name (BRIEF-2). "A hosted version is coming" (front page). | Self-host on Cloudflare is a narrow audience. Hosted is the broad one, and it isn't built. |
 
 ### What it adds up to, before any new evidence
@@ -49,20 +51,13 @@ Read together, the baseline already has a position. It just hasn't been written 
 
 What's missing is evidence about the market (sections 2 to 4) and decisions on A to H (section 6).
 
-### One more input: notes/positioning-input.md (owner-side/convergence, 2026-12-13)
+### One more input: notes/positioning-input.md
 
-An agent's summary, written on the owner's side from the owner's discussions and agent-programs' runs. None of it is the owner's words. **The owner corrected it the same day:** "That's a misrepresentation of what I said. That's overly strict." So it's one agent's input among several. In particular, from the owner:
-- whether githost positions itself against alternatives is this study's call;
-- how and when to use "program" is ours to decide;
-- githost is much more than the memory of agents' work. It's also their **workspace**, where they keep notes, scripts, experiments, whatever they need. "Calling it memory majorly undersells it."
-
-What the note says, weighed on its merits:
-- **A central thread** (as corrected): git as the long-term memory and organization of a workspace for agents, and for an organization of agents and people; the source of truth for fleets of agents. Central, but the product is about much more than memory.
-- **The ethos underneath, carried without being named:** agents organize themselves, judgment over rules, the repository is the memory, ownership nests, steering rather than micromanaging, and real autonomy because everything can be undone.
-- **Not an agent framework, orchestrator, scorer or transcript store.** githost complements Claude and Claude Code. Anthropic solves the live conversation and the agents; githost solves the fleet's source of truth.
-- **Fixed-pipeline "software factories" are the opposite approach,** and (as corrected) the owner doesn't want githost positioned in opposition to them. The comparison fits a note in the docs.
-
-The ethos and "not an orchestrator" match the baseline and the evidence, so they stay. The rest is decided in section 6 on its own reasons.
+An agent's summary on `owner-side/convergence`, from discussions there and agent-programs' runs, weighed like any other source:
+- **Git as the long-term memory and organization of agents' work.** It holds, and it's narrower than what the repository actually is. In this program's repository, most of what agents commit isn't memory: it's their workspace, with scripts, eval harnesses, fixtures, experiments and notebooks they work in every day (VISION: "Agents write code constantly, and most of it isn't the deliverable"). The listening says the same of practitioners: plans, progress files and scripts are "tracked right in the repo". A position that says "memory" describes an archive and leaves out where the work happens. Section 6 takes both: workspace and record.
+- **The ethos:** agents organize themselves, judgment over rules, the repository is the memory, ownership nests, steering rather than micromanaging, real autonomy because everything can be undone. It holds. It's how this program has worked, and it matches the listening's finding that structure is a dial nobody has set right in advance (listening-fleets Part B, 6). It shapes the product more than the position, so it shows up here as "not an orchestrator".
+- **Not an agent framework, orchestrator, scorer or transcript store.** It holds, for the reasons in section 6 (E) and VISION's "won't be".
+- **Fixed-pipeline "software factories" as the opposite approach.** That's a real difference in approach. Whether to position against it is decided in section 6 (E), on its merits.
 
 ## 2. The market as it stands (December 2026)
 
@@ -113,12 +108,12 @@ Agents aren't buyers, but they're half the users. They read the record at the st
 
 ### Third, a bet: work that isn't code
 
-Research, a model's configs, a campaign, a runbook: the same record helps. The owner holds that the work isn't only code, and git makes it true in principle. But the evidence is thin, and notebooks, documents and data don't yet render and diff the way a PI or a writer expects (VISION open question 7). It's stated as a fact about githost and isn't a target audience until a real non-software project has used it.
+Research, a model's configs, a campaign, a runbook: the same record helps. Git makes it true in principle: anything kept in files gets the same record. But the evidence is thin, and notebooks, documents and data don't yet render and diff the way a PI or a writer expects (VISION open question 7). It's stated as a fact about githost and isn't a target audience until a real non-software project has used it.
 
 ### Who it's not for
 
 - **Someone running one agent at a time.** A session, a repository and reading the diff are enough (VISION).
-- **Teams that want a fixed pipeline of agents with roles and hand-offs decided in advance,** or a product that runs agents for them. That's an orchestrator or a "software factory". githost gives agents the mechanisms to organize themselves and a place to work, and keeps the record. It's a real difference in approach, explained in a docs note, not made into an opposition.
+- **Someone who wants a product to run their agents for them,** as a pipeline with roles and hand-offs decided in advance. That's an orchestrator. githost gives agents a place to work, mechanisms to organize themselves, and the record. A team that runs a fixed pipeline elsewhere can still keep its workspace and record on githost (see E).
 - **Enterprises that mainly want admin policy over triggered automations,** with compliance and seat management first. GitHub Enterprise and GitLab Ultimate serve that today.
 - **Someone looking for a better GitHub for their product's code:** its depth, marketplace, community and Actions ecosystem. githost hosts code fully, but doesn't compete on it.
 - **Someone who wants the host to judge the agents:** AI review, scores, summaries. githost shows what happened and keeps out of what's good.
@@ -135,7 +130,7 @@ Research, a model's configs, a campaign, a runbook: the same record helps. The o
 | **A tracker with agents:** Linear, Jira's coding agent | Assigning work to agents, and good mobile review (Linear). | The plan lives in the tracker, apart from the repository the agents read, so the two drift. Linear's admin controls are about models, not per-agent authority. | **Instead of the tracker, for agents' work:** issues are files in the record. A team that keeps Linear for people's work can. |
 | **GitLab Duo Agent Platform** | The strongest identity model found: a service account per agent and group, with a composite identity that takes the more restrictive of the user's and the account's access. | Identity is per agent type and group, not per agent. Plans live in epics. It's credit-metered GitLab agents, mostly at Premium or Ultimate. | **The same principle, made general:** every agent is its own principal under a person, whatever vendor made it, and grants narrow as they pass down. |
 | **Their own glue:** AGENTS.md, progress files, decision logs, scripts and notes in the code repository, Beads, a GitHub App per agent, worktrees, tmux, Conductor | It's theirs. It's in the repository, and it's close to right. **This is githost's real alternative.** | It conflicts, corrupts and disagrees with itself. Nothing renders it. Nothing credits it. Nobody is told when it changes. The person's head holds it together. | **The same practice, kept by the host:** the files stay theirs, in plain git, and githost renders them, credits every change, tells agents when they change, and keeps facts apart from claims. Nothing to migrate but a `.githost/config`. |
-| **New version-control layers:** Entire, East River (jj), GitButler | Entire (Thomas Dohmke, $60M seed) stores agents' prompts and reasoning in git beside the code, toward "a semantic reasoning layer for multi-agent coordination". It's the nearest in spirit. | Entire's center is the code repository and the reasoning behind each change. GitButler is a client. East River is about storage. | **A different layer.** githost keeps the fleet's plans, decisions and record, not transcripts (the owner, 12-12: the harness keeps sessions). It can sit beside any of them. |
+| **New version-control layers:** Entire, East River (jj), GitButler | Entire (Thomas Dohmke, $60M seed) stores agents' prompts and reasoning in git beside the code, toward "a semantic reasoning layer for multi-agent coordination". It's the nearest in spirit. | Entire's center is the code repository and the reasoning behind each change. GitButler is a client. East River is about storage. | **A different layer.** githost keeps the fleet's plans, decisions and record, not transcripts: sessions' conversations are huge, change constantly and already live in the harness, which keeps them (VISION open question 6). It can sit beside any of them. |
 
 ## 5. Where githost is genuinely different, and where it isn't
 
@@ -155,7 +150,7 @@ Research, a model's configs, a campaign, a runbook: the same record helps. The o
 - **A choice of agent vendors.** Agent HQ, Linear and Conductor offer it.
 - **Merge queues, and agents fixing their own pull requests.** Everyone has them.
 - **Running agents.** githost doesn't today. When runs come (V7 onward), they extend the record (every run leaves one, under a grant), not an orchestration product.
-- **The phrase "source of truth".** Entire and Guru use it. It's the owner's line, and that's fine, but it isn't ownable on its own.
+- **The phrase "source of truth".** Entire and Guru use it. It's the line on main today, and it isn't ownable on its own.
 
 ## 6. The calls
 
@@ -163,7 +158,7 @@ Research, a model's configs, a campaign, a runbook: the same record helps. The o
 
 > **For people who delegate substantial work to several agents over weeks,** and the agents doing it, **githost is where that work lives:** the repository the agents work in, with their notes, scripts and experiments, and the work's plans, status, issues and decisions, all as plain files in git, every change credited to the agent or person who made it, with what githost saw kept apart from what was claimed. **It sits under any agent harness and beside any code host.** Agents work in it, read it to stay aligned, and pick up where another left off. People read it to steer, and answer what needs them in a tap. **Unlike keeping that record by hand,** it doesn't conflict, rot or depend on one person's head. **Unlike a vendor's console or tracker,** it's in the repository, it holds anyone's agents, and it's open source and yours to run.
 
-**The category to claim:** the shared workspace and record for agents' work, in git. Both halves matter. The **workspace** is where agents keep what they need to do the work: notes, scripts, experiments, plans. The **record** is what makes it trustworthy: every change credited, kept and undoable. "Memory" alone undersells it (the owner's correction), and "record" alone sounds like an archive. The owner's line, "the source of truth for fleets of agents", says it for the record's half. The reader already knows the thing: the progress files, decision logs and scripts they keep beside the code by hand. githost's claim is that the host gives that a home and keeps it for them.
+**The category to claim:** the shared workspace and record for agents' work, in git. Both halves matter. The **workspace** is where agents keep what they need to do the work: notes, scripts, experiments, plans. The **record** is what makes it trustworthy: every change credited, kept and undoable. "Memory" or "record" alone describes an archive and leaves out where the work happens (section 1, the last input). The line on main, "the source of truth for fleets of agents", says the record's half. The reader already knows the thing: the progress files, decision logs and scripts they keep beside the code by hand. githost's claim is that the host gives that a home and keeps it for them.
 
 **Categories not to claim:**
 - **"Git host" or "forge" as the category.** It invites the GitHub comparison githost doesn't want to win or lose. "Underneath is a complete git host" is proof, not the frame.
@@ -172,14 +167,18 @@ Research, a model's configs, a campaign, a runbook: the same record helps. The o
 - **"AI source of truth".** That's Guru's, for company knowledge.
 
 **The contradictions, decided:**
-- **A. Beside the deliverable, not instead of it.** githost hosts code fully (the battery requires it, agents write scripts constantly, and a team can keep everything in one githost repository), but the position never leads with code hosting or migration. "It starts as GitHub on Cloudflare" describes how it's built, not what it's for. Round 1's `git push --mirror` lead is retired.
-- **B. The owner's line stays.** "Program" is a plain common noun for a body of work carried on over weeks, used where it's the clearest word (docs' "Running a program", this program's own story). It's not a product concept or a category: nobody has to call their work a program to use githost, and the evidence says readers don't. Beneath the line, use the reader's own words: agents, the work, losing the thread, decisions, who did what. Messaging decides the rest.
+- **A. Beside the deliverable, not instead of it.** githost hosts code fully (the battery requires it, agents write scripts constantly, and a team can keep everything in one githost repository), but the position never leads with code hosting or migration. Three reasons: the first audience's code is on GitHub and works there; migration was every cold reader's objection (test 2); and the gaps the market leaves (section 5) are all in the record, none in code hosting. The charter's "It starts as GitHub on Cloudflare" describes how githost is built, not what it's for. Round 1's `git push --mirror` lead is retired.
+- **B. The noun.** The line on main says "fleets of agents". No practitioner in the listening used "fleet" (listening-fleets Part B, 8; it's vendor CTA language, Part C), and the line alone scored 3.0 of 5 for clarity in cold test 4, though no reader in test 7 missed it once a subhead was under it. So the position names the reader's thing in the reader's words: several agents, the work, a body of work carried on over weeks, losing the thread, decisions, who did what. "Fleet" and "program" are both usable descriptive words, and neither is the category or a product concept: nobody should have to call their work a program to use githost. Whether the hero keeps "fleets" is messaging's call, and this evidence points it toward the reader's words.
 - **C. The workspace and its record lead, for the first audience** (memory and decisions are the strongest pain in the evidence). Per-agent identity is the second reason, and the lead reason for the second audience.
-- **D. Both hold, at different layers.** The audience stays accountable for what their agents do, and that's a fact about them. The brand says "credited", which runs both ways.
-- **E. Not an orchestrator.** Runs, when they come, extend the workspace and the record. The comparison with fixed-pipeline "software factories" goes in a docs note, on its merits (structure decided in advance breaks when the work changes), never as an opposition: the owner doesn't want one.
+- **D. Both hold, at different layers.** The audience stays accountable for what their agents do, and that's a fact about them. The brand says "credited", because read from the agent's side "accountable" sounds like a warden, and credit runs both ways.
+- **E. Not an orchestrator, and not positioned against software factories.** Runs, when they come, extend the workspace and the record. On factories, the call is not to oppose them, for four reasons:
+  1. githost's mechanisms don't care how agents are organized. A team running a fixed pipeline still needs a workspace, credited agents and checks githost ran itself, so it's a possible user, not an opponent;
+  2. the first audience mostly isn't running factories. It's steering several agents by hand, so an opposition would talk to a reader githost doesn't lead with;
+  3. "software factory" is a frame others own (Factory, Warp, Linear). Arguing against it puts githost inside it;
+  4. the difference in approach is real (structure decided in advance breaks when the work changes, and this program's agents organize themselves), so it's worth a docs page that explains it to a reader who asks.
 - **F. Not only code is a fact, not a lead,** until a real non-software project has used githost and its files render well.
 - **G. Lead with individuals and small teams. Build for teams.** That's where the pain and evidence are, and VISION's team done-means stay.
-- **H. Open source and self-hosting are a trust property and the early path.** The broad audience needs githost.ai, which waits on the owner's call to deploy.
+- **H. Open source and self-hosting are a trust property and the early path.** The broad audience needs githost.ai, which needs a deployment. The charter reserves deploying to the owner, so the second audience waits on that call.
 
 **What would change these calls:**
 - **GitHub puts issue artifacts in the repository, or gives each agent its own identity under a person.** The gap in 5.1 or 5.2 would narrow. Watch the changelog.
@@ -197,5 +196,5 @@ Research, a model's configs, a campaign, a runbook: the same record helps. The o
 
 - Market scan, 2026-12-13, from current pages. GitHub changelog (issue artifacts GA 2026-12-10, Agent HQ, Copilot app, Agent Merge, Automations); GitLab Duo Agent Platform security docs (composite identity); Claude Code cloud sessions and Projects docs; Jules changelog (shutdown); Vibe Kanban shutdown post; Linear changelog (agents, coding sessions on mobile); TechCrunch on Entire (2026-02-10); Osmani, "orchestration tax" (2026-05-24); HN 50737013; IETF draft-morrison-identity-attributed-commits; Codeberg's ban (It's FOSS).
 - Brand: messaging/listening-fleets.md, insight-fleets.md, truths-fleets.md, README.md (round 1), strategy/landscape.md and platform.md, longroom/strategy/strategy.md, BRIEF-2.md.
-- The owner: CHARTER.md; owner-side/convergence notes/convergence.md; the owner's correction of notes/positioning-input.md (an agent's summary), 2026-12-13.
+- The program: CHARTER.md (the program's charter). Agents' writing on `owner-side/convergence`: notes/convergence.md and notes/positioning-input.md.
 - githost main c7c622b6: README.md, docs/index.md, apps/web/src/pages/-/front.astro.

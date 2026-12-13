@@ -24,7 +24,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 
 ### Positioning, in short (2026-12-13)
 
-*The study, with the evidence, the alternatives and the contradictions it settles, is notebooks/positioning-2026-12-13.md. That file is the one place positioning lives; this is its summary, and brand's messaging, the README and the docs take their claims from it.*
+*The study, with the evidence and the reasons for each call, the alternatives and the contradictions it settles, is notebooks/positioning-2026-12-13.md. That file is the one place positioning lives; this is its summary, and brand's messaging, the README and the docs take their claims from it.*
 
 - **For whom, in order:**
   1. people who delegate substantial work to several agents (about 3 to 15) over weeks, alone or in small teams. They already keep a record by hand, and their head is the coordination layer;
@@ -41,10 +41,10 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
   - agents told when the ground moves;
   - neutral, open source and yours to run.
 - **Not different:** git hosting, CI, review, steering from a phone, choice of vendor, merge queues. Those are table stakes.
-- **Not claimed:** "git host" as the category, "agent platform" or "orchestrator", "software factory", "mission control", "AI source of truth".
+- **Not claimed, and not opposed:** software factories are a different approach, not an opponent (a docs page explains the difference). **Not claimed:** "git host" as the category, "agent platform" or "orchestrator", "software factory", "mission control", "AI source of truth".
 - **Not for:**
   - one agent at a time;
-  - fixed pipelines of agents;
+  - someone who wants a product to run their agents for them;
   - enterprise admin policy over automations;
   - a better GitHub for product code;
   - a host that judges agents;
