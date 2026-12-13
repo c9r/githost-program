@@ -23,3 +23,19 @@ All captures by screencast (tests/ui capture()).
 `curl-g/`: curl H3's small drawing and favicon flipped horizontally (a `scale(-1 1)` group around the
 kit's drawing, nothing else changed), header at 1x and 2x, day and night, and its tab. The sheets and
 the tab strips now show five, in order: lantern, orbit, curl, backlight, curl-g.
+
+## Round 3: sized by ink, plain i, lr-room's trimmed G (g-trimmed/)
+
+Every option's header, 390 drawer and tab are retaken with two changes, so they compare fairly. Each
+mark is sized by its ink, not its box: its drawn bounds (measured with getBBox) span the wordmark's
+ascender (the top of the h) to its baseline, with a gap of 14 lockup units (about the word's own
+letter spacing). The wordmark's i is plain ink, with no clay dot. At the header's lockup size, the
+ascender is about 19.9px at 1x: the header wordmark is set larger than 18px text, so 13.5px would
+be smaller than the word's own h. The per-option `overview-1440-*` frames are still from round 1.
+
+- `g-trimmed/g/`: lr-room's drawn G (project/brand mark/lr-room/g, mark-small-*, 91d18f06) plus wordmark.
+- `g-trimmed/mirror/`: lr-room's mirrored curl (mark/lr-room/g-mirror) plus wordmark.
+- `g-trimmed/wordmark-alone/`: the plain wordmark with no mark. Its favicon is the G or the mirror
+  (each folder's `favicon-tab-*`; the tab strips show all seven favicons).
+- `sheet-day|night.webp`: the eight headers at 1x: lantern, orbit, curl, backlight, curl-g, G, mirror,
+  wordmark alone.
