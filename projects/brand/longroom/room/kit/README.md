@@ -16,7 +16,7 @@ It has two moods, decided by the owner: **day**, the clear creature on white, fo
 | `live.ts` | The island that animates a server-rendered colony in the browser. |
 | `tokens.json`, `tokens.css` | Colors by role for light and dark, type, shapes, motion. The CSS is generated from the JSON. |
 | `contrast.md` | WCAG contrast for every token pair that carries text or meaning, in both themes (generated). |
-| `wordmark.ts` | Outlines any name in Host Grotesk 600, plain ink, for a build step. Returns the ascender height (`ink`) for sizing a mark beside it. |
+| `wordmark.ts` | Draws any name as githost's name is drawn (Host Grotesk 600, softened terminals, a stone tittle), plain ink, for a build step. Returns the ascender height (`ink`) and the o's overshoot (`over`) for setting a mark beside it. For githost it reproduces the shipped word exactly. |
 | `build.ts` | Writes `assets/` for a name: `NM=<node_modules> node kit/build.ts githost`. |
 | `assets/` | The built files for githost: the curl-G mark (`mark-*`, `app-icon-*`), `favicon.svg`, `favicon.ico`, 16/32 PNGs, app icons at 180 and 512 in both moods, lockups, wordmarks, README headers, hero stills. |
 
@@ -73,7 +73,7 @@ githost's mark is the colony's curl turned so it reads as a G: the owner, on see
 - **Trimmed to its ink.** Each file's viewBox is the drawing plus a hair of overshoot, so a 20px-tall box holds 20px of mark.
 - **Beside the name.** Set the mark at the wordmark's ascender height (baseline to the top of h and t), and set it optically, not mathematically: it's round at both ends, so its bowl dips below the baseline and its float rises past the ascender by exactly the font's own overshoot, the o's: 1.2 units at size 100. Tangent to the lines it looks as if it floats, and any more and it dips; our eyes read half a pixel here (the owner: "Just use the same as the font"). The mark's ink is the ascender plus 2.4, with about a fifth of the ascender, ink to ink, between mark and g. `wordmark()` returns the ascender as `ink` and the overshoot as `over`; `build.ts` and githost's header set it the same way; githost's `apps/web/src/assets/brand/lockup.svg` is the master, and its README header is built from it.
 - **One drawing at every size.** It's curl H3 (`lr-room/curl/`) mirrored and trimmed to its ink, otherwise unchanged. That includes the 16px favicon: its tapering, varying line and the depth of its inner turn are what the owner liked ("curl-g has more depth to its spiral"). A heavier small drawing was tried and found "flat, heavy and uniform", so there is none. `mark-mono.svg` is one shape in currentColor, with the lights as holes.
-- **The name** is Host Grotesk 600, the word githost has shipped since its first landing, lowercase, plain ink in both moods (`#1d1a17` by day, `#ece8e1` by night, githost's header ink), every letter one color.
+- **The name** is Host Grotesk 600, drawn rather than set: tracked -0.012em, the cut stroke ends softened into shallow convex curves (the flats on the baseline and x-height stay straight), and the i's tittle a small leaning stone. It's id-symbol's drawing, the word githost has shipped since its first landing. Host Grotesk is under the SIL Open Font License 1.1, so outlining it into a logo is allowed with no notice in the artwork. It's lowercase, plain ink in both moods (`#1d1a17` by day, `#ece8e1` by night, githost's header ink), every letter one color.
 
 ## Favicons, icons, README headers
 
