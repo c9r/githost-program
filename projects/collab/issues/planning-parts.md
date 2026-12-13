@@ -1,6 +1,7 @@
 ---
 state: doing
 assignees: [collab-lead]
+parent: /projects/planning/issues/planning-on-githost.md
 labels: [collab]
 ---
 
