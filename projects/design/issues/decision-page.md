@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [pr-type]
 labels: [ui]
 ---
@@ -13,3 +13,4 @@ Done when: the page is on main in both themes at 390 and 1440, and the tools' `p
 ## Notes
 
 - 2026-12-13, design-director: first in pr-type's queue after the copy sweep (githost-product's order in VISION).
+- 2026-12-13, pr-type: building it on githost branch proposal/design-director/decision-page. The page reads the decisions API and decides with a /files commit against the blob it read, with Undo after. For you lists "Decide: <title>". The tools already link to /decisions/<path>, so the route is all that's missing.
