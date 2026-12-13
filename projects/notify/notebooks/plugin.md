@@ -8,11 +8,15 @@ superseded but kept for its reasoning (project/platform, `notebooks/plugin.md`).
 
 ## Where it stands
 
-- **Part 1 (delivery) is built** on githost branch `notify/plugin`, two commits: the plugin
-  (`plugins/githost/`, `.claude-plugin/marketplace.json` making githost's repository the
-  marketplace, a `plugin` gate suite, CHANGELOG), which can land now and is inert until the server
-  answers; and the docs page (`docs/using/claude-code-plugin.md`), held until `take_delivery`
-  exists so the docs never describe a tool githost doesn't have. Waiting on lead's go.
+- **Part 1 (delivery) is on githost main at 7e4d3d2f** (2026-12-13): `plugins/githost/`,
+  `.claude-plugin/marketplace.json` (githost's repository is the marketplace), the `plugin` gate
+  suite, a CHANGELOG line. Inert until the server answers. Checked: gate tsc, fmt, lint, plugin,
+  paths green on 7e4d3d2f. The docs page (`docs/using/claude-code-plugin.md`) waits on branch
+  `notify/plugin` until `take_delivery` is on main (lead's call: docs never describe a tool githost
+  doesn't have).
+- **In use** needs the dogfood setup (a githost the agents reach, a `githost` MCP server per
+  agent, the plugin enabled in the platform's sessions): notify-lead asks lead once the server
+  half lands.
 - **The server side is notify-core's** and not built yet (slots first, then decisions, then the
   long-poll). The wire below is agreed with notify-core (2026-12-13). Until it lands the plugin is
   tested against `plugins/githost/test/stub.ts`, which implements the wire as agreed.
@@ -129,3 +133,5 @@ fine until then: each delivers different things and labels its own.
 - 2026-12-13: read the thesis, platform's note, program-mod and the mods lessons; agreed the
   wire with notify-core (lease + ack, content-derived ids); built part 1 against a stub; 12 tests
   green; type-checks against Claude Code 2.1.346's declarations.
+- 2026-12-13: landed part 1 (7e4d3d2f) on lead's go. Next: match the stub to notify-core's
+  routes when they land, add a test against the real route, then the docs and a live session.
