@@ -70,6 +70,30 @@ tests/serve/run.ts check 4, "no reload", writes into a gateway source and the as
 while 8 clients POST, and puts both back. It then asserts that serve logged no reload and that
 every response was 401. It was red before the fix (two reloads) and green after.
 
+## Why a preload, not wrangler's programmatic API
+
+platform-lead asked whether serve could start the gateway through wrangler's API with
+`dev.watch: false` as a supported option, rather than patching wrangler's CLI. Checked
+2026-12-13 against wrangler 4.171 and its docs:
+
+- **unstable_startWorker is deprecated.** It's the only exported entry that takes
+  `dev.watch`, and Cloudflare's API page now points to createTestHarness(), which is meant for
+  integration tests, not a long-running server.
+- **It starts one Worker.** serve runs two in one multi-worker session (`-c` gateway `-c` web),
+  where the WEB service binding is in-process. The multi-worker runtime
+  (MultiworkerRuntimeController) and its proxy aren't exported. With two separate startWorker
+  sessions, WEB would cross the dev registry instead, and miniflare's registry proxy answers 503
+  "worker not found" whenever the registry can't resolve the target. That's a new 503 path on
+  every page, replacing the one fixed here. There's also a reported failure for startWorker given
+  a service binding with `dev.remote: false`.
+- **runCfWranglerDev** (exported) runs startDev in-process but forces MULTIWORKER off, and
+  passes no `watch` either.
+
+So the preload stays. It's small, it fails closed (serve won't start if wrangler's shape
+changes), and tests/serve's "no reload" check catches a wrangler upgrade that quietly brings
+watching back. Revisit if wrangler's CLI gains a watch flag (workers-sdk issue 10481) or a
+supported multi-worker API.
+
 ## Also found on the way
 
 - apps/web/test/ui.test.ts started its own `wrangler dev` without CLOUDFLARE_CF_FETCH_ENABLED
