@@ -201,3 +201,10 @@ Found on the way:
 - **apps/gateway/test is type-checked by nothing:** the gateway's tsconfig includes only `src`, and vitest strips types. Under the base it has 367 errors (159 of them one Env mismatch). It gets its own tsconfig and joins `pnpm typecheck` as the next step of piece 4.
 - **Type-only imports must say `import type`:** under `verbatimModuleSyntax`, `import { type A, type B }` still loads the module at runtime. Written into a cycle (pulls/protection → api/v3 → issues → pulls), it broke 56 test files. oxlint's consistent-type-imports should hold this once plat-retire turns it on.
 - **Route parameters:** one leaf helper, `apps/gateway/src/api/param.ts` (no imports, so any route table can use it without joining the cycle through api/v3); a missing parameter is a routing bug and throws.
+
+**Found by the full gate, fixed before the reformat** (in the scope commit, so the reformat stays pure layout):
+- **JSX text that runs into an element** (`opened <a>`, ` in <a>`, `was <span>`, seven places in islands/ActivityFeed.tsx). When oxfmt wraps such a line, it splits the text into `opened{" "}` plus a newline: two text nodes, so the server renders `opened<!-- --> <a`, and tests/web's markup check failed. Written as `{"opened "}`, the text stays one node, and the minified output equals the original. oxfmt keeps a string child whole.
+- **apps/web/test/routes.test.ts** read nav.ts's `TOP_LEVEL` array literal with `JSON.parse`, and the reformat adds a trailing comma. The test now strips it.
+- **The ui suite's date failures were the clock, not the reformat.** Invitation expiry dates and commit day groups moved a day when UTC passed midnight. main's later baselines fixed it, and ui passed on the rebuilt branch.
+
+**The gate on the rebuilt branch** (on main 2f3ff8bf, GITHOST_BIN_CACHE set): every suite green. signin went red once on a tampered-state timing check and passed alone. The minified comparison shows 402 files, 0 differences.
