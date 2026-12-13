@@ -135,3 +135,12 @@ fine until then: each delivers different things and labels its own.
   green; type-checks against Claude Code 2.1.346's declarations.
 - 2026-12-13: landed part 1 (7e4d3d2f) on lead's go. Next: match the stub to notify-core's
   routes when they land, add a test against the real route, then the docs and a live session.
+- 2026-12-13: ran against notify-core's real route (githost notify/longpoll d0dd9209, settle 0)
+  with the MCP SDK client as the agent: one message, title flattened, acked, nothing left.
+  Fixed on my side (githost notify/plugin-live c51e311e, stacked on theirs): read
+  `structuredContent` first; say "why it's yours" once when `change` already does; a live check
+  `plugins/githost/test/live.ts <base> <acceptance token>`. Sent to notify-core: (1) ids can
+  collide inside one agent's life when a slot returns to an earlier token after acking an
+  intermediate one, and the plugin would then drop a real delivery as "already in the
+  transcript". Asked them to hash (thread, now, per-slot version). (2) `subject.url` is relative
+  and missing the owner. (3) `change` repeats the reason (handled).
