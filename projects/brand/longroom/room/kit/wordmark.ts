@@ -1,7 +1,7 @@
-// The wordmark, for any name: Red Hat Text 600, lowercase as given, one color, outlined to paths so nothing
+// The wordmark, for any name: Host Grotesk 600 (the word githost has shipped since the first landing; the UI is set in Red Hat Text), lowercase as given, one color, outlined to paths so nothing
 // depends on the font. (Instrument Serif italic is retired; the owner found it appalling.) No dot or letter is
 // colored apart: every letter is the same ink. A build step, not runtime code. It needs opentype.js and
-// @fontsource/red-hat-text in a node_modules folder.
+// @fontsource/host-grotesk in a node_modules folder.
 //
 //   NM=<node_modules> node kit/wordmark.ts "Name" out.svg [color]
 //
@@ -10,11 +10,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const NM = process.env.NM ?? '';
-const FONT = '@fontsource/red-hat-text/files/red-hat-text-latin-600-normal.woff';
+const FONT = '@fontsource/host-grotesk/files/host-grotesk-latin-600-normal.woff';
 let font: any;
 async function load() {
   if (font) return font;
-  if (!NM) throw new Error('set NM to a node_modules folder with opentype.js and @fontsource/red-hat-text');
+  if (!NM) throw new Error('set NM to a node_modules folder with opentype.js and @fontsource/host-grotesk');
   const ot = await import(path.join(NM, 'opentype.js/dist/opentype.mjs'));
   const buf = fs.readFileSync(path.join(NM, FONT));
   font = ot.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
@@ -22,7 +22,7 @@ async function load() {
 }
 
 /**
- * Outline `name` at `size` px per em, set as the name is always set: Red Hat Text 600, tracked a hair tight (-0.01em), kerned.
+ * Outline `name` at `size` px per em, set as the name is always set: Host Grotesk 600, tracked a hair tight (-0.01em), kerned.
  * Returns the path with its box: x from 0, the baseline at `baseline`, and the cap height, x-height and
  * `ink` (the drawn ascender height: baseline to the top of the tallest letter, h's and t's) for sizing a mark,
  * `over`, the o's overshoot below the baseline, and `oh`, the o's drawn height, for setting a round mark optically on the line.

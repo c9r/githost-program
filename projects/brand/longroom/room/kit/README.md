@@ -16,7 +16,7 @@ It has two moods, decided by the owner: **day**, the clear creature on white, fo
 | `live.ts` | The island that animates a server-rendered colony in the browser. |
 | `tokens.json`, `tokens.css` | Colors by role for light and dark, type, shapes, motion. The CSS is generated from the JSON. |
 | `contrast.md` | WCAG contrast for every token pair that carries text or meaning, in both themes (generated). |
-| `wordmark.ts` | Outlines any name in Red Hat Text 600, plain ink, for a build step. Returns the ascender height (`ink`) for sizing a mark beside it. |
+| `wordmark.ts` | Outlines any name in Host Grotesk 600, plain ink, for a build step. Returns the ascender height (`ink`) for sizing a mark beside it. |
 | `build.ts` | Writes `assets/` for a name: `NM=<node_modules> node kit/build.ts githost`. |
 | `assets/` | The built files for githost: the curl-G mark (`mark-*`, `app-icon-*`), `favicon.svg`, `favicon.ico`, 16/32 PNGs, app icons at 180 and 512 in both moods, lockups, wordmarks, README headers, hero stills. |
 
@@ -71,9 +71,9 @@ githost's mark is the colony's curl turned so it reads as a G: the owner, on see
 
 - **Where it goes.** In the header beside the plain wordmark, as the favicon and app icon, and leading the phone drawer. The colony's `mark()` is still in `colony.ts` as a generator, but it's no longer githost's mark and has left the lockups. The bordered tile versions are gone.
 - **Trimmed to its ink.** Each file's viewBox is the drawing plus a hair of overshoot, so a 20px-tall box holds 20px of mark.
-- **Beside the name.** Set the mark at the wordmark's ascender height (baseline to the top of h and t), and set it optically, not mathematically: it's round at both ends, so its bowl dips below the baseline and its float rises past the ascender by more than a round letter's overshoot (the heavy bowl needs 3 units at a 72.7 ascender, about 4% each way, where the o takes 1.2). Set tangent to the lines, it looks as if it floats (the owner). At 18px that's a mark about 14.6px tall for a 13.5px ascender, with about a fifth of the ascender, ink to ink, between mark and g. `wordmark()` returns the ascender as `ink` and the o's overshoot as `over`; `build.ts` and githost's header set it the same way.
+- **Beside the name.** Set the mark at the wordmark's ascender height (baseline to the top of h and t), and set it optically, not mathematically: it's round at both ends, so its bowl dips below the baseline and its float rises past the ascender by a little more than a round letter's overshoot: 2 units at a 72.7 ascender, under 3% each way, felt rather than seen. Tangent to the lines it looks as if it floats, and at 3 units it dips too far (the owner, "the effect is supposed to be subtle"). The mark is 76.7 units tall for the 72.7 ascender, with about a fifth of the ascender, ink to ink, between mark and g. `wordmark()` returns the ascender as `ink` and the o's overshoot as `over`; `build.ts` and githost's header set it the same way; githost's `apps/web/src/assets/brand/lockup.svg` is the master, and its README header is built from it.
 - **One drawing at every size.** It's curl H3 (`lr-room/curl/`) mirrored and trimmed to its ink, otherwise unchanged. That includes the 16px favicon: its tapering, varying line and the depth of its inner turn are what the owner liked ("curl-g has more depth to its spiral"). A heavier small drawing was tried and found "flat, heavy and uniform", so there is none. `mark-mono.svg` is one shape in currentColor, with the lights as holes.
-- **The name** is Red Hat Text 600, lowercase, plain ink in both moods (`#1d1a17` by day, `#ece8e1` by night, githost's header ink), every letter one color.
+- **The name** is Host Grotesk 600, the word githost has shipped since its first landing, lowercase, plain ink in both moods (`#1d1a17` by day, `#ece8e1` by night, githost's header ink), every letter one color.
 
 ## Favicons, icons, README headers
 
@@ -102,7 +102,7 @@ Every color is named by role, with a light and a dark value (`tokens.json`, `tok
 - **`attention`** is its own token, apart from `accent-action` and `person`, so whether action, attention and people share a hue is a decision you make, not an accident of naming. The value given is a proposal.
 - **`ground` and `creature-ground`.** The dark UI keeps your warm ground (`#201d1a`); the deep (`#03050a`) is the creature's, used as a band or tile where it swims.
 - **`person`/`agent` and their `-ink`.** The lights are fills and dots. Where a person's or an agent's color has to be read as text, use the `-ink` value (5.7 to 5.9:1 by day).
-- **Type.** Red Hat Text throughout, as githost sets it: the UI face and the display face are one (githost's `--font-display` is `--font-sans`). The name is Red Hat Text 600, lowercase, plain ink in both moods, every letter one color. JetBrains Mono for refs and SHAs. Instrument Serif and Instrument Sans went with the colony's first round and are retired (design-director's call, 2026-12-12).
+- **Type.** Red Hat Text throughout, as githost sets it: the UI face and the display face are one (githost's `--font-display` is `--font-sans`). The name is the exception: Host Grotesk 600, outlined (see the wordmark above). JetBrains Mono for refs and SHAs. Instrument Serif and Instrument Sans went with the colony's first round and are retired (design-director's call, 2026-12-12).
 
 The `cl-` prefix stands for colony until the name settles.
 
