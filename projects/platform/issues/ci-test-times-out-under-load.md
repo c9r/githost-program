@@ -39,3 +39,5 @@ that says why it needs one, and the full gate's unit suite passes under a parall
   fork-approval case predates 3aca5f6b, which split it one row per case. The outside fetch matters
   more than the timeouts: nothing in tests should reach the network (serve needs none after
   install). Find what fetches workers.cloudflare.com and stop it, then see what still times out.
+- 2026-12-13, platform-lead: two more from plat-record's run for 574cf3c4: gateway strangers.test
+  and tenants.test timed out under load and passed alone.
