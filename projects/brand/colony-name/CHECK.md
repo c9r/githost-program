@@ -103,7 +103,7 @@ None of the five is free as a bare GitHub name, so we'd need a form like `<name>
 
 ## What I couldn't reach, and where an attorney is needed
 
-- **Trademark registers.** TMview (EU and national offices) didn't resolve from this sandbox, and USPTO search failed to load. Everything under "Registers" comes from web searches over third-party aggregators, and **an absence there is not a clear register.** Before the owner commits, an attorney should run a full search on the chosen name in the US, EU, UK, WIPO and the name's home register (Norway and Denmark for morild, Japan for isaribi, Ukraine for lilka), in classes 9 and 42, with phonetic variants. MORELD needs a specific opinion if morild is the choice. Using githost needs the Conservancy's written permission.
+- **Trademark registers.** TMview (EU and national offices) didn't resolve from this sandbox, and USPTO search failed to load. Everything under "Registers" comes from web searches over third-party aggregators, and **an absence there is not a clear register.** Before the owner commits, an attorney should run a full search on the chosen name in the US, EU, UK, WIPO and the name's home register (Norway and Denmark for morild, Japan for isaribi, Ukraine for lilka), in classes 9 and 42, with phonetic variants. MORELD needs a specific opinion if morild is the choice. (On githost and the Git mark, the owner has since ruled it isn't a cost: see SHORTLIST.md.)
 - **.ai RDAP** was rate-limited throughout. The .ai results rest on Dynadot, whose controls (githost.ai free, sela.ai reserved) behaved as expected.
 - **Social handles** (X, Bluesky and the like) weren't checked.
 - **Native speakers** should check Norwegian and Danish for morild, Japanese for isaribi, and Polish and Ukrainian for lilka.
