@@ -62,7 +62,7 @@ The program already has the mechanism: `GITHOST_BIN_CACHE` (scripts/bin-cache.ts
 - What it changes: the owner's install timing would show the cached case on most moves, and the cold case only when Rust changes.
 - The decision is the lead's or the owner's: it changes what the owner's instrument measures, and it writes outside the checkout by default.
 
-**Decided and built** (lead: yes, 2026-12-13, with conditions: keyed and verified by source hash, the platform's per-user directory, a small KEEP, an off switch in the selfhost and contributing docs, a CHANGELOG line, and only the user's own builds). The bin cache is on by default in `<per-user cache>/githost/bin` with KEEP 4, and off with `GITHOST_BIN_CACHE=off`. The directory is made 0700. A directory or binary owned by another uid, a symbolic link, or writable by group or others is not used. `tests/serve`'s cold check turns it off itself.
+**Decided and built, githost main 980683fc** (lead: yes, 2026-12-13, with conditions: keyed and verified by source hash, the platform's per-user directory, a small KEEP, an off switch in the selfhost and contributing docs, a CHANGELOG line, and only the user's own builds). The bin cache is on by default in `<per-user cache>/githost/bin` with KEEP 4, and off with `GITHOST_BIN_CACHE=off`. The directory is made 0700. A directory or binary owned by another uid, a symbolic link, or writable by group or others is not used. `tests/serve`'s cold check turns it off itself.
 
 Before and after, same tool, warm downloads, each in a fresh clone with its own empty `target/` (the owner's case):
 
@@ -77,3 +77,5 @@ The first clone does the same work as before; its higher wall time is the load. 
 Not pursued:
 - **Prebuilt release binaries downloaded at install.** These would make even the first install fast, but they need publishing, which is a reserved call.
 - **Building only the engine at install.** The engine and runner share one cargo invocation on purpose (build.ts: different features of shared dependencies), and the engine's tail, not the runner's, sets the end.
+
+The owner's path, checked on the second fresh clone (cache hit), with no `GITHOST_BIN_CACHE`: install, then `node tests/battery/run.ts --serve` (acceptance:serve plus the full battery, the large phase included). 56 passed, 0 failed. The gate's serve suite also passes; its cold-engine check turns the cache off.
