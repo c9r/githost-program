@@ -247,3 +247,10 @@ Lead passed these calls to design, with the owner's reactions as input: the crit
 **Images are labeled (2026-12-12, the owner):** the owner reads images on their own, often on a phone. Every image that could reach the owner carries, inside it, what it shows, which version (main's SHA or the option's name), day or night, and width and scale, with each panel of a comparison labeled, big enough to read on a phone.
 
 **Night (2026-12-12, the owner):** night's neutrals are a warm blue, like moonlight: grounds and borders at OKLCH hue 265, chroma 0.014, each step at today's lightness, with ink and muted text faintly warm. The owner found the warm charcoal "rocky, chocolatey, muddy". The first hues tried (238 to 255) read cool, toward cyan; a warm blue leans toward violet. Day stays warm.
+
+## Pipeline (2026-12-13)
+
+The owner wants a pipeline: what's being built, what's being designed, and what's being shaped next, with design shaping ahead of implementation. githost-product keeps the product side in its PLAN. Design's side:
+- **Being built:** the conversation factoring (projects/design/conversation/COMPONENTS.md). It waits on lead's agreement of the assembled note, then pr-type builds it in small steps.
+- **Being designed:** the project page and the board as a steering surface. A project is a status, a plan and its issues, read in that order (progressive disclosure, as a new agent finds its bearings). Reordering a board is how a person steers, so the board takes direct reordering, and order reads as priority to people and agents alike. Shaped by pr-type as proposals with frames, not landings, aligned with githost-product's plan for projects and tracking.
+- **Shaped next:** tracking (schedules, estimates) on the same page, once githost-product has its shape, without anything in the board's design blocking it.
