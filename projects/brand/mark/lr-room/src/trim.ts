@@ -11,9 +11,11 @@ import { gcurl } from './g.ts';
 type Draw = (g: Ground | 'ink', o?: { small?: boolean }) => string;
 export const mirror: Draw = (g, o = {}) => `<g transform="translate(100,0) scale(-1,1)">${curl3(g, o)}</g>`;
 export const drawn: Draw = (g, o = {}) => gcurl(g, { ...o, v: 'c' });
-export const MARKS: Record<string, { dir: string; draw: Draw; flip: boolean; base: Draw }> = {
-  mirror: { dir: 'g-mirror', draw: mirror, flip: true, base: (g, o) => curl3(g, o) },
-  g: { dir: 'g', draw: drawn, flip: false, base: drawn },
+// `small: false`: one drawing at every size. The landed mark (the mirror) keeps H3's tapering, varying line and its
+// depth everywhere, the 16px favicon included: the owner found the heavier small drawing "flat, heavy and uniform".
+export const MARKS: Record<string, { dir: string; draw: Draw; flip: boolean; base: Draw; small: boolean }> = {
+  mirror: { dir: 'g-mirror', draw: (g) => mirror(g), flip: true, base: (g) => curl3(g), small: false },
+  g: { dir: 'g', draw: drawn, flip: false, base: drawn, small: true },
 };
 const OVERSHOOT = 0.6; // in the 100 box: enough that the round edges don't kiss the box, no more
 
@@ -41,7 +43,8 @@ export function set(key: keyof typeof MARKS) {
     big, small,
     files: {
       'mark-day.svg': file(M.draw('day')), 'mark-night.svg': file(M.draw('night')), 'mark-mono.svg': file(M.draw('ink')),
-      'mark-small-day.svg': file(M.draw('day', { small: true }), small, 20), 'mark-small-night.svg': file(M.draw('night', { small: true }), small, 20), 'mark-small-mono.svg': file(M.draw('ink', { small: true }), small, 20),
+      ...(M.small ? {
+      'mark-small-day.svg': file(M.draw('day', { small: true }), small, 20), 'mark-small-night.svg': file(M.draw('night', { small: true }), small, 20), 'mark-small-mono.svg': file(M.draw('ink', { small: true }), small, 20) } : {}),
       'favicon-16.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb(fs16)}" width="16" height="16"><style>.n{display:none}@media (prefers-color-scheme:dark){.d{display:none}.n{display:inline}}</style><g class="d">${M.draw('day', { small: true })}</g><g class="n">${M.draw('night', { small: true })}</g></svg>`,
       'app-icon-day.svg': icon('day'), 'app-icon-night.svg': icon('night'),
     } as Record<string, string>,

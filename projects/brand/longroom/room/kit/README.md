@@ -18,16 +18,13 @@ It has two moods, decided by the owner: **day**, the clear creature on white, fo
 | `contrast.md` | WCAG contrast for every token pair that carries text or meaning, in both themes (generated). |
 | `wordmark.ts` | Outlines any name in Red Hat Text 600, plain ink, for a build step. Returns the ascender height (`ink`) for sizing a mark beside it. |
 | `build.ts` | Writes `assets/` for a name: `NM=<node_modules> node kit/build.ts githost`. |
-| `assets/` | The built files for githost: marks, `favicon.svg`, `favicon.ico`, 16/32 PNGs, app icons at 180 and 512 in both moods, lockups, wordmarks, README headers, hero stills. |
+| `assets/` | The built files for githost: the curl-G mark (`mark-*`, `app-icon-*`), `favicon.svg`, `favicon.ico`, 16/32 PNGs, app icons at 180 and 512 in both moods, lockups, wordmarks, README headers, hero stills. |
 
 ## The generators
 
 ```ts
 import { mark, individual, repository, organization, hero } from './colony.ts';
 
-mark('day', 30)                                  // header: free on white
-mark('night', 30)                                // header: on the deep tile
-mark('day', 64, { tile: true })                  // where it needs a shape among other icons: pearl
 individual('ines', 'person', 'day', 32)          // a person: warm light
 individual('hosting', 'agent', 'night', 32)      // an agent: cool light
 repository('acme/fleet', roster, 'day', 24)      // roster: ('person' | 'agent')[], who may push
@@ -39,7 +36,7 @@ hero('night', { t })                             // any moment of its 4-second l
 - **Deterministic.** The same arguments give the same SVG, byte for byte. There's no `Math.random` and no clock. The ids inside each SVG are derived from its inputs, so many on one page don't collide, and server and client agree.
 - **Pure.** No fetch, no file, no binding: rendering a page of creatures costs no subrequests, and a request's subrequest count doesn't grow with how many it draws.
 - **Accessible.** Pass `label` where the creature carries meaning on its own (`role="img"`, `aria-label`). Without one it's decorative (`aria-hidden`), which is right beside a name in text, the usual case.
-- **Small sizes simplify, never redraw.** Below 40px the mark and repositories draw fewer, larger parts with the same hairlines, and write their paths at icon resolution.
+- **Small sizes simplify, never redraw.** Below 40px repositories draw fewer, larger parts with the same hairlines, and write their paths at icon resolution.
 - **Small faces (round 11, D12).** Agents vary more than people: half the seeds that land on the thin tube take a rounder form, and each agent's lights vary in count and place, from a second seeded stream that leaves people (and builder-7) exactly as before. Below 28px the lights are larger and, by day, the glass firmer. `shape` is round for a person and a slab for an agent by default. `tint: true` fills that shape with a faint ground by kind (warm or cool, about 4%: by day no stronger than the night's, at the owner's word), with no outline: weight from the fill, not a line. Tie-break: an agent that is berries or a coil shows its light traits too (how many berries, which are lit, where the beads sit), so two agents of one form differ in their lights. Across 166 realistic agent names, pairs sharing both form and light layout fell from 12.9% to 4.9% (`src/check-ties.ts`); every person, and every flask, bell and tube agent, is unchanged. No per-name drawing can rule out every tie in a large list, but neighbors that match now are rare. design-director's call for githost: tint in both moods, night-faint at most, for the round-versus-slab cue. Round 12's day weight (D13: a darker rim, more toned glass, larger lights at 32px and under) was **declined** by the owner, who read it as heavier lines, and is reverted. By day the critters are drawn as in round 11, on the faint ground.
 - **Grounds.** `ground` sets an individual's or repository's round: by default the page's white by day and the deep tile by night. In a dark UI, pass the UI's surface (D11 passes `surface`), or `'none'`.
 - **Night glow.** By night an individual's round carries a faint radial glow in its own light. On a UI's own dark ground, such as githost's warm charcoal, that glow clipped to the round reads as a tinted box behind every face. Pass `glow: false` there. The default stays on, for the kit's near-black deep, and turning it off changes nothing else.
@@ -68,15 +65,25 @@ import { hero } from '../kit/colony.ts';
 
 The front page leads with the creature and the line "The source of truth for agent programs", with no headline.
 
+## The mark: the curl-G
+
+githost's mark is the colony's curl turned so it reads as a G: the owner, on seeing it, "I like the curl-g". The lit float sits at the head of the curl, and the body turns once inside. It's drawn solid, not as glass, so beside a person's critter it reads as githost's and not as one more avatar. It's drawn in the mark project (`projects/brand/mark/lr-room/`, `src/marks.ts` and `src/trim.ts`, as `g-mirror/`); `build.ts` builds the kit's files from there.
+
+- **Where it goes.** In the header beside the plain wordmark, as the favicon and app icon, and leading the phone drawer. The colony's `mark()` is still in `colony.ts` as a generator, but it's no longer githost's mark and has left the lockups. The bordered tile versions are gone.
+- **Trimmed to its ink.** Each file's viewBox is the drawing plus a hair of overshoot, so a 20px-tall box holds 20px of mark.
+- **Beside the name.** Set the mark at the wordmark's ascender height (baseline to the top of h and t), standing on the baseline. That's 13.5px for Red Hat Text 600 at 18px, with about a third of the font size between them. `wordmark()` returns that height as `ink`.
+- **One drawing at every size.** It's curl H3 (`lr-room/curl/`) mirrored and trimmed to its ink, otherwise unchanged. That includes the 16px favicon: its tapering, varying line and the depth of its inner turn are what the owner liked ("curl-g has more depth to its spiral"). A heavier small drawing was tried and found "flat, heavy and uniform", so there is none. `mark-mono.svg` is one shape in currentColor, with the lights as holes.
+- **The name** is Red Hat Text 600, lowercase, plain ink in both moods (`#1b2a3a` by day, `#efe9e1` by night), every letter one color.
+
 ## Favicons, icons, README headers
 
 ```html
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">   <!-- day free in a light browser, the deep tile in a dark one -->
-<link rel="icon" href="/favicon.ico" sizes="32x32">          <!-- fallback: the deep tile, which reads on any tab -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">   <!-- the curl-G, day colors in a light browser, night in a dark one -->
+<link rel="icon" href="/favicon.ico" sizes="32x32">          <!-- fallback: the curl-G on the night ground, which reads on any tab -->
 <link rel="apple-touch-icon" href="/icon-night-180.png">
 ```
 
-The web manifest takes `icon-night-512.png` or `icon-day-512.png`, full bleed, so they work as maskable icons. For a README:
+The web manifest takes `icon-night-512.png` or `icon-day-512.png` (or `app-icon-*.svg`). They're full bleed, with the mark at about two thirds of the square, so they work as maskable icons. For a README:
 
 ```html
 <picture>

@@ -65,12 +65,12 @@ export const webFonts = [
 ].join('\n');
 
 /** Render HTML to PNG through $PROGRAM_BROWSER with a screencast frame, then webp. */
-export async function render(html: string, out: string, w: number, h: number, scale = 2) {
+export async function render(html: string, out: string, w: number, h: number, scale = 2, colorScheme: 'light' | 'dark' = 'light') {
   const { chromium } = await import(path.join(NM, 'playwright-core/index.mjs'));
   const tmp = path.join(process.env.TMPDIR ?? '/tmp', 'lr-room-' + path.basename(out) + '.html');
   fs.writeFileSync(tmp, html);
   const b = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!);
-  const ctx = await b.newContext({ viewport: { width: w * scale, height: h * scale } });
+  const ctx = await b.newContext({ viewport: { width: w * scale, height: h * scale }, colorScheme });
   const p = await ctx.newPage();
   await p.goto('file://' + tmp);
   await p.evaluate((z) => { (document.documentElement.style as any).zoom = String(z); return (document as any).fonts.ready; }, scale);

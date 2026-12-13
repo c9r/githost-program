@@ -8,8 +8,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { mark, hero, colony, CREATURE, type Mode, type Pt } from './colony.ts';
+import { hero, colony, CREATURE, type Mode, type Pt } from './colony.ts';
 import { wordmark } from './wordmark.ts';
+// githost's mark is drawn in the mark project (lr-room); the kit builds its files from there.
+import { set, vb, mirror as gMark } from '../../../mark/lr-room/src/trim.ts';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(HERE, 'assets');
@@ -20,36 +22,33 @@ const write = (f: string, s: string) => { fs.writeFileSync(path.join(OUT, f), s)
 const strip = (svg: string) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
 const WORD = { day: '#1b2a3a', night: '#efe9e1' }; // the ink token in each mood: the name is plain ink
 
-// ——— marks ———
+// ——— the mark: the curl-G, curl H3 (lr-room/curl/) mirrored and trimmed to its ink, otherwise unchanged ———
+// The colony's mark() stays a generator in colony.ts, but it's no longer githost's mark and leaves the lockups.
+const G = set('mirror');
 for (const mode of ['day', 'night'] as Mode[]) {
-  write(`mark-${mode}.svg`, mark(mode, 512, { label: 'mark' }));
-  write(`mark-${mode}-small.svg`, mark(mode, 32, { label: 'mark' }));
+  write(`mark-${mode}.svg`, G.files[`mark-${mode}.svg`]); // one drawing at every size: H3 mirrored, trimmed to its ink
+  write(`app-icon-${mode}.svg`, G.files[`app-icon-${mode}.svg`]);
 }
-write('mark-day-tile.svg', mark('day', 512, { tile: true, label: 'mark' }));
-write('mark-day-tile-small.svg', mark('day', 32, { tile: true, label: 'mark' }));
+write('mark-mono.svg', G.files['mark-mono.svg']);
+write('favicon.svg', G.files['favicon-16.svg'].replace('width="16" height="16"', 'width="32" height="32"'));
 
-// ——— favicon.svg: day (free) in a light browser, the deep tile in a dark one ———
-const fav = (mode: Mode, tile: boolean) => strip(mark(mode, 100, { detail: 'small', tile, id: 'f' + mode[0] }));
-write('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="32" height="32"><style>.n{display:none}@media (prefers-color-scheme:dark){.d{display:none}.n{display:inline}}</style><g class="d">${fav('day', false)}</g><g class="n">${fav('night', true)}</g></svg>`);
-
-// ——— lockups and wordmarks ———
-async function lockup(mode: Mode, M = 120) {
-  const w = await wordmark(NAME, M * 0.62, WORD[mode]);
-  const gap = M * 0.2, H = M, W = Math.ceil(M + gap + w.width);
-  const y = H / 2 + w.ink / 2 - w.baseline; // the word's ascender height centered on the mark
-  const m = mark(mode, M, { tile: mode === 'night', id: 'lk' + mode[0], label: undefined });
-  return { W, H, inner: `<svg x="0" y="0" width="${M}" height="${M}" viewBox="0 0 100 100" overflow="visible">${strip(m)}</svg><path transform="translate(${(M + gap).toFixed(1)},${y.toFixed(1)})" d="${w.d}" fill="${WORD[mode]}"/>` };
+// ——— lockups and wordmarks: the mark at the word's ascender height, standing on its baseline ———
+async function lockup(mode: Mode, size = 100) {
+  const w = await wordmark(NAME, size, WORD[mode]);
+  const b = G.big, h = w.ink, mw = h * b.w / b.h, gap = size * 0.3;
+  const W = Math.ceil(mw + gap + w.width), H = Math.ceil(w.height);
+  return { W, H, inner: `<svg x="0" y="${(w.baseline - h).toFixed(2)}" width="${mw.toFixed(2)}" height="${h.toFixed(2)}" viewBox="${vb(b)}">${gMark(mode)}</svg><path transform="translate(${(mw + gap).toFixed(2)},0)" d="${w.d}" fill="${WORD[mode]}"/>` };
 }
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 for (const mode of ['day', 'night'] as Mode[]) {
   const l = await lockup(mode);
-  write(`lockup-${mode}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${l.W} ${l.H}" width="${l.W}" height="${l.H}" role="img" aria-label="${esc(NAME)}" overflow="visible">${l.inner}</svg>`);
+  write(`lockup-${mode}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${l.W} ${l.H}" width="${l.W}" height="${l.H}" role="img" aria-label="${esc(NAME)}">${l.inner}</svg>`);
   write(`wordmark-${mode}.svg`, (await wordmark(NAME, 100, WORD[mode])).svg);
 }
 
 // ——— README headers: a colony crossing, the lockup at left. Use with <picture> and prefers-color-scheme. ———
 for (const mode of ['day', 'night'] as Mode[]) {
-  const W = 1280, H = 320, l = await lockup(mode, 104);
+  const W = 1280, H = 320, l = await lockup(mode, 84);
   const id = 'rh' + mode[0];
   const MEM = ['#ffc46b', '#8fe3ff', '#8fe3ff', '#ffc46b', '#8fe3ff', '#8fe3ff', '#ffc46b', '#8fe3ff', '#8fe3ff', '#ffc46b', '#8fe3ff'];
   const ctrl: Pt[] = [[690, 56], [712, 130], [790, 186], [930, 200], [1060, 168], [1170, 196], [1300, 236]];
@@ -110,9 +109,12 @@ if (process.env.PROGRAM_BROWSER && NM) {
     fs.writeFileSync(tmp, Buffer.from(data, 'base64'));
     execFileSync('magick', [tmp, '-filter', 'Lanczos', '-resize', `${px}x${px}`, '-strip', path.join(OUT, out)]);
   };
-  for (const px of [16, 32]) await png(mark('night', 100, { detail: 'small' }), px, `favicon-${px}.png`);
+  // the .ico fallback: the same drawing on the night ground, which reads on any tab
+  const sq = (() => { const b = G.big, e = Math.max(b.w, b.h) * 1.08; return { x: b.x + b.w / 2 - e / 2, y: b.y + b.h / 2 - e / 2, w: e, h: e }; })();
+  const tabIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb(sq)}"><rect x="${sq.x}" y="${sq.y}" width="${sq.w}" height="${sq.h}" rx="${sq.w * 0.2}" fill="#201d1a"/>${gMark('night')}</svg>`;
+  for (const px of [16, 32]) await png(tabIcon, px, `favicon-${px}.png`);
   execFileSync('magick', [path.join(OUT, 'favicon-16.png'), path.join(OUT, 'favicon-32.png'), path.join(OUT, 'favicon.ico')]);
-  for (const mode of ['day', 'night'] as Mode[]) for (const px of [180, 512]) await png(mark(mode, px, { tile: true, bleed: true }), px, `icon-${mode}-${px}.png`);
+  for (const mode of ['day', 'night'] as Mode[]) for (const px of [180, 512]) await png(G.files[`app-icon-${mode}.svg`], px, `icon-${mode}-${px}.png`);
   await b.close();
 } else console.log('(no $PROGRAM_BROWSER or NM: skipped PNGs)');
 
