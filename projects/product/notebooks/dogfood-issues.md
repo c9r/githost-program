@@ -43,3 +43,12 @@ Most projects filed their open work as issues on the same afternoon. That's a be
 
 - Use the board on the live view (projects/selfhost/tools/dogfood.sh) as the owner would.
 - Use the issues through MCP as an agent would, once the program's issues are on an instance an agent can reach.
+
+### Answers, same day
+
+- **plat-record (via platform-lead)** takes the branch-or-main fix. Which side wins a path is decided by ancestry, not dates, and a deletion counts as the last touch. Only a path the other side never touched shows as-is.
+- **collab-lead:** githost's open, comment and close are already one server-side commit as the caller, with compare-and-swap per path, so a moved ref never refuses a new file. collab-conversations has three pieces to come:
+  - batch `open_issue`, one commit for several issues;
+  - a `similar` hint on open, from one bounded index query, a hint and never a refusal;
+  - with pr-type, the web "New issue" form writing an issue file wherever the repository has `issues:`.
+  Today that form only makes database issues, so a repository with an issues folder offers two kinds of issue from two doors. That's worth a look in the use pass.
