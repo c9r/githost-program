@@ -256,6 +256,8 @@ This came over from plat-d1. apps/gateway/test now has no `as unknown as` and no
 **The owner's decision** (via lead, 2026-12-13): strict-boolean-expressions with every allow option false. No implicit truthiness for strings, numbers, nullable objects, nullable booleans or any: "Not a fan of implicit boolean conversions. Needlessly unclear. They mask intent. And are susceptible to sneaky bugs." This replaces platform-lead's earlier call. Then, on how to fix the sites: "Be extremely deliberate with your types. Don't just go bloating the code with excess variant checks. Change interfaces if you need to. And never use `?:` as a shorthand for `| undefined`." Measured on main 2238da39: 4,838 sites (apps/gateway/src 3,513), 1,318 `?:` declarations in apps/ (10 of them paired with `| undefined`), and about 2,400 `| null` annotations.
 
 **The conventions githost holds.** Each state has one representation, so a check exists only where a value can really be absent.
+
+**The rule in one sentence** (platform-lead, 2026-12-13, for every family): null on any JSON wire (githost's own API, GitHub's, the engine's) and in SQL rows; undefined everywhere inside. Wire types say `| null`, and conversion happens at the boundary.
 1. **Inside githost, absence is `undefined`.** This covers scalars (`boolean | undefined`, `number | undefined`, `string | undefined`), objects (a lookup that finds nothing answers `undefined`, as `Map.get` and `Array.find` do) and generics. `null` isn't a second spelling of "not there".
 2. **Two boundaries keep `null`, because the other side spells it that way.**
    - **SQL rows** (DO SQLite, D1). A nullable column arrives as `null`, and its `*Row` type says `T | null`. The function that turns a row into the domain type converts once.
