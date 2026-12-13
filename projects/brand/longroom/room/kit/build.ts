@@ -20,7 +20,7 @@ const NM = process.env.NM ?? '';
 fs.mkdirSync(OUT, { recursive: true });
 const write = (f: string, s: string) => { fs.writeFileSync(path.join(OUT, f), s); return f; };
 const strip = (svg: string) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-const WORD = { day: '#1b2a3a', night: '#efe9e1' }; // the ink token in each mood: the name is plain ink
+const WORD = { day: '#1d1a17', night: '#ece8e1' }; // the name is plain ink, githost's header ink (design-director's call), so the kit's lockup is the shipped one
 
 // ——— the mark: the curl-G, curl H3 (lr-room/curl/) mirrored and trimmed to its ink, otherwise unchanged ———
 // The colony's mark() stays a generator in colony.ts, but it's no longer githost's mark and leaves the lockups.
@@ -32,12 +32,20 @@ for (const mode of ['day', 'night'] as Mode[]) {
 write('mark-mono.svg', G.files['mark-mono.svg']);
 write('favicon.svg', G.files['favicon-16.svg'].replace('width="16" height="16"', 'width="32" height="32"'));
 
-// ——— lockups and wordmarks: the mark at the word's ascender height, standing on its baseline ———
+// ——— lockups and wordmarks: the mark at the word's ascender height, set optically on its baseline ———
+// The curl-G is round at the bottom (its bowl) and at the top (its float), so it overshoots both lines as round
+// letters do: its bowl dips below the baseline and its float rises past the ascender, by the o's overshoot scaled to the mark's height.
+// Set tangent to the lines, it looks as if it floats above the baseline (the owner, 2026-12-13).
 async function lockup(mode: Mode, size = 100) {
   const w = await wordmark(NAME, size, WORD[mode]);
-  const b = G.big, h = w.ink, mw = h * b.w / b.h, gap = size * 0.3;
+  // A bigger round overshoots more: scale the o's overshoot by the mark's height against the o's.
+  const o = w.over * (w.ink / (w.oh - 2 * w.over));
+  // The trimmed box carries 0.6 units of padding round the ink (trim.ts), so size and place the ink itself.
+  const b = G.big, PAD = 0.6, ink = w.ink + 2 * o, h = ink * b.h / (b.h - 2 * PAD), pad = PAD * h / b.h, mw = h * b.w / b.h;
+  // 14 units of air from the mark's ink to the g's at a 72.7 ascender, as githost's header sets it.
+  const gap = w.ink * 14 / 72.7 - (mw - ink * b.w / b.h) / 2;
   const W = Math.ceil(mw + gap + w.width), H = Math.ceil(w.height);
-  return { W, H, inner: `<svg x="0" y="${(w.baseline - h).toFixed(2)}" width="${mw.toFixed(2)}" height="${h.toFixed(2)}" viewBox="${vb(b)}">${gMark(mode)}</svg><path transform="translate(${(mw + gap).toFixed(2)},0)" d="${w.d}" fill="${WORD[mode]}"/>` };
+  return { W, H, inner: `<svg x="0" y="${(w.baseline + o - ink - pad).toFixed(2)}" width="${mw.toFixed(2)}" height="${h.toFixed(2)}" viewBox="${vb(b)}">${gMark(mode)}</svg><path transform="translate(${(mw + gap).toFixed(2)},0)" d="${w.d}" fill="${WORD[mode]}"/>` };
 }
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 for (const mode of ['day', 'night'] as Mode[]) {

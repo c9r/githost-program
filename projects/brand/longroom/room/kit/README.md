@@ -71,9 +71,9 @@ githost's mark is the colony's curl turned so it reads as a G: the owner, on see
 
 - **Where it goes.** In the header beside the plain wordmark, as the favicon and app icon, and leading the phone drawer. The colony's `mark()` is still in `colony.ts` as a generator, but it's no longer githost's mark and has left the lockups. The bordered tile versions are gone.
 - **Trimmed to its ink.** Each file's viewBox is the drawing plus a hair of overshoot, so a 20px-tall box holds 20px of mark.
-- **Beside the name.** Set the mark at the wordmark's ascender height (baseline to the top of h and t), standing on the baseline. That's 13.5px for Red Hat Text 600 at 18px, with about a third of the font size between them. `wordmark()` returns that height as `ink`.
+- **Beside the name.** Set the mark at the wordmark's ascender height (baseline to the top of h and t), and set it optically, not mathematically: it's round at both ends, so its bowl dips below the baseline and its float rises past the ascender by a round letter's overshoot, as the o and s do. Set tangent to the lines, it looks as if it floats (the owner). At 18px that's a mark about 13.9px tall for a 13.5px ascender, with about a fifth of the ascender, ink to ink, between mark and g. `wordmark()` returns the ascender as `ink` and the o's overshoot as `over`; `build.ts` and githost's header set it the same way.
 - **One drawing at every size.** It's curl H3 (`lr-room/curl/`) mirrored and trimmed to its ink, otherwise unchanged. That includes the 16px favicon: its tapering, varying line and the depth of its inner turn are what the owner liked ("curl-g has more depth to its spiral"). A heavier small drawing was tried and found "flat, heavy and uniform", so there is none. `mark-mono.svg` is one shape in currentColor, with the lights as holes.
-- **The name** is Red Hat Text 600, lowercase, plain ink in both moods (`#1b2a3a` by day, `#efe9e1` by night), every letter one color.
+- **The name** is Red Hat Text 600, lowercase, plain ink in both moods (`#1d1a17` by day, `#ece8e1` by night, githost's header ink), every letter one color.
 
 ## Favicons, icons, README headers
 

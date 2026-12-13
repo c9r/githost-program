@@ -24,7 +24,8 @@ async function load() {
 /**
  * Outline `name` at `size` px per em, set as the name is always set: Red Hat Text 600, tracked a hair tight (-0.01em), kerned.
  * Returns the path with its box: x from 0, the baseline at `baseline`, and the cap height, x-height and
- * `ink` (the drawn ascender height: baseline to the top of the tallest letter, h's and t's) for sizing a mark.
+ * `ink` (the drawn ascender height: baseline to the top of the tallest letter, h's and t's) for sizing a mark,
+ * `over`, the o's overshoot below the baseline, and `oh`, the o's drawn height, for setting a round mark optically on the line.
  */
 export async function wordmark(name: string, size = 100, color = 'currentColor') {
   const f = await load();
@@ -45,7 +46,11 @@ export async function wordmark(name: string, size = 100, color = 'currentColor')
   const cap = f.tables.os2.sCapHeight * s, xh = f.tables.os2.sxHeight * s;
   const label = name.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${label}"><path d="${d}" fill="${color}"/></svg>`;
-  return { svg, d, width, height, baseline: asc, cap, xh, ink: asc - asc1 };
+  // Optical overshoot: how far a round letter's curve passes the baseline (the o's bottom below it), so a
+  // round mark set beside the word can dip and rise by the same amount and sit on the line as the o does.
+  const ob = f.charToGlyph('o').getPath(0, asc, size).getBoundingBox();
+  const over = Math.max(0, ob.y2 - asc);
+  return { svg, d, width, height, baseline: asc, cap, xh, ink: asc - asc1, over, oh: ob.y2 - ob.y1 };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
