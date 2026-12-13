@@ -1,6 +1,6 @@
 # Design system: status
 
-First: /8a, the Safari baseline fix alone on main (chips as flex boxes whose words clip, CommitWho with clip-path, marks and counts on the baseline, the feed's hanging lines, the role label without "you:"), with `tests/ui/inline-baseline.ts` in the ui gate; measured in served WebKit, then landed for a dogfood patch release. Then /7 (Markdown reading) after the record home and phone header; /8 (curvature at 8/12, the conversation as one stack) after /7; /9 (warmth: surface over stroke, the accent, links, focus) with whole-page proof. Then the ui-webkit shard on `webkit.connect()`, and the spacing mapping.
+/8a (Safari baselines) landed on githost main 89391587 for the dogfood patch release. Now /8, rebuilt on /7 over main: curvature 8/12 and pills, the conversation as one stack, the count after a head set apart by a gap, rows of text aligned on their baseline (meta lines first; a sweep of the 153 `align-items: center` rules), and the baseline rule measuring with markers so it holds in WebKit as in Chromium (it found WebKit rows 0.7–1px off where Chromium was 0). /7 (Markdown reading) waits for the Record home. /9 (surface over stroke, focus, kind links) builds on the critters' role palette once it lands. Then the ui-webkit shard and the spacing mapping.
 
 *design-system, 2026-12-12*
 
