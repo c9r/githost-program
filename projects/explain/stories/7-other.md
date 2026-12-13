@@ -63,6 +63,15 @@ diagram (Worker, engine, R2, Repo DO).
   +4.6 GB); the 422 body's advice: "blame a range of lines (ranges=10-20), or a range of commits by
   starting from an older one"; blame.astro shows it.
 
+## Checks
+
+- explain-fetch (fresh read, a445615b): reads, diff, blame, archive true. Applied: the 10 s /
+  300,000 cap covers compare's walks only; a pull request's `diff` takes its merge base uncapped
+  (`g.merge_base`, api.rs diff), a gap passed to lead. Highlighting cached by blob and extension.
+- collab-lead: merge claims true. Mergeability now also runs on write (head or base moves,
+  292ec766); narration says so. The rebase-cap bug is theirs to fix (rebase reports
+  "unavailable" past REBASE_LIMIT); the mergeable beat's at-cap row changes when it lands.
+
 ## Not covered
 
 History by path (priority-queue walk, TREESAME), search indexing, the record summary, highlighting:
