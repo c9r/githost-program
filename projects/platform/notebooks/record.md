@@ -342,3 +342,16 @@ Current: githost main a3ace8b4; next: asked platform-lead.
 - **A clone that's been idle needs `pnpm install`** after main adds a dependency (esbuild, for the MCP views). The gate fails at build otherwise.
 
 Current: githost main 6ae88576; goal items done; waiting on platform-lead.
+
+## 2026-12-13: the rest of piece 6 for my areas (plat-record)
+
+- **Landed on githost main:**
+  - apps/gateway/test under the other strict rules (228 → 0): 94b20de1.
+  - releases/, provenance/, overlap/, plans/ under the full set (239 → 0): e4c0795d.
+  Two Sonnet agents did the work in parallel clones; I reviewed, rebased, checked and landed.
+- **The measuring config:** the repo's `.oxlintrc.json`, with strict-boolean set to no allowances and no-unnecessary-condition added. It's kept in the agent folder (outside git) as `strict.json`.
+- **Test boundary pattern:** `call<T>` / `r.json<T>()` with one cast at the parse, and small local interfaces for what the test reads. test/matchers.ts types vitest's asymmetric matchers as `unknown`, because vitest declares them `any` and that leaks into expected objects.
+- **Before landing a null→undefined change, compare no-unnecessary-condition "no overlap" findings across all of gateway/src with main's.** A new finding anywhere means a caller was missed. The agent's own run caught one in overlap/store.ts.
+- **Unit runs under load:** ci.test's fork approval and people.test fail with "Network connection lost" while other suites run. Rerun them alone before believing them.
+
+Current: githost main e4c0795d; my piece 6 share, all rules, at 0.
