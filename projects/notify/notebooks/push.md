@@ -29,7 +29,9 @@ signs → the stand-in verifies VAPID and Topic and decrypts → DevTools
 `ServiceWorker.deliverPushMessage` hands that payload to `/sw.js` → `getNotifications()` shows the
 title, body and tag. Frames: `projects/notify/frames/push/`.
 
-**Left for whoever of notify-core and me lands second:** `queuePushes` and `retainBy("push")` in
+**Order (notify-lead, 2026-12-13): notify-push lands first** (slots.ts isn't on main), so
+**notify-core does the wiring** when it lands: it imports `Change`, `NetChange` and `Settled` from
+slots.ts and deletes my copies in `channels.ts`. Then **left for notify-core:** `queuePushes` and `retainBy("push")` in
 settle; `isMuted` in deliver and settle; `dropSlot` and `dropSlotsOfRepo` in `clearMuted`; remove
 the `Change` copy in `channels.ts`. Not done: selfhost provisioning of VAPID_KEYS (`pnpm selfhost`
 doesn't set it yet), and naming the agent in "delegated" pushes (the emitter must carry it).
