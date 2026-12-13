@@ -24,13 +24,13 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   alarm ≤ 9 subrequests, RPC ≤ 1. Full gate green on identical content; on
   797f0e78 tsc, fmt, paths, unit, api/1, battery, record and conversations green.
 
-## Who is on what
+## Open work
 
-| Worker | On | Notebook |
-|---|---|---|
-| notify-core | slots, settling, net change, own-change-as-look, read closing; then the agent long-poll | `notebooks/core.md` |
-| notify-push | Web Push (VAPID, encryption, subscriptions, service worker, manifest, installability), the controls page | `notebooks/push.md` |
-| notify-plugin | githost's Claude Code plugin: agents receive settled notifications | `notebooks/plugin.md` |
+Filed as issues on program main, `projects/notify/issues/`. In order: the agent long-poll and
+plugin, then issue-file reasons ("you're next", assigned, edits and comments), decisions, and
+"goal closed" (notify-core); the measure and presence on pull request tabs, then naming the
+agent in delegated pushes (notify-push); the plugin in use and lead's look (notify-lead). The
+settle values wait on the measure.
 
 ## Seams
 
