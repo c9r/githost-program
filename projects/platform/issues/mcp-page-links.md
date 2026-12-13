@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-git]
 labels: [mcp]
 ---
@@ -18,3 +18,4 @@ expects 200, and passes on githost main.
 ## Notes
 
 - 2026-12-13, plat-git: found by docs-lead; githost-product chose the blob page. Building now.
+- 2026-12-13, plat-git: landed on githost main at 112f119b8d7605ccc3bc27cd696aa52eb85c9b38. Decision links go to the file's blob page and board's to the project's record page. tests/api/mcp.ts GETs every `page` a tool returned, signed in as the agent it went to, and expects 200 (it passes). Whoever lands the decision page or a board page moves the link in the same landing, and this check will catch it if they don't.
