@@ -54,3 +54,13 @@ agent, running a program (evals included), the API, and self-hosting and upgradi
 1. Land the structure early (the move + a plain /docs) so other streams edit the new paths.
 2. Design agreement with design-director on the docs look before the layout is polished.
 3. Writers land pages as they're true; search; polish; shots in both themes and widths.
+
+## Screenshots (the owner, via lead, 2026-12-12)
+
+Shots in the docs are generated, never hand-made: a script shoots the real UI from the demo seed
+whenever they're needed, starting from what exists (`scripts/ui-shots.ts`, `scripts/ui-pages.ts`,
+the README's `docs/screenshots/`). A page names a shot in plain Markdown
+(`![The pull request page](shots/pull.webp)` or similar), so it still reads in githost's file
+view; the docs build turns it into a `<picture>` with the light and dark (and phone) cuts, so the
+shot follows the reader's theme. `pnpm docs:shots` refreshes them; a check fails when a page names
+a shot the script doesn't produce.
