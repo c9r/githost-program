@@ -289,6 +289,8 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 5. **The dogfood moves from mirror to master:** the program writes to githost directly, instead of a mirror of 7711.
 6. **Then the agents live there, local first** (on agent-programs' handover, 2026-12-12): V8a the local runner, V10 the plugin, V9 spend, V11 projects with leads, V7 environments, V8c container runs, V8b hooks on every event, V12 evals.
 
+**Signed-out reading of public repositories** (lead, 2026-12-12): a public repository's pages are readable signed out, as on GitHub, so a link to public code, a record or docs works for anyone. Writes, the Overview, notifications and everything about people stay behind sign-in, and nothing viewer-specific or private shows on a public page.
+
 **Kept, because it serves the record too:** overlap and watches (V3), since agents collide on status files and notebooks as much as on code. Also the merge queue (V1), which lands project branches into main in order, witnessed checks (V5's backend), and the micro-update path.
 
 **Waits, because it only serves hosting a deliverable's code:**
@@ -296,7 +298,6 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 - code-browser polish, symbol search and the semantic half of overlap;
 - merge-queue refinements (jump, minimum entries);
 - the rulesets REST endpoint;
-- signed-out browsing of public code;
 - GitHub parity endpoints no agent tool needs.
 
 The acceptance battery's git behavior and large-repository timing stay. They're the owner's fixed interface, and table stakes.
