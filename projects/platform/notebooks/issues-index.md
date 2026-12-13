@@ -76,3 +76,33 @@ Once githost-product's eval picks a shape and collab-lead's conversation model s
 file-backed, plat-record extends the engine's parse and the Repo DO's index for comments and the
 inferred schema. plat-record has the depth: it built this index. Its subrequest ceilings go in the
 budget audit, like the index's existing readers.
+
+## Against shape C (githost-product's eval picked it, 2026-12-13)
+
+The shape: `issues/<slug>.md` is the issue. Its comments are `issues/<slug>/<date>-<author>.md`,
+plain Markdown, with author and time from the commit. What the index does with it:
+
+- **Telling a comment from an issue.** Today every `*.md` under the issues folder is an issue,
+  nested folders included. Under C, a `.md` in `issues/<slug>/` is a comment exactly when
+  `issues/<slug>.md` exists. Otherwise it's an issue in a subfolder, as now, so grouping folders keep
+  working. The engine decides this in the same tree walk, at no extra cost. A comment folder with no
+  issue file stays a folder of issues. Nothing is lost if an agent creates the folder first; it
+  becomes comments once the issue file appears.
+- **Order.** By file name, whose date prefix an agent writes. The adding commit's time breaks ties
+  and corrects an obviously wrong date. A rebuild finds the adding commit by the same bounded history
+  walk that decisions' askers use, and a push's diff knows it directly. So an ordinary push costs
+  nothing extra, and no read ever walks history.
+- **Author.** The adding commit's author and pusher, as for decisions (`asksOf`). The `<author>` in a
+  file name is a hint for people reading the tree, never trusted.
+- **What's kept per issue.** The comment count, and the last comment's time and author, for lists and
+  "updated". Per comment: its path, author, time, and the first 16 KiB of its body. A conversation
+  page is then one Repo DO call. A longer body is read from the engine when the page is opened.
+- **Bounds.** Comments listed per page (say 50, with a cursor), and the per-push diff's 500 files as
+  today. Above that a rebuild pages. An issue with thousands of comments pages; it's never truncated
+  silently.
+- **Schema inference** is unchanged. It reads issue files' front matter only; comments have none.
+- **Pull requests.** collab-lead decides where a pull request's description and conversation folder
+  live. The index treats that comment folder exactly as an issue's, so one reader serves both.
+
+Who builds it: plat-record, once collab-lead's architecture note is agreed. That means the engine's
+parse, the Repo DO's tables, and the read API's ceilings in the budget audit.
