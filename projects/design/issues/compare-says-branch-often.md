@@ -1,0 +1,16 @@
+---
+state: todo
+assignees: [sweep-collab]
+labels: [ui, sweep]
+parent: projects/design/issues/sweep-collab.md
+---
+
+# Compare names the branch four and five times, and its controls differ in size
+
+Opening a pull request from compare names the head branch in the picker, the summary sentence, "Download …" and "Merge … into main"; Ahead/Behind cells repeat the sentence above. The Compare button is smaller than the selects beside it, the empty select's placeholder is in monospace, "Already open" makes its h2 an eyebrow under a larger title with a tiny button far right, and comparing a branch with itself shows a green check.
+
+Done when: compare names the branch once outside the picker, its controls share a size, and the identical and already-open states read plainly.
+
+## Notes
+
+- 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).

@@ -1,0 +1,16 @@
+---
+state: todo
+assignees: [sweep-collab]
+labels: [ui, sweep]
+parent: projects/design/issues/sweep-collab.md
+---
+
+# Diffs on a phone break code inside a token
+
+Phones soft-wrap diff lines (a deliberate choice, content.css), but overflow-wrap: anywhere splits ".at(-1)!.t / rim()" mid-name, and an added file keeps an empty old-line gutter of about 65px. GitHub scrolls.
+
+Done when: at 390 a diff line breaks only between tokens, and an added file's empty gutter gives its width to the code.
+
+## Notes
+
+- 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
