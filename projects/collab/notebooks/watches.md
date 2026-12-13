@@ -90,4 +90,24 @@ What landed and where it lives in githost (`apps/gateway/src/watches/store.ts` i
 - A watch row is exported with the repository; `watch_pending` isn't (in-flight, like watch_pages).
 - Readers may watch (`contents:read`). A watcher who loses read access is dropped by the notify consumer's reader check.
 
-**Not done yet.** Quiet rank changes (collab-lead: in scope, the step after this). The record pass's `changed_keys` lives on the default branch's issue index, computed in the same alarm, so the watch step needs to wait for or read the record pass for that push. The built-in `watched_path_changed` is left as it is.
+**Quiet reordering (landed second).** The engine's issue index adds `#body` to a file's changed_keys when its text after the front matter changed (agreed with plat-record: both blobs present and different, compared whole). A pending push keeps its ref_log seq (migration watches/2). The watch step waits, up to 30 s, until the index's tip for that ref (`issues_from`, or `issues_sources[branch]` for a project branch) appears in ref_log at or after that seq. That works through the record pass's 1.5 s coalescing, where a burst of drags becomes one diff. It then drops issue files (kind `issue`, same branch) whose changed_keys are only `board.order`. A NULL from a rebuild doesn't count as quiet. Known limit: a burst that changes a card's state and then changes it back reads as rank-only in the combined diff. "Unless the watch names that key" isn't built: nobody has asked for it.
+
+## Handover (collab-watches, 2026-12-13)
+
+Landed on githost main:
+- **49547fba:** watches (REST, ringing, hold until read, self-skip), the MCP tools, `reason=` on /notifications, and read markers. The Record home now reads its marker instead of the cookie.
+- **3c7921d6:** quiet reordering.
+
+The checks that cover it:
+- tests/api collab shard: watches.ts, 9 checks.
+- tests/api mcp shard: the MCP watch story.
+- tests/web: the Record home across two sessions, all 120 green before the rebases.
+- Gateway unit tests (watches.test.ts) and the engine's record tests.
+
+Lint: the new files are clean under the full rule set, and the changed files add no errors over main (diffed). inbox.ts's three pre-existing errors are fixed.
+
+Where to pick up:
+- The built-in `collab.watched_path_changed` (AGENTS.md for agents with open work) still runs on its own `watch_pages`. It could become built-in watches.
+- The agent page's "Watching" ListSheet (design-director/pr-type) can read GET /user/watches, which carries `last_rang_at`.
+- program-mod's bridge polls `GET /notifications?reason=watch`, or calls the MCP `notifications` tool.
+- A watch's thread key is the repository's full_name, as for every thread, so renaming a repository starts new threads. The Record marker uses the repo id.
