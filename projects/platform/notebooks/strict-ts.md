@@ -288,6 +288,11 @@ The first map's areas are done for strict-boolean: api, auth, ci, accounts, even
 
 **consistent-type-imports in ambient files** (platform-lead, 2026-12-13): `**/*.d.ts` gets an override that sets `disallowTypeAnnotations: false`. An ambient declaration file can't name a module's type any other way without becoming a module itself. apps/web/src/env.d.ts's `declare module "virtual:docs-search"` can't import a relative path either (TS2439). Splitting the file would add one to work around the rule, with no reader better off. Everywhere else, `import("…").T` annotations stay refused.
 
+**.astro files are unchecked** (plat-retire, 2026-12-13; issue astro-frontmatter-unchecked.md). Today nothing type-checks or lints the frontmatter and scripts of .astro pages and components. The web typecheck is plain `tsc`, which doesn't read .astro, and oxlint doesn't either. So "web/src at 0" means its .ts and .tsx files. The one check that does read .astro is scripts/sources.ts (double casts and directives).
+- **Type checking is blocked on TypeScript 7.1.** `astro check` (@astrojs/check 0.9.12) refuses TypeScript 7.0 and asks for 6. Its successor, @astrojs/ts-content-mapper, lets `tsc --noEmit --runExternalCode` check .astro through a `contentMappers` entry in tsconfig, but it needs TypeScript 7.1+. npm's latest is 7.0.2. When 7.1 ships, add the mapper to apps/web's tsconfig and the flag to its typecheck, measure, and fix.
+- **Lint rules:** none until oxlint or tsgolint reads .astro.
+- **Not done:** moving logic out of frontmatter for the tools' sake (platform-lead: logic goes where it reads best).
+
 To measure: add `"typescript/no-unnecessary-condition": "error"` to .oxlintrc.json, set the strict-boolean allowances to false, then run `npx oxlint -f json > x.json` and group by `filename` and `code`.
 
 **Deferred across families, so they don't fall between them** (2026-12-13):
