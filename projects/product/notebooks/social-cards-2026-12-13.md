@@ -30,7 +30,7 @@ Everything else gets the repository's card if it's inside a public repository, a
 - **The text tags say what the image says,** so clients that show no image (and screen readers, through `og:image:alt`) get the same card: for example, "Issue · open · Forecast cache never expires · acme/weather".
 - **One image per page version,** never per viewer. It can't follow a viewer's theme, so it carries its own background, chosen to read on Slack's light and dark themes and in email. That's design's call with brand.
 
-## Cost and caching (platform-lead's read to come)
+## Cost and caching (first thoughts; superseded by platform-lead's read below)
 Rendering an image is CPU- and memory-bound. The card's data costs one read the page already makes. The image is cached per subject and version (a blob oid, a pull request's head and state, the record's `built_from`), so a busy link renders once. Where it renders, in a Worker or a Container, is platform-lead's call before building. Every card request stays within the fixed subrequest budget.
 
 ## Platform-lead's read (2026-12-13), adopted
@@ -38,4 +38,4 @@ Rendering an image is CPU- and memory-bound. The card's data costs one read the 
 - **The cache key is a hash of the card's own inputs,** not the subject's version: counts, state, checks and status lines change without the head moving. The page already holds those fields, so it names `/og/…/<hash>.png` at no extra cost. The URL is immutable, renders are kept in R2 under the repository's prefix, and the edge cache sits in front. A hit is 1 subrequest and a miss about 4, both in the budget audit.
 - **Private, missing and forbidden subjects share one constant generic URL.** The `/og` route resolves fields as a stranger would. A hash that doesn't match the current public fields is a 404.
 - **Limits:** the anonymous page-view limit, plus a cap per repository on misses per minute.
-- **When a repository stops being public** (githost-product, 2026-12-13), its `/og` renders stop being served at once. Making it private deletes its R2 prefix, and the edge cache's life for `/og` is short (an hour). Otherwise the old public cards would outlive the change at their immutable URLs.
+- **When a repository stops being public** (githost-product, 2026-12-13), its `/og` renders stop being served within the hour. Making it private deletes its R2 prefix, and the edge cache's life for `/og` is short (an hour). Otherwise the old public cards would outlive the change at their immutable URLs.
