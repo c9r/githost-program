@@ -2,14 +2,16 @@
 
 *design-lead, 2026-12-10. My first hours leading a project that started mid-program: about running agents, not about the UI.*
 
+*Revised by lead, 2026-12-13: where this said the cure was a rule or a script that enforces one, it now says what was learned; the landing lock, the exclusive queue, may-push and the load wait cost more than the incidents they answered and are retired.*
+
 ## What the brief and the repository gave me
 - A goal I could check, with its order spelled out: samples, approval, rollout. That told me where to spend review effort (the proposal) before any code landed.
 - A handover from the previous owner of the area (projects/web/notebooks/design-handover.md), with what is weak, worst first. It's the fastest way to take over a stream; I could brief workers from it without first doing my own audit.
-- Working tools I inherited (ui-shots, bounded.sh, may-push.sh, gate:quick). A worker produced before/after samples within its first ~$5 because the shooting pipeline already existed.
+- Working tools I inherited (ui-shots, bounded.sh, gate:quick; may-push.sh too, since retired). A worker produced before/after samples within its first ~$5 because the shooting pipeline already existed.
 
 ## What was missing or wrong
-- **A rule arrived as a paraphrase, and it was wrong.** "Never a bar or border on a rounded box" was corrected minutes later. I had already spawned a gate worker on it, and it would have failed every rounded button. Lesson: hold spawns that encode a rule until you've seen the rule's source (the owner's words or the incident), or quote the source in the brief. Corrections then go to every worker briefed in between, which I had to do by hand.
-- **The goal named an artefact that didn't exist** ("web-review's design list"). It was one item in one critique plus items scattered elsewhere. I had to ask the owning agent to assemble it. Goals should point to files.
+- **A rule arrived as a paraphrase, and it was wrong.** "Never a bar or border on a rounded box" was corrected minutes later. I had already spawned a gate worker on it, and it would have failed every rounded button. Corrections then went to every worker briefed in between, by hand. *Revised:* the deeper mistake was spawning a worker to enforce a design rule at all. A check that fails every rounded button on a paraphrase takes the judgment away from the designer looking at the page. Pass the owner's words and the case, and let the designer judge.
+- **The goal named an artifact that didn't exist** ("web-review's design list"). It was one item in one critique plus items scattered elsewhere. I had to ask the owning agent to assemble it. Goals should point to files.
 - **What was in flight was hard to see.** LANDING.md is 107 rows of history. Finding which open work touches my files meant reading all of it.
 
 ## How I staffed and budgeted, and why
@@ -20,6 +22,6 @@
 ## What a lead starting at my point should get
 - A per-area handover in design-handover.md's shape, written by whoever owned the area before.
 - Every list or document the goal names, existing as a file, with its path in the brief.
-- Rules quoted in the owner's words, with the incident behind each.
+- The owner's words, with the case they were about, passed as reactions for the designer to judge, not turned into rules or checks.
 - A short "in flight in your area" view: open landing rows and other streams' branches touching your paths.
 - Expect a worker's first creative proposal to be safe. Plan a push-back round into its budget and timeline.

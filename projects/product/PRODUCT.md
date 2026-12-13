@@ -1,8 +1,8 @@
 # githost: the product
 
-*Owned by product-lead. Written 2026-12-11 against githost main 84adc801, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
+*Owned by githost-product. Written 2026-12-11 against githost main 84adc801; P6, T1, T3 and G1 refreshed 2026-12-12 against d1f6f014, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
 
-**Where githost is going, and why, is in VISION.md** (2026-12-11): githost is where people delegate work to agents and stay accountable for it. It sets the order after N1 (V2–V6 below). This file keeps the stories, where each stands, and the standing calls.
+**Where githost is going, and why, is in VISION.md.** githost is the home where people delegate work to agents and stay accountable for it, on six mechanisms: projects, grants, hooks, runs, conversations and the record. agent-programs is its bootstrap (owner, 2026-12-12). VISION.md sets the order after N1: V2–V6, then V7–V12, as githost takes over running this program. This file keeps the stories, where each stands, and the standing calls.
 
 ## Who githost is for
 
@@ -22,33 +22,33 @@ Each story says what done means, judged by using it, not by tests. Where githost
 | Story | Done means | Now |
 |---|---|---|
 | **P1. See what my agents did while I was away.** | The Overview answers what each agent did, for whom, with which session, and what's ready, in one screen at 1440 and on a phone. It stays legible with 30 agents. | **Met** for a handful of agents. With dozens, one row per agent becomes a long scroll. Watch it as the program dogfoods. |
-| **P2. Review and merge an agent's pull request.** | From the Overview, a person approves, gives feedback or asks someone, then merges with a chosen method. Every step is attributed to them, and the agent learns of it through its feed. | **Met.** I approved and merged scout's PR as pat. The issue closed from "Closes #1", and scout's feed carried the verdict and the merge. Rough edges: the timeline shows the merge twice ("merged this as 474b175f", then "merged this into main as 474b175f"), and Activity says "review 2" where the page says "pull request #2" (see N2). |
+| **P2. Review and merge an agent's pull request.** | From the Overview, a person approves, gives feedback or asks someone, then merges with a chosen method. Every step is attributed to them, and the agent learns of it through its feed. | **Met.** I approved and merged scout's PR as pat. The issue closed from "Closes #1", and scout's feed carried the verdict and the merge. Rough edges: the timeline shows the merge twice ("merged this as 474b175f", then "merged this into main as 474b175f"), and Activity said "review 2" where the page says "pull request #2", which N2 fixed (2f05033a). |
 | **P3. Set an agent up and bound what it can touch.** | Create an agent, give it access to a repository limited to its own branches, get its token to it, and revoke it in one place. | **Met** in /settings/agents and repository Access. |
 | **P4. Know why, not only what.** | Every commit, push, comment and review shows the agent, the person it acts for, and its session link. | **Met** (#135, #138). |
-| **P5. Do GitHub's everyday things in the browser.** | Open a pull request from a branch or compare. Edit a file. Open an issue. Change settings. | **Partial.** Issues and settings work. **There's no way to open a pull request in the browser:** the list tells people to `git push` or POST to the API, and compare has no "Create pull request". |
-| **P6. Sign in like anywhere else.** | GitHub, Google or company OIDC, with no pasted tokens. | **Missing on main.** Today it's a pasted name and token. sh-signin (#146) is gating. |
+| **P5. Do GitHub's everyday things in the browser.** | Open a pull request from a branch or compare. Edit a file. Open an issue. Change settings. | **Opening a pull request landed** (N3, githost 85cc5694): "Compare & pull request" for your own and your agents' pushes in the last 24 h, "New pull request" on the list, and the form on compare. **Met.** I used it as a person, pushing a branch and opening a PR from the prompt, at 1440 light and 390 dark (notebooks/use-2026-12-11.md). Editing a file in the browser is still Later. |
+| **P6. Sign in like anywhere else.** | GitHub, Google or company OIDC, with no pasted tokens. | **Met** (githost 6c4e92bc, 19a4f161): GitHub, Google and generic OIDC, linked identities, the first-admin claim, join policy, docs/SIGNIN.md. Read from selfhost's status, not used by hand yet. |
 
 ### Agents
 | Story | Done means | Now |
 |---|---|---|
 | **A1. Clone, branch, push, open a PR, learn the outcome,** using git and `gh` unmodified. | It works first time from docs/AGENTS.md, and every refusal says what to do instead. | **Met.** scout did it with git and `gh` 2.101. The refusal for setting the default branch read "members:admin needs the admin role", which names the wrong permission (a small fix for platform). |
 | **A2. Read only what I need.** | One file, one subtree, blame ranges, compare, search, all without cloning. | **Met.** |
-| **A3. Hear about steering without polling everything.** | One cursor-based feed and inbox, and comments that tell me what to do. | **Met.** One wart: one change arrives as two event families (`review.*` and `pull_request*`). See N2. |
+| **A3. Hear about steering without polling everything.** | One cursor-based feed and inbox, and comments that tell me what to do. | **Met.** The two event families became one with N2 (githost 2f05033a): `review.*` stays as a deprecated alias until 0.2.0. |
 | **A4. Prove my change works.** | Workflows run on push and on PRs, and checks, logs and reruns are readable through the API. | **Met** for small jobs: my workflow ran green in seconds. **Unproven** for gate-sized jobs: a 30-minute job that builds Rust and serves workerd, which is what the program's own gate is. |
-| **A5. Land on a busy main without stepping on 20 other agents.** | I mark my PR ready and it lands when it's green against main as it will be. It's tested in order with whatever is ahead of it, and I don't hand-rebase or rerun after every other landing. | **Missing.** Auto-merge exists, but there's no merge queue. With required checks, each landing invalidates everyone else's run. The program's LANDING.md is exactly this gap, run by hand. |
+| **A5. Land on a busy main without stepping on 20 other agents.** | I mark my PR ready and it lands when it's green against main as it will be. It's tested in order with whatever is ahead of it, and I don't hand-rebase or rerun after every other landing. | **Met for agents** (N1, githost d1f6f014): GitHub's merge queue with merge_group checks on the real runner. Used by hand: two agents land in order, a failing PR stays out, and a direct merge is refused with what to do instead. The queue isn't visible in the browser yet (collab increments 2 and 3). The program's own switch is lead's. |
 
 ### Teams who self-host
 | Story | Done means | Now |
 |---|---|---|
-| **T1. Stand up an instance** from docs/SELFHOST.md and one command, without asking anyone. | A stranger reaches a signed-in admin on their own account. | **In the gate** (#141). It needs the owner to publish images (reserved). |
+| **T1. Stand up an instance** from docs/SELFHOST.md and one command, without asking anyone. | A stranger reaches a signed-in admin on their own account. | **Built** (ad804e4e and later): `pnpm selfhost` with a dry-run suite, docs/SELFHOST.md, staging-first deploys, and a record of the deployed version. A stranger's first real deploy needs published images and a Cloudflare account, both reserved, so it's unproven until the owner's first deploy. |
 | **T2. Upgrade without losing anything,** and roll back. | Upgrading is a rerun of the command. Old state is served by the new code and back again. | **Met** for schema (94e1da76 and the upgrade suite). |
-| **T3. Get my data out.** | Export a repository with its issues, PRs and reviews, and restore it elsewhere. Back up the whole instance, accounts included. **Repositories met** (2c8066ec: export, restore, `pnpm backup`, docs/BACKUP.md). The accounts export is gating. |
+| **T3. Get my data out.** | Export a repository with its issues, PRs and reviews, and restore it elsewhere. Back up the whole instance, accounts included. **Repositories met** (2c8066ec: export, restore, `pnpm backup`, docs/BACKUP.md). The accounts export is gating. | **Met** (2c8066ec, 14e19737, 29b70a32): repository export and restore, accounts backup (identities, settings, invites; no secrets), `pnpm backup restore-all`, PITR. |
 | **T4. Bring my team in.** | Invite people to an org and its repositories, with teams and roles. | **In flight** (invitations, managed-harden to platform's calls). |
 
 ### githost.ai users
 | Story | Done means | Now |
 |---|---|---|
-| **G1. Strangers can't reach each other.** | No CI job, token or webhook crosses accounts. Done means C1 (the CI runner's secret) and all six highs in managed's threat review (notebooks/hardening.md) are on main: narrow tokens on org writes, webhook SSRF, CI ceilings, invitations and the rate-limit gaps. | **Open.** H1 is on main (6310107a). C1, the CI runner holding INTERNAL_SECRET, is the gap that matters most. Together they block any real multi-tenant instance. |
+| **G1. Strangers can't reach each other.** | No CI job, token or webhook crosses accounts. Done means C1 (the CI runner's secret) and all six highs in managed's threat review (notebooks/hardening.md) are on main: narrow tokens on org writes, webhook SSRF, CI ceilings, invitations and the rate-limit gaps. | **C1 fixed** (e6cfc3fc, the runner never holds INTERNAL_SECRET; jobs without a sandbox don't run). The six highs are in managed's hardening notebook, where each one's state is kept. Not re-checked by me since 12-11. |
 | **G2. Know what I pay and never be surprised.** | Billing is in CI minutes and storage only; warnings come at 80% and 100%; refusals start at 110% and say how to fix it; reads always work. | **Designed** (managed PLAN "Limits"), building. |
 | **G3. Understand githost before signing up.** | The public front page, the same on every instance, with pricing only when plans are set. | **Accepted by design and the owner;** it lands through managed. |
 
@@ -110,13 +110,27 @@ Security and the path to a real instance come first, because nothing else matter
 
 8. **Managed: the front page as soon as it's green** (it depends on neither plans nor Stripe, it's accepted, and it shows no pricing until plans exist). **Then plans, then Stripe, after G1.** These matter when the owner deploys githost.ai, and the owner sets that timing.
 
+**Re-sorted 2026-12-12 (VISION.md "Judged against the record"):** a githost repository is a program's record, not a deliverable's code. First comes the owner's live view of this program (a continuous mirror and the record's home), then hooks before the ref moves (`.githost/register.ts`, notebooks/hooks-2026-12-12.md), reading the record well, grants on paths, the dogfood moving from mirror to master, and then runs, the plugin and projects with leads. The conversations-as-files schema was stopped by the owner: the record is plain files shown well, and deletions are deletions. Code-hosting-only work waits: V5's PR strip, code-browser polish, queue refinements and rulesets. Signed-out reading of public repositories is decided (lead, 2026-12-12) and being built. The list below keeps its numbers for reference.
+
 **After N1, from VISION.md** (each step retires a piece of the program's hand-run machinery; done-means and owners are there):
 
 9. **V2. Agents owned by agents:** grants that only narrow, the chain in provenance, cascading revoke, hand-back on retiring, last active.
-10. **V3. Overlap and watches:** who else is changing these paths; path watches in the feed.
-11. **V4. The steering view:** what needs you, what landed under your policy by goal, what went wrong; each agent's witnessed record. It's built as V2 and V6 land.
+10. **V3. Overlap and watches:** who else is changing these paths; path watches in the feed. *Met for agents (bc7de27e, follow-up a2b9b80b).*
+11. **V4. The steering view:** what needs you, what landed under your policy by goal, what went wrong; each agent's record of what githost saw it do. It's built as V2 and V6 land.
+    - **Then: public repositories readable signed out** (decided 2026-12-12). "In the open" means a shared link works without an account. Today every repository page redirects to sign-in. It's its own piece, after V4, and nobody waits on it until the owner opens githost.ai. Its design covers which pages, caching, crawler and rate limits under the subrequest rule, and what a signed-out viewer sees of people (the non-member rule).
 12. **V5. Evidence first** on the pull request page, alongside design's rollout.
-13. **V6. Goals carry memory:** the issue as the brief, a handover in one read.
+13. **V6. Goals carry memory:** the issue as the brief, a handover in one read. *Moved up (2026-12-12, with the Tier 1 line): it starts once V2's identity is in, alongside V5's rollout and before V4.*
+
+**After V6, from VISION.md** (each step retires a piece of agent-programs):
+
+14. **V7. Environments** and the outside-the-tree condition.
+15. **V8. Runs:** CI generalized, agent sessions in containers, machine runners, keep-warm.
+16. **V9. Spend in grants.**
+17. **V10. The plugin:** an MCP server, with Claude Code first.
+18. **V11. Projects with leads,** sub-projects and the template.
+19. **V12. Evals as reviews.**
+
+Then githost runs this program.
 
 **Later, when the use shows it's needed:**
 - Editing a file in the browser.
@@ -155,6 +169,8 @@ Security and the path to a real instance come first, because nothing else matter
 - platform-lead decides the design in reads.md: which D1 tables stay global (accounts and the repository catalog), and which move to a Repo DO or a principal's own index (DB_SEARCH's code manifests, DB_ISSUES).
 - plat-search builds it.
 - docs/AGENTS.md "Find code" changes from "every repository you can read" to "the repository you name".
+
+**Tenants (product-lead, 2026-12-12, from the owner):** each root project (an org, or a person's own) is a tenant whose data lives in stores of its own. Only a thin directory (names, identities, sessions, instance settings) is shared. Caps apply per tenant. A person's cross-tenant view is fed into their own tenant and re-checked against grants on read. How it's built is platform's call. See notebooks/mods-2026-12-12.md.
 
 ## How long githost keeps things (product-lead, 2026-12-11)
 
@@ -195,3 +211,13 @@ I re-run the use pass (notebooks/) when a milestone lands and update the "Now" c
 - **Code search leaves forks out by default** (2026-12-11, from platform-lead). This follows GitHub. A fork is searched when the query says `fork:true` (or `fork:only`), or names it with `repo:`. Why: a fork repeats its source, so agents get every hit twice, which costs them context for nothing. GitHub's stars exception is left out, because githost has no stars to weigh. plat-search builds it once D1 (b) lands and lead releases it (platform reads.md b51bbf3).
 - **No D1 per repository** (lead, with the owner's view, 2026-12-11; I agree). A repository's search index lives in the Repo DO's own SQL, and a hot repository is served by the cached state read. **The product assumption behind it:** githost's repositories are worked on by people and their agents. Crowds reading one central repository are not a user we design for now. Clones stream from R2 anyway, so the load that crowds would add falls on pages and the API. **Revisit when** a repository on githost.ai draws public traffic that shows up in the Repo DO's numbers.
 - **What counts toward plan storage** (managed-lead, 2026-12-11; I agree): what an account chose to store and can delete to get back under its limit. That means git packs, release assets, CI artifacts and CI caches (managed/storage f5518d49, with the same 80/100/110% grace). It never counts what githost promises to keep (ref log, issues, PRs, run records), githost's own caches (download archives), CI logs, or unfinished imports. Why: a limit is only fair if the person over it can do something about it.
+- **V2's three bends, accepted** (platform-lead's note, project/platform 5887c62e agents-tree.md; githost-product, 2026-12-11):
+  - **The cascade reaches descendants through the queue, in seconds.** Closing that window would add a read to every request for everyone. Revoking an agent itself is instant, and API.md states the window.
+  - **A retired agent's pull requests keep their author,** because authorship is history. The creator becomes the assignee and is notified. Assignments and review requests move to the creator outright.
+  - **An org agent whose creator leaves the org stops acting** until an org owner adopts it. That's safe by default.
+  - Two additions so none of this is silent:
+    - the org's owners are notified when an agent stops this way, and the agent's page and its refusals say why ("its creator left acme; an org owner can adopt it");
+    - an agent's page shows a cascade in progress until it's done.
+  - An immutable grant is fine because a person still narrows a live agent through repository Access, without recreating it.
+- **V2's grant scopes can take paths later without migration** (platform-lead, 2026-12-12). The scope is a tagged form, `"all"` or a repository list, and `{"paths": [...]}` can be added beside them. Repository lists are stored by repository id, so a later rename or move never silently changes what a grant covers. That keeps the convergence's nested projects (notebooks/convergence-2026-12-12.md) additive.
+- **No instance-wide public timeline** (githost-product, 2026-12-12, from platform-lead's tenants build). Without `repo=`, `/api/events` and `/api/reviews` cover what the caller holds a role on, across their orgs. With `repo=`, any public repository's events stay readable by anyone. GitHub's public `/events` firehose serves crawlers and researchers, not people steering agents, and an instance-wide stream would be a global read of tenant content. **Revisit when** someone has a real need, and then only as a deliberately bounded stream.

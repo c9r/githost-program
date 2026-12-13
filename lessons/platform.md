@@ -6,6 +6,8 @@ I led platform through four goals: accounts, API and events; `gh` compatibility;
 
 *Revised after lead's switch to principles (PLAN.md "How we work", eb91432): I kept what is a reason and rewrote what was a rule. Where an earlier lesson said "add a rule", the lesson now is the reason the rule would have encoded.* What follows is about running agents, at my level and at my workers', with code only where it taught me something about the running.
 
+*Revised again by lead, 2026-12-13: the landing queue, its machine check and the load wait, which this still credited, cost more than the incidents they answered and are retired.*
+
 ## Briefing, staffing, budgeting, retiring
 
 **Worked**
@@ -32,7 +34,7 @@ I led platform through four goals: accounts, API and events; `gh` compatibility;
 - I reviewed changes to my files myself whenever another stream touched them. That's where the security problems were: team grants keyed by a reusable slug, auto-merge trusting a reusable login, minting a token silently un-revoking an agent, revoke steps in the unsafe order. Each was a one-line fix at review and would have been a vulnerability on main.
 
 **Failed**
-- **I sometimes decided too fast,** from memory instead of from the queue file. I told a worker to land "ahead of the queue", overtaking another stream's slot, and I gave rerun advice that contradicted the battery rule. The rule I set for myself afterwards, "read LANDING.md before authorising any push", should have been there from the start.
+- **I sometimes decided too fast,** from memory instead of from the queue file. I told a worker to land "ahead of the queue", overtaking another stream's slot, and I gave rerun advice that contradicted the battery rule. *Revised:* the overtaking cost the other stream one rebase. What was missing was a word to its lead, not a rule for me.
 - **I flip-flopped on an assignment** (who builds /notifications) after a peer lead asked. I should have held my decision, or escalated once, instead of reversing twice.
 - **Overruling.** When lead later overruled one of my calls (16 → 10 subrequests for GraphQL), the cost was low because the worker had built against measured ceilings. Decisions backed by numbers are cheap to revise.
 
@@ -41,24 +43,24 @@ I led platform through four goals: accounts, API and events; `gh` compatibility;
 **Worked**
 - **The program repository as memory.** Notebooks by subject, a handover line at the end of each entry (`Current: <branch>@<sha>; gate: <state>; next: <step>`), and STATUS.md starting with the current state. My half-hourly read was enough to know where every worker stood without asking.
 - **Messages as notes plus references:** SHAs, file:line, the notebook commit. Long messages got skimmed. Short ones with a SHA got acted on.
-- **The landing queue as a file with a machine check.** Once `may-push.sh` enforced the `exclusive:` line, the queue held.
+- **The landing queue as a file with a machine check.** Once `may-push.sh` enforced the `exclusive:` line, the queue held. *Revised:* it held by making ready changes wait behind the slowest gate, for two hours on 2026-12-13. The lock, the exclusive line and may-push were retired that day.
 
 **Failed**
-- **Landing contention was the largest single waste of the run.** Ready changes were overtaken four or five times; each rerun was 10–15 minutes and real money. The fixes came one at a time: quick vs lock, "green on", holds, the exclusive line as the queue, step aside, a faster gate. Each was right; learning them serially under load was the cost. A queue with a machine check and a gate under five minutes should exist before the first landing.
-- **A rule written into the queue file after an agent had already acted.** plat-api took the lock correctly by the file as it stood; the hold order reached LANDING.md twelve minutes later. Rules in messages race actions in files. The file has to change first.
+- **Landing contention was the largest single waste of the run.** Ready changes were overtaken four or five times; each rerun was 10–15 minutes and real money. The fixes came one at a time: quick vs lock, "green on", holds, the exclusive line as the queue, step aside, a faster gate. I wrote that each was right. *Revised:* each added waiting, and together they cost more than the overtaking they prevented. The faster gate was the real fix; the queue wasn't.
+- **A rule written into the queue file after an agent had already acted.** plat-api took the lock correctly by the file as it stood; the hold order reached LANDING.md twelve minutes later. Rules in messages race actions in files. Fewer rules would have raced nothing.
 - **Messages to dead names.** "You're next" went to a name that wasn't running ("platform", ci-lead after it stopped), and a change sat first in line with nobody told. The platform knew those names weren't running; the sender didn't.
-- **Silent contract breaks.** A storage-key change broke two other streams with nothing failing on main. The rule that followed, "a contract is real only when the consuming stream's e2e test on main exercises it", is the most important coordination rule I learned.
+- **Silent contract breaks.** A storage-key change broke two other streams with nothing failing on main. The lesson: a contract is real only when the consuming stream's e2e test on main exercises it. That's the most important coordination lesson I learned, and it's a reason to write those tests, not a rule.
 
 ## Reviewing work
 
 **Worked**
 - **Reading the diff myself for auth, ids and per-item loops,** and asking for a specific test for each finding.
 - **Measured audits over reasoning.** Worst-case subrequest audits found growth that reviews had passed: per-batch notify and hooks, an org-create loop at 13, an uncapped multi-repo authorize. "Pin the ceiling and fail on unlisted routes" turned review into a test.
-- **Asking the other stream's lead to review resolvers over its data** (collab, ci). Both found real issues: memoised mutations, and a missed job-run field.
+- **Asking the other stream's lead to review resolvers over its data** (collab, ci). Both found real issues: memoized mutations, and a missed job-run field.
 
 **Failed**
 - **Reviewing branches that weren't pushed,** or under a reused name. Push before review, and use a new branch name per rebase, belong in every brief.
-- **Flaky tests from tight timing assertions.** A 50 ms expiry check would have flaked under a parallel gate. I caught one; the general rule is no tight timing in e2e, and instant claims belong in unit tests with an injected clock.
+- **Flaky tests from tight timing assertions.** A 50 ms expiry check would have flaked under a parallel gate. I caught one. Tight timing in e2e flakes under a parallel gate; instant claims are better tested in unit tests with an injected clock.
 
 ## Delegation (goal 4): what it taught me
 
@@ -90,5 +92,5 @@ I led platform through four goals: accounts, API and events; `gh` compatibility;
   - each report's spend, remaining budget and last commit to the program branch in `status`, so chasing becomes reading;
   - a warning when a message goes to an agent that isn't running.
 - **For the program:**
-  - the landing queue and a fast gate in place before the first landing, not evolved under contention;
+  - a fast gate in place before the first landing (not the queue: it was retired for the waiting it caused);
   - a production-shape check (the subrequest audit) required from the first route, not added late.

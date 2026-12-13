@@ -1,0 +1,18 @@
+{
+  // Type-checks the dogfood tools (Node runs them as .ts directly; nothing is emitted).
+  // tsc -p projects/selfhost/tools, with typescript and @types/node installed wherever you keep them.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true
+  },
+  "include": ["*.ts"]
+}

@@ -1,5 +1,29 @@
 # Brand landing on stones: trial frames and notes
 
+## Landed (pr-type, 2026-12-12)
+
+**githost main c50e6208** (e49b2d7b..c50e6208), under the landing lock. Lead and design-director signed it. Between round 4 and the push,
+main moved five times (land-4, design-pages, collab queue-polish, overlap and People, plat-tenant, plat-d1). Each time I merged and
+retook the baselines, and ran tsc/unit/web/ui. The final tip got tsc and unit; its last merge touched no web code. LANDING row: program main 83ac4035.
+
+Follow-ups: the 404's warning triangle becomes a quiet stone (V5's round); ui-shots' table-row state crops are broken on main
+(not brand); managed-lead swaps the front page to these tokens.
+
+## Round 4 (pr-type, 2026-12-12): ready to land
+
+githost brand-stones @ **ac102eef**, merged with main e31b4302 (land-4, design-pages, collab queue-polish and overlap, plat-tenant 4c).
+Frames: `frames/final/` (1440 and 390, light and dark; the repo page is `repo.*`).
+
+- **Merge:** main's new 404 (ErrorState) and sign-in (AuthSheet) are kept as design-pages built them, carrying the brand's copy
+  (`COPY.notFound`, and the tagline as the sign-in subtitle). Blankslate's `narrow` sheet is gone: ErrorState is the page-level state.
+  ui.test's 404 title expectation follows the brand's copy.
+- **Checks:** tsc, unit, web and ui green on df2c2d64; ac102eef adds only retaken baselines and the README shots. The 12 baselines that
+  moved with main's changes are retaken. axe 28/28 clean.
+- **README shots:** retaken (githost df2c2d6). ui-shots failed before because the sign-in pages autofocus the name field and the
+  blinking caret meant no two screencast frames agreed. tests/ui's normalize hides the caret; ui-shots now does too (d132481d).
+- **Known, not brand:** ui-shots' table-row state crops (24) fail because `table.data tbody tr a[href*='/commit/']` isn't visible on
+  main. Something on main changed the commits table. design-pages has been told.
+
 ## Round 3 (pr-type, 2026-12-12): the landing gate
 
 githost `proposal/design-director/brand-stones` @ **97b6896f**, rebased on main 419f1adc. Frames: `frames/land/` (1440 and 390,

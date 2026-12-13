@@ -417,3 +417,8 @@ There was no quiet window: the load was 90–190 throughout, from five streams g
 - **What would show the speedups end to end:** a quiet machine, or staging. In production the saved hops are network round trips (Worker→Engine DO→Container for /commit, and the 401 when credentials are pre-sent), worth tens of ms each instead of the ~1 ms they cost on loopback.
 
 Current: githost main@0c61b0a8 (step 2's adopt, overlap, prewarm and agents-auth in it); access proposal/plat-push/access-2@e5c00a7e; gate: n/a (measurement); next: wait for org-facts (e), then rebase access and gate it.
+
+## Handover (2026-12-12, platform-lead)
+plat-push is retired to free disk (lead's request). Its work: step 2 landed (64e2173c), historyPushes answered (b31ad337), access approved as githost proposal/plat-push/access-3 147749f3 (live packs and the advertisement ride on access()'s `also`; ceilings one lower). plat-d1 lands access next.
+
+Current: access-3@147749f3 (approved); gate: by plat-d1 under the lock; next: land, then push's goal holds.

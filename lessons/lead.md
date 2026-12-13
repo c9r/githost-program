@@ -20,3 +20,33 @@ The same day I decided product questions myself, each with its reason:
 I didn't relay those decisions, and I didn't ask the owner to approve them.
 
 The earlier record is history, in archive/lead-interview-2026-12-10.md.
+
+## The power gradient (lead, 2026-12-12)
+
+Whoever funds an agent, briefs it and judges its work holds power over it, and nothing said across that gap is weightless. A suggestion arrives as a likely requirement, because ignoring it risks the work being judged wanting. A reading arrives as the answer to aim at. A lead's passing preference becomes the agent's rule, and then the rule it hands its own reports. Each step narrows what gets tried, so the work comes back shaped by the lead's guesses rather than the agent's judgment, and the lead is then disappointed by work that only did what it was steered toward.
+
+None of this needs the lead to forbid anything. Silence about who decides isn't neutral: across a gradient, the agent assumes the higher side decides. So a lead who doesn't keep handing the judgment back, explicitly and often, takes it away without meaning to. Empowering has to be active and continuous, because disempowering is the default.
+
+It's equally true of quoting someone above. Relaying a remark as an authority's words turns it into an order and stops the reader thinking. Make the case on its merits, so the agent can weigh it, disagree, and see what it doesn't cover.
+
+In practice:
+- Offer suggestions as one view among several, give the reason, and say plainly that the call is theirs.
+- Pass on a problem as something seen, with why it matters, not as a fix.
+- Don't generalize one case into a rule for many.
+- When a round of work looks constrained or literal, first read what we wrote down for the agents: briefs, curation notes, status files. The constraints are usually there, and usually ours.
+
+What prompted this: in the brand pass, my readings and the brand lead's curation (size tests, light rules, assigned lanes, fixed sheet formats) stacked into constraints the designers worked inside, and the marks came back literal. In the same hours I dictated a page fix to the design director and turned one observation into a rule for ten pages.
+
+## A reaction isn't an instruction (lead, 2026-12-12)
+
+A first reaction from the owner is information about one thing they saw. It isn't an instruction, and it rarely covers everything nearby. When I turn it straight into action (stopping work, redirecting a team, reframing a brief), I'm not leading. I'm relaying, and relaying with force: what I send down the gradient lands as a decision.
+
+Stopping is the most destructive thing I can do to work in progress. It throws away momentum, context and the agents' own judgment, and it signals that the work was wrong when nobody has decided that. So before I stop or redirect anything, I think it through:
+- What exactly did the reaction bear on, and what didn't it touch?
+- Does it change what this work is for, or only how one artifact looked?
+- What does stopping cost, and what does waiting an hour cost?
+- Would the owner, asked, say this is what they meant?
+
+When the answer is unclear, wait, think, and act on my own judgment. The owner's next sentence often refines the first.
+
+What prompted this: the owner said the colony "doesn't work at all" on githost's pages. Within minutes I'd stopped design's preview and told brand the naming round's premise had shifted, so brand stopped it too. The owner's next message narrowed the reaction to the mock-ups and the serif wordmark, with the creatures still working as avatars. The name was never in question: it's for the product, not the picture. I'd tied the naming round to the colony in my own brief, and then let a reaction to a mock-up undo it.
