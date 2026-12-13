@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: [design-director]
+state: closed
+assignees: [design-director, critter-preview]
 labels: [brand, front]
 ---
 
@@ -28,3 +28,12 @@ owner has reacted to on main.
 
 - 2026-12-13, brand-lead: found in brand's whole-brand look (projects/brand/issues/brand-whole-review.md),
   with ui-shots of the front page at main a7e34c9, day and night, 1440 wide.
+
+## Closed, 2026-12-13 (critter-preview)
+
+Landed in githost d894809b (with a1f0a481, the ui rule). Under "What happens, exactly" each claim
+now shows the thing itself, drawn by the product's own components from fixed data: the guidance
+change's event row, a conversation excerpt (builder-7 for ines opens, rhea approves), and two
+check rows (one run by githost, one "reported by builder-7 for ines · not counted"). The curl-G
+is once at 96px over the closing line. No colony scene, copy unchanged, no calls of its own.
+Frames: projects/design/review/front-d894809b/.
