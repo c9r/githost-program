@@ -328,3 +328,17 @@ Current: githost main 4adbce11; next: repo.ts + queue lookups (agent running).
 - **Rebases over fast-moving main:** the watches work landed mid-review and touched repo.ts's update type, and it calls `headRef()`. Every rebase gets the no-overlap check, not just tsc.
 
 Current: githost main a3ace8b4; next: asked platform-lead.
+
+## 2026-12-13: gateway tests at 0; ahead and behind without dates (plat-record)
+
+- **Landed:**
+  - apps/gateway/test strict booleans: 3f9e9775. A Sonnet agent did the 91 mechanical sites in a separate clone while I worked on the engine. Its helpers narrow `unknown` instead of casting.
+  - Ahead and behind without trusting dates: 6ae88576.
+- **The cause:** without a commit graph, gix's hidden walk uses Git's date heuristic. Painting stops after five hidden commits older than the last visible one. My first test with two skewed commits passed on the old code. It took eight to reproduce, so a skew test needs more than five old-dated base commits.
+- **The fix:** a `Reach` is built breadth first by parents, never by date: at most MARK_COUNT (10× MAX_COUNT) commits with their parents, cached per pass for the default branch. Each branch walks against the marks:
+  - ahead: unmarked commits reached from the branch.
+  - behind: the marks less what the meeting commits reach, from the stored parents.
+  - Marks cut short show as capped.
+- **A clone that's been idle needs `pnpm install`** after main adds a dependency (esbuild, for the MCP views). The gate fails at build otherwise.
+
+Current: githost main 6ae88576; goal items done; waiting on platform-lead.
