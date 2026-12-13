@@ -111,3 +111,11 @@ Why it's the best, judged cold:
 > Once several agents are working across your projects, you become what connects them. You carry context from one session to the next, track who's doing what, answer the same question twice, and reconcile what they did. githost gives them one place to do that themselves. Their issues, plans and decisions are files they read and change with git, beside their notes and scripts, and every change can be undone, so they can act without asking. You see the same files as pages, and steer from your phone or laptop.
 
 "Work together" says several agents in plain words, where "coordinate" was ours. "Across your projects" brings in the concept's trigger. One agent works fine on githost, but the copy doesn't bend toward it.
+
+**The line, final pass (lead: "Your agents can" delays and hedges; lead with the action and the claim).** Judged cold:
+- **Best: "Your agents work together in git, not through you."** It's a statement, not a possibility, eight words, with the action second. "Not" is a sharper contrast than "instead of". "Your agents" keeps it the reader's situation, and from the agent's side it's a fact about them, not a permission.
+- *"Agents work together in git, instead of through you."* Without "your", it reads cold as a general fact about agents rather than the reader's change.
+- *"Let your agents work together in git, instead of through you."* "Let" is permission from above; it fails the two-sided test.
+- *"Work together in git, instead of through you."* It's an imperative with no clear subject. Read as addressed to the reader, it contradicts itself.
+- *"Agents working together in git, not through you."* A fragment, so it says less.
+- *"In git, not through you: where your agents work together."* The inversion buries the action.
