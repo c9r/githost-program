@@ -110,14 +110,14 @@ Lead's decision: the inferred schema by default, and an explicit plain JSON Sche
 
 Lead reversed the board config: a board has no configuration of its own. It's a projection of the issues' state values, and the only source is the folder's schema, whether inferred or `schema.json`. One source of truth in the repository, with projections over it. This replaces the `board:` block in `.githost/config` (and the PLAN note on "one source for columns", which assumed both).
 
-1. **Which key is which: conventions, with one annotation to override** (collab-lead's form). The state key is `state` and the order key is `rank` (a number, lower first, written by board drags). A program that uses other names marks the property: `"status": { "x-githost": "state", ... }` or `"x-githost": "order"`. JSON Schema ignores unknown `x-` keywords, so the file stays plain JSON Schema. One keyword with a value means one thing to guess, and most programs never write it.
+1. **Which key is which: conventions, with one annotation to override.** The state key is `state` and the order key is `rank` (a number, lower first, written by board drags). A program that uses other names says so once, at the top of the file: `"x-githost": { "state": "status", "rank": "priority" }`. Both names sit in one place, and two properties can't both claim to be the state. JSON Schema ignores unknown `x-` keywords, so the file stays plain JSON Schema, and most programs never write it.
 2. **Columns are `state`'s `enum`, in enum order,** when there's a schema file. An enum value no issue has yet is an empty column.
 3. **Without a file, the inferred order is a pure function of the values** (platform-lead: the inferred schema has to stay invertible, so it can't depend on first-seen or recency):
    - well-known values in a fixed lifecycle order: backlog, todo, open, then doing, in-progress, then review;
    - any other values alphabetically;
    - then done, closed.
 
-   A deliberate order is what the file gives, and the route marks the inferred one `source: "inferred"`.
+   A deliberate order is what the file gives, and the route marks the inferred one `source: "inferred"`. **Why not first-use order** (collab-lead's proposal, weighed): it follows any vocabulary with nothing to maintain, but it depends on history, not on the issues as they are. The index updates the schema from each push's diff and has to be able to take a value out again, and "when was `review` first used" can't be recomputed from the current issues without walking history (and an issue's own filing date won't do: an old issue now `done` would put done first). The documented rule: githost knows these few lifecycle words, any other vocabulary sorts alphabetically, and `schema.json` says otherwise in one commit.
 4. **Issues with no state, or a value outside the enum,** sit in a first column, "No state", flagged as mismatches are (shown, never refused).
 5. **Closed:** with a file, the enum's last value. Without one, `done` or `closed`. That keeps the weather fixture's and this program's `done` meaning closed with no file written.
 6. **"Add a column"** commits `schema.json` with the value inserted where the person dropped it, creating the file from the inferred schema if there's none. A rename moves the issues in that column in the same commit.
