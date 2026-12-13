@@ -162,3 +162,27 @@ The outside battery on 4283a47a didn't serve in time, and lead reverted the thre
 - **Reland (main 8093971a):** a revert of the revert, rebased on e0827fb4. Owner's path in a fresh clone, Node 26.15.0, pnpm 12.29.0: `pnpm install --frozen-lockfile` 242 s, then `pnpm acceptance:serve` ready in 12 s. paths, tsc and unit were green before and after the rebase. No full re-gate: the battery had passed this code.
 
 Current: githost main@8093971a (source-hash fix + floor, pnpm 12 and the timeout relanded); gate: paths, tsc, unit green, owner's install+serve 242 + 12 s; next: step 3 (stash on ts-step3, rebase onto main after plat-d1's ts-api).
+
+## Step 3: the remaining tests (plat-retire, 2026-12-12)
+
+**astro.config.ts** landed first, on the owner's priority (main 35ce43e1). Astro loads a .ts config as it does a .mjs one. apps/web's tsc now checks it, so its `// @ts-check` went. scripts/build.ts hashes apps/web as a directory, so nothing names the file.
+
+**The rest** landed at main 14a34718: tests/gh, upgrade, web, signin, billing, serve, selfhost, battery, and apps/web/test with its mocks. The method was steps 1 and 2's: `git mv`, mentions resolved against the renamed set, then typing split among four subagents with disjoint files, held to step 2's rules. One reference the resolver couldn't see: tests/gh/run.ts built `cmd-${group}.mjs` in a template, and it now loads `.ts`.
+
+**apps/web/test gets its own tsconfig** (test/tsconfig.json, run by apps/web's `typecheck`). It uses node types with "bundler" resolution, because the tests import the app's own modules, and those import extensionlessly the way the app's bundler resolves them. Under the root config's nodenext, joblog.ts's `import type { CiStep } from "./api"` failed. Importing `./api.ts` instead pulls api.ts's whole Workers graph (cloudflare:workers, the gateway's budget.ts) into a node-typed program, and adding workers types next to node types conflicts (URL, Buffer). So the CI step types moved to src/lib/ci.ts, which imports nothing; api.ts re-exports them, so nothing else changed. test/mock/cloudflare-workers.d.ts declares the one class mock/api.ts uses.
+
+**Behavior check**: as in steps 1 and 2, I stripped each new file with `stripTypeScriptTypes` and diffed its tokens against the .mjs. What remains is type-level:
+- parens left from `as` casts;
+- `!` assertions;
+- arrow assertion helpers turned into declarations so they narrow;
+- `catch (e)` read through a typed local;
+- values hoisted into consts where narrowing doesn't survive closures;
+- snapshot.ts's `r.x = {}; r.x[k] = …` now built in a local and assigned in the same place.
+
+One subagent edit changed a shape, in selfhost's legacy queue (`queues ??= {}`). I put it back to the original with a typed local.
+
+**Gate on 14a34718**: paths, tsc, unit, web, battery, upgrade, signin, gh (every group loaded), billing, serve and selfhost all green. cargo, api and ui saw no change.
+
+**Left:** tests/ui (four files), which design-system converts after its /8. Then ALLOWED is empty, and sources.ts drops the list and refuses any JavaScript outright.
+
+Current: githost main@14a34718 (step 3 except tests/ui); gate: green as above; next: when design-system lands tests/ui, remove ALLOWED from scripts/sources.ts and its test, and tell platform-lead.
