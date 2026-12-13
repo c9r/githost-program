@@ -2,9 +2,28 @@
 
 *notify-push. Newest round first.*
 
-## Where it stands (2026-12-13, round 2)
+## Where it stands (2026-12-13, round 3: landed)
 
-**githost `notify/push-stack` at be00535b**, on main 5181ce54, is waiting for notify-lead's go.
+**Landed on githost main at f8fba7cb** (over 22751741): the stack below, plus design-director's
+copy, plus a fix, plus `pnpm selfhost` provisioning.
+- **Copy:** a plain intro, quiet hours in plain words, and "N of 10 allowed".
+- **Fix:** `vapidOf` takes only the three variables it reads. Its test had spread the whole
+  test `env`, which hung the Workers pool for 60 s and turned gate 4's unit suite red.
+- **`pnpm selfhost` provisioning, reviewed by selfhost-lead:**
+  - VAPID_KEYS is generated in process on the first run and kept after that.
+  - `--rotate VAPID_KEYS` replaces it and warns that devices must subscribe again.
+  - `push.subject` in the config becomes the VAPID_SUBJECT var, and must be `mailto:` or `https:`.
+  - `pnpm test:selfhost` passes 19/19.
+
+**Gate 5** on the rebased stack: fmt, tsc, lint, unit, upgrade, battery, serve, web and ui all
+green. The releases-page reds from round 2 were main's, and they're gone on main now.
+
+**Next:** notify-core rebases onto f8fba7cb and does the wiring below. I'll name the agent in
+"delegated" pushes once notify-core's emitter carries it.
+
+## Round 2 (2026-12-13)
+
+**githost `notify/push-stack` at be00535b**, on main 5181ce54, was waiting for notify-lead's go.
 Six commits:
 1. Web Push backend: devices in the Inbox (aspect `push` v1), the VAPID + RFC 8291 sender, the
    queue and the alarm's `push` pass, the `/api/v3/user/push` routes, docs, `scripts/vapid-keys.ts`,
