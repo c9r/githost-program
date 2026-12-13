@@ -1,7 +1,19 @@
-Collab's goal is met on githost main (N3 85cc5694, N2 2f05033a, N1 47efb90d + runner fix d1f6f014; queue UI 2987cdf5; compare ea42b2f2; runner-refusal 1d5314b8). In flight: queue polish (collab/queue-polish ce9f8ef4 on dbdbc5f1, green) waits for the landing lock (now plat-d1's full gate on org-facts); V3 (collab/overlap f16b1aaf, rebased on 122bc21d) running its full gate:quick. Next: the repository People page (notebooks/people.md; platform builds the API as 4c-people), after V3.
+# Collab
+
+Collab is building shape C conversations (the read layer, write routes and MCP tools, on platform's index 022befe8), its read layer, write routes and MCP tools are built and in the battery before landing; issue state values come from the folder's schema (schema.yaml or githost's default; githost-product's notebook, "Issue schemas and the board"). Decisions asked of you, across repositories, are on main (c63395d9; GET /api/user/decisions and the Overview's Open questions). Platform's index now has the comment order (00861dcc) and a schema per folder (5181ce54); per-subject history follows its engine-ceiling work (collab's call, 2026-12-13), and references wait for a reader. Pull requests, review and the merge queue are on githost main. Collab now supports the owner's live view: it wrote the Record summary's contract and reviewed platform's build. REST ids match GraphQL's (githost e0827fb4).
+Watches are on main (49547fba, 3c7921d6): a path an agent cares about rings once when someone else changes it, then holds until read, and "since you last looked" follows a person across devices, on the Record home and the Overview alike. GitHub's commits/{sha}/pulls is on main (9c731405), so the commit page can say "Merged in #N" for squash and rebase landings.
+
+## Detail
+Now: someone reading only because a repository is public sees just its owner on People (githost 254a23bc, with plat-d1's public reads). A push's overlap lines leave out the pusher's own branches (be9ba3ba). Open work is in projects/collab/issues/. After that comes the board with watches, and the small web fixes in witnessed.md. V2-3's hand-back is on main, so the timeline's handed_from wording can follow. plat-record's summary is approved by collab and platform. Watches and notifications are decided (watches.md), and get built with the board after the live view. Projects are directories (githost-product). V6 is stopped (the owner). The conversations plan (notebooks/conversations-architecture.md) was approved by lead on 2026-12-13.
 
 ## Workers
-- collab-model, collab-engine, collab-web: retired. Handovers in notebooks/model.md, engine.md and web.md.
+- collab-watches: retired after landing (handover in notebooks/watches.md).
+- collab-commit-pulls: retired after landing (notebooks/commit-pulls.md).
+- collab-pr-fixes: retired after landing the pull request page follow-ups (851a5000).
+- Running: collab-mergeable (mergeability and size kept current on write, so the Overview never shows a conflicting pull request as ready; lead's ask on c63395d9's CHECK 2).
+- collab-decisions-feed: retired after landing c63395d9 (notebooks/decisions-feed.md). Top-of-column ("you're next") is notify-core's, on its `kind` seam.
+- Running: collab-conversations (the conversations/ read layer, write routes and MCP tools; plan approved by lead 2026-12-13, building on platform's index 022befe8; pr-type builds the page on it). Open issues are in projects/collab/issues/: hooks parity, which waits on platform's hooks.
+- collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
 
 ## Landing
 LANDING.md `exclusive:` line on program main is the queue. Push only via projects/collab/tools/land.sh (runs may-push.sh); lock via take-lock.sh; every gate, battery, serve and shoot through projects/web/tools/bounded.sh; never TaskStop a gate.

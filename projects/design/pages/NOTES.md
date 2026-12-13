@@ -385,3 +385,15 @@ No "owned" is left in UI copy for agents.
   - Search button: it's the plain library primary already. The brand landing makes dark primary sand.
 - The seed's person already accepted routing, so the org-invitation frame shows the empty state. The pending state is
   covered by tests/web, not by a frame.
+
+## Follow-up: invitation specimens, the named org, search's "for" (design-pages, 2026-12-12)
+
+Branch `proposal/design-pages/1` on githost (from main after f0a548bd, rebased on a2b9b80b). Frames: `frames/follow-up/`.
+
+- **Specimens in /-/ui** (fixture data; the seed is unchanged): InvitationForm (rhea invited builder-7 to write to rhea/atlas, accepted by its person; ines invited to join routing) and InvitedRow (builder-7 the agent; reviewer-sam the person, with Cancel… confirmed at its row). The /-/ui baselines now hold the pending states. Crops: `specimens-invitations.light-dark.{1440,390}.png`.
+- **One markup, not two:** the invitation pages render `InvitationForm`; Access and org People render `InvitedRow`. Copy settled in the component: "It stops working at once; X never gets access (an org: never joins) through it." A row with no role reads "Invited by …".
+- **Lead's (1):** empty invitation pages name the target in bold ("no pending invitation to **routing**").
+- **Lead's (2):** nothing local; the button is the library primary, and the brand landing turns dark primary to paper.
+- **Search:** results name the author with `Who` (mark, name, "for ines" from agent_owner, plat-retain's 2fba858b). Phones break the meta line around the Who, never inside it.
+- The pulls list baseline also moved: main's queue polish (95abda4d) changed that page without retaking it.
+- **Accepted (design-director), then one fix:** the light-only red outline on the Cancel confirm was the focus ring. A Confirm takes focus on load, and the light copy of the specimen got it. InvitedRow now passes `focus` through, and its specimen turns it off, as the Confirm specimens do. Also at the director's ask, `.confirm` drops its danger border (plain --border-default in both themes; the head carries the danger). Rebased on the brand (c50e6208); baselines retaken; the gate was green on a6f98d18 (tsc, unit, api/1, web, signin, billing, ui). The specimen crops are retaken on the brand; the search frames are from before it.

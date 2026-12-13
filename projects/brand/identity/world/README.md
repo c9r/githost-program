@@ -68,5 +68,5 @@ What did survive was the color. Saffron on night-indigo was the strongest idea o
 ## Files
 
 - `svg/`: `mark-dusk-on-light`, `mark-dusk-on-dark`, `mark-one-color-{night,paper,saffron}`, `mark-small-16-24`, `app-icon`, `favicon`, `lockup-githost-{light,dark}`, `lockup-{longroom,stet}-light`, `alt-sail-mark`, `alt-sail-app-icon`. The wordmarks are outlined from Bricolage Grotesque 600 (OFL).
-- `src/`: the generators. `slide.mjs` is the mark's geometry, `marks.mjs` holds the palette, lockups and wordmark outlining, and `build-svg.mjs` writes `svg/`. `b07`–`b13` and `sheet*` build the boards. They need `opentype.js`, `@fontsource/bricolage-grotesque`, `@fontsource-variable/*` and `@fontsource/red-hat-text` in `$TMPDIR/tools`, and render through `projects/brand/tools/shot-zoom.mjs`.
+- `src/`: the generators. `slide.ts` is the mark's geometry, `marks.ts` holds the palette, lockups and wordmark outlining, and `build-svg.ts` writes `svg/`. `b07`–`b13` and `sheet*` build the boards. They need `opentype.js`, `@fontsource/bricolage-grotesque`, `@fontsource-variable/*` and `@fontsource/red-hat-text` in `$TMPDIR/tools`, and render through `projects/brand/tools/shot-zoom.ts`.
 - The brand stand-ins on board 09 are rough drawings made for an internal recognition test, not the real artwork. They aren't for use anywhere else.
