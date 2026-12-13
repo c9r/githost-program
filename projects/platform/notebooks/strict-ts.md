@@ -286,6 +286,8 @@ The first map's areas are done for strict-boolean: api, auth, ci, accounts, even
 
 **The gate:** each rule turns on the moment main reaches 0 for it, so progress locks in. consistent-type-imports and no-misused-promises are likely first. The scripts/sources.ts check (as unknown as, lint and compiler directives, no list) goes on first: main had two sites, and its branch removes both.
 
+**consistent-type-imports in ambient files** (platform-lead, 2026-12-13): `**/*.d.ts` gets an override that sets `disallowTypeAnnotations: false`. An ambient declaration file can't name a module's type any other way without becoming a module itself. apps/web/src/env.d.ts's `declare module "virtual:docs-search"` can't import a relative path either (TS2439). Splitting the file would add one to work around the rule, with no reader better off. Everywhere else, `import("…").T` annotations stay refused.
+
 To measure: add `"typescript/no-unnecessary-condition": "error"` to .oxlintrc.json, set the strict-boolean allowances to false, then run `npx oxlint -f json > x.json` and group by `filename` and `code`.
 
 **Deferred across families, so they don't fall between them** (2026-12-13):
