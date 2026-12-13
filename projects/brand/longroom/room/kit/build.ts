@@ -34,13 +34,11 @@ write('favicon.svg', G.files['favicon-16.svg'].replace('width="16" height="16"',
 
 // ——— lockups and wordmarks: the mark at the word's ascender height, set optically on its baseline ———
 // The curl-G is round at the bottom (its bowl) and at the top (its float), so it overshoots both lines as round
-// letters do: its bowl dips below the baseline and its float rises past the ascender, by the o's overshoot scaled to the mark's height.
-// Set tangent to the lines, it looks as if it floats above the baseline (the owner, 2026-12-13).
+// letters do: its bowl dips below the baseline and its float rises past the ascender, by exactly the font's own
+// overshoot, the o's (1.2 at size 100). Tangent, it looks as if it floats; any more, it dips (the owner: "Just use the same as the font").
 async function lockup(mode: Mode, size = 100) {
   const w = await wordmark(NAME, size, WORD[mode]);
-  // The heavy bowl needs a little more than the o's own overshoot to rest on the line: 2 units at a 72.7 ascender,
-  // by eye (at 1.2 it read as tangent, at 3 it dipped too far: the owner, "the effect is supposed to be subtle"), as githost's header sets it.
-  const o = w.ink * 2 / 72.7;
+  const o = w.over;
   // The trimmed box carries 0.6 units of padding round the ink (trim.ts), so size and place the ink itself.
   const b = G.big, PAD = 0.6, ink = w.ink + 2 * o, h = ink * b.h / (b.h - 2 * PAD), pad = PAD * h / b.h, mw = h * b.w / b.h;
   // 14 units of air from the mark's ink to the g's at a 72.7 ascender, as githost's header sets it.
