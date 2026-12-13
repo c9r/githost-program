@@ -84,3 +84,19 @@ Landed githost main **add165fc**: `docs/using/troubleshooting.md` and `docs/usin
 - Pre-move gate correction: api/2 was cut off by my 1500 s bound (no failures), and ui didn't run.
 - Watch for: plat-git's MCP `full_name` and the missing-branch 404 (update mcp.md and
   troubleshooting), and pr-type's signed-out browsing (update repositories.md and access.md).
+
+## Search pass (2026-12-13)
+
+Landed githost main **2375b390**. I added 63 queries to `apps/web/test/docs-queries.tsv`: tasks, error
+messages and GitHub terms, each with the page or pages that should come up.
+- Before: 51/63 in the top three. After: 62/63. The miss is "PAT", which prefix-matches "path" and
+  "pattern". It's a ranking issue, sent to docs-build, and the line is commented until it's fixed.
+- How search ranks (apps/web/src/lib/docs/search.ts): every word must match (as a word start, with
+  simple stemming) in a section's page title (12 on the page's opening, else 4), its heading (8) or
+  its text (up to 3), with a phrase bonus. The description isn't indexed. So a section is found by
+  its heading: write headings in the words people type.
+- Content fixes: renamed headings (anchors followed everywhere), "For you" as its own section,
+  CI's title, 413 in Large pushes, and every troubleshooting message as its own `###` heading
+  (searchable, and each error can link its anchor).
+- To rerun locally: a throwaway script calling `search(buildIndex(root), q)` that prints the misses.
+  `node --test test/docs.test.ts` in apps/web is the kept check.
