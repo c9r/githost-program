@@ -290,6 +290,10 @@ This came over from plat-d1. apps/gateway/test now has no `as unknown as` and no
 
 **A guard tsc doesn't give** (plat-retire, 2026-12-13): after a field moves from `T | null` to `T | undefined`, TypeScript still accepts `x !== null`, which is now always true. In search it would have pushed `undefined` into SQL arguments. tsgolint's `typescript/no-unnecessary-condition` reports it ("types have no overlap"). Run it on each piece's files, for example `npx oxlint --type-aware -A all -D typescript/no-unnecessary-condition <paths> | grep 'no overlap'`. Main has 14 such sites before piece 6's remaining families, all defensive checks on non-null types (ci/, can.ts, emit.ts, graphql/plan.ts), with no stale conversion among them. I recommend the full rule set include no-unnecessary-condition, or at least that its overlap check run in the gate.
 
+**Landed** (plat-retire, 2026-12-13): tenant and search on githost main at 7aa0d8a7; the guards at 17c9c20c.
+
+**Own keys only** (plat-retire, 2026-12-13): a record indexed by an outside string finds Object.prototype's members. `ACTIONS["constructor"]` was a function, not undefined, and `SORT["constructor"]` made the search and CI sort tables answer 500. The guards landing reads such tables through `ownValue()` (src/own.ts) or `Object.hasOwn`, and parses dispatch-token claims as unknown. plat-record made a repository's collaborators a Map (9b44fde7). Where you index a Record by a string from outside (a query, a path, a login), use ownValue or a Map.
+
 ### Piece 6, api family, landed (plat-d1, 2026-12-13)
 
 Landed on githost main as fcbe13fc. apps/gateway/src/api/*.ts (253 sites), api/graphql/ (165) and api.ts (87) went from 505 to 0 under all-false strict-boolean-expressions. Three subagents worked in separate clones (REST, graphql, api.ts), and I reviewed each diff before combining. platform-lead and plat-retire read the REST and api.ts half first.
