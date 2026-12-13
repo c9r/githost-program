@@ -1,6 +1,66 @@
 # Docs build: notebook
 
-*docs-build, 2026-12-12 onward. Newest round last.*
+*docs-build, 2026-12-12 onward. Newest round last, after "Start here".*
+
+## Start here: maintaining /docs (docs-build, 2026-12-13)
+
+**Where things are** (githost):
+- **Content:** `docs/` Markdown, organized by reader (index, start/, program/, using/, api/,
+  selfhost/, contributing/). Front matter: `title` (the nav label), `description` (meta and
+  og:description), `order`. ARCHITECTURE.md comes in as contributing/architecture.
+- **Site:** `apps/web/src/lib/docs/`:
+  - `loader.ts` reads the files;
+  - `html.ts` transforms the rendered HTML (links, shots to `<picture>`, code frames);
+  - `search.ts` and the `virtual:docs-search` index, built at build time;
+  - `pages.ts` holds the nav, prev/next and contents.
+  
+  Pages are `pages/docs/[...slug].astro`, `search.astro` and `-/docs-missing.astro` (the 404).
+  Docs pages are prerendered static assets, and search runs in the Worker with 0 subrequests.
+- **Header:** `components/docs/DocsHeader.astro`, a server island. 0 subrequests signed out, at
+  most 2 signed in.
+- **Screenshots:** `docs/shots/` (WebP, shots.json, fingerprints.json), made by
+  `scripts/docs-shots.ts` through `scripts/ui-shots.ts --docs` and `tests/ui/settle.ts`. A page
+  names one as `![alt](../shots/<id>.webp)`, where `<id>` is a page id in `scripts/ui-pages.ts`.
+
+**Routine:**
+- **After UI landings, and before a release:** `pnpm docs:shots --stale`, then land what it leaves,
+  on its own, as "Docs shots: retaken for <commits>". It takes about 5 minutes and usually retakes
+  0–2 shots. Run it under `projects/web/tools/bounded.sh`.
+- **The commits it names** are those since the last commit that wrote fingerprints.json. If that
+  retake was rebased over UI commits after it was shot, the list misses them: name them yourself
+  (`git log` on apps/web since the run).
+- **A new screenshot:** add a page id to `scripts/ui-pages.ts` (and to the seed if the page needs
+  data), name it in the doc, and run `pnpm docs:shots --stale`. It writes the missing one.
+- **After changing how shots are taken** (`docs-shots.ts`, `ui-shots.ts --docs`, `settle.ts`, or
+  `SEED_NOW`): `pnpm docs:shots` without `--stale`, so everything is retaken under the new rules.
+- **Review frames for people** (with label strips): `projects/docs/tools/look.ts`. Run it from a
+  githost checkout's root, against a served host, with and without `--signed-in`.
+
+**What checks the docs:**
+- `apps/web/test/docs.test.ts`: the transform, the loader, search over the real docs with
+  `docs-queries.tsv`, and `docs-shots.ts --check`;
+- `ui.test.ts`: crawls every built page's links and anchors, runs axe, and checks the island;
+- `tests/web/budget.ts`: the docs pages and the island have subrequest ceilings.
+
+**Gotchas:**
+- Docs pages are built in Node (`prerenderEnvironment: "node"`); workerd prerendering fails in the sandbox.
+- The shots are read at SEED_NOW, and the host's clock is held there through the shoot (set back
+  before each page). An event dated after it would read forward ("in 6 min"); ui-shots `--docs`
+  prints `future time on <id> …` for any it sees. Treat that as a seeding fault to fix, not a shot
+  to land.
+- A page id's shot that varies between seedings shows up as a retake every run. Diff the hashed
+  lines (`ui-shots --docs --out DIR` writes `<id>.<theme>.<width>.fp.txt`) from two runs to see
+  what moves; "Determinism took five fixes" below has the usual causes.
+- Load averages of 150–200 are normal here. A gate suite failing on a network or timeout error is
+  worth one rerun alone before suspecting your change.
+
+**Open:**
+- design-director has the UI gate's "in 12 d" for an event after SEED_NOW. The docs fix (hold the
+  clock at SEED_NOW, set it back before each page) would work there too.
+- platform-lead filed the CI watchdog's "not an owner/name: " (an empty repository name in
+  ciAlarm, right after a repository is created) as projects/platform/issues/ci-watchdog-unnamed-repo.md.
+  It shows in every docs:shots log until fixed. It's noise for the shots.
+- Nothing else is pending from docs-build.
 
 ## Round 1: the move (landed 224a9273)
 
@@ -45,7 +105,7 @@ dangling on landing, by design: `docs/program` → `../using/{record,access,noti
 paths, tsc, fmt, selfhost green; gateway unit 426/426; the web unit's in-browser axe red on main's
 own pages (target-size on /agents and the issues list, from design-1, reported to design-director).
 
-## Round 2: /docs (in progress)
+## Round 2: /docs (landed 01ca59f8)
 
 **Prerendered, built in Node.** `@astrojs/cloudflare` prerenders in workerd by default; in an
 agent's sandbox that fails (miniflare's file watcher hits EMFILE, and it dials `::1`, which the
@@ -58,8 +118,8 @@ every agent's gate runs in a sandbox, so Node it is.
 makes no API call; most are static files that never reach the Worker. `/docs/search` and
 `/docs/search.json` render on demand from an index bundled as a virtual module
 (`virtual:docs-search`, built from the Markdown at build time): `x-githost-web-subrequests: 0`.
-The cost: the header on docs pages is the signed-out one (it can't know who you are without asking
-the API). Raised with design-director.
+The cost then: the header on docs pages was the signed-out one. *Since solved by the header
+island, below.*
 
 **`build.format: "file"`.** With the default (directories), `/docs/api/auth` 307s to
 `/docs/api/auth/`. As files, the asset server answers `/docs/api/auth` directly. Prerendering then
@@ -239,3 +299,17 @@ docs/program/decisions.md "The decision page", for docs-program and docs-lead.
   spurious retake, not a failure.
 - `since` (the commits a retake is for) first came from the commit stored in fingerprints.json,
   which a rebase orphaned. It now comes from the last commit that changed fingerprints.json.
+
+**Last round** (2026-12-13):
+- `--stale` on main retook needs-you (the Overview, after a35106215 and 851a50008), landed at
+  7328b084d.
+- From a fresh clone of 7328b084d: `pnpm install --frozen-lockfile` and the outside battery passed
+  56 of 56. `scripts/serve.ts` (what `acceptance:serve` runs) served /docs,
+  /docs/program/evals, search (0 subrequests) and the shots, all 200 signed out. The labeled frames
+  are in `projects/docs/review/main-7328b084/`.
+- lead's pre-release run (642 s) showed "CI #4 failed on main · in 6 min". `holdClock` left the
+  host's clock at SEED_NOW, but it runs on, and past STALL_MS (10 min) the watchdog stalls the
+  seed's running CI #3 and records a failure after SEED_NOW. ui-shots `--docs` now sets the clock
+  back to SEED_NOW before every page, and prints any future time it sees. A full retake and a
+  `--stale` run printed none and retook nothing. Landed at ba5a0900b. main's fb81f1f1b (sheet
+  radius) came in under it, so the next `--stale` run will likely retake a few shots.
