@@ -27,6 +27,7 @@
   - projects as status, plan and issues, with board order as the steering priority agents pull, and the reading path charter → plan → status → issues (VISION, "A project is a status, a plan and a set of issues");
   - then schedules and estimates as views over front matter (notebooks/conversations-2026-12-13.md, "Horizon");
   - then grants on paths.
+  - **social cards** (the owner, 2026-12-13): Open Graph cards for public repositories, issues, pull requests, decisions, projects, files, commits and profiles, with one generic card for everything private (notebooks/social-cards-2026-12-13.md). The order: product's card list (done), then design-director with brand-lead on the family, then platform-lead's read on rendering and cache, then design-director builds it, after the issue page.
   - **native iOS and Android apps** (the owner, 2026-12-13: a separate effort, probably next week). Notifications start with Web Push, and delivery is built so APNs and FCM plug in as channels without redesign. The apps themselves get shaped here first: what a phone app does beyond push (deciding, reading the record, the board).
 - **Product's next checks:** the format eval rerun on the program repository once its issues adopt shape C. Use passes on the file issue page and the Issues tab as they land.
 
