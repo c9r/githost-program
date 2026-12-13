@@ -187,3 +187,9 @@ Two changes to dogfood.sh came with it:
 The tests now share one build target and cache (`DOGFOOD_CARGO_TARGET_DIR`, `DOGFOOD_CACHE`; 2.6 GB). Each test deletes its instance when it exits, unless `KEEP=1`. The platform had removed 16 GB of test instances when the disk ran low. The owner's ROOT keeps its own build, as before. The v0.5.0 fresh start passes 22/22.
 
 The upgrade from v0.5.0 to v0.5.1 passes 28/28. v0.5.1 is the first release whose githost scripts are TypeScript (`scripts/serve.ts`), and dogfood picks them up. It also brings a Repo migration (the record summary). The state was 1.3 GB.
+
+## 2026-12-12 (sh-standards): the tools read as githost's coding standards
+
+dogfood-lib, -setup, -enroll, -mint, -join: no implicit boolean conversions (`=== undefined`, `!== ""`, `> 0`, `=== true`); `undefined` instead of `null` for scalars (`readPlain`, `kept`, `mirrorToken`, empty API bodies; calls with no body pass `undefined`), `null` only in the wire types (`Token`, `Agent`, `Account.owner`). `||` defaults that meant "unset or empty" are now `nonEmpty(...) ??` (new in dogfood-lib, with `errorMessage` replacing the `(e as Error)` casts). Each API answer is typed once, at the one parse; join reads `/api/me` as `unknown`. The symlink guards (agentDir, readPlain, writeSecret) are untouched, as are messages, flags and behavior. `exactOptionalPropertyTypes` was tried and left off (fetch's `body: undefined`).
+
+Against v0.5.3: `tsc -p projects/selfhost/tools` clean; dogfood-mint.test.sh 0 failures; dogfood-start.test.sh 0 failures on the final run. One earlier start-test run failed "import with credential" (a push to the just-recreated repo answered "stale info (fetch first)" on a few refs); the same code passed on the next run, as did the original code, so it looks like a race with the instance's own mirror pass, not this change. Worth a look on its own.

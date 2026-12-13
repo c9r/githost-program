@@ -10,22 +10,24 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 
 const [worker] = process.argv.slice(2);
-const token = (process.env.DOGFOOD_TOKEN ?? (process.stdin.isTTY ? "" : readFileSync(0, "utf8"))).trim();
+const token = (process.env.DOGFOOD_TOKEN ?? (process.stdin.isTTY === true ? "" : readFileSync(0, "utf8"))).trim();
 const url = (process.env.DOGFOOD_URL ?? "http://127.0.0.1:7800").replace(/\/$/, "");
 function die(s: string): never {
   console.error(`dogfood-join: ${s}`);
   process.exit(1);
 }
-if (!worker || !token) die("usage: node dogfood-join.ts <worker> <<'TOKEN' … TOKEN (the token on stdin, from your brief)");
+if (worker === undefined || worker === "" || token === "") die("usage: node dogfood-join.ts <worker> <<'TOKEN' … TOKEN (the token on stdin, from your brief)");
 
 const r = await fetch(`${url}/api/me`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
 if (r.status !== 200) die(`the token doesn't work on ${url} (${r.status}): ask lead for a new one`);
-const me = (await r.json()) as { login: string; kind: string };
+const answer: unknown = await r.json();
+const me: Record<string, unknown> = typeof answer === "object" && answer !== null ? Object.fromEntries(Object.entries(answer)) : {};
 if (me.login !== worker || me.kind !== "agent") die(`the token is ${me.login}'s (${me.kind}), not agent ${worker}'s`);
 
-let home = process.env.DOGFOOD_HOME;
-for (let d = resolve(process.cwd()); !home && d !== dirname(d); d = dirname(d)) if (basename(d) === worker) home = d;
-if (!home) die(`no directory named ${worker} above this one; set DOGFOOD_HOME to your own folder`);
+const given = process.env.DOGFOOD_HOME;
+let home = given !== undefined && given !== "" ? given : undefined;
+for (let d = resolve(process.cwd()); home === undefined && d !== dirname(d); d = dirname(d)) if (basename(d) === worker) home = d;
+if (home === undefined) die(`no directory named ${worker} above this one; set DOGFOOD_HOME to your own folder`);
 const dir = join(home, ".githost");
 mkdirSync(dir, { recursive: true, mode: 0o700 });
 const put = (f: string, s: string): void => {
