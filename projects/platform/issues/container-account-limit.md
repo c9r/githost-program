@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-d1]
 labels: [containers, deploy, owner]
 ---
 
@@ -13,3 +13,4 @@ Done when: DEPLOY.md states the limit, the arithmetic, what fails past it and wh
 ## Notes
 
 - 2026-12-13, platform-lead: found by plat-record. Raising the limit is a Cloudflare account request, which is the owner's call. I'll write the DEPLOY.md lines with the docs-drift pass.
+- 2026-12-13, platform-lead: handed to plat-d1. The events and queues part comes last, after plat-git's sharding.

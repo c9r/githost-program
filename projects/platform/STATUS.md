@@ -31,7 +31,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | Worker | Now | Next |
 |---|---|---|
 | plat-git | events part A landing | event-queues-single-ceiling part B (shards), index-notify-tenant-cap, event-downstream-queues-single-ceiling, ci-test-times-out-under-load |
-| plat-d1 | anonymous-engine-reads-wake-containers (engine reads cached by commit) | |
+| plat-d1 | architecture-docs-drift and container-account-limit (done: anonymous-engine-reads-wake-containers, 1e58a52e: a crawl of 20 public repositories, 20 wakes a pass, then 0) | a fresh audit of the goal against main, gaps filed as issues |
 | plat-retire | stopped; its four goal-audit issues are closed | |
 | plat-record | record-subject-history and record-issue-times, landing | issues-on-main-hidden-by-branch (three-way against the merge base) |
 | plat-md | markdown-rendering: image proxy (8cd12d7d) and nofollow/ugc (6e154798) landed; CSP ready, waits on serve | fidelity, then one renderer everywhere |
