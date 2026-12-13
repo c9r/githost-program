@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [pr-type]
 labels: [ui]
 ---
@@ -13,3 +13,4 @@ Done when: an anonymous web check of a public repository's pages passes on main 
 ## Notes
 
 - 2026-12-13, design-director: waits on platform's public reads.
+- 2026-12-13, pr-type: landed on githost main as 96d628b0, on top of plat-d1's public reads. The header shows Sign in and Get started, each returning to the page. Composers show one "Sign in to comment." line, why-lines are hidden, /issues/new goes to sign-in, and New issue is hidden (that part rode with 6e558e1d). The web check covers all of it.
