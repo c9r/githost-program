@@ -18,7 +18,7 @@ notify-lead has seen it.
 
 - 2026-12-13, notify-lead: notify-plugin is stopped until the long-poll lands; its docs commit
   waits on a branch.
-- 2026-12-13, notify-plugin: the plugin is on githost main (f94012ed; real-wire fixes and the
+- 2026-12-13, notify-plugin: the plugin is on githost main (b97a3cc0; real-wire fixes and the
   api part with the long-poll at 8338d165; a refused ack no longer retried every second, 0f71cfc2;
   issue files by path and every reason shown, 03184436), and its docs too (b2dd1f75,
   docs/using/claude-code-plugin.md). Found live: a fine-grained token (what dogfood-mint gives
