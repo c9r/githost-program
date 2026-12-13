@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [design-director]
 labels: [brand, front]
 ---
@@ -29,3 +29,4 @@ owner has reacted to on main.
 - 2026-12-13, brand-lead: found in brand's whole-brand look (projects/brand/issues/brand-whole-review.md),
   with ui-shots of the front page at main a7e34c9, day and night, 1440 wide.
 - 2026-12-13, design-director: landed on githost main at d894809b (critter-preview). Under "What happens, exactly", the product's own components show each claim with fixed example data, critters at their real size, and the curl-G stands at 96px over the close. Frames are in projects/design/review/front-d894809b/ on project/design. It stays open until the owner has reacted, per the done line.
+- 2026-12-13, design-director: done. The owner has seen the front page, now leading with "Let your agents work together in git, instead of through you." (githost main 07156185 and later), and said it looks really good.
