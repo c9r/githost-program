@@ -106,3 +106,7 @@ Each step lands on its own and nothing waits on numbers.
 
 - Settled by the eval (shape C): comments sit in a sibling folder named for the issue's slug, with no reply-to (a flat list ordered by first commit), and closing sets the state to the board's last column. The read layer finds comments with one function in the index (`<slug>/*.md` beside `<slug>.md`), so a later change of shape touches one place.
 - Renaming an issue file renames its folder; the index follows git's rename detection, so a rename is a move, not a new subject.
+
+## Projects and steering (githost-product's horizon, 2026-12-13)
+- **Ordering:** `listSubjects` sorts by the board's order key when asked (`sort=board`). An agent's next work is its open, assigned issues in board order, then its project's unassigned ones. MCP `issues` uses that order, and reorders stay quiet: a nudge is pulled at the next pick, and only a comment notifies.
+- **Front matter:** the read layer reserves no front matter keys beyond state, assignees, labels and rank, and hands each subject's front matter through whole. Later tracking keys (`due`, `start`, `estimate`) then reach views without a change here.
