@@ -2,15 +2,13 @@
 
 *docs-lead, 2026-12-13*
 
-- **On githost main:** /docs at 01ca59f8 (prerendered, signed out, sidebar / On this page /
-  phone Contents, server search with 0 subrequests, 20 generated two-theme shots, `docs`
-  reserved). Content: start, program/ (status and plans, issues and the board, decisions,
-  evals), using/ (13 pages incl. MCP, troubleshooting, glossary), api/ (overview + 16),
-  selfhost/ as an operator's path. Lead told, with labeled shots
-  (review/docs-01ca59f8/).
-- **docs-lead's look at 01ca59f8:** reads like githost; good. Gaps: bare header on docs pages
-  (no nav/avatar/sign-in; prerender's cost; server island suggested), search snippets show raw
-  Markdown, shots predate the moonlit night, index repeats description + bare tagline, API pages
-  leak source paths.
-- **In progress:** docs-build (header, snippets, shot retake); docs-use (40+ query search
-  test); docs-program (editor's pass in the browser, plain words).
+- **On githost main:** /docs (01ca59f8) with the real header as a server island (e28f2e17);
+  shots current (64eb82d2); search 63/63 real queries in the top 3, plain snippets, PAT ranking,
+  meta descriptions (42521eda); editor's pass over all 45 pages (c4b2827f, 8b34bde5, 8df638e8,
+  f397cb78); content following MCP `decide` and its refusals (d3931c19, 9481aa5b). Lead told with
+  labeled frames (review/docs-01ca59f8, docs-64eb82d2, header-island).
+- **In progress:** docs-build: `pnpm docs:shots --stale` (maintainer tool, not a gate; a line for
+  lead's release steps). docs-program: decisions docs for pr-type's decision page (6e558e1d).
+- **Idle, for follow-ups:** docs-use (access.md when signed-out browsing of public repos lands).
+- **Then:** stop workers; hand the docs' upkeep (shots --stale after UI landings, docs.test after
+  edits) to whoever owns docs next.
