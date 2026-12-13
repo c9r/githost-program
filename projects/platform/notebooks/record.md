@@ -262,3 +262,22 @@ Current: githost proposal/plat-record/pair-2 (dirs-6, the project pages, strict 
 - **The docs split:** a commit's docs/API.md hunks apply cleanly to docs/api/record.md with the path rewritten in the patch (`git apply -3`). The record section moved there whole.
 
 Current: githost main 450a760a (decisions landed); gate: the suites above green; next: piece 6, strict booleans for record, pulls, issues and repo.
+
+## 2026-12-13: piece 6 for record, repo/ and issues/; product fixes on the record (plat-record)
+
+- **Landed on githost main:**
+  - Piece 6, record: 43fa15d9
+  - `issues.for_you` (assigned issues) and the index folders in the config: 9ddf71da
+  - `places` renamed `config`: 27189715
+  - Piece 6, repo/: a726f276
+  - Piece 6, issues/: 81503ac0
+  - The decisions format (`asked_by`, `feedback`): 75c8d74b
+- **The null rule, settled with plat-retire and lead:** null appears on any JSON wire (githost's own /api, GitHub's, the engine's serde) and in SQL rows. Everywhere inside, absence is undefined, converted at the boundary. strict-ts.md has it.
+- **Working pattern for piece 6:** one agent per file family, each in its own clone of githost, with a written brief: the conventions, the landed record piece as the model, the checks to run, and no pushing. I read each diff, fix what departs from the conventions, rebase, rerun what main's new commits could break, and land.
+  - Example of a fix: the repo agent left an internal list filter on null, and I moved it to undefined.
+  - Agents usually got the types right. The things to check were the ripples into other families, and behavior at boundaries (for example, an empty `?since=` is now unset).
+- **Decisions' asker and feedback come from pushes, not front matter** (githost-product's rule). The index row keeps the push tip, and commit_pushes names the pusher at read time.
+  - Known limit: a file first met in a rebuild has no asker. Adding `decisions:` causes one.
+- **Read-time config:** the record's `config` is built from the stored config on every read, so renames and new keys need no recompute.
+
+Current: githost main 75c8d74b; gate: the suites each change could break, green; next: pulls/ (two agents running), then repo.ts, then the two board issues.
