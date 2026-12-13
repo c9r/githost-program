@@ -49,17 +49,17 @@ byte 8, ids at 1032, CRCs, then offsets).
 |---|---|
 | a pack is one R2 object, `packs/<key>`, key `<repo>/<id>.pack` (id is `<ms>-<uuid>`) | apps/gateway/src/packstore.ts header, `packKey`, `validPackKey`; key built in git.ts:350, imports.ts, repo.ts |
 | written through the Worker's `/internal/packs` routes | packstore.ts header; main.rs `upload`/`upload_to`; ARCHITECTURE.md "Pack storage" |
-| written once, never rewritten; R2 is the truth | every pack key is new (time + UUID); repack writes a new pack and deletes old ones (ARCHITECTURE.md "Repack"); "The engine holds no authority" (ARCHITECTURE.md "Engine interface") |
+| written once, never rewritten (holds because every key is new; nothing enforces it) | every pack key is new (time + UUID); repack writes a new pack and deletes old ones (ARCHITECTURE.md "Repack"); "The engine holds no authority" (ARCHITECTURE.md "Engine interface") |
 | no index is stored in R2 | every `upload` call site uploads a pack's data path or an archive (main.rs, api.rs, forks.rs, code.rs); the gateway never names an .idx |
 | the engine builds the .idx with gix `Bundle::write_to_directory`, reading the pack once | main.rs `index_in`; receive comment "the pack is written once and hashed once, while it arrives" |
-| building it inflates every entry, resolves every delta, hashes every object | follows from the format: an id is the SHA-1 of the whole object, so a delta's id needs its object rebuilt (not a separate code citation) |
+| it resolves deltas as a tree, each base decoded once for all its children, and hashes every object | plat-git's review; an id is the SHA-1 of the whole object, so every delta must be resolved (the engine's own traversals use `Algorithm::DeltaTreeLookup`, main.rs `references`) |
 | cache layout `<state>/engine/<repo>/objects/pack`, `keys/`, `staging/` | ARCHITECTURE.md "Engine interface"; main.rs `objects_dir`, `marker` (`keys/` + key with `/`→`_`), `staging` |
-| a marker per held pack; missing marker → fetch from R2 and index again; disk can be lost | main.rs `ensure_packs` (marker check, else adopt staged, link from fork owner, or `fetch_and_index` + `record`) |
+| a marker per held pack; without one: adopt a push's staged copy, else link a fork owner's, else fetch from R2 and index; disk can be lost | main.rs `ensure_packs` (~505–520: `adopt_staged`, `forks::link_from_owner`, `fetch_and_index` + `record`) |
 | Repo DO `packs(seq, key, objects, bytes, duplicates, agent, at)`, in push order | apps/gateway/src/repo/schema.ts; ARCHITECTURE.md "Durable Objects"; repo.ts `SELECT … FROM packs ORDER BY seq` |
 | a pack is live only once the list names it | main.rs `staging` doc ("the Repo DO's pack list is the only record"); ARCHITECTURE.md "Push" step 4 |
 | the gateway passes the list to the engine | git.ts `x-githost-packs: state.packs.join(",")` |
 | a push's pack is indexed as it arrives, into staging | main.rs `receive` (`index_in(&stage…)`, tee to R2) |
-| every object the new pack's commits and trees point to must exist, new pack's index first, then each live index | main.rs `receive`: `references()` (blobs skipped), `idx.lookup(id).is_none() && !in_live(id)`, `live_indexes` |
+| every object the new pack's commits, trees and tags point to must exist (submodule commits skipped), new pack's index first, then each live index | main.rs `references()` (~700–718: commit tree+parents, tree entries except `mode.is_commit()`, tag target); `receive`: `idx.lookup(id).is_none() && !in_live(id)`, `live_indexes` |
 | binary searches, no walk of older history; every live pack passed the same check | comment "Existence is answered by the pack indexes themselves (binary search)"; ARCHITECTURE.md "Push" step 2 ("Every accepted pack passed this check, so the check never walks older history") |
 | duplicates = new pack's objects found in live indexes, recorded in the packs table | main.rs `duplicates = idx.iter().filter(|e| in_live(&e.oid)).count()`; schema.ts |
 | duplicates later decide when to repack | packstore.ts `repackPlan` (due when an unfrozen pack has `duplicates > 0`) |
@@ -72,8 +72,12 @@ byte 8, ids at 1032, CRCs, then offsets).
 - The pack strip is not to scale: 60 cells stand for 38,563 entries; kinds and the delta share
   follow the real pack roughly (commits first; trees 56%, blobs 35%, commits 9%; most deltas).
 
+## Review
+
+- plat-git read the story, 2026-12-13: nothing untrue. Its qualifications are applied in `where`
+  (delta tree; staged/fork copies before R2) and `exists` (tags' targets; submodule commits skipped).
+
 ## Open
 
-- Not yet read by an engine expert (code-lead per STATUS.md).
 - The story says the main pack of "a clone of githost, as git wrote it". A pack githost writes
   (gix, repack) has the same format but different ordering and delta choices.
