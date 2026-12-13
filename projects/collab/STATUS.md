@@ -4,7 +4,7 @@ Pull requests, review and the merge queue are on githost main. Collab now suppor
 Next, with the board: watches that ring an agent once and hold until it reads them.
 
 ## Detail
-Now: REST ids that match GraphQL's landed at e0827fb4. Next is the board and watches, plus the small web fixes in witnessed.md. V2-3's hand-back is on main, so the timeline's handed_from wording can follow. plat-record's summary is approved by collab and platform. Watches and notifications are decided (watches.md), and get built with the board after the live view. Projects are directories (githost-product). The conversations schema and V6 are stopped (the owner).
+Now: collab-lead is landing githost-product's use-pass finding: a push's overlap lines leave out the pusher's own branches (githost collab/own-overlaps, api collab part running). After that comes the board with watches, and the small web fixes in witnessed.md. V2-3's hand-back is on main, so the timeline's handed_from wording can follow. plat-record's summary is approved by collab and platform. Watches and notifications are decided (watches.md), and get built with the board after the live view. Projects are directories (githost-product). The conversations schema and V6 are stopped (the owner).
 
 ## Workers
 - None active. collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
