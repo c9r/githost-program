@@ -118,7 +118,19 @@ if (process.env.PROGRAM_BROWSER && NM) {
   const tabIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb(sq)}"><rect x="${sq.x}" y="${sq.y}" width="${sq.w}" height="${sq.h}" rx="${sq.w * 0.2}" fill="#1a1e24"/>${gMark('night')}</svg>`;
   for (const px of [16, 32]) await png(tabIcon, px, `favicon-${px}.png`);
   execFileSync('magick', [path.join(OUT, 'favicon-16.png'), path.join(OUT, 'favicon-32.png'), path.join(OUT, 'favicon.ico')]);
-  for (const mode of ['day', 'night'] as Mode[]) for (const px of [180, 512]) await png(G.files[`app-icon-${mode}.svg`], px, `icon-${mode}-${px}.png`);
+  for (const mode of ['day', 'night'] as Mode[]) for (const px of [180, 192, 512]) await png(G.files[`app-icon-${mode}.svg`], px, `icon-${mode}-${px}.png`);
+  // Maskable (a web app manifest's "purpose": "maskable"): the launcher may crop to any shape inside the
+  // inner 80% circle, so the mark's whole ink, float included, sits inside that circle, on the app icon's ground.
+  const ground = (G.files['app-icon-day.svg'].match(/<rect[^>]*fill="([^"]+)"/) ?? [])[1] ?? '#fbfaf7';
+  const mk = (() => { const b = G.big, e = Math.hypot(b.w, b.h) / 0.8 * 1.04; return { x: b.x + b.w / 2 - e / 2, y: b.y + b.h / 2 - e / 2, w: e, h: e }; })();
+  const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb(mk)}"><rect x="${mk.x}" y="${mk.y}" width="${mk.w}" height="${mk.h}" fill="${ground}"/>${gMark('day')}</svg>`;
+  write('icon-maskable.svg', maskable);
+  await png(maskable, 512, 'icon-maskable-512.png');
+  // The notification badge (Android's status bar): the mark's silhouette in white on transparent, filling the square.
+  // Android reads only its alpha, so a single color is all it can show.
+  const bd = (() => { const b = G.big, e = Math.max(b.w, b.h) * 1.04; return { x: b.x + b.w / 2 - e / 2, y: b.y + b.h / 2 - e / 2, w: e, h: e }; })();
+  const badge = strip(G.files['mark-mono.svg']).replaceAll('currentColor', '#ffffff');
+  await png(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb(bd)}">${badge}</svg>`, 96, 'badge-96.png');
   await b.close();
 } else console.log('(no $PROGRAM_BROWSER or NM: skipped PNGs)');
 
