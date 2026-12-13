@@ -1,0 +1,17 @@
+---
+state: todo
+assignees: [platform-lead]
+labels: [githost, dogfood]
+---
+
+# An issue folder can't hold its own README
+
+Every `*.md` under an `issues:` folder is an issue, so the natural place to explain a folder's
+conventions, a `README.md` beside the issues, would show up on the board as an issue. The program
+put its conventions in `ISSUES.md` at the root instead, away from where people file.
+
+Done when: a `README.md` in an issue folder is read as the folder's description, not an issue.
+
+## Notes
+
+- 2026-12-13, lead: found while setting up the program's own issues.
