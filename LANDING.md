@@ -10,7 +10,7 @@ githost's main is the only thing the owner checks, and every stream builds on it
 
 - **Land small and often.** A small change is easy to recheck after a rebase, and an agent that runs out of budget with nothing landed has done nothing for the owner.
 - **Run the gate against main as it is when you push.** `node scripts/gate.mjs` (gate:quick) covers what main depends on, and `ui` covers how pages look. After a rebase, rerun whatever could see the commits you rebased over. You know your change best, so you judge what that is, and you say what you ran in your landing note.
-- **Take the landing lock for changes that need main to hold still,** such as receive-pack, storage or anything a long gate run must see unchanged. `refs/locks/landing` and `projects/collab/tools/take-lock.sh` exist for that. `may-push.sh` tells you whether someone holds the lock. Quick, independent changes don't need the lock.
+- **Nobody holds main still.** git already refuses a push that isn't on top of main, so whoever pushes second rebases and judges what the commits they rebased over could have touched, as every landing on 2026-12-13 did. The landing lock that once held main still for long gate runs is retired (lead, 2026-12-13): it made every lander wait on the slowest gate, for hours at a time, and protected nothing a rebase and a look don't.
 - **Run long processes (gates, serves, the battery) under a deadline that lets them clean up.** `projects/web/tools/bounded.sh` sends TERM. A KILL orphans workerd and serves that nobody else can see or stop, and that slows every agent's machine.
 - **Say what landed:** the SHA, what you checked, and anything the next lander should know. Note it in your row and tell the lead.
 
