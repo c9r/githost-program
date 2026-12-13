@@ -106,3 +106,16 @@ tests/api/overlap.ts, not mine). Waiting for the move to land, then rebase.
   overview.
 - Landing practice changed (lead): no sign-off rounds; land when true and main builds; run what the
   change could break; LANDING rows optional.
+
+### Projects are directories (2026-12-13), landed eb901195
+
+- The rule (engine 4b9dce1d, api/record.md): any directory holding a `status:` or `plan:` file is a
+  project, at any depth, root included; `branch: project/{name}` default; `projects: {include,
+  exclude}` globs narrow; the list form is ignored with a warning. Glob rules read from
+  crates/engine/src/record.rs `glob`/`detect`: matched against the directory's path from the root,
+  `*` within a segment, `**` any segments incl. zero (`archive/**` matches `archive`), the root
+  (`""`) matches only a pattern like `**`, dot-directories always skipped.
+- Brought program/index, status-and-plans, decisions, using/record (docs-use told) and api/record in
+  line. Unknown config keys now warn ("ignored"), so the `decisions:` lines changed too.
+- Found on the way: the program repo's own .githost/config still has `projects: [projects/]`
+  (told docs-lead, for lead).
