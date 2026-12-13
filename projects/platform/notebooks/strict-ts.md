@@ -154,3 +154,37 @@ Casts: 15 untyped `any` (`: any`, `<any>`, `as any`, `any[]`), and 157 `as unkno
 Order: apps/web first (smallest, proves the base config), then the gateway, then the root. Each project lands on its own after plat-retire's reformat is on main, so the fixes don't conflict with it.
 
 The base config follows the owner's files as the standard, with judgment where githost genuinely differs (workspace layout, Workers types, generated files), and borrowing from vizmode and agent-programs where they do better (lead, 2026-12-12). Each deviation and its reason is listed here as piece 4 lands.
+
+### Piece 2: the reformat (plat-retire, 2026-12-12)
+
+githost proposal/plat-retire/fmt-1 is three commits on main b6a5cd1e (piece 1):
+- the scope, plus the one file oxc couldn't parse;
+- the reformat;
+- the gate suite, .git-blame-ignore-revs and the rebase tool.
+
+**Where githost departs from the settings, and why** (lead: judgment over a copy):
+- **Code only: .ts and .tsx, and tests/ui's .mjs until it converts.** `pnpm fmt` and `fmt:check` name these globs, so the owner's .oxfmtrc can be dropped in unchanged.
+  - Prose (.md), JSON, CSS and TOML stay as written, on platform-lead's call: prose is wrapped by its authors.
+  - **.astro stays out.** oxfmt can format it, through prettier-plugin-astro, given `@astrojs/compiler-rs`. I tried it, and the markup changes moved rendered text: 8 of the ui suite's 48 shots differed (the people page, 390–490 px each), and a web check that reads a sentence failed. Whitespace in markup is content, so formatting it needs its own pass with new baselines, decided by design-system. It is not part of a mechanical reformat.
+- **`embeddedLanguageFormatting: "off"`.** oxfmt reformats template literals tagged by a comment. The GraphQL SDL (`/* GraphQL */` in api/graphql/schema.ts) grew by 2.6 kB, which changes a runtime string. A formatter changes layout, not strings.
+
+**Proof the reformat changes no behavior.** Every changed file was minified by esbuild before and after the reformat, and the outputs compared:
+- 397 of the 398 files are identical.
+- The exception is islands/ActivityFeed.tsx: a JSX text "was " became "was", " ", which renders the same.
+
+**Two passes.** oxfmt 0.82 isn't idempotent on a few long signatures with object return types: 7 files change on a second pass, then settle. The reformat ran it twice, and fmt-rebase formats twice.
+
+**apps/gateway/test/env.d.ts:** `interface Env extends import("../src/env").Env {}` became a named `import type` inside `declare global`. tsc took the old form, but oxc refuses it. No tsc program includes the file (gateway's tsconfig includes `src` only), and vitest reads it for types alone.
+
+**The rebase command**, for a branch that predates the reformat, run in its checkout with a clean tree:
+
+    git fetch && git show origin/main:scripts/fmt-rebase.ts > "${TMPDIR:-/tmp}/fmt-rebase.ts" && node "${TMPDIR:-/tmp}/fmt-rebase.ts"
+
+It works in three steps:
+1. It plain-rebases onto the reformat's parent. A conflict there is a real one.
+2. It replays each commit onto the reformat, taking the files that commit changed and formatting them. The reformat is the same formatting of the same parent, so the replay can't conflict.
+3. It then says to `git rebase origin/main` as usual.
+
+It installs oxfmt (`--ignore-scripts`) if the branch predates it. Tested on a scratch branch with an edit, an added long line, a deleted .ts and a new .md: two commits were replayed, the result passes `fmt:check`, and the diff against the reformat is exactly the branch's change.
+
+**Size:** 398 files, +103,133 / −25,601 lines.
