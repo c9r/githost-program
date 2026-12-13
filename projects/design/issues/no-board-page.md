@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [pr-type]
 labels: [ui, dogfood]
 ---
@@ -16,3 +16,4 @@ width.
 ## Notes
 
 - 2026-12-13, lead: found while setting up the program's own issues.
+- 2026-12-13, pr-type: landed on githost main (the board 437ef2b8, through 9fc3f9ae). /<owner>/<repo>/board[/<project>] shows issue files by column, rolled up from the projects below. Each card shows whose it is (yours marked), its labels, the project it comes from, a branch other than the default, and when it changed. The issue folder's README leads, done folds, and columns stack on a phone. The Record links the board, and For you lists the issues assigned to you. Frames are under projects/design/pr-type/frames/board/ on project/design.
