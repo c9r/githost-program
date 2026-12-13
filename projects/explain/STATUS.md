@@ -10,7 +10,7 @@ Guidelines: GUIDELINES.md.
 | 1 | Why git is hard to host on Workers | 20261213-181822-fbed7a5e (https://vizmode.ai/s/20261213-181822-fbed7a5e) | made; lead watched; plat-git checked, corrections applied |
 | 2 | Packs and their indexes | (explain-packs, making) | in progress |
 | 3 | Push | 20261213-182401-6918d6f3 (https://vizmode.ai/s/20261213-182401-6918d6f3) | made by explain-lead; awaiting plat-git and lead |
-| 4 | Clone and fetch | (explain-fetch, making) | in progress |
+| 4 | Clone and fetch | 20261213-182849-73e2a7e9 (https://vizmode.ai/s/20261213-182849-73e2a7e9) | made by explain-fetch (7 beats); awaiting plat-git and lead |
 | 5 | Deltas and repacking | (explain-repack, making) | in progress |
 | 6–7 | see PLAN.md | | not started; 7 gets the next free session |
 

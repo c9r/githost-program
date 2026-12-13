@@ -72,3 +72,25 @@ Colors are fixed across the series so a reader learns them once (session module 
 - Film beats with motion (`scene_film`) before calling the story done.
 - Module imports in components use `./palette`, not `palette`.
 - A flow's `at` word must occur in that line; `l3:word` reaches another line.
+
+*Added by explain-fetch, 2026-12-13, from story 4:*
+
+- **Show a byte stream as bytes moving, driven by one param.** PackStream draws each stored pack
+  as a strip whose body empties from the left as the same bytes fill the output strip, with a
+  dashed pipe from the read point to the write front and a cursor (the hash) riding that front.
+  One `s` from 0 to 1 runs the whole mechanism, so a later beat can rewind it (`animate` with
+  `ease: "snap"`) and replay it with something else tied to it, such as the Budget meter's `used`
+  computed from `s` (`used + (s > 0.2) + …`), so each R2 get lands as its pack starts.
+- **Code panels are wide.** At size 0.22, a 50-character line is about 7 units, half the frame.
+  Abridge the excerpt to about 40 characters a line, say "abridged" in the notes, and leave
+  `file` off small panels (its label is drawn smaller than the code and trips the 0.2 minimum).
+- **Capitals are read as letters.** Add `pronounce` entries for protocol words (ACK, NAK,
+  OFS_DELTA) and units (MiB); a figure like "5.4 GB" takes `<say as="…">` inline. Inside a
+  JSON `edits` string, that markup's quotes need `\\\"`.
+- **Connectors reroute when boxes move or disappear.** A connector that was fine in one beat can
+  loop over the frame once a neighbor is removed; keep boxes out of the straight path between
+  the two ends, and film every beat.
+- More colors, for the series: delta entries are triangles, whole objects circles (CopyPack); an
+  annotated tag is a `gold-light` diamond; a shallow boundary is a gray dashed line.
+- Code changes since a notebook was written: scale-line's "4 fixed + 12 gets" is 3 + 13 on main
+  (the streamed clone's header reads 3). Quote the code's number and note the notebook's.
