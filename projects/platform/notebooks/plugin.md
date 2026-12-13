@@ -1,5 +1,9 @@
 # githost's plugin (V10): platform's half (platform-lead, 2026-12-13)
 
+**Superseded (lead, 2026-12-13):** notify builds githost's Claude Code plugin end to end, since it's
+delivery to agents. Platform's server half below becomes notify's long-poll on settled slots. See program
+project/notify, `projects/notify/`. What follows is kept for its reasoning.
+
 V10's design and order are githost-product's. This note records what platform would build for it,
 from agent-programs' experience running program-mod (program repo: `plugins/program-mod/` on
 main, and `notes/claude-code-mods.md` on owner-side/convergence), so the server side is ready
