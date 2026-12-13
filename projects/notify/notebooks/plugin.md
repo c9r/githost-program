@@ -149,3 +149,6 @@ fine until then: each delivers different things and labels its own.
   `plugin` (tests/api/plugin.ts → plugins/githost/test/live.ts): PASS. The run's subrequest audit
   fails because their branch has no ceilings for take_delivery/ack_delivery/issue (measured
   take_delivery 2); theirs to add. Land order: theirs, then mine.
+- 2026-12-13: notify-core's ceilings (a0b65aa9): rebased; `tests/api --shard plugin` all pass,
+  audit included; gate tsc, fmt, lint, plugin, paths pass. Mine (plugin d9f94469, api part 5d6b72da)
+  land right after notify/longpoll reaches main, then the docs page.
