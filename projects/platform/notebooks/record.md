@@ -281,3 +281,22 @@ Current: githost main 450a760a (decisions landed); gate: the suites above green;
 - **Read-time config:** the record's `config` is built from the stored config on every read, so renames and new keys need no recompute.
 
 Current: githost main 75c8d74b; gate: the suites each change could break, green; next: pulls/ (two agents running), then repo.ts, then the two board issues.
+
+## 2026-12-13: a decision's asker and feedback from commit authors (plat-record)
+
+- **Landed:** c47fdf53. This replaces the push-based asker of the entry above.
+- **Why:** on a mirror every pusher is the sync identity, so a pusher can't say who asked. platform-lead and githost-product chose commit authors instead: `{login, name, at, pushed_by}`.
+- **How it's built:**
+  - The engine's walk for who decided (`setters` in record/issues.rs) also finds three other commits per decision file:
+    - the commit that added it (a diff's new files, and every file in a rebuild)
+    - the newest commit whose Feedback section grew
+    - the newest commit that changed it
+  - All three come from the same walk, with the same caps and no extra engine call.
+  - The gateway compares authors by claimed login, falling back to name. The asker's own last change clears feedback.
+  - Migration record/6 stores each commit's time and author, and drops `issues_sig` so the index rebuilds once.
+- **The rebuild limit is gone:** a rebuild finds every decision's adding commit in history, within the walk's caps.
+- **Test:** the end-to-end test has a mirrored case. One sync identity pushes a bot-authored ask, Ana-authored feedback, and the bot's revision.
+- **Formatter:** the repo formats TypeScript with oxfmt (`pnpm fmt`), not prettier. Prettier's output fails the gate's fmt check.
+- **CHANGELOG:** v0.7.0 was cut with the push-based version, so the change is a new Unreleased line. It tells API clients to read `feedback.login` where they read `feedback.by`.
+
+Current: githost main c47fdf53; next: pulls/ (both agents done, 401 sites → 0, stacked and under check), then repo.ts, then the two board issues.
