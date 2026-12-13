@@ -24,7 +24,16 @@ story never showed. Facts are the floor; the picture is the point.
 - **Name the line the whole topic turns on, out loud, once the reader has earned it** ("the Worker
   streams bytes that already exist; anything that must look inside a pack goes to the engine").
   Later stories can then refer back to it in a phrase.
-- **End on where the series goes next**, briefly, so each story is a step in a path.
+- **End on where the series goes next**, briefly, so each story is a step in a path. Say it by
+  name ("Next: Push"), not by number.
+- **Explain the system, not the algorithm the reader already knows.** (lead, on story 7's first
+  cut.) An engineer knows how git merges or blames; what they came for is how *this* host does it:
+  the one call from the Worker, where it runs, what it caps and what happens at the cap, what's
+  cached, and how a result is written back. Put that in the picture, not only the narration.
+  Story 7 draws a `GhSide` panel beside each git picture (call · runs · cap · at cap · cached) and
+  the merge's write as a Sequence (Worker, engine, R2, Repo DO). Looking for "what happens at the
+  cap" also found a real bug (a rebase cap failing the whole mergeability call), so ask it of
+  every cap.
 
 ## Voice
 
@@ -58,13 +67,21 @@ Colors are fixed across the series so a reader learns them once (session module 
 - Requests travelling are `flow`s along connectors, in the color of who is doing the work.
 - The subrequest budget is drawn as the `Budget` meter (16 slots), wherever a path's cost matters.
 - Titles only on scenes that are a new picture ("The shape of githost").
+- **No numbers in story titles** ("Push", not "3 · Push"), nor "story three" in narration: the
+  series shows each story's place, and a number goes stale when stories are reordered. (lead)
+- **Don't put a thicker border on one side of a rounded box**: the width changes through the curve
+  and the corner looks pinched. For emphasis, square that side's corners, or put the accent inside
+  the box clear of the curve. (lead)
 
 ## Checking facts
 
 - Every claim is checked against githost main (cite the file in your notes) and, for measurements,
   the notebook that measured it. Record the claim-to-source list in the story's notes file.
-- An engine expert reads each story before it's final: code-lead (or the worker it names) for
-  storage, clone, fetch, repack and scale; collab for merges.
+- An engine expert reads each story before it's final. In this series: plat-git (platform) for
+  storage, push, clone, fetch, repack and scale; collab-lead for merges; a fresh worker who
+  didn't make the story for code reads (code-lead had retired). Experts also catch code that
+  has moved on since you read it: collab changed when mergeability runs on the day story 7 was
+  made, so re-read the code when a check comes back.
 
 ## VizMode practice
 
