@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-git]
 labels: [tests]
 ---
@@ -46,3 +46,26 @@ that says why it needs one, and the full gate's unit suite passes under a parall
   on: a suite that long under the bound fails whenever the machine is busy.
 - 2026-12-13, platform-lead: one more in tests/api: CI's 304 check in api/2 failed once under load
   in plat-retire's gate for 4cf91642, and the ci part passed 42/42 alone.
+- 2026-12-13, plat-git: done. Every case waits on its event, and no test reaches the network.
+  - The collab overlap test now polls for bot2/fix's overlaps, which the Repo DO's alarm indexes
+    after the push. Its "ana gets nothing" check waits for bot2's notification first.
+  - Delegation's and conversation's notification waits now have a ceiling of 60 s, not 15 s, on the
+    three queues every suite shares (93ab2af0).
+  - Gateway unit tests (32ba2172): miniflare's outboundService fails every outbound fetch locally,
+    so no DNS lookups and no sockets (events.test's delivered webhook; the background calls to
+    127.0.0.1:8788). No unit test waits on a clock, so vitest's 5 s default only measured load. It's
+    now a 60 s hang detector for the suite, which covers ci, ci-trigger, strangers and tenants;
+    ci.test's fork table is already one row per case (3aca5f6b).
+  - apps/web/test/ui.test.ts's own wrangler no longer fetches workers.cloudflare.com/cf.json
+    (1e3427be).
+  - The forks part's 5½ minutes: code-budget.ts built its 600-commit history one commit at a time
+    (400 ms each here). It now uses one git fast-import, and the part takes 170 s instead of 309 s
+    (b8e1e992). The rest is the checks themselves (1,000 release assets 42 s, git transport at many
+    refs 26 s).
+  - CI's 304 check takes its pair once the lists settle, since earlier CI work can still move the
+    counter (47a15eb9).
+  - The Chromium tap in oauth's real-host check: no failure since the settle wait and diagnostics.
+  - Two full gates back to back on 32ba2172: all passed, 1646 s and 1779 s (ui not run, as no UI
+    files changed). Three gateway unit suites at once: 491/491 each. api/2 is now the gate's long
+    pole (27-30 min).
+
