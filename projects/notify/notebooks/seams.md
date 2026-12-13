@@ -33,4 +33,11 @@
   `for:` is collab-decisions-feed (Inbox.feed, `decisions` table, inbox/8, repo/record-feed.ts),
   which doesn't touch `deliver`; "you're next" is held for notify. Issue files' comments (shape C)
   will come from a record-pass source beside the database one: plan for two sources.
-- **githost-product:** (awaiting)
+- **githost-product (2026-12-13): agreed** on every device, no copies to leads, settled-only
+  Inbox, Web Push first. Also: bring decisions forward (done: step 2); installability needs
+  design-director from the start and brand's icons; push text is UI (design writes, brand
+  reviews); measure "not overwhelmed" per agent per hour (target in STATUS); one controls page.
+  V10 is go for notify in two parts: delivery now, goals/messages/metering with V8a. Two mods in
+  one session is fine if each labels its own messages.
+- **lead (2026-12-13):** notify builds the plugin end to end. The owner: Web Push now, native apps
+  a separate effort next week; leave the channel seam.
