@@ -2,21 +2,37 @@
 
 *notify-push. Newest round first.*
 
-## Where it stands (2026-12-13)
+## Where it stands (2026-12-13, round 2)
 
-- **githost `notify/webpush`** (gated, waiting on notify-lead's go): devices in the Inbox DO
-  (aspect `push` v1: `devices`, `push_queue`), the VAPID + RFC 8291 sender, the queue per device
-  and subject, the Inbox alarm's `push` pass, `/api/v3/user/push` routes, docs (`docs/api/push.md`,
-  `docs/selfhost/push.md`), `scripts/vapid-keys.ts`, and the push-service stand-in
-  (`tests/push/service.ts`).
-- **githost `notify/web`** (stacked on it, in progress): the copy as design and brand signed it,
-  brand's icons (proposal/brand-lead/pwa-icons ab794b25), the manifest (`display: standalone`, so iOS
-  can push), the service worker (`apps/web/src/sw/sw.ts`, type-stripped to `/sw.js` by an Astro
-  hook), `/settings/notifications` (This device island, Devices with test/edit/remove, Watching
-  link), and renewing a subscription that the browser changes.
-- **Next:** mutes (notify-lead, 2026-12-13: notify-push builds them; `isMuted(sql, key, repo)` for
-  notify-core, plus a clear that calls their `dropSlot`), then wiring `queuePushes` into settle,
-  whichever of notify-core and me lands second.
+**githost `notify/push-stack` at be00535b**, on main 5181ce54, is waiting for notify-lead's go.
+Six commits:
+1. Web Push backend: devices in the Inbox (aspect `push` v1), the VAPID + RFC 8291 sender, the
+   queue and the alarm's `push` pass, the `/api/v3/user/push` routes, docs, `scripts/vapid-keys.ts`,
+   and the stand-in (`tests/push/service.ts`).
+2. Copy as design wrote it and brand reviewed it. `Change` matches notify-core's slots.
+3. Installable: the manifest (standalone) and brand's icons, `/sw.js` (TypeScript, type-stripped),
+   `/settings/notifications` with the This device island (including the iOS Home Screen line),
+   Devices (test, edit, quiet hours, remove), and the Watching link. Renewal keeps a device's name.
+4. Lint.
+5. Mutes (aspect `push` v2): GitHub's thread and repository subscription `ignored`, our
+   `/user/mutes`, "Mute" on each notification, and Muted on the settings page, subjects first.
+   `isMuted` is exported for notify-core.
+6. tests/web: the page end to end against the stand-in, and its subrequest ceilings (6, and 3 for
+   renew).
+
+**Gated:** tsc, fmt, lint, unit, battery, serve, upgrade and ui green on the stack (before the web
+test commit). fmt, tsc, lint and web after it. Web's two red checks are the releases pages
+("Highlights" h2 and heading order), which my stack doesn't touch: main's one-h1 change.
+
+**Seen working on a real serve** (workerd plus headless Chrome): Send a test → the DO encrypts and
+signs → the stand-in verifies VAPID and Topic and decrypts → DevTools
+`ServiceWorker.deliverPushMessage` hands that payload to `/sw.js` → `getNotifications()` shows the
+title, body and tag. Frames: `projects/notify/frames/push/`.
+
+**Left for whoever of notify-core and me lands second:** `queuePushes` and `retainBy("push")` in
+settle; `isMuted` in deliver and settle; `dropSlot` and `dropSlotsOfRepo` in `clearMuted`; remove
+the `Change` copy in `channels.ts`. Not done: selfhost provisioning of VAPID_KEYS (`pnpm selfhost`
+doesn't set it yet), and naming the agent in "delegated" pushes (the emitter must carry it).
 
 ## Decisions
 
@@ -58,6 +74,15 @@
   equal sends.
 
 ## What didn't work
+
+- **VAPID `sub` on an http instance.** The default contact was the instance origin, which is
+  `http:` on a local serve, and push services refuse that (the stand-in said so through
+  `/refusals`). It now defaults to `mailto:githost@<host>` unless the origin is https. The unit
+  tests set VAPID_SUBJECT and so missed it; a test covers the default now.
+- **Orphaned serves.** A wrapper script that ran `node scripts/serve.ts` in the foreground under
+  `sh`: bounded.sh's TERM reached only `sh`, which defers its trap until the foreground child
+  exits, and the KILL then orphaned serve and the stand-in (the platform cleaned them up twice).
+  Run children in the background, `wait`, and forward TERM.
 
 - An auto-scheduled alarm raced `runDurableObjectAlarm` in the cap test (17 sends counted for one
   "turn"). That test now drives `drainPushes` directly with alarms off and the real channel wrapped
