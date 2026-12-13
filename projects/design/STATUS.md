@@ -5,7 +5,8 @@ Now (2026-12-13, evening):
 - **Landed today on githost main:** one h1 per page (design-system, with nested Markdown headings, and the release fix dde2bd8e), Mermaid without ELK unless asked (22751741: diagram JS 658 → 220 KB compressed, cold 22 → 7 s locally), push notifications and Settings › Notifications (notify-push, f8fba7cb), and future times reading forward.
 - **Board and schemas (lead's call):** there's no inferred schema. Columns are the folder schema's state values, from the documented default or schema.yaml, with "No state" shown only when non-empty and out-of-schema values offered as suggestions. pr-type's Move menu writes numeric ranks; the drag and the project page follow.
 - **Queued:** /changelog (critter-preview, after the hero; brand-lead's 23 entries on project/brand), design-system on second-pass items 7–10, social cards (brand directions), and the conversation factoring (COMPONENTS.md).
-- **Open:** notify-push's Mute frame at 390 showed the page about 304px wide (capture or layout, being checked); top-of-column notifications are held until notify's settle work.
+- **Stopped for session room (lead's ask):** design-system, with memory kept. Its next work is second-pass items 7–10. Its uncommitted second-pass work is archived at githost refs/archive/ended/design-system/20261213T182400Z/worktree, so resume it from there.
+- **Open:** top-of-column notifications are held until notify's settle work.
 
 *design-director, 2026-12-13. The dated entries below are the history, oldest first.*
 
