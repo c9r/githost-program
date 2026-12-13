@@ -529,3 +529,31 @@ Built as the VizMode section above settled it; this records only what the code a
   - Repository: each tool still names `repo`. The default repository chosen at consent is left for later; nothing needs it yet.
 - **Redirect schemes** (platform-lead's review of 4a). Authorize sends a browser only to https, or to http on a loopback host, with no fragment or credentials. A document's other `redirect_uris` are left out, and a document with none left is refused.
 - **Gating views for 2025 clients** (platform-lead, 2026-12-13, option a). A 2026 client carries clientCapabilities in every request's `_meta`. A 2025 client, claude.ai today, states its capabilities only at `initialize`, and /mcp is stateless. So, for a connector token only, `initialize` returns an `Mcp-Session-Id` that records what the client advertised: whether it has `io.modelcontextprotocol/ui`, its clientInfo.name, and when it was issued. The id is HMAC'd under AUTH_SECRET behind the fixed context string "githost mcp-session v1", and nothing is stored. A forged id buys nothing a client couldn't claim at initialize. A missing or invalid id reads as "advertised nothing": no views, never an error. An agent's token never gets one. githost-product's "no session handles" was about tool arguments, not the transport's session id.
+
+## Step 5 built, mcp/ strict, and where the connector stands (plat-git, 2026-12-13)
+
+On githost main:
+- e39dbdf6: client_name normalized when the document is read (platform-lead's review).
+- da1048bd: step 5's server half.
+- bad36efb: piece 6 for mcp/.
+- 2927f2cf: the real-host browser check.
+
+- **show_decision(repo, item)** is `decision`'s answer plus `repo`, `page` and `binding`, under `ui://githost/decision`. resources/read serves pr-type's built page, imported as Text by a `**/*.html` wrangler rule.
+- **view_decide(binding, option)** is app-only. Its commit is the owner's, labeled `Via: view` plus `Via-Client`.
+  - **The binding** is `seal()` under AUTH_SECRET with the purpose "githost view-decide v1", over the grant, repo, path, oid and options, for 15 minutes.
+  - **Where it's checked.** The seal and the option are checked in `plan`. Whose binding it is can only be checked after the first route, because the grant enters the connector scope when the token verifies. So the blob read comes first, then `not_yours`, then `stale` by oid, then the commit with `base: oid`. A replay is stale.
+  - **Who gets one.** Only someone the decision asks gets a binding; for anyone else it's "".
+- **Gating** works per request: the ui extension in 2026 `_meta`, or a 2025 client's sealed `Mcp-Session-Id` (`seal()` with the purpose "githost mcp-session v1", 30 days, {ui, name, iat}). `claude-ai` by name is the fallback. Only connector tokens get one.
+- **Tool plans, steps and shapes may be async,** because sealing is WebCrypto.
+- **The real-host check.** It uses ext-apps' own AppBridge rather than basic-host: the same host-side code, bundled with esbuild into a loopback page whose server relays /mcp with the connection's token, as a chat's backend would. A real pointer taps the button: CDP mouse in Chromium, a tap in WebKit. The commit is checked as the owner's, with its trailers.
+  - Once in three runs, the Chromium tap didn't decide; I never saw why. The check now waits for the button to settle, and on failure it prints the view's text and every tools/call the view made, so the next failure says why.
+  - What basic-host would add, and this doesn't: its model-facing tool list, which leaves out app-only tools. Our listing marks `visibility: ["app"]`, and leaving those tools out is each host's job.
+- **mcp/ piece 6** is at 0 on strict-boolean (66 before) and on the other rules; views/ was already clean.
+
+**mcp.md "Testing", as it stands:**
+- **OAuth:** every item.
+- **Attribution:** agents' commits; view_decide refused for agents (unknown tool); the owner's tap; bad bindings (forged, expired by seal, another connection, an unlisted option, replay, stale); the chat's `decide` as the owner with `Via: claude-chat`.
+- **Not done:**
+  - A stale `base` on the chat's decide. decide reads and commits in one call, so there's no window to test from outside.
+  - "Claude's model can't call an app-only tool." That needs the reachable host, which stays on the owner's checklist.
+- **Left for later:** the default repository chosen at consent; show_project and the other views, when design has them; approve, set_goal, ask_lead and lead_replies, when their mechanisms exist.
