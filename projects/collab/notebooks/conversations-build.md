@@ -93,3 +93,23 @@ Measured: reads 3, POST conversations 5, entries 6, PATCH 6.
   emit them. When they are, each event carries `state: {now: {comments: n}, was: {comments: n-1}}`
   on its NotifySpec (notify-core's facet slots, events/emit.ts FacetChange).
 - Record migrations 10 and 11 are taken; this build adds none.
+
+## Round 2: githost-product's use pass on 56fa5dac (2026-12-13)
+- **Read-your-writes.** `Repo.conversationCommit` = commitFiles, then `record.noteCommitted` in the
+  same DO call. The written issue and comment files go into the index through the row writer a
+  diff uses (`putIssueFile`, factored out of applyIssues), with countsAdjust -1/+1 as a diff does,
+  and meta untouched, so the next pass diffs from its own tip and overwrites. +0 subrequests,
+  measured. plat-record reviewed it, and its conditions shaped it:
+  - front matter is read by `frontMatter`, a line-for-line port of issues.rs front_matter (empty
+    lists kept, a bare key over indented lines dropped), with parity tests;
+  - a file is noted only where the index reads it from (the parent's or the row's branch, else the
+    project branch if issues_sources lists it), else left to `pending`, because noting a
+    default-branch commit over a project-branch row would never be repaired;
+  - record-counts.test.ts has a note-then-diff case.
+- **Reopen** writes the first state value (todo by default), as a new issue gets.
+- **MCP repo** takes a bare name as the acceptance org's repository, as REST does. A malformed name
+  is refused with a message naming both forms.
+- **Subject.rank** is a number (lower first), null otherwise. sort=board casts it to a number.
+- **Next (plat-record's (3)):** issueKeys(sql, project) reads the project's schema. opened and
+  closed may be null. Then reopen leaves state alone, and close is a 422 naming the missing
+  closing value.
