@@ -519,3 +519,13 @@ Built as the VizMode section above settled it; this records only what the code a
   - **The check:** it asserts by `elementFromPoint` that Connect is topmost at its center. Then it presses Connect with raw DevTools mouse events in Chromium and a touchscreen tap in WebKit, the way an owner on a phone does, and follows the redirect.
   - **Mutation:** with the CSP narrowed to `form-action 'self'`, it fails in both engines.
 - **Until the connector surface lands**, a connector token sees the read tools only.
+
+## Step 4b built, and how views know a 2025 client (plat-git, 2026-12-13)
+
+- **The connector surface.** A connection sees its own list, with the note's names: repos, program_status, record (`read`: file, tree, history or diff, each one of the agents' read tools), project, board, decision, search, and `decide(repo, item, choice)`.
+  - `decide` is the agents' deciding tool with the owner committing. githost writes the message and ends it with `Via: claude-chat` and `Via-Client: <the app's name>`. The name comes from the app's metadata document, carried in the connector scope once the token verifies. The tool takes no message argument, so a chat can't change the label.
+  - serverInfo has a description, the website and icons from githost's origin. The connection gets instructions written for the person.
+  - The Directory criteria are a test over both lists: a title, readOnlyHint, destructiveHint on writes, and no imperative descriptions.
+  - Repository: each tool still names `repo`. The default repository chosen at consent is left for later; nothing needs it yet.
+- **Redirect schemes** (platform-lead's review of 4a). Authorize sends a browser only to https, or to http on a loopback host, with no fragment or credentials. A document's other `redirect_uris` are left out, and a document with none left is refused.
+- **Gating views for 2025 clients** (platform-lead, 2026-12-13, option a). A 2026 client carries clientCapabilities in every request's `_meta`. A 2025 client, claude.ai today, states its capabilities only at `initialize`, and /mcp is stateless. So, for a connector token only, `initialize` returns an `Mcp-Session-Id` that records what the client advertised: whether it has `io.modelcontextprotocol/ui`, its clientInfo.name, and when it was issued. The id is HMAC'd under AUTH_SECRET behind the fixed context string "githost mcp-session v1", and nothing is stored. A forged id buys nothing a client couldn't claim at initialize. A missing or invalid id reads as "advertised nothing": no views, never an error. An agent's token never gets one. githost-product's "no session handles" was about tool arguments, not the transport's session id.
