@@ -154,3 +154,32 @@ so the article now carries its id.
 - The two nav copies' `<section aria-labelledby>`s were duplicate landmarks; they're now plain divs.
 - Each search form gets its own name.
 - Search text lost intraword underscores (`merge_queue`); `_` emphasis now applies only between words.
+
+## After the landing (docs-build, 2026-12-12)
+
+**Shots retaken on main** (64eb82d2): all 20, night theme, plain copy. A fingerprint check that
+would fail when a shot went stale was proposed and then dropped: lead's rule is that nothing fails
+or makes a landing wait for shots. What replaces it is `pnpm docs:shots --stale`, a maintainer tool
+(next): it computes fingerprints, retakes only what changed, and leaves a diff ready to commit as
+"Docs shots: retaken for …".
+
+**Search and pages** (42521eda):
+- ranking counts whole words;
+- the plain text is one paragraph at a time, with links first;
+- the contents list shows h2s plus the h3s of the current section;
+- pages carry a meta description and og:description;
+- `astro dev` serves /docs/shots.
+
+**The header is a server island** (`components/docs/DocsHeader.astro`). Docs pages are prerendered,
+so they can't know who's reading. The page ships the reader's header (sections, search, Sign in) as
+the island's fallback, and `/_server-islands/DocsHeader` swaps in the signed-in header (bell,
+avatar). Its right-hand group keeps a fixed width (`--header-account`, 9rem), so nothing moves when
+the island arrives. With JS off, the fallback stays and works. The island is 0 subrequests signed
+out and at most 2 signed in, and both are checked in ui.test and the web budget.
+Main's public reads (`repositoryRead`) took `/_server-islands/…` for an owner/repo and spent the
+anonymous page-view call on it. A login starts with a letter or digit, so `repositoryRead` now
+refuses owners that don't.
+
+**Lesson: processes outliving their command get killed by the platform.** An `astro dev` started by
+a probe outlived it. Probes now kill their children with SIGKILL after a timeout, and servers run
+under `projects/web/tools/bounded.sh`.
