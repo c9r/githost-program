@@ -41,8 +41,24 @@ story never showed. Facts are the floor; the picture is the point.
   define githost's own terms (the engine, the Repo DO, the streamed path) the first time.
 - Concrete numbers from the real system, with where they come from: "githost's own repository holds
   about 38,000 objects" beats "a repository has many objects".
-- Say what the code does, not what a plan intended. PLAN.md and older notebooks drift (push-aligned
-  incremental streaming is planned there but not built); the code on main decides.
+- **Explainers explain the architecture, and implementation status is at most a footnote in the
+  docs.** (The owner, via lead, 2026-12-13.) Viewers come to learn how the thing works and why it
+  is shaped that way; what isn't built yet, what's planned, "not yet", "for now", "today", "a later
+  release", pending measurements, dates, the history of fixes and workers' names all teach them
+  nothing about the design, and they date the story the day they're said. Gaps belong in issues,
+  not in the explanation. Where the design includes a piece (Worker-streamed fetches that line up
+  with a push, the full set of fetch options, the engine's partial cache past its disk), explain
+  it as part of the design, the way the rest is explained, with no "built" or "not built", and
+  don't leave it out because it isn't built. A deliberate limit a user must know is said as how it
+  works ("blame stops at fifty thousand commits"), never as a gap.
+- Every fact is checked against the design (PLAN.md and the projects' decisions) and against the
+  code on main. Where they differ on how something works today, the code decides what a number
+  is; the design decides what the story explains.
+- **Measurements are evidence, not history.** Keep a measurement only where it carries the
+  argument (why the line falls where it does), current, with no dates, no before-and-after of a
+  fix, and no names. If a number can't be made current cheaply, make the argument without it;
+  where a count is pinned by code, take it from the code and say so in the notes. Never show a
+  cell that wasn't measured.
 - Present tense, plain sentences, no hype. American English.
 
 ## Visual style (the series' look)
