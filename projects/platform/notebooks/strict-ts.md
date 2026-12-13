@@ -188,3 +188,16 @@ It works in three steps:
 It installs oxfmt (`--ignore-scripts`) if the branch predates it. Tested on a scratch branch with an edit, an added long line, a deleted .ts and a new .md: two commits were replayed, the result passes `fmt:check`, and the diff against the reformat is exactly the branch's change.
 
 **Size:** 398 files, +103,133 / −25,601 lines.
+
+### Piece 4 as built (plat-d1, 2026-12-12; local until the reformat lands)
+
+`tsconfig.base.json` at githost's root holds only what every project shares: `strict`, the five flags, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, `isolatedModules`, `skipLibCheck`. Deviations from the owner's base, and why:
+- **No module, target or lib in the base.** githost's projects genuinely differ: the root runs under Node (nodenext, `.ts` imports, erasable syntax), the gateway is a Worker (bundler resolution, workers types), apps/web extends Astro's strict config (an `extends` array: Astro's, then the base). Each project keeps its own.
+- **`noFallthroughCasesInSwitch` added:** free (no errors anywhere) and in the spirit of the standard.
+
+Progress: apps/web and its tests pass (58 + 34 errors fixed). apps/gateway passes (535 fixed, its 426 tests green). The root (scripts, tests) has 812 to fix, more than the baseline's 627 because TypeScript step 3 brought more tests in.
+
+Found on the way:
+- **apps/gateway/test is type-checked by nothing:** the gateway's tsconfig includes only `src`, and vitest strips types. Under the base it has 367 errors (159 of them one Env mismatch). It gets its own tsconfig and joins `pnpm typecheck` as the next step of piece 4.
+- **Type-only imports must say `import type`:** under `verbatimModuleSyntax`, `import { type A, type B }` still loads the module at runtime. Written into a cycle (pulls/protection → api/v3 → issues → pulls), it broke 56 test files. oxlint's consistent-type-imports should hold this once plat-retire turns it on.
+- **Route parameters:** one leaf helper, `apps/gateway/src/api/param.ts` (no imports, so any route table can use it without joining the cycle through api/v3); a missing parameter is a routing bug and throws.
