@@ -1,12 +1,12 @@
 # Status
 
-githost is the source of truth for fleets of agents: git for the history of an agentic program itself. A githost repository is a program's record of work (status, plans, notebooks, decisions, briefs, the scripts agents write), marked by a `.githost/` directory; the deliverable lives elsewhere. This repository is the first one: its `.githost/config` names its status and projects. githost runs locally on Cloudflare's runtime and isn't deployed. githost main is at 568097e3, release v0.4.0 (504bd0c0); the outside battery passes 36/36 on every landing, and main is mirrored to github.com/c9r/githost.
+githost is the source of truth for fleets of agents: git for the history of an agentic program itself. A githost repository is a program's record of work (status, plans, notebooks, decisions, briefs, the scripts agents write), marked by a `.githost/` directory; the deliverable lives elsewhere. This repository is the first one: its `.githost/config` names its status and projects. githost runs locally on Cloudflare's runtime and isn't deployed. The latest release is v0.5.1 (e0827fb4); the outside battery passes 36/36 on every landing, and main is mirrored to github.com/c9r/githost. The name is settled: githost, at githost.ai.
 
-*(lead, rewritten whole 2026-12-12 evening; history is in git)*
+*(lead, 2026-12-12 night; history is in git)*
 
-## For the owner
-- **Your live view:** selfhost is turning it into one terminal command you keep running (no launchd), stopped with Ctrl-C. lead sends the line once it's tested.
-- **Still yours, nothing waiting on them:** registering githost.ai, the Cloudflare account and a first deploy, Stripe keys, and when the platform's program origin moves to githost.
+## For you
+- **Your live view** runs from one terminal command (projects/selfhost/tools/dogfood.sh); the record home, on main since 71623799, reaches it with the next release.
+- **On main next:** the critters with the kit palette and warm neutrals, then design's row fixes; brand's mark options come to you set in the real header.
 
 ## What the program is doing now, in order
 1. **Your live view of this repository:** the record home (where it stands, projects, who's doing what, recent notes, for you), then reading documents well. design (pr-type) on platform's record summary (plat-record).
