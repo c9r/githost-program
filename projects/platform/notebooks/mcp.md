@@ -433,4 +433,11 @@ githost-product used the server against this program's repository (project/produ
 - **search lines.** The route computes matches either way, and the text-match Accept header only shapes them, so they cost nothing (3, same as the route). Caps: 5 a file, 100 a result, fragments of 300 characters.
 - **brief** on record and project is cut in the tool from the route's one answer. That needed no change to plat-record's route and costs the same.
 
-Current: decide-2 (approved; its project/board/decision check waits for plat-record's decisions on main) and mcp-use-1 (sent for review). Next: when the decisions SHA comes, rebase both, rerun the mcp part, land them quick in order, and send the SHAs. Steps 4–5 wait for platform-lead's go.
+## Landed (plat-git, 2026-12-13)
+
+- **The decision tools** landed on githost main at 054621cf (decide-3): project, board, decision, ask_decision, record_reported_decision; /files without `expect` when every edit is based.
+- **The use pass** landed at d932fa0b (mcp-use-2): full_name; `from`; search lines; brief; `from` refused for blobs, trees and fork-only commits; a missing branch is a 404 naming `from`.
+- **Rebasing onto main** meant moving the API.md hunks into docs/api/code.md and docs/api/mcp.md, and meeting main's strict TypeScript: indexed reads checked in the front-matter helpers, and the new test checks typed with declared shapes.
+- **Checks on each:** tsc, fmt:check, lint:correctness, and the API parts mcp, files and budget (25 checks).
+
+Current: MCP steps 1–3 and the decision tools are on main. Steps 4–5 (the owner's connector) wait for platform-lead's go. Next for plat-git: strict TypeScript piece 6 for api/v3, events and mcp (strict-ts.md).
