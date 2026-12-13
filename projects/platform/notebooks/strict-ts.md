@@ -309,3 +309,13 @@ Landed on githost main as fcbe13fc. apps/gateway/src/api/*.ts (253 sites), api/g
 - **Kept on purpose, each with a comment:** 0 as "no id" in simpleUser/repoShape (plat-retire takes it with AccountLike's feeders: `a.id ?? provisionalId(…)`); `limit=0` as the default; a provisional id hash of 0 becomes 1.
 - **Rebased onto the auth piece:** at my sites, botOwner, the meter and Subject.chain are undefined-only.
 - **Left for other families:** AccountLike's optionals take null and undefined (rows and domain types both feed them); `parseRepo` still answers null; repo/decisions' question is still null.
+
+### Piece 6, scripts and tests, landed (plat-d1, 2026-12-13)
+
+On githost main in two landings: scripts, tests/web, tests/ui and apps/web/test, then tests/api (294 sites) and every other suite (battery, billing, gh, selfhost, serve, signin, upgrade and tests/port.ts: 234 sites), ending at a79cd53a. The strict-boolean count over tests/, scripts/ and apps/web/test is 0. apps/gateway/test is plat-record's and landed separately. All the touched suites passed on the landed tree's parent, and after the last rebase I reran fmt, tsc and lint.
+
+- **Assertions take a boolean** (`expect(c: boolean, msg)`, `assert(cond: boolean)`): each says what it compares. `asserts c` still narrows captured values.
+- **Environment variables** have one form per suite: scripts/env.ts `env(name)` (empty is unset) for scripts, and `envOr(k, fallback)` in the suites. Optional config goes into serve.ts through `varIfSet`.
+- **Meaning changes, deliberate:** selfhost's queue-name check now fails an empty `dead_letter_queue`, because an empty name is a misconfiguration, not an absence. In battery, `errMsg` prints a thrown `""` or `0` as itself. Everywhere else the old truthiness was kept exactly (NaN pids as 0, CLI `= ""` defaults so an empty argument is still a usage error), or the "" and 0 cases were shown not to occur.
+- **Lesson: clones that share a `CARGO_TARGET_DIR` break each other's gates.** One clone's build replaced the engine binary under another clone's gate ("githost-engine built from other sources"), and five suites failed at serve startup. Give each clone its own target dir.
+- **Lesson: a check added after its family's piece lands comes back as a site.** One arrived in tests/web from main's board check between my two landings. The lint gate now carries the rule (.oxlintrc.json), so a new site fails lint rather than waiting for the next count.
