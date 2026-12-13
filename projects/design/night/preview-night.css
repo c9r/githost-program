@@ -1,0 +1,70 @@
+/* Preview only (cookie preview_neutrals=a|b|c), never lands: night's neutrals moved toward warm moonlight blue at today's lightness. Day untouched. */
+:root[data-night="a"] {
+  --bg-page: light-dark(#f4f1ea, #101418);
+  --bg-canvas: light-dark(#fefdfb, #1a1e22);
+  --bg-subtle: light-dark(#f8f6f2, #1c1f24);
+  --bg-inset: light-dark(#f0ede8, #0d1014);
+  --bg-overlay: light-dark(#fefdfb, #202328);
+  --bg-header: light-dark(#eeebe5, #0d1014);
+  --bg-chrome: light-dark(#e7e3dc, #080a0e);
+  --bg-hover: light-dark(#f0ede7, #23262b);
+  --bg-selected: light-dark(#e9e5de, #2b2f33);
+  --bg-active: light-dark(#e3ded6, #31353a);
+  --bg-neutral: light-dark(#ebe7e0, #2e3236);
+  --border-default: light-dark(#dfd9d0, #32363b);
+  --border-muted: light-dark(#ebe7e0, #23262b);
+  --border-control: light-dark(#8a837a, #70747a);
+  --border-emphasis: light-dark(#66605a, #9ca0a6);
+  --diff-hunk-bg: light-dark(#f1eee9, #1c1f24);
+  --mark-agent: light-dark(#5a5048, #5d6267);
+  --fg-default: light-dark(#1d1a17, #eae8e4);
+  --fg-muted: light-dark(#4a443d, #c5c3bf);
+  --fg-subtle: light-dark(#716a63, #928f8b);
+  --syntax-comment: light-dark(#66605a, #a29f9c);
+}
+:root[data-night="b"] {
+  --bg-page: light-dark(#f4f1ea, #0d141a);
+  --bg-canvas: light-dark(#fefdfb, #171f25);
+  --bg-subtle: light-dark(#f8f6f2, #192026);
+  --bg-inset: light-dark(#f0ede8, #0a1016);
+  --bg-overlay: light-dark(#fefdfb, #1c242a);
+  --bg-header: light-dark(#eeebe5, #0a1016);
+  --bg-chrome: light-dark(#e7e3dc, #050b11);
+  --bg-hover: light-dark(#f0ede7, #20272e);
+  --bg-selected: light-dark(#e9e5de, #282f36);
+  --bg-active: light-dark(#e3ded6, #2e363c);
+  --bg-neutral: light-dark(#ebe7e0, #2b3239);
+  --border-default: light-dark(#dfd9d0, #2f373d);
+  --border-muted: light-dark(#ebe7e0, #20272e);
+  --border-control: light-dark(#8a837a, #6d757d);
+  --border-emphasis: light-dark(#66605a, #98a1a9);
+  --diff-hunk-bg: light-dark(#f1eee9, #192026);
+  --mark-agent: light-dark(#5a5048, #5a626a);
+  --fg-default: light-dark(#1d1a17, #ebe8e3);
+  --fg-muted: light-dark(#4a443d, #c6c3be);
+  --fg-subtle: light-dark(#716a63, #928e8b);
+  --syntax-comment: light-dark(#66605a, #a39f9b);
+}
+:root[data-night="c"] {
+  --bg-page: light-dark(#f4f1ea, #0a151c);
+  --bg-canvas: light-dark(#fefdfb, #141f27);
+  --bg-subtle: light-dark(#f8f6f2, #152128);
+  --bg-inset: light-dark(#f0ede8, #061118);
+  --bg-overlay: light-dark(#fefdfb, #19242c);
+  --bg-header: light-dark(#eeebe5, #061118);
+  --bg-chrome: light-dark(#e7e3dc, #030b12);
+  --bg-hover: light-dark(#f0ede7, #1c2830);
+  --bg-selected: light-dark(#e9e5de, #243038);
+  --bg-active: light-dark(#e3ded6, #2a363f);
+  --bg-neutral: light-dark(#ebe7e0, #27333b);
+  --border-default: light-dark(#dfd9d0, #2b3740);
+  --border-muted: light-dark(#ebe7e0, #1c2830);
+  --border-control: light-dark(#8a837a, #697680);
+  --border-emphasis: light-dark(#66605a, #94a2ac);
+  --diff-hunk-bg: light-dark(#f1eee9, #152128);
+  --mark-agent: light-dark(#5a5048, #56636d);
+  --fg-default: light-dark(#1d1a17, #ebe8e3);
+  --fg-muted: light-dark(#4a443d, #c6c2bd);
+  --fg-subtle: light-dark(#716a63, #928e8a);
+  --syntax-comment: light-dark(#66605a, #a39f9b);
+}
