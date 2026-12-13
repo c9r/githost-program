@@ -33,8 +33,9 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-git | events part A landing | event-queues-single-ceiling part B (shards), index-notify-tenant-cap, event-downstream-queues-single-ceiling, ci-test-times-out-under-load |
 | plat-d1 | architecture-docs-drift and container-account-limit (done: anonymous-engine-reads-wake-containers, 1e58a52e: a crawl of 20 public repositories, 20 wakes a pass, then 0) | a fresh audit of the goal against main, gaps filed as issues |
 | plat-retire | stopped; its four goal-audit issues are closed | |
-| plat-record | record-subject-history and record-issue-times, landing | issues-on-main-hidden-by-branch (three-way against the merge base) |
+| plat-record | facts for explain (repack memory, disk per class), then issues-on-main-hidden-by-branch | frozen-pack-rewrite, then engine-partial-cache (after plat-fetch) |
 | plat-md | markdown-rendering: image proxy (8cd12d7d) and nofollow/ugc (6e154798) landed; CSP ready, waits on serve | fidelity, then one renderer everywhere |
+| plat-fetch | fetch-filters-and-deepen-not | incremental-fetch-in-worker |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
