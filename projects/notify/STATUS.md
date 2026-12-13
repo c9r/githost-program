@@ -28,6 +28,11 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   plugin matches it; asked-of-you reasons outrank said-to-you ones, so a delegation never folds
   under an unread comment. Checked: delegation and record (32 pass), battery, tsc, unit (636),
   plugin; api/1, api/2, web, lint from the full gate on the same commits.
+- ac035913 (notify-lead): CHANGELOG entries for settling and the agents' long poll.
+- b2dd1f75, 0f71cfc2, 03184436 (notify-plugin): the plugin's install docs; a refused ack waits
+  for the lease; issue-file lines and unknown reasons are shown.
+- 388413f6, b6eda8bb, 6f592d09 (notify-push): the measure (hourly Inbox counters, admin read,
+  scripts/notify-stats.ts), and presence on every pull request tab.
 
 ## Open work
 
