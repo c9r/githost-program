@@ -2,10 +2,12 @@
 
 collab-mergeable, 2026-12-13.
 
-**Where it stands:** built and committed locally on githost (not yet on main). Passing: tsc,
-oxlint, oxfmt, the tests/api collab shard (with the new checks), tests/web (the Overview measures 6),
-gateway unit (505), the engine's mergeability test. The battery is running; then rebase, push to
-main and send the SHA to collab-lead.
+**Where it stands:** landed on githost main at 292ec766 (with 01c7b9e9). Passed before landing:
+tsc, oxlint, oxfmt, gateway unit (505, plus test/mergeable-failed.test.ts), the engine's mergeability
+test, tests/web (the Overview measures 6, its new ceiling), the battery (56/56), and the tests/api collab
+shard with the new checks. On the rebased tree that shard's only failure was the audit's "conversations
+routes never measured", which came in with the conversations landing (56fa5dac) and isn't touched here.
+Owed: a frame of the Overview with a Checking card for design-director.
 
 ## Why
 
@@ -64,9 +66,19 @@ with its paths (the Overview's Has conflicts) and the pull's own GET agrees (`di
 30 open pull requests is rechecked across a continuation page, every invocation within its
 ceiling, read from serve's audit log.
 
+## Failed checks (collab-lead's change)
+
+On the collab queue's last delivery (`LAST_ATTEMPT` 11: max_retries 10), a check whose engine call
+fails is noted as `mergeable: "error"` with `failedAt`, and the index row gets `checkFailedAt`. The
+Overview says "Couldn't check: open it to retry" (opening the page notes a fresh check) and never
+places it under Ready. shape.ts `stored` treats it as unknown. Unit seam:
+apps/gateway/test/mergeable-failed.test.ts (a fake ENGINE answering 503, attempts 11 notes "error",
+attempts 10 throws and notes nothing). LAST_ATTEMPT is tied to wrangler's max_retries by a comment
+only; if max_retries changes, change it too.
+
 ## Left / caveats
 
-- A check whose engine call keeps failing retries on the queue, then is dropped: the row says
-  "Checking" until the head or base moves again or the page is opened (which notes a check).
+- A pull request whose base branch doesn't exist (tip null) is never checked on write (headCheck
+  returns early), so it says "Checking" until its page is opened. Rare. Same as before for owners.
 - docs/contributing/ui.md says ui-same opens every open pull request because lists show
   mergeability as last computed; that's no longer needed, but harmless. Not changed.
