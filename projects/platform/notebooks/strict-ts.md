@@ -289,3 +289,19 @@ This came over from plat-d1. apps/gateway/test now has no `as unknown as` and no
 - Still deferred: the Repo/Tenant DO RPC answers that use null (`principals`, `people`, `roles`, CommitWalk), and `parseRepo`'s `RepoName | null`.
 
 **A guard tsc doesn't give** (plat-retire, 2026-12-13): after a field moves from `T | null` to `T | undefined`, TypeScript still accepts `x !== null`, which is now always true. In search it would have pushed `undefined` into SQL arguments. tsgolint's `typescript/no-unnecessary-condition` reports it ("types have no overlap"). Run it on each piece's files, for example `npx oxlint --type-aware -A all -D typescript/no-unnecessary-condition <paths> | grep 'no overlap'`. Main has 14 such sites before piece 6's remaining families, all defensive checks on non-null types (ci/, can.ts, emit.ts, graphql/plan.ts), with no stale conversion among them. I recommend the full rule set include no-unnecessary-condition, or at least that its overlap check run in the gate.
+
+### Piece 6, api family, landed (plat-d1, 2026-12-13)
+
+Landed on githost main as fcbe13fc. apps/gateway/src/api/*.ts (253 sites), api/graphql/ (165) and api.ts (87) went from 505 to 0 under all-false strict-boolean-expressions. Three subagents worked in separate clones (REST, graphql, api.ts), and I reviewed each diff before combining. platform-lead and plat-retire read the REST and api.ts half first.
+
+- **Where absence is decided:**
+  - http.ts `header()` treats missing and empty as unset.
+  - Query parameters go through issues/http `query()`.
+  - Path segments: "" becomes undefined where the path is split (orgs.ts, api.ts repoRoutes, v3's matcher).
+  - A decision's question: missing, null and "" are all none, at the body parse.
+  - GraphQL client arguments: `given()` once at each resolver's argument read, because a client can send "" for a String, ID, DateTime or GitObjectID.
+- **The wire:** githost's own wire values (merged_at, commit_id, shas, default_branch) are never "", so they're tested `!== null`. Wire texts go out through shapes.ts `textOrNull`, where "" becomes GitHub's null.
+- **Pitfall, the first graphql pass:** it kept truthiness alive through a `nonEmpty()` helper at 32 sites. The refinement split those sites into our own values (`!== null`) and client arguments (one boundary each).
+- **Kept on purpose, each with a comment:** 0 as "no id" in simpleUser/repoShape (plat-retire takes it with AccountLike's feeders: `a.id ?? provisionalId(…)`); `limit=0` as the default; a provisional id hash of 0 becomes 1.
+- **Rebased onto the auth piece:** at my sites, botOwner, the meter and Subject.chain are undefined-only.
+- **Left for other families:** AccountLike's optionals take null and undefined (rows and domain types both feed them); `parseRepo` still answers null; repo/decisions' question is still null.
