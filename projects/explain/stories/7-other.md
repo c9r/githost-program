@@ -1,9 +1,14 @@
-# Story 7 · The engine's other work
+# Story 7: The engine's other work
 
 *explain-lead, 2026-12-13. Session 20261213-183402-4d4c78da, https://vizmode.ai/s/20261213-183402-4d4c78da.
 Checked against githost main 6e96192b.*
 
-Beats: reads, diff, merge, blame, archive, whole.
+Beats: reads, diff, mergeable, merge, blame, archive, whole.
+
+Reworked after lead's viewing (2026-12-13): the first cut explained merge and blame as git does
+them in general, which this audience knows. Each beat now draws githost's side beside the git
+picture, in a `GhSide` panel (call, runs, cap, at cap, cached), and the merge write is a sequence
+diagram (Worker, engine, R2, Repo DO).
 
 ## Claims and sources
 
@@ -32,6 +37,31 @@ Beats: reads, diff, merge, blame, archive, whole.
   put, or ≤ 64 MiB multipart parts) under tmp/ (lifecycle rule expires it); marker reuses it for
   12 h (ARCHIVE_TTL); the Worker streams it with one R2 get and asks again with `force` if gone:
   ARCHITECTURE.md "Archives"; code.rs ~1026.
+
+## Added in the rework
+
+- Engine calls: compare and blame go `POST /engine/code/<action>` with `{repo, packs, ...}`
+  (apps/gateway/src/code/engine.ts); diff, mergeability and merge go `POST /repos/<key>/<action>`
+  (crates/engine/src/main.rs ~259).
+- Compare caps and what happens at them: files truncated at 300 with `truncated` and `totalFiles`
+  (code.rs changed_files); a patch over 1 MiB (PATCH_LIMIT, api.rs ~322) comes as null; a pull
+  request's diff builds only the page asked for, ≤ 100 files (MAX_DIFF_PAGE, api.rs ~431); the
+  merge-base and count walks are capped at 10 s / 300,000 commits (COMPARE_TIME, COMPARE_COMMITS),
+  past which the engine answers 422 "Timeout ... Compare commits closer together" (code.rs
+  compare_capped).
+- Highlighting tokens cached on disk by blob and extension (code.rs DiffHl, `cache/hl-tokens`).
+- Mergeability: asked on every view of a pull request (pulls/routes.ts live(), beside a stats-only
+  diff and a log), and by the collab consumer for code owners; the result is noted in the Repo DO
+  for (head, tip) via settlePull, where the gate (pulls/gate.ts) reads it with no subrequests.
+- At the rebase cap: to_replay errs "more than 5000 commits to rebase" (merge.rs ~268); in
+  mergeability that error fails the whole call (`?`), the gateway's `.catch` yields undefined, and
+  the pull request shows mergeable "unknown" (routes.ts ~427–455). Worth collab's eye: a pull
+  request with more than 5,000 commits loses merge and squash mergeability too, not only rebase.
+- The merge transaction re-runs the gate (gate.ts header: "the merge runs it again inside its
+  transaction") and returns error stale | not approved | changed | blocked (repo.ts ~3889).
+- Blame: ~4.6 KB of engine memory per commit walked (code.rs comment over BLAME_TIME: 1M commits,
+  +4.6 GB); the 422 body's advice: "blame a range of lines (ranges=10-20), or a range of commits by
+  starting from an older one"; blame.astro shows it.
 
 ## Not covered
 
