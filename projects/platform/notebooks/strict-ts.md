@@ -70,3 +70,17 @@ Below is only how the code is brought up to that standard, and in what order. Th
 ## Measurements
 
 To be filled in by piece 1.
+
+### Pieces 4–5 baseline (plat-d1, 2026-12-12, githost main after TS step 2, tsc 7.0.2)
+
+Errors each flag adds alone, per project (`tsc --noEmit -p <project> --<flag>`):
+
+| project | noUncheckedIndexedAccess | exactOptionalPropertyTypes | noImplicitOverride | noImplicitReturns | noUnusedLocals |
+|---|---|---|---|---|---|
+| root (scripts, tests) | 587 | 25 | 0 | 7 | 8 |
+| apps/web | 48 | 10 | 0 | 0 | 0 |
+| apps/gateway | 422 | 76 | 10 | 0 | 27 |
+
+Casts: 15 untyped `any` (`: any`, `<any>`, `as any`, `any[]`), and 157 `as unknown as` (155 in apps/gateway, 1 in scripts/backup.ts, 1 in apps/web).
+
+Order: apps/web first (smallest, proves the base config), then the gateway, then the root. Each project lands on its own after plat-retire's reformat is on main, so the fixes don't conflict with it.
