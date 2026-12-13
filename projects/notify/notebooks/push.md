@@ -2,7 +2,38 @@
 
 *notify-push. Newest round first.*
 
-## Where it stands (2026-12-13, round 4: presence landed, stats in review)
+## Where it stands (2026-12-13, round 5: paused for session slots)
+
+**On githost main now:**
+- Stats: 388413f6, with the report's wording in b6eda8bb.
+- Presence on every pull request tab: 6f592d09.
+- The CHANGELOG line for it: e95390eb.
+- Settings › Notifications, the fix that keeps Muted's empty line as one sentence: d5dbb50b.
+  `.set-empty` is a flex row, so its text needs a `<span>` of its own. sign-in.astro:60 has the
+  same bug, and design-director has it, since that page is design-pages'.
+
+**Measured on a real serve:**
+- `pulls/1/page` makes 8 subrequests, under a ceiling of 10.
+- `issues/1/page` for a PR makes 6, with no Inbox call.
+
+**The person's walkthrough:** `projects/notify/tools/person-walkthrough.ts` passed twice. Its
+frames are in `frames/walk/`.
+- It covers installing the app, adding a device, an agent assigning and commenting three times,
+  exactly one push, one unread thread, and the click that clears it.
+- The card step waits for notify-core's record-reasons to reach main. After that: add the drag
+  and drag-back, rerun, and update `issues/lead-sees-it-work.md`.
+
+**Parked:**
+- The Inbox row showing the push's line is on branch `notify/inbox-line`. See
+  `issues/inbox-row-net-change.md`. fmt, lint, tsc and unit pass; the rest of the gate hasn't run.
+- `not-overwhelmed-measure` waits for notify-core's count() calls, then a report from real
+  traffic.
+- `delegated-push-names-agent` waits for the emitter to carry the agent.
+
+**Lesson:** the gate's full set (unit took 542 s under load) runs past a 10 min background
+limit. Give it 30 min.
+
+## Round 4 (2026-12-13: presence landed, stats in review)
 
 **Presence landed on githost main at 51bd1690** (code c375c16d, CHANGELOG and docs 51bd1690).
 - The trigger is `GET …/issues/:n/page`. The issue page and the PR conversation both read it,
