@@ -204,7 +204,7 @@ The cuts below are silent. None denies access; each hides something the caller m
 
 **Holds on our stand-in.** tests/battery ran in full, the large repository included, on b8a00fd5
 against a local serve: 56 passed, 0 failed. Among the timed checks:
-- the 273 MB push takes 13.4 s;
+- the 273 MiB push (3,000 commits, 59,469 objects) takes 162.3 s on this loaded machine;
 - a full clone of it takes 34.7 s, and fsck passes;
 - the 273 MB import takes 40.0 s, at 7.6 MB/s.
 
