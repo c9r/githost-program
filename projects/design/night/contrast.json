@@ -98,5 +98,55 @@
    "--bg-selected": "#243038",
    "--bg-active": "#2a363f"
   }
+ },
+ "d": {
+  "minContrastOverGrounds": {
+   "--fg-default": 10.19,
+   "--fg-muted": 7.08,
+   "--fg-subtle": 3.83,
+   "--fg-accent": 8.65,
+   "--fg-person": 7.92,
+   "--fg-agent": 8.65,
+   "--fg-attention": 6.14,
+   "--fg-danger": 5.45,
+   "--fg-success": 6.54,
+   "--fg-done": 6,
+   "--syntax-comment": 4.74
+  },
+  "grounds": {
+   "--bg-page": "#10131a",
+   "--bg-canvas": "#1a1e24",
+   "--bg-subtle": "#1c1f26",
+   "--bg-overlay": "#1f232a",
+   "--bg-header": "#0c0f16",
+   "--bg-hover": "#23262d",
+   "--bg-selected": "#2b2e36",
+   "--bg-active": "#31343c"
+  }
+ },
+ "e": {
+  "minContrastOverGrounds": {
+   "--fg-default": 10.16,
+   "--fg-muted": 7.01,
+   "--fg-subtle": 3.82,
+   "--fg-accent": 8.63,
+   "--fg-person": 7.9,
+   "--fg-agent": 8.63,
+   "--fg-attention": 6.12,
+   "--fg-danger": 5.43,
+   "--fg-success": 6.53,
+   "--fg-done": 5.99,
+   "--syntax-comment": 4.72
+  },
+  "grounds": {
+   "--bg-page": "#11131c",
+   "--bg-canvas": "#1b1d26",
+   "--bg-subtle": "#1c1e28",
+   "--bg-overlay": "#20222c",
+   "--bg-header": "#0d0f17",
+   "--bg-hover": "#23262f",
+   "--bg-selected": "#2b2e38",
+   "--bg-active": "#31343e"
+  }
  }
 }
