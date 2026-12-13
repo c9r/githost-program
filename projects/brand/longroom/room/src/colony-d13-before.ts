@@ -1,4 +1,4 @@
-// The kit's colony.ts before the day-weight change (D13), kept for the before column. Not part of the kit.
+// The kit's colony.ts before the day-weight change (D13, declined by the owner and reverted), kept for D13's before column. Not part of the kit.
 // The colony, as a kit. Pure functions from a name (or seed) to an SVG string.
 // No I/O, no randomness, no DOM: the same input gives the same bytes, on the server or in the browser.
 //

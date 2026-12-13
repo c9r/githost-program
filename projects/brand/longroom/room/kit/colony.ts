@@ -253,10 +253,8 @@ export function individual(name: string, kind: Kind, mode: Mode, size: number, o
   const lights = agentTraits ? 1 + Math.floor(v() * 3) : 0, place = agentTraits ? v() : -1, girth = agentTraits ? [1, 1.6, 2.2][Math.floor(v() * 3)] : 1;
   const tilt = (r() - 0.5) * 50;
   const line = day ? '#1c5680' : CREATURE.night.glass;
-  // by day at list scale (32px and under), presence comes from the glass and the lights, never from a heavier line
-  const firm = day && size <= 32;
-  const glass = day ? `fill="rgba(40,110,160,${firm ? (small ? '.2' : '.16') : '.07'})" stroke="${firm ? '#123f5e' : '#1c5680'}" stroke-opacity="${firm ? '1' : '.7'}" stroke-width="${small ? 2.6 : 1.3}"` : `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity=".62" stroke-width="${small ? 2.6 : 1.3}"`;
-  const light = (x: number, y: number, R0: number) => { const R = R0 * (small ? 1.3 : 1) * (firm ? 1.15 : 1); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * (firm ? 2.4 : 2.1))}" fill="${lc}" opacity="${firm ? 0.8 : day ? 0.45 : 0.55}" filter="url(#${id}b)"${day ? ' style="mix-blend-mode:multiply"' : ''}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${lc}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 0.45)}" fill="#fffaf0"/>`; };
+  const glass = day ? `fill="rgba(40,110,160,${small ? '.12' : '.07'})" stroke="#1c5680" stroke-opacity="${small ? '.95' : '.7'}" stroke-width="${small ? 2.6 : 1.3}"` : `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity=".62" stroke-width="${small ? 2.6 : 1.3}"`;
+  const light = (x: number, y: number, R0: number) => { const R = R0 * (small ? 1.3 : 1); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 2.1)}" fill="${lc}" opacity="${day ? 0.45 : 0.55}" filter="url(#${id}b)"${day ? ' style="mix-blend-mode:multiply"' : ''}/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}" fill="${lc}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(R * 0.45)}" fill="#fffaf0"/>`; };
   const sa = r() * Math.PI * 2;
   let body = '', cy = 0;
   const k = small ? 1.25 : 1;
@@ -291,7 +289,7 @@ export function individual(name: string, kind: Kind, mode: Mode, size: number, o
     let d = 'M0,-36';
     const pts: Pt[] = [];
     for (let i = 0; i <= 80; i++) { const q = i / 80, a = q * turns * Math.PI * 2; const R = R0 * (1 - q * 0.55); const x = Math.sin(a) * R, y = -26 + q * 56 + Math.cos(a) * R * 0.35; d += ` L${f(x)},${f(y)}`; pts.push([x, y]); }
-    body = `<path d="${d}" fill="none" stroke="${lc}" stroke-opacity="${firm ? '.95' : '.75'}" stroke-width="${small ? 3.2 : 1.6}" stroke-linecap="round"/>`;
+    body = `<path d="${d}" fill="none" stroke="${lc}" stroke-opacity=".75" stroke-width="${small ? 3.2 : 1.6}" stroke-linecap="round"/>`;
     let n = small ? 2 : 4 + Math.floor(r() * 3);
     // an agent's coil: its beads of light follow its traits, in count and in where along the spring they sit
     if (lights) n = small ? lights : lights + 2;

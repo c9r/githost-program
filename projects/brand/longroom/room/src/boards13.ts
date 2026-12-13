@@ -1,3 +1,4 @@
+// DECLINED: the owner read this day weight as heavier lines; it is reverted in the kit. Kept as the record of round 12.
 // D13: day weight from the critter itself. People (32px) and a feed (20px) on warm paper, by day: the stones, the critters
 // before, after, and after on a night-faint ground. Nights are unchanged and not shown.
 // usage: NM=<node_modules> node src/boards13.ts
