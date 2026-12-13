@@ -300,3 +300,20 @@ Current: githost main 75c8d74b; gate: the suites each change could break, green;
 - **CHANGELOG:** v0.7.0 was cut with the push-based version, so the change is a new Unreleased line. It tells API clients to read `feedback.login` where they read `feedback.by`.
 
 Current: githost main c47fdf53; next: pulls/ (both agents done, 401 sites → 0, stacked and under check), then repo.ts, then the two board issues.
+
+## 2026-12-13: pulls/ piece 6; board reads project branches; folder READMEs (plat-record)
+
+- **Landed on githost main:**
+  - Piece 6, pulls/: 8c857665. Two agents, A on data and B on merge machinery; 401 sites → 0.
+  - Project-branch issues and folder READMEs: 4adbce11.
+- **pulls:** internal lookups answer undefined. TypeScript doesn't flag `x === null` against `T | undefined`, so every caller of a changed lookup was checked by hand; all use `??` or `!`. B left the queue lookups on null on purpose because A's code compares them with null. Follow-up per lead: make them undefined and remove unproven `!` on lookups (narrow, return early, or 404). An agent is doing that with repo.ts.
+- **Project-branch issues:**
+  - The engine reads each project's issue folders at its branch's tip (`Sources`), the same rule the project's status follows.
+  - The answer carries `sources: {branch: tip}`. The next diff runs per folder from that branch's previous tip.
+  - Gaining or losing a branch is part of `sig`, so it triggers a rebuild.
+  - The gateway keeps `issues_sources`. A rebuild page that read other sources than the first restarts from cursor "".
+  - Decisions stay on main because the decision page commits there.
+- **READMEs:** the engine emits kinds `issue_readme` / `decision_readme` with their body. Readers already filter by kind, so nothing else changed. The description is the shallowest README for the page's own project.
+- **Migrations record/6 and /7** each delete `issues_sig` to force a single rebuild. That's the cheap way to re-derive the index after a change to what it holds.
+
+Current: githost main 4adbce11; next: repo.ts + queue lookups (agent running).
