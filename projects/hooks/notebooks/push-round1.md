@@ -1,0 +1,28 @@
+# Round 1 (`push`): how it's built (hooks-push, 2026-12-13)
+
+*Working notes as the build goes; the design calls are in design.md, the runtime in runtime.md.*
+
+## Shape on the wire (agreed with platform-lead, 2026-12-13)
+- **Engine** (crates/engine/src/pushhooks.rs, tsstrip.rs): receive-pack takes an optional `x-githost-hooks` header (URI-encoded `{m: [{p: globs, c: content}]}`), sent only when the repository has a registration. It answers `hooks.refs`: per pushed branch (≤21, the merge queue's skipped; a new branch against the default tip), only the changes some matcher covers, `{path, status A/M/D/R, from?, old_oid, new_oid, m: [matcher indices], old?, new?, binary?, omitted?}`, and `cut: [matchers]` whose paths were left out. On a push that moves the default branch and changes `.githost/`, `hooks.githost`: the new tree, whether anything outside `.githost/` changed, register.ts stripped (or its error with the line), config parsed (config.rs). Both absent otherwise: zero extra bytes.
+- **Globs**: owners.rs's budgeted matcher (`*`, `**`, `?`), one implementation, in Rust; the gateway never matches paths itself, it reads `m`. Refs are matched in the gateway (`refMatches`).
+- **Renames**: exact only (same blob deleted and added), so moving an issue between projects isn't a deletion to keep-comments. A rename out of a matched place is reported from the old side.
+- **Repo DO** (migrations/pushhooks): `push_hook_registration` (one row) and `push_hook_runs` (newest 10,000). `pushStart()` returns the registration (same call). `push()` takes the runs and the registration and writes them in the CAS transaction; the registration only if its default-branch update applies. New RPCs, 1 call each: `pushHookBundle(oid)` (cold isolate), `pushHookRuns` (an atomic push the hooks refused), `pushHookRunList` (the API).
+- **Gateway** (apps/gateway/src/pushhooks/): `judge()` after githost's policy loop and before the CAS. Built-ins natively; program hooks in one Loader call for every matched ref. The sandbox's runtime (sandbox.ts) is shipped as `sandboxRuntime.toString()` beside register.js, so it is TypeScript here, checked like everything else; a `__name` shim covers esbuild's keepNames. The Loader id is `<repo key>:<register.ts blob>:<runtime fingerprint>`.
+
+## Decisions taken while building
+- **Fail closed on cuts, with `partial: true` as the opt-out** (platform-lead; hooks-lead confirmed; product: binary isn't a cut). The gateway refuses before any Loader call when a matched non-partial hook has a cut (`cut` names it) or, for a content hook, an omitted side. The message names the hook, the limit, and both ways out.
+- **Middleware order**: last registered is outermost; `next` runs the ones registered before; beneath them all the built-ins' precomputed verdict. A layer that answers without `next` leaves those beneath unrun, recorded `not-reached` (so it's visible, not silent). A built-in's refusal stands whatever comes back (enforced in the gateway, not the sandbox).
+- **Round 1 passes the original event beneath**: `next(e2)` is accepted and its argument ignored (rewrite comes later, product's read). Each hook sees only the changes its own matcher covers, and text only if it asked.
+- **A hook's answer**: nothing is a pass; `{refuse}` refuses; returning `next`'s own result keeps the name of the layer that refused.
+- **Hooks never throw across the RPC boundary**: the runtime catches each and returns it as a run (vitest reports a cross-boundary rejection as unhandled even when awaited).
+- **Recovery**: an admin's push that changes only `.githost/` on the default branch skips the program's hooks (built-ins still run); `-o githost.hooks=skip` likewise for admins, refused for anyone else. Both recorded as `skipped`, with a `remote:` line.
+- **Who may change `.githost/`**: on the default branch, admins only (refused for anyone else, naming what to do). On other branches anyone with write may (a proposal); merges through the API aren't judged yet (follow-up, with commitFiles' existing `preReceive` seam in repo.ts).
+- **The API**: `GET /api/v3/repos/{o}/{r}/push-hooks` (not `/hooks/push`, which is GitHub's webhook id space).
+- **Unbound LOADER fails closed**: a matched push is refused ("this host runs no hooks"). Production's config doesn't bind it: that's the owner's call (billing).
+
+## Subrequests (budget.ts's push row)
+Unmatched +0 (asserted e2e: equal to the same push in a repository without hooks). Matched +1 Loader, +1 Repo DO on a cold isolate (asserted +1 or +2). Registering +1 Loader. An atomic push the hooks refuse: +1 Repo DO to record its runs (instead of the CAS it doesn't make). Worst push 8 of 16 (9 with plans); tests/api/budget.ts's ceiling says why.
+
+## Type strip: in the gateway (sucrase), not the engine (platform-lead's call, 2026-12-13)
+- Measured oxc 0.162 in the engine: ~30 µs per strip of a typical register.ts, ~170 µs at 8× that size. But a clean release build of the engine went from 204 s to 333 s wall (+63%) and from 301 s to 412 s CPU, uncontended on this machine. That's +2 min on every cold install and every Rust-changing move of main, which the owner times.
+- So the engine sends register.ts's source, and the gateway strips it with sucrase's typescript transform (`src/pushhooks/strip.ts`). It's imported dynamically, only on a registering push: esbuild wraps it in a lazy `__esm` init (checked in the dry-run bundle), so no other request evaluates it. Bundle: 3,396 → 3,979 KiB (+583 KiB raw, +91 KiB gzip), `wrangler deploy --dry-run`. A strip error names the line, and the Loader then loads the result, so a bad strip refuses the registration and never passes silently. Tested: type-only imports, `satisfies`, string enums, generics, non-null assertions.
