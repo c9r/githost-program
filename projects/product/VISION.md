@@ -267,7 +267,8 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
    - the home: where the program stands, projects with their branches and who's in them, recently written notes, and activity across all branches;
    - then Markdown reading with provenance;
    - then each project's plan beside its status;
-   - then **the board, the first thing on it the owner acts with:** every issue in the repository as a card, dragged to prioritize (the owner, 2026-12-12: "I should get a kanban board of all the issues in the repository and just drag them to prioritize"). It's a view over the issue files, nothing new stored:
+   - then **the decision page, and open decisions in For you** (re-sorted 2026-12-12: the decision tools and data are on main, and the owner decides every day): a decision file's page with its options as buttons, the owner's tap committing the answer;
+   - then **the board, the first thing on it the owner arranges:** every issue in the repository as a card, dragged to prioritize (the owner, 2026-12-12: "I should get a kanban board of all the issues in the repository and just drag them to prioritize"). It's a view over the issue files, nothing new stored:
      - columns and order are front-matter keys named in `board:`;
      - a drag rewrites only the dragged issue's keys;
      - a few seconds of quiet turns the drags into one commit by the person, with no save button: "Reprioritize 4 issues", one author, one diff.
