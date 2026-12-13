@@ -14,3 +14,4 @@ Done when: the hints the web shows name a commit at the same length as the page 
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: fixed on proposal/sweep-collab/1 (gate.ts and queue.ts name a head at 8).

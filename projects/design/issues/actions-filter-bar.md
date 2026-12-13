@@ -14,3 +14,4 @@ Done when: the filter bar's fields and button share a height and a face, and the
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: partly fixed on proposal/sweep-collab/1: Branch in the page's face, fields as tall as the Filter button. Still open: the status tabs' wrap at 390.

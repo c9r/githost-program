@@ -14,3 +14,4 @@ Done when: the commit card names each person once, and the claimed author line s
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: fixed on proposal/sweep-collab/1.

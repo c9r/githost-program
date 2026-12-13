@@ -14,3 +14,4 @@ Done when: the band's button shows only where the merge box isn't on the page, a
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: fixed on proposal/sweep-collab/1 (PullHeader: no button on Conversation; elsewhere it links to the Conversation tab's #merge or #review).

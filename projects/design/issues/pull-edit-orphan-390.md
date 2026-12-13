@@ -14,3 +14,4 @@ Done when: at 390 Edit sits top right beside the title on the pull request and t
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: fixed on proposal/sweep-collab/1 (item-head.css: title and actions share the first row at every width). Batch A frames to lead.

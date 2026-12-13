@@ -14,3 +14,4 @@ Done when: every tab of a merged pull request shows its commit count, as the ope
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: waits. The gateway keeps a pull's commit count only from a check the page made at its head (pulls/shape.ts stored(), repo.ts): a pull merged without one (the seed's, or any merged by the API before anyone opened it) has none. The fix is in the gateway: count the commits when merging. Left for whoever next works on pulls in the gateway; the web shows no count rather than a wrong one.

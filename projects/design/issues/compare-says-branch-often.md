@@ -14,3 +14,4 @@ Done when: compare names the branch once outside the picker, its controls share 
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: mostly fixed on proposal/sweep-collab/1 (identical state, Ahead/Behind cells, Download, already-open, button height at 390). Still open: the merge line names the branch again under the picker.
