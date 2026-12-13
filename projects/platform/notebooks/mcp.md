@@ -425,4 +425,4 @@ Built on githost proposal/plat-git/decide-1 (one commit, on main merged locally 
 - **Measured subrequests:** project 3, board 3, decision 3, ask_decision 4, record_reported_decision 8. The ceilings are 4, 4, 4, 5 and 9.
 - **Checks:** the mcp part (9 checks, one new), the record part, the files part and the budget audit are green; tsc is clean. Lint and format are not gated yet, and these files follow the code around them.
 
-Current: decide-1 sent to platform-lead. It lands after plat-record's decisions are on main: rebase only its commit onto main, gate, land quick. Steps 4–5 wait for platform-lead's go.
+Current: approved by platform-lead, with the nit taken (ask_decision's result says what a 404 means). Now githost proposal/plat-git/decide-2: my two commits alone, carried across the oxfmt reformat with fmt-rebase and rebased onto main; tsc and fmt:check are clean. Next: when plat-record's decisions land, rebase onto them, rerun the mcp part, land quick and send the SHA. Steps 4–5 wait for platform-lead's go.
