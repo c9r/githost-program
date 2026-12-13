@@ -22,8 +22,10 @@ Beats: reads, diff, merge, blame, archive, whole.
   (`with_object_memory`), "nothing written".
 - A real merge stores the objects reachable from the new tip and not from ours/theirs as one pack
   (write_pack_between), uploads it to R2 under the gateway's key and indexes it into the cache:
-  api.rs merge() → store_pack(). The gateway then moves the ref through the Repo DO like a push
-  (pulls routes; the pack row goes in with the ref update).
+  api.rs merge() → store_pack(). The gateway records the pack (`addPack`, with duplicates = 1, so
+  a repack folds it in) and then moves the branch with `merge(old, merged)`, a compare-and-swap that
+  answers 409 "Base branch was modified" when stale: apps/gateway/src/pulls/merge.ts ~178–240.
+  Unlike a push, the pack row is written in its own call before the CAS.
 - Blame: gix blame_file with rewrites (renames) on; caps 50,000 commits / 10 s → 422 with how to
   narrow; cached on disk under cache/blame/<commit>/ keyed by path and ranges: code.rs ~860–930.
 - Archives: gix worktree streamed to tar.gz or zip on disk, uploaded through /internal/packs (one
