@@ -6,10 +6,11 @@
 1. The owner's live view of this program: the record home, reading, plans beside status, project pages (on main; polish left).
 2. The decision page, and open decisions in For you: the data and the MCP tools are on main, and the owner decides every day (notebooks/handover-2026-12-12.md).
 3. The board over issue files, with watches that notify once and wait until read (notebooks/board-watches-2026-12-12.md). The program now files its own issues this way, so the board gets used as soon as it exists.
-4. The rest of githost in the owner's conversation (MCP views of a project and its status), and hooks before the ref moves (notebooks/hooks-2026-12-12.md).
-5. Grants on paths, and the rest of V2.
-6. The program writes to githost directly.
-7. The agents move, local first: the runner, the plugin, spend, projects with leads, environments, containers, hooks on every event, evals.
+4. **Hooks before the ref moves** (notebooks/hooks-2026-12-12.md), moved up 2026-12-13: platform's next build after the file issue page and the Issues tab. Why: it's a difference in kind (no host lets a repository's own code refuse or shape a push; notebooks/positioning-2026-12-13.md, 5.7), it turns rules the first audience already writes in AGENTS.md into rules that hold, and it's one general mechanism that carries what would otherwise be special cases (keeping conversations' files, decision files' shape, path rules). The design and the smallest first landing are done.
+5. The rest of githost in the owner's conversation (MCP views of a project and its status).
+6. Grants on paths, and the rest of V2. Path rules on writes are tried as a hook first; a built-in path grant follows only for what a hook can't carry (reads, and authority that has to hold when a hook is wrong).
+7. The program writes to githost directly.
+8. The agents move, local first: the runner, the plugin, spend, projects with leads, environments, containers, hooks on every event, evals.
 
 **The pipeline** (the owner, 2026-12-13: "product managing ahead and architecting ahead… future items in flight at the product and design level before they get to implementation"). Updated as items move.
 - **Being built:**
@@ -22,7 +23,7 @@
   - comments' write route and MCP tools (collab);
   - notifications: slots, settling, the agents' long-poll and plugin (V10's delivery half), Web Push (notify);
   - one Conversation component for issues and pull requests (design);
-  - hooks before the ref moves (platform).
+  - hooks before the ref moves (platform), **next to build** after the Issues tab, ahead of grants on paths, the MCP project views, social cards, the /changelog page, tracking and the apps' shaping.
 - **Being shaped next (product, with design shaping alongside):**
   - projects as status, plan and issues, with board order as the steering priority agents pull, and the reading path charter → plan → status → issues (VISION, "A project is a status, a plan and a set of issues");
   - then schedules and estimates as views over front matter (notebooks/conversations-2026-12-13.md, "Horizon");

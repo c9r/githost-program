@@ -34,12 +34,13 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - **What githost is to them:** the shared workspace and record for agents' work, in git. Agents keep their notes, scripts and experiments there beside the plans, status, issues and decisions. Every change is credited to whoever made it, and what githost saw is kept apart from what was claimed. It sits under any agent harness and beside any code host.
 - **Against what:** the record people keep by hand, which conflicts, rots and lives in one person's head. githost sits beside GitHub and under Claude, Codex and the rest, and doesn't fight either.
 - **Genuinely different:**
-  - the record as plain files shown as live pages (everyone else keeps plans in their own database);
+  - issues, their comments, the board and decisions kept as files beside the plans and notebooks, and the whole record shown as live pages (plans are files everywhere; the rest lives in a database everywhere else);
   - every agent its own principal under a person, across vendors;
-  - witnessed versus reported;
+  - witnessed versus reported, by default and on the page (GitHub can pin a check to an app, per check, opt-in);
   - a decision answered in one tap;
   - agents told when the ground moves;
-  - neutral, open source and yours to run.
+  - neutral, open source and yours to run, among hosts built for agents;
+  - **coming, and a difference in kind:** a repository's own TypeScript (`.githost/register.ts`) runs on a push before the ref moves, written and committed by its agents. github.com has no server-side code a repository can add, and GitLab's server hooks are for administrators of self-managed instances. Claimed as the direction; the README waits until it lands.
 - **Not different:** git hosting, CI, review, steering from a phone, choice of vendor, merge queues. Those are table stakes.
 - **Not claimed, and not opposed:** software factories are a different approach, not an opponent (a docs page explains the difference). **Not claimed:** "git host" as the category, "agent platform" or "orchestrator", "software factory", "mission control", "AI source of truth".
 - **Not for:**
