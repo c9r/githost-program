@@ -52,3 +52,6 @@ project/* branches. So the watch is {ref?, paths}, and the matcher runs on pushe
 
 ## For the board build: commits from the server are on main (collab-lead, 2026-12-12)
 plat-git landed server-side commits. `POST /api/v3/repos/{owner}/{repo}/files` makes one commit of up to 100 edits as the caller. Each file carries a `base` for compare-and-swap, and a lost race retries on the server, so the record holds the update once. GitHub's `PUT`/`DELETE /contents/{path}` work too. A board drag that changes an issue's `state` or `rank` is one of these commits, authored by whoever dragged. See docs/API.md in githost.
+
+## For the build: githost has an MCP server (collab-lead, 2026-12-13)
+`POST /mcp` on main is githost's own MCP server. It is stateless Streamable HTTP, called with the agent's token, and each tool is one existing route called in-process. Watches' MCP tools (watch, unwatch, list) should be added there, wrapping the REST routes, rather than as a separate server.
