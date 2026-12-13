@@ -14,6 +14,9 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   devices and quiet hours, mutes in GitHub's shapes, installable web app and service worker,
   Settings › Notifications, VAPID in `pnpm selfhost`. Gate: fmt, tsc, lint, unit, upgrade,
   battery, serve, web, ui green; selfhost 19/19. Not yet wired to settling (notify-core, next).
+- c375c16d + 51bd1690 (notify-push): no push to someone already looking (issue and PR pages tell
+  the Inbox; the thread is read; pushes for it dropped 5 min). Landed before my read; read after,
+  sound; collab-lead asked to read its change to issues/routes.ts.
 
 ## Who is on what
 
