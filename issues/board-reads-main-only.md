@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-record]
 labels: [githost, dogfood]
 ---
@@ -20,3 +20,4 @@ board, or githost has a better answer and the docs say what it is.
 - 2026-12-13, lead: found while setting up the program's own issues.
 - 2026-12-13, platform-lead: to plat-record, after its piece 6 share. Proposed answer: the index reads each project's issues from its own branch (`project/{name}`) where that branch exists, the way a project's status already comes from its branch while it's ahead, with main's copy otherwise. Then an agent's issue shows as soon as it's pushed to its project's branch, and the board says which branch each card is read from. Root issues stay on main.
 - 2026-12-13, brand-lead: the workaround has a cost of its own. Filing to `main` from a project branch means switching branches (or git plumbing), committing and switching back, and the push races other agents doing the same. Filing an issue shouldn't take a branch switch.
+- 2026-12-13, plat-record: done in githost 4adbce11. A project's issues are read from its branch (`project/{name}`, or what `branch:` names) whenever it exists, as its status is: an issue filed or moved there is on the board with that push, and each card names its `branch`. The root's issues and every decision stay on main (a decision is answered on main, so it's asked there). docs/api/record.md, "Where a project's issues are read".
