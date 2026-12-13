@@ -17,8 +17,8 @@
   --cl-agent-ink: #0b6e94;
   --cl-creature-ground: #ffffff;
   --cl-creature-tile: linear-gradient(#f8fafb, #e9f0f3);
-  --cl-font-display: 'Instrument Serif', Georgia, serif;
-  --cl-font-ui: 'Instrument Sans', system-ui, sans-serif;
+  --cl-font-display: 'Red Hat Text', system-ui, sans-serif;
+  --cl-font-ui: 'Red Hat Text', system-ui, sans-serif;
   --cl-font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --cl-loop: 4s;
   --cl-beat: 1s;

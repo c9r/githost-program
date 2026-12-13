@@ -93,8 +93,7 @@ Every color is named by role, with a light and a dark value (`tokens.json`, `tok
 - **`attention`** is its own token, apart from `accent-action` and `person`, so whether action, attention and people share a hue is a decision you make, not an accident of naming. The value given is a proposal.
 - **`ground` and `creature-ground`.** The dark UI keeps your warm ground (`#201d1a`); the deep (`#03050a`) is the creature's, used as a band or tile where it swims.
 - **`person`/`agent` and their `-ink`.** The lights are fills and dots. Where a person's or an agent's color has to be read as text, use the `-ink` value (5.7 to 5.9:1 by day).
-- **Type.** The name is Red Hat Text 600, lowercase, plain ink in both moods, every letter one color (no colored i-dot). Instrument Serif is retired from the name, since the owner found the serif wordmark appalling; `tokens.json`'s display face still names it, which is design-director's to settle. JetBrains Mono for refs and SHAs.
-- **Formerly.** Instrument Serif for display and the name (the name always italic), JetBrains Mono for refs and SHAs. **Instrument Sans would replace Red Hat Text** as the UI face, pending your trial at 13 to 15px; `--cl-font-ui` is the one place it changes.
+- **Type.** Red Hat Text throughout, as githost sets it: the UI face and the display face are one (githost's `--font-display` is `--font-sans`). The name is Red Hat Text 600, lowercase, plain ink in both moods, every letter one color. JetBrains Mono for refs and SHAs. Instrument Serif and Instrument Sans went with the colony's first round and are retired (design-director's call, 2026-12-12).
 
 The `cl-` prefix stands for colony until the name settles.
 

@@ -61,7 +61,7 @@ for (const mode of ['day', 'night'] as Mode[]) {
 // ——— tokens.css, from tokens.json ———
 const tokens = JSON.parse(fs.readFileSync(path.join(HERE, 'tokens.json'), 'utf8'));
 const vars = (k: 'light' | 'dark') => Object.entries(tokens.color).filter(([n]) => !n.startsWith('$')).map(([n, v]: [string, any]) => `  --cl-${n}: ${v[k]};`).join('\n');
-const fonts = `  --cl-font-display: '${tokens.font.display.family}', Georgia, serif;\n  --cl-font-ui: '${tokens.font.ui.family}', system-ui, sans-serif;\n  --cl-font-mono: '${tokens.font.mono.family}', ui-monospace, monospace;\n  --cl-loop: ${tokens.motion.loop};\n  --cl-beat: ${tokens.motion.beat};`;
+const fonts = `  --cl-font-display: '${tokens.font.display.family}', system-ui, sans-serif;\n  --cl-font-ui: '${tokens.font.ui.family}', system-ui, sans-serif;\n  --cl-font-mono: '${tokens.font.mono.family}', ui-monospace, monospace;\n  --cl-loop: ${tokens.motion.loop};\n  --cl-beat: ${tokens.motion.beat};`;
 fs.writeFileSync(path.join(HERE, 'tokens.css'), `/* Generated from tokens.json by build.ts. Prefix cl- (colony) until the name is settled. */
 /* Light is the day mood, dark the night mood. Each is drawn for its own light; neither is the other inverted. */
 :root {
