@@ -338,3 +338,11 @@ On githost main in two landings: scripts, tests/web, tests/ui and apps/web/test,
 - **Meaning changes, deliberate:** selfhost's queue-name check now fails an empty `dead_letter_queue`, because an empty name is a misconfiguration, not an absence. In battery, `errMsg` prints a thrown `""` or `0` as itself. Everywhere else the old truthiness was kept exactly (NaN pids as 0, CLI `= ""` defaults so an empty argument is still a usage error), or the "" and 0 cases were shown not to occur.
 - **Lesson: clones that share a `CARGO_TARGET_DIR` break each other's gates.** One clone's build replaced the engine binary under another clone's gate ("githost-engine built from other sources"), and five suites failed at serve startup. Give each clone its own target dir.
 - **Lesson: a check added after its family's piece lands comes back as a site.** One arrived in tests/web from main's board check between my two landings. Nothing stops that yet: the gate's lint runs correctness rules only, and .oxlintrc.json's strict-boolean-expressions still allows strings and nullable objects. Once every family reaches 0, I recommend switching .oxlintrc.json to all-false and having the gate run it, so a new site fails lint instead of waiting for the next count.
+
+### web/src: what "at 0" covers (plat-d1, 2026-12-13)
+
+- **Only .ts and .tsx.** oxlint doesn't read .astro, and frontmatter isn't type-checked yet (issue astro-frontmatter-unchecked).
+- **Not lib/critters/colony.ts, for now.** It's vendored unchanged from brand's kit and stays in ignorePatterns. Under the strict rules it has 31 findings: 29 strict-boolean, plus 1 no-explicit-any and 1 no-unsafe-argument at line 1010.
+  - platform-lead's call: brand fixes the kit and the copy is never edited. Then githost re-vendors it unchanged and removes it from ignorePatterns in the same commit, and "web at 0" includes it from then on.
+  - Sent to brand-lead on 2026-12-13. lr-room, who wrote the kit, isn't running.
+- **The guard working:** web's strict pass first rewrote `a.on_behalf_of` truthiness as `!== null`. A stranger's pull request has no `on_behalf_of` at all, because auth/strangers.ts removes it, so the signed-out pull request page would have answered 500. The web suite caught it before anything landed. The wire type now says the field can be absent (`?: … | null | undefined`).
