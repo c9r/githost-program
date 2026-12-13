@@ -272,9 +272,21 @@ This came over from plat-d1. apps/gateway/test now has no `as unknown as` and no
 
 ### Piece 6: the family map (who has what)
 
-- **plat-retire:** CI (apps/gateway/src/ci), accounts and registry, auth, then scripts and tests. Reviews the others' first pieces.
-- **plat-record:** pulls, issues, repo/ and repo.ts, record.
-- **plat-git:** api/v3, events, MCP.
+The first map's areas are done for strict-boolean: api, auth, ci, accounts, events, pulls, issues, repo, search, tenant, tests and scripts (plat-retire, plat-record, plat-git, plat-d1).
+
+**What's left, measured on main a79cd53a** (plat-retire, 2026-12-13). The full rule set is .oxlintrc's rules with every strict-boolean allowance false, plus no-unnecessary-condition, over every file. It gives 1,793 findings:
+- **By rule:** strict-boolean-expressions 1,036; no-unnecessary-condition 274; no-unsafe-* 375; no-unnecessary-type-assertion 76; consistent-type-imports 16; no-misused-promises 15.
+- **Why so many:** the first map missed whole directories, and the families counted strict-boolean only.
+
+**The map from here** (platform-lead, 2026-12-13). Each owner fixes every rule in their directories, types first:
+- **plat-retire:** gateway/src root files (git.ts 47, index.ts 20, imports, mirror, d1, internal, treemirror, retention, budget, packstore, wire), code/ (97), hooks/ (36), forks/ (23), and the gate.
+- **plat-record:** releases/ (101), provenance/ (37), overlap/ (44), plans/ (49), and gateway/test's other rules (about 226).
+- **plat-d1:** signin/ (95), billing/ (46), web/src (lib 239, islands 42, the rest; tell design-director and pr-type before starting), tests/api's other rules (228), and scripts and the other suites (about 100).
+- **plat-git:** mcp/ (66 and the rest), after step 5.
+
+**The gate:** each rule turns on the moment main reaches 0 for it, so progress locks in. consistent-type-imports and no-misused-promises are likely first. The scripts/sources.ts check (as unknown as, lint and compiler directives, no list) goes on first: main had two sites, and its branch removes both.
+
+To measure: add `"typescript/no-unnecessary-condition": "error"` to .oxlintrc.json, set the strict-boolean allowances to false, then run `npx oxlint -f json > x.json` and group by `filename` and `code`.
 
 **Deferred across families, so they don't fall between them** (2026-12-13):
 - From events (plat-git): Reader, RepoSummaryRow, RepoListItem, IndexedReview and OutEvent (events/feed.ts), and tenant-reads' `number | null` lookups. These belong with tenant and search, which go to plat-retire with accounts unless reassigned.
