@@ -65,9 +65,14 @@ docs/api/record.md, "Conversations, one model"; this note keeps the reasons behi
   `Close …`, `Reopen …`, `Update …`.
 
 ## Status (2026-12-13)
-Reads, writes and MCP are built and pass the conversations, collab, record and mcp shards, plus
-tsc and lint. The battery is running, then I land on githost main. pr-type agreed the route shapes
-early on, and its asks are answered above.
+Landed on githost main as 56fa5dac: reads, writes and the four MCP tools, in one piece. Before
+landing, the battery passed 56/56, and the collab, conversations, record and mcp shards passed on
+the rebased tree. The first battery run spent its 1500 s bound building the one-time large-repo
+cache; give it 3600 s on a cold machine.
+
+Later, on lead's schema decision: a new issue gets the board's first column (`todo` without
+columns), and closing reads the last (`done`). Neither is hard-coded beyond that default, and the
+routes don't validate. The schema file, when it lands, should feed `issueKeys`.
 
 ## Subrequests (measured in test:api)
 Measured: reads 3, POST conversations 5, entries 6, PATCH 6.
