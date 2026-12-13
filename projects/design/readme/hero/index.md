@@ -64,3 +64,7 @@ read as critters, with the line floor. The grid's first image is now a failed jo
 job's meta with builder-7's branch, its steps, and the log through the failing assertion. Its caption
 is still the Overview's until brand-lead changes it. These frames were rendered with the run images
 copied under the overview names.
+
+The run thumbnail was recropped per design-director, from the job's head (its name, failure, builder-7's
+branch) through the FAIL line. Frames re-rendered from brand-lead's c077d877, which carries the run's
+names and caption, with readme-images at 555b5270.
