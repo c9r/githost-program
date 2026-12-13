@@ -72,3 +72,58 @@ build time: links to /docs routes, shots to `<picture>`, code frames. Independen
 
 **Dead end:** a dev server started in one Bash call can't be stopped from another (the sandbox
 hides other calls' processes). Run every server under `projects/web/tools/bounded.sh`.
+
+**A custom loader, not glob().** Astro resolves `![alt](../shots/x.webp)` as an image asset and
+fails the build when the file isn't there yet, which it never is before `pnpm docs:shots` runs. So
+`lib/docs/loader.ts` reads the files itself, rewrites shot images to raw `<img>` before
+`renderMarkdown`, and `html.ts` turns them into `<picture>`s. A missing shot warns at build time;
+`scripts/docs-shots.ts --check` (run in apps/web's docs.test.ts) is what fails.
+
+**Search index built at build time.** The first version tokenized every section on each request
+(~170 ms of setup). Now the build emits a vocabulary plus postings, and a query binary-searches the
+vocabulary for each word's prefix and scores only the sections holding it. Medians are 0.1–4 ms; the
+test bounds CPU time rather than wall time, because load average here runs at 150–200.
+
+## Round 3: shots, tests, the whole host (docs-build, 2026-12-12)
+
+**Shots.** `pnpm docs:shots` serves githost, seeds the demo, shoots every id the docs name through
+`scripts/ui-shots.ts` (screencast frames), and crops and encodes WebP in the browser's canvas: 1440×≤900
+and 390×844, light and dark, plus `shots.json`. That's 20 shots and 80 files, 2.8 MB, all static
+assets (dist/client/docs/shots), never in the Worker.
+
+**Review shots carry a label strip** (owner, via docs-lead): page, githost commit, theme, width and
+scale, drawn under the frame by `tools/look.ts`. Docs illustrations carry none.
+
+**Worker size.** Measured on the built web Worker: 3.60 MB of modules in all, 0.83 MB gzipped. The
+docs search index chunk is 1.02 MB of that (0.29 MB gzipped). Cloudflare's limits page (modified
+2026-11-25) says 64 MiB uncompressed on Free and Paid, with no compressed limit, so the Worker is at
+about 5.6% of it. The docs pages themselves are prerendered HTML, static assets like the shots.
+
+**Through the whole host** (scripts/serve.ts, gateway → WEB): /docs, pages, search, search.json and
+shots return 200 signed out, and search returns `x-githost-web-subrequests: 0`. An unknown
+/docs/… address used to fall through to `[owner]/[repo]`: 303 to sign-in after 7 subrequests. Now
+the middleware rewrites any non-prerendered /docs path other than search to `-/docs-missing`: a 404
+that offers the docs search, prefilled with the address's words, and calls nothing.
+
+**Tests.** `apps/web/test/docs.test.ts` covers:
+- the transform (links, shots, code);
+- copy text;
+- the loader;
+- search over the real docs, with the queries in `test/docs-queries.tsv` (docs-use extends it);
+- bounded search work;
+- the shots check.
+
+`ui.test.ts` covers:
+- docs signed out with no subrequests, plus the 404;
+- a crawl of dist/client/docs: every page has an h1, and every /docs link and #anchor resolves;
+- docs pages in the jsdom and browser axe lists.
+
+The crawl caught links to a page's h1 slug (`gh.md#gh-the-github-cli`): the h1 moves into PageHeader,
+so the article now carries its id.
+
+**Fixed on the way:**
+- Code labels and copy buttons sat under the code block: warmth made `.markdown pre` positioned, so
+  they now get `z-index: 1`.
+- The two nav copies' `<section aria-labelledby>`s were duplicate landmarks; they're now plain divs.
+- Each search form gets its own name.
+- Search text lost intraword underscores (`merge_queue`); `_` emphasis now applies only between words.
