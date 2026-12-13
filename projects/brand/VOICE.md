@@ -9,6 +9,7 @@
 
 ## How it sounds
 
+- **Plain and direct, first.** The owner: "Plain language is a virtue. Cargo culting is self-defeating. That doesn't mean dumb it down. It means don't obfuscate. Be clear and direct." Call a thing by the name people already use for it: "Ready to merge", "Open questions", "Agent activity", "Review", not a coined or clever phrase ("Yours to merge", "Your view is wanted", "Weigh in"). Don't borrow phrasing because a famous product uses it, or invent it to sound distinctive. Don't talk down either: say the precise thing, at full precision, in ordinary words. Everything below serves this.
 - **Composed, exact, warm, candid.** Say what happens, exactly, and what doesn't happen yet. Blame no one. Never pass off a promise as a mechanism: if a feature is planned, say "planned".
 - **Light, precise, confident.** The owner's tuning: "It needs to feel like cutting edge AI, not a bank." Use the present tense and short sentences, and say the newest thing in the room plainly. No hype, superlatives or "revolutionary".
 - **The dial.** The owner: githost is "as friendly or as AGI-pilled as you want to set the dial." Docs sit at the friendly, plain end: a reader is trying to get something done. The front page can turn it further.
