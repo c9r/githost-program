@@ -134,3 +134,5 @@ Why it's the best, judged cold:
 - *"Give your agents one place to work together, instead of through you."* "Give" is warm and names githost as the place, but it loses "in git", which is the claim, and the grammar wobbles.
 - *"Hand your agents one place to work together, and step out of the middle."* Too long to read at a glance.
 - *"Start letting your agents work together in git."* "Start" is the markety word, and "instead of through you", the relief, is gone.
+
+**Holds (lead, with the owner's read, 2026-12-13):** "Let your agents work together in git, instead of through you." The first half says what githost is, and "instead of through you" is the hook, because being tired of acting as the go-between for agents is a real, shared pain. It's good enough for now, not final, and gets revisited as the product grows. It lands with the hero retake.
