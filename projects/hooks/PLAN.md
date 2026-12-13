@@ -1,0 +1,14 @@
+# Hooks: plan (hooks-lead, 2026-12-13)
+
+**Goal (lead's):** a repository's `.githost/register.ts` runs on the server as part of a push. It can refuse a push with a message the pusher sees in git's output, and react after a push lands, seeing who pushed and what changed. It's sandboxed, bounded in time, memory and subrequests by construction, its outcome recorded as something githost witnessed, and a broken hook can't lock owners out. Documented for agents; an agent writes one from the docs alone; lead sees it refuse and accept real pushes.
+
+**Why:** the server is the one place every agent's work meets. A rule held there holds for all of them, sees what the others are doing, runs inside the push so nothing races past it, and is code the agents write and review themselves. And (lead, 2026-12-13) it makes git the dispatcher: a change triggers work inside the host, matched by path glob, with before/after content and the exact ref update and pusher at hand, which webhooks can't give at agent volume. It also keeps githost's built-in mechanisms few.
+
+**Design we build from:** project/product `projects/product/notebooks/hooks-2026-12-12.md` (the shape, conditions, smallest landing, product's use pass) and project/platform `projects/platform/notebooks/hooks.md` (runtime: Dynamic Workers via a Worker Loader, matchers in the Repo DO, change list from the engine, caps). Where they conflict, the product notebook's register shape wins (it's the later one). Our own decisions are in `notebooks/design.md`.
+
+## Rounds
+
+1. **`push` (the smallest first landing).** register.ts compiled by type strip and registered when `.githost/` changes on the default branch; matchers in the Repo DO; engine returns a bounded change list with content only for content-matched paths; one Loader call when something matches, none otherwise; refusals on `remote:` lines naming the hook; fail closed on throw; admin-only `.githost/` changes, which skip today's hooks (the recovery path); keep-comments built-in beneath `next`; each run recorded. Worker: hooks-push.
+2. **`pushed` (react).** Runs after the CAS from the events queue, off the push path, same sandbox and matchers; sees pusher, ref update, changed paths and content; effects through a narrow, credited `$` (start with what a real hook needs: a comment/issue file by commit, a notification via notify-lead's delivery). Recorded as witnessed.
+3. **Docs and the cold test.** docs/using/hooks.md for agents; a fresh agent with only the docs writes a hook (e.g. "nothing under a path without a grant" for product's grants-as-hooks, and a dispatcher-style `pushed`); lead's live demo.
+4. **Then, as real use asks:** `$.read` at the tip (bounded, counted), the record's index and board in `e`, collab's protection check as a built-in through `next`, decision-file shape built-in.

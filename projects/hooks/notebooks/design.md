@@ -1,0 +1,26 @@
+# Hooks: decisions (hooks-lead)
+
+## 2026-12-13, starting (hooks-lead)
+
+Taken from product's and platform's notebooks (see PLAN.md), with these calls of mine on top. Workers own the detail beneath them and record changes here with reasons.
+
+- **Runtime: Cloudflare Dynamic Workers (Worker Loader binding)**, `globalOutbound: null`, no bindings in `env` but stubs we choose, `limits {cpuMs, subRequests: 0}`, isolate id `<repo id>:<bundle oid>`. First thing to verify is that local workerd (wrangler dev and the vitest Workers pool, at the versions githost pins) runs it; if it doesn't, we stop and decide, rather than quietly running hook code in the gateway's own isolate. Turning Dynamic Workers on at deploy is the owner's reserved call (billing); nothing here deploys.
+- **Compile where the code already is.** The engine already reads `.githost/config` at the tip for the record summary (crates/engine config.rs). A Rust type strip (oxc) in the engine, run when a push changes `.githost/` on the default branch, costs no extra subrequest and keeps the gateway bundle small. A JS stripper in the gateway is the alternative; the worker weighs it.
+- **Subrequests:** a push makes +0 when nothing matches and +1 (the Loader call) when something does; registering adds +1. Recording a refused push's outcome adds at most +1 DO call. All fixed, and held in budget.ts's push ceiling and the api budget audit.
+- **Time:** cpuMs 50 per call, a wall-clock cap in the gateway (seconds, not minutes), and side-band progress while it runs, so no git client times out.
+- **Witnessed:** every hook run is a row in the Repo DO (push it judged, hook name, event, outcome, message, duration, bundle oid), written by githost, not the hook; readable through the API. The pusher sees the outcome on `remote:` lines.
+- **Recovery:** a push by an admin that changes only `.githost/` skips today's hooks; the new register.ts must compile and register.
+- **Naming:** githost already has `hooks` meaning GitHub-style webhooks (`src/hooks/`, Repo DO tables `hooks`, `hook_deliveries`, the `githost-hooks` queue). Our code and tables need names that don't collide.
+- **`pushed` (round 2)** rides the events queue after the CAS, never the push path.
+
+## Phases and their guarantees (hooks-lead, 2026-12-13, from lead's point that effects follow the push's fate)
+
+A hook inside a push is part of an atomic operation. Three phases, kept distinct in the API:
+
+1. **Check** (`push`, before the CAS). Pure: sees the push, returns pass or `{refuse}`. Has no way to cause an effect (`$` holds only `$.log`). Guarantee: a refused push, or one that then loses its CAS, leaves nothing behind but githost's own record of the run.
+2. **Effects on commit** (staged by a `push` hook, e.g. `$.stage(effect)` or returned beside the verdict; exact spelling is the builder's). The gateway passes the staged effects to the Repo DO's `update`, which writes them into the existing outbox **in the same `transactionSync` as the ref CAS**, only for updates that commit. Guarantee: exactly the winner's effects exist; they're ordered with pushes by outbox seq (a later push's effects can't precede an earlier one's, since the DO serializes the transactions); and they're never lost after commit. Delivery from the outbox is at least once, so every effect carries an idempotency key (repo, ref-log seq, hook, index) that the receiver dedupes on. Effects are bounded per push (count and bytes), and a hook staging past the cap refuses the push, naming itself, rather than silently dropping.
+3. **Reactions** (`pushed`, after the fact, from the events queue). See what landed, who pushed, what changed; act through githost's API as a credited identity. At least once, so idempotent by the same kind of key; failures retry and are recorded, never affect the push.
+
+Effect kinds start with what the first real hooks need, built on what exists: an event in the repository's log (which webhooks, notify and the feed already consume), a notification through notify-lead's delivery. Running work (CI dispatch, a write by commit) comes as `pushed` reactions or effect kinds when a hook asks for them.
+
+**The race test:** two agents push to one ref at once with a hook that stages an effect; one loses the swap; only the winner's effect is delivered, once.
