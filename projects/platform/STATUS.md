@@ -30,8 +30,8 @@ Cloudflare account, before githost.ai opens to strangers.
 |---|---|---|
 | plat-retire | batch caps in code (done: the agents scan, 4cf91642; no cap silently denies, cbf7a22c, including a "changes requested" block that failed open past 100 verdicts) | DO subrequest budgets |
 | plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
-| plat-d1 | the directory writer: sign-in reads D1, no public read touches the Registry (landed d1e25157; registry-fallback-on-public-reads done); tenant reach skip, paged seeding and the 5 GB split trigger gating | directory-single-writer closes with those, then the edge cache |
-| plat-record | engine-ceiling: every engine call wakes a container (crawlers wake one per repository), no max_instances; measuring memory. Plus the engine repack doc drifts (done: the issue schema, a445615b) | then docs drift |
+| plat-d1 | edge-cache-public-reads: profiling the code page (about 10 gateway calls; a duplicate pulls call, a serial second wave, a D1 sign-in read per signed-out view), then the stranger TTL cache (done: the directory writer, d1e25157 and 6cb47dd0; directory-single-writer and registry-fallback-on-public-reads closed) | |
+| plat-record | engine-ceiling: memory measurement, then R_max for standard-2 (4 GiB repacks need ~8 GiB on a 6 GiB instance); the repack doc drifts (done: issue schema a445615b; PR merge-base cap 650f8257) | then docs drift |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
