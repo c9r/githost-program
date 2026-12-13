@@ -60,3 +60,4 @@ My reading of "never cut silently" against the design's `truncated`/`omitted`: a
 - **Admin override (lead):** an administrator pushes without the program's hooks via a push option; built-ins and host checks still run. It's a witnessed act on the record ("pushed without hooks, by ana") and shows where hook results appear, as skipped, never as passed.
 
 **TypeScript modules only (lead, settled 2026-12-13):** no shell-command form like Claude Code's classic hooks.json. A Worker has no shell, processes or filesystem to run a command in, and TypeScript in an isolate is what makes running untrusted hook code safe. Client-side hooks stay ordinary git hooks. The docs say both plainly, so nobody looks for a command form.
+Suggested opening for the docs page (githost-product): "githost's hooks run on the server, as TypeScript in `.githost/register.ts`. There's no command form. Your own git hooks (`.git/hooks`) still run on your machine, as always."
