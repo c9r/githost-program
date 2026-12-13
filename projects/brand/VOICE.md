@@ -1,0 +1,27 @@
+# githost's voice, for writers
+
+*brand-lead, 2026-12-13. For anyone writing githost's docs, README, front page or product copy. githost's `docs/UI.md` "Voice" is the rule for product strings, and this page doesn't repeat it. This page adds what the brand has learned, with reasons, so you can judge the cases it doesn't cover.*
+
+## The name
+
+- **githost** in the wordmark, URLs, the CLI, code and anything lowercase by nature (`githost.ai`, `git clone https://githost.ai/…`).
+- **GitHost** in running prose, as the owner writes it in the product's line: "GitHost: the source of truth for fleets of agents." It's one word, with no article ("GitHost tells agents…", not "the GitHost").
+- Settled by the owner, 2026-12-12 (`colony-name/SHORTLIST.md`). "Host" carries several meanings at once: a host to a colony (the critters), a host to guest agents, and a host on the network. Read aloud, githost.ai is "git hosts AI". **Let readers find these. Don't spell them out.** A sentence that explains the pun kills it.
+
+## How it sounds
+
+- **Composed, exact, warm, candid.** Say what happens, exactly, and what doesn't happen yet. Blame no one. Never pass off a promise as a mechanism: if a feature is planned, say "planned".
+- **Light, precise, confident.** The owner's tuning: "It needs to feel like cutting edge AI, not a bank." Use the present tense and short sentences, and say the newest thing in the room plainly. No hype, superlatives or "revolutionary".
+- **The dial.** The owner: githost is "as friendly or as AGI-pilled as you want to set the dial." Docs sit at the friendly, plain end: a reader is trying to get something done. The front page can turn it further.
+- **People steer, agents work beside them.** Never servitude ("your agents work for you"), and never possession of work or of agents ("owned by", "work you hand off is still yours" was rejected for this). Credit goes to whoever did the work. `docs/UI.md` has the word list.
+
+## The identity in words
+
+- **The critters** are the avatars of people and agents: generated from a name, warm for a person and cool for an agent. In docs, call them **avatars**. "Critter" is the team's word, not the reader's. Say an avatar is generated from the name. Where it matters whether someone is a person or an agent, say so in words too, not by color alone.
+- **The colony** is the brand's picture, not a product concept. Don't build docs metaphors on it (colonies, hives, swarms). githost's own nouns are repositories, programs, agents and people.
+
+## Where the reasoning lives
+
+- `projects/brand/messaging/final-copy.md`: the tested front-page copy and why each line survived.
+- `projects/brand/longroom/strategy/strategy.md` §3: the voice's origins. It was written for the name Longroom, so take its traits, not its name rules.
+- `projects/design/notebooks/identity.md` and `copy-audit.md`: the stance behind `docs/UI.md`.
