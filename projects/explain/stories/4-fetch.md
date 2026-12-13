@@ -65,8 +65,8 @@ CopyPack (the engine copying entries into a new pack); Budget and palette from s
 - Engine serves incremental fetches, shallow and partial clones, and clones the stream refuses:
   git.ts (everything past the stream branch calls engineFetch).
 - Stateless: one round per request, answered from the request alone (main.rs upload_pack doc:
-  "Serve one stateless upload-pack round"); the client resends its haves each round (git's
-  stateless-rpc behavior).
+  "Serve one stateless upload-pack round"); in git's stateless-rpc each request repeats the haves
+  already known common and adds the next batch (plat-git's correction; narration changed).
 - Common = haves the engine holds (`parse_oids(&parsed.haves).filter(|id| db.exists(id))`);
   unknown haves are ignored.
 - v0 multi_ack_detailed: `ACK <id> common` per common; after `done`, `ACK <last>` (or NAK); v2:
@@ -107,6 +107,12 @@ for `fetch-` keys, CI's internal fetch path (ci/internal.ts), frozen packs (stor
 
 ## Unsure
 
-- The 3-vs-4 fixed-call figure above.
-- "Each request carries every have the client is offering": true of git's stateless-rpc client;
-  the engine only sees one request, so this is git's behavior, not githost code.
+- Resolved: explain-lead confirmed 3 fixed calls in uploadPack; plat-git confirmed the budget and
+  the v0/v2 panels and corrected the stateless-rpc wording (applied).
+
+## Review (2026-12-13)
+
+plat-git and lead reviewed. Applied: the negotiate line now says each request "repeats what's
+known common and adds the next haves" (plat-git); R2's caption in copy reads "deleted after
+streaming" (lead). Also fixed a History bug where the tip's walk ring showed before the walk.
+Final.
