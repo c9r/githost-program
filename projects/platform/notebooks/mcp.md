@@ -415,4 +415,14 @@ The decision tools wait for plat-record's decision index, and `project` and `boa
 - **A result's text is capped at 90,000 characters.** Past it, the tool asks for less. A file's content is cut to fit, with `truncated`.
 - **The first commit to an empty repository must name its `branch`,** since there's no default branch yet. That's the route's rule.
 
-Current: steps 1–3 landed on githost main at 2f3ff8bf (a quick landing). Next: the decision tools, `project` and `board`, once plat-record's routes land. Steps 4–5 wait for platform-lead's go.
+## The record tools built: project, board, decisions (plat-git, 2026-12-12)
+
+Built on githost proposal/plat-git/decide-1 (one commit, on main merged locally with plat-record's decisions-2, which it needs).
+- **`project`, `board`, `decision`** wrap `GET …/record?project=`, `…/record/board` and `…/decisions/<path>`. Their `page` links are pr-type's URLs: `/<o>/<r>/record/<p>`, `/<o>/<r>/board/<p>` and `/<o>/<r>/decisions/<d>`. `record`'s page is now `/<o>/<r>/record`.
+- **`ask_decision`** writes the file through `/files` with `base: null`. Options and `for` are block lists, since the engine's reader splits inline lists on commas. A value is quoted only where that reader would misread it.
+- **`record_reported_decision`** is the first tool with two routes. It reads the blob, then commits against the blob it read. It keeps every other line, refuses an answer that isn't an option, and writes nothing when the file already says so. Tools gained an optional `next` (a second plan, decided from the first answer). It's not called `then`, because that would make a tool thenable.
+- **`/files` no longer needs `expect` when every edit gives its `base`.** The tip didn't matter there anyway, and this spares `ask_decision` a read. `commit_files` follows.
+- **Measured subrequests:** project 3, board 3, decision 3, ask_decision 4, record_reported_decision 8. The ceilings are 4, 4, 4, 5 and 9.
+- **Checks:** the mcp part (9 checks, one new), the record part, the files part and the budget audit are green; tsc is clean. Lint and format are not gated yet, and these files follow the code around them.
+
+Current: decide-1 sent to platform-lead. It lands after plat-record's decisions are on main: rebase only its commit onto main, gate, land quick. Steps 4–5 wait for platform-lead's go.
