@@ -64,6 +64,12 @@ If a repository wants rules, that's its own policy, a later question and not thi
 Bounds: keys per folder (the same 50), distinct values kept per key (say 50, with counts), and
 nothing that grows with the number of issues.
 
+## Cost
+
+- **Per push:** no extra call. The index changes ride the record pass's one engine call, which already reads the changed issue files. A new comment file is one more entry in that diff. Inference is updated from the same diff rows in the Repo DO's SQL, with no I/O.
+- **Per read:** one Repo DO call for a list or board, an issue page or a conversation, plus the engine for a body past the index's 16 KiB. That's the same as boards today, inside the existing ceilings.
+- **Across repositories,** "my issues" and "waiting for me" come from the Inbox feed, one call, as the decisions feed is being built (collab-decisions-feed). It isn't a scan.
+
 ## What platform does next
 
 Once githost-product's eval picks a shape and collab-lead's conversation model says what's
