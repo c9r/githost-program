@@ -31,7 +31,7 @@ Cloudflare account, before githost.ai opens to strangers.
 | plat-retire | batch caps in code (done: the agents scan, 4cf91642; no cap silently denies, cbf7a22c, including a "changes requested" block that failed open past 100 verdicts) | DO subrequest budgets |
 | plat-git | events past one queue, sharded by tenant (done: tests that fail under load, with no network and no clocks in unit tests; two back-to-back full gates passed, 1646 s and 1779 s) | |
 | plat-d1 | the directory writer's measurement (done: signed-out scoped search, cfb2faa0) | projections off the Registry, then the edge cache |
-| plat-record | the shape C index's comment order, then inferred schema (comments landed, 022befe8; the bin cache, 980683fc: the per-user binary cache landed, 980683fc: a fresh clone installs in 34 s when Rust is unchanged; `notebooks/install.md`) | engine ceiling |
+| plat-record | engine ceiling (done: the shape C issue index with comments, order and inferred schema, 022befe8..5181ce54; the bin cache, 980683fc) | |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
@@ -40,8 +40,7 @@ from plat-record's design (`notebooks/record.md`).
 
 githost-product convenes the plan in project/product, `projects/product/notebooks/conversations-2026-12-13.md`.
 The format is shape C: `issues/<slug>.md`, with comments in `issues/<slug>/<date>-<author>.md`.
-Platform's part is the index and schema inference, in `notebooks/issues-index.md`. plat-record builds
-it once collab-lead's conversation architecture is agreed.
+Platform's part, the index and schema inference, is on main (`notebooks/issues-index.md`; githost 022befe8..5181ce54).
 
 ## Where to read
 
