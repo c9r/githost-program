@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [plat-d1]
 labels: [docs]
 ---
@@ -47,3 +47,20 @@ Done when: each item is fixed or deliberately dropped, and a reader can trace ev
 - 2026-12-13, platform-lead: the two engine items (Repack, the packstore.ts comment) are fixed (e8c010a8, plat-record). The rest waits until events sharding and the Markdown work land, then one pass against wrangler.production.jsonc.
 - 2026-12-13, platform-lead: handed to plat-d1. The events and queues part comes last, after plat-git's sharding.
 - 2026-12-13, platform-lead: lead's goal now asks only that ARCHITECTURE.md say how githost works. The README diagram items are dropped from this issue, since the README is brand's.
+- 2026-12-13, plat-d1: everything but the events and queues section, in githost b8a00fd5, checked
+  against main. Items 1–10 and 13 are fixed. ARCHITECTURE.md now has a Bindings table that maps
+  every binding in wrangler.production.jsonc, and the web's wrangler.jsonc, to the section that
+  describes it. It also has rows for apps/web, crates/commit and crates/runner. Gateway routes
+  lists every route family route() serves, and notes that /internal exists only without ENGINE.
+  LOADER is left out of production on purpose, according to hooks-lead. The section also gives
+  the Registry's whole RPC, and says sign-in reads D1 only. D1 gains repos_fts, account_reach and
+  the creator and retired columns. accounts= is the only bookmark, and the Repo DO's key is
+  lowercased; the fork network's ledger (`@network/<id>`, pack_holders) is described. Account,
+  Inbox, Engine and Runner are in the Durable Objects section. The gate's suites, shards and the
+  28 test:api parts match gate.ts and run.ts; gate.ts's own shard comment was stale too. A push
+  makes no search queue send of its own: the events router tells search.
+- The README diagram items are dropped. The goal no longer covers the README, which belongs to
+  brand now; ARCHITECTURE.md is what must say how githost works.
+- Items 11, 12, 14, 15 and 16 (the events and queues section) are plat-git's, agreed with them.
+  Their sharding (part B) changes that section, and they write it after part B lands. I'll check
+  it against these items and close this issue.
