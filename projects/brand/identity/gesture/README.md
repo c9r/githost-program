@@ -49,14 +49,14 @@ The header on githost's real overview, light and dark; a githost.ai hero ("Room 
 
 ## Craft notes
 
-- Both marks are drawn on a 100-unit grid by a small pen tool (`src/pen.mjs`). It samples the centerline by arc length, sets width from a profile (and, for the loop, a light 35° broad-nib stress), and fits the outline back to cubic Béziers, so the SVGs are smooth curves, not polylines.
+- Both marks are drawn on a 100-unit grid by a small pen tool (`src/pen.ts`). It samples the centerline by arc length, sets width from a profile (and, for the loop, a light 35° broad-nib stress), and fits the outline back to cubic Béziers, so the SVGs are smooth curves, not polylines.
 - **Leap:** the arc goes 2 → 13 → 6 units wide; the dot has a radius of 12.5 and sits on the arc's own baseline, optically heavier than the stroke so the eye ends there. A favicon cut below 32px thickens the arc to 6 → 16 → 10, crops tighter and enlarges the dot. In the app icon the mark is raised 3 units to its optical center.
 - **Loop:** a true circle (r 22) with a closed crossing, so the silhouette is one solid shape at every size. The stroke ramps from 3 to 12. The favicon cut starts at 8 and runs at 15.
 
 ## Files
 
 - `svg/`: `leap.svg`, `leap-favicon.svg`, `leap-two-ends.svg`, `loop.svg`, `loop-favicon.svg`, `loop-two-ends.svg`, `return-dropped.svg`. The marks are in Ink; recolor with `fill`.
-- `src/`: everything that generates the sheets, marks and boards. `final.mjs` holds the marks (`node final.mjs write svg/`); `board*.mjs` build the boards. Fonts come from `@fontsource` in `$TMPDIR/tools` (see `projects/brand/tools/README.md`).
+- `src/`: everything that generates the sheets, marks and boards. `final.ts` holds the marks (`node final.ts write svg/`); `board*.ts` build the boards. Fonts come from `@fontsource` in `$TMPDIR/tools` (see `projects/brand/tools/README.md`).
 
 ## Not done yet
 

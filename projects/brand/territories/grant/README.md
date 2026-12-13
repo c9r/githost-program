@@ -72,7 +72,7 @@ That answers the owner's "less sand, less clay", and gives clay a meaning instea
 
 ## What I'd do next
 
-- **Draw the wordmark by hand.** Today it's a careful modification of Red Hat Display outlines (src/wordmark.mjs). Next it needs hand-drawn work on the t's joins and arm length, the g's ear and tail against the mark's curves, and overshoots at 20px. It also needs a hinted 16px favicon PNG drawn on the pixel grid.
+- **Draw the wordmark by hand.** Today it's a careful modification of Red Hat Display outlines (src/wordmark.ts). Next it needs hand-drawn work on the t's joins and arm length, the g's ear and tail against the mark's curves, and overshoots at 20px. It also needs a hinted 16px favicon PNG drawn on the pixel grid.
 - **Test the mark at 16px in real browsers and OS docks**, against the "is it a target?" question with people who haven't seen it. If it fails, the corner is ready.
 - **Put the palette's roles on the real PR page with design-director** (as brand-lead proposed), especially slate links next to clay "for ines". Check contrast on every surface, and judge the result whole in light and dark.
 - **Build the figure as a real component.** The front-page diagram should come from live grant data, so the docs and the grant pages can show "your chain" in the mark's own shape. That would be the identity and the product meeting.
@@ -80,11 +80,8 @@ That answers the owner's "less sand, less clay", and gives clay a meaning instea
 
 ## Sources
 
-- `src/`: board HTML (open any file in Chrome; fonts are in `src/fonts`, SIL OFL).
-  - `marks.js`: the mark's geometry.
-  - `wordmark.mjs`: builds the wordmark from Red Hat Display. Run it with opentype.js; it writes `svg/wordmark-*.svg` and `src/wordmark.js`.
-  - `export-svg.html`: produces the SVG files.
-  - `study.html`: the stroke and ratio study behind 03.
+- `src/`: the board sources ran in a browser as JavaScript and are removed, since the program keeps no JavaScript. The boards stay as the `.webp` images beside this file, and the marks as `svg/`. The sources are in git history.
+  - `wordmark.ts`: builds the wordmark outlines from Red Hat Display with opentype.js.
   - `ref/`: crops of githost's own screenshots.
 - `svg/`:
   - `mark-large.svg`, `mark-mid.svg`, `mark-small-16.svg`, `mark-large-dark.svg`;
@@ -92,4 +89,4 @@ That answers the owner's "less sand, less clay", and gives clay a meaning instea
   - `lockup-light.svg`, `lockup-dark.svg`;
   - `wordmark-500.svg` (recommended), `wordmark-600.svg`;
   - `alt-corner-mark.svg`, `alt-name-stet.svg`.
-- Rendered through `projects/brand/tools/shot.mjs`. Board 03 is 2x; the others are 1x at 1600px.
+- Rendered through `projects/brand/tools/shot.ts`. Board 03 is 2x; the others are 1x at 1600px.

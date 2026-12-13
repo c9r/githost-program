@@ -1,0 +1,9 @@
+// the page's sign-off above the footer: the former hero line, felt rather than decoded, with the last call to action
+import {lockupB} from './lock2.ts';import {mk,VF,INK,CLAY} from './mark.ts';import {ground,standMark} from './pattern.ts';
+const T=process.env.TOOLS+'/node_modules/';const st=mk(VF);const W=1440;
+const sc=`<svg viewBox="0 -240 ${W} 240" width="${W}" height="240" style="display:block"><line x1="0" x2="${W}" y1="-.5" y2="-.5" stroke="${INK}" stroke-opacity=".22"/>${ground({x0:820,x1:1150,h:46,seed:31,palette:['#d9d2c6','#b8ad9c','#8a8178','#1d1a17']})}${standMark(st,230,W-64,[INK,CLAY])}</svg>`;
+process.stdout.write(`<!doctype html><meta charset=utf-8><style>@font-face{font-family:HG;font-weight:600;src:url(${T}@fontsource/host-grotesk/files/host-grotesk-latin-600-normal.woff2)}@font-face{font-family:RHT;src:url(${T}@fontsource/red-hat-text/files/red-hat-text-latin-400-normal.woff2)}@font-face{font-family:RHT;font-weight:600;src:url(${T}@fontsource/red-hat-text/files/red-hat-text-latin-600-normal.woff2)}
+body{margin:0;width:${W}px;background:#f4f1ea;color:${INK};font-family:RHT}.s{position:relative;padding:120px 64px 0}h2{font:600 76px/1 HG;letter-spacing:-.03em;margin:0}.b1{display:inline-block;margin-top:40px;background:${INK};color:#f4f1ea;font:600 16px RHT;padding:15px 24px}.art{margin-top:-170px}
+footer{display:flex;justify-content:space-between;align-items:center;padding:28px 64px 40px;font-size:14px;color:#4a443d}footer a{margin-left:28px;color:#4a443d}</style>
+<div class=s><h2>Room to try.<br>A record to trust.</h2><span class=b1>Get started</span></div><div class=art>${sc}</div>
+<footer>${lockupB('host',{h:20,gapStone:.75,ink:INK,stones:[INK,CLAY],tittle:CLAY})}<div><a>Docs</a><a>Pricing</a><a>Status</a><a>Privacy</a><a>Terms</a></div></footer>`);

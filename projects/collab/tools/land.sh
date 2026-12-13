@@ -1,6 +1,6 @@
 #!/bin/sh
 # Push the githost clone's HEAD to main for LANDING.md entry <entry>, only if may-push.sh allows
-# it (lock free, lead's exclusive order) and HEAD is a fast-forward of main. (collab-model, 2026-12-10)
+# it (the lock is free or yours) and HEAD is a fast-forward of main. (collab-model, 2026-12-10)
 #   land.sh <githost clone> <program clone> <entry> [<holder>]
 # Pushing a lock entry under your own lock? Give <holder>: may-push.sh passes the lock only if
 # its commit names this entry and starts "<holder> |". Marking the row and the messages stay yours.

@@ -14,7 +14,7 @@ CI is complete and on githost main as of a247501 (2026-12-10, ci-lead); no CI wo
 - **Also:** artifacts, step summaries, concurrency groups, queued dispatch, failure notifications, `vars` and `hashFiles()` (74fd2428), actions/cache (df90b4eb).
 - **Subrequests:** every CI route held to a fixed ceiling at its worst case in tests/api/ci.mjs `CEILINGS` (73a1f23); the queue consumer measured (≤8 DO calls per invocation); table in notebooks/gateway.md.
 
-## For the owner (deploy is the owner's call)
+## Deploying CI
 
 docs/DEPLOY.md lists what CI needs in production: the Runner Container, `JOB_TOKEN_KEYS`, never `DEV_CLOCK`, and R2's default abort-incomplete-multipart lifecycle rule kept on the bucket.
 

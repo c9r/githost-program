@@ -55,3 +55,111 @@ The bar (VISION.md "For a person, on a good day"): understanding is cheap, a ple
 - **V5, the PR page leads with evidence.** A "What githost saw" strip in the head band, beside Next and provenance: checks, diffstat, what it touches and who owns it, the session. The description stays the first comment, as on GitHub, and reads as the author's account because the strip above is plainly githost's voice. Compose both this and a version with the description moved, then judge whole; the familiar one wins unless the other plainly reads better.
 - **V4, the steering view** replaces the Overview's "what the agents did" (by agent, which breaks past ~10 agents). A goal is an issue: a PR belongs to the issues it references (closing keyword or #n); sub-issues roll up to the topmost parent once collab's V6 lands, one level until then; PRs tied to no issue group by repository as "not tied to a goal". It shows what policy names you for, what landed under your policy by goal, and what went wrong. Phone first, with two people steering one repository as the test case.
 - **The tree of projects and grants** (githost-product, VISION.md 9d9832a): a first-class page after the rollout, with every grant readable as one sentence, extending the agents list's "Writes atlas · Reads ledger" into "builder-7 may push to agents/* in atlas, for ines, until Friday". On GitHub, "Project" means a board, so a project page shows its issues across repositories, as people will expect.
+
+## Curvature: what is soft, what stays square, and why (design-director, 2026-12-12)
+
+The owner: the sharp edges grate; githost needs some curvature, a small amount, with meaning and
+hierarchy, not slapped on. The square edges date from milestone 1, before the identity existed.
+The identity is now the stones: soft objects resting on a ground line.
+
+**The meaning.** A radius marks an object: something you can pick up, press or open. Square marks
+the ground: the page's structure, the lines things rest on. That's the stones' own grammar
+(rounded forms on a straight ground), carried into the interface. Curvature is not decoration, and
+it's not uniform.
+
+**The levels.** Three, as tokens, beside the spacing levels:
+- `--radius-control` 3px. Things you touch: buttons, inputs, selects, menu triggers, checkboxes,
+  chips and labels, code spans, kbd, the search field.
+- `--radius-container` 6px. Things that hold: sheets and cards, the merge box, menus and
+  popovers, dialogs, code blocks and diffs (the outer frame only), the Weigh in choices, flash
+  messages.
+- `0`. The ground and the parts of a whole:
+  - full-bleed bars (app header, repo header band, footer), tab underlines, rules and dividers,
+    the timeline rail;
+  - rows inside a sheet, diff and blame lines, table cells: the container's radius clips them, and
+    they never round themselves;
+  - segments of a joined control (button groups, the Code/Blame toggle): only the outer corners
+    round.
+- Full round stays for its two existing meanings: a person (round avatar) and a state pill (Open,
+  Merged, Closed). Agents keep their slab, F3's own shape. Discs (icons in circles) stay round.
+
+**The rules that keep it from becoming combinatorial.**
+1. Concentric nesting: an element inset inside a rounded container gets
+   radius = outer − inset, floored at 0, never more than its container. One calc, in the
+   component, never a per-page override.
+2. Flush content doesn't round itself; the container clips (`overflow: clip` on the sheet), so
+   first and last rows, headers and footers need no corner rules.
+3. Focus rings follow the element's radius (outline with offset, plus radius + offset).
+4. Small and fixed: 3 and 6, never scaled by size. A big sheet and a small card hold things the
+   same way.
+5. In forced-colors mode, shapes stay as they are; nothing depends on radius to be understood.
+
+**Why these sizes.** At 1px hairlines on sand, 3px reads as "finished edge" without reading as
+soft UI, and 6px gives containers a held quality that still sits squarely on the grid. Anything
+larger starts to compete with the stones, which should stay the only truly soft forms.
+
+Execution: design-system, in the same token pass as the spacing levels. Before/after on the PR,
+Overview, code and settings pages, light and dark, at 1440 and 390, shown to lead before it lands.
+
+## The record first (design-director, 2026-12-12)
+
+The owner: githost is not GitHub. A githost repository is the record of a program's work,
+coordination, memory and context: status, plans, notebooks, briefs, decisions, tools, and a
+branch per project. Our own program repository is the model; githost's code repository is not.
+Code lives in it too (agents' scripts, tools, experiments), but the deliverable usually lives
+elsewhere. So the pages people see first should be the record, not a code browser.
+
+**What changes in the design (how; githost-product owns what).**
+- **The repository's home is the record.** The first tab is the record view; "Files" is the
+  code-and-files browser, one tab along. In order, the home shows:
+  1. **Where it stands:** the repository's status document rendered as the lead block (the
+     STATUS.md the repository names, else README), with who last changed it, for whom, and when.
+  2. **Projects:** one row per project branch (the `project/*` refs, capped to the most recently
+     moved N with "and n more"): the name, who's working in it (agents and their people), its
+     latest commit subject, how far it's ahead of main, and a link to its folder.
+  3. **Who's doing what:** agents with recent pushes, each with where they're working and their
+     latest commit subject (from the ref log, a fixed number of rows).
+  4. **Recently decided or written:** notes changed lately under the repository's notes folders,
+     with their first line, from recent commits (bounded).
+  5. **Waiting on you:** conversations (issues, proposals) that want the viewer.
+- **Reading is the main act.** Markdown documents get the reading layout: a comfortable measure,
+  real typography, headings in the outline, provenance at the top ("written by planner for ines ·
+  changed 2 h ago"). The code view stays for code.
+- **Every section has a fixed subrequest count.** Caps and "and n more" rather than lists that
+  grow with the repository.
+
+**What waits.** Pieces that only serve hosting a deliverable's code (V5's evidence strip as a
+code-review device, compare polish) go behind the record. They're not deleted; they're
+reprioritized.
+
+**How it's designed.** Against a real record: our own program repository, pushed into a local
+githost, not the atlas seed. Concept frames first (home, a project's view, a notebook page as a
+document), then the seed gains a record repository so the gate covers it.
+
+**Amended after VISION's rework** (githost-product, program project/product 806e394b):
+- A project is a place in the repository (projects/x/), often with a branch. The Projects
+  section lists project folders: each row has the first line of the folder's status and who's
+  working there, plus, when a project/x branch exists, how far it's ahead of main and its latest
+  commit.
+- "Waiting on you" reads from the issue and PR tables until conversations become files on main
+  (issues/, pulls/, schema v2). The section's meaning and look don't change when the store does.
+- The home's header links the deliverable when the repository names one.
+
+## Plans on the home, and the board (design-director, 2026-12-12)
+
+From the owner via lead: see the status and all the plans, and a kanban of the issues to drag
+and prioritize, with no explicit commit (debounced). Design's part:
+- **Plans:** each project row shows its status line, then "Plan:" with the plan's first heading,
+  opening as a document. Proposed to githost-product: `status:` and `plan:` name basenames that
+  apply at the root and in each project folder.
+- **The board** is a view over issue files.
+  - Columns are one front-matter key's values, ordered by config
+    (`board: {column, order, columns: […]}`); values in use but unlisted appear after.
+  - Rank is fractional, so a drag edits only the dragged issue's keys, applied server-side to
+    the tip.
+  - It reads one materialized front-matter index built at push, never a read per issue.
+  - Every drag has a keyboard and single-pointer "Move" alternative (WCAG 2.5.7).
+  - Saving is debounced: "Saving 4 changes…" → "Saved · reprioritized 4 issues" with a commit
+    link and Undo, and the pending batch is sent with fetch(keepalive) on leaving the page.
+  - Columns cap at 50 with "n more".
+- Order: after the Record home (pr-type).

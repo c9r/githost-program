@@ -9,7 +9,7 @@ Two stones, unlike in character, set side by side with a small gap. The dark one
 | Board | What it settles |
 |---|---|
 | `boards/F1-mark.webp` | The Lean, redrawn back to the first Lean's grace. The ink stone is a tall pebble with a flattened face. The clay stone is rounder and tilts −32°. The gap is the brand's measure. Includes size ladder, mono, and recognition rows (the Mastercard concern is closed: two unlike stones never read as two circles). |
-| `boards/F2-wordmark.webp`, `F2a-wordmark-survey.webp` | The wordmark: Host Grotesk 600, drawn. Terminals softened into slight convex curves (`soften.mjs`, k = 0.055). The i's tittle is a small stone. |
+| `boards/F2-wordmark.webp`, `F2a-wordmark-survey.webp` | The wordmark: Host Grotesk 600, drawn. Terminals softened into slight convex curves (`soften.ts`, k = 0.055). The i's tittle is a small stone. |
 | `boards/F2b-lockup-baseline.webp` | The lockup. The stones sit on the baseline with the o's overshoot, the crown at the ascender, and a mark-to-word gap of ¾ the ink stone's width. |
 | `boards/F3-color-icons-avatars.webp` | Color roles in light and dark, app icons on light and dark wallpaper, the 16px pixel favicon, and the avatar system. |
 | `boards/F4-world.webp`, `F4a-hero-paper.webp`, `F4b-hero-ink.webp` | The world: githost.ai's hero on paper and on ink, desktop and mobile, social card, stickers, the stone field, type, and motion. |
@@ -44,7 +44,7 @@ The night clay is lifted to `#d0573c` so that it keeps its weight against ink. T
 
 Both are open (OFL) and loaded from `@fontsource`.
 
-## Avatars (F3, `src/avatars2.mjs`)
+## Avatars (F3, `src/avatars2.ts`)
 
 - **People are round stones; agents are slabs.** The shape tells you which one you're looking at before any label does. Each identity's stone is seeded from its name, so it is stable everywhere.
 - **Six tones**, none of which is clay or a state color (green, amber or red), so an avatar never reads as a status. Each is listed as light / dark:
@@ -59,8 +59,14 @@ Both are open (OFL) and loaded from `@fontsource`.
 ## The world (F4)
 
 - **Hero:** "Room to try. A record to trust." Set in Host Grotesk 600, with the subhead verbatim. The big Lean sits beside it and a stone field runs under it.
-- **Stone field** (`ground()` in `src/pattern.mjs`): stones resting on a hairline ground line, every one whole, never cropped by an edge. Upright, round and lying stones of different sizes stand at the brand gap, in stone tones, with at most one clay stone in a row. On the hero and the social card the big Lean stands on the same ground at the right.
-- **Buttons** are square, radius 0, as in the product (agreed with design-director). Primary is ink on paper by day and paper on ink by night. Round is kept for people.
+- **Stone field** (`ground()` in `src/pattern.ts`): stones resting on a hairline ground line, every one whole, never cropped by an edge. Upright, round and lying stones of different sizes stand at the brand gap, in stone tones, with at most one clay stone in a row. On the hero and the social card the big Lean stands on the same ground at the right.
+- **Corners** follow the product's curvature rule (design-director, project/design PLAN.md "Curvature"):
+  - Objects have a small radius: `--radius-control` (3px) for controls such as buttons, `--radius-container` (6px) for containers.
+  - Avatars keep their own drawn shapes, outside the radius tokens.
+  - The ground stays square: bars, rules, and rows inside sheets.
+  - Full round is only for people and state pills, so the stones stay the one truly soft form.
+  - Primary buttons are ink on paper by day and paper on ink by night.
+  - *(This replaces "square, radius 0" from F4, after the owner asked for a little curvature, with meaning.)*
 - **Motion:**
   - *Settle* (600 ms, ease-out, no bounce): the clay stone arrives upright and slightly high, leans in, overshoots by 3°, and comes to rest against the ink stone. Used for app launch, a merge landing, and the front page on load.
   - *Breath* (2.4 s loop): the clay stone eases a few degrees off the ink stone and back, for waiting.
@@ -75,6 +81,7 @@ Both are open (OFL) and loaded from `@fontsource`.
 | Mark | `mark.svg`, `mark-on-ink.svg`, `mark-on-clay.svg` (ink and sand stones, icon contexts only), `mark-mono.svg`, `mark-small.svg`, `mark-small-on-ink.svg`, `mark-pair.svg` |
 | Wordmark | `wordmark-paper.svg`, `wordmark-ink.svg` |
 | Lockups | `lockup-paper.svg`, `lockup-ink.svg`, `lockup-mono.svg` |
+| Small lockup | `lockup-small-paper.svg`, `lockup-small-ink.svg`, `lockup-small-mono.svg`, for a mark drawn 18–20px tall (the product header). The stone gap opens to 6.5, which is 1.9px at 18px; the big lockup's gap closes below 1px there. Set the height to 1.817 × the mark height (`boards/F8-lockup-small.webp`). |
 | Icons | `app-icon.svg` (clay tile), `app-icon-ink.svg`, `favicon.svg` (vector), `favicon-16.svg` + `favicon-16.png` (pixel-drawn) |
 | Social | `social-card.png` |
 | Fallback name | `lockup-longroom-paper.svg`, for longroom. The stones carry over unchanged, and only the word is redrawn. |
@@ -85,12 +92,12 @@ Both are open (OFL) and loaded from `@fontsource`.
 
 All assets are generated from `src/`:
 
-- `node src/export.mjs` writes `svg/`.
-- `mark.mjs` holds the final parameters (`VF`).
-- `stone.mjs` draws a stone: four extremum nodes and one cubic per quadrant.
-- `pixel.mjs` holds the 16px grid.
-- `word.mjs`, `soften.mjs` and `lock2.mjs` build the wordmark and lockups.
-- `hero.mjs`, `social.mjs` and `f4.mjs` draw the world.
-- `cov.mjs` measures pixel coverage for the 16px drawing. PNGs are encoded directly with zlib, because ImageMagick's SVG delegate doesn't run in the sandbox.
+- `node src/export.ts` writes `svg/`.
+- `mark.ts` holds the final parameters (`VF`).
+- `stone.ts` draws a stone: four extremum nodes and one cubic per quadrant.
+- `pixel.ts` holds the 16px grid.
+- `word.ts`, `soften.ts` and `lock2.ts` build the wordmark and lockups.
+- `hero.ts`, `social.ts` and `f4.ts` draw the world.
+- `cov.ts` measures pixel coverage for the 16px drawing. PNGs are encoded directly with zlib, because ImageMagick's SVG delegate doesn't run in the sandbox.
 
-The other files are board scripts and exploratory work kept for the record: `icons2.mjs`, `survey.mjs`, `m1.mjs` and `w1.mjs`.
+The other files are board scripts and exploratory work kept for the record: `icons2.ts`, `survey.ts`, `m1.ts` and `w1.ts`.

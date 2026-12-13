@@ -93,3 +93,11 @@ GET; everything else signed out still 303s to `/signin`. One API call: `GET /api
   in a follow-up right after signin/1 lands. Until then it shows the plain sign-in page, which works.
 - The header brand still says "githost" on every page; showing the instance name there would cost a
   read on every page. Not done.
+
+## 390 "dead strip" settled (managed-front, 2026-12-12)
+The 390 frames front-r3-*-390.png were screencast frames of a 2989px page that Chrome scaled down to fit its cap, so the content drew in about 300 of the 390 pixels. That was the shot, not the page. The gate's ui captures (front-shots/gate-front.*.png, the same PNGs as tests/ui/baselines/front.*) are the true frames, with 22px gutters on both sides and every stone whole. They're the frames to review.
+Gate on 50decd6f: tsc pass. web failed only on my check's regex, since Astro adds data-astro-cid to the h1. ui failed only on the four missing front baselines. Fixed in 1ca7ac2a (regex plus baselines), and the gate is rerunning.
+- "--mirror" drew as long dashes: front.astro never loaded JetBrains Mono (Layout does), so code fell back to a system mono. Fixed by importing @fontsource/jetbrains-mono 400, and code also sets font-variant-ligatures: none. The 9e7d2734 web check now accepts any <br> form. Baselines reshot. Gate frames refreshed.
+- **Green:** githost managed/front-brand 37703724 (on main 35d9463d). Gate --only tsc,web,ui: all passed in 662s. Still to do: the rebase onto brand-stones once it lands (tokens, shared lockup, --mark-a/--mark-b), then design-director's sign-off. R3-2 still needs adding to ROUTES.
+- design-director signed 37703724 as it is, on condition that right after brand-stones (87f7c70d) lands on main we swap to its tokens (--bg-page, --fg-default, --fg-muted, --bg-primary/--fg-on-primary), its shared lockup (dropping public/brand/lockup-*.svg), and --mark-a/--mark-b in tokens.css. managed-lead is landing front, rebased onto main. Whoever does the swap starts from main once both have landed.
+- Landed on githost main at bf9e56f7 (managed-lead), moved to apps/web/src/pages/-/front.astro (main's routes test). The brand-stones swap is managed-front's, and starts from main once 87f7c70d is an ancestor of main (it wasn't at bf9e56f7).
