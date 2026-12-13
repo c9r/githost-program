@@ -102,6 +102,38 @@ macOS, phys_footprint can keep memory the allocator holds. The container is Linu
 would settle it; it can't be measured here. If it is real, a long-lived engine grows with the
 pushes it receives until it sleeps.
 
+## Many objects
+
+A synthetic repository from tools/many-objects.ts: 2,000 commits, each rewriting 500 files over
+200 directories of 250 files, repacked with deltas into 981,515 objects (89 MiB pack). Same tool,
+`MEASURE_SKIP_BLOBS=1`. (The tool's step labels name the first repository; the rows are this one's.)
+
+| Operation | Wall | Anon peak (sampled / process) |
+|---|---|---|
+| push: the whole repository (one 89 MiB pack, 982k objects) | 8.2 s | 135 / 290 MiB |
+| filtered clone, nothing filtered (engine serves all 982k objects) | 22.7 s | 343 MiB |
+| shallow clone, depth 1 | 0.5 s | 343 MiB |
+| reads (listing, tree, file, 100 commits, history, compare, tarball) | ≤ 0.2 s each | ≤ 346 MiB |
+| small push, incremental fetch, 9 small pushes and their repack | < 1 s each | 346 MiB |
+
+Against the 59k-object repository (push 118 MiB, filtered clone 360 MiB), a push grows about
+200 bytes an object, about 100 MiB plus 200 B × objects: roughly 2 GiB at 10 million objects.
+Serving barely moves with object count. Bytes don't predict memory once a repack holds one entry at
+a time (the 273 MiB repository needed less than the 89 MiB one); object count does, and the Repo DO
+already keeps it per pack (`packs.objects`).
+
+Sizing that follows (to confirm on Linux at the first deploy):
+
+| Objects | Push peak, estimated | Instance | Awake ceiling (memory, vCPU) | Memory per 2-minute wake |
+|---|---|---|---|---|
+| < 2M | < 0.5 GiB | basic (1 GiB, 1/4 vCPU) | 60,000 | $0.0003 |
+| < 12M | < 2.5 GiB | standard-1 (4 GiB, 1/2 vCPU) | 15,360 | $0.0012 |
+| more | | standard-2 (6 GiB, 1 vCPU) | 10,240 | $0.0018 |
+
+CPU is the other side: index-pack and fetches are CPU-bound, so a big push on 1/4 vCPU takes about
+4× longer than on one. On this machine the 982k-object push took 8 s, so on basic it would be tens of
+seconds, still bounded.
+
 ## What changed (githost, engine-ceiling)
 
 - Packs are written one entry per chunk, and `/memory` was added to the engine.
