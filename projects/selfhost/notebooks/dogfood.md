@@ -185,3 +185,5 @@ Two changes to dogfood.sh came with it:
 - **It keeps the state as it was:** `ROOT/state.before-upgrade` (an APFS clone, so instant), with `.release` beside it naming the release it came from. githost's migrations go forward only, so that release with this copy is the only way back.
 
 The tests now share one build target and cache (`DOGFOOD_CARGO_TARGET_DIR`, `DOGFOOD_CACHE`; 2.6 GB). Each test deletes its instance when it exits, unless `KEEP=1`. The platform had removed 16 GB of test instances when the disk ran low. The owner's ROOT keeps its own build, as before. The v0.5.0 fresh start passes 22/22.
+
+The upgrade from v0.5.0 to v0.5.1 passes 28/28. v0.5.1 is the first release whose githost scripts are TypeScript (`scripts/serve.ts`), and dogfood picks them up. It also brings a Repo migration (the record summary). The state was 1.3 GB.
