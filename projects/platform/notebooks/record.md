@@ -250,3 +250,15 @@ Current: githost pair (dirs-6 plus pr-type's project pages, on main 48741be5); g
 - **The pages read the split flags.** ProjectRow's "not yet on main" uses `ahead_capped` (falling back to `capped`) and shows "n+", not a flat "1000+". The branches API (code.rs) had the same either-side flag, so it gains `aheadCapped` and `behindCapped` beside `countsCapped`, and the branches page counts each side by its own. No page-level test: seeding 1001 commits through a push in the UI suite costs more than the engine test already proves.
 
 Current: githost proposal/plat-record/pair-2 (dirs-6, the project pages, strict TS and the web flags, on main 48741be5); gate: pair-1 running, pair-2 to follow; next: lead reads pair-2, then land.
+
+## 2026-12-13: dirs, issues and decisions on main (plat-record)
+
+- **Landed, in order:** dirs with pr-type's project pages, 1aa56c04 (pr-type landed the pair); issues, e2f3569c; decisions, 450a760a. The three funded follow-ons are done.
+- **How each was checked:**
+  - The full gate on the pair before its last rebase.
+  - For issues and decisions, the suites they could break: fmt, tsc, cargo, unit, api/2, upgrade (each adds a Repo migration) and web.
+  - After each rebase over main's newer commits, a judgment of what those commits touched: fmt and tsc always, the API record/files/budget parts where the gateway moved, and lint and unit once the gate gained lint.
+- **CHANGELOG through rebases:** a release cut while a branch is open moves its lines. Twice a rebase put lines under a released version, and once main had already refiled them. Check the Unreleased section after every rebase.
+- **The docs split:** a commit's docs/API.md hunks apply cleanly to docs/api/record.md with the path rewritten in the patch (`git apply -3`). The record section moved there whole.
+
+Current: githost main 450a760a (decisions landed); gate: the suites above green; next: piece 6, strict booleans for record, pulls, issues and repo.
