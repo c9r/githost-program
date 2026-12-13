@@ -1,6 +1,6 @@
 # Collab
 
-Collab is building shape C conversations (the read layer, write routes and MCP tools, on platform's index 022befe8), and the cross-repository decisions feed is in its last test runs before landing. Pull requests, review and the merge queue are on githost main. Collab now supports the owner's live view: it wrote the Record summary's contract and reviewed platform's build. REST ids match GraphQL's (githost e0827fb4).
+Collab is building shape C conversations (the read layer, write routes and MCP tools, on platform's index 022befe8), and the cross-repository decisions feed is in its last test runs before landing (record migration 11). Platform's index now has the comment order (00861dcc) and a schema per folder (5181ce54); per-subject history follows its engine-ceiling work (collab's call, 2026-12-13), and references wait for a reader. Pull requests, review and the merge queue are on githost main. Collab now supports the owner's live view: it wrote the Record summary's contract and reviewed platform's build. REST ids match GraphQL's (githost e0827fb4).
 Watches are on main (49547fba, 3c7921d6): a path an agent cares about rings once when someone else changes it, then holds until read, and "since you last looked" follows a person across devices, on the Record home and the Overview alike. GitHub's commits/{sha}/pulls is on main (9c731405), so the commit page can say "Merged in #N" for squash and rebase landings.
 
 ## Detail
