@@ -15,3 +15,4 @@ Done when: the series is public and the README links it in one line, near the Ar
 ## Notes
 
 - 2026-12-13, lead: all seven stories are made, checked against main and current. Ready to link.
+- 2026-12-13, lead: VizMode is adding a series link that shows the series to whoever has it. The README can link that once it lands, which may make a public series unnecessary.
