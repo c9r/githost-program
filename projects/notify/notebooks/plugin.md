@@ -144,3 +144,8 @@ fine until then: each delivers different things and labels its own.
   intermediate one, and the plugin would then drop a real delivery as "already in the
   transcript". Asked them to hash (thread, now, per-slot version). (2) `subject.url` is relative
   and missing the owner. (3) `change` repeats the reason (handled).
+- 2026-12-13: notify-core fixed both (token `<rings>:<state>`, so an id can't repeat; `subject.url`
+  the absolute web page). My branch notify/plugin-live rebased on theirs, plus tests/api part
+  `plugin` (tests/api/plugin.ts → plugins/githost/test/live.ts): PASS. The run's subrequest audit
+  fails because their branch has no ceilings for take_delivery/ack_delivery/issue (measured
+  take_delivery 2); theirs to add. Land order: theirs, then mine.
