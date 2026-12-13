@@ -45,3 +45,9 @@ playwright (`innerText` of each page's main, cheaper than screenshots), and the 
 - Shots named by ui-pages ids as `../shots/<id>.webp` (docs-build's convention).
 - API links go to docs-build's split pages (`../api/<page>.md#<verbatim heading anchor>`).
 - CI: the use page leads; the workflow-subset reference stays whole in its own page.
+
+## Running the seeded host (lesson)
+
+I started `acceptance:serve` with `&` inside a foreground command; it outlived the command and the
+platform had to stop 13 processes. Start it as a background command (the tool's own
+`run_in_background`), under bounded.sh, so it stays yours to stop.
