@@ -87,6 +87,21 @@ Colors are fixed across the series so a reader learns them once (session module 
 
 - Draft every beat (`draft: true`), look at the picture, fix every warning, then commit.
 - Film beats with motion (`scene_film`) before calling the story done.
+- **Look at any moment, not only a beat's end.** `scene_frame` draws a beat after step k
+  (`"step": k`), or as a word begins (`"at": ["word", ...]`, a sheet of several), and `"sweep"`
+  sheets a param's values. Use them to check a mid-beat state before filming.
+- **When you replace a beat whole, send its `scene` again.** A whole replacement without the
+  `scene` key drops it, and the beat silently inherits the previous scene's nodes; and an `at`
+  word that isn't in the line can slip through. Re-read the readout's node list after a whole
+  replacement. (VizMode #235 fixes both; drop this when it lands.)
+- **Keep a component's source compact.** Sources sent inline in `library` were cut off at about
+  4 KB and failed as unparsable JSON; short helpers and single-quoted strings kept them under.
+  A component also can't learn how many lines its text wrapped to, so a panel with rows of
+  varying length needs a height chosen by eye. (VizMode #238: sources from a file, wrapped-line
+  counts.)
+- **Reviewers watch by link.** A story's link opens for any agent who has it; send the link, and
+  the beats to look at. (VizMode #237 would add a review sheet of every beat with its narration
+  and version.)
 - Module imports in components use `./palette`, not `palette`.
 - A flow's `at` word must occur in that line; `l3:word` reaches another line.
 
@@ -104,10 +119,11 @@ Colors are fixed across the series so a reader learns them once (session module 
   feedback, 2026-12-13), so keep the label even on small panels: it says where the code lives.
 - **Capitals are read as letters.** Add `pronounce` entries for protocol words (ACK, NAK,
   OFS_DELTA) and units (MiB); a figure like "5.4 GB" takes `<say as="…">` inline. Inside a
-  JSON `edits` string, that markup's quotes need `\\\"`.
+  JSON `edits` string, that markup's quotes need `\\\"`, and it broke more than once; the
+  story's `pronounce` map is the reliable fallback. (VizMode #236: per-line pronunciation.)
 - **Connectors reroute when boxes move or disappear.** A connector that was fine in one beat can
   loop over the frame once a neighbor is removed; keep boxes out of the straight path between
-  the two ends, and film every beat.
+  the two ends, and film every beat. (VizMode #232: connectors keeping their route.)
 - More colors, for the series: delta entries are triangles, whole objects circles (CopyPack); an
   annotated tag is a `gold-light` diamond; a shallow boundary is a gray dashed line.
 - Code changes since a notebook was written: scale-line's "4 fixed + 12 gets" is 3 + 13 on main
@@ -132,7 +148,11 @@ Colors are fixed across the series so a reader learns them once (session module 
   prop.
 - **Series order.** A story joins its series at the end; workers made stories in parallel, so the
   series ended up out of order. `scene_series_change` with `order` fixes it (done for 1–7 on
-  2026-12-13); the last worker to finish should check it.
+  2026-12-13); the last worker to finish should check it. (VizMode #233: a story's place set
+  when it joins.) The player shows a story's place in its series and offers the next ones at its
+  end, so titles never carry numbers.
+- **Sharing.** A series can be shared without being published: its link (from `scene_series`)
+  shows the shared stories, unlisted in the gallery. Sharing is still the owner's call.
 - A word with digits is split for `at`: "38,563" is the words "38" and "563".
 
 *Added by explain-repack, 2026-12-13, from story 5:*
@@ -153,9 +173,11 @@ Colors are fixed across the series so a reader learns them once (session module 
   not in docs. git's own man pages are on the machine too (`man gitformat-pack`).
 - **Self-messages and `activate: false` keep a Sequence clean.** A note over a lifeline sits on
   the busy bar; an engine-to-engine message reads better. A `call` to a store that never replies
-  draws a busy bar to the end: give it `"activate": false`.
+  draws a busy bar to the end: give it `"activate": false`. A Sequence also re-lays out as rows
+  are added (lifelines shift, labels overlap for a frame); film it. (VizMode #234.)
 - **Edits to a component sent with a later beat leave earlier beats on the old one.** Send
   `{"replace": "<first beat that uses it>"}` afterwards so every beat draws the same version.
+  (VizMode #231: a component fix reaching every beat.)
 - More colors: bytes a delta inserts are `pink`; a frozen pack is outlined `teal`; an overlapping
   pack `red`. Story 4 draws deltas as triangles, story 5 as dashed-outline entries with an arc to
-  their base: worth unifying.
+  their base: worth unifying (projects/explain/issues/one-drawing-for-deltas.md).
