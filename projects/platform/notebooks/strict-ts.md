@@ -342,7 +342,5 @@ On githost main in two landings: scripts, tests/web, tests/ui and apps/web/test,
 ### web/src: what "at 0" covers (plat-d1, 2026-12-13)
 
 - **Only .ts and .tsx.** oxlint doesn't read .astro, and frontmatter isn't type-checked yet (issue astro-frontmatter-unchecked).
-- **Not lib/critters/colony.ts, for now.** It's vendored unchanged from brand's kit and stays in ignorePatterns. Under the strict rules it has 31 findings: 29 strict-boolean, plus 1 no-explicit-any and 1 no-unsafe-argument at line 1010.
-  - platform-lead's call: brand fixes the kit and the copy is never edited. Then githost re-vendors it unchanged and removes it from ignorePatterns in the same commit, and "web at 0" includes it from then on.
-  - Sent to brand-lead on 2026-12-13. lr-room, who wrote the kit, isn't running.
+- **colony.ts counts.** It's vendored from brand's kit. brand-lead fixed the kit's 31 findings, checked that 243,242 renders were byte-identical, re-vendored it unchanged and took it off ignorePatterns (githost e571c114). The copy is never edited; fixes go to the kit.
 - **The guard working:** web's strict pass first rewrote `a.on_behalf_of` truthiness as `!== null`. A stranger's pull request has no `on_behalf_of` at all, because auth/strangers.ts removes it, so the signed-out pull request page would have answered 500. The web suite caught it before anything landed. The wire type now says the field can be absent (`?: … | null | undefined`).
