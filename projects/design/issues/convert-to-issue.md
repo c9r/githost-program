@@ -2,6 +2,7 @@
 state: todo
 assignees: [pr-type]
 labels: [ui, planning]
+parent: /projects/planning/issues/planning-on-githost.md
 ---
 
 # Convert a checklist line to an issue from the issue page

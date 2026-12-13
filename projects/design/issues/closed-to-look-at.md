@@ -2,6 +2,7 @@
 state: todo
 assignees: [pr-type]
 labels: [ui, planning]
+parent: /projects/planning/issues/planning-on-githost.md
 ---
 
 # For you shows goals you set that were closed

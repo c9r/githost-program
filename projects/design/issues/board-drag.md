@@ -2,6 +2,7 @@
 state: todo
 assignees: []
 labels: [ui, planning]
+parent: /projects/planning/issues/planning-on-githost.md
 ---
 
 # Reorder the board by dragging
