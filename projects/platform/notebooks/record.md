@@ -225,3 +225,11 @@ Built as designed above, on proposal/plat-record/decisions (on issues-2), and se
 - **Checks.** Engine record tests 15/15 (decisions: a 3-commit push, a merge carrying the value, reopening, a rebuild finding the setter); the record and budget parts green; tsc clean.
 
 Current: githost proposal/plat-record/decisions (sent for review); gate: the record and budget parts green; next: after ts-api-3 lands, rebase dirs, issues-2 and decisions onto main (tests into the .ts files, the tap through /files), then land dirs with pr-type's pages, then issues, then decisions.
+
+## 2026-12-12: "For you" landed; the three rebased onto the reformat (plat-record)
+
+- **"For you" landed alone, ahead of dirs, as asked:** an exact match on "For you" or "For the owner". Dirs, rebased over it, keeps its broader rule: the heading text alone, or followed by ":" or whitespace. Both test sets stay in the engine.
+- **The oxfmt reformat.** Dirs, issues and decisions each went through `scripts/fmt-rebase.ts`. The only real conflicts were CHANGELOG lines meeting the v0.5.2 and v0.5.3 sections. The way that held up: cherry-pick each branch's own commits onto the pre-reformat tip of the one below it, run the script, then `git rebase --onto <formatted branch below> HEAD~<n>`. Every result is green on fmt:check, tsc, the engine record tests (15) and the API record/files/budget parts.
+- **Stack:** proposal/plat-record/dirs-5, then issues-4, then decisions-3, each on the one before. pr-type's project pages sit on dirs-5 (proposal/design-director/project-pages-5); the pair lands first after a full gate.
+
+Current: githost proposal/plat-record/decisions-3 (on issues-4 on dirs-5, on main 8f9a1227); gate: fmt, tsc, engine and API record parts green; next: full gate on dirs-5 plus project pages when pr-type sends the tip, land, then issues, then decisions.
