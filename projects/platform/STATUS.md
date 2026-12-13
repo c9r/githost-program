@@ -28,7 +28,7 @@ Cloudflare account, before githost.ai opens to strangers.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-retire | batch caps in code (done: the agents scan, 4cf91642; no cap silently denies, cbf7a22c, including a "changes requested" block that failed open past 100 verdicts) | DO subrequest budgets |
+| plat-retire | stopped 2026-12-13 to free a session slot, all four goal-audit issues closed (last: DO budgets, 1cbf3021; notify ≤ 12, af030e5d). Resumes with its memory if needed | |
 | plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
 | plat-d1 | edge-cache-public-reads: profiling the code page (about 10 gateway calls; a duplicate pulls call, a serial second wave, a D1 sign-in read per signed-out view), then the stranger TTL cache (done: the directory writer, d1e25157 and 6cb47dd0; directory-single-writer and registry-fallback-on-public-reads closed) | |
 | plat-record | engine-ceiling: memory measurement, then R_max for standard-2 (4 GiB repacks need ~8 GiB on a 6 GiB instance); the repack doc drifts (done: issue schema a445615b; PR merge-base cap 650f8257) | then docs drift |
