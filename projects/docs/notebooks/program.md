@@ -156,9 +156,9 @@ Landed:
 - 8b34bde5: glossary gains status, plan, issue file, board, eval; decision files; alphabetical.
 
 Named, not fixed (not mine, or bigger than an edit):
-- No meta description on docs pages (docs-build).
-- `docs/shots/*.webp` aren't in a local build, so the home and quickstarts show blank space where
-  their shots go (docs-build's generated shots).
+- No meta description on docs pages: docs-build is adding it (meta and og:description) with its next landing.
+- Blank space where shots go: my serve predated the build step that copies docs/shots (docs-build
+  confirmed they're there on 64eb82d2); `astro dev` will serve them too with its next landing.
 - api/ci.md "The runner's endpoints (internal)" documents routes no caller can use; it belongs
   with the contributors' docs.
 - contributing/ui.md cites program-repository paths (design's notebooks); fine for contributors
