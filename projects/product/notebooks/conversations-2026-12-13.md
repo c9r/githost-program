@@ -97,29 +97,31 @@ What comes after issues, written now so that nothing in the issue work blocks it
   - **The constraint on the issue work now:** don't reserve or interpret any front matter key beyond `state`, `assignees`, `labels`, and `rank` for order. Keep the index's per-issue front matter whole, so later views read it without a re-index.
 - **Rerun the eval on the real repository** (lead, 2026-12-13). The fixtures were small and tidy. Once the program's own issues adopt C, rerun it on the program repository, with dozens of issues and mixed habits, and report what agents guess wrong. That's the iteration the owner expects.
 
-## Issue schema files (settled with collab-lead, 2026-12-13)
+## Issue schemas and the board (settled with collab-lead, 2026-12-13; supersedes this file's two earlier sections on an inferred schema and the board)
 
-Lead's decision: the inferred schema by default, and an explicit plain JSON Schema file when wanted. Pages flag front matter that doesn't match it and never refuse it (a repository that wants refusal writes a hook). Settled here:
-- **Name and place: `<issues folder>/schema.json`,** e.g. `issues/schema.json` and `projects/docs/issues/schema.json`. It's JSON Schema draft 2020-12 for the issues' front matter, with `$schema` set so editors pick it up. It's guessable from the folder alone, and it can't be read as an issue or a comment, because only `*.md` files are entries.
-- **Inheritance follows the project tree.** A project's issues use its own `schema.json`. Without one, they use the parent project's effective schema, and so on up to the root's. Without any file, they use the inferred schema. "Nearest" means the project tree, not directories: `issues/` at the root isn't a directory ancestor of `projects/docs/issues/`, but the root is that project's ancestor. A program gets one convention everywhere and overrides it per project by committing a file.
-- **The nearest file wins whole.** There's no merging, because a rule for merging two schemas is one nobody can guess. `$ref` to other files waits until someone asks for it.
-- **Subfolders inside an issues folder** use their project's schema, with no per-subfolder files.
-- **The route:** `{ schema, source: "<path>" | "inferred", counts }`. The counts sit outside `schema`, so an agent can commit `schema` exactly as received to make the inferred one explicit. collab's write routes and the New issue form read the same route.
+*Lead decided: no inferred schema. An inferred schema is hidden behavior that shifts as the work moves, so it can't be the source of truth, and editing a short schema file is easy, explicit and reviewable, especially for agents. That gives the adaptability inference was meant to give. One source of truth in the repository, with projections over it.*
 
-## The board is issues grouped by state (settled with collab-lead and platform-lead, 2026-12-13)
+1. **Without a file, the documented default applies.** Its keys:
+   - `state`: todo, doing, done, with the last value closed;
+   - `rank`: a number, lower first;
+   - `assignees`: a list of logins;
+   - `labels`: a list.
 
-Lead reversed the board config: a board has no configuration of its own. It's a projection of the issues' state values, and the only source is the folder's schema, whether inferred or `schema.json`. One source of truth in the repository, with projections over it. This replaces the `board:` block in `.githost/config` (and the PLAN note on "one source for columns", which assumed both).
-
-1. **Which key is which: conventions, with one annotation to override.** The state key is `state` and the order key is `rank`: a number, lower first, because `rank: 3` is what someone writes by hand and a fractional-index string ("ai") isn't guessable. Board drags write decimal midpoints (1.5, 0.5 at the top); the index compares numerically, with non-numeric or missing ranks after all numbered ones, by path (decided 2026-12-13, replacing the string ranks in record.md). A program that uses other names says so once, at the top of the file: `"x-githost": { "state": "status", "rank": "priority" }`. Both names sit in one place, and two properties can't both claim to be the state. JSON Schema ignores unknown `x-` keywords, so the file stays plain JSON Schema, and most programs never write it.
-2. **Columns are `state`'s `enum`, in enum order,** when there's a schema file. An enum value no issue has yet is an empty column.
-3. **Without a file, the inferred order is a pure function of the values** (platform-lead: the inferred schema has to stay invertible, so it can't depend on first-seen or recency):
-   - well-known values in a fixed lifecycle order: backlog, todo, open, then doing, in-progress, then review;
-   - any other values alphabetically;
-   - then done, closed.
-
-   A deliberate order is what the file gives, and the route marks the inferred one `source: "inferred"`. **Why not first-use order** (collab-lead's proposal, weighed): it follows any vocabulary with nothing to maintain, but it depends on history, not on the issues as they are. The index updates the schema from each push's diff and has to be able to take a value out again, and "when was `review` first used" can't be recomputed from the current issues without walking history (and an issue's own filing date won't do: an old issue now `done` would put done first). The documented rule: githost knows these few lifecycle words, any other vocabulary sorts alphabetically, and `schema.json` says otherwise in one commit.
-4. **Issues with no state, or a value outside the enum,** sit in a first column, "No state", flagged as mismatches are (shown, never refused).
-5. **Closed:** with a file, the enum's last value. Without one, `done` or `closed`. That keeps the weather fixture's and this program's `done` meaning closed with no file written.
-6. **"Add a column"** commits `schema.json` with the value inserted where the person dropped it, creating the file from the inferred schema if there's none. A rename moves the issues in that column in the same commit.
-7. **Old configs, for one release:** a `board:` block reads as before, but only when there's no schema file: `column` names the state key, `order` the rank key, and `columns` gives the enum order. The schema route reports `source: ".githost/config (deprecated)"`, a config warning points at committing the schema (which the route returns ready to commit), and the CHANGELOG names the release that removes it.
-8. **Docs:** whoever lands the reader change rewrites the board sections of AGENTS.md and docs/api/record.md to say "columns are your state values". plat-record owns the index side, and pr-type owns the board's UI.
+   The default is a real file in docs/api/record.md, not prose. "Write it out" (UI or API) commits exactly those bytes as YAML with a `$schema` line, and the route returns the same bytes, so an agent can start from what it read.
+2. **The file is `<issues folder>/schema.yaml`,** with `schema.yml` or `schema.json` also accepted. It's plain JSON Schema (draft 2020-12) either way; YAML is the friendlier way to write it. If a folder holds more than one, the page flags it and the first in the order `schema.yaml`, `schema.yml`, `schema.json` wins. `.yaml` wins because it's what githost writes, and `.yml` is accepted because people type it, and a file silently ignored over one letter is the worst kind of surprise. None of these is `.md`, so the index never reads one as an issue.
+3. **Inheritance follows the project tree.** A project's issues use its own file. Without one, they use the parent project's, and so on up to the root's. Without any file, they use the default. The nearest file wins whole, with no merging, and `$ref` to other files waits until someone asks. Subfolders inside an issues folder use their project's schema.
+4. **Which key is which:** `state` and `rank` by convention. A program that uses other names says so once, at the top of the file: `x-githost: { state: status, rank: priority }`. JSON Schema ignores `x-` keywords, so the file stays plain.
+5. **Loose.** Extra keys and values outside the schema are never errors. Pages and tools surface them as suggestions: "4 issues use `blocked`; add it to the schema?" Accepting one commits the schema. A repository that wants refusal writes a hook.
+6. **The board is the issues grouped by the state key, in the schema's enum order** (default or file), with no reconciliation:
+   - an enum value no issue has is an empty column;
+   - issues with no state, or a value outside the enum, sit in a first "No state" column with the suggestion above;
+   - the enum's last value is closed;
+   - cards are ordered by `rank`, compared numerically, with non-numeric or missing ranks after the numbered ones, by path. Board drags write decimal midpoints (1.5, or 0.5 at the top), because `rank: 3` is what someone writes by hand, and a fractional-index string ("ai") isn't guessable;
+   - "Add a column" or a rename commits the schema file, writing the default out first if there's none. A rename moves the issues in that column in the same commit.
+7. **New issue and `open_issue`:** with no `state` given, a new issue takes the schema's first state value.
+8. **Routes:**
+   - the schema route returns `{ schema, source: "<path>" | "default" }`;
+   - value counts per key are a separate index projection, kept by the invertible fold from each push's diff, and they feed the suggestions (values or keys in use but not in the schema);
+   - the counts aren't called a schema anywhere.
+9. **Old `.githost/config` `board:` blocks** keep reading for one release, only where no schema file exists: `columns` serves as the state enum, and `column` and `order` name the keys. A config warning points at writing the schema out, and the CHANGELOG names the release that removes it.
+10. **Docs:** whoever lands the reader change rewrites the board and schema sections of AGENTS.md and docs/api/record.md: "columns are your schema's state values".
