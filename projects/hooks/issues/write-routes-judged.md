@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [hooks-push]
 labels: [hooks]
 rank: a1
