@@ -10,6 +10,7 @@
 | **morild** | **go with care** | It's free in software, but MORELD, a registered mark of a Norwegian industrial group that covers class 9, sounds nearly the same. |
 | **isaribi** | **go with care** | No product uses it, but the crates.io name is taken (a dormant crate), and the name is long to say all day. |
 | **lilka** | **go with care** | Lilka is a live, active Ukrainian open-source developer console with docs, an app catalog and a Rust crate. That's the same community we serve. |
+| **gitrium** (added later, below) | **go with care, close to stop** | Someone launched "Gitrium" six weeks ago as a GitHub-analysis tool and is still building it. Someone also holds gitrium.com and gitrium.io behind "under construction" pages. |
 | **githost** | **stop**, as the public mark | Git's trademark policy forbids it without permission. GitHost.io was a git host until 2019, and npm `githost` is a git server. |
 
 On address alone, all five .ai names are free at Dynadot's standard price. None is premium or reserved. Every .com is registered, and four are for sale.
@@ -76,6 +77,30 @@ None of the five is free as a bare GitHub name, so we'd need a form like `<name>
 - **Sound.** "LIL-ka". In Polish and Ukrainian it's a pet form of Lilia, and Czech and Slovak hear it the same way. I know of no bad meaning. Slavic speakers will hear a girl's nickname.
 - **Verdict: go with care.** The console isn't a legal block that I can see, but we'd share the name with an open-source developer project, and the console got there first.
 
+## gitrium
+
+*Added 2026-12-13 at brand-lead's request, with the same method. The owner reports gitrium.ai is available, and it is. The owner has ruled that the Git policy isn't counted as a cost for githost; for gitrium it appears below only as a fact.*
+
+**Verdict: go with care, close to stop.** Every address we'd need is free (.ai, .dev, GitHub, npm, crates). But the exact name is already in use in our own field, by a product that's being built right now. Someone also holds the .com and .io and shows "under construction" on both. If the owner likes gitrium, the first thing to learn is who holds gitrium.com and gitrium.io and whether they're the same person as the GitHub project. Learning that would mean a broker or contact, which is the owner's call.
+
+- **Addresses** (Dynadot through the program browser, plus registry RDAP where it answered):
+  - **gitrium.ai: available, $85.60/yr, standard price, not premium or reserved.**
+  - **gitrium.dev: available,** $12.00 for the first year and $12.50 to renew; Google Registry RDAP returns 404, with a nonsense name as control.
+  - **gitrium.com: registered 2024-04-28** at Squarespace Domains, with delete and transfer locks. It serves a Squarespace "We're under construction" page. Dynadot's search showed "Error" for it and gave no listing or price, so it isn't for sale there.
+  - **gitrium.io: taken** (Dynadot), and it shows the same Squarespace "under construction" page. That suggests one holder for both, but I can't confirm it: .io RDAP is rate-limited, and the .com record is privacy-redacted.
+- **Handles:** GitHub `gitrium` is **free** (no user or org). npm `gitrium` and crates.io `gitrium` are both **free**.
+- **Collisions:**
+  - **ADYK Gitrium** ("the trusted vault of code evidence") is a "developer intelligence" product. It analyzes a developer's GitHub repositories, contributions and skills into a verified profile ("Analyze My GitHub", "deterministic AST audits"). It lives at adykgitrium.vercel.app, from the GitHub repository rejieshashwanth30-ctrl/gitrium (TypeScript). The repository was created 2026-10-29 and last pushed 2026-12-08. It's small and early, with no registered mark found. But it uses the exact name for a git and developer tool, and it's active this week. That gives it common-law use in our field, and it might file at any time. **This is the deciding fact.**
+  - **Gitium** is Presslabs' WordPress plugin for git-based deployment (since 2013, described as alpha). It's one letter away and also a git tool, so expect people to mix the two up in search.
+  - **Vitrium Systems** (Vancouver) makes document DRM software ("Vitrium Security"). It's a live software company in classes 9 and 42 that rhymes with gitrium. I'd count it as a sound-alike to clear, not a conflict.
+  - Nearby but not conflicts: the crate **Gitorii** (a Rust git tool), and the npm package `gitriol`.
+- **Trademark leads:** web searches across Justia, Trademark Elite and Markinton found **no GITRIUM mark**, and none for GITTRIUM or GETRIUM either. The nearest marks are GITTI (gitti GmbH, housewares and cosmetics), G GITRE (furniture) and GITRAH (furniture), all far from software. Registers I couldn't reach are listed below. **For an attorney:** GITRIUM and phonetic variants in classes 9 and 42; ADYK Gitrium's use and any filing; VITRIUM's registrations and how much likelihood of confusion the shared "-trium" ending creates.
+- **Git trademark policy (fact only):** §2.3 forbids using the Git marks *"as a syllable in a new word or as part of a portmanteau (e.g., "Gitalicious", "Gitpedia") used as a mark"* without permission. A coined gitX like gitrium is exactly the shape of the policy's own examples. githost at least reads as a description of a git host ("a git host"), the kind of descriptive use open-source git tools such as git-lfs rely on. If the Conservancy ever raised it, gitrium is the harder case of the two to defend.
+- **Sound and spelling:**
+  - **Said:** "GIT-ree-um", with stress on the first syllable, like *atrium* and *aquarium*. The *-ium* ending reads as a place that holds things (terrarium, aquarium), which is a good fit for a home where colonies live. It also reads as a chemical element, which is neutral.
+  - **Misspellings:** expect *gitruim*, *gittrium*, *gitreum* and *gitium* (which is the WordPress plugin). Heard on a call, it may be "git-tree-um".
+  - **Meanings:** in British English *git* is a mild insult, which is familiar from Git itself. In Turkish *git* means "go away!", the imperative of *gitmek* ("to go"), which is harmless but curt. I know of no bad meaning for *-rium* or the whole word in the major languages. A native check in Turkish is worth doing if the owner cares about that echo.
+
 ## What I couldn't reach, and where an attorney is needed
 
 - **Trademark registers.** TMview (EU and national offices) didn't resolve from this sandbox, and USPTO search failed to load. Everything under "Registers" comes from web searches over third-party aggregators, and **an absence there is not a clear register.** Before the owner commits, an attorney should run a full search on the chosen name in the US, EU, UK, WIPO and the name's home register (Norway and Denmark for morild, Japan for isaribi, Ukraine for lilka), in classes 9 and 42, with phonetic variants. MORELD needs a specific opinion if morild is the choice. Using githost needs the Conservancy's written permission.
@@ -95,3 +120,4 @@ None of the five is free as a bare GitHub name, so we'd need a form like `<name>
 - Lilka console: https://lilka.dev/ , https://hackaday.io/project/204948-lilka , https://www.hackster.io/news/boost-your-hardware-skills-with-this-15-esp32-handheld-530af0f36ff9 , https://docs.rs/crate/lilkaoxide/0.1.0
 - LILKA POS: https://www.mypos.com/cs-cz/appmarket/application/69
 - The parked .com pages (lilka.com, isaribi.com, hostlight.com), as fetched; morild.com returned 403.
+- gitrium (2026-12-13): https://adykgitrium.vercel.app , https://github.com/rejieshashwanth30-ctrl/gitrium (and its API record), http://gitrium.com , http://gitrium.io , Google Registry RDAP `pubapi.registry.google/rdap/domain/gitrium.dev` , Gitium: https://wordpress.org/plugins/gitium/ , Vitrium: https://www.vitrium.com/lp/drm , https://www.kmworld.com/Articles/News/News/Vitrium-Updates-and-Rebrands-ProtectedPDF-as-Vitrium-Security-116339.aspx , GITTI and GITRE: https://markinton.com/trademark/gitti-79374287 , https://markinton.com/trademark/g-gitre-79315514
