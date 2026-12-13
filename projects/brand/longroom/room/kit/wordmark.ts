@@ -3,7 +3,8 @@
 // Host Grotesk. The drawing:
 //   - tracked a hair tight (-0.012em) and kerned;
 //   - cut stroke ends softened into shallow convex curves (k = 0.055), except the flats on the baseline and x-height;
-//   - the i's tittle a small leaning stone, the same ink as the word.
+//   - the i's dot the font's own square, its sides softened like the stroke ends so it belongs to the same drawing
+//     (the stones' leaning-stone tittle went with the stones, design-director, 2026-12-13).
 // Outlined to paths so nothing depends on the font. A build step, not runtime code. It needs opentype.js and
 // @fontsource/host-grotesk (OFL-1.1) in a node_modules folder.
 //
@@ -78,32 +79,6 @@ function soften(cmds: Cmd[], min: number, max: number, lines: number[]) {
     : c.type === 'C' ? `C${f(c.x1!)} ${f(c.y1!)} ${f(c.x2!)} ${f(c.y2!)} ${f(c.x!)} ${f(c.y!)}` : 'Z').join('') };
 }
 
-// The tittle: a stone, four extrema nodes with one cubic per quadrant, leaning its crown, rotated and placed.
-type Stone = { x: number; y: number; rot: number; t: number; b: number; l: number; r: number; q: number[]; skew: number };
-function stone({ x, y, rot, t, b, l, r, q, skew }: Stone) {
-  const a = rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-  const T = (px: number, py: number): Pt => [x + px * c - py * s, y + px * s + py * c].map((v) => +v.toFixed(2)) as Pt;
-  const tp: Pt = [skew, -t], rp: Pt = [r, 0], bp: Pt = [-skew * 0.3, b], lp: Pt = [-l, 0];
-  const curves: [Pt, Pt, Pt, Pt][] = [
-    [tp, [tp[0] + q[0] * (r - tp[0]), tp[1]], [rp[0], rp[1] - q[0] * t], rp],
-    [rp, [rp[0], rp[1] + q[1] * b], [bp[0] + q[1] * (r - bp[0]), bp[1]], bp],
-    [bp, [bp[0] - q[2] * (l + bp[0]), bp[1]], [lp[0], lp[1] + q[2] * b], lp],
-    [lp, [lp[0], lp[1] - q[3] * t], [tp[0] - q[3] * (l + tp[0]), tp[1]], tp],
-  ];
-  let d = `M${T(...tp)}`;
-  for (const [, c1, c2, p] of curves) d += `C${T(...c1)} ${T(...c2)} ${T(...p)}`;
-  return { d: d + 'Z', curves, T };
-}
-function stoneBox(st: ReturnType<typeof stone>) {
-  const xs: number[] = [], ys: number[] = [];
-  for (const [p0, c1, c2, p1] of st.curves) for (let i = 0; i < 60; i++) {
-    const t = i / 60, u = 1 - t;
-    const [X, Y] = st.T(u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]);
-    xs.push(X); ys.push(Y);
-  }
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-}
-
 /**
  * Draw `name` at `size` px per em, as the name is always drawn. Returns the path with its box: x from 0, the baseline
  * at `baseline`, the cap height and x-height, `ink` (baseline to the top of the tallest letter) for sizing a mark,
@@ -112,22 +87,13 @@ function stoneBox(st: ReturnType<typeof stone>) {
 export async function wordmark(name: string, size = 100, color = 'currentColor') {
   const f = await load();
   const s = size / f.unitsPerEm, asc = f.ascender * s, xh = f.tables.os2.sxHeight * s, cap = f.tables.os2.sCapHeight * s;
-  // The i is drawn dotless and takes a stone for its tittle.
-  const text = name.includes('i') ? name.replace('i', 'ı') : name;
-  const glyphs = f.stringToGlyphs(text);
+  const glyphs = f.stringToGlyphs(name);
   let x = 0, d = '', x1 = 0, top = Infinity;
   glyphs.forEach((g: any, i: number) => {
     const p = g.getPath(x, asc, size), bb = p.getBoundingBox();
     const sd = soften(p.commands, size * 0.055, size * 0.17, [asc, asc - xh]);
-    d += sd.d;
-    x1 = Math.max(x1, bb.x2); top = Math.min(top, sd.top);
-    if (text[i] === 'ı') {
-      const cx = (bb.x1 + bb.x2) / 2, sw = bb.x2 - bb.x1;
-      const P: Stone = { x: cx, y: asc - xh - sw, rot: -30, t: sw * 0.56, b: sw * 0.59, l: sw * 0.42, r: sw * 0.5, q: [0.54, 0.63, 0.72, 0.7], skew: -sw * 0.06 };
-      const b0 = stoneBox(stone(P));
-      P.x += cx + sw * 0.04 - (b0[0] + b0[2]) / 2;
-      d += stone(P).d;
-    }
+    d += sd.d; top = Math.min(top, sd.top);
+    x1 = Math.max(x1, bb.x2);
     x += g.advanceWidth * s + TRACK * size;
     if (i < glyphs.length - 1) x += f.getKerningValue(g, glyphs[i + 1]) * s;
   });
