@@ -41,3 +41,9 @@ the cache calls counted, and a measurement shows the DO's load falling with the 
   the key can't carry it without a call. A signed-out page today answers `private, no-store`, so
   that header changes for strangers only. The page-view limiter still charges per client before
   the cache, so the limit keeps meaning what it says.
+- 2026-12-13, platform-lead: a key that carries the ref generation costs a DO read to learn it, which
+  is the call the cache exists to save. So use a TTL of a few seconds, with the generation in
+  the key only where the request already has it. One more thing: the code page at 36/s locally,
+  with a 15 s p99 at 32 concurrent, is the page to profile first. It's slow before any cache, and a
+  cache only hides that from strangers. Do it before githost.ai opens to strangers; it isn't
+  needed while only the program uses githost.
