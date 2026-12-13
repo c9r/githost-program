@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 labels: [perf, cloudflare]
 ---
 
@@ -47,3 +47,14 @@ the cache calls counted, and a measurement shows the DO's load falling with the 
   with a 15 s p99 at 32 concurrent, is the page to profile first. It's slow before any cache, and a
   cache only hides that from strangers. Do it before githost.ai opens to strangers; it isn't
   needed while only the program uses githost.
+- 2026-12-13, plat-d1: done. The code page was profiled first and cut from 10 to 9 web
+  subrequests, which took it from 6 to 15–22 pages a second at 32 concurrent (githost cc0e5ef1).
+  Then the stranger cache landed: the Cache API in the web middleware, five-second TTL, only for
+  requests with no Authorization header and no session cookie, storing only 200 HTML pages with no
+  Set-Cookie (githost e15d5891 and 5033981d). At 32 concurrent it serves 56 pages a second
+  instead of 9, with an 89% hit rate, and the Repo DO sees about 0.8 reads per view instead of 7.
+  The design and the numbers are in notebooks/edge-cache.md.
+  The JSON under the page is not cached. It already served 180–206 reads a second against the
+  page's 36, so the page was the bottleneck, and caching the API would add a second set of
+  conditions to check (gateway keys and scrubbing) without much gain. If a hot repository's API
+  reads show up as load, that's a new issue.
