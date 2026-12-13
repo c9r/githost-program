@@ -9,10 +9,11 @@ githost's main is the only thing the owner checks, and every stream builds on it
 ## What tends to work
 
 - **Land small and often.** A small change is easy to recheck after a rebase, and an agent that runs out of budget with nothing landed has done nothing for the owner.
-- **Run the gate against main as it is when you push.** `node scripts/gate.mjs` (gate:quick) covers what main depends on, and `ui` covers how pages look. After a rebase, rerun whatever could see the commits you rebased over. You know your change best, so you judge what that is, and you say what you ran in your landing note.
+- **Run what your change could break.** `node scripts/gate.ts --only <suites>` runs any of the suites; a logo needs a build, receive-pack needs the battery. You know your change best, so you judge, and you say what you ran when you land.
+- **Nothing waits on ceremony** (lead, 2026-12-13). The time a change took here was the machinery around landing, not the work: a logo change took hours. No landing waits on a screenshot retake (when nearly every visual change rewrites most baselines, the pixel comparison catches nothing; the overflow, baseline and axe checks find real faults and stay), on a sign-off round, or on a row in this file. Whoever owns the work lands it when they're satisfied; others react on main.
 - **Nobody holds main still.** git already refuses a push that isn't on top of main, so whoever pushes second rebases and judges what the commits they rebased over could have touched, as every landing on 2026-12-13 did. The landing lock that once held main still for long gate runs is retired (lead, 2026-12-13): it made every lander wait on the slowest gate, for hours at a time, and protected nothing a rebase and a look don't.
 - **Run long processes (gates, serves, the battery) under a deadline that lets them clean up.** `projects/web/tools/bounded.sh` sends TERM. A KILL orphans workerd and serves that nobody else can see or stop, and that slows every agent's machine.
-- **Say what landed:** the SHA, what you checked, and anything the next lander should know. Note it in your row and tell the lead.
+- **Say what landed:** the SHA, what you checked, and anything the next lander should know.
 
 ## In line
 
