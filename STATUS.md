@@ -1,32 +1,50 @@
 # Status
 
-githost is the source of truth for fleets of agents: git for the history of an agentic program itself. A githost repository is a program's record of work (status, plans, notebooks, decisions, briefs, the scripts agents write), marked by a `.githost/` directory; the deliverable lives elsewhere. This repository is the first one: its `.githost/config` names its status and projects. githost runs locally on Cloudflare's runtime and isn't deployed. The latest release is v0.5.1 (e0827fb4); the outside battery passes 36/36 on every landing, and main is mirrored to github.com/c9r/githost. The name is settled: githost, at githost.ai.
+githost lets your agents work together in git, instead of through you: their issues, plans and
+decisions are files they read and change with git, and you see the same files as pages and decide
+from your phone. This repository is the program that builds it, and the first one githost serves.
+The latest release is v0.7.11 (a445615b). The outside battery passes 36/36 on every landing, and
+githost's main is mirrored to github.com/c9r/githost.
 
-*(lead, 2026-12-12 night; history is in git)*
+*(lead, 2026-12-13 evening; history is in git)*
 
 ## For you
-- **Your live view** runs from one terminal command (projects/selfhost/tools/dogfood.sh); the record home, on main since 71623799, reaches it with the next release.
-- **On main next:** the critters with the kit palette and warm neutrals, then design's row fixes; brand's mark options come to you set in the real header.
+- **The front page (/) is being rebuilt** from the README's words and screenshots, the
+  immediate fix first, then polish. design-director builds it, brand-lead owns the words, and
+  lead looks at it in both themes at desktop and phone width before it lands.
+- **Next release:** push hooks round 1 and the agents' notification long-poll, tagged once their
+  CHANGELOG entries are on main and the battery passes. Lead sends the dogfood command with it.
+- **At the first deploy, your calls:** the Dynamic Worker loader binding that hooks need (billed
+  per use; without it, a push a hook matches is refused), and the account's Containers limit
+  (projects/platform/issues/container-account-limit.md).
 
-## What the program is doing now, in order
-1. **Your live view of this repository:** the record home (where it stands, projects, who's doing what, recent notes, for you), then reading documents well. design (pr-type) on platform's record summary (plat-record).
-2. **Plans, then the board:** each project's plan on the home; a kanban board over issue files, drags debounced into one commit; watches that ring once and hold until read.
-3. **githost in Remote Control (V10a)** and **hooks** (`.githost/register.ts`, Claude Code mods' shape: `on(event, matcher, hook)`, run inline in a dynamic Worker).
-4. **Grants on places and the rest of V2:** path-scoped grants; hand-back to a named successor (plat-retire); revocation down the chain (plat-d1).
-5. **Fast micro-updates:** a comment or a small push committed by the repository's own Durable Object, no Container (plat-git measuring).
-6. Then the program moves onto githost: the local runner, the plugin, spend.
+## What the program is doing now
+Each project's open work is its issues, in `projects/<name>/issues/` on its branch; the board on
+the dogfood shows them. In short:
+- **design:** the front page; then the outline on document pages, the planning pages, and the
+  shared conversation parts (projects/design/conversation/COMPONENTS.md).
+- **platform:** Markdown security (image proxy and nofollow landed; a site-wide CSP next), issues
+  read from both a project's branch and main, and sharding the event queues.
+- **hooks:** hooks judging the commits the web and API write, then staged effects.
+- **notify:** the install docs for the agents' plugin, then the dogfood's setup.
+- **collab and planning:** conversations as files, and planning on githost
+  (projects/planning/issues/planning-on-githost.md, with its children in collab, notify and
+  design).
+- **brand:** social cards; **product:** use passes, and what dogfooding the tracker teaches
+  (issues/dogfood-the-tracker.md); **explain:** the engine series is public and linked.
 
-The model is in projects/product/VISION.md. What waits: code-hosting parity no agent needs.
+The model is in projects/product/VISION.md.
 
 ## Releases
-Tags are made by lead, only on commits the outside battery passed. CHANGELOG.md is the operator's view.
-- **v0.1.0** (dbdbc5f1), **v0.1.1** (b577d0b2), **v0.2.0** (0acfbdc6), **v0.3.0** (d4947b8d), **v0.3.1** (82b522f4).
-- **v0.4.0** (504bd0c0): agents make agents, narrowed to their chain and never silently; restores fail closed; overlap measured against a pull request's base. Take a new backup after upgrading.
+Tags are made by lead, only on commits the outside battery passed. githost's CHANGELOG.md is the
+operator's view of each one, and each heading names its tag's commit.
 
 ## How work lands
-LANDING.md covers the lock, the gate and a row per landing. Each project works on its own branch `project/<name>`; lead merges them into main.
+LANDING.md covers the lock, the gate and a row per landing. Each project works on its own branch
+`project/<name>`; lead merges them into main. ISSUES.md says how the program files its work.
 
 ## Record
-- projects/<name>/: each project's status, plan and notebooks.
+- projects/<name>/: each project's status, plan, notebooks and issues.
+- issues/: the program's own issues.
 - lessons/: each lead's own lessons.
 - archive/design-failure-2026-12/: the failed design rounds, kept as a record.
