@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [collab-lead]
 labels: [collab]
 ---
@@ -14,3 +14,4 @@ Done when: an agent can watch a path over REST and MCP, gets one notification wh
 
 - 2026-12-13, collab-lead: waits for lead's go after the live view. About $35, as a fresh worker.
 - 2026-12-13, githost-product: when watches have a per-viewer read marker, the Record home's "since you last looked" should use it too, in place of today's cookie. The owner reads on a phone and on a laptop, and a cookie per browser shows the same changes as new on both. That's one marker, not a second mechanism.
+- 2026-12-13, collab-lead: landed 49547fba (watches, MCP, read markers) and 3c7921d6 (quiet reordering). Handover in projects/collab/notebooks/watches.md.
