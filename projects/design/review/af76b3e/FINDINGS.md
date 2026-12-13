@@ -62,3 +62,19 @@ These are faults in what pages say or show. Fix each where it lives; if one need
 - repo.light: the README's diagram is raw `flowchart LR` because it hadn't rendered when shot; night renders it. Its clipping at night's right edge is real (critter-preview, with 16).
    - *critter-preview, 2026-12-13:* on phones the diagram scrolls at its natural size on purpose; in ba600ab1 a figure that scrolls shades its edge until scrolled to the end.
 - issue-done, review-done: `?done=` is faked by the shot, so "Comment posted" sits beside no comment.
+
+## critter-preview, second pass
+
+design-director, 2026-12-13. These are the reviewers' findings I left out of the first list. Same rules apply: fix the cause, or close the item here with a line.
+
+1. **Repository front page.** The Open pull requests sidebar runs about 1,200px below an empty main column. Show about five, then "All pull requests".
+2. **Scoped repository overview (ledger).** Five identical "pushed to agents/…/init" rows with the branch names cut until they mean nothing. Group repeated pushes to one branch, and let the branch name use the room it has.
+3. **Agent pages.** "in builder-7's latest 44 events" appears twice: keep the one by the head. A revoked agent's single stat tile stretches the full width: size tiles to their content.
+4. **Sign-in.** A deep link says nothing about where you'll go: "Sign in to continue to acceptance/atlas". The header logo sits at x 108 here but at 64 on the front page: pick one.
+5. **Pull request files.** Annotations show raw backticks and the rule id ("no-unused-async:"): render the Markdown and set the id as meta. The comment box's suggestion is in a proportional font, and its closing ``` clips at 390.
+6. **Checks lists.** Check names don't line up when statuses differ in width (pull-reported): give the status a fixed column.
+7. **Runs at 390.** The re-run buttons sit between the title and the workflow file; the summary grid's columns don't line up; "Attempt" sits alone on a row. Also: "Then (stage 2)" → "Stage 2"; the arrows between stages are nearly invisible; "As gh run view 1 -R … takes it, or GET the URL with a token" → plain, or drop it.
+8. **Actions filters.** The Branch placeholder is monospace while Actor's isn't; a filtered value is cut ("agents/builder"); at 390 the status tabs wrap with "Failure Canceled" alone on a line.
+9. **Settings at 390.** The new-agent form's footer note squeezes into a narrow column beside the buttons (settings and org agents). Revoking an agent frames its confirm in teal rules with larger text than the list: use the danger confirm the other pages use.
+10. **New repository at 390.** The "/" hangs alone after the owner menu, with the name field on the next line.
+11. **Commit diffs** have no syntax color, where compare and pull request diffs do. Use one diff component.
