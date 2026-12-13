@@ -10,7 +10,7 @@ Reference for whenever staging is deployed:
 - Stripe's test mode: scripts/stripe-check.ts runs against it with test-mode keys (docs/DEPLOY.md, "Checking it against Stripe's test mode"). Until then, billing is proven against stripe-mock.
 
 ## How it runs
-Landing: managed-lead lands on githost main per LANDING.md and tells lead the SHA. Pages go through brand-lead and design-director, then lead sees frames.
+Landing: managed-lead lands on githost main when a change is ready, after running what it could break, and tells lead the SHA. Pages land without a sign-off round; brand, design and lead react on main.
 
 Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
 - free: 500 CI minutes, 1 GB;
