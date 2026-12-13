@@ -120,3 +120,20 @@ Found: Settings › Connections renders `ends_at` (a future time) as "just now".
 There are no ui-pages shots for consent or connections yet, so the page has no shots. If docs-build adds `oauth-consent` and `settings-connections`, name them on the page.
 
 As of b70ac1f7, pr-type's signed-out browsing of public repos isn't on main. access.md and repositories.md still describe "pages need sign-in" and need updating when it lands.
+
+## 2026-12-13 — Decide from a chat (docs-use)
+
+Landed ba41212c on githost main. connect.md now matches plat-git's 91453488 (the connector's tools), da1048bd (show_decision / view_decide) and e39dbdf6 (client_name normalization). It adds the section "Decide from a chat", five troubleshooting entries, a link from program/decisions.md, and six queries; docs.test is 94/94.
+
+I tested it with `$TMPDIR/tools/decide-try.ts`, which sets up a person, an agent and a repository, has the agent ask three decisions, and makes two connections. What I saw:
+- A connection's tools are `repos program_status record project board decision search decide`. With the ui extension in a 2026 request's `_meta`, `show_decision` and `view_decide` are added.
+- decide commits "Decided: ship" with `Via: claude-chat` and `Via-Client: Claude (test)`. view_decide commits "Decided: hold" with `Via: view`. Both commits are the person's, as author and committer.
+- view_decide is refused as `stale` on a second tap, as `not_yours` through the other connection, and as "option must be one of those shown" for an option the view didn't show.
+- show_decision for a decision that asks someone else gives binding "" and `not_asked`.
+- commit_files gives JSON-RPC "unknown tool".
+
+Bug, reported to docs-lead: once a decision is decided, the view's "Choose X instead" buttons reuse the stale binding, so the tap is always refused. The docs say to show the decision again, or use the page.
+
+I described the view from pr-type's source (`apps/gateway/src/mcp/views/decision-view.ts`), since there's no MCP Apps host here.
+
+Lesson: a raw `<option>` in prose is swallowed as an HTML tag. Quote a real example instead.
