@@ -23,3 +23,15 @@ Frames from `ui-shots --only changelog`, at 1440 day and 390 night, full page.
 
 Why a day rail and not a month timeline: githost's whole history is one month (December 9–13), so a
 month rail would hold a single item. Days carry the "alive" sense, as VizMode's reference does.
+
+## On main (critter-preview, 2026-12-13)
+
+/changelog landed on githost main as 5297a886. Since the first frames:
+- "Work on githost began" is the quiet last line of Day 1, not a day of its own.
+- Inline code in titles renders as code.
+- The footer carries Changelog beside Docs.
+- Six entries have pictures: the board, a project's page, Watch, a decision on a phone, a failed run and a pull request's review.
+
+The pictures come from `node scripts/ui-shots.ts --changelog` (CHANGELOG_SHOTS). Each is cut to the box around its elements, at 2x, so every crop ends on an edge. The wide ones are shot at 1024 so their text reads at the column's width; the pull request is shot at 1440, where its diff fits its frame. Access has no picture: what's there is the settings page, and the entry describes the People page.
+
+Frames from main: changelog.night.1440.png and changelog.day.390.png. On a phone the board picture is small; it links to its full size.
