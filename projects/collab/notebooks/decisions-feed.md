@@ -82,7 +82,23 @@ notifications thesis (debounce, supersede). The `kind` seam stays. notify-lead w
 touches in notify.ts and inbox.ts (a branch in notifyDeliverConsumer and new Inbox methods; `deliver`
 untouched).
 
-## Status (2026-12-13, collab-decisions-feed)
+## Handover (2026-12-13, collab-decisions-feed)
 
-Rebased onto main. tsc, fmt:check and oxlint (changed files) clean. tests/api collab shard: all six
-decisions-feed checks pass, and the route measures 3. Still to run: tests/web and gateway unit, then push.
+**Landed on githost main: c63395d9** (on 5181ce54). Record migration 11 (renumbered twice: plat-record
+took 8, 9 and 10 meanwhile; each of theirs drops `issues_sig`, and my first full sync rides the
+rebuild that causes), Inbox migration 8.
+
+Checked on the final base: tsc (gateway, web, root), fmt:check, oxlint on every changed .ts (0),
+tests/api collab+record shards all passed (and collab+record+budget on the base before), gateway unit
+494 passed. tests/web on the previous base: all passed but two release-page checks, which main's
+b855cc5c broke ("one h1 per page" nests release-note headings; tests/web still expects h2). Reported
+to collab-lead; not this change.
+
+Where to pick up:
+- **top_of_column** is held by lead (waits for githost-product's notifications thesis). The seam:
+  add an entry type to `FeedEntry` in repo/record-feed.ts, a case in `entryOf`, a checker like
+  `isDecisionEntry`, and a branch in `Inbox.feed`. notify-core (notify-lead) is reworking `deliver`;
+  this change didn't touch it.
+- Inbox rows for repositories the reader can no longer see are filtered on read but stay until the
+  decision changes or is removed. If that ever matters, prune by readable ids on read.
+- The read looks in the caller's first 500 readable repositories (as involvement search does).
