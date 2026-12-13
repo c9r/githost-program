@@ -26,13 +26,15 @@ Cloudflare account, before githost.ai opens to strangers.
 
 ## Who is on what
 
+Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
+
 | Worker | Now | Next |
 |---|---|---|
-| plat-retire | stopped 2026-12-13 to free a session slot, all four goal-audit issues closed (last: DO budgets, 1cbf3021; notify ≤ 12, af030e5d). Resumes with its memory if needed | |
-| plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
-| plat-d1 | edge-cache-public-reads: stranger cache on main (e15d5891, audit 5033981d; c=32 9 → 56 pages/s); done, with no-cookie hardening (258dfd74). Now: anonymous engine reads cached by commit, so crawlers stop waking containers (done: code page cc0e5ef1; directory writer through 6cb47dd0) | |
-| plat-record | engine-ceiling: a restart guard for basic engines after heavy push intake (retained memory unverified until a Linux deploy); then collab-lead's per-subject history (done: per-repository sizing 2f8e0970; idle 2 min 4fab01ab; one entry per chunk and push-only prewarm, through e8c010a8) | |
-| plat-md | Markdown as safe and faithful as GitHub's: (A) signed image proxy, site-wide CSP, nofollow/ugc; (B) allowlist, alerts, autolinks, math, references; (C) one renderer everywhere. design-director judges the frames | notebooks/markdown.md |
+| plat-git | serve-opens-file-watchers (first: every agent's gates need it); events part A ready to land | event-queues-single-ceiling part B (shards), index-notify-tenant-cap, event-downstream-queues-single-ceiling, ci-test-times-out-under-load |
+| plat-d1 | anonymous-engine-reads-wake-containers (engine reads cached by commit) | |
+| plat-retire | stopped; its four goal-audit issues are closed | |
+| plat-record | record-subject-history and record-issue-times, landing | issues-on-main-hidden-by-branch (three-way against the merge base) |
+| plat-md | markdown-rendering: image proxy (8cd12d7d) and nofollow/ugc (6e154798) landed; CSP ready, waits on serve | fidelity, then one renderer everywhere |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
