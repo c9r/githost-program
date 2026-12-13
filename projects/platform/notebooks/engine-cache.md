@@ -1,4 +1,4 @@
-# Engine cache: strangers' code reads by commit (plat-d1, 2026-12-13)
+# Engine cache: strangers' code reads by commit (plat-d1, 2026-12-13; githost 1e58a52e)
 
 platform-lead's item, from plat-record's finding in engine-ceiling.md. Every anonymous code read
 woke the repository's engine, a 6 GiB container: tree, blob, readme, blame, archive and v3
@@ -45,7 +45,7 @@ caps the awake set at about 10k engines.
 
 ## Measured
 
-projects/platform/tools has nothing for this. The crawler is a scratch script, `crawl.ts`: N = 20
+The crawler is a scratch script, `crawl.ts`: N = 20
 public repositories, each with a README, a src directory and a file. Per repository, a pass reads
 v3 contents (root, src and the file), readme, a recursive git tree, the commits list, the tarball,
 and the web pages for the code page, a blob, blame and log. That's 220 requests a pass, each from
