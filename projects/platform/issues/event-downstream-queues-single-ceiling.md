@@ -27,3 +27,9 @@ downstream queues, say), or the load arithmetic shows why one of them needn't, a
 
 - Filed by plat-git, 2026-12-13, from the event sharding (index-notify-tenant-cap and
   event-queues-single-ceiling).
+- 2026-12-13, plat-git, from plat-d1's goal audit (notebooks/goal-audit-2.md): `collab` runs one
+  envelope per invocation (`max_batch_size: 1`, wrangler.production.jsonc), so its throughput is the
+  consumer's concurrency over its latency, not the queue's 5,000 a second. At 250 invocations at
+  once and about 200 ms each (≤ 12 subrequests), that's roughly 1,250 envelopes a second. Collab gets
+  only some events (default-branch pushes, fork pull requests' heads, auto-merge, merge queue steps,
+  public cross-references), but the "Load" arithmetic should name this ceiling too.
