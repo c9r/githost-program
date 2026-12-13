@@ -4,12 +4,44 @@
 
 ## Where it stands
 
-- **Landing 1, slots and settling:** githost `notify/slots`, approved by notify-lead and collab-lead,
-  rebased on main 3ce620b6 and in the full gate (round 2 below). It lands once the gate passes.
-- **Landing 2, the long-poll and MCP:** githost `notify/longpoll`, built and checked by
-  notify-plugin. It needs restacking on the landed slots. notify-plugin's commits on
-  `notify/plugin-live` land right after it, with the `plugin` suite added to the gate.
-- **Then:** decisions on slots (built on `Inbox.feed`), then the record-pass reasons (below).
+- **Landing 1, slots and settling: on githost main at 797f0e78** (2026-12-13).
+- **Landing 2, the long-poll, MCP and notify-plugin's plugin:** githost `notify/plugin-restacked`
+  (on `notify/longpoll`), restacked on slots. It is in the full gate plus the `plugin` suite.
+- **Landing 3, the record pass's reasons:** githost `notify/record-reasons`, the types
+  collab-conversations writes the emitter against. It lands after landing 2.
+- **Then:** decisions on slots (built on `Inbox.feed`).
+
+## Round 3 (2026-12-13): landing slots; record-pass types
+
+- **Main moved under slots three times.** Each time
+  I checked that the patch was the same over the same base tree (`git diff base tip` compared
+  byte for byte), then rebased the whole stack with `git rebase --update-refs`.
+- **Per-invocation ceilings came to main** (`src/ceilings.ts`, `src/counted.ts`, enforced in
+  tests). For the Inbox: the alarm makes ≤ 9 (settle's one `readersOf`, then 8 pushes); RPC
+  makes ≤ 1 (`readersOf` only when `NOTIFY_SETTLE=0`). This is written in ARCHITECTURE.md
+  "Subrequest budgets".
+- **What gated slots:**
+  - the full gate on identical content;
+  - then on 797f0e78: tsc, fmt, paths, api/1, battery, the `record` and `conversations` API
+    parts, and the gateway unit suite (599 tests).
+  - Not mine: apps/web's routes test fails on main as it stands (the changelog page isn't in
+    names.ts RESERVED), and a failing `pnpm -r test` stops the gateway suite midway (EPIPE). So
+    when apps/web fails, run gateway's vitest on its own.
+  - lint once failed on stale generated Astro types and passed on a rerun.
+- **The long-poll on main's MCP:** main has its own `issue` tool, by subject (`issue:<n>`,
+  `file:<path>`). Mine is dropped, and main's tool reads the notification first:
+  `POST /notifications/read` takes `{repo, type: "File", path}` as well.
+- **Record-pass types** (`notify/record-reasons`):
+  - Subject type `File` with `path`, keyed `repo|File|<path>`.
+  - Reason `next`: facet `top` 0/1, meaning "this card is the top of your column". It was the
+    top card's id before; 0/1 per card makes drag-and-back net-nil per card.
+  - Reason `goal_closed`: facet `state`.
+  - PRIORITY: goal_closed and next rank just under assign.
+  - Copy: "You're next", "Goal closed: confirm it".
+  - The plugin reads `path` and `goal_closed`.
+- **goal_closed's recipient** (planning-lead): for each assignee, `assigned_by.by` if it is known
+  and isn't the assignee; else the filer, if not the assignee; else the parent's assignee; else no
+  one. The emitter dedupes; slots would fold a duplicate anyway.
 
 ## Round 2 (2026-12-13): the fold rule, push and mutes, the long-poll, rebases
 
