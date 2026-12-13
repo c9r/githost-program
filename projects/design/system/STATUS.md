@@ -1,5 +1,30 @@
 # Design system: status
 
+## Now (2026-12-13): review FINDINGS 0040148, design-system section, all on githost main
+
+*design-system, 2026-12-13*
+
+| Finding | Landed on main | Frames (`frames/`) |
+|---|---|---|
+| List-icon inset (agreed) | 0dff6488: rows, search, release assets start at `--sheet-inset`; insetRule pairs the first two rendered children and reads a painted lead | `row-inset/` |
+| 1 Square sheets | fb81f1f1 (+f386791f docs contents): every bordered canvas sheet has the container radius; `squareRule` in the gate | `sheets/` |
+| 2 Heads on `--head-inset`, gray bands | a3510621: more heads and sheets in section-head.css, titles above the /pulls and commits sheets, DataTable caption outside; insetRule now walks from every head and flags a bare h2/h3 band | `heads/` |
+| 3 Flash double ring | 273963ad: no focus ring on the programmatically focused banner; the body takes the line ("Done." on one line) | `flash/`, `ui-page/` |
+| 4 Phone segments, notification chips | 15cb859a | `phone-controls/` |
+| 5 Phone tab strips | e352831c: a wider fade, the current tab centered | `tab-fade/` |
+| 6–10 Tab halo, link look, job log corner, search highlight, badge widths | 75760ba8 | `small-1/` |
+| 11 Night checkboxes | 8a94fa28: drawn checkboxes; forced colors keep the platform's | `small-2/` |
+| 12 Code spans, commit bodies | 8a94fa28: inline code is one inline-block token; commit bodies wrap at every width | `small-2/` |
+| 13 /-/ui's own faults | 8183a9d1: samples built per request (workerd has no clock at module top level, hence 1969), bar sample at every width, baseline guides out of flex flow, menus `width: max-content`, table cells keep code whole so tables scroll | `ui-page/` |
+
+Each landed after `pnpm test:ui` passed (full run for global CSS, `--only` for page-scoped), plus web tests and typecheck where TypeScript changed.
+
+**Open:** pass docs-build's `holdClock` in tests/ui/run.ts when it lands (the frozen client clock makes /-/ui's sample times read "in 12 d" in shots). A narrow Markdown table's prose column is still tall and thin at 390; it scrolls, but a cell min width could read better.
+
+**Lessons:** don't edit the githost tree during a test:ui run (a mixed tree once gave 3357 bogus failures). In a page's scoped `<style>`, a sibling selector reaching a child component's root needs `:global()`. A Worker module's top level reads `Date.now()` as 0.
+
+## Earlier (2026-12-12)
+
 Landed on githost main today: tests/ui in TypeScript (a63011d3); target size on /agents and issue labels (c8f2a4ab); heads over sheets, with one --sheet-inset and the gate's insetRule (6cd40dee); the UI gate measuring in the DOM with no pixel comparison, no committed baselines, and axe at 390 in web's ui.test.ts (7b07b3e4). /7, /8 and /9 rode design-1 and design-2. Since then: the ui suite in 5 minutes (932da5e9, UI-SUITE-TIMING.md) and reader bodies plus the Overview heads on the inset, with insetRule finding sheets by surface (e04bd824). Waiting on the director: whether list rows with an icon gutter (the pull list, search results, the review form) start at the inset. Then the ui-webkit shard and the spacing mapping. Frames carry caption bands (what, version, day or night, width and scale, panel labels); tmp compose.ts makes them. Lesson: after a rebase over new Astro content, run `ASTRO_TELEMETRY_DISABLED=1 npx astro sync` in apps/web before trusting a typecheck.
 
 *design-system, 2026-12-12*
