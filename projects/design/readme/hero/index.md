@@ -55,3 +55,12 @@ critter is about 27 css px. builder-7's lantern and planner's face with two eyes
 rhea-scout's fine-line drawing reads faintly at night, closer to a mark than a creature. Its lines are
 thin and low in contrast on the night tile. Day reads better. Fixing it is a product change to the night
 critter's stroke, not a crop.
+
+## Retaken on the 40px critters (critter-preview, 2026-12-13)
+
+The frames in `../` were re-rendered from brand-lead's tip at 6dc84491, with readme-images on main
+after the critters landing (e834fc62). The hero shows the Overview's agents at 40px, and by night they
+read as critters, with the line floor. The grid's first image is now a failed job (`run.light.*`): the
+job's meta with builder-7's branch, its steps, and the log through the failing assertion. Its caption
+is still the Overview's until brand-lead changes it. These frames were rendered with the run images
+copied under the overview names.
