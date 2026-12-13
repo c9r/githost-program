@@ -389,3 +389,20 @@ Not done yet:
 - **Ordering:** "the adding commit's time corrects an obviously wrong date" isn't done; order is file name only.
 - **History and links:** the per-subject file history (the last 50 commits) and references are collab's sketch. They come next if collab-lead's read layer needs them.
 - **Inferred schema per folder:** next.
+
+## 2026-12-13: comment order, and the inferred schema (plat-record)
+
+**Comment order** (githost main 00861dcc, with its test made deterministic in 5181ce54). Each comment keeps a sort key as it's indexed: the name's date prefix (a real YYYY-MM-DD, else the adding commit's date), then the adding commit's time (the pass's time when the commit wasn't found), then the path. The conversation page orders by that key, and the cursor is the key. A card's newest comment is the last one in that order.
+
+Caught in the doing: commit times are whole seconds, so two comments committed in the same second tie and fall back to path order. The first version of the API check passed or failed depending on timing; its commits now name their times. Real same-second pushes keep path order, which the docs now say.
+
+**Inferred schema** (githost main, the commit before 5181ce54). No declared schema: per project, `record_schema_keys` (key, type, n) and `record_schema_values` (key, value, n).
+- Each diff subtracts an issue's old front matter and adds its new one: a few indexed statements per key, and no extra engine work.
+- A rebuild recomputes the whole table at the swap, in one pass over the index's rows.
+- Caps: at most 100 distinct values per key. Values over 100 characters are never counted. A value first seen after the cap isn't counted until a rebuild, which keeps the 100 most used.
+- `GET …/record/schema?project=` returns the 50 most used keys, each with its 50 most used values: one Repo DO read, held at 4 in the audit.
+- Types: date (YYYY-MM-DD, with a time allowed), number, string, list.
+
+Ran: tsc, fmt, lint, unit, battery, API record (twice after the fix) and budget.
+
+Goal (2)'s list is done: comments, order and attribution, counts and last activity, conversation pages, the schema, and the ceilings. collab-lead will ask for the timeline's per-subject history (50-commit cap) and references when the timeline comes. Next: engine-ceiling.
