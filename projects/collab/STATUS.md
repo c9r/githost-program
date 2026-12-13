@@ -9,7 +9,8 @@ Now: someone reading only because a repository is public sees just its owner on 
 ## Workers
 - collab-watches: retired after landing (handover in notebooks/watches.md).
 - collab-commit-pulls: retired after landing (notebooks/commit-pulls.md).
-- No workers running. Open work is in projects/collab/issues/: the pull request page fixes and hooks parity.
+- collab-pr-fixes: retired after landing the pull request page follow-ups (851a5000).
+- No workers running. Open work is in projects/collab/issues/: hooks parity, which waits on platform's hooks.
 - collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
 
 ## Landing
