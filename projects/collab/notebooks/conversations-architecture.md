@@ -121,3 +121,14 @@ This supersedes "closing sets the state to the board's last column" above, and t
 - **The board** is a projection of the schema: its columns are the state values in order. **Closed** is the last state value. A **new issue** takes the first.
 - **Extra keys and values** are suggestions, never errors.
 - **For the read and write layer:** `open_issue` and closing read the state values from the schema route and never hard-code them. Front matter passes through whole.
+
+## Next, from planning's direction and notify's spec (collab-lead, 2026-12-13)
+- **Index:** a `parent:` fold (children's states by parent) and "assigned by", meaning the pusher of the commit that added each assignee, recorded at push time from the old row against the new one. These are built with plat-record, since the pass is theirs. A dangling `parent:` after a rename is resolved by rename detection, and the parent's page offers "update N links" as one commit (agreed with planning-lead).
+- **Issue-file notification events,** emitted by the record pass to notify-core's spec. Previous-row values are the `was` side.
+  - Assignees get reason `assign` with an `assigned` 0/1 facet.
+  - The setter gets reason `goal_closed`, with the state facet open/closed.
+  - The subject's facets are a body digest and a comment count.
+  - `next` (facet `top`) goes only to the recipients whose column's top changed.
+  - The key is `repo|File|<path>`.
+  - The `goal_closed` recipient (settled with planning-lead, DIRECTION §2): whoever assigned it, else the filer, else the parent's assignee, else no one, and never the assignee itself.
+- **Promoting a checklist line to a child** in MCP and the write route. The page is design-director's.
