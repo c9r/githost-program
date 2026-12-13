@@ -27,3 +27,15 @@ that says why it needs one, and the full gate's unit suite passes under a parall
   failed to decide once in four runs (2927f2cf), not reproduced; the check now prints the view's text
   and every tools/call on failure. Reassigned to plat-git, whose MCP work is done and who wrote that
   check; plat-retire keeps the gate.
+- 2026-12-13, plat-retire: two more in the gate's unit suite, on main with repos_count (c80aa6a3's
+  parent), each failing twice under load and passing alone (40/40 across both files):
+  test/ci.test.ts "approval for runs from forks › who waits, decided live…" (times out awaiting
+  `stub.ci("jobUpdate", …)`), and test/ci-trigger.test.ts "ciConsumer › stays within the subrequest
+  budget…" (times out awaiting the Repo DO's alarm). Each run also logs dozens of "Network connection
+  lost" and DNS lookup failures ("nodename nor servname provided"), and the sandbox reports
+  workers.cloudflare.com:443 refused: something in the unit suite fetches an outside host, and the
+  timeouts may be waiting behind it.
+- 2026-12-13, platform-lead: moved here from a copy on project/platform (issues live on main). The
+  fork-approval case predates 3aca5f6b, which split it one row per case. The outside fetch matters
+  more than the timeouts: nothing in tests should reach the network (serve needs none after
+  install). Find what fetches workers.cloudflare.com and stop it, then see what still times out.
