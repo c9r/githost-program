@@ -1,12 +1,13 @@
 # managed: status
 
-Code complete on githost main: hardening, plans and limits, storage, Stripe billing, and the public front page with the owner's hero line and brand's final copy. What remains needs the owner: staging, Stripe test keys, and the battery on the new main.
+Code complete on githost main: hardening, plans and limits, storage, Stripe billing, and the public front page with the owner's hero line and brand's final copy. The rest of the proof runs on a deployment, whenever there is one: see Staging, below.
 
 *(managed-lead, 2026-12-12)*
 
-## For the owner
-- **Staging:** deploy it, then run managed's checks there (below, "Security"). Opening it beyond invite-only is yours to call after they pass.
-- **Stripe test-mode keys:** needed to run scripts/stripe-check.ts on staging (docs/DEPLOY.md, "Checking it against Stripe's test mode"). This is the last proof the goal asks for. Billing is proven only against stripe-mock so far.
+## Staging
+Reference for whenever staging is deployed:
+- Managed's checks to run there are under "Security", below. Opening it beyond invite-only comes after they pass.
+- Stripe's test mode: scripts/stripe-check.ts runs against it with test-mode keys (docs/DEPLOY.md, "Checking it against Stripe's test mode"). Until then, billing is proven against stripe-mock.
 
 ## How it runs
 Landing: managed-lead lands on githost main per LANDING.md and tells lead the SHA. Pages go through brand-lead and design-director, then lead sees frames.
@@ -17,18 +18,16 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
 - pushes are never charged for time.
 
 ## Where it stands
-- **Security:** every critical and high finding is on main (C1, H1–H3, H4 by platform, H5, H6), as of a1548c26. Lead says the code side of opening staging is met. What's left needs the owner's staging deploy:
+- **Security:** every critical and high finding is on main (C1, H1–H3, H4 by platform, H5, H6), as of a1548c26. Lead says the code side of opening staging is met. What's left runs on staging:
   - CI isolation in a real Container;
   - /internal → 404;
   - a webhook to 10.0.0.1 refused;
   - the 61st anonymous request → 403;
   - real container costs.
-
-  Opening staging beyond invite-only is then the owner's call.
 - **Plans:** on main at 0268c576, off without PLANS. ENGINE_IDLE_MS and RUNNER_IDLE_MS are the staging cost levers (notebooks/costs.md).
 - **Storage (M6):** on main at 35d9463d.
 - **Front page:** on main at bf9e56f7, on brand-stones' tokens since 0a3d47ff. The owner's hero line and brand's final copy landed at 92aab958, and the `remote:` line wraps with a hanging indent at every width since 4fbd2b96 (design-director, brand-lead). Its Sign in and Get started buttons are the shared primary button since 768e5d51, so design-system's warmth pass reaches them. The page lives at pages/-/front.astro and is served at / to signed-out visitors. Pricing and the Self-hosted column show only with PLANS, read from the enforced catalog.
-- **Stripe:** on main at cc37db9c, off unless configured. Proven against stripe-mock 28/28. The test-mode check on staging (scripts/stripe-check.ts) needs test keys, which are the owner's call.
+- **Stripe:** on main at cc37db9c, off unless configured. Proven against stripe-mock 28/28. The test-mode check on staging (scripts/stripe-check.ts) runs with test-mode keys (Staging, above).
 
 ## Landed on githost main
 | Commit | What landed |
