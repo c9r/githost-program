@@ -88,8 +88,10 @@ plain Markdown, with author and time from the commit. What the index does with i
   working. The engine decides this in the same tree walk, at no extra cost. A comment folder with no
   issue file stays a folder of issues. Nothing is lost if an agent creates the folder first; it
   becomes comments once the issue file appears.
-- **Order.** By file name, whose date prefix an agent writes. The adding commit's time breaks ties
-  and corrects an obviously wrong date. A rebuild finds the adding commit by the same bounded history
+- **Order.** By the date prefix of the file name. Within the same date, by the adding commit, never by
+  the rest of the name (alphabetical by author would be wrong). A name with no valid date prefix
+  sorts by its adding commit's time. In githost-product's eval, all 11 comment files had the correct
+  date. A rebuild finds the adding commit by the same bounded history
   walk that decisions' askers use, and a push's diff knows it directly. So an ordinary push costs
   nothing extra, and no read ever walks history.
 - **Author.** The adding commit's author and pusher, as for decisions (`asksOf`). The `<author>` in a
