@@ -101,6 +101,46 @@ try {
     }
   }
 
+  if (process.env.GLOWPAIR) {
+    // Night, 2x: Lately rows and PR #11's rail, as served (glow on), then with the night glow's def
+    // and rect removed in place (exactly what the kit's glow:false skips). Then PR #11 at 1440, day
+    // and night, and its rail at 2x, with the glow off, as it will land.
+    const off = (p: any) => p.evaluate(() => { for (const svg of document.querySelectorAll("svg.cr-night")) { svg.querySelector("radialGradient")?.remove(); svg.querySelector('rect[fill^="url(#"]')?.remove(); } });
+    const crop = (p: any, sel: string, n: number, w: number) => p.evaluate(([sel, n, w]: [string, number, number]) => {
+      const rows = [...document.querySelectorAll(sel)].slice(0, n) as HTMLElement[];
+      rows[0].scrollIntoView({ block: "start" });
+      scrollBy(0, -16);
+      const a = rows[0].getBoundingClientRect(), b = rows[rows.length - 1].getBoundingClientRect();
+      const x = Math.min(...rows.map((r) => r.getBoundingClientRect().x));
+      return { x: Math.max(0, x - 12), y: Math.max(0, a.y - 8), width: w, height: Math.min(b.bottom - a.y + 16, 880) };
+    }, [sel, n, w]);
+    const targets = [["feed-rows-2x", "/", 'section[aria-labelledby="since-h"] li.event', 4, 900], ["pr-rail-2x", pr, ".conv-col .comment-item, .conv-col .ev-icon", 6, 700]] as const;
+    for (const mood of ["dark", "light"] as const) {
+      const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: mood, reducedMotion: "reduce" });
+      await c.addCookies([cookie]);
+      const p = await c.newPage();
+      for (const [id, path, sel, n, w] of targets) {
+        if (mood === "light" && id === "feed-rows-2x") continue;
+        await p.goto(BASE + path, { waitUntil: "load" });
+        await settle(p);
+        if (mood === "dark") writeFileSync(join(OUT, `${id}-dark-glow-on.png`), await capture(p, { clip: await crop(p, sel, n, w) }));
+        await off(p); await settle(p);
+        writeFileSync(join(OUT, `${id}-${mood}${mood === "dark" ? "-glow-off" : ""}.png`), await capture(p, { clip: await crop(p, sel, n, w) }));
+      }
+      await c.close();
+      const c1 = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: mood, reducedMotion: "reduce" });
+      await c1.addCookies([cookie]);
+      const p1 = await c1.newPage();
+      await p1.goto(BASE + pr, { waitUntil: "load" });
+      await off(p1); await settle(p1);
+      const png = await fullShot(p1);
+      writeFileSync(join(OUT, `pr-1440-${mood}.png`), png);
+      await sample(png, await marks(p1), 1, "pr", mood);
+      await c1.close();
+    }
+    writeFileSync(join(OUT, "samples-pr.json"), JSON.stringify(samples, null, 1));
+    throw "axe done";
+  }
   const pages: [string, string, boolean][] = [["overview", "/", true], ["people", "/acceptance/atlas/people", true], ["pr", pr, true], ["agents", "/agents", true], ["404", "/acceptance/no-such-repository-here", true], ["front", "/", false]];
   for (const mood of ["light", "dark"] as const) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: mood, reducedMotion: "reduce" });

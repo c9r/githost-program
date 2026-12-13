@@ -20,3 +20,17 @@ warm surface. The neutrals are today's warm set.
   text on the amber, follow and attention fills. Everything is ≥ 4.5:1 except the kind inks on
   `--bg-active` (person 4.38, agent 4.27 by day), the pressed-control fill, where no kind is written.
 - `shoot.ts`: the shoot (serve, seed, screencast captures, samples; `AXE=1` for the axe pass).
+
+## Round 2 (same day): glow off by night, the rail stops at each critter
+
+- `glow-pair.webp`: night, 2x, the Lately rows (top) and PR #11's conversation rail (bottom), glow on
+  as the kit draws it beside glow off (the kit's `glow: false`, which the landing branch now passes).
+  Glow on puts a lit blue-gray box behind every agent; glow off leaves the creature's own lights.
+- The conversation's rail ran through every critter, because the 4% wash is translucent, where the stones
+  were opaque. On the rail a critter's ground is now the wash over an opaque page, ringed in the page,
+  as the event icons already were (their discs are opaque `--bg-neutral`). `pr-1440-*` (retaken, glow
+  off) and `pr-rail-2x-light|dark` show the rail stopping at each node's edge. No other line or border
+  passes behind a critter: the only stacked or ringed marks are on this rail (searched the CSS).
+- `tile-samples-pr.json`: PR #11 retaken, 34 tiles, none brighter than its surface by day.
+- The night Overview, People and feed-rows frames above are still glow on; the PR frames and the
+  pair are what landing looks like.
