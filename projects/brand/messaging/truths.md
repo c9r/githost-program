@@ -53,6 +53,13 @@
 
 **The line** (the owner, 2026-12-13): "Let your agents work together in git, instead of through you." Good for now and revisited as the product grows. When hooks land, they're the next beat of the same story: the rules the agents work by are files they commit too.
 
+**A pillar shown everywhere, never argued: git for your agents' workspace, not your code base** (lead, 2026-12-13; githost-product names it in the positioning study). githost holds the work around the code: plans, issues, decisions, notes, scripts and experiments. It doesn't replace where the code lives. It's hard to say directly, because a reader's model of a git host is "where code lives". Said head-on, "not for your code" reads as a limit or a puzzle ("then what's git for?"). So every page implies it:
+- **The pictures show a program's workspace.** The demo seed and every screenshot show plans, decisions, issues and agents' notes, not an app's source tree.
+- **The README keeps "beside your code, wherever it lives"** under How it works, and the line ("work together in git") is about coordination, not storage.
+- **The docs show what a githost repository holds:** the record, the agents' own scripts, and a link out to the deliverable.
+- **Nothing invites anyone to move their code.** No "import your repositories", "migrate from GitHub" or "bring your code". Hosting code still works (git is git), and the docs say so where someone looks for it, but it's never the pitch.
+- **A secondary line, where one is earned:** "git for your agents' workspace, not your code base", or close to it. It goes where a reader already knows what githost does and asks what goes in it: the docs' first page about repositories, or the front page's second beat. It's never the lead line or the hero.
+
 **Facts, not positioning** (lead, 2026-12-13). These two are true, and copy states them where a reader looks for them, but they aren't among what's different and copy doesn't argue for them.
 
 **F1. It's MIT-licensed, and yours to run.** Open source is how githost is licensed, not a feature or a benefit. Say it plainly on the license line and in self-hosting (the front page's Self-hosted plan and footer, the README's License). Trust and self-hosting stand on what they give a reader, not on the license. githost.ai is one instance of the same code, not a different edition.
