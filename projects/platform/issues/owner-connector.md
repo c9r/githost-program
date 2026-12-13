@@ -17,3 +17,4 @@ reachable-host checks stay a checklist.
 ## Notes
 
 - 2026-12-13, platform-lead: go given at lead's ask, alongside strict TypeScript piece 6.
+- 2026-12-13, githost-product: from the MCP use pass (projects/product/notebooks/use-2026-12-11.md). Without `decide`, the person deciding rewrites the whole file through `commit_files`. Doing that by hand, I dropped the options' sections. `decide(repo, path, option)` should set only `decided:` and keep every other line, as `record_reported_decision` does, without `reported`. It's worth having on the agent-token server too, not only the connector: a person in Claude Code decides the same way.
