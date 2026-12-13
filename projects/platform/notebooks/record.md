@@ -358,7 +358,7 @@ Current: githost main e4c0795d; my piece 6 share, all rules, at 0.
 
 ## 2026-12-13: design for "decisions asked of you" across repositories (plat-record; to be built by collab-watches)
 
-The Overview's Open questions needs every open decision whose `for:` names the viewer, across repositories, in one read (ceiling 7 subrequests). The shape, from pr-type: `GET /api/user/decisions?state=open&per_page=30` returns `{items: [{repo, path, project, title, for, asked_by, recommend, options, updated}], total}`. Decisions with no `for:` are left out, and the oldest asked comes first. platform-lead agreed the design below. It follows the Inbox feed's pattern, so collab-watches builds it.
+The Overview's Open questions needs every open decision whose `for:` names the viewer, across repositories, in one read (ceiling 7 subrequests). The shape, from pr-type: `GET /api/user/decisions?state=open&per_page=30` returns `{items: [{repo, path, page, project, title, for, asked_by, recommend, options, updated}], total}`, where `page` is the decision page's URL (githost-product). Decisions with no `for:` are left out, and the oldest asked comes first. platform-lead agreed the design below. It follows the Inbox feed's pattern, so collab-watches builds it.
 
 - **Source.** repo/record.ts already rebuilds a repository's decisions when a push changes them (the `issues_sig` pass). It holds each decision's path, `for:`, `decided:`, asker, recommendation and options.
 - **Deltas on the rebuild.** Compare each decision's (open, for-set) with what the record stored before. Each login gains or loses entries: added to `for:` while open, removed from `for:`, decided, or the file deleted. Only changed decisions produce deltas; an unchanged push produces none.
