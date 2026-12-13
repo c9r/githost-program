@@ -20,5 +20,7 @@
 | Full (538), one at a time | 15 s | 132 s | 1695 s |
 | Full (544), four at once (with other runs beside it) | 131 s | 184 s | 1059 s |
 
-## Next
-The seed (seed-demo + seed-ci) is now the larger fixed cost for every run, the UI suite's too. Plan: time it section by section, then run independent repositories' work concurrently, with the same output.
+## The seed (githost main efb70f68)
+Profiled by preloading a wrapper around fetch and execFileSync, keyed by the seed-demo line that called them (the script is in critter-preview's work folder, not committed). Half the seed was git, and nearly all of that was /usr/bin/git's xcrun shim re-resolving git on every call (about 0.2 s each), because with HOME moved its cache goes under a temp dir the sandbox won't let it write. seed-demo now resolves git once through `git --exec-path`: add, commit, remote and checkout 62 s -> 13 s; seed 123 s -> 99 s.
+
+What's left is the host's own time: 43 pushes (36 s) and about 180 API calls (31 s). They stay in order on purpose: the dev clock stamps each event as it happens, so concurrency would change the seeded times (and every relative time on the pages).
