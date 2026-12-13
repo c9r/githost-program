@@ -415,4 +415,4 @@ The decision tools wait for plat-record's decision index, and `project` and `boa
 - **A result's text is capped at 90,000 characters.** Past it, the tool asks for less. A file's content is cut to fit, with `truncated`.
 - **The first commit to an empty repository must name its `branch`,** since there's no default branch yet. That's the route's rule.
 
-Current: steps 1–3 built on githost proposal/plat-git/mcp-2 (on main c61ae1e1); gate: tests/api mcp part and the budget audit green, quick gate running; next: platform-lead's review, then land; steps 4–5 wait for the go.
+Current: steps 1–3 landed on githost main at 2f3ff8bf (a quick landing). Next: the decision tools, `project` and `board`, once plat-record's routes land. Steps 4–5 wait for platform-lead's go.
