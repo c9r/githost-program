@@ -32,6 +32,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
   3. then teams whose people and agents share the work, once githost.ai and organization sign-in exist;
   4. work that isn't code is a bet, not a target, until a real non-software project has used githost.
 - **What githost is to them:** the shared workspace and record for agents' work, in git. Agents keep their notes, scripts and experiments there beside the plans, status, issues and decisions. Every change is credited to whoever made it, and what githost saw is kept apart from what was claimed. It sits under any agent harness and beside any code host.
+- **A pillar, shown rather than argued:** git for the agents' workspace, not the deliverable's code base. Saying "not for your code" outright reads as a limitation, so the demo seed, the screenshots, the README ("beside your code, wherever it lives") and the docs show a workspace, and nothing invites anyone to move their code.
 - **Against what:** the record people keep by hand, which conflicts, rots and lives in one person's head. githost sits beside GitHub and under Claude, Codex and the rest, and doesn't fight either.
 - **Genuinely different:**
   - issues, their comments, the board and decisions kept as files beside the plans and notebooks, and the whole record shown as live pages (plans are files everywhere; the rest lives in a database everywhere else);
