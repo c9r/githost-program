@@ -17,7 +17,7 @@ Each entry carries a `kind` ("decision" now), at platform-lead's and collab-lead
 top_of_column (githost-product's decision; projects/platform/notebooks/issues-index.md, last section)
 goes through the same rows, message and consumer. Code: apps/gateway/src/repo/record-feed.ts.
 
-- **Repo DO rows (record migration 9).** `decision_for(path, login, card)`: what this repository told
+- **Repo DO rows (record migration 11).** `decision_for(path, login, card)`: what this repository told
   each Inbox. `record_feed(kind, login, path, body, v)`: pending entries, keyed so a later entry
   replaces an unsent one (asked then answered before a send = one removal).
 - **Sync** runs at the end of `applyIssues`, inside the record pass's transaction: a diff compares only
