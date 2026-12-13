@@ -238,3 +238,15 @@ Left for the tests half: 112 `as unknown as` and 4 `any` in apps/gateway/test, a
 ### Piece 3: the fixes landed (plat-retire, 2026-12-12)
 
 The correctness fixes landed on main at ba15a6cb. Main now passes `oxlint -A all -D correctness`, with two exceptions. tests/ui is fixed by design-system's ts-ui conversion. `apps/web/src/lib/critters/colony.ts` is vendored and kept unchanged, so the lint-suite commit adds it to ignorePatterns. The `lint` gate suite lands after ts-ui.
+
+### Piece 5, tests half (plat-retire, 2026-12-12)
+
+This came over from plat-d1. apps/gateway/test now has no `as unknown as` and no explicit `any`; there were 112 and 4. The `as never` casts that leaned on them went too. What worked, for whoever does piece 6:
+- **`Repo.ci` answers `Json`.** Its results were already JSON in practice, and only four types stood in the way: CiError, Dispatch, Held and Notify were interfaces. An interface has no implicit index signature, so it isn't assignable to `JsonObject`; the same fields written as a type alias are. A dispatch's `inputs` became a `JsonObject`. With that, the RPC stub types `ci` honestly and `repoCi` is gone.
+- **The pool's `env` is already the gateway's `Env`** (test/env.d.ts), so 29 casts were deleted outright.
+- **Fake queue batches** come from test/batch.ts, typed `MessageBatch<T>`, with `metadata` included.
+- **Queue bodies** are built by builders that return `RepoEvent`, `OrgEvent` or `StateMessage`. Several bodies turned out to be missing fields the type requires, such as a state message's `id` and a subject's `url`.
+- **Private members** are reached by element access (`r["facts"]`). TypeScript allows it and keeps it typed.
+- **test/env-with.ts** swaps a few bindings for fakes that have only what the code under test calls. `Fakes<F>` checks each fake against its binding. What it can't check is that the code calls nothing more: a generic spread is typed as an intersection. That is the one place where the types promise more than they check, and the file says so. A call the fake leaves out fails the test at run time.
+- **Single `as` remaining:** narrowing a `Json` answer to a test's expected shape (`stub.ci(...)`, `r.json()`), and `MessageBatch<QueueBody>` in queue-budget's `count()`, which mirrors src/index.ts's own dispatch. The `Consumer` type could take `MessageBatch<unknown>`; that is a src change for piece 6.
+- **Not yet:** `!` assertions remain in several gateway tests, and a `Reflect.get` in search-walk's counting proxy. Piece 6's rules will name them.
