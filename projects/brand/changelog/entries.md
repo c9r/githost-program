@@ -12,6 +12,13 @@ already use, in one to three sentences. No "we", no "now you can", no exclamatio
 
 ---
 
+## Dec 13 · Search a public repository without signing in
+
+Anyone can search a public repository's code, commits, issues and pull requests from the search box
+in its header, without an account.
+
+Docs: [Search](/docs/using/search)
+
 ## Dec 13 · A board for each project
 
 A project's issue files appear as a board, in columns by state and in the order their files set.
@@ -138,7 +145,7 @@ Docs: [gh, the GitHub CLI](/docs/api/gh)
 Workflows run on pushes and pull requests, with checks, logs and reruns, in the format GitHub
 Actions uses.
 
-Docs: [CI: GitHub Actions workflows](/docs/using/ci) · Screenshot: a workflow run
+Docs: [Workflows](/docs/using/ci) · Screenshot: a workflow run
 
 ## Dec 9 · Tags, releases and forks
 

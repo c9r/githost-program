@@ -347,3 +347,34 @@ Handover: none of my work is in the queue now. Open follow-ups:
 2. The feed shows the handle at write time; after a rename it should show the current handle by rid.
 3. Retire gone_seq once no id-less emitter remains.
 4. Backfill Bot owners in the Index: an Account DO re-announce, if ever needed.
+
+## plat-git, 2026-12-13: events past one queue (scale-plan.md), part A, and the queue-name fix
+
+**Queue-name fix (landed, githost main eadb3efd).** A self-hosted instance names its queues `<prefix>-<role>` (scripts/selfhost/render.ts `renamer`). The queue handler looked consumers up by the exact `githost-*` names, so under any other prefix, such as the staging instance docs/selfhost/index.md recommends, it found none and called `retryAll({delaySeconds: 60})`. Each batch went round until `max_retries` (5 for ci, 10 for the rest), then to `<prefix>-dead` or `<prefix>-search-dlq`, which nothing reads. So events, index updates, notifications, webhooks, ci, collab and search were lost after about ten minutes. `consumerFor()` now matches the longest role the name ends with, after wrangler's `-preview`. test/queue-names.test.ts: red before, green after. Sharding (part B) parses shard-numbered names through the same function.
+
+**Part A: batch sizing (branch events-batches, gating).** Before, the router, index and notify consumers capped their work per invocation below their configured `max_batch_size` (router: one sendBatch per route, so a prefix of the batch; index: 6 tenants of up to 100 messages; notify: 6 tenants of 10) and retried the rest for capacity. A batch spanning many tenants sent most of its messages round every second, and toward the dead-letter queue if a deliberate retry counts as an attempt. Cloudflare's docs don't say whether it does, and with this change it doesn't matter.
+
+What changed:
+- Each queue's `max_batch_size` is what one invocation takes whole: events 4 (`ROUTER_BATCH`: a route's share of ≤ 4 messages of ≤ 120 KB fits ≤ 2 sendBatches, so ≤ 12), index 6 (`INDEX_BATCH`: 6 refetches + 1 directory + 7 Tenant ingests (each message's own, plus the built-in org for a site admin's account event) + 1 Registry = 15), notify 6 (`NOTIFY_BATCH`: one tenant per event; with plat-retire's MAX_SENDS of 4, 1 + 6 + 4 + 1 = 12), ci 8 (`MAX_REPOS`).
+- `BATCHES` in src/index.ts holds them. test/batches.test.ts checks that both wrangler configs equal it, and puts 100 tenants' events through the router, index and notify in configured batches, with none retried and everything delivered.
+- The caps stay in code, so a batch larger than configured still retries its rest, as plat-retire's queue-caps test requires.
+- people.test.ts's outside-collaborators check raced the index; the new batch sizes changed the timing and exposed it. It now waits for the tenant.
+
+Considered and not done: ordering the consumer's work by tenant within a batch. With 100-message batches, a batch spanning many tenants still has to retry most of them. Sizing the batch is the fix that removes capacity retries altogether.
+
+**Part B, plan: shard by tenant.** `EVENT_SHARDS` (var, default 1). Bindings `EVENTS`, `EVENTS_1` … and `INDEX_QUEUE`, `INDEX_QUEUE_1` …, queues `githost-events[-i]`, `githost-index[-i]`. The Outbox picks its shard from `sourceOf` (tenant mod N; if there's no tenant, a hash of the owner login). Router shard i sends the index to index shard i, and the other routes stay single queues. selfhost's `eventShards` config renders the extra producers, consumers and var. Tested with N = 2 in the vitest pool and through /api/v3, notify, index and acceptance. Load arithmetic goes in ARCHITECTURE.md, including where the next ceiling is (notify-deliver's fan-out, ×50 per event, against 5,000 messages a second a queue).
+
+### plat-git, 2026-12-13 (later): production batches small, local batches as before
+
+Part A's first full gate failed three API part 2 checks, all queue catch-up ("index: budget repos: not caught up after 15 s"). Cause, measured: Miniflare drains one batch at a time per queue. Its broker's `#flush` awaits each dispatch before scheduling the next (miniflare dist/src/workers/queues/broker.worker.js). With router batches of 4 (was 50) and index batches of 6 (was 100), local throughput fell about 12× and 16×. The serve log had no errors and no retries: 3,820 router invocations at 65 ms on average, 3,819 index invocations at 48 ms. So a burst of several hundred events, such as the budget setup's 105 repositories and 100 agents, took about 15 s to land.
+
+Production runs a queue's batches concurrently (autoscaled, up to 250), so small batches cost no throughput there. The per-invocation ceiling (16) is what forces them: one Tenant call per message caps a batch at about 6 tenants.
+
+Decided with platform-lead (option 1 of 3):
+- `wrangler.production.jsonc`, and a self-hosted instance's render of it, get the sized batches. `test/batches.test.ts` holds the production config to `BATCHES`, and tests/selfhost check 1 holds the render to the template.
+- `wrangler.jsonc` keeps the old local sizes: events 50, index 100, notify 10, ci 10. Past a consumer's cap the rest retries after 1 s, as it always did locally.
+- The 100-tenant test still runs at production sizes.
+
+Not chosen:
+- Raising queue consumers' ceiling, say to 48. That's a program-wide budget change, and the router's byte worst case (≤ 120 KB messages, ≤ 240 KB per sendBatch) still limits it to about 2× here.
+- Relying on N > 1 shards locally. That only multiplies throughput by N.

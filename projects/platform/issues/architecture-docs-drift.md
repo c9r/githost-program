@@ -1,5 +1,6 @@
 ---
 state: todo
+assignees: [platform-lead]
 labels: [docs]
 ---
 
@@ -43,3 +44,4 @@ Done when: each item is fixed or deliberately dropped, and a reader can trace ev
 ## Notes
 
 - Filed by plat-retire, 2026-12-13, from the goal audit (projects/platform/notebooks/goal-audit.md, clause 7). Watcher: docs.
+- 2026-12-13, platform-lead: the two engine items (Repack, the packstore.ts comment) are fixed (e8c010a8, plat-record). The rest waits until events sharding and the Markdown work land, then one pass against wrangler.production.jsonc.
