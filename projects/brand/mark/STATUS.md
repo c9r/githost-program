@@ -18,3 +18,8 @@ Seeing them in place changed my order. The lantern beside the wordmark reads "g 
 - **A. Backlight everywhere:** the clearest at 20px and in the tab, and its warm and cool pair is the person and agent lights. Glossy; a flattening pass if chosen.
 - **B. Lantern as favicon and app icon, with the wordmark alone in the header:** the most crafted.
 Orbit and Curl are not recommended. **Lesson, again:** order marks only after seeing them in the real header. My first order came from the sheets.
+
+## The G (the owner: "If the curl went the other way, it would look like a G.")
+
+- A straight mirror of H3 (design's shoot, projects/design/marks/curl-g/) reads as a G, with its inner turn kept. lr-room's drawn G (lr-room/g/) is clearer as a letter but more generic. Both stutter beside the wordmark ("G githost"), so the wordmark-only header with the G as favicon and app icon is on the table.
+- **The owner on the shots: "Why is it so weirdly tiny in the logo? And also, why is there still a clay dot on the i?"** lr-room is re-cropping both Gs to the wordmark's scale. **The clay dot goes with the stones:** from the next landing, the wordmark is plain "githost" in Red Hat Text 600, every letter in ink (brand-lead's call). design-director lands it and re-shoots.
