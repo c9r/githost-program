@@ -31,7 +31,7 @@ Cloudflare account, before githost.ai opens to strangers.
 | plat-retire | stopped 2026-12-13 to free a session slot, all four goal-audit issues closed (last: DO budgets, 1cbf3021; notify ≤ 12, af030e5d). Resumes with its memory if needed | |
 | plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
 | plat-d1 | edge-cache-public-reads: stranger cache on main (e15d5891, audit 5033981d; c=32 9 → 56 pages/s); done, with no-cookie hardening (258dfd74). Now: anonymous engine reads cached by commit, so crawlers stop waking containers (done: code page cc0e5ef1; directory writer through 6cb47dd0) | |
-| plat-record | engine-ceiling: per-repository instance sizing by object count (a), empty repositories at standard-2, an outgrown push refused once then retried (idle 2 min done, 4fab01ab; million-object measurement in engine-ceiling.md); a small per-subject history for collab (done: round 1 through e8c010a8: one entry per chunk, prewarm on push only, Engine sizing in ARCHITECTURE.md; merge-base cap 650f8257; issue schema a445615b) | |
+| plat-record | engine-ceiling: a restart guard for basic engines after heavy push intake (retained memory unverified until a Linux deploy); then collab-lead's per-subject history (done: per-repository sizing 2f8e0970; idle 2 min 4fab01ab; one entry per chunk and push-only prewarm, through e8c010a8) | |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
