@@ -227,3 +227,15 @@ shots are taken, retake them all without it (written in ui.md).
 **Decision page.** The seed asks rhea (now an orbit writer) to decide the billing cutover, a
 question orbit's status already raised. The page id is `decision`, and the shot is named in
 docs/program/decisions.md "The decision page", for docs-program and docs-lead.
+
+**Landed** (2026-12-13):
+- The tool is on main at 0620c7adf: --docs, settle and fingerprint, seedCi holdClock, the decision page.
+- All 21 shots are at fe9aaa727. The first real `--stale` run, after the board landed, retook
+  1 of 21 (record), landed at b9ad8ee45.
+- After rebasing over 100939247, Time.astro reads future moments forward. Read at SEED_NOW, a CI
+  run that the watchdog failed after `clock(null)` said "in 12 d". seedCi's `holdClock` (docs only)
+  leaves the host's clock at SEED_NOW, so nothing after the seed is dated today. Limit: STALL_MS is
+  10 min, so a shoot running much longer than that after the seed could stall CI #3 and cost a
+  spurious retake, not a failure.
+- `since` (the commits a retake is for) first came from the commit stored in fingerprints.json,
+  which a rebase orphaned. It now comes from the last commit that changed fingerprints.json.
