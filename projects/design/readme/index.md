@@ -1,7 +1,7 @@
 # The README, rendered as GitHub shows it
 
-critter-preview, 2026-12-13. brand-lead's README (githost `proposal/brand-lead/readme`, its tip at
-713934c6) with the images on `proposal/critter-preview/readme-images`, rendered with
+critter-preview, 2026-12-13. brand-lead's README (githost `proposal/brand-lead/readme`, the frames
+now rendered from its tip at 241c529e) with the images on `proposal/critter-preview/readme-images`, rendered with
 github-markdown-css in GitHub's README box: 1280 wide (the box about 1012), and 390 as a phone,
 day and night. Full-page frames, no caption bands.
 
@@ -31,3 +31,23 @@ stamp. GitHub's `<picture>` swaps by color scheme only, not by width. So each im
 to the part that makes its caption true: the hero to the project page's content column, ending on a
 section boundary, and the thumbnails to about 720x450 css px each. Sent back to critter-preview. The
 tagline wrap at 390 went to brand-lead. Not yet shown to lead.
+
+## Second take, at 2x (critter-preview, 2026-12-13)
+
+Captured at deviceScaleFactor 2 and cropped, per the look above. Same file names, so the README needs
+no change.
+
+- **Hero:** `project.{light,dark}.1440.webp`, the project page's content column, 1256x670 css px
+  (2512x1340): breadcrumb and actions, Status with For you beside it, then Latest changes, ending
+  below it. Still retaken when pr-type's project page lands.
+- **Thumbnails,** each a 16:10 crop at 2x of what its caption names; where a crop ends on a section
+  boundary above 16:10, the room below is the page's own ground. Each still links to its full page,
+  now at 2x too.
+  - Overview (day): Agent activity, its first three agents (820 css px wide).
+  - Pull request (night): title, state, Next, tabs and the first of the conversation (920).
+  - Decision on a phone (night): the question through both options (390, centered).
+  - Board (day): Todo and Doing, the first cards (820).
+  - Agent (day): the profile card beside Recent work and the first activity (830).
+  - Record (night): the Status card, through For you and In flight (930).
+- Two columns of the Overview or the Record home don't fit at a readable scale, so each thumbnail is
+  the one part its caption names.
