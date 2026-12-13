@@ -141,3 +141,17 @@ collab-decisions-feed builds it end to end, detection included, as a second kind
 feed's pipe (collab-lead and platform-lead agreed, 2026-12-13). The Inbox thread is keyed by subject,
 with reason `next`, held until read. Today's board index already has the order, so it doesn't wait
 for shape C.
+
+## No inferred schema (lead, 2026-12-13)
+
+This supersedes the "Schema inference" section above, and the later rule that a known value stays at
+count 0. Lead decided there is no inferred schema. An inferred schema is hidden behavior that shifts
+as the work moves, and editing a short schema file is easy, explicit and reviewable.
+- **The schema is the folder's file,** or a documented default when there's none: `state` (todo,
+  doing, done, with the last value closed), `rank` (a number, lower first), `assignees` and
+  `labels`. The default can be handed out to commit and edit.
+- **Board columns** are the schema's state values, in order. That's one source, with nothing to
+  reconcile.
+- **What the index keeps** is a plain value-counts projection per folder. It's exact, folded
+  invertibly from each diff, and caps are views only. It feeds suggestions ("4 issues use `blocked`;
+  add it to the schema?"). It's never called a schema, and it never refuses anything.
