@@ -233,3 +233,16 @@ Current: githost proposal/plat-record/decisions (sent for review); gate: the rec
 - **Stack:** proposal/plat-record/dirs-5, then issues-4, then decisions-3, each on the one before. pr-type's project pages sit on dirs-5 (proposal/design-director/project-pages-5); the pair lands first after a full gate.
 
 Current: githost proposal/plat-record/decisions-3 (on issues-4 on dirs-5, on main 8f9a1227); gate: fmt, tsc, engine and API record parts green; next: full gate on dirs-5 plus project pages when pr-type sends the tip, land, then issues, then decisions.
+
+## 2026-12-12: project branches by default; which walk capped (plat-record)
+
+From githost-product's use pass and lead, folded into dirs before it lands.
+
+- **`branch:` defaults to `project/{name}`.** A new program shows its project branches without configuring anything.
+  - **`{name}` is the project's own folder name at any depth, not its path.** projects/web/ui looks for project/ui. Reason: branch names stay short and match how this program already names them (project/design for projects/design). The path form would give project/projects/web/ui, which nobody writes. Cost: two projects with one folder name share a branch. The docs say so; a repository that minds can set `branch:`.
+  - **A branch that doesn't exist just leaves `branch` null:** no ahead or behind, and no warning. A missing branch is the normal case for a project nobody is working on, so a warning would be noise.
+  - **`branch: none`, or any value without `{name}`, turns project branches off.** A config that doesn't parse has none, as before.
+- **`ahead_capped` and `behind_capped`.** web showed "1000+ not yet on main" with about 22 commits of its own, because `capped` was either side's walk and web is about 950 behind. Each side now says whether its own walk stopped; `capped` stays as either, for compatibility. pr-type shows ahead unless `ahead_capped`.
+- **Finding: gix's hidden-history walk trusts commit dates.** In the test, main's commits dated before the branch's let the walk count `start`, a shared commit, as ahead (3, not 2). Real clock skew (a mirror, a rebased import) could do the same. The test dates its commits in order. A fix, if it matters in practice, is a generation-number or two-pass walk; it's not urgent.
+
+Current: githost pair (dirs-6 plus pr-type's project pages, on main 48741be5); gate: running; next: land the pair if green, then issues and decisions rebased onto it.
