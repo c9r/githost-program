@@ -21,3 +21,5 @@ that says why it needs one, and the full gate's unit suite passes under a parall
 - 2026-12-13, platform-lead: a second one, in tests/api: delegation's notification wait failed once
   under load during plat-record's run (9b44fde7) and passed alone. Treat this issue as "tests
   that fail under gate load": find what each waits on, and make it wait on the event, not a clock.
+- 2026-12-13, platform-lead: a third, in tests/api/collab: the overlap test "two agents of one person"
+  failed once under load in plat-retire's guards run (17c9c20c) and passed 68/68 alone.
