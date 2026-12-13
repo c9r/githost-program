@@ -1,6 +1,6 @@
 # Conversation components: one factoring for issues and pull requests
 
-pr-type for design-director, 2026-12-13. Accepted by design-director on 2026-12-13, with three decisions: the outcome slot (named for what it decides), one Locked line on both, and Linked as a Side section. Step 1 waits for lead to agree the assembled note. This note is design's part of the conversations plan.
+pr-type for design-director, 2026-12-13. Accepted by design-director on 2026-12-13, with three decisions: the outcome (named for what it decides), one Locked line on both, and Linked as a Side section. Revised the same day: shared parts composed by each page, not one shell (the owner: no toxic DRY). Step 1 waits for lead to agree the assembled note. This note is design's part of the conversations plan.
 - githost-product owns the format; its assembled note is projects/product/notebooks/conversations-2026-12-13.md on project/product.
 - collab-lead owns the architecture (projects/collab/notebooks/conversations.md on project/collab).
 - platform-lead owns the index.
@@ -52,31 +52,31 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
 7. **"X for Y".** Agents' owners are computed without provenance on issues and with it on pull requests.
 8. **The decision page shares nothing.** It has its own head and state label, its own result flashes, and its own feedback box, which is a second composer.
 
-## 2. Proposal: one Conversation, with pull-request slots
+## 2. Proposal: shared parts, composed by each page
 
-```
-<Conversation subject entries can viewer>
-  <Head>           title + number · StatePill · MetaLine · NextBand · actions (Edit, New)   [slot: tabs]
-  <Timeline>       one Entry per entry, in order
-  [slot: outcome]  where the outcome is decided: MergeBox, ReviewForm
-  <Composer>       comment + state change, or one reason line
-  <Side>           Assignees · Labels · Milestone · Parent · Linked · Participants          [slot: side-top]
-</Conversation>
-```
+**Not toxic DRY (the owner, via lead, 2026-12-13).** Pull request conversations stay in the database; issue comments are files. So there's no single `<Conversation>` shell with slots. The parts that genuinely read the same are shared, and each page composes them in its own order. A pull request keeps what's its own (the outcome, review threads, Files) without a common shell bent around it.
 
-- **Conversation** takes the subject and its entries already folded, in order. It also takes the viewer's abilities (`can`, today's collab.ts rules) and the viewer. It draws the same thing for an issue and a pull request. The noun ("issue" / "pull request") and the state set come from the subject.
-- **Head** replaces PullHeader and the issue's inline head. Its parts:
-  - StatePill: today's IssueState, renamed.
-  - MetaLine: who opened it, when, the entry count, and for a pull request "wants to merge … into …" plus its session.
-  - NextBand.
-  - Actions.
-  - The pull request fills the **tabs** slot: Conversation · Commits · Files.
-- **Timeline** draws entries. Building the list moves out of the pages into one function in lib, `entriesOf(subject)`, and every filter rule lives there with its reason. The entry types it draws:
-  **Written and derived (githost-product's rule).** Entries are what someone wrote; everything else is derived by the view. `entriesOf()` interleaves the two by time:
-  - written entries, from the conversation;
-  - derived events: a pull request's pushes, force-pushes, merge, review requests and checks, from the ref log and the runs; an issue's state changes, from the file's git history.
+**The test (githost-product):** when a shared piece starts growing modes to cover both issues and pull requests, split it.
 
-  Both draw through the same Entry types, and the kind table's fallback line covers both.
+Shared, one component each:
+- **Head:** title + number · StatePill · MetaLine · NextBand · actions (Edit, New). The pull request page puts its tabs (Conversation · Commits · Files) after it.
+  - StatePill is today's IssueState, renamed.
+  - MetaLine: who opened it and when, and the entry count. On a pull request: "wants to merge … into …" and its session, passed in, not a mode.
+- **Timeline:** draws a list of Entry values in order.
+- **Comment, EventRow, Reactions, Body.**
+- **Composer:** with the avatar gutter and the signed-out line inside it.
+- **Side sections:** Assignees, Labels, Milestone, Parent, Linked, Participants.
+- **Locked:** one line above the Composer.
+
+Each page's own:
+- **The issue page:** Head, Timeline, Locked, Composer, then Side.
+- **The pull request page:** Head, its tabs, Timeline, its **outcome** (MergeBox, then ReviewForm: where the outcome is decided), Locked, Composer. Then Side, with its own Size, Agent sessions and Reviewers above the shared sections. ReviewThread and the Files tab stay its own.
+
+**Two loaders, one Entry type.** Entries are what someone wrote; everything else is derived by the view (githost-product's rule). Two small loaders in lib produce the same `Entry` for the shared Timeline, each interleaving written entries with derived events by time:
+- `issueEntries()`: from the issue file and its comment files, with state changes derived from the file's git history.
+- `pullEntries()`: from the database, with pushes, force-pushes, merge, review requests and checks derived from the ref log and the runs.
+
+Each loader's filter rules live with it, with their reasons.
 
 | Entry | Kinds | Component |
 |---|---|---|
@@ -89,24 +89,17 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
 | Resolved | `resolve` | not an entry: the thread's state |
 | Hidden | `hide` | the target folds to one line: "hidden by X as spam", which can be shown |
 
-- **outcome** is the slot where the subject's outcome is decided, between the timeline and the composer: on a pull request, MergeBox and then ReviewForm, as today. An issue leaves it empty.
-- **Composer** is one component, with the gutter and the signed-out line inside it. Its state buttons come from the subject:
+- **Composer's state buttons** come from what the page passes:
   - Issues: Close as completed / not planned, or Reopen.
   - Pull requests: Close, or nothing once merged.
-- **Side** keeps today's Sidebar sections and adds:
-  - **Participants**, once.
-  - **Parent**, for sub-issues (`parent`).
-  - **Linked**: derived from the references the index finds (`#slug`, paths, `owner/repo#n`), not an entry. It is today's Development on issues, and a pull request shows the issues it closes there too.
-
-  The pull request fills **side-top** with Size, Agent sessions and Reviewers.
-- **Files** stays a tab of the pull request's own (FileDiff with ReviewThread). It isn't part of the Conversation.
-- **The decision page** isn't a conversation today. If the format makes a decision a subject (its feedback as `comment` entries), it reuses Head (StatePill: Open · Decided), Timeline and Composer, with DecisionChoice in the outcome slot. Until then it stays as it is.
+- **Linked** is derived from the references the index finds (`#slug`, paths, `owner/repo#n`), not an entry. It's today's Development on issues, and a pull request shows the issues it closes there too.
+- **The decision page** isn't a conversation today. If decisions become subjects, it composes Head, Timeline and Composer, with DecisionChoice as its outcome. Until then it stays as it is.
 
 ## 3. Page states
 
 | State | Issue shows | Pull request shows |
 |---|---|---|
-| Open, can write | Head with NextBand and Edit; Timeline; Composer (comment, Close ▾); Side with Edit forms | the same, plus tabs; outcome: MergeBox and ReviewForm; side-top |
+| Open, can write | Head with NextBand and Edit; Timeline; Composer (comment, Close ▾); Side with Edit forms | the same, plus tabs; outcome: MergeBox and ReviewForm; Size, Sessions, Reviewers in Side |
 | Closed / not planned | StatePill closed; no NextBand; Composer with Reopen | StatePill closed; MergeBox's closed line; no ReviewForm; Composer with Reopen |
 | Merged | — | StatePill merged; MetaLine "merged … as <commit>"; MergeBox's merged line takes the merge's place in the timeline; Composer without state buttons |
 | Draft | — | StatePill draft; MergeBox says it's a draft; "Ready for review" in Head actions |
@@ -120,18 +113,17 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
 ## 4. Steps from today's code
 
 Each step is one small landing that changes no page's look, checked by the web and ui suites and frames of the issue and pull request pages.
-1. **entriesOf.** Move both pages' timeline building into `lib/conversation.ts`, with one entry union and the filters documented. Give EventRow one kind table with a fallback line.
+1. **Entry and the two loaders.** Move each page's timeline building into `issueEntries()` and `pullEntries()` in lib, producing one `Entry` type, with the filters documented. Give EventRow one kind table with a fallback line.
 2. **Participants, Linked and Locked** as Side and Composer parts. Removes the verbatim copies.
-3. **Head.** Generalize PullHeader into Head, with the tabs slot, and use it on the issue page. Fold in the edit title/description form, the result message and NextBand's two logics.
+3. **Head.** Make Head from PullHeader's head part and the issue's inline head; the pull request's tabs move out to its page. Fold in the edit title/description form and the result message.
 4. **Composer wrapper.** Move the gutter and the signed-out case into Composer.
-5. **Conversation.** Assemble Head, Timeline, outcome, Composer and Side. Both pages become a data load plus `<Conversation>`.
-6. **Hidden and Edited marks**, when the format's `hide` and `edit` land: one Entry variant and one mark.
-7. **The decision page**, only if the format makes a decision a subject.
+5. **Hidden and Edited marks**, when the format's `hide` and `edit` land: one Entry variant and one mark.
+6. **The decision page**, only if the format makes a decision a subject.
 
-Steps 1 to 5 don't wait for the file format: they factor what draws today's index. Step 6 follows the format. Each landing keeps the pages' subrequest ceilings as they are, since nothing new is read.
+Steps 1 to 4 don't wait for the file format: they factor what draws today's pages. Step 5 follows the format. Each landing keeps the pages' subrequest ceilings as they are, since nothing new is read.
 
 ## Questions, closed
-- **Host pull request events (collab-lead's question):** derived by the view from the ref log and the runs, not entries (githost-product). `entriesOf()` merges them in by time.
+- **Host pull request events (collab-lead's question):** derived by the view from the ref log and the runs, not entries (githost-product). `pullEntries()` merges them in by time.
 - **Linked (githost-product's question):** derived from references the index finds, and drawn as a Side section (githost-product; design-director).
 
 ## Open
