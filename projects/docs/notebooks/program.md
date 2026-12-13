@@ -61,3 +61,29 @@ and any view of `issues:`, CI `on: schedule` (accepted, never triggers), githost
   would make).
 - Landed ce16f455 after waiting out two locks (critters, collab/own-overlaps). Ran paths, fmt,
   tsc only: docs-only, new files.
+
+## Round 3 (2026-12-13): links, API overview, the operator's path
+
+Goal: on main, docs/program/ links to api/ and using/; docs/api/index.md an overview; docs/selfhost/
+an operator's path, read by selfhost-lead. All on githost proposal/docs-program/2 (on docs-build's
+docs/move 55428853; main's docs/program/ checked out onto it, since merging main conflicted in
+tests/api/overlap.ts, not mine). Waiting for the move to land, then rebase.
+
+- **Program links:** Provenance, record summary, delegation → api/record.md; agents that make
+  agents → api/accounts.md (headings verbatim, so anchors hold).
+- **api/index.md:** kept all of docs-build's (conventions, acceptance note, page list, dev clock);
+  added "which interface for what" (git, /api/v3, GraphQL, GitHost's own, MCP: one API
+  underneath, same route, check and cost), authentication, limits and costs (rate limits as
+  GitHub's; 16-subrequest budget per request, x-githost-subrequests, GraphQL's plan). Avoided
+  "agents can do everything a person can" (unverified) and "no interface can do more" (MCP has
+  fewer tools); said instead none lets anyone exceed role and grant.
+- **selfhost/:** path = index (what you need, install, run; opens with the 7 steps) → signin →
+  upgrading → backup → retention → troubleshooting (new) → deploy (reference, last). Moved index's
+  Sign-in, Upgrades (+ If an upgrade goes wrong) and Troubleshooting sections; upgrading.md's
+  storage reference nested under "How storage changes" for contributors (anchors unchanged).
+  Every page opens with whom it's for and ends with **Next:**. Repointed operator messages in
+  scripts/selfhost/{migrate,stops,prune}.ts and four CHANGELOG citations (selfhost-lead agreed;
+  operators follow those mid-upgrade). `pnpm test:selfhost` all passed.
+- **To do at rebase:** selfhost-lead's "Logins a release reserves" (main 23869a69, in SELFHOST
+  Upgrades after "You don't need to keep track yourself…") goes to upgrading.md in the same spot;
+  repoint its CHANGELOG Unreleased entry and docs-build's `docs` Action entry.
