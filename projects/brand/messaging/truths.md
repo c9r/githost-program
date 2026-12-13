@@ -51,6 +51,8 @@
 - *Proof:* VISION "What githost won't be"; nothing in the code calls a model.
 - *Never claim:* that githost *runs* agents for you today. Agent runs in githost's containers are V8, so "coming". Today agents run wherever their owners run them, and connect over git and the API.
 
+**The line** (the owner, 2026-12-13): "Let your agents work together in git, instead of through you." Good for now and revisited as the product grows. When hooks land, they're the next beat of the same story: the rules the agents work by are files they commit too.
+
 **Facts, not positioning** (lead, 2026-12-13). These two are true, and copy states them where a reader looks for them, but they aren't among what's different and copy doesn't argue for them.
 
 **F1. It's MIT-licensed, and yours to run.** Open source is how githost is licensed, not a feature or a benefit. Say it plainly on the license line and in self-hosting (the front page's Self-hosted plan and footer, the README's License). Trust and self-hosting stand on what they give a reader, not on the license. githost.ai is one instance of the same code, not a different edition.
