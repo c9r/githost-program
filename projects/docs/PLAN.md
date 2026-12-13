@@ -98,3 +98,13 @@ No sign-off rounds before landing: the owner of a piece lands it when it's true 
 and serves; brand, product, design and docs-lead react on main. Run what a change could break
 (docs Markdown: a build; docs machinery: docs tests + build + serve; gateway/serve: the battery).
 No landing lock. This replaces the "read before it lands" steps above.
+
+## Keeping shots current (2026-12-13)
+
+The owner: shots generated automatically when needed, not every commit, and a published image
+older than main is a failure. lead: nothing fails or waits on them (a check that refuses UI
+landings until shots are retaken is the pixel gate removed on 2026-12-13 under another name). I
+had approved such a check; lead stopped it, rightly. So staleness fixes itself instead:
+`pnpm docs:shots --stale` retakes only the shots whose page changed (DOM fingerprint: text, boxes,
+key styles) and lands as its own commit. The docs owner runs it after UI landings, and the
+release steps run it, so each release's docs are current by construction.
