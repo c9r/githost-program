@@ -113,3 +113,12 @@ Measured: reads 3, POST conversations 5, entries 6, PATCH 6.
 - **Next (plat-record's (3)):** issueKeys(sql, project) reads the project's schema. opened and
   closed may be null. Then reopen leaves state alone, and close is a 422 naming the missing
   closing value.
+- **Landed** on githost main: daec3c6c and d6b0e46e (code), 2264760f (CHANGELOG), on
+  plat-record's schema change a445615b. Reopen writes the schema's first value only when the schema
+  has an enum (`opened !== null`), and closing is a 422 when it has no closing value.
+- **The collab audit** drives every conversations route itself (tests/api/collab-audit.ts, "the
+  conversations at their worst cases"): a taken comment name and a taken issue name, each retried
+  once, plus a close. So `--shard collab` passes alone. Measured: POST 6, entries 6, PATCH 6, reads 3.
+- **Next:** presence. Once notify-push's `viewing(c, "File", path)` (push/presence.ts) is on main,
+  call it with the first page's file read (Promise.all), +1 subrequest on that route. The thread
+  key is `<repo>|File|<path>`.
