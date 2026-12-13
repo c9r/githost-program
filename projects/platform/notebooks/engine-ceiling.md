@@ -184,7 +184,9 @@ waiting for Linux, and check what a client sees when a stop cuts off a call in f
   since its start: the declared length, or the bytes counted as they pass for a chunked push, kept
   in sync KV. Past half the class's memory (512 MiB, 2 GiB, 3 GiB) it restarts the container.
   `restartAfter` in engine-size.ts holds the threshold. Taking it out once RssAnon shows nothing
-  is kept means deleting `ingest`.
+  is kept means deleting `ingest`. Its cost, noted by platform-lead: on a busy basic repository a
+  restart waits for the calls in flight, so new calls can queue behind a long clone for up to
+  60 s. If the first deploy shows nothing kept, the guard goes, and that stall with it.
 - **Stops wait for calls in flight.** Destroying right away after a refusal would have cut off any
   concurrent call. Now the Engine DO counts its calls, each until its response body has been read
   to the end or cancelled; a native pipe watches the body and keeps its length. A stop waits for
