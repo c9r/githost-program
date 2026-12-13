@@ -44,3 +44,5 @@ that says why it needs one, and the full gate's unit suite passes under a parall
 - 2026-12-13, platform-lead: tests/api's forks part takes 324 s alone (18 passed), and a combined
   run's 900 s bound cut it short in plat-record's run for 574cf3c4. Check what it spends 5½ minutes
   on: a suite that long under the bound fails whenever the machine is busy.
+- 2026-12-13, platform-lead: one more in tests/api: CI's 304 check in api/2 failed once under load
+  in plat-retire's gate for 4cf91642, and the ci part passed 42/42 alone.
