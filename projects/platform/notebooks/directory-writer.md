@@ -92,3 +92,39 @@ What it says:
 - **The burst risk is migrations, not traffic.** Tenant migration 0009 marks every login due, so the
   first wake of each tenant after that deploy pages its population through `setReach`. setReach
   also calls and flushes when no count changed.
+
+## Decided (plat-d1, 2026-12-13; platform-lead agreed on the first)
+
+- **indexFacts and setReach stay on the Registry**, and skip it when nothing changed. Facts already
+  do: a Repo DO attaches them only when description, default branch or the hour's `pushed_at` step
+  changed, and a later push within the hour makes no call (measured: 0). Counts now do too: a Tenant
+  keeps what it last sent (`reach_sent`, tenant v10) and resends an unchanged count only after a day.
+  **Trigger for owner-written projections** (each owner upserting its own D1 rows, the table
+  retired from the Registry's mirror, with version guards in D1): Registry calls from index batches
+  or tenant alarms passing about 100 a second. That's 20–100 times what 300k tenants make.
+- **Sign-in reads D1, and writes only on change** (`lastUsedAt` to the day). Identity keys drain
+  ahead of every other table (`MirrorTable.first`), so an unlink is in D1 before it returns,
+  whatever backlog there is. Sign-in trusts D1 for that reason.
+- **No public read falls back to the Registry.** Every response that called it carries
+  `x-githost-registry`, and tests/api's audit fails on any GET that did, apart from the
+  administrator's export and sign-in settings.
+- **Seeding is paged**: a cursor per table (`mirror_seed`, mirror v4), 500 keys a step, by the
+  alarm and by sync.
+
+## Growth past one database
+
+D1 caps a database at 10 GB. From the goal audit's arithmetic: 300k tenants with 30 agents and 10
+repositories each come to about 3.0 GB, and the database reaches 10 GB at about 140 agents a tenant.
+Rows by kind at that shape: about 9M agents, 0.3M people and organizations, 3M repositories with
+their facts and tenant rows. Agents are about 70% of `accounts` and the largest single kind overall.
+
+- **Trigger:** `DB_ACCOUNTS` past 5 GB, half the cap. The Registry warns once a day from its writes
+  and alarm (`D1_SPLIT_BYTES`; the check existed, but nothing called it before). At the audit's
+  growth, 5 GB leaves the 5 GB to the cap, time to build and backfill the split.
+- **The split:** agents move to a database of their own (`DB_AGENTS`), the Registry its writer, and
+  the agent reads (`/api/agents`, mentions, chains) query it. People, organizations, repositories
+  and tenants stay. That buys about 3× headroom for the rest. If agents alone later pass the
+  trigger, they split by owner tenant (a stable hash into N databases), since every agent read is
+  scoped to an owner or a tenant.
+- Not chosen: a split by id range. No read is scoped by id range, so every lookup would touch every
+  database.
