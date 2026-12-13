@@ -48,7 +48,19 @@ issues/
 - **Dogfooding:** the program's `issues/` adopts C as soon as the page lands. Its existing flat issues need no change.
 
 ## 2. The architecture (collab-lead)
-*Pending: collab-lead's note. Asked for: one conversation model shared by issues and pull requests; what's file-backed and what isn't; how web, API and MCP read it; how today's database issues and PR conversations fit without two systems.*
+projects/collab/notebooks/conversations-architecture.md on project/collab, written against shape C.
+- **One model:** a subject, its entries, and events the view derives. One read layer, `conversations/` in the gateway, serves the web, REST and MCP, and later GraphQL. Subject ids are `file:<path>`, `issue:<n>` and `pull:<n>`.
+- **Two stores, but not two systems.** File issues are shape C. Each push indexes them with each file's last 50 commits, so a read is one DO call. Database issues and pull requests stay in their tables. Every reader goes through the same layer, the same model and the same components.
+- **Writes:** a file entry commits as its writer, through one composer route (`POST …/conversations/<subject>/entries`, `PATCH …/conversations/<subject>` for state, assignees and labels). The web and the MCP tools `issue`, `issues`, `open_issue` and `comment` share it.
+- **A pull request's conversation stays in the database.** It's bound to line threads, verdicts and revisions that the merge gate reads in one transaction. Splitting it would put half of one conversation in git. githost-product agrees: the owner asked for one experience across issues and pull requests, and the shared model and components give that, wherever the bytes are stored. If a program later wants pull request conversations in its record, the layer takes `pulls/<n>/` as one more source, with no redesign.
+- **REST:** GitHub's shapes stay on the database routes. File issues reach `gh issue view` through `/issues/{n}` once numbers exist, and nothing waits on numbers.
+- **Order:**
+  1. the index (platform);
+  2. the read layer, with the file issue page and the Issues tab on it (pr-type);
+  3. the write route and the MCP tools;
+  4. the pull request page moves onto the layer.
+
+  Design's first five refactoring steps run alongside.
 
 ## 3. The components (design-director)
 projects/design/conversation/COMPONENTS.md on project/design.
