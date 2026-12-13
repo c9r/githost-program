@@ -381,4 +381,38 @@ Exposing or deploying githost is the owner's reserved call, so every check below
   - `@cloudflare/workers-oauth-provider` 1.4.2 (github.com/cloudflare/workers-oauth-provider).
 - **SDKs and testing:** `@modelcontextprotocol/server` and `@modelcontextprotocol/client` 2.5.0; `@modelcontextprotocol/inspector` 2.19.0.
 
-Current: design accepted for steps 1–3; githost: building steps 1–3 on proposal/plat-git/mcp; gate: n/a yet; next: the handler, the read tools, commit_files, tests/api/mcp.ts, budget keys.
+## Steps 1–3 built: the agent half (plat-git, 2026-12-12)
+
+githost branch `proposal/plat-git/mcp-2`, one commit on main:
+- `/mcp` and the reserved names `mcp` and `oauth`;
+- `apps/gateway/src/mcp/mcp.ts`, the transport;
+- `apps/gateway/src/mcp/tools.ts`, eleven agent tools: repos, record, read_file, list_tree, log, compare, pull_request, pull_files, overlaps, search and commit_files;
+- `tests/api/mcp.ts`;
+- budget ceilings, docs/API.md "MCP server", and CHANGELOG.
+
+The decision tools wait for plat-record's decision index, and `project` and `board` for its dirs and issues.
+
+**The transport is hand-written, not the SDK's server package.** `@modelcontextprotocol/server` 2.5.0 is 7.3 MB unpacked, and pulls in zod, OpenTelemetry and a core package. githost serves six methods, and needs exact control of headers, refusals and subrequests. So `mcp.ts` is about 200 lines. Conformance is checked from the other side: `tests/api/mcp.ts` drives it with the official client (`@modelcontextprotocol/client` 2.5.0, a dev dependency), pinned to 2026-07-28 and in its default 2025 handshake mode.
+
+**Measured: each tool costs exactly its route.** The test calls the tool and the route it wraps and requires the same `x-githost-subrequests`:
+
+| Tool or method | Measured | Ceiling |
+|---|---|---|
+| `initialize`, `server/discover`, `ping`, notifications, refusals | 0 | 0 |
+| `tools/list` | 2 | 2 |
+| `repos` | 2 | 2 |
+| `record` | 3 | 4 (the route's) |
+| `read_file`, `list_tree`, `compare` | 4 | 4 |
+| `log`, `pull_files` | 5 | 5 |
+| `pull_request` | 7 | 7 |
+| `overlaps`, `search` | 3 | 3 |
+| `commit_files` | 4 | 5 (≤ 5 with a stale tree mirror, as in tests/api/files.ts) |
+
+**Choices in the build:**
+- **An unknown tool is a JSON-RPC `-32602` with HTTP 200 in both eras.** Only an unknown method is 404 under 2026-07-28. An unknown tool is a bad parameter of a known method.
+- **A 2025 client that sends no `MCP-Protocol-Version` is served as 2025-03-26,** which the spec allows. A 2026 request without the header is refused (`-32020`).
+- **`read_file` wraps `/api/repos/:repo/blob`,** which returns the text as UTF-8, rather than the v3 contents route's base64.
+- **A result's text is capped at 90,000 characters.** Past it, the tool asks for less. A file's content is cut to fit, with `truncated`.
+- **The first commit to an empty repository must name its `branch`,** since there's no default branch yet. That's the route's rule.
+
+Current: steps 1–3 built on githost proposal/plat-git/mcp-2 (on main c61ae1e1); gate: tests/api mcp part and the budget audit green, quick gate running; next: platform-lead's review, then land; steps 4–5 wait for the go.
