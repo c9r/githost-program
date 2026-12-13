@@ -183,3 +183,47 @@ refuses owners that don't.
 **Lesson: processes outliving their command get killed by the platform.** An `astro dev` started by
 a probe outlived it. Probes now kill their children with SIGKILL after a timeout, and servers run
 under `projects/web/tools/bounded.sh`.
+
+## `pnpm docs:shots --stale` (docs-build, 2026-12-13)
+
+**What it does.** It shoots every page the docs name, but writes only the shots whose first screen
+changed, so the diff is exactly the stale shots. It prints the commit message ("Docs shots: retaken
+for <apps/web commits since the last retake>"). Nothing fails and nothing waits on it. The
+maintainer note is in docs/contributing/ui.md.
+
+**Fingerprints, not pixels** (per PLAN.md). `tests/ui/settle.ts` hashes each first-screen
+element: tag, box clipped to the viewport, own text, and drawing styles (colors, borders, fonts,
+shadows, pseudo-elements, an image's path, an icon's markup). They're stored in
+`docs/shots/fingerprints.json` with the commit they were taken at.
+
+**Determinism took five fixes.** Measured each time by seeding twice at one commit and diffing
+the hashed lines (`<id>.<theme>.<width>.fp.txt`, beside each PNG):
+1. IdentityMark's svg ids are fresh each render: left out of the hash.
+2. Boxes that run below the fold carried content the shot doesn't show: clipped to the viewport.
+3. The dev clock runs in real time while the seed works, so "1 min ago" or "2 min ago" on CI #4's
+   notification, created after seeding: every `<time>` is measured with the same placeholder
+   words, then restored.
+4. The README's Mermaid diagram draws its strokes at random (hand-drawn look). An svg bigger than
+   64px counts by its box and words, and its insides are skipped. Settle also waits for
+   `aria-busy` to clear, since one run caught the diagram before it was drawn.
+5. A host-made merge id that is all digits (`6632118`) slipped past the hex mask: inside commit
+   links any 7-40 hex token is masked, as normalize() does.
+
+After those, two `--stale` runs at the same commit retook nothing.
+
+**Found on the way.**
+- `pnpm docs:shots` would have baked the review caption band (9f75d6ac) into the docs images. ui-shots
+  `--docs` has no band.
+- tests/ui's `freezeTimes` (copied from Time.astro's relative()) never matched. Time.astro writes
+  a no-break space ("3 h ago") and the copy used a plain space, so the gate's normalize() has
+  been leaving times at the wall clock's reading. Nothing failed: test:ui compares no pixels, and
+  ui:same shoots both trees the same day. Fixed in the one shared function.
+- The docs shots are now read at SEED_NOW, so the times say what the seed's story says ("8 min
+  ago"), not how long ago the seed's fixed date was ("12 d ago").
+
+**Limit.** A change only in what a relative time says isn't seen by `--stale`. After changing how
+shots are taken, retake them all without it (written in ui.md).
+
+**Decision page.** The seed asks rhea (now an orbit writer) to decide the billing cutover, a
+question orbit's status already raised. The page id is `decision`, and the shot is named in
+docs/program/decisions.md "The decision page", for docs-program and docs-lead.
