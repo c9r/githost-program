@@ -5,7 +5,7 @@
 import { chromium } from "playwright-core";
 import { execFileSync } from "node:child_process";
 import { writeFileSync, mkdirSync } from "node:fs";
-const shoot = await import(new URL("../../../tests/ui/shoot.mjs", import.meta.url).href);
+const shoot = await import(new URL("../../../tests/ui/shoot.ts", import.meta.url).href);
 const [base, out, ...rest] = process.argv.slice(2);
 const full = rest.includes("--full");
 const paths = rest.filter((p) => !p.startsWith("--"));
