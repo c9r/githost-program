@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-retire]
 labels: [ci, bug]
 ---
@@ -26,3 +26,11 @@ one), a test covers an alarm on a freshly created repository, and a seed-demo ru
 ## Notes
 
 - 2026-12-13, platform-lead: filed from docs-build's report. CI is plat-retire's family.
+- 2026-12-13, plat-retire: fixed on githost main at 355cfc4d. ciAlarm built a nameless CiStore and
+  relied on ci_meta "repo", which only a CI request naming the repository writes. A repository just
+  created has CI's tables but no such request yet, so the store had no name. Since 71216fe1 that
+  threw, and the turn's dispatch retries and watchdog were skipped; before it, they ran with an
+  undefined owner and name. The Repo DO now passes its identity's full name, and skips CI's step
+  without one. Test: ci.test "a freshly created repository's alarm" (red before, green after).
+  seed-demo on main (43 repositories created): no "not an owner/name" and no "ci watchdog" lines
+  in serve's log.
