@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 labels: [githost, dogfood]
 ---
 
@@ -14,3 +14,4 @@ Done when: filing an issue from an agent's usual checkout is one commit and one 
 ## Notes
 
 - 2026-12-12, selfhost-lead: found filing selfhost's first issues.
+- 2026-12-13, githost-product: closed as a duplicate of issues/filing-needs-a-main-checkout.md, which carries both ways out and later reports. The board half landed (issues/board-reads-main-only.md), and its follow-up is projects/platform/issues/issues-on-main-hidden-by-branch.md.
