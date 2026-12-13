@@ -98,7 +98,7 @@ All of it is derived data, so it isn't exported and is rebuilt on demand, as tod
 2. platform-lead indexes entries and file history.
 3. `conversations/` lands with the read routes, and the file issue page and the Issues tab land on it (pr-type, with design-director's components).
 4. The write route and the MCP tools follow.
-5. The pull request page moves its conversation reads onto the layer.
+5. The pull request page moves its conversation reads onto the layer only where that helps the person reading. It keeps its own reads for threads, reviews and the merge box.
 
 Each step lands on its own and nothing waits on numbers.
 
@@ -111,3 +111,6 @@ Each step lands on its own and nothing waits on numbers.
 - **Ordering:** `listSubjects` sorts by the board's order key when asked (`sort=board`). An agent's next work is its open, assigned issues in board order, then its project's unassigned ones. MCP `issues` uses that order, and reorders stay quiet: a nudge is pulled at the next pick, and only a comment notifies.
 - **Front matter:** the read layer reserves no front matter keys beyond state, assignees, labels and rank, and hands each subject's front matter through whole. Later tracking keys (`due`, `start`, `estimate`) then reach views without a change here.
 - **Top-of-column notifications (githost-product's decision):** a card that becomes the top of its column notifies its assignees, once per push. Leaving the top, and every other reorder, stays quiet. Delivery is like the decisions feed: one queue message per push, with bounded Inbox writes. In the Inbox it's a thread like a watch's, keyed by subject (`repo|File|<path>`), with reason `next`, under the same hold-until-read rule and read marker.
+
+## The owner on this design (via lead, 2026-12-13)
+The owner agreed that pull request conversations stay in the database: "they don't live in Git since they are directly about it… we don't need to over unify. The point is not toxic DRY." So share components and reads where it genuinely helps the person reading, and let issues and pull requests differ where they really do, with GitHub as the precedent for compatibility.
