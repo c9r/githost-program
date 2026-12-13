@@ -28,10 +28,10 @@ Cloudflare account, before githost.ai opens to strangers.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-retire | team grants truncated at 500, plus a sweep for other silent caps (the agents scan is done: 4cf91642, every directory query indexed, a query-plan test) | batch caps in code, DO subrequest budgets |
+| plat-retire | batch caps in code (done: the agents scan, 4cf91642; no cap silently denies, cbf7a22c, including a "changes requested" block that failed open past 100 verdicts) | DO subrequest budgets |
 | plat-git | tests that fail under gate load (no network and no clocks in unit tests, 32ba2172; forks part 309 → 170 s, b8e1e992); repeated gates running | events past one queue, sharded by tenant |
-| plat-d1 | signed-out search in one public repository | projections off the Registry, then the edge cache |
-| plat-record | engine ceiling measurement (the per-user binary cache landed, 980683fc: a fresh clone installs in 34 s when Rust is unchanged; `notebooks/install.md`) | the issue index for shape C once collab-lead's architecture is agreed |
+| plat-d1 | the directory writer's measurement (done: signed-out scoped search, cfb2faa0) | projections off the Registry, then the edge cache |
+| plat-record | the shape C index's comment order, then inferred schema (comments landed, 022befe8; the bin cache, 980683fc: the per-user binary cache landed, 980683fc: a fresh clone installs in 34 s when Rust is unchanged; `notebooks/install.md`) | engine ceiling |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
