@@ -56,6 +56,19 @@ A subject settles when it has gone a short time with no change. Each subject has
 - **An agent's watched path changes in five pushes over a minute.** It gets one line naming the full range and the paths. That's what watches already do, now under the same settle-and-supersede rule.
 - **The owner reorders ten cards below the top.** No one is notified. Everyone sees it next time they look, and agents take the new order at their next pick.
 
+## What already exists (collab-lead and platform-lead, 2026-12-13)
+- **Events:**
+  - every Repo change writes an event in the same transaction;
+  - an outbox sends it to the events queue;
+  - router consumers fan out to the Inbox (per person) and the index.
+  Delivery is at-least-once, batched and bounded per batch.
+- **Supersede already exists for watches.** A match on an unread thread widens it (`before` stays, `after` moves, paths union) and never queues a second notification. The Inbox thread key is `repo|Type|id`: the per-recipient, per-subject slot this thesis wants.
+- **Missing:**
+  - the settle window, and the net-change compare. The read marker and the thread's `before` give the last-seen end, so a net-zero change drops the thread;
+  - push egress: to the plugin, Web Push, APNs and FCM. Each is a fixed number of subrequests per Inbox turn;
+  - making subscription choosable. Today it's implicit (author, assignee, mention, reviewer) plus watches, so choice extends watches rather than adding a second kind.
+- **Agent delivery is pull today** (`GET /notifications`, MCP `notifications`). Push is routing from the Inbox to the plugin, with supersede applied when sending, not when enqueuing.
+
 ## How it's built, in outline (for the notifications project)
 - **A pending slot per recipient per subject,** kept in the recipient's Inbox DO, which already holds read markers. A slot holds the subject, the reason, the version the recipient last saw, and the settle deadline.
 - **A push enqueues one message,** as the decisions feed does. Queue consumers fan out to Inbox DOs in bounded batches. No Worker request grows with the number of recipients.
