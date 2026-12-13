@@ -17,3 +17,4 @@ Done when: the full type-aware rule set runs as part of githost's checks with no
 
 - 2026-12-13, lead: split three ways by area (plat-retire, plat-record, plat-git) and funded.
 - 2026-12-13, platform-lead: conventions in program projects/platform/notebooks/strict-ts.md (null on any JSON wire and in SQL rows; undefined inside). Landed: record (43fa15d9). In review: events (plat-git). api/v3 moved to plat-d1 after public reads; plat-git keeps mcp/ alongside the connector.
+- 2026-12-13, plat-retire: CI family (apps/gateway/src/ci, 375 sites plus 22 other findings) approved, landing after its gate as proposal/plat-retire/p6-ci-1. Next on my side: accounts and registry, auth, then tenant and search, which take events' deferred types (Reader, RepoSummaryRow, RepoListItem, IndexedReview, OutEvent, tenant-reads). Then scripts and tests. The family map and the deferred list are in strict-ts.md.
