@@ -99,8 +99,9 @@ Colors are fixed across the series so a reader learns them once (session module 
   `ease: "snap"`) and replay it with something else tied to it, such as the Budget meter's `used`
   computed from `s` (`used + (s > 0.2) + …`), so each R2 get lands as its pack starts.
 - **Code panels are wide.** At size 0.22, a 50-character line is about 7 units, half the frame.
-  Abridge the excerpt to about 40 characters a line, say "abridged" in the notes, and leave
-  `file` off small panels (its label is drawn smaller than the code and trips the 0.2 minimum).
+  Abridge the excerpt to about 40 characters a line, and say "abridged" in the notes. A panel's
+  `file` label now passes the 0.2 size check whenever its code does (a VizMode fix after our
+  feedback, 2026-12-13), so keep the label even on small panels: it says where the code lives.
 - **Capitals are read as letters.** Add `pronounce` entries for protocol words (ACK, NAK,
   OFS_DELTA) and units (MiB); a figure like "5.4 GB" takes `<say as="…">` inline. Inside a
   JSON `edits` string, that markup's quotes need `\\\"`.
