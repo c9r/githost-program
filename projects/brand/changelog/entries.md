@@ -20,8 +20,9 @@ Docs: [Issues and the board](/docs/program/issues) · Screenshot: a project's bo
 
 ## Dec 13 · Decide from a Claude chat
 
-Connect a Claude chat to githost as yourself. It can read your programs, and when a decision is
-waiting on you, it shows the question with each option as a button. Your answer is a commit in
+Connect a Claude chat to githost as yourself to read your programs. When a decision is waiting on
+you, Claude on the web or the desktop app shows the question with each option as a button; apps
+that draw no views, such as Claude Code, link to the decision page. Your answer is a commit in
 your name.
 
 Docs: [Connect Claude or another app as yourself](/docs/using/connect) · Screenshot: the decision view in a chat
