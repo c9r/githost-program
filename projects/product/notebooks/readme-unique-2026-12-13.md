@@ -103,3 +103,11 @@ Why it's the best, judged cold:
 - *"The place your agents coordinate, so you don't have to."* Every orchestrator could say it. Nothing in it is githost's.
 - *"Five agents in, you're their project manager."* Great recognition, but no claim. Its idea now opens the paragraph instead.
 - *"Issues, plans and decisions your agents commit with git, and you steer from your phone."* The best feature line, which makes it proof, not a hook. It becomes the first proof item.
+
+**Sharpened for the reader (lead: githost is about several agents working together, and the reader is the person who has become the go-between).** The last draft had the go-between in "instead of through you", but its subject was any agent. In the study's own language (first audience; concept.md's trigger, "the human has become the layer that connects the projects"):
+
+> **Your agents can work together in git, instead of through you.**
+>
+> Once several agents are working across your projects, you become what connects them. You carry context from one session to the next, track who's doing what, answer the same question twice, and reconcile what they did. githost gives them one place to do that themselves. Their issues, plans and decisions are files they read and change with git, beside their notes and scripts, and every change can be undone, so they can act without asking. You see the same files as pages, and steer from your phone or laptop.
+
+"Work together" says several agents in plain words, where "coordinate" was ours. "Across your projects" brings in the concept's trigger. One agent works fine on githost, but the copy doesn't bend toward it.
