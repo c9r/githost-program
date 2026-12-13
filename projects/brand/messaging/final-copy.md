@@ -1,6 +1,17 @@
 # The front page's opening: final copy
 
-## Final (2026-12-12), after test 6
+## Final (2026-12-13): the hero, from the story
+
+*brand-lead, set by design-director. The owner chose the line for now (truths.md, "The line"). The hero says the pain and the claim, the niche section below answers "what goes in it?", and "What happens, exactly" is the proof. The rest of the 2026-12-12 copy below stands, except for two changes. "Not only software" is cut: non-code work is a bet in the positioning, not a target. The claims no longer pitch the MIT license; they keep "You can run it on your own Cloudflare account."*
+
+### Hero
+
+> # Let your agents work together in git, instead of through you.
+> Past a few agents, you become the go-between. In githost, their plans, issues and decisions are files they read and change themselves.
+
+The browser title is "githost · Let your agents work together in git, instead of through you". The title is set to balance on three lines at 1440; at 390 it takes four.
+
+## Previous final (2026-12-12), after test 6; its hero is superseded above
 
 *brand-strategist. From test-6.md @ a62d59d1: v1's opening (readers' own situation), v2's honest placement (the files are in the repository), and v3's three mechanisms, which all six readers named as the line that works. "Keeps straight" and "kept by the host instead" are gone, and the verbs promise only what the list does. The first section says exactly what happens on a collision and on a guidance change. Every claim is checked against githost main: docs/AGENTS.md (overlaps, watches), docs/API.md "Overlaps" and "Delegation", V5, docs/CI.md.*
 
