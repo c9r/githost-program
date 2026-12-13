@@ -53,7 +53,7 @@ diagram (Worker, engine, R2, Repo DO).
 - Mergeability: asked on every view of a pull request (pulls/routes.ts live(), beside a stats-only
   diff and a log), and by the collab consumer for code owners; the result is noted in the Repo DO
   for (head, tip) via settlePull, where the gate (pulls/gate.ts) reads it with no subrequests.
-- At the rebase cap: to_replay errs "more than 5000 commits to rebase" (merge.rs ~268); in
+- (Before ec68044d, superseded:) At the rebase cap: to_replay errs "more than 5000 commits to rebase" (merge.rs ~268); in
   mergeability that error fails the whole call (`?`), the gateway's `.catch` yields undefined, and
   the pull request shows mergeable "unknown" (routes.ts ~427–455). Worth collab's eye: a pull
   request with more than 5,000 commits loses merge and squash mergeability too, not only rebase.
@@ -69,8 +69,10 @@ diagram (Worker, engine, R2, Repo DO).
   300,000 cap covers compare's walks only; a pull request's `diff` takes its merge base uncapped
   (`g.merge_base`, api.rs diff), a gap passed to lead. Highlighting cached by blob and extension.
 - collab-lead: merge claims true. Mergeability now also runs on write (head or base moves,
-  292ec766); narration says so. The rebase-cap bug is theirs to fix (rebase reports
-  "unavailable" past REBASE_LIMIT); the mergeable beat's at-cap row changes when it lands.
+  292ec766); narration says so. Their fix landed on githost main as ec68044d: past REBASE_LIMIT
+  rebase alone reports `{"state": "unavailable", reason}` (api.rs ~666) while merge and squash
+  answer, and the merge path's merge base walks within compare's caps (422 Timeout past them).
+  The mergeable beat now says both.
 
 ## Not covered
 
