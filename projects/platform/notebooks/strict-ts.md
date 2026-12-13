@@ -6,9 +6,9 @@ The owner's ask, by way of lead: githost's TypeScript at the standard agent-prog
 - Strict settings, including `noUncheckedIndexedAccess`.
 - No untyped `any`, no ignore or disable comments, and no lazy double casts: proper types instead.
 
-## The standard is given, not designed (lead, from the owner's side)
+## The standard (lead, from the owner's side; "verbatim" corrected by lead)
 
-githost adopts the owner's standard configuration verbatim: `.oxlintrc.json`, `.oxfmtrc.json` and the base tsconfig in agent-programs' repository root. Lead is getting a copy. Until it arrives, work from these settings:
+githost adopts the owner's standard configuration as its standard, with judgment where githost genuinely differs (its workspace layout, Workers types and the like), and learns freely from vizmode and agent-programs where they do something better. The aim is exceedingly high standards held by judgment, not a copy. The files: `.oxlintrc.json`, `.oxfmtrc.json` and the base tsconfig in agent-programs' repository root. Lead is getting a copy. Until it arrives, work from these settings:
 - **oxlint:** `typeAware: true`, the typescript and oxc plugins, and strict type-aware rules (no-explicit-any, no-unsafe-*, strict-boolean-expressions, no-floating-promises, consistent-type-imports, …).
 - **oxfmt:** printWidth 80, double quotes, trailing commas everywhere, semicolons.
 - **tsconfig:**
