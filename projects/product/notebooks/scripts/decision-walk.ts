@@ -46,6 +46,17 @@ await phone.p.goto(BASE + PATHNAME);
 console.log(`load ${Date.now() - t0} ms`);
 await shot(phone.p, phone.cdp, 390, "d-1-open-390d", false);
 await shot(phone.p, phone.cdp, 390, "d-1-open-390d-full");
+if (env.STALE === "1") {
+  // Someone else changes the file after the page loaded (the caller does it between these
+  // two steps, when the script pauses on STALE_WAIT); the tap must then be refused.
+  while (!fs.existsSync(env.STALE_WAIT)) await phone.p.waitForTimeout(200);
+  await phone.p.locator("button.dc-choice.rec").first().click();
+  await phone.p.waitForLoadState("load");
+  await shot(phone.p, phone.cdp, 390, "d-0-stale-390d", false);
+  await phone.close();
+  await b.close();
+  process.exit(0);
+}
 const rec = phone.p.locator("button.dc-choice.rec").first();
 t0 = Date.now();
 await rec.click();
