@@ -78,3 +78,9 @@ so these are proposed, not made:
 
 The bounded fan-outs are named as exceptions too: `repo:` search reads at most 5 Repo DOs, the dashboard
 makes at most 3 Repo calls, and long-poll makes at most 3 probes. So are the admin-only Registry reads.
+
+**Settled, 2026-12-13:** lead rewrote platform's goal with the four corrections and the named
+bounded fan-outs. Lead also added a clause: no limit silently truncates and denies what's allowed. So
+truncation-at-500 goes first, and plat-retire also sweeps for other silent caps on authorization,
+protection and membership reads. Lead funded the plan with +$400. Workers were funded from it:
+plat-retire +$60, plat-git +$80, plat-d1 +$100, plat-record +$80.
