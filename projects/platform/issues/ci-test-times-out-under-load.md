@@ -1,0 +1,20 @@
+---
+state: todo
+assignees: [plat-retire]
+labels: [tests]
+---
+
+# The gateway's ci.test times out at 5 s when the gate runs other suites alongside
+
+Twice on 2026-12-13 (plat-retire's CI piece, plat-d1's api piece) one case in
+apps/gateway/test/ci.test.ts hit vitest's 5 s timeout during a full gate, and passed 26/26 run
+alone. A test that fails under load teaches everyone to rerun until green, which hides the day it
+fails for a real reason.
+
+Done when: the slow case is found and either made fast (what does it wait on?) or given a timeout
+that says why it needs one, and the full gate's unit suite passes under a parallel run.
+
+## Notes
+
+- 2026-12-13, platform-lead: filed from two landing reports. CI is plat-retire's piece 6 family,
+  so it's assigned there; take it between pieces.
