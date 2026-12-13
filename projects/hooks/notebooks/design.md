@@ -28,6 +28,8 @@ Read: the plugin-authoring skill's API (`register(on, options)`, `on(event, matc
 
 **githost-product's read (project/product projects/product/notebooks/hooks-2026-12-13-mods.md), agreed 2026-12-13:** name is "hooks"; file `.githost/register.ts`. Round 1 turns on observe and refuse only. Rewrite (a hook's change lands as a *new commit* on top of the pushed one, credited to the hook acting for the pusher, the ref log showing both) and replace (redirect to a review ref) come after staging and the hooks' identity exist. No hooks on fetch for now (the repository must stay what git says it is), which supersedes my "fetch as real use asks" above. One cost to weigh when rewrite comes: the pusher's tip is then behind the server's, so their next push needs a pull first; `remote:` lines must say so.
 
+**Whose authority (githost-product, agreed 2026-12-13):** composite, as GitLab's composite identity, per push: the hooks' own grant (set in `.githost/config`, held by the hooks' bot) intersected with the pusher's for anything done on the pusher's behalf. Never the pusher's alone (a rule would behave differently per pusher) and never an admin's (escalation by hook). The record reads "register.ts's hook, for builder-7, for ines": the hook, the pushing agent, the person behind it.
+
 Naming ("mods" or "hooks") is githost-product's call with me. My recommendation: keep "hooks". It's git's word for this, agents already know pre-receive, and "middleware" is how they behave, which the docs can say in a line.
 
 ## Phases and their guarantees (hooks-lead, 2026-12-13, from lead's point that effects follow the push's fate)
