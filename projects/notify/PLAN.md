@@ -53,10 +53,9 @@ devices × subjects, both capped).
   which is what the owner asked us not to do. A lead sees its agents' open asks on pull views
   (Record home, "since you last looked"), and an ask meant for the lead names the lead (`for:`).
   If a lead wants them pushed, it watches them: one mechanism, no special case.
-- **Web Push first, native second.** Web Push reaches Android browsers fully and iOS/iPadOS 16.4+
+- **Web Push first, native later.** Web Push reaches Android browsers fully and iOS/iPadOS 16.4+
   when githost is added to the Home Screen (an installed web app). That covers both platforms well
-  enough to start; native APNs and FCM are built behind configuration, off until the owner's app
-  registrations and keys exist.
+  enough to start. The owner confirmed: native apps are a separate effort; notify leaves the seam.
 - **Settle values** start at the thesis's (5 s comments and mentions, 30 s files, 60 s board and
   watches, 5-minute ceiling), held in one table in code, and are tuned from measurement on the
   program's own traffic.
@@ -67,15 +66,31 @@ devices × subjects, both capped).
    (mention, comment, assign, review request, watch), own-change-as-look, the alarm and the
    net-change compare, read closing. Tested: dragged-and-back and assigned-and-unassigned deliver
    nothing; three comments in ten seconds deliver one.
-2. **Agents** (notify-core): `GET /notifications?wait=` long-poll answered by the Inbox when slots
+2. **Decisions** (notify-core), brought forward on githost-product's advice: "asked of you: a
+   decision" is the owner's daily reason, and `for:`, `asked_by` and feedback are already indexed
+   (collab-decisions-feed's Inbox.feed). Feedback on a decision, to its asker, is a reason too.
+3. **Agents** (notify-core): `GET /notifications?wait=` long-poll answered by the Inbox when slots
    settle, one labeled message per delivery, MCP `issue`/`pull_request`/`decision` closing the
    slot. Then the plugin with platform.
-3. **Web Push** (notify-push): VAPID keys, RFC 8291 encryption, subscriptions per device, `Topic`
+4. **Web Push** (notify-push): VAPID keys, RFC 8291 encryption, subscriptions per device, `Topic`
    as collapse key, a service worker and a web app manifest, a settings page for devices and quiet
-   hours. Tested against a local push service standing in for the browser vendors.
-4. **The remaining reasons:** decisions (`for:`), and "you're next" from the board, each with its
+   hours. Tested against a local push service standing in for the browser vendors. githost becomes
+   installable (manifest, brand's icons, an unobtrusive "Add to Home Screen" moment, with
+   design-director from the start), and the push strings are UI: design writes, brand reviews.
+   People's controls (watches, mutes, devices, quiet hours) are one settings page.
+5. **The plugin** (notify-plugin; lead's decision, 2026-12-13: notify builds githost's Claude Code
+   plugin end to end), following what agent-programs proved (plugins/program-mod/ on program main,
+   notes/claude-code-mods.md on owner-side/convergence). githost-product says when V10 goes.
+6. **The remaining reason:** "you're next" from the board, with its
    state token, as collab and plat-record's board make them available.
-5. **Native push ready to switch on:** APNs (`apns-collapse-id`) and FCM (collapse key) senders,
-   configured by secrets, tested against local stand-ins.
-6. **Lead's look:** lead sees it work as a person (a browser, with the service worker) and as an
+7. **Native push: not built now** (the owner, via lead, 2026-12-13: native iOS and Android apps
+   are a separate effort, probably next week). Delivery is built so an APNs or FCM channel plugs
+   in beside Web Push without redesign: a channel is a sender behind one interface, per device.
+8. **Lead's look:** lead sees it work as a person (a browser, with the service worker) and as an
    agent (a session with the plugin).
+
+## Measuring "not overwhelmed"
+
+githost-product's ask, and the owner's evidence: per agent per hour, on the program's own traffic,
+deliveries, lines per delivery, and slots dropped as nil. **Target: a working agent's median under
+6 deliveries an hour.** These numbers also tune the settle values.

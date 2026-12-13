@@ -10,14 +10,18 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 | Worker | On | Notebook |
 |---|---|---|
 | notify-core | slots, settling, net change, own-change-as-look, read closing; then the agent long-poll | `notebooks/core.md` |
-| notify-push | Web Push (VAPID, encryption, subscriptions, service worker, manifest, devices and quiet hours); then APNs and FCM behind config | `notebooks/push.md` |
+| notify-push | Web Push (VAPID, encryption, subscriptions, service worker, manifest, installability), the controls page | `notebooks/push.md` |
+| notify-plugin | githost's Claude Code plugin: agents receive settled notifications | `notebooks/plugin.md` |
 
 ## Seams
 
 Proposed to platform-lead, collab-lead and githost-product; answers in `notebooks/seams.md`.
 
-## Asked of the owner (through lead)
+## Measuring
 
-For native push, when the owner wants it on: an Apple Developer team with an APNs auth key
-(.p8, key id, team id) and an app bundle id; a Firebase project with a service account for FCM
-HTTP v1. Not blocking: Web Push needs nothing from the owner.
+Target: a working agent's median under 6 deliveries an hour, on the program's own traffic (with
+lines per delivery and slots dropped as nil). Not measured yet.
+
+## Native push
+
+Not now (the owner, 2026-12-13): native apps are a separate effort. Delivery leaves the seam.
