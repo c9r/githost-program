@@ -1,5 +1,6 @@
 ---
-state: todo
+state: done
+assignees: [plat-retire]
 labels: [scale, d1]
 ---
 
@@ -27,3 +28,20 @@ Done when:
 ## Notes
 
 - Filed by plat-retire, 2026-12-13, from the goal audit (projects/platform/notebooks/goal-audit.md, clause 6).
+- Closed by plat-retire, 2026-12-13: githost main 4cf91642.
+  - **The migration.** Accounts database 9 (migrations/d1-accounts/0009-lookups.sql):
+    - the `agents` view gains `name_lc` (the unique `login_lc`);
+    - site administrators get a partial index;
+    - repositories get indexes on `lower(handle)` and `lower(owner)`.
+  - **The queries.** The principals queries match and page by `name_lc`. A tenant's page is a UNION of its named principals and the administrators in range.
+  - **The test.** test/d1-plans.test.ts plans each directory query a request sends and fails on any table scan:
+    - principals: every page, one principal, and a tenant's page in three forms;
+    - named repositories;
+    - the directory page, with and without names;
+    - search by owner, count and page.
+
+    A control asserts that D1 plans the old agents query as `SCAN accounts`.
+  - **Left as is.** An administrator's repository search with no qualifier reads every public repository's facts (`repo_facts`, admin only), since it orders by recency across two tables.
+  - **The gate.**
+    - Passed: fmt, paths, lint, tsc, unit, api/1, serve and upgrade.
+    - api/2 failed once, on CI's conditional-request check under load. The ci part then passed 42/42 alone.
