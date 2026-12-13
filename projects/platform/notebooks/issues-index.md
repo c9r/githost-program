@@ -120,3 +120,17 @@ plain Markdown, with author and time from the commit. What the index does with i
 
 Who builds it: plat-record, once collab-lead's architecture note is agreed. That means the engine's
 parse, the Repo DO's tables, and the read API's ceilings in the budget audit.
+
+## A card that becomes the top of its column (githost-product's decision, 2026-12-13)
+
+When a push makes a card the top of its column, the card's assignees are notified, once per push.
+Leaving the top notifies nobody, and the rest of a reorder stays quiet. How it's delivered:
+- **Detection** happens in the index's apply step, where the board's order is already computed.
+  For each column, compare the top card before and after the push. Only a change of top card counts.
+  Columns per board are few, so this is bounded.
+- **Delivery** goes the decisions feed's way, one queue message per push carrying per-login entries,
+  and a bounded consumer writing to Inboxes. It uses the same message and consumer that
+  collab-decisions-feed is building, with a `kind` per entry, not a second pipeline.
+- **Rebuilds and project-branch first indexing** notify nobody. Only a push's diff can move a card
+  to the top; a rebuild has no "before".
+plat-record builds the detection with the shape C index. collab owns the Inbox side.
