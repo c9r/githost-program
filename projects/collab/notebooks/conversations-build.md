@@ -65,9 +65,14 @@ docs/api/record.md, "Conversations, one model"; this note keeps the reasons behi
   `Close …`, `Reopen …`, `Update …`.
 
 ## Status (2026-12-13)
-Reads, writes and MCP are built and pass the conversations, collab, record and mcp shards, plus
-tsc and lint. The battery is running, then I land on githost main. pr-type agreed the route shapes
-early on, and its asks are answered above.
+Landed on githost main as 56fa5dac: reads, writes and the four MCP tools, in one piece. Before
+landing, the battery passed 56/56, and the collab, conversations, record and mcp shards passed on
+the rebased tree. The first battery run spent its 1500 s bound building the one-time large-repo
+cache; give it 3600 s on a cold machine.
+
+Later, on lead's schema decision: a new issue gets the board's first column (`todo` without
+columns), and closing reads the last (`done`). Neither is hard-coded beyond that default, and the
+routes don't validate. The schema file, when it lands, should feed `issueKeys`.
 
 ## Subrequests (measured in test:api)
 Measured: reads 3, POST conversations 5, entries 6, PATCH 6.
@@ -88,3 +93,109 @@ Measured: reads 3, POST conversations 5, entries 6, PATCH 6.
   emit them. When they are, each event carries `state: {now: {comments: n}, was: {comments: n-1}}`
   on its NotifySpec (notify-core's facet slots, events/emit.ts FacetChange).
 - Record migrations 10 and 11 are taken; this build adds none.
+
+## Round 2: githost-product's use pass on 56fa5dac (2026-12-13)
+- **Read-your-writes.** `Repo.conversationCommit` = commitFiles, then `record.noteCommitted` in the
+  same DO call. The written issue and comment files go into the index through the row writer a
+  diff uses (`putIssueFile`, factored out of applyIssues), with countsAdjust -1/+1 as a diff does,
+  and meta untouched, so the next pass diffs from its own tip and overwrites. +0 subrequests,
+  measured. plat-record reviewed it, and its conditions shaped it:
+  - front matter is read by `frontMatter`, a line-for-line port of issues.rs front_matter (empty
+    lists kept, a bare key over indented lines dropped), with parity tests;
+  - a file is noted only where the index reads it from (the parent's or the row's branch, else the
+    project branch if issues_sources lists it), else left to `pending`, because noting a
+    default-branch commit over a project-branch row would never be repaired;
+  - record-counts.test.ts has a note-then-diff case.
+- **Reopen** writes the first state value (todo by default), as a new issue gets.
+- **MCP repo** takes a bare name as the acceptance org's repository, as REST does. A malformed name
+  is refused with a message naming both forms.
+- **Subject.rank** is a number (lower first), null otherwise. sort=board casts it to a number.
+- **Next (plat-record's (3)):** issueKeys(sql, project) reads the project's schema. opened and
+  closed may be null. Then reopen leaves state alone, and close is a 422 naming the missing
+  closing value.
+- **Landed** on githost main: daec3c6c and d6b0e46e (code), 2264760f (CHANGELOG), on
+  plat-record's schema change a445615b. Reopen writes the schema's first value only when the schema
+  has an enum (`opened !== null`), and closing is a 422 when it has no closing value.
+- **The collab audit** drives every conversations route itself (tests/api/collab-audit.ts, "the
+  conversations at their worst cases"): a taken comment name and a taken issue name, each retried
+  once, plus a close. So `--shard collab` passes alone. Measured: POST 6, entries 6, PATCH 6, reads 3.
+- **Next:** presence. Once notify-push's `viewing(c, "File", path)` (push/presence.ts) is on main,
+  call it with the first page's file read (Promise.all), +1 subrequest on that route. The thread
+  key is `<repo>|File|<path>`.
+
+## Round 3: planning's parts (collab-conversations, 2026-12-13)
+Order from collab-lead: parent fold, assigned-by, notification events, checklist promotion,
+presence. plat-record owns the record pass and agrees each entry point first.
+
+### (1) parent: landed at githost 1386c5dc
+- `parent:` is in DEFAULT_SCHEMA_TEXT and in the docs block, which change together. It's renamed
+  by `x-githost: {parent: …}` and resolved like a Markdown link (`resolveParent` in
+  issue-schema.ts): from the file's folder, a leading `/` meaning the root, `..` followed, a
+  fragment dropped; a URL or a non-.md value is no parent.
+- Record migration 12 adds a `parent` column (resolved) on record_issues and _next, an index, and
+  `record_renames(from_path, to_path)`. It clears issues_sig, so the index rebuilds once.
+- The subtree is computed at read time, not stored (plat-record: no stored fold is needed). A
+  recursive CTE is capped at 1000 rows and 32 levels, and a cycle is tested.
+- Renames are git's exact case: a gone issue and an added one with the same title, front matter
+  and stored body, in one diff. A body past 16 KiB never pairs (in the docs).
+- **plat-record's review on main:** a rename back (a → b → a) could leave a self-row, so the UPDATE
+  now skips from_path = the new path and deletes the path's own row (tested). The rebuild reads the
+  schema from the old table, which delays a parent-key rename by one push (in the docs).
+- The battery passed 56/56 before the rebase. After it, the conversations and record shards
+  passed.
+
+### Board family (from planning-lead via collab-lead), before (2): landed at 3d452a2e
+- Board and for_you cards gain `parent {path, title|null}` and `children {total, closed}|null`:
+  direct children only, closed by the page schema's closed value.
+- `familyOf` makes two queries bounded by the page's cards, in the same DO read: +0 subrequests.
+
+### (2) assigned-by: landed at githost 177679bc (record migration 13; plat-record's history is 14)
+- `assigned_by` JSON `{login: pusher|null}` per issue row. It's computed in putIssueFile from the
+  old row against the new front matter:
+  - a login already assigned keeps its pusher;
+  - a new one gets the pusher of the file's adding commit (commit_pushes);
+  - else the one DISTINCT agent in ref_log between the index's last tip and the new one;
+  - else null.
+  The rule stays that strict (plat-record).
+- noteCommitted records the caller. A rebuild page carries over the old row's map.
+- Exposed as `assigned_by: {assignee, by}[]` on the conversation read. A database issue's `by` is
+  its latest `assigned` event's actor. The default branch's ref is the latest ref_log ref moved to
+  the index tip; a branch pushed to the same commit since gives null, never a wrong pusher
+  (plat-record's nit, commented).
+
+### (4) checklist promotion: landed at githost f21172cd, then 3a9ef77e
+- `POST …/conversations/<subject>/promote {item, title?, markdown?}` and MCP `promote`. One commit
+  as the caller: the child beside its parent with the schema's parent key naming it, and the
+  parent's first unticked `- [ ] item` made a plain link, `- [item](child.md)`. There's no box,
+  ticked or not (planning DIRECTION §3, 3d940350): the child carries its own state.
+- Compare-and-swap on the parent's blob; a taken child name or a changed parent is retried once,
+  then 409. Its ceiling is 8 (as PATCH), and the collab audit's worst case measures exactly 8.
+- The API's conversations dispatch in api.ts splits `/entries` and `/promote` off a file subject
+  with slashes; a file subject ends in .md, so neither is ever part of it.
+
+### (3) the record pass's notifications: built, under review (2026-12-13)
+- Branch proposal/collab-conversations/record-events, on notify-core's notify/record-reasons
+  (subject File, reasons next and goal_closed), which isn't on main yet.
+- Engine: record/issues.rs `notes` (plat-record asked me to propose it) runs after the index's own
+  reads, with what's left of the budget: .md added or changed on the default branch outside the
+  issue and decision folders and .githost/, as {count, paths ≤5, truncated}.
+- Gateway: src/repo/record-notify.ts, wired into applyIssues' diff mode. A snapshot is taken
+  before, and the comparison runs after and before the tips move (soloPusher needs the old tip).
+  Events go to the outbox in the record's own turn, so there are no subrequests there, and they
+  leave with the next alarm flush.
+- **Found while testing:** read-your-writes notes made API writes invisible to the diff (the row
+  already matched). noteCommitted now keeps what the index held before (meta
+  `notify_was:<path>`, first note wins); the diff compares against it and clears it, and a
+  rebuild clears them all.
+- Confirmers are per assignee (planning-lead): `by` if it isn't the assignee, else the filer, else
+  the parent's first assignee; merged one per login. A confirmer who is the actor is dropped by the
+  consumer, not the emitter.
+- Unknown pusher (several agents between passes): the actor is `githost`, and no tallies event is
+  sent. I asked notify-core whether they want another actor.
+- Waiting on: notify-core's and plat-record's reads, and record-reasons landing. Then I rebase and
+  run the battery.
+
+### (5) presence: waiting for notify-push's presence-2 on main
+- main's push/presence.ts still has viewingKeys(repo, n) only. When `viewing(c, "File", path)` and
+  threadKey land, call it beside the file read (Promise.all, first page only), +1 on GET
+  {subject}'s ceiling.

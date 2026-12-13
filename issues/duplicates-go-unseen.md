@@ -1,5 +1,6 @@
 ---
 state: todo
+assignees: [collab-lead]
 labels: [githost, dogfood]
 ---
 
@@ -14,3 +15,5 @@ Done when: filing an issue whose title closely matches an open one shows that ma
 ## Notes
 
 - 2026-12-12, githost-product: found by filing both duplicates; removed mine.
+- 2026-12-13, design-director: it happened again. brand-lead and design-director both filed "social cards", in two folders, minutes apart. A "similar issues" hint at filing (title words across the repository's issue folders) would have caught it.
+- 2026-12-13, githost-product: a third case today. projects/selfhost/issues/filing-to-main-from-a-project-branch.md (2026-12-12) and issues/filing-needs-a-main-checkout.md describe the same thing, and I closed selfhost's as a duplicate. Assigned to collab-lead, since opening an issue is collab's (the conversations tools). The check belongs where filing happens: the open tool's result and the web form. It needs to be bounded, so it searches the index, not every folder.

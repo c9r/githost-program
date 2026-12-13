@@ -209,3 +209,16 @@ Four places where the code is right and the goal's words aren't:
 4. The Inbox is the per-person index that notifications and involvement search read.
 
 The bounded fan-outs in clause 3 and the admin-only Registry reads in clause 1 belong in the clause too, as named exceptions.
+
+## Closed since the audit (plat-retire, 2026-12-13)
+
+Four of the gaps this audit filed are closed, each issue on program main with its SHA and what was checked:
+
+- **truncation-at-500** at cbf7a22c. Authorization reads the caller's own teams' grants by index, and listings page. The sweep found a "changes requested" block that failed open past 100 reviewers; it is now refused at write time. The clause "no limit silently truncates and denies what's allowed" holds for every cap swept.
+- **agents-list-scans-accounts** at 4cf91642. Every directory query uses an index, and test/d1-plans.test.ts fails on any SCAN.
+- **queue-batch-caps-in-code** at 22a20cfa, with notify lowered to 12 at af030e5d. Every consumer enforces its batch bound in code. Notify resumes with `resume_after` instead of overrunning. Collab's fork re-sync is its own envelope.
+- **do-subrequests-uncounted** at 1cbf3021. Every DO and egress invocation is budgeted (src/counted.ts, src/ceilings.ts). The Account and Repo alarms are split into turns. Unit tests enforce the budgets, and test:api audits every invocation.
+
+Still open, and platform-lead's to decide: the design gaps (event queues, directory writer, engine ceiling), registry-fallback-on-public-reads (since landed by its owner on main as 5c56f26a), index-notify-tenant-cap and architecture-docs-drift.
+
+What would be worth doing next: production only counts DO budgets, the same as git. A log alert on `subrequests over budget` in production would make a regression there visible. That needs the owner's deploy.
