@@ -181,3 +181,7 @@ Named, not fixed (not mine, or bigger than an edit):
   deploy.md. One is what you need; the other is the reference.
 - Closed (docs-build, githost 42521eda): every docs page has a meta description and og:description
   from its front matter (the crawl test requires it), and `astro dev` serves docs/shots.
+- **Lesson (platform, 2026-12-13):** the browser pass's serve, started as `( bounded.sh … & )`,
+  detached from its command and left 13 processes running until the platform stopped them. Start a
+  serve as a background command (the harness's run_in_background), so it stays stoppable, or run it
+  inside the command that waits for it and stops it.
