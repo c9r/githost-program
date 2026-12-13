@@ -112,6 +112,51 @@ A headless agent sends the githost token it already has, `Authorization: Bearer 
 
 The owner sees connections under Settings → Connections and can revoke one there. Signing out everywhere ends them too.
 
+### What VizMode's lessons change in the authorization server (plat-git, 2026-12-13)
+
+The source is VizMode's maintainer's notes/vizmode-lessons.md on owner-side/convergence. VizMode is the same stack, already shipped against claude.ai. Each change below is a decision, with its reason.
+
+- **Still githost's own server, not workers-oauth-provider.** Two of VizMode's worst findings were the library's own behavior:
+  - a replaced refresh token stayed valid forever;
+  - the idle TTL quietly lifted the one-year cap.
+
+  githost's grants live in the owner's Account DO, so every token use asks the DO whether the grant still stands. Revocation and account deletion take effect at once, with no KV lag.
+- **Lifetimes, each tested:**
+  - Access tokens last 1 hour.
+  - A refresh token rotates on every use. A grant ends after 30 days idle, or one year after it was granted, whichever comes first. A refresh never extends that year.
+  - Codes are single use and last 60 s. A replayed code revokes its grant, as RFC 9700 advises.
+- **Refresh reuse has a 60 s retry grace.**
+  - Within 60 s of a rotation, the token just replaced may be used once more. That use mints a fresh pair and invalidates the pair the first use minted, so a client whose response was lost in transit isn't signed out, and the grant still has one live chain.
+  - Any other reuse revokes the whole grant and answers `invalid_grant`.
+  - VizMode chose 5 minutes. githost chooses 60 s, because a retry comes within seconds and every second of grace is a second a stolen token works.
+- **The canonical resource is `<PUBLIC_ORIGIN>/mcp`,** with no trailing slash, decided once.
+  - Every code, grant and token is bound to it, and `aud` is compared exactly on every /mcp call.
+  - A `resource` naming anything else is refused at /authorize and at the token endpoint.
+  - VizMode moved its endpoint and had to sign everyone in again. githost's /mcp stays put.
+  - /mcp already refuses a foreign browser Origin, against DNS rebinding.
+- **The consent page's CSP** allows `form-action 'self'` plus the one redirect origin already validated against the client's document, on that page only. Chrome and WebKit otherwise block the 302 back to the client. The Playwright test of consent submits the form and follows the redirect to a loopback client, in Chromium and in WebKit.
+- **Fetching a client's metadata document (CIMD):**
+  - https only, no redirects followed, at most 16 KiB, and a 5 s timeout;
+  - the `client_id` must equal the document's URL;
+  - private, loopback and link-local addresses are refused unless the explicit test flag `OAUTH_CIMD_ALLOW_LOOPBACK` is set (never by default);
+  - documents are cached, so a burst of authorizes costs one fetch. A fetch counts as one subrequest, fixed.
+- **Per-address rate limits:** 30 a minute on /oauth/authorize and 60 on /oauth/token, VizMode's numbers. Both make githost fetch a URL the client names. There's no registration endpoint to limit.
+- **Connectors Directory criteria,** held by a test table over `tools/list`:
+  - every tool has `annotations.title` and `readOnlyHint`, plus `destructiveHint` where it writes;
+  - no tool both reads and writes;
+  - no description orders Claude to call a tool;
+  - `serverInfo` has a title, a description, a website and icons served from githost's own origin.
+
+  The agent tools are held to the same table.
+- **Every /mcp request logs what the client advertised, verbatim:** its `clientInfo`, its capabilities, and the 2026 per-request `_meta` capabilities.
+- **Views, as githost-product settled them (VISION V10a, revised 2026-12-13):**
+  - Every result carries the data, as structured content and as JSON text, plus the live page's link, for every client.
+  - Views sit on their own `show_*` tools, and the data tools declare no view.
+  - `show_*` and the view-only tools (`view_decide`) are listed only to clients that advertise any `io.modelcontextprotocol/ui` capability, at initialize or in the request's `_meta`. Claude's apps are known by name as a fallback, and no exact `mimeTypes` match is required. This replaces "Views" below, where it says a tool returns its view to every client.
+  - Tests: a client advertising nothing sees no `show_*` or view-only tools, and one advertising the capability sees them.
+  - `show_decision` pages: an inline view on a phone is about 200 px tall and can't scroll.
+- **No session handles** beyond `ask_lead`'s handle and `view_decide`'s rendering binding. githost's tools name their repository and path.
+
 ### Attribution: who each call acts as
 
 VISION V10a's rule, made concrete:
