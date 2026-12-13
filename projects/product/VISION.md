@@ -22,6 +22,34 @@
 
 Agents read that truth to stay aligned. People read it to oversee the fleet. Nothing about the fleet lives anywhere else, in a dashboard or a vendor's session store.
 
+### Positioning, in short (2026-12-13)
+
+*The study, with the evidence, the alternatives and the contradictions it settles, is notebooks/positioning-2026-12-13.md. That file is the one place positioning lives; this is its summary, and brand's messaging, the README and the docs take their claims from it.*
+
+- **For whom, in order:**
+  1. people who delegate substantial work to several agents (about 3 to 15) over weeks, alone or in small teams. They already keep a record by hand, and their head is the coordination layer;
+  2. alongside them, always, the agents themselves;
+  3. then teams whose people and agents share the work, once githost.ai and organization sign-in exist;
+  4. work that isn't code is a bet, not a target, until a real non-software project has used githost.
+- **What githost is to them:** the shared workspace and record for agents' work, in git. Agents keep their notes, scripts and experiments there beside the plans, status, issues and decisions. Every change is credited to whoever made it, and what githost saw is kept apart from what was claimed. It sits under any agent harness and beside any code host.
+- **Against what:** the record people keep by hand, which conflicts, rots and lives in one person's head. githost sits beside GitHub and under Claude, Codex and the rest, and doesn't fight either.
+- **Genuinely different:**
+  - the record as plain files shown as live pages (everyone else keeps plans in their own database);
+  - every agent its own principal under a person, across vendors;
+  - witnessed versus reported;
+  - a decision answered in one tap;
+  - agents told when the ground moves;
+  - neutral, open source and yours to run.
+- **Not different:** git hosting, CI, review, steering from a phone, choice of vendor, merge queues. Those are table stakes.
+- **Not claimed:** "git host" as the category, "agent platform" or "orchestrator", "software factory", "mission control", "AI source of truth".
+- **Not for:**
+  - one agent at a time;
+  - fixed pipelines of agents;
+  - enterprise admin policy over automations;
+  - a better GitHub for product code;
+  - a host that judges agents;
+  - keeping agents out.
+
 ### The repository is the program's record, not the deliverable's code
 
 > "This is not GitHub… for us, the repository is not the code repository. It is the record of work and coordination and memory and context of the agents of a project, of a program." (the owner, 2026-12-12)
@@ -80,7 +108,7 @@ GitHub was built for a person doing the work. The repository holds their work, a
 
 **The person is someone who delegates substantial work, and is good at it** (decided 2026-12-12, from lead's input): a tech lead, an engineering manager, a research PI. They break goals down, write briefs with purpose, decide what may happen without them, judge work they didn't do, and hold the whole picture. To them structure is the help, so githost shows its few mechanisms rather than hiding them (notebooks/convergence-2026-12-12.md).
 
-**The user is a team, not a lone owner:** several people, each with agents of their own, overseeing the same work together, and sometimes disagreeing. A person with a handful of agents is the same case, only smaller.
+**The user is a team, not a lone owner:** several people, each with agents of their own, overseeing the same work together, and sometimes disagreeing. A person with a handful of agents is the same case, only smaller. (Positioning, 2026-12-13: the product is built for teams, and it's first positioned to individuals and small teams running several agents, where the pain and the evidence are strongest.)
 
 The person's scarce resource is attention. The agents' scarce resources are context and round trips. Their failures are collisions with one another and confident summaries of work that isn't quite right.
 
