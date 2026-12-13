@@ -34,10 +34,14 @@ Split: plat-d1 does the middleware and the gateway half; pr-type does the views 
   - Repository notifications (`GET`/`PUT /repos/:owner/:repo/notifications`) answered a stranger `200 []`; they now 401, as on GitHub.
 - **Status pages render signed out.** `/404`, `/429` and `/500` are public, so the not-found rewrite for a private repository doesn't bounce a stranger to `/signin?next=%2F404`.
 
+- **Who has access is for those in the repository** (githost-product's line, 2026-12-12, after platform-lead asked what a signed-in outsider sees).
+  - "In the repository" is `auth/can.ts` `inRepository()`: a role were the repository private (owner, site admin, a direct grant, an org base role or team, a job for it). It needs no call, since the role came with authorize().
+  - Repo detail answers `grants` and `teams` as `null` to anyone else. `null` means hidden from you and `[]` means no one (collab-lead's shape: the Access box must not say "No one is added directly" to someone it's hidden from). It's a JSON wire value, so null and not absence. `teams` also follows the collaborators list's org trim.
+  - The collaborators API answers an outsider GitHub's 403, "Must have push access to view repository collaborators."; People (collab-lead) shows such a reader the owner and a line.
+  - The scrub keeps the stranger's own `role`/`permission`/`permissions`: tests/api and octokit read `permissions.pull` anonymously, and they're nobody else's business. The header's role badge renders only for a viewer.
+- **A page-view limiter that can't answer lets the page through**, as the gateway's binding failure does. Only a 429 stops a page.
+- **The budget audit compares like with like.** Its growth check re-asks every URL signed in after the worst-case seeding, so the web check also asks signed in each URL it reads signed out, before the worst case. A signed-out page costs no more than a signed-in one, and the check asserts that per page.
+
 ## Status
 
-The gateway half is done: the scrub, notifications, the status pages and tests.
-- apps/gateway/test/strangers.test.ts: the scrub's rules; signed in an agent's owner shows and signed out it doesn't; a repository without grants or role; private reads exactly as missing; notifications 401.
-- tests/web: a public repository browsed signed out, page by page. Each page is 200 with no viewer or people panel, and costs a stranger no more subrequests than a signed-in reader. Private reads as missing; people, settings, search, the Overview and writes ask for sign-in; 429 after 60 views from one /64.
-
-pr-type has the list of APIs that still 401 (decisions `for=@me`, notifications) and of the scrubbed fields.
+The whole change is on githost's proposal/plat-d1/public-reads branches, rebased on main, with collab-lead's People commit. pr-type's signed-out views follow on main. Fixed along the way: an anonymous code page 500 (`[...repo.grants]` once grants could be missing), the not-found rewrite bouncing to sign-in, and query-style paths in the check. The landed SHA goes in issues/public-reads.md.
