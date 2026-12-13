@@ -66,3 +66,21 @@ githost main **7822c221**, over docs-build's move (224a9273) and brand's lowerca
   (tmp tool; its slugger mishandles `<…>` inside backticks, one false alarm in API.md).
 - Open: docs/shots/ doesn't exist until docs-build's generator lands, so 21 images are broken in
   the file view until then. Docs-lead's read is pending.
+
+## Troubleshooting and glossary (2026-12-13)
+
+Landed githost main **add165fc**: `docs/using/troubleshooting.md` and `docs/using/glossary.md`.
+- The message catalog came from an Explore pass over apps/gateway and crates (engine, runner):
+  about 150 messages with file:line. The page quotes about 70, chosen for how often people hit
+  them. Every quote is checked by `tools/quotes.ts` (tmp), which greps each literal fragment
+  between `<placeholders>`. The 13 composed fragments (pluralized, templated reasons) were
+  matched by hand.
+- Facts worth knowing: per-ref push rejections show only can()'s reason and never its hint, so a
+  scoped agent doesn't see "push to …". A blocked merge is a 405 whose message is the first blocker
+  (`protected branch: <reason>: <hint>`). A revoked agent's tokens fail as `Bad credentials`, and
+  "agent revoked" appears only when minting a token for one.
+- Error citations: docs-build took issues/http.ts and the UI's (AppHeader, sign-in, claim, the
+  releases empty state) onto /docs routes (`/docs/<path>`, index collapsed, github-slugger anchors).
+- Pre-move gate correction: api/2 was cut off by my 1500 s bound (no failures), and ui didn't run.
+- Watch for: plat-git's MCP `full_name` and the missing-branch 404 (update mcp.md and
+  troubleshooting), and pr-type's signed-out browsing (update repositories.md and access.md).
