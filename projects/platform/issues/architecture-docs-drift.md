@@ -34,6 +34,10 @@ Checked against githost main 54d15cb8. Each item gives the doc's line, then the 
 - Writes to the Registry come from the index consumer (`indexFacts`) and Tenant alarms (`setReach`), not only the gateway.
 - Missing edges: Repo → Account (owner facts), Repo → engine from alarms (repack, record), Repo → D1 (authors), consumers → Repo (hooks, CI, collab), and hook deliveries → the outside world.
 
+**Engine (from explain's repacking story, via lead, 2026-12-13)**
+- ARCHITECTURE.md "Repack" is out of date: it omits R_max, frozen packs and the share rule, and still says "leaves at most 7".
+- The comment in packstore.ts implies an unfrozen repack collects unreachable objects; repack() doesn't. Details: explain-lead and explain-repack, projects/explain/ on project/explain.
+
 Done when: each item is fixed or deliberately dropped, and a reader can trace every binding in `wrangler.production.jsonc` to the diagram.
 
 ## Notes
