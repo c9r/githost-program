@@ -51,3 +51,10 @@ My reading of "never cut silently" against the design's `truncated`/`omitted`: a
 **From collab-lead (2026-12-13):** issue comments are files committed by push or through write routes (Repo.commitFiles), so a hook matching `issues/**` judges comments from the web and MCP too. Hooks run on those commits as well, and a refusal's message reaches that caller (web, MCP) as well as `git push`.
 
 **The race test:** two agents push to one ref at once with a hook that stages an effect; one loses the swap; only the winner's effect is delivered, once.
+
+## Effects as typed calls, override, loops (hooks-lead, 2026-12-13; from lead, notify-lead, githost-product)
+
+- **Effects on `$`** (PLAN round 2): message/notify, comment, open or move an issue, request a review, start a CI run; later, start an agent. Each is staged in the chain, committed in the CAS transaction, delivered after, idempotent. No keys, secrets or addresses: the hook is already an identity inside githost.
+- **Notify seam (notify-lead):** delivery path, reason "said to you". The effect names a subject: something in the repository (issue, pull request, decision, path) or, for a message with no subject, a key the hook chooses. Slot: `repo|Hook|<hook>|<key>`, keyed by hook, recipient and subject, so repeated sends replace each other and ten pushes tripping one rule make one notification with the net change. The actor shown is the hook, with the push that ran it ("register.ts's hook, on builder-7's push"): the rule speaking, not a person.
+- **Loops are impossible by construction (product):** a hook's own writes to the repository (a comment, moving an issue) are commits, and they run the built-ins and host checks but never the program's hooks. Chosen over "one level deep": simpler to explain and nothing to count.
+- **Admin override (lead):** an administrator pushes without the program's hooks via a push option; built-ins and host checks still run. It's a witnessed act on the record ("pushed without hooks, by ana") and shows where hook results appear, as skipped, never as passed.
