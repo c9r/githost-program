@@ -142,18 +142,48 @@ seconds, still bounded.
 - ARCHITECTURE.md: the Repack section as the code is (R_max, frozen packs, the share, no
   collection of unreachable objects), and "Engine sizing and the awake set".
 
+### Sizing by the repository (plat-record, 2026-12-13)
+
+platform-lead chose sizing by object count, with the refusal, and made one change: an empty
+repository, or one whose size isn't known, starts large. The first push of an imported project is
+how a big repository usually arrives. What landed (githost `apps/gateway/src/engine-size.ts`, the
+Engine DO in `container.ts`, `PushTooLarge` in the engine's `main.rs`):
+
+- **Classes.** basic up to 2M objects and 1.5 GB of packs; standard-1 up to 12M and 3.5 GB;
+  standard-2 for anything else. The byte limits weren't in the first design. Reading the instance
+  table again showed that basic's disk is 4 GB and standard-1's 8 GB. A repository of few objects
+  but large blobs would fit basic's object limit and fill its disk, which holds the packs and a
+  merge's output beside them. A push is at most 100 MB (`MAX_REQUEST_BODY`), so bytes need no
+  refusal: each limit leaves room for the packs, a merge as large again, and one push.
+- **The size.** The Repo DO sends the live packs' objects and bytes on receive-pack and the repack.
+  The Engine DO keeps the largest it has been told, in sync KV, and picks the class at each start.
+- **Refusal.** The engine reads the pack header's object count before indexing. Past the running
+  class's limit, it answers 400 with the client's capabilities, like TooManyCommands, so git
+  prints `unpack ... push again`. The answer carries the count it needs, and the Engine DO keeps
+  that count and destroys the container. The kept count must only grow, otherwise the retry, which
+  reports the count from before the push, restarts the small class and is refused forever. The
+  first version had exactly that bug, and the unit test now covers it.
+- **Tested.** Unit tests cover the classes, the override, how a size grows, and the local refusal
+  and retry. The battery part `engine-size` serves with `GITHOST_ENGINE_CLASS_OBJECTS=20,100000`:
+  an empty repository's 32-object first push lands; on a second repository a 25-file push is
+  refused with "push again", the same push then lands, and the log attributes all three updates.
+  The battery (core, code, acceptance, budget, v3, plans, engine-size) passed 77 of 77. Landed on
+  githost main as 2f8e0970.
+- **Not tested here:** the Engine DO itself, which needs a real Container binding. Its logic
+  matches the local stand-in, which is tested.
+- **Not handled:** a repository that grows past its class's bytes while awake. That takes about
+  15 pushes of 100 MB inside one idle window, and it moves up at the next start. Nothing restarts
+  a running engine for it, since that would cut off its calls in flight.
+
 ## Open, for platform-lead
 
-- **Size.** Every operation measured here fits in under 400 MiB anonymous memory on a 273 MiB
-  repository. standard-2's 6 GiB is several times that. A smaller type raises the ceiling:
-  basic (1 GiB, 1/4 vCPU) allows min(61,440, 60,000) = 60,000 awake engines; standard-1 (4 GiB,
-  1/2 vCPU) allows 15,360. It also cuts the cost of a wake: basic is $0.0045 per 30 minutes against
-  $0.027. Index-pack memory grows with object count, so the type should follow the repository: the
-  Engine DO picks `instance` at each start, and it could pick by the repository's pack bytes. That
-  needs a measurement on a repository of millions of objects first.
-- **Sleep.** At 2 minutes idle, which deploy.md already recommends to operators, the account fits
-  15× more repositories woken per half hour. Pushes keep their warm start through prewarm.
+- **Retained memory, at the first deploy (Linux, RssAnon).** platform-lead keeps this open as a
+  check for the first real deploy. It matters more now that most engines are basic: if each push
+  keeps about its pack's size, ten 100 MB pushes inside one idle window would exhaust basic's
+  1 GiB. Measure RssAnon across repeated blob pushes. If the memory is really kept, either the
+  engine releases it or the Engine DO restarts a basic engine once it has taken in about 500 MB.
+- Size and sleep are decided: sizing as above, and `ENGINE_IDLE_MS` defaults to 2 minutes.
 - **Anonymous code reads.** These still wake engines. Options: serve immutable reads (tree, blob
   and archive by commit) from the edge cache, as public-reads/edge-cache-public-reads propose;
   give engines woken by anonymous reads a short idle; or refuse a cold start for anonymous callers
-  under load.
+  under load. Caching anonymous reads by commit went to plat-d1.
