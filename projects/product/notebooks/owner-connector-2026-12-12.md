@@ -43,4 +43,10 @@
 
 An agent's tools never draw a view. They return data, and a link to githost's page where a person would want one. Acting tools act as the calling agent, through its own token and chain.
 
+## From agent-programs' MCP lessons (lead, 2026-12-13; notes/mcp-lessons.md on owner-side/convergence)
+- **No capability check.** Every view tool returns the data as structured content and as JSON text, an MCP App view, and the live page's link. Claude Code passes a view through and draws nothing, so the link is what a Claude Code user gets, and asking the client what it supports tells githost little. VISION V10a now says this. The view shapes that render are in the note: `_meta.ui.resourceUri`, plus the flat `ui/resourceUri` key; a self-contained `text/html;profile=mcp-app` page; and the postMessage protocol.
+- **Waiting tools answer within about 100 seconds.** Background Claude Code sessions move a call into the background at 120 s, and SDK sessions abort at 300 s. Progress notifications don't extend the limit. `lead_replies` and any watch-style tool hold for a bounded time and then return. A longer wait is a series of calls, and the newest call takes the result, ending the one before it with nothing. githost's own `GET /api/events?wait=30` already works this way.
+- **`ask_lead` returns a handle,** and `lead_replies` fetches by it. The reply is matched to the question by the lead's response that first had the question in context, not by time.
+- **OAuth for the connector** stands. agent-programs used a static bearer because one person used it; githost serves many.
+
 *Revised 2026-12-12 (the owner, via lead): githost designs nothing around how Claude's clients behave or which sessions install its connector. Client-side mechanics and guards are out of V10a and this note.*
