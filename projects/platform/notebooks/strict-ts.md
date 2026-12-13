@@ -15,6 +15,8 @@ githost adopts the owner's standard configuration verbatim: `.oxlintrc.json`, `.
   - the existing `strict`, `module nodenext`, `target esnext`, `verbatimModuleSyntax` and `erasableSyntaxOnly`;
   - plus `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noUncheckedIndexedAccess` and `noUnusedLocals`.
 
+Beyond the toolchain, githost is held to the owner's project conventions generally, as agent-programs adopts them (lead, 2026-12-12). githost began as an eval meant to be thrown away, so its conventions were never pressed. When lead sends agent-programs' adopted files and its notebooks/design.md note "Following vizmode", what applies to githost gets folded in here.
+
 Below is only how the code is brought up to that standard, and in what order. The pieces' "configs" are these files, not choices.
 
 ## Where githost stands (main, 2026-12-12)
