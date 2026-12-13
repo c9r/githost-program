@@ -355,3 +355,14 @@ Current: githost main 6ae88576; goal items done; waiting on platform-lead.
 - **Unit runs under load:** ci.test's fork approval and people.test fail with "Network connection lost" while other suites run. Rerun them alone before believing them.
 
 Current: githost main e4c0795d; my piece 6 share, all rules, at 0.
+
+## 2026-12-13: design for "decisions asked of you" across repositories (plat-record; to be built by collab-watches)
+
+The Overview's Open questions needs every open decision whose `for:` names the viewer, across repositories, in one read (ceiling 7 subrequests). The shape, from pr-type: `GET /api/user/decisions?state=open&per_page=30` returns `{items: [{repo, path, project, title, for, asked_by, recommend, options, updated}], total}`. Decisions with no `for:` are left out, and the oldest asked comes first. platform-lead agreed the design below. It follows the Inbox feed's pattern, so collab-watches builds it.
+
+- **Source.** repo/record.ts already rebuilds a repository's decisions when a push changes them (the `issues_sig` pass). It holds each decision's path, `for:`, `decided:`, asker, recommendation and options.
+- **Deltas on the rebuild.** Compare each decision's (open, for-set) with what the record stored before. Each login gains or loses entries: added to `for:` while open, removed from `for:`, decided, or the file deleted. Only changed decisions produce deltas; an unchanged push produces none.
+- **One message per push.** The Repo DO sends the push's deltas as one queue message, `{repo id, repo name, [{login, path, op: add|remove, card}]}`, after the record commits. Nothing fans out in the Worker or the DO. A push that touches many decisions or many logins sends one message, chunked under the queue's message size if needed.
+- **A bounded consumer.** It writes at most N logins per invocation, one Inbox DO call each, and requeues the rest. Each login's Inbox keeps `(repo id, path) → card`, an upsert or delete, and is idempotent, so a redelivery is harmless.
+- **The read.** One Inbox DO call returns the page and `total`. Readability is checked on read, because access changes after the write. Filter by the viewer's readable repo ids, which the Overview already has, or drop entries whose repository the viewer can no longer read. Keyed by repo id, so a rename doesn't orphan entries.
+- **Seeding.** Existing decisions need one paged backfill per repository, either on the record's next rebuild or as a marker that sends its current open set once.
