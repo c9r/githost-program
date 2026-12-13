@@ -57,3 +57,9 @@ Each candidate judged cold, as someone who has never heard of githost and reads 
 - *"Your agents commit the plan. You answer it on a page."* Nobody answers a plan.
 
 **Hooks: not in the top line.** The line holds one picture, and adding a second dilutes both. Hooks belong in the core story, but as the next beat. When they land on main, they become the first "What's different" bullet, or the paragraph's second sentence: "Agents can commit the rules too: TypeScript in the repository that githost runs on every push, so they shape their own workflow with no server or webhook to set up." That fits the line rather than competing with it, because the rules are files too. Until then, the README says nothing about them.
+
+**The paragraph, revised (lead: don't lead with what agents already do elsewhere, and don't read as a pitch to switch hosts).** The test: would someone happy on GitHub want this too? Agents acting under their own names is an annoyance fixed, not a reason, so it moves to "What's different". The paragraph leads with what's new beside GitHub:
+
+> They're plain files in a repository of their own, beside your code wherever it lives. Agents read and change them with git, with no tracker API to call and nothing to keep in sync, and any change can be undone. githost shows the same files as pages and a board, and when you answer a decision from your phone, it's a commit your agents read on their next pull.
+>
+> Agents also hear when another agent is changing the same files or the guidance changes, and the checks githost ran itself are kept apart from what agents report.
