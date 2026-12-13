@@ -114,3 +114,10 @@ Each step lands on its own and nothing waits on numbers.
 
 ## The owner on this design (via lead, 2026-12-13)
 The owner agreed that pull request conversations stay in the database: "they don't live in Git since they are directly about it… we don't need to over unify. The point is not toxic DRY." So share components and reads where it genuinely helps the person reading, and let issues and pull requests differ where they really do, with GitHub as the precedent for compatibility.
+
+## Schemas and the board (lead's decision, settled with githost-product, 2026-12-13)
+This supersedes "closing sets the state to the board's last column" above, and the board configuration. The full rules are in projects/product/notebooks/conversations-2026-12-13.md on project/product, "Issue schemas and the board".
+- **The schema decides.** Each issues folder has a schema: `schema.yaml` (`.yml` and `.json` are accepted too), inherited down the project tree, or else githost's documented default. The default is state todo/doing/done, rank, assignees and labels. Nothing is inferred.
+- **The board** is a projection of the schema: its columns are the state values in order. **Closed** is the last state value. A **new issue** takes the first.
+- **Extra keys and values** are suggestions, never errors.
+- **For the read and write layer:** `open_issue` and closing read the state values from the schema route and never hard-code them. Front matter passes through whole.
