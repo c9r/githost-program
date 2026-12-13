@@ -74,3 +74,9 @@ that says why it needs one, and the full gate's unit suite passes under a parall
   gate for eadb3efd), tests/api's team_mention, and the Web Push end-to-end test push-e2e (both in
   plat-record's battery runs for 36ff2546 and ceb6f4f2). The same method applies: find what each
   waits on. plat-git takes them after the event sharding.
+- 2026-12-13, plat-git: the merge-queue auto-merge check again, in the full gate for events part A
+  (batch sizing). It timed out at "queued and its group built: not after 120 s" while api/2 and
+  selfhost ran alongside, and passed in 13 s with gh run alone straight after. Part A doesn't change
+  this path locally: the local batch sizes are main's, and the router's fit cap takes a whole local
+  batch of small messages. So it waits on something that starves under load; the queue's group build
+  (collab queue, then CI on gh-readonly-queue) is where to look first.
