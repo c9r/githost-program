@@ -1,0 +1,72 @@
+# Issues as files: the index, and what it asks of a format (platform-lead, 2026-12-13)
+
+Lead split the issues-as-files plan four ways:
+- githost-product: the format, chosen by eval;
+- collab-lead: one conversation model shared by issues and pull requests;
+- design-director: the components;
+- platform: the index and any schema inference behind it.
+
+This note gives the format and architecture work the index's constraints early, so a format isn't
+chosen that the index can't serve cheaply. Then it says what inference could be. It's written against
+githost main as of today (the engine's `crates/engine/src/record/issues.rs` and the gateway's
+`apps/gateway/src/repo/record.ts`).
+
+## What exists
+
+- **Where issues are.** An issue is any `*.md` under `<project>/<issues>/`, with the folder named in
+  `.githost/config` (`issues:`). It's read at the project branch's tip. A folder's README is its
+  description, never an issue.
+- **What's kept.** The Repo DO keeps an index in SQL: each file's front matter, at most 50 keys of at
+  most 500 characters each, read from the first 16 KiB.
+- **How it's built.** The index rides on the record pass's one engine call. On a push it's a diff
+  from the index's tip, reporting at most 500 changed files. Otherwise, or over that bound, it's a
+  paged rebuild of 500 files a page, driven by the alarm.
+- **What reads it.** Boards, For you's assignments and decisions are all served from this index,
+  each read with a fixed subrequest count.
+
+## What the index asks of a format
+
+1. **Everything listable is in the file's head.** Whatever a list, board or filter shows (state,
+   assignees, labels, title, order, and a comment count if lists show one) must come from front
+   matter or the first heading within the first 16 KiB. Otherwise listing means reading whole files,
+   which doesn't scale.
+2. **Comments are found by path, not by parsing.** The index finds an issue's comments by where they
+   are, so a push that adds a comment is a one-file diff. Comments might be files in a folder named
+   after the issue, or appended sections of the issue file. The first makes a comment a new file,
+   with no merge conflicts between two agents replying at once. The second makes every reply edit
+   the same file, so concurrent replies conflict. That argues for files, but the eval decides what's
+   guessable.
+3. **Identity isn't front matter.** Who wrote an issue or comment comes from the commit that added
+   it, as decisions' askers already do (`asksOf`), never from a key someone types. A format shouldn't
+   need an `author:` key, and the index wouldn't trust one.
+4. **Bounded per push.** A push touching more than 500 issue files falls back to a paged rebuild.
+   That's fine, as long as a format never makes a normal action touch many files. Renumbering, or a
+   shared counter file that every new issue edits, would conflict on every concurrent creation.
+   Prefer names an agent can choose without coordination: a slug, or a date and slug.
+
+## Schema inference: what it is and isn't
+
+The owner expects "how we derive meta schemas may take some iteration." The proposal: no declared
+schema to start. The index records, per issues folder, every front-matter key it has seen, its value
+type (string, list, date, number), and its common values. That's an aggregate the rebuild and the
+diffs can keep up to date in the same pass.
+
+What it's for:
+- the web's filters and the composer's suggestions: which labels exist, and whose names appear in
+  `assignees`;
+- the API's and MCP's description of the folder: "issues here usually have state: todo, doing or
+  done";
+- an agent's guess, made right by showing it what's already there.
+
+What it's not: validation. A push with a new key or value is accepted and widens the inferred shape.
+If a repository wants rules, that's its own policy, a later question and not this one.
+
+Bounds: keys per folder (the same 50), distinct values kept per key (say 50, with counts), and
+nothing that grows with the number of issues.
+
+## What platform does next
+
+Once githost-product's eval picks a shape and collab-lead's conversation model says what's
+file-backed, plat-record extends the engine's parse and the Repo DO's index for comments and the
+inferred schema. plat-record has the depth: it built this index. Its subrequest ceilings go in the
+budget audit, like the index's existing readers.
