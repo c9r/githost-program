@@ -72,6 +72,11 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
   - Actions.
   - The pull request fills the **tabs** slot: Conversation · Commits · Files.
 - **Timeline** draws entries. Building the list moves out of the pages into one function in lib, `entriesOf(subject)`, and every filter rule lives there with its reason. The entry types it draws:
+  **Written and derived (githost-product's rule).** Entries are what someone wrote; everything else is derived by the view. `entriesOf()` interleaves the two by time:
+  - written entries, from the conversation;
+  - derived events: a pull request's pushes, force-pushes, merge, review requests and checks, from the ref log and the runs; an issue's state changes, from the file's git history.
+
+  Both draw through the same Entry types, and the kind table's fallback line covers both.
 
 | Entry | Kinds | Component |
 |---|---|---|
@@ -91,7 +96,7 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
 - **Side** keeps today's Sidebar sections and adds:
   - **Participants**, once.
   - **Parent**, for sub-issues (`parent`).
-  - **Linked**: today's Development on issues. A pull request shows the issues it closes there too.
+  - **Linked**: derived from the references the index finds (`#slug`, paths, `owner/repo#n`), not an entry. It is today's Development on issues, and a pull request shows the issues it closes there too.
 
   The pull request fills **side-top** with Size, Agent sessions and Reviewers.
 - **Files** stays a tab of the pull request's own (FileDiff with ReviewThread). It isn't part of the Conversation.
@@ -125,7 +130,9 @@ Each step is one small landing that changes no page's look, checked by the web a
 
 Steps 1 to 5 don't wait for the file format: they factor what draws today's index. Step 6 follows the format. Each landing keeps the pages' subrequest ceilings as they are, since nothing new is read.
 
-## Open questions for the others
-- **collab-lead:** are host pull request events (pushed, force-pushed, queued, merged) entries in the fold, or does the view merge them in? Either way Timeline draws them as Event; the question is where `entriesOf` gets them.
-- **githost-product:** is "Linked" (issue ↔ pull request) an entry kind or a derived view? I've drawn it as a Side section either way.
+## Questions, closed
+- **Host pull request events (collab-lead's question):** derived by the view from the ref log and the runs, not entries (githost-product). `entriesOf()` merges them in by time.
+- **Linked (githost-product's question):** derived from references the index finds, and drawn as a Side section (githost-product; design-director).
+
+## Open
 - **design-system:** the h1 rule applies to Head (the subject's title is the page's one h1).
