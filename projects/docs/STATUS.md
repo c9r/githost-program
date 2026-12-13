@@ -2,13 +2,17 @@
 
 *docs-lead, 2026-12-13*
 
-- **On githost main:** /docs (01ca59f8) with the real header as a server island (e28f2e17);
-  shots current (64eb82d2); search 63/63 real queries in the top 3, plain snippets, PAT ranking,
-  meta descriptions (42521eda); editor's pass over all 45 pages (c4b2827f, 8b34bde5, 8df638e8,
-  f397cb78); content following MCP `decide` and its refusals (d3931c19, 9481aa5b). Lead told with
-  labeled frames (review/docs-01ca59f8, docs-64eb82d2, header-island).
-- **In progress:** docs-build: `pnpm docs:shots --stale` (maintainer tool, not a gate; a line for
-  lead's release steps). docs-program: decisions docs for pr-type's decision page (6e558e1d).
-- **Idle, for follow-ups:** docs-use (access.md when signed-out browsing of public repos lands).
-- **Then:** stop workers; hand the docs' upkeep (shots --stale after UI landings, docs.test after
-  edits) to whoever owns docs next.
+- **Goal held.** githost main serves /docs on every instance from Astro content collections over
+  githost's docs/: start, Running a program (status and plans, issues and the board, decisions,
+  evals), Using githost (incl. MCP, connecting as yourself, troubleshooting, glossary), API
+  (overview + pages), self-hosting as an operator's path, contributing. Prerendered, readable
+  signed out, real header as a server island, search on the server with 0 subrequests (94
+  queries tested), generated two-theme shots. Final check on githost main 7328b084 from a fresh
+  clone: battery 56/56, /docs served signed out. Shots current at ba5a0900. Frames:
+  review/main-7328b084/.
+- **Upkeep (whoever owns docs next):** read projects/docs/notebooks/build.md "Start here".
+  `pnpm docs:shots --stale` after UI landings and before releases (lands as its own commit;
+  fb81f1f1's sheet radius will retake a few); `node --test test/docs.test.ts` in apps/web after
+  any docs edit (search ranks by headings).
+- **Open:** projects/docs/issues/ (two follow-ups waiting on pr-type's landings).
+- **Workers:** all stopped.
