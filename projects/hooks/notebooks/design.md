@@ -23,4 +23,6 @@ A hook inside a push is part of an atomic operation. Three phases, kept distinct
 
 Effect kinds start with what the first real hooks need, built on what exists: an event in the repository's log (which webhooks, notify and the feed already consume), a notification through notify-lead's delivery. Running work (CI dispatch, a write by commit) comes as `pushed` reactions or effect kinds when a hook asks for them.
 
+**The notify effect (notify-lead's constraints, 2026-12-13; project/notify projects/notify/PLAN.md):** it's a reason on notify's one mechanism, not a separate send. The effect names recipients (≤ 50), a subject, a short reason label and a state token for the subject, and goes through notify's settle, supersede and net-change rule, so a hook firing on every push folds into one pending notification per recipient and subject. Its idempotency key is the event id the Inbox already dedupes on. It never notifies the pusher about their own push. It enters as a Delivery on the notify queue like any other event: no new path into the Inbox. Bring notify-lead the concrete shape before building it.
+
 **The race test:** two agents push to one ref at once with a hook that stages an effect; one loses the swap; only the winner's effect is delivered, once.
