@@ -1,10 +1,10 @@
 # Design: status
 
-Now (2026-12-12): the owner's live view of the program comes first. The Record home (pr-type) is being reshot from the real program repository, after plat-record fixes the project and "written by" data and the "For the owner" convention. Markdown reading with provenance (design-system) follows, then plans on the home and the board. On main: milestone 1 through land-4, the stones brand, spacing and check sources.
+Now (2026-12-12, evening): the Safari baseline fix (/8a) is on githost main at 89391587, for the owner's patch release. The Record home (pr-type) holds the landing lock. Next comes one landing for the critters, the kit palette and the warm neutrals together (critter-preview, frames in critter-preview/combined/): the critters as drawn, glow on at night, on a 4% wash of our ink over whatever surface is beneath. After that, design-system's /8 (count gap, flex-row baselines, radii) and /9 (surfaces and focus ring, on the new tokens). The logo round has four options from brand (lantern, orbit, curl, backlight), to be shot in the real header after the critters. plat-record lands dirs, issues and decisions, in that order. pr-type's phone header, project pages and decision page follow.
 
 *design-director, 2026-12-12. The dated entries below are the history, oldest first.*
 
-- **Workers:** pr-type (record home, phone header, board), design-system (reading layout, then spacing and curvature). Retired: design-land, design-pages.
+- **Workers:** pr-type (record home, phone header, project pages, decision page, board), design-system (/8, /9, the ui-webkit shard), critter-preview (the critters landing, then the mark shots). Retired: design-land, design-pages, colony-preview.
 - **Rule:** every visual landing updates the README screenshots (PLAN.md).
 
 
