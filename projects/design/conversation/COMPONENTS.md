@@ -1,6 +1,6 @@
 # Conversation components: one factoring for issues and pull requests
 
-pr-type for design-director, 2026-12-13. First cut. This note is design's part of the conversations plan.
+pr-type for design-director, 2026-12-13. Accepted by design-director on 2026-12-13, with three decisions: the outcome slot (named for what it decides), one Locked line on both, and Linked as a Side section. Step 1 waits for lead to agree the assembled note. This note is design's part of the conversations plan.
 - githost-product owns the format; its assembled note is projects/product/notebooks/conversations-2026-12-13.md on project/product.
 - collab-lead owns the architecture (projects/collab/notebooks/conversations.md on project/collab).
 - platform-lead owns the index.
@@ -57,7 +57,8 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
 ```
 <Conversation subject entries can viewer>
   <Head>           title + number · StatePill · MetaLine · NextBand · actions (Edit, New)   [slot: tabs]
-  <Timeline>       one Entry per entry, in order                                            [slot: station]
+  <Timeline>       one Entry per entry, in order
+  [slot: outcome]  where the outcome is decided: MergeBox, ReviewForm
   <Composer>       comment + state change, or one reason line
   <Side>           Assignees · Labels · Milestone · Parent · Linked · Participants          [slot: side-top]
 </Conversation>
@@ -83,7 +84,7 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
 | Resolved | `resolve` | not an entry: the thread's state |
 | Hidden | `hide` | the target folds to one line: "hidden by X as spam", which can be shown |
 
-- **station** is the pull request's slot between the timeline and the composer: MergeBox, then ReviewForm, as today. An issue leaves it empty.
+- **outcome** is the slot where the subject's outcome is decided, between the timeline and the composer: on a pull request, MergeBox and then ReviewForm, as today. An issue leaves it empty.
 - **Composer** is one component, with the gutter and the signed-out line inside it. Its state buttons come from the subject:
   - Issues: Close as completed / not planned, or Reopen.
   - Pull requests: Close, or nothing once merged.
@@ -94,13 +95,13 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
 
   The pull request fills **side-top** with Size, Agent sessions and Reviewers.
 - **Files** stays a tab of the pull request's own (FileDiff with ReviewThread). It isn't part of the Conversation.
-- **The decision page** isn't a conversation today. If the format makes a decision a subject (its feedback as `comment` entries), it reuses Head (StatePill: Open · Decided), Timeline and Composer, with DecisionChoice in the station slot. Until then it stays as it is.
+- **The decision page** isn't a conversation today. If the format makes a decision a subject (its feedback as `comment` entries), it reuses Head (StatePill: Open · Decided), Timeline and Composer, with DecisionChoice in the outcome slot. Until then it stays as it is.
 
 ## 3. Page states
 
 | State | Issue shows | Pull request shows |
 |---|---|---|
-| Open, can write | Head with NextBand and Edit; Timeline; Composer (comment, Close ▾); Side with Edit forms | the same, plus tabs; station: MergeBox and ReviewForm; side-top |
+| Open, can write | Head with NextBand and Edit; Timeline; Composer (comment, Close ▾); Side with Edit forms | the same, plus tabs; outcome: MergeBox and ReviewForm; side-top |
 | Closed / not planned | StatePill closed; no NextBand; Composer with Reopen | StatePill closed; MergeBox's closed line; no ReviewForm; Composer with Reopen |
 | Merged | — | StatePill merged; MetaLine "merged … as <commit>"; MergeBox's merged line takes the merge's place in the timeline; Composer without state buttons |
 | Draft | — | StatePill draft; MergeBox says it's a draft; "Ready for review" in Head actions |
@@ -118,7 +119,7 @@ Each step is one small landing that changes no page's look, checked by the web a
 2. **Participants, Linked and Locked** as Side and Composer parts. Removes the verbatim copies.
 3. **Head.** Generalize PullHeader into Head, with the tabs slot, and use it on the issue page. Fold in the edit title/description form, the result message and NextBand's two logics.
 4. **Composer wrapper.** Move the gutter and the signed-out case into Composer.
-5. **Conversation.** Assemble Head, Timeline, station, Composer and Side. Both pages become a data load plus `<Conversation>`.
+5. **Conversation.** Assemble Head, Timeline, outcome, Composer and Side. Both pages become a data load plus `<Conversation>`.
 6. **Hidden and Edited marks**, when the format's `hide` and `edit` land: one Entry variant and one mark.
 7. **The decision page**, only if the format makes a decision a subject.
 
