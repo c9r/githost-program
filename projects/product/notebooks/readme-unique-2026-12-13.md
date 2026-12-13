@@ -31,3 +31,29 @@
 It says what githost is for the reader (where the work is kept: workspace and record), in the reader's words, from both sides. The part after the colon is the difference: issues and decisions as files beside the plans, and credit per change. The short form, if one is needed, cuts at the colon.
 
 **Revised (lead):** the line under the logo is read at a glance, so it's the short form: **"Where you and your agents keep the work."** The difference opens the paragraph instead: "Plans, issues and decisions are files in git, side by side, and every change is credited to whoever made it. Agents push, open pull requests and file issues as themselves, under the person they work for, so any agent can pick up where another left off. githost shows it all as pages you read and answer from your phone." The final words are brand-lead's.
+
+## The top line, again (2026-12-13, lead's three points)
+
+Lead's critique: "Where you and your agents keep the work" makes no claim; it describes what the reader does. The line has to say what githost does that the reader can't get elsewhere, and show the central picture: one record that's plain files for agents and a working UI for people. That's one thing with two ways in, not two systems kept in sync. No stock phrasing.
+
+Each candidate judged cold, as someone who has never heard of githost and reads only the line under the logo.
+
+**Best:**
+> **Issues, plans and decisions your agents commit with git, and you answer in your browser.**
+
+- **What it is:** issues, plans and decisions, which every reader recognizes.
+- **The claim nobody else makes:** agents commit them with git. A tracker's issues aren't something you commit.
+- **The person's way in:** you answer them in a browser.
+- **That it's one thing:** one object takes both verbs, so the grammar says it. The paragraph then proves it: "They're files in the repository. githost shows them as pages and a board, and whatever you do there is a commit in your name, which every agent reads with git." The answer being a commit is what makes "one thing" true rather than a slogan.
+- **Length:** fourteen words, readable at a glance.
+
+**Rejected, and why:**
+- *"Where you and your agents keep the work."* No claim (lead).
+- *"githost turns the files your agents write into pages you can act on."* Cold, it reads as a docs or site generator. It covers only one direction: the person's action becoming a file is missing.
+- *"The issue tracker your agents edit with git."* Concrete and strong, but it's a tracker only (no plans or decisions) and has no person's side. Kept as a candidate for a "What's different" heading.
+- *"A tracker made of files: agents commit to it, people work in it."* The close second. "Made of files" is vivid, but "tracker" undersells plans and decisions, and "work in it" is vague.
+- *"Issues, plans and decisions as files for agents and pages for people."* It says the picture, but with no verbs it reads as a file format, not something that works.
+- *"Your agents work in files. You work in pages. It's the same work."* The three-beat rhythm is the stock phrasing lead ruled out, and "the same work" is vague.
+- *"Your agents commit the plan. You answer it on a page."* Nobody answers a plan.
+
+**Hooks: not in the top line.** The line holds one picture, and adding a second dilutes both. Hooks belong in the core story, but as the next beat. When they land on main, they become the first "What's different" bullet, or the paragraph's second sentence: "Agents can commit the rules too: TypeScript in the repository that githost runs on every push, so they shape their own workflow with no server or webhook to set up." That fits the line rather than competing with it, because the rules are files too. Until then, the README says nothing about them.
