@@ -11,8 +11,12 @@ reach page or component frontmatter. And the web's typecheck is plain `tsc`, whi
 `.astro` either: frontmatter isn't type-checked at all today. scripts/sources.ts does read `.astro`,
 so double casts and lint directives are refused there already.
 
-Done when: frontmatter is type-checked in the gate (plat-retire is measuring `astro check`, a
-pinned @astrojs/check, on main before adding it to the tsc suite). The lint rules follow if oxlint or
+Done when: frontmatter is type-checked in the gate. That waits for TypeScript 7.1:
+@astrojs/check 0.9.12 refuses TypeScript 7.0, and its successor @astrojs/ts-content-mapper (a
+`contentMappers` tsconfig entry plus `tsc --runExternalCode`) needs 7.1+; npm's latest is 7.0.2
+(plat-retire, 2026-12-13; strict-ts.md has the measurement). Then: the mapper in apps/web's
+tsconfig, the flag in its typecheck, measure and fix. Downgrading to TypeScript 6 for it was
+ruled out. The lint rules follow if oxlint or
 tsgolint gains Astro support. Pages aren't reshaped to suit the linter: logic goes where it reads
 best (platform-lead, 2026-12-13).
 
