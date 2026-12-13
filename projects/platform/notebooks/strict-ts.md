@@ -208,3 +208,20 @@ Found on the way:
 - **The ui suite's date failures were the clock, not the reformat.** Invitation expiry dates and commit day groups moved a day when UTC passed midnight. main's later baselines fixed it, and ui passed on the rebuilt branch.
 
 **The gate on the rebuilt branch** (on main 2f3ff8bf, GITHOST_BIN_CACHE set): every suite green. signin went red once on a tampered-state timing check and passed alone. The minified comparison shows 402 files, 0 differences.
+
+### Piece 4 landed (plat-d1, 2026-12-12)
+
+githost main 48741be5 (8f9a1227..48741be5), after the reformat via fmt-rebase. In it: web, the gateway's src, the root, the gateway's test (now type-checked, 367 errors, 178 of them from an Env augmentation that never took effect), the selfhost stand-in's lifecycle fix with a test, and main's new MCP files. Full gate green except ui, which failed on clock text only: /-/ui's Date.now() day groups, and the Overview's "just now" against "1 min ago". Both are recorded in LANDING.
+
+How it was done: four parallel agents per project, each on a disjoint file set, under one written brief (no casts, `!`, `any` or suppressions; no I/O; tests never weaker), with my review of every diff. Two things review caught:
+- A runtime import cycle. Agents wrote `import { type A, type B }`, which under verbatimModuleSyntax still loads the module, and it closed a cycle that broke 56 test files.
+- Three copies of the same route-param helper. They are now one leaf module, api/param.ts.
+
+### Piece 5 baseline (after piece 4)
+
+155 `as unknown as` (150 in apps/gateway, about 125 of them in its tests) and 21 explicit `any` (GraphQL resolvers and dispatch, pulls/gate.ts, tests/api/mcp.ts). The src classes:
+- DO SQL rows: `.toArray() as unknown as Row[]`, where `sql.exec<Row>` is the typed API.
+- wasm `Instance.exports` and `ctx.exports`: a guard checks the functions are there.
+- `env` looked up by binding name, the queue consumers' batch types, and D1's `Rows<Q>` plumbing.
+- OIDC discovery JSON, which needs a parse.
+- `RepoEvent` over DO RPC: its `Record<string, unknown>` payload isn't Serializable, so the stub types it `never`.
