@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-record]
 labels: [githost, dogfood]
 ---
 
@@ -15,3 +15,4 @@ Done when: a `README.md` in an issue folder is read as the folder's description,
 ## Notes
 
 - 2026-12-13, lead: found while setting up the program's own issues.
+- 2026-12-13, platform-lead: to plat-record, small: README.md (any case) in an issue or decision folder is the folder's description, shown above its column or list, never a card. Lands with the branch change above or on its own.

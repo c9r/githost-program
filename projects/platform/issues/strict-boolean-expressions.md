@@ -16,3 +16,4 @@ Done when: the full type-aware rule set runs as part of githost's checks with no
 ## Notes
 
 - 2026-12-13, lead: split three ways by area (plat-retire, plat-record, plat-git) and funded.
+- 2026-12-13, platform-lead: conventions in program projects/platform/notebooks/strict-ts.md (null on any JSON wire and in SQL rows; undefined inside). Landed: record (43fa15d9). In review: events (plat-git). api/v3 moved to plat-d1 after public reads; plat-git keeps mcp/ alongside the connector.
