@@ -119,3 +119,12 @@ tests/api/overlap.ts, not mine). Waiting for the move to land, then rebase.
   line. Unknown config keys now warn ("ignored"), so the `decisions:` lines changed too.
 - Found on the way: the program repo's own .githost/config still has `projects: [projects/]`
   (told docs-lead, for lead).
+
+### Editor's pass: criteria (set 2026-12-13, to run once /docs is served on main)
+
+Read every page in the browser, light and dark, 1440 and 390: nav order per section from
+`order`; descriptions that read well in nav and search; no page repeating another (one links the
+other); every page ending onward; gaps filled or named to docs-lead. Plus the owner's voice rule
+(via lead): plain language, clear and direct, in the words people already use; no coinages of ours
+where a common word exists, no borrowed phrasing for its own sake, no talking down. Candidates to
+check from my own pages: "places", "the record", "witnessed", "acts", "rollups", "operator's path".
