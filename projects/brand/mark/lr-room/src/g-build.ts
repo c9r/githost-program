@@ -13,12 +13,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(HERE, '..', 'g');
 fs.mkdirSync(OUT, { recursive: true });
 const file = (inner: string, label = 'githost') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="${label}">${inner}</svg>`;
-fs.writeFileSync(path.join(OUT, 'mark-day.svg'), file(swoop('day')));
-fs.writeFileSync(path.join(OUT, 'mark-night.svg'), file(swoop('night')));
-fs.writeFileSync(path.join(OUT, 'mark-mono.svg'), file(swoop('ink')));
-fs.writeFileSync(path.join(OUT, 'favicon-16.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="16" height="16"><style>.n{display:none}@media (prefers-color-scheme:dark){.d{display:none}.n{display:inline}}</style><g class="d">${swoop('day', { small: true })}</g><g class="n">${swoop('night', { small: true })}</g></svg>`);
-for (const g of ['day', 'night'] as Ground[]) fs.writeFileSync(path.join(OUT, `app-icon-${g}.svg`), squircleless(g, swoop(g)));
-console.log('wrote', fs.readdirSync(OUT).join(' '));
+// The files in g/ are written trimmed to their ink by src/trim.ts; run it first. This renders the first G sheet.
 
 const svg = (inner: string, s: number, color?: string) => `<svg viewBox="0 0 100 100" width="${s}" height="${s}" style="display:block;flex-shrink:0;${color ? `color:${color}` : ''}">${inner}</svg>`;
 const header = (g: Ground, scale = 1, withMark = true) => { const c = GROUND[g]; return `<div style="zoom:${scale};height:52px;display:flex;align-items:center;gap:20px;padding:0 18px;background:${c.paper};border-bottom:1px solid ${g === 'day' ? '#e7e4de' : '#36312b'};color:${c.ink}">

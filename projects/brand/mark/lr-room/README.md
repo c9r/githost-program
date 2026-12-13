@@ -8,7 +8,13 @@ The owner, on the curl in the real header: "If the curl went the other way, it w
 
 - **Small sizes.** The drawing at 20px and below is heavier (the body 17→9.5 instead of 14→6.5), has a bigger float and has no light hole. At 16 and 20 it reads as a G, not a ring. The open right side and the bar do what the closed spiral couldn't.
 - **The stutter.** Beside the wordmark it says "G githost", just as the lantern's g did. A letter-mark next to the word it begins always will. So my recommendation is the wordmark alone in the header, with the G as favicon, app icon, avatar and anywhere the name isn't spelled out. `g/sheet.webp` shows both headers, day and night, plus tabs, app icons, sizes and mono.
-- **Files.** `g/mark-day.svg`, `mark-night.svg`, `mark-mono.svg` (currentColor), `favicon-16.svg` (switches with prefers-color-scheme), `app-icon-day.svg`, `app-icon-night.svg`. Regenerate with `node src/g-build.ts`.
+- **Trimmed to the ink (second round).** The owner, on the shots: "Why is it so weirdly tiny in the logo?" The drawings kept the 100 box's margin, so a 20px box drew a 14px G. Now every file's viewBox is its ink plus 0.6 units of overshoot (`src/trim.ts`). That covers both this G (`g/`) and the straight mirror of H3, inner turn kept (`g-mirror/`). In the header the G is set at the wordmark's ascender height, 13.5px for Red Hat Text 600 at 18px, standing on the baseline. `g/trimmed.webp` checks both at 1x and 2x, day and night, with tabs, sizes, app icons and the kit's rebuilt wordmark.
+- **Files** (in `g/` and `g-mirror/`):
+  - `mark-day.svg`, `mark-night.svg`, `mark-mono.svg` (currentColor), with the viewBox trimmed to the ink;
+  - `mark-small-*.svg`, the heavier drawing for 20px and under;
+  - `favicon-16.svg`, square around the ink, switching with prefers-color-scheme;
+  - `app-icon-day.svg` and `app-icon-night.svg`, full bleed, with the ink at about two thirds of the square.
+  Regenerate with `node src/trim.ts`, then `NM=… node src/trim-sheet.ts`.
 
 ## The direction: the colony, curled
 

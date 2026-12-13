@@ -3,7 +3,7 @@
 //
 //   NM=<node_modules> node kit/build.ts ["Name"]
 //
-// NM holds opentype.js, @fontsource/instrument-serif and playwright-core. PNGs are drawn through a
+// NM holds opentype.js, @fontsource/red-hat-text and playwright-core. PNGs are drawn through a
 // headless Chrome at $PROGRAM_BROWSER (a DevTools endpoint) and resized with ImageMagick (`magick`).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ const NM = process.env.NM ?? '';
 fs.mkdirSync(OUT, { recursive: true });
 const write = (f: string, s: string) => { fs.writeFileSync(path.join(OUT, f), s); return f; };
 const strip = (svg: string) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-const WORD = { day: '#1b2a3a', night: '#f7f6f2' };
+const WORD = { day: '#1b2a3a', night: '#efe9e1' }; // the ink token in each mood: the name is plain ink
 
 // ——— marks ———
 for (const mode of ['day', 'night'] as Mode[]) {
@@ -34,9 +34,9 @@ write('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 1
 
 // ——— lockups and wordmarks ———
 async function lockup(mode: Mode, M = 120) {
-  const w = await wordmark(NAME, M * 0.86, WORD[mode]);
+  const w = await wordmark(NAME, M * 0.62, WORD[mode]);
   const gap = M * 0.2, H = M, W = Math.ceil(M + gap + w.width);
-  const y = H / 2 + w.cap / 2 - w.baseline + M * 0.02; // the word's caps centered on the mark
+  const y = H / 2 + w.ink / 2 - w.baseline; // the word's ascender height centered on the mark
   const m = mark(mode, M, { tile: mode === 'night', id: 'lk' + mode[0], label: undefined });
   return { W, H, inner: `<svg x="0" y="0" width="${M}" height="${M}" viewBox="0 0 100 100" overflow="visible">${strip(m)}</svg><path transform="translate(${(M + gap).toFixed(1)},${y.toFixed(1)})" d="${w.d}" fill="${WORD[mode]}"/>` };
 }

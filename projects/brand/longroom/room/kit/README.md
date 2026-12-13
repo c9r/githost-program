@@ -16,7 +16,7 @@ It has two moods, decided by the owner: **day**, the clear creature on white, fo
 | `live.ts` | The island that animates a server-rendered colony in the browser. |
 | `tokens.json`, `tokens.css` | Colors by role for light and dark, type, shapes, motion. The CSS is generated from the JSON. |
 | `contrast.md` | WCAG contrast for every token pair that carries text or meaning, in both themes (generated). |
-| `wordmark.ts` | Outlines any name in Instrument Serif italic, for a build step. |
+| `wordmark.ts` | Outlines any name in Red Hat Text 600, plain ink, for a build step. Returns the ascender height (`ink`) for sizing a mark beside it. |
 | `build.ts` | Writes `assets/` for a name: `NM=<node_modules> node kit/build.ts githost`. |
 | `assets/` | The built files for githost: marks, `favicon.svg`, `favicon.ico`, 16/32 PNGs, app icons at 180 and 512 in both moods, lockups, wordmarks, README headers, hero stills. |
 
@@ -93,7 +93,8 @@ Every color is named by role, with a light and a dark value (`tokens.json`, `tok
 - **`attention`** is its own token, apart from `accent-action` and `person`, so whether action, attention and people share a hue is a decision you make, not an accident of naming. The value given is a proposal.
 - **`ground` and `creature-ground`.** The dark UI keeps your warm ground (`#201d1a`); the deep (`#03050a`) is the creature's, used as a band or tile where it swims.
 - **`person`/`agent` and their `-ink`.** The lights are fills and dots. Where a person's or an agent's color has to be read as text, use the `-ink` value (5.7 to 5.9:1 by day).
-- **Type.** Instrument Serif for display and the name (the name always italic), JetBrains Mono for refs and SHAs. **Instrument Sans would replace Red Hat Text** as the UI face, pending your trial at 13 to 15px; `--cl-font-ui` is the one place it changes.
+- **Type.** The name is Red Hat Text 600, lowercase, plain ink in both moods, every letter one color (no colored i-dot). Instrument Serif is retired from the name, since the owner found the serif wordmark appalling; `tokens.json`'s display face still names it, which is design-director's to settle. JetBrains Mono for refs and SHAs.
+- **Formerly.** Instrument Serif for display and the name (the name always italic), JetBrains Mono for refs and SHAs. **Instrument Sans would replace Red Hat Text** as the UI face, pending your trial at 13 to 15px; `--cl-font-ui` is the one place it changes.
 
 The `cl-` prefix stands for colony until the name settles.
 
