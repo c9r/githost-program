@@ -51,3 +51,18 @@ playwright (`innerText` of each page's main, cheaper than screenshots), and the 
 I started `acceptance:serve` with `&` inside a foreground command; it outlived the command and the
 platform had to stop 13 processes. Start it as a background command (the tool's own
 `run_in_background`), under bounded.sh, so it stays yours to stop.
+
+## Landed (2026-12-13)
+
+githost main **7822c221**, over docs-build's move (224a9273) and brand's lowercase sweep (ab3662f4).
+- using/ci.md: the use section on top, docs-build's moved reference whole below. This changes the
+  earlier plan of a separate ci-reference.md, because code comments in Rust and TS cite
+  using/ci.md by section.
+- using/agents.md is rewritten. Large pushes, imports and releases are in using/repositories.md;
+  repointed the engine's ref-limit message (and its test), limits.ts, the releases empty state, the
+  battery comment, ARCHITECTURE, README, and selfhost/{index,deploy}.md.
+- Ran: gate:quick on the pre-move base (all passed); after the rebases, typecheck, fmt:check,
+  engine `refuses_one_update_past_the_cap`, the paths check, and a link/anchor check over docs/
+  (tmp tool; its slugger mishandles `<…>` inside backticks, one false alarm in API.md).
+- Open: docs/shots/ doesn't exist until docs-build's generator lands, so 21 images are broken in
+  the file view until then. Docs-lead's read is pending.
