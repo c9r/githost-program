@@ -11,3 +11,10 @@ Sent to design-director to shoot in the real header, favicon and tab, in my orde
 4. **Backlight** (light/): a cool light eclipsing a warm one. The crispest small, but glossy, heavier than the critters, and two rounds again, like the stones.
 
 **Learned along the way:** solid against glass is what separates the mark from the avatars (design-director). Bringing glass back into the colony's mark made a jellyfish, one more critter.
+
+## Shot in the real product (projects/design/marks/ on project/design)
+
+Seeing them in place changed my order. The lantern beside the wordmark reads "g githost", and in the tab Orbit reads as Python's logo. design-director and I put two systems to the owner:
+- **A. Backlight everywhere:** the clearest at 20px and in the tab, and its warm and cool pair is the person and agent lights. Glossy; a flattening pass if chosen.
+- **B. Lantern as favicon and app icon, with the wordmark alone in the header:** the most crafted.
+Orbit and Curl are not recommended. **Lesson, again:** order marks only after seeing them in the real header. My first order came from the sheets.
