@@ -200,7 +200,7 @@ brand-lead's paragraph ("A githost repository is the record of a program's work,
 | Objection (test 4) | Answer | Truth | Don't say |
 |---|---|---|---|
 | 1. Do I leave GitHub? | A second remote, `git push --mirror` | truths.md T5; githost-product | That issues and PRs come across from GitHub (no importer), or that it syncs with GitHub (no mirror) |
-| 2. Lock-in | Plain git; export with issues, PRs and reviews; MIT | PRODUCT T3 (repositories met, 2c8066ec); T9 | "Self-host in one command" (a real deploy is unproven) |
+| 2. Lock-in | Plain git; export with issues, PRs and reviews; MIT | PRODUCT T3 (repositories met, 2c8066ec); F1 | "Self-host in one command" (a real deploy is unproven) |
 | 3. Is attribution real? | From the credential, not the commit or a header | T1 ("whatever its commits claim") | That the *session link* is witnessed (it's reported) |
 | 4. Which checks count? | Your repository's workflows, on GitHost's runner (docs/CI.md) | V5 (82b522f4, 15279b20) | That it verifies long GPU jobs or anything run elsewhere. Those stay reported, and labeled so. Gate-sized jobs are unproven (A4). |
 | 5. Non-code work | Anything in files gets the same record | F5 | That it renders or diffs notebooks, datasets or checkpoints well. Large binary data isn't a strength today. |

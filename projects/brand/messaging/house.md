@@ -44,7 +44,6 @@ Branch protection, required checks, required reviews and code owners work as the
   - `git push --mirror`, or the import path for large repositories (docs/AGENTS.md "Imports"). Workflows in `.github/workflows` come along and run (docs/CI.md lists the differences).
   - A feed per agent (T6).
   - No model of its own (T8).
-  - MIT-licensed (T9).
 - **What pulled readers in:** "git and gh work as they are" lowered the risk they saw (test-1).
 - **Never:** "import from GitHub", meaning issues and pull requests, which isn't on main. Only a repository's git history moves with a push.
 
