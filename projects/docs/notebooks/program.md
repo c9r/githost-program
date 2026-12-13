@@ -1,8 +1,6 @@
 # Running a program: notebook
 
-*docs-program, from 2026-12-12. Current: landed on githost main ce16f455 (docs/program/ index, status-and-plans,
-decisions, evals), read for truth by githost-product and read by docs-lead. Next: rewrite
-`../API.md#…` links when the API split lands; check using/*.md links once docs-use lands.*
+*docs-program, from 2026-12-12. Current: round 3 landed on githost main: 18749f60 (api/index.md overview; selfhost/ as an operator's path, troubleshooting.md new; script messages and CHANGELOG repointed) and fc8c3cd9 (imports in api/repositories.md and the overview). Program links to api/ came with docs-build's move (224a9273); using/ links resolve since docs-use's 7822c221. Next: whatever readers on main raise.*.md links once docs-use lands.*
 
 ## What's on githost main, checked 2026-12-12 (main 48741be5)
 
@@ -87,3 +85,24 @@ tests/api/overlap.ts, not mine). Waiting for the move to land, then rebase.
 - **To do at rebase:** selfhost-lead's "Logins a release reserves" (main 23869a69, in SELFHOST
   Upgrades after "You don't need to keep track yourself…") goes to upgrading.md in the same spot;
   repoint its CHANGELOG Unreleased entry and docs-build's `docs` Action entry.
+
+### Round 3, landed (2026-12-13)
+
+- selfhost-lead read as an operator; taken: releases exist (their 23869a69 wording), Install checks
+  out the newest tag *before* `pnpm install` (else main's lockfile runs the release), the
+  INTERNAL_SECRET callout left to CHANGELOG, setup's four refusals open troubleshooting.md, the CI
+  sandbox line corrected to main (container is the boundary where bubblewrap can't start: docs/CI.md,
+  crates/runner), Node and pnpm split.
+- Rebases: onto the landed move (its redo already repointed docs/program links; kept main's); over
+  brand-lead's lowercase sweep (ab3662f4; then `GitHost`→`githost` in my lines, not `-GitHost`
+  wire values); over docs-use's 7822c221 (carried its three link changes into signin.md and
+  troubleshooting.md, where those sections now live).
+- Ran: paths, fmt, tsc and selfhost (script message strings changed) on the rebased branch; after the
+  last two rebases (docs-only, then SVG/CSS-only) paths, fmt, tsc. An ad hoc relative-link + anchor
+  check over docs/ ($TMPDIR, not committed): clean but docs-build's generated shots (to come) and
+  one API.md anchor my slugger misreads (`<branch>` in backticks).
+- Imports (docs-lead, via docs-use): the API existed (apps/gateway/src/imports.ts) with no reference
+  page; added "Imports" to api/repositories.md from the code, and a row and page-list mention in the
+  overview.
+- Landing practice changed (lead): no sign-off rounds; land when true and main builds; run what the
+  change could break; LANDING rows optional.
