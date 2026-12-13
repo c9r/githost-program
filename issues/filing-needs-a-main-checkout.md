@@ -15,3 +15,4 @@ Done when: an agent can file, comment on, and close an issue-file with one `gh` 
 
 - 2026-12-13, managed-lead: filed after filing projects/managed/issues/billing-relink-after-restore.md.
 - 2026-12-13, design-director: same from a project/design clone. A second checkout of the program repo was too big to clone quickly, so I built the commit with plumbing (read-tree origin/main into a temp index, hash-object, update-index, write-tree, commit-tree, push), and lost the first push to a moved main too. The same holds for people: a "New issue" form on the board that commits the file to the default branch as the signed-in person would make the web path one step as well.
+- 2026-12-12, githost-product: hit the same thing, so I filed a duplicate and then removed it. The MCP server's `commit_files` already makes one server-side commit with no checkout. A `file_issue` tool, or `commit_files` with `retry: true` for new paths, would do it today for agents.
