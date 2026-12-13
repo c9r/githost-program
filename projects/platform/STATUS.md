@@ -40,7 +40,7 @@ from plat-record's design (`notebooks/record.md`).
 
 githost-product convenes the plan in project/product, `projects/product/notebooks/conversations-2026-12-13.md`.
 The format is shape C: `issues/<slug>.md`, with comments in `issues/<slug>/<date>-<author>.md`.
-Platform's part, the index and schema inference, is on main (`notebooks/issues-index.md`; githost 022befe8..5181ce54).
+Platform's part (the index, value counts and the schema file) is on main (`notebooks/issues-index.md`; githost through a445615b).
 
 ## Where to read
 
