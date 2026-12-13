@@ -503,3 +503,15 @@ githost-product used the server against this program's repository (project/produ
 - **Checks on each:** tsc, fmt:check, lint:correctness, and the API parts mcp, files and budget (25 checks).
 
 Current: MCP steps 1–3 and the decision tools are on main. Steps 4–5 (the owner's connector) wait for platform-lead's go. Next for plat-git: strict TypeScript piece 6 for api/v3, events and mcp (strict-ts.md).
+
+## Step 4a built: the authorization server (plat-git, 2026-12-13)
+
+Built as the VizMode section above settled it; this records only what the code adds to that, or where it differs.
+
+- **Where it lives.** githost's apps/gateway/src/oauth/oauth.ts holds the HTTP side: metadata, /oauth/authorize, /oauth/token, and the session-only consent and connections routes under /api. accounts/connector.ts holds the rules as synchronous SQL in the owner's Account DO: codes, grants, the token chain and its time rules, under Account migration 9. A connector token is `ghu_` (access), `ghr_` (refresh) or `ghc_` (code), and carries the login, so it routes to the owner's DO with no lookup.
+- **Refused everywhere else, by construction.** /mcp sets a connector scope (an AsyncLocalStorage, oauth/scope.ts) around a `ghu_` bearer's request. authorize.ts verifies a `ghu_` token only inside that scope, against the scope's resource. Outside it, the token verifies as nothing, with no call, so /api, /api/v3, git and the web answer as for no credential. `ghr_` and `ghc_` are never credentials.
+- **The chain.** A refresh rotates. A second use of the same refresh token within 60 s, while its successor is unused and no retry has been granted yet, mints a new pair and revokes the first one. One live chain remains. Any other reuse revokes the grant. Unit tests run against an Account DO's SQL (apps/gateway/test/connector.test.ts) and cover the grace, the idle limit and the absolute limit.
+- **Limits.** /authorize and /token are limited per address through the existing `ANON_LIMITER` (60 a minute, the binding's one setting), not 30 a minute. A second binding just for 30 a minute wasn't worth it.
+- **Budget.** The well-known paths cost 0; /authorize 2 (limiter, CIMD fetch); /token 2 (limiter, DO); consent 2; connections 2. The ceilings are in tests/api/budget.ts.
+- **The browser check presses Enter on Connect, not click.** In both the remote Chromium and WebKit sessions, Playwright's click reports that `html` intercepts pointer events, even though `elementFromPoint` at the button's center returns the button. A forced click doesn't submit either. The test asserts the button is topmost, then submits with Enter. What it guards, the CSP form-action following the redirect, holds either way: with `form-action 'self'` only, the check fails in both engines.
+- **Until the connector surface lands**, a connector token sees the read tools only.
