@@ -13,6 +13,19 @@ Taken from product's and platform's notebooks (see PLAN.md), with these calls of
 - **Naming:** githost already has `hooks` meaning GitHub-style webhooks (`src/hooks/`, Repo DO tables `hooks`, `hook_deliveries`, the `githost-hooks` queue). Our code and tables need names that don't collide.
 - **`pushed` (round 2)** rides the events queue after the CAS, never the push path.
 
+## Middleware, as Claude Code mods are (hooks-lead, 2026-12-13, at lead's ask)
+
+Read: the plugin-authoring skill's API (`register(on, options)`, `on(event, matcher?, hook)`, `($, e, next)`, `e` frozen, `next(e)` runs the layers beneath and then the engine's own behavior; a hook can observe `await next(e)`, rewrite `next({...e, x})`, or answer without `next`; `.catch` with `next.called`), and owner-side/convergence notes/claude-code-mods.md (about delivery, not the API).
+
+**Decided: githost's hooks are middleware with the mods shape, not callbacks.** Product's register shape already is that; what was open is what sits at the bottom of the chain and what a rewrite may change.
+
+- **The chain's tail is the host's verdict, not the CAS.** For `push`, `next(e)` resolves to what the layers beneath decided: program hooks registered earlier, then the built-ins, then githost's own policy (ref names, protection), each already computed natively. The CAS runs after the whole chain returns, outside the sandbox. Why not put the CAS inside `next`, as a mod's `next` runs the tool: code after `await next(e)` would then run after the ref moved, inside a sandboxed call that can die at any moment, so "act on the result" would be an unreliable `pushed` reaction with no record and no retry. Acting on what landed belongs to `pushed`, from the outbox, at least once. Keeping the CAS out of the chain also keeps the sandboxed call off the DO's critical section.
+- **Effects compose with the chain.** Any hook in the chain may stage effects. They commit only if the chain's final verdict passes and the CAS commits, in the CAS transaction. A layer that answers without `next` drops the staged effects of the layers beneath it (they never ran); a refusal anywhere drops all of them.
+- **What a rewrite may change.** `next({...e, ...})` may change what the layers beneath see, and the result may be rewritten on the way up (reword a refusal), but a built-in's refusal can't be turned into a pass (wrapped, never bypassed). Rewriting the pushed content isn't possible without changing the commits the client sent (their SHAs, which the client already reports as the new ref), so content is not rewritable. Rewriting which refs move (redirecting a push to another ref, as refs/for does, or refusing one ref of several) is plausible; it waits for a hook that needs it.
+- **Other events take the same shape** as real use asks: `fetch` (hide or answer refs), `merge` (wrap the merge), with the tail being the host's own behavior where it's safe to hold.
+
+Naming ("mods" or "hooks") is githost-product's call with me. My recommendation: keep "hooks". It's git's word for this, agents already know pre-receive, and "middleware" is how they behave, which the docs can say in a line.
+
 ## Phases and their guarantees (hooks-lead, 2026-12-13, from lead's point that effects follow the push's fate)
 
 A hook inside a push is part of an atomic operation. Three phases, kept distinct in the API:
