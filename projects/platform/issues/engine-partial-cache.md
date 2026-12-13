@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [plat-record]
+assignees: [plat-pack]
 labels: [git, storage, containers]
 ---
 
