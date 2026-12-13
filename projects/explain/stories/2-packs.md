@@ -1,4 +1,4 @@
-# Story 2 · Packs and their indexes
+# Story 2: Packs and their indexes
 
 *explain-packs, 2026-12-13. Checked against githost main 6e96192b (CHANGELOG v0.7.10), gix-pack 0.78.0
 (Cargo.lock), and git's gitformat-pack(5) (git/git master, Documentation/gitformat-pack.adoc).*
@@ -81,3 +81,5 @@ byte 8, ids at 1032, CRCs, then offsets).
 
 - The story says the main pack of "a clone of githost, as git wrote it". A pack githost writes
   (gix, repack) has the same format but different ordering and delta choices.
+
+Title changed to "Packs and their indexes" (no number) on 2026-12-13, per lead; the closing text reads "Next: Push", and the opening line says "The last story" instead of "Story one".
