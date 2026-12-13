@@ -9,10 +9,11 @@ Guidelines: GUIDELINES.md.
 |---|---|---|---|
 | 1 | Why git is hard to host on Workers | 20261213-181822-fbed7a5e (https://vizmode.ai/s/20261213-181822-fbed7a5e) | made; lead watched; plat-git checked, corrections applied |
 | 2 | Packs and their indexes | (explain-packs, making) | in progress |
-| 3 | Push | 20261213-182401-6918d6f3 (https://vizmode.ai/s/20261213-182401-6918d6f3) | made by explain-lead; awaiting plat-git and lead |
-| 4 | Clone and fetch | 20261213-182849-73e2a7e9 (https://vizmode.ai/s/20261213-182849-73e2a7e9) | made by explain-fetch (7 beats); awaiting plat-git and lead |
+| 3 | Push | 20261213-182401-6918d6f3 (https://vizmode.ai/s/20261213-182401-6918d6f3) | made by explain-lead; lead watched; plat-git checked, fixes applied |
+| 4 | Clone and fetch | 20261213-182849-73e2a7e9 (https://vizmode.ai/s/20261213-182849-73e2a7e9) | made by explain-fetch (7 beats); budget line checked by explain-lead; with plat-git and lead |
 | 5 | Deltas and repacking | (explain-repack, making) | in progress |
-| 6–7 | see PLAN.md | | not started; 7 gets the next free session |
+| 6 | The line, measured | 20261213-183037-b04ea228 (https://vizmode.ai/s/20261213-183037-b04ea228) | made by explain-lead; lead watched; plat-git checked, fixes applied |
+| 7 | The engine's other work | 20261213-183402-4d4c78da (https://vizmode.ai/s/20261213-183402-4d4c78da) | made by explain-lead; with plat-git and lead |
 
 Fact checks: plat-git (platform, live) checks storage, push and clone stories (platform-lead, 2026-12-13); code-lead is retired. Where no expert is live, a fresh worker checks a story against the code, independent of its maker. Originally named: code-lead for storage, clone/fetch, repack, scale-line and
 code.rs; push-perf / plat-push (resumable via platform-lead) for push intake; collab-engine
