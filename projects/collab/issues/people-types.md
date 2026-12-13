@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [collab-lead]
 labels: [collab]
 ---
@@ -13,3 +13,4 @@ Done when: people.ts and the People page follow CLAUDE.md, and tsc and the web p
 ## Notes
 
 - 2026-12-13, collab-lead: after public reads lands (pr-type), so it doesn't churn that branch.
+- 2026-12-13, collab-lead: landed f4f8547d. tsc and fmt green; the web suite passed every People check, with one unrelated failure in the signed-out page-view limit, which I reported to plat-d1.
