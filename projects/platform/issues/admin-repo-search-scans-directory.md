@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: []
+assignees: [plat-d1]
 labels: [scale, d1, search]
 ---
 
