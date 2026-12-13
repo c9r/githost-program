@@ -91,3 +91,16 @@ What I proposed: `VITEST_MAX_WORKERS=3` (vitest 5 reads it), `CARGO_BUILD_JOBS=4
 ## Cleanup
 
 The trial caches (`<run>/cache/sccache-*`), the sccache binary and my measurement clones and targets are deleted. Nothing is left running.
+
+## As built (plat-d1, 2026-12-12)
+
+githost proposal/plat-d1/bin-cache-1, one commit on main c61ae1e1, as specified above, with three things learned while building it:
+- **Hits go where the readers look.** A hit installs the cached binary at `<target>/release/<name>` (a copy renamed into place, so it never writes through cargo's hardlink), so the gate, tests/api's CI test and serve find it where they always did.
+- **Nothing stale is published.** Before publishing, each built binary's `--source-hash` is checked (`staleBinary`). A stale uplift in a target folder (cargo found its units fresh, and the uplifted file is from another build) is used but never published under the wrong key.
+- **The gate's serve suite runs with `GITHOST_BIN_CACHE` cleared.** Its cold check needs cargo to build.
+
+The tests are tests/build/bin-cache.test.ts, run by the gate's paths suite. Two concurrent processes give one build and one reuse; a changed source or toolchain misses; a stale lock is taken over; eviction works.
+
+End to end with real cargo at load ~350: the first target folder built and published in 328 s, and a second empty target got both binaries from the cache in 0.5 s, fresh by source hash.
+
+Current: proposal/plat-d1/bin-cache-1 pushed; next: rebase onto plat-retire's source-hash fix (the missing `.cargo` rerun) when it lands, full gate, land as quick. Then each agent sets `GITHOST_BIN_CACHE=<run>/cache/githost-bin`, as lead decides.
