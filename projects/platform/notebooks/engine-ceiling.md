@@ -175,13 +175,45 @@ Engine DO in `container.ts`, `PushTooLarge` in the engine's `main.rs`):
   15 pushes of 100 MB inside one idle window, and it moves up at the next start. Nothing restarts
   a running engine for it, since that would cut off its calls in flight.
 
+### Restarts, and a stop under calls in flight (plat-record, 2026-12-13)
+
+platform-lead asked for two things: restart engines past half their memory in push bytes, without
+waiting for Linux, and check what a client sees when a stop cuts off a call in flight.
+
+- **Restart after half the memory.** The Engine DO adds up the push bytes a container takes in
+  since its start: the declared length, or the bytes counted as they pass for a chunked push, kept
+  in sync KV. Past half the class's memory (512 MiB, 2 GiB, 3 GiB) it restarts the container.
+  `restartAfter` in engine-size.ts holds the threshold. Taking it out once RssAnon shows nothing
+  is kept means deleting `ingest`.
+- **Stops wait for calls in flight.** Destroying right away after a refusal would have cut off any
+  concurrent call. Now the Engine DO counts its calls, each until its response body has been read
+  to the end or cancelled; a native pipe watches the body and keeps its length. A stop waits for
+  the last call, at most 60 s, and calls that arrive meanwhile wait for the stop. That ordering
+  matters: before it, a retried push that arrived while a long clone was still in flight reached
+  the old container and was refused again. A busy repository can't put the stop off either.
+  The unit tests cover the counting. The Engine DO itself needs a real Container binding, so it
+  isn't tested here. The battery (core, code, acceptance, budget, v3, engine-size) passed 76 of 76.
+  Landed on githost main as 0e079ead.
+- **What a client sees, cut off at the deadline** (`tools/engine-cut.ts`). Locally the tool kills
+  the native engine 300 ms into a filtered clone and a 20 MB push. The sandbox can't list
+  processes, so serve runs prebuilt with a wrapper engine that writes its pid and outlives it.
+  - The clone fails with "RPC failed; HTTP 500 … expected 'packfile'". In this run the cut hit
+    the checkout's promisor fetch, so git printed "Clone succeeded, but checkout failed".
+  - The push fails with "RPC failed; HTTP 502 … the remote end hung up unexpectedly", and the
+    acceptance log shows no update from it.
+  - A code read gets an API 500, "internal error".
+  - Every case is retryable by running the command again. In production the next call starts a
+    new container; locally the engine stays dead.
+- **One limit of the pipe:** it notices a cancel at the source's next chunk. A body whose engine
+  has stalled never ends, and the 60 s deadline is what covers that.
+
 ## Open, for platform-lead
 
 - **Retained memory, at the first deploy (Linux, RssAnon).** platform-lead keeps this open as a
   check for the first real deploy. It matters more now that most engines are basic: if each push
   keeps about its pack's size, ten 100 MB pushes inside one idle window would exhaust basic's
-  1 GiB. Measure RssAnon across repeated blob pushes. If the memory is really kept, either the
-  engine releases it or the Engine DO restarts a basic engine once it has taken in about 500 MB.
+  1 GiB. The Engine DO now restarts an engine after half its memory in pushes (above). Measure
+  RssAnon across repeated blob pushes. If nothing is kept, take the restart out.
 - Size and sleep are decided: sizing as above, and `ENGINE_IDLE_MS` defaults to 2 minutes.
 - **Anonymous code reads.** These still wake engines. Options: serve immutable reads (tree, blob
   and archive by commit) from the edge cache, as public-reads/edge-cache-public-reads propose;
