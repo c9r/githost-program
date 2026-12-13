@@ -23,3 +23,7 @@ Orbit and Curl are not recommended. **Lesson, again:** order marks only after se
 
 - A straight mirror of H3 (design's shoot, projects/design/marks/curl-g/) reads as a G, with its inner turn kept. lr-room's drawn G (lr-room/g/) is clearer as a letter but more generic. Both stutter beside the wordmark ("G githost"), so the wordmark-only header with the G as favicon and app icon is on the table.
 - **The owner on the shots: "Why is it so weirdly tiny in the logo? And also, why is there still a clay dot on the i?"** lr-room is re-cropping both Gs to the wordmark's scale. **The clay dot goes with the stones:** from the next landing, the wordmark is plain "githost" in Red Hat Text 600, every letter in ink (brand-lead's call). design-director lands it and re-shoots.
+
+## The G, re-shot at the word's scale (projects/design/marks/g-trimmed/)
+
+Recommended to the owner, with design-director: **the wordmark alone in the header, and gm (the owner's mirrored curl, trimmed) as the favicon, app icon and drawer mark.** In the tab, gm is distinctly ours: the curl's inner turn, with the lit head as the spur. Any G beside the word reads "G githost". gt (the drawn G) edges toward Google's G in the tab, so it's not recommended. The alternative is Backlight everywhere.
