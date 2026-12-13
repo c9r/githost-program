@@ -288,6 +288,25 @@ Each is the same view, full size, signed in as whoever opens it. The owner's tap
 
 Each view also has a no-JavaScript fallback text, so a host that fails to load it still shows the link.
 
+### What agent-programs' MCP lessons change (plat-git, 2026-12-13)
+
+The source is lead's notes/mcp-lessons.md on the program's owner-side/convergence branch. It records what agent-programs measured building its own MCP servers.
+
+- **The data goes out twice.** The agent tools already do this: `structuredContent`, plus the same JSON as `content` text, sometimes after a leading line. The connector tools and the `show_*` tools keep that, so a host that draws nothing still gives the model everything.
+- **The view shapes that render:**
+  - The listing sets `_meta.ui.resourceUri`, and the flat `ui/resourceUri` key too, which older hosts read.
+  - The resource is `text/html;profile=mcp-app`: one page with githost's CSS and fonts inlined and no outside requests, so its `csp` lists no domains.
+  - The page speaks `ui/initialize`, `ui/notifications/tool-result`, `ui/open-link` (for every link out, the live page included) and `ui/notifications/size-changed`, and takes the host's style variables for light and dark.
+  - A Refresh button calls the tool again through the host.
+  - agent-programs' `packages/mcp/src/views.ts` is a working instance to read before writing the bridge.
+- **Views draw only in Claude chats, from remote connectors.** Claude Code passes a view along without drawing it, so a Claude Code user sees the bare call. The live-page link in every result is what that user gets, so links must resolve. tests/api/mcp.ts GETs every `page` a tool returns and expects 200 (issue projects/platform/issues/mcp-page-links.md).
+- **Waiting tools answer within about 110 s.** Claude Code cuts a call at about 120 s in a background session and about 300 s in the SDK, and progress notifications don't extend that.
+  - When githost lists `ask_lead` and `lead_replies`, `lead_replies` holds at most about 100 s and then answers "nothing yet". A longer wait is a series of calls. Only the caller's newest call takes the result, and a new call ends the previous one empty.
+  - A reply is matched to its question by the lead's response that first had the question in context, not by clock order.
+  - Until then, no githost tool waits. The agent tools are each one route.
+- **Connector setup:** a claude.ai connector reaches Claude Code through a `claudeai-proxy` entry in a strict MCP config. It connects a moment after a session starts. Nothing for githost to build; it's for the reachable-host checklist.
+- VizMode's OAuth lessons are still to come, through lead. The authorization server is built from the specs until they arrive, and gets checked against them when they do.
+
 ## What changes in githost, in build order (once platform-lead says go)
 
 1. **Reserved names:** `mcp` and `oauth`, plus the routing in `index.ts`: `/mcp`, `/.well-known/oauth-*` and `/oauth/*`.
