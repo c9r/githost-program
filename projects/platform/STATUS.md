@@ -30,7 +30,7 @@ Cloudflare account, before githost.ai opens to strangers.
 |---|---|---|
 | plat-retire | batch caps in code (done: the agents scan, 4cf91642; no cap silently denies, cbf7a22c, including a "changes requested" block that failed open past 100 verdicts) | DO subrequest budgets |
 | plat-git | events past one queue, sharded by tenant (done: tests that fail under load, with no network and no clocks in unit tests; two back-to-back full gates passed, 1646 s and 1779 s) | |
-| plat-d1 | the directory writer's measurement (done: signed-out scoped search, cfb2faa0) | projections off the Registry, then the edge cache |
+| plat-d1 | the directory writer: sign-in reads D1, no public read touches the Registry (landed d1e25157; registry-fallback-on-public-reads done); tenant reach skip, paged seeding and the 5 GB split trigger gating | directory-single-writer closes with those, then the edge cache |
 | plat-record | engine ceiling (done: the shape C issue index with comments, order and inferred schema, 022befe8..5181ce54; the bin cache, 980683fc) | |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
