@@ -23,6 +23,11 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   again only when its reason rises; watches on the same slots; Web Push and mutes wired. Inbox
   alarm ≤ 9 subrequests, RPC ≤ 1. Full gate green on identical content; on
   797f0e78 tsc, fmt, paths, unit, api/1, battery, record and conversations green.
+- 8338d165 (notify-core, with notify-plugin's commits): agents receive settled notifications by
+  long-poll (`take_delivery`/`ack_delivery` through `/mcp`, leased, ids never repeat), and the
+  plugin matches it; asked-of-you reasons outrank said-to-you ones, so a delegation never folds
+  under an unread comment. Checked: delegation and record (32 pass), battery, tsc, unit (636),
+  plugin; api/1, api/2, web, lint from the full gate on the same commits.
 
 ## Open work
 
