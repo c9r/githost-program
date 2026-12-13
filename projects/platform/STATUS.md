@@ -30,7 +30,7 @@ Cloudflare account, before githost.ai opens to strangers.
 |---|---|---|
 | plat-retire | stopped 2026-12-13 to free a session slot, all four goal-audit issues closed (last: DO budgets, 1cbf3021; notify ≤ 12, af030e5d). Resumes with its memory if needed | |
 | plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
-| plat-d1 | edge-cache-public-reads: profiling the code page (about 10 gateway calls; a duplicate pulls call, a serial second wave, a D1 sign-in read per signed-out view), then the stranger TTL cache (done: the directory writer, d1e25157 and 6cb47dd0; directory-single-writer and registry-fallback-on-public-reads closed) | |
+| plat-d1 | edge-cache-public-reads: stranger cache on main (e15d5891, audit 5033981d; c=32 9 → 56 pages/s); hardening to "no cookie at all", then close (done: code page cc0e5ef1; directory writer through 6cb47dd0) | |
 | plat-record | engine-ceiling: memory measurement, then R_max for standard-2 (4 GiB repacks need ~8 GiB on a 6 GiB instance); the repack doc drifts (done: issue schema a445615b; PR merge-base cap 650f8257) | then docs drift |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
