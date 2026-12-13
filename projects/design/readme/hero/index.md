@@ -19,7 +19,7 @@ with the busier orbit board (15 issues across projects, a decision asking rhea).
 its critter and the person it works for. It shows things moving (pushes minutes ago, checks
 running) and things waiting on you (open questions with Review), and it's githost's own home page,
 the product chrome included. (b) is the most legible at 880, but it's one person's issue list, its
-times all alike, and in the Done column on the page nothing shows. (c) tells a good story, a person reviewing an
+times all alike, and its Done column collapsed. (c) tells a good story, a person reviewing an
 agent and the agent answering, but it's one pull request, and the checks this seed gives it are a
 single neutral lint, so the "checks" half isn't there yet.
 
