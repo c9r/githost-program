@@ -1,10 +1,10 @@
 # Design: status
 
-Now (2026-12-12, evening): the Safari baseline fix (/8a) is on githost main at 89391587, for the owner's patch release. The Record home (pr-type) holds the landing lock. Next comes one landing for the critters, the kit palette and the warm neutrals together (critter-preview, frames in critter-preview/combined/): the critters as drawn, glow on at night, on a 4% wash of our ink over whatever surface is beneath. After that, design-system's /8 (count gap, flex-row baselines, radii) and /9 (surfaces and focus ring, on the new tokens). The logo round has four options from brand (lantern, orbit, curl, backlight), to be shot in the real header after the critters. plat-record lands dirs, issues and decisions, in that order. pr-type's phone header, project pages and decision page follow.
+Now (2026-12-13): githost main has the whole first design pass: the critters on a 4% ink wash (night without the fill glow), the kit's role palette with warm day neutrals and the warm-blue night (hue 265), the curl-g mark beside the Host Grotesk wordmark at the font's own overshoot, the warmth pass (/9), heads aligned over sheets (--sheet-inset, --head-inset, checked by insetRule), the Record home with project pages and "since you last looked", plain headings and voice, /docs, and the README shots. The ui gate no longer compares pixels (7b07b3e4): status, overflow, baselines and insets on every page, both themes, 1440 and 390, with axe at 390 and 1280. Queued: pr-type's copy sweep (then a README retake), the decision page, the board, the signed-out views of public repositories; design-system cutting the ui suite from about 14 minutes to a few, measured phase by phase; critter-preview's fast shooting tool; docs-build's docs header and "On this page".
 
-*design-director, 2026-12-12. The dated entries below are the history, oldest first.*
+*design-director, 2026-12-13. The dated entries below are the history, oldest first.*
 
-- **Workers:** pr-type (record home, phone header, project pages, decision page, board), design-system (/8, /9, the ui-webkit shard), critter-preview (the critters landing, then the mark shots). Retired: design-land, design-pages, colony-preview.
+- **Workers:** pr-type (copy sweep, decision page, board, signed-out views), design-system (ui suite speed, then the inset check on sheet bodies), critter-preview (fast shooting, README retakes). docs-build reports to docs-lead. Issues: projects/design/issues/ on program main.
 - **Rule:** every visual landing updates the README screenshots (PLAN.md).
 
 
