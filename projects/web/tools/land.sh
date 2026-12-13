@@ -1,8 +1,8 @@
 #!/bin/sh
 # web-review's push to githost main (2026-12-10). Every push of mine to githost main goes through this.
 #   projects/web/tools/land.sh <LANDING entry> [<githost clone>]
-# 1. Runs projects/collab/tools/may-push.sh from program main (the lock and LANDING.md's exclusive
-#    holds). It must exit 0.
+# 1. Runs projects/collab/tools/may-push.sh from program main (the lock is free or yours). It must
+#    exit 0.
 # 2. Requires HEAD to sit on githost's current main (a fast-forward), else stops so you can rebase and rerun.
 # 3. Pushes HEAD to main, and prints the SHA to mark in LANDING.md and announce.
 set -eu
