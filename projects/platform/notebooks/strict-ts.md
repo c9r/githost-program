@@ -345,3 +345,27 @@ On githost main in two landings: scripts, tests/web, tests/ui and apps/web/test,
 - **Only .ts and .tsx.** oxlint doesn't read .astro, and frontmatter isn't type-checked yet (issue astro-frontmatter-unchecked).
 - **colony.ts counts.** It's vendored from brand's kit. brand-lead fixed the kit's 31 findings, checked that 243,242 renders were byte-identical, re-vendored it unchanged and took it off ignorePatterns (githost e571c114). The copy is never edited; fixes go to the kit.
 - **The guard working:** web's strict pass first rewrote `a.on_behalf_of` truthiness as `!== null`. A stranger's pull request has no `on_behalf_of` at all, because auth/strangers.ts removes it, so the signed-out pull request page would have answered 500. The web suite caught it before anything landed. The wire type now says the field can be absent (`?: … | null | undefined`).
+
+### Piece 6, plat-d1's share at 0 (plat-d1, 2026-12-13)
+
+On githost main at 80de5084, with every rule strict, these have 0 findings: signin/, billing/, apps/web/src (.ts and .tsx, colony.ts included), apps/web/test, tests/ and scripts/. The only exception is env.d.ts's three `import()` annotations, which the `*.d.ts` override covers.
+
+The landings, in order:
+- own-key lookups in the API (d1f836c4)
+- no-misused-promises (abc84c3d; the first rule turned on at the gate)
+- web/src (f0f3f241)
+- signin and billing with the seal fix (4d0cecc9)
+- CI upload MACs (000b9705)
+- tests and scripts (80de5084)
+
+**Found on the way:**
+- **Security:** `unseal` accepted the empty secret, so with AUTH_SECRET unset OAuth consent would have trusted forged requests. An empty secret now verifies and seals nothing, with a forgery test. The CI upload MACs fail closed the same way, through `internalSecret()`.
+- **A permission named `constructor`** made an invitation that granted nothing. It now gets 422, through `ownValue`.
+- **A one-in-64 flake** in signin's "tampered state" check.
+- **A ui shot expecting 200 from a private repository signed out.** critter-preview's; fixed as 404.
+
+**Lessons:**
+- **Run at most two gates at once.** Four concurrent gates made gateway unit tests fail with "Network connection lost", and api/2's overlap check flaked.
+- **The gate skips ui when nothing under apps/web or tests/ui changed.** To check main's own ui, run `node tests/ui/run.ts --serve --rule all --every-page`.
+- **A flag set inside a `replace()` callback reads as always false to TypeScript.** Compare the text before and after instead of casting.
+- **tests/api's `call<T>` types `json` as T, but it's null for a non-JSON body.** toolCall refuses that at its boundary. Elsewhere, a failing check on a non-JSON answer throws a TypeError instead of printing its message. A follow-up, if anyone wants clearer failures: `json: T | null`, with each read narrowing.
