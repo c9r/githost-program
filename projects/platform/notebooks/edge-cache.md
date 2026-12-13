@@ -34,11 +34,41 @@ the page-view charge, so the header's await finds it done.
 | c=32 pages/s | 6 / 6 | 22 / 15 |
 | c=32 p50 | 5.2 / 4.1 s | 1.3 / 2.3 s |
 
-## Next: the stranger TTL cache
+## The stranger TTL cache (apps/web/src/middleware.ts)
 
-Credential-less GETs of a public repository's pages, from the edge cache with a TTL of a few
-seconds:
-- A hit reaches no Durable Object.
-- The page-view limiter still charges each client.
-- Cache calls count in every ceiling.
-- A measurement shows the DO's load falling with the hit rate.
+- **Who:** a GET of a repository page with no session cookie and no `Authorization`. Only those
+  requests read the cache or fill it. A signed-in reader never touches it, and a test pins that.
+- **Order:** charge the page view first, so every client is still limited. Then `match` against a
+  named cache (`strangers`) keyed by the URL alone, ignoring cookies and headers. A hit answers
+  with 2 web subrequests and reaches no gateway read and no DO. On a miss, render; a 200 HTML page
+  that sets no cookie is `put` with `s-maxage=5`. A 404 (private or missing), a redirect, a 429 or
+  anything with Set-Cookie never goes in.
+- **Budget:** `match` and `put` are spent on the page's Budget. tests/web/budget.ts holds a hit to 2,
+  and a miss to its page's ceiling plus the two cache calls.
+- **Why a hit needs no visibility check:** the copy was rendered for a stranger, so it's a 200
+  only because the repository was public at render time. A private one renders as a 404, which is
+  never stored. The only way a hit can be wrong is a repository made private within the last TTL,
+  and the TTL bounds that window: 5 s, documented in docs/api/rate-limits.md. The test makes a
+  repository private and requires strangers to get 404 within the TTL plus 2 s. A visibility check
+  on each hit would be a Repo DO call, the very load the cache exists to remove. It's the same
+  reasoning as /og.
+- **No zone cache rule:** this is the Cache API in code. The page-view charge runs before it on
+  every request.
+
+Measured, paired runs on a quiet machine (cache off: main before; cache on: this change):
+
+| | c=1 | c=8 | c=32 |
+|---|---|---|---|
+| pages/s, off → on | 6 → 19 | 8 → 44 | 9 → 56 |
+| p50, off → on | 160 → 33 ms | 1042 → 148 ms | 3553 → 375 ms |
+| hit rate | 99% | 97% | 89% |
+| web subrequests per view, off → on (mean) | 9 → 2.1 | 9 → 2.3 | 9 → 3.0 |
+| Repo DO reads per view, off → on | 7 → 0.07 | 7 → 0.2 | 7 → 0.8 |
+
+The DO's load per view falls with the hit rate: 7 × (1 − hit rate) reads.
+
+**Stampede:** when a copy expires, every concurrent stranger misses until one render finishes. At
+c=32 locally (renders of a second or more), that's why the hit rate is 89%, not 99%. In production
+a render is tens of milliseconds, so the window is small. If it shows, the fix is one render per
+key per expiry, by a lock in a DO or `stale-while-revalidate`, which the Cache API doesn't offer
+in code. Not needed now.
