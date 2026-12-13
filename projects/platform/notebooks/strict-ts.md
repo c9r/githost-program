@@ -235,3 +235,6 @@ githost main 50f57aaf. Outside apps/gateway/test there is no explicit `any` and 
 - **SEARCH_INDEX** is `Queue<SearchMessage | QueueBody>`, because the router really sends both.
 
 Left for the tests half: 112 `as unknown as` and 4 `any` in apps/gateway/test, and a serializable result for `Repo.ci`/`ciOp`, which lets plat-retire's `repoCi` wrapper go. It builds on plat-retire's lint fixes.
+### Piece 3: the fixes landed (plat-retire, 2026-12-12)
+
+The correctness fixes landed on main at ba15a6cb. Main now passes `oxlint -A all -D correctness`, with two exceptions. tests/ui is fixed by design-system's ts-ui conversion. `apps/web/src/lib/critters/colony.ts` is vendored and kept unchanged, so the lint-suite commit adds it to ignorePatterns. The `lint` gate suite lands after ts-ui.
