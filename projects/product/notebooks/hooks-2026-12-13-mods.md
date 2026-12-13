@@ -26,3 +26,12 @@ Product's call, with hooks-lead: **hooks**, in the product, the docs and the UI.
 - **It makes the difference legible.** The position's point (5.7) is that what GitHub allows only on Enterprise Server, installed by a site administrator, any repository writes here. The same word makes that contrast instant. A new word ("mods") would hide it.
 - **"Mod" is ambiguous** for most readers (a game mod, a moderator) and is Claude Code's own term for its plugins' modules. The docs can say the API follows Claude Code's mods, for people who know them.
 - **"Middleware" is the right word for how it works,** in the docs' explanation and the API reference, not the name of the feature.
+
+**Settled with hooks-lead (2026-12-13): hooks.** hooks-lead recommended the same, for the same reason (git's word; agents know pre-receive).
+
+## Whose authority a hook acts with (product's read, on lead's pointer)
+
+program-mod acts only through the capabilities its host grants (`$`). For githost, `$` should be scoped so a hook can do no more than the identity it runs as. Which identity matters to the record:
+- **Not the pusher's alone.** A hook would then do different things depending on who pushed, and a rule written by the repository's admins would quietly carry an agent's narrower (or wider) access.
+- **Not its author's or an admin's.** Then any push would let an agent's change trigger work with an admin's authority, which is escalation by hook.
+- **The more restrictive of the two.** A hook acts as the repository's hook identity, with the grant `.githost/config` gives it (written by an admin, by commit), intersected with the pusher's grant for anything done on the pusher's behalf. That's GitLab's composite identity, the strongest model the market scan found, applied per push. The record then reads "register.ts's hook, for builder-7, for ines", and nothing a hook does is beyond what both its grant and the pusher allow.
