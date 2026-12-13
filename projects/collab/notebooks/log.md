@@ -332,3 +332,6 @@ it by committing. The first landing switches only keep-comments.
 ## Build folders (the owner via lead, 2026-12-12)
 CARGO_TARGET_DIR lives inside each agent's own folder (<agent folder>/target), never cache/target-<name>, so ending an agent cleans
 its build. The cargo home and pnpm store stay shared. Collab's briefs say this from now on. collab-lead removed cache/target-collab-lead.
+
+## For the next worker's brief (collab-lead, 2026-12-13)
+githost main now runs oxfmt and oxlint in the gate (`pnpm fmt:check`, `pnpm lint`), and no gate waits on load. plat-d1's strict TypeScript adds noUncheckedIndexedAccess, exactOptionalPropertyTypes, noImplicitOverride, noImplicitReturns and noUnusedLocals in every project. Fix what these flags catch with real checks, not casts or `!`: route params through `param(c, "name")` (api/param.ts), and `must(v, what)` from tests/api/types.ts in tests. The landing tools check only the lock, so landing order is the lander's judgment, said in its LANDING row. Scripts are plain .ts.
