@@ -122,3 +122,39 @@ Measured: reads 3, POST conversations 5, entries 6, PATCH 6.
 - **Next:** presence. Once notify-push's `viewing(c, "File", path)` (push/presence.ts) is on main,
   call it with the first page's file read (Promise.all), +1 subrequest on that route. The thread
   key is `<repo>|File|<path>`.
+
+## Round 3: planning's parts (collab-conversations, 2026-12-13)
+Order from collab-lead: parent fold, assigned-by, notification events, checklist promotion,
+presence. plat-record owns the record pass and agrees each entry point first.
+
+### (1) parent: landed at githost 1386c5dc
+- `parent:` is in DEFAULT_SCHEMA_TEXT and in the docs block, which change together. It's renamed
+  by `x-githost: {parent: …}` and resolved like a Markdown link (`resolveParent` in
+  issue-schema.ts): from the file's folder, a leading `/` meaning the root, `..` followed, a
+  fragment dropped; a URL or a non-.md value is no parent.
+- Record migration 12 adds a `parent` column (resolved) on record_issues and _next, an index, and
+  `record_renames(from_path, to_path)`. It clears issues_sig, so the index rebuilds once.
+- The subtree is computed at read time, not stored (plat-record: no stored fold is needed). A
+  recursive CTE is capped at 1000 rows and 32 levels, and a cycle is tested.
+- Renames are git's exact case: a gone issue and an added one with the same title, front matter
+  and stored body, in one diff. A body past 16 KiB never pairs (in the docs).
+- **plat-record's review on main:** a rename back (a → b → a) could leave a self-row, so the UPDATE
+  now skips from_path = the new path and deletes the path's own row (tested). The rebuild reads the
+  schema from the old table, which delays a parent-key rename by one push (in the docs).
+- The battery passed 56/56 before the rebase. After it, the conversations and record shards
+  passed.
+
+### Board family (from planning-lead via collab-lead), before (2)
+- Board and for_you cards gain `parent {path, title|null}` and `children {total, closed}|null`:
+  direct children only, closed by the page schema's closed value.
+- `familyOf` makes two queries bounded by the page's cards, in the same DO read: +0 subrequests.
+
+### (2) assigned-by, in progress: record migration 13 (plat-record agreed; their history is 14)
+- `assigned_by` JSON `{login: pusher|null}` per issue row. It's computed in putIssueFile from the
+  old row against the new front matter:
+  - a login already assigned keeps its pusher;
+  - a new one gets the pusher of the file's adding commit (commit_pushes);
+  - else the one DISTINCT agent in ref_log between the index's last tip and the new one;
+  - else null.
+  The rule stays that strict (plat-record).
+- noteCommitted records the caller. A rebuild page carries over the old row's map.
