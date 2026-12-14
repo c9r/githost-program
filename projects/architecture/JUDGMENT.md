@@ -1,0 +1,168 @@
+# githost's architecture, judged whole
+
+*architect, 2026-12-14, against githost main `cbe9a0605`. A second pair of eyes beside platform, not
+a replacement for it. Platform's own reads are on project/platform: `issues/scale-caps.md` (with
+plat-pack's "Hot keys judged") and `notebooks/registry-design.md`.*
+
+**The bar** (lead): several million users with no architectural cap. Nothing that every tenant's
+traffic funnels through at a rate that grows with use, and no design that would ever force migrating
+a real tenant. Limits a later swap or split of a store lifts (D1's 10 GB) are infrastructure, not
+architecture.
+
+**The test I applied to each part:** does its load grow with the whole service, with one tenant, or
+with one object? And would relieving it later change *authoritative stored data or its addresses*
+(a migration), or only add or rebuild *derived* copies (not a migration)? The second question
+decides what must be fixed before githost.ai opens and what can wait.
+
+## The verdict in one paragraph
+
+The core is sound. Git on R2 packs streamed by Workers with all computation in per-repository
+Containers, one Durable Object per repository, account and inbox, a per-owner tenant for
+cross-repository reads, and a fixed subrequest budget enforced by construction: that is the right
+shape for Cloudflare, and it scales by object, not by instance. What went wrong is narrower and
+has one root: **in a few places durable state was keyed or fanned out by something that changes or
+grows (a name, a membership), and coordination was centralized where the data already had a natural
+owner.** The singleton Registry, name-addressed Repo DOs, fan-out-on-write to every org member, and
+the queue-and-repair event backbone are all that one mistake in different clothes. Three of them have
+to be fixed before the opening because fixing them later migrates tenants; the rest can wait.
+
+## Sound, and why
+
+- **Git storage and the Worker/Container line.** Packs are stored as pushed, clones stream stored
+  packs concatenated in the Worker (constant memory, ≤ 8 R2 gets), and anything that searches,
+  walks or repacks runs in the engine. Geometric repack and the frozen-pack rewrite keep the stream
+  path available as repositories grow. That is exactly what the charter's memory constraint asks for.
+- **The engine is a cache, not an authority.** Its disk rebuilds from R2, it is addressed by
+  repository id (`r<id>`), and it holds no secrets beyond derived keys. That is what makes its hot
+  key (below) relievable later without migration.
+- **Per-object Durable Objects** for Repo, Account and Inbox: load grows with one object's
+  popularity, never with the service.
+- **The subrequest budget as a runtime-enforced contract**, for requests, queue handlers, every DO
+  method and alarm (`budget.ts`, `counted.ts`, the audits). This is the only way the charter's
+  production-only limit gets caught here, and it is done well.
+- **Authentication** goes to the caller's own Account DO, routed by the token itself: no global
+  lookup per request.
+- **D1 as the directory, written directly with UNIQUE constraints** (plat-fetch's design replacing the
+  Registry). See "The directory" below: right, with two conditions.
+
+## Must be fixed before the opening (fixing later migrates tenants)
+
+### 1. Org membership fanned out on write (agreeing with plat-pack)
+
+`Tenant.check` (`tenant.ts` ~790–860) gives every reader whose home is another tenant a `readers`
+row and a fed `view`; every person's home is their own tenant (`homeOf`, `tenant-reads.ts:22`), so
+every org member is such a reader. Each event then fans to every member's home (`fan`, ~769),
+drained ≤ 8 homes per alarm run. Size is members × repositories; write rate is members × events.
+It binds at hundreds of members. (Platform's tenants notebook says "members of the owning org cost
+nothing extra"; the code says otherwise.)
+
+**What it should be:** plat-pack's shape, which I reached independently: *membership-scoped reads
+are pulled; only explicit grants are pushed.* An org's feed, reviews and repository list live once,
+in the org's tenant, filtered at read time by the reader's role. A person's home holds which tenants
+it reads (its orgs) and fed copies only for direct grants, which are bounded by grants actually made.
+Two points the design must settle, and I'd settle them this way:
+- **The merge across sources has a fixed bound.** A request reads its home plus at most B source
+  tenants (B ≈ 6 inside 16 subrequests), with a compound cursor (one position per source). A person
+  in more orgs than B pages across sources, or the request fans out through a service-binding tree
+  as plat-fetch's search design does. Don't let it grow with memberships.
+- **One authorization rule, not two.** The tenant's `RANK_SQL` and the Repo DO's `access` both
+  decide who reads a repository. Read-time filtering in the org tenant makes that duplication
+  load-bearing for confidentiality. Share one rule definition (the same SQL or one module both run),
+  and test them against each other.
+
+The rows this replaces are derived (a resync rebuilds them), so it is a redesign, not a migration,
+but it has to be built before real orgs arrive.
+
+### 2. Repo DOs addressed by name
+
+`repoStub` is `idFromName(fullName.toLowerCase())` (`env.ts:156`). Everything else about a repository
+already keys by id (`r<id>`: R2, the engine, search, CI). The repo-rename plan (`issues/repo-rename.md`)
+picks "move it": copy the whole DO's storage to the new name, read-only meanwhile. That is a tenant
+migration on every rename, and an org or user rename would move every repository it owns. Renames are
+an everyday act on GitHub; this would make them the one operation that migrates data, forever.
+
+The plan rejected id addressing for "one more subrequest on every git and API call forever." But
+phase 2 of scoped-agents already accepts exactly that trade for Account DOs (+1 D1 read on routes that
+start from a name), and the same mitigation applies: resolve name → id from D1's replica, cached in
+the isolate and the Cache API for a short TTL, and miss to D1. The cache can be stale only across a
+rename, where serving the old name for a minute is what GitHub's redirects do anyway.
+
+**What it should be:** Repo DOs named `r<id>` in the same cutover as phase 2 (it is the same change for
+a different class), so the dogfood moves once. Then rename and transfer are one D1 row update, plus
+the tenant moves transfer already needs.
+
+### 3. Owned agents in the global directory (decide now; it is in the cutover's path)
+
+Phase 2 and the registry design put every agent in D1's global `accounts` with `login_lc UNIQUE` and
+an AUTOINCREMENT id. Agents are the one kind of account whose creation rate grows with *activity*,
+not with sign-ups: programs spawn and retire them continually. At several million users that is the
+directory's dominant write rate, through one D1 primary. Owned agents' names are already decided in
+the owner's Account DO (`accounts/names.ts`), and their tokens route to that DO without a lookup.
+
+**What it should be:** a global row only for top-level names (people, organizations, instance
+agents). An owned agent is found through its owner (`owner/name` → the owner's Account DO), and its
+id is minted without a global counter (the owner's id and a per-owner sequence, or a random 53-bit id).
+This changes token format and id shape, which phase 2 is fixing right now, so it's cheap today and a
+migration later. If the program judges the rate acceptable, say so with the arithmetic and move on.
+It should be a conscious decision, not a default.
+
+## Should change, but not a cap (no migration either way)
+
+### 4. The event backbone rebuilds ordering that the source already has
+
+A Repo DO's `repo_events` is already an ordered, gap-free log with seqs. It goes out through a queue
+and a router to tenant-sharded queues, arrives out of order and sometimes not at all, and the Tenant
+then reconstructs order and completeness: `applied_seq`, `seq_early`, marks, `GAP_MS` aging, resync
+jobs, dead-letter `noteLost`, and a daily quiet-loss sweep. That machinery is a large share of
+`tenant.ts`'s 3,400 lines, and every new event source has to join it.
+
+Not a cap: queues scale with N shards (5,000 msg/s each; N is bounded only by how many queues an
+account may have, which I haven't checked against today's limits). But N is a deploy-time number with ordering hazards when changed, and every
+event pays a router hop.
+
+**What it should be:** the owner of the log delivers it. The Repo DO's alarm pushes its unsent events
+to its one Tenant directly, in seq order, retrying until the Tenant acks a seq. Delivery is then
+in-order and gap-free by construction, with no shared queue, no router and no repair. This is the
+mechanism tenants already use for fed views (`outbox` → `receive`). Keep queues for what needs no
+order and has external effects or independent retries: webhooks, notification delivery, CI, search.
+Worth doing when someone next touches the event path; it removes code and failure modes rather
+than adding capacity.
+
+### 5. Hot keys that are relievable later (agreeing with plat-pack)
+
+- **A popular repository's Repo DO** (about 500 clones/s): relief is a published read snapshot or
+  read replicas. Hold the rule now: *no read path ever writes to the Repo DO.*
+- **A popular repository's engine** (one container): relief is more read instances per repository;
+  the disk is a cache.
+- **A large org's Account DO** on `fresh` routes: a cache.
+
+One plat-pack didn't judge: **a busy repository's writes.** Every issue, comment, review, CI
+status, push and event of one repository is serialized through its one Repo DO (about 1,000 small
+writes a second, and 10 GB). For people that's far away. For an enterprise monorepo with tens of
+thousands of agents it isn't, and splitting a repository's conversations out of its DO later *would*
+be a migration. I don't recommend splitting now. I recommend measuring writes per operation and the
+DO's write ceiling, and deciding the split line on paper (conversations by number into a fixed set
+of DOs) so that nothing built meanwhile makes it harder. Medium confidence: it depends on agent
+behavior nobody has measured.
+
+## The directory (platform-lead's question)
+
+The backend plugin's pattern keeps a DO as the sole writer with D1 serving reads. For githost's
+directory that pattern is the wrong fit, and plat-fetch's direction is right:
+- The directory's one global invariant is uniqueness of top-level names, and D1's primary is already
+  a single writer with UNIQUE constraints. A DO in front of it is a second single writer that adds a
+  hop, a mirror, an outbox and a stall point, and decides nothing D1 can't.
+- The DO-as-writer pattern earns its place where the writer owns the data and needs synchronous
+  local reads: Repo, Account, Tenant. That's how githost already uses it.
+
+**Two conditions.** Nothing at event rate writes the directory (facts and reach leave it, as the
+design does), and the write rate is bounded by sign-ups, which is item 3's question about agents.
+With those, one D1 primary carries creation for millions of users, and a later split by top-level
+name hash is an infrastructure change. AUTOINCREMENT ids don't block it: each shard can be seeded
+with a disjoint range.
+
+## What I did not check
+
+The UI, CI runner internals, billing, the MCP server, and the per-route subrequest numbers (I took the
+audits as stated). The Cloudflare limits used (DO ~1,000 req/s soft, 10 GB per DO, 5,000 msg/s per
+queue) are from platform's notes and current docs as they cite them; I didn't re-measure.
