@@ -412,3 +412,15 @@ next. Three changes requested:
   route), with no engine call, and the status HTML is rendered at push. Agreed, with two notes: store
   the renderer version with the HTML so a fix re-renders it, and cap every list in the answer with a
   cursor.
+- Item 5 answered by plat-pack (project/platform `notebooks/busy-repo-writes.md`). Measured about 10
+  statements and 20 row writes per conversation or CI write, giving a working ceiling of about 500
+  writes a second per repository. Storage binds first (weeks to months at 20,000 commenting agents).
+  The split is decided on paper: Repo stays the coordinator (git, access, number allocator, shard map),
+  conversations go to ranged shards by number (`r<id>/c<k>`, so growing never moves anything), CI is
+  sharded by head sha, and each shard has its own event stream. Five invariants hold meanwhile.
+  Agreed. Notes sent:
+  - cross-shard lists use a derived index or a service-binding tree, never a 16-wide fan-out;
+  - decide on paper how shard writes are authorized (a coordinator call, or a short-lived snapshot);
+  - archive old closed items to R2 before splitting for storage;
+  - make the no-cross-group-SQL invariant a static test.
+  Per-stream logs strengthen item 4.
