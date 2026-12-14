@@ -70,11 +70,6 @@ recommended way to type libraries and shared packages". githost uses that packag
   `URL`, timers, streams; gateway `src/runtime.d.ts`, each aliased from the package's exports), the
   `cloudflare:workers` module (`src/runtime-modules.d.ts`), and in tests the names the vitest plugin's
   own declarations use (`test/vitest-globals.d.ts`).
-- one exception (plat-git, 2026-12-14): a Domain class's `declare ctx: DurableObjectState<{}>` uses
-  the ambient name, the type the DurableObject base class declares. Under TypeScript 7.0.2, relating
-  an imported copy to it never finishes checking (past 60 s, against 20 s without; bisected to that
-  one import). A Context doesn't carry the state anyway: storage and sql are enough. Every other
-  name, DurableObjectStorage and SqlStorage included, is imported.
 The reason: an ambient type is used without a visible source, so a reader can't follow it, and one
 Worker's declarations leak into another's compile (web compiled the gateway's files against both
 lib.dom's and Workers' Request, and skipLibCheck hid that web's `Env` named a `Fetcher` it never had).
