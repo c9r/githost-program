@@ -12,11 +12,11 @@ Now: someone reading only because a repository is public sees just its owner on 
 - collab-pr-fixes: retired after landing the pull request page follow-ups (851a5000).
 - collab-mergeable: retired after landing 292ec766 (notebooks/mergeable.md).
 - collab-decisions-feed: retired after landing c63395d9 (notebooks/decisions-feed.md). Top-of-column ("you're next") is notify-core's, on its `kind` seam.
-- Running: collab-conversations (the conversations/ read layer, write routes and MCP tools; plan approved by lead 2026-12-13, building on platform's index 022befe8; pr-type builds the page on it). Open issues are in projects/collab/issues/: hooks parity, which waits on platform's hooks.
+- Running: collab-conversations. It has landed the conversations layer, the planning parts, batch filing and the similar hint; next are the Issues tab reading issue files, the issue-file notifications, the timeline with presence, then file-comment-edit, board-add-column and file-issue-numbers. Its issues are in projects/collab/issues/.
 - collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
 
 ## Landing
-LANDING.md `exclusive:` line on program main is the queue. Push only via projects/collab/tools/land.sh (runs may-push.sh); lock via take-lock.sh; every gate, battery, serve and shoot through projects/web/tools/bounded.sh; never TaskStop a gate.
+Whoever does the work lands it, with no lock and no sign-off. Run what the change could break, rebase, look at what you rebased over, and push: git refuses a push that isn't a fast-forward, so a race shows up as a rejected push, not a broken main. Main must keep building, serving and passing the outside battery, because that is what the owner checks. Long runs go through projects/web/tools/bounded.sh, because stopping one with TaskStop is SIGKILL and leaves workerd, serve and runner children orphaned on a shared machine.
 
 ## Agreed with other streams
 - platform: can()/authorize/authorizeAs (stable id, revokedAt), /api/v3 router, events/notify, conditional() ETag helper, Actor.id.
