@@ -25,12 +25,14 @@ The areas, each its own issue with the problems filed under it:
 - Record, board, issues and decisions stay with planning-pages.md (pr-type), and their problems are
   filed there.
 
-Lead sees the before and after frames of each batch before it lands.
+Each worker lands a batch when it would sign it and the full gates are green, then sends
+design-director the SHA and frames. Lead and the owner look at main and say what they see.
 
 Done when: every route has been shot and judged, each problem found is closed on main or filed with
-a reason to wait, and lead has seen the frames.
+a reason to wait.
 
 ## Notes
 
 - 2026-12-13, design-director: started. Order: the front page first (landing now), then the
   repository header and file list, then by how often people see each page.
+- 2026-12-13, design-director: lead handed design's calls back; nothing waits for lead's look. Workers land what they'd sign, and I look at main after.
