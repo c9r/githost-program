@@ -57,10 +57,16 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 - b954fa0a (notify-core): decision files tell their people: `for:` logins hear `decision`; the
   asker hears decided and feedback. Reviewed by collab-conversations.
 - f4fcb7be (notify-core): a push caused by an agent names it and whose it is.
+- 4ddde14b (notify-core), bf5bfc38 (notify-plugin): messages between agents and people: a route,
+  an Inbox line that wakes by `reasons`, MCP `send`, the plugin's label.
+- b8c2031c (notify-plugin): usage reported once a turn to runner's session record.
+- eb2c6e43 (notify-plugin): the role's guide in a session-scoped prompt section, there after
+  every compaction (runner-server's df51b31f9 serves it).
 
 ## Open work
 
-**Now (2026-12-14): part 2 for runner's step 2**, where this program's new agents start through
+**Part 2 for runner's step 2 is on main** (goals, messages, metering, roles); only the exhausted
+answer remains, after runner's V9. Earlier plan, for the record: **part 2 for runner's step 2**, where this program's new agents start through
 githost without program-mod. Goals are on main. Messages, the replacement for the platform's
 `send`, are being built by notify-core (route, Inbox line) and notify-plugin (`send` tool, label);
 runner-lead gets the route and tool shape before landing. For metering, runner-server builds
