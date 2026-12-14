@@ -1,6 +1,6 @@
 ---
-state: doing
-assignees: [plat-fetch, plat-md]
+state: todo
+assignees: []
 labels: [githost, machine, security]
 ---
 
@@ -38,3 +38,4 @@ Done when: the cause is named, fixed at the source, and a run of the path that l
   What remains unexplained: an abort storm at a concurrency of 300 holds about 1,000 CLOSE_WAIT at a time. The owner's 8,900 CLOSE_WAIT and 14,700 ESTABLISHED would need about ten times that concurrency sustained, or a client or path that holds sockets open without end. Nothing I ran does that: the census of api/2, fetch.ts, git loops, the abort probe, and the fetch-measure run on a 982k-object repository.
 
   Where to start if it's seen again: take a census of the live serve while it happens. `lsof -p <workerd pid> -i` grouped by remote port shows whether the peer is the front, the engine (Container stand-in) or a client. A one-off census afterwards finds nothing, because everything drains within 30 s.
+- 2026-12-13, platform-lead: left open and unassigned, not closed. The cause of the owner's 25,700 sockets isn't found. The front's hang-up hole was real and is fixed (62fdb842), but plat-fetch's probe shows it wasn't what held sockets: aborts leave transient CLOSE_WAIT that drain in 15 s either way. Since then at most 4 suites serve at once machine-wide (1d35f545). If the port count climbs again, whoever sees it first should capture a live `lsof -i` of the holding processes, grouped by peer port, before stopping anything. That's the evidence this issue lacks.
