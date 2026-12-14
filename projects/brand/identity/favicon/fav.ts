@@ -46,7 +46,7 @@ export function favicon(mode: Mode, px: number, o: { id?: string; head?: number;
   const beadsAt: [number, number][] = [[69.16, 73.4], [83.5, 46], [57, 20]];
   const n = Math.min(1, o.beads ?? (px <= 16 ? 0 : 1));
   let beads = '';
-  for (let i = 0; i < n; i++) beads += light(`${id}b${i}`, beadsAt[i][0], beadsAt[i][1], px <= 32 ? 4.2 : 3, c.bead, px <= 32 ? 2.4 : 3.2, mode);
+  for (let i = 0; i < n; i++) beads += light(`${id}b${i}`, beadsAt[i][0], beadsAt[i][1], px <= 32 ? 4.2 : 3, c.bead, px <= 32 ? 2.4 : 2.0, mode);
   const hl = px >= 64 && !dense ? `<clipPath id="${id}k"><path d="${D}"/></clipPath><g clip-path="url(#${id}k)"><path d="${D}" fill="none" stroke="#fff" stroke-opacity="${mode === 'day' ? '.85' : '.5'}" stroke-width="2.2" transform="translate(1.3,1.3)"/></g>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${px <= 16 ? '13.42 7.34 81.18 81.18' : '13.42 5.34 83.18 83.18'}" width="${px}" height="${px}"><defs></defs><g transform="translate(100,0) scale(-1,1)">${body}${hl}${beads}${light(`${id}h`, 24, 30, head, c.warm, o.bloom ?? (px <= 16 ? 2.6 : px <= 32 ? 2.3 : 3), mode)}</g></svg>`;
 }
