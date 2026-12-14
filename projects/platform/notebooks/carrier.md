@@ -361,6 +361,14 @@ it's in.*
 Worker defines a class holds that class's secrets and pays its CPU (a push's CPU is spent in the Repo DO
 and the Container, not in git). The inventory places each class by the secrets its own code needs.
 
+**For the placement pass (lead, on reading the draft):**
+1. The router's shed covers only githost.ai's host. api and mcp have their own hostnames, so each public
+   Worker sheds for itself, with the same Rate Limiting binding and key.
+2. Place the engine with its Container, egress and /internal handlers in one Worker, and place the queue
+   consumers and scheduled work explicitly. Background work holds secrets and CPU too.
+3. Tests per Worker, including the cross-Worker paths, run through the one-Miniflare serve with every
+   Worker in it. the reference platform had none, and the drift followed.
+
 **Kept from the carrier:** calls between Workers are HTTP routes with typed clients over Service bindings
 and cross-script DO bindings, not RPC. Bindings form a DAG, so deploys run in order with no staged first
 deploy. The binding-parity test covers every Worker. Each Worker has its own `limits.subrequests` and
