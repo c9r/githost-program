@@ -36,8 +36,8 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-git | ci-test-times-out-under-load, with the delegation-notification ceiling (MCP views landed 3e22744f) | |
 | plat-d1 | reads (users-and-agents-wire landed 15064cff) | |
 | plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
-| plat-record | clone-temporaries landing, then local-serves-leak-sockets (a serve outlived TERM to its group) | board-assignees-active, strict-ts-leftovers; repo-rename after, aligned with scoped-agents phase 2 |
-| plat-md | notify-dropped-from-oversize-envelope (commit-identity landed 992f5ab6, d22c1df0) | search-keeps-pushed-away-text |
+| plat-record | pr-type's `project` field on activity rows (assignees-active landed 2c45583b; clone memory 2daca0a7) | strict-ts-leftovers; repo-rename after, aligned with scoped-agents phase 2 |
+| plat-md | limits audit (notebooks/limits-audit.md): every cap a tenant reaches, silent ones filed (oversize envelope 3b2a6f51, search segments 94852d85 landed) | |
 | plat-fetch | event-downstream-queues-single-ceiling (egress grants landed f3b36a14: no cap) | |
 | plat-pack | engine-partial-cache (orphan sweep landed d8625e0eb; frozen-pack rewrite ae819b390) | |
 
