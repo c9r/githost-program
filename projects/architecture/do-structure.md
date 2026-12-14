@@ -463,3 +463,76 @@ with the per-instance bound, chaining and creation-429 handling.
   doesn't change.
 - **Service bindings allow at most 32 Worker invocations per request.** The web's page read is one
   call, so it is well within that.
+
+## One Worker per Domain: architect's read (2026-12-14)
+
+Lead's proposal: split the gateway into one Worker package per Domain as each Domain is rebuilt,
+with a thin entry Worker in front. Platform designs the boundaries; this is my read, against the
+skills and today's Cloudflare docs.
+
+**The skill already says how one Worker reaches another's Domain, and it isn't a Service hop.**
+- **The package shape:** a Domain package exports its DO classes and its `WorkerEntrypoint` from
+  `worker.ts`. Its `index.ts` exports types and typed clients for other Workers (backend-domain,
+  "Worker entrypoint files").
+- **The call:** a typed client takes `DomainAccess { <Name>Domain, token }` and addresses the DO
+  through the namespace binding (backend-client).
+- **So:** another Worker binds that Domain's DO namespace *across scripts*, `script_name` in
+  wrangler or `bindings.durableObject({ worker, exportName })` in `cloudflare.config.ts`, and calls
+  the DO directly. That is one DO subrequest, exactly what the call costs today inside one Worker.
+- **Service bindings (`AuthService`)** are for service-scope routes: OAuth callbacks, lookups in
+  global D1, anything that addresses no Domain instance (backend-service).
+
+**Subrequests (lead's first question).**
+- **Docs:** "each request to a Worker via a Service binding counts toward your subrequest limit",
+  and "a single request has a maximum of 32 Worker invocations, and each call to a Service binding
+  counts". So yes, every service-binding hop counts, under the charter's count and the platform's.
+- **Cross-script DO calls count as DO calls,** as they do today.
+- **On the git path:** with the skill's shape the path is unchanged: the entry Worker calls the
+  Repo DO directly, then the Engine DO and R2 as now. No service hop is added. A design that routes
+  git through `RepoService` would add one per request for nothing, so the rule is that **Domain
+  work goes to the DO via its namespace, never through the Domain's Service.**
+- **Invocation depth:** the 32-invocation cap applies to chains of service bindings. A chain longer
+  than entry → service → DO is a smell to flag in review.
+
+**Configuration (lead's second question).**
+- **One file per Worker:** `cloudflare.config.ts` has one `worker` per file (`defineConfig({ worker,
+  containers })`). Several Workers mean one config per package.
+- **Typed cross-Worker bindings:** a package exports its definition with `defineWorker(...)`.
+  Another package's config imports it, and `bindings.durableObject({ worker: repoWorker,
+  exportName: "RepoDomain" })` and `bindings.worker(...)` are then checked against its exports at
+  compile time. That is the binding-parity test's job, done by the type checker.
+- **Status:** `cf` is in beta. Wrangler's `script_name` and `services` express the same thing if
+  the move lands later.
+- **Locally:** one Miniflare instance runs several Workers, with cross-script DO bindings
+  (`durableObjects: { X: { className, scriptName } }`), so it fits the serve decision (raw
+  Miniflare, one instance).
+
+**What it buys, and what it costs.**
+- **Buys** (agreeing with lead):
+  - independent deploys, so a Domain's deploy can't break git;
+  - a bundle, startup and `limits` (`subrequests`, `cpu_ms`) per concern;
+  - a smaller blast radius;
+  - `code_update_strategy` per Domain, since it follows the Worker that defines the class.
+- **Costs:**
+  - **The deploy-order rule becomes load-bearing.** A receiver ships one deploy before any producer,
+    and its typed client in `index.ts` is the contract. Producers pin it, and a skew answers 400
+    contract.
+  - **A Workers Queue has exactly one consumer Worker,** so each queue belongs to one Domain
+    package, which fits "each object's own queue".
+  - **Shared code is bundled into each package:** util, `HttpError`, the seal verifier. The sealed
+    claims key reaches every package as a secret, derived by label as now.
+- **No transfers.** Rebuilt Domains are new classes in new packages: there are no deployed users,
+  so nothing needs a namespace transfer. The old classes stay in the gateway until each is cut over
+  and deleted.
+
+**Carrier.** This doesn't reopen HTTP-through-typed-clients. Lead's "service bindings and RPC"
+should read: DO calls over typed HTTP clients through cross-script namespace bindings; Service
+bindings for service-scope routes; and RPC only for the two recorded exceptions (the push-hook
+sandbox, and web's `render`). The entry Worker stays thin: it routes and admits, and verifies
+nothing a Domain's edge must verify itself.
+
+**Order.**
+- **The `cf` move doesn't wait.** It is toolchain, and the split uses its per-package config.
+- **The first package is the first rebuilt Domain to land,** probably Account (plat-retire's), as
+  `packages/account` with its own config. The gateway binds `AccountDomain` across scripts.
+- **The gateway shrinks to the entry** as each Domain cuts over.
