@@ -74,7 +74,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
   - no `board:` (lead, 2026-12-13): a board is the issues grouped by `state`, ordered by `rank`, with columns from the issues folder's schema: `issues/schema.yaml` (plain JSON Schema), or a documented default (todo, doing, done) when there's no file. There's no inferred schema: values outside the schema are suggestions, never errors. See notebooks/conversations-2026-12-13.md, "Issue schemas and the board".
 
   A new repository's config names them at the top level, but any key can name any path, or several. A view without its key leaves its section out rather than guessing, and says which config line would turn it on. Notes need no key: any Markdown file is one. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading the config costs nothing extra.
-- **Views read these paths from the config, never from hard-coded paths.**
+- **Views read these paths from the config,** so a program keeps its own layout, and the views follow when it moves things.
 - **Everything else is ordinary files that githost shows well,** with no special meaning: scripts, documents, templates, `projects/`.
 
 **The deliverable usually lives elsewhere.** It might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Hosting a deliverable's code is still possible (git is git), but githost serves it only at table-stakes depth.
