@@ -124,3 +124,14 @@ and costs (2)–(4), and the binding-name pass follows (1).
 5. **Notify runs at ingest, after apply,** in order, so catch-up's retries go. Mention ranking is local
    SQL.
 - The ack cursor is keyed by (rid, stream) from day one, for plat-pack's split.
+- plat-git, on platform-lead's questions:
+  - A delivery is one Tenant call per alarm turn (≤ 100 events or 256 KB), as its own isolated,
+    backed-off task.
+  - Delivery always carries `from`. A Tenant that sees `from > acked + 1` (the source pruned past a
+    long outage) resyncs that source. That one deterministic resync stays, and `GAP_MS`, marks and
+    dead-letter repair go.
+  - The fed-views epoch bumps on rule-input events from either log.
+  - Fed views land first and item 4 after; the shard removal can go before either.
+- plat-fetch: the fact stores already have their own count (F = 1). With no index consumer, the
+  Tenant's alarm writes its changed facts, as it writes reach. Delete `tests/api/shards.test.ts`
+  along with `shards.ts`, rather than leave it passing vacuously.
