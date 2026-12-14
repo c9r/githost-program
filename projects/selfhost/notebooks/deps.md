@@ -213,3 +213,32 @@ Per-suite placement and reasons: [suites.md](suites.md). Two decisions recorded 
 
 - **State resets per suite, not per test.** Each suite's serve starts on a fresh state directory and removes it on exit. Checks inside a suite share it and isolate by unique names, as they do today. Lead first suggested a reset between tests. Miniflare has no reset built in: `mf.setOptions()` with a new persistence path restarts workerd (1–2 s), and serve's engine is a native process with its own data dir, so it would need a restart too. Across hundreds of checks that costs more than the isolation is worth. A check that needs an empty or differently configured host already starts its own serve (api's limits, plans, engine-size, forks-gc, repack-cap), and without wrangler that's cheap. The pool suites keep vitest-plugin's isolation per test file. Lead agreed, 2026-12-14.
 - **The one remaining `wrangler dev`: the upgrade suite's baseline.** tests/upgrade serves a frozen release (v0.2.0, `tests/upgrade/baseline.json`) with that release's own serve.ts, which runs `wrangler dev`. It needs no slot after the move. It ends when the baseline is re-pinned to a release built on `cf`. Until then this suite is also what checks that wrangler-era state reads under the Miniflare serve (plat-md's state-path question, above).
+
+## `pnpm selfhost` on `cf` (sh-cfdeploy, 2026-12-14)
+
+Branch `proposal/sh-cfdeploy/1` in githost, on `proposal/sh-deps/cf`. `pnpm selfhost` provisions with `cf`'s account commands (generated from the API; each prints the API's `result` as JSON on stdout), builds the web UI with `cf build --mode production` for the instance, and deploys both Workers with `cf deploy --mode production`. Both Workers' `cloudflare.config.ts` read one instance file (`GITHOST_INSTANCE` → `.cloudflare/selfhost/instance.json`, scripts/selfhost/instance.ts): resolved names, D1 ids, digest-pinned images, vars, declared secrets.
+
+**The dry run** runs the real `cf` against a loopback stand-in of Cloudflare's API (scripts/selfhost/dry-api.ts): `CLOUDFLARE_API_BASE_URL` redirects every API call (checked). Each pretend D1 is a real `node:sqlite` file, so `cf d1 query` runs real SQL. A deploy is `cf deploy --dry-run` (builds and checks, sends nothing), and the stand-in then records what a deploy leaves: the Worker's secrets, the custom domain's DNS record, and a refusal of declared secrets as Cloudflare refuses them. The suite's quick runs (`GITHOST_SELFHOST_DEPLOY_CHECK=skip`) record deploys without building; its first two runs build and check in full.
+
+**Secrets, from cf 1.1.0's deploy code** (dist, the secrets-file module), which the lead accepted:
+- The upload uses `keepSecrets: true` → `keep_bindings: ["secret_text", "secret_key"]`, so a deploy keeps every existing secret it isn't given.
+- A declared `bindings.secret()` that's missing from `--secrets-file` is sent as `{type: "inherit"}`.
+- Failure 1: a declared secret on a Worker that doesn't exist yet → "The following required secrets have not been set … This Worker does not exist yet". So the first deploy declares exactly what it gives.
+- Failure 2: inheriting a secret the Worker lacks → API 10057, the same message. So a rerun declares only what the Worker has plus what the run puts, and a secret the Worker lost is given again from the secrets folder.
+- The stand-in refuses both, and tests/selfhost checks both, plus that a newly declared secret goes with its deploy.
+
+**Kinks, workarounds, and the upstream change that would fix each:**
+- No D1 export in cf. The prune hint keeps `pnpm exec wrangler d1 export` (wrangler stays in apps/gateway as cf's bundler). Fix: a `cf d1 export`.
+- No interactive single-secret put. cf 1.1.0 has `cf workers secrets update`, but it takes the value as an argument, and the docs say cf can't set a single secret. The docs keep `pnpm exec wrangler secret put <NAME> --name <worker>`, which prompts without echoing. Fix: a prompt (or stdin) on `cf workers secrets update`.
+- A `{dockerfile}` container image needs Docker even under `cf deploy --dry-run`. selfhost always deploys `{reference}` images (copied, digest-pinned), so its dry run needs no Docker. A production build of the gateway without an instance can't be checked here. Fix: skip image builds under `--dry-run`.
+- Custom domains: in non-TTY, `cf deploy` sends `override_existing_dns_record: true`, replacing an existing record without asking. preflight.ts's refusal of a first deploy over an existing record stays needed. Fix: a flag to refuse instead.
+- Each `cf` invocation costs about 1 s, mostly its own start. selfhost prefetches its reads in parallel, valid until its first write: a quick rerun went from about 37 s to about 15 s, and the suite from 21.5 minutes to (measuring). Fix: a faster start, or a batch mode.
+- No rollback or tail in cf's project commands (`cf workers deployments create` and `cf observability tail` exist at the API level). The docs keep `pnpm exec wrangler rollback` and `wrangler tail` for hand use.
+
+**A plain `cf auth login` is enough** (the owner's correction: no scoped token, no account id in the environment). `cf auth whoami --json` lists accounts from `/accounts` and `/memberships`. cf's default OAuth grant (dist, the login module's scope list) includes account:read, user:read, containers:write, d1:write, queues:write, workers_scripts:write, workers_routes:write, zone:read, dns_records:edit, and workers-r2.read/write, which covers every command selfhost runs. Unverified until a real login: R2 lifecycle under the workers-r2 scopes.
+
+**D1 migrations:** none are applied by selfhost. The writer DOs apply them (apps/gateway/src/d1migrate.ts). When plat-fetch's landing 2 brings deploy-time `cf d1 migrations apply <uuid> --dir` (wire-compatible with wrangler's `d1_migrations` table; it takes the UUID), it goes before the deploy, with epoch.ts's refusal.
+
+**Optional settings** whose only home was wrangler.production.jsonc (PLANS, CI_MAX_INFLIGHT_DISPATCHES, ENGINE_IDLE_MS, …) are now `vars` in githost.config.jsonc. selfhost refuses secrets, its own vars, and test-only ones. docs/selfhost/deploy.md lists each with its default.
+
+**Still open:** HookLoader under `hooks` (plat-md: on by default, `"hooks": false` turns it off; Instance.hooks arrives on plat-md's branch); web-first deploy order and dropping withWeb with plat-md's item 9; plat-d1's INTERNAL_SECRET rotation and CI_SECRETS_KEYS; deleting the gateway's wrangler jsonc files after sh-suites.
