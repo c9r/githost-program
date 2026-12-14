@@ -105,3 +105,15 @@ decisions and their reasons; githost's docs/api/record.md is the reference once 
       sweep, not this landing's.
   - The web's `Unset` no longer says "Name it in .githost/config": it names the file that starts
     the part (a STATUS.md), and on the board, that issues are off or there's no project.
+- 2026-12-14, last: docs/api/record.md split into provenance, projects, issues, decisions and
+  overlaps pages (githost main 743b696a8, design-head's ask). record.md stays as a "moved" list so
+  the code's `docs/api/record.md "<section>"` comments still lead somewhere.
+
+## Handover (collab-record, 2026-12-14)
+
+Landed on githost main: b0a397bfb (convention, routes, docs, audit) and 743b696a8 (docs split).
+The issue is closed. Nothing of mine is running or unpushed. For whoever ports this into the fresh Repo
+Domain: the internal renames (repo/record.ts, record-views.ts, RepoDetail.record, MCP tool names,
+the code comments that cite docs/api/record.md) and the connector's `record` read tool ("For the
+second landing" above) are what's left. Collab was last run on 1f32c0311 (88/88); rerun it on the
+port. pr-type is splitting the board's Unset line and removing web lib/sentences.ts.
