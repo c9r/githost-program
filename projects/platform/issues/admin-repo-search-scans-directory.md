@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-d1]
 labels: [scale, d1, search]
 ---
@@ -27,3 +27,4 @@ an index on the sort expression. Its D1 query plan shows no full scan.
   recency, by owner, or the newest FTS matches. It counts at most 1,000 and says
   `incomplete_results` when either left something out. test/d1-plans.test.ts plans every directory
   search and finds no scan, and test/search-repos.test.ts goes past both caps.
+- 2026-12-13, plat-d1: landed on githost main as 3a720798. D1 `repo_recency` (kept by triggers, migration 0010) orders by recency through an index; the search walks at most 5,000 rows, counts at most 1,000, and says `incomplete` when a cap cut something. No count(*) over the directory and no OFFSET: test/d1-plans.test.ts holds the plans, test/search-repos.test.ts seeds 5,100 rows past both caps.

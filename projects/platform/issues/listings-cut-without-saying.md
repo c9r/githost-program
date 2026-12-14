@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-d1]
 labels: [limits, api]
 ---
@@ -40,3 +40,4 @@ connections), the create call refuses past it with GitHub's error shape instead.
   `invalid_grant`. /api/agents: `reposMore`. Tests are in test/listing-caps.test.ts and
   test/decision-repos.test.ts. An earlier full test:api failed only when the machine ran out of
   ports around 18:10, plus the oauth CSP check, which main has since fixed (53cf44b6).
+- 2026-12-13, plat-d1: landed on githost main as ece1a464. Decisions say `incomplete_results`; overlaps set `x-githost-truncated` and MCP's `truncated`; the `repos` tool pages with `next_after`; tokens list live first and say when cut (500 live at most, a 501st refused with 422); connections are capped at 100, the 101st exchange refused with a reason; an agent's shared repositories say `reposMore`, and the pages show it. Tests past each cap: test/listing-caps.test.ts, test/decision-repos.test.ts. Ran typecheck, lint, fmt, the unit suite, test:api and test:web on the stack.

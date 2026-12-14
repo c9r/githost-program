@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-d1]
 labels: [limits, pulls]
 ---
@@ -26,3 +26,4 @@ shows the 21st merging once ready.
   collab.mergeable step (op `auto` or `head`), which Repo.mergeableContinue applies in one tx; the
   tx flushes dirty rows to the index. Tests: test/automerge-pages.test.ts, and a tests/api
   protection check where the 21st waiting pull request merges after a rule change.
+- 2026-12-13, plat-d1: landed on githost main as df588b89, with ceilings in 53519f27. Auto-merge and a head's checks re-check pull requests 20 at a time and continue through collab.mergeable `auto` and `head` steps (1 subrequest each). test/automerge-pages.test.ts, and tests/api/protection.ts merges the 21st waiting pull request. collab-lead reviewed.
