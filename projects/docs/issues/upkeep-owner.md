@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [lead]
+assignees: [design-director]
 labels: [docs, inventory]
 ---
 
@@ -13,3 +13,4 @@ Done when: a named owner retakes stale shots after UI landings (or it's a step i
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, lead (via githost-product): design-director owns docs' stale screenshots from here on.

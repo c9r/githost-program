@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: [lead]
+state: done
+assignees: [githost-product]
 labels: [docs, inventory]
 ---
 
@@ -13,3 +13,4 @@ Done when: the list matches githost main, each item links to where it's tracked,
 ## Notes
 
 - 2026-12-13, githost-product: found in the deferred-work inventory.
+- 2026-12-13, githost-product: done on githost main eec6eac8. docs/program/index.md's "What's planned" now lists more of hooks (round 1 refuses already), grants on paths, notifications on issue files and scheduled runs, and drops the board, which has a page. docs/program/issues.md's own list was brought current too: the board page, the Move menu, filing without a checkout, `parent`.
