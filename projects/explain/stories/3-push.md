@@ -218,3 +218,10 @@ Branch protection (protect.rs), push hooks, overlap lines, provenance trailers, 
 admission, the per-class object cap (`PushTooLarge`), imports over 100 MB, refs/for review pushes
 (they also keep a pack, git.ts:680-694), a failed streamed put retried from the staged file
 (main.rs:1157-1164). Each is true and a detour from the one idea.
+
+
+## Keys and tips (explain-lead, after round 2)
+
+cas's pack-list row reads `r7/…-c41a….pack`, the pack list's key; R2's caption keeps
+`packs/r7/…-c41a….pack`, the object. The tips in the row are said as the design ("by design"),
+since main doesn't record them with a pack (program PLAN.md:88).

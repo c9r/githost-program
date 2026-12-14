@@ -69,8 +69,8 @@ engine's lifecycle now agree everywhere. What's left, decided here; series-facts
 have the sources.
 
 - **Captions on the shared picture:** R2 is "one object per pack" in every shared picture (a story
-  may say more in its own beats, as story 2 does). Pack keys carry their prefix everywhere:
-  `packs/r7/<time>-<id>.pack`. The Repo DO is "refs · pack list · ref log". The engine is
+  may say more in its own beats, as story 2 does). Keys (corrected by explain-lead after the round): the pack list stores `r7/<time>-<id>.pack`;
+  the R2 object is that key under `packs/` (packstore.ts `packKey`). Draw each where it is. The Repo DO is "refs · pack list · ref log". The engine is
   "Container · .pack + .idx on disk" (story 7 may change it where it says why).
 - **Repo DO lines:** story 5 adds Repo DO→engine (alarm) and Repo DO→R2 (delete), and says it adds
   both. Every full picture after it (story 6 map and recap, story 7 map and whole) keeps both.

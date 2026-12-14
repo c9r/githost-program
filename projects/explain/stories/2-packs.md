@@ -197,3 +197,10 @@ An expert viewer checked every byte; the arithmetic held. Timing and a few gaps 
 - `disk`: the marker is "named by the R2 key less its packs/ prefix": main.rs `marker` (:448)
   names it by the list's key (`r7/…`, `/` → `_`), and the R2 object is `packs/<key>` (packstore.ts
   `packKey`), so the listing's `r7_…` stays as it is and the words now match it.
+
+
+## Keys (explain-lead, after round 2)
+
+The packs table shows the pack list's keys, `r7/…-5f0c….pack`, as the code stores them; the R2
+object is `packs/<key>` (packstore.ts `packKey`), said in the list beat and shown on R2's caption.
+The hypothetical row in dups is `r7/…-9b2e….pack`.
