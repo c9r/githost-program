@@ -47,6 +47,9 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   then nothing until the next take. runner's consumer decides whether to wake a session. Inbox
   alarm ≤ 10. Checked: tsc and the wake, slots, events, queue-budget and push-api tests; the
   reach-based gate's api/unit failures were main's (since fixed there) or unrelated to the Inbox.
+- 02cf6a68 (notify-lead): the first take after a wake puts `{agent, took: true}` on
+  `githost-wake`, so runner clears a running session's `unheard` as soon as it listens again.
+  Checked: tsc, wake and slots tests.
 
 ## Open work
 
