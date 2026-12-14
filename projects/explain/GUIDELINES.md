@@ -29,27 +29,27 @@ story never showed. Facts are the floor; the picture is the point.
     Fix those places; the maker can't see them. (When the program has no session free, a
     subagent briefed only as a viewer, with the VizMode read tools, does it.)
 
-- **Open on the problem as a thing you can see, then break it.** Story 1 draws a repository's
-  objects, then makes the naive design visibly fail (the subrequest meter running to 38,000 / 16).
-  A failure the reader watches happen motivates the design better than a sentence saying it would.
-- **One idea per beat, one subject per story.** Three to five spoken lines a beat. If a beat needs
-  "and also", it is two beats.
+- **Motivate with a failure the viewer watches.** Story 1 makes the naive design visibly fail (the
+  subrequest meter running to 38,000 / 16). A failure seen happening motivates the design better
+  than a sentence saying it would.
+- **A beat is one change in the viewer's picture.** A viewer holds one new thing at a time; a beat
+  that adds two makes them choose which to follow, and the second is usually lost.
 - **Carry the drawing.** Transform what is on screen rather than replacing it: the object cloud
   gathers into packs, and the same packs then get read once each. A reader tracks one thing
   changing far more easily than a new picture.
 - **Name the line the whole topic turns on, out loud, once the reader has earned it** ("the Worker
   streams bytes that already exist; anything that must look inside a pack goes to the engine").
   Later stories can then refer back to it in a phrase.
-- **End on where the series goes next**, briefly, so each story is a step in a path. Say it by
-  name ("Next: Push"), not by number.
+- **End on where the series goes next**, briefly, so each story is a step in a path. Name the next
+  story rather than numbering it: numbers go stale when stories are reordered, and the player
+  already shows each story's place.
 - **Explain the system, not the algorithm the reader already knows.** (lead, on story 7's first
   cut.) An engineer knows how git merges or blames; what they came for is how *this* host does it:
   the one call from the Worker, where it runs, what it caps and what happens at the cap, what's
   cached, and how a result is written back. Put that in the picture, not only the narration.
   Story 7 draws a `GhSide` panel beside each git picture (call · runs · cap · at cap · cached) and
-  the merge's write as a Sequence (Worker, engine, R2, Repo DO). Looking for "what happens at the
-  cap" also found a real bug (a rebase cap failing the whole mergeability call), so ask it of
-  every cap.
+  the merge's write as a Sequence (Worker, engine, R2, Repo DO). Asking "what happens at the cap"
+  is worth doing for its own sake: it found a real bug while making story 7.
 
 ## Voice
 
@@ -66,15 +66,15 @@ story never showed. Facts are the floor; the picture is the point.
   with a push, the full set of fetch options, the engine's partial cache past its disk), explain
   it as part of the design, the way the rest is explained, with no "built" or "not built", and
   don't leave it out because it isn't built. A deliberate limit a user must know is said as how it
-  works ("blame stops at fifty thousand commits"), never as a gap.
+  works ("blame stops at fifty thousand commits"), since that's what it is.
 - Every fact is checked against the design (PLAN.md and the projects' decisions) and against the
   code on main. Where they differ on how something works today, the code decides what a number
   is; the design decides what the story explains.
 - **Measurements are evidence, not history.** Keep a measurement only where it carries the
   argument (why the line falls where it does), current, with no dates, no before-and-after of a
   fix, and no names. If a number can't be made current cheaply, make the argument without it;
-  where a count is pinned by code, take it from the code and say so in the notes. Never show a
-  cell that wasn't measured.
+  where a count is pinned by code, take it from the code and say so in the notes. An unmeasured
+  cell is status by another name: leave the row or column out instead.
 - Present tense, plain sentences, no hype. American English.
 
 ## Visual style (the series' look)
@@ -94,16 +94,14 @@ Colors are fixed across the series so a reader learns them once (session module 
 | over budget, failure | red |
 | a pack | dark slate strip (`#2a2f3a`) with gray header and trailer blocks at its ends |
 
-- Draw the data itself (objects as dots colored by kind, packs as strips that hold them) with a
-  component of our own; use standard Box + Connector for architecture.
+- Draw the data itself (objects as dots colored by kind, packs as strips that hold them): the
+  viewer came to see what moves, and a component of our own can show it. Architecture reads fine
+  as standard boxes and connectors, which viewers already know how to read.
 - Requests travelling are `flow`s along connectors, in the color of who is doing the work.
 - The subrequest budget is drawn as the `Budget` meter (16 slots), wherever a path's cost matters.
-- Titles only on scenes that are a new picture ("The shape of githost").
-- **No numbers in story titles** ("Push", not "3 · Push"), nor "story three" in narration: the
-  series shows each story's place, and a number goes stale when stories are reordered. (lead)
-- **Don't put a thicker border on one side of a rounded box**: the width changes through the curve
-  and the corner looks pinched. For emphasis, square that side's corners, or put the accent inside
-  the box clear of the curve. (lead)
+- A thicker border on one side of a rounded box changes width through the curve, so the corner
+  looks pinched; emphasis reads better as squared corners on that side or an accent inside the
+  box. (lead)
 
 ## Checking facts
 
@@ -117,8 +115,11 @@ Colors are fixed across the series so a reader learns them once (session module 
 
 ## VizMode practice
 
-- Draft every beat (`draft: true`), look at the picture, fix every warning, then commit.
-- Film beats with motion (`scene_film`) before calling the story done.
+- A draft (`draft: true`) costs nothing and shows the picture before the viewer sees it. The
+  checker's warnings mostly point at something a viewer would trip on (text under a line, a label
+  on an arrowhead); judge each, rather than committing past them.
+- A beat's end frame hides its motion: things arriving late, a connector looping mid-beat. Film
+  beats that move (`scene_film`) before calling a story done.
 - **Look at any moment, not only a beat's end.** `scene_frame` draws a beat after step k
   (`"step": k`), or as a word begins (`"at": ["word", ...]`, a sheet of several), and `"sweep"`
   sheets a param's values. Use them to check a mid-beat state before filming.
@@ -158,8 +159,6 @@ Colors are fixed across the series so a reader learns them once (session module 
   the two ends, and film every beat. (VizMode #232: connectors keeping their route.)
 - More colors, for the series: delta entries are triangles, whole objects circles (CopyPack); an
   annotated tag is a `gold-light` diamond; a shallow boundary is a gray dashed line.
-- Code changes since a notebook was written: scale-line's "4 fixed + 12 gets" is 3 + 13 on main
-  (the streamed clone's header reads 3). Quote the code's number and note the notebook's.
 
 *Added by explain-packs, 2026-12-13, from story 2:*
 
@@ -179,10 +178,8 @@ Colors are fixed across the series so a reader learns them once (session module 
   hide a part of a node, `remove` its keyed part ("pack.lens") rather than animating an opacity
   prop.
 - **Series order.** A story joins its series at the end; workers made stories in parallel, so the
-  series ended up out of order. `scene_series_change` with `order` fixes it (done for 1–7 on
-  2026-12-13); the last worker to finish should check it. (VizMode #233: a story's place set
-  when it joins.) The player shows a story's place in its series and offers the next ones at its
-  end, so titles never carry numbers.
+  series ended up out of order. `scene_series_change` with `order` fixes it, so whoever finishes
+  last is well placed to check it. (VizMode #233: a story's place set when it joins.)
 - **Sharing.** A series can be shared without being published: its link (from `scene_series`)
   shows the shared stories, unlisted in the gallery. Sharing is still the owner's call.
 - A word with digits is split for `at`: "38,563" is the words "38" and "563".
