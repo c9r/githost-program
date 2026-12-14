@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: []
+state: doing
+assignees: [plat-git]
 labels: [githost, events]
 ---
 
