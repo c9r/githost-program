@@ -4,11 +4,18 @@
 
 ## Where it stands
 
-- Round 1 on `proposal/lists-paging/1` (githost 709bd828e): the pieces in the design system
-  (Pagination by number, MoreRow, MenuFilter, Count / Counter with a Tally, `lib/paging.ts`),
-  docs/contributing/ui.md "Long lists", and one page of each kind (org Members / Teams / settings,
-  repo Access, a pull's Commits tab, the issue and pull sidebar menus). Frames in `frames-1/`,
-  sent to design-head. Not landed yet.
+- Batch 1 **landed on githost main at 661d14e6d** (2026-12-14, lists-paging), after design-head
+  saw `frames-1/`: the pieces in the design system (Pagination by number, MoreRow, MenuFilter,
+  Count / Counter with a Tally, `lib/paging.ts`), docs/contributing/ui.md "Long lists", and the
+  rows marked landed below. Gate: every suite passed on the branch; api/2's engine-size failed
+  once under machine load and passed alone (not touched here).
+- Gate lessons: `/-/ui`'s Specimen rewrites attribute values in a specimen's HTML, scripts
+  included, so a component script must not build attribute selectors as strings (its CSP hash
+  breaks); find by dataset. Two forms with the same role/label in light and dark panes trip axe's
+  landmark-unique: MenuFilter's form carries no landmark. A visually hidden word inside a button
+  trips the baseline rule: hide it with display:none and keep an sr-only twin.
+- Next: the merged timeline (proposal for collab-conversations), then checks, Actions, activity,
+  tallies, the remaining menus and the minor rows.
 
 ## Decisions, and why
 
@@ -36,16 +43,16 @@
 |---|---|---|
 | Comments and events on an issue / pull | inside | to do: needs a merged window; see below |
 | Reviews, inline review comments | inside | to do |
-| A pull's commits tab | inside | proposal 1 |
-| Labels, milestones, assignees menus (sidebar) | menu | proposal 1 |
+| A pull's commits tab | inside | landed 661d14e6d |
+| Labels, milestones, assignees menus (sidebar) | menu | landed 661d14e6d |
 | Labels, milestones, assignees on issues list filters and new issue | menu | to do |
 | Check runs and statuses on commit / merge box | inside + tally | to do |
 | Workflows, jobs, Actions runs past 40 pages | subject / inside | to do |
-| Org members (and owners matched), teams, team members | subject | proposal 1 |
-| An org's repositories | subject | to do |
-| Collaborators ("N with direct access"), teams on access | subject + tally | proposal 1 |
-| Agents | subject | to do |
-| Watches | subject | to do |
+| Org members (and owners matched), teams, team members | subject | landed 661d14e6d |
+| An org's repositories | subject | landed 661d14e6d (bounded count: the Tenant DO's filtered list isn't counted cheaply) |
+| Collaborators ("N with direct access"), teams on access | subject + tally | landed 661d14e6d |
+| Agents | subject | landed 661d14e6d (counted in the Account DO, an agent's own list too) |
+| Watches | subject | landed 661d14e6d (pages; bounded count, the API has no total) |
 | Activity, agent activity, live feed trim | subject | to do |
 | Home tallies (500 events), notification filters (100 threads) | tally | to do |
 | Minor: notices 20, branch and check-name suggestions, hand-to, Recent notes 6, invitations | menu / minor | to do |
