@@ -12,6 +12,7 @@
 - **Other `uses:` actions, `container:` and `services:` in workflows.** CI runs `run` steps and four built-in actions, and refuses the rest with a message saying what to do instead (docs/using/ci.md). Running marketplace actions means fetching and running third-party code on githost's runner. Agents' own scripts don't need it. Jobs in an image the project chooses come with container runs (V8c), not before.
 - **Pull request conversations as files.** Issues and decisions are files because they're the program's record. Pull requests stay in the database, beside git's own objects. Reopen on a real need (collab's conversations-architecture.md).
 - **Hooks on fetch.** A repository must stay what git says it is, so no code runs on reads (hooks).
+- **GitHub-style Projects as their own object (saved boards and tables across projects or repositories).** A githost project is a piece of work that has a board, its issues by `state`, kept in files, so a GitHub Project's items, Status field and views are already there per project. Reopen if programs need a board that belongs to no project, such as an organization's across its repositories, and then call it that scope's board (notebooks/terms-2026-12-13.md).
 
 ## Not built yet, with what would bring it back
 
