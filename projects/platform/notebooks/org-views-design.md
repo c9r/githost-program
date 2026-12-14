@@ -69,9 +69,21 @@ Pulling moves every member's reads to one object, the org's tenant. A Durable Ob
   - A first page is cached at (tenant, sig, kind, head) for 30 s. Members who share a signature then share one call per data center per head move.
   - A member with direct grants on that org's repositories gets a signature that never caches, and calls the tenant.
 
+**The signature cache must never serve more than the org would (architect's point; confidentiality).** A cached page is served without the org ranking that login, so a stale signature would mean stale access. Four rules close it:
+- **Pages are cached only under the signature the org computed.** A miss asks the org, whose `pull` ranks the login live and returns the page with the login's actual `(sig, epoch)`. The child caches the page under that signature, never under the one the home sent. No page is ever filed under a signature that wasn't computed for it.
+- **An epoch makes every older signature miss.** The org keeps an `epoch`, bumped by every change to a rule input: a team grant, a base role, team membership, org membership, visibility, a direct grant. It travels in the head-cache entry. A home holds `(sig, epoch)`, and a hit needs the home's epoch to equal the head's. After any change, every member's first read misses and is ranked live. The root then writes the returned `(sig, epoch)` to the home: one call, on that request only. No fan-out: members pay one miss each, only when they next read.
+- **Removals reach the person's home in the request.** Removal from the org or from a team, and a member's role lowered, clear that person's `sources` row (`sig` set to none) synchronously, as `hideRemoved` does today: 2 subrequests on those admin routes. Their next read can't hit at all, even within the head entry's 2 s TTL.
+- **What remains is in-flight reads.** That's 2 s at most, and only for changes that aren't person-specific, which affect everyone alike (a team's grant on a repository withdrawn). A read in flight during any change has always seen the state before it.
+
+Piece 5 tests it:
+- Remove a member from a team that grants a private repository, then read their feed, repository list and review list at once: the repository is gone from all three.
+- Promote one member while another member holds the same old signature: the second member's next page doesn't show the first member's new reach.
+
+**The page cache's 30 s is not staleness.** A head move or an epoch bump changes the key, so a stale entry is never served. 30 s is only how long an unused entry lives. Shortening it buys nothing, and lengthening it costs only memory.
+
 **Cache calls count as subrequests** (Workers limits: the Cache API "shares the same quota as subrequests"), so the bounds count them. Revised (2026-12-14) to fit comfortably under the 16 production enforces; the first draft's long-poll was 19, or 28 with 3 probes:
-- **A page read:** the root makes 1 tenant lookup + 1 home + 1 `sources` child = **3**. The child makes, per source, 1 cache read + at most 1 call: **≤8**. A child that splits instead makes 4 calls.
-- **The long-poll:** today's 3 probes per wait (now, then every 8 s), each reading the home and one `sources` child. The root makes 3 for the first read + 2 for each later probe = **7**. Each `sources` probe child makes 4 head-cache reads + at most 4 calls when a head moved: **≤8**. Both are well under 12, at any number of orgs, and no freshness is given up.
+- **A page read:** the root makes 1 tenant lookup + 1 home + 1 `sources` child (+ 1 to write a refreshed signature to the home, after a miss) = **≤4**. The child makes, per source, 1 cache read + at most 1 call: **≤8**. A child that splits instead makes 4 calls.
+- **The long-poll:** today's 3 probes per wait (now, then every 8 s), each reading the home and one `sources` child. The root makes 4 for the first read + 2 for each later probe = **8**. (architect proposed starting from heads, at 15 in the root. With sources in a child, the root stays at 8.) Each `sources` probe child makes 4 head-cache reads + at most 4 calls when a head moved: **≤8**. Both are well under 12, at any number of orgs, and no freshness is given up.
 
 ## Not in this redesign: Repo-to-Tenant delivery (architect's item 4)
 
@@ -107,6 +119,8 @@ It's an estimate, ±50%. Pieces 1 and 2 land and are useful alone: piece 1 makes
 
 ## Decided (platform-lead, 2026-12-14)
 
-- B = 4. The long-poll must sit comfortably under 16 (≤12): revised above to 7 at the root and ≤8 per child.
+- B = 4. The long-poll must sit comfortably under 16 (≤12): revised above to ≤8 at the root and ≤8 per child.
+- The signature cache can't widen anyone's access: rules and tests above (architect's point 2, platform-lead's priority).
+- The page cache's 30 s is stated as an idle lifetime, not staleness (architect's point 3).
 - The 410 on old numeric `/api/events` cursors is fine (githost's own API); the CHANGELOG says so.
 - Piece 1 first, on its own. architect sees the revised bounds before building.
