@@ -35,9 +35,13 @@ while, and that's intended.
 
 ## Gaps to settle before step 2, and whose
 
-- **Role guidance.** agent-programs loads `roles/<role>.md` into each session at start and after
-  compaction. githost-started sessions get their brief and goal but no role guide. VISION puts the
-  program's roles in `.githost/config` (V11), which has no owner. Needs a decision (lead).
+- **Role guidance: runner's, decided by lead (2026-12-14).** A role named at start, read from the
+  program repository's `.githost/config` `roles:` path, pinned at start, ≤16 KB, carried on the
+  session and kept in the plugin's session prompt section, so it returns after every compaction
+  (agreed with notify-lead). runner-server builds the server side, notify-plugin the plugin side.
+  **agent-programs' side:** this program has no `roles/` folder; its guides live in agent-programs.
+  Commit them (project-lead, worker and any others the program uses) to `roles/` and add `roles:
+  roles/` to `.githost/config`.
 - **Spend** (runner-server, in progress).
 - **Budgets across the boundary:** a lead's agent-programs budget doesn't see what its
   githost-run reports spend. Acceptable while the fleet is mixed, if lead agrees.
