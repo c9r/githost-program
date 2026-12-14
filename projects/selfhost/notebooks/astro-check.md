@@ -5,7 +5,7 @@ sh-astro-check, 2026-12-14. Issue: [astro-frontmatter-typecheck](../issues/astro
 ## Where it stands
 
 - `apps/astro-check` (selfhost-lead's package) runs @astrojs/check on its own TypeScript 6. `pnpm -r typecheck` picks it up, so the root `pnpm typecheck` (the gate's tsc suite) runs it after `scripts/astro-types.ts`.
-- Against main it found 132 errors (133 in lead's earlier count). All are fixed, and it reports 0 errors, 0 warnings, 0 hints across 265 files.
+- Landed on githost main as 9773c7988. Against main it found 132 errors (133 in lead's earlier count). Pages that landed on main during the work added 20 more (issues/new.astro, pulls.astro, projects/[...path].astro). All are fixed, and it reports 0 errors, 0 warnings, 0 hints.
 - To run it alone: `node scripts/astro-types.ts` at the root, then `node check.ts` in `apps/astro-check`. It takes about 55 s wall time on its own. The whole `pnpm typecheck` takes about 1m45s, because `pnpm -r` runs the packages in parallel. The checker prints ANSI colors. To read its output: `sed -E 's/\x1b\[[0-9;]*m//g'`.
 
 ## How the errors were fixed, and why
@@ -37,3 +37,11 @@ sh-astro-check, 2026-12-14. Issue: [astro-frontmatter-typecheck](../issues/astro
 
 - New pages must pass the check. The usual traps are optional props passed `x={maybe}`, which need `| undefined` on the prop, and indexing an array (`a[0]`) without a guard.
 - When TypeScript 7.1 ships `@astrojs/ts-content-mapper`, `tsc` can read `.astro` itself, and apps/astro-check goes (see check.ts's header).
+
+## Landing (2026-12-14)
+
+- The gate's first full runs failed on machine load: timeouts, then `EADDRNOTAVAIL` when loopback ports ran out. The merge-box web failure was main's own: plat-d1's draft-row fix 66213bd1f fixed it. I then ran the reached suites (`node scripts/gate.ts --only web`, then unit, signin, ui) one at a time, and all four passed.
+- scripts/gate-reach.ts: `apps/astro-check/` reaches no suites of its own, since tsc runs for every change. Before this, unknown paths reached every suite.
+- Main's newer pages each brought a few new errors while this was in flight. That's what the check is for; from now on they show in `pnpm typecheck`.
+- `pages/index.astro`'s `awaitingInPlace` was updated again on main (collab-drafts) while still never read. I removed it again. If the rule it describes is wanted, it needs wiring into the template.
+- `projectView` (lib/record-views.ts) returns `null` only when called with `missing: "none"`, but its type doesn't say so. The projects page guards for it. Overloads would make the type say it.
