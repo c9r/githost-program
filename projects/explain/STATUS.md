@@ -8,7 +8,7 @@ Guidelines: GUIDELINES.md.
 | # | story | session | state |
 |---|---|---|---|
 | 1 | Why git is hard to host on Workers | 20261213-181822-fbed7a5e (https://vizmode.ai/s/20261213-181822-fbed7a5e) | made; lead watched; plat-git checked, corrections applied |
-| 2 | Packs and their indexes | 20261213-182652-f1d4f883 (https://vizmode.ai/s/20261213-182652-f1d4f883) | final, 7 beats; checked by plat-git, qualifications applied; sources in stories/2-packs.md |
+| 2 | Packs and their indexes | 20261213-182652-f1d4f883 (https://vizmode.ai/s/20261213-182652-f1d4f883) | revised after a cold viewing, 13 beats; first cut checked by plat-git, revision not yet expert-read; sources in stories/2-packs.md |
 | 3 | Push | 20261213-182401-6918d6f3 (https://vizmode.ai/s/20261213-182401-6918d6f3) | made by explain-lead; lead watched; plat-git checked, fixes applied |
 | 4 | Clone and fetch | 20261213-182849-73e2a7e9 (https://vizmode.ai/s/20261213-182849-73e2a7e9) | final (explain-fetch, 7 beats); plat-git and lead notes applied |
 | 5 | Deltas and repacking | 20261213-183231-52973f13 (https://vizmode.ai/s/20261213-183231-52973f13) | made by explain-repack (7 beats); plat-git checked, correction applied (engine runs standard-2); final |
