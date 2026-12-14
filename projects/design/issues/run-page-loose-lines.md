@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [sweep-collab]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-collab.md
@@ -14,3 +14,4 @@ Done when: the run page's notes sit inside the card they're about, and a re-run 
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: the "re-run asked for, nothing changes" frame was ui-shots' run-done, a ?done= over the old run, not a real re-run (a real one starts a new attempt, queued). Not a bug. Reload and the API panel are on proposal/sweep-collab/2.

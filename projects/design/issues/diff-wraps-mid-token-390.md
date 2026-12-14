@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [sweep-collab]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-collab.md
@@ -14,3 +14,4 @@ Done when: at 390 a diff line breaks only between tokens, and an added file's em
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-collab: on proposal/sweep-collab/2: Hl offers <wbr> after punctuation and Diff uses Hl; an added file hides its old-line column on a phone.
