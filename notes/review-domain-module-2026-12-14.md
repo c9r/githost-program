@@ -275,3 +275,58 @@ requests interleaving at every await, and they see it half-applied. So each saga
 request handlers can see its partial state, and why each is correct against it: the handler checks
 the job row, or re-validates in its own transaction. A repack that holds still lets pushes land
 during its Container wait, so the swap re-validates inside `transactionSync`, as today.
+
+## Where a saga lives: the object's queue, or a Workflow (the owner, 2026-12-14)
+
+*The owner: a saga belongs in the queue if the best option, or the hard requirement, is that
+everything else waits behind it. If you don't want to monopolize the object, or you need complex
+orchestration, a Cloudflare Workflow can be a good option: if it can be orchestrated from outside
+the object and eventual consistency is acceptable, Workflows can reliably roll back complex changes
+on failure, at the cost of brief inconsistency, which is often fine. It depends.*
+
+Each saga chooses, and says why:
+- **Hold the object's queue** when everything else must wait behind it (the merge queue: its order
+  is its meaning).
+- **Yield in the object's queue** for short paged work that has to stay in the object, with the
+  partial-state account above.
+- **A Workflow** when it can be orchestrated from outside, a brief inconsistency is acceptable, and
+  its rollback is complex. Each step calls the object through its typed client, and the object
+  re-validates in its own transaction. The Workflow's steps carry the order and the rollback
+  (`step.do` results are persisted and replayed; rollback handlers run in reverse).
+
+**Facts checked** (developers.cloudflare.com/workflows, read 2026-12-14):
+- Defaults: 5 retries, exponential from 10 s, 10 minutes per attempt, all configurable per step.
+  Exhausted retries error the instance, or the code catches it and compensates.
+- `NonRetryableError` fails the step at once.
+- A caller-supplied instance id is unique: a duplicate `create` throws `instance.already_exists`.
+- Subrequests: 10,000 per instance by default, configurable. Steps: 10,000 per instance by default.
+- Step result: at most 1 MiB. CPU: 30 s per step by default.
+- Creations: 100 per second per workflow.
+- `wrangler dev` emulates Workflows locally. githost's `@cloudflare/vitest-plugin` 1.10.4 has
+  `introspectWorkflow` and `introspectWorkflowInstance` (mock step results and errors, disable
+  sleeps), so they're built and tested here like everything else.
+- Billed per step past an inclusion: a deploy-time cost, noted with the others.
+
+**Starting one from an object is not part of its transaction.** The decision, the job row and a
+"start pending" wake mark commit together. The instance is created with a deterministic id
+(`<saga>:<subject id>:<generation>`), so `already_exists` means started. A must-not-be-lost message
+behind that mark retries the start until it succeeds, then clears the mark. The Workflow reports its
+end to the object, which closes the job row.
+
+**Per Workflow, its design states:**
+- its total subrequest bound per instance (it can't grow with anything unbounded; a wide fan-out is
+  one instance per object, as the revoke cascade already is);
+- each step's own count;
+- each step's idempotency key;
+- its rollback;
+- the inconsistency window and why it's acceptable.
+
+**Candidates as designed today:**
+- Account's retire, its revoke cascade beyond the request's first page, and removing an org member:
+  many objects, ordered rollback, and a brief inconsistency already accepted.
+- The repack: the Container works for minutes, and the Repo's queue shouldn't wait on it. The Repo
+  gets one short swap step, which re-validates against pushes that landed meanwhile, and rollback
+  deletes the new pack if the swap is refused.
+- Agent creation and reparent stay in the object: the caller waits, and they're under a second.
+
+The owners decide each one.
