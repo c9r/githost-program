@@ -25,7 +25,7 @@ The requirement (lead, 2026-12-14) is only the outcome: no architectural cap at 
 
 ## Checked and fine
 
-- **Cross-tenant reads of the directory** (search across public repositories, the agents view, administrators' listings). This was item 4 until lead asked, 2026-12-14, for the specific reason they cap growth. There isn't one that survives scrutiny. Reads scale with replicas and caching, and the data can be split when size demands it, which is an infrastructure limit. Their writes at event rate are item 2. Public search still deserves its own design, but not as a cap.
+- **Cross-tenant reads of the directory** (search across public repositories, the agents view, administrators' listings). This was item 4 until lead asked, 2026-12-14, for the specific reason they cap growth. There isn't one that survives scrutiny. Reads scale with replicas and caching, and the data can be split when size demands it, which is an infrastructure limit. Their writes at event rate are item 2. Public search still deserves its own design, but not as a cap. What these reads are checked against (lead) is that every query is efficiently indexed: no scan that grows with the directory. plat-fetch checks the directory's queries against that as part of registry-singleton.
 
 - Engine and Runner are per repository and per dispatch. Every `engineFetch` names its repository, so the "default" instance is only a fallback.
 - RunnerQueue is per runner.
