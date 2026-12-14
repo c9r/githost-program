@@ -416,3 +416,28 @@ on waiting messages for each per-event type.
     agent is refused within a recorded bound.
 - Lead's conditions replace the 60 s target I proposed. They make the window exact for small trees
   and state the bound per hop.
+
+### Workflows as a saga's home (architect, 2026-12-14)
+
+The owner offered a third home for sagas (via lead): a Cloudflare Workflow, for a saga that can be
+orchestrated from outside its object, accepts brief inconsistency, and has a complex rollback.
+
+**The limits that bear on it.** From Cloudflare's docs, modified 2026-12-04 to 12-11:
+- subrequests are counted per instance across all its steps: 10,000 by default on Paid;
+- 10,000 steps per instance;
+- creation is 300/s per account and 100/s per workflow, with 429 beyond;
+- 50,000 running instances per account;
+- 1 MiB per step result;
+- creating an existing id throws a plain Error whose message contains `instance.already_exists`;
+- the docs don't say whether a DO call counts as a subrequest, so githost counts it.
+
+**Judgment:**
+1. **Retire, revoke beyond its first page, and remove-member go to Workflows.**
+   - Each instance covers one subject. A level wider than a stated cap chains to a successor instance,
+     so its subrequests never grow with a tree's width.
+   - The object starts the instance from a wake mark. `already_exists` means it is already started;
+     a 429 is retried by a scheduled successor. Neither throws.
+2. **Repack stays in the Repo, coordinated with the Container.** Its slow part already runs outside
+   the queue, and its rollback is simple. As a Workflow, every tenant's repacks would pass through
+   the account-wide creation rate and instance pool, the shape the singleton sweep removed.
+3. **Agent create and reparent stay in the object.**
