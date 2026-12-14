@@ -1,5 +1,27 @@
 # Front page, draft A: the product is the hero
 
+## Where it stands, and what next (front-a, 2026-12-13)
+
+Landed on githost main at 23c7ef79f856c1ebfcab4e5effd53d127fa9278c. design-head checked d5 and took it to lead for the owner. `d5/` frames are the current page.
+
+**What I'd do next on it, in order:**
+1. **Measure it on a phone-class device.** The first screen ships about 300 KB of inline SVG: the colony's day and night stills, both in the HTML. The scene adds every critter twice, once per mood.
+   - I'd measure the transfer size and LCP at 390 under throttling.
+   - If it's heavy, send only the scheme the reader asked for. If the reader has no stated scheme, ship night and swap.
+   - Also check the 14 fps redraw's CPU on a mid laptop. It's gated at more than four cores, but no one has profiled it.
+2. **Replace the scene's markup with the app's components where they've drifted.** The feed rows, board cards and phone decision are hand-built to look like the app's. When the app changes (main renamed Record to Overview while I worked), the front page goes stale silently. Rendering them from the real `BoardCard`/`Who`/decision components with seed data would keep "the product is the hero" honest.
+3. **Make the scene's story testable.** Add a web test that `/` contains the four captions and the screen-reader `SCENE_STORY`, so a reshuffle can't drop them.
+4. **Fix the shooter's 2000 capture.** It sometimes returns a 900px-tall frame. Wait for a screencast frame whose metadata height matches before writing. The scripts are in my temp directory and aren't kept; rebuild them from round 3's notes.
+5. **Check the light theme at 2000.** Most review went to dark. The light ground has less contrast for the far colonies and the water gradient, and it deserves its own look.
+
+**What to watch for if the owner pushes back:**
+- **"Too long" or "too much motion".** Cut in this order: chapters 4 and 5 merge into one (credits and rules are both "the record holds"). Then Beside your code shrinks to its tool chips. Keep the prelude, the bridge and the scene: they're the argument. Motion already stops under reduced motion and on small or weak devices, and it has a pause.
+- **"Show the real product".** The scene is the product's own pieces, but it's composed. If the owner wants actual screenshots, the old page's tiles (main before 23c7ef79, `docs/screenshots/*`) are a ready fallback. They could slot in under the scene as "the real pages" without losing the story.
+- **"The colony is decoration".** It's brand's identity, not mine to trade away. Take that one to brand-lead. Don't thin it on the front page alone.
+- **Words.** Every line is brand-lead's, or front-b's subhead as brand-lead accepted it. A note on words goes to brand-lead first.
+- **Instance pages.** A self-hosted instance with its own name, join policy and plans still uses this page. Any rework must keep those branches: `signInInfo`, `canJoin`, `plans` and `rows()` in the frontmatter. The test "signed out, / is the instance's public front page" covers them.
+- **The global head inset.** `section-head.css` styles any `section > h2` beside a `.sheet`. A new section with a sheet picks up the indent unless it is under the front page's own head rule.
+
 ## Round 5, design-head's pre-landing fixes (front-a, 2026-12-13): `d5/`
 
 **Landed on githost main at 23c7ef79f856c1ebfcab4e5effd53d127fa9278c** as one commit on top of main. It carries main's favicon links into the new head. brand-lead then fixed the far-colony square in the kit itself (22066cc4), so `front-colony.ts` no longer patches it. Checks on main plus that fix: fmt, lint and typecheck pass, and the web suite passes (128 tests, all passed), including the signed-out front page, its axe check and the subrequest ceiling.
