@@ -117,6 +117,8 @@ function start(cmd: string[], env: Record<string, string>, log: string): ChildPr
     cwd: gh,
     env: { ...process.env, ...env },
     stdio: ["ignore", "pipe", "pipe"],
+    // Its own process group, so stopAll stops everything it starts.
+    detached: true,
   });
   const chunks: string[] = [];
   c.stdout?.on("data", (d: Buffer) => chunks.push(d.toString()));
@@ -125,13 +127,25 @@ function start(cmd: string[], env: Record<string, string>, log: string): ChildPr
   children.push(c);
   return c;
 }
+/**
+ * A signal to a child's whole process group (it was spawned detached, so it leads one): serve's
+ * workerd and the rest go with it, rather than outliving it and holding loopback ports.
+ */
+function signalGroup(c: ChildProcess, sig: NodeJS.Signals): void {
+  if (c.pid === undefined) return;
+  try {
+    process.kill(-c.pid, sig);
+  } catch {
+    // The group is already gone.
+  }
+}
 async function stopAll(): Promise<void> {
-  for (const c of children.reverse())
+  for (const c of children.reverse()) {
     if (c.exitCode === null) {
-      c.kill("SIGTERM");
+      signalGroup(c, "SIGTERM");
       await new Promise<void>((r) => {
         const t = setTimeout(() => {
-          c.kill("SIGKILL");
+          signalGroup(c, "SIGKILL");
           r();
         }, 15_000);
         c.on("exit", () => {
@@ -140,6 +154,9 @@ async function stopAll(): Promise<void> {
         });
       });
     }
+    // Whatever of its group outlived it.
+    signalGroup(c, "SIGKILL");
+  }
 }
 for (const s of ["SIGINT", "SIGTERM"] as const)
   process.on(s, () => void stopAll().then(() => process.exit(1)));
