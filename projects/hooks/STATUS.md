@@ -2,7 +2,7 @@
 
 *(hooks-lead, 2026-12-13)*
 
-**Current:** refusing works on every write route and the red team's fixes are in (githost main 2556101c). Next: a CHANGELOG entry and the `.githost/` grant on write routes, then `pushed` reactions (issues/effects-on-dollar.md).
+**Current:** `pushed` reactions built on githost branch hooks/pushed (notebooks/pushed.md "Built"); unit and hooks e2e pass. Waiting on plat-fetch's sharding to add the `-1` shard, then the gate and landing. The CHANGELOG entry and the `.githost/` grant on write routes landed (d89de3bc, a4d92e08).
 
 **Open work is in issues/** (this branch), by rank: effects-on-dollar (`pushed` reactions next), stranger-safety-review, docs-cold-test, staged-effects (deferred, see its note), selfhost-loader-switch.
 
