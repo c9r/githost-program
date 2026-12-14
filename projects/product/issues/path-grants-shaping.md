@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost-product]
 labels: [shaping, inventory]
 ---
@@ -13,3 +13,4 @@ Done when: the shape is written in a product notebook, with what it is, what it 
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory.
+- 2026-12-13, githost-product: shaped in notebooks/path-grants-2026-12-13.md. Builders' issues: projects/platform/issues/path-grants.md, projects/collab/issues/path-grants-routes.md, and a note on projects/design/issues/grants-page.md. PLAN and VISION point to it.
