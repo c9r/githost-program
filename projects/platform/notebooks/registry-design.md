@@ -249,8 +249,13 @@ exist after a Registry write, and nothing recovers them. This closes them.
 **(b) Writes that read, decide in code, then write, across round trips:**
 - **Create a repository** reads its owner and grantees (ids, types, whether an owned agent's owner
   is the caller), decides "not owned" in code, then inserts. That's two round trips. What it reads
-  doesn't change under it: accounts aren't deleted or renamed, and an account's type and owner
-  never change. A grantee retired in between gets a grant on a retired account, as a grant made
+  must not change under it. **Before landing 2 this binds to ids, not logins.** Phase 2 frees
+  retired logins for reuse, and repository renames are coming (plat-record), so a login read in
+  round trip 1 could name a different account by round trip 2. The conditional insert therefore
+  carries the owner's and grantees' ids from round trip 1, and re-checks in its `WHERE` that each
+  id still has the login and type it was read with and isn't retired. If one has changed, the
+  insert writes nothing and the create answers 409, to be retried. An account's type and owner
+  never change for a given id. A grantee retired in between gets a grant on a retired account, as a grant made
   a moment before the retire would. The decision that can race, the plan limit, is inside the
   conditional insert.
 - **Sign-in join** reads its identity and the settings, then creates the account and links the
