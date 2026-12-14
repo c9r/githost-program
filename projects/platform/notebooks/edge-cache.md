@@ -72,3 +72,40 @@ c=32 locally (renders of a second or more), that's why the hit rate is 89%, not 
 a render is tens of milliseconds, so the window is small. If it shows, the fix is one render per
 key per expiry, by a lock in a DO or `stale-while-revalidate`, which the Cache API doesn't offer
 in code. Not needed now.
+
+## Made private means gone at once (plat-git, 2026-12-14; planned, not built)
+
+The leak: a repository made private kept serving strangers its cached page for up to
+STRANGER_TTL_S (tests/web/run.ts waited it out). `cache.delete` can't fix it: the Cache API is per
+data center, and a delete clears only the colo the PATCH ran in.
+
+**Decision (platform-lead, A):** move the stranger cache to Workers Caching, which is tiered and
+purged globally by tag through Instant Purge. Rejected: (B) a visibility generation in the key,
+because every stranger hit would read the repository's own DO, so one popular repository funnels
+all its anonymous traffic through one object, which is what the cache exists to prevent; (C) a
+shorter TTL, which only narrows the window; (D) no cache.
+
+**Shape:**
+- Astro 7's route cache with the adapter's `cacheCloudflare()` provider. It emits
+  `Cloudflare-CDN-Cache-Control` and `Cache-Tag`, and `invalidate({tags})` calls `cache.purge`. The
+  middleware sets `ctx.cache.set({maxAge: STRANGER_TTL_S, tags})` only where it does today: clean
+  signed-out GETs of a repository's page (no cookie, no Authorization, no form-state query).
+- Workers Caching sits in front of the Worker, so a hit runs no code. To keep the stranger's
+  page-view charge on every request, web splits: an uncached default entrypoint charges, then
+  forwards through `ctx.exports` to a cached entrypoint that runs Astro. That's +1 invocation per
+  forwarded page, counted in tests/web/budget.ts.
+- A purge route on web, an HTTP route (render stays web's only RPC method), is called by the
+  gateway over its existing binding, after the visibility is committed, from every route that
+  changes what a stranger may read: PATCH repo, the v3 PATCH, transfer. That's +1 subrequest each,
+  in budget.ts. It retries once in the request. If it still fails, it logs an error (a privacy
+  event) and the request still succeeds: failing it would leave the repository public. The TTL
+  stays 5 s as the stated backstop.
+
+**What's verified where:** Workers Caching doesn't run locally. wrangler 4.171.1 sends `cache`
+only with deploys and version uploads, never to Miniflare. So our tests prove our side:
+1. every cached page carries the repository's tag;
+2. every visibility-changing route purges exactly that tag before answering;
+3. only clean signed-out GETs reach the cached entrypoint.
+They observe at the binding boundary, plus a serve check that a page made private 404s at once
+(locally there's no cache, so that holds by construction). The purge and the hit themselves are
+verified only in production: they're the platform's guarantee, and nothing here can run them.
