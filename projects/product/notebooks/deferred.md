@@ -35,6 +35,10 @@
 - **Overage billing and the smaller `basic` instance type.** Later steps in managed's and the deploy docs.
 - **Blame past its caps as a Container job; bundle URIs for clones past about four frozen packs.** Follow-ups with known triggers (code's STATUS, ARCHITECTURE's scale line).
 - **A Worker-side fast path for search.** "A possible later step, not a start" (search's design.md).
+- **CI's `on: workflow_run`.** It's parsed but never fires. Like `on: schedule`, it needs runs dispatched by something other than a push, so it comes with ci-schedule-trigger (plat-git, ci-open-items).
+- **A caches page.** CI's caches have an API, and agents use them through it. The page is design work, for when people need to see or clear caches.
+- **More than 100 annotations in the Files tab.** The tab shows the first 100, and the API pages through them all. Paginating the tab is worth it once a pull request is seen with more.
+- **A checkout's whole-tip fetch.** Each dispatch fetches the whole tip once. That's a runner cost, not a correctness one. Measure on a large repository before switching to a shallow fetch or the archive.
 
 ## Judged not worth it
 
@@ -46,6 +50,8 @@
 - **CODEOWNERS `!` and `[ ]` patterns.** GitHub skips them too (crates/engine/src/owners.rs).
 - **JSON-RPC batches on the MCP server.** The MCP spec removed batching. One message per request.
 - **GraphQL subscriptions and template repositories.** Refused with a message, until a client needs them.
+- **Cache webhook events.** GitHub sends none for Actions caches, so a githost-only event would be one more mechanism with no client to read it.
+- **`Last-Modified` on CI's lists.** ETags already answer conditional requests with 304s, and gh and agents send `If-None-Match`. Reopen only for a client that sends just `If-Modified-Since`.
 
 ## The owner's calls, not issues
 
