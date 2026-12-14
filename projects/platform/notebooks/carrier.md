@@ -121,3 +121,21 @@ and against a gateway path that forwards the wrong caller. The points below foll
 7. **Format.** A header `x-githost-claims: v1.<base64url canonical JSON>.<base64url HMAC-SHA256>`, verified
    with `crypto.subtle.verify` (constant-time), and a payload size cap (the chain and the repository list are
    bounded).
+
+## Revised after reading the skills (platform-lead, 2026-12-14)
+
+architect read backend-types, -client and -domain in full and withdrew three refinements that departed
+from the skill without a reason that beats it. I agree, and this note supersedes them above:
+
+- **Access shapes are the skill's two.**
+  - `DomainAccess { <Name>Domain, token }` is for outside callers.
+  - `ContextAccess { context, claims: Claims | undefined }` is for ops.
+  - `Claims` is a union of principal, job and service.
+- **Anonymous is `claims: undefined`, with no separate kind.** A forgotten token can only lose authority,
+  never gain it.
+- **There's no system kind.** A queued message's receiver runs ops with the context, and authority was
+  checked when the message was enqueued. A call one Domain makes to another, such as a sender delivering
+  to its Tenant, carries service claims naming the calling Domain and its purpose.
+- **The seal travels as the token,** in `Authorization: Bearer`, through the skill's `formatAuthorization`.
+  The raw outside token goes to Account, and the seal goes to every other Domain. Each edge tells them
+  apart by prefix. Sealed claims remain the one departure, accepted by lead.
