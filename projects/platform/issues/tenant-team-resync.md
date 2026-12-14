@@ -90,3 +90,10 @@ sees it gone and the repository dropped from the person's views, and the subrequ
   - A name the resync corrects is fanned to homes. Only its case can differ, since the Repo DO is
     addressed by the lowercased full name and there is no repository rename.
   - Losses notify never sees are filed as tenant-quiet-loss-check.
+- 2026-12-13, plat-git: plat-d1 found a blocker in 3739a9e7. The prefix walk treated notify's
+  marks as applied events, so applying 6 moved past a mark at 7, and a lost 7 never aged. Fixed on
+  githost main at 7dd74758.
+  - seq_early now has a `mark` column (tenant migration 16), and the prefix moves only over
+    applied rows.
+  - An aged gap gives up past every row GAP_MS old, marks included.
+  - 3739a9e7 also broke main's sources preflight with a double cast in a test; a6a61911 fixed it.
