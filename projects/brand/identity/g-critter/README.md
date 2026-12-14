@@ -37,9 +37,11 @@ At 1024 and 512 nothing changes. No separate small-size drawing is needed.
 
 `gCritter(mode, px, { free: true })` is the same critter with no ground and no stem, its viewBox trimmed to the body. `px` is its rendered height, and the size rules follow from it. Two things differ from the tiles, both for where it sits beside type and in tabs:
 - **The glows are radial gradients, not blur filters,** because WebKit draws blur badly at tab sizes (mark-colony's finding). It has `overflow="visible"`, so a bloom isn't cut at the box.
-- **A day line floor of 0.9 px at 64px and under.** In the header the day glass came out at about 0.3 px beside a 600-weight word, a ghost of a G. By night the kit's own floor already holds it, and the lights there are 1.3× as in the small drawing.
+- **A day line floor of 1.4 px** (the drawn line wins where it is wider). In the header the day glass came out at about 0.3 px beside a 600-weight word, a ghost of a G. A first floor of 0.9 px still read a touch paler than the word in the front page's nav (brand-lead), and 1.4 holds equal weight while the glass and lights still show (0.9, 1.15 and 1.4 compared at 20 and 28px). It stops at the small drawing: on the 16px favicon it filled the glass into a solid G and hid the cool light, and the kit's bare small line read lighter than the favicon that landed, so the small drawing keeps 0.9 px, the favicon as landed. By night the kit's own floor already holds it, and the lights there are 1.3× as in the small drawing.
 
 `{ stem: true }` keeps a short length of the stem, fading at both ends. I tried it in the lockup as brand-lead asked (3-lockup.webp, right). At 80px it's a pleasant ornament, and at the header's 20px a loose hair. **The lockup ships without it,** and the app icon keeps the full stem as the critters' tiles do.
+
+**The night favicon on a light tab bar** (design-head's edge: Safari can take the page's color, so a dark-scheme favicon can sit on cream). The pale glass all but vanished there. Under the small night drawing's glass line there is now a faint deep halo (the night tile's color at 60%, 1.9× the line), which gives it an edge on cream and white and vanishes into a dark bar. `9-night-favicon-on-light-and-dark-bars.webp` shows it at 1x enlarged 5×, old then new on each bar: cream, Chrome light, white, Chrome dark, and the deep. It doesn't pull against the day lockup's firmer line (`10-day-lockup-line-0.9-1.15-1.4.webp`, header and front-page sizes): they are separate drawings.
 
 ## The identity in use
 

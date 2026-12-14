@@ -130,11 +130,11 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
   // individual()'s own size rules, exactly: under 28px the small drawing (a 2.6 line, lights 1.3x, no stem, no inner
   // lines, scale 1.22), and by night at 40px and under no line finer than NIGHT_LINE_PX (1.25 CSS px)
   const small = eq < 28;
-  // and, free beside type (the lockup, the favicon), the same floor by day at 0.9 px: a fine glass line beside a
-  // heavy wordmark otherwise fades to a ghost of the word
-  const freeDay = free && day && eq <= 64;
+  // and, free beside type (the lockup, the favicon), a floor by day at 1.4 px (0.9 in the small drawing, the favicon: at 1.4 it went solid), so the glass holds the weight of the
+  // 600-weight word beside it (finer, it fades to a ghost of the word); where the drawn line is wider, it wins
+  const freeDay = free && day;
   const floor =
-    !day && eq <= 40 ? (1.25 * 100) / eq / (small ? 1.22 : 1.08) : freeDay ? (0.9 * 100) / eq / (small ? 1.22 : 1.08) : 0;
+    !day && eq <= 40 ? (1.25 * 100) / eq / (small ? 1.22 : 1.08) : freeDay ? ((small ? 0.9 : 1.4) * 100) / eq / (small ? 1.22 : 1.08) : 0;
   const sw = (w: number) => f(Math.max(w, floor));
   const glass = day
     ? `fill="rgba(40,110,160,${small ? ".12" : ".07"})" stroke="#1c5680" stroke-opacity="${small || freeDay ? ".95" : ".7"}" stroke-width="${sw(small ? 2.6 : 1.3)}"`
@@ -168,6 +168,12 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
       x0 = hang[0] - 26,
       x1 = hang[0] + 26;
     s += `<defs><linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="${f(x0)}" y1="0" x2="${f(x1)}" y2="0"><stop offset="0" stop-color="${sc}" stop-opacity="0"/><stop offset=".35" stop-color="${sc}" stop-opacity=".6"/><stop offset=".65" stop-color="${sc}" stop-opacity=".6"/><stop offset="1" stop-color="${sc}" stop-opacity="0"/></linearGradient></defs><path d="M${f(x0)},${f(yT - 4.5)} Q${f(hang[0])},${f(yT + 1.5)} ${f(x1)},${f(yT - 6)}" fill="none" stroke="url(#${id}s)" stroke-width="${sw(1.7)}" stroke-linecap="round"/><path d="M${f(hang[0])},${f(yT - 1)} L${f(hang[0])},${f(top + 1)}" stroke="${sc}" stroke-opacity=".55" stroke-width="${sw(1.4)}"/>`;
+  }
+  // the favicon by night may sit on a light tab bar (Safari can take the page's color): a faint deep halo under the
+  // pale glass gives it an edge there, and vanishes into a dark bar
+  if (free && !day && small) {
+    const lw = Number(sw(2.6));
+    s += `<path d="${outline(sp)}" fill="none" stroke="${CREATURE.night.tile}" stroke-opacity=".6" stroke-width="${f(lw * 1.9)}" stroke-linejoin="round"/>`;
   }
   s += `<path d="${outline(sp)}" ${glass} stroke-linejoin="round"/>`;
   // the inner line, as the bell's: a fainter contour inside the glass, along the inner side
