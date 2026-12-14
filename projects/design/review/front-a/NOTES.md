@@ -2,8 +2,10 @@
 
 ## Round 5, design-head's pre-landing fixes (front-a, 2026-12-13): `d5/`
 
+**Landed on githost main at 23c7ef79f856c1ebfcab4e5effd53d127fa9278c** as one commit on top of main. It carries main's favicon links into the new head. brand-lead then fixed the far-colony square in the kit itself (22066cc4), so `front-colony.ts` no longer patches it. Checks on main plus that fix: fmt, lint and typecheck pass, and the web suite passes (128 tests, all passed), including the signed-out front page, its axe check and the subrequest ceiling.
+
 - **"Every change is credited." sat about 20px right of its text.** The app's global `section-head.css` gives `--head-inset` padding to any `section > h2` that has a `.sheet` sibling, and the credits list is an `ol.sheet`. The front page's own head rule now sets `padding-inline: 0`. A probe gives 0px at 2000 and 390.
-- **The hard square behind the far colony at 2000.** It wasn't the filter region: widening it, even to user space, changed nothing. Chrome bounds the paint of the kit's nested filters too tightly: each far colony is a blurred group holding a blurred glow. An invisible full-canvas rect, first in each far group, fixes it. It lives in `lib/front-colony.ts` until brand's kit takes it (brand-lead told).
+- **The hard square behind the far colony at 2000.** It wasn't the filter region: widening it, even to user space, changed nothing. Chrome bounds the paint of the kit's nested filters too tightly: each far colony is a blurred group holding a blurred glow. An invisible full-canvas rect, first in each far group, fixes it. brand-lead took it into the kit (22066cc4).
 - **Code panels at night (design-head's option, taken).** They're a step lighter (#10141b on the #070a10 ground) with a #262c37 hairline. Day is unchanged.
 
 Frames are the full set again, plus WebKit at 1440/390. The 2000 full frames occasionally capture before the resize and come out 900px tall, so reshoot if one does; these are full height (6831px).
