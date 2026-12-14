@@ -245,6 +245,15 @@ create rates with owned agents and facts out of it, neither is near at several m
     the table (one read, the replica, then the primary on a miss, as other exact lookups) and
     looks again; an id still outside every range is a 404. The refetch is counted in the routes
     that resolve ids, and happens once per isolate per new block.
+  - *Made-up ids can't load the database* (platform-lead): an id is anyone's to send, so the
+    refetch is bounded per isolate, whatever the ids. An id past the highest granted `end` is a
+    404 without fetching: a new block is always granted above every existing one, so nothing
+    there can exist that the cache doesn't know is higher. A gap below that (an id in no cached
+    range, under the top) refetches **at most once per isolate per 10 seconds**, from the replica
+    only; ids that miss within that window are 404s. A block granted in the last 10 seconds can
+    therefore 404 for up to 10 seconds in an isolate that hasn't refetched, and its first ids
+    are the creating database's own, whose create response carries the bookmark (which
+    refetches on sight, bounded the same way).
 - **A tenant lives where its root account was created:** the root's rows, its instance agents',
   its repositories' (`repo_tenants`) and their grants. Owned agents aren't in D1 at all.
   Tenant id = root account id, so `home(tenant)` is the same range lookup.
