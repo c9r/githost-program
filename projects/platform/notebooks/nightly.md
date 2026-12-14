@@ -2,7 +2,7 @@
 
 Since 2026-12-13, landings run only the checks their change could break (lead's call, because a full gate takes 30–45 minutes at a load of 240–300). The whole suite runs here instead, once a day on githost main, so nothing slips past for long. The outside battery on every move of main is the other backstop.
 
-**How:** platform-lead's session runs it hourly from 00:23 to 06:23 local, and it starts the first hour the 1-minute load is under 120. From 04:00 on, it runs regardless, so no day goes without a run. The script lives in platform-lead's own folder, outside both repositories: it fetches main, runs `pnpm install --frozen-lockfile`, then `pnpm gate:quick` with `GATE_JOBS=3`, so it doesn't add a burst of serves to the machine. Once the machine-wide serve cap lands (issues/serve-slots-machine-wide.md), it waits for its slots like any gate.
+**How:** platform-lead's session runs it hourly from 00:23 to 06:23 local, and it starts the first hour the 1-minute load is under 120. From 04:00 on, it runs regardless, so no day goes without a run. The script lives in platform-lead's own folder, outside both repositories: it fetches main, runs `pnpm install --frozen-lockfile`, then `node scripts/gate.ts --all` (since 095ce282 the gate runs only what a change reaches unless told `--all`) with `GATE_JOBS=3`, so it doesn't add a burst of serves to the machine. Once the machine-wide serve cap lands (issues/serve-slots-machine-wide.md), it waits for its slots like any gate.
 
 **Failures:** platform-lead reads each failing suite's log. A machine failure (ports, disk, timeouts under load) is noted here. A code failure goes to whoever owns that area, with the SHA and the key lines, and becomes an issue if it's platform's.
 
