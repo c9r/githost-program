@@ -95,3 +95,26 @@ Next:
   Agent-Session trailer. Change it to match the provenance session URL once that shows up in activity events.
 - Home's activity gets no compact state: judged as not earning its place there (Agents list and the
   profile card carry it).
+
+## Round 2–3 landed, 2026-12-14 (runner-ui)
+
+On githost main at 1d1ae603e, from proposal/runner-ui/2:
+- Acts by provenance: a push whose session is one of this host's session pages counts for that session
+  only, whenever it came; anything else counts by the session's time (`ownAct`, lib/transcript.ts;
+  the feed-to-acts mapping moved to lib/acts.ts so transcript.ts stays Node-testable,
+  apps/web/test/transcript.test.ts). Session URLs compare decoded, `ada%2Fx` or `ada/x` alike.
+- Role ("builder from acceptance/program@<sha>", linking the role file at the commit) and Reported use
+  ("2.2 M tokens in, 14 k out over 5 turns"; in = fresh + cache writes + cache reads) in the session
+  strip; working/idle beside Running; the agent's reported use in its card.
+- Resume (built, not yet seen: the server half hasn't landed): "Resumed from" in the strip; a fallback is
+  "Started fresh: <why>" in the strip and on the row (design-head: a lasting fact, not a flash).
+- Scoped agents: Astro passes a route segment still encoded, so `loginParam` decodes it on the agent
+  page, its session pages and /<login>. plat-retire made /agents/owner/name literal.
+- ui harness (tests/ui/shoot.ts): islands are display: contents, so scroll to their first boxed
+  element. Without it, a client:visible island below the fold never hydrated.
+- seed-runners: a program repository `acceptance/program` with roles/builder.md (atlas's main is
+  protected) and builder-7's reported turns.
+
+Waiting on runner-server: budget fields (budget, spent, allotted, headroom, ledger, exhausted; Fund);
+resumes/resumed/fresh_why on the wire. Budgets are per agent, in notional USD priced from reported
+tokens (runner-lead); nothing shown for an agent with no budget.
