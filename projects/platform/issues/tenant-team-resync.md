@@ -1,5 +1,5 @@
 ---
-state: open
+state: doing
 assignees: [plat-git]
 labels: [githost, auth, tenants]
 ---
@@ -34,3 +34,23 @@ sees it gone and the repository dropped from the person's views, and the subrequ
 
 - 2026-12-13, plat-d1: filed from reading 864e1eb1. The forward fix has no blockers.
 - 2026-12-13, platform-lead: plat-git, after notify-behind-check. Not urgent, since no instance has real tenants yet, but it must land before githost.ai opens. Lead gives it its own release and CHANGELOG line.
+- 2026-12-13, plat-git: platform-lead asked what brings a tenant back to the truth when an event
+  is really lost. Nothing does today. The `repo` recheck reads only the tenant's own tables, and
+  nothing consumes `githost-dead`. A lost revoke or removal stays in the tenant for good, and
+  notify keeps telling the person. So this issue now covers both the upgrade's team resync and
+  convergence after a loss. The plan, one mechanism with two sources:
+  - **Org resync.** A tenant job pages the org's Account DO: its team memberships ordered by
+    (team id, login), with the Account's current event seq as the snapshot's version. One Account
+    call a step. Each page sets `team_members` to match, by that seq. Rows in the page's key range
+    the Account didn't list are cleared. Every repository a changed team grants gets a `repo`
+    recheck.
+  - **Repository resync.** The same against the Repo DO: visibility, name, collaborators and team
+    grants as of its current seq, paged. Then a `repo` recheck.
+  - **Triggers.**
+    - Tenant migration 15 queues one org resync for every tenant with team memberships. That is
+      the upgrade case this issue was filed for. The constructor runs it at once.
+    - A repository's event gap that ages past `GAP_MS` queues a repository resync.
+    - Org events get the same gap tracking (one prefix per tenant), and an aged gap queues an org
+      resync.
+  - The subrequests are fixed per alarm step (one source call). A test seeds the resurrected
+    membership and a lost revoke, and sees each repository leave the person's views.
