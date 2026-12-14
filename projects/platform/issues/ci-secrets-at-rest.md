@@ -1,6 +1,6 @@
 ---
 state: open
-assignees: []
+assignees: [plat-d1]
 ---
 # CI secrets readable from storage alone
 
