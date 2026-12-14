@@ -67,6 +67,10 @@ a bug or a broken invariant throws. Expected failures are domain state:
   doesn't answer or answers 5xx, handled the same way on the stream's ack-cursor row. A Tenant
   answering 404 (not constructed) is constructed and delivered to in the same message ("Construction").
   A Tenant asking for a resync moves the cursor back to the seq it names and enqueues a successor now.
+- Under the dead-letter bound (lead's correction: 6 attempts from 2 s, then dead and requeueable),
+  each receiver reads from its own cursor row, never from the message. A successor after a dead
+  message delivers everything from `acked + 1`, and `views/deliver` everything past the home's
+  cursor. Each re-reads the rows it depends on rather than assuming an earlier message ran.
 - A 4xx other than 404 is a contract bug between versions (a route parses its body). It's logged,
   recorded and backed off at the cap, not thrown, so one bad stream doesn't stop the sender's other work.
 
