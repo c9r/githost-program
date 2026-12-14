@@ -60,3 +60,10 @@ From the frames, the board's Move menu stands over the cards below it, and Renam
 - spec-menu-open-webkit-390.png: the component library's open Menu specimen, rendered in place with no popover, the same sheet.
 
 Not measured: a refused rename, because no column in the demo seed offers the rename form (they're all on project branches).
+
+## WebKit clicks, server-reopened popovers, docs search (githost main ddf927c41, e1539349b)
+
+- A bug from 289aafabf: closing on focusout broke WebKit clicks after typing in a panel's field. WebKit sends focus to `main`, not to the clicked button or link, so the panel closed on mousedown. Now focus moving to an ancestor of the menu doesn't close it.
+- Measured in Chromium and WebKit at 1440 (light) and 390 (dark, touch): a click inside every panel kind lands. That covers an account link, a branch after typing in the filter, the board's Move, a reaction, Rename, and a docs result. Tab out still closes the menu.
+- refused-rename-chromium-390.png: a refused rename on a small repository of my own (states todo, doing, review, done; "review" renamed to "doing"). It comes back as an open popover, flipped above Review's pencil, with focus in the field and "Doing is already a column." The same holds in both engines at both widths.
+- The issue list's searched Label menu comes back open after its search, anchored and on screen at 390, with focus in its field. It's a real popover with JavaScript, and shown in the same anchored place without.
