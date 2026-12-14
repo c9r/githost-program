@@ -317,3 +317,41 @@ Random ids are out because an id names a DO. I agree. My notes back to plat-reti
   (`CHECK(id < 2^40)`), owned agents draw from `id_blocks` at ≥ 2^40, and their `databaseId` is null
   with `fullDatabaseId: BigInt`, as on GitHub. Sent to plat-fetch, plat-retire and platform-lead to
   confirm.
+
+## How pages get their data (2026-12-14, lead's question)
+
+Lead's principle is that server rendering exists so a view needs no API of its own. Pages read what
+they need with internal access, and APIs are for integrations, GitHub compatibility and live
+updates. githost's web app doesn't work that way today. **It is a client of its own JSON API.**
+`apps/web/src/lib/api.ts` sends each read as an HTTP request (`/api/...`, bearer session) through the
+service binding to the gateway's `UiApi` entrypoint. That runs the gateway's whole handler: routing,
+authentication, authorization and the DO and engine calls, separately for each request.
+
+**What a page costs** (read from the page code, not measured; this clone isn't built):
+- **A repository's code home** (`pages/[owner]/[repo]/index.astro` → `lib/code-home.ts`) makes
+  `repo`, `refs`, `log`, `pulls`, `tree`, `commits` and `readme`, plus the header's `signInInfo`:
+  about 8 API requests. Each one re-verifies the session on the caller's Account DO and re-authorizes
+  on the Repo DO. Four of them are separate engine calls (log, tree, commits, readme) for one commit.
+  That is roughly 8 Account calls, 8 or more Repo calls and 4 engine calls, where one of each would do.
+- **A pull request page** makes `repo`, `pullPage`, `issuePage`, `decisionsOn` and `triageLists`,
+  plus the header's. `pullPage` is already a roll-up, so the pattern has started, but over HTTP.
+- plat-pack's hot-key figure for a popular repository's page views (about 140 a second against one
+  Repo DO) is mostly this multiplier. Signed-in pages aren't edge-cached, so they pay it in full.
+
+**What it should be.** Keep the boundary: the web Worker holding no DO bindings is a sound trust
+line, since a page can't bypass authorization. Change what crosses it. `UiApi` offers **typed RPC
+page reads**: the page authenticates once, and each read takes the verified principal and returns a
+roll-up. One example is `codeHome(viewer, repo, ref)`: one Repo state read, then one engine call that
+answers log, tree, last commit and readme together. They're built from the same ops functions the
+REST routes call, so authorization stays in one place. A page then costs about 1 verify, 1 Repo and
+1 engine call. Per page, that's a several-fold drop in DO load and in sequential hops. The JSON API
+stays for integrations, gh and islands that update in the browser.
+
+**Two cautions.**
+- **Page reads are roll-ups, not a second low-level API.** That's lead's point about "record API".
+  Question each one's need. One per page shape, composed from existing ops, never a parallel set of
+  per-table getters.
+- **It isn't a cap and migrates nothing.** It's an efficiency and latency fix, and it multiplies the
+  headroom of every per-repository hot key. Do it page by page, hottest first: the code home, the pull
+  request page, then the Overview. For the Overview that means no endpoint: its first render is a
+  page read, and the browser's updates use the existing issue and project APIs.
