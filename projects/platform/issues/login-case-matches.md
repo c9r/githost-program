@@ -1,6 +1,6 @@
 ---
 state: open
-assignees: []
+assignees: [plat-d1]
 labels: [githost, auth, notify]
 ---
 
