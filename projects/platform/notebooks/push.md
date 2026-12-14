@@ -422,3 +422,26 @@ Current: githost main@0c61b0a8 (step 2's adopt, overlap, prewarm and agents-auth
 plat-push is retired to free disk (lead's request). Its work: step 2 landed (64e2173c), historyPushes answered (b31ad337), access approved as githost proposal/plat-push/access-3 147749f3 (live packs and the advertisement ride on access()'s `also`; ceilings one lower). plat-d1 lands access next.
 
 Current: access-3@147749f3 (approved); gate: by plat-d1 under the lock; next: land, then push's goal holds.
+
+## Battery historyPushes, again: ee728bd2 against v0.7.11 (2026-12-13, plat-record)
+
+**Question (platform-lead, from lead).** The outside battery on ee728bd2 passed but was slow: historyPushes 381 s (17–81 s seen before), historyClone 2.9 s. Load, or a regression from today's engine changes (the restart after half memory in pushes, the 2-minute idle, sizing)?
+
+**Answer: load.** Back to back on this machine, the host's own time per push differs by about 12 ms; the wall time differs by 780 ms, and follows the load.
+
+- The restart guard and the idle can't touch a local battery. Both live in the Engine DO (container.ts), which only runs on Cloudflare Containers. `acceptance:serve` runs one native engine for the whole serve (scripts/serve.ts). Neither run's serve.log shows a restart or a refill: same engine lines (220 receive/index, 166–171 search passes), one engine process.
+- The pair, interleaved (ee728bd2 first, then v0.7.11), with our battery's "many pushes" phase. `BATTERY_SKIP_LARGE=1`: two harness restarts killed the full pair first, and lead asked to keep this short under load.
+
+| | ee728bd2 | v0.7.11 |
+|---|---|---|
+| load (1-min) over the run | 220 → 268 | 268 → 182 |
+| 220 pushes, wall per push | 2959 ms | 2177 ms |
+| receive-pack at the server (wrangler), p50 / p90 / mean | 43 / 90 / 52 ms | 34 / 70 / 44 ms |
+| info/refs at the server, mean (two a push) | 11 ms | 9 ms |
+| clone after 220 pushes, v2 / v0 | 793 / 1655 ms | 504 / 261 ms |
+
+- The server's whole part of a push is about 74 ms against 62 ms. That's at most 12 ms of the 780 ms difference, and some of it is load too. The rest is the client's git processes (add, commit, push; 925 ms a push at a similar load in the 2026-12-11 entry above), slowed by a load over 220.
+- The clone times are single samples under that load and move as much between protocol versions as between builds.
+- Not measured: the large phase (largePush, largeShallow). The engine's large path is unchanged between the two except the streamed repack write, which runs after the push, not in it.
+
+Method: projects/platform/tools/battery-ab.ts (each checkout's own tests/battery/run.ts --serve, BATTERY_KEEP=1, serve.log kept, temp dir removed), separate CARGO_TARGET_DIRs so neither reused the other's engine. Server times are wrangler's request durations for the `many-*` repository.

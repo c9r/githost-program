@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: []
+state: doing
+assignees: [plat-fetch]
 labels: [scale, queues]
 ---
 
@@ -34,3 +34,12 @@ downstream queues, say), or the load arithmetic shows why one of them needn't, a
   only some events (default-branch pushes, fork pull requests' heads, auto-merge, merge queue steps,
   public cross-references), but the "Load" arithmetic should name this ceiling too.
 - 2026-12-14, platform-lead: unassigned, and not urgent: nothing binds until about 5,000 events a second. The pattern is in shards.ts once events A and B land (plat-git).
+- 2026-12-14, plat-fetch: taken. The plan is to shard every queue past the router by the event shard (ci,
+  collab, notify, notify-deliver, hooks, hook-deliveries, search), with only `wake` and `dead` left
+  single. Each of ci, collab and search takes up to one message per event, so each of them binds the
+  instance at about two shards, just as hooks does. Sharding all of them with one mechanism is simpler
+  than filtering hooks and then still having three more queues that bind. Consumers send their
+  follow-ups to their own shard's copy. Sends from outside the queues (the Repo DO's record feed,
+  involvement backfill and search ask) use the repository's tenant key, as its outbox does. API
+  pings and search follow-ups use the owner login's hash. An unbound copy falls back to shard 0, so a
+  deployment that declares fewer copies loses throughput, never messages.

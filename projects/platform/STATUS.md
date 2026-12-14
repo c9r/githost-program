@@ -33,15 +33,19 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | tenant-team-resync round 2: converging after a lost event (round 1 b1e985f5; notify-behind-check 5f8404ed) | mcp-for-you-project-views, ci-test-times-out-under-load |
-| plat-d1 | users-and-agents-wire (with sweep-account); reads plat-git's access fixes as they land. The four audit gaps and architecture-docs-drift are done (ece1a464, 3a720798, 68cde829, 64ca8e4c, df588b89, c1453aa7) | commit-identity, login-case-matches (2)–(4), small-leftovers |
-| plat-retire | path-grants (landing), then engine-holds-internal-secret | scoped-agents |
-| plat-record (paused for load) | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
-| plat-md | raw files shown in the browser (the owner's report); markdown-rendering: security landed, fidelity landed (51e00c21), per-route CSP checks (79d434c7) | one renderer for issue and pull request bodies |
-| plat-fetch | fetch-filters-and-deepen-not, incremental-fetch-in-worker (measuring before/after) | |
-| plat-pack | frozen-pack-rewrite (also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
+| plat-git | ci-test-times-out-under-load, with the delegation-notification ceiling (MCP views landed 3e22744f) | |
+| plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
+| plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
+| plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
+| plat-md | limits-references-capped, limits-fanout-recipients, limits-listings-cut-2 (API/MCP), limits-text-cut-unmarked (audit done: notebooks/limits-audit.md) | |
+| plat-fetch | event-downstream-queues-single-ceiling (egress grants landed f3b36a14: no cap) | |
+| plat-pack | engine-partial-cache (orphan sweep landed d8625e0eb; frozen-pack rewrite ae819b390) | |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
+
+Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps, retention-unsaid and search-unsaid are unassigned, waiting.
+
+Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).

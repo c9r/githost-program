@@ -11,3 +11,9 @@ answers the "Image unavailable" placeholder.
 
 References (#1, @octo-agent, the commit id) stay text in a README, as on GitHub: they link only
 in conversations (issues, comments, release notes).
+
+## githost's own README (readme/)
+
+githost main at b80dedd0, rendering githost's `README.md` with the images it names, the same way:
+githost on the left, github-markdown-css 5.9.0 on the right (light at 1440, dark at 390). The logo's and the hero's `<picture>`
+swap with the theme, the header is centered, and the screenshot grid keeps `width="420"`.

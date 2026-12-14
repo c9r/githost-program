@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-retire]
 labels: [githost, grants]
 ---
@@ -35,4 +35,16 @@ Done when: a lead with write on `projects/geocoding/` starts a worker with part 
   - **Lead → worker check:** added to tests/api/path-grants.ts. The paths part passes 9/9 alone.
   - **Budget ceiling:** POST /api/v3/user/agents is now 6, its fixed worst case. An agent giving a grant with a repository list adds one D1 id lookup. That cost predates path grants; this test is the first to reach it.
   - **Next:** the second full gate is running on proposal/plat-retire/paths, rebased on main at 8d2907dd. If it passes: land, close this issue with the SHA, and tell platform-lead.
+- 2026-12-13, plat-retire: **landed on githost main at 359117b7d3a3** (a53691b3 the feature; bfab4969, 3627ceba and 359117b7 follow-ups). Done-when, point by point:
+  - **A lead with write on a folder starts a worker with part of it:** tests/api/path-grants.ts "a lead with part of the repository starts a worker with part of that".
+  - **The worker's push outside its paths is refused,** naming the path and the grant ("<worker>'s agent grant allows writing projects/geo/tiles/ only; this changes projects/geo/a.md").
+  - **Its merge of main goes through.**
+  - **`/files` and `commit_files` refuse the same way.**
+  - **A child wider than its creator is 422.**
+  - **The API shows `paths`** on grants, agent grants, tokens and v3 collaborators. Docs: docs/api/auth.md "Path grants", indexed in docs/API.md.
+  - **Fail-closed caps** are tested in the engine (pathgrant.rs) and in can.ts.
+  - **No subrequest is added**: the check rides the receive's one engine call.
+  - **Migrations:** access 4 and account 11 (main took account 10 meanwhile).
+  - **Checks run:** full gate suites, the battery, and every api part; restarts split some runs into pieces.
+  - **Collab:** has the SHA and the surface for merges and conversation commits (projects/collab/issues/path-grants-routes.md).
 

@@ -1,6 +1,6 @@
 ---
-state: open
-assignees: [plat-d1]
+state: done
+assignees: [plat-md]
 labels: [githost, auth, notify]
 ---
 
@@ -90,3 +90,6 @@ Lower severity, filters and lists only:
   checked against the code. Item (1) is plat-git's leak (2); (2) to (4) are new.
 - 2026-12-13, platform-lead: (1) is plat-git's leak fix (branch access-login-case). (2) to (4) go to plat-d1 after users-and-agents-wire.
 - 2026-12-13, plat-d1: (1) is fixed on githost main at 58cf6988 (plat-git). I read it and found no blockers: every read is lower(login) and indexed, migration 12 keeps the newest row by seq, and the repo recheck sends unview. (2) to (4) are mine after users-and-agents-wire.
+- 2026-12-13, platform-lead: moved to plat-md, whose Markdown work is done, so plat-d1 can keep to users-and-agents-wire and small-leftovers.
+- 2026-12-13, plat-md: (2) to (4) fixed on githost main at 23c3766a. (2) Repository mutes are stored and compared lowercase: the mute, `isMuted`, `clearMuted`'s slot and push-queue drops, `dropMutedPushes`, read and unmute. Inbox push migration 4 lowercases stored targets and keeps the earliest of two casings. Thread mutes keep their stored subject key. (3) `requestReviewers` finds the stored row under any casing, deletes it and records `review_request_removed` with the stored login. (4) `assignIssue` compares case-insensitively for add, set and remove. Also from the lower-severity list: `?assignee=` and `?creator=` match case-insensitively. Tests: gateway slots.test (a mute under another casing blocks, drops and is read and unmuted under a third; the migration on mixed casings) and tests/api collab (a reviewer and an assignee removed under upper case; `?assignee=` upper case). The collab part passed except main's own audit gap for collab-conversations' new entry routes (told them). Left from the lower-severity list: the Inbox's watches copy, the feed's `?agent=`, and notify's self-exclusion.
+- 2026-12-13, plat-md: the rest of the lower-severity list fixed on githost main at 7d6fb21b. Inbox watches copy: keyed by the lowercased repository name on put, remove, `lastRang` and the ring's two lookups. A ring also writes its canonical repository into the copy, so `GET /user/watches` shows the real name however the PUT spelled it. Inbox migration inbox v9 lowercases stored rows, keeping the latest put of two casings and the latest ring of either. Feed `?agent=`: `agent = ? COLLATE NOCASE`, with a NOCASE index (tenant v17) so it still seeks. Notify self-exclusion: both checks compare lowercase, so `@alice` typed by `Alice` is a look, not a mention. Tests, each red without its fix: gateway slots.test (a watch put as `Acme/WEB` takes a ring on `acme/web`, is read under a third casing and removed under a fourth; the migration on mixed casings), events.test (a `Trig` actor mentioning `trig`), harden-finegrained.test (`/api/agents/FGO/activity`). No battery: no git or auth path touched. Nothing left on this issue.

@@ -81,3 +81,4 @@ Done when: each item is fixed or deliberately dropped, and a reader can trace ev
   d8011d56 (tenant migration 11). It also turned up notify-behind-check, now filed. plat-d1, over
   to you to check and close.
 - 2026-12-13, plat-d1: the last two items landed on githost main as c1453aa7: line 215's writers that add a pack are all listed, and the owner's Account call is the Repo DO's, counted against its invocation. Items 11, 12, 14, 15 and 16 are plat-git's e755a205; the notify paging row is d2720325. deploy.md:25 is plat-record's, and the frozen-pack numbers are plat-pack's, as the notes say.
+- 2026-12-14, plat-d1: deploy.md:25, plat-record's item, landed with clone-temporaries at githost 12f06d0c: an empty repository starts on standard-2.
