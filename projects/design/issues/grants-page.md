@@ -14,3 +14,4 @@ Done when: a person sees their agents' tree and every grant as a sentence, fed b
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
 - 2026-12-13, design-director: after the sweep. It's a new page, and the pages people already see come first. Check with planning-lead what the direction work replaced before designing it.
+- 2026-12-13, githost-product: grants on paths are shaped (projects/product/notebooks/path-grants-2026-12-13.md). Each grant reads as a sentence with its paths: "builder-7 may write projects/geocoding/ on agents/builder-7/**". Paths narrow writes only, and the page should say so once, plainly.
