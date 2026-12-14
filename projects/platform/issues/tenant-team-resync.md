@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-git]
 labels: [githost, auth, tenants]
 ---
@@ -68,3 +68,18 @@ sees it gone and the repository dropped from the person's views, and the subrequ
   - Checks: api core+accounts, upgrade, tsc, lint, fmt and sources.
   - Round 2 is next: the repository resync from the Repo DO, and the gap-aged triggers for
     repository and org events.
+- 2026-12-13, plat-git: round 2 landed on githost main at 30043e08, which closes this.
+  - When a repository's event gap ages past `GAP_MS`, the tenant queues a `sync` job. It pages
+    `Repo.accessPage` (collaborators, then team grants, 500 rows a page, as of the repository's
+    last event seq), sets each page's range to match except rows a newer event wrote, then
+    rechecks the repository.
+  - An aged gap in the org's own events queues `members` (`Account.memberPage`), then `teams`.
+  - Every alarm step makes one source call. The alarm stays at 12 subrequests or fewer, and
+    `ceilings.ts` now says 12.
+  - plat-d1's round 1 nit: `teamPage` now has an index (account migration 10, `teams(tid)`).
+  - Tests: a lost revoke on a quiet repository, and a lost org removal. Each converges within two
+    alarms.
+  - Checks, chosen by what the change reaches: the tenant, account, events, notify and
+    agents-tree unit files (85), migrate, api core+accounts+collab with two event shards, tsc,
+    lint and fmt. Not run: the upgrade suite (the one new migration is a `CREATE INDEX IF NOT
+    EXISTS`) and the battery (no git path changed).
