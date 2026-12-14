@@ -279,3 +279,20 @@ sender's `rejected` state, and the message is acked. The `rejected` table surviv
 
 **One addition I'd keep:** when a head message's attempts pass a threshold, log it loudly with the
 entity and message type. A halted drain is otherwise silent.
+
+### What I check in each Domain review (2026-12-14)
+
+When I review a Domain, I check it against the skill files themselves, and every departure needs a
+written reason:
+- **Access shapes:** `DomainAccess` and `ContextAccess`.
+- **Clients:** addressed from the Ref, with `fromHttpErrorResponse` on every non-2xx.
+- **Construction:** the gate is typed (`init → Context | undefined`).
+- **Message payloads:** each one keeps its shape.
+- **The drain:** a throw stops it; expected failures are recorded as domain state.
+- **SQL follows backend-sql:**
+  - concatenated strings with `?` placeholders;
+  - explicit column lists;
+  - `RETURNING` on every mutation;
+  - named parameter types;
+  - dynamic WHERE, ORDER and column lists built by concatenation from constants;
+  - each template literal carries its clarity reason beside it.
