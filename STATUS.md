@@ -22,6 +22,10 @@ githost's main is mirrored to github.com/c9r/githost.
 ## What the program is doing now
 Each project's open work is its issues, in `projects/<name>/issues/` on its branch; the board on
 the dogfood shows them. In short:
+- **runner (new, 2026-12-14):** githost running its own program: runners, starting with a local
+  runner on a subscription, and the cross-team design it needs (platform, notify, selfhost,
+  design). githost-product holds the product decisions: transcripts, and renewing an agent as a
+  first-class act. Context: notes/self-hosting.md.
 - **design:** the front page; then the outline on document pages, the planning pages, and the
   shared conversation parts (projects/design/conversation/COMPONENTS.md).
 - **platform:** Markdown security (image proxy and nofollow landed; a site-wide CSP next), issues
