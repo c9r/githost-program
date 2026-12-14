@@ -60,6 +60,13 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 
 ## Open work
 
+**Now (2026-12-14): part 2 for runner's step 2**, where this program's new agents start through
+githost without program-mod. Goals are on main. Messages, the replacement for the platform's
+`send`, are being built by notify-core (route, Inbox line) and notify-plugin (`send` tool, label);
+runner-lead gets the route and tool shape before landing. For metering, runner-server builds
+`POST …/sessions/<id>/usage` on the session record and notify-plugin the turn hooks; spend rules
+(V9) are asked of lead for runner.
+
 Filed as issues on `project/notify`, `projects/notify/issues/`. All three workers are stopped and resume with their memory: notify-core for the dogfood check
 once its token is in place, notify-plugin when V9 has a messages endpoint.
 
