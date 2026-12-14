@@ -18,6 +18,19 @@ Lead's direction: these are the starting point, proven on this stack for exactly
   - `tenant` is the composing aspect: the class, its entry points, and the actor dispatch by prefix;
   - no departure planned. The concerns move out as each is reworked, the convention to be written by plat-actors in `notebooks/do-structure.md`.
 
+### What goes through a queue, and why (the owner's model: only what must be ordered or scheduled)
+
+| Work | Queue? | Why |
+|---|---|---|
+| Recording an event | no: a row in `repo_events`, in the change's transaction | it's state, not work |
+| `replication/deliver` (sender) | **yes** | scheduled: it retries with backoff when the Tenant is away. Ordered: one delivery in flight per destination, so batches go in seq order |
+| Applying a delivery (Tenant `ingest`) | **no**: done directly in the delivery call | its order comes from the sender's seq, and it re-validates as it goes: ≤ acked is ignored, acked + 1 applies, a jump past acked + 1 resyncs. Nothing about it needs a later time |
+| `notify/compute` (Tenant) | **yes** | scheduled: it must follow the apply it reads, and it makes subrequests (D1, notify-deliver) that ingest mustn't, so it runs in a later turn under that turn's budget |
+| `grants/deliver` (Tenant, fed views' direct grants) | **yes** | scheduled: retries per home with backoff |
+| `ingest/resync`, `ingest/check` (Tenant) | **yes**, background | scheduled: paged over turns, and the check's daily cadence |
+| A delete's final delivery | **no** first: tried once directly in the delete | the delete must not wait on the queue for the common case. If that one call fails, it falls back to `replication/deliver`, retried like any other |
+| Reads (feeds, lists, pull pages) | **no** | requests, handled directly; the read rule re-validates on every read |
+
 ## The sender's queue is already there
 
 The owner's point: a DO enqueues reliably into its own SQLite, in the same transaction as the change it reports, and its alarm drains that with retries and backoff, off the request path. **`repo_events` is that queue today.**
