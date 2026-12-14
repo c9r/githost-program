@@ -288,7 +288,7 @@ written reason:
 - **Clients:** addressed from the Ref, with `fromHttpErrorResponse` on every non-2xx.
 - **Construction:** the gate is typed (`init → Context | undefined`).
 - **Message payloads:** each one keeps its shape.
-- **The drain:** a throw stops it; expected failures are recorded as domain state.
+- **Messages:** each type declares whether it may be dropped or must not be lost; a must-not-be-lost handler never throws.
 - **SQL follows backend-sql:**
   - concatenated strings with `?` placeholders;
   - explicit column lists;
@@ -297,23 +297,26 @@ written reason:
   - dynamic WHERE, ORDER and column lists built by concatenation from constants;
   - each template literal carries its clarity reason beside it.
 
-**Corrected again: the bound lives on the row (lead, 2026-12-14).**
-- **Attempts.** Six, from 2 s and doubling: about two minutes. A stale claim from an invocation that
-  died counts as an attempt.
-- **While attempts remain,** the message holds the head and nothing behind it runs.
-- **At the bound,** the message is marked dead:
-  - kept in the table, out of claim and `nextDue`;
-  - logged loudly with the object, type, key, error and attempts;
-  - listed on the object's admin read, and requeueable.
+**Superseded twice; the rule now (the owner's, via lead, 2026-12-14; program notes/review-domain-module-2026-12-14.md).**
+The dead row and requeue are withdrawn, along with my threshold log. Handlers are designed not to
+fail repeatedly, and a throw is consent to be dropped. Every message type declares its kind and why:
+- **May be dropped.** The next cause redoes its work: a pointer behind a cursor, or a superseded
+  report. It may throw. It gets six attempts from 2 s while holding the head, then it is dropped and
+  logged loudly.
+- **Must not be lost.** Its handler never lets a throw out. It records each failure in its own rows
+  and arranges its own continuation: a scheduled successor, or advancing past an item recorded as
+  refused. A throw from it is a bug, still bounded and dropped.
 
-  The drain goes on.
-- **Dead rows.** A newer dead row of the same type and key replaces the older one. A dead row sits
-  outside the unclaimed unique index, so a fresh cause enqueues a new message.
-- **Receivers** catch up from their cursor on what a dead predecessor missed, and re-read what they
-  depend on rather than assuming earlier messages ran.
+**Deterministic failures** (a bad payload, a broken invariant, one bad item) are checked for or
+recorded as refused, never thrown and retried. Steps are bounded and idempotent, and one item
+doesn't fail its batch.
 
-This replaces my threshold log. I accept it: retrying forever was the gap, and a dead row that can
-be found beats one that is silently skipped.
+**There is no dead-letter table and no requeue.**
+
+**What I check in reviews:** each message type's kind and reason, and tests showing that a
+must-not-be-lost type's failures never reach the queue as throws. Under this rule, events.md's
+delivery is must-not-be-lost: a 5xx is recorded and retried by a scheduled successor, and a 4xx is
+recorded as refused and advanced past.
 
 **The Account contract (2e1961c7): approved for step 1,** with platform-lead's three fixes:
 - receivers store the principal's id as data, never claims to run under;
