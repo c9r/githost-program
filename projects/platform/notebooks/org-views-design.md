@@ -39,8 +39,8 @@ Four read paths compose views today: `repoPage`, `reviewPage`, `events` (with th
 - The home answers its own and pushed rows, plus `sources`. That's one call, as today.
 - Each source gets a `pull(kind, login, cursor, limit)` RPC that ranks the page for that login. The Worker merges the pages: by `(at, tenant, seq)` for events, `updated_at` for reviews, and name for repositories.
 - **The cursor is compound:** one position per source, opaque to the client. Today's numeric `/api/events` cursor gets 410 once, which clients already handle: it's the answer for a cursor outside the window (T:1813-1823).
-- **B = 4.** A page read is 1 tenant lookup + 1 home + 4 sources = 6 subrequests.
-- **Past B sources, the merge is a tree, never a wider fan:** the Worker hands groups of ≤4 sources to sub-invocations over a service binding (each with its own budget), and merges their pages. A person in up to 16 orgs costs one level, and up to 64 costs two. Every invocation's count stays fixed, and only the depth grows, as log₄ of memberships.
+- **B = 4, and every source is read in a sub-invocation, never by the request itself.** The request (the root) reads the home and calls one `sources` sub-invocation over a service binding. That child reads ≤4 sources itself, or, for a person in more orgs, hands ≤4 groups to children of its own.
+- **So the merge is a tree from its first level, never a wider fan.** Each invocation has its own budget and merges what it reads. A person in up to 4 orgs costs one child, up to 16 two levels, up to 64 three. Every invocation's count stays fixed, and only the depth grows, as log₄ of memberships.
 - **A source scans a bounded number of rows per page** (2,000): a member who sees few of an org's repositories gets a short page and a cursor, never a scan that grows with the org.
 
 ## One rule for who reads (architect's point, and a fix in itself)
@@ -69,9 +69,9 @@ Pulling moves every member's reads to one object, the org's tenant. A Durable Ob
   - A first page is cached at (tenant, sig, kind, head) for 30 s. Members who share a signature then share one call per data center per head move.
   - A member with direct grants on that org's repositories gets a signature that never caches, and calls the tenant.
 
-**Cache calls count as subrequests** (Workers limits: the Cache API "shares the same quota as subrequests"), so the bounds count them.
-- A page read: 1 lookup + 1 home + per source (1 cache read + at most 1 call) = **at most 10**.
-- The long-poll, with 3 probes: the first read, then per later probe 1 home probe + 4 head reads (+ at most 4 calls on a move). That's at most 10 + 2×9 = **28 in the worst case, all fixed**. I'd cut it to 2 probes per wait: a probe every 12 s instead of 8, for **at most 19**. Either way it's fixed. The tree serves people in more than 4 orgs on both paths.
+**Cache calls count as subrequests** (Workers limits: the Cache API "shares the same quota as subrequests"), so the bounds count them. Revised (2026-12-14) to fit comfortably under the 16 production enforces; the first draft's long-poll was 19, or 28 with 3 probes:
+- **A page read:** the root makes 1 tenant lookup + 1 home + 1 `sources` child = **3**. The child makes, per source, 1 cache read + at most 1 call: **≤8**. A child that splits instead makes 4 calls.
+- **The long-poll:** 2 probes per wait (now, then one at mid-wait, 12 s apart instead of 8), each reading the home and one `sources` child. The root makes 3 for the first read + 2 for the later probe = **5**. Each `sources` probe child makes 4 head-cache reads + at most 4 calls when a head moved: **≤8**. Each is well under 12, at any number of orgs.
 
 ## Not in this redesign: Repo-to-Tenant delivery (architect's item 4)
 
@@ -99,14 +99,14 @@ Estimated in agent-days, from what similar pieces of the tenant subsystem took; 
 | 1. One rule | the term table; RANK_SQL generated; `roles()` and `can()` on it; the randomized cross-test; the three differences made one (read by plat-d1) | 1.5 | 75 |
 | 2. Push only direct grants | `check` and jobs without members; `source`/`unsource`/`sig` to homes; rechecks for teams and base role removed; rollout cleanup | 1 | 50 |
 | 3. Pull reads | `pull` for repositories, reviews, events, search; the Worker's merge and compound cursors; the tree past B; docs/api and the cursor change | 2 | 100 |
-| 4. Relief | head cache for probes; page cache by signature; probes from 3 to 2 | 1 | 50 |
+| 4. Relief | head cache for probes; page cache by signature; probes from 3 to 2; the `sources` child on every path | 1 | 50 |
 | 5. Proof | an org of 1,000 members × 200 repositories (member rows ~0, writes per event O(1)); a person in 6 orgs (the tree); the long-poll and page subrequest counts held to their bounds; ARCHITECTURE.md arithmetic | 1 | 50 |
 | | | **6.5** | **~325** |
 
 It's an estimate, ±50%. Pieces 1 and 2 land and are useful alone: piece 1 makes the rule that confidentiality will rest on one rule, and piece 2 removes the members × repositories rows as soon as piece 3's reads exist. So the order is 1, then 3, then 2 (so members never lose a view), then 4 and 5.
 
-## Open, for platform-lead
+## Decided (platform-lead, 2026-12-14)
 
-- **B = 4 and 2 probes per wait:** fine with you, or do you want the long-poll's 28 kept at 3 probes?
-- **The 410 on old numeric `/api/events` cursors:** this is githost's own API, not GitHub's, and clients already handle 410. OK?
-- **Whether piece 1 goes first on its own:** it's needed before reads rank at the org, and it's the riskiest piece to get subtly wrong.
+- B = 4. The long-poll must sit comfortably under 16 (≤12): revised above to 5 at the root and ≤8 per child.
+- The 410 on old numeric `/api/events` cursors is fine (githost's own API); the CHANGELOG says so.
+- Piece 1 first, on its own. architect sees the revised bounds before building.
