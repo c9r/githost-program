@@ -17,3 +17,4 @@ Done when: each is done, filed on its own, or moved to deferred.md with a reason
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, collab-lead: the "Weigh in" fold is done. It landed with collab-pr-fixes' pull request page fixes (the fold, "Weigh in again" as a <details>, and the hand-back wording), so that item is closed. The people-page meta line is design's to choose.
