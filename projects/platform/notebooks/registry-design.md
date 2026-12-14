@@ -569,9 +569,69 @@ writes move in one landing**, and the Registry is deleted in it.
    HEAD → in place; newer at HEAD → backup with HEAD's client, `restore-all` onto a fresh HEAD
    instance, compare. Condition: no release anyone installs is cut between landing 2 and
    piece 5.
+   **As built (plat-fetch, 2026-12-14, githost branch `plat-fetch/d1-direct`, not on main).**
+   The writes are `src/directory/accounts-d1.ts`, `repos-d1.ts`, `facts-d1.ts` and
+   `src/signin/signin-d1.ts`, each operation one `write()` (`src/d1.ts`: a `first-primary`
+   batch behind the schema guard) of `Query<T>` pieces; `src/directory/directory.ts` holds the
+   shared types that lived in registry.ts; `src/directory/sweep.ts` is the cron sweep (every 5
+   minutes: one read, ≤ 12 DO calls, one write). Deleted: `registry.ts`, `mirror.ts`,
+   `signin-sql.ts` (signin-ops keeps only the pure rules), `migrations/registry`, `mirror` and
+   `signin`, the `REGISTRY` binding (local `v12` deletes the class; production's `exports` marks it
+   deleted). `mirror-sync.ts` keeps its three doors and its answer's shape, and now runs `applyD1`
+   (production's deploy has already applied the files, so there it only confirms). A response
+   that wrote the directory carries `x-githost-directory-writes`, and `tests/api`'s audit refuses
+   any GET that did (it replaces `x-githost-registry`). The schema guard's refusal answers 503
+   with Retry-After. Writes warn past 5 GB from D1's own `meta.size_after` (no extra call).
+   selfhost: `scripts/selfhost/epoch.ts` refuses an instance whose accounts table has no
+   `storage_epoch = 'd1'` before anything is built, and `wrangler d1 migrations apply --remote`
+   runs before the deploy; the dry run's wrangler stand-in answers both, and
+   `tests/selfhost/run.ts` checks the refusal and the order. Tests: `test/d1.test.ts`
+   (migrations by name, the guard one file behind, 8 concurrent creates of one login and of one
+   repository name: exactly one each; 6 concurrent creates at a limit of 2: exactly 2; the
+   pending/ready/deleting life), `test/d1-writes.test.ts` (the source has no `.run(`, `.first(`,
+   `.batch(`, `Promise.all` or template literal), `test/d1-setup.ts` (vitest applies D1 first).
+   Unit: 790 of 791 passed on the first full run; the one failure (account-key's count of
+   by-name sites, the sweep's) is fixed by addressing the owner by id.
+
+   **Still open in landing 2:** `dogfood.sh` and the upgrade
+   suite's crossing mode (plat-record's, keyed on the marker); the full gate with the battery
+   (the machine ran out of ephemeral ports on 2026-12-14 mid-run: EADDRNOTAVAIL in selfhost and
+   unit, not the change).
+
+   **Departures from the backend skills, with reasons** (for lead's line-by-line read):
+   1. *Global D1 is the source of truth, with no DO in front* (backend-d1: "Writes go DO-first
+      and are mirrored after"). The one DO was the cap this issue removes; UNIQUE constraints,
+      conditional inserts and `refuse` make each name one decision point inside D1's own
+      transaction instead. Decided by platform-lead, accepted by architect ("Against the owner's
+      backend-d1 pattern", above).
+   2. *Migrations are recorded in D1's own `d1_migrations` and applied by the deploy*
+      (backend-d1: "Migration tracking stays in DO SQL"). No Domain owns a global database; lead
+      agreed deploy-time for global D1 ("Who applies D1's migrations").
+   3. *`refuse(reason, condition)`*: an `INSERT … SELECT … WHERE` into `refusals`, whose named
+      CHECK fails the batch. Not a skill pattern. A D1 batch can't branch, and this is how one
+      re-checks, inside its own transaction, what the write decided from.
+   4. *`MADE_REPO`* finds the batch's own new repository by `sqlite_sequence` and its name and
+      time, because a later statement in a batch can't see an earlier one's RETURNING.
+   5. *Two places concatenate something other than a value:* `refuse`'s condition and
+      `deleteRepoRowsQuery`'s table name. Both are constants in code (a closed union of three
+      tables; conditions written beside their query), never input; every value is a `?`.
+   6. *Query result types are `Row[]`*, read with `[0]`, where the skill would write `[Row?]` for
+      a point lookup. The array is honest about what D1 returns, and `noUncheckedIndexedAccess`
+      makes each `[0]` an explicit maybe.
+   7. *Repository creates and deletes span D1 and a Repo DO without an actor queue*: a `state`
+      column and a cron sweep in the entrypoint (backend-service's scheduled handler), since no
+      Domain owns the directory's rows to order the work in.
+   8. *Expected failures are thrown inside the write layer* (`Refused`, `Conflict`, classified
+      from D1's error text) and turned into values at each operation's boundary (`undefined`,
+      `{error}`, `"taken"`), except `Refused("upgrading")`, which is answered 503 at the top.
+   9. *`registry-client.ts`'s reads weren't rebuilt*: they predate this and still use template
+      literals for their SQL; only its write helpers left. Its name is kept so this landing's
+      diff stays about writes.
 3. **Owned agents leave D1** (scoped-agents phase 2 piece 3, now plat-fetch's): plan below,
    read by plat-retire and plat-d1 before building.
-4. **The event-rate primary reads go:** the replica, with a retry on a miss.
+4. **The event-rate primary reads go:** the replica, with a retry on a miss. The stale-replica
+   seam and its test come here, with the first read that retries: landing 2 adds none (every
+   write's own check reads the primary, `accountsForWrite`).
 
 Each landing runs its gates, the battery included. The acceptance endpoints keep their shapes:
 they call `createAccount` and `createRepo`, which change underneath them.
