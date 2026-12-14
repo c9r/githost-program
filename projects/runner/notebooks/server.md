@@ -109,3 +109,12 @@ already calls, shapes kept as it calls them:
   wrong offset (githostd resumes from `have`); 409 with `final: true` after the final put.
 - Once tokens land: an end-to-end test of the real githostd binary against wrangler dev, using
   its fake harness (crates/githostd/tests/support).
+
+## A red I caused (2026-12-14)
+
+Landing 1 appended account migration runners/1 after billing; `test/billing.test.ts` asserted
+billing and the queue are the Account DO's *last* migrations, and went red on main (lead found it;
+runner-lead landed a fix that checks order, not "last"). I'd run migrate.test but not billing.test.
+For every migration added to a DO that has some: `git grep -l '<CLASS>_MIGRATIONS\|appliedMigrations'
+apps/gateway/test` and run all of them (for Account: billing, migrate, retention, d1,
+accounts-export). The nightly run decides releases, so a red unit test costs one.
