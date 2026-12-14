@@ -74,3 +74,17 @@ Done when: an owner renames a repository from settings and through the API, and 
   3. **The read-only refusal** names the rename and a retry estimate, and the Overview shows "Renaming to …" while the copy runs. If the measured large case is minutes, the settings form's confirmation says so.
   4. **It's in the record:** the activity feed and the Overview show "renamed from o/old by <who>", and watchers get one Inbox entry. Links in notes and issue files aren't rewritten; the 301s carry them, and the docs say so once.
   Points 1 and 2 go in landing 2; 3 and 4 in landing 3, with web.
+
+## The plan aligned with scoped-agents phase 2 (plat-record, 2026-12-14)
+
+I read phase 2 (Account and Inbox DOs addressed by id, the offline cutover) against this plan. Four changes follow.
+
+**1. The Repo DO stays addressed by name, so it is moved, not re-addressed.** Phase 2 can address accounts by id for free because a token carries the id. A repository request starts from a URL name, and the Repo DO is itself the resolver: authorize() calls `repoStub(owner/name).access()`, and that answer is where the policy and the id come from (auth/authorize.ts, index.ts git). Addressing it by `r<id>` would add a name-to-id hop to every git and API call, which is the hop the PLAN deferred on. The move stands as planned: a bounded copy, a Registry swap, a tombstone serving the old name by id, and the in-flight callers platform-lead listed handled and tested.
+
+**2. Landing 1 (Inbox, slots, mutes and watches keyed by repository id) has no online migration.** Platform-lead cut the lazy move from phase 2 in favor of one offline cutover. The same logic applies here: the cutover's import re-keys the stored `owner/name|Type|n` rows to `r<id>|Type|n`, and the code reads and writes only the id form. That makes one path in the code and no migration that lives on. It means landing 1 goes in with phase 2's flip, or just before it, in the same cutover, after phase 2's piece 3 (Inbox stubs by id) so the two don't collide in the Inbox.
+
+**3. A rename that the Registry resolves by id fits phase 2's names.** The rename writes the new name and keeps the old one as a tombstone to the id. Creating a repository at a tombstoned name drops that redirect, the way phase 2's retire frees a login (`login_lc` becomes `<login>#<id>`). Logins in grants and the ref log stay as data, as in phase 2. The rename rewrites only the repository's own name fields.
+
+**4. For phase 2, to know: renaming an account that owns repositories is not a directory update.** Phase 2 says an account rename is "the same directory update, plus the `owner/name` prefixes in its agents' rows". But every repository it owns has a Repo DO named `owner/name`. Its repositories need this plan's move, one bounded move per repository, driven by the client or an alarm as the copy is. Until repo moves exist, account rename should refuse an account that owns repositories, or stay out of scope. I've told platform-lead; plat-retire should know before building rename on top of phase 2.
+
+**Cost, updated:** about $100–115. Landing 1 drops to about $15–20 without its migration, run at the cutover. Landing 2 is about $60–70: the move, the tombstone serving git and MCP, the in-flight callers, and measuring the read-only window. Landing 3 is about $20–25: the webhook, the record and Inbox entries, the settings form with web, and the docs. The order: landing 1 with phase 2's flip, then landing 2, then 3.
