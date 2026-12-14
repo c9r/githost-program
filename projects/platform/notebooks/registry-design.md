@@ -71,6 +71,14 @@ loses a race gets its conflict as an error and answers it as it does today (409 
      repository, so the statement count doesn't grow with the owner's repositories. Its row
      writes do: that update touches each of the owner's repositories, at most its plan's limit,
      inside one statement. A lookup miss tries `owner_redirects` for the owner part.
+  The lookup for an old name is one statement (plat-record): `repos` misses, then
+     `repo_redirects`, then `owner_redirects` joined to `repos` on `(owner_id, name_lc)`, which
+     is a `UNIQUE` index (`repos_owner_name`), so every step is indexed.
+     **A login generation:** `accounts.login_v INTEGER NOT NULL DEFAULT 0`, bumped by the owner
+     rename's own `UPDATE accounts SET login_lc = ?, login_v = login_v + 1`. The lookup returns
+     the owner's `login_v` with the id, in the same statement, so a cache keyed by full name can
+     check `(owner_id, login_v, name_lc)`. That closes the case where an owner renames and
+     another account takes the old login and creates the same repository name.
   4. *Uniqueness among live repositories:* `full_name_lc UNIQUE` and `handle UNIQUE`, as now;
      a redirect row never blocks a create (2).
   Each is one D1 statement or batch, settled by the `UNIQUE` constraints, with no writer.
