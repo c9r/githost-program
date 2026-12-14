@@ -204,3 +204,9 @@ An expert viewer checked every byte; the arithmetic held. Timing and a few gaps 
 The packs table shows the pack list's keys, `r7/…-5f0c….pack`, as the code stores them; the R2
 object is `packs/<key>` (packstore.ts `packKey`), said in the list beat and shown on R2's caption.
 The hypothetical row in dups is `r7/…-9b2e….pack`.
+
+## Third whole-series viewing, fixes
+
+- `disk`: the marker drawn `r7_1797…` now matches the words: "a small file under keys/, named by
+  the pack's key in the list with its slash made an underscore" (main.rs `marker`:
+  `key.replace('/', "_")`, on the list's key `r7/…`). Filmed; no warnings.

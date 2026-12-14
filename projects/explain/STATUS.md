@@ -72,3 +72,12 @@ code.rs; push-perf / plat-push (resumable via platform-lead) for push intake; co
   last line says "Clone and fetch counts every call and shows how". Story 4 owns the count.
 - Series list (`series`): checked against the series order; titles and the narration's summaries
   match the seven stories. No change.
+
+## Third whole-series viewing, fixes (story 1)
+
+- `inside`: "then two hundred bytes for each: a hundred and twenty at sixty thousand objects" didn't
+  fit its own formula (100 + 200 B × 60k = 112). Now "then about two hundred bytes for each: about
+  a hundred and twenty measured at sixty thousand objects, three hundred at a million", matching
+  the bar's measured 118 at 59k. Filmed.
+- `series`: the checklist's highlight stays on story 2 throughout; it marks "next", and reads so.
+  No change. No beat in story 1 says "the last story" or "the next story".

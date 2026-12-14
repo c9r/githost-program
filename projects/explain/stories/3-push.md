@@ -225,3 +225,12 @@ admission, the per-class object cap (`PushTooLarge`), imports over 100 MB, refs/
 cas's pack-list row reads `r7/…-c41a….pack`, the pack list's key; R2's caption keeps
 `packs/r7/…-c41a….pack`, the object. The tips in the row are said as the design ("by design"),
 since main doesn't record them with a pack (program PLAN.md:88).
+
+## Third whole-series viewing, fixes
+
+- `end`: "So a push is four steps" while the checklist shows six. Now "So a push is four steps,
+  then a race it can lose and what happens afterwards, all built so that nothing points to a pack
+  until it has been checked": four steps plus the race and adoption, the checklist's six. Filmed.
+- `cas`: the outbox line ("sends them on to the events queue … how search hears of a push") is true
+  as it stands (repo.ts outbox → `githost-events`; events/queue.ts router → `githost-search` for a
+  push that moves the default branch), so it stays; story 7's search beat now names the router.

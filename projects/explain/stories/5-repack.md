@@ -426,3 +426,14 @@ settled" (git show origin/project/platform). Beats unchanged in number and order
   Sequence's `PUT /internal/packs/<key>` is the URL path, not an R2 key, so it stays.
 
 Filmed map, pile (line 2), garbage (line 4 on), rewrite (lines 3–4); no checker warnings.
+
+## Third whole-series viewing, fixes
+
+- **map**: "or a mark the Repo DO sets itself, as on a pull-request merge's pack in the last story"
+  becomes "or a mark the Repo DO records, as for a pull-request merge's pack, which the merge lists
+  with the mark set in The engine's other work" (one telling with stories 4 and 7).
+- **rewrite**: "the last story sets pull requests up" and "an archive, which the last story shows"
+  now name The engine's other work.
+- garbage's frozen-pack duplicates line untouched (explain-lead is settling it with platform).
+
+Filmed map and rewrite; no checker warnings.

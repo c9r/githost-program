@@ -319,3 +319,22 @@ Checked and left: no beat says "sixteen" or shows a pack key (merge's Sequence s
 no key drawn), so the `packs/` prefix and githost's-own-cap wording had nothing to change. The
 archive beat redraws the shared picture without the two Repo DO lines: Round 2 asks for them in
 full pictures (map, whole), and archive's picture is about the Worker, engine and R2 alone.
+
+## Third whole-series viewing, fixes
+
+- **map**: "This last story" becomes "This, the final story"; "the one call the Worker makes, how
+  the engine bounds it" becomes "the call or two the Worker makes, how the engine bounds them", and
+  the label "for each: a call or two · bounded · kept", since a merge may make two engine calls (a
+  dry run when checks or code owners aren't known, then the merge; pulls/merge.ts).
+- **call**: "The Worker makes one call, or two for some merges, to the repository's own engine".
+- **whole**: "is a bounded call or two to the engine". The story's description says the same.
+- **search**: the queue said one true way (events/queue.ts `ROUTES`, `SEARCH_INDEX` wants a push
+  that `movesDefault`): "A push's events leave the Repo DO's outbox for the events queue, as Push
+  showed. The events router passes a push that moves the default branch on to the search queue,
+  and that queue's consumer, a Worker, asks the engine to index what changed." The first box of the
+  chain is now "events router" (was "push to default branch"), appearing on "events". The line was
+  split in two for the checker. (search/seam.ts `enqueueIndex` has no caller on main.)
+- **merge**: already says the mark one way ("The Worker's addPack call lists the pack first, with
+  its duplicates mark set, and the Repo DO records it"); no change.
+
+Filmed map, call, search and whole; no checker warnings.
