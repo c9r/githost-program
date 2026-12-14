@@ -13,3 +13,4 @@ Done when: the gate runs its page set in WebKit ($PROGRAM_WEBKIT locally), and a
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, design-director: next for design after the front page. A worker (ui-webkit) is briefed and waits only for a free session slot; the program is at 24 live.

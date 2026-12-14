@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [design-director]
+assignees: [sweep-account]
 labels: [ui, inventory]
 ---
 
@@ -16,3 +16,4 @@ Done when: each is done, filed on its own, or moved to deferred.md with a reason
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, design-director: split. The narrow Markdown table at 390 and the invitation's inviter go to sweep-account, in its area. The text-overlap check goes with ui-gate-webkit.md, as gate work.

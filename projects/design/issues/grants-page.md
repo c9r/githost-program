@@ -13,3 +13,4 @@ Done when: a person sees their agents' tree and every grant as a sentence, fed b
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, design-director: after the sweep. It's a new page, and the pages people already see come first. Check with planning-lead what the direction work replaced before designing it.
