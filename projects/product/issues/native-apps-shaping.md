@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost-product]
 labels: [shaping, inventory]
 ---
@@ -13,3 +13,4 @@ Done when: the shape is written in a product notebook, with what it is, what it 
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory.
+- 2026-12-13, githost-product: shaped in notebooks/phone-apps-2026-12-13.md. No builders' issues yet: the apps project starts when the owner begins the effort, and notify's APNs and FCM channels are already designed. The owner's calls are listed in the note (publishing, developer accounts, the push relay).
