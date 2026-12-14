@@ -5,7 +5,8 @@ First cut checked against githost main 6e96192b (v0.7.10); reworked for progress
 re-checked against main 482d3a99; reworked after a cold viewing and re-checked against main 53cf44b6
 the same day.*
 
-Beats (15): `map` (the series picture; where a push sits, what the story shows, why it matters) ·
+Beats (15): `map` (takes up Packs' lookups; the series picture; where a push sits, what the story
+shows; why it matters: the pack-list rule every writer keeps, and a push keeps for a client) ·
 `outline` (the four steps as a checklist) · `request` (one POST: commands, flush, one pack; no-thin) ·
 `authorize` (the credential check, drawn as the Account DO box; the Repo DO call returning the live
 pack list; the R2 key; subrequests 1, 2) · `pipe` (body to the engine untouched, why, the wire
@@ -20,8 +21,9 @@ answer) · `drop` (what the engine itself drops and deletes: a failed pack, an a
 counts, report-status, four subrequests, events through the outbox) · `race` (two pushes, the
 winner's row kept on screen, stale info, the Worker deletes the loser's pack on the loser's meter) ·
 `atomic` (several refs: without --atomic each stands alone and a moved ref keeps the pack; with it,
-one refusal refuses all) · `adopt` (nobody tells the engine; same engine and disk for every request;
-adoption, five live packs; sweep; a lost disk refilled from R2) · `end` (recap checklist of six,
+one refusal refuses all) · `adopt` (nobody tells the engine; story 1's lifecycle: while the engine is awake
+the next request finds the staged pack; adoption, five live packs; sweep; if it sleeps first, the
+staged copy goes and the pack, already in R2, is fetched back) · `end` (recap checklist of six,
 "Next: Clone and fetch").
 
 ## Changes after the cold viewing (2026-12-13)
@@ -73,6 +75,40 @@ adoption, five live packs; sweep; a lost disk refilled from R2) · `end` (recap 
 
 Every changed beat was filmed.
 
+## Consistency pass (2026-12-13, against githost main a1fd06d1)
+
+Worked from reviews/consistency-pass.md and series-facts.md (points 1, 2, 15).
+
+- `map` opens on story 2's handoff: "Packs and their indexes ended on its lookups … A push, end to
+  end, is where those lookups do their work." The false "a push is the one request that brings new
+  objects in" is gone, and so is "every pack in R2 came in this way or by a repack". Why it matters
+  is now the invariant for every writer: "a ref never points at an object that no listed pack
+  holds"; merges and repacks write packs too, later; a push is how a client's objects come in and
+  where the rule is kept for them.
+- `cas` states the push's own case as the push's: "A push lists its pack only together with a ref
+  it moved", then "every writer keeps that rule, and this is how a push keeps it". `end` says "the
+  push's pack becomes live with them".
+- `adopt` rests on story 1's lifecycle line ("As Why git is hard set out, each repository has its
+  own engine, which sleeps after two idle minutes, and its disk is a cache"). "Every request
+  reaches the same engine … no download" now holds only "while it is awake". The lost-disk line
+  became the sleep case: the staged copy goes with the disk, the pack doesn't, because the engine
+  answered only once it was in R2; the next list names it and the engine fetches and indexes it.
+  `end` says the engine adopts it "still awake".
+- Running example: `adopt` says "five live packs now, the four from Packs and their indexes and
+  c41a" (story 2's 39,583 objects + 22 = 39,605, not said aloud).
+- Trimmed what story 2 owns: `request`'s no-thin is one clause referring back ("every delta's base
+  with them, as Packs and their indexes showed"); `check` drops "every live pack passed this same
+  check when it arrived" and keeps "it never walks older history".
+- Kept: the Account DO box (`authorize`) and the outbox line (`cas`), which story 3 needs.
+
+Filmed: map, request, check, cas, adopt, end. No checker warnings.
+
+Sources added: ENGINE_IDLE_MS, 2 minutes by default, container.ts:43, plans/plans-config.ts:173-176;
+the disk under /data is disposable, crates/engine/Dockerfile:15-16; a key with no marker is fetched
+and indexed on the next call, `ensure_packs`, main.rs:599-614; the engine answers only after the
+pack is in R2, main.rs:1150-1179. The outbox's events queue is now sharded by tenant
+(a1fd06d1); "sends them on to a queue" still holds. git.ts and main.rs are unchanged since 53cf44b6.
+
 ## Claims and sources (main 53cf44b6)
 
 - A push is one POST: command list (old, new, ref), flush, one pack: git's protocol; the engine
@@ -122,8 +158,9 @@ Every changed beat was filmed.
   repo.ts:440-448.
 - Nobody tells the engine; a later list naming the key adopts the staged pack: main.rs:377-415,
   596-609; unnamed stages are swept after an hour by a later receive: main.rs:417-445, 952.
-- Every request for a repository reaches the same engine and disk: one Engine DO and container per
-  repository (`getByName(repo)`): container.ts:1-5; ARCHITECTURE.md:280, 292. The disk can be
+- Every request for a repository reaches the same engine: one Engine DO and container per
+  repository (`getByName(repo)`): container.ts:1-5; ARCHITECTURE.md:280, 292. Its disk lasts only
+  while the container is awake (2 idle minutes, container.ts:43): series-facts point 1. The disk can be
   rebuilt from R2 at any time; a key with no marker is fetched and indexed: ARCHITECTURE.md:280;
   main.rs:476-483, 599-609.
 
