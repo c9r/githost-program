@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: [selfhost-lead]
+state: doing
+assignees: [sh-astro-check]
 labels: [githost, gate]
 ---
 
@@ -8,13 +8,10 @@ labels: [githost, gate]
 
 design-head noticed that the tsc suite never sees `.astro` files, so a type error in a page's frontmatter only shows up at build time, or never. Their suggestion was to put `astro check` in the tsc suite.
 
-## Why not now (selfhost-lead, 2026-12-14)
+## How (selfhost-lead, 2026-12-14)
 
-- `astro check` (`@astrojs/check` 0.9.12) refuses TypeScript 7.0. githost uses 7.0.2. Astro says `astro check` will be deprecated.
-- The replacement is `@astrojs/ts-content-mapper` (0.2.1). It's a TypeScript content mapper, so plain `tsc --noEmit --runExternalCode` checks `.astro` files once it's registered under `contentMappers` in a tsconfig. It needs TypeScript 7.1 or later.
-- TypeScript 7.1 is at `7.1.1-rc`, and `latest` is still 7.0.2.
-- Going back to TypeScript 6 just to run a checker Astro is deprecating would take the whole repository backwards. Not worth it.
+`astro check` refuses to start when the project's TypeScript is 7. It looks up TypeScript from `--root`. But its checker, @astrojs/check, loads its own copy. So githost's new package apps/astro-check pins TypeScript ~6.0.3 and @astrojs/check 0.9.12, and calls the checker directly from check.ts. agent-programs' UI does much the same; lead pointed it out. `pnpm -r typecheck` picks it up.
 
-## When TypeScript 7.1 is released
+Against main: 133 errors in 265 files, about 95 s. 63 are exactOptionalPropertyTypes props, 19 are missing properties (some likely real bugs), 23 are possibly-undefined accesses, 11 are unused imports. sh-astro-check is fixing them, and lands the checker together with the fixes.
 
-Bump TypeScript. In `apps/web`, add `@astrojs/ts-content-mapper` and register it for `.astro` in the tsconfig `pnpm typecheck` uses. Pass `--runExternalCode` in the typecheck script. Fix whatever it finds. Then `apps/web/**/*.astro` should reach the tsc suite in `scripts/gate-reach.ts`.
+When TypeScript 7.1 is released, `@astrojs/ts-content-mapper` lets `tsc` read `.astro` files itself (`contentMappers` in the tsconfig, `tsc --runExternalCode`), and apps/astro-check goes.
