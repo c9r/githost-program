@@ -45,6 +45,29 @@ Done when this is on main with the battery passing, gh and Octokit are tested ag
 - 2026-12-14, plat-retire with plat-md: plat-md's commit identity writes a scoped agent's email as `<id>+acme.reviewer@noreply.<host>` (the `/` as `.`), and pulls/people.ts emailLogin returns the local part, `acme.reviewer`. Mapping that back to `acme/reviewer` is this issue's: commitPeople should look up by the id first, not the login. It follows plat-md's landing, as a small change after phase 1.
 - 2026-12-14, plat-retire: **phase 1 landed on githost main at 9a7cfa988e29e3a91fd11c364d2d065714dd2c92**. The gate that changes can break passed, battery included; after the last rebase the touched served parts and unit were rerun. Sent to platform-lead, runner-lead, selfhost-lead, runner-server and runner-local. Beyond the plan: `sessions`, `runners` and `messages` are reserved too, and test/scoped-names.test.ts fails if a new `/users/:x/<word>` route isn't. Restore (`POST /api/principals` with `owner`) takes `owner/name` agents. Left in phase 1: the literal `/agents/owner/name` web page (a rest route; today the encoded `/agents/owner%2Fname` works), and mapping a noreply email to the agent by id (plat-md's identity has landed). Then phase 2.
 
+## Owned agents leave the global directory (plat-retire, 2026-12-14; architect's JUDGMENT.md item 3)
+
+**Decision: change the shape.** Owned agents get no row in D1's global `accounts`. People, organizations and instance agents keep theirs.
+
+**The arithmetic.** An agent is made and retired by activity, not by sign-ups. This program alone spawns tens a day. At 50,000 active programs at that rate, that's about 2.5M agents a day: ~30 inserts/s on average and ~300 at peak, doubled by retirements, through one D1 primary that writes one statement at a time. That's a large share of the directory's whole write capacity, for agents alone. Storage decides it first: retired rows stay (the name and id must never be reissued), so the table grows by every agent ever made, ~900M rows a year at that rate, against D1's 10 GB per database. Even at a hundredth of that, it's a few GB a year that never shrinks.
+
+**Why not random 53-bit ids.** An id names a Durable Object ("a:"+id), so a collision would put two agents in one storage. At 10^9 agents, the birthday bound gives n²/2^54 ≈ 55 expected collisions. Random ids are out wherever the id addresses storage.
+
+**The shape:**
+- **Name:** decided where it already is, in the owner's Account DO (`owner/name`, unique within the owner). Resolving `owner/name` takes the owner's global row, then the owner's DO. That's one DO call where a D1 read was, and only for owned agents.
+- **Id:** minted by the owner's Account DO from an **id block**. The DO holds a block `b` and gives out `b·1024 + i`. When a block runs out, it takes the next with one D1 insert into `id_blocks(b INTEGER PRIMARY KEY AUTOINCREMENT, owner_id)`. Ids stay numeric and unique forever, in GitHub's shapes (2^53 / 2^10 ≈ 8.8·10^12 blocks). D1 writes drop to one per 1,024 agents an owner makes. Top-level accounts keep their AUTOINCREMENT id from `accounts`, which is drawn from the same space: blocks start above it, and `accounts` ids stay below block ids by a range split. That split is a design point to settle with plat-fetch.
+- **Id to account** (`/user/:id`, the noreply email's id): `id_blocks` gives the owner (one D1 read), and the owner's DO gives the agent.
+- **Tokens and DOs:** unchanged from piece 4. The agent's DO is "a:"+id, and the token's tail carries the id, so verifying needs no lookup at all.
+- **Token format:** carries a version marker (architect): `gh<k>_<secret>.<v>.<id>`, still URL-safe as pasted. The next format change then won't force every token to be reissued.
+
+**What this moves.** Global reads over agents become reads through their owners:
+- mentions: `@owner/name` resolves through one call to the owner's DO per distinct owner, under the mention cap;
+- admin listings: by owner;
+- user search over agents: within an owner;
+- piece 2's directory reads for agents: through the owner.
+
+Phase 1's rows for owned agents leave D1 at the cutover; the restore writes them only to their owners' DOs. Piece 2 gets larger. plat-fetch checks this against the registry design before piece 4 is built.
+
 ## Phase 2 plan, in pieces that each keep main green (plat-retire, 2026-12-14)
 
 Review: plat-d1 reads each piece's SHA as it lands, and piece 4's branch before it lands (platform-lead, 2026-12-14).
