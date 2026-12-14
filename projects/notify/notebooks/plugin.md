@@ -157,3 +157,20 @@ fine until then: each delivers different things and labels its own.
   githost's word instead of dropped (03184436). Found live: fine-grained tokens (dogfood-mint's)
   could take but not ack; notify-core's own-inbox opt-in fixes it (notify/fine-grained-inbox).
   The dogfood setup, step by step, is in issues/plugin-in-use.md.
+
+## With runner (notify-lead and runner-lead, 2026-12-14)
+
+runner (runner-lead) makes githost start, sleep and wake its program's agent sessions (V8a). What
+was agreed for the plugin (runner's side: projects/runner/notebooks/design.md on project/runner):
+
+- **Credentials:** the plugin keeps holding none. A githost-started session's `githost` MCP server
+  gets its bearer from Claude Code's headersHelper, which asks the local runner for a short-lived
+  session token. The plugin is unchanged; only the MCP config the runner writes differs.
+- **Waking:** at settle, if an agent has a delivery ready, no live long-poll waiter in its Inbox
+  and no take in about the last two waits, the Inbox sends one "has a delivery waiting" message
+  for that agent onto a queue, at most once until it next takes. That's one more subrequest on
+  the alarm's ceiling. The Inbox doesn't know whether a session is asleep: runner's consumer decides
+  whether and how to wake it, so waking policy lives in one place. The woken session's first
+  long-poll takes the delivery as usual.
+- **Part 2 (goals, messages, metering):** notify builds it, landing with runner's first
+  githost-started session; notify-plugin resumes when runner's session start has a concrete shape.
