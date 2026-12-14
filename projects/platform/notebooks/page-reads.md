@@ -14,7 +14,38 @@ That multiplier is most of a popular repository's page-view ceiling on its Repo 
 pages read through typed page reads on UiApi, authenticated once per page, built from the same ops
 the REST routes use. The web Worker keeps no DO bindings.
 
-## The shape (agreed with collab-record and architect, 2026-12-14)
+## The shape over HTTP (2026-12-14, after the carrier decision)
+
+platform-lead decided the carrier (carrier.md): HTTP routes and typed clients, not Workers RPC. So no
+Page RpcTarget. What the RPC shape below got from a capability, HTTP gets from fewer requests:
+
+- **One request per page.** Each page shape is one typed route on UiApi's `fetch`:
+  - `GET /ui/v1/code-home/{owner}/{repo}?ref=`;
+  - `GET /ui/v1/overview/{owner}/{repo}?path=`;
+  - later the pull request page.
+
+  Each answer includes what the page's header needs: `viewer` and the repository's header facts. The
+  page verifies the session once and authorizes once, simply because it makes one request, so no memo
+  across calls is needed. Inside the request the handler reads the repository's state once and reuses it.
+- **Identity:** the web sends the session as today, as a bearer on the service binding. The gateway
+  verifies it at the Account once. On its way to the Repo DO (and other Domains), the verified principal
+  travels as the claims credential under INTERNAL_SECRET (carrier.md), checked at the DO's edge. The web
+  never asserts a viewer.
+- **Page-view charge:** once, by the page's one request, as the PAGE_VIEW header does now.
+- **Read-your-writes:** `x-githost-bookmark` in and out, as the web's HTTP calls do today.
+- **Answers:** typed JSON with a typed client function in the web (backend-client pattern). Expected
+  outcomes are statuses with typed error bodies (404, 403, 410, 301 with `Location`).
+- **Budget:** per request, which is per page. tests/api/budget.ts fixes each page route's count, and
+  tests/web/budget.ts counts one service-binding subrequest per page (two for pages with live islands,
+  if any).
+- **Unchanged:** the Overview's single Repo DO read (projectRead), its capped lists, the stored HTML
+  with its renderer version, code home's one combined engine action, and "a read exists only because a
+  page shape needs it".
+
+The RPC-specific counting questions below (calls on a returned stub) no longer arise. They're kept
+for the record.
+
+## The shape (agreed with collab-record and architect, 2026-12-14; superseded by the above)
 
 - `UiApi.page(session, { ip, bookmarks })` verifies the session once and charges the page-view
   limiter once (replacing today's PAGE_VIEW header). It answers either a refusal with its Retry-After
