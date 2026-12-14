@@ -37,3 +37,10 @@ They're returned as data from the isolate, never called live (the isolate has no
 
 - Whether `pushed` hooks see content (old and new text) like `push` hooks. Yes, within the same caps; the engine call is the same.
 - The hooks' own grant in `.githost/config` (design.md "Whose authority"). Comments go through the pusher's authority until it exists.
+
+## platform-lead's points (2026-12-14), taken
+
+- **Sharding:** `githost-pushed` follows plat-fetch's per-tenant sharding of downstream queues (event-downstream-queues-single-ceiling). Agree the route with plat-fetch before wiring it.
+- **No silent caps:** past 50 recipients, 3 comments or a comment's 8 KiB, the hook gets an error naming the limit, and its run is recorded as `threw` with that message. Nothing is cut.
+- **Dead letters:** a job that exhausts its retries is recorded in the hook's runs as `failed` (the dead-letter consumer, or the job's last attempt, writes it), so the hook's owner sees it.
+- **No Loader:** `pushed` hooks say what pre-receive hooks say on a host without the Worker Loader, in the same words and in the same places in the docs.
