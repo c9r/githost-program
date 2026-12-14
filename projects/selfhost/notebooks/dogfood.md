@@ -240,3 +240,9 @@ Platform's scoped agents (phase 1) makes an owned agent's login `owner/name`: `P
 Results on 9a7cfa98: mint test 24/24. Cutover test 20 of 21: the one failure expected the push's actor to be `w1`, and githost rightly says `githost/w1`. The check now accepts either.
 
 Enroll stays on bare names until phase 2 (2–3 days). Its cutover renames lead and its workers to `githost/<name>`, makes `mirror` an ownerless instance agent, and reissues tokens. The record then moves to master right after, so agents' credentials change once (issues/program-record-on-githost.md).
+
+## The serve stops as a group (selfhost-lead, 2026-12-14)
+
+The machine's loopback ports ran out today: serves whose children outlived the command that started them, across several agents. dogfood.sh used to stop only the serve's own pid, with TERM and then KILL after 30 s. On the KILL path, workerd and the rest were left running. It now starts the serve with `set -m`, so the serve leads a process group of its own, and stop signals the whole group (TERM, then KILL after 30 s). It also keeps the serve's pid while waiting, so a serve that died on its own still has its group stopped. It logs `dogfood: serve pid N` so tests can check that group.
+
+Why not walk the process tree: in the agents' sandbox, `pgrep` and `ps` can't list processes, but signaling a group works. A separate group also means killing dogfood.sh's group alone no longer reaches the serve. So every test now has a `reap` on exit that stops dogfood.sh's group and every serve group named in its logs, and the Ctrl-C checks fail if the serve's group outlives dogfood. Cutover test on v0.7.20: 21/21, serve group gone after stop.
