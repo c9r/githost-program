@@ -31,23 +31,55 @@ Five tables have more than one writer today: threads, slots, push_queue, watches
 resolves to its owning aspect's ops, as above. That is the ownership test's allowlist for the Inbox
 (architect's step 0), and the port empties it.
 
-## The actor queue: what goes on it
+## The actor queue: what goes on it (redrawn to the owner's rules, 2026-12-14)
 
-Only ordered or scheduled work (do-convention.md §2). Each type is keyed and coalesces: the work is in the
-rows, and a message is a pointer.
+*Redrawn to program notes/review-domain-module-2026-12-14.md, last sections (0e681770 and after): the
+queue is append, claim and ack, never read for its contents; a throw is consent to be dropped; every type
+declares its kind; a may-be-dropped handler clears its mark before any await that can fail. The first
+table here (coalescing per key, settle at the queue's `MIN(scheduled)`) is withdrawn.*
 
-| Message | Ordered or scheduled, and why | Replaces | Cost (subrequests) |
-|---|---|---|---|
-| `slots/settle` | scheduled: at the earliest due slot (5 s / 30 s / 60 s, ceiling 5 min) | the `settle` pass | 1 (`readersOf`, one tenant a turn) |
-| `wake/judge` | scheduled: a minute after a take, then backoff | the `wake` pass and `judgeWake`'s `retainBy` | ≤ 1 (the wake send) |
-| `push/drain` | scheduled: after a settle that queued pushes | the `push` pass | ≤ 8 (`PUSH_PER_TURN`) |
-| `retention/threads`, `retention/slots` | scheduled: periodic, a page of 2,000 | the two prune passes | 0 |
+**No sagas.** Every change the Inbox makes spans its own tables and commits in one transaction (a
+delivery's slot and its settle mark; a mute's slot and push-queue drops). Its only calls outside are
+reads and sends whose outcome is written on the row they're for: `Tenant.readersOf` during settle, the
+wake send, and each push. Nothing has parts to revert, so there's no job row.
+
+**Marks, not queue reads.** Each aspect with queued work keeps one row of its own holding when its
+message is due (`slots_state.settle_at`, `wake_state.judge_at`, `push_state.drain_at`,
+`retention_state.prune_at`). A cause sets the mark and enqueues in the same transaction only when the
+mark goes from unset to set. For settle, wake and push, a cause also enqueues when it moves the mark
+*earlier*: a slot due in 5 s must not wait behind one due in 5 min. The later message then finds nothing
+due and does nothing, so duplicates stay bounded by causes and harmless. The handler clears its mark in
+its first transaction, which is synchronous and holds no await, and sets it again, with a successor, at
+its end if work remains.
+
+| Message | Kind, and why | Mark | What a failure does | Replaces | Cost |
+|---|---|---|---|---|---|
+| `slots/settle` | **must not be lost.** A slot that never settles is a notification never shown or taken, and no later cause is guaranteed: a quiet principal may get nothing else for days. | `slots_state.settle_at`: the earliest due slot | `readersOf` failing for a tenant: the slots waiting on it record the attempt and a backoff on their own row (`due` moved on), the rest settle, and the successor is due at the earliest `due` left. One bad slot (a payload that won't parse) is recorded as refused and skipped. | the `settle` pass, and `deliver`'s inline settle | 1 (`readersOf`, one tenant a turn) |
+| `wake/judge` | **must not be lost.** An agent with work waiting and nothing taking is woken only by this; losing it leaves the agent asleep with work until something else arrives. | `wake_state.judge_at`: the earliest `wake.next_at` | the wake send failing: `unsayWake` (61cae181) undoes the mark, the row records the attempt and its backoff, the successor is due then. | the `wake` pass, `judgeWake`'s `retainBy` | ≤ 1 (the send) |
+| `push/drain` | **must not be lost.** A queued push for a principal who gets nothing else would wait forever. Each row carries its own expiry, so a late push past it is dropped by the handler as refused, not sent. | `push_state.drain_at`: the earliest due push row | a push send failing: 404/410 deletes the device; any other failure records the attempt and backoff on the push row; the batch goes on. | the `push` pass | ≤ 8 (`PUSH_PER_TURN`) |
+| `retention/prune` | **may be dropped.** Pruning late costs only storage, and the next delivery re-arms it. No await: pure SQL, a page of 2,000 rows of threads then slots. | `retention_state.prune_at`, cleared first; re-set a period on (or now, if a page was full) | it can only throw on a bug: 6 attempts, then dropped; the next `deliver` sees the mark unset and re-arms it. | the two prune passes | 0 |
 
 The alarm stays ≤ 10 subrequests by declared cost (1 + 1 + 8), as notify-lead's note requires.
 
+**Where receivers catch an expected failure** (for the departures list): settle catches `readersOf`; judge
+catches the wake send; drain catches each push send. Each records it on its own row and continues. None
+of them throws on an expected failure; a throw from any of them is a bug.
+
+**Tests these need**, beyond the ported invariants below:
+- settle with `readersOf` failing: no throw reaches the queue, the slot records the attempt, and the
+  slot settles once `readersOf` answers again, with no new delivery.
+- judge with the wake send failing: no throw, the mark undone, the agent woken on the successor.
+- drain with a push failing (500, a network error): no throw, the row's attempt recorded, sent on the
+  successor; 410 removes the device; an expired row is refused, not sent.
+- retention dropped at the bound (a forced throw): one more `deliver` re-arms it, and the prune
+  completes.
+- a delivery due sooner than the pending settle settles at its own due, not the pending one's.
+
+Tests don't read the queue: each asserts what the handler leaves in its aspect's rows and what was sent.
+
 The tail of every fetch and alarm arms the alarm from the queue. That also closes the case plat-actors
-patched in fixes3: a wake send that throws on a request path (settle via deliver, `asleep`) can't leave
-the next look unscheduled.
+patched in fixes3: a wake send that throws on a request path can't leave the next look unscheduled, and
+under the queue the request path sends nothing (`deliver` and `asleep` only set marks).
 
 ## Routes (the edge), replacing the RPC methods
 
@@ -91,8 +123,8 @@ Awaits on anything other than this object's storage, from the survey:
   re-read after each); the took send.
 - `push/drain` and `testDevice`: the push service `fetch` (no transaction spans the drain loop; each row's
   outcome is written after its own send).
-- `deliver` runs settle inline: under the queue that becomes an enqueue, and only the drain settles, which
-  removes the inline/alarm overlap.
+- `deliver` runs settle inline: under the queue it only sets `slots_state.settle_at` (enqueuing on the
+  transition), and only the drain settles, which removes the inline/alarm overlap.
 
 ## Open questions
 
