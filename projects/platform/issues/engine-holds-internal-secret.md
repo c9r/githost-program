@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-fetch]
 labels: [security, engine]
 ---
@@ -55,3 +55,7 @@ Done when: the engine holds a credential that reaches only what it needs (its ow
   - **Platform-lead's point is held.** The engine keeps the inbound key (it only opens the engine) and the image-proxy key (it only signs image URLs). The egress key that mints and verifies tokens stays in the gateway. Nothing the engine holds can mint or verify a tenant credential.
   - **b64url moved** to `auth/b64url.ts`, which has no imports. budget.ts imports engine-auth, and through jobtoken's `type Env` the web typecheck was loading env.ts and every migration.
   - **Tests:** test/engine-auth.test.ts covers minting and verifying, expiry, a wrong secret, edits, the cap, `readsNamed`, and `/internal`'s refusals: another repository's read, a write to a prefix it can only read, ci, mirror sync, a bad token, and the inbound key. It passes, as do imageproxy, dispatch-token and budget (21/21). Running now: the api parts that reach every engine path (core, accounts, code, search, forks, ci, releases, acceptance, fetch).
+- 2026-12-14, plat-fetch: **done, on githost main as 6189fab7** (with plat-retire's engine side, b461e266).
+  - **What the engine holds:** GITHOST_ENGINE_SECRET (it opens only the engine) and GITHOST_PROXY_KEY (it only signs image URLs), never INTERNAL_SECRET. Every call carries a token for its repository.
+  - **What /internal accepts from that token:** packs, search segments and imports under the prefixes the token names, writes only to its own prefix, and a 403 everywhere else.
+  - **Checks run:** test/engine-auth.test.ts, plus imageproxy, dispatch-token and budget (21/21). The api parts that reach every engine path: core, accounts, code, search, forks, ci (imports), releases (archives), acceptance and fetch (134/134). The battery, cargo, tsc and lint, on the base before the last rebase. After that rebase: cargo check and tsc.
