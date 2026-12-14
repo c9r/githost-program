@@ -28,12 +28,12 @@ Each aspect owns its tables (only it writes them; others read through its export
 
 Typed client in each aspect's `-client.ts`. Reads carry the reader's claims credential; the Tenant
 ranks for the principal the claims name, not for a login passed in. Writes from other Domains carry
-system claims.
+service claims (carrier.md, revised): the calling Domain, its purpose, and the principal acted for.
 
 | Today (RPC) | Route | Aspect | Claims |
 |---|---|---|---|
-| `ingest`, `noteLost` | `POST /replication/deliver` (ack in the body) | ingest | system (sender's alarm) |
-| `receive` | `POST /views/receive` | views | system |
+| `ingest`, `noteLost` | `POST /replication/deliver` (ack in the body) | ingest | service: the sending Repo or Account, purpose `replication`, acting for no one |
+| `receive` | `POST /views/receive` | views | service: the org's Tenant, purpose `views` |
 | `hide` | `POST /views/hide` | views | the reader |
 | `repoPage`, `ownerRepoPage` | `GET /repos?owner=&after=&limit=` | directory | the reader |
 | `reposByName` | `POST /repos/by-name` | directory | the reader |
@@ -46,63 +46,100 @@ system claims.
 | `principals` | `GET /principals` | reach | the reader |
 | `people` | `GET /repos/:rid/people` | reach | the reader |
 | `roles` | `GET /roles` | reach | the reader |
-| `readersOf` | `POST /readers` (interim, until notify is computed at ingest) | notify | system |
+| `readersOf` | `POST /readers` (interim, until notify is computed at ingest) | notify | service: the notify consumer |
 
 ## The actor queue on Tenant
 
 Only ordered or scheduled work goes on it (`do-convention.md` §2):
-- `views/deliver` (ordered: a reader's home receives its view items in order; keyed by home). It replaces
-  the `outbox` drain. Fed views shrink it to direct grants.
+- `views/deliver` (ordered: a reader's home receives its view items in order; keyed by home). It
+  replaces the `outbox` drain. Fed views shrink it to direct grants.
 - `retention/<table>` (scheduled: periodic pruning of `feed`, `hides`).
 
-Ingest is a request, not a message: the sender's `replication/deliver` is the message, on the sender's
+Ingest is a request, not a message. The sender's `replication/deliver` is the message, on the sender's
 queue.
 
-## Construction
+**Receivers catch expected failures** (lead, 2026-12-14). A throwing receiver stops the drain, so only
+a bug or a broken invariant throws. Expected failures are domain state:
+- `views/deliver` (Tenant): a home Tenant that doesn't answer, or answers 5xx. The receiver records
+  the failure on the home's cursor row (attempts, last error), enqueues a scheduled successor at
+  `retryAfter(attempts)`, and acks.
+- `replication/deliver` (on Repo and Account, my code in their aspect `replication/`): a Tenant that
+  doesn't answer or answers 5xx, handled the same way on the stream's ack-cursor row. A Tenant
+  answering 404 (not constructed) is constructed and delivered to in the same message ("Construction").
+  A Tenant asking for a resync moves the cursor back to the seq it names and enqueues a successor now.
+- A 4xx other than 404 is a contract bug between versions (a route parses its body). It's logged,
+  recorded and backed off at the cap, not thrown, so one bad stream doesn't stop the sender's other work.
 
-Lazy, as answered to plat-d1, with the guard's rule kept: **a read never constructs.** A Tenant is a
-derived index named for an account. Every id comes from D1 or from a Domain created through it, and
-an empty Tenant is a correct one. So a read on a Tenant that has had no delivery answers empty and
-writes nothing: no migrations, no tables, no meta row. A stream of reads can't allocate storage.
-Only a write constructs: the first `replication/deliver`, or a `views/receive` or `views/hide` (a
-reader's home). The edge decides it by asking whether the schema exists (a read of `sqlite_master`)
-before routing. Read routes answer their empty value if it doesn't; write routes apply the migrations
-first. Test: reads of every read route on a fresh Tenant leave `ctx.storage.sql.databaseSize`
-unchanged, as plat-d1's guard test does, and the first deliver constructs.
+## Construction: explicit, as the skill has it
+
+backend-domain: construction is an explicit, authorized `POST /`. Until then every route answers 404
+and nothing is written. Tenant follows it without departure:
+- **The entity row.** `tenant` (`tenantId`, `accountId`, `kind`, `createdAt`). `initTenantContext`
+  returns Context only if it exists. Past the gate every function takes `Tenant.Context`.
+- **Who constructs.** `POST /` with service claims, by the Account Domain's `create`, for its own
+  account's Tenant. External resources go first (backend-domain), so the Tenant exists before the
+  account row does. Accounts created before the switch have no constructed Tenant in the new class.
+  Their first `replication/deliver` gets 404, posts `POST /` (409 if someone got there first is
+  fine), and delivers again, all in one message.
+- **Reads before construction** answer 404, as every route does. A Tenant read client that a page
+  calls maps 404 to the page's empty value, at the caller, where "no Tenant yet" means "nothing
+  here". So a stream of reads allocates nothing, and nothing in the Domain special-cases reads.
+- Test: every read route on a fresh Tenant leaves `databaseSize` unchanged and answers 404. `POST /`
+  constructs once and then answers 409.
 
 ## The class: fresh, beside the old one
 
-platform-lead's decision (do-actor-plan.md, "Decision"): the Tenant Domain is a new class beside
-today's `Tenant`, behind a switch, and the battery runs with the switch on. The code moves into the
-new aspects. The new edge never calls into the old class. Where an aspect starts as a port of
-today's method, that method's body moves into the aspect's ops and SQL, and the old class keeps its
-copy until the switch is removed.
+platform-lead's decision (do-actor-plan.md, "Decision"): `TenantDomain` is a new class beside today's
+`Tenant`, behind a switch, and the battery runs with the switch on. Its binding is `TenantDomain`
+(backend-domain's naming). The code moves into the new aspects. The new edge never calls into the old
+class. Where an aspect starts as a port of today's method, that method's body moves into the aspect's
+ops and SQL, and the old class keeps its copy until the switch is removed.
 
-## Order
+Porting follows backend-sql. Every table's primary key carries `tenantId` (fully qualified). SQL is
+concatenated with `?`, never a template literal: piece 1's `auth/reach.ts` builds its terms with
+`${r}`, and the port rewrites them as concatenation. Explicit column lists, and `RETURNING` on every
+mutation.
 
-1. The new class, its edge and aspect directories, against plat-actors' 1a module as it firms up.
-   Today's methods are ported into the aspects' ops and SQL (moved, not delegated to the old class),
-   behind the switch, with no behavior change. The gates and the battery run with the switch on.
-2. Fed views piece 1 (the rule) into `reach`, from branch `proposal/plat-git/one-rule`.
-3. Replication: `ingest` and the sender's `replication/deliver` (event path step 2), deleting the
-   repair machinery.
-4. Fed views pieces 2–5 in `feed` and `reach`; the `views` push shrinks to direct grants.
-5. The remaining routes, each with its callers moved; an RPC method is removed a deploy after its
-   last caller moves.
+## Clients
 
-## Write routes: what each checks (lead's question, 2026-12-14)
+backend-client: each `-client.ts` function takes `Tenant.DomainAccess` (`{ TenantDomain, token }`)
+first. It addresses the object from the params' Ref (`TenantDomain.getByName("t" + ref.tenantId)`),
+spreads `formatAuthorization(access.token)` (the seal, carrier.md), and throws `fromHttpErrorResponse`.
+No client takes a stub.
 
-Every write route checks two things, with no subrequest: that the Tenant it reached is the one the
-claims are for, and that the caller may write there. The Tenant learns its own number from the path
-(`/t/<n>/…`) and checks it: `env.TENANT.idFromName("t" + n).equals(ctx.id)`. A mismatch is a 404 and
-writes nothing. So no route acts on a Tenant other than the one its caller resolved, and a guessed
-name gets nothing.
+## Write routes: what each checks (lead's question, 2026-12-14; carrier.md revised)
+
+The edge checks the seal's `aud` (Domain `tenant` and this Tenant's id) before routing. A seal for
+another Tenant is refused, and so is a raw token (a non-Account edge never treats one as anonymous).
+Each write then checks its caller:
 
 | Route | Who may call | Why the account exists |
 |---|---|---|
-| `POST /replication/deliver` | System claims naming the sending stream (a Repo or Account) and this tenant. Issued only on the sender's alarm, never on a request path | The sender is a guarded Domain, built only by its creating call, which resolved this tenant through D1. The claim's tenant must equal this Tenant's number |
-| `POST /views/receive` | System claims from the org Tenant feeding the view, naming this tenant as the home | The home was found by `tenantsOfLogins` (D1) for a login that exists |
-| `POST /views/hide` | The reader's own claims, and only at the reader's home (the claims name the principal and its home account; it must equal this Tenant's number). It writes only rows keyed by the claims' principal, never by a login in the body | The principal was verified by its owning Domain (Account) before the claims were issued |
+| `POST /` | Service claims from the Account Domain, purpose `construct`, `aud` this tenant | The Account is creating itself, or a guarded sender resolved this tenant through D1 |
+| `POST /replication/deliver` | Service claims naming the sending stream (a Repo or Account) and purpose `replication`. Minted only in sender code, behind the lint boundary | The sender is a guarded Domain whose creating call resolved this tenant through D1 |
+| `POST /views/receive` | Service claims from the org's Tenant, purpose `views`, `aud` this Tenant as the home | The home was found by `tenantsOfLogins` (D1) for a login that exists |
+| `POST /views/hide` | The reader's own principal claims, at the reader's home only (the claims' home account must equal this tenant). It writes only rows keyed by the claims' principal, never by a login in the body | The principal was verified by its owning Domain (Account) before the seal was issued |
 
-Reads check the same path number, then rank for the claims' principal through the one rule
-(`auth/reach.ts`). On a Tenant never constructed they answer empty and write nothing ("Construction").
+Reads rank for the claims' principal through the one rule. A message acting for someone (the
+`views/deliver` item for a reader) stores the principal's id, its call carries "on behalf of", and the
+receiving Tenant re-checks it (carrier.md, point 1).
+
+## Departures from the skills, with reasons
+
+Listed for lead's read. Anything not here follows the skill.
+1. **The fetch is wrapped by `budgetEntryPoints`** (the module's departure, kept). The charter's fixed
+   subrequest count per invocation needs a counter around every entry.
+2. **The drain stops at the invocation's budget** (the module's departure, kept by lead).
+3. **Messages are pointers that coalesce per key** (the module's departure, kept by lead).
+
+Nothing else so far. This list grows as the code is written, and every entry gets a reason.
+
+## Order
+
+1. `TenantDomain`: the entity row, `POST /`, the gate, the edge, and the aspect directories, on the
+   revised module. Behind the switch. Then lead's read.
+2. Fed views piece 1 (the rule) into `reach`, ported from branch `proposal/plat-git/one-rule` with its
+   SQL concatenated.
+3. Replication: `ingest`, and the senders' `replication/deliver`, deleting the repair machinery.
+4. Fed views pieces 2–5 in `feed` and `reach`. The `views` push shrinks to direct grants.
+5. The remaining routes, each with its callers moved.
