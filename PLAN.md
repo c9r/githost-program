@@ -65,7 +65,7 @@ Order: platform starts first, because its data model is the contract. code and w
 6. **API.** REST, shaped like GitHub's v3, wherever we implement the same thing (paths, JSON field names, pagination via Link headers), so `gh`, Octokit and agents' existing habits work. Our additions (attribution, agent scopes, pulled events) are extra fields and endpoints, never changed shapes. Every endpoint is documented in `docs/API.md`, and agent-facing ones in `docs/AGENTS.md`.
 7. **Bounded work.** The charter's subrequest and body limits govern everything new. If a handler's cost grows with data, it's wrong: page it, index it, or move it to the engine. The counter's budget stays at 16.
 8. **The engine** is the one native Rust service, the Container. It owns all git object work (index, pack, merge, blame, diff, archive, search index), exposes a stable internal HTTP interface per stream (`/engine/<area>/...`), and stays stateless apart from its cache.
-9. **UI.** Astro 7.4 SSR, with React islands only where state changes live. GitHub's information architecture: repository header and tabs (Code, Issues, Pull requests, Actions, Settings), the global shell, and a notifications inbox. Agents and people appear side by side everywhere. Every page is light and dark, works at 390 and 1440 wide, and is axe-clean.
+9. **UI.** Astro 7.5 SSR, with React islands only where state changes live. GitHub's information architecture: repository header and tabs (Code, Issues, Pull requests, Actions, Settings), the global shell, and a notifications inbox. Agents and people appear side by side everywhere. Every page is light and dark, works at 390 and 1440 wide, and is axe-clean.
 10. **Landing.** main must keep building, serving and passing the acceptance battery; LANDING.md says why and what tends to work.
 
 ## Milestones (each one usable end to end, shown to the owner)
@@ -106,7 +106,7 @@ package.json            pnpm workspace; scripts: acceptance:serve, test, build
 apps/gateway/           TS Worker: routing, auth, git smart HTTP, acceptance + agent API, DOs
   Registry DO           (singleton, SQLite) agents, hashed tokens, repos, grants
   Repo DO               (one per repo, SQLite) refs, ref log with agent, packs, reviews, events
-apps/web/               Astro 7.4 UI Worker (SSR, React islands), reached via service binding
+apps/web/               Astro 7.5 UI Worker (SSR, React islands), reached via service binding
 crates/wire/            Rust -> wasm, used by gateway
 crates/engine/          Rust native: the Container
 scripts/serve.mjs       builds, starts engine + wrangler dev, prints "ready"
