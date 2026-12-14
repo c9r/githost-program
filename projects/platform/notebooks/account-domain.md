@@ -460,7 +460,7 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 
 ## Status (plat-retire, 2026-12-14): step 1 built, work in progress
 
-- **Branch:** githost `proposal/plat-retire/account-domain-5`, rebased on main after the 2026-12-14 restart, with Workers types imported explicitly. Its last commit has not been typechecked or tested yet: a platform restart interrupted the check. Earlier tips were tsc, oxlint and 16/16 clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
+- **Branch:** githost `proposal/plat-retire/account-domain-6`, rebased on main after b20d25b7 (no ambient Workers types), with Workers types imported explicitly. Its tsc (src 21 s and test 27 s, single-threaded), oxlint and account-domain tests (16/16) are clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
 - **Cloudflare DO docs check (2026-12-14).**
   - `ctx.id.name` is set when the object is reached through `getByName`/`idFromName`, and during alarms scheduled after 2026-03-15. That matches `selfNameOf`. Alarms are only ever set from fetch, so no old-alarm gap.
   - Cursors are consumed synchronously and `transactionSync` callbacks are synchronous. Both match.
@@ -501,6 +501,6 @@ The Repo Domain's delete saga is one must-not-be-lost message, delivered at leas
 
 Domain pieces land on main once the full gate passes on a fresh rebase. lead then reads them on main and sends findings back. Step 1 waits only for plat-record's claims module (`src/auth/claims*.ts`), which isn't on main yet. `claims-shim.ts` mints unsigned seals and must never land.
 
-### Typecheck stall (plat-retire, 2026-12-14)
+### Typecheck stall: solved (plat-retire, 2026-12-14)
 
-With TS 7 on account-domain-5, `tsc --noEmit -p apps/gateway --singleThreaded` printed nothing for over 10 minutes. On main it takes about 10 s (platform-lead). The machine was at load 160, but that alone doesn't explain it, so I'm checking whether something in the branch blows up the type checking. My explicit `@cloudflare/workers-types` imports follow main's `queue/*.ts`. Next: time main, then bisect the branch's three commits with `--extendedDiagnostics`.
+TS 7's checker hung, with no output for over 10 minutes, on `declare ctx: DurableObjectState<{}>` in AccountDomain. The cause was relating the imported `DurableObjectState` to the ambient copy that the tsconfig's `types: ["@cloudflare/workers-types"]` still loaded. plat-git hit the same hang. Main dropped the ambient types at b20d25b7. Rebased onto it, tsc takes 21 s.
