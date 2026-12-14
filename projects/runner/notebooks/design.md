@@ -210,6 +210,31 @@ there.
   overridable per program in `.githost/config`, since evals may need old transcripts. Product can
   revisit (issues/transcript-erasure.md).
 
+## Spend (V9): runner's since 2026-12-14 (lead)
+
+*runner-lead's working position; runner-server designs and builds it, platform owns the grant
+shape it extends, notify's plugin reports and enforces in the session.*
+
+- **What a budget is:** an amount in notional USD on an agent's grant, computed from reported
+  token counts at the model's list prices, the way agent-programs' budgets work today. On a
+  subscription nothing is billed, so the figure is labeled *reported* (the plugin's count);
+  where githost one day holds the key it's *measured*. "Budget is meaningful even on a
+  subscription" (the owner): it's attention and machine time, and the record says so.
+- **It narrows like the rest of a grant:** an agent can give a report at most its own headroom
+  (budget − spent − what its reports hold). Starting a report reserves its amount from the
+  starter; `fund` moves more down; retiring returns the unspent amount up, and so does stopping
+  for good. Budget state is recorded at every change (handover §6).
+- **Usage comes in on the session** (`POST …/sessions/<id>/usage`, per turn, from notify's plugin)
+  and rolls up on the agent.
+- **Spent means paused:** the session is told it's exhausted (the plugin answers in the model's
+  place, as program-mod does), and the supervisor gets a delivery saying so. Funding it lets it go on
+  with its memory; nothing is lost.
+- **Unlimited is a choice:** a grant without an amount isn't limited (a person's own agents may not
+  want one), but a report of a limited agent always has one.
+- **Not here:** githost.ai's own costs and plans (managed's billing) are a different thing: what
+  githost charges a person for hosting. This is what an agent's model use costs its program.
+- Issue: issues/spend-in-grants.md.
+
 ## Design-head's points (2026-12-13)
 
 - **The word: settled with platform, one "runner"**, a machine that takes work, as GitHub uses it.
