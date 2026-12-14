@@ -102,3 +102,5 @@ sees it gone and the repository dropped from the person's views, and the subrequ
     extra Repo calls under load.
   - Rows 3739a9e7 wrote as marks read as applied after migration 16. That matters only on an
     instance that ran 3739a9e7, which was never released.
+
+- 2026-12-14, platform-lead: plat-d1's read of e5d07aa1 found that org tracking can miss early events. An org's own row comes only from its `created` event (seq 1), and seq 2 and later can arrive first. Tracking then starts at the first event after the row exists and claims every lower seq applied, so a lost early removal or team change sticks with no resync. The same "first event seen" start existed before e5d07aa1, so v0.7.21 isn't held. Fix to plat-git, ahead of the githost-dead consumer. plat-d1's suggestion: carry the account type in the org identity on every event, and start a new org's tracking at 0. Also check whether the acceptance org (tenant 1) ever gets its own row.
