@@ -121,7 +121,13 @@ serve runs prebuilt output and never wants a watcher, a reload, a dev registry o
    - developers.cloudflare.com/workers/testing/miniflare/ says "This documentation describes the Miniflare API, which is only relevant for advanced use cases. Most users should use Wrangler."
    - The Miniflare v5 changelog (2026-09-08, /changelog/post/2026-09-08-miniflare-v5/) says "Most projects should use those tools instead of depending on Miniflare directly". It also says v5's "new configuration shape … aligns Miniflare with `cloudflare.config.ts`", and that it "Removed Miniflare's built-in module discovery; higher-level tools … should be providing the module graph". So serve has to hand Miniflare the module list from the Build Output (`worker.config.json`'s manifest, plus `bundle/`). It also says v5 "Replaced per-resource persistence options with shared persistence root options".
    - So we're on a documented API for an advanced case, and the reasons above are that case.
-Interactive development keeps `cf dev`.
+4. **Cloudflare's tool for serving built output, `vite preview` (there's no `cf preview`), fails for serve.** Lead asked for it to be tried first (2026-12-14). Setup: the spike, with web on adapter 15 and the gateway as an `auxiliaryWorkers` entry in the same Vite build, persistState pointed at a wrangler-era state directory, run through Astro's `preview()` API. (The `astro preview` CLI backgrounds itself when it has no TTY, outside serve's process group.) It failed on:
+   - **EMFILE.** The plugin creates its Miniflare without `enableDevRegistry`, so Miniflare's default `true` opens the dev-registry chokidar watch (miniflare index.js, `enableDevRegistry … default(true)`). The plugin has no option to turn it off, and preview crashed at start.
+   - **A Node hop on every request, by design.** The plugin's preview (`configurePreviewServer`) serves through Vite's Node HTTP server and `miniflare.dispatchFetch`. That's the same kind of hop as wrangler's ProxyWorker.
+   - **Network at start.** `getaddrinfo ENOTFOUND workers.cloudflare.com`: the `request.cf` fetch, which acceptance's no-network rule forbids.
+   - Persistence would have worked: `persistState: { path }` exists. The loopback count couldn't be measured because it never served.
+   So `vite preview` fails points 1 and 3 of lead's challenge, and Miniflare stays the departure, for these reasons.
+Interactive development keeps `cf dev`, which has the same watcher, so a person on a machine with free watch handles is unaffected.
 
 To check next: the worker options for a Build Output bundle (cf's `local-runtime` and the plugin's `getPreviewMiniflareOptions` show how), the Containers stand-in (serve's ENGINE_URL var), and plat-md's state-path question (wrangler-era state served by this Miniflare).
 
