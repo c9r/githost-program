@@ -381,7 +381,9 @@ into `schema_guard(v INTEGER CHECK (0))`. On a current schema it inserts nothing
 the `CHECK` fails, D1 rolls the whole batch back, and the write answers 503 "upgrading", logged.
 It rides in the batch the write already makes, so no route's count changes, and the `d1_migrations`
 count is a scan of a table of a few dozen rows. Reads don't check: under expand-then-contract the
-live code's reads work on either schema.
+live code's reads work on either schema. **Its test** (architect): a write against a schema one
+migration behind answers 503 and wrote nothing. The guard holds only while the count moves, so
+nothing ever deletes rows from `d1_migrations` (a migration that undoes another is a new one).
 
 **plat-d1's notes for landing 2's migration:**
 - Drop and recreate the `agents` view around the rebuild.
