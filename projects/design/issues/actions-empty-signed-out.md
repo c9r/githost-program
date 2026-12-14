@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [sweep-collab]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-collab.md
@@ -15,3 +15,4 @@ Done when: Actions with no runs at all shows one empty state, without filters, a
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
 - 2026-12-13, sweep-collab: fixed on proposal/sweep-collab/1: one empty state without tabs or filters; the sidebar line and the API note are gone.
+- 2026-12-13, sweep-collab: done on githost main (c9ce8e8c). Frames: projects/design/review/sweep-collab/.

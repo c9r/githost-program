@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [sweep-collab]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-collab.md
@@ -15,3 +15,4 @@ Done when: compare names the branch once outside the picker, its controls share 
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
 - 2026-12-13, sweep-collab: mostly fixed on proposal/sweep-collab/1 (identical state, Ahead/Behind cells, Download, already-open, button height at 390). Still open: the merge line names the branch again under the picker.
+- 2026-12-13, sweep-collab: the first part landed on githost main (c9ce8e8c); what's still open is in the note above.

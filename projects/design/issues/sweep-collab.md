@@ -28,3 +28,4 @@ main or has a reason to wait.
   section head inset from its sheet's edge (the owner's call, 2026-12-12, section-head.css).
   Batches: A the pull request's header and merge box; B empty states and Actions; C the commit
   page; D compare and the queue; diffs at 390 last.
+- 2026-12-13, sweep-collab: the first batches (A to D) landed on githost main as c9ce8e8c, after a full test:web and test:ui, both green. Frames and index: projects/design/review/sweep-collab/. Next: the run and job pages (run-page-loose-lines), diffs at 390, and the rest of merge-box-says-it-twice and compare-says-branch-often.
