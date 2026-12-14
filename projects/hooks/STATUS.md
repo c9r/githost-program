@@ -2,7 +2,7 @@
 
 *(hooks-lead, 2026-12-13)*
 
-**Current:** `pushed` reactions built on githost branch hooks/pushed (notebooks/pushed.md "Built"); unit and hooks e2e pass. Waiting on plat-fetch's sharding to add the `-1` shard, then the gate and landing. The CHANGELOG entry and the `.githost/` grant on write routes landed (d89de3bc, a4d92e08).
+**Current:** `pushed` reactions landed on githost main at 3bd49941 (notebooks/pushed.md "Built"): `$.notify` and `$.comment`, applied once per push, recorded as `event: "pushed"`, with the hook's notice waking as its pusher would. The queue `githost-pushed` isn't sharded yet: plat-fetch adds it to their per-tenant sharding as they land. Next: comments on issue files (the next effect, with the by_hook loop check).
 
 **Open work is in issues/** (this branch), by rank: effects-on-dollar (`pushed` reactions next), stranger-safety-review, docs-cold-test, staged-effects (deferred, see its note), selfhost-loader-switch.
 

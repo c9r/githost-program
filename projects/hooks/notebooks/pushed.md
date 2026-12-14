@@ -55,9 +55,9 @@ They're returned as data from the isolate, never called live (the isolate has no
 
 Built on plat-fetch's scheme, which is landing on main: `Sharded` in events/shards.ts and `SHARDED` in scripts/selfhost/render.ts gain PUSHED_QUEUE; wrangler.jsonc gets `PUSHED_QUEUE_1` on `githost-pushed-1`, with the same consumer settings; test/batches.test.ts lists `${Q.pushed}-1`; follow-ups use `sameShard`; audit regexes allow `(?:-\d+)?`.
 
-## Built (hooks-push, 2026-12-14), githost branch hooks/pushed, not yet landed
+## Built (hooks-push, 2026-12-14), landed on githost main at 3bd49941
 
-Unit tests and the hooks e2e part pass (one e2e check: a notice with reason `hook`, a comment as `register.ts[hook]` written once, a cap as an error, the job at 4 or fewer subrequests from serve's audit log). Waiting on plat-fetch's sharding to add the `-1` shard, then the gate and landing.
+Unit tests and the hooks e2e part pass (one e2e check: a notice with reason `hook`, a comment as `register.ts[hook]` written once, a cap as an error, the job at 4 or fewer subrequests from serve's audit log). Landed after the full gate passed on the rebased branch (every suite but paths, plugin, cargo and ui, which it doesn't reach), unsharded with plat-fetch's agreement: whoever lands second shards `githost-pushed`. Waking: a hook's notice looks through to the pusher (wake.ts wakeAuthors, notify-lead's review), only for the hook actor, since another agent's owner is its maker.
 
 Where it differs from the design above, and why:
 
