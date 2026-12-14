@@ -50,3 +50,17 @@ That binds at hundreds of members, not millions of users. It's a cap of the arch
 - Event queues past the router are sharded by tenant; N is configuration.
 - The administrator's reindex goes to shard 0 only, which is fine for an administrator.
 - Tenant 1 serves only site administrators.
+
+## A busy repository's writes (plat-pack, 2026-12-14)
+
+architect's item 5. Measured and decided in projects/platform/notebooks/busy-repo-writes.md.
+- **Writes:** 10 to 24 rows per write (about 10 statements). The fixed 10 rows per write are the event
+  row and the version stamp.
+- **Ceiling:** about 500 writes a second per Repo DO. Storage binds first: about 10 million writes fill
+  10 GB.
+- **The split:** conversations by number into `r<id>/c<k>`, using a shard map of number ranges, so
+  growing moves nothing. CI goes by head commit. Each shard keeps its own event stream.
+- **Trigger:** sustained writes past 200 a second, or 5 GB.
+- **What must hold meanwhile:** event consumers key progress by (repository, stream) (plat-git); DO
+  names come from one function of the repository id (plat-record); the directory maps names to ids only
+  (plat-fetch).
