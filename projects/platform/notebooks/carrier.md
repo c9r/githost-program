@@ -327,6 +327,11 @@ it's in.*
   MCP, web and git mostly talk to. No public routes.
 - **api, mcp, web, git:** thin public peers, each translating its protocol onto the services. MCP doesn't
   go through the API. In production, api and mcp get their own hostnames.
+  *api and mcp are definitely their own Workers (the owner):* to keep GitHub's API details and MCP's
+  protocol out of the core. RepoService speaks only its own Domains' routes and typed clients. GitHub's
+  REST shapes, pagination and headers belong to api, and MCP's sessions, tools and transport to mcp; each
+  maps onto RepoService's clients. Where today's gateway mixes them (v3 shapes inside Domain ops, say), the
+  inventory marks it, and the move separates it.
 - **router:** only where githost.ai's own host mixes web pages and git (`/<owner>/<repo>` and
   `/<owner>/<repo>.git`, and git's paths are infix, so zone prefixes can't split them). It holds no secrets
   and binds only git and web, dispatching by path, with the shed. It costs one service-binding call per
