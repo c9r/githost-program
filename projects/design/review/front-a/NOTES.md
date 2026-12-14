@@ -16,6 +16,7 @@ The owner saw the colony move at a frame or two a second, as a band below the li
   - The far colonies are drawn sharp; the page softens their layer with a CSS blur, which the compositor applies.
   - `layer: "far" | "near"` draws the far colonies apart from the main colony and motes.
   - Side by side with the filtered still, by night and by day, they're the same creature: see `still.filter.*` against `still.halo.*`.
+  - After brand-lead's note that the tail's halos read as blobs, a halo's reach shrinks with its light's size (2σ·min(1, r/3σ)). See `tail.filter.night.png` against `tail.halo.night.png`.
 - **Page:**
   - The still and the live frames both use halos, so the two never drift apart (brand-lead's preference).
   - The far layer is painted once and drifts on the compositor (28 s, alternate). The near layer gets a painter (`front-colony.ts`): each frame the kit draws it, and the painter sets only the changed attributes on the shapes already there. It takes over the server's still, so nothing is rebuilt.
