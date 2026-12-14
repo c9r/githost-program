@@ -357,3 +357,41 @@ Left as they were, and why:
   deletes are said.
 - packstore.ts:149-150 and ARCHITECTURE.md:222 ("about 4 frozen packs", "8 GiB") are for code/docs;
   the story says five and ten.
+
+## Consistency pass (2026-12-13)
+
+From reviews/consistency-pass.md and series-facts.md; spot-checked on githost main a1fd06d1
+(git.ts:203 `duplicates === 0`; repo.ts:2886 the DO's mark; packstore.ts:8, :160, :170;
+repo.ts:451 grace, :2451 and :5702-5732 the fork ledger; deploy.md:197 `tmp/` 1 day;
+code.rs:39 ARCHIVE_TTL, code/archive.ts archives under `tmp/`). Beats unchanged in number and order.
+
+- **map**: opens on Clone and fetch's ending ("left two questions … where do their deltas come
+  from, and what keeps the count at eight?"). Overlap is now the single definition (point 3): one
+  mark, the pack list's duplicates column, set by the engine's count or the Repo DO's own mark, as
+  on a merge's pack; above zero the pack may overlap, and Clone and fetch showed that sends a clone
+  to the engine. On screen: "streamed: ≤ 8 packs, none with duplicates > 0" (was "= 0"). The Repo
+  DO→engine line is said to be one this story adds.
+- **delta**: cut to a short recall of story 2 (two lines, was four): whole or delta, copy/insert,
+  OFS by offset, REF by id; chains, the client's choice. "Fifty deep" and the separate format
+  lines gone; drawing unchanged.
+- **search**: the engine's sizes (1–12 GiB, ¼–4 vCPUs) gone (memory figures are story 6's); now
+  "the engine's memory and CPU, on every push and repack". The SearchWindow's illustrative
+  170 MB vs a Worker's 128 stays: it is this story's own argument, labelled illustrative.
+- **reuse**: no-thin is a recall ("pushes are no-thin, as the packs story showed").
+- **cap**: "refines the rule of eight from the first story and Clone and fetch" (point 12).
+  432 MiB / +63 MiB kept, the repack's own number.
+- **swap**: dropped "the only way the engine reaches R2" (story 1 says it); the Sequence still
+  draws it.
+- **rewrite**: new line before the fork clause (point 14): "A fork lists its parent's packs
+  instead of copying them; a ledger for the fork network counts who lists each, and R2 loses a
+  pack only when nobody does." Timing split in two lines (point 11): unreachable gone within a day
+  + a few turns + 15 min; temporary files: a fetch pack goes when its stream ends, only a failed
+  one waits a day for R2 to expire it; an archive, "which the last story shows", lasts up to a
+  day. New on-screen line `tmp`.
+- **recap**: keeps the Repo DO→engine (alarm) and Repo DO→R2 (delete) lines and says this story
+  adds them; "reaches R2 only through the Worker" became "is stored through the Worker". R2's
+  caption now "one object per pack", as in map and story 4.
+
+Left: the rewrite beat names pull request heads and bases as roots before story 7 sets pull
+requests up (the brief gives story 7 that line; one could add a forward pointer). Filmed map,
+delta, rewrite, recap; no checker warnings.
