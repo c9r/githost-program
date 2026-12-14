@@ -49,7 +49,13 @@ about each (branch runner-local/first-run until it lands):
   `sandbox.network.allowedDomains: ["<host>:<port>"]` (plus `127.0.0.1:<port>` for `localhost`),
   and on loopback `allowLocalBinding: true`. That's the documented macOS fix (sandbox-troubleshooting),
   and it opens every localhost port to the session: a known edge of githost on the same machine,
-  absent for a remote githost.
+  absent for a remote githost. **Known edge (runner-lead, 2026-12-14):** on the owner's machine,
+  every agent session can then reach every loopback service: agent-programs' daemon on 7711, the
+  dogfood instance, and other agents' test serves. That's no worse than agents reach today, but it
+  isn't what the session needs. What would close it: githost on a non-loopback address (a LAN
+  address, or a hostname resolving off loopback), so `allowedDomains` with `host:port` is enough
+  and `allowLocalBinding` stays off. Or a per-port localhost rule, if Claude Code adds one: as of
+  2026-12-14 its docs document only the all-ports setting (sandbox-troubleshooting).
 - **Sleep came an hour late.** Claude Code keeps a finished, unattached background session's
   process for about an hour, and githostd only saw sleep when the process went. Now
   `idle_sleep_secs` (default 300): when the harness row says it isn't working (`state` isn't
