@@ -184,7 +184,9 @@ start)
   export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
   if [ "$(cat "$R/installed" 2>/dev/null)" != "$SHA" ]; then
     say "building githost at $SHA (the first time takes a while)"
-    (cd "$R/release" && pnpm install --frozen-lockfile) && echo "$SHA" > "$R/installed"
+    # Fetch the release's crates ourselves: when pnpm finds its lockfile unchanged it skips
+    # postinstall, whose `cargo fetch` an upgrade that adds a crate needs (serve builds --offline).
+    (cd "$R/release" && pnpm install --frozen-lockfile && cargo fetch --locked) && echo "$SHA" > "$R/installed"
   fi
   ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
   curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "something already answers on 127.0.0.1:$PORT: is dogfood running in another terminal?"
