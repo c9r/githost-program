@@ -1,0 +1,112 @@
+# Org views: pull what membership reaches, push only direct grants
+
+plat-git, 2026-12-14. A design for platform-lead's review, before building. It answers the cap plat-pack judged in `issues/scale-caps.md` ("Hot keys judged") and architect found independently (`projects/architecture/JUDGMENT.md` on project/architecture, item 1 and "The owner's reference systems"). Facts about today's code are from githost main at 1dc5b3ef, read with file:line (kept in plat-git's transcript); `T:` is `apps/gateway/src/tenant.ts`.
+
+## What binds today
+
+A tenant (a person's or an org's) feeds every reader whose home is another tenant. `check` (T:792-863) gives each such (repository, login) a `readers` row, and every person's home is their own tenant, so every org member is one. Then:
+
+- **Rows:** `readers` is members × repositories. At each home, `views`, `view_repos` and copies of every feed and review row of every repository the member reads.
+- **Writes per event:** `fan` (T:769) writes one outbox row per distinct reading home, then delivery deletes it and the home inserts its copy, and the copy is pruned later: about 4 rows written per member per event, plus one `receive` call per home. The outbox drains 8 homes per alarm run.
+- **Rechecks:** a base-role change queues a `repo` job per repository, each over all members: repositories × members `check`s (T:2651-2668, T:1182-1217). A team grant rechecks every member on that repository.
+
+For an org of 1,000 members and 500 repositories with one event a second, at today's Durable Object prices ($1.00 per million rows written past 50 million a month, $0.15 per million requests):
+
+| | Today (push to members) | Pulled |
+|---|---|---|
+| Rows written per event | ~4,000 (outbox in and out, the home's copy, its pruning) | ~2 (the feed row, its pruning) |
+| Rows written per month | ~10.4 billion: **~$10,000** | ~5 million: within the included 50 million |
+| `receive` calls per month | up to 2.6 billion: ~$390 | 0 for members |
+| `readers` rows | 500,000 | 0 for members |
+| Feed copies held (90 days) | ~7.8 billion rows across homes, ~1.5 TB: ~$300 a month | one copy, in the org |
+
+That's one modest org. The cost and the alarm's 8 homes a run both grow as members × events. It binds at hundreds of members.
+
+## The shape
+
+**What membership reaches is read from the org's tenant at read time. Only direct grants are pushed.**
+
+1. **Pushed: direct grants to non-members.** `check` keeps a `readers` row only when the login reads the repository, its home is another tenant, and it is **not a member of this tenant's org**: an outside collaborator, a person's collaborator on a personal repository, a site admin's reach into a personal tenant. These rows are bounded by grants actually made, and today's outbox → `receive` path serves them unchanged.
+2. **Pulled: everything membership reaches.** For an org member, the org's tenant answers their reads directly, ranking each row for that login with the tenant's rule (RANK_SQL today: owner, base role, team grants, direct `access`, site admins). A member's direct grants are ranked there too, so a member never needs a pushed row.
+3. **A home knows which tenants it reads.** It keeps a `sources(tenant, sig)` table, which is small: the orgs the person belongs to. The org sends a `source` or `unsource` item to the member's home, through the same outbox, when membership, team membership or base role changes. That is bounded by membership changes, never by events. `sig` is the member's role signature (below).
+
+Since team members are always org members, team grants, team membership and base-role changes then need **no recheck and no fan-out at all**. They change only the rule's inputs in the org's tenant, which reads see at once. A membership change moves one login between pulled and pushed. Leaving an org with direct grants makes the person an outside collaborator, as on GitHub, so their pushed rows appear then.
+
+## Reads, bounded
+
+Four read paths compose views today: `repoPage`, `reviewPage`, `events` (with the `wait=` long-poll), and `searchRepos` (T:1589, T:1730, T:1808, T:1913). Each becomes the home's answer merged with at most **B source tenants**, in the Worker:
+
+- The home answers its own and pushed rows, plus `sources`. That's one call, as today.
+- Each source gets a `pull(kind, login, cursor, limit)` RPC that ranks the page for that login. The Worker merges the pages: by `(at, tenant, seq)` for events, `updated_at` for reviews, and name for repositories.
+- **The cursor is compound:** one position per source, opaque to the client. Today's numeric `/api/events` cursor gets 410 once, which clients already handle: it's the answer for a cursor outside the window (T:1813-1823).
+- **B = 4.** A page read is 1 tenant lookup + 1 home + 4 sources = 6 subrequests.
+- **Past B sources, the merge is a tree, never a wider fan:** the Worker hands groups of ≤4 sources to sub-invocations over a service binding (each with its own budget), and merges their pages. A person in up to 16 orgs costs one level, and up to 64 costs two. Every invocation's count stays fixed, and only the depth grows, as log₄ of memberships.
+- **A source scans a bounded number of rows per page** (2,000): a member who sees few of an org's repositories gets a short page and a cursor, never a scan that grows with the org.
+
+## One rule for who reads (architect's point, and a fix in itself)
+
+Read-time ranking makes the tenant's rule decide confidentiality. Today the rule exists three times, with no shared code:
+- RANK_SQL (T:304-312);
+- `people()` and `roles()` in TypeScript (T:2381-2589);
+- `can()` in auth/can.ts, over `Repo.access` and the owner's cached `ownerView`.
+
+They already differ:
+- `roles()` filters deleted teams (`teams.deleted = 0`); RANK_SQL doesn't, and agrees only because deleting a team also marks its members not present (`setTeam`). That holds, but a rule that is right by a side effect elsewhere is the kind of agreement read-time filtering can't rest on.
+- Site admins are admin everywhere in `can()`, but RANK_SQL sees them only in the acceptance tenant.
+- RANK_SQL has no public term. `visible()` and `readersOf` each add one their own way.
+
+The fix:
+- **One rule definition:** a table of terms (direct access, owner, bot owner, org base role, team grant × membership, site admin, public), each with its role. RANK_SQL is generated from it, and `roles()` and `can()`'s inherited role evaluate the same table.
+- **A cross-test:** randomized tenants (members, teams, grants, deletions, visibility), asserting that the generated SQL's read rank equals `can()`'s read decision for every (repository, login).
+- The three differences above are fixed by construction. I found none that leaks today: each path compensates in its own place. That is what makes them fragile.
+
+## Read relief, from the start (architect, from VizMode's PublicDomain)
+
+Pulling moves every member's reads to one object, the org's tenant. A Durable Object takes about 1,000 requests a second before it queues and then fails ("overloaded"). The long-poll alone would exceed that: 10,000 open dashboards probing 3 times per 25 s is about 1,200 calls a second. Two caches, both derived, so neither is a migration:
+
+- **Heads.** Each tenant's feed head (`seq`, `at`) goes in the Worker's Cache API for 2 s, keyed by tenant. A probe reads the cached head, and calls the tenant only when the head moved past the cursor. A cache miss refreshes it with one call, so per org that's at most one call per data center every 2 s. For 10,000 dashboards spread over 30 data centers, that's ≤15 calls a second, not 1,200.
+- **Pages by role signature.** Most members see exactly the same rows. `sig` is a hash of what the rule reads for that login in that tenant: base role, the sorted team set, owner or admin, and "has direct grants". The home holds it (in `sources`), so the Worker knows it without asking the org.
+  - A first page is cached at (tenant, sig, kind, head) for 30 s. Members who share a signature then share one call per data center per head move.
+  - A member with direct grants on that org's repositories gets a signature that never caches, and calls the tenant.
+
+**Cache calls count as subrequests** (Workers limits: the Cache API "shares the same quota as subrequests"), so the bounds count them.
+- A page read: 1 lookup + 1 home + per source (1 cache read + at most 1 call) = **at most 10**.
+- The long-poll, with 3 probes: the first read, then per later probe 1 home probe + 4 head reads (+ at most 4 calls on a move). That's at most 10 + 2×9 = **28 in the worst case, all fixed**. I'd cut it to 2 probes per wait: a probe every 12 s instead of 8, for **at most 19**. Either way it's fixed. The tree serves people in more than 4 orgs on both paths.
+
+## Not in this redesign: Repo-to-Tenant delivery (architect's item 4)
+
+Item 4 is worth doing, but separately and after:
+- It changes how events reach the org's tenant (ingest order and gap repair). This redesign changes who reads them (members' homes stop copying).
+- Together they'd double what can go wrong in one landing, and neither needs the other.
+- Pulling does raise item 4's stakes: members now see exactly what the org's tenant holds, so its gap repair matters more than when each home had its own copy. I'd take item 4 next, on the event path's own branch.
+
+## Rollout
+
+Only derived rows change, so nothing migrates. The org's tenant:
+- queues a `source` item to each member's home (members count, once, paged like today's `login` jobs);
+- deletes its members' `readers` rows with local SQL and no outbox.
+
+On `source(T)`, the home deletes its pushed views and copies from T in pages. Until then, a member sees both, deduplicated by (tenant, repository). Before the opening there are few real orgs, so the cost is small.
+
+plat-actors' resync fix (`issues/do-tenant-resync-restart.md`) still matters: direct grants keep the pushed path and its resync. I've asked plat-actors to land it first, and to tell me before changing how members get `readers` rows, since that part goes away.
+
+## What it costs to build
+
+Estimated in agent-days, from what similar pieces of the tenant subsystem took; dollars at about $50 per focused agent-day.
+
+| Piece | What | Days | $ |
+|---|---|---|---|
+| 1. One rule | the term table; RANK_SQL generated; `roles()` and `can()` on it; the randomized cross-test; the three differences made one (read by plat-d1) | 1.5 | 75 |
+| 2. Push only direct grants | `check` and jobs without members; `source`/`unsource`/`sig` to homes; rechecks for teams and base role removed; rollout cleanup | 1 | 50 |
+| 3. Pull reads | `pull` for repositories, reviews, events, search; the Worker's merge and compound cursors; the tree past B; docs/api and the cursor change | 2 | 100 |
+| 4. Relief | head cache for probes; page cache by signature; probes from 3 to 2 | 1 | 50 |
+| 5. Proof | an org of 1,000 members × 200 repositories (member rows ~0, writes per event O(1)); a person in 6 orgs (the tree); the long-poll and page subrequest counts held to their bounds; ARCHITECTURE.md arithmetic | 1 | 50 |
+| | | **6.5** | **~325** |
+
+It's an estimate, ±50%. Pieces 1 and 2 land and are useful alone: piece 1 makes the rule that confidentiality will rest on one rule, and piece 2 removes the members × repositories rows as soon as piece 3's reads exist. So the order is 1, then 3, then 2 (so members never lose a view), then 4 and 5.
+
+## Open, for platform-lead
+
+- **B = 4 and 2 probes per wait:** fine with you, or do you want the long-poll's 28 kept at 3 probes?
+- **The 410 on old numeric `/api/events` cursors:** this is githost's own API, not GitHub's, and clients already handle 410. OK?
+- **Whether piece 1 goes first on its own:** it's needed before reads rank at the org, and it's the riskiest piece to get subtly wrong.
