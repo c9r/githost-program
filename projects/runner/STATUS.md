@@ -23,7 +23,7 @@ retention a76400a56, per-program setting 9101b7e2d); session tokens (411a5cb23);
 runner pick (f71dbe918); supervisor MCP tools and whoami (70c410b6d); the served e2e (35c76b39b); usage ingest (d99b5ec0e);
 message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes (531258b10); resume
 and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b); the env leak, trust merge and plain push
-(5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36).
+(5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36); wake retries and dead letters (c296f4a7e).
 
 ## Who is on what
 
