@@ -9,7 +9,7 @@ Beats (15): `map` (takes up Packs' lookups; the series picture; where a push sit
 shows; why it matters: the pack-list rule every writer keeps, and a push keeps for a client) ·
 `outline` (the four steps as a checklist) · `request` (one POST: commands, flush, one pack; no-thin) ·
 `authorize` (the credential check, drawn as the Account DO box; the Repo DO call returning the live
-pack list; the R2 key; subrequests 1, 2) · `pipe` (body to the engine untouched, why, the wire
+pack list, and why the push can ask for it up front; the R2 key; subrequests 1, 2) · `pipe` (body to the engine untouched, why, the wire
 crate; 3) · `tee` (the engine box opens: staging, four live packs, stream to R2 through the Worker,
 the engine's put as its own request with its own meter, no JS on those bytes, written and hashed
 once) · `large` (the two conditions for streaming, why a large push usually misses them, the staged
@@ -18,8 +18,10 @@ file uploaded in parts during the check; either way the engine answers once the 
 answer) · `drop` (what the engine itself drops and deletes: a failed pack, an all-duplicates pack)
 · `names` (the engine answers; ref names and branch-to-commit checked after the pack is in R2) ·
 `cas` (one transaction, each ref compared on its own, the pack row with object and duplicate
-counts, report-status, four subrequests, events through the outbox) · `race` (two pushes, the
-winner's row kept on screen, stale info, the Worker deletes the loser's pack on the loser's meter) ·
+counts and the ref tips, report-status, four subrequests, events through the outbox to the events
+queue, which search hears from) · `race` (two pushes, the winner's row kept on screen, stale info,
+the Worker deletes the loser's pack on the loser's meter; to different branches, the second's row
+marked may-overlap) ·
 `atomic` (several refs: without --atomic each stands alone and a moved ref keeps the pack; with it,
 one refusal refuses all) · `adopt` (nobody tells the engine; story 1's lifecycle: while the engine is awake
 the next request finds the staged pack; adoption, five live packs; sweep; if it sleeps first, the
@@ -38,7 +40,7 @@ staged copy goes and the pack, already in R2, is fetched back) · `end` (recap c
   request", 1 / 16) under the push's ("the push request's subrequests"). `tee` says the Worker
   hands the body to R2 as a stream, with no JavaScript on those bytes, and what "hashed once" buys
   (object ids and the pack checksum from the indexing pass; the pack is never read back).
-- Continuity: the key is `r7/1797…-c41a….pack` (story 2's `5f0c` was its large base pack).
+- Continuity: the key is `r7/1797…-c41a….pack`, now `packs/r7/…-c41a….pack` (story 2's `5f0c` was its large base pack).
   EngineDisk now holds four live packs (stories 1 and 2) and the adopted pack becomes the fifth;
   its frame is 3.5 tall with five rows, placed at scale 0.72. EngineDisk gained a `lost` prop for
   the lost-disk picture.
@@ -109,6 +111,45 @@ and indexed on the next call, `ensure_packs`, main.rs:599-614; the engine answer
 pack is in R2, main.rs:1150-1179. The outbox's events queue is now sharded by tenant
 (a1fd06d1); "sends them on to a queue" still holds. git.ts and main.rs are unchanged since 53cf44b6.
 
+## Consistency pass, round 2 (2026-12-13, against githost main e6ba6b6b)
+
+Worked from reviews/consistency-pass.md "Round 2" and series-facts.md points 3, 7, 9.
+
+- `authorize`: "one subrequest of sixteen: githost's own cap on a Worker request, far under
+  Cloudflare's". A new line says why the authorize call also returns the pack list: "A push always
+  needs that list, and the Worker knows it is a push before it reads the body, so it asks up front.
+  The push's second Repo DO call is the ref update, at the end." The Worker's key caption is
+  `key packs/r7/…-c41a….pack`.
+- `tee`: the engine's put has "its own sixteen subrequests under githost's cap"; R2's key caption is
+  `packs/r7/…-c41a….pack`.
+- `large`: a new line, "However it arrives, a push has a ceiling: Cloudflare admits a request body
+  of at most 100 megabytes on its Free and Pro plans, and more on larger zone plans"; the
+  conditions panel gains "any push: body ≤ 100 MB on Free and Pro (larger zone plans admit more)".
+- `cas`: the pack row is `pack list + packs/r7/…-c41a….pack`, `22 obj · 0 dup`, and gains
+  `tips: main 7f3e…` as the line says "and the ref tips as they stand after it, which Clone and
+  fetch reads" (the design's tips record, program PLAN.md:88; story 4's `tips` beat uses it). The
+  rows' gaps are tighter so the two-line row clears the Worker in `race` and `atomic`. The outbox
+  line now ends "sends them on to the events queue … ; it is how search hears of a push, in The
+  engine's other work."
+- `race`: a new closing line, "Had they pushed different branches, both would move. But the second
+  was checked against a pack list without the first's pack, so the Repo DO marks its row with at
+  least one duplicate: the two packs may hold the same objects", with a yellow note (`overlap`)
+  that `atomic` removes at its start. Moved out of "Left out on purpose".
+- `map`, `end`: R2's caption is "one object per pack".
+- Left: the word "overlap" itself and the streaming rule stay story 4's; story 3 says only "may
+  hold the same objects". The Budget meter's "/ 16" stays as drawn.
+
+Filmed: map, authorize, tee, large, cas, race, atomic, end. No checker warnings.
+
+Sources added: `MAX_REQUEST_BODY` = 100,000,000, "Incoming Worker request bodies (Free and Pro
+zone plans)", enforced at the edge in production: apps/gateway/src/limits.ts:1-7; series-facts 9.
+The authorizing call carries `pushStart` (`auth.also?.push`), git.ts:341-346; why, series-facts 7.
+Sixteen is githost's (`budget.ts`, ARCHITECTURE.md:243-245; ceilings.ts `EngineEgress: 16`).
+`insertPack` raises `duplicates` to at least 1 when a pack not in `known` (the engine's snapshot,
+`state.packs`, git.ts:511) is listed: repo.ts:2846-2886. Tips per pack are the design (PLAN.md:88);
+the code on main records no tips with a pack, and the engine's answer carries them (git.ts:258,
+523).
+
 ## Claims and sources (main 53cf44b6)
 
 - A push is one POST: command list (old, new, ref), flush, one pack: git's protocol; the engine
@@ -175,6 +216,5 @@ pack is in R2, main.rs:1150-1179. The outbox's events queue is now sharded by te
 
 Branch protection (protect.rs), push hooks, overlap lines, provenance trailers, plans and storage
 admission, the per-class object cap (`PushTooLarge`), imports over 100 MB, refs/for review pushes
-(they also keep a pack, git.ts:680-694), the DO marking `duplicates >= 1` for packs recorded after
-the engine's snapshot (`known`; story 5's), a failed streamed put retried from the staged file
+(they also keep a pack, git.ts:680-694), a failed streamed put retried from the staged file
 (main.rs:1157-1164). Each is true and a detour from the one idea.
