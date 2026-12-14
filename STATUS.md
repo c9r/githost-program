@@ -18,6 +18,28 @@ githost's main is mirrored to github.com/c9r/githost.
   per use; without it, a push a hook matches is refused), and the account's Containers limit
   (projects/platform/issues/container-account-limit.md).
 
+## githost's backend: the patterns, and what was decided (lead, 2026-12-14)
+The owner's backend skills, in `.claude/plugins/backend/skills/`, are the source of truth for how
+githost's Workers and Durable Objects are built, and for why. Read the skill itself, in full,
+before judging, relaying or deciding anything about the backend. Don't work from a summary of it,
+including this one or a compacted session's. Each pattern exists for a reason, and the reasons
+are written in the skills: aspects and Domains, context and access shapes, the actor queue (only
+for what must be ordered or scheduled), HTTP routes with plain dispatch functions and typed
+clients, raw SQL and `Query<T>` batching, explicit construction, the hand-written named `Env`,
+explicit imports, and full internal names with short exports. Where githost departs from one, the
+owner of that area says specifically why, in writing.
+
+On 2026-12-14, githost was found to have departed from them, at real cost: a global Registry
+singleton, Cloudflare Queues used for a DO's own work, sharding built around a queue's limit,
+monolithic DO classes, RPC with asserted identities and no single error model, and DOs
+constructed by guessed names. What was decided, with the reasoning, is in these files, not in this
+section:
+- the event bus is removed: `projects/architecture/events.md` (project/architecture);
+- the structure and the actor queue: `do-structure.md` there, and platform's `notebooks/do-actor-plan.md`;
+- HTTP, not RPC, and authority checked in each DO: `projects/platform/notebooks/carrier.md`, and
+  `authority.md` and `authority-methods.md` on project/architecture;
+- singletons, and name uniqueness by D1 directly: `singletons.md` there, and platform's `registry-design.md`.
+
 ## What the program is doing now
 Each project's open work is its issues, in `projects/<name>/issues/` on its branch; the board on
 the dogfood shows them. In short:
