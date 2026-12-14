@@ -1,6 +1,6 @@
 // Writes only the lockups into a githost checkout: node lockups.ts <githost>/apps/web
 //   src/assets/brand/lockup.svg, lockup-on-dark.svg            the app header, the front page's nav and the README header
-// The wordmark lockup never has the stem: the stem belongs to the icons (the owner, 2026-12-14).
+// The wordmark lockup never has the stem: the stem belongs to the icons (brand-lead, 2026-12-14).
 //   public/brand/lockup.svg, lockup-on-dark.svg                the same, served
 // (assets.ts writes these too, with the favicon and the rasterized icons.)
 import fs from "node:fs";
