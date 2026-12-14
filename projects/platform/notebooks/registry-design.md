@@ -215,27 +215,69 @@ DO's ceiling (32) goes. The index consumer's `indexFacts` becomes one D1 batch p
 the batch: the same count at F = 1, at most F (≤ 8) after. `setReach` becomes the Tenant alarm's own D1 statement in place of a Registry call: the same
 count.
 
-### If the directory is split by key later
+### If the directory is split by key later (written now, 2026-12-14, so landing 2 keeps it open)
 
-Creates are one D1 primary at signup rate, and that's fine only if the directory can be split by
-key when one primary isn't enough. It can, if the split key is **the tenant**:
-- An account's rows, its owned agents' (`owner/name`, the same tenant) and its repositories'
-  (`repo_tenants`) live in its tenant's database.
-- So the create batches' cross-row reads stay inside one database: a Bot's owner's tenant (the
-  owner is in the Bot's tenant), and the plan count by owner (the owner's repositories are with
-  it).
-- **Global uniqueness of logins is the one thing a split by tenant breaks.** Two tenants'
-  databases can't share a `UNIQUE`. At the split, logins get a claim table keyed by `login_lc`,
-  split by the login's hash. A create inserts the claim first (its `UNIQUE` decides), then the
-  account's rows in its tenant's database, and a sweep drops claims whose account never landed
-  (older than a minute, no row). That's the one invariant across databases the split would bring
-  in, and it needs a claim row and a sweep, not a writer. **Login claims partition by a hash of
-  the login across the databases** (platform-lead, 2026-12-14): each claim lives in exactly one
-  database, so there is no global claim table and no single point for uniqueness.
-- Repository names need no claim: `full_name` starts with the owner's login, so its uniqueness
-  is per owner, and the owner's repositories share its database.
+**Trigger.** Split when one D1 primary is measurably not enough, from D1's own analytics
+(`rowsWritten`, query duration) and database size, checked in the runbook: sustained peak writes
+past half of what one database takes, or the directory past 5 GB of D1's 10 GB. At sign-up and
+create rates with owned agents and facts out of it, neither is near at several million users.
 
-Nothing in this design has to change for that split, and nothing builds it now.
+**Key: the tenant, D databases, D ≤ 16.**
+- **Ids say where they live.** Database k allocates account and repository ids in
+  `[k·2^27, (k+1)·2^27)` (its `sqlite_sequence` seeded at the split), so `home(id) = id >> 27`
+  with no lookup, and every top-level id stays below 2^31 (GraphQL's `databaseId: Int`). Today's
+  single database is k = 0 and won't pass 2^27 (134M accounts) before a split.
+- **A tenant lives where its root account was created:** the root's rows, its instance agents',
+  its repositories' (`repo_tenants`) and their grants. Owned agents aren't in D1 at all.
+  Tenant id = root account id, so `home(tenant)` is the same shift.
+- **Login claims partition by `hash(login_lc) mod D`.** `login_claims(login_lc PRIMARY KEY,
+  account_id, state)`: each claim lives in exactly one database, so there's no global claim table
+  and no single point for uniqueness. A new root account is created **in its login's claim
+  partition**, so its claim and its rows are one batch in one database, as today.
+- **Repository names need no claim:** uniqueness is per owner (`repos(owner_id, name_lc)`), and
+  an owner's repositories share its home.
+
+**Reads.** `owner/name`: the claim partition of `owner` gives the owner's id; its home holds the
+repository. That's one query when the owner hasn't been renamed across partitions (home ==
+partition), two when it has, and each route's ceiling counts two. By id: `home(id)`, one query.
+Listings and search across tenants are fan-outs (the facts' tree).
+
+**Creates after the split.** An account: one batch in its claim partition (claim, rows). A
+repository: one batch in its owner's home, bound to ids as now. A grantee in another tenant's home
+is read there first and bound by id, the read-decide-write case already accepted (a retire in
+between leaves a grant on a retired account, as one a moment earlier would).
+
+**A rename across claim partitions is ordered work, claim first** (architect, platform-lead):
+1. Insert the new login's claim, `pending`, in its partition (`UNIQUE` decides: 409).
+2. In the account's home, one batch: `login_lc`, `login_v + 1`, repositories' `full_name_lc`,
+   `owner_redirects` (above), conditional on the old login.
+3. Mark the new claim `ready`, and the old one `redirect` (it keeps the old login reserved for
+   its redirect; a create at that login ends the redirect in the same batch, same partition).
+The account's home keeps `renames(account_id, old, new, step, at)`; each step is idempotent and
+the cross-store sweep advances a stalled rename (one call per row, in its 12). A lookup of the new
+login while its claim is `pending` answers not found; the old login keeps working until step 3.
+
+**What landing 2 must do now so the split stays a data move:**
+- Store owners and grantees by id (`owner_id`, grant rows by account id), never by login.
+- Keep every write batch inside one tenant's rows plus the login's claim; nothing joins across
+  tenants in a write.
+- Go through one lookup module (`accounts/directory.ts`) for login → id and `owner/name` → id, so
+  the split changes one place.
+- Allocate ids only through `AUTOINCREMENT` (`RETURNING id`); nothing computes or assumes them
+  dense.
+None of this costs anything today.
+
+### Read-your-writes after a create
+
+A create writes the primary. A read that follows can reach a replica that hasn't caught up, so:
+- **Our clients carry the bookmark.** The create's response carries D1's session bookmark
+  (`X-Githost-Bookmark`), the web's redirect after a create form sets it in a short-lived cookie,
+  and a request carrying one reads through `withSession(bookmark)`, so it sees the create.
+- **Clients that don't (git, gh, the battery's clone straight after `POST /acceptance/repos`):**
+  an exact lookup that misses on the replica retries once on the primary (`first-primary`),
+  +1 subrequest only on a miss, counted in each route's ceiling. Misses on the primary are
+  ordinary 404s; unauthenticated ones are under `ANON_LIMITER`, so guessed names can't turn into
+  unbounded primary reads.
 
 ### Every directory query indexed
 
