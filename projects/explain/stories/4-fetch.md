@@ -212,3 +212,34 @@ to spare" for the eight-pack cap, "one call to the engine", the six subrequests 
   packs" with the new pack drawn inside it. Small, and each would need a component change.
 - deepen-not, tree:depth, object:type and combine stay as the design (lead's earlier revision);
   main's engine parses blob:none, blob:limit and tree:0 (main.rs:1286-1300).
+
+## Consistency pass (explain-fetch, 2026-12-13, githost main a1fd06d1)
+
+Worked from reviews/consistency-pass.md and series-facts.md. Twenty beats now (refs added).
+
+- **Running example:** five packs, story 3's c41a added (39,134 + 412 + 31 + 6 + 22 = 39,605).
+  PackStream draws five rows (`L` 3.9/2.2/1.4/0.8/1.0, rows moved up, bounds 4.65 wide); stored,
+  skip ("not five"), header (count = … + 22 = 39,605), hash (39,605). Fetch example: tip record
+  `main → F, docs → C` for pack 5; a client with B, C gets packs 3–5, 31 + 6 + 22 = 59.
+- **Opening (map):** "The push left five packs in R2; this story is where they go back out."
+- **refs** (new, before route; series-facts 13): git asks for the refs first; one Repo DO call
+  streams them 2,000 at a time (`ADVERTISE_PAGE`, repo.ts:196, 2792-2836), neither side holds the
+  list; two or three calls with the credential (v0 info/refs 1 + 1; v2 ls-refs 1 + 2), whatever the
+  number of refs.
+- **overlap** (series-facts 3): one mark, the pack row's duplicates count; written by the engine's
+  count at receive, raised by the Repo DO when packs land together, set to 1 by a merge. The
+  streaming rule said once: a plain full clone of 1–8 packs, every count 0 (git.ts:188-218); else
+  the engine, until a repack writes 0. Label "pack row: duplicates > 0 = may overlap".
+- **budget** (series-facts 7, 10): five packs → 3 + 5 = 8 calls; meter thresholds recomputed for
+  the five rows. Eight is headroom, not the edge: "three fixed calls and thirteen gets would still
+  fit in sixteen. Eight leaves room." Two Repo DO calls (authorize; pack list), as point 7.
+- **deliver** (series-facts 11): fetch packs are deleted when the stream ends or is cancelled
+  (git.ts:784-811); R2's one-day `tmp/` rule only catches what a dead Worker left. The six
+  subrequests now a line of their own.
+- **Repetition:** valid's no-thin explanation now refers back to the packs story; deliver no
+  longer says "its only way to R2" (story 1's).
+
+Left: copy's "so the pack is never thin" (it is the engine's output pack, `allow_thin_pack: false`,
+not the push rule); the 5.4 GB streamed clone in budget (the streamed-clone evidence is this
+story's, and story 6 doesn't repeat it); route's "no object in two of them" as the forward pointer
+to overlap.
