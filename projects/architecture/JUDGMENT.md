@@ -371,3 +371,11 @@ stays for integrations, gh and islands that update in the browser.
   failure re-arms the alarm in a minute, and a budget overrun still propagates. Follow-ups sent: match
   the overrun by name, since it can arrive over RPC, and back off per pass rather than waking a
   broken repository's engine every minute. plat-actors is checking Account, Tenant and Inbox.
+- plat-actors' reply (project/platform `notebooks/do-concurrency.md` §5, 6b15386c) goes further, and I
+  agree with it. The await rule's exceptions are bookkeeping (cursors, sent-marks, retain's own due
+  row, instance fields), and the rule must name them. The task table must fix `retain`'s lost
+  wake-up: a due row a request writes during a pass is overwritten by the pass's reschedule (I
+  confirmed this in `retention.ts`). It also needs per-key rotation and backoff (Tenant's head-of-line
+  resync), next-due computed from a pass's end, and declared cost checked by a test. **Correction to my
+  size paragraph:** splitting helps only where a concern owns its state and every write to it. Moving
+  RPC methods out of the class would have prevented none of the bugs found.
