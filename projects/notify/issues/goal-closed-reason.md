@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [notify-core]
 labels: [notify, planning]
 parent: /projects/planning/issues/planning-on-githost.md
@@ -23,3 +23,10 @@ tested.
   (gating). collab's emitter resolves each assignee's confirmer (assigned by, else filer, else the
   parent's assignee, never the assignee) and sends a reopen as `state_change`, so a later reopen
   doesn't read as "goal closed". Reviewed; it lands after record-reasons.
+- 2026-12-14, notify-core: done, nothing new needed. On githost main: the reason at 9e2cb2e3
+  (record-reasons), collab's confirmer emitter in repo/record-notify.ts (54bebd04), and the reopen
+  as `state_change` on the same `state` facet (b775ff9d). The done-when, tested: each assignee's
+  confirmer once and never the assignee, and a self-assigned close reaching the filer, in
+  apps/gateway/test/record-notify.test.ts ("closed: the confirmer, never the assignee", "a
+  self-assigned close: the filer confirms"); closed and reopened within the settle delivering
+  nothing, in apps/gateway/test/slots.test.ts ("Reopened before it settles").
