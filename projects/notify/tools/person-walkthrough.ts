@@ -17,10 +17,10 @@
 //     service worker shows it as a notification.
 //  5. The Inbox: one thread, unread.
 //  6. Mia opens it; back in the Inbox, nothing is unread.
-//  7. (When notify-core's record reasons are on main) a board card dragged to the top and back:
-//     nothing arrives. Skipped, and said so, until then.
+//  7. A board card (an issue file) dragged to the top of its column and back by real pushes:
+//     nothing arrives. Left at the top: one push, "you're next".
 
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -209,7 +209,7 @@ try {
   const repo = `atlas${n}`;
   const mia = await call<{ token: string }>("POST", `${BASE}/api/principals`, ADMIN, {
     name: who,
-    kind: "human",
+    kind: "user",
   });
   const agent = await call<{ token: string }>("POST", `${BASE}/acceptance/agents`, ADMIN, {
     name: bot,
@@ -357,9 +357,84 @@ try {
   say("  nothing unread");
   await frame(ctx, page, "6-inbox-read", "Inbox after reading · day · 390 × 760 · scale 1");
 
-  // 7. A card dragged and dragged back.
-  say("7. A board card to the top and back: nothing arrives");
-  say("  skipped: needs notify-core's record reasons (issue files) on githost main");
+  // 7. A card dragged and dragged back: real pushes to issue files on a board, at real settle times.
+  say("7. A board card to the top and back: nothing arrives; left at the top, one push");
+  const work = mkdtempSync(join(tmpdir(), "walk-board-"));
+  const remote = `http://${bot}:${encodeURIComponent(agent.token)}@127.0.0.1:${String(PORT)}/acceptance/${repo}.git`;
+  const git = (...args: string[]) => {
+    const r = spawnSync("git", args, { cwd: work, encoding: "utf8", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+    if (r.status !== 0) fail(`git ${args.join(" ")}: ${r.stderr}`);
+  };
+  const put = (p: string, s: string) => {
+    mkdirSync(join(work, p, ".."), { recursive: true });
+    writeFileSync(join(work, p), s);
+  };
+  const push = (m: string) => {
+    git("add", ".");
+    git("commit", "-qm", m);
+    git("push", "-q", remote, "HEAD:main");
+  };
+  const card = (title: string, rank: number, who: string) =>
+    `---\nstate: todo\nrank: ${String(rank)}\nassignees: [${who}]\n---\n# ${title}\n`;
+  // The stand-in keeps one undelivered message per Topic (RFC 8030), as a phone that was off
+  // would get only the latest: a later push for the same subject replaces the earlier one. So
+  // what the phone holds is compared whole, not counted.
+  const held = async () => await call<Msg[]>("GET", `${PUSH}/messages/${id}`, {});
+  const pushes = async () => JSON.stringify(await held());
+  const unread = async () => (await call<Thread[]>("GET", `${BASE}/api/v3/notifications`, as)).length;
+  git("clone", "-q", remote, ".");
+  git("config", "user.email", `${bot}@agents.invalid`);
+  git("config", "user.name", bot);
+  put(".githost/config", "status: STATUS.md\nissues: issues/\nboard:\n  column: state\n  order: rank\n  columns: [todo, doing, done]\n");
+  put("STATUS.md", "# Atlas\n");
+  push("Board");
+  // The record's first build tells no one; the cards come after it.
+  const built = Date.now();
+  for (;;) {
+    const r = await fetch(`${BASE}/api/repos/${encodeURIComponent(`acceptance/${repo}`)}/record`, { headers: ADMIN });
+    const j = (await r.json()) as { pending?: boolean; built_from?: string | null };
+    if (r.status === 200 && j.pending !== true && j.built_from !== undefined) break;
+    if (Date.now() - built > 60_000) fail("the record never built");
+    await new Promise((r2) => setTimeout(r2, 500));
+  }
+  put("issues/cache-flag.md", card("Rename the cache flag", 1, bot));
+  put("issues/purge-on-delete.md", card("Purge on delete", 2, who));
+  push("Two cards");
+  // Mia hears of her card once (assigned, 30 s); she reads it, and starts clean.
+  const t1 = Date.now();
+  const forCard = async () => (await held()).filter((m) => m.payload.title.includes("Purge on delete"));
+  while ((await forCard()).length === 0 && Date.now() - t1 < 120_000) await new Promise((r) => setTimeout(r, 1000));
+  if ((await forCard()).length !== 1) fail("no push for Mia's new card");
+  await call("PUT", `${BASE}/api/v3/notifications`, as, {});
+  say(`  Mia's card is second in todo; she heard of it once and read it`);
+  const base = await pushes();
+  put("issues/purge-on-delete.md", card("Purge on delete", 0, who));
+  push("Purge on delete to the top");
+  put("issues/purge-on-delete.md", card("Purge on delete", 2, who));
+  push("Purge on delete back");
+  say("  scout drags it to the top and, a few seconds later, back");
+  // The board's wait is a minute; past it, with room for the record pass.
+  await new Promise((r) => setTimeout(r, 75_000));
+  if ((await pushes()) !== base) fail(`a push after the drag and back: ${JSON.stringify((await forCard()).map((m) => m.payload.body))}`);
+  if ((await unread()) !== 0) fail("an unread thread after the drag and back");
+  say("  75 s later: no push, nothing unread");
+  await page.goto(`${BASE}/notifications`);
+  await frame(ctx, page, "7-inbox-after-drag", "Inbox after a drag and back · day · 390 × 760 · scale 1");
+  put("issues/purge-on-delete.md", card("Purge on delete", 0, who));
+  push("Purge on delete to the top, to stay");
+  const t2 = Date.now();
+  while ((await pushes()) === base && Date.now() - t2 < 120_000) await new Promise((r) => setTimeout(r, 1000));
+  await new Promise((r) => setTimeout(r, 10_000));
+  const next = (await forCard()).filter((m) => m.payload.body.startsWith("You're next"));
+  if (next.length !== 1) {
+    type All = { reason: string; unread: boolean; updated_at: string; subject: { title: string; type: string }; summary?: string | null };
+    const all = await call<All[]>("GET", `${BASE}/api/v3/notifications?all=true`, as);
+    say(`  Mia's threads: ${JSON.stringify(all.map((t) => [t.subject.type, t.subject.title, t.reason, t.unread, t.summary, t.updated_at]))}`);
+    fail(`${String(next.length)} pushes for the card left at the top, not one`);
+  }
+  say(`  left at the top: one push in ${String(Math.round((Date.now() - t2) / 1000) - 10)} s: "${next[0]?.payload.title ?? ""}" / "${next[0]?.payload.body ?? ""}"`);
+  await page.goto(`${BASE}/notifications`);
+  await frame(ctx, page, "7-inbox-next", "Inbox: you're next · day · 390 × 760 · scale 1");
 
   await browser.close();
   say(`done: frames and walk.md in ${out}`);

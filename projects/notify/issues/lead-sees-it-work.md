@@ -27,3 +27,19 @@ Done when: lead has seen both, on githost main, and said so.
   - The card dragged and back is skipped until notify-core's record reasons are on main.
   - Not shown: installing to a home screen, which headless Chrome can't do; the device is
     subscribed at the stand-in, because Chrome's own push service is Google's.
+- 2026-12-14, notify-push: step 7 runs. `tools/person-walkthrough.ts` passed whole on githost
+  main 80547d9e.
+  - **Setup:** scout pushes a board config and two issue files. Mia's card is second in todo; she
+    hears of it once and reads it.
+  - **Dragged and back:** scout moves her card to the top and, a few seconds later, back. 75 s
+    on, there's no push and nothing unread (`frames/walk/7-inbox-after-drag.png`).
+  - **Left at the top:** one push 62 s later, "atlas · Purge on delete" / "You're next · from
+    scout", and one unread thread (`7-inbox-next.png`).
+  - **What the first run got wrong:** the push stand-in keeps one undelivered message per Topic,
+    as RFC 8030 says, so "You're next" replaced the card's earlier "Assigned" push and a count
+    didn't move. The script now compares what the phone holds.
+  - **Also:** `/api/principals` now spells a person's kind `user`, not `human`.
+  - **Seen in the frame, not fixed:** in the Inbox, an issue file's row (subject type File) has
+    no kind label, so its meta line starts with a stray "·". The sender is also named twice:
+    "You're next · from scout" and then scout's mark. Both are in
+    `apps/web/src/pages/notifications/index.astro` (KIND and ICON lack File).
