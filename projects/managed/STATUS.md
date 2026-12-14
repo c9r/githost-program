@@ -48,6 +48,7 @@ Plan and decisions are in PLAN.md. Limits are in PLAN.md "Limits":
 | 92aab958 | The front page's final copy. |
 | 4fbd2b96 | The front page's `remote:` line wraps. |
 | 768e5d51 | The front page's buttons on the shared Button. |
+| e6ba6b6b | A token limited to some repositories reads no other's team list, mutes or watches. |
 
 ## Workers
 - **managed-harden, managed-plans:** retired; their work is on main.
