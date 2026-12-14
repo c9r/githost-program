@@ -206,3 +206,13 @@ Two additions from architect:
 - **The projects that own collab, ci and hooks port their own aspects into the fresh Repo.** Their daily
   work becomes the rebuild rather than something it chases. The old Repo takes only safety patches. This
   crosses projects, so it's lead's to arrange; plat-pack owns the Repo Domain's shape, edge and contracts.
+
+**Retiring an old class at cutover** (from plat-md's reading of Cloudflare's docs and source,
+projects/selfhost/notebooks/deps.md on project/selfhost, 8b3cacf7). Under cloudflare.config.ts's
+declarative exports, dropping a class from `exports` deletes nothing: deploy reports it as orphaned. So
+each Domain's cutover takes three deploys:
+1. remove the old class from code, once nothing binds it;
+2. deploy a `state: "deleted"` tombstone, which is permanent and is refused while the class is in code or
+   bound;
+3. drop the tombstone once deploy lists it in `removable_entries`.
+The new Domains are new classes, not renames, so the `renamed` path doesn't apply.
