@@ -36,7 +36,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-git | ci-test-times-out-under-load, with the delegation-notification ceiling (MCP views landed 3e22744f) | |
 | plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
 | plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
-| plat-record | pr-type's `project` field on activity rows (assignees-active landed 2c45583b; clone memory 2daca0a7) | strict-ts-leftovers; repo-rename after, aligned with scoped-agents phase 2 |
+| plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
 | plat-md | limits-references-capped, limits-fanout-recipients, limits-listings-cut-2 (API/MCP), limits-text-cut-unmarked (audit done: notebooks/limits-audit.md) | |
 | plat-fetch | event-downstream-queues-single-ceiling (egress grants landed f3b36a14: no cap) | |
 | plat-pack | engine-partial-cache (orphan sweep landed d8625e0eb; frozen-pack rewrite ae819b390) | |
