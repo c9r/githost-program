@@ -25,3 +25,8 @@ the session read: code, issues, other people's words.
 
 - 2026-12-14, runner-server: filed. Do after session tokens. The window is small: a migration
   for an `ended_at` on transcripts (or a join on sessions), one pass, and docs.
+- 2026-12-14, runner-lead decided (product not running; product may revisit): 90 days by default,
+  overridable per program in `.githost/config` as `transcripts_days: <n>` beside
+  `transcripts: keep|off` (evals may need a decision's transcript long after). And a session whose
+  oldest bytes went past 512 MiB says so on its record (e.g. `transcript_start` > 0 on the
+  session JSON), so a reader knows the start is missing. After tokens.
