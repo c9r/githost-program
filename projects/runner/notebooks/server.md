@@ -96,3 +96,16 @@ runner-lead, told runner-local): githost is the record of what's asleep. Left ou
 running session becomes asleep and an asleep one stays so; only a session reported `ended` (with
 why) ends. A restarted runner rebuilds its report from `GET /api/runner`'s sessions, checked
 against what it holds (folder, the harness's saved session). Test: "a runner that restarts".
+
+## Wire agreed with runner-local for later landings (2026-12-13)
+
+githostd is on githost main (9818159f8), speaking the protocol at 93b736368. Two endpoints it
+already calls, shapes kept as it calls them:
+- `POST /api/runner/sessions/<id>/token` → `{token, expires_at}`. Minted on start and wake,
+  renewed under 10 min left; **a start fails without one**, so nothing runs end to end until the
+  session-token landing. 409 once the session ended; 404 for a session not on this runner; valid
+  through `stopping` until the stop/fresh/retire ack.
+- `PUT /api/runner/sessions/<id>/transcript?offset=N[&final=1]`, raw bytes. 409 `{have: n}` on a
+  wrong offset (githostd resumes from `have`); 409 with `final: true` after the final put.
+- Once tokens land: an end-to-end test of the real githostd binary against wrangler dev, using
+  its fake harness (crates/githostd/tests/support).
