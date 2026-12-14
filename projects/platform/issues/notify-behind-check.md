@@ -84,3 +84,7 @@ that the window in (1) is acceptable and says why. A test covers each.
     - `homes` is written unguarded (only matters if a login's home tenant can change).
   - **By design:** `hides` against a fresh `view` from a source that hasn't seen the removal yet.
     It lasts until that source's `unview` arrives.
+- 2026-12-13, plat-git: both access leaks from the audit are fixed on githost main. The
+  collaborator casing leak at 58cf6988 (tenant migration 12), and the team membership returning
+  after an org remove and re-add at 864e1eb1 (tenant migration 13). Back to this issue's own fix:
+  the branch rebases next, with its migration renumbered to 14.
