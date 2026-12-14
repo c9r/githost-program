@@ -202,7 +202,21 @@ Listed for lead's read of `proposal/plat-git/tenant-domain-3`. Anything not here
 
 ## Where it stands (plat-git, 2026-12-14)
 
-On githost `proposal/plat-git/tenant-domain`. Not for main until lead's line-by-line read.
+Update, later on 2026-12-14: lead approved piece 1 with its six review fixes (construction is
+migrate, insert, cache from RETURNING; errors propagate; replay versus refusal; lowercased login;
+edge tests through postTenant with service claims; no dead 409). deleteTenant relies on deleteAll to
+end the alarm (compat 2026-02-24 onward). Rebased on main as `proposal/plat-git/tenant-domain-6`; it
+lands once its gate passes.
+Gate run on that branch, stopped for a platform restart:
+- passed: fmt, lint, billing, tsc, signin, api/1, battery, unit, web, upgrade, serve.
+- failed: gh, one case: "gh pr merge --auto on a merge queue base", timed out at 660 s; the
+  merge-queue path doesn't touch TenantDomain. Rerun gh alone, and on main if it fails again.
+- not finished: selfhost, api/2 (stopped by TERM). Rerun.
+Removals of reach facts are in force when the removing request returns (synchronous Tenant
+writes, no replicated copy). A route-level test (remove, then read in the next request) comes with
+the write routes.
+
+Earlier: on githost `proposal/plat-git/tenant-domain`. Not for main until lead's line-by-line read.
 - The entity row (`tenant`), and the class with its context gated on it. No edge or queue yet:
   those wait on the shared module's revision.
 - Piece 1, the one rule, in the new shape. `auth/reach.ts` is the rule in TypeScript, and `can()`
