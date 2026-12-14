@@ -86,6 +86,10 @@ const PUSH = `http://127.0.0.1:${String(PORT + 1)}`;
 const TOKEN = `walk-${String(Date.now())}`;
 const ADMIN = { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" };
 
+/** Safari on iOS 18's user agent. */
+const IPHONE =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+
 const lines: string[] = [];
 const say = (s: string) => {
   console.log(s);
@@ -178,22 +182,41 @@ async function frame(ctx: Context, page: Page, name: string, label: string) {
     width: 390,
     height: 760,
     deviceScaleFactor: 1,
-    mobile: false,
+    mobile: true,
   });
   await page.evaluate(
     () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
     undefined,
   );
+  // The page as laid out at 390: wider content than the screen would show as a sideways scroll.
+  const width = await page.evaluate(
+    () => [document.documentElement.scrollWidth, window.innerWidth],
+    undefined,
+  );
+  if ((width[0] ?? 0) > (width[1] ?? 0)) fail(`${name}: the page is ${String(width[0])} px wide in a ${String(width[1])} px screen`);
+  // Only a frame painted at 390 × 760 counts: the first can come at the headless window's own
+  // size, scaled down (the page then looks narrower than the picture). Repaint until one does.
   const got = new Promise<string>((res) =>
     cdp.on("Page.screencastFrame", (f) => {
-      res(String(f.data));
+      const m = f.metadata as { deviceWidth?: number; deviceHeight?: number };
       void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId });
+      if (Math.round(m.deviceWidth ?? 0) === 390 && Math.round(m.deviceHeight ?? 0) === 760) res(String(f.data));
     }),
   );
   await cdp.send("Page.startScreencast", { format: "png", maxWidth: 390, maxHeight: 760 });
-  writeFileSync(join(out, `${name}.png`), Buffer.from(await got, "base64"));
+  let painted: string | undefined;
+  for (let i = 0; i < 20 && painted === undefined; i++) {
+    painted = await Promise.race([got, new Promise<undefined>((r) => setTimeout(() => r(undefined), 250))]);
+    if (painted === undefined)
+      await page.evaluate(() => {
+        const l = document.getElementById("walk-label");
+        if (l !== null) l.style.opacity = l.style.opacity === "0.92" ? "0.93" : "0.92";
+      }, undefined);
+  }
+  if (painted === undefined) fail(`${name}: no frame at 390 × 760`);
+  writeFileSync(join(out, `${name}.png`), Buffer.from(painted ?? "", "base64"));
   await cdp.send("Page.stopScreencast");
-  say(`  frame: ${name}.png (${label})`);
+  say(`  frame: ${name}.png (${label}; the page ${String(width[0])} px wide)`);
 }
 
 try {
@@ -254,8 +277,12 @@ try {
     join(gh, "node_modules/playwright-core/index.mjs")
   )) as { chromium: Chromium };
   const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER);
+  // Mia's phone: an iPhone's Safari, as the device a person would turn notifications on from.
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 760 },
+    userAgent: IPHONE,
+    isMobile: true,
+    hasTouch: true,
     colorScheme: "light",
   });
   await ctx.grantPermissions(["notifications"], { origin: BASE });
