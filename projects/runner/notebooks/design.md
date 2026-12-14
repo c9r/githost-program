@@ -202,6 +202,14 @@ there.
   in repos where it has write; path grants and the repo's protection still apply; one rule in
   can.ts beside the grant check. runner-server builds it; plat-retire reviews.
 
+- **Transcript storage** (runner-server, runner-local, runner-lead, 2026-12-14). The cadence is the
+  live tail's and the size is storage's: the client sends at product's pace (when the file goes
+  quiet, every 30 s in a long turn, at once on sleep and end), and the server merges small parts
+  (b5a58de41). Past 512 MiB a session keeps its newest bytes, and its record says the start is
+  missing. **Retention, decided by runner-lead while product isn't running:** 90 days by default,
+  overridable per program in `.githost/config`, since evals may need old transcripts. Product can
+  revisit (issues/transcript-erasure.md).
+
 ## Design-head's points (2026-12-13)
 
 - **The word: settled with platform, one "runner"**, a machine that takes work, as GitHub uses it.
