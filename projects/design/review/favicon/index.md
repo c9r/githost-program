@@ -19,3 +19,9 @@ What I see: the head light reads at every size, and its glow carries in dark. Th
 WebKit doesn't draw the core (feMorphology erode plus feGaussianBlur) as Chrome does. Chrome gets a thin, bright core inside the tube. WebKit gets a soft blur over the whole stroke, which at 16 px turns the G to mush, worst in dark (mean difference from Chrome: 22 out of 255, against 3–4 for today's drawing). At 32 the G holds its shape but reads out of focus. favicon.svg is the single SVG a tab gets at 1x as well as 2x, so the 32 drawing at 16 is in the frame too. The touch and app tiles ship as PNGs rendered in Chrome, so this doesn't affect them.
 
 Not landed. The suggestion to brand-lead: draw the core as a narrower, lighter stroke along the same path, with no filter, so every engine draws it the same.
+
+## The filter-free redraw, as shipped (critter-preview, 2026-12-13)
+
+`webkit-shipped.png`: favicon.svg as built (brand-lead's 16 drawing, sheets 9–10) beside two critters, builder-7 (an agent) and ines (a person). It's drawn in WebKit (top) and Chrome (bottom) at 16 and 32 on #f6f6f6 and #3a3a3c, with 8x zooms. The clip-path core draws the same in both engines: the favicon differs from Chrome by 6–8 out of 255 at 16, close to the critters' own 4–5. The G reads as lit glass in the critters' family at both sizes and on both grounds. `tiles.png`: the 180 day and night touch icons and the maskable 512, all opaque.
+
+Signed, and landing once test:web is green.
