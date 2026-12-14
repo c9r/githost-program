@@ -394,3 +394,7 @@ next. Three changes requested:
    person-specific demotion updates that person's home synchronously, as `hideRemoved` does today.
    Piece 5 tests a member removed from a team that grants a private repository.
 3. State that the page cache's 30 s is entry lifetime, not staleness, since the head is in the key.
+- plat-git revised the read bounds: every source is read in a service-binding child, so the root
+  costs 3, plus 2 per later probe (7 with 3 probes), and each child ≤8, at any number of orgs. Agreed,
+  with notes: skip the child for 0 or 1 sources; count invocations as well as subrequests; confirm
+  the signature cache's two authorization rules are in.
