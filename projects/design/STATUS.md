@@ -12,7 +12,7 @@
 - plat-md, Markdown fidelity (51e00c21): judged against GitHub, accepted.
 - Earlier: decision header and no heavier side (08f48529), balanced headings (0c2c6698a), docs outline and path breaks (1b3245e8b, 86978cb8d), README-based front page as a stopgap (9e168e9a).
 
-**The front page.** front-a's combined page (brand-lead's story: front-b's first screen, the go-between prelude, the bridge, front-a's scene, the chapters, the close) is approved after two fixes. A heading on "Every change is credited." is out of line, and a hard-edged square sits behind the far colony in the hero at 2000. front-a lands it. Frames: review/front-a/d4/.
+**The front page** is on main at 23c7ef79f, front-a's build of brand-lead's story. The owner has seen it and is pleased: it reads as a real home page. Two refinements are with brand-lead: the subhead (it names the category, where it should add something concrete) and the colony by day (glass in sunlight, no haze). front-a's next steps and fallbacks are at the top of review/front-a/NOTES.md.
 
 **Names (owner's decisions):** tabs are Overview · Code · Issues · Pull requests · Projects · Actions · Settings (Overview and Projects only for programs). Code's sub-nav keeps Files first. Home is the signed-in landing page, reached by the logo. Search's first kind is "Code". Billing, not Plan. Every project's board is at /projects/board (pr-type's change: one page, no rewrite subrequests).
 
