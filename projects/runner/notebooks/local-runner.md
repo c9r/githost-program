@@ -39,6 +39,65 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
   the runner token in the OS keychain (it's in `<home>/runner-token`, mode 0600); `githostd
   install` (launchd/systemd); Claude-cloud sessions.
 
+## After the owner's second run: a session's environment (2026-12-14)
+
+**What it found** (runner-lead, from owner-side): a `claude --bg` session takes its environment
+from Claude Code's shared daemon, the process whoever first ran `claude --bg` on the login
+started, not from githostd. On the owner's machine that was an agent-programs session, so the
+agent saw another agent's TMPDIR (here-documents failed: zsh's temp file went to a folder its
+sandbox can't write), `AI_AGENT`, `PROGRAM_BROWSER` and git config. Only the settings `env`
+reaches the session whatever the daemon's is, and it can set a variable but not unset one.
+
+**What githostd does** (githost `crates/githostd/src/session_env.rs`; each variable carries its
+why in the code): it assumes a dirty daemon and sets through the settings env:
+
+- TMPDIR, CLAUDE_CODE_TMPDIR, XDG_RUNTIME_DIR and TMPPREFIX (zsh's here-documents) under
+  `<home>/tmp/<session>`.
+- CLAUDE_ENV_FILE at an empty file of the session's own (Claude Code sources it before each
+  command, so another's would run in this session).
+- GIT_CONFIG_GLOBAL at a per-session file holding `push.default=current`, and
+  GIT_CONFIG_NOSYSTEM=1. With `push.default=current` a plain `git push` needs no upstream, so the
+  agent needn't `-u` (which writes `.git/config`, refused by the sandbox: the second run's lock
+  warning). `credential.helper` is cleared (an empty value resets the list) before githost's own,
+  so a keychain or system helper is never asked.
+- XDG_CONFIG/CACHE/DATA/STATE_HOME inside the agent's folder.
+- The person's own PATH, HOME, USER, LOGNAME, SHELL, LANG, LC_ALL, CARGO_HOME and RUSTUP_HOME, as
+  githostd sees them.
+- Blanked (set empty): AI_AGENT, PROGRAM_BROWSER, PROGRAM_WEBKIT, PROGRAM_WEBKIT_PLAYWRIGHT,
+  GIT_ASKPASS, SSH_ASKPASS, GIT_SSH, GIT_SSH_COMMAND, and whatever `blank_env` in config.json adds.
+
+**Known edges** (written in session_env.rs too):
+
+- A variable githostd doesn't know about passes through from the daemon. The daemon's
+  environment is the person's to keep clean; `blank_env` covers what they find.
+- Empty isn't unset. A program that tests whether a variable is set rather than non-empty still
+  sees it. Capability URLs such as PROGRAM_BROWSER are harmless empty, but nothing can remove them.
+- GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and the like aren't blanked: git reads an empty value as
+  a path and breaks. If the daemon carries one, every git command in the session is misdirected.
+  The cure is at the source: start the daemon from a clean shell (or have Claude Code start
+  sessions from a clean environment, which only Claude Code can do).
+
+**Tested:** the fake takes a `daemonEnv` knob, spread over its own environment before the
+settings env, as the real daemon does. e2e test 1 runs under one that leaks TMPDIR, TMPPREFIX,
+CLAUDE_ENV_FILE, GIT_CONFIG_GLOBAL, XDG_CONFIG_HOME, AI_AGENT and PROGRAM_BROWSER, and the agent's
+`env > env-seen.txt` must show none of the leaks, its own TMPDIR, and the blanks. Mutation: with
+the session_env insert taken out, test 1 fails (the TMPPREFIX assertion).
+
+**The trust write** raced live sessions, which rewrite `~/.claude.json` whole and often. It is now
+a merge: read, add the one key, write a copy, read the file again just before the rename, and
+start over from the new contents if it changed (8 tries, then refuse with a message). That
+narrows the race to the instant between the last read and the rename. Nothing closes it: Claude
+Code documents no lock githostd could share, and no command that sets a folder's trust. A unit test writes the file between the merge and the rename and
+checks that the session's write survives, and that a file that never settles is left alone.
+
+**Small items:**
+
+- Retiring an owner's last agent left `agents/owner1/` empty. `disk::remove` now climbs and
+  removes empty parent folders up to the agents' root, never the root itself (unit test).
+- "stopped reads as done" in `claude agents` doesn't touch reconcile: githostd marks its own
+  sessions asleep or ended itself, and a row whose process is gone reads as not alive whatever
+  its state says.
+
 ## After the owner's first real run (2026-12-14)
 
 The owner's side ran githostd at 35c76b39b with a real `claude` (owner-side/convergence,

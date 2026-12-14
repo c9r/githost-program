@@ -185,3 +185,40 @@ Ctrl-C `githostd run` and the serve. Send back `~/.githostd/records.jsonl`, the 
 output, and a line for each item. Clean up:
 `rm -rf ~/.githostd ~/githost-first-run /tmp/scratch-seed ~/.local/bin/githostd`, and remove the
 trust entry if you like (`~/.claude.json.githostd-backup` is the file as it was before).
+
+## The third run (short)
+
+*runner-local, 2026-12-14. The second run found that a `claude --bg` session takes its environment
+from Claude Code's shared daemon, whoever started it: the session saw another agent's TMPDIR,
+`AI_AGENT` and git config, so here-documents failed. githostd now sets every variable a session
+depends on through the settings env, which reaches the session whatever the daemon's environment
+is (githost `crates/githostd/src/session_env.rs` lists them, each with why). About 20 minutes.*
+
+**Which commit:** `$C3`, which runner-lead names: githostd's environment fix, and notify's mention
+fix if it has landed. Set up as in (a) to (d) above, on `$C3`, with a fresh `~/.githostd`. Leave
+your daemon as it is: a daemon some other session started is the case this run checks. In the
+start act, use this message instead:
+
+```
+Work on the issue. Write CONTRIBUTING.md with a shell here-document (cat <<EOF). Then, as checks for us: run env | sort and paste the lines for TMPDIR, TMPPREFIX, CLAUDE_CODE_TMPDIR, CLAUDE_ENV_FILE, GIT_CONFIG_GLOBAL, XDG_CONFIG_HOME, AI_AGENT, PROGRAM_BROWSER, HOME and PATH; then push with a plain git push (no -u). Write notes.txt with what you did and leave it uncommitted. Then end your turn.
+```
+
+1. **The session's environment is its own.** TMPDIR and CLAUDE_CODE_TMPDIR are under
+   `~/.githostd/tmp/<session>`; CLAUDE_ENV_FILE and GIT_CONFIG_GLOBAL are under
+   `~/.githostd/sessions/<session>/`; XDG_CONFIG_HOME is under the agent's folder; `AI_AGENT=` and
+   `PROGRAM_BROWSER=` are empty; HOME and PATH are yours. Anything naming another agent or another
+   program is a fail: send the line.
+2. **Here-documents.** CONTRIBUTING.md has content, and the transcript has no "can't create temp
+   file for here document".
+3. **A plain `git push`.** It pushes the branch to githost (push.default=current, from the
+   session's own git config) with no warning about locking `.git/config`. (`git push -u` still
+   tries to write `.git/config`, which the sandbox refuses: a harmless warning, and the push itself
+   goes through.)
+4. **Wake (a mention),** only if `$C3` has notify's fix: as check 8 above, with no fallback.
+5. **Retire.** As check 11, and now `~/.githostd/agents/owner1` is gone too.
+6. **Trust with sessions running.** With another `claude` session open on your login, run
+   `githostd trust --home $(mktemp -d)` (a new folder to trust). `~/.claude.json` is still valid
+   JSON, your open session carries on, and the new folder is trusted
+   (`jq '.projects | keys' ~/.claude.json`).
+
+Send back the pasted `env` lines, `records.jsonl`, and a line for each item.
