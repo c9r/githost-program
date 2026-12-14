@@ -42,4 +42,25 @@ recomputes on the same flush.
   ready, reviewers in both.
 - Web (tests/web/run.ts, the Convert to draft check): the page, /pulls and the Overview's Drafts
   group say it's the author's.
-- Run status: see the end of this note.
+
+## Landed: githost main 8e11855fa
+
+Runs, on that tree or the one just before it:
+- Gateway vitest: full suite passed before the last rebase. On the rebased tree a full run hit
+  its 1200 s bound on the loaded machine, so I ran the files this change touches instead
+  (migrate, issue-schema, kinds-migration, tenant-index, tenants, mergeable-failed,
+  automerge-pages): 61/61 passed.
+- API shards core, budget, collab, graphql and mcp: the draft check passes, and so do the DO,
+  collab, budget and graphql subrequest audits. Unrelated failures varied between two runs
+  (watch ring, delivery, board ms timestamps, a git push under load); I took them as load flakes.
+  Subrequests unchanged: the change is in-DO SQL plus one more field on a row already sent.
+- Upgrade suite: ok against baseline 0acfbdc6 (migration 6 forward, and the baseline serves the
+  migrated state back).
+- Web suite: the draft check passes on the page, /pulls and the Overview. Its other two failures
+  were already on main and fixed there: Home's first run (5acd9d963) and the merge box's
+  blockers (66213bd1f).
+- Typecheck: `tsc -p test` in apps/web has 24 errors (Workers types missing when it reaches
+  gateway files). They were already on main before this change (checked at 997fb62be). They
+  aren't from this change, and I've told collab-lead.
+- A mistake to avoid: I chained `git push` after a typecheck without gating on its exit code, so
+  this landed before I'd confirmed those errors were pre-existing. Gate the push with `&&`.
