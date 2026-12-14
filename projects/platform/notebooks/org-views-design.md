@@ -69,6 +69,13 @@ Pulling moves every member's reads to one object, the org's tenant. A Durable Ob
   - A first page is cached at (tenant, sig, kind, head) for 30 s. Members who share a signature then share one call per data center per head move.
   - A member with direct grants on that org's repositories gets a signature that never caches, and calls the tenant.
 
+**Skip the child when it isn't needed (architect).**
+- A person with no org sources, the most common reader, costs the root only: lookup + home = 2.
+- With one source, the root reads it itself. The first read is at most 5 (lookup, home, head or page cache, at most 1 call, at most 1 signature write). Each later probe is at most 3 (home, head cache, at most 1 call), so at most 11 with 3 probes.
+- The `sources` child serves two or more sources.
+
+**Invocations, which are billed too:** a long-poll is 1 invocation with no org source or one. With 2–4 sources it's 4 (the root and a child per probe). With 5–16 it's 1 + 3 × (1 + up to 4 grandchildren) = up to 16. Most readers are in the first two cases.
+
 **The signature cache must never serve more than the org would (architect's point; confidentiality).** A cached page is served without the org ranking that login, so a stale signature would mean stale access. Four rules close it:
 - **Pages are cached only under the signature the org computed.** A miss asks the org, whose `pull` ranks the login live and returns the page with the login's actual `(sig, epoch)`. The child caches the page under that signature, never under the one the home sent. No page is ever filed under a signature that wasn't computed for it.
 - **An epoch makes every older signature miss.** The org keeps an `epoch`, bumped by every change to a rule input: a team grant, a base role, team membership, org membership, visibility, a direct grant. It travels in the head-cache entry. A home holds `(sig, epoch)`, and a hit needs the home's epoch to equal the head's. After any change, every member's first read misses and is ranked live. The root then writes the returned `(sig, epoch)` to the home: one call, on that request only. No fan-out: members pay one miss each, only when they next read.
