@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-git]
 labels: [githost, machine, gate]
 ---
@@ -13,3 +13,16 @@ Done when, on main: serves started by tests and the gate take a slot from a coun
 ## Notes
 
 - 2026-12-13, platform-lead: filed from lead's message; assigned to plat-git ahead of its other work.
+- 2026-12-14, plat-git: done, landed on githost main at 1d35f545. `scripts/serve-slots.ts`: every
+  suite that starts a serve (14 sites across api, web, gh, battery, signin, billing, serve, upgrade,
+  plus ui-shots and stripe-check) awaits `serveSlot()` before its spawn. That's one slot per suite
+  process, held until it exits, so api's limits and plans hosts share their suite's. The slots are
+  `<bin cache>/../serve-slots/slot-<i>`, taken by mkdir; a stale one is taken over by renaming it
+  aside, so two waiters can't both take it. The heartbeat is touched every 15 s, and a slot over
+  90 s stale is free. `GITHOST_SERVE_SLOTS` (default 4, 0 = off). With the cache off there's no cap,
+  and `pnpm acceptance:serve` never takes one. A waiting suite logs once a minute. The wait comes
+  before the spawn, so no serve start-up timeout includes it (a gate's outer bounded.sh does).
+  Checked: tests/build/serve-slots.test.ts (one slot makes a second suite wait and say so; two serve
+  at once; a stale slot is taken over); tests/serve, with its two serves, behind a held single slot
+  waited 18 s and then passed both under one slot; paths, tsc, lint, fmt. Default 4 is lead's
+  number; I didn't measure the load, so it's a starting point to raise or lower.
