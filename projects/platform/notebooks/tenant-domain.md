@@ -58,21 +58,27 @@ Only ordered or scheduled work goes on it (`do-convention.md` §2):
 Ingest is a request, not a message. The sender's `replication/deliver` is the message, on the sender's
 queue.
 
-**Receivers catch expected failures** (lead, 2026-12-14). A throwing receiver stops the drain, so only
-a bug or a broken invariant throws. Expected failures are domain state:
-- `views/deliver` (Tenant): a home Tenant that doesn't answer, or answers 5xx. The receiver records
-  the failure on the home's cursor row (attempts, last error), enqueues a scheduled successor at
-  `retryAfter(attempts)`, and acks.
-- `replication/deliver` (on Repo and Account, my code in their aspect `replication/`): a Tenant that
-  doesn't answer or answers 5xx, handled the same way on the stream's ack-cursor row. A Tenant
-  answering 404 (not constructed) is constructed and delivered to in the same message ("Construction").
-  A Tenant asking for a resync moves the cursor back to the seq it names and enqueues a successor now.
-- Under the dead-letter bound (lead's correction: 6 attempts from 2 s, then dead and requeueable),
-  each receiver reads from its own cursor row, never from the message. A successor after a dead
-  message delivers everything from `acked + 1`, and `views/deliver` everything past the home's
-  cursor. Each re-reads the rows it depends on rather than assuming an earlier message ran.
-- A 4xx other than 404 is a contract bug between versions (a route parses its body). It's logged,
-  recorded and backed off at the cap, not thrown, so one bad stream doesn't stop the sender's other work.
+**Each message type's kind** (lead, 2026-12-14, note a3bc9cea). A throw is consent to be dropped.
+
+| Type | On | Kind | Why |
+|---|---|---|---|
+| `views/deliver` | Tenant | must not be lost | A reader's home must receive its view items. Each item is a row in `outbox`, and the cursor per home says how far it got |
+| `retention/<table>` | Tenant | may be dropped | Pruning is periodic, and the next run redoes what a dropped one skipped |
+| `replication/deliver` | Repo, Account (my code, their `replication/` aspect) | must not be lost | The Tenant's copy of the stream is built from it, and retention never prunes an unacked event |
+
+The two must-not-be-lost handlers never let a throw out:
+- A Tenant that doesn't answer, or answers 5xx, is a failure recorded on the cursor row (attempts, last
+  error, when). The handler enqueues a scheduled successor at `retryAfter(attempts)` and acks.
+- A Tenant answering 404 (not constructed) is constructed and delivered to again, in the same message.
+- A Tenant asking for a resync moves the cursor back to the seq it names, and a successor runs now.
+- A deterministic failure is recorded, never retried. That covers a 4xx other than 404 (a contract
+  bug between versions, since a route parses its body) and an item the receiving Tenant refuses. The
+  item is recorded as refused (`rejected` on the event row, as in event-delivery-plan.md), the cursor
+  advances past it, and one item never fails the batch.
+- Each handler reads from its own cursor row, never from the message, and re-reads what it depends on.
+- Tests: for each, the receiving side failing every way above (timeout, 5xx, 404, resync, 4xx, a
+  refused item) never reaches the queue as a throw. The message acks, a successor is scheduled or the
+  cursor advances, and nothing is lost.
 
 ## Construction: explicit, as the skill has it
 
