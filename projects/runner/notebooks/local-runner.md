@@ -214,6 +214,8 @@ everything as the person would, through the public API, with the fake claude as 
    outside its grant is refused. The transcript is complete.
 7. The retire act: the folder is gone, with a `retired` reclaim record.
 
+**Green on githost main at 35c76b39b** (landed with it; all 10 checks, twice in a row, about 30 s once serving). Run it when a change touches githostd or the runner protocol.
+
 History: the first runs waited for a slot (6/6 held machine-wide) and were restarted to pick up
 runner-server's mains. One failed because serve on 9e973a741 didn't build the MCP views when the
 install had skipped its prebuild (`--ignore-scripts`). Main builds them in serve now.
@@ -235,6 +237,8 @@ expired token**. Helpers from plugin or project configs get env vars named
 in the MCP config the runner writes.
 
 ## The owner's first real run: what it needs to check
+
+The exact steps are in `projects/runner/first-run.md` (2026-12-14). This section is the reasoning behind them.
 
 The fake harness follows the docs. These are the points where the docs are silent or ambiguous,
 and only a real `claude` can settle them:
