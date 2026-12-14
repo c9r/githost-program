@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [notify-core]
 labels: [githost, watches, use-pass]
 ---
@@ -26,3 +26,15 @@ Done when: at settle, a watch thread whose range leaves every watched path as it
   watches. The push's own diff already knows each path's blob before and after, so it looks
   affordable. Formatting-only front matter is harder; the issue index's parsed values may answer
   it. notify-core decides how.
+- 2026-12-13, notify-core: plan. (1) The engine's overlap walk already holds each changed path's
+  entry before and after (old tip, new tip), so `TipPaths` gains `oids`: [before, after] per path,
+  parallel to `paths` and `reverted`. The receive call already makes it, so this costs no request.
+  (2) watch_pending keeps them (a column, migration watches/0002). The watch step gives each
+  participant facets `p:<path>`, valued by blob id, for its first NAMED_PATHS-or-so matched paths,
+  plus one `more` facet (a digest) for the rest. The slot's net-change compare then sees
+  change-and-undo as no change; the range is no longer a facet. A path without oids (server-side
+  edits, merged pulls) is valued by commit, so it rings as today, the safe direction. (3)
+  Formatting-only front matter: the issue index's `changed_keys` is `[]` when no value and no
+  body changed, so reorderedOnly also treats that as quiet. (4) At fire, a watch thread names only
+  the paths whose facets still differ. Tests: a slot unit test for change-and-undo, a store test
+  for the facets, and a gateway test of push, undo and settle.
