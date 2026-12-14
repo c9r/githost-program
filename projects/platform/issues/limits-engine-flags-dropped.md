@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-d1]
 labels: [limits, api]
 ---
@@ -27,3 +27,15 @@ where the pull's reviewers are listed, as GitHub does.
 ## Notes
 
 - 2026-12-14, plat-md: found by the limits audit (notebooks/limits-audit.md, which has every row's table entry).
+
+## Done (plat-d1, 2026-12-14): githost main 7d5e4d63, 066ae2b2
+
+- 7d5e4d63: an oversize CODEOWNERS (over 3 MB) blocks a merge under a code-owner rule with
+  "code owners unreadable" and the reason. The pull request page and `code_owners.error` say
+  why. Required owners are never silently dropped. Test: tests/api/protection.ts (a 3.3 MB
+  CODEOWNERS: blocked, merge 405).
+- 066ae2b2: `GET …/commits/{ref}` pages files past 300 with Link headers up to 3,000, with stats
+  over all of them, and `x-githost-truncated` past 3,000. Compare says "300 of N files listed"
+  and that counts past 100,000 are lower bounds. A README cut at 512 KiB says so in the HTML and
+  in the header. Tests: tests/api/code-budget.ts (3,0xx files: page 30 is the last; compare 300 of
+  401; the long README).
