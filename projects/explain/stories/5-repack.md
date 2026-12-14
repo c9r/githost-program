@@ -395,3 +395,34 @@ code.rs:39 ARCHIVE_TTL, code/archive.ts archives under `tmp/`). Beats unchanged 
 Left: the rewrite beat names pull request heads and bases as roots before story 7 sets pull
 requests up (the brief gives story 7 that line; one could add a forward pointer). Filmed map,
 delta, rewrite, recap; no checker warnings.
+
+## Consistency pass, round 2 (2026-12-13)
+
+From reviews/consistency-pass.md "Round 2"; checked on githost main e6ba6b6b (packstore.ts
+repackPlan: frozen filter, `firstDup` over unfrozen packs only) and platform's packs.md "The design,
+settled" (git show origin/project/platform). Beats unchanged in number and order.
+
+- **map**: overlap's sources kept to what this story needs: the engine's count, or a mark the Repo
+  DO sets itself, "as on a pull-request merge's pack in the last story" (was "a merge's pack", which
+  read as a repack merge). New short line: "A repack writes zero." (repo.ts swap, duplicates 0). The
+  overlap line split in two (the checker's length warning). The map now adds both Repo DO lines and
+  says so: the alarm's line to the engine and, as "later the DO deletes the merged packs from R2
+  itself" is said, the Repo DO→R2 "delete" connector (`rr`): "two lines this story adds to the
+  picture". The recap already adds both and names each as this story's; unchanged.
+- **pile**: "or when one is marked as overlapping older ones" (the duplicates mark).
+- **garbage**: says which packs each rule governs. repackPlan looks only at unfrozen packs, so an
+  unfrozen pack marked as overlapping merges at the next repack; frozen packs never merge, so the
+  duplicates a scan finds there wait for the design's size trigger (under half live, or more than
+  R_max/2 duplicated in all). packs.md: "Duplicates are a cost in bytes, not a secret, and unfrozen
+  ones are merged away anyway." On screen "duplicates in frozen packs: rewritten when …"; the frozen
+  pack pulses on "never".
+- **rewrite**: roots glossed: "the refs, and the commits that pull requests and their merge queue
+  hold on to; the last story sets pull requests up". On screen: "the refs · what pull requests and
+  their merge queue hold on to". The pulse moved to "new#2" (the new root, not the new pack).
+- **Repack memory** (cap): kept as is, the mechanism (one entry at a time, about the largest object)
+  and the number (+63 MiB for a 432 MiB merge of 48 MiB blobs); story 6 refers back.
+- **Captions and keys**: the shared pictures (map, recap) already use "one object per pack",
+  "refs · pack list · ref log", "Container · .pack + .idx on disk". No beat shows a pack key; the
+  Sequence's `PUT /internal/packs/<key>` is the URL path, not an R2 key, so it stays.
+
+Filmed map, pile (line 2), garbage (line 4 on), rewrite (lines 3–4); no checker warnings.
