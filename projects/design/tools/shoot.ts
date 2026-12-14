@@ -21,16 +21,18 @@ const token = `shoot-${process.pid}`;
 const kids: ChildProcess[] = [];
 const stop = async (): Promise<void> => {
   for (const k of kids.splice(0)) {
-    if (k.exitCode !== null || k.signalCode !== null) continue;
+    if (k.pid === undefined) continue;
     const gone = new Promise<void>((r) => { k.on("exit", () => r()); setTimeout(r, 30_000); });
-    try { process.kill(k.pid ?? 0, "SIGTERM"); } catch {}
+    // Each child leads its own process group: signal the group, so what serve started goes too.
+    try { process.kill(-(k.pid ?? 0), "SIGTERM"); } catch {}
     await gone;
+    try { process.kill(-(k.pid ?? 0), "SIGKILL"); } catch {}
   }
 };
 for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"] as const) process.on(sig, () => { void stop().then(() => process.exit(1)); });
 const log = createWriteStream(join(tmpdir(), "shoot-serve.log"));
 const run = (cmd: string, args: string[], env: NodeJS.ProcessEnv, ms: number): Promise<number | string> => {
-  const c = spawn(cmd, args, { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
+  const c = spawn(cmd, args, { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
   kids.push(c);
   c.stdout.on("data", (b: Buffer) => process.stdout.write(b)); c.stderr.on("data", (b: Buffer) => process.stdout.write(b));
   return new Promise((res) => { c.on("exit", (x) => res(x ?? "signal")); setTimeout(() => res("timeout"), ms); });
@@ -39,7 +41,7 @@ let code: number | string = "none";
 for (let i = 1; i <= 4; i++) {
   const port = 62000 + Math.floor(Math.random() * 900);
   const env = { ...process.env, PORT: String(port), ACCEPTANCE_TOKEN: token, GITHOST_DEV_CLOCK: "1", ASTRO_TELEMETRY_DISABLED: "1" };
-  const srv = spawn(process.execPath, ["scripts/serve.ts"], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
+  const srv = spawn(process.execPath, ["scripts/serve.ts"], { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
   kids.push(srv);
   let ready = false;
   await new Promise<void>((res) => {
