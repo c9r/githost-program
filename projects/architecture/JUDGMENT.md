@@ -367,3 +367,7 @@ stays for integrations, gh and islands that update in the browser.
   with five changes: carry bookmarks in and out (read-your-writes); memoize each repository's
   authorization and state inside `Page`; budget the sum per page, with codeHome as one combined
   engine action; dispose in a `finally`; take the header's facts from the same memoized read.
+- Repo alarm isolation landed on githost main at 54823f54 (plat-pack). Each pass runs on its own, a
+  failure re-arms the alarm in a minute, and a budget overrun still propagates. Follow-ups sent: match
+  the overrun by name, since it can arrive over RPC, and back off per pass rather than waking a
+  broken repository's engine every minute. plat-actors is checking Account, Tenant and Inbox.
