@@ -243,3 +243,48 @@ in the Repo DO): real work, but each a story of its own if the series grows.
 
 - The progressive-disclosure pass had no cold viewing; the pass after it did (above).
 - Blame's "about 4.6 kilobytes of memory each" stays as evidence for the cap (code.rs:937–941).
+
+## Consistency pass (checked against githost main a1fd06d1 and series-facts.md)
+
+What changed, beat by beat (every changed beat filmed, no checker warnings):
+
+- **map**: opens on story 6's ending ("Where the line falls ended with the engine taking what
+  grows, every walk capped. This last story opens that work."). New line setting up pull requests
+  (a head branch proposed into a base) and branch protection (required checks, approvals), both
+  held by the Repo DO, before diff and mergeable use them (pulls/gate.ts:1-5; ARCHITECTURE.md:30).
+- **call**: the engine line refers back to story 1's lifecycle ("As the first story said … started
+  on the first call and stopped after two idle minutes, its disk a cache refilled from R2"); caption
+  "one per repo · idle 2 min → stop". Answers are kept on the engine's disk "while it is awake"
+  (series-facts 1).
+- **diff**: compare's two caps told apart (series-facts 4): counts stop at 100,000 a side and come
+  back as lower bounds (MAX_COUNT, code.rs:28, 512); all of compare's walks stop at 10 s or 300,000
+  commits (code.rs:30-31), and only that cap gives the 422. Panel row "counts 100,000 a side; walks
+  10 s / 300,000". Highlighting "kept on the engine's disk … while the engine is awake".
+- **merge**: counted as every other story counts (series-facts 8): 1 credential (Account DO),
+  2 authorize and 3 read the pull (Repo DO) drawn as three lines under the history, then the
+  Sequence's 4 prepare … 9 move. "At most nine subrequests: the credential check, six calls to the
+  Repo DO and two to the engine" (merge.ts:1-5; routes.ts:172-174; auth/authorize.ts:426-468). The
+  addPack is "the same duplicates mark Clone and fetch reads" (series-facts 3). New line tying the
+  409 to the invariant (series-facts 2): a refused merge leaves its pack listed, may-overlap, until
+  a repack folds it in; "a ref never points at an object no listed pack holds"; a push lists its
+  pack with the ref it moves, a merge lists first. The re-ask when a cached view refuses (10 with
+  it) is left out, as other stories leave it out.
+- **blame**: the meter no longer computes 4.6 KB × commits; it counts commits and, at the cap,
+  shows the measurement "+76 MB, peak 366 MB" (projects/code/notebooks/scale-engine.md:91;
+  series-facts 5). Narration: an uncapped blame on a million commits took the engine 4.6 GB; at the
+  cap the engine grew 76 MB to a peak of 366 (MB, as the notebook writes). The 230 MB estimate is
+  gone. Kept row "engine disk, while awake".
+- **archive**: marker reuse "up to twelve hours while the engine is awake … after a sleep, the
+  archive is built and put again" (series-facts 1); caption "marker: ≤ 12 h, while awake". The
+  64 MiB parts explanation (story 3's) cut to one line: "a large one goes up in parts, as a large
+  push does, each part its own Worker invocation".
+- **search**: segments stay on the engine's disk "while it is awake".
+- **whole**: "four parts, and one line between them" became "back on the picture it began with,
+  and the line between the Worker and the engine". The repack is its own line, and draws the Repo
+  DO's alarm line to the engine (story 5's connector, routed right of R2): "the Repo DO's alarm
+  calls the engine itself, not through the Worker, to repack". No "at most eight" anywhere.
+
+Superseded above: "≤ 6 subrequests" and "≈ 230 MB at the cap" in the earlier sections.
+
+Left as is: mergeable (no point touched it); "It keeps at most eight segments" in search is the
+search index's own merge rule, not the rule of eight packs.
