@@ -372,8 +372,16 @@ it, and drops only in a later release, so the code that's live during and after 
 both schemas. A migration that can't be written that way goes in a release that takes the instance
 offline for the step, said in its CHANGELOG **Action**. Locally, the gate's serve applies them the
 same way before starting (`wrangler d1 migrations apply --local`), so a broken migration fails
-the gate. Nothing in a request or a DO constructor migrates D1, and nothing reads the schema
-version per request.
+the gate. Nothing in a request or a DO constructor migrates D1.
+
+**Writes check the schema and fail closed (architect), at no extra subrequest.** Each directory
+write batch starts with a guard statement: `INSERT INTO schema_guard (v) SELECT ? WHERE (SELECT
+count(*) FROM d1_migrations) < ?`, with the code's bundled migration count as both parameters,
+into `schema_guard(v INTEGER CHECK (0))`. On a current schema it inserts nothing; on an older one
+the `CHECK` fails, D1 rolls the whole batch back, and the write answers 503 "upgrading", logged.
+It rides in the batch the write already makes, so no route's count changes, and the `d1_migrations`
+count is a scan of a table of a few dozen rows. Reads don't check: under expand-then-contract the
+live code's reads work on either schema.
 
 **plat-d1's notes for landing 2's migration:**
 - Drop and recreate the `agents` view around the rebuild.
