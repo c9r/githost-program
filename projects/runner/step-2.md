@@ -16,7 +16,12 @@ while, and that's intended.
 - Supervisor tools on githost's MCP: `start_agent`, `agents`, `agent`, `set_goal`, `stop_agent`,
   `renew_agent`, `retire_agent`, `transcript`, `whoami`.
 - notify's plugin part 2: goals (f53e5202, 02a18eba), messages and MCP `send` (4ddde14b, bf5bfc38),
-  metering by `report_usage` (b8c2031c), which only session tokens may call.
+  metering by `report_usage` (b8c2031c), which only session tokens may call; the role guide in the
+  session's prompt, kept across compaction (eb2c6e43).
+- Role guides (df51b31f9): `role` and `program` on start; role, githost's platform section, then
+  CLAUDE.md with imports, pinned, ≤64 KB. `.githost/config` on program main names `roles: roles/`
+  (1a8d75d), and lead put the roles there (a3f2a188).
+- Resume with memory: githostd's half (c1c66d726); the server half is in progress (runner-server).
 - Spend (V9): in progress (runner-server). Until it lands, githost-started agents are unlimited and
   their reported usage is visible, not enforced.
 
@@ -35,15 +40,12 @@ while, and that's intended.
 
 ## Gaps to settle before step 2, and whose
 
-- **Role guidance: runner's, decided by lead (2026-12-14).** A role named at start, read from the
+- **Role guidance: done** (see above). Decided by lead (2026-12-14).** A role named at start, read from the
   program repository's `.githost/config` `roles:` path, followed by the program's CLAUDE.md with
   its `@` imports resolved one level (≤4 files), all pinned at start, ≤64 KB and saying so if cut
   (today about 20 KB: charter + CLAUDE.md 8.3 KB, project-lead 12 KB), carried on the
   session and kept in the plugin's session prompt section, so it returns after every compaction
   (agreed with notify-lead). runner-server builds the server side, notify-plugin the plugin side.
-  **agent-programs' side:** this program has no `roles/` folder; its guides live in agent-programs.
-  Commit them (project-lead, worker and any others the program uses) to `roles/` and add `roles:
-  roles/` to `.githost/config`.
 - **Spend** (runner-server, in progress).
 - **Budgets across the boundary:** a lead's agent-programs budget doesn't see what its
   githost-run reports spend. Acceptable while the fleet is mixed, if lead agrees.
