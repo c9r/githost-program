@@ -28,17 +28,17 @@ These are `<details>` with an absolutely positioned panel. They have no Escape, 
 | Panel | Where | What it holds |
 |---|---|---|
 | `.react-more` | collab/Reactions.astro | emoji picker |
-| `.side-edit` ×3 | collab/Sidebar.astro (styles/components/side.css) | assignee, label and milestone pickers with a search field; opened from the server when `?q=` is set |
 | `.board-move` | record/BoardCard.astro | move a card to a column |
 | `.col-edit` | record/BoardColumns.astro | rename or delete a column (form); opened from the server on a refused edit |
 | `.board-add` | record/BoardAddColumn.astro | add a column (form) |
-| `.docs-contents` | pages/docs/[...slug].astro (styles/docs.css) | the docs' contents on narrow screens |
 
-The quickest gain, before any new primitive: add `data-menu` to these six. They would inherit Escape, outside-click and one-at-a-time at once. I'm holding that until the audit, so we move once.
+(Corrected after ui-primitives' read: `.side-edit` ×3 in collab/Sidebar.astro and `.docs-contents` only place their summary absolutely. Their content flows in place, so they belong with the inline disclosures below.)
+
+The quickest gain, before any new primitive: add `data-menu` to these four. They would inherit Escape, outside-click and one-at-a-time at once. I'm holding that until the audit, so we move once.
 
 ## Inline disclosures (not floating; these are fine as `<details>`)
 
-`.settings-pick` (SettingsLayout), `.thread-reply` and `.tc-edit` (ReviewThread), MergeBox's details, `.dc-act` and `.dc-more` (decisions), `.change-more` (Changes), `.more` (ForYou, RecordHome), `.board-col`, and the islands' `.tx-body`, `.fe-run` and JobLog. They expand in place and need no dismissal.
+The sidebar pickers (`.side-edit` ×3) and `.docs-contents`, `.settings-pick` (SettingsLayout), `.thread-reply` and `.tc-edit` (ReviewThread), MergeBox's details, `.dc-act` and `.dc-more` (decisions), `.change-more` (Changes), `.more` (ForYou, RecordHome), `.board-col`, and the islands' `.tx-body`, `.fe-run` and JobLog. They expand in place and need no dismissal.
 
 ## Dialogs
 
