@@ -144,26 +144,40 @@ nothing: a bug doesn't fix itself in an hour. The policy is one for every type: 
 2 s, doubling, about two minutes, matching Cloudflare's own alarm policy. A type that needs
 another says why.
 
-**At the bound, the message is set aside, and the drain goes on.** An object that stops all its work
-forever over one message is the worse failure. Order is broken deliberately at that point, and its
-cost is kept small by how the rest is built:
-- **Kept, not dropped.** The row stays in the queue table, marked dead, out of `claim` and
-  `nextDue`, and it's logged loudly with the object, type, key, error and attempts. It's listed on
-  the object's admin read, and it can be requeued once the bug is fixed. A newer dead row of the
-  same type and key replaces the older one, so dead rows stay bounded.
-- **Coalescing still works.** A dead row is outside the unique index on unclaimed (type, key), so
-  a fresh cause enqueues a new message instead of merging into the dead one.
-- **Nothing is lost from the work itself.** A message is a pointer, and the work is in the
-  aspect's rows behind its cursor. The next message of that type and key catches up on what the
-  dead one missed. Each receiver is written so that's true. A one-shot job keeps its job row,
-  incomplete and visible.
-- **Later receivers don't assume earlier ones ran.** Each re-reads the state it depends on
-  (do-convention.md §3), so a dead predecessor gives a correct no-op or a visible refusal, never a
-  write over state it didn't expect.
+**At the bound, the message is dropped and logged loudly** (object, type, key, error, attempts), and
+the drain goes on.
+
+## The rule that makes the bound safe (the owner, 2026-12-14)
+
+*Message handlers are architected not to repeatedly fail. Only a handler that can accept being
+dropped may let a throw propagate and trigger an automatic retry.* A throw is consent to be
+dropped. So every message type is one of two kinds, and its declaration says which and why:
+
+- **May be dropped.** Losing it costs nothing that the next cause won't redo. For example, a
+  pointer whose work is rows behind a cursor that the next message of its type catches up on, or a
+  best-effort report that the next one supersedes. Its handler may throw: the bounded attempts
+  cover a transient fault, then it's dropped.
+- **Must not be lost.** Its handler never lets a throw out. It catches every failure, records it in
+  its own rows, and arranges its own continuation: it enqueues a scheduled successor with backoff,
+  or advances past an item it records as refused. What it does when the work can't succeed is
+  decided in that aspect's ops, with its reason. If one does throw, that's a bug. The queue still
+  bounds it and drops it, loudly, because the queue can't do better than the handler.
+
+Not failing repeatedly is a design property of the handler, not something retries supply:
+- Retrying helps only a transient fault. A deterministic failure (a malformed payload, a broken
+  invariant, one bad item in a batch) fails the same way every time. The handler checks for it
+  before acting, or records the item as refused and moves past it, rather than throwing.
+- Each step is bounded and idempotent, so an attempt that died partway can be run again to the
+  same end.
+- One item's failure doesn't fail the batch: the handler records it and goes on.
+- Later handlers don't assume earlier ones ran. Each re-reads the state it depends on
+  (do-convention.md §3).
+
+There's no dead-letter table or requeue: what may be dropped is dropped, and what mustn't be never
+reaches the bound.
 
 Tests:
-- a receiver that always throws holds everything behind it through its attempts, is then marked
-  dead and logged, and the rest run;
-- a receiver that dies without throwing (a stale claim) is bounded the same way;
-- a fresh cause after the dead message enqueues and runs;
-- requeueing a dead message runs it again.
+- A throwing handler holds everything behind it through its attempts, then is dropped and logged,
+  and the rest run. One that dies without throwing (a stale claim) is bounded the same way.
+- For each must-not-be-lost type, the failures it can meet (the engine down, a refusal, a bad item)
+  are recorded and continued without a throw reaching the queue.
