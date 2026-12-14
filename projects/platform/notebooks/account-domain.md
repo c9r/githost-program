@@ -514,3 +514,11 @@ When the module lands, the swap is:
 - delete the stand-in;
 - make sure the test env has `INTERNAL_SECRET`;
 - then the full gate, one suite at a time.
+
+### Its own Worker package (platform-lead's heads-up, 2026-12-14)
+
+The Account Domain moves into its own package before the cutover, after the cf move and plat-md's package template (carrier.md, "One Worker per Domain"). Step 1 makes no cross-Domain calls. What it imports from the gateway:
+- the shared modules (`util/http-error`, `util/routing`, `queue/*`, `migrate`, `env`'s name helpers, and the claims module), which the template has to share;
+- `accounts/ratelimit.ts`, the old Account's: the types, `limitsOf` and `validCaps`. The ratelimit aspect takes those over at the move, since the old class goes away at cutover.
+
+Later steps call other Domains (Inbox, Repo, the directory) only through their typed `*-client.ts`, never through a stub.
