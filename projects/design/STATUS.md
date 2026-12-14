@@ -1,31 +1,39 @@
 # Design: status
 
-## Now (2026-12-14): design-head leads design
+## Now (2026-12-13, late): design-head leads design
 
-*design-head. Workers: pr-type, design-system, sweep-collab, sweep-account, critter-preview, ui-webkit, sweep-repo (new), front-a and front-b (new). Everything under History is design-director's record, kept as history, not as rules.*
+*design-head. Workers: pr-type, design-system, sweep-collab, sweep-account, critter-preview, ui-webkit, front-a (front-b and sweep-repo done and stopped). Everything under History is design-director's record, kept as history, not as rules.*
 
-**Landed on githost main today (design):** the README-based front page as a stopgap (9e168e9a); the decision page's top on the system's PageHeader, title first, and no heavier side on any box (08f48529); the docs outline for h3-sectioned pages (1b3245e8b); design-system's folder rows (e8a277adb) and unit fix (ccb2f5dd4); sweep-account's batch 1 with the narrow docs outline (e6160de9, 91c9cc89); sweep-collab's PR/compare/queue batches A-D (c9ce8e8c); critter-preview's README/changelog retakes (a15b74c4).
+**Landed on githost main (design), latest first:**
+- pr-type, the Projects landing (229ef37e). Overview at a program's root; Code at /tree; Projects tab with /projects/board for every project; /issues/<path>.md; 301s from /record and /board; Billing. Also main-review's one-h1 and "opened by" fixes.
+- collab-conversations, due-date fields (50f81fb2); the pages are sweep-collab's next job.
+- ui-webkit, the WebKit gate shard (2480d8e5b): 648 views in two engines, about 3 min a run, plus three Safari-only fixes.
+- sweep-repo, batch 2 (93d1cbea): hash on its own line at 390, ref log cards in a fixed order. Leftovers are noted at the end of sweep-repo.md and handed to design-system.
+- plat-md, Markdown fidelity (51e00c21): judged against GitHub, accepted.
+- Earlier: decision header and no heavier side (08f48529), balanced headings (0c2c6698a), docs outline and path breaks (1b3245e8b, 86978cb8d), README-based front page as a stopgap (9e168e9a).
 
-**The front page, started over.** The owner called the README-based page bland, ugly and uninspired; lead withdrew that brief. Its job: make a person running agents want githost and show what's different. Two designers on different bets, judged whole by me, then one carries: front-a (the product as the hero: a live-feeling scene of the real UI), front-b (the idea first: editorial, the colony as imagery). brand-lead writes the words with both (projects/brand/front/BRIEF.md on project/brand). The stones are retired; the brand's world is the colony (colony.ts hero(), individual()).
+**The front page.** front-a's combined page (brand-lead's story: front-b's first screen, the go-between prelude, the bridge, front-a's scene, the chapters, the close) is approved after two fixes. A heading on "Every change is credited." is out of line, and a hard-edged square sits behind the far colony in the hero at 2000. front-a lands it. Frames: review/front-a/d4/.
 
-**Names (owner's decisions):** the repository tab is **Code** on every repository; its sub-nav keeps **Files** first. The program repository's Record tab becomes **Overview**; the signed-in landing page is **Home**, reached by the logo, with no nav item. Tabs: Overview · Code · Issues · Pull requests · Projects · Actions · Settings (Overview and Projects only for programs). For a program, /<o>/<r> is the Overview and Code is /tree/<default>; /projects, /projects/<path>, /projects/<path>/board; the root's board at /<o>/<r>/board; issue files at /issues/<path>.md; 301s from /record and /board. Search's first kind is "Code". "Plan" in settings becomes "Billing". A name covers the whole of what it holds and no name stands for two levels (lead's reasoning). pr-type lands it; brand-lead the docs after.
+**Names (owner's decisions):** tabs are Overview · Code · Issues · Pull requests · Projects · Actions · Settings (Overview and Projects only for programs). Code's sub-nav keeps Files first. Home is the signed-in landing page, reached by the logo. Search's first kind is "Code". Billing, not Plan. Every project's board is at /projects/board (pr-type's change: one page, no rewrite subrequests).
 
 **System calls:**
-- No heavier side on any box: a box that must stand out says why in words, or takes a uniform border (docs/contributing/ui.md). Rules that are lines in their own right stay, square.
-- A list's state toggle (Open / Closed / All) shows its selection as a quiet filled pill, never an underline (owner's note). design-system, landing.
-- A box takes its column's width; the reading measure belongs to the text inside it; nothing reserves a track it doesn't fill. design-system: written in ui.md, Document fixed on it, then a sweep of every page at 2000 and 1440.
-- Headings balance their lines (base.css), landing now.
-- Fixes go in the system first, so pages get them from there.
-- Landings run the checks their change can break (fmt/lint/tsc, plus web and unit for pages, ui for shared CSS); the outside battery on every move of main is the backstop.
+- No heavier side on any box (docs/contributing/ui.md). Rules that are lines in their own right stay, square.
+- A box takes its column's width; the measure belongs to the text. design-system's widthRule in the gate flags a box more than 96px short of its column with nothing beside it. Narrow boxes pass for a reason each, with named exemptions.
+- Document prose at 16px with its own line height; conversation bodies stay 14 (design-system, queued).
+- Expand triangles: our own chevron in both engines. Radios: the platform's, with our accent-color (ui-webkit).
+- Due dates are quiet until past due, then said in words in the danger tone; no pill, no edge (sweep-collab).
+- Fixes go in the system first. A landing runs the checks its change can break; the outside battery on main is the backstop.
 
 **In flight:**
-- pr-type: lanes, then the rename (above), then the repo Overview composition pass (For you leads; "Status" said once; the embedded doc's headings below the page's), then the stale-board Move.
-- design-system: tabs-and-filters, then proportions and the file page's ref bar.
-- sweep-repo: polish of the code pages, starting with the avatar/name gap on history and mono values off the baseline (fixed where mono is styled).
-- critter-preview: favicon (SVG first, transparent; brand-lead's dense 16/32 drawings), the header lockup on the 32 drawing, then one retake of every picture (README, docs/shots, changelog) from current main after the rename and proportions land, by one command.
-- ui-webkit: the gate in WebKit, then a Safari pass.
-- sweep-collab: run/job pages, diffs at 390, the merge box, compare; main-review's two repeats are filed for it.
-- sweep-account: batch 2 (error pages signed out, empty states in one form, settings nav at 390, ...).
+- critter-preview: the full retake from 229ef37e or later (README, changelog, docs/shots), then the favicon and lockup once brand-lead redraws the mark big (held; the lit-glass build waits on a local branch).
+- design-system: RefBar on the file page, Document filling its box, widthRule (landing). Then sweep-repo's leftovers (Who underline, hunk offset, ref log column) and document prose size.
+- ui-webkit: main's red ui (doc-outline critter 1px off) via IdentityMark alignment; then the summary chevron, radio accent-color and profile-stats-columns.
+- pr-type: repo Overview composition pass, then the stale-board Move bug.
+- sweep-collab: actions-empty-says-twice, changes-requested-five-times, then the due-date pages.
+- sweep-account: batch 2; users-and-agents step 1 with plat-d1.
+- front-a: landing the front page.
+
+**What didn't work:** my own retake. I deleted its temp folder while it was still shooting, and it predated the Projects landing anyway; cancelled. A retake also takes stale pictures when the web unit tests run alongside it, because they share apps/web/dist.
 
 ## History (design-director)
 
