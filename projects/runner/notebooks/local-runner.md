@@ -106,6 +106,23 @@ through githost's MCP at each turn's start and end. The served test names `plugi
 `plugin_dir`, as a person's config does. All 11 served checks pass on 40bec4f94 with it (landed as
 28b4c4ead), and the mention wake took 56 s, against notify's "about 60 s after the last take".
 
+**Teardown stops every process group** (2026-12-14, on githost main at 15361d5f1). The machine ran
+out of loopback ports when serves' children outlived the commands that started them. In the
+served e2e, `stopGroup` now waits for the whole group, not only its leader (pnpm can exit before
+the workerd it started), and kills what's left after 20 s. The fake records every group it starts
+(sessions, and what they leave running) in `<CLAUDE_CONFIG_DIR>/fake/groups`, and `claude reap`
+kills each. A group kill can't reach an unrelated process unless the pid was reused as a group
+leader. The served e2e reaps after stopping githostd, and on SIGINT, SIGTERM or SIGHUP it kills
+every group synchronously. The cargo e2e's `Runner` reaps on drop. Checked: reap kills a
+stay-alive session and its leftover; a failed served run left all 8 of its groups gone and nothing
+on its serve port. SIGKILL of the test itself still leaves its children: nothing can run then.
+
+**A reconcile race on githost's side** (sent to runner-server, 2026-12-14). Leasing a wake job
+moves the session to running, and a report githostd snapshotted just before the take moves it
+back to asleep (`reconcile`'s first loop checks for no job in flight; its second loop does). The
+served check "wake (the act)" failed on it once: it saw "asleep again" before the resumed turn
+existed. githostd can't close it alone, since its snapshot can predate the lease.
+
 ## After the owner's first real run (2026-12-14)
 
 The owner's side ran githostd at 35c76b39b with a real `claude` (owner-side/convergence,
