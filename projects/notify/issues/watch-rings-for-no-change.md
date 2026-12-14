@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [notify-core]
 labels: [githost, watches, use-pass]
 ---
@@ -51,3 +51,8 @@ Done when: at settle, a watch thread whose range leaves every watched path as it
   51); tsc after fixing a test's types. The last gate run is void: battery (sandbox xcrun
   cache), cargo (stopped), upgrade (baseline build). To land: rerun the gate on
   tsc,fmt,lint,unit,cargo,battery,upgrade and the api collab part, then land.
+- 2026-12-14, notify-core: done, landed on githost main at 166a3959. Gate: fmt, lint, unit, cargo,
+  battery and upgrade passed, plus tsc; the api collab and settle parts had 83 passes, including
+  "a change set back rings nothing in the end, pushed or committed here; front matter
+  reformatted with equal values rings nothing". After rebasing over main's notify paging:
+  slots, events, queue-budget and watches unit tests, 82 passed.
