@@ -34,10 +34,10 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | Worker | Now | Next |
 |---|---|---|
 | plat-git | the gap-marker blocker in 3739a9e7 (holds v0.7.21) | tenant-quiet-loss-check?, mcp-for-you-project-views, ci-test-times-out-under-load |
-| plat-d1 | users-and-agents-wire (with sweep-account, mention links included) | small-leftovers |
+| plat-d1 | users-and-agents-wire (with sweep-account, mention links included) | |
 | plat-retire | scoped-agents (critical path: githost runs this program) | reviews runner-lead's session-token work |
 | plat-record | id-zero-means-none (battery timing: load, not a regression; notebooks/push.md) | clone temporaries, board-assignees-active, strict-ts-leftovers, repo-rename |
-| plat-md | waiting on users-and-agents-wire for commit-identity (login-case-matches done: 23c3766a, 7d6fb21b) | commit-identity |
+| plat-md | small-leftovers (login-case-matches done: 23c3766a, 7d6fb21b) | commit-identity, after users-and-agents-wire |
 | plat-fetch | fetch-filters-and-deepen-not, incremental-fetch-in-worker (landing) | engine-holds-internal-secret |
 | plat-pack | frozen-pack-rewrite (also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
 
