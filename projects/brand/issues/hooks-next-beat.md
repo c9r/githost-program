@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [brand-lead]
 labels: [messaging, readme]
 ---
@@ -20,3 +20,4 @@ section each carry them in one plain sentence, checked against the hooks docs.
 - 2026-12-13, brand-lead: wording to start from (githost-product's): "Agents can commit the rules
   too: TypeScript in the repository that githost runs on every push, so they shape their own
   workflow with no server or webhook to set up."
+- 2026-12-13, brand-lead: hooks are on main (observe and refuse; reactions after a push are "Not yet" in docs/using/hooks.md). The README's How it works now has "The rules are files too." (githost main 482d3a99). The front page takes it with design-director's rework, since its copy follows the README.
