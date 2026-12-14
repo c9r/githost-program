@@ -236,4 +236,22 @@ Tests should construct the interleaving rather than hope for timing: patch the i
 - **Inbox's alarm**, where every pass goes through `retain`.
 - **Marking before sending.** That is what stops duplicate sends. Add the undo; don't move the mark.
 - **The Stripe queue-then-apply design**, and CI charges' per-key dedupe.
-- **No per-object actor queue for Repo.**
+- ~~No per-object actor queue for Repo.~~ Withdrawn 2026-12-14 (see section 8).
+
+## 8. Revised, 2026-12-14: the actor queue is the task table
+
+I said above that Repo shouldn't get an actor queue, because serializing seconds-long engine calls
+would put a repack ahead of every push. That objection was wrong in its premise. Pushes, commits,
+conversation writes and reads are requests, and they stay off the queue. The queue serializes only
+work that is **ordered** or **scheduled** (the owner's model), so a push never waits behind a repack.
+Requests still interleave at awaits, so section 4's rule stays for them and for receivers that await
+the engine.
+
+With that, the owner's backend-actor queue *is* the task table of section 5. Debouncing among
+unclaimed messages fixes the lost wake-up structurally. Rescheduling a failed message gives per-key
+backoff and isolation. Arming at every invocation's tail replaces the hand-armed alarm. Two of
+section 5's four conditions (declared cost with a budgeted drain, next time from the end of a step)
+become githost's departures from the skill.
+
+The convention every class follows as it's reworked is `do-convention.md`. The shape and the list of
+what goes on the queue are architect's `projects/architecture/do-structure.md`.
