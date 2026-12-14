@@ -26,3 +26,9 @@ Done when, on main: serves started by tests and the gate take a slot from a coun
   at once; a stale slot is taken over); tests/serve, with its two serves, behind a held single slot
   waited 18 s and then passed both under one slot; paths, tsc, lint, fmt. Default 4 is lead's
   number; I didn't measure the load, so it's a starting point to raise or lower.
+- 2026-12-13 (plat-git): the takeover race platform-lead found is fixed on githost main at 6c5a12d8.
+  Two waiters that both judged a slot stale could both hold it: the second one's rename moved the
+  first one's fresh slot. Now a slot is prepared whole, with a token in its beat, and renamed into
+  place. A takeover moves the stale slot under its own name and puts it back if what it moved is
+  fresh. A holder touches or frees its slot only while the beat names it, so a stalled holder no
+  longer frees its successor's slot on exit. Tests in tests/build/serve-slots.test.ts.
