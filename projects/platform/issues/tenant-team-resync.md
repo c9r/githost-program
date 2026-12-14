@@ -54,3 +54,17 @@ sees it gone and the repository dropped from the person's views, and the subrequ
       resync.
   - The subrequests are fixed per alarm step (one source call). A test seeds the resurrected
     membership and a lost revoke, and sees each repository leave the person's views.
+- 2026-12-13, plat-git: round 1 landed on githost main at b1e985f5: the org resync, and its upgrade
+  trigger.
+  - `Account.teamPage` gives team memberships ordered by (team id, login), as of the org's last
+    event seq.
+  - The tenant's `teams` job takes one page per alarm. It sets the rows in that page's range to
+    match, except rows a newer event wrote, and rechecks the repositories of each team that
+    changed.
+  - Tenant migration 15 queues it for every tenant with teams, and the constructor runs it at once.
+  - Tests: a 600-member team over two pages, with resurrected rows on both sides of the first
+    page's range. The first page clears only what it covers. A row written by a newer event stays,
+    and the team's repository is rechecked.
+  - Checks: api core+accounts, upgrade, tsc, lint, fmt and sources.
+  - Round 2 is next: the repository resync from the Repo DO, and the gap-aged triggers for
+    repository and org events.
