@@ -73,6 +73,12 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 
 ## Open work
 
+**The Inbox is being rewritten** in the owner's Domain shape by plat-md (projects/platform/
+notebooks/do-actor-plan.md, "Decision"). The old class takes only safety patches. Notify work
+that touches the Inbox (issues/sender-keeps-a-copy.md, settle tuning) goes into the new Domain,
+coordinated with plat-md. What it must keep is in notebooks/inbox-port.md; notify-lead reviews
+its contract.
+
 **Part 2 for runner's step 2 is on main** (goals, messages, metering, roles); only the exhausted
 answer remains, after runner's V9. Earlier plan, for the record: **part 2 for runner's step 2**, where this program's new agents start through
 githost without program-mod. Goals are on main. Messages, the replacement for the platform's
