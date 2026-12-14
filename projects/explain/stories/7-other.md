@@ -288,3 +288,34 @@ Superseded above: "≤ 6 subrequests" and "≈ 230 MB at the cap" in the earlier
 
 Left as is: mergeable (no point touched it); "It keeps at most eight segments" in search is the
 search index's own merge rule, not the rule of eight packs.
+
+## Consistency pass, round 2 (reviews/consistency-pass.md "Round 2"; series-facts 3, 7, 11)
+
+Every changed beat filmed, no checker warnings.
+
+- **whole**: the clone line no longer says "a clone streams … any other fetch goes to the engine",
+  which contradicted Push and Clone and fetch. It now says a plain full clone streams, and so does
+  a fetch that lines up with a push, while the packs are few and none overlap; everything else goes
+  to the engine (git.ts:188-218; GUIDELINES on designed Worker-streamed fetches). Story 5's Repo
+  DO→R2 delete line (`rr`, "delete") is drawn beside the alarm line: "Then the Repo DO deletes the
+  old packs from R2 directly" (repo.ts:2451). R2's caption is "one object per pack".
+- **map**: draws both of story 5's Repo DO lines (alarm → engine, delete → R2), said in line 2: "The
+  Repo DO's alarm has the engine repack them, and the Repo DO deletes the old ones from R2 itself."
+  R2's caption is "one object per pack" (it carries into call).
+- **call**: the lifecycle recall is one clause: "one call to the repository's own engine, the
+  container the first story described". The caption flip (idle 2 min → stop) is gone.
+- **diff**: compare's numbers refer back: "they stop at the caps Where the line falls measured: the
+  counts come back as lower bounds, and past the walks' cap, which a pull request's diff shares,
+  the engine answers 422". The GhSide panel keeps its rows (the numbers on screen show the cap at
+  work).
+- **merge**: "The Worker's addPack call lists the pack first, with its duplicates mark set, and the
+  Repo DO records it. That is the same mark Clone and fetch reads" (merge.ts:218; repo.ts:2844-2886).
+- **blame**: narration keeps the cap (50,000 commits or ten seconds) and refers back for memory: "the
+  gigabytes Why git is hard to host on Workers warned of" and "the cap whose memory Where the line
+  falls measured". The meter at the cap reads "stopped at the cap" (BlameFile), not +76 MB / 366 MB.
+- **archive**: R2's caption "one object per pack" before tmp/ is set.
+
+Checked and left: no beat says "sixteen" or shows a pack key (merge's Sequence says "pack key" with
+no key drawn), so the `packs/` prefix and githost's-own-cap wording had nothing to change. The
+archive beat redraws the shared picture without the two Repo DO lines: Round 2 asks for them in
+full pictures (map, whole), and archive's picture is about the Worker, engine and R2 alone.
