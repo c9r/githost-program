@@ -60,7 +60,7 @@ row, never the queue's.
 | Type | On | Kind | Why | State that keeps it from piling up |
 |---|---|---|---|---|
 | `views/deliver` | Tenant | must not be lost | A reader's home must receive its view items in order. Each item is an `outbox` row | `viewHomes` (tenantId, home): `cursor` (last item delivered), `wakeDueAt`, `attempts`, `lastError` |
-| `retention/prune` | Tenant | may be dropped | Pruning `feed` and `hides` is periodic, and the next run redoes what a dropped one skipped | `tenant` meta: `pruneDueAt` |
+| `retention/prune` | Tenant | may be dropped | Pruning `feed` and `hides` is periodic, and the next run redoes what a dropped one skipped | `tenant` meta: `pruneDueAt`. A write adding `feed` or `hides` rows sets it (unset → set enqueues, scheduled a period ahead). The handler clears it in its first and only transaction, which also prunes: plain DO SQL with no await, so a dropped message always leaves the mark unset and the next write re-arms it (architect's mark rule). Test: drop it at the bound; one more write enqueues exactly one, and pruning completes |
 | `replication/deliver` | Repo, Account (my code, their `replication/` aspect) | must not be lost | The Tenant's copy of the stream is built from it, and retention never prunes an unacked event | the stream's ack row: `acked`, `wakeDueAt`, `attempts`, `lastError` |
 
 Ingest is a request, not a message. The sender's `replication/deliver` is the message, on the
