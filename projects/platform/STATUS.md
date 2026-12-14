@@ -30,13 +30,13 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | ci-open-items (done: events sharded, a1fd06d1) | webhook-owner-type, serve-opens-file-watchers, the events section of ARCHITECTURE.md, mcp-for-you-project-views, ci-test-times-out-under-load |
-| plat-d1 | listings-cut-without-saying, admin-repo-search-scans-directory, notify-recipients-cut-at-50, automerge-scan-first-20 (audit: notebooks/goal-audit-2.md) | architecture-docs-drift, small-leftovers |
-| plat-retire | path-grants; next engine-holds-internal-secret | |
-| plat-record | the disk fix (one copy per repack, byte limits per class, restart on outgrowth) | id-zero-means-none, board-assignees-active, strict-ts-leftovers, repo-rename (plan first) |
-| plat-md | markdown-rendering: image proxy (8cd12d7d) and nofollow/ugc (6e154798) landed; CSP ready, waits on serve | fidelity, then one renderer everywhere |
-| plat-fetch | fetch-filters-and-deepen-not | incremental-fetch-in-worker |
-| plat-pack | fork-pack-survival | frozen-pack-rewrite, engine-partial-cache |
+| plat-git | serve-slots-machine-wide (ci-open-items done) | webhook-owner-type, serve-opens-file-watchers, the events section of ARCHITECTURE.md, mcp-for-you-project-views, ci-test-times-out-under-load |
+| plat-d1 | the four audit gaps, landing (listings, admin search, notify pages, automerge pages) | architecture-docs-drift, small-leftovers |
+| plat-retire | path-grants (landing) | engine-holds-internal-secret |
+| plat-record | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
+| plat-md | local-serves-leak-sockets; markdown-rendering (security part landed: 8cd12d7d, 6e154798, 8c2b4975, 53cf44b6) | fidelity, then one renderer everywhere |
+| plat-fetch | local-serves-leak-sockets | fetch-filters-and-deepen-not, incremental-fetch-in-worker |
+| plat-pack | frozen-pack-rewrite (built, waits on a gate) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
