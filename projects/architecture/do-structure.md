@@ -686,18 +686,17 @@ The owner raised this as something to weigh. KV facts, from Cloudflare's docs to
 |---|---|---|
 | Refs, the pack list a fetch starts from, push state | **The Repo DO's SQL** (already) | A ref update depends on it, so staleness is wrong by definition. Never R2 or KV. |
 | Permissions, visibility, membership, seals | **DO or D1** (already) | The removed-collaborator and private-cache bugs show what a stale verdict costs. Never KV. |
-| Packs (`packs/<repo>/<id>.pack`) | **R2** | Immutable, but often over 25 MiB, and read with ranges (`packstore.ts` `readPack`). KV can do neither. The engine's warm disk is the cache. |
-| Pack indexes and other engine-side derived files | **R2, with KV in front only for files under 25 MiB**, if a measurement shows cold engines pay for them | Immutable and content-named, so staleness can't hurt. The trap is the cached miss: a read just after a write can see nothing. So a KV miss falls through to R2 and never means absence. |
+| Packs and their indexes (`packs/<repo>/<id>.pack`, and the engine's index files) | **R2**, cached on the engine's disk. Nothing of a pack goes in KV (lead). | Immutable, but often over 25 MiB, and read with ranges (`packstore.ts` `readPack`). KV can do neither. The engine's warm disk is the cache. |
 | Rendered or derived content (rendered Markdown, highlighted blobs, diff and blame pages for a commit) | **KV, keyed by content hash plus renderer version,** or the Cache API per location | The key names its input, so a stale entry is impossible and a miss just recomputes. Small, read-heavy, write-once: KV's design point. Visibility is checked before the cache read, never stored in it. |
+| Search segments | **R2** | Read by the engine, like packs. |
 | Archives (`tmp/archive-*`), temporary fetch packs | **R2** (already) | Large and streamed, with lifecycle expiry. |
 | CI live logs | **R2** | Readers expect the latest part, so they need R2's consistency. |
 | CI logs once done, artifacts, release assets, transcripts | **R2** | Large, and Range requests from clients. |
-| Search segments | **R2**; small immutable segments could take a KV front | Same reasoning as pack indexes. |
 
 **The rule for the design:**
 - anything a ref update, a permission or a visibility decision reads stays in the DO or D1;
-- immutable, content-addressed data at or under 25 MiB, read often from many locations, may take a
-  KV front, where a miss falls through to R2 or recomputes;
+- KV only for small rendered output keyed by content hash plus renderer version, if anywhere: a miss
+  recomputes (lead: nothing of a pack goes in KV);
 - everything large or ranged stays in R2.
 
 **One measurement before any KV front ships:** count R2 reads per clone, per page and per fetch on
