@@ -108,3 +108,18 @@ Sheets:
 - `6-header-chrome-2x.png` and `6-header-webkit-2x.png`: the mark's ink at 24 and 28px tall beside the wordmark.
 
 `svg/` was re-exported. The changed files are the favicons, the 64 tiles and `mark-small-*`.
+
+## For critter-preview: wiring the lockup with `brandSmallInk()`
+
+*mark-colony, 2026-12-13.* `header.ts` is the working reference. The rule: the mark's **solid ink** (not its box, which includes glows) is 1.15× the wordmark's ascender, centered on the ascender, with its right edge a third of the ink's width before the word's first stroke.
+
+1. **Pick the size from the ink.** Want the ink `H` px tall (`H = 1.15 × ascender px`; the header's 24–28 means ink 24–28)? Call `brandSmallInk(H)` once to get `{ box: [x, y, side], ink: [x0, y0, x1, y1] }` in drawing units, then draw at `S = round(H × side / (y1 − y0))` px and call `brandSmallInk(S)` again for the geometry you'll actually render (the drawing changes a little with size: line floors, stem from 28 up).
+2. **Place it in the lockup's units** (baseline 0, ascender `ASC` = 73.9 up, the word's first ink at `wordLeft`; read it from the word's first path, as `header.ts` does). With `u = 1.15 × ASC / (y1 − y0)` lockup units per drawing unit:
+   - the mark's `<svg>` gets `width = height = side × u`;
+   - `x = wordLeft − (x1 − x0) × u / 3 − (x1 − box.x) × u`;
+   - `y = −ASC/2 − ((y0 + y1)/2 − box.y) × u`.
+3. **Extend the lockup's viewBox** to the mark's left edge and down to the descender (31.5): the mark is taller than the ascender and may rise above it.
+4. **One drawing per theme.** `brandSmall('day' | 'night', S)` share one box, so the two can sit in the same place and be switched by CSS (`.cl-day` and `.cl-night`, or `prefers-color-scheme`), as the favicons do.
+5. **No filters, no ids colliding.** The ids derive from the inputs (mode and size). If the same mark appears twice on one page, the gradients are identical, so it's harmless, but pass `id` to make it explicit.
+
+For static assets rather than generated ones, `svg/mark-small-{day,night}.svg` are drawn at 28. They can stand in for the header at 24–28 by scaling, but the computed layout above is exact only at the size you call it with.
