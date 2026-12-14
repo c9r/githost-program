@@ -16,4 +16,4 @@ Behavior, measured on all five in both engines at both widths:
 - Enter on the button opens it;
 - in Chromium, Tab moves into the panel, and focus leaving the menu closes it.
 
-WebKit's Tab skips links and buttons by default (Safari's setting), so in WebKit it moves into a panel only where the panel holds a field. A static page showed focus leaving the panel closes it there too. Still owed: a check on a real iPhone.
+WebKit's Tab skips links and buttons by default (Safari's setting), so in WebKit it moves into a panel only where the panel holds a field. A static page showed focus leaving the panel closes it there too. Not checked on a device: nobody here has an iPhone, so WebKit with touch at 390 stands in for one.
