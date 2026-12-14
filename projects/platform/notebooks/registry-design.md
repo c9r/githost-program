@@ -548,7 +548,17 @@ writes move in one landing**, and the Registry is deleted in it.
      lower) and ARCHITECTURE's directory and Load sections.
    **Its crossing:** it rides piece 5's crossing (same release, storage epoch, upgrade-suite
    move-instead-of-in-place exception), so it carries no in-place conversion of a Registry's
-   SQLite (question to selfhost-lead and plat-record, 2026-12-14).
+   SQLite. **Decided (platform-lead, 2026-12-14): the crossing starts at landing 2.** Landing 2
+   creates `instance_meta(k TEXT PRIMARY KEY, v TEXT NOT NULL)` and runs `INSERT INTO
+   instance_meta SELECT 'storage_epoch', 'd1' WHERE NOT EXISTS (SELECT 1 FROM accounts)`: the
+   row is written **only when `accounts` is empty**, never by a migration over existing data, so
+   an in-place rerun can't mark old data as moved (selfhost-lead's rule; plat-retire's piece 5
+   writes `'ids'` the same way). `CURRENT_EPOCH` in env.ts says what the release needs;
+   selfhost and dogfood.sh refuse when `accounts` is non-empty and the row is missing or
+   different. The upgrade suite (plat-record) keys on the marker: same epoch at baseline and
+   HEAD → in place; newer at HEAD → backup with HEAD's client, `restore-all` onto a fresh HEAD
+   instance, compare. Condition: no release anyone installs is cut between landing 2 and
+   piece 5.
 3. **Owned agents leave D1** (scoped-agents phase 2 piece 3, now plat-fetch's): plan below,
    read by plat-retire and plat-d1 before building.
 4. **The event-rate primary reads go:** the replica, with a retry on a miss.
