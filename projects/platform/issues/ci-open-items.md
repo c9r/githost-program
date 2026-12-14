@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-git]
 labels: [githost, inventory, ci]
 ---
@@ -44,3 +44,7 @@ Done when: each item is built, verified as already fixed, or moved to projects/p
     worth measuring on a large repository before changing (a shallow fetch, or the code read's
     archive).
   Closing once deferred.md has them.
+- 2026-12-14, plat-git: done. The watchdog was fixed at githost 8d2907dd, and the other six are in
+  projects/product/notebooks/deferred.md on project/product (githost-product): workflow_run, the
+  caches page, annotations past 100 and the whole-tip fetch under "not built yet"; cache webhooks
+  and Last-Modified under "judged not worth it".
