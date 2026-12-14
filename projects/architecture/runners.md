@@ -93,3 +93,18 @@ bounds are unchanged: a take is one DO call, and an enqueue is one.
   DO's row, since it's already the job's authority for gh.
 - Billing: hosted minutes are charged by the Account admission today. Self-hosted jobs are free, as
   on GitHub, so admission is per job kind.
+
+## plat-git's corrections to step 2 (checked against CI dispatch at 88bc8b6e)
+
+Accepted. "Drops the retry and the watchdog" overstated it:
+- **The retry shrinks; it doesn't go.** The Repo DO's call becomes an enqueue into the dispatch's
+  Runner DO, which answers at once, so the 60 s container-start wait and the hung-runner case (now an
+  expired lease) leave. The enqueue can still fail, so a pending row and a short retry stay, idempotent
+  on the dispatch id and under the request bound.
+- **"No runner took it" moves into the queue.** The per-owner pool's alarm ends unstarted runs after
+  the horizon (today `DISPATCH_HORIZON_MS`, 6 h) and tells the Repo DO with a retried, idempotent
+  report.
+- **A backstop watchdog stays,** at a long bound (hours), for a lost lease-expiry report. Leases are
+  the normal path.
+- The switch must drain or enqueue once any pending `ci_dispatches` at its deploy. The container's
+  egress gains take, lease and report calls to its own Runner DO, at 1 subrequest each.
