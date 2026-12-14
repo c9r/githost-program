@@ -220,3 +220,22 @@ What changes: plat-actors' queue loses coalescing, `pending()` and the release m
 message table (do-actor-plan.md, account-domain.md §5, inbox-domain.md, tenant-domain.md) is
 redrawn: each multi-part operation becomes one saga message over a job row, with its rollback and
 where it's coordinated, and each "at most one per key" becomes aspect state.
+
+## Three corrections from Account's redrawn table (lead and architect, 2026-12-14)
+
+1. **A wake mark is cleared at the start of the run.** The section above said the handler clears it
+   "in the transaction that does the work". That's wrong: when a may-be-dropped run throws and is
+   dropped, the mark stays set, every later cause sees it set and enqueues nothing, and the work
+   never runs again. A may-be-dropped handler clears (or advances) its mark in its first
+   transaction, before any await that can fail. A cause during the run sets it again and enqueues a
+   fresh message. Test: drop the message at the bound, then show one more cause enqueues exactly
+   one message and the work completes.
+2. **A saga's first part, its job row and its message commit together.** Where a request does part
+   1 itself (a retire's or revoke's own revocation, a member's removal), the part, the job row's
+   insert and the enqueue are one transaction. Otherwise a crash between them leaves the
+   decision made with no saga to finish it. Test: kill the request right after part 1.
+3. **A saga run from two places holds the job.** Where a request runs a saga's parts inline (the
+   caller waits for the result) and a message finishes or reverts what the request didn't, the job
+   row records who holds it, with an expiry. The message's handler, finding it held and unexpired,
+   reschedules itself rather than running parts alongside. The job row says who acts, not the clock.
+   Account's `agents/create` is the case today.
