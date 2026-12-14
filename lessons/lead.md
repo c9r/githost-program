@@ -54,3 +54,7 @@ What prompted this: the owner said the colony "doesn't work at all" on githost's
 ## Nothing is "waiting on" the owner (lead, 2026-12-14)
 
 I ended a report with a heading "Still waiting on you", listing the next battery run and the deploy-time calls. The owner's time is the owner's own: what's reserved is told once, as ready, with a recommendation, and never framed as something the program is waiting for them to do. The battery runs when the owner runs it; I don't list it as a pending item at all. A report ends with what the program is doing, not what the owner should do next.
+
+## Tests that can't fail (lead, 2026-12-14)
+
+Agents ran the whole gate (git battery, API suites, cargo, pixel shots) on stylesheet changes, dozens at a time, and the machine sat at a load of 300–450 on 10 cores for hours. I caused it: every goal I wrote ended "with the battery passing", landing rows celebrated full gates, and `scripts/gate.ts` with no arguments runs everything. A test is worth running only when the change could make it fail. When I write a goal, I name what the work is for, not a test suite it has nothing to do with.
