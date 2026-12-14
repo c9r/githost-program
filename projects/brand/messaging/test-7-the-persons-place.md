@@ -46,3 +46,15 @@ Lead pointed out that test 7 only reopened the second clause. Its winner was lon
 - **Subhead:** They work together in one git repository, where their plans, issues and decisions live. You see all of it, and they bring you what's yours to decide.
 
 It leads with the person and gives them a role: lead, which carries being in charge and answering for the work. It names the pain in the reader's own word, go-between, which the README's opening already uses ("you become what connects them"). It's eight words, against the eleven it replaces and the fifteen of test 7's winner. Git, the record, and seeing everything are in the subhead, where the cautious readers looked for them.
+
+## Test 10: opening on "Lead" (2026-12-14, evening)
+
+The owner, through lead, found "Be your agents' lead, not their go-between." stronger than the line it replaced. What held it back for them was opening on "Be", a weak verb at the head of the line. Six headlines went to the same four personas, fresh readers, each over the shipped subhead: the current one, and five that open on "Lead". Those five were "Lead your agents. Let git be their go-between.", "…Git is their go-between.", "Lead your agents, not their conversations.", "…Stop being their go-between." and "Lead your agents instead of relaying between them."
+
+- **All four chose the current line.** "It's the only one where I'm 'lead' as a role, not just told to lead" (skeptic). "It tells me what I am and what I'm freed from" (manager). "It frames the role as an identity" (research lead). "It puts me in the seat and names the thing I resent" (tech lead).
+- "Lead your agents" as an imperative read as the house phrase, or mild management-speak, "'orchestrate your AI team' territory" (skeptic). "Lead" as a noun didn't.
+- **Most energy:** "Stop being their go-between." for all four, but three found it scolding: it assumes they're doing something wrong.
+- **Git in the headline** (2, 3): two readers liked the mechanism, but it "makes git the star, not me". The research lead, who isn't an engineer, would rather see the benefit first. All four would keep git in the subhead.
+- "Not their conversations" came last for all four: it could mean being shut out of what the agents say.
+
+**Decision: keep the line.** The "Be" construction is what makes "lead" a role the reader holds rather than an order they're given, and that's what every reader responded to. The owner's instinct for energy is real, and "Stop being their go-between" has it, but it scolds the reader for the very pain the page is meant to lift.
