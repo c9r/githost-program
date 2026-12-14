@@ -88,13 +88,27 @@ which is all the activity feed needs.
 - **Push to a pull request's head branch.** The coordinator keeps a small index of open pull requests by
   head ref and tells each affected shard. That's bounded by the open pull requests on that ref, and it's
   sent through the outbox, not inline.
-- **Lists and search across every issue.** These fan out to `count` shards, which is a constant, at most
-  16, so it's within the subrequest rule. Or they read a derived list index, as `listSubjects` would.
-  Each shard's page is merged with a per-shard cursor.
+- **Lists and search across every issue.** These read a derived list index, as `listSubjects` would, or a
+  service-binding tree like plat-git's org views. **Never a direct fan-out from one request.** Sixteen
+  shards is already the whole subrequest budget before authentication and the coordinator (architect).
+- **Authorization on shard writes (decided): an access snapshot in the shard, not a call per write.**
+  - Access lives in the coordinator. A call to it on every write would halve what the split gains.
+  - So each shard keeps the coordinator's access snapshot: collaborators, team grants, visibility and
+    rules, with the coordinator's access version.
+  - The snapshot is refreshed after 60 s, the same window Repo's `ownerView` already accepts for an
+    org's members. That's one call per shard per minute, not per write.
+  - The coordinator also pushes every access change to its shards through the outbox, so a revocation
+    usually lands in seconds, and 60 s is only the bound.
+  - Merges and ref updates still go through the coordinator, so nothing that touches git relies on the
+    snapshot.
 
-**Trigger:** a Repo DO with sustained writes past about 200 a second, or a database past 5 GB, whichever
-comes first. The fixed cost per write (event and version stamp) is the same in every shard. Splitting
-divides the rest.
+**Archive before splitting.** Storage binds first, and most of it is history. reads.md's plan moves
+closed items older than a year to R2 segments, and that comes first. A repository then splits for
+throughput or for live data, never for history.
+
+**Trigger:** a Repo DO with sustained writes past about 200 a second, or a database still past 5 GB
+after archiving, whichever comes first. The fixed cost per write (event and version stamp) is the same
+in every shard. Splitting divides the rest.
 
 ## What must hold meanwhile, so nothing blocks the split
 
@@ -108,7 +122,8 @@ divides the rest.
 2. **Nothing joins conversation tables to coordinator tables in SQL.** Today conversation reads join only
    within their own group (issues with labels, CI with CI, the record index with itself). Access is
    checked before the read, not joined into it. Keep it so, and keep reads going through the
-   `conversations/` read layer by subject.
+   `conversations/` read layer by subject. This is to become a static test, like account-key.test.ts,
+   that refuses SQL naming tables from both groups, so it can't drift (architect).
 3. **DO names derive from the repository id in one function.** plat-record's id addressing should keep
    one function from repository id to DO name, so shard names are `r<id>/c<k>` from the same place.
 4. **The directory records repositories, never where their rows live.** plat-fetch's directory should
@@ -121,3 +136,13 @@ divides the rest.
 
 - 2026-12-14, plat-pack: measured, decided and written. I've told plat-git (point 1), plat-record
   (point 3) and plat-fetch (point 4). Nothing is built.
+- 2026-12-14, plat-pack, from architect's review:
+  - lists use a derived index or a tree, never a direct fan-out;
+  - shard writes authorize against a 60 s access snapshot that the coordinator also pushes on change;
+  - archiving comes before the storage trigger;
+  - invariant 2 becomes a static test, to land after the partial cache.
+
+  plat-record will route names through `repoDoName(id)` in env.ts. plat-fetch confirms the directory
+  maps names to ids only.
+- Per-stream event logs strengthen architect's item 4 (each DO delivers its own log to its tenant).
+  Under the queue router, every new stream adds gap repair.
