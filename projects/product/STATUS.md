@@ -48,6 +48,14 @@
   Who builds it: sweep-account (the UI), plat-d1 (the wire values and commit identity), plat-retire (scoped agents), and brand (the docs after them). Acceptance is untouched.
 - **Repository rename:** product's four points (MCP, git's "moved" line, the read-only window shown, the rename in the record) are in plat-record's plan.
 
+## Self-hosting (2026-12-14)
+
+- **The owner's note** (notes/self-hosting.md on program main) is folded into VISION:
+  - transcripts are optional, appended at each turn's end and every 30 s, and linked both ways by githost's clock;
+  - renew and start are recorded acts;
+  - runners are registered by their person.
+- **"This program runs on githost"** is a parent issue (issues/program-runs-on-githost.md). Its children are on the teams' branches: selfhost (goes first), platform, notify, managed and planning. runner-lead files the runner, transcripts and renew children.
+
 ## What's next, and why
 
 1. **Rechecks when their fixes land:**
