@@ -186,3 +186,29 @@ Left: the engine-memory chart still mixes peaks and deltas and labels MB where t
 notebooks measure MiB (as noted above). Bar charts re-lay out when a hidden bar first shows (the
 axis shifts sideways once in worker-memory and engine-memory); harmless, not fixed. The rule
 beat's repack arrow is a picture of the effect, not a simulation (story 5 has that).
+
+## Engine expert's corrections (projects/explain/issues/story-6-record-check.md)
+
+Checked against githost main 53cf44b6. Beats changed: disk, disk-classes, recap; each filmed.
+
+- **The move between calls (disk-classes, recap).** disk-classes now says an empty repository, or
+  one of unknown size, starts at standard-2 (standard-2 pulses), then draws the move: an arrow from
+  standard-1's bar to standard-2's, "outgrown: stop between calls, start the type that holds it",
+  then "(a push past the object limit: "push again")" as that is said; growing past the bytes moves
+  it up with no refusal. The recap says "a repository that outgrows its class moves up between
+  calls", and its engine tag reads "capped walks · sized class, moved up as it grows". Sources:
+  engine-size.ts:5-8, :112-113, :158-180 (standard-2 start, `classFor`); engine-size.ts:13-19,
+  :182-191 (`outgrown`); apps/gateway/src/container.ts:116-120 (outgrown → stop once no call is
+  using it, this call starts the next), :144-156 (refusal: count kept, stop, retry starts larger);
+  ARCHITECTURE.md:308, :310 (stops wait for calls in flight; "githost is starting a larger one:
+  push again").
+- **C is one clone (disk).** The clone piece is labelled "one clone", and a line says several at
+  once each add about the packs again. Source: ARCHITECTURE.md:296 and engine-size.ts:54-58 count
+  one clone, C ≈ P; each engine-served clone writes its own pack before storing it.
+- **Disk binds first at githost's own ratio (disk-classes).** Said and drawn as "at githost's own
+  ratio, 1.1 GB ≈ 250k objects"; under about 550 bytes an object (1.1 GB ÷ 2M), the two-million
+  object limit binds first. Source: engine-size.ts:65-66; githost's ratio 173 MB / 39,583 ≈ 4.4 KB
+  (stories/2-packs.md:44).
+- **standard-4's reserve (disk-classes).** Now "starts at 300 megabytes for staged pushes and grows
+  with the indexes of the objects it holds"; "about seven gigabytes" kept. Source:
+  engine-size.ts:104-110 (`reserveFor`, `maxObjects: null` → 300 MB), ARCHITECTURE.md:306.
