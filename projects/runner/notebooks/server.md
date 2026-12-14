@@ -431,3 +431,32 @@ ledger shape when it lands. Managed's billing is separate.
 - Not done: a person's OAuth connector doesn't list fund (V10a, product's call); a budget can't be
   lowered (fund only adds); the spend check doesn't stop the runner, it tells the session, which
   the plugin and the agent honor.
+
+## Roles (2026-12-14, runner-server, githost main df51b31f9)
+
+A session may start with a `role`. githost reads its guide from the program's repository
+(`program`, else the goal's) at the tip, and pins it to that commit. The guide is the role file
+(`<roles>/<role>.md`, folder from `.githost/config` `roles:`), then githost's own platform
+section (src/runners/platform-guide.ts, versioned with githost), then CLAUDE.md with its `@`
+imports, one level deep and at most four. It's capped at 64 KB and cut on a line with a note.
+readGuide makes at most 6 subrequests: authorize, Repo.guideAt, one `blobs` call for role and
+CLAUDE.md, and one for the imports. The text is kept in sessions/9 `session_guides` while the
+session lives and cleared when it ends. A renew reads the role again. `PATCH … {role}` sets it
+anew and the agent hears it as one goal-reason line. The platform section was reviewed by
+runner-lead and notify-lead (10 points, all applied).
+
+## Resume, server half (V8a) (2026-12-14, runner-server)
+
+A stopped agent started again resumes with its memory. The rule is in Account.startSession. If
+the agent's newest session ended `stopped` with a `native_id`, and the start names that runner or
+none, the new session `resumes` it on that runner and skips the pick. Anything else (failed,
+renewed, retired, no native id, another runner named, `fresh: true`) is a plain start. The job is
+`resume` {session, resumes, native_id, …}. It counts as a start for the capacity wait and the
+one-at-a-time order. githostd's ack adds `resumed` and `why` (≤500). On a false `resumed`, the
+session records `fresh_why`, and the start's running move goes out with why `fresh: <why>`.
+sessions/10 adds three columns. POST sessions' ceiling is unchanged (11): the decision reads
+only rows the Account already has. runner-local's half is on main at c1c66d726. The whys it
+sends: "its folder was reclaimed", "no conversation <id> in its folder", "claude couldn't
+resume it: …". The transcript starts at the resume. Folders are reclaimed only under low disk,
+so resume is the common case. The vitest is in test/supervise.test.ts "resume". The served
+"remembers" check is runner-local's, once this half is on main.
