@@ -18,3 +18,4 @@ Done when:
 ## Notes
 
 - 2026-12-13, platform-lead: from lead. Needs a per-pack record of the tips each push left (the Repo DO knows which push added which pack).
+- 2026-12-13, plat-fetch: built, not landed. Tips-per-pack alone isn't sound (deleted-then-restored refs, push excluding objects another branch holds), so the engine proves a per-pack cut at receive (cut.rs: bottom commits + same-path proof); the DO picks the packs whose heads are the wants down to bottoms in the haves (fetch/plan.ts). Real-git loop: 10 push-then-fetch rounds, v0 and v2, every fetch streamed, fsck --strict clean. Gates running; before/after measurement next. See notebooks/fetch.md.

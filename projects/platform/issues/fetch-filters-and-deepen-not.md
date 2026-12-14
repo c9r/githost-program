@@ -17,3 +17,4 @@ Done when:
 ## Notes
 
 - 2026-12-13, platform-lead: from lead, after the owner asked why ARCHITECTURE.md's "Not yet" gaps weren't done.
+- 2026-12-13, plat-fetch: built, not landed. Engine `filter.rs` serves tree:<n>, object:type, combine: (git-exact, including that object:type leaves out commits and tags but the wants); sparse:oid refused with git's own `ERR filter 'sparse:oid' not supported`. deepen-not: the Repo DO resolves the refs as git's expand_ref, the engine walks rev-list --not. tests/api/fetch.ts compares with git's own upload-pack in v0 and v2: 45/45 pass. Gates running; large-repo measurement next. Reasoning in notebooks/fetch.md.
