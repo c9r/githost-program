@@ -244,3 +244,33 @@ engine-memory, disk, disk-classes, rule, recap; each filmed, no checker warnings
 Left: the push bar (290, the formula's total) and the repack bar (+63 MiB) still sit on a chart
 titled MB beside deltas; the units are now said on the repack bar. The Account DO is named, not drawn,
 in flat (a table row's count, not a picture's change).
+
+## Consistency pass, round 2 (reviews/consistency-pass.md "Round 2")
+
+Checked against githost main e6ba6b6b. Beats changed: map, flat, worker-memory, engine-memory, disk,
+recap; each filmed, no checker warnings.
+
+- **Captions.** map and recap: R2 is "one object per pack" (was "packs, written once"); Repo DO and
+  engine already read as the shared picture's.
+- **Repo DO lines (map, recap).** Both draw story 5's Repo DO→engine (unlabelled, routed right of R2,
+  as story 5's recap) and Repo DO→R2 "delete". map says them in a new second line: "The Repo DO's
+  alarm calls the engine to repack, and the Repo DO deletes old packs from R2 itself: the two lines
+  the last story added", with a yellow flow on each; the Worker/engine line follows it, so "that
+  line" in the next sentence still means the Worker's. The engine's "memory · disk" tag moved above
+  the engine (right-aligned) to clear the alarm line.
+- **flat.** "eight of the sixteen subrequests githost allows a Worker request, its own cap, far under
+  Cloudflare's" (apps/gateway/src/budget.ts:14 `BUDGET = 16`); the line split in two.
+- **worker-memory.** "which githost's REST API for code cuts at a hundred thousand entries"
+  (crates/engine/src/api.rs:319 `MAX_TREE`, GitHub's git/trees limit; apps/gateway/src/code/v3.ts:414).
+- **engine-memory.** "history by path, a file's commit log" and "compare, two commits'
+  difference" glossed in the caps line. The repack line refers back for the mechanism: "And a
+  repack, copying one entry at a time as Deltas and repacking showed, holds about its largest
+  object, not the merge." Its numbers are left to the bar (+63 MiB, 432 MiB merge).
+- **disk.** Opening: "Every live pack of the repository sits there, a copy of what R2 holds: up to
+  five gigabytes of packs here, about seven on the largest type" (ARCHITECTURE.md engine sizing
+  table: standard-3 ≤ 5 GB, standard-4 about 7 GB). Staged pushes "each at most 100 megabytes, the
+  request body limit Push described" (limits.ts:5 `MAX_REQUEST_BODY`).
+
+Left: "sixteen gigabytes" in disk and "standard-3's 16" in disk-classes are disk sizes, not the
+subrequest cap, so unchanged. The rule beat names compare and diff after engine-memory glossed
+compare; no change.
