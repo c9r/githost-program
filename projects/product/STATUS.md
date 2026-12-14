@@ -9,7 +9,7 @@
   - issue schemas and the board as the state's values;
   - planning's direction (goals are issues, done is a claim the setter confirms, `parent:`);
   - a hosted run's transcript kept as its log, for evals ("Where I'm least sure" 6, checked first-hand with the `log` and `transcript` tools).
-- **PLAN.md** has the order and the pipeline. Hooks are a project of their own (hooks-lead) and ahead of grants on paths, which try path rules as a hook first.
+- **PLAN.md** has the order and the pipeline. Hooks are a project of their own (hooks-lead). Grants on paths are built in rather than left to hooks, because authority has to hold when a hook is wrong and has to delegate (notebooks/path-grants-2026-12-13.md).
 - **The deferred-work inventory** (2026-12-13) found what githost's main and every project's record left open. Each real gap is an issue in its owner's folder. What's deferred on purpose, with reasons and what would reopen it, is in notebooks/deferred.md.
 - **Dogfooding the tracker** (issues/dogfood-the-tracker.md) is under way. The findings are in notebooks/dogfood-issues.md, and each one is filed with its owner.
 
