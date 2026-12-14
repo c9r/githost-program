@@ -269,3 +269,9 @@ Each saga's design states which it does and why:
 (a saga per request, `billing/stripe` per event), its design states what bounds how many can wait,
 including while a long saga holds the queue. Where nothing does, the cause is refused or folded
 into a mark.
+
+**Holding the queue doesn't hold requests** (architect, 2026-12-14). A saga that holds still has
+requests interleaving at every await, and they see it half-applied. So each saga also states which
+request handlers can see its partial state, and why each is correct against it: the handler checks
+the job row, or re-validates in its own transaction. A repack that holds still lets pushes land
+during its Container wait, so the swap re-validates inside `transactionSync`, as today.
