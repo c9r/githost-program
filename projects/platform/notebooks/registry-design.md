@@ -96,7 +96,7 @@ loses a race gets its conflict as an error and answers it as it does today (409 
 | `signin*` | Each is one batch from the sign-in flow. `SignInIdentity`'s primary key `(provider, issuer, subject)` decides a concurrent link. `signinJoin` creates the account and links the identity in one batch. |
 | `setInstanceName`, `setSigninPolicy`, invites | Administrators only: one statement each. |
 | `accountsForWrite` | A `first-primary` read of the logins it checks. It's on request paths at the rate of grants and memberships, not events. |
-| `setReach` | It moves with the facts: each Tenant DO's alarm writes its accounts' reach to its own shard's fact store (`account_reach`, keyed by account id), in one statement. The facts section below has the details. |
+| `setReach` | It moves with the facts: each Tenant DO's alarm writes its accounts' reach to its tenant's fact store (`account_reach`, keyed by account id), in one statement. The facts section below has the details. |
 | `forgetFacts` | Gone with the Registry's facts (next section). |
 
 **The row is written first and the DO set up second, as now.** If the second step fails, the row
@@ -107,7 +107,7 @@ row's owner deletes it or an administrator does. This design doesn't make that w
 fixing it is a separate concern: a `pending` state on the row that the DO's setup clears, plus a
 sweep. I'd leave it out unless review wants it now.
 
-### Facts: off the shared database, sharded with the events
+### Facts: off the shared database, in stores of their own
 
 Public repositories' facts are `name`, `description`, `default_branch`, `pushed_at` and visibility.
 They feed `/search/repositories` (`repos_fts`) and the administrators' recency walk
@@ -115,11 +115,15 @@ They feed `/search/repositories` (`repos_fts`) and the administrators' recency w
 
 - **The source of truth is the Tenant DO,** which already applies every state change in its
   `ingest` before the index consumer would send facts on. Nothing new is stored there.
-- **The searchable copy goes in N fact stores, one D1 database per event shard,** bound as
-  `DB_FACTS` (shard 0) and `DB_FACTS_i`, beside the event shards' queues (`events/shards.ts`
-  `shardQueue` and `SHARDED`, and `render.ts`). Shard i's index consumer writes its own store, in
-  the batch it already handles (1 subrequest, as `indexFacts` is now). A store's write rate is its
-  shard's, so the facts scale with N, as the queues do.
+- **The searchable copy goes in F fact stores, D1 databases of their own, F = 1 for now,**
+  bound as `DB_FACTS` (store 0) and `DB_FACTS_i`. **Their count and their mapping are the fact
+  stores' own, not the event shards'** (platform-lead, 2026-12-14: whether the sharded event
+  backbone stays is under review, and a change to the queues must not move facts). A tenant's
+  store is `factStore(env, tenant) = tenant mod F`, one function in `search/facts.ts`, with F the
+  number of `DB_FACTS*` bindings declared. The index consumer groups a batch's facts by store and
+  writes each store once: at most F subrequests a batch, 1 at F = 1 (as `indexFacts` is now). F
+  is capped at 8 so the consumer stays inside its ceiling whatever the batch holds; past that,
+  the consumer splits work by store before writing, as its own change.
 - **Their shape is fixed now, because it's stored data.** Each store holds
   `repo_facts(id INTEGER PRIMARY KEY, tenant INTEGER, owner_lc TEXT, name TEXT, full_name TEXT,
   description TEXT, default_branch TEXT, pushed_at INTEGER, state_v INTEGER, vis_seq INTEGER,
@@ -128,31 +132,29 @@ They feed `/search/repositories` (`repos_fts`) and the administrators' recency w
   `state_v` and `vis_seq`, so a late or repeated batch can't move it back.
 - **Every store is derived, so a wrong guess costs a rebuild, not a migration.** A store can be
   rebuilt from the Tenant DOs (each has every repository's state) by the backfill the Tenant
-  already runs for its descriptions (`tenant.ts`), sent through the index queue. Changing N
-  moves tenants between shards. Facts stay in their old store until a rebuild, and a
-  tenant-keyed delete on the old store clears them.
+  already runs for its descriptions (`tenant.ts`), sent through the index queue. Changing F
+  moves tenants between stores (a runbook step, below). Changing the event shards moves nothing.
 - **Searching them all is global public search's issue (to be split out), and the keying leaves
-  it room.** A fan-out of N from one request meets the 16-subrequest budget at about N = 14, so
+  it room.** (N below is the number of fact stores, F.) A fan-out of N from one request meets the
+  16-subrequest budget at about N = 14, so
   global search can't be one request querying every store. It can be a **fan-out tree**. A search
   request calls at most B (say 8) search invocations through a service binding. Each answers
   for N/B stores, splitting again past B, and merges the top results by score on the way up.
   Every invocation makes at most B subrequests, whatever N is, and the depth is ⌈log_B N⌉
   (3 levels reach 512 shards, well inside Workers' chain depth). The stores need nothing more
   than they hold now (ranked candidates by `MATCH`, keyed by repository id), so fixing their
-  shape now doesn't box the tree in. A store count independent of N would cost every index
-  batch up to that many writes, and an aggregator would be a single store again, so I'd rule
-  both out.
-- **Until global search lands, repository search reads shard 0's store.** With N = 1 (the gate and
-  every instance today) that's everything, and nothing changes. With N > 1 it covers shard 0's
-  tenants and says `incomplete_results: true`. **So an opening that needs N > 1 depends on the
-  global search issue.** At N = 1 the opening doesn't, and N = 1 carries about 2,500 pushes or
+  shape now doesn't box the tree in. An aggregator would be a single store again, so I'd rule
+  it out.
+- **Until global search lands, repository search reads store 0.** With F = 1 (the gate and
+  every instance today) that's everything, and nothing changes. With F > 1 it covers store 0's
+  tenants and says `incomplete_results: true`. **So an opening that needs F > 1 depends on the
+  global search issue.** At F = 1 the opening doesn't, and N = 1 carries about 2,500 pushes or
   comments a second (ARCHITECTURE "Load").
 - **Reach moves with the facts.** `account_reach(id INTEGER PRIMARY KEY, tenant INTEGER, repos
   INTEGER, at INTEGER)` lives in each fact store, keyed by account id. Each Tenant DO's alarm
-  writes its own shard's store (it knows its tenant, so it knows its shard), one statement with
-  a `changed` guard. Its one reader, the administrators' agents view, pages accounts from the
-  directory (≤ 100) and reads their reach from the stores of their tenants' shards. That's one
-  query per distinct shard on the page, at most N, through the same tree past B. Like the facts,
+  writes `factStore(env, its tenant)`, one statement with a `changed` guard. Its one reader, the
+  administrators' agents view, pages accounts from the directory (≤ 100) and reads their reach
+  from their tenants' stores. That's one query per distinct store on the page, at most F, through the same tree past B. Like the facts,
   reach is derived (each Tenant recomputes it), so a store can be rebuilt.
 
 ### Event-rate reads off the primary
@@ -183,8 +185,8 @@ Every Registry call is one subrequest today. Each becomes one D1 call: a batch i
 whatever it holds. Creates also lose the Registry's own D1 flush, which counted against the
 Registry's budget rather than the route's. So no route gets more expensive, and
 `tests/api/budget.ts` changes only its comments and its `x-githost-registry` checks. The Registry
-DO's ceiling (32) goes. The index consumer's `indexFacts` becomes its shard's D1 batch: the same
-count. `setReach` becomes the Tenant alarm's own D1 statement in place of a Registry call: the same
+DO's ceiling (32) goes. The index consumer's `indexFacts` becomes one D1 batch per fact store in
+the batch: the same count at F = 1, at most F (≤ 8) after. `setReach` becomes the Tenant alarm's own D1 statement in place of a Registry call: the same
 count.
 
 ### If the directory is split by key later
@@ -269,13 +271,13 @@ blocks the owner takes from D1 (`id_blocks`). What that changes here:
 - **Self-host upgrades:** by backup and restore, as the dogfood (selfhost-lead's decision; next
   section).
 
-## Changing N, the number of fact stores (architect)
+## Changing F, the number of fact stores (architect)
 
-Adding a shard adds a fact store, and moves some tenants' facts from one store to another.
+Adding a fact store moves some tenants' facts from one store to another (`tenant mod F`).
 That's a **runbook step**, not something the code does on its own: declare the new
-`DB_FACTS_i` and queue copies, deploy, then run the facts rebuild (`/-/setup/rebuild-facts`,
-bounded pieces driven one request at a time, as the backfill is) and delete the moved tenants'
-rows from their old stores. docs/selfhost gets the runbook with landing 1.
+`DB_FACTS_i`, deploy, then run the facts rebuild (`/-/setup/rebuild-facts`, bounded pieces
+driven one request at a time, as the backfill is) and delete the moved tenants' rows from their
+old stores. docs/selfhost gets the runbook with landing 1. The event shards don't enter into it.
 
 ## Against the owner's backend-d1 pattern: why direct writes here
 
@@ -290,8 +292,9 @@ departs from it and the facts don't.
   makes the decision inside that serialization. So for the directory, D1 is the arbiter and the
   writer sits in front of nothing.
 - **Where the pattern does fit, the design keeps it:**
-  - The facts and reach stores have one writer each: their shard's index consumer, and each
-    Tenant for its own reach.
+  - The facts and reach rows have one source each, the Tenant DO. Any index consumer may write a
+    store, but every fact row is an upsert guarded by `state_v` and `vis_seq` and every reach row
+    is written only by its own Tenant, so writers never decide anything against each other.
   - An account's mutable columns (`revoked`, `retired_at`, `creator_id`) are written only from
     the flows its Account DO runs.
   - A repository's row changes only through its create and delete.
@@ -376,11 +379,12 @@ from the creating call, after the row. That is today's order and today's window,
 
 ## Landings
 
-1. **Facts move to `DB_FACTS`:** the index consumer writes its shard's store, the Tenant's
-   `setReach` writes its shard's store, and `forgetFacts` goes. This removes caps 1 and 2 from the
+1. **Facts move to `DB_FACTS`:** the index consumer writes `factStore(env, tenant)` for each
+   fact (F = 1: one store), the Tenant's `setReach` writes its tenant's store, and `forgetFacts`
+   goes. Nothing in it reads the event shards. This removes caps 1 and 2 from the
    event path.
-2. **Account and repository creates and deletes go to D1:** `AUTOINCREMENT` rebuild, conditional
-   inserts, tests of concurrent creates (two creates of one login at once, of one repository, and
+2. **Account and repository creates and deletes go to D1:** the schema with `AUTOINCREMENT` and
+   the two id ranges (a fresh instance's; every instance crosses by restore), conditional inserts, tests of concurrent creates (two creates of one login at once, of one repository, and
    one at the plan limit), and the upgrade path.
 3. **Sign-in, revocation, retirement, creator and `accountsForWrite` go to D1.** The Registry
    becomes a stub, and ARCHITECTURE's directory and Load sections and the audits change.
