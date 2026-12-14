@@ -43,3 +43,8 @@ size.
   now returns the seq (no caller used it). Test: apps/gateway/test/notify-parts.test.ts
   (1,500 logins of 95 chars with a 300 KB payload: every envelope fits, and
   their union is every login, in order).
+- 2026-12-14, plat-d1 (review of 3b2a6f51): no holes in seq tracking, and
+  parts take no slots in the kept 300. Their side note, not from this
+  change: the unlisted prune pass sets events_pruned_through above listed
+  events it keeps, so "below pruned_through has a gap" overstates. No reader
+  of that cursor exists today.
