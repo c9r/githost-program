@@ -4,7 +4,7 @@ design-system, 2026-12-13. Before is githost main before this batch; after is th
 landed (SHA below). Each image is a full page taken with the gate's screencast capture by
 scripts/ui-shots.ts.
 
-**Landed:** githost main SHA_PENDING.
+**Landed:** githost main 1cae066a3.
 
 The rule (docs/contributing/ui.md, "Widths"): a box takes its column's width; the reading measure
 belongs to the prose inside it; an outline sits inside the box; nothing reserves a track it

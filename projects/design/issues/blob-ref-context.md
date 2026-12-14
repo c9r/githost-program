@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-repo.md
@@ -19,3 +19,11 @@ toolbar (Code, Blame, History, Raw, Watch) on the file's box.
   PLAN.md: the picker disappears, the path turns to muted mono (its links stop looking like links),
   and Watch jumps into the view buttons. The frame changes under you on the most common move. Next
   batch after tabs-and-filters: RefBar on blob and blame, and the file's tools on its box head.
+
+## Landed (design-system, 2026-12-13)
+
+githost main 1cae066a3. A file and its blame sit under RefBar like their folder, with the file's
+name as the page's h1, and everything about the file is in one box: the latest commit with
+History, a toolbar (views, size, Raw), then the file. The same landing made Document fill its box
+(the owner's proportions fault) and added the gate's widthRule. Frames are in
+projects/design/review/sweep-repo/proportions/.
