@@ -20,5 +20,8 @@ Proposal 4 (`proposal/lists-paging/4`, on top of proposal 3, which landed at 55a
   - Recent notes says "The newest 6 of N changed lately" and links to History.
   - Repository invitations read 100, and say so past that.
 
-The menu and new-issue frames are still to take: the machine's loopback ports ran out
-(EADDRNOTAVAIL) while shooting. Every page above answered 200 within its ceiling before that.
+- `issues-labels-menu.*`: the issues list's Label menu searched for "area-12" (10 of 130 labels match).
+- `new-issue-assignees.*`: new issue on crowd (121 collaborators). Assignees is a typed field, with the first 100 as suggestions.
+
+The gate on proposal 4 (rebased on main): fmt, lint and tsc (with .astro) pass. ui and web passed before
+the last rebase, except session-live at 390, which overflows on main too, on a page this doesn't touch.
