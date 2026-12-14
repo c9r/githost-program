@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: [planning-lead]
+state: done
+assignees: [githost-product]
 labels: [docs, inventory]
 ---
 
@@ -13,3 +13,4 @@ Done when: docs/program says how to claim (assign yourself in front matter, as o
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, githost-product: done on githost main eec6eac8. docs/program/issues.md, "Claiming work": claiming is one commit (assignees plus the started state, after pulling). On a refused push, pull and read before claiming again. Through the API, `commit_files` with `expect`. Assigning someone else is the same commit, and by convention whoever assigned confirms done.
