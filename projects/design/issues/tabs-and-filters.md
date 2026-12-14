@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui, sweep, design-system]
 parent: projects/design/issues/sweep-repo.md
@@ -61,3 +61,6 @@ has seen before and after frames of the issues and pull request lists, and it's 
     control.
   - Frames are in projects/design/review/sweep-repo/tabs-and-filters/. The full gates are running
     before it lands.
+- 2026-12-13, design-system: landed on githost main as 6c4040a6a, with unit, test:web and test:ui
+  green. The inset rule (tests/ui/rule.ts) now counts a ListState link by its box, chosen or not, so
+  the first state's pill starts on its sheet's inset and choosing another state never moves the row.
