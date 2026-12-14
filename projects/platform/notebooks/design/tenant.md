@@ -37,7 +37,7 @@ Only the owning aspect writes its tables. Others read through its `-sql.ts` read
 | `tenant` (composing) | `tenant(tenantId, kind User/Organization CHECK, createdAt)`; the module's `actor_queue` | Construction, migrations, the edge (claims once, then the gate), the actor union, the alarm drain |
 | `ingest` | `streams(tenantId, kind repo/account CHECK, streamId, acked)` | Applies a sender's ordered events through the owning aspects' writes, in one transaction per batch, and answers `acked` or `resendFrom` |
 | `directory` | `repos(tenantId, repoId, name, ownerId, visibility public/private/internal CHECK)`; `accounts(tenantId, accountId, login, kind User/Organization/Bot CHECK, botOwnerId)`; `search_fts` | Repository and account facts from the streams; listings and search |
-| `reach` | `orgMembers(tenantId, accountId, role owner/member)`; `orgBase(tenantId, base, epoch)`; `teams(tenantId, teamId, slug, name)`; `teamMembers(tenantId, teamId, accountId)`; `teamGrants(tenantId, repoId, teamId, role)`; `access(tenantId, repoId, accountId, role)`; `siteAdmins(tenantId, accountId)`; `invitations(tenantId, inviteId, kind org/repo CHECK, repoId, inviteeId, role, invitedBy, createdAt, expiresAt)` | The rule's facts (`auth/reach.ts`, its SQL generated from the same terms). The only writer of membership, teams, base role, direct grants and invitations. `epoch` bumps on every change to a rule input |
+| `reach` | `orgMembers(tenantId, accountId, role owner/member)`; `orgBase(tenantId, base, epoch)`; `teams(tenantId, teamId, slug, name)`; `teamMembers(tenantId, teamId, accountId)`; `teamGrants(tenantId, repoId, teamId, role)`; `access(tenantId, repoId, accountId, role)`; `invitations(tenantId, inviteId, kind org/repo CHECK, repoId, inviteeId, role, invitedBy, createdAt, expiresAt)` | The rule's facts (`auth/reach.ts`, its SQL generated from the same terms). The only writer of membership, teams, base role, direct grants and invitations. `epoch` bumps on every change to a rule input |
 | `feed` | `feed(tenantId, seq, at, repoId, actorId, type, payload)`; `feedWindow` | The tenant's events; the fed-views pull, ranked per reader; the head |
 | `reviews` | `reviewIndex` | Pull requests and issues, for review pages |
 | `notify` | `notifyOut(tenantId, rowId, seq, recipientId)`; `notifyCursor(tenantId, sent, wakeDueAt, attempts, lastError)` | Recipients computed at ingest, in ingest's transaction, from local reach rows; sent to the notify queue |
@@ -171,22 +171,15 @@ saga, and `DELETE /` is idempotent.
 - **Interim routes:** `POST /readers`.
 - **The redundant `deleteAlarm`.**
 
-## Open questions (for platform-lead)
+## Settled (platform-lead, 2026-12-14)
 
-1. **Account's Worker and the DAG.** Account → Tenant (construct, deliver, delete, list, which) is
-   the only cross-Domain edge into Tenant from outside repo. If Account sits in auth, and repo also
-   calls Account (admission, through a cross-script AccountDomain binding), the two Workers form a
-   cycle. Either admission's direction or Account's placement has to settle it. That's plat-retire's
-   and yours.
-2. **`can()` on a hot org.** A member's private-repository authorization is one call to the org's
-   Tenant, about 1,000/s per object before it queues. I'd start exact, with no cache, and measure. If
-   it binds, the same epoch-keyed relief as feed reads applies: `(tenant, accountId, repoId) → role`
-   cached with the head's epoch, and removals clear synchronously. That costs a Cache API read per
-   check.
-3. **Site admins.** They're per tenant today (only the acceptance tenant has any), but being a site
-   admin is instance-wide. If it becomes a global fact (plat-fetch's D1), the rule reads it per
-   check, adding a subrequest to every `can()`. Alternatively, admin status is carried in the
-   principal's seal by auth. I'd take the seal: it's 0 subrequests, and revocation comes with the
-   seal's short life.
-4. **Repository invitations' cutover from collab** (above): which deploy flips them, and whether
-   collab's current tables are migrated or drained.
+1. **No cycle.** repo never calls Account. Admission happens at the surface, which presents a raw
+   token to auth and gets back a seal. repo only verifies seals, with auth's public key, without a
+   call. auth binds repo (Account's create, delete, deliver, list and which into Tenant), and repo
+   binds nothing in auth. So the DAG is surfaces → auth → repo, plus surfaces → repo.
+2. **`can()` starts exact,** with no cache. Epoch-keyed relief comes only if a count shows it's
+   needed.
+3. **Site admin rides in auth's seal.** It's on a session or full token only, never forwarded, so
+   there's no per-check read. `reach.siteAdmins` goes. The rule's site-admin term reads the claim.
+4. **Repository invitations:** the cutover plan goes to collab-lead once the membership routes are
+   done.
