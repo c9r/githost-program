@@ -65,11 +65,21 @@ The reasons:
 
 **What reuse means.** A retired agent keeps its history by id: its commits, decisions and log entries still name it, marked "retired". Grants, tokens, watches and review requests bind to ids, so a new agent with the same name inherits nothing. Names in files, such as an issue's `assignees: [reviewer]`, mean whoever holds the name now, which is what a program writing a role name means.
 
-**The full name is `name@owner`,** as in `reviewer@acme`. It's the form people know from email and the fediverse. It can't be mistaken for a repository (`acme/reviewer`) or a team mention (`@acme/team`). User and organization logins can't contain `@`, so nothing collides.
+**Telling two holders of a name apart** (lead's question). Every agent has a permanent id, and the record keeps the id: the ref log, reviews, decisions and provenance. The name is only how it's shown. Where the account behind an old entry has retired, the entry shows the name with a **retired** mark and its date, and links to that account's own page, which has its history and its retirement. So someone reading a year-old review sees "reviewer~acme, retired 2026-12-13", and one click shows which reviewer it was and what else it did. The live holder's page links to earlier holders of the name.
+
+**Continuity is a choice the owner already has.** To keep a history, keep the agent: stop and resume it, and rotate its token. Retiring ends an agent, and a new one under the same name starts its own history. Trust isn't carried across by the name. This is how agent-programs works today: a resumed session is the same agent, with its memory.
+
+**The full name is `name~owner`,** as in `reviewer~acme`. It first said `name@owner`, but a test changed that (lead's question, 2026-12-13). git 2.50 given `http://scribe@c9r:tok@host/…` sent no credentials at all, and it worked only with `scribe%40c9r`. Many agents put credentials in the clone URL, so `@` would be a silent trap. Encoders turn it into `%40` in API paths (`/users/{login}`), and an author email like `scribe@c9r@agents.invalid` would read oddly. `~` has none of these problems:
+- it's unreserved in URLs, so it's never encoded, in a path or in userinfo (the same test sent `c9r~scribe:tok` as written);
+- it's not allowed in user or organization logins (`[A-Za-z0-9._-]`), so a full name can't collide with one;
+- it's legal in an email's local part;
+- it can't be mistaken for a repository (`acme/reviewer`) or a team mention (`@acme/team`).
+
+`+` also passed the git test, but it turns into a space in form bodies and query strings, so it's another trap.
 - **Inside the owner's repositories, the bare name works:** `@reviewer`, `assignees: [reviewer]` and the board's `?by=`. A bare name resolves to the owner's agent first and to a user second. The rule has to be this way round: otherwise anyone who registered a user called `reviewer` could take over a program's assignments.
-- **Elsewhere, write the full name:** `@reviewer@acme`.
-- **Signing in:** HTTP Basic takes `reviewer@acme` as the username, encoded as `%40` in a URL. Token-only clients don't change.
-- **Logs and commits** credit the full name. GitHub-shaped JSON gives `login: "reviewer@acme"`, `type: "Bot"`, and the existing `agent_owner`.
+- **Elsewhere, write the full name:** `@reviewer~acme`.
+- **Signing in:** HTTP Basic takes `reviewer~acme` as the username, as written, in a URL too. Token-only clients don't change.
+- **Logs and commits** credit the full name. GitHub-shaped JSON gives `login: "reviewer~acme"`, `type: "Bot"`, and the existing `agent_owner`.
 
 **Instance agents keep bare names.** An agent an administrator creates without an owner, which includes every agent the battery makes, is the instance's own. It keeps a bare name in the global namespace, and the acceptance interface is unchanged: it signs in with its name, and the log names it as created. Because such names live in the global namespace, they can't collide with a user or an organization.
 
@@ -91,7 +101,7 @@ The reasons:
    - brand: the docs, glossary, README and changelog, after the UI.
 2. **Scoped agents** are platform's identity work.
    - Uniqueness by `(owner, name)`, with instance agents global.
-   - Parsing `name@owner` in Basic auth and in mentions, and resolving bare names in the owner's repositories.
+   - Parsing `name~owner` in Basic auth and in mentions, and resolving bare names in the owner's repositories.
    - Reusing a name after retirement.
    - `POST /user/repos` for agents creating in the owner's account.
    - The GitHub-shaped `login`.
