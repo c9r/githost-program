@@ -32,3 +32,7 @@ plat-fetch's landing 2, every directory write moving to D1, can't be converted i
 - **No release anyone installs is cut between landing 2 and piece 5.** Otherwise a self-host on that release would cross twice. If a release has to go out in that window, platform-lead hears first, and landing 2 is weighed for later.
 - **The dogfood refuses too.** A dogfood `start` with a newer tag is an in-place upgrade. So dogfood.sh refuses when its local accounts database holds accounts and no epoch row, and the dogfood moves only through plat-retire's runbook, once, at piece 5's cutover.
 - **The upgrade suite (plat-record)** compares the baseline's epoch with HEAD's. It upgrades in place when they're the same and runs the crossing when HEAD's is newer. It lands before or with landing 2.
+
+## Landing 2's refusal, as built (plat-fetch's d1-direct; reviewed by selfhost-lead, 2026-12-14)
+
+scripts/selfhost/epoch.ts refuses whenever the accounts database has an `accounts` table and no `storage_epoch` equal to the release's CURRENT_EPOCH. It doesn't check whether the table is empty. That's stricter than agreed, and kept on purpose: before landing 2, D1's accounts is filled from the Registry DO, so an empty table there doesn't prove nothing needs to move. The refusal runs before `d1 migrations apply`, build and deploy. dogfood.sh's refusal reuses epochRefusal from the release's own copy of epoch.ts.
