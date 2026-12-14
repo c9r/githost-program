@@ -27,3 +27,23 @@ Done when: the engine holds a credential that reaches only what it needs (its ow
   - **Rotation:** everything derives from INTERNAL_SECRET, so the window stays the same.
 
 - 2026-12-13, platform-lead: moved to plat-fetch after its fetch landing, because plat-retire moves to scoped-agents, which is on the owner's critical path (githost running this program). Nothing is deployed, so this has no exposure before a deploy. It stays ahead of any deploy.
+- 2026-12-13, plat-retire: **handed to plat-fetch** (platform-lead's reorder). Work in progress is on githost branch `proposal/plat-retire/engine-egress`, one commit on main 359117b7. The engine side compiles; the gateway half is started.
+  - **Done, engine** (`cargo check --tests` passes):
+    - Cfg has `inbound`, from GITHOST_ENGINE_SECRET, checked on every call. An empty one opens nothing.
+    - Cfg has `egress`, set per request from the `x-githost-egress` header in `handle`. Every outbound /internal call carries it as `x-githost-egress`: pack get, put, multipart and delete, search segments, imports, and the spawned staged-pack upload.
+    - `markdown::init_proxy` takes GITHOST_PROXY_KEY, 64 hex digits of HMAC(secret, "githost/image-proxy/v1"), so the gateway's imageproxy.ts signatures still match.
+    - GITHOST_INTERNAL_SECRET is no longer read.
+  - **Done, gateway:** `apps/gateway/src/engine-auth.ts`.
+    - `engineInbound(env)`: b64url HMAC with label "githost/engine/inbound/v1", the same form as the runner's key.
+    - `engineProxyKey(env)`.
+    - `mintEgressToken(env, repo, packs)` and `verifyEgressToken`. The format is `gee_<b64url claims>.<mac>`, with claims `{v, w: repo prefix (write), r: readable prefixes, exp: +6h}`; past 256 readable prefixes, only its own.
+    - `packsNamed(headers, body)`: pack keys from the `x-githost-packs` header and a JSON body's `packs` and `from`. Fork adopt reads its source's packs from `from`; code calls carry `packs` in the body.
+  - **To do:**
+    1. **budget.ts `engineFetch`.** It's the single gateway→engine door; every engine call site goes through it. Find the repository from the path (`/repos/<repo>/`) or the `x-githost-repo` header. Set `x-githost-secret` to `await engineInbound(env)` and `x-githost-egress` to `mintEgressToken(env, repo, packsNamed(headers, init.body))`. Then drop the call sites' `"x-githost-secret": env.INTERNAL_SECRET` lines (about 20, all engine calls), so the secret never leaves the gateway.
+    2. **internal.ts.** Before the INTERNAL_SECRET compare, read `x-githost-egress`; if it's an egress token, verify it. Allow only `/internal/packs/<key>`, `/internal/search/<key>` and `/internal/imports/<object>`. GET needs `prefixOf(key)` in `r`; PUT, DELETE and uploads need it to equal `w`. Everything else is 403, including /internal/ci and mirror/sync.
+    3. **container.ts start env:** `{GITHOST_ENGINE_SECRET: await engineInbound(env), GITHOST_PROXY_KEY: await engineProxyKey(env)}`.
+    4. **scripts/serve.ts:** derive both with createHmac, as it does runnerSecret. The proxy key is hex.
+    5. **Elsewhere:** crates/engine/Dockerfile's comment. Check for any tests or scripts starting the engine with GITHOST_INTERNAL_SECRET (grep). Docs: deploy.md, "Rotating INTERNAL_SECRET" in index.md, and ARCHITECTURE's engine section. The rotation window stays the same, since everything is derived.
+    6. **Tests:** a unit test for engine-auth (mint and verify, write vs read prefixes, expiry, wrong key, the cap). Run the internal.ts refusals in the api `engine` parts (a token for repo A refused on B's pack PUT, on another prefix's GET, and on /internal/ci), with the battery for git.
+    7. **Open question:** search keys' first segment is the repository as the engine path names it. Check it's the storage key everywhere (search/consumer.ts uses `st.key ?? repo`).
+
