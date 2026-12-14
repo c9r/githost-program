@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [lists-paging]
 labels: [limits, web]
 ---
@@ -43,11 +43,11 @@ with a link to the rest. Menus search the server once past their first page.
     - Comments, events and reviews on an issue or pull are one merged timeline (`…/issues/:n/timeline`),
       showing the first 50 and the last 50, with "N more items · Load more" between. Landed at 08b58a980.
     - A pull's commits tab landed at 661d14e6d.
-    - Inline review comments page 100 at a time on the Files tab (`comments_page`). Proposal 4.
+    - Inline review comments page 100 at a time on the Files tab (`comments_page`). Landed at 2bc3bdf21.
   - **Menus:**
     - The sidebar menus search the server once past their first page (MenuFilter, `labels_q`…). Landed at 661d14e6d.
     - So do the issues list's filter menus.
-    - New issue takes typed names, with the first 100 as suggestions. Proposal 4.
+    - New issue takes typed names, with the first 100 as suggestions. Landed at 2bc3bdf21.
   - **Checks** (landed at 55a73c931):
     - The host orders check runs by state (`?sort=state`): failing, then in progress, then the rest. So a page never hides a failure.
     - The commit page loads more past 100. The line and the state above the list come from the host's roll-up of every check.
@@ -58,11 +58,11 @@ with a link to the rest. Menus search the server once past their first page.
   - **People and orgs, and Watching:** members, teams, team members, an org's repositories, collaborators and their count, teams on access, agents, and watches all page with true or bounded counts. Landed at 661d14e6d.
   - **Activity:**
     - Home's tallies and the notification filters read "n+" when drawn from a cut list. Landed at 55a73c931.
-    - Activity and an agent's activity tab page back with Older (`/api/events?last=&before=`, ours). Proposal 4.
+    - Activity and an agent's activity tab page back with Older (`/api/events?last=&before=`, ours). Landed at 2bc3bdf21.
     - The live list still trims at 200; what it drops is on the Older pages.
   - **Minor:**
     - Branch and check-name suggestions are already datalists on typed fields, which accept any value.
     - Hand to… takes a typed login past 100.
     - Messages and account notices count "20+".
     - Recent notes says how many of how many, and links to History.
-    - Invitations read 100 and say so past that. Proposal 4.
+    - Invitations read 100 and say so past that. Landed at 2bc3bdf21.
