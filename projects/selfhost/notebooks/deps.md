@@ -131,6 +131,35 @@ Interactive development keeps `cf dev`, which has the same watcher, so a person 
 
 To check next: the worker options for a Build Output bundle (cf's `local-runtime` and the plugin's `getPreviewMiniflareOptions` show how), the Containers stand-in (serve's ENGINE_URL var), and plat-md's state-path question (wrangler-era state served by this Miniflare).
 
+## Possible upstream issue: Vite plugin 2 has no way to turn off Miniflare's dev registry
+
+For lead to take to the owner. Filing upstream is the owner's call. sh-deps, 2026-12-14.
+
+**Versions:**
+- @cloudflare/vite-plugin 2.0.3
+- miniflare 5.20261208.1
+- vite 8.4.2
+- astro 7.5.1 with @astrojs/cloudflare 15.0.0
+- Node 26.15.0, macOS
+
+**What happens:** `vite preview` (and `vite dev`) crash at start with:
+
+```
+Error: EMFILE: too many open files, watch
+    at FSWatcher._handleError (miniflare/dist/src/index.js …)   ← Miniflare's bundled chokidar
+```
+
+The plugin creates its Miniflare instance without `enableDevRegistry`. Miniflare's option defaults to `true` (`enableDevRegistry: …boolean().default(true)`), which makes Miniflare watch the dev-registry folder. On a machine whose watch handles are exhausted (many dev servers, as on an agent host), the watch fails and the process exits. The plugin's options (`persistState`, `inspectorPort`, `auxiliaryWorkers`, `remoteBindings`, `experimental`…) offer no way to turn it off. Miniflare itself does: `enableDevRegistry: false`. `cf dev` crashes the same way, and wrangler has no switch either (workers-sdk issue 10481 is about wrangler's other watchers).
+
+**Minimal reproduction:**
+- A Vite project with `@cloudflare/vite-plugin` 2.0.3 and a one-line Worker (`export default { fetch: () => new Response("ok") }`) plus `cloudflare.config.ts`.
+- Run `vite build`, then `vite preview`.
+- Run it with the process's watch handles exhausted. On macOS, start enough other dev servers, or lower `kern.maxfilesperproc` for the shell. The crash is in Miniflare's watcher, not in Vite's.
+
+**What we'd ask for:** a plugin option such as `devRegistry: false`, passed through as Miniflare's `enableDevRegistry: false`. At least `vite preview` should be able to run with it off, since it serves one prebuilt build and rarely needs to find Workers in other processes.
+
+**Why it matters to githost:** it's one of the three reasons serve embeds Miniflare instead of using `vite preview` (above). The other two are the Node hop and the `request.cf` fetch. The Node hop is by design, so fixing this alone wouldn't make preview suitable for serve. It would make `cf dev` usable on agents' machines.
+
 ## limits.subrequests in the new config
 
 Its form is `worker.limits: { subrequests, cpuMs }`, with camelCase keys (/cf/projects/cloudflare-config/, /cf/wrangler/reference/ "limits → worker.limits"). It's enforced only when deployed. plat-record adds it to both Workers after its seal, and has been told the form.
