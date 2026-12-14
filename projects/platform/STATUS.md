@@ -36,10 +36,10 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-git | idle, about $25 left: kept for tenant and events questions (tonight: org tracking 899fb892, MCP views 3e22744f, tool call state e0f2f1b2, test timeouts bbe3b9b7, upgrade seed df55a6eb, retention part f632be06) | |
 | plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
 | plat-retire | scoped-agents: one gateway agentPage helper (six sites), then phase 2 in four pieces (~3 days) with the dogfood cutover runbook (phase 1 9a7cfa98, agent pages a115c147) | |
-| plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
+| plat-record | strict-ts-leftovers: the retention protocol's number | undefined (strict-ts landed 3ea4a2e0) | repo-rename's plan |
 | plat-md | limits-record-caps (fanout, listings, text landed 669721c8; references c2cb405c) | |
 | plat-fetch | limits-retention-unsaid's pruned_before (search-unsaid landed 01349d75; queues 47651106) | |
-| plat-pack | push-unpack-enoent: fix on proposal/plat-pack/3 (retired packs by epoch, markers remembered, dev alarms on the shifted clock), then the 300 s stall; partial cache's rerun after | |
+| plat-pack | reclaim.ts's waits, then engine-partial-cache's remaining suites (push ENOENT fixed 43b488d0a; dev alarms on the shifted clock 8af6f0e69) | |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
