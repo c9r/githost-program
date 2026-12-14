@@ -232,3 +232,56 @@ cross as values (`Result`, `{error, status}`; `repo.ts` ~792, ~1408). RPC keeps 
 which is method signatures the compiler checks end to end. Keep RPC. Make the conversion structural
 (in the `budgetEntryPoints` wrapper that every DO method already passes through), so that a forgotten
 catch can't turn a 404 or 422 into a 500.
+
+## Durable Objects as actors, their one alarm, and class size (2026-12-14)
+
+The owner's two the reference platform patterns, weighed against githost's code: in-object queues where actor
+semantics are needed (also the object's timer system), and DOs split into aspects. Read at githost
+main `cbe9a0605`.
+
+**Interleaving: githost's answer is optimistic, and that's right for it.** The classes don't
+serialize: `repo.ts` has 187 awaits, no `blockConcurrencyWhile` outside start-up, and 33
+`transactionSync`s. The pattern is to read, await the engine or another object, then re-validate and
+write in one synchronous transaction. Examples are the ref CAS, the repack swap that's skipped if a
+merged pack left the list (`repack()`, ~2852), the rewrite swap that checks its roots, and
+`commitFiles`' retries. For an object whose awaits are engine calls of seconds to minutes, that beats
+an actor queue, which would put a 30 s repack ahead of every push. Today's repack-under-push race was
+on the engine's disk, a separate process (`retire_pack`), and no queue inside the DO would have
+prevented it. What's missing is that the rule is unwritten: *after an await, no write may rely on a
+read made before it, except inside a `transactionSync` that reads again.* Nothing checks it. I haven't
+audited all ~350 awaits in the four big classes against it, and that audit is the next step if
+anyone wants assurance.
+
+**The alarm: a scheduler grew by hand, and failures aren't isolated.** The Repo DO's one alarm
+(`repo.ts` ~2060) runs about fifteen concerns in a fixed order:
+- record, CI archive, CI watchdog and merge queue;
+- overlap and watches, the outbox, record feed and tree mirror;
+- repack, reclaim or orphans, then pack collection, sweep and storage report;
+- CI charges, export expiry and retention.
+
+Two of them take a whole turn to themselves, so the hand-summed subrequest ceiling holds. Half of
+the owner's pattern is already there: `retain()` (`retention.ts`) keeps a per-pass due time in
+`_retention`, debounces by checking it, and isolates a failing pass (logged, retried in a minute). But
+only some passes go through it. `repack()` throws on any non-200 from the engine, and it runs bare. So
+while the engine is unhealthy every alarm fails at repack, and pack collection, the sweep, the
+storage report, **CI charges** and retention never run. Cloudflare retries a failed alarm a limited
+number of times and then drops it until something sets it again.
+
+**What it should be:** one in-object task table per DO, `(kind, key) → due`, a generalized
+`_retention`. Every concern schedules through it. Throttling and debouncing are an insert-if-absent.
+Each task runs isolated, so a failure reschedules that task with backoff, not the whole alarm. Each
+task declares its own subrequest cost, and the scheduler runs due tasks until the invocation's budget
+is spent, instead of a ceiling summed by hand. It's bounded by construction, because tasks are keyed
+and coalesced: (kinds × keys), not a message log. That avoids the buffer bloat the owner warns of.
+Apply it to Repo first, then Account, Tenant and Inbox. The concrete fix today is smaller: put every
+bare pass in the Repo alarm under `retain` (or a try per pass). That's worth doing now, because CI
+charges are billing.
+
+**Class size: a maintainability cost, not an architectural fault.** `repo.ts` is 7,588 lines and
+about 190 methods, `accounts/account.ts` 4,719, `tenant.ts` 3,397. The concerns are already split
+into modules (`issues/store`, `pulls/store`, `ci/store`, overlap, watches, record), and migrations
+are already per aspect (`applyAspectMigrations`). What stays monolithic is the composition: every RPC
+method and every alarm step is written out in the one class. The task table above is the natural first
+cut, since each aspect would contribute its own tasks. Then let each aspect contribute its methods, as
+concerns are next touched. That way `repo.ts` becomes the composition and nothing else. Don't do a
+big-bang rewrite. Nothing here migrates data.
