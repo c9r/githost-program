@@ -316,6 +316,13 @@ it's in.*
   hashes or the principal key. git loads repositories' own code (hooks, through the Worker Loader) and
   parses untrusted packs; web and the API render untrusted Markdown and content. The cost is one Worker's
   config and bindings, and the per-Worker keys and claim checks below carry most of it.
+  Three things follow (architect):
+  - web forwards auth's sign-in and OAuth URLs through a typed client or a route table checked by a test,
+    never as hand-written paths (the reference platform's forwarded Stripe webhook 404s because nothing checked one);
+  - the session cookie is opaque to web: auth turns it into a seal, so web never verifies a session or
+    holds a session key;
+  - hooks already run with `env: {}` and `globalOutbound: null`, so hook code can't read a secret. The
+    reason above guards against an escape from the Loader or the pack parser into the host isolate.
 - **repo (RepoService):** the core. It owns the Repo Domain and what hangs off a repository, which the API,
   MCP, web and git mostly talk to. No public routes.
 - **api, mcp, web, git:** thin public peers, each translating its protocol onto the services. MCP doesn't
