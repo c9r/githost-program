@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-account.md
@@ -19,3 +19,4 @@ Done when: the search tabs at 390 sit on one line, scrolling as the other tab st
   pill row reads as a set, not a broken underline. A repository's four kinds still left "Pull
   requests" alone on a second line (386px of 324). Next: on a phone, drop the kind icons in the
   search head (290px). Measured; frame pending, because the machine's serve slots were full.
+- 2026-12-14, design-system: landed at d669d7cce; frames in review/menus-and-search/.
