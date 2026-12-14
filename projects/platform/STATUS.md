@@ -37,7 +37,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-d1 | reads (users-and-agents-wire landed 15064cff) | |
 | plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
 | plat-record | clone-temporaries landing, then local-serves-leak-sockets (a serve outlived TERM to its group) | board-assignees-active, strict-ts-leftovers; repo-rename after, aligned with scoped-agents phase 2 |
-| plat-md | commit-identity (wire landed; lint-after-build fix d3a80b32) | |
+| plat-md | notify-dropped-from-oversize-envelope (commit-identity landed 992f5ab6, d22c1df0) | search-keeps-pushed-away-text |
 | plat-fetch | egress-scope-by-network: per-prefix grants, no cap (L12 landed 6189fab7) | |
 | plat-pack | orphaned-packs-in-r2 (frozen-pack rewrite landed ae819b390; fork-pack-survival closed with it) | engine-partial-cache |
 
