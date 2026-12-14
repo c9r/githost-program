@@ -220,6 +220,12 @@ and only a real `claude` can settle them:
    the allowlisted one). The runner passes only githost's, and doesn't yet turn others off.
 6. Whether `--name <login>` with a `/` in it (scoped agents) is accepted.
 
+7. **Before the run, on main:** runner-server's transcript change (merging small parts, or a
+   bytes-only cap), and githostd back on product's live cadence (runner-lead, 2026-12-14). The
+   rule: send when the transcript file stopped growing since the last tick (a turn's end, within
+   about 15 s), every 30 s while it grows, and at once on sleep and at the end. Until then main
+   sends at 64 KiB or after 10 quiet minutes, so the run page can lag a quiet session by 10 minutes.
+
 **What the run needs, in order:** githost serving with the runner protocol and session tokens;
 the owner signed in to `claude` on the machine. Then:
 - `GITHOST_TOKEN=<owner's token> githostd register --host <githost> --name <machine> --capacity 1`
