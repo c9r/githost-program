@@ -1,16 +1,31 @@
 # Design: status
 
-## Now (2026-12-13, late): design-head leads design
+## Now (2026-12-14): design-head leads design
 
-*design-head took over from design-director. The workers are design-system, sweep-collab, sweep-account, pr-type and critter-preview, plus ui-webkit (new). Everything below "History" is design-director's record, kept as history, not as rules.*
+*design-head. Workers: pr-type, design-system, sweep-collab, sweep-account, critter-preview, ui-webkit, sweep-repo (new), front-a and front-b (new). Everything under History is design-director's record, kept as history, not as rules.*
 
-- **Front page (/ signed out):** design-director's rebuild (lead's proposal/lead/front-fix) rebased onto main by design-head, with brand-lead's two How it works edits and the hero shot fading into the ground instead of stopping mid-card. Gate running; landing when green. Follow-ups are critter-preview's (front-page-polish.md): each shot in the reader's theme, crops at 390.
-- **Naming (owner, via lead and brand-lead):** the repository's Record tab becomes **Overview**; the signed-in landing page (/) is **Home** wherever it's named (title, h1, docs), with **no nav link**, since the logo goes there (logo's accessible name "githost, Home"). /record URLs, API paths and screenshot file names stay; "the record" stays as a concept in the words. pr-type lands the UI after lanes; brand-lead lands the README and docs right after.
-- **A list's state toggle (owner's note):** Open / Closed / All gets a quiet filled background on the selected one (a pill at --radius-control), no underline, others muted. Tabs keep the underline. This replaces design-director's "plain text, weight 600" call. design-system, after its Files batch.
-- **Docs outline (owner's note):** sweep-account's batch 1 (outline as wide as its entries, up to 13rem, meta size, muted) is landing.
-- **Repository Overview (today's Record) composition pass:** pr-type, after the rename and the stale-board Move bug. Seen on main at 1440 night: "Status" three times, the embedded doc's h1 is the page's largest type, meta lines are walls of underlined links, For you is a small side card. It should lead with what waits on the person.
-- **WebKit:** ui-webkit started: a WebKit run in the UI gate, then a Safari pass over every page (dark, 1440 and 390).
-- **pr-type's order:** lanes → rename → board-move-on-stale-board → repo Overview → diverged on cards → Convert to issue → New issue form → conversation factoring.
+**Landed on githost main today (design):** the README-based front page as a stopgap (9e168e9a); the decision page's top on the system's PageHeader, title first, and no heavier side on any box (08f48529); the docs outline for h3-sectioned pages (1b3245e8b); design-system's folder rows (e8a277adb) and unit fix (ccb2f5dd4); sweep-account's batch 1 with the narrow docs outline (e6160de9, 91c9cc89); sweep-collab's PR/compare/queue batches A-D (c9ce8e8c); critter-preview's README/changelog retakes (a15b74c4).
+
+**The front page, started over.** The owner called the README-based page bland, ugly and uninspired; lead withdrew that brief. Its job: make a person running agents want githost and show what's different. Two designers on different bets, judged whole by me, then one carries: front-a (the product as the hero: a live-feeling scene of the real UI), front-b (the idea first: editorial, the colony as imagery). brand-lead writes the words with both (projects/brand/front/BRIEF.md on project/brand). The stones are retired; the brand's world is the colony (colony.ts hero(), individual()).
+
+**Names (owner's decisions):** the repository tab is **Code** on every repository; its sub-nav keeps **Files** first. The program repository's Record tab becomes **Overview**; the signed-in landing page is **Home**, reached by the logo, with no nav item. Tabs: Overview · Code · Issues · Pull requests · Projects · Actions · Settings (Overview and Projects only for programs). For a program, /<o>/<r> is the Overview and Code is /tree/<default>; /projects, /projects/<path>, /projects/<path>/board; the root's board at /<o>/<r>/board; issue files at /issues/<path>.md; 301s from /record and /board. Search's first kind is "Code". "Plan" in settings becomes "Billing". A name covers the whole of what it holds and no name stands for two levels (lead's reasoning). pr-type lands it; brand-lead the docs after.
+
+**System calls:**
+- No heavier side on any box: a box that must stand out says why in words, or takes a uniform border (docs/contributing/ui.md). Rules that are lines in their own right stay, square.
+- A list's state toggle (Open / Closed / All) shows its selection as a quiet filled pill, never an underline (owner's note). design-system, landing.
+- A box takes its column's width; the reading measure belongs to the text inside it; nothing reserves a track it doesn't fill. design-system: written in ui.md, Document fixed on it, then a sweep of every page at 2000 and 1440.
+- Headings balance their lines (base.css), landing now.
+- Fixes go in the system first, so pages get them from there.
+- Landings run the checks their change can break (fmt/lint/tsc, plus web and unit for pages, ui for shared CSS); the outside battery on every move of main is the backstop.
+
+**In flight:**
+- pr-type: lanes, then the rename (above), then the repo Overview composition pass (For you leads; "Status" said once; the embedded doc's headings below the page's), then the stale-board Move.
+- design-system: tabs-and-filters, then proportions and the file page's ref bar.
+- sweep-repo: polish of the code pages, starting with the avatar/name gap on history and mono values off the baseline (fixed where mono is styled).
+- critter-preview: favicon (SVG first, transparent; brand-lead's dense 16/32 drawings), the header lockup on the 32 drawing, then one retake of every picture (README, docs/shots, changelog) from current main after the rename and proportions land, by one command.
+- ui-webkit: the gate in WebKit, then a Safari pass.
+- sweep-collab: run/job pages, diffs at 390, the merge box, compare; main-review's two repeats are filed for it.
+- sweep-account: batch 2 (error pages signed out, empty states in one form, settings nav at 390, ...).
 
 ## History (design-director)
 
