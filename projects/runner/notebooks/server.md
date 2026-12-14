@@ -85,3 +85,14 @@ the call that made them where it can and by its alarm otherwise, so protocol rou
 Waking (landing 3) has notify's shape: queue `githost-wake`, binding `WAKE`, `{agent, authors ≤
 4, at}`, producer on githost notify/wake. runner-lead's ask: a running session that notify says
 isn't polling (dead or missing plugin) must show, as a state, not sit silent.
+
+## A report's omission never ends a session (2026-12-13, githost main 93b736368)
+
+runner-lead's catch: the report ended as "lost" any running or asleep session the runner left
+out. An asleep session is an exited process; githostd holds no state, and if `claude agents`
+doesn't list stopped sessions, its first report after a restart would have ended every asleep
+agent, and a fresh start would have replaced the resume, losing its memory. Decided (with
+runner-lead, told runner-local): githost is the record of what's asleep. Left out of a report, a
+running session becomes asleep and an asleep one stays so; only a session reported `ended` (with
+why) ends. A restarted runner rebuilds its report from `GET /api/runner`'s sessions, checked
+against what it holds (folder, the harness's saved session). Test: "a runner that restarts".
