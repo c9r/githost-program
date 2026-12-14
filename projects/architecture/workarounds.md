@@ -609,3 +609,17 @@ The departure is recorded in the serve's notebook, to revisit when the harness t
 accept it: the reasons are measured, and it removes the CLI, the patch and nowatch all the same.
 The other half of #1 is unchanged: Domain and unit tests move to the Vitest pool (alarms, queues,
 fake timers), and that is where most of the polls and switches go away.
+
+**#16 after the restart (architect, measured on main 144923edf):**
+- **`::1` is fixed:** a Node listen and connect on it succeeds.
+- **The prerender in workerd still fails,** with `EMFILE: too many open files, watch` from Miniflare's
+  dev-registry watcher (chokidar).
+- **That is not a shortage of file handles.** `ulimit -n` is 1,048,576, and a bare `fs.watch()` on
+  one empty directory fails with the same EMFILE. The sandbox denies macOS's file-event watching,
+  which Node reports as EMFILE.
+- **Nothing in config can turn the watcher off.** `@cloudflare/vite-plugin` 1.72.1 always enables
+  the dev registry, and it always watches.
+- **Asked through lead:** let sandboxed processes use file watching (FSEvents). The alternative is a
+  plugin option upstream to disable the registry.
+- **The docs notebook's diagnosis is wrong:** the watcher never ran out of handles, so there is no
+  "turn the watcher off" for us to do.
