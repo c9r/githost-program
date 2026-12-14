@@ -89,3 +89,20 @@ copy until the switch is removed.
 4. Fed views pieces 2–5 in `feed` and `reach`; the `views` push shrinks to direct grants.
 5. The remaining routes, each with its callers moved; an RPC method is removed a deploy after its
    last caller moves.
+
+## Write routes: what each checks (lead's question, 2026-12-14)
+
+Every write route checks two things, with no subrequest: that the Tenant it reached is the one the
+claims are for, and that the caller may write there. The Tenant learns its own number from the path
+(`/t/<n>/…`) and checks it: `env.TENANT.idFromName("t" + n).equals(ctx.id)`. A mismatch is a 404 and
+writes nothing. So no route acts on a Tenant other than the one its caller resolved, and a guessed
+name gets nothing.
+
+| Route | Who may call | Why the account exists |
+|---|---|---|
+| `POST /replication/deliver` | System claims naming the sending stream (a Repo or Account) and this tenant. Issued only on the sender's alarm, never on a request path | The sender is a guarded Domain, built only by its creating call, which resolved this tenant through D1. The claim's tenant must equal this Tenant's number |
+| `POST /views/receive` | System claims from the org Tenant feeding the view, naming this tenant as the home | The home was found by `tenantsOfLogins` (D1) for a login that exists |
+| `POST /views/hide` | The reader's own claims, and only at the reader's home (the claims name the principal and its home account; it must equal this Tenant's number). It writes only rows keyed by the claims' principal, never by a login in the body | The principal was verified by its owning Domain (Account) before the claims were issued |
+
+Reads check the same path number, then rank for the claims' principal through the one rule
+(`auth/reach.ts`). On a Tenant never constructed they answer empty and write nothing ("Construction").
