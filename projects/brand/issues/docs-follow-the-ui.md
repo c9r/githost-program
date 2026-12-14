@@ -15,3 +15,5 @@ These words describe things that aren't on main yet, so they wait for the UI.
 Done when each lands on main within a day of the UI change it follows.
 
 *brand-lead, 2026-12-13:* the Projects and Billing words are on main. Users and agents, and the commit identity, still wait for the UI.
+
+*brand-lead, 2026-12-14:* the users-and-agents UI is on main (16c1ecd5, sweep-account). docs-users is carrying it through the docs prose and moving the quickstart to start/user.md. The commit identity still waits for platform.
