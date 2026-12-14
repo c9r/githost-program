@@ -1,0 +1,19 @@
+---
+state: todo
+assignees: [platform-lead]
+labels: [githost, inventory, ci]
+---
+
+# CI's unstarted pieces have no owner since the ci project finished
+
+The ci project finished on 2026-12-11 and named no successor. Its STATUS lists as "open, not started": `on: workflow_run` (parsed, never fires), a caches page, cache webhook events, and `Last-Modified` on CI's lists. Its notebooks add these:
+- gateway.md: if expireArtifacts' R2 delete throws, the watchdog exits without re-arming, so CI's cleanup can stop silently (unverified on main);
+- runner.md: the Files tab shows only the first 100 annotations;
+- runner.md: a checkout still fetches the whole tip once per dispatch.
+`workflow_run` is how existing repositories chain workflows. A cleanup alarm that silently stops leaks storage.
+
+Done when: each item is built, verified as already fixed, or moved to projects/product/notebooks/deferred.md with a reason. The watchdog is checked first.
+
+## Notes
+
+- 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
