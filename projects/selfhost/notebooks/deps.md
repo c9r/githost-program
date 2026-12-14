@@ -117,10 +117,17 @@ Versions: cf 1.1.0, @cloudflare/vite-plugin 2.0.3, @cloudflare/config 1.1.1, min
 serve runs prebuilt output and never wants a watcher, a reload, a dev registry or an inspector. Each of those is a wrangler-dev feature githost patches out today. The direct route is for serve to start **one Miniflare** with both Workers' Build Output (gateway and web), `enableDevRegistry: false`, and the state directory as `resourcePersistencePath`, then put its own front in front of it as it does now. Nothing would be left to patch, because there's no ProxyWorker, inspector or watcher. cf stays the build and deploy tool, and `cf dev` stays available to anyone developing interactively. **Why this departs from Cloudflare's recommended dev path** (`cf dev`, or the Vite dev server), as the owner asked us to record:
 1. `cf dev` opens the dev-registry file watcher and has no switch for it. On this machine it fails with EMFILE, as wrangler's did before scripts/wrangler-nowatch.ts. Miniflare's `enableDevRegistry: false` turns it off by option, not by patch.
 2. `pnpm acceptance:serve` serves one prebuilt build with no network after install (the charter). It must never reload, and it must not hop through a Node proxy or the inspector, which plat-pack measured as the port leak. A dev server is built to watch, reload and proxy.
-3. The Miniflare embedding is the layer cf's own local runtime and the Vite plugin's preview build on. Whether Cloudflare documents it as supported is still to cite, from the cloudflare-docs MCP after the restart.
+3. The Miniflare embedding is the layer cf's own local runtime and the Vite plugin's preview build on. Cloudflare documents it as a public API, though not the default path:
+   - developers.cloudflare.com/workers/testing/miniflare/ says "This documentation describes the Miniflare API, which is only relevant for advanced use cases. Most users should use Wrangler."
+   - The Miniflare v5 changelog (2026-09-08, /changelog/post/2026-09-08-miniflare-v5/) says "Most projects should use those tools instead of depending on Miniflare directly". It also says v5's "new configuration shape … aligns Miniflare with `cloudflare.config.ts`", and that it "Removed Miniflare's built-in module discovery; higher-level tools … should be providing the module graph". So serve has to hand Miniflare the module list from the Build Output (`worker.config.json`'s manifest, plus `bundle/`). It also says v5 "Replaced per-resource persistence options with shared persistence root options".
+   - So we're on a documented API for an advanced case, and the reasons above are that case.
 Interactive development keeps `cf dev`.
 
 To check next: the worker options for a Build Output bundle (cf's `local-runtime` and the plugin's `getPreviewMiniflareOptions` show how), the Containers stand-in (serve's ENGINE_URL var), and plat-md's state-path question (wrangler-era state served by this Miniflare).
+
+## limits.subrequests in the new config
+
+Its form is `worker.limits: { subrequests, cpuMs }`, with camelCase keys (/cf/projects/cloudflare-config/, /cf/wrangler/reference/ "limits → worker.limits"). It's enforced only when deployed. plat-record adds it to both Workers after its seal, and has been told the form.
 
 ## Gate on the bumps (proposal/sh-deps/1, Astro 7.5.1 on adapter 14)
 
