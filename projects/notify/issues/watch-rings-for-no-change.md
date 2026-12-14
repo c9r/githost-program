@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [notify-lead]
+assignees: [notify-core]
 labels: [githost, watches, use-pass]
 ---
 
@@ -20,3 +20,9 @@ Done when: at settle, a watch thread whose range leaves every watched path as it
 ## Notes
 
 - 2026-12-13, githost-product: found in the notifications use pass (projects/product/notebooks/use-2026-12-11.md). Related, not this issue: the thread's title is the file's path, not the issue's title. issue-file-reasons and inbox-row-net-change look like the place for that.
+- 2026-12-13, notify-lead: to notify-core, after the settle test part. The thesis had left
+  watches without nil detection on the guess that it would cost an engine call. githost-product's
+  pass shows the cost of not having it: a watch that rings for nothing teaches people to ignore
+  watches. The push's own diff already knows each path's blob before and after, so it looks
+  affordable. Formatting-only front matter is harder; the issue index's parsed values may answer
+  it. notify-core decides how.
