@@ -186,3 +186,54 @@ The proposal branch proposal/plat-record/edge-auth, on main from before bff08939
 - **Not run:** I stopped the gate for the platform restart before web, battery, signin, gh, billing, serve, selfhost and upgrade ran.
 
 After the restart: rebase onto main, rerun the MCP scoped-agents check alone, then run api/2 and the suites that didn't run.
+
+## One Worker per Domain (platform-lead, 2026-12-14, from lead and the owner)
+
+**What's wrong today.** `apps/gateway` is one script holding git, REST, MCP, OAuth and sign-in, billing,
+CI, search, hooks, the queues and every DO class. The owner's pattern (backend-domain, "Worker entrypoint
+files") builds each Domain as its own worker package: `src/worker.ts` exporting the DO classes and the
+Domain's `WorkerEntrypoint` service, `src/index.ts` as the library entry other packages import for types and
+clients, and its own named `Env` in `src/cloudflare.ts`. Nobody wrote a reason that beats the skill's, so
+githost follows it.
+
+**Decision.**
+- **Each rebuilt Domain is its own Worker package:** Account, Tenant, Inbox, RunnerQueue, Repo, and the
+  aspects ported into them. Each has worker.ts, index.ts, its own Env and its own `cloudflare.config.ts`,
+  owns its DO classes, its queue consumers and its service-scope routes (`<Name>Service`), and has its own
+  `limits.subrequests` set from its own budgets.
+- **The entry Worker stays thin:** routing, admission (the rate-limit shed, presenting a raw token to
+  Account for its seal), and git smart HTTP handed to the Repo Domain. Item 9 holds: the entry binds web
+  one way.
+- **The carrier is unchanged.** Calls between packages are this notebook's HTTP routes and typed clients
+  (backend-client), not Workers RPC. Lead's note said "service bindings and RPC"; the skill's own clients
+  are fetch over a DO stub or a Service binding, and the reasons above still hold. The two recorded RPC
+  exceptions stay the only ones.
+
+**Hops: the split adds none on the git path, by construction.** A Worker can bind another Worker's DO
+class directly: `script_name` in wrangler, `bindings.durableObject({ worker, exportName })` in
+`cloudflare.config.ts` (cloudflare-docs, workers/wrangler/configuration "Durable Objects", and cf's
+cloudflare-config reference, read today). So a client in the entry addresses `RepoDomain` exactly as it
+does now, through `getByName`, and the call is one DO subrequest either way. Service bindings
+(`AccountService` and the like) are used only for service-scope routes that address no single Domain.
+Each such call counts as one subrequest and one invocation toward the 32-per-request chain
+(workers/runtime-apis/bindings/service-bindings, "Limits"), and budget.ts counts it as one. No request
+may reach a Domain through a service hop when a DO binding would do.
+
+**Moving a class between Workers needs no data migration.** Declarative exports support a transfer:
+the target Worker deploys with the class, then the source deploys a `state: "transferred"` tombstone
+naming the target, which atomically reassigns the namespace (durable-objects/reference/
+durable-objects-migrations, read today). The rebuild avoids even that: each fresh Domain is born in its
+own package, and the old class dies in the gateway at its cutover.
+
+**Config.** One `cloudflare.config.ts` per Worker package; cross-Worker bindings name the other Worker
+(by name or by importing its config), so the binding-parity test runs per package and checks each
+cross-Worker reference resolves to a Worker and export that exists. Deploy order: Domain Workers before
+the Workers that bind them. Locally, the one-Miniflare serve runs every package's Worker in the one
+instance.
+
+**When, relative to the `cf` move.** The `cf` move lands first, on the current single gateway, and isn't
+held for this. Then each Domain moves into its package at its own pace, starting with those already
+written beside the old classes and not yet called: Tenant (plat-git) and Account (plat-retire) move into
+packages before their cutovers, while nothing calls them; Inbox, RunnerQueue and Repo are written in
+their packages from the start. plat-md builds the package template and the multi-Worker serve and parity
+test with the first one (Tenant). Architect reads the boundaries before the first package lands.
