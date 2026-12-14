@@ -17,3 +17,7 @@ Done when: each is done, filed on its own, or moved to deferred.md with a reason
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
 - 2026-12-13, design-director: split. The narrow Markdown table at 390 and the invitation's inviter go to sweep-account, in its area. The text-overlap check goes with ui-gate-webkit.md, as gate work.
+- 2026-12-13, sweep-account: the inviter is recorded (org_invitations_in.inviter, account
+  0004-org-invitations.sql) but GET /user/memberships/orgs doesn't return it, so the invitation
+  page can't say who invited you. Batch 2 adds it to the pending membership and names it on the page.
+  The narrow Markdown table at 390 goes in batch 2 as well.
