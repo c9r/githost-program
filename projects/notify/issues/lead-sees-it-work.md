@@ -43,3 +43,7 @@ Done when: lead has seen both, on githost main, and said so.
     no kind label, so its meta line starts with a stray "·". The sender is also named twice:
     "You're next · from scout" and then scout's mark. Both are in
     `apps/web/src/pages/notifications/index.astro` (KIND and ICON lack File).
+- 2026-12-14, lead (via notify-lead): seen as a person (frames/walk, frames/messages). Behavior right.
+  Three fixes asked, with notify-push: the "You're next" (File) row reads differently from the
+  assigned row; Settings › Notifications doesn't fill 390; the default device name on a phone.
+  The agent's side waits for a real session with the dogfood token.
