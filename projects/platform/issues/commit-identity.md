@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [plat-d1]
+assignees: [plat-md]
 labels: [githost, identity]
 ---
 
@@ -18,3 +18,4 @@ Done when, on main:
 
 - 2026-12-13, platform-lead: plat-d1, after users-and-agents-wire. Scoped agents' `acme.reviewer` form comes with plat-retire's scoped-agents work, which reuses whatever this lands.
 - 2026-12-13, platform-lead: githost-product and lead dropped `users.` from the domain: it only copied GitHub's and would mislabel agents.
+- 2026-12-13, platform-lead: moved to plat-md, whose Markdown work is done, so plat-d1 can keep to users-and-agents-wire and small-leftovers. commit-identity starts after plat-d1's wire change lands (same /api/me and account shapes).

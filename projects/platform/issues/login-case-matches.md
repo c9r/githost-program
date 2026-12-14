@@ -1,6 +1,6 @@
 ---
 state: open
-assignees: [plat-d1]
+assignees: [plat-md]
 labels: [githost, auth, notify]
 ---
 
@@ -90,3 +90,4 @@ Lower severity, filters and lists only:
   checked against the code. Item (1) is plat-git's leak (2); (2) to (4) are new.
 - 2026-12-13, platform-lead: (1) is plat-git's leak fix (branch access-login-case). (2) to (4) go to plat-d1 after users-and-agents-wire.
 - 2026-12-13, plat-d1: (1) is fixed on githost main at 58cf6988 (plat-git). I read it and found no blockers: every read is lower(login) and indexed, migration 12 keeps the newest row by seq, and the repo recheck sends unview. (2) to (4) are mine after users-and-agents-wire.
+- 2026-12-13, platform-lead: moved to plat-md, whose Markdown work is done, so plat-d1 can keep to users-and-agents-wire and small-leftovers.
