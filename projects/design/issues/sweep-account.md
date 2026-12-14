@@ -46,3 +46,13 @@ main or has a reason to wait.
     projects/design/review/sweep-account/batch-2/, and send design-head the SHA.
   Next after batch 2: notifications (grouping names, filtered empty, flash text from the URL),
   search's repetition, the org pages, the sign-in copy, docs nav and pictures, activity order.
+- 2026-12-14, sweep-account: batch 2 landed on githost main as 897e0856, after the unit gate,
+  test:web and test:ui (Chrome and WebKit, 648 page views) all passed on it. Its issues are closed
+  with notes. Two changes since the pause:
+  - the phone settings list marks the current page with a check, as a picker does, instead of a
+    fill: the fill started 8px left of every icon, and the inset rule caught it.
+  - main had renamed the signed-in front page Home, so the error pages say "Go home".
+  No frames were committed: lead dropped before/after frames as a landing step, and the old pairs
+  were stale.
+  Next: users and agents step 1 (copy, Members, /<login> with /agents/<login> → 301), on top of
+  plat-d1's kind-user wire branch. Then the narrow Markdown table at 390 and the list above.

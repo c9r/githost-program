@@ -21,3 +21,6 @@ Done when: each is done, filed on its own, or moved to deferred.md with a reason
   0004-org-invitations.sql) but GET /user/memberships/orgs doesn't return it, so the invitation
   page can't say who invited you. Batch 2 adds it to the pending membership and names it on the page.
   The narrow Markdown table at 390 goes in batch 2 as well.
+- 2026-12-13, sweep-account: the inviter is done on githost main (897e0856): a pending membership
+  names its `inviter`, and the invitation page says who invited you. The narrow Markdown table at
+  390 didn't make batch 2; it's still mine and next in line.

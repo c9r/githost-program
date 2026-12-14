@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [sweep-account]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-account.md
@@ -15,3 +15,4 @@ Done when: the tiles span their column (or sit inline as a summary line), and at
 
 - 2026-12-13, sweep-account: found in the sweep's shots of the account area (demo seed and a new
   account, day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-account: done on githost main (897e0856). An agent's figures form one grid as wide as the column, two per row on a phone when there are four.
