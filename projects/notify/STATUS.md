@@ -73,6 +73,12 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 
 ## Open work
 
+**Before any serve (lead, 2026-12-14):** pull githost main (the port-leak fix, 545e0a0a), run
+`pnpm install --frozen-lockfile` at its root, and check that
+`grep -c GITHOST_WRANGLER_NO_INSPECTOR apps/gateway/node_modules/wrangler/wrangler-dist/cli.js`
+prints 1. Until lead's all-clear, run one serve at a time and stop it when its suite ends.
+Cloudflare work is checked against developers.cloudflare.com's current pages, not memory.
+
 **The Inbox is being rewritten** in the owner's Domain shape by plat-md (projects/platform/
 notebooks/do-actor-plan.md, "Decision"). The old class takes only safety patches. Notify work
 that touches the Inbox (issues/sender-keeps-a-copy.md, settle tuning) goes into the new Domain,
