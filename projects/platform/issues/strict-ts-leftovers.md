@@ -19,3 +19,5 @@ Done when: the gateway's tests are type-checked in the gate, the `c.full!` sites
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
 - 2026-12-13, platform-lead: assigned to plat-record.
+
+- 2026-12-13, plat-record: not started; it comes after clone-temporaries. Already true: the gateway's typecheck script runs `tsc --noEmit -p test`, so its tests are type-checked in the gate.
