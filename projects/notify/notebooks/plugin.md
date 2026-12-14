@@ -216,3 +216,12 @@ was agreed for the plugin (runner's side: projects/runner/notebooks/design.md on
   long-poll takes the delivery as usual.
 - **Part 2 (goals, messages, metering):** notify builds it, landing with runner's first
   githost-started session; notify-plugin resumes when runner's session start has a concrete shape.
+
+## For notify-plugin on resume: the goal line (notify-lead, 2026-12-14)
+
+notify-core landed the goal line (githost main 02a18eba, 961a5eee): a PATCH that sets or clears a
+live session's goal puts one line, reason `goal`, subject type `session` with repo "", in the
+agent's channel, settled 5 s; acking it reads it; the agent setting its own goal gets none.
+Shape in docs/api/mcp.md. The plugin re-reads its session on any line, so nothing should need
+changing; check the line's label reads well when you're back. notify-core also fixed
+tests/api/plugin.ts to expect the `#n` label now that runner sends goal_version.
