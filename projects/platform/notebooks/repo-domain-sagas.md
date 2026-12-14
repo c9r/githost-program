@@ -23,9 +23,10 @@ tests/api/v3.ts retries past the 503. Ordinary GitHub clients don't retry, so a 
 | Message | `repo/delete`, **must-not-be-lost**: a tombstoned repository whose wipe is lost leaves rows and R2 objects nobody can reach or remove. |
 | Job row | `repo_deletion` (aspect `lifecycle`): `startedAt`, `by`, `lastSeq` (the `deleted` event's seq), `uncounted`, `unlisted`, `swept`, `failures`, `lastError`. One row; its presence is the tombstone's job. |
 | Part 1, in the request | In **one transaction** (architect's finding for Account, applied here): set the entity row's `state = 'deleting'`, insert the job row, append the `repository deleted` event to the outbox, and enqueue `repo/delete`. Then answer **204**. A crash before the commit leaves the repository whole. A crash after it leaves the saga queued. |
+| Part 1b: mark deleting | The directory's `markDeleting(id)` (D1, one call), first thing in the message. Part 1 can't include it, because a D1 write can't join the object's transaction. Until it runs, the directory still lists the repository as ready, but every route's gate 404s on the tombstone, so nothing reaches it. |
 | Part 2: drain the outbox | Send unsent events in bounded rounds (the outbox flush). While events remain, the message enqueues itself as its successor with backoff, and records each failure on the job row. It never throws. |
 | Part 3: uncount storage | The owner's Account stops counting this repository's bytes, through the Account Domain's typed client (today's `uncountStorage`). On failure: recorded and retried. |
-| Part 4: unlist | Remove the shared lookup rows (the name → id directory, the tenant's repository row), through their typed clients, so the name is free. |
+| Part 4: unlist | Remove the shared lookup rows so the name is free: the directory's `releaseRepo(env, id)` (D1, one batch) and the tenant's repository row (its typed client). |
 | Part 5: release external resources | The packs go to their sweep after the pack grace, as today: release them to the fork network's ledger, and keep the `sweeps` and `pack_releases` rows that carry over. |
 | Part 6: wipe | `deleteAll()`, which also deletes the alarm at our compatibility date. Last, per backend-domain: external resources first, then the object's own storage. |
 | Rollback | **Forward-only.** Once the request has answered 204, the client was told the repository is gone, so undeleting would contradict the answer. Every part is idempotent and retried until done; nothing is rolled back. |
@@ -41,7 +42,11 @@ tests/api/v3.ts retries past the 503. Ordinary GitHub clients don't retry, so a 
 - **Each receiver's tests** call it twice and show the second call changes nothing.
 - **Routes as their owners have confirmed them:**
   - Tenant (plat-git, 2026-12-14): `DELETE /directory/repos/<repoId>` on the TenantDomain, with service claims of purpose "unlist". The row is keyed (tenantId, repoId), and the route answers 204 deleted or already gone. It arrives with the directory routes, after Tenant piece 1 and the visibility purge. plat-git says when.
-  - Account uncount (plat-retire) and the directory (plat-fetch): asked 2026-12-14, not yet confirmed.
+  - The directory (plat-fetch, 2026-12-14): no route and no DO. It's D1, written from the Repo Domain directly, so these are two direct calls, not HTTP:
+    - `markDeleting(id)` (apps/gateway/src/directory/repos-d1.ts) moves the row from ready to deleting.
+    - `releaseRepo(env, id)` is one batch that deletes the repos, repo_facts, repo_tenants and repo_vis rows by id.
+    - A second call of either changes nothing and doesn't error, and a newer repository under the same name has another id. plat-fetch adds the twice-called test with landing 2's follow-up.
+  - Account uncount (plat-retire): asked 2026-12-14, not yet confirmed.
 
 **Addressing: by id** (decided by platform-lead, 2026-12-14). It matches landing 2's directory and the claim-first rename. A repository created under the same name is a new object, which waits only for part 4.
 
