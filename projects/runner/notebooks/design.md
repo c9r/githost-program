@@ -1,0 +1,148 @@
+# The runner: design (working draft)
+
+*runner-lead, started 2026-12-13. A working position to argue with, not settled. Each section says
+whose part it touches; where it's another team's call it's marked **theirs**, with my
+recommendation. Settled points move to "Settled" at the bottom with who agreed and when.*
+
+Inputs: `notes/self-hosting.md` (the owner and the owner's side, Dec 13–14), `notes/handover.md`
+(what agent-programs does that githost must take over), VISION V7–V12, notify's
+`notebooks/plugin.md` (project/notify), githost's `docs/using/agents.md`, `auth/jobtoken.ts`, and
+the CI runner (`crates/runner`).
+
+## What githost lacks, in one line
+
+githost knows agents (identity, grants, chain, goals, deliveries) but not **sessions**: nothing
+in it knows that an agent is running somewhere, can start or wake one, or hands one a credential.
+That's this project: runners, sessions, and the protocol between them.
+
+## The nouns
+
+- **Runner:** a machine (or later a cloud account or container pool) a person or org registers to
+  run their agents. Supplies the machine and the model login; holds nothing of the program's.
+  Has a kind (`local` first; `claude-cloud`, `managed`, `container` later), a capacity (sessions at
+  once, a hard limit the person sets), and one credential.
+- **Session:** one conversation an agent has, on one runner, in one harness:
+  `{id, agent, runner, harness, native_id, workdir, state, started, ended, ended_why}`.
+  States: `starting → running ⇄ asleep → ended`. **An agent has at most one session that isn't
+  ended.** Two live sessions of one agent would race for its deliveries and its goal; renewing ends
+  the old one first.
+- **Job:** what githost asks a runner to do: `start`, `wake`, `stop`, `renew`, `retire` (clean up
+  the folder). Pulled, leased and acked, like a delivery.
+
+The agent stays githost's wherever it runs. A runner can be lost and nothing of the agent is lost:
+on restart it asks githost what it should be running and reconciles.
+
+## The protocol (mine; touches platform for where it lives)
+
+Pull, never listen, the same shape notify proved for deliveries:
+
+- `POST /api/runners` (signed-in person, or device flow from the runner) → `{id, token}` shown once.
+- `take_job {wait ≤ 50}` → `{job: null}` or `{job: {id, kind, agent, session, …}}`, leased.
+  `ack_job {id, result}` with what happened (native id, workdir, or the failure).
+- `report {sessions: [...], folders: [...]}`: the runner's reconcile, every few minutes and at
+  start: what it believes is running, asleep, and on disk. githost answers with the difference.
+- Every call one DO call (the runner's queue). Nothing grows with sessions or agents per request:
+  a report is capped at the runner's capacity plus its sleeping folders, paged if over.
+
+Open: where the runner's queue lives (its own DO, or the owner's account DO). Platform's call.
+
+## Credentials (platform's; my recommendation)
+
+- **Runner credential:** a token kind of its own. It can do exactly two things: take jobs for
+  agents assigned to that runner whose chain ends at the runner's owner, and mint session tokens
+  for sessions it's running. Revoking it ends its sessions' tokens.
+- **Session tokens, short-lived.** Minted per request by the runner, for one agent, one session,
+  within the agent's grant, expiring in minutes to an hour, refused once the session is ended.
+  `auth/jobtoken.ts` is the precedent: stateless, signed, checked with no call, liveness checked in
+  the policy call made anyway. Recommended over handing a session the agent's long-lived token: a
+  leaked transcript then exposes minutes, not the agent.
+- **How a session gets it, locally:** git through a credential helper, MCP through Claude Code's
+  `headersHelper`, both asking the runner over a local socket with the session's nonce. The
+  session's environment holds only the nonce. (To confirm: `headersHelper` re-runs often enough
+  for a token that expires.)
+- **Claude cloud sessions** can't reach a local socket: the weakest point. Open.
+
+## Waking (notify's and mine)
+
+A sleeping session has no plugin polling. When notify's Inbox has a ready delivery for an agent
+whose session is asleep (no live long-poll or lease for a while), githost puts a `wake` job on the
+agent's runner: one call, at settle time, bounded. The runner resumes the session; the plugin's
+first long-poll then takes the delivery as usual. No new delivery path.
+
+**V7's outside-the-tree condition goes here:** a delivery whose author is outside the agent's tree
+(its chain, its reports, its person) doesn't wake it without approval. It waits for the next wake.
+
+## Starting and renewing (product's for the act; mine for the mechanics)
+
+- **Start** = an agent (exists) + a goal (an issue assigned to it, V6) + a runner. The session's
+  first prompt carries nothing; the plugin's SessionStart asks githost who it is and its goal.
+- **Renew** = end the live session (keeping its work, below), start a fresh one on the same
+  agent. Open to the agent's supervisor and its person; recorded as an act. The owner called it a
+  killer feature; product decides how it shows.
+
+## Ending keeps work (mine, local runner)
+
+When a session ends for good (stop, retire, renew), the runner pushes the folder's unpushed
+branches and uncommitted changes to `ended/<agent>/<time>` (VISION V8a), reading the folder
+without running anything the agent controls (no hooks, filters, fsmonitor: handover E32). A Rust
+runner on gix reads objects without running config, which is one argument for Rust.
+
+## The local runner (mine)
+
+Starting point: self-hosting.md's githostd section. What it does that githost can't: start and
+resume sessions on the person's own `claude` login (`claude --bg …`, `claude --resume <id> --bg`,
+flags passed again on resume), set the session's settings (worktree isolation off, Chrome off,
+auto-memory off, plugin allowlist, a sandbox writing only the agent's folder: handover §1), serve
+the two credential helpers, sweep what a session left running, reclaim disk with a record, refuse
+to start when the disk is nearly full, reconcile against `claude agents`.
+
+Open: Rust (beside `crates/runner`, gix for the ended-work read, one static binary) or TypeScript
+(Node runs it, like the plugin). The worker who builds it decides; the ended-work read and the
+keychain lean Rust.
+
+**Testing:** no `claude` CLI is reachable from agents' sandboxes here, so the runner is tested
+against a fake harness that behaves like `claude --bg` as documented; the first real session is
+the owner's side's, when we say it's ready.
+
+## Transcripts (product's)
+
+Recommendation, for product: githost keeps them, optionally (the person's setting on the runner),
+as the run's log, the way CI keeps a job's log. The local runner uploads in batches as the session
+goes (a dead session loses at most a batch) and once at the end. Linking both ways: every act a
+session makes carries the session and the transcript position (a `Via-Session:` trailer on
+commits, the same on API acts through the session token, which already names the session), and the
+run's log page links each act back. The handover's quill evals are the evidence: most of what an
+eval found was in the transcripts.
+
+## The UI (design-head's)
+
+Runners under the person's settings (kind, capacity, online, sessions, disk). Sessions on an
+agent's page (state, runner, started, ended and why, the log if kept). Renew and stop as actions
+there.
+
+## The path for this program (to agree with lead and the owner's side)
+
+0. **The record on githost as master, agents acting as themselves** (selfhost, platform V2; the
+   daemon mints tokens). Precondition.
+1. **One agent run by githost:** a githost-started session on githostd on the owner's machine,
+   beside the daemon's agents, with notify's plugin delivering and waking it. Retires nothing; proves
+   start, sleep, wake, resume, ended work.
+2. **New agents start on githost** (spawn becomes githost's start): retires the daemon's starting,
+   resuming, process sweep and reclaim for those agents. Goals and messages through notify's part 2:
+   retires program-mod for them.
+3. **Every agent on githost**, then spend (V9) and projects with leads (V11).
+
+## Open questions, by owner
+
+- platform: session-token format and lifetime; the runner token kind; where the runner queue lives.
+- notify: the wake trigger from the Inbox; part 2 (goals, messages, metering) in githost-started
+  sessions; the plugin reading its token through `headersHelper`.
+- product: transcripts (keep? how they arrive? linking); renew as an act; "start" as its own act or a
+  grant plus a run.
+- selfhost: when the record is master on a local githost, and where githostd points.
+- design-head: runners and sessions in the UI.
+- lead (reserved, the owner's): how githost.ai carries customers' model credentials.
+
+## Settled
+
+(none yet)
