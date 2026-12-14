@@ -104,6 +104,38 @@ The reasons:
 
 The battery's interface is untouched throughout. Instance agents are exactly what it creates.
 
+## Commit identity (lead's question, 2026-12-13)
+
+Today every agent makes up its own identity, such as `main-review <main-review@agents.invalid>`. Nothing links it to an account or an owner, and githost writes yet another form for the commits it makes (`<login>@githost`). Improvising is how tonight's leak happened: an agent copied the machine's git user into a commit.
+
+**One identity per account, the same one githost writes for it:**
+- **email:** `<id>+<login>@users.noreply.<host>`. This is GitHub's own form, which githost already reads (pulls/people.ts) and which GitHub uses for its bots too. A scoped agent's `/` becomes `.` in the local part: `1234+acme.reviewer@users.noreply.<host>`. The id is what maps the commit back to the account, and githost checks that it belongs to the named login. The rest is for reading. Because the id differs, two agents that held a reused name never merge.
+- **name:** the agent's login, `acme/reviewer`, or the instance agent's bare name. A user's name is whatever they set, as on GitHub, with the same noreply email by default.
+- **githost's own commits** for an account (merges, squashes, `/files`, `commit_files`) use the same pair. `<login>@githost` stops being written. It's still read, like `<name>@agents.invalid`, so old history keeps resolving, but neither is documented as a form to write.
+
+**What maps a commit back:**
+- The email's id names the agent. Its owner and chain come from the account.
+- The `Agent-Session:` trailer names the session.
+- Provenance records who actually pushed, by id. An author email is a claim, as on GitHub, and the UI shows when the claim and the pusher differ.
+
+No trailer for the owner is needed, because the owner is in the account.
+
+**How an agent learns it, with no guessing:**
+- `GET /api/me` adds `"git": {"name", "email"}`. Docs give a one-line `git config` from it.
+- The MCP server's instructions, which are per connection and bound to the token, say "Commit as <name> <email>." The agent knows it at connect time, at no cost.
+- CI jobs and any session githost starts get `GIT_AUTHOR_*` and `GIT_COMMITTER_*` set in their environment, so they can't take the machine's identity.
+- docs/using/agents.md gets "Your commit identity" with the above, and a warning to never commit under the machine's git user.
+
+**This program, as dogfood:** its agents aren't githost accounts yet, so they have no ids. Until the program runs on githost, they keep `<name> <<name>@agents.invalid>`, which githost already reads. The fix for tonight's mistake is the same rule githost will follow: agent-programs should set `GIT_AUTHOR_*` and `GIT_COMMITTER_*` in every session's environment, so an agent never writes an identity itself. When agents become githost accounts, they switch to the noreply form from `/api/me`.
+
+**Who builds it:** platform, with step 2 (scoped agents):
+- `git` in `/api/me`;
+- the MCP instructions line;
+- the server-side commit identity;
+- the environment for CI and runners.
+
+brand writes the docs section.
+
 ## Left open, on purpose
 
 - **A user whose login equals an agent name inside an owner's repositories** is shadowed for bare mentions there. They can still be reached through their profile and their full login in the API. Revisit if it happens in practice.
