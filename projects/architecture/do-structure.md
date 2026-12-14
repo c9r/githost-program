@@ -296,3 +296,32 @@ written reason:
   - named parameter types;
   - dynamic WHERE, ORDER and column lists built by concatenation from constants;
   - each template literal carries its clarity reason beside it.
+
+**Corrected again: the bound lives on the row (lead, 2026-12-14).**
+- **Attempts.** Six, from 2 s and doubling: about two minutes. A stale claim from an invocation that
+  died counts as an attempt.
+- **While attempts remain,** the message holds the head and nothing behind it runs.
+- **At the bound,** the message is marked dead:
+  - kept in the table, out of claim and `nextDue`;
+  - logged loudly with the object, type, key, error and attempts;
+  - listed on the object's admin read, and requeueable.
+
+  The drain goes on.
+- **Dead rows.** A newer dead row of the same type and key replaces the older one. A dead row sits
+  outside the unclaimed unique index, so a fresh cause enqueues a new message.
+- **Receivers** catch up from their cursor on what a dead predecessor missed, and re-read what they
+  depend on rather than assuming earlier messages ran.
+
+This replaces my threshold log. I accept it: retrying forever was the gap, and a dead row that can
+be found beats one that is silently skipped.
+
+**The Account contract (2e1961c7): approved for step 1,** with platform-lead's three fixes:
+- receivers store the principal's id as data, never claims to run under;
+- verify signs with the slot `INTERNAL_SECRET_SIGNS` selects;
+- "the D1 claim", not "the Registry claim".
+
+The first is one I should have caught: it contradicts plat-d1's point 1. My own four notes:
+- **big-org `/view` fan-in:** keep it a pure read, with a metric and a recorded trigger;
+- **key slots:** both are accepted at the edges;
+- **`aud`:** an insufficient `aud` fails loudly, with a test;
+- **dogfood tokens:** reissue them in the cutover runbook.
