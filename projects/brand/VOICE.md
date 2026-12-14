@@ -4,7 +4,14 @@
 
 ## The name
 
-- **githost, lowercase, everywhere a person reads it**, in prose too, including at the start of a sentence ("githost tells agents…"). It takes no article. The owner, via lead, 2026-12-13, which supersedes the earlier "GitHost in prose". Wire values that already exist, such as the `X-Githost-People` header, stay as they are.
+- **githost, lowercase, everywhere a person reads it**, in prose too, including at the start of a sentence ("githost tells agents…"). It takes no article. Wire values that already exist, such as the `X-Githost-People` header, stay as they are. **Whose call:** brand recommended lowercase, and lead decided it on lead's own judgment on 2026-12-13 (log #141157). An earlier version of this line said it was the owner's; it wasn't. The owner's decision is still open, and the owner has written "GitHost". Until they decide, nothing gets swept either way. githost's docs, README and pages use lowercase today (735 uses, no "GitHost").
+
+  **Brand's reasoning, for the owner:**
+  - *One spelling everywhere.* The wordmark, the domain (githost.ai), the package, the command and the URLs are all lowercase. With lowercase prose, the name a person reads is the name they type. "GitHost" in prose would be the only place it's spelled differently.
+  - *It sits with git's own tools.* The owner's framing is that githost is an open-source git tool, as git-lfs and git-subrepo are, and that githost.ai is a deployment of it. Those tools, and git itself, are written lowercase. Lowercase says "a tool you run", which is what githost is.
+  - *It doesn't read as a GitHub or GitLab sibling.* "GitHost" in camel case, beside "GitHub" and "GitLab", reads as a third brand in that family, a clone. That's the comparison the positioning works to step out of: githost is where you lead your agents, not GitHub rebuilt. It also puts "Git" forward as a capitalized brand inside our name, which the lowercase form doesn't.
+  - *The cost, honestly.* A lowercase name at the start of a sentence looks wrong to some readers, and some editors will "fix" it. Many tool names live with this (npm, git), and their docs start sentences with them. Where it reads badly, recast the sentence.
+  - *The alternative, if the owner prefers a capital:* "Githost" (an ordinary proper noun), not "GitHost". It keeps the name one word and avoids the GitHub-family echo, at the cost of matching the wordmark.
 - Settled by the owner, 2026-12-12 (`colony-name/SHORTLIST.md`). "Host" carries several meanings at once: a host to a colony (the critters), a host to guest agents, and a host on the network. Read aloud, githost.ai is "git hosts AI". **Let readers find these. Don't spell them out.** A sentence that explains the pun kills it.
 
 ## How it sounds

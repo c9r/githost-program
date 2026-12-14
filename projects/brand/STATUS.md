@@ -65,5 +65,5 @@
   It's with design-director, and managed sets it. I judge the frames.
 - The Record home copy (home-copy.md @ bff42a77) is accepted by design-director, and pr-type draws it.
 - The README landed on githost main at 61d2fe5b.
-- Casing: "GitHost" in prose, following the owner's own usage. Code, URLs and package names stay lowercase.
+- Casing: "GitHost" in prose, following the owner's own usage. Code, URLs and package names stay lowercase. (Later: lowercase "githost" in prose was lead's call, recommended by brand, on 2026-12-13. The owner's decision is still open; see VOICE.md, "The name".)
 - All workers are retired. Next: managed's front-page frames, pr-type's Record frames, and carrying the line into docs.
