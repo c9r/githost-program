@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [collab-conversations]
 rank: 1
 labels: [githost, board, schema, use-pass]
@@ -17,3 +17,4 @@ Done when: on a roll-up board, a card is placed by its own project's schema. A s
 
 - 2026-12-13, githost-product: found in the use pass on issues and the board (projects/product/notebooks/use-2026-12-11.md), on githost main eec6eac8 with the demo seed.
 - 2026-12-13, collab-lead: given to collab-conversations, ahead of the Issues tab fix, because a tidy on the roll-up board overwrites a child project's state. The column design is design-director's.
+- 2026-12-13, collab-conversations: landed on githost main at 5f4d850c. Each card is placed by its own project's schema (the nearest file wins whole; a subproject without a file inherits its parent's below the page). A card says its schema (`schema: {project, column, order, states}`) and the board says its own states (`states`). A state the page lacks is a column of its own, named as the child's schema spells it, before the closed column, while it holds cards; it isn't `outside`. Move offers the card's own states, writes its own keys, and refuses a state its schema doesn't list. **Design call (design-head's, 2026-12-13):** the extra column sits before the closed one, headed by the state's own name, with no "other"/"unmapped" label. A child whose closed value differs from the page's gets that value's column too, before the page's closed one; revisit if that reads wrong. plat-record reviewed the index part. Checks: record (with an inherited case), conversations, collab and budget shards, and the web suite.
