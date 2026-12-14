@@ -15,6 +15,8 @@ Decided (collab-lead, with design-head and pr-type):
 - `.githost/config` only renames, excludes or narrows, plus its other keys (roles, transcripts, hooks' builtins). A repository with a config reads exactly as before.
 - The per-push pass costs nothing extra for a repository with none of these files, and every request's subrequests stay fixed and audited.
 
+- Creating needs no setup (lead, 2026-12-14): in any repository a person or agent can create a project (a name, then a folder with its STATUS.md), an issue where there's no issues folder yet, a plan, or a decision, right there, as one commit by them. If githost needs a file for it, the same commit creates it and says so. No error, page, MCP answer or doc ever says "add .githost/config" as a precondition. pr-type agrees the write API's shape with collab for the Overview's New project and New issue.
+
 Done when: the above is on githost main with docs/api/record.md and the CHANGELOG, and design-head has the SHA (RepoDetail.record then stops meaning anything to the UI).
 
 ## Notes
