@@ -39,6 +39,66 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
   the runner token in the OS keychain (it's in `<home>/runner-token`, mode 0600); `githostd
   install` (launchd/systemd); Claude-cloud sessions.
 
+## After the owner's first real run (2026-12-14)
+
+The owner's side ran githostd at 35c76b39b with a real `claude` (owner-side/convergence,
+notes/runner-first-run.md). It worked end to end, and five things were wrong. What githostd does
+about each (branch runner-local/first-run until it lands):
+- **git couldn't reach githost from the sandbox.** It failed at connect, with no violation block,
+  and the agent fell back to MCP `commit_files`. The session settings now carry
+  `sandbox.network.allowedDomains: ["<host>:<port>"]` (plus `127.0.0.1:<port>` for `localhost`),
+  and on loopback `allowLocalBinding: true`. That's the documented macOS fix (sandbox-troubleshooting),
+  and it opens every localhost port to the session: a known edge of githost on the same machine,
+  absent for a remote githost.
+- **Sleep came an hour late.** Claude Code keeps a finished, unattached background session's
+  process for about an hour, and githostd only saw sleep when the process went. Now
+  `idle_sleep_secs` (default 300): when the harness row says it isn't working (`state` isn't
+  `working` and `status` isn't `busy`) **and** the transcript has been quiet that long, githostd
+  runs `claude stop`, sweeps, and marks it asleep. The row comes first, so a 20-minute build
+  mid-turn (working, transcript quiet) is never stopped. A test checks exactly that, and a
+  mutation check showed the row test is what protects it. Deliveries reach a running session
+  anyway, so the 5 minutes lose nothing.
+- **Workspace trust failed the first start.** `githostd trust` sets
+  `projects[<agents root>].hasTrustDialogAccepted` in the person's `.claude.json` (in
+  `$CLAUDE_CONFIG_DIR` when set). It changes only that key, prints what it changed and keeps a copy
+  of the file as it was (`.claude.json.githostd-backup`). It refuses when the file is missing (Claude
+  Code hasn't run) or isn't JSON. `register` and `join` run it, unless given `--no-trust`. `run`
+  warns, to the record and to githost, when the root isn't trusted. Trusting a folder outside a
+  repository covers its subfolders (documented, and the owner confirmed it).
+- **The person's plugins and sandbox paths reached the session.** Launches now pass
+  `--setting-sources project,local` (no `user`: no user plugins, hooks, permissions or sandbox
+  paths) and `--strict-mcp-config` (githost's MCP server only). Both are configurable
+  (`setting_sources`, `strict_mcp`). The folder's own `.claude/` is a settings source the agent could
+  write, so the sandbox has `denyWrite` on it.
+- **Smaller ones.** zsh here-documents failed in the sandbox: `TMPPREFIX` now points into a
+  per-session temporary folder (`<home>/tmp/<session>`, writable in the sandbox, removed at the end).
+  A failed start removes its session files (which held the nonce) and leaves the folder's kept
+  state as it was, instead of marking it unkept. The prompt says nobody watches the terminal: ask
+  on githost, then end the turn (both turns in the run ended in unanswered questions). The ended
+  snapshot stays the folder as it was, with no fetch: running git in the agent's repo would run
+  config the agent controls. When githost's copy of the folder's branch has commits the clone
+  lacks, the snapshot gets a note saying so. runner-lead agreed.
+- **Not githostd's:** the mention-wake recheck (notify), the bare session id in an MCP push's
+  provenance, and the transcript's completeness header (runner-server, both fixed on its branch).
+  githost's MCP has no tool to open a pull request.
+
+### What the e2e can and can't stand in for
+
+The Rust e2e and the served e2e run a fake `claude` built from Claude Code's docs, in a sandbox that
+refuses Unix sockets (so the helpers use loopback TCP), with a 1 s tick. Since the first run, the
+fake also does what bit there:
+- it refuses an untrusted folder, as `claude --bg` does;
+- its "sandbox" refuses git to githost unless the session settings allow githost's host:port (and
+  `allowLocalBinding` on loopback); a mutation check showed the push test fails without it;
+- `stayAlive` keeps a finished session's process alive, `done` and idle, until stopped;
+- `busyMs` holds a turn `working` with a quiet transcript.
+
+What it can't stand in for: Claude Code's real sandbox (whether these settings really let git
+through, and what else they let through), whether `--setting-sources` and `--strict-mcp-config`
+really keep the person's things out, the Unix socket from inside the sandbox, real row states and
+lifetimes, real trust semantics, and the classifier under `auto`. Those are the owner's runs' to
+check. The second run's list (first-run.md) is built around them.
+
 ## Resuming a stopped agent (V8a; githostd side on main at c1c66d726, 2026-12-14)
 
 Starting a stopped agent again continues its conversation when its runner still holds it. Agreed

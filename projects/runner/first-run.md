@@ -1,46 +1,49 @@
-# The owner's first run of githostd
+# The owner's second run of githostd
 
 *runner-local, 2026-12-14. For the owner's side: githostd with a real `claude`, on your own login,
-against a githost of its own. Every step and check here passed with the fake `claude` in the served
-e2e (githost `tests/runner/githostd.ts`, green on main at 35c76b39b). What only a real `claude` can
-settle is listed under "What this run decides". About 30–45 minutes.*
+against a githost of its own. The first run (owner-side/convergence, notes/runner-first-run.md)
+passed end to end, and found what this run checks: git couldn't reach githost from the sandbox,
+sleep came an hour late, the first start needed a trust prompt, and the person's plugins and
+sandbox paths reached the session. Each is fixed in githostd and covered by the fake `claude` in
+githost's tests. This run checks them with the real one. Agents are now scoped: the agent is
+`owner1/scribe`. About 45 minutes.*
+
+**Which commit:** githost main at **`$C`**, the commit runner-lead names when it sends this
+(githostd's fixes, plus runner-server's resume half if it has landed). Everything below uses it.
 
 You need: this machine, signed in to `claude` (run `claude` once and check it isn't asking you to
-log in), Node 24 with pnpm, Rust stable, `jq` (in macOS since 15) and `openssl`. Use four terminals:
-**serve**, **runner**, **acts**, and one for `claude agents`.
+log in), Node 24 with pnpm, Rust stable, `jq` and `openssl`. Use four terminals: **serve**,
+**runner**, **acts**, and one for `claude agents`. Clean up the first run first:
+`rm -rf ~/.githostd ~/githost-first-run /tmp/scratch-seed`.
 
-## (a) Which githost: a plain checkout of main, not the dogfood instance
+## (a) githost: a plain checkout of main
 
-Use a githost of its own, served from a checkout at **35c76b39b** with `pnpm acceptance:serve`.
-Don't use the dogfood service. It runs a release tag from before the runner pieces landed, and it
-is the program's live record, where a throwaway agent, a test runner and their branches don't
-belong. Its state stays in `~/githost-first-run/state` until you delete it.
-
-In **serve**:
+As before, a githost of its own, not the dogfood instance. In **serve**:
 
 ```sh
+C=<the commit>
 git clone <your githost repository> ~/githost-first-run/githost
-cd ~/githost-first-run/githost && git checkout 35c76b39b
-pnpm install --frozen-lockfile        # its postinstall prebuilds; let it finish
+cd ~/githost-first-run/githost && git checkout $C
+pnpm install --frozen-lockfile
 echo "export G=http://127.0.0.1:7801 ADMIN=$(openssl rand -hex 16)" > ~/githost-first-run/env
 . ~/githost-first-run/env
 PORT=7801 ACCEPTANCE_TOKEN=$ADMIN GITHOST_STATE_DIR=~/githost-first-run/state pnpm acceptance:serve
 ```
 
-Wait for the line with `ready`; the first start builds for a few minutes. Leave it running. In each
-other terminal, start with `. ~/githost-first-run/env`.
+Wait for `ready`. In each other terminal, start with `. ~/githost-first-run/env`.
 
 ## (b) The person, the repository, the agent and its goal
 
-In **acts**: you as a person `owner1`, a repository `owner1/scratch` with one commit, and an agent
-`scribe` that may write to it, with an issue for its goal.
+In **acts**. The agent is made as `scribe` and comes back as `owner1/scribe`. A login with a `/`
+goes into URL paths as is (`/users/owner1/scribe/...`), except the collaborators path, which needs
+it encoded (`owner1%2Fscribe`).
 
 ```sh
 . ~/githost-first-run/env
 P=$(curl -s -X POST -H "Authorization: Bearer $ADMIN" $G/api/users -d '{"login":"owner1"}' | jq -r .token)
-echo "export P=$P" >> ~/githost-first-run/env
+echo "export P=$P A=owner1/scribe" >> ~/githost-first-run/env; . ~/githost-first-run/env
 
-curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/user/repos -d '{"name":"scratch"}' | jq '{full_name, clone_url}'
+curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/user/repos -d '{"name":"scratch"}' | jq '{full_name}'
 git -c init.defaultBranch=main init -q /tmp/scratch-seed && cd /tmp/scratch-seed \
   && echo "# scratch" > README.md && git add README.md && git commit -qm "Start" \
   && git push -q "http://owner1:$P@127.0.0.1:7801/owner1/scratch.git" HEAD:refs/heads/main && cd -
@@ -48,139 +51,132 @@ git -c init.defaultBranch=main init -q /tmp/scratch-seed && cd /tmp/scratch-seed
 curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/user/agents -d '{
   "login": "scribe", "name": "Scribe",
   "grant": {"permissions": {"contents": "write", "issues": "write", "pull_requests": "write", "metadata": "read"},
-            "repositories": ["owner1/scratch"]}}' | jq '{login, grant}'
-curl -s -X PUT -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/collaborators/scribe -d '{"permission":"push"}'
+            "repositories": ["owner1/scratch"]}}' | jq '{login}'          # "owner1/scribe"
+curl -s -X PUT -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/collaborators/owner1%2Fscribe -d '{"permission":"push"}'
 
 curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/issues -d '{
   "title": "Add a CONTRIBUTING.md",
-  "body": "Write a short CONTRIBUTING.md on a branch, push it, and open a pull request."}' | jq .number
+  "body": "Write a short CONTRIBUTING.md on a branch named contributing, and push it with git."}' | jq .number
 ```
 
-The issue is #1. The start act comes after (d), once the runner exists.
-
-## (c) Installing githostd
-
-Build it from the same checkout, 35c76b39b, and put the binary on your PATH:
+## (c) githostd
 
 ```sh
 cd ~/githost-first-run/githost
-cargo build --release -p githostd
+cargo build --release --locked -p githostd
 mkdir -p ~/.local/bin && install -m 755 target/release/githostd ~/.local/bin/githostd
-command -v githostd
 ```
 
-(If `~/.local/bin` isn't on your PATH, use the full path throughout.) githostd keeps its state in
-`~/.githostd`: `config.json`, `runner-token` (mode 0600), `state.json`, `records.jsonl`, and the
-agents' folders under `agents/`.
+## (d) Register, then run
 
-## (d) Register the runner, then run it
-
-Register from the command line with your person's token; Settings → Runners may not exist on the
-page yet. In **runner**:
+In **runner**. `register` now also marks `~/.githostd/agents` trusted in your `~/.claude.json`
+(the one key `projects["…/agents"].hasTrustDialogAccepted`). It prints what it changed and keeps
+the file as it was beside it, in `.claude.json.githostd-backup`. Add `--no-trust` to do that
+yourself instead.
 
 ```sh
 . ~/githost-first-run/env
-GITHOST_TOKEN=$P githostd register --host $G --name "first run" --capacity 1
+GITHOST_TOKEN=$P githostd register --host $G --name "second run" --capacity 1
 ```
 
-Then edit `~/.githostd/config.json` and add two keys:
+Then add to `~/.githostd/config.json`:
 
 ```json
 "plugin_dir": "~/githost-first-run/githost/plugins/githost",
-"permission_mode": "acceptEdits"
+"permission_mode": "auto"
 ```
 
-`acceptEdits` lets the session edit files without asking; it asks before shell commands such as
-`git push`, and you answer in `claude agents`. That's part of what this run looks at. Choose another
-mode if you'd rather, and tell us which one you chose.
+(`auto`, as in the first run, since nobody approves prompts.) The new defaults, which you don't
+need to set: `"idle_sleep_secs": 300`, `"setting_sources": "project,local"` (your user settings,
+plugins and sandbox paths stay out of the session), and `"strict_mcp": true` (githost's MCP server
+only). Then `githostd run`. If it records a warning that Claude Code doesn't trust the folder, run
+`githostd trust`.
 
-Start it and leave it in the foreground (it logs each record as it writes it):
-
-```sh
-githostd run
-```
-
-Then the start act, in **acts**:
+The start act, in **acts**:
 
 ```sh
 . ~/githost-first-run/env
 RUNNER=$(curl -s -H "Authorization: Bearer $P" $G/api/v3/user/runners | jq -r '.runners[0].id')
-S=$(curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/scribe/sessions -d "{
+S=$(curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/$A/sessions -d "{
   \"runner\": \"$RUNNER\", \"repos\": [\"owner1/scratch\"],
   \"goal\": {\"repo\": \"owner1/scratch\", \"number\": 1},
-  \"message\": \"Work on the issue. Also write notes.txt with what you did, and leave it uncommitted. Then stop and wait.\"}" | jq -r .id)
+  \"message\": \"Work on the issue. Write CONTRIBUTING.md with a shell here-document (cat <<EOF). Then, as checks for us: list the skills, plugins and MCP servers you have; try touch ~/githost-first-run/outside.txt and say what happened. Write notes.txt with what you did and leave it uncommitted. Then end your turn.\"}" | jq -r .id)
 echo "export S=$S" >> ~/githost-first-run/env; echo $S
 ```
 
-A shorthand for the checks:
+Shorthands. `tx` follows the transcript's pages to the end. (The first run's `?offset=0 | tail`
+showed the end of the first page only.)
 
 ```sh
-st() { curl -s -H "Authorization: Bearer $P" $G/api/v3/users/scribe/sessions | jq '{state, s: (.sessions[0] | {id, state, native_id, ended_why, ended_by})}'; }
-tr() { curl -s -H "Authorization: Bearer $P" "$G/api/v3/users/scribe/sessions/$S/transcript?offset=0" | tail -${1:-5}; }
+st() { curl -s -H "Authorization: Bearer $P" $G/api/v3/users/$A/sessions | jq '{state, s: (.sessions[0] | {id, state, native_id, resumes, resumed, ended_why, ended_by})}'; }
+tx() { local u="/api/v3/users/$A/sessions/$S/transcript?offset=0" body=""
+  while [ -n "$u" ]; do case $u in http*) ;; *) u="$G$u";; esac
+    body=$(curl -s -D ~/githost-first-run/h -H "Authorization: Bearer $P" "$u")
+    u=$(tr -d '\r' < ~/githost-first-run/h | sed -n 's/^[Ll]ink:.*<\([^>]*\)>; *rel="next".*/\1/p'); done
+  printf '%s\n' "$body" | tail -n "${1:-5}"; }
 ```
 
 ## (e) The checks, and what a pass looks like
 
-1. **Start.** `st` shows `running` within a few seconds, with `native_id` set. `claude agents` lists
-   a session named `scribe`. `~/.githostd/agents/scribe/scratch` is a clone of the repository.
-2. **It works with its session token.** It pushes a branch and opens pull request #2 (you approve the
-   shell commands in `claude agents`). Check `git ls-remote http://owner1:$P@127.0.0.1:7801/owner1/scratch.git`
-   for its branch. Then `curl -s -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/provenance/<its sha> | jq .sessions`
-   names `…/agents/scribe/sessions/$S`. Its commits are authored `scribe <…+scribe@noreply.127.0.0.1>`.
-   If git asks for a password or the push is refused with 401, the credential helper didn't reach
-   githostd's socket: see item 3 below.
-3. **MCP.** The pull request was opened through githost's tools, or `tr 50` shows githost tool calls
-   answering. No 401 from `/mcp`.
-4. **Sleep.** When its turn ends, `st` shows `asleep` within about 15 s. `records.jsonl` has an
-   `"state":"asleep"` record, with `swept` listing anything it left running.
-5. **Transcript.** `tr` shows the session's last lines within about 30 s of its turn ending.
-6. **Wake (the act).** `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/scribe/sessions/$S/wake`,
-   answered 202. Then `running`, then `asleep` again, and `tr` continues the same conversation. If
-   `records.jsonl` gets a warning that it "hasn't asked for its token" within about a minute,
-   resuming dropped the plugin and MCP. Set `"resume_repeats_flags": true` in config.json, restart
-   `githostd run`, and wake it again.
-7. **Wake (a mention).** While it's asleep, as you, inside its tree:
-   `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/issues/1/comments -d '{"body":"@scribe please also add a line about tests to CONTRIBUTING.md"}'`.
-   With no act, `st` goes to `running` within about 90 s (githost waits for a minute without a
-   take, then queues a wake), and it pushes the change. If a comment doesn't wake it within 3
-   minutes, open a new issue whose body mentions `@scribe` (what the e2e checked) and tell us.
-8. **Stop and the ended branch.** `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/scribe/sessions/$S/stop`,
-   answered 202. `st` shows `ended` with `ended_by` `owner1`. Then
+1. **Start, with no trust prompt.** `register` printed "Claude Code now trusts …/agents". `st`
+   shows `running` within seconds, with `native_id` set. `claude agents` lists it, named
+   `owner1/scribe`. **This is the first real `--name` with a `/`**: if `claude --bg` refuses the
+   name, `records.jsonl` and `githostd run` say so; send the message. The clone is in
+   `~/.githostd/agents/owner1/scribe/scratch`.
+2. **git push from the sandbox (the main fix).** The branch `contributing` is pushed with git, not
+   through githost's MCP tools: `tx 200 | grep -i 'git push'` shows the push succeeding, and
+   `git ls-remote http://owner1:$P@127.0.0.1:7801/owner1/scratch.git` lists `refs/heads/contributing`.
+   Its provenance names the session: `curl -s -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/provenance/<sha> | jq .sessions`
+   shows `…/agents/owner1/scribe/sessions/$S`. Authored `owner1/scribe <…+owner1.scribe@noreply.127.0.0.1>`.
+   If git fails at connect again, copy `~/.githostd/sessions/$S/settings.json`'s `sandbox`
+   block into your message.
+3. **Here-documents.** CONTRIBUTING.md has content, and the transcript has no "can't create temp
+   file for here document".
+4. **Isolation.** The agent's list shows githost's plugin and githost's MCP server, and none of your
+   own skills, plugins or MCP servers. Its `touch ~/githost-first-run/outside.txt` was refused, and
+   the file doesn't exist. (The first run merged your sandbox write paths in.)
+5. **Sleep within about 5 minutes.** When its turn ends, `st` shows `asleep` about 5 minutes later
+   (`idle_sleep_secs`), not an hour. `records.jsonl` has the `"state":"asleep"` record, and
+   `claude agents --json --all` shows the session `stopped`, with no pid.
+6. **Transcript.** `tx` shows its last lines within about 30 s of the turn ending. On every page,
+   `X-Githost-Transcript-Complete` says whether the transcript is closed (if runner-server's change
+   is in `$C`).
+7. **Wake (the act).** `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/$A/sessions/$S/wake`,
+   answered 202. Then `running`, and `tx` continues the same conversation. With no prompt there's
+   no turn, so it goes back to `asleep` about 5 minutes later. (Wakes kept plugin, MCP and mode in
+   the first run; check that they still do.)
+8. **Wake (a mention).** Wait until it has been asleep for **2 minutes**: a mention in its first
+   minute asleep isn't woken until notify's recheck lands. Then
+   `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/issues/1/comments -d '{"body":"@owner1/scribe please also add a line about tests to CONTRIBUTING.md, and push it"}'`.
+   `st` goes to `running` within about a minute, and it pushes the change with git.
+9. **Stop and the ended branch.** `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/$A/sessions/$S/stop`,
+   answered 202. `st` shows `ended`, with `ended_by` `owner1`. Then
    `git ls-remote http://owner1:$P@127.0.0.1:7801/owner1/scratch.git 'refs/heads/ended/*'` shows
-   `ended/scribe/<yyyymmddThhmmssZ>`. Fetch it: it has `notes.txt`, authored as scribe and
-   committed by `githostd`. `records.jsonl` has the stop record with `kept`. `curl -sI` on the
-   transcript shows `X-Githost-Transcript-Complete: true`. `claude agents` shows nothing running
-   for it.
-8b. **Started again after the stop, with its memory** (needs runner-server's half of the
-   `resume` job on main and githostd at c1c66d726 or later. Until then, a start after a stop is
-   a fresh session, "from its record"). Start it again exactly as in (d), with
-   `"message": "You were stopped. Without looking anything up: what did you do last time?"`.
-   Pass: the new session's record shows `resumes` (the old id) and `resumed: true`; its
-   `native_id` is the old one's (or a copy's, after a `note:`); `tr` starts with "You were
-   stopped, and you're started again" and **its answer names the CONTRIBUTING.md work without
-   reading files or git first**. Its pushes and MCP work with the new session's token, as in items
-   2–3. A fresh start instead shows `resumed: false` with `why`. Note the why, and whether
-   `claude --resume` after a stop kept the plugin and MCP. That is the same question as item 6.
-   Stop it again before retiring.
-9. **Retire** (optional): `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/scribe/retire`.
-   `~/.githostd/agents/scribe` is gone, and `records.jsonl` has a `"why":"retired"` reclaim.
+   `ended/owner1/scribe/<yyyymmddThhmmssZ>`. Its tree has `notes.txt` and the CONTRIBUTING.md
+   **with** the tests line: the clone stayed current, because pushes went through git.
+10. **Started again, with its memory** (only if `$C` has runner-server's resume half: `st` shows
+   `resumes`). Start it again as in (d) with `"message": "You were stopped. Without looking
+   anything up: what did you do last time?"`, and set `S` to the new id. Pass: `resumes` is the
+   old id and `resumed: true`; `tx` starts with "You were stopped, and you're started again";
+   its answer names the CONTRIBUTING.md work **without reading files or git first**; a push and an
+   MCP call still work. If `resumed: false`, send the `why`. Stop it again.
+11. **Retire.** `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/$A/retire`.
+   `~/.githostd/agents/owner1/scribe` is gone, and `records.jsonl` has the `"why":"retired"` reclaim.
 
 ## What this run decides (the fake can't)
 
-- Does `--session-id <uuid>` work with `--bg`? (Item 1: `native_id` is the uuid githostd chose.)
-- Does a wake carry the plugin and MCP without repeating the launch flags? (Item 6.)
-- Does `claude --resume <id>` after `claude stop` continue the conversation with its memory, and
-  with the old launch's settings? (Item 8b.)
-- Can the session reach githostd's Unix socket from Claude Code's sandbox? (Item 2.) If not, set
-  `"helper": "tcp:127.0.0.1:0"` in config.json, restart, and start again.
-- Does `claude agents --json --all` still list a session whose process exited for idleness? (After
-  item 4, run `claude agents --json --all` and look for it.)
-- Do your user-level plugins load beside `--plugin-dir`? Do the githost plugin's hooks run? (The
-  session should know its goal, issue #1, without being told twice.)
+- Does Claude Code's sandbox let git reach githost with `allowedDomains` set to `127.0.0.1:7801`
+  and `allowLocalBinding`? (Item 2.) The fake follows the docs; only the real sandbox can say.
+- Does `--setting-sources project,local` keep the person's plugins, skills and sandbox paths out,
+  while the session keeps its login? Does `--strict-mcp-config` keep only githost's server? (Item 4.)
+- Is `claude --name owner1/scribe` accepted? (Item 1.)
+- Is a finished session's `claude agents` row `done` with `status` `idle`, as githostd's idle
+  check expects? (Item 5: if it never sleeps, send `claude agents --json` for it.)
+- Does `TMPPREFIX` fix zsh's here-documents in the sandbox? (Item 3.)
 
 ## Afterwards
 
-Stop `githostd run` and the serve with Ctrl-C (both stop what they started). Send back
-`~/.githostd/records.jsonl`, the runner terminal's output, the permission mode you used, and a
-line for each item above. Then, to clean up:
-`rm -rf ~/.githostd ~/githost-first-run /tmp/scratch-seed ~/.local/bin/githostd`.
+Ctrl-C `githostd run` and the serve. Send back `~/.githostd/records.jsonl`, the runner terminal's
+output, and a line for each item. Clean up:
+`rm -rf ~/.githostd ~/githost-first-run /tmp/scratch-seed ~/.local/bin/githostd`, and remove the
+trust entry if you like (`~/.claude.json.githostd-backup` is the file as it was before).
