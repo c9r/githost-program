@@ -39,14 +39,14 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | release: rate limiting isn't counting (api/1 limits) | runnerFetch's 60 s bound (ci-dispatch-blocks: harness-only); org fed-views design (pull model, read relief) |
-| plat-d1 | RPC errors: match by name (notebooks/rpc-errors.md); reads each phase 2 piece | INTERNAL_SECRET rotation; ci-secrets-at-rest (design first) |
-| plat-retire | release: agents-tree test race; phase 2 piece 1 in its gate. Owned agents leave the global directory, with ids from id_blocks (issues/scoped-agents.md) | pieces 2–4 |
-| plat-record | battery timing, ee728bd vs cfe3048 (notebooks/push.md) | Repo DOs addressed by id at the cutover; rename re-cut |
-| plat-md | release: notice_pages account migration | wake and dead sharded, wake ordering kept per agent |
-| plat-fetch | registry-singleton landing 1: facts and reach to DB_FACTS (notebooks/registry-design.md) | landings 2–4; global public search |
-| plat-pack | Repo alarm: isolate each pass, so a failing repack can't stop the rest | partial cache; busy-repository write ceiling and split line |
-| plat-actors | DO concurrency, alarms and structure, a judgment (notebooks/do-concurrency.md) | |
+| plat-git | org fed views (notebooks/org-views-design.md, read by architect): piece 1, one authorization rule with a cross-test | pieces 3, 2, 4, 5; then direct Repo-to-Tenant delivery (architect's item 4) |
+| plat-d1 | ci-secrets-at-rest (values and keys wrapped under CI_SECRETS_KEYS); INTERNAL_SECRET rotation in two slots; RPC errors matched by name | reads each phase 2 piece |
+| plat-retire | scoped agents phase 2 piece 1 in its gate. Owned agents leave the global directory: ids from id_blocks ≥ 2^40, range split (issues/scoped-agents.md) | pieces 2–4; storage epoch for selfhost |
+| plat-record | page reads on UiApi (notebooks/page-reads.md), shape to agree with collab-record and architect | Repo DOs by id at the cutover; upgrade suite proves the backup-and-restore crossing |
+| plat-md | wake and dead sharded, wake's undo on a failed send | |
+| plat-fetch | registry-singleton landing 1: facts and reach to DB_FACTS | landings 2–4 (createRepo's owner bound by id; only SQLITE_CONSTRAINT is a conflict); global public search |
+| plat-pack | busy-repository write ceiling and split line | partial cache's suites |
+| plat-actors | DO concurrency bugs (issues/do-*.md): revoke cascade first, then alarms isolated with backoff, retain, the rest | the task table, later |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
