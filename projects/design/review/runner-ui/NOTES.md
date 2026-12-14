@@ -71,3 +71,27 @@ read as an alarm; asleep is a moon (added to icons.ts).
 Seed: `scripts/seed-runners.ts` plays a runner through the protocol after seed-demo and seed-ci
 (ui-shots and the UI gate run it). `scripts/watch-transcript.ts` appends to the live transcript and
 takes frames, to watch it move in Chrome and WebKit.
+
+## Landed, 2026-12-14 (runner-ui)
+
+On githost main at 347b393a3 (fast-forward from proposal/runner-ui/1). design-head approved
+frames 1 and asked for three fixes, all in, shown in frames-2/: capitalized state pills,
+a Save button the width of its label, and "Renewed from", linked.
+
+What the gate caught, for whoever comes next:
+- The baseline rule (tests/ui) flags a wrapper span in PageHeader's status slot that sits 1.6px low.
+  Put `slot="status"` and the `id` on the StateLabel itself; StateLabel now takes `id`.
+- oxlint here runs strict-boolean-expressions and no-unnecessary-condition and doesn't allow
+  directives. Write `!== null` and `!== ""` out, and use `res.json<T>()`, not `as T`.
+- The budget audit counts POSTs too: registering an org runner is 5 (org, account, write, list, shell).
+- The web suite waits for one of 6 machine-wide serve slots. A local dev host holds one, so stop it
+  before running the gate. Waits of nearly an hour happened today.
+- To shoot frames: `scripts/seed-runners.ts` (after seed-demo), `ui-shots --only <ids> [--webkit]`,
+  and `tests/ui/watch-transcript.ts` for the live tail.
+
+Next:
+- Acts by session: runner-server's provenance session URL is on main (533dbd2a7). A push made with a
+  session token records `<host>/agents/<a>/sessions/<id>`. The page now matches on the activity window plus the
+  Agent-Session trailer. Change it to match the provenance session URL once that shows up in activity events.
+- Home's activity gets no compact state: judged as not earning its place there (Agents list and the
+  profile card carry it).
