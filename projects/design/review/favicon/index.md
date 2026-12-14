@@ -11,3 +11,11 @@ What I see: the head light reads at every size, and its glow carries in dark. Th
 - by day, a pale fill inside a thin line reads as an outline, far weaker than today's solid G;
 - by night, grey glass on a #3a3a3c tab has little contrast;
 - at 16, the ribbon breaks into mottled mid-blue.
+
+## The lit-tube redraw in WebKit (critter-preview, 2026-12-13)
+
+`webkit-core-filter.png`: brand-lead's lit-tube favicons (sheets 6–8), each drawn to a canvas the way a tab draws an image, in WebKit (top) and Chrome (bottom). They're on Safari's tab colors at 16 and 32 px, beside 8x zooms, with today's favicon on main for comparison.
+
+WebKit doesn't draw the core (feMorphology erode plus feGaussianBlur) as Chrome does. Chrome gets a thin, bright core inside the tube. WebKit gets a soft blur over the whole stroke, which at 16 px turns the G to mush, worst in dark (mean difference from Chrome: 22 out of 255, against 3–4 for today's drawing). At 32 the G holds its shape but reads out of focus. favicon.svg is the single SVG a tab gets at 1x as well as 2x, so the 32 drawing at 16 is in the frame too. The touch and app tiles ship as PNGs rendered in Chrome, so this doesn't affect them.
+
+Not landed. The suggestion to brand-lead: draw the core as a narrower, lighter stroke along the same path, with no filter, so every engine draws it the same.
