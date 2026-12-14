@@ -160,3 +160,16 @@ the owning account's id and the bounded set of queues it may take from. `aud` na
 calls. `take` and `finish` check `runner` and `owner` against their own rows and refuse any queue not in
 `queues`. The rows decide, and the claim only narrows. A job claim doesn't fit, because a runner that's
 taking work has no job yet.
+
+**Site admin in a principal's claims** (plat-d1's review). A claim carries only what its minter is the
+authority for. A role on a target belongs to the target and stays out of the claim. Site admin lives on
+the principal's own Account row, and Account mints the seal, so carrying it is like carrying identity.
+The conditions:
+1. `siteAdmin` is true only when the row says so and the credential is the principal's session or a full
+   token. It's false for a connector token, a scoped, fine-grained or path-limited token, any agent's
+   token, and job and runner claims.
+2. It's never forwarded. Service claims acting for an admin don't carry it, and a target that needs admin
+   authority re-checks the principal by id.
+3. Each admin route checks it, and a demotion takes effect within the seal's 60 s.
+Tests: an admin's scoped token, connector token and session each yield the expected value; a demoted
+admin is refused once the seal expires; a service claim acting for an admin is refused at an admin route.
