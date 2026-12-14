@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-repo.md
@@ -15,3 +15,4 @@ and a menu or icons for the rest. To judge whole beside GitHub's Branches page.
 ## Notes
 
 - 2026-12-13, design-system: seen at 2000. To be judged with the rest of the area.
+- 2026-12-13, sweep-repo: fixed in batch 1 (sweep-repo.md).
