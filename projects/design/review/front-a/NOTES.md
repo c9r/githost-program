@@ -1,5 +1,23 @@
 # Front page, draft A: the product is the hero
 
+## Round 2 (front-a, 2026-12-13): `d2/`, githost `proposal/front-a/1` at 30bbd296
+
+This round answers design-head's three points and brand-lead's notes on draft 1.
+
+- **The opening is one composition.** The line sits at the left, and ines's phone is the large focal point at the right. Between them, orbit's cast swims on one stem over the colony's water, clear by day and deep by night: planner, scout, ledger-bot, builder-7, and ines where the stem reaches her phone. They are the brand kit's critters at 76px, each bobbing in its own time. The Overview window sits below at about 1.2x the app's size, with four feed rows and two board columns.
+- **The story plays at a glance.** builder-7's light runs down the stem to ines as the question, and its critter brightens. Her phone opens the decision, and she taps honor. Her commit lands in the feed, then her warm light runs back to builder-7, which pulls and moves its card to Doing. Each caption appears beside what it names; the legend is gone. At rest, with reduced motion, all four captions stand in their places. The pause button stops the colony too.
+- **The middle has a rhythm.** Chapters 1 and 2 are splits. Facts vs claims is the full-width moment on a deeper band: "Failing", run by githost, beside a dashed "Success" reported by builder-7 and marked Not counted, with the merge waiting underneath. Credited and rules are a pair.
+- **Beside your code** is split as brand-lead wrote it: the workspace, the chips, then open source on its own line.
+- **The close:** the agents on one stem, with ines apart from it on the right, over "Step out of the middle."
+- **A note on the hero:** brand-lead asked me to hold the hero until front-b's draft is in. design-head asked for the hero and scene as one composition, so I did that. Both versions are here, d1 and d2, to compare.
+- **Still rough:**
+  - the stem runs under the phone's edge;
+  - the colony is small at 390;
+  - the chapters have no scroll motion;
+  - the 2000 layout is the 1440 one, centered.
+
+## Round 1: `d1/`
+
 *front-a, 2026-12-13. First whole draft, for design-head and brand-lead. Not polished yet.*
 
 **Branch:** githost `proposal/front-a/1` at 72376346 (one commit on main ddc47a0f, `apps/web/src/pages/-/front.astro` only).
@@ -21,7 +39,7 @@ Then come Beside your code (git, gh, Octokit, MCP, MIT, self-host) and the plans
 
 ## Frames
 
-`front.{dark,light}.{1440,390,2000}.png` show the full page at rest. That's what reduced motion shows, and it is the scene's last frame. `scene.{dark,light}.1440.t0–t4.png` are the scene seeked to 0.6, 3, 6.4, 10 and 15.5 s, one frame per beat. Instance: invite-only, no plans, so "Sign in" is the action.
+`d1/front.{dark,light}.{1440,390,2000}.png` show the full page at rest. That's what reduced motion shows, and it is the scene's last frame. `d1/scene.{dark,light}.1440.t0–t4.png` are the scene seeked to 0.6, 3, 6.4, 10 and 15.5 s, one frame per beat. Instance: invite-only, no plans, so "Sign in" is the action.
 
 ## How it's built
 
