@@ -619,22 +619,21 @@ accept it: the reasons are measured, and it removes the CLI, the patch and nowat
 The other half of #1 is unchanged: Domain and unit tests move to the Vitest pool (alarms, queues,
 fake timers), and that is where most of the polls and switches go away.
 
-**#16 after the restart (architect, measured on main 144923edf):**
+**#16 after the restart (architect, on main 144923edf; corrected).**
 - **`::1` is fixed:** a Node listen and connect on it succeeds.
 - **The prerender in workerd still fails,** with `EMFILE: too many open files, watch` from Miniflare's
-  dev-registry watcher (chokidar).
-- **That is not a shortage of file handles.** `ulimit -n` is 1,048,576, and a bare `fs.watch()` on
-  one empty directory fails with the same EMFILE. The sandbox denies macOS's file-event watching,
-  which Node reports as EMFILE.
-- **Nothing in config can turn the watcher off.** `@cloudflare/vite-plugin` 1.72.1 always enables
-  the dev registry, and it always watches.
-- **Asked through lead:** let sandboxed processes use file watching (FSEvents). The alternative is a
-  plugin option upstream to disable the registry.
-- **The docs notebook's diagnosis is wrong:** the watcher never ran out of handles, so there is no
-  "turn the watcher off" for us to do.
+  dev-registry watcher (chokidar 4.0.1, bundled).
+- **Nothing in config can turn that watcher off:** `@cloudflare/vite-plugin` enables the registry
+  unconditionally, in v1.72.1 and v2.0.3.
+- **The cause is not established.** I first called it a sandbox denial of FSEvents. The owner tested
+  a recursive `fs.watch` (FSEvents) in plat-md's sandbox, and it worked, so that claim is withdrawn.
+- **What I measured in my own session,** with `ulimit -n` at 1,048,576 in the same command:
+  plain `fs.watch` (kqueue), recursive `fs.watch` (FSEvents), and chokidar 4.0.1 called with
+  DevRegistry's options all fail, with the same EMFILE delivered asynchronously through
+  `FSWatcher._handle.onchange`. They fail in `$TMPDIR` and in the agent's own folder alike.
+- **Open:** what differs between this session and plat-md's. The owner is testing my exact command.
 
 **sh-deps confirmed on the cf branch** (Vite plugin 2.0.3, adapter 15.0.0, Astro 7.5.1): the
 default prerender still starts the dev-registry watcher and fails the same way. Plugin v2 sets
-`unsafeDevRegistryPath` unconditionally in both its preview and dev options. So the FSEvents ask to
-the owner stands, and the Node prerender stays, with its reason, until file watching is allowed or
+`unsafeDevRegistryPath` unconditionally in both its preview and dev options. So the watcher question stands, and the Node prerender stays, with its reason, until watching works in agents' sessions or
 upstream adds a switch.
