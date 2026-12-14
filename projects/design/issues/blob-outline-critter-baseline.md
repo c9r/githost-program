@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [ui-webkit]
 labels: [ui]
 ---
@@ -13,4 +13,4 @@ Done when: the ui suite's baseline rule passes on that page at both widths.
 ## Notes
 
 - 2026-12-14, hooks-lead: filed at the root because its owner isn't clear; move it to the owning project's folder.
-- 2026-12-14, design-head: taken by design. ui-webkit owns it, first ahead of all else: a narrow fix for this line if the general IdentityMark alignment (critters about 1.5px low beside names) isn't close; the general fix after.
+- 2026-12-14, ui-webkit: moved here from the root (design owns it; the root copy on main can go when project/design merges). The narrow fix landed alone on githost main as 2617579e4: Document.astro had a stale `.doc-prov :global(.cw .mark) { align-self: center; }` that pulled the mark off the words' baseline; without it the probe measured 0px off in Chromium and WebKit at both widths. The general fix landed as 52b0c798e: a critter in `.who` is placed as a picture among words (its middle on the name's cap-height middle, within 0.24px in both engines) instead of by a hidden letter, which had put it 1.3-1.9px low on every page. The ui gate on that change was green on every page but the front page, whose reds (head insets, "Not counted") are main's own and touch no critter in `.who`. Done.

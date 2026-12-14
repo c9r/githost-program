@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui, system, forms]
 ---
@@ -16,3 +16,4 @@ Not Safari-only (the engines disagree with each other and with the drawn checkbo
 ## Notes
 
 - 2026-12-13, ui-webkit: found in the dark WebKit pass (projects/design/issues/ui-gate-webkit.md). Other radios: grep `type="radio"` in apps/web/src (`.choice` ones have accent-color, which Chrome follows and WebKit paints its own way).
+- 2026-12-14, ui-webkit: done on githost main 52b0c798e, as design-head called it: the platform draws the radios, and `:where(input[type="radio"]) { accent-color: var(--bg-accent-emphasis) }` in components.css gives every one our accent in both themes. The two local `accent-color: var(--fg-accent)` rules went. Chromium paints exactly #1f6f93. WebKit lightens our hue in dark mode, as Safari does for every accent-color, which is the platform's call and still reads as ours.
