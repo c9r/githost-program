@@ -403,3 +403,16 @@ against the job row.
 
 **What I check in reviews:** a hold-or-yield statement for each saga, with its reason, and a bound
 on waiting messages for each per-event type.
+
+**Account's sagas (e681a733): approved by lead and me.**
+- **Hold or yield:** retire, revoke, rechain, remove-member and notice yield a page per run;
+  reparent and agents/create hold.
+- **The revocation window stays,** as decided on 2026-12-12 (agents-tree.md, "V2-2 revocation").
+  - The revoke request revokes its first page of children synchronously, so a small subtree is
+    exact on the next request.
+  - The rest goes to `tree/revoke`, bounded at about depth (≤ 8) × one drain hop, and shown on the
+    profile while the cascade runs.
+  - Tests: three levels (the grandchild is refused on the next request), and a 20×2 tree where every
+    agent is refused within a recorded bound.
+- Lead's conditions replace the 60 s target I proposed. They make the window exact for small trees
+  and state the bound per hop.
