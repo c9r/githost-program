@@ -32,11 +32,13 @@ Each aspect owns its tables, and no table is written by two aspects. The alarm's
 | `connector` | `connector_grants`, `connector_codes`, `connector_tokens` | connectorCode, connectorToken, verifyConnector, list, revoke | |
 | `ratelimit` | `rate`, `rate_writes`, `rate_caps` (out of the account row) | rateLimit, setRateLimit, chargeLate | |
 | `tree` | `tree` (owner_id/type, creator, chain, grant, stopped), `children`, `narrowed`, `orphan_jobs`, `orphaned` | children, reparent, restoreChain, setGrant, creatorLeft/Back, retirement, retire, revokeTree | cascade, retire, rechain, narrowing and orphan walks become queue messages with a generation (the cascade fix's lesson) |
-| `agents` | `agents` (the owner's directory: id key, name, creator_id, retired_at, live-name UNIQUE), `agent_state` (session and usage columns, moved out of `agents`), id block state | addAgent, agentMade, agentKey, dropAgent, markAgent, setAgentsCreator, agentsPage | **piece 3 lives here**: id blocks, `owner/name` resolution |
+| `agents` | `agents` (the owner's directory: id key, name, creator_id, retired_at, live-name UNIQUE), id block state | addAgent, agentMade, agentKey, dropAgent, markAgent, setAgentsCreator, agentsPage | **piece 3 lives here**: id blocks, `owner/name` resolution. The page joins the `*_listed` tables below; it writes none of their columns |
 | `org` | `members`, `teams`, `team_members`, `team_repos`, `memberships`, `team_ids` (out of counters) | ownerView, members/teams pages, setMember(s), removeMember, team CRUD, team members and repos, recordMembership, memberships, forgetRepo | removeMember queues the tree's orphan work as a message instead of writing `orphan_jobs` |
 | `invitation` | `repo_invitations_in`, `org_invitations`, `org_invitations_made`, `org_invitations_in` | hold, drop, invite, accept, remove, list | stored holders carry ids (the stored-row by-login sites go) |
 | `runner` | `runners` | add, list, get, pick, remove, setCapacity, verifyRunner | |
-| `session` | `sessions`, `session_state`, `session_guides`, `session_usage`, `session_reports`, `session_turns`, `agent_usage` | start, undoStart, stop, goal, role, wakeable, moved, heard, wakeCheck, list, compact, usage | tells its owner's `agents` aspect through the owner's client, not by writing `agents` columns |
+| `session` | `sessions`, `session_tokens`, `session_state`, `session_guides`; on the owner's side `session_listed` (agent id PK, state, since, runner) | start, undoStart, stop, goal, role, wakeable, moved, heard, wakeCheck, list, compact | ported from sessions-sql.ts as is (runner-server: only src/runners writes these). setSessionRole's inline `DELETE FROM session_guides` moves into SessionsSql.clearGuide. An agent's session change reaches its owner as a queued message that writes `session_listed` |
+| `usage` | `session_usage`, `session_turns`, `session_reports`, `agent_usage`; owner side `usage_listed` (agent id PK, usage, activity, activity_since) | usage, report, agentUsage | ported from usage-sql.ts as is; owner side by queued message |
+| `budget` | `budget`, `budget_ledger`; owner side `budget_listed` (agent id PK, budget) | V9's routes | ported from budget-sql.ts as is; owner side by queued message |
 | `transcript` | `transcripts`, `transcript_parts`, `transcript_gone` | check, append, page | merge and retention as queue messages; R2 |
 | `plan` | `plans_*` | planUsage, setPlan, admit/charge, storageRoom, repoLimit, pushCheck | the payer is the owner by id |
 | `billing` | `billing`, `billing_subscription`, `billing_event` | view, checkout, portal, acceptStripeEvent, cancelForDeletion | Stripe; its actor messages join the shared queue |
@@ -59,14 +61,16 @@ These include porting the behavior with its edge cases, aspect tests against a r
 | org | 35 |
 | invitation | 20 |
 | runner | 10 |
-| session | 40 |
+| session | 30 |
+| usage | 12 |
+| budget | 10 |
 | transcript | 15 |
 | plan | 20 |
 | billing | 15 |
 | notice | 8 |
 | callers moved to the typed client (~150 sites; piece 2's URL-name lookups go here) | 30 |
 | behind the switch: battery twice, the suites, cutover with the dogfood runbook | 40 |
-| **total** | **~385** |
+| **total** | **~397** |
 
 Piece 3 (owned agents' directory, id blocks, capped owner lookups) adds ~$30 if plat-retire builds it. **Proposal:** plat-fetch builds piece 3 *as the `agents` aspect's directory part*, against this map, since it's that design. plat-retire builds the rest.
 
@@ -76,8 +80,12 @@ Headroom now is ~$190, so the Domain needs about **$200 more**.
 1. account + credential + ratelimit, which is what verify needs.
 2. tree + agents.
 3. org + invitation.
-4. session + transcript + runner.
+4. session + usage + budget + transcript + runner.
 5. plan + billing + notice.
 6. callers, then the switch.
 
 Each lands behind the switch with the battery run twice.
+
+## The owner-side listing (runner-server's note via plat-md, 2026-12-14)
+
+The old `agents` table carried columns that three runner concerns wrote: session_state/since/runner, usage/activity/activity_since, and budget. In the Domain, each concern owns a small `<aspect>_listed` table in the owner's DO, keyed by the agent's **id** (not login). It's written only by that aspect's receiver for a queued, idempotent message from the agent's DO, carrying the agent's generation so a stale update can't overwrite a newer one. The agents page (and the runners' listing) read them with a join, as named read-only cross-aspect reads. So one writer per table holds, and `agents` is the directory alone.
