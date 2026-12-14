@@ -65,8 +65,8 @@ cd "$A/w1/program/new" && git -c "$W1C" fetch -q origin 2>>"$T/git.log" && git c
   && git -c "$W1C" push -q origin w1/two 2>>"$T/git.log" && ok "w1 pushed to githost as master" || bad "w1 push to githost"
 cd "$T"
 adm "$U/api/v3/repos/githost/program/events?per_page=30" > "$T/events.json"
-node -e 'const e=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); const hit=e.find(x=>x.payload&&String(x.payload.ref).endsWith("w1/two")); process.exit(hit&&hit.actor.login==="w1"?0:1)' "$T/events.json" \
-  && ok "githost's events attribute the push to w1" || bad "events: $(head -c 300 "$T/events.json")"
+node -e 'const e=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); const hit=e.find(x=>x.payload&&String(x.payload.ref).endsWith("w1/two")); process.exit(hit&&/^(githost\/)?w1$/.test(hit.actor.login)?0:1)' "$T/events.json" \
+  && ok "githost's events attribute the push to w1 (githost/w1 where agents are scoped)" || bad "events: $(head -c 300 "$T/events.json")"
 pass || bad "out pass"
 [ "$(git -C "$O" rev-parse w1/two 2>/dev/null)" = "$(adm "$U/api/v3/repos/githost/program/branches/w1%2Ftwo" | J commit.sha)" ] && ok "the stand-in follows githost (mirror out)" || bad "w1/two not mirrored out"
 

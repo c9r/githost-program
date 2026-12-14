@@ -212,7 +212,9 @@ export async function enroll(
   const host = new URL(url);
   agentDir(agentsDir, name); // again, just before writing
   writeSecret(dir, "token", `${token}\n`);
-  writeSecret(dir, "git-credentials", `${host.protocol}//${name}:${token}@${host.host}\n`);
+  // Percent-encoded, as git's credential store reads them: a token ends with its agent's login,
+  // which for a scoped agent (githost/lead) has a slash that would otherwise end the URL's user part.
+  writeSecret(dir, "git-credentials", `${host.protocol}//${encodeURIComponent(name)}:${encodeURIComponent(token)}@${host.host}\n`);
   writeSecret(
     dir,
     "gitconfig",
