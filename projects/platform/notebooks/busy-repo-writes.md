@@ -122,8 +122,15 @@ in every shard. Splitting divides the rest.
 2. **Nothing joins conversation tables to coordinator tables in SQL.** Today conversation reads join only
    within their own group (issues with labels, CI with CI, the record index with itself). Access is
    checked before the read, not joined into it. Keep it so, and keep reads going through the
-   `conversations/` read layer by subject. This is to become a static test, like account-key.test.ts,
-   that refuses SQL naming tables from both groups, so it can't drift (architect).
+   `conversations/` read layer by subject. A static test enforces it, `apps/gateway/test/split-line.test.ts`.
+   It refuses SQL that names tables from both groups and lists the three statements that cross today,
+   each with what the split does about it:
+   - **The next issue number** is `MAX(number)` over `issues` and `file_numbers`. It becomes a counter in
+     the coordinator, which allocates every number and its shard.
+   - **Provenance** looks up `ref_log` by the first revision's head. The shard passes that head to the
+     coordinator.
+   - **`refs/pull/<n>/head`** is advertised from `reviews.head`. These are refs and they pin objects, so
+     the coordinator keeps each pull request's head beside `refs`, written through it.
 3. **DO names derive from the repository id in one function.** plat-record's id addressing should keep
    one function from repository id to DO name, so shard names are `r<id>/c<k>` from the same place.
 4. **The directory records repositories, never where their rows live.** plat-fetch's directory should
