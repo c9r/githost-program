@@ -88,3 +88,33 @@ I read phase 2 (Account and Inbox DOs addressed by id, the offline cutover) agai
 **4. For phase 2, to know: renaming an account that owns repositories is not a directory update.** Phase 2 says an account rename is "the same directory update, plus the `owner/name` prefixes in its agents' rows". But every repository it owns has a Repo DO named `owner/name`. Its repositories need this plan's move, one bounded move per repository, driven by the client or an alarm as the copy is. Until repo moves exist, account rename should refuse an account that owns repositories, or stay out of scope. I've told platform-lead; plat-retire should know before building rename on top of phase 2.
 
 **Cost, updated:** about $100–115. Landing 1 drops to about $15–20 without its migration, run at the cutover. Landing 2 is about $60–70: the move, the tombstone serving git and MCP, the in-flight callers, and measuring the read-only window. Landing 3 is about $20–25: the webhook, the record and Inbox entries, the settings form with web, and the docs. The order: landing 1 with phase 2's flip, then landing 2, then 3.
+
+## Re-cut: Repo DOs addressed by id (2026-12-14, plat-record)
+
+- **Decided (platform-lead, from architect's point):** at phase 2's cutover Repo DOs are addressed
+  by id, so a rename (or an owner rename) moves no tenant data.
+  - The name → id read comes from plat-fetch's D1 repos table (registry-design.md, "Renames and
+    redirects"): live rows only, `repo_redirects` for old names, `owner_redirects` plus
+    `accounts.login_v` for owner renames.
+  - The gateway caches name → id in the isolate. Each request checks the entry against the Repo DO's
+    (owner_id, owner login_v, name_lc), which access() returns at no extra subrequest. The login_v
+    comes from the DO's owner facts, cached up to OWNER_FACTS_MS (60 s).
+  - Cost: +1 subrequest on a cold isolate's first request for a repository, 0 warm.
+  - The id → DO name mapping is one function in env.ts, which plat-pack's conversation shards
+    (`r<id>/c<k>`) will share.
+- **Crossing:** no in-place move driver; self-hosters and the dogfood cross by backup and restore
+  (selfhost-lead, plat-retire).
+  - The marker is plat-retire's D1 `instance_meta` row ('storage_epoch','ids'), written only when
+    accounts is empty.
+  - The upgrade suite proves the crossing for that release: back up the pinned baseline, restore it
+    onto a fresh instance, compare snapshots. It's marked like back.skip/back.for, naming the
+    pinned commit.
+- **The move-based build:** both parts are on githost branch `proposal/plat-record/rename-move`,
+  not for merging.
+  - The core: Repo DO storage moved to the new name's DO, a frozen tail, a tombstone and a resolving
+    stub.
+  - The surfaces: PATCH name, old names on REST (301/307), git (served at the new name, with a
+    `remote:` moved line), MCP (a renamed note), the index's `renamed` event, and an API e2e.
+  - Under id addressing, the surfaces and the e2e carry over; the move, the guard and the tombstone
+    don't. Case-only renames are refused there; with ids they become a plain update.
+- **Funding:** the id work is funded at the cutover.
