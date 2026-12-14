@@ -104,3 +104,22 @@ run, not how production counts them.
 
 - 2026-12-14: shape agreed, and sent to platform-lead and collab-lead. The mechanism is built next,
   then code home's read. design-head hears each read's cost before and after.
+
+## The Overview read (2026-12-14, plat-record)
+
+- **Step 1:** `GET /ui/v1/overview/{owner}/{repo}?path=` answers `OverviewPage` with the viewer, the
+  repository's header facts and `project: ProjectPage | null`. That's 1 session verify, 1 authorize
+  and 1 Repo call (`projectRead`, the op GET …/projects?path= uses).
+- **Step 2,** before pr-type switches the page: OverviewPage also carries what the page reads today
+  in 11 calls (pr-type's list from index.astro and RepoSide.astro):
+  - refs: empty, branch count, and recent updates without the merge queue's refs;
+  - log(30);
+  - open pulls: the first 5 by update, plus a count;
+  - access;
+  - readme: name and HTML, or null;
+  - description;
+  - viewerCan: write and admin.
+- **Step 2's calls (platform-lead, with the owner's rule of no new storage or methods on old
+  classes):** the gateway calls Repo's existing reads in parallel, a fixed ~5 Repo calls plus one
+  engine call for the README, inside the page's budget. A single combined `overviewRead` waits for
+  the Repo Domain, where it becomes one route.
