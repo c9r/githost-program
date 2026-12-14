@@ -262,7 +262,12 @@ test with the first one (Tenant). Architect reads the boundaries before the firs
    Worker. The production counter and CEILINGS don't move; they leave with item 2, and each package keeps
    its budgets in its tests and its own `limits.subrequests`.
 
-## The gateway as entry, and web's one RPC method (plat-md, 2026-12-14)
+## The gateway as entry, and web's one RPC method: WITHDRAWN (plat-md, 2026-12-14)
+
+*Withdrawn the same day, before landing (the owner, via platform-lead): HTTP between Workers for
+version skew, and in the Worker layout the router binds web and web reads the services by typed
+HTTP clients, so there's no cycle and no stub to pass. See "The Worker layout". Kept for the
+reasoning.*
 
 **Decided** (platform-lead, item 9 of architect's workarounds, with architect's and lead's
 conditions). The gateway is the entry for every request and binds web (WebService) one way. Web
