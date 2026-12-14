@@ -13,6 +13,43 @@
   githost's own notifications through the plugin and judge each line); decisions on slots
   (`Inbox.feed`).
 
+## Round 6 (2026-12-14): a mention that didn't wake
+
+The owner's second runner run, check 8 (owner-side/convergence, notes/runner-second-run.md): a
+mention 3 s after githostd stopped an idle session went to that session's still-open long-poll,
+leased and never acked; a second mention woke nothing either. Landed on main at 997fb62b.
+
+- **Why (a):** the producer (`wakeDue`) ran only on slots that fired, and declined while a take
+  was waiting, holding nothing. The line then sat leased to a dead client, "not ready", and no
+  one looked again. notify-lead's re-check (439f669a) let go of what it held when nothing was
+  *ready*, which a leased line isn't.
+- **Why (b):** the second mention was on the same issue, so it folded into the unread thread
+  (the fold rule). Nothing fired, so the producer wasn't called at all.
+- **The rule now (wake.ts `checkWake`):** judged on unacknowledged lines (fired, not delivered at
+  that token, thread unread), leased or not. Wake when nothing has listened for a minute (no
+  waiter, last take start ≥ 60 s ago). Re-wake with backoff (1, 2, 4, 8, 16 min, 6 tries)
+  while nothing takes, and after a minute for a cause (author or reason) the last wake didn't
+  name. A take resets it. It's judged after every settle turn (fired or folded), in the alarm's
+  "wake" pass at the time `checkWake` says the answer can next change, a minute after a take hands
+  out a delivery, and on `Inbox.asleep()`.
+- **Only an Inbox ever taken from asks.** A person's never takes, so its wakes were noise the
+  consumer skipped; with re-wakes they'd have been perpetual queue traffic.
+- **`Inbox.asleep()`** (runner-lead's offer, taken): runner-server calls it from
+  Account.sessionMoved on a move to asleep (branch runner/asleep-wake). A generation counter ends
+  any open take with null (checked after each await, so a take mid-digest doesn't lease either),
+  releases unacked leases, treats the last take as a minute old and clears what was said, then
+  judges. A mention just after a stop wakes within its settle time, not ~60 s.
+- **Not done, deliberately:** releasing earlier leases on every new take. The plugin can hold
+  an unacked delivery (a refused submit) while it keeps taking, and a re-offer with new content
+  gets a new id, so the session would see lines twice.
+- **For plat-md:** the took message carries `at`, and every send goes through `Inbox.sendWake`,
+  where their sharded queues plug in.
+- **Gate:** tsc, lint, fmt, plugin and unit pass (three unit tests timed out under load: unit
+  took 1,684 s against 125 s on a quiet machine; all pass alone). Upgrade failed only on Account's
+  `notice_pages` (plat-md's, fixed on main at a3090a01); the Inbox's schema matched.
+- **Next:** the served test in tests/api/plugin.ts on runner-server's wiring (start, open a take,
+  report asleep, mention, then `POST /api/runner/jobs/take` expects a `wake` for that session).
+
 ## Round 5 (2026-12-14): messages
 
 The platform's `send`, rebuilt on githost for runner's step 2, as the plugin notebook's "Later
