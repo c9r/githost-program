@@ -39,3 +39,12 @@ an umbrella term and "program repository" as a kind.
 
 `node --test test/docs.test.ts` (96/96) and ui.test.ts's docs tests (built pages: every link and
 anchor resolves, MOVED answers 301).
+
+## Landed
+
+- githost main **1c75f0d01**: the rewrite above (rebased over collab-record's API split, 743b696a8).
+- githost main **d950f5068** (brand-lead's review): Start here says "A repository running a program
+  holds what it works from", keeping a program a use, not a kind; its first paragraph and the
+  glossary's Project entry reflowed. Prose only, no links or anchors moved, so no test rerun.
+
+brand-lead reviewed 1c75f0d01 and found it right; this work is done.
