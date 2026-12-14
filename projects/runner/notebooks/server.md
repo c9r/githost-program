@@ -77,7 +77,7 @@ Two bugs the tests found, worth knowing:
 
 Not metered: `/api/runner/*` is outside the account rate meter (its credential names no account
 to charge). A flood of forged `ghn_` tokens costs one Account DO call each, as forged tokens do
-elsewhere; an IP limit on its 401s is a follow-up.
+elsewhere; its 401s count against the caller's address on ANON_LIMITER (landing 18).
 
 Next: the start act (sessions in the agent's Account DO, compact state, owner's list mirror). The
 RunnerQueue will carry an outbox of session moves to the agent's Account DO, delivered inline on
@@ -330,4 +330,10 @@ in tokens.ts for phase 2's id-addressing).
   session JSON's `kept`.
 - **4ec39dc38.** A retire for a session the queue no longer knows re-notes it ended ("forgotten")
   and queues the job.
-- Left: an IP limit on /api/runner 401s.
+- Left: nothing on the server list; the IP limit is landing 18.
+
+## Landing 18: bad runner credentials charge the address (2026-12-14, runner-server, githost main b12fa44dd)
+
+A `ghn_` that doesn't verify counts against `cf-connecting-ip` on ANON_LIMITER (60/min, shared with
+anonymous requests), via the now-exported `limitIp`. Past it, 429 rather than 401. A good credential
+never touches the limiter, so a working runner costs nothing extra. Tested in runners.test.ts.
