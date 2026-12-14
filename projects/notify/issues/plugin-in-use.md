@@ -56,3 +56,6 @@ tag past both, which only the outside battery makes.
    githost/program, or an issue file assigning it, pushed to 7711 and mirrored). Within its settle
    (5 to 60 s) and the next point the session can take a message, it sees one line naming the
    issue, "assigned to you", and the issue's page. notify-lead reads it in that agent's transcript.
+- 2026-12-14, notify-lead: lead has taken the owner's part to the owner's side (dogfood upgraded
+  to v0.7.20, the `githost` MCP server in notify-core's session, the marketplace, the enabled
+  plugin and the allowlist). Lead then mints the two tokens and gives a slot for notify-core.
