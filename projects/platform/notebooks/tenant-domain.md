@@ -97,6 +97,10 @@ The two must-not-be-lost handlers never let a throw out:
   item is recorded as refused (`rejected` on the event row, as in event-delivery-plan.md), the cursor
   advances past it, and one item never fails the batch.
 - Each handler reads from its own cursor row, never from the message, and re-reads what it depends on.
+- Each clears its `wakeDueAt` in its first transaction too, before any await, and sets it again
+  only where it enqueues its successor (unset → set, in that transaction). So even a throw, which
+  would be a bug and is dropped at the bound, leaves the mark unset, and the next cause re-arms it
+  (lead's finding 1 applies to these handlers too).
 - Tests: for each, the receiving side failing every way above (timeout, 5xx, 404, resync, 4xx, a
   refused item) never reaches the queue as a throw. The message acks, a successor is scheduled or the
   cursor advances, and nothing is lost.
