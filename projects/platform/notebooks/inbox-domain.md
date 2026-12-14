@@ -59,8 +59,12 @@ earlier and is due sooner.
 
 **The handler's no-op check.** A handler first reads its mark. If the mark is unset or not yet due, it
 clears its class bit and does nothing else: an earlier message already did the work, or a later one will.
-Otherwise it clears the mark in its first transaction, which is synchronous and has no await, does the
-work, and at its end sets the mark again, with a successor, if work remains.
+Otherwise it clears the mark in that same first transaction, which is synchronous and has no await,
+does the work, and at its end sets the mark again, with a successor, if work remains. The class bit is
+cleared in that first transaction too, every time and for every kind, the must-not-be-lost ones
+included: a throw from them is a bug, but the queue still drops it at the bound, and a bit left set would
+keep that class from ever enqueuing again. Cleared first, a buggy drop leaves mark and bit unset, and
+the next cause re-arms.
 
 | Message | Kind, and why | Mark | What a failure does | Replaces | Cost |
 |---|---|---|---|---|---|
@@ -87,6 +91,8 @@ of them throws on an expected failure; a throw from any of them is a bug.
 - a burst of same-class causes yields one message, and a burst of mixed classes at most one per
   class (counted by the handler runs, not by reading the queue); a message whose mark isn't due does
   nothing.
+- for each of settle, judge and drain: a forced throw after the first transaction, dropped at the
+  bound; then one more cause of each class enqueues, and the work completes.
 
 Tests don't read the queue: each asserts what the handler leaves in its aspect's rows and what was sent.
 
