@@ -231,6 +231,20 @@ create rates with owned agents and facts out of it, neither is near at several m
   as long as they last; past it, top-level ids get `databaseId` null and `fullDatabaseId`
   (BigInt), as owned agents do. So nothing caps the count of databases or of ids per database.
   Today's single database is the first range.
+  - *Where the table lives:* `id_ranges(start INTEGER PRIMARY KEY, end INTEGER NOT NULL, db
+    INTEGER NOT NULL)` in the first database, rows only ever added. Granting a block is one
+    insert there (`start` = the previous `end`, so `PRIMARY KEY` decides a race between two
+    databases asking at once), then one `UPDATE sqlite_sequence` in the receiving database.
+  - *Allocating inside a block:* each database's `AUTOINCREMENT` counts up from its block's
+    start. Its create inserts carry `WHERE (SELECT seq FROM sqlite_sequence WHERE name = ?) < ?`
+    with the block's end, so an insert never takes an id past the block; one that would writes
+    nothing, and the create takes a new block (above) and retries once. A block is sized for a
+    year of that database's creates, so this is rare.
+  - *A stale cache never gives a wrong home:* granted ranges never change or move, so a cached
+    entry is always right, only possibly incomplete. An id outside every cached range refetches
+    the table (one read, the replica, then the primary on a miss, as other exact lookups) and
+    looks again; an id still outside every range is a 404. The refetch is counted in the routes
+    that resolve ids, and happens once per isolate per new block.
 - **A tenant lives where its root account was created:** the root's rows, its instance agents',
   its repositories' (`repo_tenants`) and their grants. Owned agents aren't in D1 at all.
   Tenant id = root account id, so `home(tenant)` is the same range lookup.
