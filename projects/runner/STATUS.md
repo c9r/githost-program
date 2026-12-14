@@ -8,10 +8,12 @@ runner on a subscription login. Design worked out with the teams it touches, wri
 step that retires a piece of agent-programs on githost main, with lead told when agent-programs'
 side is ready.
 
-**Where it stands (2026-12-14, evening):** step 1's second real run is with agent-programs' side,
-on githost main 066ab424b (`first-run.md`). Every first-run finding is fixed on main, and resume
-with memory has landed (384c3d416); the served e2e is green on it, 11 checks. Spend (V9) lands next
-(runner-server). Then step 2 (`step-2.md`).
+**Where it stands (2026-12-14, late):** spend (V9) is on githost main (81bad1ae6): budgets on
+the grant, reserve on start, fund, retire returns, exhaustion stops at the next step and tells the
+supervisor. Its port note for the Account rewrite is with plat-retire (`notebooks/v9-port.md`).
+Step 1's third short run is with agent-programs' side, on 40bec4f94 (`first-run.md`, "third run"):
+the env leak, trust merge, plain push and the mention wake. When it comes back, step 2
+(`step-2.md`). New server work from here goes into the new Domains (lead, 2026-12-14).
 
 **On githost main, in order:** runner registration and RunnerQueue (983b5ef18); omission never
 ends a session (93b736368); githostd (9818159f8…33b43ca41, 951a7594b); the start act (8ce299175);
@@ -20,7 +22,8 @@ retention a76400a56, per-program setting 9101b7e2d); session tokens (411a5cb23);
 (9e973a741); session provenance on pushes (533dbd2a7); kept work on the session (76601b36d); the
 runner pick (f71dbe918); supervisor MCP tools and whoami (70c410b6d); the served e2e (35c76b39b); usage ingest (d99b5ec0e);
 message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes (531258b10); resume
-and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b).
+and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b); the env leak, trust merge and plain push
+(5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6).
 
 ## Who is on what
 
