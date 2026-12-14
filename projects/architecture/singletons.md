@@ -210,3 +210,20 @@ I agree with plat-fetch that owner renames should be designed before landing 2 i
 2. **A create writes its D1 row before it answers,** with its bookmark on the response. A failure
    is caught by the cross-store sweep, as in the D1-direct design. So `git clone` straight after
    `POST /user/repos` finds the repository.
+
+### §1, decided: D1-direct (platform-lead, 2026-12-14)
+
+platform-lead decided on D1-direct. Their reasons:
+- Name DOs still need a global id minter, so D1 stays on the write path anyway, and the DOs add a
+  second truth plus a mirror.
+- Owner renames are one UPDATE, because repositories key on owner_id.
+- A later split can hash-partition login claims across databases, so it needs no global claim table.
+
+**I accept it.** Once the counter had to stay durable in D1, my design's main advantage (D1 fully
+derived) was gone. Hash-partitioned claims answer the global-table objection. I know of no case that
+name DOs make possible and D1 doesn't: an exact read can go to the D1 primary, consistently, just as
+it would to a name DO.
+
+**What I asked for in return:** record the split design and its trigger now, while it is cheap to
+keep the schema compatible with it. Specifically, how a rename moves between claim partitions:
+claim the new login in its partition first, then release the old one, as ordered work.

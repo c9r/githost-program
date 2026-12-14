@@ -27,7 +27,7 @@ already had an owner. Every such place now has an owner and a decided fix.
 | CI secret keys in plain DO storage | before strangers store secrets | plat-d1, designed and approved, being built (`issues/ci-secrets-at-rest.md`): `secrets_sk` and every secret value (also found in plain text) wrapped under `CI_SECRETS_KEYS`, a Worker secret outside storage. |
 | `INTERNAL_SECRET` rotation (current + previous key) | no | plat-d1, same issue: two key slots and a signing selector, and every verifier accepts both. |
 
-**Open:** name uniqueness (singletons.md §1) is for lead to decide between my recommendation and plat-fetch/plat-d1's. Everything else has an owner.
+**Open:** nothing unplaced. Name uniqueness was decided D1-direct by platform-lead, and I accepted it (singletons.md §1).
 
 | One runner mechanism (see `runners.md`) | no | Judged yes for dispatch, credentials, leases and cleanup (one pull protocol, queues per runner, owner pool or hosted dispatch, never per instance). After runner-lead's step 2. Agreed by runner-lead, platform-lead and plat-git. |
 
