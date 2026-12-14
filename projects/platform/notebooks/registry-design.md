@@ -305,9 +305,13 @@ departs from it and the facts don't.
 | Delete a repository | One D1 statement marks the row `deleting`, then the Repo DO's delete (packs in R2 included, as now), then a D1 batch deletes the rows | A `deleting` row whose DO is half-deleted | The sweep re-runs the Repo DO's delete (idempotent), then deletes the rows. Reads treat `deleting` as absent from the first step. |
 | Facts, reach | Derived and rebuildable from the Tenant | A store behind its Tenant | The next batch, or a rebuild |
 
-**The sweep** is a Workers cron trigger (every few minutes), not a DO. Each run takes at most 20
-pending or deleting rows older than their grace period, using an index on `(state, at)`. Its
-cost per run is fixed, and its rate grows with failures, not with use. Today the same windows
+**The sweep** is a Workers cron trigger (every few minutes), not a DO. Each run takes at most
+**12** pending or deleting rows older than their grace period, using an index on `(state, at)`.
+Its subrequests are counted (plat-d1): one D1 select, then **one call per row** (to the DO that
+row's step addresses; that DO does any further cleanup, R2 included, in its own alarm), then one
+D1 batch that clears or advances every row it settled. That's 2 + 12 = 14, inside `BUDGET` (16,
+src/budget.ts), and it's the cron's ceiling comment and its row in the budget audit. A step that
+would need a second call per row goes into the addressed DO instead. Its cost per run is fixed, and its rate grows with failures, not with use. Today the same windows
 exist after a Registry write, and nothing recovers them. This closes them.
 
 **(b) Writes that read, decide in code, then write, across round trips:**
