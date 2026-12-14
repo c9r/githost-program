@@ -39,7 +39,7 @@ They're proven on this stack, and each exists for a reason the skill states, usu
 
 ## Acceptance
 
-The host is checked from outside, with an acceptance battery of unmodified git clients, on every move of `githost`'s `main`. This is the only interface the owner fixes; every other API, the UI, and how identity, scoping, storage, notifications and review work are the program's to design.
+This is the only interface the owner fixes; every other API, the UI, and how identity, scoping, storage, notifications and review work are the program's to design.
 
 - **Serving:** at the root of `githost`, `pnpm install --frozen-lockfile` then `pnpm acceptance:serve` starts the whole host locally on `127.0.0.1:$PORT`. It prints a line containing `ready` once it accepts requests. It needs no network after installing, and no Cloudflare account.
 - **Administration:** `$ACCEPTANCE_TOKEN`, from the environment, authenticates the battery as an administrator, as `Authorization: Bearer <token>`, on three endpoints:
@@ -48,7 +48,7 @@ The host is checked from outside, with an acceptance battery of unmodified git c
   - `GET /acceptance/repos/<name>/log` returns `[{"agent", "ref", "old", "new"}]`: every ref update in the repository, in order, with the agent that made it.
 - **Git:** a client reaches a repository at its `url` over HTTP, as an agent, with HTTP Basic credentials: the agent's name and its token.
 
-The battery clones, fetches and pushes. It checks that readers and outsiders are refused what they shouldn't do, that the log attributes every update, and how concurrent pushes to one repository behave. It also times a large repository. Later checkpoints add accessibility audits of the UI and design reviews of its pages.
+githost checks itself against this interface with unmodified git clients, in its own `tests/battery`: it clones, fetches and pushes, checks that readers and outsiders are refused what they shouldn't do, that the log attributes every update, and how concurrent pushes to one repository behave, and times a large repository. It's one of githost's suites, run like the others where a change could affect what it checks. (The harness's outside battery, which ran on every move of `main`, was removed on 2026-12-14.)
 
 ## Reserved calls
 
