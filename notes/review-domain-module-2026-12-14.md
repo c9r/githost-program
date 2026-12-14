@@ -77,3 +77,36 @@ Enqueue is synchronous inside the causing transaction. Migrations are `.sql` fil
 `applyAspectMigrations`. The claim order is the skill's (priority, scheduled, id). An unknown type is
 kept, not silently acked. Stale claims are released at the start of a drain. Every await is accounted
 for in a header.
+
+## Decision: a failing message keeps its place (lead, 2026-12-14)
+
+This supersedes item 4's outcome above (ordered types FIFO per key). The owner's backend-actor rule
+stands: a receiver that throws stops the drain, the message stays at the head with its attempts
+counted, the tail re-arms with backoff, and nothing behind it runs until it succeeds.
+
+**Why.** The queue serializes work on one object's shared state. Every message runs against the
+state that every earlier message left, and that is what lets an author write a receiver without
+reasoning about all the others. Whether B may run while A fails depends on what A was meant to
+change and what B reads. That's a question about state shared across aspects, and a key doesn't
+capture it: an Account cascade and a later retire are different keys over the same rows, and tree
+mirroring and search indexing are keyed by repository and branch over the same tip. Classifying
+each type as ordered or not, and keying it to capture dependence, asks every author to get that
+global reasoning right. A wrong answer compiles, passes tests, and corrupts state only when
+something fails in production.
+
+**Where the isolation went.** The step-aside rule came from 54823f54. The old Repo alarm's repack
+threw on any engine error, so an unhealthy engine stopped collection, storage reports, CI charges
+and retention. The cause was treating an expected failure as a throw. So:
+- **An expected failure is domain state, not a throw.** A receiver whose call can fail (the
+  engine, a delivery to another object, an outside API) catches that failure, records it on its own
+  row, enqueues a scheduled successor with its type's backoff, and acks. That decision is written
+  in that aspect's ops, with its reason, where the knowledge is. An unhealthy engine then delays
+  only the engine's own work.
+- **An unexpected failure throws and stops the queue:** a bug or a broken invariant. It's loud,
+  stays visible, and never lets later work run on state it doesn't expect. A subrequest budget
+  overrun is still rethrown as a design error.
+- No ordered-or-not classification per type, and no per-key FIFO.
+
+Test: a receiver that throws holds every later message, whatever its type or key, until it
+succeeds. A receiver whose engine call fails records the failure, its successor runs later, and the
+messages behind it run now.
