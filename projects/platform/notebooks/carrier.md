@@ -261,3 +261,42 @@ test with the first one (Tenant). Architect reads the boundaries before the firs
 6. Shared code (queue, util, migrate, the claims and the pure reach rule) is one library package, not a
    Worker. The production counter and CEILINGS don't move; they leave with item 2, and each package keeps
    its budgets in its tests and its own `limits.subrequests`.
+
+## The gateway as entry, and web's one RPC method (plat-md, 2026-12-14)
+
+**Decided** (platform-lead, item 9 of architect's workarounds, with architect's and lead's
+conditions). The gateway is the entry for every request and binds web (WebService) one way. Web
+binds nothing back. So there's no binding cycle, an instance deploys web first and then the
+gateway, and there's no `-first` config.
+
+**How web reaches the API.** For a page, the gateway calls `render(request, api)`, web's one
+entrypoint method (apps/web/src/worker.ts, class `Web`). It passes `api`, a loopback stub of its
+own UiApi entrypoint, from `exports` in cloudflare:workers (apps/gateway/src/web.ts). Web holds
+the stub for that render (apps/web/src/gateway.ts) and calls UiApi's HTTP routes with
+`api.fetch(...)`, through typed clients, as before. Cloudflare's docs: service bindings, including
+`ctx.exports` loopbacks, can be passed over RPC and in props (workers/runtime-apis/context,
+"exports" and "Specifying ctx.props"; dynamic-workers/api-reference, `env`; read 2026-12-14).
+`ctx.exports` is on by default from compatibility date 2025-11-17 (compatibility-flags).
+
+**Why this is RPC, and why only this.** A stub can't travel in a fetch, so render is RPC. It's the
+second recorded RPC exception, after the push-hook sandbox, for the same kind of reason. render is
+web's only entrypoint method, so the exception can't grow: anything more web needs goes through
+UiApi's routes. apps/web/test/entry.test.ts pins the surface as exactly `render`. Web's default
+export answers 404, because every page is the gateway's to route.
+
+**Hops**, counted as before: the gateway's budget counts `render` as one call on WebService (any
+method on a service binding counts, src/budget.ts). Web's middleware budget counts each UiApi call
+it makes. Git and API requests never touch web.
+
+**Authority.**
+- Architect's condition (a): the stub's props carry the caller's sealed claims, as everywhere
+  else. Web only forwards them, never mints or widens them, and UiApi's routes verify them like
+  any edge. Where web passes authority on toward a Domain, it goes as the seal.
+- *Interim, until plat-record's seal is on main:* authority travels as it does today. Web forwards
+  the browser's session as the Authorization header, unchanged, and never stores or widens it.
+  UiApi verifies it as an edge. The stub's props are empty. When the seal lands, the gateway puts
+  the sealed claims in `exports.UiApi({ props })`, and UiApi reads them from `ctx.props`.
+
+**Checked by** apps/gateway/checks/bindings.ts (`pnpm check:bindings`). It builds both Workers'
+configs, locally and as a selfhost instance, and checks that the gateway binds WebService (to its
+`Web` entrypoint) and that web binds nothing back to the gateway.
