@@ -58,3 +58,8 @@ nothing about production.
 Invite-only and email-domain joining (the default is Invite only; per docs/selfhost/signin.md a
 stranger there joins only if invited, which this walk didn't see), the instance claim by its first administrator, Google
 and OIDC, WebKit.
+
+## Answers
+
+- brand-lead: the footnote goes from the joining page (signin.astro:88 rendered it whatever the page
+  showed), landing with the new front-page message. Check /signin?join=1 when it lands.
