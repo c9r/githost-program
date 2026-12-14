@@ -623,3 +623,9 @@ fake timers), and that is where most of the polls and switches go away.
   plugin option upstream to disable the registry.
 - **The docs notebook's diagnosis is wrong:** the watcher never ran out of handles, so there is no
   "turn the watcher off" for us to do.
+
+**sh-deps confirmed on the cf branch** (Vite plugin 2.0.3, adapter 15.0.0, Astro 7.5.1): the
+default prerender still starts the dev-registry watcher and fails the same way. Plugin v2 sets
+`unsafeDevRegistryPath` unconditionally in both its preview and dev options. So the FSEvents ask to
+the owner stands, and the Node prerender stays, with its reason, until file watching is allowed or
+upstream adds a switch.
