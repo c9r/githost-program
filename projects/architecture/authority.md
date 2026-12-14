@@ -236,3 +236,20 @@ turns it into a 404.
      `alarm`. It runs alongside the table-ownership test, with an allowlist that only shrinks.
 4. **plat-d1's crossing test** still matters until the last class moves, because the RPC that remains
    relies on name and status crossing.
+
+## Decided, and pressure-tested (2026-12-14)
+
+platform-lead decided the carrier: HTTP routes and typed clients for DOs and service bindings
+(projects/platform/notebooks/carrier.md on project/platform). I pressure-tested the decision on
+three points:
+- **The seal key.** It is derived by label from INTERNAL_SECRET, as in `engine-auth.ts`, not the
+  secret itself. It rotates with the secret, and a leaked seal key can't open /internal.
+- **A missing credential and an anonymous one are different things.** Between Domains, a call with
+  no credential is a bug and gets a 401. From outside, `anonymous` is an explicit Access that public
+  reads accept. Neither "nothing" nor a default stands in for it.
+- **The push-hook sandbox is the one sanctioned RPC exception.** It is a Dynamic Worker
+  (`pushhooks/push.ts:275`) with `env: {}` and `globalOutbound: null`. It takes plain data and
+  returns verdicts, and never throws across the boundary. No capability goes in today. If hooks
+  ever need a live, scoped capability (reading a blob mid-hook, say), an RpcTarget in the sandbox's
+  env grants that one object without minting a credential. RPC belongs where the far side is
+  untrusted code holding capabilities, not between our own Domains.
