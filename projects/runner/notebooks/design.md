@@ -135,14 +135,42 @@ there.
 ## Open questions, by owner
 
 - platform: session-token format and lifetime; the runner token kind; where the runner queue lives.
-- notify: the wake trigger from the Inbox; part 2 (goals, messages, metering) in githost-started
-  sessions; the plugin reading its token through `headersHelper`.
 - product: transcripts (keep? how they arrive? linking); renew as an act; "start" as its own act or a
   grant plus a run.
-- selfhost: when the record is master on a local githost, and where githostd points.
+- selfhost: the record's cutover write-up (service vs. harness-run githost).
 - design-head: runners and sessions in the UI.
 - lead (reserved, the owner's): how githost.ai carries customers' model credentials.
 
 ## Settled
 
-(none yet)
+- **Waking** (notify-lead, 2026-12-13). The Inbox doesn't know "asleep": reading a session record
+  would cost it a subrequest and have it judge what's the runner's. At settle, with a delivery
+  ready, no live waiter and no take in the last ~60 s, it sends one "has a delivery waiting"
+  message for the agent onto a queue, at most once until the agent next takes (+1 on the alarm's
+  ceiling, 9 → 10). The consumer is ours: it decides whether a session is asleep and whether to
+  wake it, V7's author condition included. Waking policy lives in one place, here.
+- **The plugin holds no credential** (notify-lead): the runner writes the session's MCP config with
+  `headersHelper`; the plugin is unchanged.
+- **Part 2 of the plugin** (goals, messages, metering) is notify's; notify-plugin resumes when our
+  session start has a concrete shape on a branch (how a session starts with its goal and first
+  message). Tell notify-lead then.
+- **Step 1 doesn't wait for the record to move** (selfhost-lead's suggestion, taken): one
+  githost-started agent proves start, sleep, wake, resume and ended work against a local githost
+  where that agent's repository is master (a test instance or a scratch org). The record's
+  cutover is selfhost's to prepare and the owner's side's to decide and do (repointing remotes is
+  the daemon's); selfhost advises against the terminal-run dogfood at 7800 as master, since Ctrl-C
+  would stop the program, and is writing up both options (a service, or a githost the harness runs).
+
+## Raised by design-head (2026-12-13), to settle with platform
+
+- **The word.** githost already has a runner: Actions runs checks "on githost's own runner". If a
+  machine that runs agent sessions is the same kind of thing as one that runs workflow jobs (a
+  machine that takes work), one word and one Runners page list both kinds of work; otherwise one
+  needs another word. My lean: the same thing. VISION V8c already reads container runs as CI
+  generalized to sessions, and a person's registered runner could later take their workflow jobs
+  too (GitHub's self-hosted runners). To agree with platform.
+- **Placement:** runners in settings at both levels (a person's and an org's), like self-hosted
+  runners; sessions on the agent's page (a Sessions tab, newest first; the log opens from the row);
+  Renew and Stop in the agent page's header, Stop confirming what happens to running work.
+- **A compact state on the agent** (state and since) in the data, so Home's activity and the
+  Agents list show running/asleep without fetching sessions.
