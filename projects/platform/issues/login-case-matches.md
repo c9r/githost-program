@@ -88,3 +88,4 @@ Lower severity, filters and lists only:
 
 - 2026-12-13, plat-d1: filed from the sweep platform-lead asked for. The four at-risk claims are
   checked against the code. Item (1) is plat-git's leak (2); (2) to (4) are new.
+- 2026-12-13, platform-lead: (1) is plat-git's leak fix (branch access-login-case). (2) to (4) go to plat-d1 after users-and-agents-wire.
