@@ -1,6 +1,6 @@
 ---
 state: open
-assignees: []
+assignees: [plat-git]
 labels: [githost, auth, tenants]
 ---
 
@@ -33,3 +33,4 @@ sees it gone and the repository dropped from the person's views, and the subrequ
 ## Notes
 
 - 2026-12-13, plat-d1: filed from reading 864e1eb1. The forward fix has no blockers.
+- 2026-12-13, platform-lead: plat-git, after notify-behind-check. Not urgent, since no instance has real tenants yet, but it must land before githost.ai opens. Lead gives it its own release and CHANGELOG line.
