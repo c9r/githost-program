@@ -1084,9 +1084,9 @@ const BRAND_G: Pt[] = [
   [55.2, 76.7],
   [64, 69.2],
   [66.9, 58],
-  [60.5, 48.4],
-  [49.2, 46.6],
-  [43.5, 55.5],
+  [61.5, 48.6],
+  [53.5, 47.6],
+  [48.5, 50],
 ];
 export type BrandOpts = Common & {
   /** On its tile (the app-icon shape). Default true. */
@@ -1094,12 +1094,12 @@ export type BrandOpts = Common & {
   /** Time in seconds; omit for the still. */
   t?: number | undefined;
 };
-type BrandLight = { u: number; dir: number; len: number; warm: boolean };
+type BrandLight = { u: number; dir: number; len: number; warm: boolean; tl: number };
 const BRAND_LIGHTS: BrandLight[] = [
-  { u: 0.43, dir: -42, len: 1.05, warm: true },
-  { u: 0.79, dir: 38, len: 0.95, warm: false },
-  { u: 0.905, dir: 4, len: 1.1, warm: true },
-  { u: 0.972, dir: -8, len: 0.85, warm: false },
+  { u: 0.4, dir: -40, len: 1.05, warm: true, tl: 9 },
+  { u: 0.6, dir: -22, len: 0.8, warm: false, tl: 6 },
+  { u: 0.8, dir: 30, len: 1.0, warm: true, tl: 11 },
+  { u: 0.95, dir: -4, len: 1.1, warm: false, tl: 13 },
 ];
 const BRAND_BELLS = 5;
 const bellU = (i: number) => 0.05 + (i / (BRAND_BELLS - 1)) * 0.23;
@@ -1117,15 +1117,16 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
   // the glass body's half-width: full under the bell column, swelling at each light's attachment, nearly gone between
   const hw = (u: number) => {
     let w = 0.35 + 2.4 * (u < 0.3 ? Math.pow(Math.sin(Math.PI * Math.min(1, (u + 0.02) / 0.34)), 0.6) : bump(u, 0.3, 0.05));
-    for (const l of BRAND_LIGHTS) w += 1.5 * bump(u, l.u, 0.028);
-    const tip = u > 0.975 ? Math.sqrt(Math.max(0.05, 1 - Math.pow((u - 0.975) / 0.025, 2))) : 1;
+    for (const l of BRAND_LIGHTS) w += (l.u > 0.9 ? 0.8 : 1.3) * bump(u, l.u, 0.03);
+    // the g's bar: the inner turn keeps a firm body to its tip
+    w += 0.35 * Math.max(0, Math.min(1, (u - 0.84) / 0.06));
+    const tip = u > 0.955 ? Math.sqrt(Math.max(0.04, 1 - Math.pow((u - 0.955) / 0.045, 2))) : 1;
     return w * tip;
   };
-  const C: Pt = [44, 52];
-  const outward = (p: Pt, t: Pt): Pt => {
-    const n: Pt = [-t[1], t[0]];
-    return n[0] * (p[0] - C[0]) + n[1] * (p[1] - C[1]) > 0 ? n : [-n[0], -n[1]];
-  };
+  // the curl turns one way all along, so "outward" (away from the bowl) is one side of the spine throughout
+  const mid = sp.at(0.5),
+    side = -mid.t[1] * (mid.p[0] - 44) + mid.t[0] * (mid.p[1] - 52) > 0 ? 1 : -1;
+  const outward = (_p: Pt, t: Pt): Pt => [-t[1] * side, t[0] * side];
   const OUT: Pt[] = [],
     IN: Pt[] = [],
     hi: Pt[] = [],
@@ -1222,7 +1223,7 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
       gy = p[1] + Math.cos(rad) * ly;
     const tx = p[0] - Math.sin(rad) * pl,
       ty = p[1] + Math.cos(rad) * pl;
-    const tl = 9 + 3 * i;
+    const tl = l.tl;
     const ex = tx + (i % 2 === 0 ? -2.5 : 2.5) - Math.sin(rad) * 2 + sway * 0.2,
       ey = ty + tl,
       mx = tx - Math.sin(rad) * tl * 0.4,
@@ -1269,5 +1270,5 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
   const std = size >= 100 ? 1.8 : 1.2;
   const defs = `<defs>${blur(id + "b", std)}${ground}<radialGradient id="${id}g" cx=".5" cy=".4" r=".62">${grad}</radialGradient>${fgrad}<mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" fill="none" stroke-linecap="round">${mask}</mask></defs>`;
   const glowG = `<g filter="url(#${id}b)" opacity=".9"${day ? ' style="mix-blend-mode:multiply"' : ""}>${glow}</g>`;
-  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(.94) translate(-51,-48)">${glowG}${back}${day ? bodySvg : `<g style="mix-blend-mode:screen">${bodySvg}</g>`}${lights}${bells}${float}</g></svg>`;
+  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(.94) translate(-49,-47)">${glowG}${back}${day ? bodySvg : `<g style="mix-blend-mode:screen">${bodySvg}</g>`}${lights}${bells}${float}</g></svg>`;
 }

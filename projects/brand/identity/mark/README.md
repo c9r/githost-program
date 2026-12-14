@@ -49,3 +49,14 @@ Open: at 1024 by day the tube's stripes (rim, highlight, stem, rim) still read a
 - **Kept:** the shoulder of bells, the four lights with beaded tentacles, the open hook, and the night palette.
 
 **Rejected on the way:** the round-2 light size (buttons) and a two-tone stem by day (a white thread on the warm stem, which read as a doubled wire).
+
+## Round 4: the g's bar back, centered, and the owner's sheet
+
+*mark-colony, 2026-12-13.* brand-lead approved round 3 at large size, with two fixes, both made here:
+- **The g had slipped into a spiral.** The inner turn now stops as a short, firm bar ending inward at mid-height, as the old curl-G's hook does, instead of looping back down around the lights. The lights hang in the open bowl: one from the left side, one below the curve (which also gives the bottom some weight), one from the rising right side, and one from the bar. The glass gets a little extra body along the bar so the bar holds.
+- **Optical balance:** the mark is centered by its mass in the tile (the bells and float weigh on the top), with app-icon margins.
+- **A bug fixed on the way:** near the bowl's center, the bar's outer edge flipped to the wrong side, which drew a flap at the tip. Outward is now one side of the spine all along, since the curl turns one way.
+
+Sheets:
+- `4-owner-1024.png` is the owner's sheet: clean, at 1024, day and night side by side, each beside four critters at 200. `owner.ts` builds it.
+- `4-hook-512.png` shows the mark at 512, over the old curl-G.
