@@ -1,7 +1,7 @@
 // Writes only the lockups into a githost checkout: node lockups.ts <githost>/apps/web
-//   src/assets/brand/lockup.svg, lockup-on-dark.svg            the app header and the front page's nav: no stem
+//   src/assets/brand/lockup.svg, lockup-on-dark.svg            the app header, the front page's nav and the README header
+// The wordmark lockup never has the stem: the stem belongs to the icons (the owner, 2026-12-14).
 //   public/brand/lockup.svg, lockup-on-dark.svg                the same, served
-//   public/brand/lockup-stem.svg, lockup-stem-on-dark.svg      the README header: the G hanging from its stem
 // (assets.ts writes these too, with the favicon and the rasterized icons.)
 import fs from "node:fs";
 import path from "node:path";
@@ -15,5 +15,4 @@ for (const [suffix, mode] of [["", "day"], ["-on-dark", "night"]] as const) {
   const plain = lockup(word, mode);
   fs.writeFileSync(at(`src/assets/brand/lockup${suffix}.svg`), plain);
   fs.writeFileSync(at(`public/brand/lockup${suffix}.svg`), plain);
-  fs.writeFileSync(at(`public/brand/lockup-stem${suffix}.svg`), lockup(word, mode, { stem: true }));
 }
