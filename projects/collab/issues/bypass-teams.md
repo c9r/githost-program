@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [collab-lead]
 labels: [githost, inventory, parity]
 ---
@@ -13,3 +13,4 @@ Done when: a team named in the bypass list lets its members bypass, membership i
 ## Notes
 
 - 2026-12-13, githost-product: found in the deferred-work inventory.
+- 2026-12-13, collab-reviews: landed on githost main ab403f6b0. Teams are stored by id and shown by slug; an unknown slug is 422. A merge through `/api/repos` sees a team removal at once; a push or `/api/v3` sees it within the minute owner facts are cached, as with every grant.

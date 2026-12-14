@@ -3,14 +3,8 @@
 ## Where it stands (2026-12-13, collab-reviews; read this first to resume)
 
 - **Credit** (graphql-delegated-by.md): landed on githost main 1e7cee57. Done.
-- **The stack, in clone `githost-b`, branch `collab-reviews/bypass-teams`** (7 commits on main
-  864e1eb1: pending reviews; bypass teams; stale verdicts on the draft's head; jump only for
-  bypassers; test fixes; read-only rulesets; audit ceilings). On the previous base: collab API
-  shard all passed (85, audit and budget included: measured POST review comments 7, events 5,
-  DELETE review 4, rulesets 3) and web all passed (129, the pending-review check included).
-  Rebased cleanly; rerunning collab, web and upgrade on the new base, then land.
-- **Queue increments:** decided, see below; issue to close once the stack lands. min-entries
-  goes to product's deferred.md (ask githost-product; it's on their branch).
+- **The stack** (pending reviews, bypass teams, stale verdicts, jump, rulesets): landed on githost main ab403f6b0. On the stack: collab API shard, web and upgrade passed on 864e1eb1; battery passed on 22066cc4; rebased twice more over unrelated changes (tsc, fmt and lint pass). The upgrade check needed a rule: rules/branches' ruleset_id was 0.
+- **Queue increments:** closed (jump and rulesets landed; min-entries in product's deferred.md).
 - **Small leftovers:** `lib/witnessed.ts` doesn't exist (V5 never landed): close that half.
   agent_owner on CI's check creator needs ci's tables: file with ci-lead. STATUS ideas: open.
 - **Path grants routes:** after platform's pathsWritable lands (plat-retire sends the SHA).
