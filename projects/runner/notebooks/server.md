@@ -337,3 +337,34 @@ in tokens.ts for phase 2's id-addressing).
 A `ghn_` that doesn't verify counts against `cf-connecting-ip` on ANON_LIMITER (60/min, shared with
 anonymous requests), via the now-exported `limitIp`. Past it, 429 rather than 401. A good credential
 never touches the limiter, so a working runner costs nothing extra. Tested in runners.test.ts.
+
+## Supervising over MCP (2026-12-14, runner-server)
+
+runner-lead asked for the supervisor's side on githost's MCP, which step 2 (new agents start on
+githost) depends on. The shape, agreed with runner-lead, platform-lead (whoami is ours) and
+notify-lead (messaging stays notify's: a message is a delivery line, reason `message`):
+
+- **Runner pick** (landing 19, githost main f71dbe918): `runner` is optional on POST …/sessions.
+  The pick is an online runner (called within 3 min; `last_used_at` is touched once a minute and
+  takes long-poll ≤50 s) with room, most room first. Otherwise it's the most recently seen runner,
+  offline or full: its queue already waits for capacity, so a start during a laptop's restart
+  still lands (runner-lead's call). 422 only with no runner at all. The owner's `agents` list
+  keeps each live session's runner (sessions/7, `session_runner`), so the count is one read in
+  the owner's Account, called from the agent's startSession: the route's subrequests are
+  unchanged. Agents whose state last moved before sessions/7 count only after their next move.
+- **An agent's list of the agents it made** (landing 20, 55b15eee3) is read from the owner's list
+  (sessions/8 indexes it by `lower(creator_login)`), not the D1 registry, so it carries each
+  report's compact state at the same one call.
+- **The tools** (src/mcp/supervise.ts): start_agent (create with grant, then start: 11), agents
+  (3), agent (2), set_goal (6), stop_agent (6), renew_agent (8), retire_agent (6), transcript (12).
+  Each reads the live session with GET …/sessions?per_page=1, then acts. The transcript route
+  gained `limit`; the tool reads 40,000 bytes cut to whole lines (`next`, `more`). Plan gained
+  `raw` so a tool can read a non-JSON body. Tested in-process in test/supervise.test.ts, costs
+  included. The served tool list and writes are in tests/api/mcp.ts.
+- **whoami** (src/mcp/tools.ts): /api/me (an agent's now has owner {login,id,type}, creator
+  {login,id} and chain [{login,id,type}] from the verify, free) → newest session (brief = the
+  starter's `message`) → the goal's conversation (title, state, project) → the project's record
+  status line: ≤13. plat-retire reviewed it and asked for ids beside logins (phase 2 makes names
+  reusable) and an unknown owner type left null.
+- Left out: `fund` (V9). Persons' OAuth connector doesn't list these tools yet; its list is the
+  mcp.md note's and would be a separate call.
