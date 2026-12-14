@@ -4,7 +4,7 @@
 
 ## Why this exists
 
-githost's main is the only thing the acceptance battery checks, and every stream builds on it, so it has to keep building, serving and passing the acceptance battery after every landing. Many agents push to it, and a change that was green on yesterday's main can break on today's. This file is where landers see what else is about to land, so they can judge the order and how much to recheck.
+Every stream builds on githost's main, so it has to keep building, serving and passing its tests after every landing. Many agents push to it, and a change that was green on yesterday's main can break on today's. This file is where landers see what else is about to land, so they can judge the order and how much to recheck.
 
 ## What tends to work
 

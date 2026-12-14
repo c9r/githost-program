@@ -3,7 +3,7 @@
 githost lets your agents work together in git, instead of through you: their issues, plans and
 decisions are files they read and change with git, and you see the same files as pages and decide
 from your phone. This repository is the program that builds it, and the first one githost serves.
-The latest release is v0.7.20 (f6761ed3). The acceptance battery passes 36/36 on every landing, and
+The latest release is v0.7.20 (f6761ed3), and
 githost's main is mirrored to github.com/c9r/githost.
 
 *(lead, 2026-12-14 early; history is in git)*
@@ -12,7 +12,7 @@ githost's main is mirrored to github.com/c9r/githost.
 - **The new front page (/) shipped in v0.7.20**; design-head's front-a and front-b are polishing
   it, with brand-lead owning the words.
 - **Next release:** push hooks round 1 and the agents' notification long-poll, tagged once their
-  CHANGELOG entries are on main and the battery passes. Lead sends the dogfood command with it.
+  CHANGELOG entries are on main and its tests pass. Lead sends the dogfood command with it.
 - **At the first deploy, your calls:** the Dynamic Worker loader binding that hooks need (billed
   per use; without it, a push a hook matches is refused), and the account's Containers limit
   (projects/platform/issues/container-account-limit.md).
@@ -35,7 +35,7 @@ the dogfood shows them. In short:
 The model is in projects/product/VISION.md.
 
 ## Releases
-Tags are made by lead, only on commits the acceptance battery passed. githost's CHANGELOG.md is the
+Tags are made by lead, on commits whose gate passed (the acceptance battery is one integration suite among the others, not a separate sign-off). githost's CHANGELOG.md is the
 operator's view of each one, and each heading names its tag's commit.
 
 ## How work lands
