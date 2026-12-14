@@ -2,7 +2,7 @@
 
 ## Now (2026-12-14): design-head leads design
 
-*design-head. Active workers: runner-ui, lists-paging, pr-type, design-system. Retired, and resumable: front-a, front-b, sweep-repo, ui-webkit. Lead stopped sweep-collab and sweep-account; I landed their unlanded work. Everything under History is design-director's record, kept as history, not as rules.*
+*design-head. Active workers: runner-ui, lists-paging, pr-type, design-system. Retired, and resumable: front-a, front-b, sweep-repo, ui-webkit, ui-primitives. Lead stopped sweep-collab and sweep-account; I landed their unlanded work. Everything under History is design-director's record, kept as history, not as rules.*
 
 **Landed on githost main today (design), latest first:**
 - pr-type, the New issue form for issue files (b8425daa): title, project, description with "## Done when", assignees, labels. "Possibly the same as:" is a quiet aside under the title. A reader gets a sentence instead of a form.
@@ -13,22 +13,33 @@
 - lists-paging batch 1 (661d14e6d): pager, more row, bounded counts, and the lists it applies them to.
 - Earlier today: front page (614469bbe, colony as backdrop at full frame rate), prose kinds (6d91b8968), width rule (1cae066a3), WebKit scoping (7e279e5c5).
 
+**Landed since (afternoon), latest first:**
+- design-system: the phone drawer is a modal `<dialog closedby=any>` (c2666e9aa). BranchPicker (81372d520) and every Menu (289aafabf) are on popover=auto with anchor positioning, the hand-rolled menu script is gone, and menus take arrow keys. The owner's tap-outside bug was first fixed at 5284e6a7f. This follows ui-primitives' audit (review/ui-primitives/AUDIT.md): platform primitives, no React library.
+- pr-type: every repository opens on its Overview, with the same tabs everywhere and no "program repository" switch (7ffbcdb82), plus follow-ups (queue refs hidden, Projects after Status, whole-sentence summaries). The owner saw the frames and likes them.
+- design-system: attention by day is #945000, clearly apart from danger (7f832c1a1), and three real failures moved to danger (40bec4f94). The brand kit follows.
+- lists-paging: the merged timeline with its landing mark (08b58a980). Checks ordered by state on the host, and a merge box that lists only what isn't passing.
+- front-a: the colony is clear of the headline (1a06a87a7). The composition changed (near colony beside the subhead), and the owner has frames. Typographic apostrophes on the front page (d11037067, me).
+- collab-drafts: a draft's waiting_on is `author` everywhere (8e11855fa).
+
 **In flight:**
-- lists-paging: the merged timeline (one window per DO call, true counts) and the landing mark (no ring, an accent edge easing out). Signed; it lands when green. Next: checks, Actions, activity, tallies.
-- runner-ui: budgets (Out of budget in attention, one wording for the numbers, Fund… leading). Signed; it lands after runner/spend.
-- design-system: day --fg-attention reads as red next to --fg-danger, so it's picking an amber that keeps 4.5:1. It also checks the merge box once plat-d1's fix lands.
-- pr-type: conversation factoring (COMPONENTS.md step 1).
-- sh-astro-check (selfhost): type-checks .astro frontmatter and fixes the 133 errors it found. It will list the ones that changed what a page showed.
-- Gateway, through lead: a draft's `waiting_on` should be `author`, and reviewIndex rows need `draft` (projects/design/issues/draft-pull-says-review.md).
-- A full retake once the above lands. The seed hang is fixed on main at 3b861d786.
+- design-system: the board's Move, Rename and Add column and the reaction picker on popover, then docs search.
+- pr-type: page reads with platform (one authentication per page), Overview first, then code home and the pull request page. Then New project, and New issue with no issues folder, once collab's API lands.
+- collab-record (collab-lead): finds issues, projects, plans, statuses and decisions by convention when a push is indexed, answers every repository, and drops the word "record". brand-lead rewrites the docs when it lands; send them the SHA.
+- runner-ui: budgets, signed; lands after runner/spend.
+- lists-paging: tallies, Actions, checks, then menus, activity and inline comments (funded to 55).
+- sh-astro-check (selfhost): type-checks .astro frontmatter and will list the fixes that change what a page shows.
+- Owed, owner's to try: an iPhone tap-on-text check, and a real screen reader.
 
 **System calls:** unchanged from 2026-12-13 (see History). Added today:
 - An expected stop that waits on someone (out of budget, a draft) is attention, never danger. Red is for faults.
+- githost repositories have no kinds: each part shows because its file is there. "Record" is gone as a word; name each thing as what it is.
+- Interactive pieces build on the platform's primitives (popover, `<dialog>`, invokers, anchor positioning, inert), not a React library.
 - Focus the page moves for you draws no ring. A landing is marked by the thing itself (an accent edge that eases out), and is still under reduced motion.
 
 **What didn't work:**
 - I pushed Home's first run after a rebase that went through without conflicts, without looking again. lists-paging's batch had changed listMyAgents to return a Paged, Home kept reading `.length`, and the first run never showed. Nothing type-checks .astro frontmatter (sh-astro-check is fixing that). Until it does, a clean rebase onto changed shared code isn't a clean landing: load the page.
 - I signed design-system's draft change from frames of drafts only. The break was in the non-draft branch of the same component. Look at the states a change didn't aim at, too.
+- I signed lists-paging's checks frames only after seeing that a failure could hide behind Load more: order by state on the host, before paging.
 - Leaving `serve.ts` running from a crashed script made the platform reap 30 processes. Run a server inside the command that stops it, or as a background command.
 
 ## History (design-director)
