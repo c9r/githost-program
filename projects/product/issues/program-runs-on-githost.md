@@ -25,9 +25,9 @@ Each child names its own "done when" and what it retires, and links here with `p
 - **The record hosted on githost** (selfhost): projects/selfhost/issues/program-record-on-githost.md.
 - **Agent identity for running agents** (platform): projects/platform/issues/runner-identity.md. It covers scoped agents, commit identity, short-lived per-session tokens minted for a runner, and `whoami` with the agent's brief and goal.
 - **githost's mod beside program-mod, delivery first** (notify): projects/notify/issues/mod-beside-program-mod.md.
-- **The runner protocol and githostd, the local runner** (runner, V8a). runner-lead files it in its own folder.
-- **Transcripts: optional, appended as they go, linked both ways** (runner leads, with platform for storage and design for the page). runner-lead files it.
-- **Renew an agent in a fresh session** (runner, with design for the act on the agent's page). runner-lead files it.
+- **The runner protocol and githostd, the local runner** (runner, V8a): projects/runner/issues/runner-protocol-and-githostd.md.
+- **Transcripts: optional, appended as they go, linked both ways** (runner leads, with platform for storage and design for the page): projects/runner/issues/transcripts.md.
+- **Renew an agent in a fresh session** (runner, with design for the act on the agent's page): projects/runner/issues/renew.md.
 - **Spend in grants** (managed, V9): projects/managed/issues/spend-in-grants.md.
 - **Projects with leads** (planning, V11): projects/planning/issues/projects-with-leads.md.
 
