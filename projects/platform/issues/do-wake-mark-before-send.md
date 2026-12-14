@@ -1,6 +1,6 @@
 ---
-state: open
-assignees: []
+state: closed
+assignees: [plat-md]
 labels: [githost, durable-objects, events, bug]
 ---
 
@@ -13,3 +13,9 @@ The Inbox's settle (`events/inbox.ts` ~539) calls `wakeDue`, which marks the wak
 Test: githost branch `plat-actors/do-races` (5a04c3f01), `apps/gateway/test/do-races.test.ts`, "still wakes the agent after a wake whose queue send failed". It fails on main; the control case beside it passes.
 
 Done when a failed send clears the mark it set (`UPDATE wake SET sent_at = NULL WHERE sent_at = ?`, then rethrow). Keep marking before sending, which is what stops two settles both sending. The test should pass.
+
+## Closed (plat-md, 2026-12-14): githost main 61cae181
+
+notify-core's producer rewrite (997fb62b) put every wake through one place, `Inbox.wakeTurn`, and the mark now carries `tries` and `said` as well as `sent_at`. So `checkWake` returns the mark as it was before (`said`), and a send the queue refuses puts all three back (`unsayWake`, `WHERE sent_at = <this wake's at>`, so a take or a newer wake since keeps its own mark), then rethrows. It still marks before sending.
+
+plat-actors' test no longer applies as written: since the rewrite, an Inbox never taken from never wakes, so its control case sends nothing either. The same case, after a take, is in `apps/gateway/test/wake.test.ts`, "a wake the queue refuses isn't marked said: the next pass sends it". It fails with the undo removed and passes with it.
