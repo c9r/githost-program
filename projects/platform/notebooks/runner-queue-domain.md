@@ -85,9 +85,12 @@ records the last seq applied per session and ignores one at or below it.
 | `PUT /sessions/:id/state`, `GET /sessions/:id/agent` | sessions | `state`, `sessionAgent` | runner-api | the runner |
 | `POST /report` | sessions | `report` | runner-api | the runner |
 
-Open for carrier.md: which kind of `Claims` a runner presents. It isn't a principal or a job. It could
-be service claims naming the runner, sealed by runner-api after it checks the runner's token, which
-needs no new kind.
+"The runner" (platform-lead, 2026-12-14): the runner sends its raw runner token like any outside
+caller. Account's `POST /runner/verify` (plat-retire's contract) verifies it and mints a seal whose
+principal is the runner registration: its id, the owning account, and what it may take from. Every
+runner route checks that principal against this object's own runner row: the registration id is
+`runner.id`, and the owner is `runner.owner_id`. Not service claims: a runner is an outside client, and
+service claims are minted only by the Domains' own sender code.
 
 ## Cost
 
