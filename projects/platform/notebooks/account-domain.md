@@ -364,3 +364,26 @@ Nothing else is queued. `addChild`/`dropChild`, `markAgent`, `setAgentsCreator`,
 2. **Part 1, the job row and the enqueue commit in one transaction.** For `tree/retire`, `tree/revoke` and `org/remove-member`, the request's part 1, the job row's insert and the saga's enqueue happen in one `transactionSync`. A crash can't leave an agent revoked with no saga to finish it. `agents/create` likewise reserves the name, inserts the job row and enqueues in one transaction.
    - **Test:** kill the request right after that transaction, and show the saga finishes the operation.
 3. **`agents/create`'s hold.** `AgentCreateJob` carries `heldBy` (the request's rid) and `heldUntil`. The request takes the hold in its first transaction and releases it when it answers. A handler that finds the job held and unexpired reschedules itself at `heldUntil` instead of running parts alongside the request. The job row decides, not the clock.
+
+### Hold or yield, per saga (the owner's correction; notes/review-domain-module-2026-12-14.md, last section)
+
+A saga that **holds** keeps the queue across its awaits, so every other message sees it either not started or done, and the object's other messages wait behind it. A saga that **yields** ends each run after one page and enqueues its successor, so the object stays responsive but messages in between see it half-applied. Requests are never ordered with the queue either way.
+
+| Saga | Holds or yields | Why, and what runs in between |
+|---|---|---|
+| `tree/retire` | **yields**, a page per run | A big creator's children and work are unbounded. Between pages, these can run at the retiring agent: `account/outbox`, `credential/retention` and `session/asleep`, none of which read the tree. Also `tree/revoke` from a revoked ancestor: the agent is already revoked, so the revoke's part 1 is a no-op. Its children walk reads the live child list, so a child already handed to `to` is no longer this agent's to revoke, which is right, since it now hangs under `to`. A `PUT /creator` (reparent) request is refused 409 while a RetireJob is active (it checks the job row). |
+| `tree/revoke` | **yields**, a page of children per run | A tree is unbounded. Between pages: outbox and retention, and a restore request. The restore bumps the generation, the next page sees it and stops, and restore runs its own cascade. Requests to mint credentials are already refused (revoked in part 1). |
+| `tree/reparent` | **holds** | Five short single calls, expected well under a second. Only the moved agent's own messages wait (outbox, retention, listed reports), and they lose nothing by waiting. In exchange, nothing ever sees the agent with a new creator that doesn't yet list it. |
+| `tree/rechain` | **yields**, a page per run | An agent's descendants are unbounded. Each descendant's chain is its own row and changes atomically. Between pages, some descendants carry the old chain for up to a few runs. The old chain names the creator that just handed over, within the same owner, and its reach ends when the descendant's page runs. A `tree/rechain` cause in the meantime advances the mark, and the walk restarts from the cursor with the newest chain. |
+| `org/remove-member` | **yields**, a page per run | An org's object serves all its members, so it must stay responsive. Membership is dropped in part 1, so the access that agents derive from the member's chain is gone before any page runs. Between pages, other removals (each with its own job row), team changes and invitations run. None of them depend on the removed member's agents being stopped yet. |
+| `agents/create` | **holds** (a message run only finishes or reverts; the request does the parts inline under its hold) | A few short calls. Only the owner's own messages wait. Nothing sees a reserved name with half a made agent. |
+| `notice/page` | **yields**, a page per run | A notice to a big org's owners is unbounded, and nothing reads a half-sent notice's state. |
+
+**What bounds the per-event types** (enqueued per cause, not behind a mark):
+- **Saga-per-request:** each is enqueued once by its own request, and the job row allows one live job per subject, so a duplicate request answers 409 or is a no-op:
+  - one live `RetireJob` per agent;
+  - one `RevokeJob` per generation (a second revoke of a revoked account enqueues nothing);
+  - one `MemberRemovalJob` per member id;
+  - one `AgentCreateJob` per reserved name, which is also bounded by the owner's agent limit and the secondary write limit (80 a minute).
+- **`billing/stripe`:** one per Stripe event, keyed by Stripe's event id, so a redelivery enqueues nothing. Stripe sends a handful per subscription change.
+- **While a holding saga runs** (reparent, agents/create, each under a second), at most those few wait behind it. The yielding sagas hold the queue for one page at a time, within the drain's budget.
