@@ -157,3 +157,19 @@ still leaks. To confirm: `grep -c GITHOST_WRANGLER_NO_INSPECTOR
 apps/gateway/node_modules/wrangler/wrangler-dist/cli.js` prints 1.
 
 **Method, for selfhost's cf dev measurement:** this note, plus tests/serve/loopback-trace.ts and check 7.
+
+## Logging audit (2026-12-14, plat-pack), in flight at the restart
+
+Measured on a serve: the gateway logs nothing on a plain API call, a fetch or a push. The engine
+logged 7 timing lines per push and 2 per search index, and MCP logged what the client advertised on
+every request. The change (githost branch proposal/plat-pack/8): the engine's timing lines print only
+with GITHOST_ENGINE_TIMINGS=1, and MCP logs on initialize and tools/list only. Failures, refusals
+and maintenance jobs still log. Miniflare's local `QUEUE` lines remain until the Miniflare serve.
+Gate, stopped for the restart: fmt, lint, cargo, api/1 and battery passed. tsc failed on an Astro
+"Operation not permitted" filesystem error during the sandbox change. Serve check 7 failed with the
+baseline sampled high (251 before, 142 after 500 requests, 256 after 1,500), which needs a look.
+api/2 didn't finish. After the restart: rerun tsc, serve and api/2, then land.
+
+Next after that: the reclaim cache fix. Forget a rewritten pack at the swap, not after R2's delete,
+and tombstone the key in the engine so a stale fetch can't register it again. Then the Miniflare
+serve on sh-deps' proposal/sh-deps/cf.
