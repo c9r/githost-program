@@ -10,11 +10,11 @@ go to lead.
 
 ## Where it stands
 
-- **Looked at up to githost main `1d35f545`** (2026-12-13 18:29). Every user-visible landing from
+- **Looked at up to githost main `1b3245e8`** (round 2, 2026-12-13 evening; round 1 ended at `1d35f545`). Every user-visible landing from
   2026-12-13 afternoon has been looked at: the folder view, the Markdown file page, the docs outline, the
   Issues tab on issue files, the board roll-up, the collaboration sweep's phone layouts, and the
   README hero. Findings and where each went: notebooks/2026-12-13.md.
-- **Next round:** `git log 1d35f545..origin/main` in githost and pick out what people or agents would notice.
+- **Next round:** `git log 1b3245e8..origin/main` in githost and pick out what people or agents would notice.
 
 ## How to look (tools/)
 
@@ -26,7 +26,8 @@ go to lead.
 - `node tools/look.ts <githost> <workdir> <outdir> dark.1440,dark.390 <path>...` signs in as the
   seed's human (ines) and writes one full-page screencast frame per view (tests/ui/capture.ts). It also
   prints the status, title, h1s, horizontal overflow and console errors. `ENGINE=webkit` uses
-  $PROGRAM_WEBKIT instead; the owner reads in Safari, so check anything engine-sensitive there.
+  $PROGRAM_WEBKIT instead; the owner reads in Safari, so check anything engine-sensitive there. `NOAUTH=1` loads
+  pages signed out (the front page). `tools/crop.ts` cuts a region out of a tall frame.
 - Repository pages take query parameters, not GitHub's paths:
   `/acceptance/orbit/tree?ref=refs%2Fheads%2Fmain&path=projects` and `/acceptance/orbit/blob?ref=…&path=PLAN.md`.
   orbit is the program repository (Record, Files, board), and atlas is the code repository (pulls, merge queue).

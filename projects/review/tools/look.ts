@@ -17,7 +17,7 @@ try {
   for (const v of views.split(",")) {
     const [theme, w] = v.split(".");
     const ctx = await browser.newContext({ viewport: { width: Number(w), height: 900 }, colorScheme: theme as "dark" | "light" });
-    await ctx.addCookies([{ name: "githost_session", value: s.session, url: BASE }]);
+    if (!process.env.NOAUTH) await ctx.addCookies([{ name: "githost_session", value: s.session, url: BASE }]);
     const page = await ctx.newPage();
     const errs: string[] = [];
     page.on("console", (m: any) => m.type() === "error" && errs.push(m.text()));
