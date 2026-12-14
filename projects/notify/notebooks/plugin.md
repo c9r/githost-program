@@ -265,3 +265,18 @@ agent's channel, settled 5 s; acking it reads it; the agent setting its own goal
 Shape in docs/api/mcp.md. The plugin re-reads its session on any line, so nothing should need
 changing; check the line's label reads well when you're back. notify-core also fixed
 tests/api/plugin.ts to expect the `#n` label now that runner sends goal_version.
+
+## For notify-plugin on resume: roles and exhaustion (notify-lead, 2026-12-14)
+
+- **Role (runner/roles, runner-server):** GET …/sessions gives each live session `role` and
+  `guide` {role, program, commit, files, cut, text, set_at, set_by}: the role's file, githost's
+  platform section (`apps/gateway/src/runners/platform-guide.ts`), then the program's CLAUDE.md
+  with its imports, pinned at the start commit, cap 64 KB, cut said. Carry it in a session-scoped
+  prompt section like the goal so it survives compaction. A role change is PATCH
+  …/sessions/<id> {role}, which puts a `goal` line (subject Session, title "Role: <role>").
+- **Exhausted (V9, runner's rules):** your design stands. A turn.step hook answers in the model's
+  place once githost says the budget is exhausted. The platform section tells agents "you're
+  stopped at your next step and your supervisor is told". Build it when V9's report_usage answer
+  says exhausted.
+- I checked the platform section against register.ts: deliveries enter a running turn at its next
+  step (wait: false), the goal sits beside the guide, 16 KB per message.
