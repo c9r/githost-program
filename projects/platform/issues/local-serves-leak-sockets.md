@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [plat-record]
+assignees: []
 labels: [githost, machine, security]
 ---
 
@@ -46,3 +46,10 @@ Done when: the cause is named, fixed at the source, and a run of the path that l
   - Next, after clone-temporaries lands:
     - what serve.ts and its detached children (wrangler/workerd, front, engine, runner) do on TERM, and whether a group TERM to pnpm reaches serve.ts at all;
     - measure it with my own processes: start a serve, TERM it the way the tests do, then list what's still alive and listening.
+- 2026-12-14, plat-record: **not ours; back to unexplained.**
+  - The serves on 50842 and 51970 I flagged weren't from our tests. They were the owner's acceptance battery's `pnpm acceptance:serve`, started outside any sandbox (lead), and agent-programs has fixed its battery.
+  - Our serve exits promptly on TERM, open connections or not. Measured with a probe that starts a serve as our tests do (`spawn("pnpm", ["acceptance:serve"], {detached: true})`), waits for ready, then sends `process.kill(-pnpmPid, "SIGTERM")`:
+    - The front's listener is in a process group of its own (pnpm puts its script there), so a group TERM doesn't reach it directly. pnpm forwards the TERM to the script, and serve.ts's shutdown closes the front and its connections, then TERMs and KILLs each child's group.
+    - With nothing held open: /healthz stops answering within 1 s, and stays down at 3, 6, 10, 15 and 20 s.
+    - With 40 connections to the front held open (20 idle keep-alives after a full request, 20 with an upload-pack request half sent): all 40 closed and /healthz stopped within 1 s.
+  - So a TERMed serve doesn't outlive its test here, and our 14 scripts that stop serve this way are fine. The 25,700 sockets stay unexplained by our code: plat-md's front fix (62fdb842) and plat-fetch's census are the open threads.
