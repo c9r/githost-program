@@ -37,13 +37,13 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
 | plat-retire | scoped-agents: one gateway agentPage helper (six sites), then phase 2 in four pieces (~3 days) with the dogfood cutover runbook (phase 1 9a7cfa98, agent pages a115c147) | |
 | plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
-| plat-md | limits-references-capped, limits-fanout-recipients, limits-listings-cut-2 (API/MCP), limits-text-cut-unmarked (audit done: notebooks/limits-audit.md) | |
+| plat-md | limits-record-caps (fanout, listings, text landed 669721c8; references c2cb405c) | |
 | plat-fetch | limits-retention-unsaid's pruned_before (search-unsaid landed 01349d75; queues 47651106) | |
 | plat-pack | push-unpack-enoent: fix on proposal/plat-pack/3 (retired packs by epoch, markers remembered, dev alarms on the shifted clock), then the 300 s stall; partial cache's rerun after | |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
-Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps is unassigned, waiting.
+Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging;
 
 Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
 
