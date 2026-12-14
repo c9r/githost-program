@@ -1,0 +1,122 @@
+# Plan: the actor queue, the aspect factoring and the HTTP edge, class by class
+
+plat-actors, 2026-12-14, for platform-lead. It starts from the owner's backend skills (backend-actor,
+-aspect, -domain, -routing, -client) and departs only where a reason is given. Background:
+`do-concurrency.md` §8 explains why the actor queue is the task table. `do-convention.md` says how an
+aspect is built, how its awaits are accounted for and how it's tested. architect's
+`projects/architecture/do-structure.md` gives the shape and the list of work for the queue, and
+`carrier.md` (platform-lead) settles HTTP over RPC. This note says what I build, in what order, what
+it costs, and where my work meets plat-git's, plat-retire's and plat-d1's.
+
+## What the work is made of
+
+Every class ends up as the skills' Domain:
+- **An edge.** One `fetch` with a route tree, wrapped by `budgetEntryPoints` (it moves from the
+  per-method wrapper to `fetch`). The edge holds, once each:
+  - the claims-credential check (`carrier.md`);
+  - the construction guard (plat-d1, landing now);
+  - errors turned into responses;
+  - a `finally` that arms the alarm from the queue's state (fire now, at the next scheduled time, or
+    delete).
+  The alarm handler ends with the same `finally`. That tail is why a wake-up can't be lost (platform-lead's
+  point 2). It replaces both `retain()`'s in-memory request map, which is interim, and the
+  hand-armed `alarmBy` calls.
+- **Aspects.** A directory per concern under `src/<class>/<aspect>/`, which owns its tables, ops,
+  messages, routes and typed client (`do-convention.md` §1, with §1's RPC sentence reversed by
+  `carrier.md`).
+- **The actor queue.** One `queue` table per object. Only **ordered** or **scheduled** work goes on it,
+  with the reason in the message type's comment. Requests stay off. Retry and backoff are on the row
+  (`retryAfter`: 1 min → 1 h by default; replication 2 s → 5 min). Debounce counts only unclaimed
+  messages. githost keeps three departures from the skill, each for a stated reason
+  (`do-convention.md` §2):
+  - a drain bounded by each type's declared subrequest cost;
+  - engine work in bounded steps;
+  - a cap on pending messages per type.
+- **The interleaving account.** Each aspect's header lists every await, waitUntil and
+  blockConcurrencyWhile, saying what each waits for, who runs meanwhile, and what is re-read after
+  (`do-convention.md` §3). An await that can't be accounted for is filed as a finding. Today's counts
+  give the size of that work:
+  - Repo: 183 awaits;
+  - Account: 100;
+  - Tenant: 38;
+  - Inbox: 26.
+
+## Order
+
+Each step lands on main by itself with its gates passing, and none is a rewrite. A concern is
+factored when its work touches it.
+
+| Step | Who | What | Cost (agent-days, notional $) |
+|---|---|---|---|
+| 0 | plat-actors | Table-ownership test: each DO table mapped to its owning aspect, with today's cross-writes as an allowlist that may only shrink (architect's step 0). The queue's `<aspect>/` prefixes depend on it. | 0.5 d, ~$10 |
+| 1a | plat-actors | Shared modules: `queue/queue-sql.ts` (table, enqueue-if-absent, claim, ack, reschedule with `retryAfter`), `queue/queue-ops.ts` (budgeted drain, tail arming), and `domain/edge.ts` (route-tree helper, `toHttpErrorResponse`/`fromHttpErrorResponse`, the `fetch` wrapper with the budget and the tail). Unit tests through `runDurableObjectAlarm`: a throwing receiver backs off and the next message runs; the drain stops at budget and re-arms for now; debounce while a message runs enqueues a fresh one. | 1.5 d, ~$30 |
+| 1b | plat-actors | Repo onto the queue (below). Its alarm becomes the drain. The retention passes, `alone`, `mainOwed` and the record/CI-archive pre-emption go. | 2.5 d, ~$50 |
+| 1c | plat-actors | Repo's edge. Its fetch serves routes per aspect as each aspect moves, and the typed clients replace `repoStub(...).method()` at the call sites: 24 distinct Repo methods are called through `repoStub`, from 69 files that take one stub or another. Done aspect by aspect, with the RPC delegate removed when its last caller moves. | 3 d, ~$55, spread over 1b and later steps |
+| 2 | plat-git | Replication (event path step 2): the `replication` module (per-stream `replication/deliver` message, ack cursor, retention guard) on the queue from 1a, and Tenant's `ingest` aspect. Tenant's gap, mark, resync and quiet-loss code is deleted, not factored. | plat-git's estimate |
+| 3 | plat-actors (with platform for CI) | Own work as messages (event path step 3): `ci/*`, `search/index`, `hooks/pushed`, `collab/after-push` and cross-Repo deliveries become Repo messages enqueued in the push's transaction. Then the event router and the `githost-events` queue go. | 3 d, ~$55 |
+| 4 | plat-actors | Inbox: settle and Web Push as messages, `deliver` and reads as routes. Small and self-contained, and a good second proof of the pattern. | 1 d, ~$20 |
+| 5 | plat-retire (piece 4), plat-actors for the queue | Account: the revoke cascade, retirement and orphan pages, the owner backfill and transcript merge as **scheduled** messages; event delivery to its Tenant **ordered**. The split into tokens and sessions, agent tree, and membership and teams aspects follows piece 4. The constructor's `blockConcurrencyWhile` goes now (below). | queue 1.5 d, ~$30; edge ~2 d, ~$35 with piece 4 |
+| 6 | plat-git | Tenant's remainder (views, search, principals, facts, reach), moved to routes as it's reworked. | plat-git's |
+
+For my part (steps 0, 1, 3, 4 and Account's queue), the total is about 13 agent-days, roughly
+$250 at this session's rate. It's spread across the steps, and each step ends on main.
+
+## Step 1b in detail: what goes on Repo's queue, and why
+
+Each line is ordered or scheduled. Everything else stays a request.
+
+| Message | Ordered or scheduled, and why | Replaces |
+|---|---|---|
+| `record/compute` | scheduled: debounced 1.5 s per ref move, so a burst computes once | the record turn's pre-emption |
+| `record/feed` | scheduled: paged | `record_feed` retain pass |
+| `ci/archive`, `ci/charges`, `ci/watchdog` | scheduled: periodic or paged | the CI-archive pre-emption and three passes |
+| `mergequeue/step` | ordered: the merge queue's order is its meaning | the merge-queue pass |
+| `outbox/flush` | scheduled: retried until the send succeeds (a `send()` can fail); becomes `replication/deliver` in step 2 | the flush pass and outbox tail arming |
+| `packs/repack`, `packs/reclaim`, `packs/sweep` | ordered: at most one pack operation at a time, since each swap assumes no other ran; one engine step per message | the `packs` pass |
+| `packs/collect` | scheduled: after the 15-minute grace | `collect` |
+| `tree/mirror` | scheduled: debounced after the default branch moves; one engine page per message | `tree_mirror` |
+| `search/index` | scheduled: debounced 10 s (step 3 moves its producer in) | the search queue consumer |
+| `storage/report` | scheduled: debounced after writes that change bytes; held while a delete runs (`do-uncount-storage-hold.md`) | `reportStorage` calls on several paths |
+| `retention/<table>` | scheduled: periodic | each `retain(..., prune)` pass |
+| `exports/expire` | scheduled | the exports pass |
+
+Two changes come with it:
+- **Migration.** Each `_retention` row whose `due` is set becomes a queued message with the same time, so
+  no pending work is lost across the deploy.
+- **Budget test.** `test/alarm-budgets.test.ts` changes from the hand-summed ceiling to "declared cost ≤
+  remaining", which one test can check for every type.
+
+## Where my work meets plat-git's
+
+- plat-git's step 2 uses my 1a module. It shouldn't start its queue code before 1a lands. 1a comes
+  first, and I'll send plat-git the API when it lands.
+- The outbox flush is a Repo message (`outbox/flush`) until replication replaces it. The message's
+  type and its row in the table above are where the handoff happens.
+- In Tenant, the deliver fan-out, notify at ingest, and gap/resync are plat-git's. Tenant's alarm
+  isolation (`resyncDue`, `homesDue`) is the interim state that its deletion removes.
+
+## blockConcurrencyWhile and waitUntil
+
+- **Account and Tenant constructors.** They wrap a bare `alarmBy` in `blockConcurrencyWhile`, which does
+  nothing a storage call doesn't already do. I drop both wrappers now, in a small commit separate from
+  the queue. Under the queue, a constructor that finds backfill work enqueues a scheduled message and the
+  tail arms the alarm.
+- **`afterResponse` and `enqueueIndex`.** plat-md handles these (architect's note).
+- **The Registry's constructor D1 migration** goes with the Registry. Its pattern isn't carried forward.
+
+## What doesn't change
+
+- Requests aren't queued. Pushes, commits, conversation writes, `ingest` and reads stay direct and
+  re-validate after every await (ARCHITECTURE.md).
+- The engine's work stays in bounded, resumable steps.
+- Workers Queues stay for fan-out across objects and for rate-limited outside calls (backend-queue).
+  Only the self-dispatch through the event router goes.
+
+## Risks
+
+- **Gradual deploys.** A DO's new routes must accept the previous Worker's calls for one deploy. The
+  typed client and the route are changed in one commit, and a route parses its body, so an old caller
+  gets a 4xx, not a silent mismatch (`carrier.md`). Removing an RPC method waits a deploy after its last
+  caller moves.
+- **A slow receiver.** One engine step can take seconds. Foreground priority runs at the next claim,
+  and `activeStream` aborts a step (the skill's preemption), so nothing waits behind more than one step.
