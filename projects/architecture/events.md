@@ -105,3 +105,22 @@ seq-guarded `ingest` already makes harmless.
 
 Each step lands alone and keeps the subrequest budget per invocation. Step 1 removes code, and steps
 2 and 3 remove more code than they add.
+
+## Decided, and conditions for step 2 (2026-12-14)
+
+**Lead decided** on this judgment: no event bus, steps (1)–(4) in this order. platform-lead staffs
+and costs (2)–(4), and the binding-name pass follows (1).
+
+**plat-git's conditions for direct replication**, all accepted:
+1. **Batching comes from the backlog.** Each delivery carries every unsent event up to a cap, so
+   events that pile up while a call is in flight go together. Write an org Tenant's arithmetic in
+   calls a second (about 1,000), not per event.
+2. **Retention never prunes an unacked seq.** Today's age-based passes gain that rule, with a test.
+3. **Deletion flushes first.** Deleting a repository or org delivers or sends a final state before
+   it goes, since no repair will ever correct what's left.
+4. **A cheap backstop stays.** Daily, the Tenant compares its acked seq per source with the source's
+   head, one call per source paced as today. That catches point-in-time restores and bad deploys. It's
+   a check, not a repair engine.
+5. **Notify runs at ingest, after apply,** in order, so catch-up's retries go. Mention ranking is local
+   SQL.
+- The ack cursor is keyed by (rid, stream) from day one, for plat-pack's split.
