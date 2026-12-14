@@ -12,15 +12,20 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
   (docs/api/runners.md, 93b736368). Tests: 3 unit, 6 ended-work, 4 end-to-end (about 45 s in all).
   Checked before landing: `cargo test -p githostd`, clippy clean, `cargo build --workspace`. Nothing
   outside the crate changed except the workspace member list and Cargo.lock.
-- **Transcripts** are on githost main (96b2f32c3). githostd sizes pieces by bytes, not time:
-  it sends once 64 KiB is waiting, or after ten quiet minutes with anything waiting, at once when
-  the session falls asleep, and closes the transcript at the end. A 413 (over 4 MiB a piece, 512 MiB
-  or 20,000 parts a transcript) stops that session's transcript, with a record. Why (runner-lead,
-  2026-12-14): a program lead's session lives for weeks across wakes, so any fixed interval meets
-  the 20,000-part cap eventually. That's about 83 hours at 15 s and 7 days at 30 s. Sized by bytes,
-  a transcript has at most 8,192 full pieces in 512 MiB, plus at most 144 small ones a day and one
-  per sleep, so 512 MiB is the real ceiling. Asked of runner-server: compact parts so the count
-  never binds, and decide what a session past 512 MiB keeps.
+- **Transcripts** follow product's cadence (951a7594b): sent when the file went quiet since the
+  last tick (a turn's end, within about 15 s), every 30 s while it grows in a long turn, at once
+  on sleep, and closed at the end. A quiet session sends nothing. The part count isn't the
+  client's concern any more: githost merges small parts (runner-server, b5a58de41), and past 512 MiB
+  it keeps the newest 512 MiB rather than refusing. A 413 now means only a piece over 4 MiB (the
+  runner never sends one) or the part guard, and it stops that session's transcript with a record.
+  History: a fixed 30 s cadence ran into the 20,000-part cap after about 7 days, and 64 KiB pieces
+  made the live tail lag up to 10 minutes. runner-lead's ruling: the cadence belongs to the live
+  tail, and the size belongs to storage.
+- **Joining a runner made on the web** (for runner-ui's New runner page): `githostd join --host <url>`
+  reads the runner token from stdin (pasted with echo off, or piped), so it never sits in shell
+  history or the process list. It checks the token with `GET /api/runner` before writing
+  `config.json` (capacity from githost) and `runner-token` (0600). Then `githostd run`. `register`
+  remains for a person who'd rather create the runner from the command line.
 - **Commit identity** (platform 992f5ab6/d22c1df0): jobs always carry the agent's name and
   `<id>+<login>@noreply.<host>`. The `@agents.invalid` fallback is gone, and ended-work commits are
   authored by the agent's name. A session taken back after a restart learns them from its next job.
@@ -220,15 +225,18 @@ and only a real `claude` can settle them:
    the allowlisted one). The runner passes only githost's, and doesn't yet turn others off.
 6. Whether `--name <login>` with a `/` in it (scoped agents) is accepted.
 
-7. **Before the run, on main:** runner-server's transcript change (merging small parts, or a
-   bytes-only cap), and githostd back on product's live cadence (runner-lead, 2026-12-14). The
+7. (done: b5a58de41 and 951a7594b) **Before the run, on main:** runner-server's transcript change
+   (merging small parts, or a bytes-only cap), and githostd back on product's live cadence
+   (runner-lead, 2026-12-14). The
    rule: send when the transcript file stopped growing since the last tick (a turn's end, within
    about 15 s), every 30 s while it grows, and at once on sleep and at the end. Until then main
    sends at 64 KiB or after 10 quiet minutes, so the run page can lag a quiet session by 10 minutes.
 
 **What the run needs, in order:** githost serving with the runner protocol and session tokens;
 the owner signed in to `claude` on the machine. Then:
-- `GITHOST_TOKEN=<owner's token> githostd register --host <githost> --name <machine> --capacity 1`
+- New runner on githost's Settings → Runners (capacity 1), then `githostd join --host <githost>`
+  and paste the token (or `GITHOST_TOKEN=<owner's token> githostd register --host <githost> --name
+  <machine> --capacity 1`)
 - in `~/.githostd/config.json`, `plugin_dir` set to githost's `plugins/githost` and, if the
   program's agents run that way, `permission_mode`
 - `githostd run` in a terminal
