@@ -25,9 +25,17 @@ no limit silently truncates or denies what's allowed, and no real tenant ever ne
   - Each DO class becomes the backend-domain shape, class by class (`notebooks/do-actor-plan.md`).
   - The crossing (backup and restore onto a fresh instance) starts at registry landing 2. No release is
     cut between landing 2 and phase 2's piece 5.
-- **Open on main:** the platform acceptance battery failed two push checks under load on 15361d5. They
-  were errors, not lost pushes; plat-git is on it. A serve connection leak exhausted the machine's
-  loopback ports; plat-pack is on it.
+- **The rebuild (top priority, from lead):** each Domain written fresh in the owner's shape beside the old class,
+  cut over one at a time behind a switch (`notebooks/do-actor-plan.md`, "Decision"). The shared queue and fetch
+  module is on githost main (d2c6712b). Domain contracts and saga lists: `account-domain.md`, `tenant-domain.md`,
+  `inbox-domain.md`, `runner-queue-domain.md`. Lead reads each piece line by line against the backend skills
+  before it lands. The queue rules are in program notes/review-domain-module-2026-12-14.md.
+- **Landed on githost main today:** event sharding removed (f9d3b8a0); no DO method defaults to SYSTEM
+  (49368028); the battery's race and exit-code-against-log checks (31f805f7); pruned_before (9860dad3); the
+  serve's request-log leak patched (abef2e89); the Domain module (d2c6712b); phase 2 piece 1 (b3119fb0).
+- **Open:** a second serve leak (wrangler's inspector forwarding console.log) still exhausts loopback ports;
+  plat-pack is on it, and serves are short until it lands. The disk is near full: clear stale
+  githost-gate-* directories in your $TMPDIR.
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
   Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
@@ -49,14 +57,14 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | push failures under load: clean rejection for a race loser, idempotent push after a dropped DO call, a test under load | org fed views; event delivery step 2 on plat-actors' 1a |
-| plat-d1 | explicit construction now (lead): a guessed repo, login, token or OAuth name writes no DO storage, in Repo, Account, Tenant and RunnerQueue; INTERNAL_SECRET rotation and ci-secrets-at-rest gates | proves status and type cross a real stub; reads token verification in architect's authority sweep; reads each phase 2 piece |
-| plat-retire | scoped agents phase 2 piece 1 in its gate (re-planned in issues/scoped-agents.md) | pieces 2 (URL names), 4 (Inbox by id), 5 (flip and cutover, after plat-fetch's piece 3) |
-| plat-record | SYSTEM defaults removed; the claims credential and verifier on the minting, exporting and destroying methods (plat-d1 reviews) | page reads as typed HTTP reads |
-| plat-md | event sharding out (N = 1, shard code, bindings and templates deleted; self-host drains in one deploy). Wake fixes landed 61cae181 | binding-name pass on what remains |
-| plat-fetch | pruned_before, then registry-singleton landing 1 (facts) | landing 2 (D1-direct creates, schema guard, bookmark); phase 2 piece 3 (owned agents leave D1), before plat-retire's flip. Later split designed: id range table granted ahead, hash-partitioned claims |
-| plat-pack | the serve's connection leak (collab audit), at its cause, with a check that fails when connections grow with requests; the release gate's two ui 500s | split-line test; partial cache's suites |
-| plat-actors | fixes3 (7 DO bugs, wake send, concurrency rule) gating to land; then do-start-session-recheck (security), do-uncount-storage-hold | actor queue and aspect factoring per do-convention.md, plan and cost to platform-lead |
+| plat-git | Tenant Domain piece 1 (one rule, edge), lead's six fixes before landing | Tenant's remaining aspects; replication (event path step 2) |
+| plat-d1 | the construction guard on the old classes, in its gate; then INTERNAL_SECRET rotation and CI secrets at rest | reads each Domain's edge (construction, auth); the runner seal's conditions |
+| plat-retire | Account Domain step 1 (account, credential, ratelimit) on proposal/plat-retire/account-domain-2 | steps 2–6 per account-domain.md; the dogfood's one crossing after the last cutover |
+| plat-record | the claims credential and the edge's auth (proposal/plat-record/edge-auth) | page reads as typed HTTP reads; pr-type's Overview |
+| plat-md | binding rename (old DO namespaces keep their names) in its gate | Inbox and RunnerQueue Domains; the gate cleans its own temp directories |
+| plat-fetch | registry landing 2 (D1-direct directory, Registry deleted) built, gates after the port all-clear; off main until lead's release | piece 3 as Account's agents aspect |
+| plat-pack | the second serve leak (inspector hop), only work until it lands | the Repo Domain; the SIGKILL orphans |
+| plat-actors | fixes3's serve suites (after the leak fix); a unit run on main for d2c6712b | Repo's message table and saga list with plat-pack |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
