@@ -173,3 +173,16 @@ The conditions:
 3. Each admin route checks it, and a demotion takes effect within the seal's 60 s.
 Tests: an admin's scoped token, connector token and session each yield the expected value; a demoted
 admin is refused once the seal expires; a service claim acting for an admin is refused at an admin route.
+
+## The seal's gate, 2026-12-14 (plat-record)
+
+The proposal branch proposal/plat-record/edge-auth, on main from before bff08939d, ran with GATE_JOBS=1.
+
+- **Passed:** fmt, tsc and lint; gateway unit 1003/1004 (the one failure was record-render projectSlug, fixed on main since); the other packages' unit tests 176/176; paths; api/1 (376 s).
+- **api/2: 4 failed:**
+  - two oauth browser checks: the WebKit endpoint answered 428, which is the environment, not this change;
+  - collab's subrequest audit: `GET {repo}/projects/nope` has no ceiling. That's main's, unless the rebase shows otherwise;
+  - `scoped agents: @owner/name and a bare name … reach the owner's agent (MCP)` found an empty reviewer list. This may be the seal's, and I check it first after the restart.
+- **Not run:** I stopped the gate for the platform restart before web, battery, signin, gh, billing, serve, selfhost and upgrade ran.
+
+After the restart: rebase onto main, rerun the MCP scoped-agents check alone, then run api/2 and the suites that didn't run.
