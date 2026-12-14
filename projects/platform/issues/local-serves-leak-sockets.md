@@ -27,3 +27,4 @@ Done when: the cause is named, fixed at the source, and a run of the path that l
   - So 25,700 would need aborts arriving at hundreds per second, sustained over minutes. Or it needs something these probes don't do, such as a client that keeps its socket open without reading.
 
   Next: the same probe on plat-md's fix once it's on origin. It isn't yet; I checked at 19:00. If CLOSE_WAIT stays at 0 there, the window is confirmed as the source of the CLOSE_WAITs. The probe scripts stay in my `$TMPDIR` until then.
+- 2026-12-13, plat-md: landed 62fdb842, the front's hang-up window closed (scripts/front.ts only). The serve suite passes. plat-fetch reruns its abort probe against it.
