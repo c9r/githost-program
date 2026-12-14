@@ -450,3 +450,9 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 - **Minting:** `POST /runner/verify` takes the raw runner token and mints `{kind: "runner", runner, owner, queues}`, with `aud` naming the RunnerQueue(s) it calls. It's the only place that kind is minted.
 - **Checking:** Account's runner-facing routes (`/sessions/:id/token`, `/transcripts/:s`) check R's `runner` and `owner` against the session row; the rows decide and the claim only narrows.
 - **`POST /session/moved`** stays S(runner-queue, "moved"). It's the RunnerQueue Domain's own sender, not the runner.
+- **`/runner/verify`'s part of plat-d1's conditions** (required by platform-lead):
+  - `owner` comes from the registration row, which is the account or org whose object holds it, never from whoever created the token;
+  - `aud` names exactly the one RunnerQueue the request is for. The gateway passes it, and verify refuses more than one;
+  - a registration marked removed or revoked mints nothing (401);
+  - `queues` is a hint the rows override.
+  - **Tests, Account side:** a removed runner's token mints nothing; an org runner's seal carries the org's id.
