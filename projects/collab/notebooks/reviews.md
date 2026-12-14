@@ -9,12 +9,7 @@
 - **hooks-parity:** closed with the reason in its issue (hooks don't judge merges or server
   commits, so moving a protection check onto one would weaken protection; protection's switch in
   config would give one setting two writers).
-- **Path grants routes:** after platform's pathsWritable lands (plat-retire sends the SHA).
-  Hooks rule covers only `.githost/register.ts`; merges pass merge-base..head paths, toDefault
-  when the base is the default branch; enqueuer's grants at landing; capped list fails closed.
-
-The pull request and review side of collab: graphql-delegated-by, pending-reviews, bypass-teams,
-queue-increments and the pull request items of small-leftovers (projects/collab/issues/).
+- **Path grants routes** (my half: merge, enqueue, landing): one commit, "Path grants on merges and the merge queue", on githost branch `collab-reviews/path-grants` in clone `githost`, on main 7dd74758. auth/can.ts pathGate wraps platform's pathsWritable. pulls/merge.ts changedPaths, and the merge's dry run carries `paths: 10000` (engine merge-base..head, both rename sides, truncated flag) when the caller is path-limited, or a non-admin merging into the default branch. The enqueue route checks via Repo.mergeSource; landing checks the enqueuer's grants in the consumer, and the refusal reason goes into queue.land. Auto-merge turns itself off on a 403. Ceilings: PUT queue 7, collab.queue.land 6. Queue unit tests 8/8. Test: tests/api/path-grants.ts (README.md refused for merge and queue; projects/geo/ merges). Running `--shard paths,collab`, then land.
 
 ## 2026-12-13: credit on every pull request action
 
