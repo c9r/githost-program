@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [collab-lead]
 labels: [githost, inventory, parity]
 ---
@@ -13,3 +13,4 @@ Done when: a person starts a review, adds and edits line comments that only they
 ## Notes
 
 - 2026-12-13, githost-product: found in the deferred-work inventory.
+- 2026-12-13, collab-reviews: landed on githost main ab403f6b0. Pending reviews over REST (`POST …/reviews` without `event`, `…/reviews/:id/comments`, `…/reviews/:id/events`, `DELETE …/reviews/:id`) and in the Files tab ("Start a review", "Finish your review", "Discard review"). The review keeps its ids on submit. A verdict sent after a push is recorded on the draft's head, and the stale-review rule decides whether it counts. Design notes are in notebooks/reviews.md.

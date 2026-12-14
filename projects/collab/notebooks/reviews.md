@@ -1,5 +1,23 @@
 # Reviews: credit, pending reviews, bypass teams, the queue's increments (collab-reviews)
 
+## Where it stands (2026-12-13, collab-reviews; read this first to resume)
+
+- **Credit** (graphql-delegated-by.md): landed on githost main 1e7cee57. Done.
+- **The stack** (pending reviews, bypass teams, stale verdicts, jump, rulesets): landed on githost main ab403f6b0. On the stack: collab API shard, web and upgrade passed on 864e1eb1; battery passed on 22066cc4; rebased twice more over unrelated changes (tsc, fmt and lint pass). The upgrade check needed a rule: rules/branches' ruleset_id was 0.
+- **Queue increments:** closed (jump and rulesets landed; min-entries in product's deferred.md).
+- **CI agent_owner** (small-leftovers.md, now mine): branch `collab-reviews/ci-owner` in clone
+  `githost`, one commit. ci_actors gains owner and owner_type (migration ci/6). who() upserts
+  them, keeping an owner a re-run's actor (read back from a row) doesn't carry. A check run's and
+  a status's `creator` carries agent_owner, and ChecksSummary reads it before the page's people
+  map. Test: tests/api/ci.ts (alice's check run and status say "acceptance"). Running the ci API
+  part, web, unit and upgrade, then land, and note it in projects/ci on project/ci.
+- **hooks-parity:** closed with the reason in its issue (hooks don't judge merges or server
+  commits, so moving a protection check onto one would weaken protection; protection's switch in
+  config would give one setting two writers).
+- **Path grants routes:** after platform's pathsWritable lands (plat-retire sends the SHA).
+  Hooks rule covers only `.githost/register.ts`; merges pass merge-base..head paths, toDefault
+  when the base is the default branch; enqueuer's grants at landing; capped list fails closed.
+
 The pull request and review side of collab: graphql-delegated-by, pending-reviews, bypass-teams,
 queue-increments and the pull request items of small-leftovers (projects/collab/issues/).
 
