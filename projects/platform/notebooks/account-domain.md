@@ -457,3 +457,28 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
   - `queues` is a hint the rows override.
   - **Tests, Account side:** a removed runner's token mints nothing; an org runner's seal carries the org's id.
   - **`queues` is read from the registration row at verify time,** never from the request, and capped in mintClaims as `aud` is (plat-d1, platform-lead). **Test:** a request naming extra queues or another owner gets a seal carrying only the row's values.
+
+## Status (plat-retire, 2026-12-14): step 1 built, work in progress
+
+- **Branch:** githost `proposal/plat-retire/account-domain-2` at 51ce3e838, on plat-actors' module (1fd0a29eb). The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
+- **What it has:**
+  - the `AccountDomain` class with its gate;
+  - account: create, profile, PATCH by self;
+  - credential: verify mints the seal; personal and issued tokens; web sessions; retention behind a wake mark;
+  - ratelimit: verify's charge, the late charge, caps;
+  - the `AccountDomain` binding (wrangler tag v12; production exports).
+  - **Tests:** 16 in `test/account-domain.test.ts`.
+- **Waiting on:** plat-record's `auth/claims.ts`. Seals come from `src/account/claims-shim.ts` until then, which never lands.
+- **Not in step 1:**
+  - the chain in the seal (tree, step 2);
+  - org-owner and chain-ancestor checks on token routes (steps 2 and 3);
+  - a retired agent's last-hour session (step 4);
+  - connector tokens;
+  - the outbox's `account` events (site admin set, revocation);
+  - the typed client (`account-client.ts`), which comes with the callers in step 6, or earlier if a peer needs it.
+- **Departures to list with the SHA:**
+  1. `"a" + id` names;
+  2. the `migrations/domain-account/` directory;
+  3. extensionless imports, as the rest of githost;
+  4. row types as type aliases, not interfaces, so they can type `SqlStorage.exec`;
+  5. `DELETE /sessions/current` takes the session's own raw token, a fifth exchange route.
