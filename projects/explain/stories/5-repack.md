@@ -437,3 +437,12 @@ Filmed map, pile (line 2), garbage (line 4 on), rewrite (lines 3–4); no checke
 - garbage's frozen-pack duplicates line untouched (explain-lead is settling it with platform).
 
 Filmed map and rewrite; no checker warnings.
+
+## Frozen packs with duplicates (explain-lead, after the third whole-series viewing)
+
+garbage's line "Duplicates are only a cost in bytes" was wrong: a marked pack keeps full clones on the
+engine, and a frozen pack never merges, so its mark never cleared. platform-lead settled the design
+(projects/platform/issues/frozen-pack-rewrite.md on project/platform): the next collection turn
+counts a may-overlap mark exactly against the earlier packs' indexes, zero clears it, and a frozen
+pack with confirmed duplicates is rewritten without them, the earlier copy kept, no threshold. The
+beat now says that, as the design.
