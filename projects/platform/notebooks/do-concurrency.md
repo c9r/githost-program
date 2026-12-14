@@ -204,6 +204,11 @@ Tests should construct the interleaving rather than hope for timing: patch the i
 
   It's bounded by construction (kinds × keys, coalesced), so there's no buffer bloat. I agree with
   architect on keyed tasks, not a message log.
+
+  architect agreed (2026-12-14) to take these conditions as the table's definition. Condition 2's
+  backoff is exponential per key on failure, so a broken engine isn't woken every minute
+  (architect to plat-pack, program 54823f54). architect also agreed on the size question: what
+  matters is who owns a concern's state and its writes, not which file its methods live in.
 - **Splitting into aspects.** I partly agree with architect that the concerns are already modules
   and the composition is the monolith. The bugs add something. What hurts is not the file size but
   that each concern's *state machine* (its columns, its cursor, its marks) has writers in the
