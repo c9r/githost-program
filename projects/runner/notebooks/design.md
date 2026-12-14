@@ -197,8 +197,10 @@ there.
   not in env (plugin helpers' env has TOKEN/SECRET/KEY/AUTH stripped).
 - **Ended work** is one commit on `ended/<agent>/<UTC yyyymmddThhmmssZ>`: the worktree's tree,
   HEAD as first parent, other unpushed tips as further parents. It's pushed with the agent's
-  session token, which stays valid until the runner acks the ending job. Open with platform: may
-  an agent always create `ended/<own login>/*` where it can write?
+  session token, which stays valid until the runner acks the ending job. **Settled with platform:** an
+  agent may always *create* (never update, force or delete) `refs/heads/ended/<own login>/<time>`
+  in repos where it has write; path grants and the repo's protection still apply; one rule in
+  can.ts beside the grant check. runner-server builds it; plat-retire reviews.
 
 ## Design-head's points (2026-12-13)
 
