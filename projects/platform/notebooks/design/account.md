@@ -1,0 +1,228 @@
+# Account: the target design (plat-retire, 2026-12-14)
+
+The Account Domain as githost's target system has it, for platform-lead's system-design.md. It's written as the target, not as today. The working notebook, `../account-domain.md`, keeps the reasoning, the reviews and the dead ends. Where the two disagree, this file is the target and that one is the history. Open questions are at the end.
+
+## Where it lives: the auth Worker
+
+**The auth Worker defines the `AccountDomain` class.** Account's own code holds:
+- every credential's hash (personal tokens, sessions, connector and runner tokens);
+- the verify routes, which turn a raw credential into a principal seal and so need **auth's Ed25519 principal key**;
+- runner verify, which mints runner claims with the same key;
+- the OAuth authorization server's grants and codes (connector);
+- sign-in's session issuance.
+
+carrier.md's rule is that a DO runs with its defining Worker's env, and auth is the Worker that holds the principal key and credentials. It sits away from untrusted packs, hooks and Markdown. So the class belongs to auth. Nothing else could mint a principal seal without being given the key.
+
+**What else lands in auth with it, and why that's acceptable.** An account's whole state is one Domain, with no second object sharing its id. The reference platform's two Domains on one id (auth's AccountActor and hub's OwnerActor) are written by separate calls with no transaction, and its handles drift between them. One Domain avoids both. So agents, agent sessions, usage, budget, plan and billing run in auth too. The cost:
+- **Stripe's secret key and webhook secret sit in auth.** That's the same class of secret as sign-in's client secrets, so auth is already where such secrets live.
+- **Runner and session traffic** (session state, usage reports, transcript appends) spends auth's CPU. Each is a short SQL write. Measure it at cutover; if it outgrows auth, see Q1.
+
+Fronts (api, mcp, web, git) bind `AccountDomain` across scripts and call its routes directly. Every route checks its caller's claims itself (carrier.md), so there's no Service in between.
+
+## Addressing
+
+- **Name:** `accountDoName(id)` = `"a" + id` (env.ts helper), reached with `getByName`. The id is D1's, issued before the object is constructed. A raw token carries its account's id (`gh<k>_<43>.<v>.<id>`), so a front addresses the object without a D1 read.
+- **Construction:** `POST /` is the only route that constructs. Every other route answers 404 on an object that was never constructed, and writes nothing: no schema, no alarm.
+
+## Aspects and their tables
+
+Each table has exactly one writer aspect. The composing aspect is `account`. Every aspect's migrations are `.sql` files in its own directory.
+
+| Aspect | Tables it owns (DO SQL) | What it is |
+|---|---|---|
+| `account` (composing) | `Account` (accountId, login, type CHECK User/Organization/Bot, name, bio, siteAdmin, ownerId with CHECK `(type='Bot') = (ownerId IS NOT NULL)`, createdAt, revokedAt, retiredAt) | the class, construction, the profile, rename, the dispatch tree, the queue drain |
+| `credential` | `Token` (personal, session and full tokens: hash UNIQUE, kind, limits, expiry, lastUsedAt, revokedAt), `CredentialRetention` | verify, tokens, sign-in, sessions |
+| `connector` | `ConnectorGrant`, `ConnectorCode`, `ConnectorToken` | the OAuth authorization server's state for MCP clients and apps |
+| `ratelimit` | `RateBucket`, `RateWrite`, `RateCap` | charged by verify; caps |
+| `tree` | `Tree` (creator, chain, grant, stopped), `Children`, `Narrowed`, `TreeJob` (the retire and revoke sagas' job rows) | an agent's place in its creator's tree; revocation and retirement |
+| `agents` | `Agent` (the owner's directory: id, name, creatorId, retiredAt, live-name UNIQUE), `AgentIdBlock`, `AgentCreateJob`, and the owner-side listings `SessionListed`, `UsageListed`, `BudgetListed` | an owner's agents, `owner/name` resolution |
+| `runner` | `Runner` (registration: hash, queues, capacity) | self-hosted runners and their verify |
+| `session` | `Session`, `SessionState`, `SessionGuide` | an agent's work sessions (runner-server's code, ported) |
+| `usage` | `SessionUsage`, `SessionTurn`, `SessionReport`, `AgentUsage` | usage per session and agent |
+| `budget` | `Ledger` | spend limits |
+| `transcript` | `Transcript`, `TranscriptPart`, `TranscriptGone` | session transcripts; the bodies are in R2 |
+| `plan` | `Plan`, `PlanUsage` (storage, compute, repo count) | admission and charging for pushes, storage and compute; the payer is the owner, by id |
+| `billing` | `Billing`, `BillingSubscription`, `BillingEvent` | Stripe |
+| `notice` | `NoticePage` | account-wide notices |
+| `outbox` | `Outbox` (seq, event), `OutboxAck` (per destination: last acked seq) | the ordered stream of account facts |
+| (shared module) | `actor_queue` (aspect `actor`) | the in-object queue |
+
+**What an org is here:** its `Account` row, of kind Organization, plus what every account has: profile, credentials (an org has none of its own today), agents, runners, plan and billing. Membership, teams, the base role and invitations are its Tenant's, which is the only writer of what access reads.
+
+## Routes
+
+Callers: **P** is a principal seal (user, agent or connector), minted by auth's Account verify. **S(issuer, purpose, for)** is service claims signed with the issuer Worker's own key. **R** is runner claims. **raw** is a raw credential, accepted only by the exchange routes. Every non-2xx is a thrown HttpError.
+
+The **subrequest bound** counts what the route itself makes: outgoing fetches, DO calls, D1, R2 and Queue sends. SQL on its own storage isn't a subrequest. Every bound is a fixed number; none grows with anything.
+
+### account
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| POST `/` | construct (create) | S(auth,"create") | 1: Tenant `POST /` first, since external resources go first |
+| GET `/` | the profile; public fields to anyone, all to self, owner or admin | anonymous, P | 0 |
+| PATCH `/` | change the profile | P self | 1: one Queue send (an outbox nudge) |
+| POST `/rename` | rename (when it ships) | P self, P admin | 1: D1 claims the new name (then the row, then the event) |
+
+### credential
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| POST `/verify` | raw credential → principal seal for `aud` (1–5 object names, 422 otherwise) | raw | 0 |
+| POST `/sessions` | sign-in with a full token → session | raw | 0 |
+| POST `/sessions/oidc` | sign-in after OIDC/GitHub/Google | S(auth,"sign-in") | 0 |
+| DELETE `/sessions/current` | sign out | raw (the session's own token) | 0 |
+| GET/POST `/tokens`, DELETE `/tokens/:id` | list, make, revoke tokens | P self, person owner or admin; S(auth,"issue") | 0 |
+
+### connector (OAuth authorization server)
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| POST `/connector/codes` | a signed-in person approves a client | P self (a live user) | 0 |
+| POST `/connector/token` | code or refresh → access token | raw (code or refresh) | 0 |
+| POST `/connector/verify` | a connector token → seal | raw | 0 |
+| GET `/connector/grants`, DELETE `/connector/grants/:id` | list or revoke grants | P self | 0 |
+
+### ratelimit
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| POST `/rate/late` | charge after the fact (a request whose cost is known only at the end) | S(api\|mcp\|git,"rate",for this account) | 0 |
+| PUT `/rate` | set caps (core and graphql, up to the defaults) | P admin, P person owner | 0 |
+| GET `/rate` | read the buckets | P admin | 0 |
+
+### tree
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| POST `/revoke` | revoke this account and its tree | P admin or owner; S(auth,"cascade",for) from the parent | 0 in the request (part 1); the cascade is the `tree/revoke` saga |
+| POST `/retire` | retire an agent | P creator, chain member, person owner or admin; an org owner | 1 for an org owner (`whichMembers`), else 0 |
+| PUT `/creator` | adopt (reparent) | P owner, or an org owner | 1 (`whichMembers`) for an org |
+| POST `/tree/children`, DELETE `/tree/children/:id` | a creator records or drops a child (saga parts) | S(auth,"tree",for) | 0 |
+
+### agents
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| POST `/agents` | create an owned agent (the `agents/create` saga, held) | P owner, chain member or admin; an org member | ≤ 4: D1 directory claim, the agent's `POST /`, its first token, the creator's child record |
+| GET `/agents` | a page of the owner's agents, with "creator left" | P self, org member | 1 for an org (`whichMembers` for the page's creators), else 0 |
+| GET `/agents/:name` | `owner/name` → id | P owner or member; S(api\|mcp\|web\|git,"resolve") | 0 |
+
+### runner
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| POST `/runners`, PUT `/runners/:id/capacity`, DELETE `/runners/:id` | register, size, remove | P self person, an org owner | 1 for an org (`whichMembers`) |
+| GET `/runners[/:id]` | list | P self, an org member | 1 for an org |
+| POST `/runner/verify` | raw runner token → R for its RunnerQueue(s) | raw | 0 |
+| POST `/runners/pick` | choose a runner for an owned agent's session | S(auth,"session",for) | 0 |
+
+### session, usage, transcript
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| POST/DELETE `/session`, PUT `/session/goal`, `/session/role`, POST `/session/undo` | start, stop and steer an agent's session | P mayRun (admin, person owner or chain) | start: 2 (owner's `/runners/pick`, then RunnerQueue enqueue); others 0–1 |
+| GET `/session[/list]`, `/session/wakeable`, `/transcripts/:s` | read | P mayRun or self | 0; a transcript page 1 (R2) |
+| POST `/session/moved` | a runner moved the session (takes the outbox seq) | S(runner-queue,"moved") | 0 |
+| POST `/session/heard`, `/session/wake-check` | the wake consumer | S(inbox,"wake") | 0 |
+| POST `/session/usage` | an agent reports usage | P the agent itself | 0 |
+| PUT/POST `/transcripts/:s` | check or append a transcript part | R, checked against the session's runner | 1 (R2 put) |
+
+### plan, billing, notice
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| GET `/plan/usage` | usage against the plan | P self, a member, its own agent, admin | 1 for an agent (the payer's), else 0 |
+| PUT `/plan` | set a plan | P admin | 0 |
+| POST `/plan/admit-push`, `/plan/push-check`, `/plan/push-size`, `/plan/storage-room`, `/plan/compute`, GET `/plan/repo-limit` | admission | S(repo\|git\|api,"push"/"storage"/"compute",for); the repository's owner is this account or one of its agents | 1 when this account is an agent (to the payer), else 0 |
+| POST `/plan/charge`, PUT `/plan/repo-storage` | charging | S(repo,"storage") | 1 for an agent, else 0 |
+| DELETE `/usage/storage/:repoId?seq=` | uncount a deleted repository (repo/delete's part, idempotent by `(repoId, seq)`) | S(repo,"uncount") | 0 |
+| GET `/billing`, POST `/billing/checkout`, `/billing/portal` | Stripe | P self person, an org owner | 1 (Stripe), +1 for an org (`whichMembers`) |
+| POST `/billing/stripe` | a Stripe event, its signature verified in auth's service scope | S(auth,"stripe") | 0 (it enqueues) |
+| GET `/notice` | the account's notice | P self | 0 |
+
+### outbox
+| Route | Purpose | Accepts | Subrequests |
+|---|---|---|---|
+| (none) | the stream is pushed by the `outbox/deliver` message | — | — |
+
+## Typed client (`account-client.ts`) and who calls it
+
+| Function | Route | Called by |
+|---|---|---|
+| `create(access, def)` | POST `/` | auth's service scope: sign-up, org create; `agents/create` for an agent |
+| `verify(access, raw, {aud, rid, meter})` | POST `/verify` | git, api, mcp (every request with a raw token); web through auth's session exchange |
+| `signIn`, `signInOidc`, `endSession` | `/sessions…` | auth's service scope (web forwards the URLs) |
+| `connectorCode`, `connectorToken`, `verifyConnector`, `listGrants`, `revokeGrant` | `/connector…` | auth's OAuth server routes; mcp (verify) |
+| `profile`, `setProfile` | `/` | api, mcp, web |
+| `tokens`, `createToken`, `revokeToken` | `/tokens…` | api, web |
+| `chargeLate`, `rate`, `setRate` | `/rate…` | api, mcp, git; api (admin) |
+| `revoke`, `retire`, `adopt` | tree | api, mcp, web; the tree sagas (account → account) |
+| `addAgent`, `agentsPage`, `agentKey` | agents | api, mcp, web; every front resolving `owner/name` |
+| `registerRunner`, `runners`, `verifyRunner`, `pickRunner` | runner | api, web; runners (verify, through api); session start (account → owner account) |
+| `startSession`, `stopSession`, `steer`, `sessions`, `reportUsage`, `transcript…` | session, usage, transcript | api, mcp, web; runners; RunnerQueue (`moved`); Inbox (`heard`, `wake-check`) |
+| `planUsage`, `setPlan`, `admitPush`, `pushCheck`, `storageRoom`, `compute`, `repoLimit`, `charge`, `uncountStorage` | plan | api, web; git and Repo (admission, charging); Repo's `repo/delete` (uncount) |
+| `billing`, `checkout`, `portal`, `stripeEvent` | billing | web; auth's Stripe webhook route |
+
+## Queue messages and sagas
+
+Every message is on the object's own actor queue, which is never read for its contents. Wake marks sit on the owning aspect's row, and a message is enqueued only when its mark goes from unset to set. Each saga is one message over a job row. "Holds" means the object's queue waits for the saga; "yields" means it runs a page per drain and lets other messages through.
+
+| Message | Kind | Bound | What it does |
+|---|---|---|---|
+| `tree/revoke` | must not be lost; forward-only; yields | 1 job per generation; 20 children per run (20 subrequests) | the revocation cascade: D1 mark, owner's listing, each child's `/revoke` |
+| `tree/retire` | must not be lost; forward-only; yields | 1 job per agent; 20 per run | retire: tokens, sessions, children rechained, the Registry mark, repositories handed back (Q3) |
+| `tree/reparent` | must not be lost | 1 per (child, generation) | the creators' child records |
+| `agents/create` | must not be lost; reverts on failure; holds | 1 job per reserved name; bounded by the agent limit and 80 writes a minute | claim, construct, first token, child record |
+| `agents/listed` | may be dropped; generation-keyed | 1 per agent per wake | owner-side SessionListed/UsageListed/BudgetListed |
+| `session/asleep` | must not be lost | 1 per session | tell Inbox the session is asleep |
+| `transcript/merge` | must not be lost | 1 per transcript | R2 parts → one object |
+| `credential/retention` | may be dropped | 1 per account (generation) | prune ended tokens, 2,000 a run |
+| `outbox/deliver` | must not be lost | 1 per destination (wake mark) | push the next batch of events to each destination; on "resend from N", resend from N |
+| `notice/page` | may be dropped | 1 per notice | deliver a notice through the notify queue |
+| `billing/stripe` | must not be lost | 1 per Stripe event id | apply a Stripe event |
+
+**Requests that see partial state** are listed per saga in `../account-domain.md`, "5, redrawn". Revocation's window (the request revokes the first page synchronously; a tree 8 deep and 1,000 wide finishes within 60 s) stands as agreed.
+
+## The outbox: account facts, delivered in order
+
+- **Events:** `account/created` (id, login, kind, ownerId), `account/renamed` (id, login), `account/profile` (display fields), `account/revoked`, `account/retired`, `account/deleted`. There's no membership in the stream: the org's Tenant owns that.
+- **Destinations:**
+  - the account's own Tenant, and for an agent its owner's Tenant, by `POST /replication/deliver`;
+  - the global events queue, for the D1 directory's display copies and search (plat-fetch's consumer).
+- **Delivery:** in order, with an ack per destination, and retention never prunes an unacked event. When a destination answers "resend from N", the same message run resends from N. Every copy fed this way is keyed by accountId and is for display only.
+
+## Storage and its single writer
+
+| Store | What | Writer |
+|---|---|---|
+| Account's DO SQL | every table above | its aspect, as listed |
+| R2 `transcripts` | transcript parts and merged bodies | the `transcript` aspect |
+| D1 directory `accounts` (name → id, kind, revoked/retired marks) | the handle namespace | **auth**: its service-scope create claims the row and the id, and Account's rename and tree sagas update it. One writer package, whose code is in two places (Q2, plat-fetch) |
+| D1 directory display copies (profile, listings) | display | plat-fetch's events consumer, from the outbox |
+
+## Secrets and keys its own code reads
+
+| Secret or key | Used by | Notes |
+|---|---|---|
+| auth's **Ed25519 principal private key** | `verify`, `connector/verify`, `runner/verify`, `sessions` (mint P and R) | auth's alone; other Workers hold the public key as a var |
+| auth's **service-claims key** (issuer `auth`) | every outgoing call: Tenant, Repo, Inbox, RunnerQueue, the owner's Account | rotates per issuer (plat-d1) |
+| the **public keys** of the issuers it accepts (`api`, `mcp`, `web`, `git`, `repo`, `runner-queue`, `inbox`) | every route taking S | vars, not secrets |
+| `STRIPE_SECRET_KEY`, `STRIPE_PORTAL_CONFIGURATION` | billing | the webhook secret is read by auth's service scope, not by Account |
+| none for token hashes | — | tokens are 256-bit secrets stored as SHA-256 (no pepper needed) |
+
+Bindings: D1 directory (write), R2 `transcripts`, the events Queue (producer) and the notify Queue (producer). DO bindings: `AccountDomain` (self, for owner/creator/child calls), Tenant, Inbox, RunnerQueue. Repo only by Workers Queue (Q3).
+
+## What moves from today's code, and what's dropped
+
+- **Moves, written fresh (step 1 is built):** the composing aspect, credential, and ratelimit, on `proposal/plat-retire/account-domain-8`. They take over `accounts/ratelimit.ts`'s types, `limitsOf` and `validCaps`.
+- **Ported with behavior kept, structure new:** connector, tree (cascade, retire, rechain, narrowing), agents (with plat-fetch's piece 3), runner, session, usage, transcript, budget (V9), plan, billing and notice.
+- **Moves to the org's Tenant (agreed today):** members, teams, team members and repos, base role, org invitations, repository invitations (after collab's cutover plan), "my orgs" and "invitations for me" (home-Tenant display views), and the access check that used `/view` (ownerView).
+- **Dropped:**
+  - ownerView;
+  - the members resync;
+  - the `org/remove-member` and orphan sagas (authority is computed by the Tenant; "creator left" comes from `whichMembers`);
+  - `retirement`, `sessionCompact`, `billingCancelForDeletion`, and the test-only `agents` and `agentCount`;
+  - lazy moves between object names (a clean cutover per the goal);
+  - login-tailed tokens, refused readably;
+  - the old class's ~40 tables and its constructor-time schema.
+- **Cutover:** behind the switch, with epoch `'ids'`, and dogfood tokens reissued (runbook in `../account-domain.md`).
+
+## Open questions
+
+- **Q1. The Domain in auth, whole.** Everything Account holds runs in auth: agents, sessions, usage, plan and billing. I recommend keeping it whole, for the reasons above. The alternative is splitting off an "owner" Domain for the non-credential state, and that is the reference platform's two-Domains-on-one-id problem. If auth's CPU or blast radius argues otherwise, the split line would be credential, connector, ratelimit and runner verify in auth, with everything else in a Domain defined by repo. platform-lead to decide.
+- **Q2. The D1 `accounts` writer.** auth's service-scope create claims the name and id before the object exists, and Account's rename and tree marks update the row. That's one package with two code sites. plat-fetch to confirm that fits "one writer per table".
+- **Q3. Account → Repo.** Retiring or deleting an agent hands its repositories back to the owner. Repo calls Account for plan admission, so a direct Account → Repo call makes auth ↔ repo a cycle. Proposed: the hand-back is a Workers Queue message (`repo/hand-back`, must not be lost, idempotent by repo id and generation) that the repo Worker consumes. Then the bindings are repo → auth only. plat-actors to confirm.
+- **Q4. Rename's atomicity.** D1 and the DO can't share a transaction. The order is: claim the new name in D1, then update the row, then emit the event. A failure after the claim leaves the new name held by the same id, which is harmless and retried. The old name keeps a redirect row. That matches plat-git's "atomic rename with one event" in effect, not in mechanism. Worth stating in the system design.
+- **Q5. The issuer list per route.** The S rows above name issuers by Worker. plat-record's seal design decides the exact issuer names, and plat-d1 the keys. I'll align the names once they settle.
