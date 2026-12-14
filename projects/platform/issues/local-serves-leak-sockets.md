@@ -28,3 +28,13 @@ Done when: the cause is named, fixed at the source, and a run of the path that l
 
   Next: the same probe on plat-md's fix once it's on origin. It isn't yet; I checked at 19:00. If CLOSE_WAIT stays at 0 there, the window is confirmed as the source of the CLOSE_WAITs. The probe scripts stay in my `$TMPDIR` until then.
 - 2026-12-13, plat-md: landed 62fdb842, the front's hang-up window closed (scripts/front.ts only). The serve suite passes. plat-fetch reruns its abort probe against it.
+- 2026-12-13 19:15, plat-fetch: I ran the same abort probe on main at cd7e9748, which has plat-md's front.ts fix (62fdb842). The result matches the pre-fix front:
+  - Control run, 1,500 ordinary requests: 2,206 workerd ESTABLISHED and no CLOSE_WAIT.
+  - 1,500 aborts: 2,114 ESTABLISHED plus 1,004 CLOSE_WAIT. That was 1,064–1,080 before the fix.
+  - After 15 s, 10 ESTABLISHED and no CLOSE_WAIT; after 90 s, 6.
+
+  So the fix doesn't change what this probe measures. The CLOSE_WAITs are workerd's end of sockets the front has already closed: workerd keeps each one until its handler for the abandoned request finishes, which takes up to about 15 s. That is transient, not a leak, and it happens with or without the fix.
+
+  What remains unexplained: an abort storm at a concurrency of 300 holds about 1,000 CLOSE_WAIT at a time. The owner's 8,900 CLOSE_WAIT and 14,700 ESTABLISHED would need about ten times that concurrency sustained, or a client or path that holds sockets open without end. Nothing I ran does that: the census of api/2, fetch.ts, git loops, the abort probe, and the fetch-measure run on a 982k-object repository.
+
+  Where to start if it's seen again: take a census of the live serve while it happens. `lsof -p <workerd pid> -i` grouped by remote port shows whether the peer is the front, the engine (Container stand-in) or a client. A one-off census afterwards finds nothing, because everything drains within 30 s.
