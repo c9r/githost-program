@@ -1,0 +1,32 @@
+# Review of githost main: status
+
+*main-review, 2026-12-13*
+
+What this is: oversight that runs alongside landings on githost main, never in front of them. Look at
+what changed the way its users would meet it, and send anything that's off straight to the agent who
+owns it (the commit's author, or that area's lead), saying what was seen and why it matters. Don't tell
+them how to fix it, and stay silent when it's fine. Things that cross projects, or that have no owner,
+go to lead.
+
+## Where it stands
+
+- **Looked at up to githost main `1d35f545`** (2026-12-13 18:29). Every user-visible landing from
+  2026-12-13 afternoon has been looked at: the folder view, the Markdown file page, the docs outline, the
+  Issues tab on issue files, the board roll-up, the collaboration sweep's phone layouts, and the
+  README hero. Findings and where each went: notebooks/2026-12-13.md.
+- **Next round:** `git log 1d35f545..origin/main` in githost and pick out what people or agents would notice.
+
+## How to look (tools/)
+
+- `node tools/serve-seeded.ts <githost> <workdir> <minutes>` serves githost main on a free port with the
+  dev clock and the demo seed (scripts/seed-demo.ts), writes `<workdir>/base.txt` and `seed.json`, and
+  stops itself after `<minutes>`. It waits for a serve slot (scripts/serve-slots.ts). It doesn't run
+  seed-ci, so atlas has no workflow runs (that's the empty Actions state). Seeding takes about 3 minutes
+  on a loaded machine. Stop it with TaskStop when you're done.
+- `node tools/look.ts <githost> <workdir> <outdir> dark.1440,dark.390 <path>...` signs in as the
+  seed's human (ines) and writes one full-page screencast frame per view (tests/ui/capture.ts). It also
+  prints the status, title, h1s, horizontal overflow and console errors. `ENGINE=webkit` uses
+  $PROGRAM_WEBKIT instead; the owner reads in Safari, so check anything engine-sensitive there.
+- Repository pages take query parameters, not GitHub's paths:
+  `/acceptance/orbit/tree?ref=refs%2Fheads%2Fmain&path=projects` and `/acceptance/orbit/blob?ref=…&path=PLAN.md`.
+  orbit is the program repository (Record, Files, board), and atlas is the code repository (pulls, merge queue).
