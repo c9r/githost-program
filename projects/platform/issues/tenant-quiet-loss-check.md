@@ -48,3 +48,16 @@ an alarm and goes round slowly.
     call. It goes round a few Repo DOs at a time instead.
   - Checks: the tenant-path unit files and slots, api core with two shards, tsc, lint, fmt and
     sources.
+- 2026-12-14, plat-git: platform-lead pointed out that an hourly sweep doesn't scale: it wakes every
+  Repo DO every hour, and a tenant with 100k repositories can't finish a sweep in an hour. Landed
+  on githost main at 899fb892:
+  - **Primary path:** a `githost-dead` consumer (src/events/dead.ts, 8 a batch, one Tenant call
+    each). Each dead repository event, or an org's own event, is marked in its tenant already
+    aged, so the next alarm resyncs that source. Cost is proportional to losses.
+  - **Backstop:** the sweep, now daily (`CHECK_EVERY_MS`). It catches losses before any consumer.
+  - **Org tracking from the first event (plat-d1's window):** org envelopes carry the account's
+    `type` (account migration 12 backfills it). A tenant keeps `org_login`. A new org tenant
+    starts at seq 0, and tenants from before start at the first event they saw (tenant migration
+    18). The members resync rewrites the org's own account row.
+  - api collab's subrequest audit fails on main for `DELETE {repo}/pulls/{n}/requested_reviewers`
+    (no ceiling). That isn't from this change; it's reported to platform-lead.
