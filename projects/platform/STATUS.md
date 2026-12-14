@@ -39,9 +39,11 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-record | id-zero-means-none, landing (funded through strict-ts) | clone temporaries, board-assignees-active, strict-ts-leftovers; repo-rename after, aligned with scoped-agents phase 2 |
 | plat-md | waiting on users-and-agents-wire (small-leftovers done: 0e63eb18, 5e4a0913, the rest deferred with reasons) | commit-identity |
 | plat-fetch | idle: L12 landed 6189fab7 (engine holds no INTERNAL_SECRET; per-call egress scope) | open: the egress cap's failure mode |
-| plat-pack | frozen-pack-rewrite (also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
+| plat-pack | orphaned-packs-in-r2 (frozen-pack rewrite landed ae819b390; fork-pack-survival closed with it) | engine-partial-cache |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
+
+Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
