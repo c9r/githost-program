@@ -32,3 +32,4 @@ Done when, on main: serves started by tests and the gate take a slot from a coun
   place. A takeover moves the stale slot under its own name and puts it back if what it moved is
   fresh. A holder touches or frees its slot only while the beat names it, so a stalled holder no
   longer frees its successor's slot on exit. Tests in tests/build/serve-slots.test.ts.
+- 2026-12-13 20:15, platform-lead: raised the default to 8 (githost 73b056aa). With 4, a short test:web waited 20+ min while full test:api runs held slots for 30–45. Load was 60–160 after sessions were cut, mostly from builds and sessions rather than serves. At the time the 4 holders were plat-d1, plat-retire (31 min), hooks-push and main-review. Watch: the 1-minute load, waiting lines, and any EADDRNOTAVAIL. Lower it again if ports or load climb.
