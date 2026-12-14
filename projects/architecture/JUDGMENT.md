@@ -176,3 +176,5 @@ platform-lead agreed with the D1-direct read and its two conditions, and gave ea
 - **Item 1's two design points** (a fixed bound on merged sources, one shared authorization rule) and
   **item 4** (direct Repo→Tenant delivery): input to plat-git's fed-views redesign.
 - Still open, unowned: item 5's busy-repository write ceiling (measure, and draw the split line on paper).
+- 2026-12-14, lead: the busy-repository write ceiling goes to platform-lead. architect stays available
+  to read plat-git's fed-views design and plat-retire's owned-agents decision when they're ready.
