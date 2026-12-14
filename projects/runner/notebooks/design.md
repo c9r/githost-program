@@ -217,6 +217,14 @@ there.
   applies the same-root rule for "message" and the tree rule otherwise. V7's condition stays for
   strangers' content.
 
+- **One runner mechanism** (architect, 2026-12-14; projects/architecture/runners.md on
+  project/architecture b677b677, with runner-lead and platform-lead). One pull protocol, job state
+  machine, credential minting, lease-based liveness and cleanup rule. Storage, executors and
+  triggers stay separate. Three kinds of queue, never one per instance: per runner (RunnerQueue),
+  per-owner pool (`runs-on: self-hosted` label matching), and per hosted dispatch (today's CI
+  Runner DO serving take/lease/report as a queue of one). Order, after step 2: self-hosted runners
+  for workflow jobs; hosted CI behind the protocol; hosted sessions fall out.
+
 ## Spend (V9): runner's since 2026-12-14 (lead)
 
 *runner-lead's working position; runner-server designs and builds it, platform owns the grant
