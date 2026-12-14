@@ -522,15 +522,35 @@ from the creating call, after the row. That is today's order and today's window,
 
 ## Landings
 
-1. **Facts move to `facts`:** the index consumer writes `factStore(env, tenant)` for each
-   fact (F = 1: one store), the Tenant's `setReach` writes its tenant's store, and `forgetFacts`
-   goes. Nothing in it reads the event shards. This removes caps 1 and 2 from the
-   event path.
-2. **Account and repository creates and deletes go to D1:** the schema with `AUTOINCREMENT` and
-   the two id ranges (a fresh instance's; every instance crosses by restore), conditional inserts, tests of concurrent creates (two creates of one login at once, of one repository, and
-   one at the plan limit), and the upgrade path.
-3. **Sign-in, revocation, retirement, creator and `accountsForWrite` go to D1.** The Registry
-   becomes a stub, and ARCHITECTURE's directory and Load sections and the audits change.
+Re-cut 2026-12-14 after the call-site survey: account creation happens in the Registry's
+`createAccount` *and* its `signinJoin`, and both read its `accounts` table, so the Registry can't
+hand accounts to D1 one method at a time without two writers of one table. **All directory
+writes move in one landing**, and the Registry is deleted in it.
+
+1. **Facts move to `facts`** (waits on plat-md's shard removal and binding renames): the Tenant
+   DO's alarm writes `factStore(env, tenant)` (F = 1), `setReach` with it, `forgetFacts` goes.
+2. **Every directory write goes to D1, and the Registry goes.** `accounts/directory.ts` holds the
+   `Query<T>` pieces and the one lookup module; each of these becomes one `batch()`:
+   - creates: `createAccount` (4 callers) and `createRepo` (4), conditional inserts bound to ids,
+     grantees by id, plan limit in the insert, `pending` rows and the sweep (cron, 12 rows);
+   - `deleteRepo` (2), `setRevoked` (5), `setCreator` (2), `setRetired` (1);
+   - sign-in: resolve, link, join, unlink, restore-identity, invites, settings;
+   - `accountsForWrite` (9 callers) becomes a `first-primary` read through the lookup module;
+   - operator routes (`pitr`, `restart`, `remirror`, `sync`, `exportAccounts`) go or move to D1
+     (export reads D1 by key; PITR is D1 Time Travel's, documented, not ours);
+   - the schema: migration 0012 rebuilds `accounts` and `repos` with `AUTOINCREMENT`,
+     `owner_id`, `name_lc`, `state`/`at`, `login_v`, the `(owner_id, name_lc)` unique index,
+     `repo_redirects`, `owner_redirects`, `schema_guard`, `id_ranges`, `CHECK (id < 2^40)`;
+   - D1 migrations applied by the deploy and by `acceptance:serve` before start, not by a DO;
+   - tests: concurrent creates of one login, of one repository, one at the plan limit; the
+     schema guard one migration behind; `test/d1-writes.test.ts`; d1-plans for every new query;
+   - the audits (`tests/api/budget.ts`: `x-githost-registry` checks go, ceilings unchanged or
+     lower) and ARCHITECTURE's directory and Load sections.
+   **Its crossing:** it rides piece 5's crossing (same release, storage epoch, upgrade-suite
+   move-instead-of-in-place exception), so it carries no in-place conversion of a Registry's
+   SQLite (question to selfhost-lead and plat-record, 2026-12-14).
+3. **Owned agents leave D1** (scoped-agents phase 2 piece 3, now plat-fetch's): plan below,
+   read by plat-retire and plat-d1 before building.
 4. **The event-rate primary reads go:** the replica, with a retry on a miss.
 
 Each landing runs its gates, the battery included. The acceptance endpoints keep their shapes:
