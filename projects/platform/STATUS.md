@@ -31,11 +31,12 @@ no limit silently truncates or denies what's allowed, and no real tenant ever ne
   `inbox-domain.md`, `runner-queue-domain.md`. Lead reads each piece line by line against the backend skills
   before it lands. The queue rules are in program notes/review-domain-module-2026-12-14.md.
 - **Landed on githost main today:** event sharding removed (f9d3b8a0); no DO method defaults to SYSTEM
-  (49368028); the battery's race and exit-code-against-log checks (31f805f7); pruned_before (9860dad3); the
-  serve's request-log leak patched (abef2e89); the Domain module (d2c6712b); phase 2 piece 1 (b3119fb0).
-- **Open:** a second serve leak (wrangler's inspector forwarding console.log) still exhausts loopback ports;
-  plat-pack is on it, and serves are short until it lands. The disk is near full: clear stale
-  githost-gate-* directories in your $TMPDIR.
+  (49368028); the battery's race and exit-code-against-log checks (31f805f7); pruned_before (9860dad3); both
+  serve leaks patched (abef2e89, 545e0a0a); the Domain module (d2c6712b); phase 2 piece 1 (b3119fb0); binding
+  names by the owner's convention (b5933ab6); the gate cleans its scratch (54836e04); h4-limits (f41df42f).
+- **Serves:** both leaks are fixed. A serve needs `pnpm install --frozen-lockfile` after pulling, and
+  `grep -c GITHOST_WRANGLER_NO_INSPECTOR apps/gateway/node_modules/wrangler/wrangler-dist/cli.js` printing 1.
+  Under three api shards, a serve held 45–61 sockets with no growth.
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
   Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
@@ -58,13 +59,13 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | Worker | Now | Next |
 |---|---|---|
 | plat-git | Tenant Domain piece 1 (one rule, edge), lead's six fixes before landing | Tenant's remaining aspects; replication (event path step 2) |
-| plat-d1 | the construction guard on the old classes, in its gate; then INTERNAL_SECRET rotation and CI secrets at rest | reads each Domain's edge (construction, auth); the runner seal's conditions |
+| plat-d1 | the construction guard (proposal/plat-d1/guard) and the Rust crypto majors (proposal/plat-d1/crypto), landing after the restart | reads each Domain's edge and seal use |
 | plat-retire | Account Domain step 1 (account, credential, ratelimit) on proposal/plat-retire/account-domain-2 | steps 2–6 per account-domain.md; the dogfood's one crossing after the last cutover |
-| plat-record | the claims credential and the edge's auth (proposal/plat-record/edge-auth) | page reads as typed HTTP reads; pr-type's Overview |
-| plat-md | binding rename (old DO namespaces keep their names) in its gate | Inbox and RunnerQueue Domains; the gate cleans its own temp directories |
+| plat-record | the claims seal (proposal/plat-record/edge-auth), approved by lead, landing after the restart | page reads as typed HTTP reads; pr-type's Overview |
+| plat-md | Inbox Domain piece 1 (plat-md/inbox-domain); the gateway's DO exports in cloudflare.config.ts with selfhost | RunnerQueue Domain |
 | plat-fetch | registry landing 2 (D1-direct directory, Registry deleted) built, gates after the port all-clear; off main until lead's release | piece 3 as Account's agents aspect |
-| plat-pack | the second serve leak (inspector hop), only work until it lands | the Repo Domain; the SIGKILL orphans |
-| plat-actors | fixes3's serve suites (after the leak fix); a unit run on main for d2c6712b | Repo's message table and saga list with plat-pack |
+| plat-pack | porting its wrangler patches to 4.173.1 for selfhost's dependency update | the Repo Domain with plat-actors; the SIGKILL orphans |
+| plat-actors | fixes3 landing (proposal/plat-actors/fixes3); then the Rate Limiting shed in front of verify (notebooks/rate-limit-binding.md) | Repo's message table and saga list with plat-pack |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
