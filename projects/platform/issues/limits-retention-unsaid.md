@@ -1,6 +1,6 @@
 ---
 state: doing
-assignees: [plat-git]
+assignees: [plat-fetch]
 labels: [limits, api]
 ---
 
