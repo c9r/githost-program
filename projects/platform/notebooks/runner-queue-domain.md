@@ -92,6 +92,16 @@ runner route checks that principal against this object's own runner row: the reg
 `runner.id`, and the owner is `runner.owner_id`. Not service claims: a runner is an outside client, and
 service claims are minted only by the Domains' own sender code.
 
+## Notes for the build (runner-server, 2026-12-14)
+
+- Tests that read the Account straight after an ack or a state call will see the alarm turn:
+  supervise.test.ts (start, stop, resume, budget), wake-consumer.test.ts ("a session going asleep ends
+  the take"), runners.test.ts's listed states, and the served roles and plugin parts. Add a drain
+  helper (run the alarm until nothing is due) and one call per flow. Served tests poll with a short
+  deadline, as githostd.ts does. No assertion is loosened.
+- The start route's 201 row comes from `Account.startSession`, not from the told move. Check that it
+  stays that way.
+
 ## Cost
 
 About $20. Three aspects plus the composing one, 10 routes and a client, one message, and the port of
