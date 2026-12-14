@@ -256,3 +256,26 @@ items:
    idempotent, generation-keyed message, bounded per drain step;
 6. a login-rename route, or "out of scope";
 7. the Repo-side `ownerView` cache kept, so a big org's DO sees one call per subject per window.
+
+### Failure in the drain: superseded (lead, 2026-12-14)
+
+My rule ("a failed message blocks its key; it steps aside once rejected") is superseded by the
+owner's backend-actor rule, which I accept:
+- **A receiver that throws stops the drain.** The message keeps its place at the head with its
+  attempts counted, and the tail re-arms with backoff. Nothing behind it runs until it succeeds.
+- **An expected failure is domain state, not a throw.** That covers an engine call, a delivery to
+  another object, or an outside API. The receiver records the failure on its own row, enqueues a
+  scheduled successor with backoff, and acks.
+- **Only an unexpected failure throws:** a bug or a broken invariant.
+- **There is no ordered/unordered classification, and no per-key FIFO.**
+
+Why I accept it: a stopped drain halts one entity's work, which is visible, rather than skipping
+work silently. The case behind step-aside (54823f54's repack) was a receiver throwing on an
+expected failure, so the fix belongs in the receiver, not the queue.
+
+**What this changes in events.md:** delivery to the Tenant is an expected failure on the sender's
+side. A 5xx is recorded and retried by a scheduled successor. A 4xx (poison) is recorded in the
+sender's `rejected` state, and the message is acked. The `rejected` table survives as domain state.
+
+**One addition I'd keep:** when a head message's attempts pass a threshold, log it loudly with the
+entity and message type. A halted drain is otherwise silent.
