@@ -538,10 +538,18 @@ writes move in one landing**, and the Registry is deleted in it.
    - `accountsForWrite` (9 callers) becomes a `first-primary` read through the lookup module;
    - operator routes (`pitr`, `restart`, `remirror`, `sync`, `exportAccounts`) go or move to D1
      (export reads D1 by key; PITR is D1 Time Travel's, documented, not ours);
-   - the schema: migration 0012 rebuilds `accounts` and `repos` with `AUTOINCREMENT`,
+   - the schema: migration 0012 (plat-d1's recipe: drop the views and triggers first, `PRAGMA
+     defer_foreign_keys = on`, no BEGIN/COMMIT, then create, copy, drop, rename, recreate the
+     triggers and the `agents` view; the tables are empty on every instance that runs it, since
+     existing ones cross by restore) rebuilds `accounts` and `repos` with `AUTOINCREMENT`,
      `owner_id`, `name_lc`, `state`/`at`, `login_v`, the `(owner_id, name_lc)` unique index,
      `repo_redirects`, `owner_redirects`, `schema_guard`, `id_ranges`, `CHECK (id < 2^40)`;
    - D1 migrations applied by the deploy and by `acceptance:serve` before start, not by a DO;
+   - the lookup module has a seam that simulates a stale replica, so the retry on a miss is
+     tested locally (one database there, so the stale path never happens on its own);
+   - **cutover runbook step, the owner's go-ahead needed:** run migration 0012 once on a scratch
+     remote D1 before the cutover (production D1's authorizer is unverified for it). That uses a
+     Cloudflare account, so it's a reserved call, not ours to do;
    - tests: concurrent creates of one login, of one repository, one at the plan limit; the
      schema guard one migration behind; `test/d1-writes.test.ts`; d1-plans for every new query;
    - the audits (`tests/api/budget.ts`: `x-githost-registry` checks go, ceilings unchanged or
@@ -635,7 +643,10 @@ agent and commented on by it.
 - **An owner that's gone:** an id whose owner has no row answers "unknown" (404), never 500.
 - **No probing through the owner:** `owner/name` resolution answers a caller exactly what the
   top-level lookup would for that owner: if the caller can't see the owner, not found, the same
-  answer as a name that doesn't exist, so repeated probes learn nothing about its agents.
+  answer as a name that doesn't exist, so repeated probes learn nothing about its agents. **The
+  test** probes an existing agent and a made-up name in an org the caller can't see, repeatedly,
+  and asserts the two responses are identical in status, body shape and subrequest count. For a
+  visible owner the answer is existence only, as the top-level lookup's (plat-retire).
 - **GraphQL:** a gh case reads `.id` as an int64 for an owned agent.
 
 **Removed from D1:** owned agents' `accounts` rows, their `account_tenants` rows, and the `agents`
