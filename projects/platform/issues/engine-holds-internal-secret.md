@@ -59,3 +59,7 @@ Done when: the engine holds a credential that reaches only what it needs (its ow
   - **What the engine holds:** GITHOST_ENGINE_SECRET (it opens only the engine) and GITHOST_PROXY_KEY (it only signs image URLs), never INTERNAL_SECRET. Every call carries a token for its repository.
   - **What /internal accepts from that token:** packs, search segments and imports under the prefixes the token names, writes only to its own prefix, and a 403 everywhere else.
   - **Checks run:** test/engine-auth.test.ts, plus imageproxy, dispatch-token and budget (21/21). The api parts that reach every engine path: core, accounts, code, search, forks, ci (imports), releases (archives), acceptance and fetch (134/134). The battery, cargo, tsc and lint, on the base before the last rebase. After that rebase: cargo check and tsc.
+- 2026-12-14, plat-fetch: follow-up on githost main as e917fa33, from platform-lead's question about the cap.
+  - A call's readable prefixes aren't bounded below 256 by construction. A repository names one prefix per fork ancestor, and commit search names every repository on its page, each with its ancestors.
+  - So a call past the cap is no longer narrowed to its own prefix, which used to fail later as a bare 403 from storage. It isn't made at all: mintEgressToken throws EgressTooWide naming the count and the cap, and engineFetch logs it.
+  - The unit test covers the edge: 256 prefixes are minted, and 257 throw with the cap named.
