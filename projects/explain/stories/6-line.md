@@ -212,3 +212,35 @@ Checked against githost main 53cf44b6. Beats changed: disk, disk-classes, recap;
 - **standard-4's reserve (disk-classes).** Now "starts at 300 megabytes for staged pushes and grows
   with the indexes of the objects it holds"; "about seven gigabytes" kept. Source:
   engine-size.ts:104-110 (`reserveFor`, `maxObjects: null` → 300 MB), ARCHITECTURE.md:306.
+
+## Consistency pass (reviews/consistency-pass.md)
+
+Checked against githost main a1fd06d1 and series-facts.md. Beats changed: map, flat, worker-memory,
+engine-memory, disk, disk-classes, rule, recap; each filmed, no checker warnings.
+
+- **map.** Opens on story 5's ending: "Repacking leaves the Worker serving only packs that already
+  exist, and the engine doing all the work that grows. Now, how that work grows, measured."
+- **flat.** The three fixed calls named: the credential at the caller's Account DO, the Repo DO's
+  authorize, its pack list (series-facts 7, 15; ARCHITECTURE.md:259). The table's ref-advertisement
+  row reads "2 (3 for v2's ls-refs)": the owner's Account call is the Repo DO's own, not the
+  request's (series-facts 13; ARCHITECTURE.md:257-258).
+- **worker-memory.** The 2 GiB repository is said as "a sixth test repository, outside the five".
+- **engine-memory.** Capped blame "adding 76 megabytes to a process peak of 366"; its bar now falls
+  4,600 → 76, so both blame values are deltas (labels "+4.6 GB", "+76") (series-facts 5). Compare:
+  "counts at most 100,000 commits a side and stops its walks at 300,000 commits or ten seconds", and
+  the caps line on screen in two lines (series-facts 4; code.rs:28-31). Repack "+63 MiB, 432 MiB
+  merge", said in mebibytes (series-facts 6); pronounce MiB as "mebibytes".
+- **disk.** "Up to about seven gigabytes of packs, every live pack ... sits there, a copy of what R2
+  holds", so the partial cache past ~7 GB doesn't contradict it. Staged pushes "each at most 100
+  megabytes, the most one request may carry" (series-facts 9; ARCHITECTURE.md:240, engine-size.ts:17).
+- **disk-classes.** The move refers back to story 1's lifecycle: "Its container belongs to its
+  Engine DO, which, as the first story showed, brings it up on the first call and lets it sleep after
+  two idle minutes" (plans-config.ts:172-176); the type it starts has "an empty disk refilled from R2"
+  (series-facts 1). The long line split in two.
+- **rule.** "at most eight" no longer restated: "it merges packs so they stay few and none overlap"
+  (TheLine's label "few packs, none overlapping"). Archives not named: "files the engine has written".
+- **recap.** Next: "Diffs, mergeability, merges, blame, archives and search, each a call to the engine."
+
+Left: the push bar (290, the formula's total) and the repack bar (+63 MiB) still sit on a chart
+titled MB beside deltas; the units are now said on the repack bar. The Account DO is named, not drawn,
+in flat (a table row's count, not a picture's change).
