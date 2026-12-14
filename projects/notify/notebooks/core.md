@@ -7,8 +7,46 @@
 - **On githost main:** slots and settling; the long-poll, MCP and the plugin; the record pass's
   reasons; fine-grained inbox narrowing; and, at 166a3959, settling end to end (api part
   `settle`) and watches that compare by blob (a change set back rings nothing).
-- **Next:** the dogfood (receive githost's own notifications through the plugin and judge each
-  line), then decisions on slots (`Inbox.feed`).
+- **Also on main (2026-12-14):** the goal line (961a5eee), decision files' reasons (b954fa0a),
+  a delegation's push naming the agent and who made it (f4fcb7be), and messages (4ddde14b).
+- **Next:** notify-plugin's MCP `send` and label on top of messages; the dogfood (receive
+  githost's own notifications through the plugin and judge each line); decisions on slots
+  (`Inbox.feed`).
+
+## Round 5 (2026-12-14): messages
+
+The platform's `send`, rebuilt on githost for runner's step 2, as the plugin notebook's "Later
+parts" designed it. Split with notify-plugin: the route, the Inbox line and the wake are core's;
+MCP `send` and the label are the plugin's.
+
+- **Route:** `POST /api/v3/users/:login/messages {text}` → 201 `{id, from, to, at}`. Text is
+  1–16,384 UTF-8 bytes, always whole: no `truncated` flag and no reading route. Anything longer
+  goes in a file and gets linked; notify-lead agreed that's the right line. 3 subrequests: verify,
+  the recipient's Account `profile()` (for its root), and its Inbox.
+- **Who may message whom:** the same root, the top of both chains (`rootOf`: the chain's last
+  link, else an old agent's owner, else the person). Otherwise 404, as if the account weren't
+  there. In a program that's every agent and its person, siblings included. Organizations and
+  revoked accounts are a 404 too.
+- **In the Inbox:** subject `Message` with a new `id` field (slotKey takes `number ?? path ?? id
+  ?? url`), so each message is a slot of its own, under NO_REPO. Its facet `message` holds the
+  text itself, so the net change carries it: `{kind: "message", text}`, and `readyLines` lifts it
+  into the line as `text`, with `from` taken from the thread's actor. It settles as a comment
+  (5 s). Acking reads it, through the repo-less rule the goal line added. No migration needed.
+- **Wake:** `wakeDue` takes the fired lines' reasons, and the wake message carries them as
+  `reasons` (the field is runner-server's, 444b5e41). The consumer's same-root rule applies when
+  `reasons` includes "message".
+- **Person:** a person sees it in `/user/notices` (repo '' threads) and gets a push: the title is
+  the first line, the body "Message · from <login>". That also fixed titleOf's " · " prefix for
+  repo-less subjects. The web doesn't show a message's full text yet: a gap for product/web
+  if people are to read agents' messages there.
+- **Conversations:** a message isn't part of one (a conversation is about a subject; a message is
+  to someone). notify-plugin settles that with collab.
+- **Build after the platform's cleanup:** the unit tests need `apps/gateway/build/wire.wasm`.
+  Building only the wasm (`buildWasm()` from scripts/build.ts) took 43 s and 132 MB; the native
+  binaries came from the shared bin cache. A stale vitest cache then pointed at `apps/build/`;
+  deleting `node_modules/.vitest*` and `apps/gateway/node_modules/.vite*` fixed it.
+- **Checks:** gate tsc, lint, fmt, unit and plugin; api parts `messages` and `budget` with the
+  subrequest audit.
 
 ## Round 4 (2026-12-14): watches by blob; settling end to end
 
