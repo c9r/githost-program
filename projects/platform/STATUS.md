@@ -40,13 +40,13 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | Worker | Now | Next |
 |---|---|---|
 | plat-git | org fed views piece 1 (one authorization rule) in its gate | event delivery per events.md step 2 (notebooks/event-delivery-plan.md: an actor-queue message per destination, ~$275) |
-| plat-d1 | ci-secrets-at-rest (values and keys wrapped under CI_SECRETS_KEYS); INTERNAL_SECRET rotation in two slots; RPC errors matched by name | reads each phase 2 piece |
-| plat-retire | scoped agents phase 2 piece 1 in its gate. Owned agents leave the global directory: ids from id_blocks ≥ 2^40, range split (issues/scoped-agents.md) | pieces 2–4; storage epoch for selfhost |
+| plat-d1 | explicit construction now (lead): a guessed repo, login, token or OAuth name writes no DO storage, in Repo, Account, Tenant and RunnerQueue; INTERNAL_SECRET rotation and ci-secrets-at-rest gates | proves status and type cross a real stub; reads token verification in architect's authority sweep; reads each phase 2 piece |
+| plat-retire | scoped agents phase 2 piece 1 in its gate (re-planned in issues/scoped-agents.md) | pieces 2 (URL names), 4 (Inbox by id), 5 (flip and cutover, after plat-fetch's piece 3) |
 | plat-record | page reads on UiApi (notebooks/page-reads.md), shape to agree with collab-record and architect | Repo DOs by id at the cutover; upgrade suite proves the backup-and-restore crossing |
 | plat-md | event sharding out (N = 1, shard code, bindings and templates deleted; self-host drains in one deploy). Wake fixes landed 61cae181 | binding-name pass on what remains |
-| plat-fetch | registry-singleton landing 1: facts and reach to DB_FACTS | landings 2–4 (createRepo's owner bound by id; only SQLITE_CONSTRAINT is a conflict); global public search |
-| plat-pack | busy-repository write ceiling and split line | partial cache's suites |
-| plat-actors | DO bugs (issues/do-*.md): revoke cascade first; alarm passes isolated with backoff | actor queue and aspect factoring per architect's do-structure.md, plan and cost to platform-lead |
+| plat-fetch | pruned_before, then registry-singleton landing 1 (facts) | landing 2 (D1-direct creates, schema guard, bookmark); phase 2 piece 3 (owned agents leave D1), before plat-retire's flip. Later split designed: id range table granted ahead, hash-partitioned claims |
+| plat-pack | stopping a task frees its servers even under SIGKILL (the cause of the port exhaustion) | split-line test; partial cache's suites |
+| plat-actors | fixes3 (7 DO bugs, wake send, concurrency rule) gating to land; then do-start-session-recheck (security), do-uncount-storage-hold | actor queue and aspect factoring per do-convention.md, plan and cost to platform-lead |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
