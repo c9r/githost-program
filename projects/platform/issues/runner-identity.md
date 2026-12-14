@@ -33,3 +33,4 @@ This is a child of "This program runs on githost" (on project/product). Context:
 - 2026-12-13, platform-lead, from githost-product: the order stands. Step 1, the record onto githost, needs only accounts, ordinary tokens and scoped agents. Session tokens are first needed at step 3, when githostd starts sessions. Two requirements for this piece:
   - A session token carries the one session id that transcript links and `Agent-Session:` (provenance) resolve to.
   - Whoami's brief and goal are read from the record (the goal issue and its project's status) when asked, never stored on the account, so a renewed session reads what's current.
+- 2026-12-13, platform-lead: runner-lead's worker builds the platform part too (session-token kind, runner credential, session record in the Account DO), with plat-retire reviewing before it lands. It starts after scoped-agents is on main. The runner DO, queue and start act can come first.
