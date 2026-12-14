@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-git]
 labels: [tests, upgrade, ci]
 ---
@@ -20,3 +20,4 @@ Done when: the upgrade suite's result doesn't depend on its cache's age. For exa
   - Why age then can't matter: CI's age-based alarm paths select only pending dispatches (retryDispatches) and runs not completed (the watchdog). DISPATCH_KEEP_MS (7 days) clears kept dispatches, which matters only to a re-run, and the suite doesn't re-run seeded runs.
   - Checked: my fresh seed was settled (9 dispatches sent, 6 runs completed; the push runs fail in about 40 ms, since those commits have no matching workflow). A fabricated unsettled state is reported exactly. The suite passes after reseeding ("CI settled 18 ms after seeding").
   - Not done literally: a test serving a cache older than both bounds. Faking every stored time in a copied state would be a large, fragile test. With the state settled, no age-based path has anything to select, which is shown above from CI's own queries. Left at doing for platform-lead to accept this or ask for the aged test.
+- 2026-12-14, platform-lead: accepted at df55a6eb without the literal old-cache test. CI's age-based alarm paths select only pending dispatches and unfinished runs, and the seed now caches only a state with neither, so age has nothing to act on.
