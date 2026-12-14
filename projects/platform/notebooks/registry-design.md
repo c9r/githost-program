@@ -571,17 +571,22 @@ they call `createAccount` and `createRepo`, which change underneath them.
 Scope from issues/scoped-agents.md ("Owned agents leave the global directory", "Phase 2,
 re-planned"). Lands after landing 2, before plat-retire's piece 5 flip, inside the same crossing.
 
-**Where an owned agent lives.** The owner's Account DO gets `agent_directory(id INTEGER PRIMARY
-KEY, name_lc TEXT NOT NULL, name TEXT NOT NULL, creator_id INTEGER, created_at, revoked, retired_at)`
-with `UNIQUE (name_lc) WHERE retired_at IS NULL`. It's the truth for `owner/name` → id, id → name,
-creator chains and revocation. Retired rows stay (small) so a retired id still names someone; the
+**Where an owned agent lives.** The owner's Account DO already has `agents(login_lc PK, login,
+id, name, created_at, revoked)`, which piece 2's agentKey reads. **That table is extended, not
+duplicated** (plat-retire): `creator_id`, `retired_at`, the id as key, and `UNIQUE (login_lc)
+WHERE retired_at IS NULL`. It's the truth for `owner/name` → id, id → name and creator chains.
+**Revocation's truth stays in the agent's own DO** (`revokedAt`, read by verify; the cascade
+revokes there first). The owner's `revoked` is a listing copy marked after, and nothing
+authorizes from it. Retired rows stay (small) so a retired id still names someone; the
 bound is written down (architect: ~3.6M rows a year for an org at 10k spawns a day), and every
 listing pages by `(id)`.
 
 **Ids.** `id_blocks(b INTEGER PRIMARY KEY AUTOINCREMENT, owner_id INTEGER NOT NULL)` in D1,
 `sqlite_sequence` seeded so `2^40 + b·1024` is the block's first id. The owner's DO keeps its
 current block and next index, and takes the next block with one D1 insert when it runs out (in the
-create's own request; the create waits for it, once per 1,024 agents). Id → owner: below 2^40,
+create's own request; the create waits for it, once per 1,024 agents). **If that D1 insert
+fails, the create refuses** (503, retryable) before anything is written in the owner's DO or the
+agent's own: no half-made agent. Tested by failing the block insert. Id → owner: below 2^40,
 `accounts`; at or above, `id_blocks` by `(id − 2^40) >> 10`, one indexed read, then the owner's DO.
 
 **Creates, revokes, retires, creator moves** for owned agents become owner-DO calls in place of
@@ -593,8 +598,11 @@ uniqueness within the owner is its own `UNIQUE`. The owner's tenant is the agent
 **Reads, by caller (from the survey):**
 - `accountKeyByName` (plat-retire's piece 2, the one name → key read): `owner/name` resolves
   through the owner's DO (owner from D1, then the DO: 2 calls); top-level names stay one D1 read.
-- `lookupAccounts` callers that may see agent logins (`bodiesHtml`, `commitPeople`, `people`,
-  `involvement`, `repoNow`, `repoEvents`, `listMembers`, `teamMembers`, memberships): split a list
+- **Rows that already store an id with the login show them as stored, with no lookup**
+  (plat-retire): members, team members, memberships, collaborators, events. A members page never
+  comes back short because it spans many owners.
+- `lookupAccounts` callers that resolve text or bare ids (`bodiesHtml` and mentions,
+  `commitPeople`'s noreply, `/user/:id`, chains): split a list
   into top-level logins (one D1 query, as now) and `owner/name` logins grouped by owner, one DO
   call per distinct owner, **at most 10 owners per invocation** (MENTION_OWNERS); past the cap,
   names stay unresolved, shown plain, and the answer says so where it has a field for it
