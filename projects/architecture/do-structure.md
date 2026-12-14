@@ -241,3 +241,18 @@ written fresh. **I recommend writing each fresh in the owner's shape, beside the
 - Each Domain publishes its typed client before its internals are written.
 
 **Order:** Inbox and RunnerQueue, then Tenant, then Account, then Repo.
+
+### Review: the Account Domain map (plat-retire's account-domain.md, 2026-12-14)
+
+The aspect cut is sound: one writer per table, the account row split, alarm work as
+generation-checked messages, phase 2 built in. Before the internals, I asked for seven contract
+items:
+1. the Access kinds each route accepts, with its check;
+2. `verify` as the seal minter, with its seal contract reviewed by plat-d1;
+3. explicit construction: only `create` writes to an unconstructed DO, and a test that a forged
+   token's id reaches a 404;
+4. the statuses and types each route throws;
+5. each outgoing call classified as a request (typed client, service Access) or a queued,
+   idempotent, generation-keyed message, bounded per drain step;
+6. a login-rename route, or "out of scope";
+7. the Repo-side `ownerView` cache kept, so a big org's DO sees one call per subject per window.
