@@ -22,7 +22,9 @@ const r = await fetch(`${url}/api/me`, { headers: { authorization: `Bearer ${tok
 if (r.status !== 200) die(`the token doesn't work on ${url} (${r.status}): ask lead for a new one`);
 const answer: unknown = await r.json();
 const me: Record<string, unknown> = typeof answer === "object" && answer !== null ? Object.fromEntries(Object.entries(answer)) : {};
-if (me.login !== worker || me.kind !== "agent") die(`the token is ${me.login}'s (${me.kind}), not agent ${worker}'s`);
+// Scoped agents (githost from 9a7cfa98) are `githost/<worker>`; earlier ones, the bare name.
+const login = typeof me.login === "string" ? me.login : "";
+if ((login !== worker && !login.endsWith(`/${worker}`)) || me.kind !== "agent") die(`the token is ${login}'s (${String(me.kind)}), not agent ${worker}'s`);
 
 const given = process.env.DOGFOOD_HOME;
 let home = given !== undefined && given !== "" ? given : undefined;
