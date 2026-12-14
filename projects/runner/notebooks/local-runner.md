@@ -29,13 +29,12 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
 - **Commit identity** (platform 992f5ab6/d22c1df0): jobs always carry the agent's name and
   `<id>+<login>@noreply.<host>`. The `@agents.invalid` fallback is gone, and ended-work commits are
   authored by the agent's name. A session taken back after a restart learns them from its next job.
-- **Session tokens** are in review on githost `proposal/runner-server/session-tokens` (9ec46e5c8,
-  with plat-retire): `gha_…` tokens an hour long, valid while stopping, 401 once ended, unable to
-  create or rotate tokens. I read it against githostd on 2026-12-14: the token, Job and JobAgent wire
-  match. Asked of runner-server: `by` on jobs (whose act queued it, for the first prompt's "From
-  <by>" and the ended commit's "stopped by <by>"), and `kept` entries that carry `result` and
-  `notes`, so work that wasn't kept shows on githost instead of being dropped. The ended-ref rule
-  comes after tokens. Until both are on main, a real start fails for want of a token.
+- **Session tokens are on githost main** (411a5cb23, reviewed by plat-retire): `gha_…`, an hour
+  long, usable for git, the API and /mcp through stopping, 401 once ended. They can't create or
+  rotate tokens but can make child agents (by design; docs/api/runners.md). The wire matches
+  githostd. Still to come from runner-server, in order: the ended/<login>/<time> create-only rule
+  in can.ts; `by` on jobs and `kept` entries with result and notes (my asks); the real-binary e2e;
+  transcript retention.
 - **Not yet:** device-flow registration (`register` takes a person's token in `$GITHOST_TOKEN`);
   the runner token in the OS keychain (it's in `<home>/runner-token`, mode 0600); `githostd
   install` (launchd/systemd); Claude-cloud sessions.
@@ -235,7 +234,9 @@ and only a real `claude` can settle them:
    about 15 s), every 30 s while it grows, and at once on sleep and at the end. Until then main
    sends at 64 KiB or after 10 quiet minutes, so the run page can lag a quiet session by 10 minutes.
 
-**What the run needs, in order:** githost serving with the runner protocol and session tokens;
+**What the run needs, in order:** githost serving with the runner protocol and session tokens
+(on main since 411a5cb23) and the ended-ref rule (next from runner-server: without it, a scoped
+agent's ended-work push may be refused by its ref grant, and the ack says so);
 the owner signed in to `claude` on the machine. Then:
 - New runner on githost's Settings → Runners (capacity 1), then `githostd join --host <githost>`
   and paste the token (or `GITHOST_TOKEN=<owner's token> githostd register --host <githost> --name
