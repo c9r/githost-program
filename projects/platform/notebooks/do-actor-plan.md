@@ -216,3 +216,7 @@ each Domain's cutover takes three deploys:
    bound;
 3. drop the tombstone once deploy lists it in `removable_entries`.
 The new Domains are new classes, not renames, so the `renamed` path doesn't apply.
+
+*Superseded for now (lead, 2026-12-14): nothing is deployed, so no old class holds data. Cutover just
+removes the old class from code and from `exports`; the config declares only classes that exist. The
+three-deploy path applies only once a class has production data.*

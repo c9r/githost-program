@@ -219,11 +219,10 @@ Each such call counts as one subrequest and one invocation toward the 32-per-req
 (workers/runtime-apis/bindings/service-bindings, "Limits"), and budget.ts counts it as one. No request
 may reach a Domain through a service hop when a DO binding would do.
 
-**Moving a class between Workers needs no data migration.** Declarative exports support a transfer:
-the target Worker deploys with the class, then the source deploys a `state: "transferred"` tombstone
-naming the target, which atomically reassigns the namespace (durable-objects/reference/
-durable-objects-migrations, read today). The rebuild avoids even that: each fresh Domain is born in its
-own package, and the old class dies in the gateway at its cutover.
+**Moving a class between Workers is just moving it.** Nothing is deployed, so no class has data to
+transfer: the config declares only the classes that exist now, with no tombstones and no transfer
+declarations (lead, 2026-12-14). Cloudflare's transferred tombstone would matter only once a class holds
+production data; it doesn't yet.
 
 **Config.** One `cloudflare.config.ts` per Worker package; cross-Worker bindings name the other Worker
 (by name or by importing its config), so the binding-parity test runs per package and checks each
