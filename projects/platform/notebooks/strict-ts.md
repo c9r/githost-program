@@ -404,4 +404,5 @@ This settles the "Deferred across families" list above. Each item is converted, 
 - **Boundaries that keep null:**
   - `Written.bookmark`: D1's `getBookmark()` spells it `string | null`.
   - `CiEvent.action`: the events' wire shape.
-- **Left: the retention protocol's `number | null`.** That's 24 `retain()` passes and about 36 functions across 6 DOs. platform-lead's call is to convert it: `storage.getAlarm()` is the boundary, so it converts at its call sites, and the protocol speaks `undefined`. plat-record does it as its own piece.
+- **The retention protocol speaks `undefined`** (githost main d394d38a). That's 25 `retain()` passes and about 30 functions across 6 DOs. platform-lead's call: `storage.getAlarm()` is the boundary and keeps Cloudflare's `null` at that call. The list is now empty.
+  - **A trap the guards miss:** a type-guard filter, `(t): t is number => t !== null`, kept the new `undefined`s, because its predicate type silences both tsc and the overlap lint, and `Math.min` answered NaN. The unit tests caught it (pruneOutbox). After a null-to-undefined change, grep for `is number =>` and similar guards.
