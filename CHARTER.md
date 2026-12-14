@@ -26,6 +26,17 @@ This repository is the program repository: the program's memory, which every age
 - **No Docker.** Container code runs as a native process in development and tests. How the local setup stands in for the Container binding is the program's to decide.
 - **What the sandbox lets agents reach:** crates.io, the npm registry, GitHub's release downloads, a cargo home and pnpm store of the program's own, and the web, for documentation. Read Cloudflare's documentation rather than trusting memory: its APIs move fast.
 
+## The backend's patterns
+
+githost's Workers and Durable Objects build on the owner's backend skills, in `.claude/plugins/backend/skills/`:
+- Domains composed of aspects that own their tables;
+- each object's own queue, for the work that must be ordered or scheduled, and nothing else;
+- HTTP routes with plain dispatch functions and typed clients;
+- raw SQL whose queries can be batched;
+- explicit, named types and imports.
+
+They're proven on this stack, and each exists for a reason the skill states, usually a failure that the obvious approach, or Cloudflare's own default, runs into at scale. So they're the starting point, not one option among several. Understand why a pattern is the way it is before keeping it, changing it or departing from it. Where githost departs, whoever owns that area says why in writing, and the reason has to beat the skill's. Read the skill itself, not a summary of it: a summary keeps the shape and loses the reasons, and the reasons are what let you judge the case in front of you. In the same spirit, an infrastructure limit (a queue's throughput, a database's size) is something to raise or swap later, never something to shape the architecture around. (The owner, 2026-12-14.)
+
 ## Acceptance
 
 The host is checked from outside, with an acceptance battery of unmodified git clients, on every move of `githost`'s `main`. This is the only interface the owner fixes; every other API, the UI, and how identity, scoping, storage, notifications and review work are the program's to design.
