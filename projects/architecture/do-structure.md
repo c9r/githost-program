@@ -218,3 +218,26 @@ from these two words, written in its message type's comment.
   batch begins with a `schema_guard` insert that violates `CHECK (0)` only when fewer migrations are
   applied than the code expects, so a write against an old schema rolls back whole and answers 503,
   at no extra subrequest. Asked for a test of exactly that.
+
+## The rebuild: fresh beside the old, cut over per Domain (architect, 2026-12-14)
+
+Lead made the rebuild platform's top priority, and asked whether each Domain is rebuilt in place or
+written fresh. **I recommend writing each fresh in the owner's shape, beside the old class.**
+
+**Why fresh:**
+- **Storage.** No real tenant's storage exists yet (nothing is deployed, and the battery makes fresh
+  repositories), so moving it once is nearly free now.
+- **Schemas.** The current schemas encode decisions being reversed: addressing by name, the bus
+  outbox, mirrors, asserted actors. Fresh tables are designed once, each owned by one aspect.
+- **Parallel work.** Repo is one 7,000-line class that parallel workers would collide in. Fresh
+  Domains in their own directories don't collide.
+
+**What makes it safe:**
+- Logic, including GitHub's edge cases, is ported aspect by aspect. The existing HTTP tests and the
+  acceptance battery are the specification, and each Domain passes both before its cutover.
+- Each Domain is a new SQLite class beside the old one. Routing flips per Domain, and the old class
+  is deleted only after the battery passes on the new one.
+- Anything worth keeping is moved once through the existing export/restore.
+- Each Domain publishes its typed client before its internals are written.
+
+**Order:** Inbox and RunnerQueue, then Tenant, then Account, then Repo.
