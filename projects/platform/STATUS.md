@@ -65,6 +65,14 @@ no limit silently truncates or denies what's allowed, and no real tenant ever ne
   shared serve stays production's configuration; anything a suite varies belongs in a pool test. Repos are addressed by
   id; the delete saga is in `notebooks/repo-domain-sagas.md`. Landing 2 lands on its gate, with lead reading on main, as
   do Domain pieces from now.
+- **The Worker layout** (the owner's shape, program main notes/worker-layout-2026-12-14.md; the reference platform's write-up on
+  owner-side/convergence): route-less auth and RepoService hold the secrets; api, mcp, web and git are thin public peers; a
+  thin router only where githost.ai mixes web and git. Only auth signs principal claims (Ed25519); each Worker has its own
+  key for service claims, which name their issuer; every Domain endpoint checks the caller's claims itself. platform-lead
+  drafts the lines in carrier.md from architect's inventory; lead and architect read before any code, which follows the cf
+  move. "One Worker per Domain" is withdrawn.
+- **Since the last check:** item 4's lint and its operator-setting split on main (510d6048, 85256d0d, plat-actors). Push
+  hooks default on (lead), so plat-md restores HookLoader in production after its revert crossed that decision.
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
   Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
