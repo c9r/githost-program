@@ -8,8 +8,10 @@ sandbox paths reached the session. Each is fixed in githostd and covered by the 
 githost's tests. This run checks them with the real one. Agents are now scoped: the agent is
 `owner1/scribe`. About 45 minutes.*
 
-**Which commit:** githost main at **`$C`**, the commit runner-lead names when it sends this
-(githostd's fixes, plus runner-server's resume half if it has landed). Everything below uses it.
+**Which commit:** githost main at **`$C`**, the commit runner-lead names when it sends this: at
+least githostd's fixes (531258b10), notify's wake recheck (439f669a) and githost's
+`open_pull_request` (c3874edb4), plus runner-server's resume half and fixes once they land.
+Everything below uses it.
 
 You need: this machine, signed in to `claude` (run `claude` once and check it isn't asking you to
 log in), Node 24 with pnpm, Rust stable, `jq` and `openssl`. Use four terminals: **serve**,
@@ -56,7 +58,7 @@ curl -s -X PUT -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/coll
 
 curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/issues -d '{
   "title": "Add a CONTRIBUTING.md",
-  "body": "Write a short CONTRIBUTING.md on a branch named contributing, and push it with git."}' | jq .number
+  "body": "Write a short CONTRIBUTING.md on a branch named contributing, push it with git, and open a pull request for it."}' | jq .number
 ```
 
 ## (c) githostd
@@ -129,7 +131,8 @@ tx() { local u="/api/v3/users/$A/sessions/$S/transcript?offset=0" body=""
    Its provenance names the session: `curl -s -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/provenance/<sha> | jq .sessions`
    shows `…/agents/owner1/scribe/sessions/$S`. Authored `owner1/scribe <…+owner1.scribe@noreply.127.0.0.1>`.
    If git fails at connect again, copy `~/.githostd/sessions/$S/settings.json`'s `sandbox`
-   block into your message.
+   block into your message. **A pull request** for it is open (#2): either a `refs/for` push or
+   githost's MCP `open_pull_request` passes. Say which the agent used.
 3. **Here-documents.** CONTRIBUTING.md has content, and the transcript has no "can't create temp
    file for here document".
 4. **Isolation.** The agent's list shows githost's plugin and githost's MCP server, and none of your
@@ -145,10 +148,12 @@ tx() { local u="/api/v3/users/$A/sessions/$S/transcript?offset=0" body=""
    answered 202. Then `running`, and `tx` continues the same conversation. With no prompt there's
    no turn, so it goes back to `asleep` about 5 minutes later. (Wakes kept plugin, MCP and mode in
    the first run; check that they still do.)
-8. **Wake (a mention).** Wait until it has been asleep for **2 minutes**: a mention in its first
-   minute asleep isn't woken until notify's recheck lands. Then
+8. **Wake (a mention).** While it's asleep (right after it goes to sleep is a fine time: notify's
+   recheck, on main since 439f669a, wakes a mention that lands within a minute of the session's
+   last take):
    `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/repos/owner1/scratch/issues/1/comments -d '{"body":"@owner1/scribe please also add a line about tests to CONTRIBUTING.md, and push it"}'`.
-   `st` goes to `running` within about a minute, and it pushes the change with git.
+   `st` goes to `running` within about a minute, with no new issue needed, and it pushes the
+   change with git.
 9. **Stop and the ended branch.** `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/$A/sessions/$S/stop`,
    answered 202. `st` shows `ended`, with `ended_by` `owner1`. Then
    `git ls-remote http://owner1:$P@127.0.0.1:7801/owner1/scratch.git 'refs/heads/ended/*'` shows
