@@ -40,6 +40,8 @@
 - **A caches page.** CI's caches have an API, and agents use them through it. The page is design work, for when people need to see or clear caches.
 - **More than 100 annotations in the Files tab.** The tab shows the first 100, and the API pages through them all. Paginating the tab is worth it once a pull request is seen with more.
 - **A checkout's whole-tip fetch.** Each dispatch fetches the whole tip once. That's a runner cost, not a correctness one. Measure on a large repository before switching to a shallow fetch or the archive.
+- **Search: a regex with no usable trigram past about 15× today's large repository.** Such a query scans every live document. At 10× it took 1.33 s against the 2 s deadline; past that it answers with `incomplete_results`, as GitHub does when a search runs out of time. The `regex` crate already prefilters on literals, so the scan runs at about 250 MB/s, and parallel scanning would buy little on a Container's few vCPUs. Reopen when the largest indexed repository nears that size, or a measured trigram-less query passes 1 s (search's engine.md). search-internal.test.ts now runs and passes. (plat-md, 2026-12-14, from platform's small-leftovers.)
+- **Packs over 5 GiB.** A single R2 `put` caps one object at 5 GiB; past that the engine splits its repack output, so K counts objects of at most 5 GiB each and stays bounded. Reopen when a repository's repack nears 5 GiB (the program's PLAN, "Known limit"). (plat-md, 2026-12-14.)
 
 ## Judged not worth it
 
@@ -53,6 +55,9 @@
 - **GraphQL subscriptions and template repositories.** Refused with a message, until a client needs them.
 - **Cache webhook events.** GitHub sends none for Actions caches, so a githost-only event would be one more mechanism with no client to read it.
 - **`Last-Modified` on CI's lists.** ETags already answer conditional requests with 304s, and gh and agents send `If-None-Match`. Reopen only for a client that sends just `If-Modified-Since`.
+- **Versioned ETags for platform's own lists** (`/user/repos`, `/user/orgs`, `/orgs/:org/members`, `/orgs/:org/teams`). They hash the built body, which is correct, and a matching `If-None-Match` gets 304. Each list is 1 to 3 calls, and those include the authorization and the one read a version check would need anyway, so reading a version first saves at most one call and costs a new change counter per list. Reopen if polling these lists is measured to matter (platform's api.md, "Open"). (plat-md, 2026-12-14.)
+- **Sweeping abandoned release-asset uploads by age.** Not a leak: a `starter` asset counts toward storage only for a window, a new upload under its name takes it over, `DELETE` aborts its R2 upload, and R2 itself aborts incomplete multipart uploads after its lifecycle period. What's left is a `starter` row in the asset list, as GitHub shows one. (plat-md, 2026-12-14.)
+- **Release notifications beyond the repository's watchers.** Publishing notifies the repository's watchers, which is who GitHub notifies. Reopen with repository-configurable watches (a "releases only" watch). (plat-md, 2026-12-14.)
 
 ## The owner's calls, not issues
 
