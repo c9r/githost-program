@@ -24,20 +24,28 @@ tests/api/v3.ts retries past the 503. Ordinary GitHub clients don't retry, so a 
 | Job row | `repo_deletion` (aspect `lifecycle`): `startedAt`, `by`, `lastSeq` (the `deleted` event's seq), `uncounted`, `unlisted`, `swept`, `failures`, `lastError`. One row; its presence is the tombstone's job. |
 | Part 1, in the request | In **one transaction** (architect's finding for Account, applied here): set the entity row's `state = 'deleting'`, insert the job row, append the `repository deleted` event to the outbox, and enqueue `repo/delete`. Then answer **204**. A crash before the commit leaves the repository whole. A crash after it leaves the saga queued. |
 | Part 2: drain the outbox | Send unsent events in bounded rounds (the outbox flush). While events remain, the message enqueues itself as its successor with backoff, and records each failure on the job row. It never throws. |
-| Part 3: uncount storage | The owner's Account stops counting this repository's bytes (today's `uncountStorage`, idempotent by `plans_seq`). On failure: recorded and retried. |
-| Part 4: unlist | Remove the shared lookup rows (the name → id directory, the tenant's repository row), so the name is free. |
+| Part 3: uncount storage | The owner's Account stops counting this repository's bytes, through the Account Domain's typed client (today's `uncountStorage`). On failure: recorded and retried. |
+| Part 4: unlist | Remove the shared lookup rows (the name → id directory, the tenant's repository row), through their typed clients, so the name is free. |
 | Part 5: release external resources | The packs go to their sweep after the pack grace, as today: release them to the fork network's ledger, and keep the `sweeps` and `pack_releases` rows that carry over. |
 | Part 6: wipe | `deleteAll()`, which also deletes the alarm at our compatibility date. Last, per backend-domain: external resources first, then the object's own storage. |
 | Rollback | **Forward-only.** Once the request has answered 204, the client was told the repository is gone, so undeleting would contradict the answer. Every part is idempotent and retried until done; nothing is rolled back. |
 | Hold or yield | **Yields** between parts: the outbox drain can wait on a refusing queue for minutes, and the object must keep answering 404s meanwhile. |
 | Where it's coordinated | **The Repo Domain's own queue, not a Workflow.** Every part is short and touches this object's own rows. Unlisting and uncounting are one call each, and the long R2 sweep is already paged by the sweep pass. |
 
+**Parts that cross into other Domains** (platform-lead's question). Parts 3 and 4 are steps of the one must-not-be-lost message, not messages of their own. Each is a route call to another Domain, so they share the message's kind:
+- **A failed call** is recorded on the job row (`failures`, `lastError`), and the message reschedules itself with backoff. It never throws, so it is never dropped.
+- **Each part's flag** (`uncounted`, `unlisted`) is set in the transaction after its call answers. A death between the answer and that write runs the call again, since delivery is at least once.
+- **The receivers must therefore reach the same end when called twice:**
+  - Account's uncount route is keyed by the repository's id and the job's `plans_seq`. A second call finds nothing counted for that id at that seq and answers 204, without subtracting again.
+  - The directory's and the tenant's unlist routes are DELETEs keyed by id. A second call finds the row gone and answers 204, not 404. If a row was claimed by a new repository under the same name in between, it's keyed by the new id, so the delete by the old id leaves it alone.
+- **Each receiver's tests** call it twice and show the second call changes nothing.
+
+**Addressing: by id** (decided by platform-lead, 2026-12-14). It matches landing 2's directory and the claim-first rename. A repository created under the same name is a new object, which waits only for part 4.
+
 **Its partial state: tombstoned, draining.** What can see it, and why each is correct:
 - **Requests.** Every route's init gate reads the entity row in its own transaction and treats `state = 'deleting'` as not found: API reads 404, git fetch and push 404, writes 404. The gate re-reads in the transaction that would write, so a request that began before the tombstone and awaited across it writes nothing (the re-validate-after-await rule).
 - **Create under the same name.**
-  - If Repo Domains are addressed by id (Ref), creation makes a new object as soon as part 4 frees the name. Until then, the name is still taken, and create answers 422 "name already exists on this account", as GitHub does for a taken name.
-  - If they stay addressed by name, create waits for the wipe and answers 409 until then.
-  - The rebuild decides which. I recommend id, so a draining delete never holds a name hostage beyond part 4.
+  - Repo Domains are addressed by id, so creation makes a new object as soon as part 4 frees the name. Until then, the name is still taken, and create answers 422 "name already exists on this account", as GitHub does for a taken name.
 - **Other messages in the queue:**
   - Each may-be-dropped message checks the tombstone first and acks without work. The repository is gone, so its work has no subject.
   - Must-not-be-lost sagas check it at each step and take their rollback. A repack deletes its output pack (plat-pack's row).
