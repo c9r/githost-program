@@ -35,7 +35,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 |---|---|---|
 | plat-git | idle, about $25 left: kept for tenant and events questions (tonight: org tracking 899fb892, MCP views 3e22744f, tool call state e0f2f1b2, test timeouts bbe3b9b7, upgrade seed df55a6eb, retention part f632be06) | |
 | plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
-| plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
+| plat-retire | scoped-agents: phase 1 landed 9a7cfa98; the noreply-by-id mapping and the literal /agents/owner/name page, then phase 2 (DOs by id, clean cutover) | |
 | plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
 | plat-md | limits-references-capped, limits-fanout-recipients, limits-listings-cut-2 (API/MCP), limits-text-cut-unmarked (audit done: notebooks/limits-audit.md) | |
 | plat-fetch | limits-search-unsaid, then retention-unsaid's `pruned_before` (queues sharded 47651106, a01c5ec4) | |
