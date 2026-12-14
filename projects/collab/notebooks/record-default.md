@@ -60,7 +60,24 @@ decisions and their reasons; githost's docs/api/record.md is the reference once 
 - Requests: every read stays authorize plus one Repo DO read. POST projects = authorize, one DO read
   (projectTarget), one commit.
 
+## For the second landing (renames)
+
+- MCP's second `record` tool (the owner connector's, mcp/tools.ts `recordReads`) is the connector's
+  only way to read a file, tree, history or diff: CONNECTOR_TOOLS doesn't carry read_file,
+  list_tree, log or compare. Proposal: list those four on the connector in its place, which are
+  exact names agents already know. That breaks the note's "the connector's names are the
+  bootstrap's" interchangeability for this one tool, so it's collab-lead's (or lead's) call.
+- `program_status` keeps its name (the note's), now reading `projects/.`.
+
 ## Log
 
 - 2026-12-14: engine and gateway changes built; engine record tests pass (30). Routes, docs and
   audits are in progress.
+- 2026-12-14, later: landing 1 complete locally on githost.
+  - Passing: typecheck, oxlint, gateway unit tests (record-render.test.ts keeps markdown.rs
+    VERSION and MARKDOWN_VERSION equal), engine record tests (the status html asserted).
+  - API shards: the first run failed only on os error 49, the machine's loopback ports. Paused
+    on lead's order until the ports are clear, then record, conversations, mcp, collab and
+    budget, and the upgrade suite (migration 21).
+  - A cold serve spends about 4 minutes compiling the release engine, so run one serve first
+    to warm it before run.ts's 600 s ready wait.
