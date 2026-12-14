@@ -11,7 +11,10 @@ side is ready.
 **Where it stands (2026-12-13, evening):** the cross-team design has mostly settled
 (`notebooks/design.md`, "Settled"): identity with platform, waking and the plugin with notify,
 transcripts, renew and start with product, the word "runner" with platform and design-head, step 1
-decoupled from the record's move with selfhost. Two workers building; nothing on githost main yet.
+decoupled from the record's move with selfhost. Two workers building.
+
+**On githost main:** 983b5ef18 (runner-server), runner registration, the `ghn_` credential and a
+RunnerQueue DO per runner (take, ack, state, report; 2 subrequests a call); docs/api/runners.md.
 Scoped agents (plat-retire) are about a day out, and only the session-token kind waits on them.
 
 ## Who is on what
