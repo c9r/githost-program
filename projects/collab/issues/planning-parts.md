@@ -19,3 +19,4 @@ Done when: every child issue below is done, and planning-lead agrees the directi
   - assigned-by recorded at push time (177679bc);
   - promoting a checklist line to a child issue, as a plain link (f21172cd, then 3a9ef77e).
   Open as children: issue-file-notifications.md and file-issue-timeline-and-presence.md.
+- 2026-12-14, collab-lead: both children are done: issue-file notifications (githost 33aa1029..b775ff9d) and the file timeline with presence (38bed951). Left in doing until planning-lead agrees the direction holds; asked.
