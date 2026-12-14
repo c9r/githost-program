@@ -126,6 +126,13 @@ mean nothing without form elements; `role` and `tabindex` let content act like p
 
 ## What didn't work
 
+- **A page header under Astro's CSP.** With `security.csp`, Astro sends a server-rendered page's
+  policy as a response header (prerendered pages carry it as a `<meta>`), and that replaced any
+  `content-security-policy` a page set on `Astro.response.headers`. OAuth consent's
+  `form-action 'self' <client>` went that way in 8c2b4975: tests/api/oauth caught it, but only
+  after the landing, as I'd run web and ui and not the API suite for a web-only change. Fixed in
+  53cf44b6 with `Astro.csp.insertDirective`. A page's own directive goes through Astro.csp, never
+  a header; and a CSP change runs the API suite, which holds the oauth checks.
 - **Reading a serve failure from its first error line.** A gateway that wouldn't start printed
   `EMFILE: too many open files, watch` first; I took it for the machine and told lead so. The real
   error was further down: I had exported a constant from the Worker's entry module, and workerd
