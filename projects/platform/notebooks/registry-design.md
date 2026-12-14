@@ -122,8 +122,21 @@ They feed `/search/repositories` (`repos_fts`) and the administrators' recency w
   store is `factStore(env, tenant) = tenant mod F`, one function in `search/facts.ts`, with F the
   number of `DB_FACTS*` bindings declared. The index consumer groups a batch's facts by store and
   writes each store once: at most F subrequests a batch, 1 at F = 1 (as `indexFacts` is now). F
-  is capped at 8 so the consumer stays inside its ceiling whatever the batch holds; past that,
-  the consumer splits work by store before writing, as its own change.
+  is capped at 8 so the consumer stays inside its ceiling whatever the batch holds.
+- **The arithmetic: 8 doesn't bind, and F isn't capped by it** (platform-lead asked). Facts
+  change only for public repositories, on default-branch pushes and settings changes, and a batch
+  keeps one row per repository (the newest by `state_v`). Take several million users at 20
+  pushes a day each, all public, a generous upper bound: 5M × 20 / 86,400 ≈ 1,200 a second,
+  ~5,000 at peak. The index consumer takes batches of up to 100, so that's ~50 D1 batch writes a
+  second across all stores at peak, each an upsert of ≤ 100 rows. One D1 database takes some
+  hundreds of such writes a second (platform-lead's ~1,000 queries a second for the whole service
+  is the conservative figure), so **F = 1 holds the facts at that scale**; F = 8 is ~8× headroom.
+  What F buys past 1 is storage (10 GB per D1: ~10M public repositories' rows with their FTS
+  index per store), not write rate. **Past 8 without a wider fan-out:** the writer moves from the
+  consumer to the Tenant DO's alarm, as reach already is. The Tenant applies every fact first
+  (`ingest`), so its alarm writes its changed facts to `factStore(env, tenant)`: one subrequest,
+  whatever F is, coalesced per alarm. That costs more D1 calls in total (one per active tenant per
+  alarm, not one per 100 messages), so it waits until storage asks for F > 8.
 - **Their shape is fixed now, because it's stored data.** Each store holds
   `repo_facts(id INTEGER PRIMARY KEY, tenant INTEGER, owner_lc TEXT, name TEXT, full_name TEXT,
   description TEXT, default_branch TEXT, pushed_at INTEGER, state_v INTEGER, vis_seq INTEGER,
