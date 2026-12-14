@@ -22,7 +22,7 @@ These are one object per repository or tenant whose rate grows with that one's p
 - a very large organization's Tenant and Account DOs;
 - a big fork network's ledger (`@network/<id>`).
 
-Whether they're in scope for the opening is lead's call.
+Lead, 2026-12-14: a hot key is in scope wherever fixing it later would change how a real tenant's data is stored or addressed, because that's the migration we've promised never to need. A popular public repository is the likeliest case. If a clone storm or a flood of reads has to pass through its one Repo DO, that's a cap for that tenant, and the shape of the fix should be decided now (reads served from R2 or a cache without touching the DO, say), even if it's built later. A hot key that can be relieved later without touching stored data or addresses can wait until after the opening. plat-pack judges which side each one is on and sends the result to platform-lead, who tells lead.
 
 ## Checked and fine
 
