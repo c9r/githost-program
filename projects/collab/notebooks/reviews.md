@@ -56,6 +56,38 @@ day" fails on clean main eec6eac8 too.
   and its comments keep their ids, as on GitHub.
 - Submit runs submitReview in the same transaction: the author rule, reviewer cap, one
   `pull_request_review.submitted` event and its notification. Comments keep their own commit
-  (a draft may span pushes). An APPROVE or REQUEST_CHANGES is refused if the head moved since the
-  draft started: the verdict must be on code the reviewer read. COMMENT may be older.
+  (a draft may span pushes). ~~An APPROVE or REQUEST_CHANGES is refused if the head moved since the
+  draft started.~~ Changed on collab-lead's point (GitHub doesn't refuse, and gh would be
+  surprised): the verdict is recorded on the draft's commit and revision. A verdict on an older
+  revision doesn't move the pull request's review state or settle a review decision; the gate's
+  stale-approval handling (dismiss_stale, "approved an older commit") decides whether it counts.
+  "A verdict on code the reviewer read" stays true without a refusal.
+- Who may start one: anyone who may comment (`pulls:write`, a reader included), as on GitHub; the
+  verdict needs `pulls:review` at submit. My first test wrongly expected readers refused.
 - One draft per person per pull request (GitHub's rule); at most 100 comments in one.
+
+## Bypass teams (2026-12-13)
+
+- Stored by team id (a slug can be recreated by someone else), shown by slug. An unknown slug, or
+  teams on a user-owned repository, is 422 (one Account DO read at PUT).
+- Membership comes from the subject's org facts at the check. A merge (an API write) asks the
+  owner fresh; a push uses owner facts cached up to a minute, as every grant does (platform's
+  authorize). So leaving the team ends bypass for merges at once, for pushes within a minute.
+  Making pushes fresh would cost every push one more call; not worth it for this alone.
+
+## Merge queue increments (2026-12-13)
+
+- **Jump:** existed, but any merger could jump, and a jump rebuilds every group behind it. Now
+  as on GitHub: an admin where admins aren't enforced, a bypass user, or a bypass team's member;
+  anyone else 403.
+- **Rulesets REST:** built read-only. `GET /rulesets` and `/rulesets/:id` render each protected
+  pattern's Rule as a ruleset; the id is FNV-1a of the normalized pattern (stable across edits, no
+  migration). rules/branches' `ruleset_id` now names it (was 0). Writes not built: a ruleset holds
+  many include/exclude patterns, `evaluate` enforcement and actor types (roles, apps, deploy keys)
+  that one classic Rule per pattern can't hold, so a write would be lossy or mostly 422. Branch
+  protection's PUT already takes `merge_queue`, so the queue is configurable through the API.
+  Reopen if a GitHub-only tool (Terraform's github_repository_ruleset) is a real need.
+- **min_entries_to_merge wait beyond the first build:** not built. It holds a group until N
+  entries gather, which pays only when a group lands several entries on one CI run. Here every
+  entry lands on its own group's checks (ALLGREEN; HEADGREEN is deferred), so waiting adds latency
+  and saves nothing. Belongs in product's deferred.md beside HEADGREEN; reopen with it.
