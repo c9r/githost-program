@@ -1,5 +1,13 @@
 # Front page, draft A: the product is the hero
 
+## Round 5, design-head's pre-landing fixes (front-a, 2026-12-13): `d5/`
+
+- **"Every change is credited." sat about 20px right of its text.** The app's global `section-head.css` gives `--head-inset` padding to any `section > h2` that has a `.sheet` sibling, and the credits list is an `ol.sheet`. The front page's own head rule now sets `padding-inline: 0`. A probe gives 0px at 2000 and 390.
+- **The hard square behind the far colony at 2000.** It wasn't the filter region: widening it, even to user space, changed nothing. Chrome bounds the paint of the kit's nested filters too tightly: each far colony is a blurred group holding a blurred glow. An invisible full-canvas rect, first in each far group, fixes it. It lives in `lib/front-colony.ts` until brand's kit takes it (brand-lead told).
+- **Code panels at night (design-head's option, taken).** They're a step lighter (#10141b on the #070a10 ground) with a #262c37 hairline. Day is unchanged.
+
+Frames are the full set again, plus WebKit at 1440/390. The 2000 full frames occasionally capture before the resize and come out 900px tall, so reshoot if one does; these are full height (6831px).
+
 ## Round 4, the combined page (front-a, 2026-12-13): `d4/`, githost `proposal/front-a/1` at e32df72f
 
 The order, per design-head's judgment and brand-lead's story:
