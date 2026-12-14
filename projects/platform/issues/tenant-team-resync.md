@@ -83,3 +83,10 @@ sees it gone and the repository dropped from the person's views, and the subrequ
     agents-tree unit files (85), migrate, api core+accounts+collab with two event shards, tsc,
     lint and fmt. Not run: the upgrade suite (the one new migration is a `CREATE INDEX IF NOT
     EXISTS`) and the battery (no git path changed).
+- 2026-12-13, plat-git: following plat-d1's read of round 2, the marker fix landed on githost main
+  at 3739a9e7.
+  - A repository's last event, lost, left no gap to age. Now, when notify's `readersOf` asks about
+    a seq the index hasn't applied, the tenant notes it in `seq_early`.
+  - A name the resync corrects is fanned to homes. Only its case can differ, since the Repo DO is
+    addressed by the lowercased full name and there is no repository rename.
+  - Losses notify never sees are filed as tenant-quiet-loss-check.
