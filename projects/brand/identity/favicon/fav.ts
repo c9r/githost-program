@@ -23,7 +23,13 @@ export function favicon(mode: Mode, px: number, o: { id?: string; head?: number;
   const fillC = gf !== undefined ? (mode === 'day' ? `rgba(40,110,160,${gf})` : `rgba(170,225,255,${gf})`) : c.fill;
   // the head: the colony's warm light, centered heart, smaller core than today's disc so the bloom carries it
   const head = o.head ?? (px <= 16 ? 12 : px <= 32 ? 11 : 8.5);
-  const body = glass
+  // At tab sizes (32 and under) the glass is dense: the letter has a solid G's weight, in the glass's own
+  // colors (the critters' line by day, bright pale glass by night), and its light shows only at the edge.
+  const dense = px <= 32;
+  const body = dense
+    ? `<path d="${D}" fill="${mode === 'day' ? '#1f6390' : '#bfe6fa'}" stroke="${mode === 'day' ? '#1c5680' : '#e4f6ff'}" stroke-width="${f(Math.max(0.8 / unit, 1))}" stroke-linejoin="round"/>` +
+      (px > 16 ? `<clipPath id="${id}e"><path d="${D}"/></clipPath><path d="${D}" fill="none" clip-path="url(#${id}e)" stroke="#fff" stroke-opacity="${mode === 'day' ? '.4' : '.75'}" stroke-width="${f(1 / unit)}" transform="translate(1.6,1.6)"/>` : '')
+    : glass
     ? `<path d="${D}" fill="${fillC}" stroke="${c.line}" stroke-opacity="${mode === 'day' ? '.9' : '.85'}" stroke-width="${f(lineW)}" stroke-linejoin="round"/>`
     : `<path d="${D}" fill="${c.line}" fill-opacity="${mode === 'day' ? '.92' : '.9'}"/>`;
   // beads of light along the curl, as the coil critter carries them (agent-cool), fewer as it shrinks

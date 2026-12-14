@@ -11,6 +11,7 @@
 - **The head is a light,** drawn the way the critters draw theirs: a bloom, a core and a centered cream heart. Its bloom is wider at 16, where the glow has to carry it. The frame is opened a little so the glow isn't clipped.
 - **The tail's dot is a cool light,** at 32 and up, an agent's light against the head's warm one.
 - **At 64 and up, the glass catches a rim of light** along its edge. The touch icons sit on their paper and ink tiles.
+- **At tab size the glass is dense** (round 2, after critter-preview's and design-head's frames in WebKit): at 16 and 32 the pale glass in a thin line read as an outline by day and nearly vanished by night on Safari's #3a3a3c. So the letter now has a solid G's weight in the glass's own colors, the critters' line blue by day and bright pale glass by night, with its light only at the edge at 32. Sheets 4 and 5 show it.
 - **Simplified by size, not redrawn:** 16 has the glass and the head light only; 32 adds the tail light; 180 and up add the rim.
 
 **Files:** `favicon-16.svg` and `favicon-32.svg` each hold day and night, switched by `prefers-color-scheme`, on a transparent ground. `icon-{day,night}-{180,192,512}.svg` are the tiles. `fav.ts` draws them all, and `node export.ts <dir>` writes the set.
