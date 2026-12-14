@@ -250,3 +250,40 @@ in tokens.ts for phase 2's id-addressing).
 - A stale vitest cache (node_modules/.vitest-cache) made every suite fail with "Module not
   found …/views/for-you.html" after main added generated views. The fix: build the views
   (scripts/build.ts buildView) and remove the caches.
+
+## Landings 9–12: session tokens, retire on the runner, the ended rule (2026-12-14, runner-server)
+
+- **Session tokens** (411a5cb23, reviewed by plat-retire).
+  - Kind "a", `gha_`, an hour (SESSION_TOKEN_MS).
+  - Minted by `POST /api/runner/sessions/:id/token`, 3 subrequests. It answers `expires_at` in
+    **unix seconds**, because githostd's `Token.expires_at` is an i64 compared with `now()` in
+    seconds.
+  - The hashes are in `session_tokens` (sessions/5), not plat's `tokens` table. `verify()` falls
+    back to them when no tokens row matches: tokenId `session:<id>` (the rate bucket),
+    `token: null`, `session`.
+  - Valid while the session isn't ended, so stopping still verifies for the push home.
+  - `actor.session` carries it into authorize, and `GET /api/me` shows it.
+  - A session token may not create or rotate tokens (403), which would outlive it. It may create
+    agents: deliberate, and documented so nobody "fixes" it.
+- **Retire on the runner, repos and by** (4472cd81a).
+  - Account.retire returns `runnerJob`: the newest session, a live one moved to stopping with
+    ended_by. The route enqueues `retire`, so the retire ceiling is 5 → 6.
+  - The queue accepts a retire on an ended session, which still deletes the folder. Limit: the
+    queue keeps ended sessions only 30 days, so an agent idle longer than that leaves its folder
+    until the report's folders show it (follow-up).
+  - A retired agent's session token verifies while that session is stopping, because retire
+    revokes the account and the runner must still push home.
+  - Jobs carry `by` and `repos` (≤ 10 `owner/name`, default the goal's, as `{url:
+    origin/<repo>.git}`). There's no readability check: up to 10 Repo DO calls would break the
+    budget, and githostd's clone with the session token fails visibly.
+  - `kept` entries may be `{repo, result, notes}`. They aren't on the session record yet: that
+    needs an outbox column (follow-up).
+- **Last hour** (a6e05f70e, plat-retire's catch). A revoked account mints and verifies session
+  tokens only if it was retired < 1 h ago and the session is stopping. Otherwise a runner that
+  never acks a retire could mint forever.
+- **The ended rule** (proposal/runner-server/ended-rule, in review). can.ts `endedRefusal`
+  runs beside the ref scope for Bots under refs/heads/ended/: own login, a
+  `\d{8}T\d{4}(\d{2})?Z` time, `opts.create` only, protection after. pushCheck passes `create:
+  old === ZERO_ID`.
+- A mistake caught before landing: `git reset --soft` left the WIP staged, so a later
+  `git add <files> && commit` swept it in. Check `git show --stat` before pushing.
