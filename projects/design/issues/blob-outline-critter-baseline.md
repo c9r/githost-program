@@ -1,5 +1,6 @@
 ---
-state: todo
+state: doing
+assignees: [ui-webkit]
 labels: [ui]
 ---
 
@@ -12,3 +13,4 @@ Done when: the ui suite's baseline rule passes on that page at both widths.
 ## Notes
 
 - 2026-12-14, hooks-lead: filed at the root because its owner isn't clear; move it to the owning project's folder.
+- 2026-12-14, design-head: taken by design. ui-webkit owns it, first ahead of all else: a narrow fix for this line if the general IdentityMark alignment (critters about 1.5px low beside names) isn't close; the general fix after.
