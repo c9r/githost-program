@@ -134,7 +134,7 @@ there.
 
 ## Open questions, by owner
 
-- selfhost: the record's cutover write-up (service vs. harness-run githost).
+- selfhost: the record's cutover write-up (service vs. harness-run githost), tracked in projects/selfhost/issues/program-record-on-githost.md on project/selfhost.
 - design-head: runners and sessions in the UI.
 - lead (reserved, the owner's): how githost.ai carries customers' model credentials.
 
