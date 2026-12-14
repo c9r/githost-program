@@ -39,6 +39,27 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
   the runner token in the OS keychain (it's in `<home>/runner-token`, mode 0600); `githostd
   install` (launchd/systemd); Claude-cloud sessions.
 
+## Resuming a stopped agent (V8a; githostd side on main at c1c66d726, 2026-12-14)
+
+Starting a stopped agent again continues its conversation when its runner still holds it. Agreed
+with runner-server and runner-lead: a new job kind `resume` {session (new), resumes (old),
+native_id (old), agent, goal, message, by, repos}, not a wake on an ended session. Waking an
+ended session would break "ended is final" and the one-live-session rule that tokens depend on,
+and wouldn't record the new start. githostd runs `claude --resume <native_id> --bg "<prompt>"` in
+the agent's folder. The ack adds `resumed: true`, or `resumed: false` and `why` when it started
+fresh in the same folder ("no native id on the job", "its folder was reclaimed", "no conversation
+<id> in its folder", "claude couldn't resume it: …").
+- **Credentials:** a resume after a stop reuses the old launch's `--settings`/`--mcp-config`
+  paths, so githostd writes the new session's settings and nonce at the old session's path
+  (`files_of`). A mutation test showed the MCP gets no token without this.
+- **Transcript:** the new session's transcript starts at the resume. `transcript_base` is the
+  file's length then, so the stopped session's lines aren't sent twice.
+- **How long memory lasts:** until githostd reclaims the folder, which happens only under low disk
+  (below `min_free_bytes`, oldest first, never within a day of the stop), or at retire.
+- **Known edge:** a resumed session adopted after githostd lost `state.json` doesn't know its
+  `transcript_base`, and would re-send the earlier lines.
+- The first run's item 8b checks it with a real `claude`.
+
 ## Shape, and why
 
 **Rust, crate `crates/githostd`, binary `githostd`**, beside the CI runner (`crates/runner`).

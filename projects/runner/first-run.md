@@ -151,6 +151,17 @@ tr() { curl -s -H "Authorization: Bearer $P" "$G/api/v3/users/scribe/sessions/$S
    committed by `githostd`. `records.jsonl` has the stop record with `kept`. `curl -sI` on the
    transcript shows `X-Githost-Transcript-Complete: true`. `claude agents` shows nothing running
    for it.
+8b. **Started again after the stop, with its memory** (needs runner-server's half of the
+   `resume` job on main and githostd at c1c66d726 or later. Until then, a start after a stop is
+   a fresh session, "from its record"). Start it again exactly as in (d), with
+   `"message": "You were stopped. Without looking anything up: what did you do last time?"`.
+   Pass: the new session's record shows `resumes` (the old id) and `resumed: true`; its
+   `native_id` is the old one's (or a copy's, after a `note:`); `tr` starts with "You were
+   stopped, and you're started again" and **its answer names the CONTRIBUTING.md work without
+   reading files or git first**. Its pushes and MCP work with the new session's token, as in items
+   2–3. A fresh start instead shows `resumed: false` with `why`. Note the why, and whether
+   `claude --resume` after a stop kept the plugin and MCP. That is the same question as item 6.
+   Stop it again before retiring.
 9. **Retire** (optional): `curl -s -X POST -H "Authorization: Bearer $P" $G/api/v3/users/scribe/retire`.
    `~/.githostd/agents/scribe` is gone, and `records.jsonl` has a `"why":"retired"` reclaim.
 
@@ -158,6 +169,8 @@ tr() { curl -s -H "Authorization: Bearer $P" "$G/api/v3/users/scribe/sessions/$S
 
 - Does `--session-id <uuid>` work with `--bg`? (Item 1: `native_id` is the uuid githostd chose.)
 - Does a wake carry the plugin and MCP without repeating the launch flags? (Item 6.)
+- Does `claude --resume <id>` after `claude stop` continue the conversation with its memory, and
+  with the old launch's settings? (Item 8b.)
 - Can the session reach githostd's Unix socket from Claude Code's sandbox? (Item 2.) If not, set
   `"helper": "tcp:127.0.0.1:0"` in config.json, restart, and start again.
 - Does `claude agents --json --all` still list a session whose process exited for idleness? (After
