@@ -112,11 +112,11 @@ Written from a survey of every public method of the old class (all 120-odd, thei
 
 ## Types
 
-- `Account.Ref = { accountId: number }`, the D1-assigned id. The DO is `AccountDomain.getByName("a" + accountId)` (departure 1).
+- `Account.Ref = { accountId: number }`, the D1-assigned id. The DO is `AccountDomain.getByName(accountDoName(accountId))`, which is `"a" + accountId` (departure 1). `aud` entries are built by the same env.ts helpers, so the stub name and the audience can't drift (plat-record).
 - `Account.Def = { accountId, login, type: "User" | "Organization" | "Bot", name, siteAdmin, baseRole, ownerId: number | null, creatorId: number | null }`. Def extends Ref: the id comes from D1 before the DO is constructed.
 - `Account.Val = Def & { bio, createdAt, revokedAt: number | null, retiredAt: number | null }`.
 - `Account.DomainAccess = { AccountDomain, token: string | undefined }`. `token` is one of three things: a raw credential (only on the credential-exchange routes below), a seal from verify, or a service seal from a sender module. `undefined` means anonymous.
-- `Account.ContextAccess = { context, claims: Claims | undefined }`. Actor receivers run with the claims stored in their message (point 5).
+- `Account.ContextAccess = { context, claims: Claims | undefined }`. Actor receivers run with `{context}`, no claims. A message stores the id of the principal it acts for as data, never claims. A receiver that calls into another Domain mints S(account, purpose, for: id), and the target re-checks against its own policy, so a principal revoked between enqueue and run loses the write (carrier.md point 1; plat-d1, plat-record, platform-lead).
 - **Claims kinds used here:**
   - **P**, a principal (user, agent or connector), with its id, owner id, chain, scopes and repository list;
   - **S(Domain, purpose, for)**, service claims from another Domain, naming the principal acted for;
@@ -126,7 +126,7 @@ Written from a survey of every public method of the old class (all 120-odd, thei
 
 ## 3. Construction
 
-- **POST `/` is the only route that runs on an unconstructed DO.** The caller is S(gateway, "create") after the Registry claim. The route inserts the entity row, applies migrations and spreads every aspect's.
+- **POST `/` is the only route that runs on an unconstructed DO.** The caller is S(gateway, "create") after the D1 claim. The route inserts the entity row, applies migrations and spreads every aspect's.
   - 409 if the account is already constructed.
   - 422 if the Def is malformed.
 - **Every other route 404s, with `type: "not_found"`, when `init` finds no entity row.** It writes nothing: no schema, no KV, no alarm. The old class's constructor writes the schema for any name it's touched by, and nine methods wrote rows unchecked (addAgent, agentMade, addChild, holdRepoInvitation, holdOrgInvitation, recordMembership, dropOrgInvitation, chargeLate, sessionHeard's KV). All of those are now behind the gate.
@@ -137,21 +137,23 @@ Written from a survey of every public method of the old class (all 120-odd, thei
 
 ## 2. verify: the one place the seal is minted
 
-`POST /verify`. Its `token` is the raw credential (`gh<k>_<secret>.<v>.<id>`, `u` connector tokens, `gha_` session tokens), and its body is `{ aud: string[], rid: string, at: number }`.
+`POST /verify`. Its `token` is the raw credential (`gh<k>_<secret>.<v>.<id>`, `u` connector tokens, `gha_` session tokens), and its body is `{ aud: string[], rid: string }`. Only the gateway calls it.
 
 The route:
 1. Finds the token by hash in `tokens`, `session_tokens` or `connector_tokens`.
 2. Checks revocation and expiry, and the retired agent's last hour.
 3. Charges the rate limit.
-4. Mints `Claims` with `auth/claims.ts`'s `mintClaims`, keyed from the label "githost/claims/v1" with the first key. `exp` is `at + 60s`, `rid` is the one passed in, and `aud` is the one passed in (at most 5 entries).
+4. Refuses an `aud` with more than 5 entries, or with any entry that isn't a well-formed `<kind><id>` (`a`, `i`, `r` or `t` followed by digits). That answers 400 to the gateway.
+5. Mints `Claims` with `auth/claims.ts`'s `mintClaims`, under the signing slot that `INTERNAL_SECRET_SIGNS` selects (`acceptedSecrets(env)[0]`), so a rotation switches signing deliberately while the open side accepts both. The label is "githost/claims/v1". **`exp` is Account's own `Date.now() + 60 s`.** No caller-supplied time is taken (plat-d1). `rid` is the one passed in.
 
 It returns `{ seal, verified }`, where `verified` is today's `Verified` minus secrets.
 
 **Errors:**
 - 401 `bad_credentials`: unknown, revoked or expired; also an org account or a version mismatch.
-- 401 `token_rotated`: the readable refusal for a login-tailed (old-format) token.
 - 429 or 403 `rate_limited`.
-- 404 for an unconstructed account, which the gateway answers as 401.
+- 404 for an unconstructed account, which the gateway answers as 401 `bad_credentials`, with a body identical to any other bad token.
+
+**The old-format token's readable refusal is decided at the gateway on format alone,** before any lookup: a login-tailed `gh<k>_…` without `.<v>.<id>`. So it answers the same for every login, and tells nobody whether a login exists (plat-d1's point 3). It never reaches verify.
 
 The other three raw-token routes are `POST /sessions` (signIn), `POST /connector/token` and `POST /runner/verify`. plat-record owns the format and the open side; plat-d1 reviews the module as a whole.
 
