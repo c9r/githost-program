@@ -146,3 +146,37 @@ accounts-export). The nightly run decides releases, so a red unit test costs one
 
 Open: a retire job when an agent retires (the retire flow doesn't call the runner yet); scoped
 agents' `owner/name` logins will need the `:agent` route segment widened.
+
+## Landing 3: waking (2026-12-14, githost main 76859302a)
+
+- Consumer of notify's `githost-wake` (`src/runners/wake-consumer.ts`; message `{agent, authors ≤
+  4, at}`). The agent's Account DO judges (`wakeCheck`): live session running or asleep; V7's rule:
+  some author (not the agent itself) is in its chain, is its person (not for org agents), or is an
+  agent it made (its own `children` list, no call). Otherwise the first unjudged author's Account
+  DO is asked once for its chain (an agent further below names the agent in it), then judged again
+  with it trusted. Empty authors (an account notice) don't wake.
+- Asleep → a `wake` job; the queue reuses a wake already waiting for that session, so many
+  deliveries wake it once.
+- Running → `unheard` (runner-lead's ask, b): notify only says this when nothing has taken for a
+  minute, so the plugin died or never loaded. `sessions.unheard_at` (sessions/2); compact state
+  `unheard` until the session next moves (sleeps, wakes, stops). Never woken. Doesn't clear when
+  the plugin starts taking again by itself: notify doesn't tell us of takes. If that matters,
+  notify could send `{agent, took}` on the same queue; not asked for yet.
+- 4 calls a message worst case, batch 3 (`WAKE_BATCH`); audited in `test/wake-consumer.test.ts`
+  under the counting Env (exactly 12 for a full worst-case batch). No dead-letter queue: a lost
+  wake waits for the next one (notify says it again after the agent's next take).
+- A mistake caught before landing: I'd written my tests to `test/wake.test.ts`, which was notify's
+  producer test; the Write replaced it. Restored from main, mine moved to `wake-consumer.test.ts`.
+  Look before writing a test file name that might exist.
+
+## What I run before every landing (2026-12-14, after two reds of mine on main)
+
+1. Preflight scans: `checkSources()` and `checkPaths()` (scripts/sources.ts, paths.ts), seconds.
+2. `pnpm typecheck` (all packages, test projects included), `pnpm fmt:check`, `pnpm lint`.
+3. The unit tests my change reaches: my own, plus every test that reads what I touched: for a
+   DO migration, `git grep -l '<CLASS>_MIGRATIONS\|appliedMigrations' apps/gateway/test`; for a
+   queue or its config, batches/queue-names/queue-budget/shards; entry-budgets for a DO class or
+   RPC method; v3 for routes.
+4. After the rebase onto main: 2 again, and the tests if the commits rebased over touch the same
+   files. Served suites (api, web, battery) only when the change alters an existing route's
+   answer or git; additive fields I check by reading the suite's assertions.
