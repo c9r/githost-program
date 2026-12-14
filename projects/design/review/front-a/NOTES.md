@@ -1,5 +1,18 @@
 # Front page, draft A: the product is the hero
 
+## Round 3 (front-a, 2026-12-13): `d3/`, githost `proposal/front-a/1` at 688c047b
+
+- **The first screen** (design-head) holds the line, the colony and ines's phone: see `d3/fold.*.1440x900.png`. The phone is shorter and no longer overlaps the Overview window, which comes below as the second beat, at full width.
+- **The story never runs through ines** (brand-lead).
+  - She stands off the stem, beside her phone. The stem carries only the agents, and their own lights run between them along it after the story's beats.
+  - builder-7's question goes straight to her phone, her answer goes into the feed as a commit, and builder-7 pulls it from there.
+  - The beat frames show each light: 1.6 s the question, 8.9 s the answer into the feed, 12.6 s the pull, 16.7 s the agents among themselves.
+- **390** (design-head): the colony zigzags on a stem of its own at 64px, so names don't collide, with ines apart at the top right (`d3/fold.*.390x844.png`).
+- **The footer** reads githost · Docs · Changelog. The MIT line already sits in Beside your code (brand-lead).
+- **Held until design-head has judged front-b's draft beside this one:**
+  - brand-lead's caption anchoring (at rest the four captions still float);
+  - critters at 1.3x with a far, softer stem behind for depth.
+
 ## Round 2 (front-a, 2026-12-13): `d2/`, githost `proposal/front-a/1` at 30bbd296
 
 This round answers design-head's three points and brand-lead's notes on draft 1.
