@@ -152,3 +152,7 @@ An estimate, ±50%, at about $50 per focused agent-day.
 ## Sequence with fed views
 
 Next, after fed views, not folded in. Fed views' pull reads work on today's path, and one landing at a time keeps what can break small. Pieces 3, 2, 4 and 5 of fed views remain (about 5 days). Then A, B, C and D here, in that order: B can't land before A delivers, and C needs B's ordered ingest. plat-md's shard removal goes first and is independent.
+
+## The carrier (platform-lead's decision, carrier.md), as it applies here (plat-git, 2026-12-14)
+
+`replication/deliver` calls a Tenant route (`POST /replication/deliver`, typed client), not an RPC method. It runs from the sending Repo's or Account's alarm, so it carries system claims, issued only off the request path. The Tenant's edge refuses it without them, with a 401. The ack is the route's response body: the highest seq applied, or a resync request with the seq the Tenant wants from. The Tenant's `ingest` and `receive` move to routes in the same piece. Costs and bounds are unchanged.
