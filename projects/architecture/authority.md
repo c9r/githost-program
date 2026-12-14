@@ -253,3 +253,38 @@ three points:
   ever need a live, scoped capability (reading a blob mid-hook, say), an RpcTarget in the sandbox's
   env grants that one object without minting a credential. RPC belongs where the far side is
   untrusted code holding capabilities, not between our own Domains.
+
+## Corrected against the skills (architect, 2026-12-14)
+
+I've now read backend-types, backend-client and backend-domain in full against this design. Three
+departures above had no reason that beats the skill, and I withdraw them:
+
+1. **A custom `Access` union in place of the skill's two access shapes.** The skill has two:
+   - `DomainAccess { <Name>Domain: DurableObjectNamespace; token: string | undefined }`, for
+     callers outside the Domain;
+   - `ContextAccess { context; claims: Claims | undefined }`, for ops.
+
+   My union becomes the **`Claims`** type only. It covers principal, job and service, and each
+   Domain's edge produces it from the token.
+2. **An explicit `anonymous` kind, kept apart from "missing".** In the skill, `claims: undefined` *is*
+   anonymous, and that is safe: a forgotten token can only lose authority, never gain it. The danger
+   was a missing caller becoming SYSTEM, and the skill's shape has no way to express that. Withdrawn.
+3. **A `system` kind.** In the skill, the actor's receiver runs ops with `{ context }`, and
+   authority was checked when the message was enqueued. Withdrawn: no system kind and no SYSTEM
+   anywhere.
+
+**The one departure that stays is the sealed claims,** which lead accepted with its reason: one
+verification per request, not one per Domain touched. It doesn't change the skill's shapes:
+- `DomainAccess.token` carries either the outside caller's raw token (sent to the Account Domain) or
+  the seal (sent to every other Domain).
+- `formatAuthorization` stays as it is.
+- Each Domain's edge tells the two apart by prefix.
+
+**Clients follow backend-client exactly:**
+- `DomainAccess` comes first.
+- The stub is addressed from the params' Ref (`getByName(prefix + id)`), never passed in.
+- `fromHttpErrorResponse` on any non-2xx.
+- The types live in `<aspect>.ts`.
+
+**Contracts are written as Ref, Def and Val:** insert takes `Def & Partial<Val>`, update takes
+`Ref & Partial<Val>`, select takes `Ref`.
