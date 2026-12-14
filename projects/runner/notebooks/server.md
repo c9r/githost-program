@@ -178,5 +178,49 @@ agents' `owner/name` logins will need the `:agent` route segment widened.
    queue or its config, batches/queue-names/queue-budget/shards; entry-budgets for a DO class or
    RPC method; v3 for routes.
 4. After the rebase onto main: 2 again, and the tests if the commits rebased over touch the same
-   files. Served suites (api, web, battery) only when the change alters an existing route's
+   files. Find those commits with `git diff --stat <old merge-base> origin/main -- apps/gateway`,
+   taken *before* rebasing. Once rebased, HEAD~1 is origin/main and that diff is always empty.
+   I made that mistake once (below). Served suites (api, web, battery) only when the change alters an existing route's
    answer or git; additive fields I check by reading the suite's assertions.
+
+## Landings 4–6: a session's goal, heard again, transcripts (2026-12-14, runner-server)
+
+- **A session's goal** (githost main 21f365b8b), notify-plugin's ask.
+  - `PATCH /api/v3/users/:agent/sessions/:id {goal, message?}`: the same callers as start, and
+    only on a live session. It records `goal_set_at` and `goal_set_by` (account migration
+    sessions/3; NULL reads as started_at and started_by).
+  - An asleep session gets a wake job, and the answer says `waking`. A running one gets no job:
+    the plugin re-reads its session.
+  - plat-md's commit identity (992f5ab6e) then made `JobAgent` need name and email. My PATCH's
+    wake still built `{login}`, so main was red until d22c1df02, which someone else landed before
+    I found it. My post-rebase check had compared HEAD~1 with origin/main *after* rebasing, so it
+    could never see the commit I rebased over. Step 4 above is fixed.
+- **Heard again** (cfd5dfaca), notify-lead's ask.
+  - `{agent, took: true}` on githost-wake clears the live session's `unheard_at`, one call, and
+    the owner's list hears only if the mark was up.
+  - notify's producer landed at 02cf6a68f: once per wake, on the first take.
+- **Transcripts** (96b2f32c3), runner-lead's ask, on product's terms in issues/transcripts.md.
+  - **Write.** `PUT /api/runner/sessions/:id/transcript?offset=N[&final=1]`, as githostd's
+    uploader already sends it. The calls are verifyRunner, `RunnerQueue.sessionAgent`, the agent's
+    `transcriptCheck`, an R2 put, then `transcriptAppend`: 5. Check before put, because the key
+    is by offset: putting first could overwrite a recorded part with a different length.
+    `transcriptAppend` checks again, so of two racing appends one wins. A read slices to the
+    recorded length.
+  - **Storage.** Account aspect `transcripts/1`: transcripts(session, bytes, parts, final_at),
+    transcript_parts(session, start, length), transcript_gone(key). The R2 key is
+    `transcripts/<agent lower>/<session>/<start, 16 digits>` in PACKS.
+  - **Limits.** 4 MiB a piece, 512 MiB and 20,000 parts a transcript. Open while live and for a
+    day after the session ends, then 409 `{final: true}`, as for a closed one.
+  - **Read.** `GET /api/v3/users/:agent/sessions/:id/transcript?offset=N`. A page is ≤ 8 parts,
+    each an R2 range get, streamed through a FixedLengthStream, with `Link: rel=next` and
+    `X-Githost-Transcript-Bytes`/`-Complete`. It's the CI live-log pattern: ≤ 10 subrequests.
+  - **Retention.** When a start prunes ended sessions past KEEP_SESSIONS, their parts' keys move
+    to transcript_gone (10 sessions a start). A "transcripts" retention pass on the Account
+    alarm deletes ≤ 1,000 a turn in one batched R2 delete, so the Account alarm is ≤ 27 of 32.
+  - **Not done.** The run page that tails it and links acts to lines. That's UI, and it's the
+    issue's "done when". Also not done: deleting an account's transcripts when the account
+    itself is deleted, and compacting parts into one object.
+
+Next: session tokens, once scoped agents land (plat-retire: within hours of 2026-12-14 01:00, if
+its gate is green; build against proposal/plat-retire/scoped-agents meanwhile; keep token parsing
+in tokens.ts for phase 2's id-addressing).
