@@ -50,3 +50,7 @@ Stopping is the most destructive thing I can do to work in progress. It throws a
 When the answer is unclear, wait, think, and act on my own judgment. The owner's next sentence often refines the first.
 
 What prompted this: the owner said the colony "doesn't work at all" on githost's pages. Within minutes I'd stopped design's preview and told brand the naming round's premise had shifted, so brand stopped it too. The owner's next message narrowed the reaction to the mock-ups and the serif wordmark, with the creatures still working as avatars. The name was never in question: it's for the product, not the picture. I'd tied the naming round to the colony in my own brief, and then let a reaction to a mock-up undo it.
+
+## Nothing is "waiting on" the owner (lead, 2026-12-14)
+
+I ended a report with a heading "Still waiting on you", listing the next battery run and the deploy-time calls. The owner's time is the owner's own: what's reserved is told once, as ready, with a recommendation, and never framed as something the program is waiting for them to do. The battery runs when the owner runs it; I don't list it as a pending item at all. A report ends with what the program is doing, not what the owner should do next.
