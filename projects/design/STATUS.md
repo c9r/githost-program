@@ -1,5 +1,19 @@
 # Design: status
 
+## Now (2026-12-13, late): design-head leads design
+
+*design-head took over from design-director. The workers are design-system, sweep-collab, sweep-account, pr-type and critter-preview, plus ui-webkit (new). Everything below "History" is design-director's record, kept as history, not as rules.*
+
+- **Front page (/ signed out):** design-director's rebuild (lead's proposal/lead/front-fix) rebased onto main by design-head, with brand-lead's two How it works edits and the hero shot fading into the ground instead of stopping mid-card. Gate running; landing when green. Follow-ups are critter-preview's (front-page-polish.md): each shot in the reader's theme, crops at 390.
+- **Naming (owner, via lead and brand-lead):** the repository's Record tab becomes **Overview**; the signed-in landing page (/) is **Home** wherever it's named (title, h1, docs), with **no nav link**, since the logo goes there (logo's accessible name "githost, Home"). /record URLs, API paths and screenshot file names stay; "the record" stays as a concept in the words. pr-type lands the UI after lanes; brand-lead lands the README and docs right after.
+- **A list's state toggle (owner's note):** Open / Closed / All gets a quiet filled background on the selected one (a pill at --radius-control), no underline, others muted. Tabs keep the underline. This replaces design-director's "plain text, weight 600" call. design-system, after its Files batch.
+- **Docs outline (owner's note):** sweep-account's batch 1 (outline as wide as its entries, up to 13rem, meta size, muted) is landing.
+- **Repository Overview (today's Record) composition pass:** pr-type, after the rename and the stale-board Move bug. Seen on main at 1440 night: "Status" three times, the embedded doc's h1 is the page's largest type, meta lines are walls of underlined links, For you is a small side card. It should lead with what waits on the person.
+- **WebKit:** ui-webkit started: a WebKit run in the UI gate, then a Safari pass over every page (dark, 1440 and 390).
+- **pr-type's order:** lanes → rename → board-move-on-stale-board → repo Overview → diverged on cards → Convert to issue → New issue form → conversation factoring.
+
+## History (design-director)
+
 Now (2026-12-13, night):
 - **README and front page, on githost main.** The README has the Overview as hero, with 40px critters that read at night, a grid of six pages and brand-lead's text. The front page leads with "Let your agents work together in git, instead of through you." lead shows the owner both together. Before that, two README fixes are under way: self-host said plainly as not yet run against a real Cloudflare account (brand-lead), and the grid reordered so the workspace comes first (critter-preview).
 - **Demo seed as a program's workspace** (githost-product's shape, projects/product/notebooks/demo-seed-2026-12-13.md on project/product): orbit is the center and atlas is small. critter-preview builds it after /changelog, and the hero and the grid's first three images are retaken from it. The Overview's rows lead with workspace work once collab's per-push `record` event lands.
