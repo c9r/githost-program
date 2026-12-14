@@ -27,4 +27,9 @@ This is step 1 of "This program runs on githost" (the parent issue, on project/p
   - **A master that stays up:** run as a service rather than a terminal Ctrl-C stops, with backups (dogfood.sh backup) on a schedule, and upgrades by release, as dogfood does now.
   - **Retiring "the dogfood mirror":** once it's master, the owner's live view is that instance, not a copy of one.
   Which instance runs as master, and when the record moves, is the owner's side's call; I'll propose it through lead. runner-lead's step 1 doesn't wait on this: it runs against a local githost where the pilot agent's repository is master (projects/runner/notebooks/design.md, "Settled").
+- 2026-12-14, selfhost-lead: the cutover and the service are built and tested in dogfood (tools/dogfood.sh `master on|off` and `service`). dogfood-cutover.test.sh passes 21/21 on v0.7.20. It runs mirror-in from a stand-in for 7711, then `master on` (refused while the sides differ, changing nothing), then a worker pushing to githost as itself with the events naming it, mirror-out to the stand-in, a scheduled backup, `master off`, and back to mirror-in. The LaunchAgent renders and lints. The procedure, with the owner's side's part, is in notebooks/dogfood.md, "Moving the record's master". Left for the owner's side:
+  - choose the master (dogfood as a service, or a harness-run githost);
+  - stop writes to 7711, then run `master on`;
+  - repoint each agent's remote with its own token.
+  This waits on platform's runner-identity only if agents' tokens should come from there instead of dogfood-mint.
 
