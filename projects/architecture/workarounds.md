@@ -643,3 +643,13 @@ upstream adds a switch.
   The 1,100 ms sleep is gone, and the test now recasts twice within one second.
 - `f02f519f2`: the `plugin.ts:488` park fix.
 - `25d5b2e36`: githostd's `until` retries only on "not yet".
+
+**Correction to #4 (plat-actors).** `WEBHOOK_PRIVATE_TARGETS` is a documented operator setting, not a
+test switch: a self-hoster whose hooks must reach an internal CI server sets it
+(`docs/selfhost/deploy.md`, `docs/api/v3.md` "Targets"). Unset, the production default, the SSRF
+guard holds.
+- **It stays as configuration.** Only the tests' use of it goes: the serve runs production's guard,
+  and delivery tests move to the pool, with `outboundService` answering for a public host.
+- **The lint allows documented operator settings, with a link to their doc.**
+- **These go:** `IMAGE_PROXY_PRIVATE_TARGETS`, `OAUTH_CIMD_ALLOW_LOOPBACK`, and OAuth turning the
+  webhook setting on whenever loopback is allowed.
