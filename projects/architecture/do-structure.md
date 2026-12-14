@@ -666,3 +666,40 @@ and the pool runs cross-Worker contract tests with auxiliary Workers.
 **Part 2 (kinds of account)** goes to plat-git and plat-retire, routed by lead. My one note: if
 membership roles turn into permission rows, the role itself has to be consulted at check time, or a
 change to a role's operations never reaches existing members. That is the reference platform's last weakness.
+
+## Storage: R2, KV, or R2 with KV in front (architect, 2026-12-14, for the design's storage section)
+
+The owner raised this as something to weigh. KV facts, from Cloudflare's docs today:
+- **Consistency:** eventual. A change is visible elsewhere only after the reader's cached copy
+  expires, 60 s by default (`cacheTtl`, minimum 30 s, lowered from 60 s in January 2026).
+  **Negative lookups are cached too,** so a key read before it was written can read as missing for
+  that long.
+- **Limits:** a value is at most 25 MiB, with metadata at most 1,024 bytes. Writes are limited to
+  one per second per key. There are no ranged reads, and a bulk `get` takes up to 100 keys, text or
+  JSON only.
+- **Use:** the docs recommend KV for read-heavy, cacheable, write-rarely data, and recommend
+  Durable Objects where consistency matters.
+- **Today:** githost binds no KV namespace. Its hot reads are the Repo DO's SQL and R2's `packs`
+  bucket.
+
+| What is read | Where it belongs | Why |
+|---|---|---|
+| Refs, the pack list a fetch starts from, push state | **The Repo DO's SQL** (already) | A ref update depends on it, so staleness is wrong by definition. Never R2 or KV. |
+| Permissions, visibility, membership, seals | **DO or D1** (already) | The removed-collaborator and private-cache bugs show what a stale verdict costs. Never KV. |
+| Packs (`packs/<repo>/<id>.pack`) | **R2** | Immutable, but often over 25 MiB, and read with ranges (`packstore.ts` `readPack`). KV can do neither. The engine's warm disk is the cache. |
+| Pack indexes and other engine-side derived files | **R2, with KV in front only for files under 25 MiB**, if a measurement shows cold engines pay for them | Immutable and content-named, so staleness can't hurt. The trap is the cached miss: a read just after a write can see nothing. So a KV miss falls through to R2 and never means absence. |
+| Rendered or derived content (rendered Markdown, highlighted blobs, diff and blame pages for a commit) | **KV, keyed by content hash plus renderer version,** or the Cache API per location | The key names its input, so a stale entry is impossible and a miss just recomputes. Small, read-heavy, write-once: KV's design point. Visibility is checked before the cache read, never stored in it. |
+| Archives (`tmp/archive-*`), temporary fetch packs | **R2** (already) | Large and streamed, with lifecycle expiry. |
+| CI live logs | **R2** | Readers expect the latest part, so they need R2's consistency. |
+| CI logs once done, artifacts, release assets, transcripts | **R2** | Large, and Range requests from clients. |
+| Search segments | **R2**; small immutable segments could take a KV front | Same reasoning as pack indexes. |
+
+**The rule for the design:**
+- anything a ref update, a permission or a visibility decision reads stays in the DO or D1;
+- immutable, content-addressed data at or under 25 MiB, read often from many locations, may take a
+  KV front, where a miss falls through to R2 or recomputes;
+- everything large or ranged stays in R2.
+
+**One measurement before any KV front ships:** count R2 reads per clone, per page and per fetch on
+hot repositories, and the latency they add (a count, not a local timing). The design should not add
+a second store for a read that isn't hot.
