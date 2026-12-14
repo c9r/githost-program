@@ -8,6 +8,10 @@
 // ui-shots' children running; this script's own timeouts end every wait):
 //   node <program>/projects/design/tools/shoot.ts "$PWD" --views light.1440,dark.390 --out "$TMPDIR/x" --only issue,pull-radius
 // The serve log goes to $TMPDIR/shoot-serve.log. Exits 0 only when ui-shots did.
+//
+// SHOOT_PREP, optional: a JSON array of API calls made after the seed, as the acceptance admin, to
+// put a page in a state the seed doesn't (a draft pull request):
+//   SHOOT_PREP='[{"method":"PATCH","path":"/api/v3/repos/acceptance/atlas/pulls/21","body":{"draft":true}}]'
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync, createWriteStream } from "node:fs";
 import { join } from "node:path";
@@ -49,6 +53,16 @@ for (let i = 1; i <= 4; i++) {
   const s = await run(process.execPath, ["scripts/seed-demo.ts", work], { ...env, BASE: base }, 300_000);
   console.log(`seed try ${i}: ${String(s)}`);
   if (s === 0) {
+    type Call = { method: string; path: string; body?: unknown };
+    const prep: Call[] = JSON.parse(process.env.SHOOT_PREP ?? "[]");
+    for (const c of prep) {
+      const r = await fetch(base + c.path, {
+        method: c.method,
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        ...(c.body === undefined ? {} : { body: JSON.stringify(c.body) }),
+      });
+      console.log(`prep ${c.method} ${c.path}: ${r.status}`);
+    }
     code = await run(process.execPath, ["scripts/ui-shots.ts", "--shoot", "--base", base, "--seed", join(work, "seed.json"), ...shotArgs], env, 1_200_000);
     console.log(`ui-shots: ${String(code)}`);
     await stop(); rmSync(work, { recursive: true, force: true });
