@@ -1,9 +1,16 @@
 # Hooks: status
 
-*(hooks-lead, 2026-12-13; hooks-push, 2026-12-14)*
+*(hooks-lead, 2026-12-14)*
 
-**Current:** `pushed` reactions on githost main (3bd49941), and since a7070479 issue-file comments (committed as `register.ts[hook]`, setting off no reaction), `e.pulls` (finding the push's pull requests), the docs fixes from the cold test, and `duration_ms` measured in the gateway. `githost-pushed` is sharded (plat-fetch). docs-cold-test is done. Next in effects-on-dollar: open/move an issue, request a review, start a CI run, and the hooks' own grant.
+**Current:** the goal holds on githost main. A repository's `.githost/register.ts` refuses pushes (on every write route, the refusal shown to whoever pushed) and reacts after they land (notify, comment on a pull request, issue or issue file, credited to the hook on the pusher's push). It's sandboxed and bounded, was reviewed adversarially by someone who didn't build it, can't lock owners out, and a docs-only agent wrote both kinds first try (cold-test/). Lead has read the transcript. The project is paused, with no workers running.
 
-**Open work is in issues/** (this branch), by rank: effects-on-dollar (further effects next), stranger-safety-review, staged-effects (deferred, see its note), selfhost-loader-switch.
+**Open work, in issues/ on this branch, for when hooks resumes:** effects-on-dollar (further effects: open or move an issue, request a review, start a CI run, and the hooks' own grant), staged-effects (effects atomic with the push; deferred until a hook needs it), selfhost-loader-switch (turning hooks on from githost.config.jsonc).
 
-**Landed on githost main:** round 1 (`push`), 520474c0..054b253d; hooks judge every write route, with the red team's fixes (two lockouts closed, the sandbox's output validated, linear globs, a 100-a-day cap on registering pushes), at 2556101c. Both 2026-12-13/14.
+**Known limits:** locally a looping hook isn't stopped (cpuMs holds only in production); isolate memory and startup CPU are first-deploy checks (docs/selfhost/deploy.md); hooks need the `LOADER` binding, which production leaves off because it's billed per use (the owner's call).
+
+**Landed on githost main:**
+- round 1, `push` hooks: 520474c0..054b253d;
+- every write route judged, plus the red team's fixes: 2556101c;
+- `.githost/` grants on write routes: a4d92e08;
+- `pushed` reactions: 3bd49941;
+- issue-file comments, `e.pulls`, real `duration_ms` and the cold test's docs: a7070479.
