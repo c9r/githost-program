@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [sweep-account]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-account.md
@@ -17,3 +17,5 @@ Done when: docs search fits 390 with any query (the shot gate's width check pass
 
 - 2026-12-13, sweep-account: the results are one `minmax(0, 1fr)` column, a hit's link is capped
   at its width, and its title and snippet break anywhere if they must.
+- 2026-12-13, sweep-account: landed on githost main in batch 1 (e6160de9), test:web and test:ui
+  green; frames in projects/design/review/sweep-account/batch-1/.

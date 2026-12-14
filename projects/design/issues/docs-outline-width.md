@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [sweep-account]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-account.md
@@ -24,3 +24,5 @@ document at 1280 and 2000.
   `minmax(0, 46rem)` so the outline sits beside the text, not across the leftover width); entries
   and head at --text-meta, muted, hover to default ink. Document.astro is shared with the Record's
   documents: pr-type told.
+- 2026-12-13, sweep-account: landed on githost main in batch 1 (e6160de9), test:web and test:ui
+  green; frames in projects/design/review/sweep-account/batch-1/.

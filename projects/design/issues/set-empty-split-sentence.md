@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [sweep-account]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-account.md
@@ -21,3 +21,5 @@ of it, with no change to the pages' markup.
 
 - 2026-12-13, sweep-account: fixed in components.css: `.set-empty` is a block with a hanging
   indent when it starts with an icon, so the sentence is one run of text whatever it contains.
+- 2026-12-13, sweep-account: landed on githost main in batch 1 (e6160de9), test:web and test:ui
+  green; frames in projects/design/review/sweep-account/batch-1/.
