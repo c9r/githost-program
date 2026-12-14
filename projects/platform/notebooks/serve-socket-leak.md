@@ -54,13 +54,68 @@ tests/serve/run.ts, check 7. The serve suite runs in every gate.
 
 ## For lead to raise upstream (publishing is the owner's call; not filed)
 
-workers-sdk:
+Both are for workers-sdk. They're written to stand alone, and lead carries them to the owner.
+
+**Versions:** wrangler 4.173.1, miniflare 5.20261208.1 and workerd 1.20261208.1 (the latest on
+2026-12-14), on Node 26.15, macOS arm64.
+
+### 1. `wrangler dev`'s inspector proxy sends Node one HTTP request per console line
+
+- **Mechanism (InspectorProxyWorker):**
+  - `handleRuntimeIncomingMessage` runs for every message the runtime's inspector sends, and each
+    `console.log` produces one (`Runtime.consoleAPICalled`).
+  - It calls `sendDebugLog("RUNTIME INCOMING MESSAGE", msg)`, which is
+    `sendProxyControllerRequest({ type: "debug-log", args })`. That's a `PROXY_CONTROLLER.fetch` POST
+    to the ProxyController in Node, over Miniflare's loopback.
+  - Nothing awaits it. So under load, one console line per request means as many loopback requests in
+    flight as requests, each on a connection of its own.
+  - ProxyController handles `debug-log` by printing at debug level, which is off by default. In the
+    common case, the whole channel carries text nobody sees.
+- **Also, from reading the source (not measured):** `runtimeMessageBuffer` gets every runtime message
+  pushed onto it, but it's drained only once a DevTools client is attached. With none attached, it
+  grows for the life of the session.
+- **No way to turn it off from the CLI.** `resolveInspectorConfig` returns no inspector only for the
+  API's `dev.inspector: false`. `--inspector-port` moves the inspector but doesn't remove it.
+- **Minimal repro:** a Worker that logs one line per request, run with `wrangler dev`, with 10,240
+  requests driven at 32 concurrent. Sockets are counted with `lsof -iTCP` after each round of 1,024,
+  and Miniflare's loopback server's requests are counted by a Node `--import` preload that hooks
+  `http.Server.prototype.emit`.
+  ```ts
+  // src/index.ts. wrangler.jsonc: { "name": "repro", "main": "src/index.ts", "compatibility_date": "2026-12-01" }
+  const LOG = true;
+  export default {
+    fetch(request: Request): Response {
+      if (LOG) console.log("request", new URL(request.url).pathname);
+      return new Response("ok");
+    },
+  };
+  ```
+  | | `debug-log` POSTs to Node | workerd ESTABLISHED under load | after 30 s idle |
+  |---|---|---|---|
+  | `LOG = true` | 10,276 | 392–466 | 10 |
+  | `LOG = false` | 33 | 276–294 | 10 |
+
+  So it's one loopback request per console line, and about 150 more connections held during load.
+  In this minimal case they're released when the load stops. A larger Worker that logs several lines
+  per request over a long dev session kept them: about 30 new connections a second, 22,754 open after
+  12 minutes, and 11,000 of those in CLOSE_WAIT on workerd's side. The machine ran out of loopback
+  ports.
+- **The ask:** don't send `debug-log` over HTTP per message. Batch it, send it only when debug logging
+  is on, or send it over the existing ProxyController WebSocket the worker already uses for
+  `sendProxyControllerMessage`. Bound `runtimeMessageBuffer` while no DevTools client is attached.
+  And give `wrangler dev` a CLI switch for no inspector (`--inspector=false`), matching the API's
+  `dev.inspector: false`.
+
+### 2. `wrangler dev`'s ProxyWorker logs every request through Node
+
 - wrangler's dev `ProxyController.createProxyWorker` builds its Miniflare without `logRequests`, so
   Miniflare's default (true) applies. Every proxied request then makes a loopback round trip to Node
-  for a log line.
+  for a log line: 10,245 `/core/log` POSTs for the 10,240 requests above, with or without the
+  Worker's own logging.
 - miniflare's `maybeLogRequest` doesn't consume that response's body (its own `warnOnce` does).
-
-Checked on wrangler 4.173.1 and miniflare 5.20261208.1, both the latest on 2026-12-14.
+- **The ask:** set `logRequests: false` for the ProxyWorker, as wrangler already does for the user
+  Worker, or log from the ProxyWorker without a round trip per request. And have `maybeLogRequest` consume or cancel the response
+  body.
 
 ## Status
 
