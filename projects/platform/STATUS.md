@@ -33,10 +33,24 @@ no limit silently truncates or denies what's allowed, and no real tenant ever ne
 - **Landed on githost main today:** event sharding removed (f9d3b8a0); no DO method defaults to SYSTEM
   (49368028); the battery's race and exit-code-against-log checks (31f805f7); pruned_before (9860dad3); both
   serve leaks patched (abef2e89, 545e0a0a); the Domain module (d2c6712b); phase 2 piece 1 (b3119fb0); binding
-  names by the owner's convention (b5933ab6); the gate cleans its scratch (54836e04); h4-limits (f41df42f).
+  names by the owner's convention (b5933ab6); the gate cleans its scratch (54836e04); h4-limits (f41df42f);
+  push hooks bound in production, where they had been off in every deploy (bd2b3764, found by architect).
 - **Serves:** both leaks are fixed. A serve needs `pnpm install --frozen-lockfile` after pulling, and
   `grep -c GITHOST_WRANGLER_NO_INSPECTOR apps/gateway/node_modules/wrangler/wrangler-dist/cli.js` printing 1.
   Under three api shards, a serve held 45–61 sockets with no growth.
+- **Since the restart (lead, from the owner):**
+  - githost moves to `cf` and `cloudflare.config.ts` now, kinks and all, as selfhost's first priority. plat-md owns the
+    gateway's config (one config as a function of mode, built from `apps/gateway/resources.ts`, with a test that every
+    binding in env.ts is declared in each config); sh-deps and sh-cfdeploy own the tooling, web and selfhost. plat-pack
+    takes the one-Miniflare serve: workerd on $PORT with no Node front (front.ts goes; the gateway counts body bytes
+    itself for the 413), and push timings recorded as they come.
+  - No new table or column goes into an old DO class until its Domain replaces it. Platform's two cases are resolved
+    without one: retention's failure count stays in memory (plat-actors), and CI secrets lose their sweep cursor until
+    after landing 2 (plat-d1). Page reads call the old Repo's existing methods, a fixed ~5, rather than adding one.
+  - `limits.subrequests` goes on the gateway and web Workers, above every route and DO ceiling in budget.ts, with a test
+    tying the two (plat-record, after the seal). Every DO invocation in a page's tree is counted against the 32-invocation
+    chain cap, since the docs don't say otherwise.
+  - plat-pack audits what the gateway logs per request: unread lines leave the hot path, errors stay.
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
   Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
@@ -58,14 +72,14 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | Tenant Domain piece 1 (one rule, edge), lead's six fixes before landing | Tenant's remaining aspects; replication (event path step 2) |
-| plat-d1 | the construction guard (proposal/plat-d1/guard) and the Rust crypto majors (proposal/plat-d1/crypto), landing after the restart | reads each Domain's edge and seal use |
-| plat-retire | Account Domain step 1 (account, credential, ratelimit) on proposal/plat-retire/account-domain-2 | steps 2–6 per account-domain.md; the dogfood's one crossing after the last cutover |
-| plat-record | the claims seal (proposal/plat-record/edge-auth), approved by lead, landing after the restart | page reads as typed HTTP reads; pr-type's Overview |
-| plat-md | Inbox Domain piece 1 (plat-md/inbox-domain); the gateway's DO exports in cloudflare.config.ts with selfhost | RunnerQueue Domain |
+| plat-git | Tenant Domain piece 1 with lead's six fixes (proposal/plat-git/tenant-domain-4); verifying tsc, which hung for it under TS 7 though main checks in 5 s | Tenant's remaining aspects; replication (event path step 2) |
+| plat-d1 | the construction guard (proposal/plat-d1/guard), gating; CI secrets at rest without the sweep; the Rust crypto majors | reads each Domain's edge and seal use |
+| plat-retire | Account Domain step 1 (account, credential, ratelimit) on proposal/plat-retire/account-domain-4, tsc and tests | steps 2–6 per account-domain.md; the dogfood's one crossing after the last cutover |
+| plat-record | the claims seal (proposal/plat-record/edge-auth), gating on main | `limits.subrequests` with its test; page reads (the Overview read in two steps) |
+| plat-md | the gateway's cloudflare.config.ts and resources.ts with selfhost; explicit type imports (unit rerunning) | Inbox Domain piece 1; RunnerQueue Domain |
 | plat-fetch | registry landing 2 (D1-direct directory, Registry deleted) built, gates after the port all-clear; off main until lead's release | piece 3 as Account's agents aspect |
-| plat-pack | porting its wrangler patches to 4.173.1 for selfhost's dependency update | the Repo Domain with plat-actors; the SIGKILL orphans |
-| plat-actors | fixes3 landing (proposal/plat-actors/fixes3); then the Rate Limiting shed in front of verify (notebooks/rate-limit-binding.md) | Repo's message table and saga list with plat-pack |
+| plat-pack | the one-Miniflare serve with sh-deps: no front, the gateway's own 413; the patch port to 4.173.1 is with sh-deps (proposal/plat-pack/7) | the inspector-hop write-up; the logging audit; the SIGKILL orphans; the Repo Domain with plat-actors |
+| plat-actors | fixes3 gating (no schema change); the Rate Limiting shed built, lands after | Repo's message table and saga list with plat-pack |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
