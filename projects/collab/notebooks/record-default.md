@@ -117,3 +117,6 @@ Domain: the internal renames (repo/record.ts, record-views.ts, RepoDetail.record
 the code comments that cite docs/api/record.md) and the connector's `record` read tool ("For the
 second landing" above) are what's left. Collab was last run on 1f32c0311 (88/88); rerun it on the
 port. pr-type is splitting the board's Unset line and removing web lib/sentences.ts.
+- 2026-12-14, collab-lead: b0a397bfb landed with the gateway unit suite red (projectSlug turned
+  "Ünïcode" into "u-ni-code"). Unit tests ran only on the first version, not on the amended and
+  rebased commit that landed. Fixed on main at bff08939d by stripping combining marks after NFKD.
