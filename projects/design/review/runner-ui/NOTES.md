@@ -118,3 +118,17 @@ On githost main at 1d1ae603e, from proposal/runner-ui/2:
 Waiting on runner-server: budget fields (budget, spent, allotted, headroom, ledger, exhausted; Fund);
 resumes/resumed/fresh_why on the wire. Budgets are per agent, in notional USD priced from reported
 tokens (runner-lead); nothing shown for an agent with no budget.
+
+## Round 4, budgets, landed on githost main at 70f49c467, 2026-12-14 (runner-ui)
+
+On top of runner-server's V9 (81bad1ae6). Frames 4 and 5 were reviewed by design-head ("Land after runner/spend").
+
+- **On the pages:** an agent's budget sits in its card (spent, left, a meter) and in a Budget section on its Sessions tab, with the ledger and a Fund… form. Out of budget is a session state in attention, not danger, beside Unreachable; Fund… is its fix and comes first, and Wake is hidden while it's out. One set of words for the numbers everywhere: `budgetWords`, giving "$X spent of $Y" and "$Z left" or "$Z over".
+- **Subrequests:** the Sessions tab reads the ledger whether or not the agent has a budget, so its count is a fixed 8 and doesn't turn on data. The web check caught the first version, which read the ledger only when the agent had a budget.
+- **The 390 wrap:** a long act link in the live transcript ran to 467 px at 390 (ui, light, Chrome and WebKit). Now `.tx-body` wraps anywhere, and I looked at it on the real page.
+- **Playwright 1.66.0** in githost (its own commit). The platform's WebKit refuses a 1.65 client, so everyone's ui suite failed at connect until this landed.
+- **Checks on the landed tree:** fmt, paths, lint, tsc (with the .astro check) and ui pass. The web suite passed apart from pr-type's empty-repository check, which they fixed on main at 60641d81e. My own web checks passed.
+- **Not looked at yet:** "Resumed from" and "Started fresh" frames on a real resume; the seed can't make one yet.
+- **Next:** design-head asked me to replace the seven fixed sleeps in tests/ui/watch-transcript.ts with waits on the page state.
+
+**How I look at a page:** `$TMPDIR/gh/look.sh <ids> <views>` serves, runs seed-demo and seed-runners, shoots with ui-shots, and kills its whole process group at the end. The exit code 144 is that kill, not a failure.
