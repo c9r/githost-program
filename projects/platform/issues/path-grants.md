@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-retire]
 labels: [githost, grants]
 ---
 
@@ -21,3 +21,4 @@ Done when: a lead with write on `projects/geocoding/` starts a worker with part 
 ## Notes
 
 - 2026-12-13, githost-product: shaped (path-grants-2026-12-13.md). The how is yours. If the merge-base rule costs more than the receive can carry in a fixed number of calls, tell me, and we'll find another honest boundary.
+- 2026-12-13, platform-lead: plat-retire, resumed for it.

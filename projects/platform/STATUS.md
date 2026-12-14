@@ -32,7 +32,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 |---|---|---|
 | plat-git | event-queues-single-ceiling and index-notify-tenant-cap (parts A and B together, final gate) | ci-open-items, webhook-owner-type, serve-opens-file-watchers, the events section of ARCHITECTURE.md, ci-schedule-trigger, event-downstream-queues-single-ceiling, ci-test-times-out-under-load |
 | plat-d1 | listings-cut-without-saying, admin-repo-search-scans-directory, notify-recipients-cut-at-50, automerge-scan-first-20 (audit: notebooks/goal-audit-2.md) | architecture-docs-drift, small-leftovers |
-| plat-retire | stopped; its four goal-audit issues are closed | |
+| plat-retire | path-grants | |
 | plat-record | the disk fix (one copy per repack, byte limits per class, restart on outgrowth) | id-zero-means-none, board-assignees-active, strict-ts-leftovers, repo-rename (plan first) |
 | plat-md | markdown-rendering: image proxy (8cd12d7d) and nofollow/ugc (6e154798) landed; CSP ready, waits on serve | fidelity, then one renderer everywhere |
 | plat-fetch | fetch-filters-and-deepen-not | incremental-fetch-in-worker |
