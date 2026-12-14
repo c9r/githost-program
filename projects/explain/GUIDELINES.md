@@ -13,6 +13,22 @@ story never showed. Facts are the floor; the picture is the point.
 
 ## Structure
 
+- **Made for the viewer, not for the agent making it.** (The owner, 2026-12-13.) Whoever makes a
+  story already knows the system, so a story that starts deep in the details reads fine to its
+  maker and loses everyone else. Tell the viewer what you're going to tell them, tell them, then
+  tell them what you told them: progressive disclosure, not simplification. Assume a qualified
+  engineer, and build their picture in the order they need it.
+  - The series opens on the whole picture (the parts, the line between them, the questions the
+    stories answer), so every later story zooms into a part the viewer has already seen.
+  - Each story opens by saying where it sits in that picture, what it will show and why it
+    matters (in this series, a "map" beat redrawing the whole shape with the part in focus); goes
+    from whole to parts, introducing each term before using it; and ends with what the viewer
+    now knows and how it leads to the next story.
+  - Check each story cold before calling it done: someone who hasn't read the code or the
+    stories watches it, says back what they understood, and names where they lost the thread.
+    Fix those places; the maker can't see them. (When the program has no session free, a
+    subagent briefed only as a viewer, with the VizMode read tools, does it.)
+
 - **Open on the problem as a thing you can see, then break it.** Story 1 draws a repository's
   objects, then makes the naive design visibly fail (the subrequest meter running to 38,000 / 16).
   A failure the reader watches happen motivates the design better than a sentence saying it would.
