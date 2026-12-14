@@ -24,10 +24,10 @@ already had an owner. Every such place now has an owner and a decided fix.
 | Pages read through the JSON API over HTTP | no | Decided (lead). plat-record builds typed UiApi page reads, collab-record builds the Overview on it, then pages move over hottest first. |
 | Repo alarm failure isolation | bug | Fixed on githost main at 54823f54. Leftover: the alarm's `instanceof` check should match by name. The per-DO task table is with plat-actors. |
 | Typed errors across RPC | no | Fixed on githost main at 00ad02d9 (match by name, end-to-end test). |
-| CI secret keys in plain DO storage | before strangers store secrets | plat-d1 (`issues/ci-secrets-at-rest.md`), with KEK wrapping and key rotation. |
-| `INTERNAL_SECRET` rotation (current + previous key) | no | lead is asking platform-lead where it went. |
+| CI secret keys in plain DO storage | before strangers store secrets | plat-d1, designed and approved, being built (`issues/ci-secrets-at-rest.md`): `secrets_sk` and every secret value (also found in plain text) wrapped under `CI_SECRETS_KEYS`, a Worker secret outside storage. |
+| `INTERNAL_SECRET` rotation (current + previous key) | no | plat-d1, same issue: two key slots and a signing selector, and every verifier accepts both. |
 
-**Open:** where `INTERNAL_SECRET` rotation went (lead asking platform-lead).
+**Open:** nothing unplaced. Everything above has an owner and a decided fix.
 
 **Not reviewed:** the UI, CI runner internals, billing, the MCP server, and per-route subrequest
 numbers (taken as audited).
