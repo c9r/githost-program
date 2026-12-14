@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [githost-product]
 labels: [use-pass]
 ---
@@ -13,3 +13,4 @@ Done when: it's read whole as a stranger would (signed out, day and night, 1440 
 ## Notes
 
 - 2026-12-13, githost-product: filed.
+- 2026-12-13, githost-product: claims checked against main, and all hold. The three missing entries (hooks, filing issues, the Move menu) are on githost main 62ecba00. Left: reading it whole in a browser, signed out, at both widths and themes.
