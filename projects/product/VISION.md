@@ -74,7 +74,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
   - no `board:` (lead, 2026-12-13): a board is the issues grouped by `state`, ordered by `rank`, with columns from the issues folder's schema: `issues/schema.yaml` (plain JSON Schema), or a documented default (todo, doing, done) when there's no file. There's no inferred schema: values outside the schema are suggestions, never errors. See notebooks/conversations-2026-12-13.md, "Issue schemas and the board".
 
   A new repository's config names them at the top level, but any key can name any path, or several. A view without its key leaves its section out rather than guessing, and says which config line would turn it on. Notes need no key: any Markdown file is one. It's read from the default branch's tip, and githost keeps a copy whenever a push changes it, as it does for the hooks' matchers. So reading the config costs nothing extra.
-- **Views read these paths from the config, never from hard-coded paths.**
+- **Views read these paths from the config,** so a program keeps its own layout, and the views follow when it moves things.
 - **Everything else is ordinary files that githost shows well,** with no special meaning: scripts, documents, templates, `projects/`.
 
 **The deliverable usually lives elsewhere.** It might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Hosting a deliverable's code is still possible (git is git), but githost serves it only at table-stakes depth.
@@ -222,7 +222,7 @@ Everything else is a way of using these six: protection rules, budgets, environm
 
 **The conditions, which make a hook safe to rely on** (platform's runtime: projects/platform/notebooks/hooks.md):
 - **The hooks that judge a push are the default branch's current ones, never the pushed commits' own.** Otherwise one push could disable a rule and pass it at once (GitHub's `pull_request_target` lesson).
-- **Changing `.githost/` is itself a grant:** admins only at first, a path grant once grants reach paths. A push by such a holder that changes only `.githost/` skips today's hooks, so a broken hook can't lock a repository.
+- **Changing `.githost/` is itself a grant:** admins only at first, then a path grant that names `.githost/` (shaped in notebooks/path-grants-2026-12-13.md: write grants name folders and files; paths narrow writes, never reads). A push by such a holder that changes only `.githost/` skips today's hooks, so a broken hook can't lock a repository.
 - **A hook fails closed and says so.** A refusal, a throw or a timeout refuses the push, and the message names the hook. A hook's `.catch` can choose otherwise, in writing. A rule nobody can read the reason for doesn't ship.
 - **Bounded by construction:** a hook sees the push (the refs, the changed paths, and the old and new content of matched files, capped), with no network, no bindings and a small CPU limit. A push makes no hook call when nothing matches, and one sandboxed call when something does, however many hooks there are. So the push's subrequests stay fixed. What `$` may read beyond the event is platform's call under the same bound.
 - **Hooks don't rebuild githost's mechanisms.** Who may write where is a grant, landing order is the queue, and overlap is the host's. Hooks are for a program's rules about its own content.

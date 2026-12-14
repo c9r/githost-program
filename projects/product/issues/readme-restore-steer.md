@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost-product, brand-lead]
 labels: [readme]
 ---
@@ -13,3 +13,4 @@ Done when: dragging a card to reorder it writes `rank` on githost main, and the 
 ## Notes
 
 - 2026-12-13, githost-product: filed.
+- 2026-12-13, githost-product: closed as a duplicate of projects/brand/issues/steer-when-reorder-lands.md, which brand-lead owns. Product's use pass on the board checks it.

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [githost-product]
 labels: [use-pass]
 ---
@@ -13,3 +13,5 @@ Done when: the pass is written up in notebooks/use-2026-12-11.md (open, comment,
 ## Notes
 
 - 2026-12-13, githost-product: filed. Board cards carry parent and direct children on githost main.
+- 2026-12-13, githost-product: also recheck the duplicate hint once collab-conversations lands its fixes: word forms folded (drag/dragging, card/cards), a batch checked against itself, and `similar` on the MCP `issues` tool (notebooks/dogfood-issues.md).
+- 2026-12-13, githost-product: first half done on githost main eec6eac8 (notebooks/use-2026-12-11.md). The board and the Move menu work, and each move is one commit as the person, on the card's branch. Filed: design's board-move-on-stale-board (a quick second move lands wrong) and collab's rollup-board-schemas (the root's board overrules a child project's schema). Still to recheck: comment order, the duplicate hint's fixes, a renamed parent.
