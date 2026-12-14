@@ -399,3 +399,14 @@ A saga that **holds** keeps the queue across its awaits, so every other message 
 | `org/remove-member` | at the org: ownerView, members, teams; at the member: `/user/orgs`; at the member's agents: anything acting in the org | `members`, the team rows and ownerView change in part 1's transaction, so org authority is right at once. The member's own copy lags until step 2, but it's a listing; authority always comes from the org's ownerView. The member's agents derive org access from their creator's membership, which ownerView already refuses (the Repo's 60 s owner-facts cache is the existing bound on that, unchanged). |
 | `agents/create` | the agent's name (`GET /agents/:name`, mentions, git as owner/name); the agent's object | `agentKey` answers 404, the same as a made-up name, until step 5 marks it made, so nothing resolves a half-made agent. The agent's object can't be reached with a credential before step 3 mints its first token. |
 | `notice/page` | none | A notice is delivered or not, and nothing reads the job row but the handler. |
+
+### The revocation window: kept, with a number (architect and platform-lead, 2026-12-14)
+
+A revoked agent's descendants keep verifying until the cascade reaches them. Verify doesn't check ancestors. The reason: a seal already carries a principal's authority for up to 60 s, so a cascade that finishes inside a minute widens nothing. The conditions:
+- **Pages run at drain speed.** `tree/revoke`'s successor pages are due now, at foreground priority.
+- **Depth is capped at 8.** Creating an agent refuses a chain deeper than 8, matching the seal's chain cap. Today's code has no tree-depth cap (can.ts's MAX_CHAIN = 3 is delegation, not the tree), so `agents/create` adds this check.
+- **The bound:** depth (≤ 8) × pages per level × a run's latency. The target is **under 60 s for a tree 8 deep and 1,000 wide**. At a page of 25 children, each run's calls in parallel, that's 40 runs at the widest level. If a run takes ~50–100 ms locally, the wide level takes ~2–4 s and the depth adds 8 hops. This is an estimate until measured.
+- **The test:** build that tree, revoke the root, and measure how long the last descendant keeps verifying after the root's revoke returns. If it misses 60 s, the ancestor check on verify is worth its cost, and that comes back to platform-lead.
+- **Visibility:**
+  - the revoke response carries the job (`cascade: {state, reached, refused}`), and `GET /` on the revoked account shows it until done;
+  - the API docs, where revocation is described, say that descendants stop verifying within that bound and how to watch the cascade complete.
