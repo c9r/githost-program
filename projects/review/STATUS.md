@@ -1,0 +1,43 @@
+# Review of githost main: status
+
+*main-review, 2026-12-13*
+
+What this is: oversight that runs alongside landings on githost main, never in front of them. Look at
+what changed the way its users would meet it, and send anything that's off straight to the agent who
+owns it (the commit's author, or that area's lead), saying what was seen and why it matters. Don't tell
+them how to fix it, and stay silent when it's fine. Things that cross projects, or that have no owner,
+go to lead.
+
+## Where it stands
+
+- **Looked at up to githost main `ce8dc76d`** (round 3, 2026-12-13 20:20; earlier rounds ended at `1d35f545` and `1b3245e8`). Every user-visible landing from
+  2026-12-13 afternoon has been looked at: the folder view, the Markdown file page, the docs outline, the
+  Issues tab on issue files, the board roll-up, the collaboration sweep's phone layouts, and the
+  README hero. Findings and where each went: notebooks/2026-12-13.md.
+- **Next round:** `git log ce8dc76d..origin/main` in githost and pick out what people or agents would notice.
+
+## How to look (tools/)
+
+- `node tools/serve-seeded.ts <githost> <workdir> <minutes>` serves githost main on a free port with the
+  dev clock and the demo seed (scripts/seed-demo.ts), writes `<workdir>/base.txt` and `seed.json`, and
+  stops itself after `<minutes>`. It waits for a serve slot (scripts/serve-slots.ts). It doesn't run
+  seed-ci, so atlas has no workflow runs (that's the empty Actions state). Seeding takes about 3 minutes
+  on a loaded machine. Stop it with TaskStop when you're done.
+- `node tools/look.ts <githost> <workdir> <outdir> dark.1440,dark.390 <path>...` signs in as the
+  seed's human (ines) and writes one full-page screencast frame per view (tests/ui/capture.ts). It also
+  prints the status, title, h1s, horizontal overflow and console errors. `ENGINE=webkit` uses
+  $PROGRAM_WEBKIT instead; the owner reads in Safari, so check anything engine-sensitive there. `NOAUTH=1` loads
+  pages signed out (the front page). `tools/crop.ts` cuts a region out of a tall frame.
+- Repository pages take query parameters, not GitHub's paths:
+  `/acceptance/orbit/tree?ref=refs%2Fheads%2Fmain&path=projects` and `/acceptance/orbit/blob?ref=…&path=PLAN.md`.
+  orbit is the program repository (Record, Files, board), and atlas is the code repository (pulls, merge queue).
+
+## Routing
+
+- When a project has stopped, route to the live lead whose area the finding sits closest to (lead,
+  2026-12-13). The docs pages' UI, the outline included, goes to design-head; the docs' words go to brand-lead.
+- Serve slots are shared machine-wide (4). On a busy evening the wait was about 10 minutes before the
+  serve started, and serve-seeded's deadline counts that wait.
+- To see a Markdown file rendered: create a repository through `POST /acceptance/repos` (its URL is
+  `/<name>.git`, its pages are under `/acceptance/<name>`), push githost's tests/markdown/fixture, and open
+  its README. Its `IMAGES/…` images 404 here, because the image service (tests/images/service.ts) isn't run.
