@@ -359,12 +359,21 @@ exist after a Registry write, and nothing recovers them. This closes them.
 
 None needs a DO. If review finds one that does, that write keeps a writer, and only that one.
 
-**Who applies D1's migrations.** Today the Registry does (`d1migrate.ts`, recorded in its SQLite).
-They move to the deploy's migrate step (`/-/setup/migrate`, which deploys already run). It
-applies each bundled file as one batch and records it in D1 itself (`d1_migrations`, as wrangler
-does), so D1 is the authority on its own schema. A request that meets an older schema (`no such
-table` or column) answers 503 "upgrading", as a Registry still migrating does now. That step is
-called once per deploy, not per request, so it isn't a cap.
+**Who applies D1's migrations.** Today the Registry does (`d1migrate.ts`, in its constructor
+inside `blockConcurrencyWhile`, and a failure is logged and the DO carries on: lead's read of the
+DO docs, via platform-lead). That doesn't carry over. **The deploy applies them, before the new
+code is live, and a failure stops the deploy:** `scripts/selfhost` runs `wrangler d1 migrations
+apply <db> --remote` for `DB_ACCOUNTS` and each `DB_FACTS*` (wrangler records each in D1's own
+`d1_migrations`, so D1 is the authority on its schema), exits non-zero naming the file and D1's
+error on any failure, and only then runs `wrangler deploy`. So a failed migration never serves:
+the old code keeps running on the old schema it was built for. That needs **expand, then
+contract:** a migration only adds (tables, columns, indexes) in the release whose code first uses
+it, and drops only in a later release, so the code that's live during and after `apply` works on
+both schemas. A migration that can't be written that way goes in a release that takes the instance
+offline for the step, said in its CHANGELOG **Action**. Locally, the gate's serve applies them the
+same way before starting (`wrangler d1 migrations apply --local`), so a broken migration fails
+the gate. Nothing in a request or a DO constructor migrates D1, and nothing reads the schema
+version per request.
 
 **plat-d1's notes for landing 2's migration:**
 - Drop and recreate the `agents` view around the rebuild.
