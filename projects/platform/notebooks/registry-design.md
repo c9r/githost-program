@@ -222,14 +222,18 @@ count.
 past half of what one database takes, or the directory past 5 GB of D1's 10 GB. At sign-up and
 create rates with owned agents and facts out of it, neither is near at several million users.
 
-**Key: the tenant, D databases, D ≤ 16.**
-- **Ids say where they live.** Database k allocates account and repository ids in
-  `[k·2^27, (k+1)·2^27)` (its `sqlite_sequence` seeded at the split), so `home(id) = id >> 27`
-  with no lookup, and every top-level id stays below 2^31 (GraphQL's `databaseId: Int`). Today's
-  single database is k = 0 and won't pass 2^27 (134M accounts) before a split.
+**Key: the tenant, across as many databases as it takes.**
+- **An id's home comes from a range table, never from its bits** (architect). Each database is
+  granted blocks of ids as it needs them (its `sqlite_sequence` set to the block's start), and
+  `id_ranges(start, end, db)`, append-only and cached in every isolate, maps a range to its
+  database: no subrequest once cached, a refresh on a miss. A database that runs out takes a new
+  block; adding databases renumbers nothing. Ids under 2^31 keep a real GraphQL `databaseId` for
+  as long as they last; past it, top-level ids get `databaseId` null and `fullDatabaseId`
+  (BigInt), as owned agents do. So nothing caps the count of databases or of ids per database.
+  Today's single database is the first range.
 - **A tenant lives where its root account was created:** the root's rows, its instance agents',
   its repositories' (`repo_tenants`) and their grants. Owned agents aren't in D1 at all.
-  Tenant id = root account id, so `home(tenant)` is the same shift.
+  Tenant id = root account id, so `home(tenant)` is the same range lookup.
 - **Login claims partition by `hash(login_lc) mod D`.** `login_claims(login_lc PRIMARY KEY,
   account_id, state)`: each claim lives in exactly one database, so there's no global claim table
   and no single point for uniqueness. A new root account is created **in its login's claim
@@ -239,7 +243,8 @@ create rates with owned agents and facts out of it, neither is near at several m
 
 **Reads.** `owner/name`: the claim partition of `owner` gives the owner's id; its home holds the
 repository. That's one query when the owner hasn't been renamed across partitions (home ==
-partition), two when it has, and each route's ceiling counts two. By id: `home(id)`, one query.
+partition), two when it has, and each route's ceiling counts two. By id: `home(id)` from the
+cached range table, one query.
 Listings and search across tenants are fan-outs (the facts' tree).
 
 **Creates after the split.** An account: one batch in its claim partition (claim, rows). A
@@ -264,7 +269,7 @@ login while its claim is `pending` answers not found; the old login keeps workin
 - Go through one lookup module (`accounts/directory.ts`) for login → id and `owner/name` → id, so
   the split changes one place.
 - Allocate ids only through `AUTOINCREMENT` (`RETURNING id`); nothing computes or assumes them
-  dense.
+  dense, and nothing derives where a row lives from an id's bits.
 None of this costs anything today.
 
 ### Read-your-writes after a create
