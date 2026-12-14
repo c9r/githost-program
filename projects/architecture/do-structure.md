@@ -453,3 +453,13 @@ on the Account three:
 Repack stays in the Repo, as I argued. The point to revisit is a saga that gains a complex,
 refusable rollback: likeliest, retire's repository hand-back. It would then state its Workflow terms
 with the per-instance bound, chaining and creation-429 handling.
+
+**Settled from cloudflare-docs (2026-12-14):**
+- **Durable Object calls count as subrequests.** Durable Objects' "Automatic Retries" page says the
+  runtime's retries "do not count toward the subrequest limit … Only the first attempt does." The
+  first attempt does count, so githost's counting of DO calls is right.
+- **The Paid limit has been 10,000 subrequests per invocation since 2026-02-11,** configurable up to
+  10M. githost's BUDGET=16 is the program's own bound by construction, as the charter asks, and
+  doesn't change.
+- **Service bindings allow at most 32 Worker invocations per request.** The web's page read is one
+  call, so it is well within that.
