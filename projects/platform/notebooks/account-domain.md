@@ -300,3 +300,13 @@ Ids don't change, so no DO moves. The `account` aspect owns it.
 `ownerFacts` in the Repo stays in the contract as it is: 60 s per `(owner, subject, chain)`, at most 1000 entries, calls in flight shared, and `fresh` only on a refusal re-ask or a write. So an org's DO sees at most one `GET /view` per subject per window **per repository DO that serves it.** That is not one per request.
 
 Revocation isn't cached: verify runs on every request. If the per-repository fan-in on a huge org ever shows up in a measurement, the next step is a Tenant-side copy, which already exists for members (`memberPage`), not anything in Account.
+
+## Review notes folded in (architect's approval of 2e1961c7; platform-lead; lead's drain correction)
+
+- **`GET /view` is a pure read:** SQL only, with no writes and no other awaits. It counts calls per second per org DO in a metric (`account_view_rps`), and the trigger for moving big orgs' access checks to the Tenant's member copy is written here. **Move when one org's DO sustains more than 50 `/view` calls per second, or when its p99 shows queueing.** Decide on the measurement, not after an incident.
+- **Key slots:** verify mints on INTERNAL_SECRET_SIGNS. Every edge opens with both slots (claims.ts; plat-d1 confirms there).
+- **A Domain outside `aud` fails loudly.** A route that reaches a Domain its seal doesn't name gets 401 from that Domain, never anonymous. One test covers a route that touches several Domains (repo create in an org: Account `a`, the org's `a`, Repo `r`, Tenant `t`), plus one with a sixth Domain added past the cap.
+- **The cutover runbook reissues the dogfood's tokens** (old-format tokens meet the gateway's format refusal once Account flips), so the program's own agents aren't locked out.
+- **Receivers under the bounded drain** (notes/review-domain-module-2026-12-14.md, "Correction"):
+  - every Account receiver catches up from its own cursor (`tree`'s cascade cursor and generation, the outbox cursor, the transcript parts) rather than assuming a predecessor ran, and re-reads the rows it depends on;
+  - a dead cascade or outbox message loses nothing, because the next cause re-enqueues it and the cursor carries the work.
