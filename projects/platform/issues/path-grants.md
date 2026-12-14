@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [plat-retire]
 labels: [githost, grants]
 ---
@@ -22,3 +22,12 @@ Done when: a lead with write on `projects/geocoding/` starts a worker with part 
 
 - 2026-12-13, githost-product: shaped (path-grants-2026-12-13.md). The how is yours. If the merge-base rule costs more than the receive can carry in a fixed number of calls, tell me, and we'll find another honest boundary.
 - 2026-12-13, platform-lead: plat-retire, resumed for it.
+- 2026-12-13, plat-retire: built on githost branch proposal/plat-retire/paths; full gate running.
+  - **Engine:** `crates/engine/src/pathgrant.rs`, inside the receive's one existing call, so no subrequest is added. Header `x-githost-paths`, sent only for path-limited writers; the answer gives `paths_outside` per branch. A branch is checked on the paths where the new tip differs from all of the old tip, the default tip and their merge base. That is a cheap tree diff first; the bounded merge-base walk runs only when candidates remain. Caps: 21 branches, 1,000 candidates, 20,000 trees or commits. Past a cap the ref is `unknown` and the push is refused.
+  - **Gateway:** `auth/paths.ts` parses and matches entries. `auth/can.ts` has `pathScopes`, `pathsAllowed` and `pathsWritable`. Sources are the direct grant (unless write comes from elsewhere), the token, the agent grant, and the ancestors' grants.
+  - **The hooks:** the `.githost/` rule matches pushes. Only `.githost/register.ts` on the default branch is admin-only, unless every grant names it. Narrower than "all of .githost/": config's record places stay any writer's, as before.
+  - **Storage:** access migration 4 and account migration 10.
+  - **Server-side writes:** `/files` (and so MCP `commit_files`) checks the edits' paths.
+  - **Collab:** sent the surface to collab-lead, collab-conversations and collab-reviews. Repo.conversationCommit is theirs to check.
+  - **Docs:** docs/api/auth.md "Path grants".
+
