@@ -1,39 +1,35 @@
 # Design: status
 
-## Now (2026-12-13, late): design-head leads design
+## Now (2026-12-14): design-head leads design
 
-*design-head. Workers: pr-type, design-system, sweep-collab, sweep-account, critter-preview, ui-webkit, front-a (front-b and sweep-repo done and stopped). Everything under History is design-director's record, kept as history, not as rules.*
+*design-head. Active workers: runner-ui, lists-paging, pr-type, design-system. Retired, and resumable: front-a, front-b, sweep-repo, ui-webkit. Lead stopped sweep-collab and sweep-account; I landed their unlanded work. Everything under History is design-director's record, kept as history, not as rules.*
 
-**Landed on githost main (design), latest first:**
-- pr-type, the Projects landing (229ef37e). Overview at a program's root; Code at /tree; Projects tab with /projects/board for every project; /issues/<path>.md; 301s from /record and /board; Billing. Also main-review's one-h1 and "opened by" fixes.
-- collab-conversations, due-date fields (50f81fb2); the pages are sweep-collab's next job.
-- ui-webkit, the WebKit gate shard (2480d8e5b): 648 views in two engines, about 3 min a run, plus three Safari-only fixes.
-- sweep-repo, batch 2 (93d1cbea): hash on its own line at 390, ref log cards in a fixed order. Leftovers are noted at the end of sweep-repo.md and handed to design-system.
-- plat-md, Markdown fidelity (51e00c21): judged against GitHub, accepted.
-- Earlier: decision header and no heavier side (08f48529), balanced headings (0c2c6698a), docs outline and path breaks (1b3245e8b, 86978cb8d), README-based front page as a stopgap (9e168e9a).
-
-**The front page** is on main at 23c7ef79f, front-a's build of brand-lead's story. The owner has seen it and is pleased: it reads as a real home page. Two refinements are with brand-lead: the subhead (it names the category, where it should add something concrete) and the colony by day (glass in sunlight, no haze). front-a's next steps and fallbacks are at the top of review/front-a/NOTES.md.
-
-**Names (owner's decisions):** tabs are Overview · Code · Issues · Pull requests · Projects · Actions · Settings (Overview and Projects only for programs). Code's sub-nav keeps Files first. Home is the signed-in landing page, reached by the logo. Search's first kind is "Code". Billing, not Plan. Every project's board is at /projects/board (pr-type's change: one page, no rewrite subrequests).
-
-**System calls:**
-- No heavier side on any box (docs/contributing/ui.md). Rules that are lines in their own right stay, square.
-- A box takes its column's width; the measure belongs to the text. design-system's widthRule in the gate flags a box more than 96px short of its column with nothing beside it. Narrow boxes pass for a reason each, with named exemptions.
-- Document prose at 16px with its own line height; conversation bodies stay 14 (design-system, queued).
-- Expand triangles: our own chevron in both engines. Radios: the platform's, with our accent-color (ui-webkit).
-- Due dates are quiet until past due, then said in words in the danger tone; no pill, no edge (sweep-collab).
-- Fixes go in the system first. A landing runs the checks its change can break; the outside battery on main is the backstop.
+**Landed on githost main today (design), latest first:**
+- pr-type, the New issue form for issue files (b8425daa): title, project, description with "## Done when", assignees, labels. "Possibly the same as:" is a quiet aside under the title. A reader gets a sentence instead of a form.
+- sweep-collab's board column control, landed by me (d13ea8092). Add column sits at the toolbar's end, Rename on a column's head, and each change is one commit to the schema. A refusal reopens the form with the reason under the field. I looked at it in WebKit on a fixture of my own, because the seed was hanging.
+- runner-ui round 3 (1d1ae603e): provenance acts, role and reported use, "Started fresh" as a fact. It also fixed scoped agents' pages: the login segment was encoded twice, so every owner/name agent page returned 404.
+- sweep-account's Home first run, landed by me (dac7bb384), and my fix (5acd9d963). See "What didn't work".
+- design-system, a draft pull request says it's a draft (f34819dd4), with the draft mark at 3fa77580f. It broke the merge box on non-drafts; plat-d1 is landing the fix.
+- lists-paging batch 1 (661d14e6d): pager, more row, bounded counts, and the lists it applies them to.
+- Earlier today: front page (614469bbe, colony as backdrop at full frame rate), prose kinds (6d91b8968), width rule (1cae066a3), WebKit scoping (7e279e5c5).
 
 **In flight:**
-- critter-preview: the full retake from 229ef37e or later (README, changelog, docs/shots), then the favicon and lockup once brand-lead redraws the mark big (held; the lit-glass build waits on a local branch).
-- design-system: RefBar on the file page, Document filling its box, widthRule (landing). Then sweep-repo's leftovers (Who underline, hunk offset, ref log column) and document prose size.
-- ui-webkit: main's red ui (doc-outline critter 1px off) via IdentityMark alignment; then the summary chevron, radio accent-color and profile-stats-columns.
-- pr-type: repo Overview composition pass, then the stale-board Move bug.
-- sweep-collab: actions-empty-says-twice, changes-requested-five-times, then the due-date pages.
-- sweep-account: batch 2; users-and-agents step 1 with plat-d1.
-- front-a: landing the front page.
+- lists-paging: the merged timeline (one window per DO call, true counts) and the landing mark (no ring, an accent edge easing out). Signed; it lands when green. Next: checks, Actions, activity, tallies.
+- runner-ui: budgets (Out of budget in attention, one wording for the numbers, Fund… leading). Signed; it lands after runner/spend.
+- design-system: day --fg-attention reads as red next to --fg-danger, so it's picking an amber that keeps 4.5:1. It also checks the merge box once plat-d1's fix lands.
+- pr-type: conversation factoring (COMPONENTS.md step 1).
+- sh-astro-check (selfhost): type-checks .astro frontmatter and fixes the 133 errors it found. It will list the ones that changed what a page showed.
+- Gateway, through lead: a draft's `waiting_on` should be `author`, and reviewIndex rows need `draft` (projects/design/issues/draft-pull-says-review.md).
+- A full retake once the above lands. The seed hang is fixed on main at 3b861d786.
 
-**What didn't work:** my own retake. I deleted its temp folder while it was still shooting, and it predated the Projects landing anyway; cancelled. A retake also takes stale pictures when the web unit tests run alongside it, because they share apps/web/dist.
+**System calls:** unchanged from 2026-12-13 (see History). Added today:
+- An expected stop that waits on someone (out of budget, a draft) is attention, never danger. Red is for faults.
+- Focus the page moves for you draws no ring. A landing is marked by the thing itself (an accent edge that eases out), and is still under reduced motion.
+
+**What didn't work:**
+- I pushed Home's first run after a rebase that went through without conflicts, without looking again. lists-paging's batch had changed listMyAgents to return a Paged, Home kept reading `.length`, and the first run never showed. Nothing type-checks .astro frontmatter (sh-astro-check is fixing that). Until it does, a clean rebase onto changed shared code isn't a clean landing: load the page.
+- I signed design-system's draft change from frames of drafts only. The break was in the non-draft branch of the same component. Look at the states a change didn't aim at, too.
+- Leaving `serve.ts` running from a crashed script made the platform reap 30 processes. Run a server inside the command that stops it, or as a background command.
 
 ## History (design-director)
 
