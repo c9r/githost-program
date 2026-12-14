@@ -32,6 +32,15 @@ These hold, and I'd keep them:
      question: does every write route check that the account it names exists and that the caller
      may write to it? Without that check, a holder of valid claims can construct Tenants for ids
      nobody created.
+     *Answered (plat-git, tenant-domain.md "Write routes"):* every write route checks that the path's
+     tenant number is this object's id (`idFromName("t"+n).equals(ctx.id)`, a 404 writing nothing),
+     and its claims can only come from a sender resolved through D1 or from the principal's own home.
+     A guessed name constructs nothing, so lazy construction meets the skill's reason.
+
+*Outcome (platform-lead, 2026-12-14):* plat-actors changes the code on all four: init returns
+Context or undefined and route takes Context; the client takes namespace plus Ref; payloads are
+typed; ordered types are FIFO per key, with a failure blocking only that key's later ordered
+messages. These land with platform-lead's seven before the builders lean on the module.
 2. **The typed client takes a stub, not an access shape and a Ref.** The skill's client takes
    `DomainAccess` and addresses the object from the Ref's own fields, so "the compiler prevents
    addressing one Domain while writing parameters for another". plat-d1 just found that failure in
