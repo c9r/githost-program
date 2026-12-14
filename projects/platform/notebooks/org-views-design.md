@@ -58,6 +58,7 @@ They already differ:
 The fix:
 - **One rule definition:** a table of terms (direct access, owner, bot owner, org base role, team grant × membership, site admin, public), each with its role. RANK_SQL is generated from it, and `roles()` and `can()`'s inherited role evaluate the same table.
 - **A cross-test:** randomized tenants (members, teams, grants, deletions, visibility), asserting that the generated SQL's read rank equals `can()`'s read decision for every (repository, login).
+- A fourth difference, found while building piece 1: RANK_SQL's team term didn't require org membership, where `can()` reaches teams only through one. It agreed because leaving the org also marks the person out of every team (`setMember`). The term now requires the membership itself.
 - The three differences above are fixed by construction. I found none that leaks today: each path compensates in its own place. That is what makes them fragile.
 
 ## Read relief, from the start (architect, from VizMode's PublicDomain)
@@ -93,6 +94,8 @@ Piece 5 tests it:
 - **The long-poll:** today's 3 probes per wait (now, then every 8 s), each reading the home and one `sources` child. The root makes 4 for the first read + 2 for each later probe = **8**. (architect proposed starting from heads, at 15 in the root. With sources in a child, the root stays at 8.) Each `sources` probe child makes 4 head-cache reads + at most 4 calls when a head moved: **≤8**. Both are well under 12, at any number of orgs, and no freshness is given up.
 
 ## Not in this redesign: Repo-to-Tenant delivery (architect's item 4)
+
+When it's built: key the tenant's apply progress and gap check (`repos.applied_seq`, `seq_early`) by (rid, stream), with stream defaulting to 0. plat-pack's busy-repository split (`notebooks/busy-repo-writes.md`) gives a split repository's conversation and CI shards streams of their own, with the Repo DO as stream 0.
 
 Item 4 is worth doing, but separately and after:
 - It changes how events reach the org's tenant (ingest order and gap repair). This redesign changes who reads them (members' homes stop copying).
