@@ -579,8 +579,9 @@ are an afternoon's work.
 - **The appendix rows:**
   - collab's seven go to collab-honest-tests, with decision titles first;
   - the role `set_at` bug goes to runner-server, and githostd's `until` to runner-local;
-  - plugin.ts:488 goes to notify-lead (notify-core is not running);
-  - run.ts:1396 and the OAuth taps go to platform-lead;
+  - plugin.ts:488 goes to runner-server (lead's routing);
+  - run.ts:1396 goes to plat-fetch with the helpers batch;
+  - the OAuth taps go to design-system (the view's side), and the test then presses once;
   - watch-transcript goes to runner-ui.
-- **#16:** the `::1` ask went to the owner through lead. plat-md turns off the build's watcher (the
-  EMFILE half) now.
+- **#16:** the `::1` ask went to the owner through lead. sh-deps turns off the build's watcher (the
+  EMFILE half) now: plat-md passed it on, since sh-deps owns apps/web's build.
