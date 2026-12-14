@@ -11,7 +11,7 @@ WCAG 2 contrast ratios. Body text needs 4.5, large text and non-text (focus ring
 | accent-follow on surface | 6.0 | 11.0 | links on panels |
 | accent-action on ground | 2.1 | 10.6 | fill only, never a state's sole cue |
 | on-accent-action on accent-action | 6.9 | 11.3 | button label |
-| attention on ground | 6.3 | 8.3 | text |
+| attention on ground | 6.1 | 8.3 | text |
 | person-ink on ground | 5.8 | 10.6 | text |
 | agent-ink on ground | 5.6 | 11.6 | text |
 | person on ground | 2.1 | 10.6 | dot or fill (non-text) |
