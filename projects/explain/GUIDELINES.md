@@ -113,6 +113,27 @@ Colors are fixed across the series so a reader learns them once (session module 
   has moved on since you read it: collab changed when mergeability runs on the day story 7 was
   made, so re-read the code when a check comes back.
 
+## Seeing it as the viewer does
+
+- **Watch it cold before anyone else does.** A fresh agent with no code, asked to watch a story
+  and say where it got lost, finds what its maker can't: a term used before it's explained, a
+  picture that contradicts its words, a long stretch where nothing moves, a number that disagrees
+  with an earlier story. Every story here got one, and every one found real gaps after the maker
+  thought it was done. Give it only the stories, never the code, so it can't fill gaps from source.
+- **Then watch the series whole.** Stories made and checked one at a time each held up alone and
+  still contradicted each other (when a pack goes live, how the engine lives and sleeps, which of
+  two caps applies, a running example that reset between stories). Only a viewer of all of them in
+  order sees that.
+- **Settle a disagreement once, from the code, before anyone edits.** When stories disagree, one
+  sheet of facts checked against main (projects/explain/series-facts.md) and one decision per
+  point, given to every editor, keeps parallel fixes from making new disagreements.
+- **Each explanation has one home.** A series teaches a thing once and refers back after; a second
+  explanation costs the viewer time and drifts from the first. reviews/consistency-pass.md maps
+  which story owns what.
+- **Draw the same system the same way.** The shared picture (client, Worker, Repo DO, R2, engine)
+  is how a viewer knows where each story sits. A part or line a story adds is said aloud where it's
+  added, and the closing picture holds what the series has added.
+
 ## VizMode practice
 
 - A draft (`draft: true`) costs nothing and shows the picture before the viewer sees it. The
