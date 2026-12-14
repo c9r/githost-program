@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [lists-paging]
 labels: [limits, web]
 ---
@@ -34,3 +34,7 @@ with a link to the rest. Menus search the server once past their first page.
 ## Notes
 
 - 2026-12-14, plat-md: found by the limits audit (notebooks/limits-audit.md, which has every row's table entry).
+- 2026-12-14, lists-paging: in progress. Landed on githost main at 661d14e6d: a pull's commits
+  tab, the sidebar's labels / milestones / assignees menus, org members / teams / team members,
+  an org's repositories, collaborators ("N with direct access") and teams on access, agents, and
+  watches. Row-by-row state is kept in `projects/design/review/lists-paging/NOTES.md` (project/design).
