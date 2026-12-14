@@ -35,9 +35,8 @@ would have prevented none of the bugs found.
 directory or module that contributes five things to its DO:
 1. **Migrations,** as today (`applyAspectMigrations`, per-aspect versions).
 2. **Its operations,** as plain functions over a context (`sql`, `storage`, `env`, the DO's identity).
-   The DO class keeps one-line RPC delegates, because the class's method list is the budget surface
-   (`budgetEntryPoints` counts per method) and the typed RPC interface. A delegate is cheap, and a
-   hidden method is not.
+   They are reached through the Domain's HTTP dispatch tree and its typed client (authority.md).
+   Until a class migrates, it keeps one-line RPC delegates.
 3. **Its actor messages:** `<aspect>/<action>` types with a receiver and a declared subrequest cost,
    unioned and dispatched by prefix in the composer. The alarm is the drain, which knows no concern.
 4. **Its events,** through the shared `emit()`, in the writing transaction, as today.
@@ -96,12 +95,11 @@ among background work, which is where the alarm's hand-ordered passes are today.
    steps (one step per message, re-enqueued), and delivery and other foreground work take
    `PRIORITY_FOREGROUND`, so they run at the next claim. The skill's `activeStream` abort covers
    cancelling a step.
-3. **RPC, not an HTTP dispatch tree, at the DO's boundary.** the reference platform chose HTTP routes because thrown
-   errors lost their detail over RPC. githost now carries errors across RPC by name with their status,
-   pinned by an end-to-end test (00ad02d9), and RPC keeps typed signatures the compiler checks. The
-   class keeps one-line RPC delegates into aspect ops. The tail that arms the alarm goes in the wrapper
-   every method already passes through (`budgetEntryPoints`), which plays the role of the skill's
-   `fetch` `finally`.
+3. ~~RPC, not an HTTP dispatch tree, at the DO's boundary.~~ **Withdrawn 2026-12-14; see authority.md.**
+   DOs speak HTTP through typed clients, as the owner's skills do. I had weighed compile-checked
+   types and nothing else. githost's error, identity and routing problems are each a piece of HTTP's
+   edge rebuilt worse over RPC. The alarm's tail `finally`, credential verification and error
+   conversion all go in the Domain's single `fetch`.
 4. **Bounded by construction.** Following the owner's warning about buffer bloat, each message type has a
    cap on pending messages (most are keyed, so it's one per key). Delivery's backlog is the event rows
    themselves, bounded as `events.md` says.
