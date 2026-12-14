@@ -51,6 +51,20 @@ no limit silently truncates or denies what's allowed, and no real tenant ever ne
     tying the two (plat-record, after the seal). Every DO invocation in a page's tree is counted against the 32-invocation
     chain cap, since the docs don't say otherwise.
   - plat-pack audits what the gateway logs per request: unread lines leave the hot path, errors stay.
+- **architect's workaround sweep** (`projects/architecture/workarounds.md` on project/architecture), platform's items, ahead of
+  new Domain work: /internal closed and no raw INTERNAL_SECRET on the wire (plat-d1, plat-record reviewing); the
+  subrequest counter out of production code, `limits.subrequests` as the backstop, budgets per message so consumers stop
+  slicing batches (plat-record); test switches out of the production build, their checks moved to the Vitest pool
+  (plat-actors); per-isolate caches against the revocation target (plat-d1); long-polls to Hibernatable WebSockets in the
+  Inbox Domain (plat-md); build output per run, truthful test helpers and the billing guards (plat-fetch); the visibility
+  purge, then ref-log ordering (plat-git); the reclaim cache forgotten in the swap (plat-pack).
+- **Decided since:** the gateway is the entry and binds web one way; web's only RPC method is `render(request, api)`, given
+  a UiApi stub carrying the caller's seal, and the `-first` config goes (plat-md, recorded in carrier.md). The serve goes on
+  raw Miniflare, one instance with both Workers on $PORT, as a recorded departure from `createTestHarness()`, which in
+  wrangler 4.173.1 takes no port, keeps the proxy Miniflare and loops every outbound call through Node (plat-pack). The
+  shared serve stays production's configuration; anything a suite varies belongs in a pool test. Repos are addressed by
+  id; the delete saga is in `notebooks/repo-domain-sagas.md`. Landing 2 lands on its gate, with lead reading on main, as
+  do Domain pieces from now.
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
   Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
