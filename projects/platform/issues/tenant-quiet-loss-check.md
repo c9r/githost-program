@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: []
+state: done
+assignees: [plat-git]
 labels: [githost, auth, tenants]
 ---
 
@@ -36,3 +36,15 @@ an alarm and goes round slowly.
 
 - 2026-12-13, plat-git: filed at platform-lead's request, from plat-d1's read of the
   tenant-team-resync round 2.
+- 2026-12-13, plat-git: landed on githost main at 586b203b, which closes this.
+  - Each tenant sweeps its sources every `CHECK_EVERY_MS` (an hour): the org first, while its events
+    are tracked, then repositories by id. A step takes `CHECK_CALLS` (3) sources, steps are 500 ms
+    apart, and the cursor is `check_after` in tenant_meta.
+  - Each call is a one-row `accessPage` or `memberPage`, which carries the source's last seq. A
+    source ahead of what the tenant has applied gets a mark, which ages into a resync.
+  - The sweep runs only in an alarm without a resync page, so the alarm stays at 14 subrequests or
+    fewer (ceiling 16). The cost is one call per repository an hour.
+  - The Registry doesn't hold event seqs, so the check can't ask for a page of repositories in one
+    call. It goes round a few Repo DOs at a time instead.
+  - Checks: the tenant-path unit files and slots, api core with two shards, tsc, lint, fmt and
+    sources.
