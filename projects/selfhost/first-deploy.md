@@ -1,6 +1,6 @@
 # githost's first deploy: staging.githost.ai
 
-*For the owner. selfhost-lead, 2026-12-13. DRAFT, not ready yet: the preflight in step 6 is still being built.*
+*For the owner. selfhost-lead, 2026-12-13.*
 
 What you'll do, in order, and what each step needs from you. A staging instance first: the same code as production, under its own names (`githost-staging-*`) and hostname, with the acceptance interface on so the battery can run against it. Production can go beside it in the same account later. The full guide behind this page is githost's [docs/selfhost/index.md](https://github.com/c9r/githost/blob/main/docs/selfhost/index.md); this page is the path through it for this deploy, with nothing left to look up.
 
@@ -11,7 +11,7 @@ Rough time: an hour, most of it the first build and the first image copy.
 - **Workers Paid** (Workers & Pages → Plans). Containers need it.
 - **R2 enabled** (R2 Object Storage in the dashboard's sidebar, then its enable or subscribe button). Until it is, no bucket can be made.
 - **githost.ai is a zone on the account, status Active** (its nameservers at the registrar point at Cloudflare's).
-- **No DNS record on `staging.githost.ai`.** The deploy makes the record and certificate itself, and fails if one exists.
+- **No DNS record on `staging.githost.ai`.** The deploy makes the record and certificate itself. Check from a terminal: `dig +short staging.githost.ai` prints nothing, and `dig +short NS githost.ai` prints two `*.ns.cloudflare.com` names.
 
 Needs from you: the plan, a payment method, and the registrar's nameserver change.
 
@@ -22,7 +22,7 @@ Needs from you: the plan, a payment method, and the registrar's nameserver chang
 
   ```sh
   git clone https://github.com/c9r/githost.git githost-deploy && cd githost-deploy
-  git checkout v0.7.13          # RELEASE: confirmed when this page is final
+  git checkout v0.7.14          # or the newest release after it: the preflight in step 6 first ships in v0.7.14
   GITHOST_SKIP_PREBUILD=1 pnpm install --frozen-lockfile
   ```
 
@@ -39,7 +39,7 @@ The engine and CI runner run as Cloudflare Containers from images that githost's
 
 ## 4. Sign-in: a GitHub OAuth app for staging (GitHub)
 
-The claim link in step 8 makes you the instance's administrator by signing in, so a provider must exist before it. GitHub OAuth apps have exactly one callback URL, so staging gets its own app, and production will get another.
+The claim link in step 7 makes you the instance's administrator by signing in, so a provider must exist before it. GitHub OAuth apps have exactly one callback URL, so staging gets its own app, and production will get another.
 
 - github.com → Settings → Developer settings → OAuth Apps → New (under an organization's settings if it shouldn't be yours personally).
 - Homepage URL `https://staging.githost.ai`, Authorization callback URL `https://staging.githost.ai/signin/github/callback`.
@@ -76,7 +76,7 @@ GITHOST_AUTH_GITHUB_CLIENT_SECRET=<from step 4> \
 pnpm selfhost --config githost.staging.jsonc --host staging.githost.ai --prefix githost-staging --acceptance
 ```
 
-Before it builds anything it checks the account and the hostname (PREFLIGHT: being added) and says what's missing. Then it builds, creates the D1 databases, bucket and queues, copies the images, deploys, waits for the custom domain's certificate (a minute or two), and migrates. If any step fails, fix what it names and run the same command again: it picks up where it stopped and creates nothing twice.
+Before it builds anything, a **Preflight** step says everything that would stop the run, all at once: uncommitted changes, R2 not enabled, a DNS record already on `staging.githost.ai` (refused, because wrangler would otherwise replace it without asking), and warnings for a checkout that isn't a release or a zone not on Cloudflare's nameservers. Fix what it names and rerun. Then it builds, creates the D1 databases, bucket and queues, copies the images, deploys, waits for the custom domain's certificate (a minute or two), and migrates. If any step fails, fix what it names and run the same command again: it picks up where it stopped and creates nothing twice.
 
 It ends by printing three things once: the URL, the **claim link**, and the **ACCEPTANCE_TOKEN**. Put the last two in your password manager now.
 
@@ -92,11 +92,9 @@ curl -sS $HOST/healthz                                   # ok
 BATTERY_URL=$HOST BATTERY_STRICT=1 BATTERY_LOCK=0 node tests/battery/run.ts
 ```
 
-And your own battery against the same URL and token. In a second terminal during the battery, `cd apps/gateway && pnpm exec wrangler tail githost-staging-gateway`: any "subrequest budget exceeded", "Too many subrequests" or memory-limit line is a bug to send me.
+And your own battery against the same URL and token. In a second terminal during the battery, keep `cd apps/gateway && pnpm exec wrangler tail githost-staging-gateway` open. A line saying "budget exceeded" (the gateway's or a Durable Object's), "Too many subrequests", "exceeded CPU" or a memory limit is a bug. Send it to me, and don't raise a limit to make it go away.
 
-Then the checks only a real deploy can make, gathered from every project's notes (projects/selfhost/issues/first-deploy-checks.md). Each says where it came from; note what each shows:
-
-During the battery, keep `wrangler tail` open. A line saying "budget exceeded" (the gateway's or a Durable Object's), "Too many subrequests", "exceeded CPU" or a memory limit is a bug. Report it, and don't raise a limit to make it go away.
+Then the checks only a real deploy can make, gathered from every project's notes (projects/selfhost/issues/first-deploy-checks.md). Each says where it came from. Note what each shows:
 
 | # | Check | How | Passing | From |
 |---|---|---|---|---|

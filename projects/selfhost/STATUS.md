@@ -3,7 +3,8 @@
 **Now (2026-12-12):** self-hosting is done and on githost main (setup, sign-in, upgrades with required stops and a rollback floor, export, backup and restore; v0.3.1). This project's current work is the owner's live view: one terminal command that serves this program repository on a local githost and mirrors it from 7711 every minute (tools/dogfood.sh), tested end to end against v0.4.0 (start 22/22, with no 7711 credential in the environment; staffing 24/24), all in TypeScript; v0.5.0 too: a fresh start 22/22, and the upgrade from v0.4.0 28/28, keeping the old state for a way back; the upgrade from v0.5.0 to v0.5.1 28/28 as well, with Ctrl-C leaving nothing running. No workers running. Waiting on: the owner's choice of record source.
 
 ## For you
-- **Your live view can move to v0.5.1 whenever you like.** After Ctrl-C in its terminal, run `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start $ROOT v0.5.1 e0827fb4dfadd831d8e384e629741a5fb22ca100`. Everything else is remembered, and your data as it was stays in `$ROOT/state.before-upgrade`. It's tested from v0.5.0 with real use carried through.
+- **The first deploy, staging.githost.ai, step by step:** projects/selfhost/first-deploy.md. It lists what you do, in order, and what each step needs from you, then the checks only a real deploy can make. Use v0.7.14 or later: that's the first release with the preflight, which says up front what would stop the run.
+- **Your live view's tools now update by your choice of commit.** Once, from your ROOT while dogfood runs: `git -C ROOT/mirror.git show 29b9a7c3e6541e6650db198522c6792376496e1a:projects/selfhost/tools/dogfood.sh > ROOT/tools/dogfood.sh && sh ROOT/tools/dogfood.sh tools 29b9a7c3e6541e6650db198522c6792376496e1a`. This brings the crate-fetch fix that the v0.7.16 upgrade needed. After that, each start says when newer tools are on program main and prints the line that takes them.
 - **One choice is yours: where it reads this program repository from.** It can be a path or a URL; a URL that needs a credential reads it from `$ROOT/secrets/record-auth`. Until you say, it's 7711's.
 
 ## Running the live view
@@ -40,10 +41,7 @@ Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
 - **29b70a32 (sh-durability):** accounts backup (identities, settings, invites; no secrets), `pnpm backup restore-all`, and PITR as an admin command.
 
 ## In flight
-- **sh-setup:** `pnpm selfhost`, its dry-run suite, images.yml, docs/SELFHOST.md, and /acceptance 404 when unset, on githost `selfhost/setup`. I reviewed SELFHOST.md and sent three fixes (no tags yet, wording on migrations, the rollback claim). It lands after the gate.
-- **sh-signin:** providers, claim, join policy. To be general on every instance (owner: no "managed mode", only billing differs).
-- **sh-durability:** accounts export (sh-durability/accounts), then pinning snapshot packs, measuring the snapshot's limit, and PITR as an admin command.
-- **platform/plat-d1:** D1 runners on the same `_migrations` table, aspect `d1:<db>`. setup calls their migrate RPC after deploy.
+- Nothing. The workers are retired. The first deploy waits on the owner (first-deploy.md) and on a release that includes the preflight.
 
 ## Open, to raise with lead
 - (none; releases settled, PLAN 17)

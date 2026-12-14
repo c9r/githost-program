@@ -19,6 +19,9 @@
 #        ROOT/backups/<time>, keeping the newest 7 (BACKUP_KEEP).
 #   sh ROOT/tools/dogfood.sh mirror
 #        While it runs, from another terminal: one pass of the mirror now, without waiting a minute.
+#   sh ROOT/tools/dogfood.sh tools SHA
+#        Take these tools from the program repository at commit SHA (full 40 hex). A start says when
+#        program main's differ from ROOT's, with this line; it's yours to run, as a release is.
 #
 # While it runs: githost on http://127.0.0.1:7800 (DOGFOOD_PORT at the first start), its log in
 # this terminal, and every minute a pass of the mirror (MIRROR in ROOT/dogfood.env): `in` copies
@@ -94,6 +97,25 @@ record_auth() { # ROOT ORIGIN: sets GIT_CONFIG_* index 1 when there's a credenti
   a=$(head -1 "$1/secrets/record-auth"); case "$a" in Authorization:*) ;; *) a="Authorization: $a" ;; esac
   GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1="http.$2.extraHeader" GIT_CONFIG_VALUE_1=$a
   export GIT_CONFIG_KEY_1 GIT_CONFIG_VALUE_1
+}
+
+# The tools ROOT runs, and where they live in the program repository.
+TOOLS="dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts"
+TOOLS_PATH=projects/selfhost/tools
+# Tools reach ROOT only by the owner's choice of an exact commit (`tools SHA`), as releases do:
+# the program repository is agent-writable, and ROOT/tools runs as the owner, unsandboxed. A start
+# only says when program main's tools differ from ROOT's, and the line that takes them.
+tools_notice() { # ROOT
+  M="$1/mirror.git"; [ -d "$M" ] || return 0
+  main=$(git -C "$M" rev-parse -q --verify "refs/heads/main^{commit}" 2>/dev/null) || return 0
+  for f in $TOOLS; do
+    want=$(git -C "$M" rev-parse -q --verify "$main:$TOOLS_PATH/$f" 2>/dev/null) || return 0
+    have=$(git hash-object "$1/tools/$f" 2>/dev/null || echo none)
+    if [ "$want" != "$have" ]; then
+      say "newer dogfood tools are on program main ($(git -C "$M" log -1 --format='%h %s' "$main" -- "$TOOLS_PATH" | cut -c1-90)). To take them: sh $1/tools/dogfood.sh tools $main"
+      return 0
+    fi
+  done
 }
 
 # One mirror pass. As agent `mirror`, its token given to git in the environment, never argv.
@@ -172,7 +194,7 @@ start)
     [ -z "$AREA" ] || setenv AGENTS_AREA "$AREA"
     setenv TAG "$TAG"
     echo "$SHA" > "$R/release.sha"
-    for f in dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts; do
+    for f in $TOOLS; do
       [ "$SELF_DIR/$f" -ef "$R/tools/$f" ] || cp "$SELF_DIR/$f" "$R/tools/$f"
     done
     rm -f "$R/installed"
@@ -180,11 +202,14 @@ start)
   fi
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh start, or the first time: dogfood.sh start ROOT TAG SHA --owner LOGIN"
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; refuse_inside "$R" "${AGENTS_AREA:-}"
+  tools_notice "$R"
   SHA=$(cat "$R/release.sha"); verify "$R" "$SHA"
   export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
   if [ "$(cat "$R/installed" 2>/dev/null)" != "$SHA" ]; then
     say "building githost at $SHA (the first time takes a while)"
-    (cd "$R/release" && pnpm install --frozen-lockfile) && echo "$SHA" > "$R/installed"
+    # Fetch the release's crates ourselves: when pnpm finds its lockfile unchanged it skips
+    # postinstall, whose `cargo fetch` an upgrade that adds a crate needs (serve builds --offline).
+    (cd "$R/release" && pnpm install --frozen-lockfile && cargo fetch --locked) && echo "$SHA" > "$R/installed"
   fi
   ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
   curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "something already answers on 127.0.0.1:$PORT: is dogfood running in another terminal?"
@@ -254,5 +279,30 @@ mirror)
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh mirror"
   R=$(cd "$SELF_DIR/.." && pwd -P); mkdir -p "$R/logs"; mirror "$R"
   ;;
-*) sed -n '2,26p' "$0"; exit 2 ;;
+tools)
+  # Take the dogfood tools from the program repository at commit SHA (the full 40 hex), into ROOT/tools.
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh tools SHA"
+  R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; refuse_inside "$R" "${AGENTS_AREA:-}"
+  T_SHA=${2:-}; echo "$T_SHA" | grep -Eq '^[0-9a-f]{40}$' || die "tools SHA: the full 40-hex program commit (got '$T_SHA'): a prefix could be forged"
+  M="$R/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
+  SRC=${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}
+  ( record_auth "$R" "$SRC"; export GIT_CONFIG_COUNT
+    git -C "$M" fetch -q "$SRC" '+refs/heads/*:refs/heads/*' ) || say "couldn't fetch from $SRC; looking in what ROOT has"
+  git -C "$M" cat-file -e "$T_SHA^{commit}" 2>/dev/null || die "commit $T_SHA isn't in the program repository ($SRC)"
+  N="$R/tools.new"; rm -rf "$N"; mkdir -p "$N"
+  for f in $TOOLS; do
+    git -C "$M" cat-file -e "$T_SHA:$TOOLS_PATH/$f" 2>/dev/null || { rm -rf "$N"; die "$T_SHA has no $TOOLS_PATH/$f: is it a program commit with the dogfood tools?"; }
+    git -C "$M" cat-file blob "$T_SHA:$TOOLS_PATH/$f" > "$N/$f"
+  done
+  sh -n "$N/dogfood.sh" || { rm -rf "$N"; die "$T_SHA's dogfood.sh doesn't parse; nothing changed"; }
+  OLD_T=$(cat "$R/tools.sha" 2>/dev/null || true)
+  # mv, not cp: a running dogfood.sh keeps reading the file it opened; the next start runs the new one.
+  for f in $TOOLS; do mv "$N/$f" "$R/tools/$f"; done; rmdir "$N"
+  echo "$T_SHA" > "$R/tools.sha"
+  if [ -n "$OLD_T" ] && git -C "$M" cat-file -e "$OLD_T^{commit}" 2>/dev/null; then
+    say "tools: $(git -C "$M" log --format='%h %s' "$OLD_T..$T_SHA" -- "$TOOLS_PATH" | head -5 | tr '\n' ';' | sed 's/;$//')"
+  fi
+  say "tools now at $T_SHA; a running dogfood takes them at its next start (Ctrl-C, then start)"
+  ;;
+*) sed -n '2,29p' "$0"; exit 2 ;;
 esac

@@ -193,3 +193,20 @@ The upgrade from v0.5.0 to v0.5.1 passes 28/28. v0.5.1 is the first release whos
 dogfood-lib, -setup, -enroll, -mint, -join: no implicit boolean conversions (`=== undefined`, `!== ""`, `> 0`, `=== true`); `undefined` instead of `null` for scalars (`readPlain`, `kept`, `mirrorToken`, empty API bodies; calls with no body pass `undefined`), `null` only in the wire types (`Token`, `Agent`, `Account.owner`). `||` defaults that meant "unset or empty" are now `nonEmpty(...) ??` (new in dogfood-lib, with `errorMessage` replacing the `(e as Error)` casts). Each API answer is typed once, at the one parse; join reads `/api/me` as `unknown`. The symlink guards (agentDir, readPlain, writeSecret) are untouched, as are messages, flags and behavior. `exactOptionalPropertyTypes` was tried and left off (fetch's `body: undefined`).
 
 Against v0.5.3: `tsc -p projects/selfhost/tools` clean; dogfood-mint.test.sh 0 failures; dogfood-start.test.sh 0 failures on the final run. One earlier start-test run failed "import with credential" (a push to the just-recreated repo answered "stale info (fetch first)" on a few refs); the same code passed on the next run, as did the original code, so it looks like a race with the instance's own mirror pass, not this change. Worth a look on its own.
+
+## 2026-12-13 (selfhost-lead): an upgrade fetches its own crates
+
+The owner's upgrade from v0.7.14 to v0.7.16 failed in serve's `cargo build --release --locked --offline`, which couldn't find `math-core` (new in v0.7.16 with the MathML work). The cause: pnpm found its lockfile unchanged, skipped the root postinstall, and so skipped its `cargo fetch --locked`. dogfood.sh now runs `cargo fetch --locked` itself after `pnpm install`, with ROOT's CARGO_HOME, so an upgrade that adds a crate gets it whatever pnpm decides. Tested with dogfood-upgrade.test.sh from v0.7.14 to v0.7.16 (math-core absent, then present) on a cold shared cache: 0 failures, the state 1.8 GB before the upgrade. The test instance and the shared build were deleted afterward.
+
+## 2026-12-13 (selfhost-lead): how a tools fix reaches ROOT
+
+Lead pointed out that the crate-fetch fix never reached the owner. They run ROOT/tools/dogfood.sh, and `start ROOT TAG SHA` from there copies the script onto itself. The question was how a fix to the tools reaches someone who only ever runs ROOT's copy.
+
+ROOT/tools runs as the owner, unsandboxed, and it sits outside the agents' area for exactly that reason. The program repository is agent-writable. So ROOT doesn't update itself from it. A tools fix reaches ROOT the way a release does: by the owner's choice of an exact commit.
+- `sh ROOT/tools/dogfood.sh tools SHA` takes the tools from the program repository at that full 40-hex commit. It fetches from the record's source into ROOT/mirror.git and falls back to what the mirror has. It refuses a short SHA, a commit it can't find, a commit missing any tool, or a dogfood.sh that doesn't parse (`sh -n`), and changes nothing when it refuses. It moves the files into place with mv, so a running dogfood keeps the file it opened and takes the new ones at its next start. It records the commit in ROOT/tools.sha and names the tools commits since the last one.
+- Each start compares ROOT's tools with program main's, through the mirror, which has them already. When they differ, it prints the commit's subject and the exact `tools <sha>` line. Taking it stays the owner's choice.
+
+Tested by dogfood-tools.test.sh, which needs no githost build: 0 failures.
+
+The first time is a bootstrap, since the owner's current dogfood.sh has no `tools` command. While dogfood runs, its mirror holds every branch of the program repository, so two lines from ROOT do it, with nothing from an agent's checkout:
+`git -C ROOT/mirror.git show SHA:projects/selfhost/tools/dogfood.sh > ROOT/tools/dogfood.sh && sh ROOT/tools/dogfood.sh tools SHA`.
