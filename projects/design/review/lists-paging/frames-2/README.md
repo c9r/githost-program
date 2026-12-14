@@ -14,3 +14,14 @@ without (the link opens `?timeline_from=50#timeline-chunk` with the slice in pla
 For design-head: on the page Load more opens without JavaScript, the first new entry takes focus
 (its `tabindex=-1` anchor), so its focus ring shows, as in `timeline-loaded.light.1440.png`. It
 says where you landed; the JavaScript path focuses it the same way.
+
+## The landing, after design-head's note (2026-12-14)
+
+- `landing.light.1440.png`, `landing.dark.390.png`: after Load more, the first new entry has
+  focus and draws no ring (`[data-more-chunk][tabindex="-1"]:focus`, as a flash or confirm). Its
+  card's edge marks where the new entries start. These frames are taken with reduced motion, so
+  they show the still mark: a quiet accent edge. With motion, the edge starts in the accent and
+  eases back to the card's own over 3 s. A row without a card (an event, a commit) gets its ground
+  tinted and eased out instead, as `.fresh` does. Without JavaScript `:target` marks it (the link
+  lands on `#timeline-chunk`); with JavaScript MoreRow's script adds `.more-landed`. It's CSS and
+  :has(), so it behaves the same in Chrome and WebKit.
