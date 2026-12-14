@@ -361,3 +361,9 @@ stays for integrations, gh and islands that update in the browser.
   (for example, `UiApi.page(session)` returns an RpcTarget bound to the verified principal); measure
   what calls on a returned stub cost against both budgets; roll-ups are composed from the REST routes'
   ops, so there's one authorization path.
+- plat-record's page-read shape: `UiApi.page(session, client)` verifies once, charges the limiter
+  once, and returns a `Page` RpcTarget that holds the principal privately. It has one method per page
+  shape, answers in typed unions, and is built from the REST routes' ops. I agreed with the shape,
+  with five changes: carry bookmarks in and out (read-your-writes); memoize each repository's
+  authorization and state inside `Page`; budget the sum per page, with codeHome as one combined
+  engine action; dispose in a `finally`; take the header's facts from the same memoized read.
