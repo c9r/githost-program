@@ -134,7 +134,7 @@ there.
 
 ## Open questions, by owner
 
-- platform: session-token format and lifetime; the runner token kind; where the runner queue lives.
+- platform: who builds the session token and runner credential (asked 2026-12-13).
 - selfhost: the record's cutover write-up (service vs. harness-run githost).
 - design-head: runners and sessions in the UI.
 - lead (reserved, the owner's): how githost.ai carries customers' model credentials.
@@ -170,14 +170,28 @@ there.
     and "start fresh" in the protocol beside "wake". Issue: issues/renew.md.
   - *Start is an act of its own:* "started by X, goal Y, on runner Z", composed of existing pieces.
 
-## Raised by design-head (2026-12-13), to settle with platform
+- **Identity** (platform-lead, 2026-12-13; projects/platform/issues/runner-identity.md on
+  project/platform, Notes). Supersedes my "Credentials" draft:
+  - *A session token is an agent token of kind `session`*, a row in the agent's Account DO bound to
+    (agent, session), expiring in about an hour, not a stateless job token: every token request
+    already makes the Account DO `verify()` call, which can refuse it the moment the session ends.
+    The session record and its state live beside it in that DO (at most one live session).
+  - *Minted on start and wake, renewed before expiry,* not per request; the credential helper and
+    `headersHelper` hand out the current one.
+  - *Within the agent's grant automatically* (it authenticates as the agent; path grants apply).
+  - *The runner credential* is a token kind on the owner's account: the runner protocol, plus
+    minting for agents assigned to that runner whose chain ends at its owner. Revoking it ends its
+    sessions.
+  - *A DO per runner* for its queue, in its owner's tenant; take, ack, report one call each. The
+    class can't be named `Runner` (the CI container's); name it for what it holds.
+  - *Order:* after plat-retire's scoped agents (owned agents, token-only sign-in).
+  - Open: confirm `headersHelper` re-runs often enough for an hour's token (runner-local);
+    cloud sessions without a socket (maybe an environment token with a shorter expiry).
 
-- **The word.** githost already has a runner: Actions runs checks "on githost's own runner". If a
-  machine that runs agent sessions is the same kind of thing as one that runs workflow jobs (a
-  machine that takes work), one word and one Runners page list both kinds of work; otherwise one
-  needs another word. My lean: the same thing. VISION V8c already reads container runs as CI
-  generalized to sessions, and a person's registered runner could later take their workflow jobs
-  too (GitHub's self-hosted runners). To agree with platform.
+## Design-head's points (2026-12-13)
+
+- **The word: settled with platform, one "runner"**, a machine that takes work, as GitHub uses it.
+
 - **Placement:** runners in settings at both levels (a person's and an org's), like self-hosted
   runners; sessions on the agent's page (a Sessions tab, newest first; the log opens from the row);
   Renew and Stop in the agent page's header, Stop confirming what happens to running work.
