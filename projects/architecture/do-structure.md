@@ -441,3 +441,15 @@ orchestrated from outside its object, accepts brief inconsistency, and has a com
    the queue, and its rollback is simple. As a Workflow, every tenant's repacks would pass through
    the account-wide creation rate and instance pool, the shape the singleton sweep removed.
 3. **Agent create and reparent stay in the object.**
+
+**Decided: no Workflows for now (platform-lead, 2026-12-14).** plat-retire was right and I was wrong
+on the Account three:
+- **The criterion fails.** Retire, revoke and remove-member are forward-only, so the Workflow's
+  criterion of a complex rollback doesn't hold.
+- **The queue meets revoke's target better.** Foreground pages at drain speed beat an asynchronous,
+  rate-limited instance start.
+- **A revoke storm would hit the same shared creation cap** I cited against repack.
+
+Repack stays in the Repo, as I argued. The point to revisit is a saga that gains a complex,
+refusable rollback: likeliest, retire's repository hand-back. It would then state its Workflow terms
+with the per-instance bound, chaining and creation-429 handling.
