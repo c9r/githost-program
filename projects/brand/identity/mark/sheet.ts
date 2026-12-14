@@ -21,7 +21,7 @@ const row = (mode: Mode) => {
     .map((n) => `<figure>${m[n]!(mode, size)}<figcaption>${n} · ${mode} · ${size}</figcaption></figure>`)
     .join("");
   const crit = critters
-    .map(([n, k], i) => `<figure class="c">${individual(n, k, mode, [200, 128, 96, 160][i]!)}<figcaption>${n} · ${k} · ${[200, 128, 96, 160][i]}</figcaption></figure>`)
+    .map(([n, k], i) => `<figure class="c">${individual(n, k, mode, 200)}<figcaption>${n} · ${k} · 200</figcaption></figure>`)
     .join("");
   const h = hero(mode, { width: 1100, height: 300 });
   return `<section style="background:${bg};color:${fg}"><div class="row">${cells}<div class="crit">${crit}</div></div><div class="hero">${h}<span>hero() · ${mode}</span></div></section>`;

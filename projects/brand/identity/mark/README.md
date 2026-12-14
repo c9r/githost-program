@@ -22,3 +22,19 @@
 - **D, the ring.** The colony closes on itself, with the float at the crown and the head nearly meeting the tail. *My read:* calm, but with the bells all on one side it reads as A with its turn cut off, and it's less intriguing.
 
 **Recommendation:** A, refined: the colony curled into the g, with C's sense of a whole creature (a fuller column of bells, a few short tentacles) so it is as alive as the hero.
+
+## Round 2: the colony curled into the curl-G
+
+*mark-colony, 2026-12-13.* The first sheet, `2-curl-colony-512.png`, shows the mark at 512, day and night, beside four critters at 200. On its right-hand panel the old curl-G's outline (dashed) lies under the new drawing. The second, `2-curl-colony-1024.png`, shows the mark at 1024. Both are drawn by `brandMark(mode, size, opts)` in this folder's `colony.ts`, a copy of the kit's with the function added at the end.
+
+What it is, following brand-lead's notes on round 1:
+- **The gesture is the curl-G's own.** The spine is the old curl-G's centerline, read from its outline (the float at the top right, the bowl, the inner turn over the top and down to the hook), so the overlay sits on it.
+- **A body, not a hairline.** It is a living glass tube that swells under the bells and tapers into the hook, ending in a rounded tip. It is made of the critters' materials: a glass gradient fill, a rim line, a highlight on the outer side, faint rings across it (the glass's inner lines), and the warm stem running inside it.
+- **The bells make the g's shoulder.** Five large, overlapping bells sit along the upper arc on the outer side, larger mid-column and opening aft. They have the colony's glass, ridges, shine and lip, and their lips glow and beat in turn when animated.
+- **Four lights,** warm and cool alternating (people and agents in one colony). They hang into the bowl, from the left side and from the hook's arc, each a flask with a bloom and a cream heart. Each trails a short beaded tentacle.
+- **The float** sits at the start of the curl and is the brightest point. By day it is a white sun in an amber bloom, and by night a pale lamp, as in colony.ts.
+- `t` animates it the colony's way: the spine swims a little, the bells beat, and the lights sway.
+
+What I rejected along the way: the kit's own `colony()` on a G-shaped spine (round 1, A). Its hairline stem and twelve small lights read as fairy lights. A first round-2 spine of my own made the G too small and round against the old one, so I replaced it with the old curl-G's centerline.
+
+Open: at 1024 by day the tube's stripes (rim, highlight, stem, rim) still read a little as a pipe, and I'm watching that.

@@ -1062,3 +1062,201 @@ ${far(
 ${motes}
 ${colony(main, mode, id)}</svg>`;
 }
+
+// ——— githost's mark: the signature individual of the colony (brand/identity/mark, mark-colony) ———
+// A colony whose body curls into the g: the float at the start of the curl, a shoulder of swimming bells
+// along the upper arc, a living glass tube that swells under the bells and tapers into the inner turn (the
+// g's bar), and a few large lights, people's and agents', hanging into the bowl with short trailing tentacles.
+
+/** The g's spine, head first, in the 100 box. */
+const BRAND_G: Pt[] = [
+  // the old curl-G's own centerline (read from its outline), from the float to the hook's tip
+  [72.5, 31],
+  [61, 28.2],
+  [48.7, 26.6],
+  [37.3, 27.5],
+  [27.7, 34.1],
+  [21.6, 44.2],
+  [20.2, 55.7],
+  [24.5, 66.6],
+  [32.9, 74.7],
+  [43.8, 78.8],
+  [55.2, 76.7],
+  [64, 69.2],
+  [66.9, 58],
+  [60.5, 48.4],
+  [49.2, 46.6],
+  [43.5, 55.5],
+];
+export type BrandOpts = Common & {
+  /** On its tile (the app-icon shape). Default true. */
+  tile?: boolean | undefined;
+  /** Time in seconds; omit for the still. */
+  t?: number | undefined;
+};
+type Light = { u: number; dir: number; len: number; warm: boolean; tent: number };
+const BRAND_LIGHTS: Light[] = [
+  { u: 0.43, dir: -42, len: 1.05, warm: true, tent: 1 },
+  { u: 0.79, dir: 38, len: 0.95, warm: false, tent: 1 },
+  { u: 0.905, dir: 4, len: 1.1, warm: true, tent: 1 },
+  { u: 0.995, dir: -8, len: 0.85, warm: false, tent: 1 },
+];
+/** githost's mark at any size. */
+export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
+  const day = mode === "day";
+  const tile = o.tile ?? true;
+  const id = o.id ?? idFor("brandMark", mode, size, tile, o.t);
+  const T = o.t ?? STILL.mark;
+  const ctrl = o.t === undefined ? BRAND_G : swim(BRAND_G, T, 0.8);
+  const sp = spine(ctrl);
+  const N = 140;
+  // the body's half-width along it: swelling under the bells, tapering to a firm tip at the bar
+  const hw = (u: number) =>
+    u < 0.06
+      ? 1.9 + (u / 0.06) * 1.5
+      : u < 0.3
+        ? 3.4 + 0.2 * Math.sin(((u - 0.06) / 0.24) * Math.PI)
+        : (3.4 - 2.3 * Math.pow((u - 0.3) / 0.7, 0.85)) * (u > 0.965 ? Math.sqrt(Math.max(0.02, 1 - Math.pow((u - 0.965) / 0.035, 2))) : 1);
+  // which side is outward: away from the bowl's center
+  const C: Pt = [44, 52];
+  const outward = (p: Pt, t: Pt): Pt => {
+    const n: Pt = [-t[1], t[0]];
+    return n[0] * (p[0] - C[0]) + n[1] * (p[1] - C[1]) > 0 ? n : [-n[0], -n[1]];
+  };
+  const L: Pt[] = [],
+    R: Pt[] = [],
+    hi: Pt[] = [],
+    coreL: Pt[] = [],
+    coreR: Pt[] = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N,
+      { p, t } = sp.at(u),
+      w = hw(u),
+      n: Pt = [-t[1], t[0]],
+      no = outward(p, t);
+    L.push([p[0] + n[0] * w, p[1] + n[1] * w]);
+    R.push([p[0] - n[0] * w, p[1] - n[1] * w]);
+    hi.push([p[0] + no[0] * w * 0.55, p[1] + no[1] * w * 0.55]);
+    const cw = w * (day ? 0.19 : 0.24);
+    coreL.push([p[0] + n[0] * cw, p[1] + n[1] * cw]);
+    coreR.push([p[0] - n[0] * cw, p[1] - n[1] * cw]);
+  }
+  const poly = (a: Pt[], b: Pt[]) =>
+    `M${a.map((p) => p.map(f).join(",")).join("L")}L${[...b].reverse().map((p) => p.map(f).join(",")).join("L")}Z`;
+  const line = (a: Pt[], from = 0, to = a.length) =>
+    "M" + a.slice(from, to).map((p) => p.map(f).join(",")).join("L");
+  let rings = "";
+  for (let i = 6; i < N - 4; i += 3) {
+    const a = L[i]!, b = R[i]!, c = sp.at(i / N).p, bow = hw(i / N) * 0.35, tt = sp.at(i / N).t;
+    rings += `M${f(a[0])},${f(a[1])}Q${f(c[0] + tt[0] * bow)},${f(c[1] + tt[1] * bow)} ${f(b[0])},${f(b[1])}`;
+  }
+  const tube = poly(L, R),
+    core = poly(coreL, coreR);
+  let glow = "",
+    back = "",
+    bells = "",
+    lights = "";
+  const glass = `url(#${id}g)`;
+  // ——— the body ———
+  const rim = day ? "rgba(25,100,140,.55)" : "rgba(215,243,255,.6)";
+  const stemC = day ? CREATURE.day.body : CREATURE.night.body;
+  if (day) glow += `<path d="${tube}" transform="translate(2.2,3.4)" fill="${CREATURE.day.caustic}" opacity=".5"/>`;
+  else glow += `<path d="${sp.d}" fill="none" stroke="#58c8ff" stroke-width="7" opacity=".16"/>`;
+  const body =
+    `<path d="${tube}" fill="${glass}"/>` +
+    `<path d="${rings}" fill="none" stroke="${day ? "rgba(20,90,125,.13)" : "rgba(190,235,255,.16)"}" stroke-width="${day ? 0.16 : 0.18}"/>` +
+    `<path d="${core}" fill="${stemC}" opacity="${day ? 0.6 : 0.85}"/>` +
+    `<path d="${line(hi, 4, N - 8)}" fill="none" stroke="${day ? "#fff" : "rgba(255,255,255,.7)"}" stroke-width="${day ? 0.7 : 0.45}" stroke-linecap="round"/>` +
+    `<path d="${tube}" fill="none" stroke="${rim}" stroke-width="${day ? 0.32 : 0.38}" stroke-linejoin="round"/>`;
+  // ——— the swimming bells: a shoulder along the upper arc, larger mid-column, opening aft ———
+  const NB = 5;
+  const bellsAt: string[] = [];
+  for (let i = 0; i < NB; i++) {
+    const q = i / (NB - 1);
+    const u = 0.045 + q * 0.235;
+    const { p, t } = sp.at(u);
+    const no = outward(p, t);
+    const k = Math.sin(Math.PI * (0.25 + 0.6 * q));
+    const w = 11.5 + 4 * k,
+      h = 10 + 3.2 * k;
+    const off = hw(u) + h * 0.22;
+    const cx = p[0] + no[0] * off,
+      cy = p[1] + no[1] * off;
+    const outSign = no[0] * -t[1] + no[1] * t[0] > 0 ? 1 : -1;
+    const ang = (Math.atan2(t[1], t[0]) * 180) / Math.PI - 90 - outSign * 16;
+    const pulse = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (T / BEAT) - i * 0.9)), 3);
+    const gtr = `translate(${f(cx)},${f(cy)}) rotate(${f(ang)}) scale(${f(1 - 0.08 * pulse)},${f(1 + 0.04 * pulse)})`;
+    const cup = `M0,${f(-h * 0.55)} C${f(w * 0.42)},${f(-h * 0.55)} ${f(w * 0.56)},${f(-h * 0.05)} ${f(w * 0.44)},${f(h * 0.5)} Q0,${f(h * 0.36)} ${f(-w * 0.44)},${f(h * 0.5)} C${f(-w * 0.56)},${f(-h * 0.05)} ${f(-w * 0.42)},${f(-h * 0.55)} 0,${f(-h * 0.55)}Z`;
+    const lip = `M${f(-w * 0.44)},${f(h * 0.5)} Q0,${f(h * 0.36)} ${f(w * 0.44)},${f(h * 0.5)}`;
+    const ridge = (k2: number) =>
+      `M${f(-w * 0.44 * k2)},${f(h * 0.46)} C${f(-w * 0.5 * k2)},${f(-h * 0.05)} ${f(-w * 0.36 * k2)},${f(-h * 0.5 * k2)} 0,${f(-h * 0.52 * k2)} C${f(w * 0.36 * k2)},${f(-h * 0.5 * k2)} ${f(w * 0.5 * k2)},${f(-h * 0.05)} ${f(w * 0.44 * k2)},${f(h * 0.46)}`;
+    const shine = `M${f(-w * 0.3)},${f(-h * 0.3)} Q${f(-w * 0.12)},${f(-h * 0.48)} ${f(w * 0.1)},${f(-h * 0.47)}`;
+    bellsAt.push(
+      day
+        ? `<g transform="${gtr}"><path d="${cup}" fill="${glass}"/><path d="${ridge(0.72)}" fill="none" stroke="rgba(20,90,125,.16)" stroke-width=".22"/><path d="${ridge(0.42)}" fill="none" stroke="rgba(20,90,125,.12)" stroke-width=".2"/><path d="${cup}" fill="none" stroke="rgba(25,100,140,.5)" stroke-width=".26"/><path d="${shine}" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/><path d="${lip}" fill="none" stroke="rgba(30,150,200,${f(0.6 + 0.3 * pulse)})" stroke-width=".5" stroke-linecap="round"/></g>`
+        : `<g transform="${gtr}" style="mix-blend-mode:screen"><path d="${cup}" fill="${glass}"/><path d="${cup}" fill="none" stroke="rgba(215,243,255,.55)" stroke-width=".32"/><path d="${ridge(0.72)}" fill="none" stroke="rgba(190,235,255,.28)" stroke-width=".26"/><path d="${ridge(0.42)}" fill="none" stroke="rgba(190,235,255,.18)" stroke-width=".22"/><path d="${shine}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".6" stroke-linecap="round"/><path d="${lip}" fill="none" stroke="rgba(225,248,255,${f(0.75 + 0.25 * pulse)})" stroke-width=".7" stroke-linecap="round"/></g>`,
+    );
+    if (day)
+      glow += `<g transform="translate(2.2,3.4) ${gtr}"><path d="${cup}" fill="${CREATURE.day.caustic}" opacity=".5"/></g>`;
+    glow += `<g transform="${gtr}"><path d="${lip}" fill="none" stroke="${day ? "#2aa7e0" : "#58c8ff"}" stroke-width="3.2" opacity="${f((day ? 0.18 : 0.35) + 0.35 * pulse)}"/></g>`;
+  }
+  // nearest the float on top, as if the column were seen from its head
+  bells = bellsAt.reverse().join("");
+  // ——— the lights: people's and agents', hanging into the bowl, each with its bloom, cream heart and a short tentacle ———
+  const tentC = day ? "rgba(180,105,45,.5)" : "rgba(255,214,160,.5)";
+  BRAND_LIGHTS.forEach((l, i) => {
+    const { p } = sp.at(l.u);
+    const c = day ? (l.warm ? CREATURE.day.person : CREATURE.day.agent) : l.warm ? CREATURE.night.person : CREATURE.night.agent;
+    const sway = o.t === undefined ? 0 : 6 * Math.sin(2 * Math.PI * (T / LOOP) + i);
+    const dir = l.dir + sway;
+    const pl = 10.5 * l.len,
+      pw = pl * 0.42;
+    const rad = (dir * Math.PI) / 180;
+    const flask = `M0,0 C${f(pw * 0.5)},${f(pl * 0.2)} ${f(pw * 0.72)},${f(pl * 0.7)} 0,${f(pl)} C${f(-pw * 0.72)},${f(pl * 0.7)} ${f(-pw * 0.5)},${f(pl * 0.2)} 0,0Z`;
+    const ly = pl * 0.72;
+    const gx = p[0] - Math.sin(rad) * ly,
+      gy = p[1] + Math.cos(rad) * ly;
+    // its tentacle, trailing from the flask's tip, beaded
+    const tx = p[0] - Math.sin(rad) * pl,
+      ty = p[1] + Math.cos(rad) * pl;
+    const tl = 9 + 3 * i;
+    const ex = tx + (i % 2 === 0 ? -2.5 : 2.5) - Math.sin(rad) * 2 + sway * 0.2,
+      ey = ty + tl,
+      mx = tx - Math.sin(rad) * tl * 0.4,
+      my = ty + tl * 0.45;
+    back += `<path d="M${f(tx)},${f(ty)} Q${f(mx)},${f(my)} ${f(ex)},${f(ey)}" fill="none" stroke="${tentC}" stroke-width=".28" stroke-linecap="round"/>`;
+    for (let b = 1; b <= 4; b++) {
+      const s2 = b / 4.6;
+      const bx = (1 - s2) * (1 - s2) * tx + 2 * (1 - s2) * s2 * mx + s2 * s2 * ex,
+        by = (1 - s2) * (1 - s2) * ty + 2 * (1 - s2) * s2 * my + s2 * s2 * ey;
+      back += `<circle cx="${f(bx)}" cy="${f(by)}" r="${f(0.42 * (1 - s2 * 0.5))}" fill="${c}" opacity="${f(0.85 - s2 * 0.5)}"/>`;
+    }
+    lights += day
+      ? `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(150,205,230,.16)" stroke="rgba(18,70,100,.42)" stroke-width=".24"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.74)}" fill="${c}"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.34)}" fill="#fffdf7"/></g>`
+      : `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(170,225,255,.08)" stroke="rgba(205,240,255,.45)" stroke-width=".3"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.62)}" fill="${c}" opacity=".6"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.26)}" fill="#fffdf7"/></g>`;
+    glow += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(pw * 1.7)}" fill="${c}" opacity="${day ? 0.75 : 0.85}"/>`;
+  });
+  // ——— the float: the brightest point, at the start of the curl ———
+  const h0 = sp.at(0),
+    fa = (Math.atan2(h0.t[1], h0.t[0]) * 180) / Math.PI - 90;
+  const fx = h0.p[0] - h0.t[0] * 2.2,
+    fy = h0.p[1] - h0.t[1] * 2.2;
+  const float = `<ellipse cx="${f(fx)}" cy="${f(fy)}" rx="3.3" ry="4.6" transform="rotate(${f(fa)} ${f(fx)} ${f(fy)})" fill="${day ? "#fffaf0" : CREATURE.night.float}"${day ? ` stroke="rgba(230,140,30,.6)" stroke-width=".3"` : ""}/><ellipse cx="${f(fx - 0.7)}" cy="${f(fy - 1)}" rx="1" ry="1.4" fill="#fff" opacity=".9"/>`;
+  glow += `<circle cx="${f(fx)}" cy="${f(fy)}" r="${day ? 11 : 10}" fill="${day ? "#ff9f1a" : CREATURE.night.float}"/>`;
+  const grad = day
+    ? `<stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset=".7" stop-color="#cfe9f3" stop-opacity=".35"/><stop offset="1" stop-color="#9fd0e4" stop-opacity=".5"/>`
+    : `<stop offset="0" stop-color="#9adfff" stop-opacity=".05"/><stop offset=".7" stop-color="#9adfff" stop-opacity=".12"/><stop offset="1" stop-color="#c8efff" stop-opacity=".34"/>`;
+  const shape = squircle();
+  const ground = !tile
+    ? ""
+    : day
+      ? `<linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CREATURE.day.tileTop}"/><stop offset="1" stop-color="${CREATURE.day.tileBottom}"/></linearGradient>`
+      : `<radialGradient id="${id}t" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#0a1724"/><stop offset="1" stop-color="${CREATURE.night.deep}"/></radialGradient>`;
+  const tileEl = !tile
+    ? ""
+    : `<path d="${shape}" fill="url(#${id}t)"${day ? ` stroke="${CREATURE.day.tileEdge}" stroke-width="${f(100 / size)}"` : ""}/>`;
+  const std = size >= 100 ? 1.8 : 1.2;
+  const defs = `<defs>${blur(id + "b", std)}${ground}<radialGradient id="${id}g" cx=".5" cy=".4" r=".62">${grad}</radialGradient></defs>`;
+  const glowG = `<g filter="url(#${id}b)" opacity=".9"${day ? ' style="mix-blend-mode:multiply"' : ""}>${glow}</g>`;
+  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(.94) translate(-51,-48)">${glowG}${back}${day ? body : `<g style="mix-blend-mode:screen">${body}</g>`}${lights}${bells}${float}</g></svg>`;
+}
