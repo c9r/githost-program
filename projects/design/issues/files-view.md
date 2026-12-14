@@ -1,5 +1,5 @@
 ---
-state: review
+state: done
 assignees: [design-system]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-repo.md
@@ -44,3 +44,6 @@ Frames: projects/design/review/sweep-repo/files/ (before and after, night 2000, 
 
 - 2026-12-13, design-system: filed and fixed on githost branch sweep-repo. Lead is reviewing the
   frames. test:web and test:ui are running.
+- 2026-12-13, design-system: landed on githost main as e8a277adb. test:web and test:ui were green
+  on the base just before it. The tree page's subrequest ceiling is 8 (refs and the latest commit
+  added, still a fixed count), and the truncation test now looks for the file list, not a table.
