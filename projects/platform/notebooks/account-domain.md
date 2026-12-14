@@ -266,6 +266,8 @@ Dead and not ported: `retirement`, `sessionCompact`, `billingCancelForDeletion` 
 
 ## 5. Outgoing calls: request or message
 
+> **Superseded by "5, redrawn" below** (the owner's saga and queue rules, notes/review-domain-module-2026-12-14.md at 0e681770). The request rows still stand; the message rows don't.
+
 | Call | From | Kind | On expected failure (lead's rule) |
 |---|---|---|---|
 | owner `/runners/pick` | startSession | **request** (the user waits) | 422 no runner |
@@ -307,9 +309,50 @@ Revocation isn't cached: verify runs on every request. If the per-repository fan
 - **Key slots:** verify mints on INTERNAL_SECRET_SIGNS. Every edge opens with both slots (claims.ts; plat-d1 confirms there).
 - **A Domain outside `aud` fails loudly.** A route that reaches a Domain its seal doesn't name gets 401 from that Domain, never anonymous. One test covers a route that touches several Domains (repo create in an org: Account `a`, the org's `a`, Repo `r`, Tenant `t`), plus one with a sixth Domain added past the cap.
 - **The cutover runbook reissues the dogfood's tokens** (old-format tokens meet the gateway's format refusal once Account flips), so the program's own agents aren't locked out.
-- **Message kinds (the owner's rule; notes/review-domain-module-2026-12-14.md at a3bc9cea; no dead letters, no requeue).** Each Account message type declares its kind and the reason, in its `-actor.ts`:
+- **Message kinds** (superseded in its examples by "5, redrawn"; the kinds rule stands) **(the owner's rule; notes/review-domain-module-2026-12-14.md at a3bc9cea; no dead letters, no requeue).** Each Account message type declares its kind and the reason, in its `-actor.ts`:
   - **May be dropped:** a pointer behind a cursor, where the next cause redoes the work. These are `account/outbox` (the outbox cursor), `tree/cascade` and `tree/rechain` (the generation and cursor on `tree`; the next revoke re-enqueues), `transcript/merge` (parts stay until merged), `*_listed` updates (superseded by the next report) and `notice/page`. They may throw. Six attempts, then dropped and logged.
   - **Must not be lost:** `tree/registry` (D1 setRevoked/setRetired), `tree/reparent` (addChild and dropChild on creators), `agents/mark`, `org/orphans` and `billing/stripe`. These never let a throw out. Each failure is recorded on the aspect's own row with a scheduled successor; one bad item is recorded as refused and the step advances. Tests inject failing outbound calls and show that no throw reaches the queue.
   - Every receiver re-reads what it depends on and never assumes an earlier message ran.
 
 **Guessed names allocate nothing, on every path (platform-lead, confirmed by plat-d1).** Under id addressing, an unknown name has no id. So git, REST, mentions and MCP answer 404 for it without reaching any DO, and the Domain's gate (§3) covers a guessed id. Today git's authorize() reaches `repoStub(name).access()` before any lookup, and both Repo and Account run migrations on start. The test (piece 4, growing piece 2's guessed-names test) makes requests and mentions naming made-up accounts, owned agents, inboxes and repositories over git, REST, mentions and MCP, then checks that `listDurableObjectIds` on ACCOUNT, INBOX and REPO gained nothing. It replaces any interim guard, since nothing deploys before piece 4.
+
+
+## 5, redrawn: sagas and the queue (the owner's rules at 0e681770; plat-retire, 2026-12-14)
+
+The queue is append, claim and ack. Nothing reads it for its contents, tests included. Where work must not pile up, the owning aspect's row holds a **wake mark** (`wakeAt`, or a dirty flag) beside its cursor. A cause sets it in its own transaction, and enqueues only when the mark goes from unset to set. The handler clears or advances it in the transaction that does the work. A multi-part operation is **one saga message** pointing at a **job row** in the owning aspect. The row records the parts done, and the handler runs them in order. Each part is idempotent and keyed by the job's id and generation, so a re-run reaches the same end.
+
+**How cross-object parts run.** A part that reaches another object is a request through its typed client, with S(account, purpose, for: principal id), and it is quick: one short call into that object's own transaction. A slow or wide part is never awaited at the head. Instead the job row's cursor advances one bounded page per run, and the handler ends the run by enqueueing the **same saga's** successor (scheduled, with backoff after a failure). So the queue holds one message per job at a time, and other messages for this object interleave between pages.
+
+**Failure.** Each saga is must-not-be-lost. Its handler catches each part's failure, records it on the job row (`lastError`, `attempts`, `nextAt`) and schedules its successor. A deterministic refusal (the target is gone, or refuses for good) either reverts the parts done or, for a forward-only saga, records that item as refused and goes on.
+
+### The sagas
+
+| Saga (message) | Job row (owner) | Parts, in order | Rollback | Coordinated at, and why it blocks nothing else |
+|---|---|---|---|---|
+| `tree/retire` | `RetireJob` (tree): jobId, by, to (who receives), phase, cursor, handed, refused, generation | 1. own credentials revoked and `retiredAt` set (in the request's transaction, before the message) · 2. D1: mark retired · 3. owner's `agents`: mark retired · 4. children handed to `to`, one page per run: the child's `PUT /creator`, the new creator's and the old creator's child lists · 5. work handed back (repositories, the runner job), one page per run · 6. descendants' chains: each child is told, and runs its own `tree/rechain` | **Forward-only.** A revocation can't be un-revoked by a failure elsewhere. A child that refuses for good is recorded in `refused` and listed on the retire's status, and the saga completes | At the retiring agent's own object. It is revoked, so nothing else of its own runs; each run is one bounded page |
+| `tree/revoke` (the cascade) | `RevokeJob` (tree): generation, cursor over children, refused | 1. own revocation (in the request) · 2. D1: mark revoked · 3. owner's `agents`: mark revoked · 4. each child, one page per run: `POST /revoke` on the child, which starts the child's own `tree/revoke`. Each object does its own part, and each origin's job row holds its own level | **Forward-only** (revocation). A restore before the cascade ends bumps the generation; the handler sees the bump and stops | At each revoked object, for its own children only, so a wide tree is many short sagas, not one long one |
+| `tree/reparent` (adopt, or a hand-back's child) | `ReparentJob` (tree): from, to, phase, generation | 1. this agent's creator and chain set (local) · 2. new creator: add child · 3. old creator: drop child · 4. owner's `agents`: creator set · 5. own children told to rechain | **Reverts** if step 2 is refused for good (the new creator is gone or revoked): undo step 1 and leave the old creator. Steps 3–5 follow the committed truth and are forward-only once step 2 succeeds | At the moved agent. Steps are single short calls |
+| `tree/rechain` | the `tree` row's `rechainAfter` cursor + wake mark | one page of own children per run, each told to rechain itself | **Forward-only:** it converges on the chain's truth, and a newer reparent bumps the generation | At each agent, for its own children |
+| `org/remove-member` | `MemberRemovalJob` (org): member id, cursor, refused | 1. membership and team memberships dropped (in the request) · 2. the member's own copy (`PUT /memberships/:org`) · 3. agents the member created in the org, one page per run: `creatorLeft` (stopped until an org owner adopts) · 4. the notice to org owners | **Forward-only:** the removal is the committed decision, and the parts follow it. An agent that refuses is recorded and listed | At the org's object. Each run is one bounded page, and org requests interleave |
+| `agents/create` | `AgentCreateJob` (agents): name, id from the D1 claim, creator, phase | 1. name reserved in the directory (in the request) · 2. the agent's object constructed (`POST /`) · 3. its first token · 4. the creator's child list · 5. directory row marked made | **Reverts:** if 2–4 fail for good, the reservation and the D1 claim are released and a constructed object is revoked. The request runs the parts inline and answers; the message, enqueued with the reservation for 60 s later, finishes or reverts whatever the request didn't (a dropped connection, an isolate that died) | At the owner's object. The request does the work, and the message only finishes or reverts, in one short run |
+| `notice/page` | `NoticeJob` (notice): the notice, cursor over recipients | delivery to the deliver queue, one page per run | **Forward-only** (a notice once sent stays sent) | At the org's object, one page per run |
+
+### Single-part messages: no job row, a wake mark instead
+
+| Message | Kind | Wake mark (on the aspect's row) |
+|---|---|---|
+| `account/outbox` (the events queue) | may be dropped: the cursor carries the work | `OutboxState.wakeAt` |
+| `credential/retention`, `ratelimit/prune` | may be dropped | the aspect's `retentionWakeAt` |
+| `transcript/merge` (R2) | may be dropped: parts stay until merged | `Transcript.mergeWakeAt` |
+| `session/listed`, `usage/listed`, `budget/listed` (agent → owner) | may be dropped: the next report supersedes it | the agent-side `listedDirty` |
+| `session/asleep` (to the Inbox, after a move) | may be dropped: a later state supersedes it | `SessionState.asleepDirty` |
+| `billing/stripe` (one event) | must not be lost: the failure is recorded on `BillingEvent` with a scheduled successor | per event; Stripe's id is the idempotency key |
+
+Nothing else is queued. `addChild`/`dropChild`, `markAgent`, `setAgentsCreator`, `creatorLeft`/`creatorBack` and the Registry marks are **parts of the sagas above**, not messages of their own. Each is a route on its target object, idempotent per (job id, generation).
+
+**Tests:**
+- For each saga, kill the handler between every pair of parts and show the re-run reaches the same end.
+- Inject a permanent refusal at each reversible part and show the revert.
+- For forward-only sagas, show the refusal is recorded and the saga completes.
+- For must-not-be-lost types, show no throw reaches the queue.
+- Wake marks: many causes produce one message, and a cause during a run produces exactly one successor. Each is checked on the aspect's row, never in the queue.
