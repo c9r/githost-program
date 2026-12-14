@@ -53,6 +53,8 @@ Review: plat-d1 reads each piece's SHA as it lands, and piece 4's branch before 
 
 **One cutover (platform-lead, 2026-12-14):** plat-fetch's Registry singleton work (issues/registry-singleton.md: per-name claim DOs, ids without a central counter) meets phase 2 at ids and at the dogfood cutover. Its directory move folds into piece 4's runbook. plat-retire reads its design before piece 4.
 
+**Ids at the cutover (platform-lead, 2026-12-14):** ids come from the directory's D1 insert (AUTOINCREMENT, RETURNING id), so they're never reused. The import inserts every account with its existing id. A runbook step checks `seq >= max(id)` on sqlite_sequence after the import, because a dump that writes sqlite_sequence itself can set it lower.
+
 Two addressing schemes can't coexist for one account: a DO named by id and one named by login are two DOs with two storages. So the pieces first make every call site *carry* the id, with addressing unchanged, and one small final piece flips the name. Every piece before the flip changes no behavior and no stored data, and lands on its own with the checks it can break. The flip is the one piece that moves storage.
 
 1. **`accountStub(env, ref)` takes an `AccountKey {id, login}`** (still `idFromName(login)` inside). `accountStubByLogin` is kept, named and counted, for sites that start from a name. Converted first: authentication (`verify` and its callers), the caller's own account (`/user`, tokens, agents, sessions, runners: `AccountInfo.id` is in hand), and the Account DO's own calls to others (cascade, children, owner). ~0.5 day.
