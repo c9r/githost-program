@@ -5,7 +5,8 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
 
 ## Where it stands
 
-- **Landed on githost main at 9818159f8** (2026-12-13): `crates/githostd`, binary `githostd`.
+- **Landed on githost main at 9818159f8** (2026-12-13); 0a97d55d4 stops a transcript upload at
+  githost's 409 `{"final": true}` and bounds the loop: `crates/githostd`, binary `githostd`.
   It registers, takes and acks jobs, starts, wakes, renews, stops and retires sessions, keeps
   ended work, sweeps, reclaims, uploads transcripts and reconciles. It speaks the protocol on main
   (docs/api/runners.md, 93b736368). Tests: 3 unit, 6 ended-work, 4 end-to-end (about 45 s in all).
@@ -112,6 +113,23 @@ every pack, and `fsck --strict` runs on the result.
   here, and reports as `ended`, with the why, any it can't resume. A wake for a session it doesn't
   hold is reported ended once, rather than failing every wake. githost ends a session only when
   told (93b736368).
+
+## Known edges
+
+- **The nonce is readable by the same user** (runner-lead, 2026-12-13). It travels on the
+  helpers' command lines (in the MCP config's `headersHelper` and git's credential helper) and in
+  the session's environment. Any process of the same uid that can list process arguments, such
+  as another agent's session whose sandbox lets it run `ps`, could read it and ask the runner for
+  that session's token. The Unix socket's uid check doesn't separate them, since every agent runs
+  as the person. Mitigated today because agents' sandboxes hide other processes (measured here:
+  `ps` is "operation not permitted", and a sandboxed command sees only its own children). What
+  would close it: give each session a helper secret in a file only its own sandbox can read
+  (inside its folder, or `sessions/<id>/` with the sandbox's `allowRead` naming only its own).
+  The helper would read the file rather than take the nonce as an argument, and the sandbox
+  would deny reading other agents' folders (`sandbox.filesystem.denyRead` on the runner's root,
+  except the agent's own folder).
+- A leftover process that leaves the folder and names nothing in it escapes the sweep on macOS
+  (see below).
 
 ## Dead ends and surprises (2026-12-13)
 
