@@ -39,6 +39,9 @@ tests/api/v3.ts retries past the 503. Ordinary GitHub clients don't retry, so a 
   - Account's uncount route is keyed by the repository's id and the job's `plans_seq`. A second call finds nothing counted for that id at that seq and answers 204, without subtracting again.
   - The directory's and the tenant's unlist routes are DELETEs keyed by id. A second call finds the row gone and answers 204, not 404. If a row was claimed by a new repository under the same name in between, it's keyed by the new id, so the delete by the old id leaves it alone.
 - **Each receiver's tests** call it twice and show the second call changes nothing.
+- **Routes as their owners have confirmed them:**
+  - Tenant (plat-git, 2026-12-14): `DELETE /directory/repos/<repoId>` on the TenantDomain, with service claims of purpose "unlist". The row is keyed (tenantId, repoId), and the route answers 204 deleted or already gone. It arrives with the directory routes, after Tenant piece 1 and the visibility purge. plat-git says when.
+  - Account uncount (plat-retire) and the directory (plat-fetch): asked 2026-12-14, not yet confirmed.
 
 **Addressing: by id** (decided by platform-lead, 2026-12-14). It matches landing 2's directory and the claim-first rename. A repository created under the same name is a new object, which waits only for part 4.
 
