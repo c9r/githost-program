@@ -45,9 +45,9 @@ Done when this is on main with the battery passing, gh and Octokit are tested ag
 - 2026-12-14, plat-retire with plat-md: plat-md's commit identity writes a scoped agent's email as `<id>+acme.reviewer@noreply.<host>` (the `/` as `.`), and pulls/people.ts emailLogin returns the local part, `acme.reviewer`. Mapping that back to `acme/reviewer` is this issue's: commitPeople should look up by the id first, not the login. It follows plat-md's landing, as a small change after phase 1.
 - 2026-12-14, plat-retire: **phase 1 landed on githost main at 9a7cfa988e29e3a91fd11c364d2d065714dd2c92**. The gate that changes can break passed, battery included; after the last rebase the touched served parts and unit were rerun. Sent to platform-lead, runner-lead, selfhost-lead, runner-server and runner-local. Beyond the plan: `sessions`, `runners` and `messages` are reserved too, and test/scoped-names.test.ts fails if a new `/users/:x/<word>` route isn't. Restore (`POST /api/principals` with `owner`) takes `owner/name` agents. Left in phase 1: the literal `/agents/owner/name` web page (a rest route; today the encoded `/agents/owner%2Fname` works), and mapping a noreply email to the agent by id (plat-md's identity has landed). Then phase 2.
 
-## Phase 2 plan, in pieces
+## Phase 2 plan, in pieces that each keep main green (plat-retire, 2026-12-14)
 
-Review: plat-d1 reads each piece's SHA as it lands, and piece 4's branch before it lands (platform-lead, 2026-12-14). that each keep main green (plat-retire, 2026-12-14)
+Review: plat-d1 reads each piece's SHA as it lands, and piece 4's branch before it lands (platform-lead, 2026-12-14).
 
 Two addressing schemes can't coexist for one account: a DO named by id and one named by login are two DOs with two storages. So the pieces first make every call site *carry* the id, with addressing unchanged, and one small final piece flips the name. Every piece before the flip changes no behavior and no stored data, and lands on its own with the checks it can break. The flip is the one piece that moves storage.
 
