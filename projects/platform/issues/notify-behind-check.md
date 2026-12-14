@@ -40,3 +40,47 @@ that the window in (1) is acceptable and says why. A test covers each.
   here, and tells operators to change EVENT_SHARDS only with the events and index queues near empty
   until this is fixed.
 - 2026-12-13, platform-lead (from plat-d1's bisect): on plain main (c57d0160), test:api's delegation part fails when collab runs before it: a delegation notification is missing after 61 s. Run alone it passes. collab leaves a burst of events, and notify waits behind the index at a fixed 1 s retry, which may be what holds it. Worth checking whether this fix clears it before treating it as a test-timing issue.
+- 2026-12-13, plat-git: a correction to (2) above. notify stops waiting after 8 tries
+  (`CATCH_UP_TRIES`) and delivers to the readers the tenant knows by then, so a lag doesn't
+  dead-letter anything. It does deliver after about 8 s, though, so under a burst a just-granted
+  person goes untold, and a just-removed one is told. That fits plat-d1's delegation failure when
+  collab runs first. The fix (on a branch, landing after the two leak fixes below) has two parts.
+  The tenant keeps each repository's gap-free applied prefix, and gives up on a gap after a minute
+  (an event lost to the dead-letter queue). notify's wait doubles each try, up to two minutes in
+  all.
+- 2026-12-13, plat-git: the audit platform-lead asked for. It covers every fact the event path
+  copies into a Tenant, an Inbox or the directory, and whether a late message can leave the copy
+  wrong:
+  - **Order-free.** Each is guarded by its own counter.
+    - Repository visibility and name: tenant `vis_seq`/`name_seq` (d8011d56). The Registry's
+      `repo_vis` is guarded by seq and never deleted.
+    - Created/deleted: a deleted repository is marked, and later events for it are dropped.
+    - Collaborator access and team grants: repo seq, removals kept as NULL rows.
+    - Org members, base role, teams and team members: org seq.
+    - Site admins (one way) and accounts: each login's own seq; logins aren't renamed or freed.
+    - Repository summary, reviews and the tenant's description: state version.
+    - account_reach: counted fresh. The D1 mirror pushes the current row.
+    - Fan-out to people's home tenants: snapshots of the guarded rows, drained in order per home.
+      Homes' `views` (by `at`), feed (insert or ignore) and reviews (by `v`) are guarded too.
+    - Inbox decisions: by `v`. Inbox slots: by facet, on repo seq.
+    - Archived isn't copied.
+  - **Access leak, ordering (fixing next).** A team membership comes back after the member left
+    the org and rejoined. The org removal's NULL row is overwritten by the re-add, so a late
+    team-member add from before passes setTeamMember's check.
+  - **Access leak, not ordering (fix on a branch, landing first).** A collaborator removal spelled
+    in another case ("alice" for "Alice") left the grant in the tenant's access table.
+    Casing elsewhere: the tenant's org members, team members, site admins and accounts are
+    lowercased on write. Repo DO collaborators and invitations key on `login_lc`. Inbox watches
+    lowercase, and are the caller's own. Not checked: review requests and assignees, which grant
+    nothing.
+  - **Cosmetic:**
+    - The Registry's search facts for a repository made public can be lost if the state message
+      arrives before the `publicized` retry. The row is recreated without description or default
+      branch, and isn't resent until those change.
+    - A rename isn't fanned to homes until the next state message, so a home's `view_repos` can
+      keep the old name for a while.
+    - Inbox `involved` rows and thread subjects can take an older snapshot that has an equal
+      `updated_at`.
+    - `homes` is written unguarded (only matters if a login's home tenant can change).
+  - **By design:** `hides` against a fresh `view` from a source that hasn't seen the removal yet.
+    It lasts until that source's `unview` arrives.
