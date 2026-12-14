@@ -216,7 +216,7 @@ cloudflare-config reference, read today). So a client in the entry addresses `Re
 does now, through `getByName`, and the call is one DO subrequest either way. Service bindings
 (`AccountService` and the like) are used only for service-scope routes that address no single Domain.
 Each such call counts as one subrequest and one invocation toward the 32-per-request chain
-(workers/runtime-apis/bindings/service-bindings, "Limits"), and budget.ts counts it as one. No request
+(workers/runtime-apis/bindings/service-bindings, "Limits"). No request
 may reach a Domain through a service hop when a DO binding would do.
 
 **Moving a class between Workers is just moving it.** Nothing is deployed, so no class has data to
@@ -236,3 +236,21 @@ written beside the old classes and not yet called: Tenant (plat-git) and Account
 packages before their cutovers, while nothing calls them; Inbox, RunnerQueue and Repo are written in
 their packages from the start. plat-md builds the package template and the multi-Worker serve and parity
 test with the first one (Tenant). Architect reads the boundaries before the first package lands.
+
+**architect's read (2026-12-14, project/architecture do-structure.md), adopted:**
+1. **Bindings between packages form a DAG.** A DO or Service binding to a Worker that isn't deployed fails
+   the deploy, so a cycle brings back the staged first deploy item 9 removed. Where two Domains need each
+   other (Account and Tenant are the likely pair), one direction binds directly and the reverse goes by a
+   Workers Queue, whose producer binds a queue, not a Worker. The per-package parity test checks the
+   bindings are acyclic.
+2. **Admission is the hot case of the rule.** The entry presents a raw token to the Account DO through a
+   cross-script `AccountDomain` binding on every request, git included, never through `AccountService`.
+3. **Containers stay with their egress.** `interceptOutboundHttp` takes a `ctx.exports` entrypoint, which
+   exists only in the Worker defining the class, and egress needs the R2 bindings. So the Engine DO, its
+   Container, EngineEgress and the handlers it reaches live in one package (Repo's or their own), as do
+   Runner and RunnerEgress. HookLoader goes with the push path (Repo).
+4. **Each global D1 table has exactly one writer package;** others read. Name claims have one owning package.
+5. **UiApi stays in the entry** and reaches Domains through DO bindings, so a page render gains no hop.
+6. Shared code (queue, util, migrate, the claims and the pure reach rule) is one library package, not a
+   Worker. The production counter and CEILINGS don't move; they leave with item 2, and each package keeps
+   its budgets in its tests and its own `limits.subrequests`.
