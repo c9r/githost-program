@@ -300,3 +300,56 @@ it makes. Git and API requests never touch web.
 **Checked by** apps/gateway/checks/bindings.ts (`pnpm check:bindings`). It builds both Workers'
 configs, locally and as a selfhost instance, and checks that the gateway binds WebService (to its
 `Web` entrypoint) and that web binds nothing back to the gateway.
+
+## The Worker layout (draft, platform-lead, 2026-12-14)
+
+*The owner's shape (program main notes/worker-layout-2026-12-14.md), weighed against the reference platform's split
+(owner-side/convergence notes/references/reference-workers.md), with the reference platform's stated weaknesses as the part
+to do better. Lead and architect read this before any code; building follows the `cf` move. Where each DO
+class and route group lands waits on architect's inventory (project/architecture), and is added here when
+it's in.*
+
+**The Workers.**
+- **auth:** credentials, sessions, tokens, OAuth providers and the principal-signing key. No public routes.
+  web forwards its sign-in and OAuth URLs. *Why it's separate (lead's decision, with the owner's leave):*
+  the Workers that handle githost's most untrusted input must not hold sign-in client secrets, token
+  hashes or the principal key. git loads repositories' own code (hooks, through the Worker Loader) and
+  parses untrusted packs; web and the API render untrusted Markdown and content. The cost is one Worker's
+  config and bindings, and the per-Worker keys and claim checks below carry most of it.
+- **repo (RepoService):** the core. It owns the Repo Domain and what hangs off a repository, which the API,
+  MCP, web and git mostly talk to. No public routes.
+- **api, mcp, web, git:** thin public peers, each translating its protocol onto the services. MCP doesn't
+  go through the API. In production, api and mcp get their own hostnames.
+- **router:** only where githost.ai's own host mixes web pages and git (`/<owner>/<repo>` and
+  `/<owner>/<repo>.git`, and git's paths are infix, so zone prefixes can't split them). It holds no secrets
+  and binds only git and web, dispatching by path, with the shed. It costs one service-binding call per
+  request (one subrequest, one of the 32 invocations, no network hop), and streams bodies. Not git as the
+  entry, because then a git deploy could break web, and HTML routing would sit in the Worker holding
+  push's CPU budget. If the hop ever matters for git, the escape is a git hostname, which changes URLs, so
+  not now. Locally, acceptance's one host and port is this router, unless Miniflare's own routing
+  matches production's (to check before adding it).
+
+**Signing and claims: the reference platform's two holes, closed.**
+- **Only auth can mint principal claims.** The seal moves to Ed25519. auth holds the private key, and every
+  other Worker gets the public key as a plain var, not a secret. (the reference platform: every Worker held the one
+  symmetric key, so any Worker could mint any token.)
+- **Each Worker has its own Ed25519 key for service claims**, and the claims name their issuer.
+  Verifiers read issuers' public keys from config, keyed by issuer name, so keys rotate per Worker. Each
+  endpoint names which issuers it accepts per purpose. A service claim still carries `for`, and the
+  endpoint checks that principal's own authority as well as the issuer's. So a compromised mcp can act only
+  as mcp, and only within what the principal it names may do. (Rejected: auth minting service claims on
+  request. That's a hop on every service call, auth becomes a dependency of every background job, and auth
+  would still sign whatever the caller states.)
+- **Every Domain endpoint checks the caller's claims itself,** and so does every service-scope route with no
+  Domain. Fronts may then bind Domain DOs directly, with no Service in between, and nothing answers for a
+  subject it's merely told. (the reference platform: auth's objects trusted their caller, and its service routes relied
+  on "only bound Workers can reach it", which made its real boundary all five Workers.)
+
+**Secrets follow the DO classes.** A DO runs with its defining Worker's env and `cpu_ms`, so whichever
+Worker defines a class holds that class's secrets and pays its CPU (a push's CPU is spent in the Repo DO
+and the Container, not in git). The inventory places each class by the secrets its own code needs.
+
+**Kept from the carrier:** calls between Workers are HTTP routes with typed clients over Service bindings
+and cross-script DO bindings, not RPC. Bindings form a DAG, so deploys run in order with no staged first
+deploy. The binding-parity test covers every Worker. Each Worker has its own `limits.subrequests` and
+`cpu_ms`.
