@@ -23,5 +23,5 @@ says where you landed; the JavaScript path focuses it the same way.
   they show the still mark: a quiet accent edge. With motion, the edge starts in the accent and
   eases back to the card's own over 3 s. A row without a card (an event, a commit) gets its ground
   tinted and eased out instead, as `.fresh` does. Without JavaScript `:target` marks it (the link
-  lands on `#timeline-chunk`); with JavaScript MoreRow's script adds `.more-landed`. It's CSS and
-  :has(), so it behaves the same in Chrome and WebKit.
+  lands on `#timeline-chunk`); with JavaScript MoreRow's script adds `.more-landed`. Checked in WebKit
+  too, with and without JavaScript: the entry has focus, no outline, and the accent edge.
