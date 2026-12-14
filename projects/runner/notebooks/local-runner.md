@@ -98,6 +98,14 @@ checks that the session's write survives, and that a file that never settles is 
   sessions asleep or ended itself, and a row whose process is gone reads as not alive whatever
   its state says.
 
+**The fake takes deliveries now** (2026-12-14). notify's wake rewrite (3925227b) wakes only an
+agent whose deliveries have been taken from: with no take, "no session to wake". githost's plugin
+long-polls `take_delivery`, but the fake never did, so the served e2e's mention wake timed out on
+40bec4f94. With `--plugin-dir` and the script's `takesDeliveries`, the fake takes and acks once
+through githost's MCP at each turn's start and end. The served test names `plugins/githost` as
+`plugin_dir`, as a person's config does. All 11 served checks pass on 40bec4f94 with it (landed as
+28b4c4ead), and the mention wake took 56 s, against notify's "about 60 s after the last take".
+
 ## After the owner's first real run (2026-12-14)
 
 The owner's side ran githostd at 35c76b39b with a real `claude` (owner-side/convergence,
