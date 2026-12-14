@@ -33,7 +33,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | ci-test-times-out-under-load, with the delegation-notification ceiling (MCP views landed 3e22744f) | |
+| plat-git | idle, about $25 left: kept for tenant and events questions (tonight: org tracking 899fb892, MCP views 3e22744f, tool call state e0f2f1b2, test timeouts bbe3b9b7, upgrade seed df55a6eb, retention part f632be06) | |
 | plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
 | plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
 | plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
@@ -43,7 +43,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
-Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps, retention-unsaid and search-unsaid are unassigned, waiting.
+Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps, search-unsaid and retention-unsaid's `pruned_before` part are unassigned, waiting.
 
 Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
 
