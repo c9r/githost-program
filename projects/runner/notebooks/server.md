@@ -483,3 +483,29 @@ The run is written up in notes/runner-first-run.md on owner-side/convergence.
 **Gate notes.** With GITHOST_SERVE_SLOTS=0 and every suite at once, serve (no ready line in
 10 min), ui (aria-busy after 30 s) and an oauth browser check timed out from load. All three
 passed rerun with GATE_JOBS=2. GATE_JOBS=4 is a reasonable default here.
+
+## Landed after the first run (2026-12-14, runner-server)
+
+- **Asleep tells the Inbox** (d45e2c092, with notify-core's served test). Account.sessionMoved,
+  on a move to asleep, calls Inbox.asleep(): the dead take ends, leases free, and a wake is
+  judged at once.
+- **Reconcile race** (2a784499e). A report older than a wake's lease no longer moves the
+  session back to asleep: a session with a job in flight waits for the job's answer. Found by
+  runner-local's served e2e.
+- **V9, spend** (81bad1ae6). Budgets narrow down the tree: reserved at start, moved by fund,
+  returned at retire, a ledger row at each change, and an exhausted session told so with its
+  supervisor delivered. It landed on the old Account class as the agreed exception. Port note
+  for plat-retire: v9-port.md.
+- **Tells run one pass at a time** (7921f50be). Two concurrent tell() passes could send an
+  older move after a newer one. The safety patch makes them serial. plat-md's RunnerQueue
+  Domain closes it by design: only the drain tells, and the Account checks seq. Awaits note
+  for plat-md: runner-queue-awaits.md.
+
+From here, new server-side runner work goes into the new Domains (lead, 2026-12-14):
+RunnerQueue with plat-md, and Account's session, usage and budget aspects with plat-retire.
+
+**Machine notes.** "cloudflare:test-internal not found" or "apps/build/wire.wasm not found"
+in gateway vitest means stale caches or a full disk. Delete node_modules/.vitest-cache at the
+root and apps/gateway/node_modules/.vite, run one small file to warm the cache, then the
+rest. "os error 49" means the machine is out of loopback ports. Run one serve at a time, with
+--maxWorkers=2.
