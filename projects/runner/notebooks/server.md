@@ -57,3 +57,31 @@ for correctness of waking.
 4. Session tokens, the 401 on an ended or expired one, and the `ended/<login>/<time>` create-only
    rule in can.ts (after scoped agents; plat-retire reviews).
 5. Transcripts (issues/transcripts.md).
+
+## Landing 1: runners and their queues (2026-12-13, githost main 983b5ef18)
+
+What's there: `POST/GET/PATCH/DELETE /api/v3/user/runners` (and `/orgs/:org/runners`, owners);
+the credential `ghn_<secret><owner login>`, in a `runners` table of the owner's Account DO apart
+from `tokens` (so `verify()` never finds it: a runner credential authenticates as no account);
+`verifyRunner()` answers for orgs, which `verify()` refuses. RunnerQueue DO (`src/runners/`):
+take (long-poll in the DO), ack, state, report; docs/api/runners.md. Tests: test/runners.test.ts
+(11). Ran: tsc, runners, migrate, entry-budgets, v3, batches, api, accounts.
+
+Two bugs the tests found, worth knowing:
+- *Capacity counted queued starts.* A start enqueued opens its session as `starting`; counting
+  those as busy meant two queued starts on a capacity-1 runner blocked both. Busy is now running
+  sessions plus starts the runner has taken (leased) and not answered.
+- *A late start ack un-stopped a session.* A stop queued behind a start moves the session to
+  `stopping` at once; the start's ack then set it `running`. `stopping` now moves only to `ended`
+  (a late ack notes its native id).
+
+Not metered: `/api/runner/*` is outside the account rate meter (its credential names no account
+to charge). A flood of forged `ghn_` tokens costs one Account DO call each, as forged tokens do
+elsewhere; an IP limit on its 401s is a follow-up.
+
+Next: the start act (sessions in the agent's Account DO, compact state, owner's list mirror). The
+RunnerQueue will carry an outbox of session moves to the agent's Account DO, delivered inline on
+the call that made them where it can and by its alarm otherwise, so protocol routes stay at 2.
+Waking (landing 3) has notify's shape: queue `githost-wake`, binding `WAKE`, `{agent, authors ≤
+4, at}`, producer on githost notify/wake. runner-lead's ask: a running session that notify says
+isn't polling (dead or missing plugin) must show, as a state, not sit silent.
