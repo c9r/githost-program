@@ -86,6 +86,42 @@ Two changes come with it:
 - **Budget test.** `test/alarm-budgets.test.ts` changes from the hand-summed ceiling to "declared cost ≤
   remaining", which one test can check for every type.
 
+## When a type's pending cap is reached (platform-lead's question)
+
+No type drops work, and none needs a cap high enough to hope against. The rule that makes this hold:
+**a message carries a pointer, never the work's data.** The data whose size can grow (events,
+deliveries, ref moves, CI rows, packs) is in durable tables that already bound it. A message only says
+"there is work for this key from this cursor on." The receiver reads the rows from its cursor, then
+advances it in the transaction that writes.
+
+So every type is keyed, and its cap is one unclaimed message per key. Enqueue-if-absent **coalesces**:
+- A second cause while one is pending adds nothing. The pending message will read the new rows.
+- A cause while the message runs enqueues one fresh message. Debounce counts only unclaimed messages,
+  so it runs after and reads what the running one missed.
+- Nothing is lost in either case, because the work is in the rows, not in the message.
+
+| Type | Key | Cap | At the cap |
+|---|---|---|---|
+| `record/compute`, `record/feed` | the repository | 1 | coalesce: the feed reads from its cursor |
+| `ci/archive`, `ci/charges`, `ci/watchdog` | the repository | 1 | coalesce: pages over CI's tables |
+| `mergequeue/step` | the repository's merge queue | 1 | coalesce: a step takes the head of the queue table; entries are rows |
+| `outbox/flush`, later `replication/deliver` | the stream | 1 | coalesce: sends unsent event rows from the ack cursor |
+| `packs/repack`, `packs/reclaim`, `packs/sweep`, `packs/collect` | the repository | 1 per type | coalesce: each plans from the packs table when it runs |
+| `tree/mirror`, `search/index` | the repository (branch for search) | 1 | coalesce: works from the current tip to the indexed one |
+| `storage/report` | the repository | 1 | coalesce: reports the bytes at send time, under seq |
+| `retention/<table>`, `exports/expire` | the table | 1 | coalesce |
+| step 3: `ci/dispatch`, `hooks/pushed`, `collab/after-push` | the repository (per ref for collab) | 1 | coalesce: each reads the ref log or the pending CI rows from its cursor; a push is a row, not a message |
+| step 3: deliveries to other Repos | the target repository | 1 per target | coalesce: deliveries are rows in an outbound table; the message drains them. Targets are bounded by what links the repository (forks, references), and the table is pruned as it's acked |
+| Inbox `settle`, `push` | the Inbox | 1 | coalesce: the slots and push tables hold the work |
+| Account cascade, retire, orphan, owner backfill, transcript merge | the job row | 1 per job | coalesce: the job row holds the cursor |
+
+**Refusal** is the answer only where a growing table itself has to bound its growth, and that is a
+request's concern, not the queue's: a push refused when the repository's event backlog passes the
+bound in `events.md`. Rarely, the enqueue itself could find more than the cap pending for a key. That
+can only be a bug, so it throws, and the causing request fails with a 503 that names the type. Work is
+never dropped. A test enqueues each type twice and while running, and checks the count stays within
+its cap.
+
 ## Where my work meets plat-git's
 
 - plat-git's step 2 uses my 1a module. It shouldn't start its queue code before 1a lands. 1a comes
