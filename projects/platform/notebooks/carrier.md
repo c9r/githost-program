@@ -152,3 +152,11 @@ Four points from plat-d1's review carry over to these shapes, and they're requir
 4. **Service claims name the caller.** They name the calling Domain, its purpose and, where there is
    one, the principal acted for, never a bare "service". Only the Domains' own sender code mints them,
    under a lint import boundary and a test.
+
+**Runners** (platform-lead, with plat-record and plat-md). A runner is an outside client, so it never
+presents service claims. It sends its raw runner token. Account's `POST /runner/verify` is the only place
+that mints its seal: a principal `{ kind: "runner", runner, owner, queues }`, holding the registration id,
+the owning account's id and the bounded set of queues it may take from. `aud` names the RunnerQueues it
+calls. `take` and `finish` check `runner` and `owner` against their own rows and refuse any queue not in
+`queues`. The rows decide, and the claim only narrows. A job claim doesn't fit, because a runner that's
+taking work has no job yet.
