@@ -62,6 +62,11 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 - b8c2031c (notify-plugin): usage reported once a turn to runner's session record.
 - eb2c6e43 (notify-plugin): the role's guide in a session-scoped prompt section, there after
   every compaction (runner-server's df51b31f9 serves it).
+- 80547d9e (notify-push): a person reads an agent's message whole and answers it from the Inbox;
+  walkthrough in frames/messages/.
+- 439f669a (notify-lead): a line settling within a minute of the last take is held and looked at
+  again a minute after it, so a session that went quiet right after a take is still woken
+  (runner's first real run, item 7).
 
 ## Open work
 
