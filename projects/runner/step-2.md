@@ -36,7 +36,9 @@ while, and that's intended.
 ## Gaps to settle before step 2, and whose
 
 - **Role guidance: runner's, decided by lead (2026-12-14).** A role named at start, read from the
-  program repository's `.githost/config` `roles:` path, pinned at start, ≤16 KB, carried on the
+  program repository's `.githost/config` `roles:` path, followed by the program's CLAUDE.md with
+  its `@` imports resolved one level (≤4 files), all pinned at start, ≤64 KB and saying so if cut
+  (today about 20 KB: charter + CLAUDE.md 8.3 KB, project-lead 12 KB), carried on the
   session and kept in the plugin's session prompt section, so it returns after every compaction
   (agreed with notify-lead). runner-server builds the server side, notify-plugin the plugin side.
   **agent-programs' side:** this program has no `roles/` folder; its guides live in agent-programs.
