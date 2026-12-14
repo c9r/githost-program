@@ -212,3 +212,6 @@ from these two words, written in its message type's comment.
 4. **The Account and Tenant constructors** wrap a bare `alarmBy` in `blockConcurrencyWhile`, which does
    nothing a storage call doesn't already do. Under the actor queue, a constructor that finds backfill
    work enqueues a **scheduled** message, and the tail arms the alarm. Until then, drop the wrapper.
+- Placed by platform-lead: (1) and (2) go to plat-md alongside the sharding removal. (3) plat-fetch's
+  design already applies D1 migrations in the deploy step and fails the deploy on error; it's being
+  asked about the write-time schema check. (4) goes to plat-actors.
