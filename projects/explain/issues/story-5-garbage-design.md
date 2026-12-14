@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 labels: [explain]
 ---
 
@@ -28,3 +28,6 @@ garbage beat follows it.
   platform's issue search-keeps-pushed-away-text.md.
 
 Next: story 5's garbage beat redrawn to this, with the cold viewer's fixes.
+
+Done: story 5's garbage beat follows the settled design (beats garbage and rewrite), with the cold
+viewer's fixes; see stories/5-repack.md, "Garbage redrawn to platform's design".

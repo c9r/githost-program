@@ -4,8 +4,9 @@
 https://vizmode.ai/s/20261213-183231-52973f13. Checked against githost main e834fc62.*
 
 Beats: map (scene map); delta (scene main); search; reuse; pile, cap (scene pile); swap ("One
-repack step"); garbage ("Garbage in frozen packs"); recap. (See "Progressive-disclosure rework".)
-Component Rewrite (a frozen pack scanned and rewritten) added. Components: DeltaChain (a delta rebuilding a blob from its base; a chain v1 ← v4),
+repack step"); garbage ("Garbage, in any pack"); rewrite ("Rewriting one pack"); recap. (See the two
+rework sections below.) Components Scan (live packs scanned, rewrite order) and Rewrite (one pack
+rewritten) added. Components: DeltaChain (a delta rebuilding a blob from its base; a chain v1 ← v4),
 SearchWindow (a delta search's window over sorted objects, against 128 MB), PackCopy (two
 stored packs copied entry by entry into one written pack), PackPile (repackPlan, ported line for
 line, run on 40 simulated pushes, with a demo merge cap); Budget, ObjectCloud and palette from
@@ -254,3 +255,105 @@ The cap beat follows main's design: a repack copies one entry at a time (main.rs
 chunk_size 1), so it holds about its largest object, not the merge (+63 MiB for a 453 MB merge of
 48 MiB blobs; packstore.ts REPACK_MAX_BYTES comment, CHANGELOG "Fix — engine"). R_max bounds a
 merge's disk and time. Gone: "today", the standard-2 mismatch, "designed, and deferred".
+
+## Garbage redrawn to platform's design; cold viewer's fixes
+
+Checked against githost main 197d5b8a and program project/platform `projects/platform/notebooks/packs.md`
+"The design, settled". Beats now: **map, delta, search, reuse, pile, cap, swap, garbage, rewrite, recap**
+(rewrite is new). New component Scan; Rewrite rewritten; PackCopy, PackPile, DeltaChain edited.
+
+What changed, beat by beat:
+- **map**: line 2 defines overlap ("a pack holds objects an older pack already holds: the duplicates
+  count every push records", story 2) and adds the on-screen rule "streamed: ≤ 8 packs, none
+  overlapping (duplicates = 0)". A Repo DO→engine connector (`re`, routed right of R2) draws in as
+  "The Repo DO's alarm calls the engine for it directly, not through the Worker" is said.
+- **delta**: example sizes marked "(example)"; the chain's entries are "whole / delta / delta /
+  delta" (no v1…v4, so the newest isn't implied to be deepest), captioned "a chain (example) ·
+  bases: the client's choice"; narration "Which version is whole is the client's git's choice, and
+  githost keeps whatever chains it made."
+- **search**: "says githost's charter" gone. The window holds 170 MB at its fullest (the drawing's
+  illustrative sizes: the eleven largest, 30+26+…+6), past a Worker's 128; then it slides on to the
+  small objects (cur 10 → 21) and the meter drops. "With large blobs, memory, not storage, is what
+  a search runs out of."
+- **reuse**: PackCopy draws the kept pack (c0, v3) bottom right, appearing with `whole`, and a red
+  dashed arrow from push 2's greyed v3 to it. New line on REF deltas (below).
+- **pile**: readout follows the drawing (it ran one push behind: during push k+1's arrival it showed
+  push k). Order now: trigger (push 9 arrives, 9 / 8 in red) → reach-back rule → "these nine are
+  all of a size, so it reaches back over every one" → merge. Push 12: red overlap key "red: overlaps
+  (duplicates > 0)" and "a repack is due at only four packs; it takes the overlapping pack, reaches
+  back over the two before it, and stops at the big one" (7 overlapping, 8 < 14, 25 < 30, 149 ≥ 80:
+  merges 25+8+7 = 40). "a few times" → "about twice" (1,293 / 681 = 1.9).
+- **cap**: no 600 MB → 453 MB jump; the measurement in MiB throughout ("+63 MiB for a 432 MiB merge
+  of 48 MiB blobs"). "Refines the packs story's rule of eight: from five frozen packs, each over two
+  gibibytes, so past ten gibibytes, the count can pass eight". The simulation now runs 44 pushes;
+  the capped demo ends at push 43, "live packs: 9 / 8 · frozen: 5" in red. New line and on-screen
+  note: a new pack overlapping a frozen one merges, alone if need be, without what the frozen pack
+  holds (it is a kept pack).
+- **swap**: says once that the DO calls the engine itself, not through the Worker, and deletes from
+  R2 itself (the Sequence already drew do→engine and do→r2). Skipped swap: "the new pack goes out as
+  garbage instead, and the next turn plans again"; m8 reads "one transaction: swap the list, or drop
+  the new pack". Cost: "two subrequests, one engine call and later one delete, however big the
+  repository, well inside the DO's bounded turn" (not tied to the 16-slot Worker budget: the Repo
+  DO's ceiling is 32, below).
+- **garbage** (scene "Garbage, in any pack", component Scan): merges stay duplicate-only on purpose
+  (a full walk per push otherwise); one mechanism for every pack; the daily scan as one engine call
+  recording unreachable and live bytes per pack (a sweep passes along four example packs, one
+  frozen); rewrite order by unreachable bytes, most first, no threshold (900 MB pack 1st with
+  360 MB, the frozen 2.6 GiB pack 2nd with 130 MB, a 30 MB pack 3rd with 9 MB, a 120 MB pack with
+  none left alone); duplicates keep the size trigger.
+- **rewrite** (new, scene "Rewriting one pack", component Rewrite): one engine call per alarm turn;
+  reachable entries copied as stored with their deltas, no search; f2, a delta on the dropped f1,
+  written whole; swap only if every root was walked (refs, PR heads and bases, merged commits, queue
+  heads); the old pack leaves R2 after the 15-minute grace, a fork that lists it keeps it; "within a
+  day + a few alarm turns + 15 minutes; tmp/ fetch packs and archives up to a day".
+- **recap**: "at eight, none overlapping, or a few more once five big packs have frozen"; the DO's
+  alarm calls the engine (connector `re` drawn as "alarm" is said, flows on "run" and "scan"); "Every
+  merge and rewrite runs in the engine, which reaches R2 only through the Worker; the Repo DO deletes
+  the old packs from R2 itself" (connector `rr` repo→R2 "delete").
+
+Newly checked facts:
+- The Repo DO reaches the engine directly: repo.ts:2385 `engineFetch(...)/repack`, and budget.ts:95-109
+  `engineFetch` goes to the Engine DO namespace (`env.ENGINE`, the Container), not through the
+  Worker. It deletes from R2 itself: repo.ts:2451 `deletePacks(this.env, due)` (env.PACKS, the R2
+  bucket, packstore.ts `deletePacks`); in a fork network, repo.ts:2450 `releasePacks` on the
+  network's ledger DO, which deletes what no fork holds (repo.ts:5731-5749).
+- Skipped swap: repo.ts:2404-2406 (`merge.every(k => live.has(k))` else false), then :2420-2424 puts
+  the new key in `pack_garbage` (collected after PACK_GRACE_MS like any merged pack); merged packs
+  stay live; `scheduleRepack()` follows.
+- Repo DO's subrequest ceiling is 32, normal alarm turn ≤ 27: apps/gateway/src/ceilings.ts:8-10;
+  budget.ts:14 `BUDGET = 16` is the Worker's.
+- Over eight: share = max(8 − frozen, 4) (packstore.ts:170). With f frozen, live ≤ f + share: 8 for
+  f ≤ 4, 9 at f = 5. Frozen means bytes > R_max/2 = 2 GiB (:160), so five frozen packs are more than
+  10 GiB. packstore.ts:149-150 and ARCHITECTURE.md:222 say "about 4 frozen packs … 8 GiB": wrong
+  by one pack. Simulation (PackPile port, capped 200 MB): first 9 / 8 at push 43 with 5 frozen.
+- Overlap with a frozen pack: repackPlan looks only at unfrozen packs (:160-171), so a new pack with
+  duplicates > 0 is due and merges, alone if need be (:185); the engine leaves out objects any kept
+  pack holds, frozen ones included (main.rs repack, ids not in kept packs).
+- Push 12: simulation inputs as before; merge 3 packs → 40 MB, from `from = min(3, 7, 3)` then the
+  `< 2 * tail` loop (packstore.ts:176-181).
+- REF delta written whole: gix-pack 0.78.0 src/data/output/entry/mod.rs:84-109 re-points an OFS delta
+  by finding its base offset among the counts going out (`potential_bases` binary search); :112
+  `RefDelta { base_id: _ } => None` ("ref deltas are for thin packs or legacy, repack them as base
+  objects"), so it is decoded and written as a base. githost advertises `ofs-delta` on receive
+  (git.ts:56), so pushed packs use OFS deltas.
+- 453 MB = 9 × 48 MiB = 432 MiB: program projects/platform/notebooks/engine-ceiling.md:68,81 (+63 MiB at
+  chunk 1).
+- Garbage design: program project/platform packs.md "The design, settled" (scan after a deletion or a
+  possibly forced update, at most daily, one engine call, `unreachable` and `live` per pack; any pack
+  with unreachable bytes rewritten, most first, no threshold; duplicates keep the size trigger, under
+  half live or > R_max/2 duplicated; one engine call for packs per alarm turn; swap only if every
+  root walked; old pack through the fork ledger after the grace; merges stay duplicate-only; within
+  a scan + a few turns + 15 min; tmp/ fetch packs and archives up to a day). Neither the scan nor
+  the rewrite is on githost main (no `reclaim` in apps/ or crates/, nor on any branch by `git log
+  --all -S reclaim_due`); the story explains it as the design. Scan's and Rewrite's sizes and
+  entries are examples, labelled on screen.
+
+Left as they were, and why:
+- The pile's rule line still holds for ~12 s with only pulses; the rule is the beat's point and the
+  bars show the nine packs it is about.
+- The cap beat's first two lines add a text line each rather than moving bars; the merge cost isn't
+  a thing the pile can show.
+- The map draws the Repo DO→engine line only; Repo DO→R2 appears in swap (Sequence) and recap, where
+  deletes are said.
+- packstore.ts:149-150 and ARCHITECTURE.md:222 ("about 4 frozen packs", "8 GiB") are for code/docs;
+  the story says five and ten.
