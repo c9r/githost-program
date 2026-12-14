@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [collab-lead]
 labels: [collab, record]
 rank: 1
@@ -26,3 +26,10 @@ Done when: the above is on githost main with docs/api/record.md and the CHANGELO
 - 2026-12-14, collab-lead: from lead, "record" goes as a word, being vague and implying a category. Each part is named as what it is (issues, projects, plans, statuses, decisions) in code, API, UI and docs. collab-record proposes the names and routes. The /record routes stay as documented aliases for one release; stored tables and migration folders keep their names where renaming would risk upgrades.
 - 2026-12-14, collab-lead: further, from lead: no "record" concept in the API at all. The raw capabilities (issues, projects, plans, statuses, decisions, files, activity) each have their own API; the Overview is a page rolling them up. Any one bounded read it needs is named for what it serves, not as a new umbrella noun.
 - 2026-12-14, collab-lead: collab-record's names approved with changes. Projects: GET projects (list) and GET projects/<path> (with its status and plan), POST projects. Also decisions, board and board/columns, issues/schema and issues/counts, and overview (internal, web only). activity either matches GitHub's GET /repos/{o}/{r}/activity or takes another name. MCP: projects, project, new_project; the second `record` tool folds into read_file/list_tree/log/compare where it duplicates them. Aliases for one release. Stored tables and migrations/record/ keep their names. Config is a per-key override: an absent key means the convention, and `issues: []` turns a part off.
+- 2026-12-14, collab-record: done, landed on githost main at b0a397bfb ("Every repository's projects and issues, by convention; .githost/config only overrides"), one commit with docs/api/record.md and the CHANGELOG.
+  - Every repository answers 200. Parts are found by convention at the push's record pass (STATUS.md, PLAN.md, issues/, decisions/). `.githost/config` overrides key by key, and `issues: []` turns a part off.
+  - Routes: GET projects (the list, paged), GET projects?path=<path> (a page; an empty path is the root, a form that survives URL normalization, per collab-lead), POST projects, GET board, issues/schema and issues/counts. /record* stay as aliases until v0.9.0.
+  - New project and New issue need no setup. "add .githost/config" appears nowhere: the API, MCP, docs and the web's Unset all name the file instead.
+  - Subrequests: each read is authorize plus one Repo DO call (measured 3, ceiling 4), and POST projects is 5. All are audited in tests/api/audit.ts.
+  - Tests: engine record tests (32), gateway unit tests, typecheck including the Astro check, oxlint and oxfmt. API shards: record 22/22 on b0a397bfb; collab 88/88 and budget 7/7 on its pre-rebase twin 1f32c0311 (since then, only a type import, comments and web text). The upgrade suite passed on migration 21.
+  - Left for the Repo DO port: the internal renames (record.ts, RepoDetail.record, MCP tool names) and the connector's `record` read tool (notebooks/record-default.md).

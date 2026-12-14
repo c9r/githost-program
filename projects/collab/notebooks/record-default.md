@@ -19,7 +19,7 @@ decisions and their reasons; githost's docs/api/record.md is the reference once 
   repositories with an `issues/` module from sprouting projects.
 - **Routes** (collab-lead, lead, design-head). Every one answers 200 for every repository:
   - `GET projects[?under=&after=]`: the list, ≤100 a page, `next`.
-  - `GET projects/<path>` (`.` for the root): the project with its status (markdown plus html
+  - `GET projects?path=<path>` (empty for the root): the project with its status (markdown plus html
     rendered at the push), plan, sub-projects (≤100), activity (≤30), notes, for_you (admins),
     decisions and the viewer's issues.
   - `POST projects {name, parent?}` → `{path, commit}`: `<parent>/<slug>/STATUS.md`, one commit as
@@ -29,10 +29,14 @@ decisions and their reasons; githost's docs/api/record.md is the reference once 
     repository unless `issues: []`.
   - The `/record*` routes stay one release as deprecated aliases (CHANGELOG).
 - **No activity route.** GitHub's `GET /repos/{o}/{r}/activity` is ref activity. Ours is commits by
-  author, so it lives inside `projects/<path>`.
+  author, so it lives inside the project page.
+- **The project page is a query, `?path=`** (collab-lead asked for a root that survives
+  normalization). `projects/.` became `projects/` under URL normalization, which is the list, and
+  `projects/` alone is one stray slash away from the list too. A `path` parameter names no folder
+  (unlike a reserved `projects/root`, which a real folder could be called), and an empty path is the root.
 - **No overview route** (lead). Pages read through platform's UiApi page reads (plat-record
   builds them). `Page.overview(repo, path?)` = memoized authorize and state, then ONE Repo DO
-  call, `projectRead(viewer, path)`, the same one `GET projects/<path>` makes. The viewer is
+  call, `projectRead(viewer, path)`, the same one `GET projects?path=` makes. The viewer is
   derived in the gateway; the answer is typed.
 - **Status HTML** is rendered by the engine at the pass (markdown.rs `render`, the README's link
   templates). It's stored with the renderer's version (markdown.rs `VERSION` = gateway
@@ -67,7 +71,7 @@ decisions and their reasons; githost's docs/api/record.md is the reference once 
   list_tree, log or compare. Proposal: list those four on the connector in its place, which are
   exact names agents already know. That breaks the note's "the connector's names are the
   bootstrap's" interchangeability for this one tool, so it's collab-lead's (or lead's) call.
-- `program_status` keeps its name (the note's), now reading `projects/.`.
+- `program_status` keeps its name (the note's), now reading `projects?path=`.
 
 ## Log
 
@@ -81,3 +85,23 @@ decisions and their reasons; githost's docs/api/record.md is the reference once 
     budget, and the upgrade suite (migration 21).
   - A cold serve spends about 4 minutes compiling the release engine, so run one serve first
     to warm it before run.ts's 600 s ready wait.
+- 2026-12-14, evening: the page moved to `?path=`.
+  - Shards on the amended commit: record 22/22, collab 88/88 (after one rerun, because a run
+    lost its loopback ports, EADDRNOTAVAIL, on the two audit checks), budget 7/7. Rebased twice
+    over main.
+  - **Landed on githost main at b0a397bfb.** Record 22/22 on it. Collab was not rerun on it
+    before the platform restart (collab-lead's order: no new long runs); 88/88 on 1f32c0311,
+    which differs only by a type import, comments and web text.
+  - **Cloudflare docs check** (the owner's ask; read on developers.cloudflare.com: DO llms.txt,
+    Invoke methods, SQLite storage API, Alarms, Workers limits). Nothing in this change departs:
+    - the new Repo methods are RPC on the stub, always awaited;
+    - each read consumes its cursors with `.toArray()` before any later await, and every list is
+      capped;
+    - the pass is one alarm, coalesced through the existing alarm helper;
+    - the requests stay at a fixed handful of subrequests, which is the charter's rule and
+      stricter than the documented 10,000.
+    - Types: record.ts now imports `SqlStorage` explicitly from `@cloudflare/workers-types`. The
+      rest of repo.ts and other files still lean on the ambient types; that's the DO port's to
+      sweep, not this landing's.
+  - The web's `Unset` no longer says "Name it in .githost/config": it names the file that starts
+    the part (a STATUS.md), and on the board, that issues are off or there's no project.
