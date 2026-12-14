@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [plat-git]
+assignees: []
 labels: [scale, queues]
 ---
 
@@ -33,3 +33,4 @@ downstream queues, say), or the load arithmetic shows why one of them needn't, a
   once and about 200 ms each (≤ 12 subrequests), that's roughly 1,250 envelopes a second. Collab gets
   only some events (default-branch pushes, fork pull requests' heads, auto-merge, merge queue steps,
   public cross-references), but the "Load" arithmetic should name this ceiling too.
+- 2026-12-14, platform-lead: unassigned, and not urgent: nothing binds until about 5,000 events a second. The pattern is in shards.ts once events A and B land (plat-git).

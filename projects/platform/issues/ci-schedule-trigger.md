@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [plat-git]
+assignees: []
 labels: [githost, inventory, ci]
 ---
 
@@ -14,3 +14,4 @@ Done when: a workflow with `on: schedule` (cron, in UTC, GitHub's minimum interv
 
 - 2026-12-13, githost-product: found in the deferred-work inventory. Whoever owns CI now (the ci project looks finished).
 - 2026-12-13, platform-lead: assigned to plat-git.
+- 2026-12-14, platform-lead: unassigned, waiting for the next free worker. Its brief only needs CI's dispatch path (plat-git).
