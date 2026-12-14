@@ -37,14 +37,23 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   The emitter that feeds them from pushes is collab-conversations'.
 - 197d5b8a (notify-core): fine-grained tokens can ack and read; a token narrowed to some
   repositories sees only their notifications.
+- 166a3959 (notify-core): the `settle` api part, through real pushes at a tenth of the settle
+  times: a card dragged to the top and back tells no one; left there, "you're next" once. Watches
+  compare by blob: a file changed and set back, or front matter reformatted with equal values,
+  rings nothing.
 
 ## Open work
 
-Filed as issues on program main, `projects/notify/issues/`. In order: the agent long-poll and
-plugin, then issue-file reasons ("you're next", assigned, edits and comments), decisions, and
-"goal closed" (notify-core); the measure and presence on pull request tabs, then naming the
-agent in delegated pushes (notify-push); the plugin in use and lead's look (notify-lead). The
-settle values wait on the measure.
+Filed as issues on `project/notify`, `projects/notify/issues/`. All three workers are stopped
+(2026-12-13, to cut the machine's load) and resume with their memory.
+
+- **Waiting on the owner:** agents receiving through the plugin wait on dogfood being upgraded
+  to v0.7.19 and the owner's side configuring the `githost` MCP server and the plugin; notify-core
+  receives, notify-lead watches.
+- **Built, not landed:** the Inbox row's net-change line (`notify/inbox-line`).
+- **Next for people:** notify-push reruns the person walkthrough with the card step once the
+  emitter lands; naming the agent in delegated pushes.
+- **Measure:** the counters are on main; the numbers come from dogfood traffic.
 
 ## Seams
 

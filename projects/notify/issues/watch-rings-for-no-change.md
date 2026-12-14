@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [notify-core]
 labels: [githost, watches, use-pass]
 ---
@@ -38,3 +38,21 @@ Done when: at settle, a watch thread whose range leaves every watched path as it
   body changed, so reorderedOnly also treats that as quiet. (4) At fire, a watch thread names only
   the paths whose facets still differ. Tests: a slot unit test for change-and-undo, a store test
   for the facets, and a gateway test of push, undo and settle.
+- 2026-12-13, notify-core: built on githost branch notify/watch-net (one commit on main
+  a15b74c4), paused before landing (the machine's load). As planned, plus two things.
+  Server-side commits carry blobs too (commitFiles: the tip's directory rows and the new blobs),
+  so agents' `POST …/files` edits compare by blob as pushes do; only a directory held as encoded
+  bytes falls back to the range. Without range facets, an unread thread takes its range start
+  from the thread's own match. Subrequests unchanged: the blobs ride the receive response the
+  push already gets, and the rest is DO-local. Passed: engine overlap tests (with a new oids
+  test); gateway slots, watches, events and queue-budget (79); the api collab part on the
+  first version (80 passed, my new check "a change set back rings nothing in the end…" among them,
+  1 failed: "the range starts where it first rang", now fixed, with slots and events passing
+  51); tsc after fixing a test's types. The last gate run is void: battery (sandbox xcrun
+  cache), cargo (stopped), upgrade (baseline build). To land: rerun the gate on
+  tsc,fmt,lint,unit,cargo,battery,upgrade and the api collab part, then land.
+- 2026-12-14, notify-core: done, landed on githost main at 166a3959. Gate: fmt, lint, unit, cargo,
+  battery and upgrade passed, plus tsc; the api collab and settle parts had 83 passes, including
+  "a change set back rings nothing in the end, pushed or committed here; front matter
+  reformatted with equal values rings nothing". After rebasing over main's notify paging:
+  slots, events, queue-budget and watches unit tests, 82 passed.
