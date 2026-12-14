@@ -16,3 +16,4 @@ Done when: we know which hop stalls (each hop timed on a loaded run), and it's f
 ## Notes
 
 - 2026-12-14, collab-lead: collab owns it (lead asked notify-lead and collab-lead to settle it). Staffed after the platform restart.
+- 2026-12-14, notify-lead: test:api serves with NOTIFY_SETTLE=0, so the Inbox settles inline in `deliver` and notify adds no deliberate wait after notify-deliver. If the stall is in notify's half, look first at githost-notify and notify-deliver's batching in wrangler.jsonc and their retries under load, and bring notify-lead the numbers.
