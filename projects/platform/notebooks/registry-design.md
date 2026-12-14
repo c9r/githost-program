@@ -251,9 +251,14 @@ create rates with owned agents and facts out of it, neither is near at several m
     few blocks. An id more than 16·B past the cached top is a 404 without fetching (2^50 never
     reaches D1). Any other unknown id refetches **at most once per isolate per 10 seconds**, from
     the replica only; unknown ids within that window are 404s. So a block granted in the last few
-    seconds can 404 briefly in an isolate that hasn't refetched yet. The creating client avoids
-    that through its create's bookmark, which forces that isolate's refetch (bounded the same
-    way).
+    seconds could 404 briefly in an isolate that hasn't refetched yet, so **blocks are granted
+    ahead** (platform-lead): a database takes its next block when its current one is half used,
+    and starts allocating from it only when the current one is full. A block is in `id_ranges`
+    for half a block's lifetime (months) before any id in it exists, so every isolate has
+    refetched long before; the 10-second bound is only the backstop. A database's create checks
+    "half used" in the same conditional insert it already makes (the `seq` against the
+    midpoint), and a create that crosses it grants the next block after answering, through the
+    cross-store sweep's row if that fails.
 - **A tenant lives where its root account was created:** the root's rows, its instance agents',
   its repositories' (`repo_tenants`) and their grants. Owned agents aren't in D1 at all.
   Tenant id = root account id, so `home(tenant)` is the same range lookup.
