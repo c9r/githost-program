@@ -226,26 +226,20 @@ anyone wants it).
 
 ## Moving an instance: one cutover
 
-The Registry's SQLite and D1 already hold the same rows (the mirror). The move:
+**Decided (selfhost-lead, 2026-12-14): every instance crosses by backup and restore,** the same
+path as the dogfood, with no in-place driver. No self-hosted instance exists yet, and piece 4
+reissues every token anyway. The restore (`scripts/backup.ts`, `restore-all`) makes the calls an
+administrator would, onto a fresh instance of the new code, so the fresh instance is D1-first
+from its first row and assigns ids of its own. Nothing that keyed on an old id survives. The
+in-place steps this section used to list (drain the Registry's mirror, rebuild `accounts` and
+`repos` with `AUTOINCREMENT` and carry the Registry's sequence, copy the facts) are dropped,
+along with the legacy owned-agent rows they would have kept.
 
-1. Drain the mirror: the Registry's `sync`, as `/-/setup/migrate` does.
-2. D1 migration: rebuild `accounts` and `repos` with `AUTOINCREMENT` (create, copy, drop,
-   rename), then set `sqlite_sequence` for each to **the Registry's own sequence value**, not
-   `max(id)`. Ids of deleted repositories are above every live row's, and must stay unused.
-3. Create `DB_FACTS` and copy `repo_facts` over once (or rebuild through the backfill), then
-   drop the facts tables from `DB_ACCOUNTS`.
-4. Deploy the code that writes D1. The Registry class stays one release as a stub for
-   Cloudflare's class migration, then goes.
-
-**The dogfood moves once.** Phase 2's cutover (plat-retire's runbook, scoped-agents.md "Ids at
-the cutover") restores the dogfood through `scripts/backup.ts` onto a fresh instance. The restore
-makes the same calls an administrator would, so the new instance assigns ids of its own. Nothing
-that keyed on an old id survives: the "a:"/"i:" DOs are created fresh, and every token is
-reissued. So once this has landed before piece 4, the fresh instance is D1-first from its first
-row, the restore writes D1 through the new create paths, and steps 1–3 don't run for the
-dogfood at all. It moves once, at the cutover. **Steps 1–3 are for in-place upgrades** of
-self-hosted instances. There, R2 packs are keyed by repository id, so the sequence has to start
-past every id the Registry ever handed out (step 2). `tests/upgrade` covers that.
+**The directory's landings ride the same crossing as piece 4.** Landing 2 onward changes
+`DB_ACCOUNTS`' schema in ways an in-place rerun can't follow, so they go in the release piece 4
+lands in, under the storage epoch selfhost-lead's refusal reads, and the upgrade suite's
+move-instead-of-in-place exception covers them too. Landing 1 (facts to `DB_FACTS`) only adds
+stores and is rebuildable, so it can go earlier.
 
 ## Owned agents and ids (2026-12-14, with plat-retire, architect and platform-lead)
 
@@ -264,8 +258,7 @@ blocks the owner takes from D1 (`id_blocks`). What that changes here:
   ids are past `Int` either way, so their `databaseId` is null and they carry
   `fullDatabaseId: BigInt`, as GitHub does.
 - **Id → account:** below 2^40, `accounts`; at or above, `id_blocks` gives the owner, then the
-  owner's DO gives the agent. Legacy owned agents on an in-place upgrade keep their old small ids
-  in `accounts` rows marked as moved (`owner_id` set), so the same rule finds their owner.
+  owner's DO gives the agent. (No legacy rows: every instance crosses by restore.)
 - **createRepo's grantees:** top-level ones are bound by id in the batch, as above. Owned-agent
   grantees resolve through their owner's DO before the batch: one call, since they share the
   repository's owner. Their retire race is the one the grant sweep on retire already covers.
@@ -273,9 +266,8 @@ blocks the owner takes from D1 (`id_blocks`). What that changes here:
   its owner's account), so `repos.owner_id` always names a row in `accounts`.
 - **Unaffected:** facts and reach are keyed by id with no foreign key into `accounts`. The
   `agents` view in `DB_ACCOUNTS` lists top-level accounts only.
-- **Self-host upgrades:** whether they go in place (steps 1–3 above) or through the same
-  backup/restore as the dogfood is selfhost-lead's call. Both paths stay in this design until
-  it's decided.
+- **Self-host upgrades:** by backup and restore, as the dogfood (selfhost-lead's decision; next
+  section).
 
 ## Changing N, the number of fact stores (architect)
 
