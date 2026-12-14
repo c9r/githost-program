@@ -140,3 +140,46 @@ The work carries its own factoring, so the owners are the workers already on eac
 (actor queue), plat-git (replication, fed views), platform for CI's own messages and runners, and plat-retire
 for Account at piece 4. Step 0, the ownership test, is small. platform-lead should give it to whoever
 starts first, ideally plat-actors, since the actor queue's prefixes depend on knowing which aspect owns what.
+
+## What goes on the actor queue, and why (2026-12-14)
+
+The owner's model: only what must be **ordered** or **scheduled** goes through a DO's actor queue, and
+that's a feature. Everything else, requests above all, is handled directly, with re-validation where
+it interleaves. Each piece of work, with its reason:
+
+**On the queue: the Repo DO**
+
+| Work | Ordered or scheduled? |
+|---|---|
+| `replication/deliver` (the event log to the Tenant) | **ordered:** seq order per stream, one in flight; foreground priority |
+| record compute after ref moves | **scheduled:** debounced 1.5 s, so a burst of pushes computes once |
+| search indexing (from the `githost-search` queue) | **scheduled:** debounced 10 s; one engine step per message |
+| tree mirror after the default branch moves | **scheduled:** debounced; one engine page per message |
+| repack, reclaim scan and rewrite, orphan sweep | **ordered:** at most one pack operation at a time, since each swap assumes no other pack operation ran; scheduled after writes; one engine step per message |
+| pack collection after the 15-minute grace | **scheduled:** a delay |
+| merge queue steps | **ordered:** the merge queue's order is its meaning |
+| CI dispatch handoff to the Runner DO (from `githost-ci`) | **scheduled:** retry with backoff until the enqueue is acked, idempotent on the dispatch id |
+| CI watchdog backstop, check-run archive pages, CI charge drain | **scheduled:** periodic, paged |
+| push hooks' `pushed` reactions (from `githost-pushed`) | **scheduled:** after the push commits, retried up to 10 times |
+| collab after a push: code owners, closing references, auto-merge | **ordered** after the push they read (enqueued in its transaction), and retried |
+| delivery to *other* Repo DOs (fork syncs, cross-references) | **scheduled:** retry until acked |
+| handoff to Cloudflare queues (`notify-deliver`, `hook-deliveries`) | **scheduled:** retry until the send succeeds, since a `send()` can fail |
+| overlap and watches index steps, record feed pages, retention, export expiry, storage report | **scheduled:** periodic or paged |
+
+**Off the queue, handled directly, with re-validation where it interleaves:**
+- **pushes and ref updates:** git needs a synchronous answer; compare-and-swap in one `transactionSync`, refused as `stale info`;
+- **API commits** (`commitFiles`): the same CAS, with retries in place;
+- **issue, comment, review and label writes:** one transaction each, which enqueues its follow-ups in that transaction;
+- **every read**, `access()`, `state()`, authorization and page reads;
+- **imports' completion**, and the engine call inside a push (the request awaits it, then re-validates).
+
+**The same test applied to the other classes:**
+- **Tenant.** `ingest` is a direct RPC: applied at once, guarded by seq. Notification handoff after
+  apply goes on the queue (**scheduled**, retry until sent). Direct-grant views to homes go on the queue
+  (**ordered** per home). Fed views' pulls and every read are direct.
+- **Account.** The revocation cascade and retirement pages are **scheduled** (paged). Event delivery to
+  its Tenant is **ordered**. Token checks (`verify`) and every read are direct.
+- **Inbox.** Settle turns and Web Push are **scheduled**. `deliver` and every read are direct.
+
+Anything not on these lists stays off the queue. A new piece of work goes on it only with a reason
+from these two words, written in its message type's comment.
