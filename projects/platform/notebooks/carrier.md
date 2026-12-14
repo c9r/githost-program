@@ -85,3 +85,39 @@ plat-d1 reviews this, especially expiry, replay and what a claim may name.
 - plat-record's page reads use typed HTTP reads with the claims credential, not an RpcTarget.
 - The construction guard (plat-d1) is unaffected; it sits at the entry wrapper either way.
 - The cost of the move rides on the factoring, class by class. plat-actors' plan and cost include it.
+
+## Review of the claims credential (plat-d1, 2026-12-14)
+
+What it protects against: nothing outside reaches a DO directly, so the credential guards against callers inside
+the platform that hold less authority than the gateway (the engine and runner containers, the push-hook sandbox)
+and against a gateway path that forwards the wrong caller. The points below follow from that.
+
+1. **Its own key.** Sign under HKDF(INTERNAL_SECRET, "githost/claims/v1"), never the secret itself, and verify
+   under both slots (`acceptedSecrets`, src/internal-secret.ts). The containers get other derived keys, never
+   this one: a CI job or a compromised build that could derive it could mint any user's claims.
+2. **Expiry is the request.** `exp` is the minting request's start + 60 s, checked with a few seconds' skew. A
+   credential is never stored or carried into later work: not in a queue message, an alarm's state, an outbox
+   row or a log line. Later work carries the event's recorded actor and runs under system claims. A token
+   revoked mid-request then stays good for at most a minute.
+3. **Replay: bind the audience.** `aud` names the target object or objects (`r:<id>`, or the up to 5 ids of a
+   `repo:` search), and the edge refuses a credential not addressed to it. With a minute's expiry that's
+   enough. A nonce would need storage on every write, and the request's own semantics already guard writes.
+4. **What a claim may name: identity and the token's limits, never authority over the target.**
+   - The principal by numeric id, not login, since logins are renamed, retired and reused from phase 2
+     piece 4.
+   - Its kind: user, agent, job or connector.
+   - Its owner id and agent chain (≤ 8, as access() takes it).
+   - The token's id, scopes and repository list.
+   - For a job token, its repository, run and permissions.
+   - Never a role on the target, visibility, plan or membership. The target computes roles from its own policy
+     (authorize() stays in the Repo and Account DOs). Membership stays the owner's Account DO's to answer: a
+     claim would go stale with no way to recall it.
+5. **Anonymous is a claim too.** It's signed with principal null, so a DO tells a public read (anonymous
+   claims) from a missing credential (401).
+6. **System claims can't be told apart by key.** Every module of the Worker holds the same env, so "issued only
+   off the request path" is a code property. Mint them in one module that only alarm and queue entry points
+   import, with a lint import boundary and a test that no route module reaches it. A DO's own alarm needs no
+   credential to call itself.
+7. **Format.** A header `x-githost-claims: v1.<base64url canonical JSON>.<base64url HMAC-SHA256>`, verified
+   with `crypto.subtle.verify` (constant-time), and a payload size cap (the chain and the repository list are
+   bounded).
