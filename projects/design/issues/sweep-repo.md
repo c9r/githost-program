@@ -62,3 +62,7 @@ main or has a reason to wait.
   - Tooling: the web unit tests and scripts/serve.ts build into the same apps/web/dist. Run
     together, the server serves pages whose CSS no longer exists (unstyled frames). Run one at a
     time.
+- 2026-12-14, design-system: the sign-off leftovers are all closed. The byline, ref-chip and hunk
+  items landed at a8c1bab5d. Tags' commit link and the branch cards' icons landed at b91d4aff3.
+  Settings Access already fit on one line. Frames are in review/sweep-repo/leftovers/. Still open: the
+  section-head inset (owner's call, so it waits).

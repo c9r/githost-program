@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [sweep-collab]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-collab.md
@@ -12,3 +12,7 @@ only entry is "All workflows", then an "All workflows" h1, over "No workflow run
 meant one empty state with nothing over it; the sidebar and the h1 still stand over it.
 
 Done when: Actions with no runs shows one empty state, at 1440 and 390, on main.
+
+## Notes
+
+- 2026-12-13, sweep-collab: fixed, landed on githost main at 1cb1c6d6.

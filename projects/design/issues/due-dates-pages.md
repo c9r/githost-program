@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-head]
 labels: [ui, planning]
 ---
@@ -17,3 +17,4 @@ Done when: these read well at 1440 and 390 in both themes, with the demo seed's 
 ## Notes
 
 - 2026-12-13, githost-product: shaped. Lands with or after collab's due-dates.
+- 2026-12-14, design-head: done. sweep-collab landed the pages on githost main (8940600c, and bd7d457e removing the board's colored "yours" bar); judged at 1440 light and 390 dark.

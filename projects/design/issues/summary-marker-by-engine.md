@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui, system, safari]
 ---
@@ -13,3 +13,4 @@ Probed: both engines render the summary as `display: list-item; list-style-type:
 ## Notes
 
 - 2026-12-13, ui-webkit: found in the dark WebKit pass (projects/design/issues/ui-gate-webkit.md).
+- 2026-12-14, ui-webkit: done on githost main 52b0c798e, as design-head called it. components.css hides the native marker in both engines (`list-style: none` and `::-webkit-details-marker`) and draws the icon set's chevron-right as a masked `::before` in `--fg-muted` (CanvasText in forced colors). It is sized from the summary's x-height (`1ex * 16 / 9.6`), centered on it, and turned 90° on open. Summaries that draw their own control opt out: buttons, menus, drawers, side-edit, docs contents, board columns, thread replies, a comment's Edit, the "again" summary and the settings picker on a phone. Seen closed and open in Chromium and WebKit.

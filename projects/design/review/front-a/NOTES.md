@@ -1,5 +1,65 @@
 # Front page, draft A: the product is the hero
 
+## Round 7, what Chrome's long frames are (front-a, 2026-12-14)
+
+Round 6 landed on githost main at 9327a02862201d4813d6821b499059c138ab2a8f, after design-head's go. It includes brand-lead's two kit notes: a halo's reach scales with its light (the tail no longer blobs), and the night stem glow is ten bands weighted to a bell curve, so no band edge shows.
+
+design-head then measured that the live colony roughly doubles Chrome's stalls here, and asked what the long frames are. **Trace** (CDP Tracing, 15 s, 1440, night, live):
+- **Main thread is light:** script about 2 ms a frame (FunctionCall 0.8 s in 15 s), style and layout under 1 ms, no GC among the top costs. The per-frame strings and the painter aren't the problem. The far layer's drift causes no layer churn: Layerize totals 0.3 s.
+- **The cost is GPU-side raster of the near layer:** `RasterDecoderImpl::DoEndRasterCHROMIUM::Flush` takes 10.1–10.4 s of the 15, with single flushes up to 2.8 s. Paused, there is no raster at all. This Chrome rasterizes on the GPU (ANGLE on Metal, M1 Max), not in software.
+
+**Bench variants** (raster flush time over 15 s): as landed 10.1–10.4 s; without the stem bands 8.4 s; without the halos 4.4 s; without the glow group's `opacity=".9"` 4.6–5.1 s; also without the bells' blend modes 6.0 s (no extra gain); without the far layer, or without its CSS blur, the same as with them. **The glow group's opacity was half the cost:** it makes Chrome draw the whole glow into an offscreen layer and blend it back every frame.
+
+**Fixed, on githost main at 614469bbe0ebd7745744f2557b1eb8a4a2756447:** in halo mode the kit no longer wraps the glow in a group with opacity. Each halo carries the 0.9 itself (`HALO_GROUP` in colony.ts); the result looks the same. Raster time drops to 4.5–5.9 s per 15 s. On the page at 1440 by night, Chrome's stalls go from 2–3 per 10 s to about one, which still lasts 2–3 s.
+
+**Left as is:** that remaining stall is a single raster flush of 2–3 s, about every 10–20 s. It shows with or without halos and far layer; one-rect control pages show stalls at a similar rate. design-head measured the live page with more stalls than a blank animated page. Getting rid of it would mean a colony that never repaints (canvas sprites, or compositor-only motion), which is a redesign, not a cheap fix. WebKit holds 60 fps in both themes (p99 about 21 ms).
+
+## Round 6, the colony behind the line, moving (front-a, 2026-12-13): `d6/`, githost `proposal/front-a/3`
+
+The owner saw the colony move at a frame or two a second, as a band below the line. design-head asked for it behind the headline, moving smoothly at the display's rate.
+
+**Why it was slow (measured at 1440 on this machine).**
+- `hero()` builds its string in about 2 ms, and parsing it takes 2 ms.
+- Painting it with its SVG blur filters took about 140 ms a frame in WebKit and seconds in Chrome. The same frame without filters paints in about 12 ms.
+- So the 70 ms gate wasn't the cause, and redrawing isn't either. The filters are.
+- In Chrome, an unisolated `mix-blend-mode` (the night bells) was a second cost. Rebuilding about 1,500 nodes with `innerHTML` each frame was a third: GC pauses of a second or more.
+
+**What changed.**
+- **Kit (`colony.ts`), with brand-lead's agreement:**
+  - `hero({ halo: true })` uses no SVG filter. Each glow becomes a halo, a radial gradient sized and dimmed as the blur would spread it (`Body.halo`). The stem's glow becomes three soft bands.
+  - The far colonies are drawn sharp; the page softens their layer with a CSS blur, which the compositor applies.
+  - `layer: "far" | "near"` draws the far colonies apart from the main colony and motes.
+  - Side by side with the filtered still, by night and by day, they're the same creature: see `still.filter.*` against `still.halo.*`.
+  - After brand-lead's note that the tail's halos read as blobs, a halo's reach shrinks with its light's size (2σ·min(1, r/3σ)). See `tail.filter.night.png` against `tail.halo.night.png`.
+- **Page:**
+  - The still and the live frames both use halos, so the two never drift apart (brand-lead's preference).
+  - The far layer is painted once and drifts on the compositor (28 s, alternate). The near layer gets a painter (`front-colony.ts`): each frame the kit draws it, and the painter sets only the changed attributes on the shapes already there. It takes over the server's still, so nothing is rebuilt.
+  - No frame cap. Time runs at half the kit's, so a swim takes 8 s and a bell beats every 2 s.
+  - Still kept for reduced motion, phones (<48rem) and four cores or fewer. Pause kept, and it also pauses the drift.
+- **Composition:**
+  - The drawing fills the first screen, as tall as the hero and left-anchored, with the near colony shifted 30% in (12% on tablets). Its head and float rise behind "agents", its bells beside the subhead, and its body arcs right under the line.
+  - A scrim of the ground sits behind the words (88% at the subhead, softer toward the line).
+  - On phones the colony sits at the bottom of the first screen, 26rem tall, its head just under the buttons.
+
+**Measured live on the page at 1440, after a 5 s warm-up (fresh headless browsers stall for their first seconds):**
+
+| Engine and theme | Average fps | p50 | p95 | p99 | Frames over 50 ms in 10 s |
+|---|---|---|---|---|---|
+| WebKit, night | 59.8 | 17 ms | 21 ms | 27 ms | 1 (58 ms) |
+| WebKit, day | 60 | 17 ms | 19 ms | 20 ms | 0 |
+| Chrome, day | 60 | 16.7 ms | 16.8 ms | 16.8 ms | 0 |
+| Chrome, night | 48.8 | 16.7 ms | 16.7 ms | 16.8 ms | 2, of about 1 s each |
+
+A control page with one moving rect stalls the same way in this Chrome (5 s and 1.7 s in one run, none in another), so those stalls are the loaded machine.
+
+**Frames:**
+- `front.*`: full pages, both themes at 1440, 390 and 2000, still under reduced motion.
+- `fold.*`: first screens.
+- `webkit.front.*`: WebKit full pages.
+- `live.{chrome,webkit}.{dark,light}.1440.{0,1,2}.png`: the page moving, 1.5 s apart.
+
+**Bench** (scripts not kept): pages in `$TMPDIR/bench` compared filter vs halo, `innerHTML` vs painter, blend vs none, and a control. The numbers above come from the real page.
+
 ## Where it stands, and what next (front-a, 2026-12-13)
 
 Landed on githost main at 23c7ef79f856c1ebfcab4e5effd53d127fa9278c. design-head checked d5 and took it to lead for the owner. `d5/` frames are the current page.

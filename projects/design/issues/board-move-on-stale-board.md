@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: [design-director]
+state: done
+assignees: [pr-type]
 labels: [ui, board, use-pass]
 ---
 
@@ -21,3 +21,4 @@ Done when: two moves in a row, however quick, put the card where the second one 
 ## Notes
 
 - 2026-12-13, githost-product: found in the use pass on issues and the board (projects/product/notebooks/use-2026-12-11.md).
+- 2026-12-14, pr-type: done on githost main at ade458e4. Each board page carries the moves it just committed (`w=<rank>~<column>~<path>`, in its URL and its Move forms' action, at most a dozen). While the board is pending, the handler draws it with those the index hasn't read and works out the next move from there; moves the index already says drop out, and all do once it isn't pending. tests/web does Move to top, down and straight back up, each from the page the last drew; board-order's unit test does the issue's down-then-up on a stale board. The Move forms now also keep the board's arrangement and due filter (they used to post to the bare board URL, so a move from By assignee came back By state).

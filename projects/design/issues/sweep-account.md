@@ -56,3 +56,13 @@ main or has a reason to wait.
   were stale.
   Next: users and agents step 1 (copy, Members, /<login> with /agents/<login> → 301), on top of
   plat-d1's kind-user wire branch. Then the narrow Markdown table at 390 and the list above.
+- 2026-12-14, sweep-account: users and agents step 1 (UI) landed on githost main as 16c1ecd5, on top
+  of plat-d1's wire change (kind "user"). test:web passed on the pair. test:ui failed only on the
+  signed-out front page, which this change doesn't touch.
+  - A user's profile is /<login> (pages/[org].astro rewrites to the profile page, so its forms post
+    to /<login>). /agents/<login> for a user answers 301, keeping ?tab=. Links go through
+    accountPath(login, kind).
+  - The words: User, Users and agents, Members, and Quickstart for users. The docs prose is
+    brand-lead's.
+  - Scoped agents (/agents/<owner>/<name>) are step 2, after platform's identity work.
+  Next: home-first-run, then the narrow Markdown table at 390, then the list above.
