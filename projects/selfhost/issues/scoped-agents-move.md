@@ -24,3 +24,11 @@ The promise in docs/selfhost/upgrading.md stands: upgrades keep storage in place
 - **platform:** the backup client in that release still reads a pre-piece-4 instance.
 - **Also crossing:** plat-fetch's directory landings 2 onward (D1 the source of truth for accounts and repos, the Registry DO gone) ride the same crossing: same release, same epoch, same upgrade-suite exception. Landing 1 (the rebuildable DB_FACTS stores) upgrades in place as usual.
 - **dogfood:** the cutover runbook becomes a dogfood.sh subcommand with a test (see program-record-on-githost.md).
+
+## The crossing starts at plat-fetch's landing 2 (2026-12-14)
+
+plat-fetch's landing 2, every directory write moving to D1, can't be converted in place either: the id sequences live in the Registry DO's SQLite. It lands before piece 5, so the crossing starts there, and pieces 3–5 land inside it. platform-lead approved this.
+- **One marker, one rule.** The `storage_epoch` row is written only when `accounts` is empty, never by a migration running over existing accounts. Whoever lands first adds it (plat-fetch in landing 2, or plat-retire), and the other reuses it. The refusal reads the marker, not a commit.
+- **No release anyone installs is cut between landing 2 and piece 5.** Otherwise a self-host on that release would cross twice. If a release has to go out in that window, platform-lead hears first, and landing 2 is weighed for later.
+- **The dogfood refuses too.** A dogfood `start` with a newer tag is an in-place upgrade. So dogfood.sh refuses when its local accounts database holds accounts and no epoch row, and the dogfood moves only through plat-retire's runbook, once, at piece 5's cutover.
+- **The upgrade suite (plat-record)** compares the baseline's epoch with HEAD's. It upgrades in place when they're the same and runs the crossing when HEAD's is newer. It lands before or with landing 2.
