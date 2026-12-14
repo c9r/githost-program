@@ -18,6 +18,16 @@ no limit silently truncates or denies what's allowed, and no real tenant ever ne
   - The single wake and dead queues go with plat-md.
   - plat-pack judges the hot keys: a popular repository's Repo DO, a giant org's Tenant and Account
     DOs, and a big fork network's ledger.
+- **Decided today:**
+  - DOs and service bindings move from Workers RPC to HTTP routes and typed clients (`notebooks/carrier.md`).
+    Authority reaches a Domain as a short-lived signed claims credential, and a missing caller is never
+    SYSTEM. The push-hook sandbox stays RPC.
+  - Each DO class becomes the backend-domain shape, class by class (`notebooks/do-actor-plan.md`).
+  - The crossing (backup and restore onto a fresh instance) starts at registry landing 2. No release is
+    cut between landing 2 and phase 2's piece 5.
+- **Open on main:** the platform acceptance battery failed two push checks under load on 15361d5. They
+  were errors, not lost pushes; plat-git is on it. A serve connection leak exhausted the machine's
+  loopback ports; plat-pack is on it.
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
   Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
@@ -39,13 +49,13 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | org fed views piece 1 (one authorization rule) in its gate | event delivery per events.md step 2 (notebooks/event-delivery-plan.md: an actor-queue message per destination, ~$275) |
+| plat-git | push failures under load: clean rejection for a race loser, idempotent push after a dropped DO call, a test under load | org fed views; event delivery step 2 on plat-actors' 1a |
 | plat-d1 | explicit construction now (lead): a guessed repo, login, token or OAuth name writes no DO storage, in Repo, Account, Tenant and RunnerQueue; INTERNAL_SECRET rotation and ci-secrets-at-rest gates | proves status and type cross a real stub; reads token verification in architect's authority sweep; reads each phase 2 piece |
 | plat-retire | scoped agents phase 2 piece 1 in its gate (re-planned in issues/scoped-agents.md) | pieces 2 (URL names), 4 (Inbox by id), 5 (flip and cutover, after plat-fetch's piece 3) |
-| plat-record | page reads on UiApi (notebooks/page-reads.md), shape to agree with collab-record and architect | Repo DOs by id at the cutover; upgrade suite proves the backup-and-restore crossing |
+| plat-record | SYSTEM defaults removed; the claims credential and verifier on the minting, exporting and destroying methods (plat-d1 reviews) | page reads as typed HTTP reads |
 | plat-md | event sharding out (N = 1, shard code, bindings and templates deleted; self-host drains in one deploy). Wake fixes landed 61cae181 | binding-name pass on what remains |
 | plat-fetch | pruned_before, then registry-singleton landing 1 (facts) | landing 2 (D1-direct creates, schema guard, bookmark); phase 2 piece 3 (owned agents leave D1), before plat-retire's flip. Later split designed: id range table granted ahead, hash-partitioned claims |
-| plat-pack | stopping a task frees its servers even under SIGKILL (the cause of the port exhaustion) | split-line test; partial cache's suites |
+| plat-pack | the serve's connection leak (collab audit), at its cause, with a check that fails when connections grow with requests; the release gate's two ui 500s | split-line test; partial cache's suites |
 | plat-actors | fixes3 (7 DO bugs, wake send, concurrency rule) gating to land; then do-start-session-recheck (security), do-uncount-storage-hold | actor queue and aspect factoring per do-convention.md, plan and cost to platform-lead |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
