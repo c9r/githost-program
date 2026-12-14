@@ -8,20 +8,19 @@ runner on a subscription login. Design worked out with the teams it touches, wri
 step that retires a piece of agent-programs on githost main, with lead told when agent-programs'
 side is ready.
 
-**Where it stands (2026-12-14, later):** step 1's first real run is back (owner-side/convergence
-notes/runner-first-run.md, f0e77dca): it ran end to end; 1, 3, 5, 6, 8, 9 passed; 2 (push from the
-sandbox, no pull request) and 4 (sleep an hour late) failed; 7 woke only by fallback. Routed:
-runner-local (sandbox network, idle sleep, trust, isolation, TMPPREFIX, leftovers, stale snapshot),
-runner-server (provenance session URL, transcript completeness, headless guidance), notify (the
-60 s wake gap), collab (an MCP tool to open a pull request). A second owner-side run follows, with
-scoped names. Then step 2 (`step-2.md`), which also waits on resume (server half) and V9.
+**Where it stands (2026-12-14, evening):** step 1's second real run is with agent-programs' side,
+on githost main 066ab424b (`first-run.md`). Every first-run finding is fixed on main, and resume
+with memory has landed (384c3d416); the served e2e is green on it, 11 checks. Spend (V9) lands next
+(runner-server). Then step 2 (`step-2.md`).
 
 **On githost main, in order:** runner registration and RunnerQueue (983b5ef18); omission never
 ends a session (93b736368); githostd (9818159f8…33b43ca41, 951a7594b); the start act (8ce299175);
 waking (76859302a, with notify's 7b12d830); transcripts (96b2f32c3, merged parts b5a58de41,
 retention a76400a56, per-program setting 9101b7e2d); session tokens (411a5cb23); the ended rule
 (9e973a741); session provenance on pushes (533dbd2a7); kept work on the session (76601b36d); the
-runner pick (f71dbe918); supervisor MCP tools and whoami (70c410b6d); the served e2e (35c76b39b).
+runner pick (f71dbe918); supervisor MCP tools and whoami (70c410b6d); the served e2e (35c76b39b); usage ingest (d99b5ec0e);
+message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes (531258b10); resume
+and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b).
 
 ## Who is on what
 
