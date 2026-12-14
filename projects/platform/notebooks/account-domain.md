@@ -460,7 +460,7 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 
 ## Status (plat-retire, 2026-12-14): step 1 built, work in progress
 
-- **Branch:** githost `proposal/plat-retire/account-domain-2` at 51ce3e838, on plat-actors' module (1fd0a29eb). The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
+- **Branch:** githost `proposal/plat-retire/account-domain-3`, on main (the Domain module landed at d2c6712b); account-domain-2 is superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
 - **What it has:**
   - the `AccountDomain` class with its gate;
   - account: create, profile, PATCH by self;
