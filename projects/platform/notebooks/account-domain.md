@@ -482,3 +482,5 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
   3. extensionless imports, as the rest of githost;
   4. row types as type aliases, not interfaces, so they can type `SqlStorage.exec`;
   5. `DELETE /sessions/current` takes the session's own raw token, a fifth exchange route.
+
+**Storage epoch (plat-fetch, 2026-12-14).** The epoch lives in one place, `apps/gateway/src/epoch.ts`, from plat-fetch's landing 2 (`plat-fetch/d1-direct`). It holds `EPOCHS`, each entry with what it changed, and `CURRENT_EPOCH`. env.ts re-exports it, and selfhost's refusal imports it and takes its text from `EPOCHS`. Piece 5, the switch of the last Domain, adds the `'ids'` entry with its text, bumps `CURRENT_EPOCH`, and writes the marker only into an empty directory, as its 0012 migration does. Nothing defines a second epoch.
