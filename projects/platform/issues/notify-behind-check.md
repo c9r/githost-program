@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-git]
 labels: [githost, events]
 ---
@@ -88,3 +88,14 @@ that the window in (1) is acceptable and says why. A test covers each.
   collaborator casing leak at 58cf6988 (tenant migration 12), and the team membership returning
   after an org remove and re-add at 864e1eb1 (tenant migration 13). Back to this issue's own fix:
   the branch rebases next, with its migration renumbered to 14.
+- 2026-12-13, plat-git: landed on githost main at 5f8404ed. Closed.
+  - The tenant keeps each repository's gap-free applied prefix (`applied_seq`, with `seq_early` for
+    seqs that arrive before the ones below them; tenant migration 14). `readersOf` reports a
+    repository as behind until the prefix reaches the event's predecessor. A gap older than
+    `GAP_MS` (a minute) counts as lost and holds nothing back.
+  - notify's wait doubles each try (2, 4, 8, 16, 30, 30, 30 s), so it waits two minutes before
+    delivering to the readers known.
+  - Tests cover out-of-order apply, redelivery, gap aging, and the wait's growth and cap.
+  - plat-d1's case (delegation after collab) passes with core+collab+delegation and two event
+    shards. Upgrade passes.
+  - ci's concurrency-group ordering, noted above, is still unconfirmed and isn't covered here.
