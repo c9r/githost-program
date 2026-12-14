@@ -11,8 +11,6 @@ Lead's goal, 2026-12-14: githost scales to several million users with no archite
 1. **The Registry singleton.** It handles every account and repository write, sign-in changes, `setReach` from every tenant's alarm, the index consumer's facts, and `accountsForWrite`. In hand: registry-singleton.md (plat-fetch).
 2. **Event-rate writes to one D1 primary.** `indexFacts`/`forgetFacts` (public repositories' search facts, from the index consumer) and `account_reach`. Batching only moves this cap. These have to scale with tenants. In hand: registry-singleton.md.
 3. **Event-rate reads on DB_ACCOUNTS' primary.** `ownersAndAdmins` (the notify consumer, for every notified event), `tenantsOfLogins` (the index consumer's envelopes without a tenant; `hideRemoved`) and `signinUnchanged` (every sign-in) read with `first-primary`, so replicas don't help them. Read-your-writes has to come from a bookmark or from the writing entity, not from the primary.
-4. **The `githost-wake` queue is single.** It carries one message per agent between takes, so its rate grows with running agents up to the queue's 5,000 messages a second. Shard it by tenant like the others.
-5. **The `githost-dead` queue is single.** It gets every final failure, so a failure storm in one tenant funnels through it for everyone. Cheap to shard alongside wake.
 
 ## Hot keys, not caps by the definition above
 
@@ -42,6 +40,8 @@ That binds at hundreds of members, not millions of users. It's a cap of the arch
 **A big fork network's ledger (`@network/<id>`): not a cap.** It holds `pack_holders(key, repo)`, about packs × forks: 100,000 forks × ~10 packs is a million rows, well under 1 GB. It's written on fork creation, a member's repack collection, and deletion. It's never touched by a clone or fetch, since pack grants need no call. Fork creation rates are orders of magnitude under 1,000 a second. Nothing to do.
 
 ## Checked and fine
+
+- **Single queues (wake, dead) are not caps.** These were items 4 and 5. Lead, 2026-12-14: a queue's throughput limit is an infrastructure limit, the same class as D1's size. Cloudflare can raise it, and the product can be swapped. So it must not shape the design, and nothing more is built around queue limits. Whether the existing event sharding should come out is architect's judgment.
 
 - **Cross-tenant reads of the directory** (search across public repositories, the agents view, administrators' listings). This was item 4 until lead asked, 2026-12-14, for the specific reason they cap growth. There isn't one that survives scrutiny. Reads scale with replicas and caching, and the data can be split when size demands it, which is an infrastructure limit. Their writes at event rate are item 2. Public search still deserves its own design, but not as a cap. What these reads are checked against (lead) is that every query is efficiently indexed: no scan that grows with the directory. plat-fetch checks the directory's queries against that as part of registry-singleton.
 
