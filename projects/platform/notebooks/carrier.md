@@ -372,6 +372,34 @@ and the Container, not in git). The inventory places each class by the secrets i
 3. Tests per Worker, including the cross-Worker paths, run through the one-Miniflare serve with every
    Worker in it. the reference platform had none, and the drift followed.
 
+**Why HTTP between Workers, in this layout (the owner).** Separate Workers get separate deploy and upgrade
+cycles, so during a rolling deploy a caller and a callee on different versions meet. An HTTP route with
+explicit status codes and tolerant JSON degrades predictably; an RPC stub's method and argument shapes
+break. So the two recorded RPC exceptions are revisited:
+- **Item 9's `render(request, api)` goes.** It existed only to pass web a UiApi stub without a gateway→web
+  cycle. In this layout the router binds web, and web binds the services and reads them through typed HTTP
+  clients, so there is no cycle and nothing to pass. (Until the split, the current layout keeps its
+  staged first deploy; no RPC is built for a cycle the split removes.)
+- **The push-hook sandbox** stays RPC only if HTTP genuinely can't carry it. The skew argument applies here
+  more than anywhere: the loaded code is a repository's own `register.ts`, built against whatever SDK version
+  it pinned, so the host and the hook meet across versions on every push. Whoever holds hooks checks whether
+  the Dynamic Worker's `fetch` can carry the hook call as a versioned JSON request, and records the answer
+  here, with the reason if it can't.
+
+**How a route changes shape across deploys.** Deploy order alone doesn't keep callers and callees in step,
+so routes evolve under these rules, checked in review:
+- **Additive only on an existing route.** New request fields are optional and the callee treats a missing
+  one as absent. New response fields are added, never renamed, retyped or repurposed. A status code or an
+  HttpError `type` never changes meaning.
+- **Tolerant readers.** Clients ignore unknown response fields; callees ignore unknown request fields. A
+  response field added in this deploy is typed `| undefined` in the client until every callee serving it
+  is past that deploy.
+- **A changed shape is a new route,** not a changed one. Callees deploy first; callers move to the new
+  route in a later deploy; the old route is removed only after no caller has used it for a full deploy.
+  This is the queue rule's "receivers first", applied to routes.
+- **Claims carry a version.** An endpoint refuses a claims version it doesn't know with a distinct error,
+  never by guessing.
+
 **Kept from the carrier:** calls between Workers are HTTP routes with typed clients over Service bindings
 and cross-script DO bindings, not RPC. Bindings form a DAG, so deploys run in order with no staged first
 deploy. The binding-parity test covers every Worker. Each Worker has its own `limits.subrequests` and
