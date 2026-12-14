@@ -585,3 +585,9 @@ are an afternoon's work.
   - watch-transcript goes to runner-ui.
 - **#16:** the `::1` ask went to the owner through lead. sh-deps turns off the build's watcher (the
   EMFILE half) now: plat-md passed it on, since sh-deps owns apps/web's build.
+
+**Correction (notify-lead):** at `tests/api/plugin.ts:488`, a late park fails the test rather than
+passing it. Either the take waits out its 40 s and fails "ended well before", or it receives the
+assigned line and fails the null check. So it is a flake, not a hidden false pass; the appendix
+overstated it. The fix stands. notify-lead offered runner-server a draft on
+`notify/plugin-test-park`.
