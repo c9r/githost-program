@@ -41,8 +41,8 @@
 
 | Row | Kind | State |
 |---|---|---|
-| Comments and events on an issue / pull | inside | to do: needs a merged window; see below |
-| Reviews, inline review comments | inside | to do |
+| Comments and events on an issue / pull | inside | proposal 2: merged /timeline, window of 50 + Load more 100 + 50 (frames-2) |
+| Reviews, inline review comments | inside | reviews: in the timeline (proposal 2); inline comments: to do |
 | A pull's commits tab | inside | landed 661d14e6d |
 | Labels, milestones, assignees menus (sidebar) | menu | landed 661d14e6d |
 | Labels, milestones, assignees on issues list filters and new issue | menu | to do |
@@ -57,10 +57,16 @@
 | Home tallies (500 events), notification filters (100 threads) | tally | to do |
 | Minor: notices 20, branch and check-name suggestions, hand-to, Recent notes 6, invitations | menu / minor | to do |
 
-## The timeline (open)
+## The timeline (decided, proposal 2)
 
-An issue's or pull's conversation merges comments, events (and for pulls reviews and review
-comments), each paged by 100 separately, sorted by time. A middle slice of the merged stream can't
-be read from per-list page numbers. `since` on comments filters by update time, so it can't cut by
-creation. Options: a time cursor (created after T) on each list, with the window cut at the
-earliest "full" list's last item; or a merged timeline read in the Repo DO. Deciding next round.
+Decided with collab-conversations (who agreed to the merged list; they weren't running when it was
+ready, so design-head was copied and it lands on the gate): GET …/issues/:n/timeline is GitHub's
+merged timeline, ordered and counted in SQL (one UNION of comments, events and reviews; ties by
+kind then id). It leaves out what the pages always hid (opened, a comment's created, a review's
+submitted, an empty COMMENTED review), so its count is what the page shows. The page bundle reads
+a window in one Repo DO call: first 50, last 50, and `?timeline_from=k` 100 from k.
+Known approximations: line comments outside any review (loose threads) aren't timeline entries;
+each is placed in the shown run its time falls in, and one in the hidden middle shows once that
+slice is loaded. The issue's linked pull requests (sidebar) are derived from the cross-reference
+events the window holds. Inline review comments under reviews still come from the pull bundle's
+first 100: a row of their own, next.
