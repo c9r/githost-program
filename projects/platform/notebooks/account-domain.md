@@ -103,3 +103,198 @@ Known departures, each with its reason. The list sent with every SHA is the comp
 **Receivers and failure (lead's decision, 2026-12-14; notes/review-domain-module-2026-12-14.md).** A throwing receiver stops the drain, as backend-actor says. So every Account receiver that calls out catches the *expected* failure, records it on its own row, enqueues a scheduled successor with backoff, and acks. That covers delivery to another Account, Repo, Tenant or Inbox; D1; R2; and Stripe. Only a bug or a broken invariant throws. The contract's outgoing-call table names, for each message, what it catches and where it records it.
 
 **Acting for someone (plat-d1's points, required; carrier.md "Revised after reading the skills").** Every Account message enqueued on a principal's behalf, such as revokeTree, the cascade, markAgent or the session → owner listing, stores that principal's id in its payload. Its cross-Domain call carries service claims naming Account, the purpose and the principal acted for, and the target re-checks. Account's own edge refuses a seal from outside and accepts only service seals whose `aud` names `a<id>`; the raw token is accepted only on verify's route. The contract's tables name the principal each message stores.
+
+---
+
+# The contract (architect's seven points; plat-retire, 2026-12-14)
+
+Written from a survey of every public method of the old class (all 120-odd, their callers, failures and outgoing calls). Terms are the skills': `Account.Ref`, `Def`, `Val`, `DomainAccess`, `ContextAccess`, and `Claims` from auth/claims.ts.
+
+## Types
+
+- `Account.Ref = { accountId: number }`, the D1-assigned id. The DO is `AccountDomain.getByName("a" + accountId)` (departure 1).
+- `Account.Def = { accountId, login, type: "User" | "Organization" | "Bot", name, siteAdmin, baseRole, ownerId: number | null, creatorId: number | null }`. Def extends Ref: the id comes from D1 before the DO is constructed.
+- `Account.Val = Def & { bio, createdAt, revokedAt: number | null, retiredAt: number | null }`.
+- `Account.DomainAccess = { AccountDomain, token: string | undefined }`. `token` is one of three things: a raw credential (only on the credential-exchange routes below), a seal from verify, or a service seal from a sender module. `undefined` means anonymous.
+- `Account.ContextAccess = { context, claims: Claims | undefined }`. Actor receivers run with the claims stored in their message (point 5).
+- **Claims kinds used here:**
+  - **P**, a principal (user, agent or connector), with its id, owner id, chain, scopes and repository list;
+  - **S(Domain, purpose, for)**, service claims from another Domain, naming the principal acted for;
+  - **J**, a job.
+  - Anonymous is `claims: undefined`.
+- **Every route's claims must have `aud` ∋ `a<accountId>`.** Otherwise the answer is 401, the same as a bad seal. The gateway refuses a seal that arrives from outside, and Account refuses a raw token on any route except the four exchange routes.
+
+## 3. Construction
+
+- **POST `/` is the only route that runs on an unconstructed DO.** The caller is S(gateway, "create") after the Registry claim. The route inserts the entity row, applies migrations and spreads every aspect's.
+  - 409 if the account is already constructed.
+  - 422 if the Def is malformed.
+- **Every other route 404s, with `type: "not_found"`, when `init` finds no entity row.** It writes nothing: no schema, no KV, no alarm. The old class's constructor writes the schema for any name it's touched by, and nine methods wrote rows unchecked (addAgent, agentMade, addChild, holdRepoInvitation, holdOrgInvitation, recordMembership, dropOrgInvitation, chargeLate, sessionHeard's KV). All of those are now behind the gate.
+- **Tests:**
+  1. A forged `gh*_<secret>.1.<id>` for an id never constructed answers 401 Bad credentials from the gateway. Its POST /verify reaches the 404, and `listDurableObjectIds` gains nothing.
+  2. A Ref with a wrong id reaches another account's gate. If that account exists, the seal's `aud` doesn't name it, so the answer is 401. If it doesn't exist, the answer is 404. Never 200.
+  3. Every route, called on an unconstructed id, answers 404 and writes no storage.
+
+## 2. verify: the one place the seal is minted
+
+`POST /verify`. Its `token` is the raw credential (`gh<k>_<secret>.<v>.<id>`, `u` connector tokens, `gha_` session tokens), and its body is `{ aud: string[], rid: string, at: number }`.
+
+The route:
+1. Finds the token by hash in `tokens`, `session_tokens` or `connector_tokens`.
+2. Checks revocation and expiry, and the retired agent's last hour.
+3. Charges the rate limit.
+4. Mints `Claims` with `auth/claims.ts`'s `mintClaims`, keyed from the label "githost/claims/v1" with the first key. `exp` is `at + 60s`, `rid` is the one passed in, and `aud` is the one passed in (at most 5 entries).
+
+It returns `{ seal, verified }`, where `verified` is today's `Verified` minus secrets.
+
+**Errors:**
+- 401 `bad_credentials`: unknown, revoked or expired; also an org account or a version mismatch.
+- 401 `token_rotated`: the readable refusal for a login-tailed (old-format) token.
+- 429 or 403 `rate_limited`.
+- 404 for an unconstructed account, which the gateway answers as 401.
+
+The other three raw-token routes are `POST /sessions` (signIn), `POST /connector/token` and `POST /runner/verify`. plat-record owns the format and the open side; plat-d1 reviews the module as a whole.
+
+## 1 and 4. Routes: accepted Access, the check, and errors
+
+"Check" is what the aspect runs. Today most checks are in the gateway caller, and they move to the aspect here; the gateway only resolves names to Refs. Every route can also answer 401 (bad seal, `aud`) and 404 (gate); those aren't repeated. Old returns map like this: `false`/`null` → 404 unless noted, refusal strings → the status given, a thrown "not an organization" → 404 `not_an_organization` instead of a 500.
+
+### account
+| Route | Access · check | Errors |
+|---|---|---|
+| POST `/` create | S(gateway,"create") | 409 exists, 422 |
+| GET `/` profile | anonymous for public fields; P self/owner/admin adds private ones | — |
+| PATCH `/` setProfile | P self | 422 |
+| POST `/restore` | P admin, self (rotate) or owner | 404 missing/retired |
+| PUT `/grant` setGrant | P admin | 404 not an agent, 409 set already |
+| POST `/pitr`, `/restart` | P admin | 422 |
+
+### credential
+| Route | Access · check | Errors |
+|---|---|---|
+| POST `/verify` | raw token | above |
+| POST `/sessions` signIn | raw token | 401 |
+| POST `/sessions/oidc` openSession | S(gateway,"sign-in") after OIDC | 404 missing/non-user, 403 revoked |
+| DELETE `/sessions/current` endSession | P self (session token) | — |
+| POST `/tokens` createToken (+ personal) | P self, owner, chain ancestor, org owner or admin; S(gateway,"acceptance") | 404, 422 refused (grant or count), 409 revoked |
+| GET `/tokens` | same principals | — |
+| DELETE `/tokens/:id` | same principals | 404 no such token |
+| DELETE `/tokens` revokeAll | P admin or self | — |
+| POST `/sessions/:id/token` sessionToken | S(runner,"session") | 409 ended, 404 no session |
+
+### connector
+| Route | Access · check | Errors |
+|---|---|---|
+| POST `/connector/codes` | P self (a signed-in person) | 403 not a live user |
+| POST `/connector/token` | raw (code or refresh) | 400 OAuth `invalid_grant` etc. |
+| GET `/connector/grants`, DELETE `/connector/grants/:id` | P self | 404 |
+
+### ratelimit
+| Route | Access · check | Errors |
+|---|---|---|
+| POST `/rate/late` chargeLate | S(gateway,"rate") for the verified account | — |
+| PUT `/rate` setRateLimit | P admin, or the agent's owner (checked here as today) | 404 |
+| GET `/rate` | P admin | — |
+
+### tree
+| Route | Access · check | Errors |
+|---|---|---|
+| POST `/revoke` revokeTree | P admin or owner; S(account,"cascade",for) from the parent | — |
+| POST `/retire` | P creator, chain member, owner or admin; org owner via ownerView (a request, below) | 403, 422 not an agent |
+| PUT `/creator` reparent | P owner or org owner; S(account,"retire") | — |
+| internal only: `tree/*` messages (addChild, dropChild, restoreChain, creatorLeft/Back, children fill) | S(account, purpose, for), arriving as a POST `/messages` that enqueues | — |
+
+### agents (directory; piece 3 is plat-fetch's)
+| Route | Access · check | Errors |
+|---|---|---|
+| POST `/agents` addAgent (+ made, drop on rollback) | P owner or chain; P admin | 409 exists, 422 full/team, 403 plan refusal |
+| GET `/agents` agentsPage | P self, org member | — |
+| GET `/agents/:name` agentKey | P owner/member; S(gateway,"resolve") | 404 (same body as a made-up name) |
+| `agents/mark`, `agents/creator`, `*_listed` | S(account, purpose, for) message | — |
+
+### org
+| Route | Access · check | Errors |
+|---|---|---|
+| GET `/view?subject=&chain=` ownerView | S(repo,"access",for); P any (a public org's base facts) | — |
+| PUT `/base-role` | P org owner or admin | 404 not an org, 422 |
+| PUT `/members/:id`, POST `/members` (owners at create) | P org owner or admin; S(gateway,"create-org") | 404 not an org |
+| DELETE `/members/:id` | P org owner, or the member themself | 404 not a member |
+| GET `/members`, `/members/page`, `/teams...` | P member; S(tenant,"resync") for pages | 404 not an org |
+| POST/DELETE `/teams[/:slug]`, team members, team repos | P org owner (repos: S(gateway,"grant") for repo admin) | 409 taken/agent, 404 no team, 422 not a member |
+| DELETE `/repos/:id` forgetRepo | S(repo,"delete") | — |
+| PUT `/memberships/:org`, GET `/memberships[/:org]` | S(account,"membership") (the member's copy); P self | 404 |
+
+### invitation
+| Route | Access · check | Errors |
+|---|---|---|
+| POST/DELETE `/invitations/repo[/:id]` hold/drop | S(gateway,"invite",for repo admin) | 422 holder full |
+| GET `/invitations/repo` | P self, agent owner or org owner | — |
+| POST `/invitations/org` inviteMember, GET, DELETE `/:id` | P org owner or admin | 422 limited, 404 |
+| POST `/invitations/org/:id/accept`, held list, hold/drop held | P invitee or its owner; S(account,"invite") for the held copy | 404, 422 holder full |
+
+### runner
+| Route | Access · check | Errors |
+|---|---|---|
+| POST `/runners`, PUT `/runners/:id/capacity`, DELETE `/runners/:id` | P self person, or org owner | 403 an agent or revoked, 422 full, 404 |
+| GET `/runners[/:id]` | P self or org member | 404 |
+| POST `/runner/verify` | raw runner credential | 401, 429 |
+| POST `/runners/pick` | S(account,"session",for) from an owned agent | 422 no runner |
+
+### session, usage, transcript (runner-server's code ported; check `mayRun` = admin, person owner or chain)
+| Route | Access · check | Errors |
+|---|---|---|
+| POST/DELETE `/session`, PUT `/session/goal`, `/session/role`, POST `/session/undo` | P mayRun | 404 not an agent/not allowed, 422 revoked/wrong runner/no runner, 409 busy |
+| GET `/session[/list]`, `/session/wakeable`, `/transcripts/:s` | P mayRun or self | 404 |
+| POST `/session/moved` | S(runner-queue,"moved") | 409 wrong runner (the outbox treats it as told) |
+| POST `/session/heard`, `/session/wake-check` | J (the wake consumer) | — |
+| POST `/session/usage` | P the agent itself | 403, 404 |
+| PUT/POST `/transcripts/:s` check/append | S(runner,"transcript") checked against the session's runner | 409 have/closed, 413 too big, 404 |
+
+### plan, billing, notice
+| Route | Access · check | Errors |
+|---|---|---|
+| GET `/plan/usage` | P self, member, own agent or admin | 404 |
+| PUT `/plan` | P admin | 422 |
+| POST `/plan/admit-push`, `/plan/push-check`, `/plan/push-size`, `/plan/storage-room`, `/plan/compute`, GET `/plan/repo-limit` | S(gateway or repo, "storage"/"push"/"compute", for); the repo's owner id must be this account or one of its agents | 402 `plan_refused` with the refusal text |
+| POST `/plan/charge`, PUT `/plan/repo-storage` | S(repo,"storage") | 402 warnings in the body |
+| GET `/billing`, POST `/billing/checkout`, `/billing/portal` | P self person or org owner | 404 off, 402 refusal, 502 Stripe |
+| POST `/billing/stripe` | S(gateway,"stripe"), signature verified at the gateway | 200 ignored |
+
+Dead and not ported: `retirement`, `sessionCompact`, `billingCancelForDeletion` (no account deletion), `agents` and `agentCount` (tests only).
+
+## 5. Outgoing calls: request or message
+
+| Call | From | Kind | On expected failure (lead's rule) |
+|---|---|---|---|
+| owner `/runners/pick` | startSession | **request** (the user waits) | 422 no runner |
+| owner `/plan/*` (payer) | an agent's plan routes | **request**, one hop | propagates the owner's 402 or 404 |
+| owner org `/view` | retire (org-owner check) | **request** | 403 |
+| Stripe checkout and portal | billing | **request** | 502 |
+| D1 (Registry `setRevoked`, `setRetired`, children fill) | tree | **message** `tree/registry` | records on `tree` and retries with backoff |
+| child `POST /revoke` | `tree/cascade` | **message**, one page of children per drain step within the budget, cursor and generation on `tree` | a child's failure is recorded on `children` and retried; the page acks |
+| `addChild`/`dropChild` on creators | `tree/reparent`, `agents/made` | **message**, idempotent per (child id, generation) | retried with backoff |
+| `restoreChain`, `creatorLeft`/`creatorBack` | `tree/rechain`, `org/orphans` | **message**, paged | retried |
+| owner `markAgent`, `setAgentsCreator` | tree, retire | **message** | retried |
+| owner `*_listed` (session state, usage, budget) | session, usage, budget | **message**, generation-keyed | retried; stale ones dropped |
+| Inbox `asleep` | `session/moved` | **message** (was awaited inline) | retried |
+| events queue (outbox) | every writing aspect | **message** `account/outbox`, flushing a cursor | retried |
+| deliver queue (notices) | notice | **message**, paged per org | retried |
+| R2 transcript merge | transcript | **message** | recorded on `transcripts`, retried |
+| Stripe events | billing | **message** (already the old actor queue) | recorded on `billing_event` |
+
+Each message stores the principal id it acts for (plat-d1's point 1), and its call carries S(account, purpose, for).
+
+## 6. Rename: out of scope
+
+There is no rename today (docs/selfhost/upgrading.md says so), and nothing in phase 2 needs one. When it comes, the order is:
+1. Claim the new name in the D1 Registry.
+2. Update the `account` row.
+3. Write a redirect row for the old name in D1.
+
+Ids don't change, so no DO moves. The `account` aspect owns it.
+
+## 7. Big orgs: the Repo-side owner-facts cache stays
+
+`ownerFacts` in the Repo stays in the contract as it is: 60 s per `(owner, subject, chain)`, at most 1000 entries, calls in flight shared, and `fresh` only on a refusal re-ask or a write. So an org's DO sees at most one `GET /view` per subject per window **per repository DO that serves it.** That is not one per request.
+
+Revocation isn't cached: verify runs on every request. If the per-repository fan-in on a huge org ever shows up in a measurement, the next step is a Tenant-side copy, which already exists for members (`memberPage`), not anything in Account.
