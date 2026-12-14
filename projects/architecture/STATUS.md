@@ -31,5 +31,7 @@ already had an owner. Every such place now has an owner and a decided fix.
 
 | One runner mechanism (see `runners.md`) | no | Judged yes for dispatch, credentials, leases and cleanup (one pull protocol, queues per runner, owner pool or hosted dispatch, never per instance). After runner-lead's step 2. Agreed by runner-lead, platform-lead and plat-git. |
 
+| DO structure (see `do-structure.md`) | with the work | Starts from the owner's actor queue and aspect/domain skills, with departures named (RPC, a budgeted drain, stepped engine work). The ownership test comes first as a ratchet, then each class is factored as the actor queue, replication, fed views, own-work, runners and piece 4 touch it. My earlier "maintainability cost" and the repack objection are corrected there. |
+
 **Not reviewed:** the UI, CI runner internals, billing, the MCP server, and per-route subrequest
 numbers (taken as audited).
