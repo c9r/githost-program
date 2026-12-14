@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui, layout]
 ---
@@ -11,3 +11,4 @@ labels: [ui, layout]
 ## Notes
 
 - 2026-12-13, ui-webkit: seen beside the dark WebKit pass (projects/design/issues/ui-gate-webkit.md); not Safari-only, so filed, not fixed there.
+- 2026-12-13, ui-webkit: settled by design-system's rework (githost main e07a9aca2, "tiles as wide as their figures on agent pages"): `.pf-stats` is now a grid of `repeat(var(--n), minmax(0, 1fr))`, `var(--n-phone)` on a phone, so every row shares the same columns by construction. Closed.
