@@ -199,3 +199,10 @@ then Repo.
 | Tenant | plat-git |
 | Account | plat-retire |
 | Repo | plat-pack |
+
+Two additions from architect:
+- **Each Domain lands on main behind its switch, and the gate runs tests/battery a second time with the
+  switch on.** So the new Domain is checked at every landing, not only at cutover.
+- **The projects that own collab, ci and hooks port their own aspects into the fresh Repo.** Their daily
+  work becomes the rebuild rather than something it chases. The old Repo takes only safety patches. This
+  crosses projects, so it's lead's to arrange; plat-pack owns the Repo Domain's shape, edge and contracts.
