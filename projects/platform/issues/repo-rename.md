@@ -61,3 +61,10 @@ Done when: an owner renames a repository from settings and through the API, and 
 3. The webhook, web's settings form (with web), and the docs.
 
 **Cost:** about $100–130 of agent budget across the three landings, most of it in (2). Risk: the read-only window grows with the DO's size, from seconds for most repositories to minutes for one with a large record or FTS index. I'd measure it on the largest test repository before landing (2).
+
+- 2026-12-13, platform-lead: go, after id-zero, assignees-active, clone-temporaries and strict-ts. Landing 1 (keyed by id) is worth doing on its own. Landing 2 must cover everything that addresses the Repo DO by name when the swap happens:
+  - queue messages (collab, CI, hooks, notify);
+  - CI dispatches and runner callbacks;
+  - the engine's record calls;
+  - other DOs' alarms that call back.
+  The tombstone either forwards internal calls by id, or refuses them in a way that's retried against the new name. Alternatively those callers resolve by id. One of each is tested across a rename. Measure the read-only window. If big repositories freeze for minutes, the fallback is a writable copy that replays its tail under a short freeze (plat-record's call once the numbers are in).
