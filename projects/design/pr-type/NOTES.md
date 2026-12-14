@@ -270,3 +270,29 @@ claims, the row adds "· pushed by X for Y". Author and committer are claims; th
 - axe is clean on pull/11 and pull/11/commits in light and dark at 1440 and 390, after making the session
   link and the commit meta line 24px tall (target-size).
 - The changed seed changes every UI-gate frame that shows these agents (design-land's baselines).
+
+## Page reads and subrequests: what Cloudflare's docs say (pr-type, 2026-12-14)
+
+Read through cloudflare-docs before moving the Overview onto a typed page read. Sources:
+developers.cloudflare.com workers/platform/limits, workers/runtime-apis/bindings/service-bindings,
+workers/runtime-apis/rpc, durable-objects/best-practices (rules, stubs, automatic retries), the
+2026-02-11 changelog on subrequests.
+
+- Every service-binding call, RPC or `fetch`, counts as a subrequest. **A request also has a hard
+  cap of 32 Worker invocations, and each service-binding call counts toward it.** On Workers Paid
+  the subrequest limit is 10,000 by default, so for web → gateway the cap that matters is 32, and
+  it counts the whole chain: the page's own calls plus any Worker the gateway calls onward. The
+  Overview makes 11 gateway calls (ceiling 12), so 12 invocations at least. That's fine, but
+  budget.ts ceilings should stay well under 32, and one typed read instead of several is the
+  direction.
+- RPC is Cloudflare's recommended interface over HTTP for service bindings and Durable Objects
+  (compatibility date 2024-04-03 or later). An RPC call's serialized payload is capped at 32 MiB.
+  Return a ReadableStream for anything larger. A page read's payload is far under that.
+- On a DO stub, each RPC method call is its own session and a billed request. Calls on an
+  RpcTarget the method returns share that session. The runtime's automatic DO retries don't count
+  toward the subrequest limit; only the first attempt does.
+- `limits.subrequests` in the wrangler config sets a per-Worker cap, enforced only when deployed,
+  never locally. It could be a production backstop for the owner's "small, fixed number" rule.
+  budget.ts stays the local check.
+- RPC cancellation: when the caller's context ends, the callee's RPC context is canceled too. A
+  page read has nothing to keep past the response, so this needs no handling.
