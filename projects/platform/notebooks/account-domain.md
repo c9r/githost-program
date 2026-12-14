@@ -438,3 +438,8 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 | `tree/reparent` | the object, holding | The caller waits, and it's under a second. |
 
 **Revisit if** a saga gains a complex rollback, or a measurement shows a yielding saga's pages crowding out an object's other work. Retire's hand-back of repositories is the likeliest candidate, if handing work back grows reversible steps (for example a transfer that can be refused after other parts ran). Then it would move to a Workflow per retiring agent, with the instance id `retire:<accountId>:<generation>` and the start-pending mark on `RetireJob`.
+
+**Decided (platform-lead, 2026-12-14): no Workflows for now, in Account or Repo.** Workflow instance creation is capped at 300/s per account and 100/s per workflow, so a program-wide revoke storm would meet a shared cap that the objects' queues don't have. If retire's hand-back ever moves to a Workflow, it states architect's terms as well:
+- the per-instance subrequest bound;
+- chaining past a width cap (`retire:<id>:<gen>:<n>`);
+- a creation 429 and `instance.already_exists` (matched on the message) handled as domain state by the start-pending mark's handler.
