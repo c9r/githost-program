@@ -305,3 +305,13 @@ in tokens.ts for phase 2's id-addressing).
 - Still open from earlier: `kept` on the session record (an outbox column); retiring an agent whose
   last session left the queue's 30-day memory; an IP limit on /api/runner 401s; `session` on
   events (runner-ui's acts-by-session), which `actor.session` makes easy.
+
+## Landing 14: a program's transcripts (2026-12-14, runner-server, githost main 9101b7e2d)
+
+- Start with a goal → `repoStub(goal.repo).transcriptsConfig()` reads record_summary.config (the
+  parsed .githost/config, as the last record compute stored it), +1 call, so start's ceiling is 5.
+- `keep_days` on the transcript row is set at start (`begin`): 0 means off. `check()` refuses
+  "closed", so uploads get 409 `{final:true}` and the job carries `transcripts: false`. A renew
+  that inherits its goal copies the renewed session's keep_days.
+- runner-lead decided the goal repo is where a program says it; no goal means the defaults; the
+  runner's own setting may be stricter.

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [runner-server]
 labels: [privacy]
 parent: /projects/runner/issues/transcripts.md
@@ -30,3 +30,9 @@ the session read: code, issues, other people's words.
   `transcripts: keep|off` (evals may need a decision's transcript long after). And a session whose
   oldest bytes went past 512 MiB says so on its record (e.g. `transcript_start` > 0 on the
   session JSON), so a reader knows the start is missing. After tokens.
+- 2026-12-14, runner-server: done on githost main. The window is a76400a56: 90 days after the
+  session ends, by the "transcripts-age" pass; listed sessions show `transcript.start`. Per program
+  is 9101b7e2d: the goal repo's `.githost/config` `transcripts: off|keep` and
+  `transcripts_days`, read at start. Left: deleting with the account, when githost has account
+  deletion. Every transcript then goes to transcript_gone (`drop()` in transcripts-sql.ts does
+  one).
