@@ -46,7 +46,7 @@ tests/api/v3.ts retries past the 503. Ordinary GitHub clients don't retry, so a 
     - `markDeleting(id)` (apps/gateway/src/directory/repos-d1.ts) moves the row from ready to deleting.
     - `releaseRepo(env, id)` is one batch that deletes the repos, repo_facts, repo_tenants and repo_vis rows by id.
     - A second call of either changes nothing and doesn't error, and a newer repository under the same name has another id. plat-fetch adds the twice-called test with landing 2's follow-up.
-  - Account uncount (plat-retire): asked 2026-12-14, not yet confirmed.
+  - Account uncount (plat-retire, 2026-12-14): `DELETE /usage/storage/<repoId>?seq=<plans_seq>` on the AccountDomain, with a gateway-issued service seal of purpose "uncount". A (repoId, seq) pair it has already applied answers 204 and subtracts nothing, and its test calls it twice (account-domain.md). It lands with Account's step 4 (usage and budget). If repo/delete reaches main first, part 3 stays behind the cutover switch: the old Account class gets no new route or schema.
 
 **Addressing: by id** (decided by platform-lead, 2026-12-14). It matches landing 2's directory and the claim-first rename. A repository created under the same name is a new object, which waits only for part 4.
 
