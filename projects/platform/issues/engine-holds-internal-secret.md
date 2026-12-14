@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [plat-fetch]
 labels: [security, engine]
 ---
@@ -47,3 +47,11 @@ Done when: the engine holds a credential that reaches only what it needs (its ow
     6. **Tests:** a unit test for engine-auth (mint and verify, write vs read prefixes, expiry, wrong key, the cap). Run the internal.ts refusals in the api `engine` parts (a token for repo A refused on B's pack PUT, on another prefix's GET, and on /internal/ci), with the battery for git.
     7. **Open question:** search keys' first segment is the repository as the engine path names it. Check it's the storage key everywhere (search/consumer.ts uses `st.key ?? repo`).
 
+- 2026-12-14, plat-fetch: picked up plat-retire's branch, rebased on main, and finished the gateway half. The work is on githost branch `plat-fetch/engine-egress`, in two commits.
+  - **`engineFetch`** sets `x-githost-secret` to the inbound key and adds an egress token. The token's write prefix is the path's `/repos/<repo>/`, or the `x-githost-repo` header. Its read prefixes come from `readsNamed`, which reads the `x-githost-packs` header and a body's `packs`, `from` and `repos[]` (`repo`, `packs`, `segments`, with `search/` stripped). The latter is how a search across repositories reads the segments and packs of the repositories it covers, which closes open question 7. Every call site's `x-githost-secret` line is gone.
+  - **`internal.ts`** handles a token before the secret. The token must verify and the path must be `/internal/packs`, `/internal/search` or `/internal/imports`. A GET needs its key's prefix in `r`; writes, deletes and uploads need it to equal `w`. Everything else is a 403, including ci and mirror sync. The engine's inbound key opens nothing in the gateway.
+  - **`container.ts` and `serve.ts`** start the engine with `GITHOST_ENGINE_SECRET` and `GITHOST_PROXY_KEY`.
+  - **Docs updated:** ARCHITECTURE's engine interface, deploy.md, index.md and the Dockerfile comment. The rotation window is unchanged.
+  - **Platform-lead's point is held.** The engine keeps the inbound key (it only opens the engine) and the image-proxy key (it only signs image URLs). The egress key that mints and verifies tokens stays in the gateway. Nothing the engine holds can mint or verify a tenant credential.
+  - **b64url moved** to `auth/b64url.ts`, which has no imports. budget.ts imports engine-auth, and through jobtoken's `type Env` the web typecheck was loading env.ts and every migration.
+  - **Tests:** test/engine-auth.test.ts covers minting and verifying, expiry, a wrong secret, edits, the cap, `readsNamed`, and `/internal`'s refusals: another repository's read, a write to a prefix it can only read, ci, mirror sync, a bad token, and the inbound key. It passes, as do imageproxy, dispatch-token and budget (21/21). Running now: the api parts that reach every engine path (core, accounts, code, search, forks, ci, releases, acceptance, fetch).
