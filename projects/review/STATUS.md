@@ -10,11 +10,11 @@ go to lead.
 
 ## Where it stands
 
-- **Looked at up to githost main `ce8dc76d`** (round 3, 2026-12-13 20:20; earlier rounds ended at `1d35f545` and `1b3245e8`). Every user-visible landing from
+- **Looked at up to githost main `52983e95`** (round 4, 2026-12-13 night; earlier rounds ended at `1d35f545`, `1b3245e8` and `ce8dc76d`). Every user-visible landing from
   2026-12-13 afternoon has been looked at: the folder view, the Markdown file page, the docs outline, the
   Issues tab on issue files, the board roll-up, the collaboration sweep's phone layouts, and the
   README hero. Findings and where each went: notebooks/2026-12-13.md.
-- **Next round:** `git log ce8dc76d..origin/main` in githost and pick out what people or agents would notice.
+- **Next round:** `git log 52983e95..origin/main` in githost and pick out what people or agents would notice.
 
 ## How to look (tools/)
 
@@ -41,3 +41,6 @@ go to lead.
 - To see a Markdown file rendered: create a repository through `POST /acceptance/repos` (its URL is
   `/<name>.git`, its pages are under `/acceptance/<name>`), push githost's tests/markdown/fixture, and open
   its README. Its `IMAGES/…` images 404 here, because the image service (tests/images/service.ts) isn't run.
+- Nothing machine-specific goes into the record: no home paths, no machine account name (lead,
+  2026-12-13). tools/crop.ts takes githost's location from `GITHOST`. project/review was rewritten once
+  to take a home path out of its history (tip 16eeb9e0 after the rewrite).
