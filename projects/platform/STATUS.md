@@ -1,17 +1,23 @@
 # Platform status
 
-*platform-lead, 2026-12-13. This page is for catching up: where platform stands, who is on what, and
+*platform-lead, 2026-12-14. This page is for catching up: where platform stands, who is on what, and
 where to read more. The history before today is in `notebooks/status-history.md`, and in git.*
 
 ## Where it stands
 
-Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (restated as
-an outcome on 2026-12-13): githost's foundation holds up as githost.ai opens to strangers. Reads stay
-fast and bounded as tenants, repositories and history grow to hundreds of thousands of tenants on a
-plain Cloudflare account. Every tenant is kept apart from every other, no limit silently truncates or
-denies what's allowed, and no real tenant ever needs migrating. How it's built is platform's to
-decide.
+Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (raised on
+2026-12-14): githost's foundation holds up as githost.ai opens to strangers and grows to several
+million users. Nothing in the architecture caps how far it scales: no singleton, and no single object
+or database that every tenant's traffic funnels through at a rate that grows with use. Limits lifted
+by swapping or splitting a store later are fine. Reads stay fast and bounded, tenants are kept apart,
+no limit silently truncates or denies what's allowed, and no real tenant ever needs migrating.
 
+- **The caps that remain:** `issues/scale-caps.md` lists them.
+  - The Registry singleton, event-rate writes to the one accounts D1, and event-rate reads on its
+    primary go with plat-fetch's design (`notebooks/registry-design.md`), now in review.
+  - The single wake and dead queues go with plat-md.
+  - plat-pack judges the hot keys: a popular repository's Repo DO, a giant org's Tenant and Account
+    DOs, and a big fork network's ledger.
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
   Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
@@ -33,13 +39,13 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | idle, about $25 left: kept for tenant and events questions (tonight: org tracking 899fb892, MCP views 3e22744f, tool call state e0f2f1b2, test timeouts bbe3b9b7, upgrade seed df55a6eb, retention part f632be06) | |
-| plat-d1 | reads each scoped-agents phase 2 piece; landing the merge-box fix (f34819dd hid every blocker on non-draft pulls) | |
-| plat-retire | scoped-agents phase 2: agentPage helper and piece 1 gating; pieces 2-4 not started (phase 1 9a7cfa98) | |
-| plat-record | strict-ts-leftovers: the retention protocol's number | undefined (strict-ts landed 3ea4a2e0) | repo-rename's plan |
-| plat-md | idle: all five limits issues landed (record caps e4c2d309) | |
-| plat-fetch | limits-retention-unsaid's pruned_before (search-unsaid landed 01349d75; queues 47651106) | |
-| plat-pack | reclaim.ts's waits, then engine-partial-cache's remaining suites (push ENOENT fixed 43b488d0a; dev alarms on the shifted clock 8af6f0e69) | |
+| plat-git | ci-dispatch-blocks: the actual cause, with evidence, then the fix (runnerFetch's timeout regardless) | |
+| plat-d1 | reads each scoped-agents phase 2 piece and registry-design.md; landing the merge-box fix (f34819dd hid every blocker on non-draft pulls) | |
+| plat-retire | scoped-agents phase 2: piece 1 in its gate; pieces 2–4 next. The dogfood cutover restores onto a fresh instance with new ids | |
+| plat-record | repo-rename landings 2 and 3 (landing 1 goes at phase 2's cutover) | |
+| plat-md | notice_pages' account migration (the upgrade suite was red on main) | scale-caps 4–5: wake and dead sharded, wake's ordering kept per agent |
+| plat-fetch | registry-singleton: design in review, then landings 1–4 (facts first) | global public search, split out |
+| plat-pack | engine-partial-cache's remaining suites | the hot keys of scale-caps |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
