@@ -725,3 +725,11 @@ the budget audit rows.
     migration with the FTS and recency triggers and the `agents` view recreated?
   - Do D1's sessions with `first-unconstrained` give the replica reads assumed above, locally
     and in production?
+
+### Landing 2's gate, 2026-12-14 (plat-fetch)
+
+On githost main e1539349b with landing 2 squashed on top (proposal/plat-fetch/d1-direct-3), the full gate was stopped for the platform restart. By then these suites had passed: fmt, plugin, paths, lint, tsc, signin, gh, billing, cargo, battery, web, unit, upgrade and serve. Selfhost had passed alone just before.
+
+**Failed:** api/1, "plans off without PLANS … no extra call for plans: 5". A repository create with plans off makes one call more than the test allows, so the D1 create's count must be checked against it.
+
+**Not finished:** api/2 and ui. They rerun after the restart.
