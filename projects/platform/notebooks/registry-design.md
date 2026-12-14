@@ -123,6 +123,11 @@ They feed `/search/repositories` (`repos_fts`) and the administrators' recency w
   number of `DB_FACTS*` bindings declared. The index consumer groups a batch's facts by store and
   writes each store once: at most F subrequests a batch, 1 at F = 1 (as `indexFacts` is now). F
   is capped at 8 so the consumer stays inside its ceiling whatever the batch holds.
+- **If the event bus goes (architect, projects/architecture/events.md on project/architecture,
+  2026-12-14: Repo and Account DOs deliver straight to their Tenant, no index consumer), the
+  writer is the Tenant DO's alarm from the start,** as reach already is: one write of its changed
+  facts to `factStore(env, tenant)` per alarm, coalesced. Nothing else in this section changes;
+  the store count was never the events'.
 - **The arithmetic: 8 doesn't bind, and F isn't capped by it** (platform-lead asked). Facts
   change only for public repositories, on default-branch pushes and settings changes, and a batch
   keeps one row per repository (the newest by `state_v`). Take several million users at 20
