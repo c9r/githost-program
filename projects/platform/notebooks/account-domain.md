@@ -410,3 +410,15 @@ A revoked agent's descendants keep verifying until the cascade reaches them. Ver
 - **Visibility:**
   - the revoke response carries the job (`cascade: {state, reached, refused}`), and `GET /` on the revoked account shows it until done;
   - the API docs, where revocation is described, say that descendants stop verifying within that bound and how to watch the cascade complete.
+
+**`tree/revoke`'s parts, as lead decided (agents-tree.md, "V2-2 revocation, as decided", 2026-12-12).** A request-time ancestor read would put a D1 primary read on every agent request, or depend on replica lag that Cloudflare doesn't bound, so the window stays. The saga's parts become:
+1. In the request's transaction: the account revoked, the `RevokeJob` row inserted and `tree/revoke` enqueued.
+2. **Still in the request, after that commit:** the first page of children revoked synchronously, each through `POST /revoke` on the child, which does the same for its own first page, within the request's subrequest budget, as today. The job row's cursor advances past what the request reached. A small subtree is therefore exact on the next request.
+3. The message takes the rest, one foreground page per run, due now.
+
+**The bound, stated in the saga row and in the API docs:** a descendant the request missed stops verifying within about depth (≤ 8) × one drain hop. The cascade shows on the revoked account's profile, and in the revoke response, while it runs. Measured against architect's target of under 60 s for 8 deep and 1,000 wide.
+
+**Tests kept from agents-tree.md:**
+1. Three levels: the grandchild is refused on the next request.
+2. A 20×2 tree: every agent is refused within a recorded bound.
+3. Architect's test: 8 deep and 1,000 wide.
