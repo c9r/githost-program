@@ -637,3 +637,9 @@ fake timers), and that is where most of the polls and switches go away.
 default prerender still starts the dev-registry watcher and fails the same way. Plugin v2 sets
 `unsafeDevRegistryPath` unconditionally in both its preview and dev options. So the watcher question stands, and the Node prerender stays, with its reason, until watching works in agents' sessions or
 upstream adds a switch.
+
+**Landed (runner, on githost main):**
+- `83828bc8a`: the role `set_at` carries milliseconds and strictly increases, with no new column.
+  The 1,100 ms sleep is gone, and the test now recasts twice within one second.
+- `f02f519f2`: the `plugin.ts:488` park fix.
+- `25d5b2e36`: githostd's `until` retries only on "not yet".
