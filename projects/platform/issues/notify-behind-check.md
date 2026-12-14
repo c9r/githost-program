@@ -39,3 +39,4 @@ that the window in (1) is acceptable and says why. A test covers each.
 - 2026-12-13, plat-git: ARCHITECTURE.md's "Changing N on a live instance" (githost e755a205) points
   here, and tells operators to change EVENT_SHARDS only with the events and index queues near empty
   until this is fixed.
+- 2026-12-13, platform-lead (from plat-d1's bisect): on plain main (c57d0160), test:api's delegation part fails when collab runs before it: a delegation notification is missing after 61 s. Run alone it passes. collab leaves a burst of events, and notify waits behind the index at a fixed 1 s retry, which may be what holds it. Worth checking whether this fix clears it before treating it as a test-timing issue.
