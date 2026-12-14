@@ -43,7 +43,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
-Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head; record-caps, retention-unsaid and search-unsaid are unassigned, waiting.
+Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps, retention-unsaid and search-unsaid are unassigned, waiting.
 
 Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
 
