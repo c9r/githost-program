@@ -24,8 +24,9 @@ returns, so D1 is a complete mirror. Request paths read D1. The writes all go th
 Three event-rate reads use D1's primary (`first-primary`): `ownersAndAdmins` in the notify consumer,
 `tenantsOfLogins` in the index consumer, and `signinUnchanged` on every sign-in (**cap 3**).
 
-_Binding names follow plat-md's scheme (2026-12-14): `ACCOUNTS_DB` for today's `DB_ACCOUNTS`
-once that lands, `FACTS_DB` for the fact store, `FACTS_<i>_DB` for any further ones._
+_Binding names follow backend's convention as plat-md applies it (2026-12-14): `accounts` for
+today's `DB_ACCOUNTS` once that lands, `facts` for the fact store, `facts_<i>` for any further
+ones._
 
 ## The design
 
@@ -119,11 +120,11 @@ They feed `/search/repositories` (`repos_fts`) and the administrators' recency w
 - **The source of truth is the Tenant DO,** which already applies every state change in its
   `ingest` before the index consumer would send facts on. Nothing new is stored there.
 - **The searchable copy goes in F fact stores, D1 databases of their own, F = 1 for now,**
-  bound as `FACTS_DB` (store 0) and `FACTS_<i>_DB`. **Their count and their mapping are the fact
+  bound as `facts` (store 0) and `facts_<i>`. **Their count and their mapping are the fact
   stores' own, not the event shards'** (platform-lead, 2026-12-14: whether the sharded event
   backbone stays is under review, and a change to the queues must not move facts). A tenant's
   store is `factStore(env, tenant) = tenant mod F`, one function in `search/facts.ts`, with F the
-  number of `FACTS*_DB` bindings declared. The index consumer groups a batch's facts by store and
+  number of `facts*` bindings declared. The index consumer groups a batch's facts by store and
   writes each store once: at most F subrequests a batch, 1 at F = 1 (as `indexFacts` is now). F
   is capped at 8 so the consumer stays inside its ceiling whatever the batch holds.
 - **If the event bus goes (architect, projects/architecture/events.md on project/architecture,
@@ -261,7 +262,7 @@ along with the legacy owned-agent rows they would have kept.
 **The directory's landings ride the same crossing as piece 4.** Landing 2 onward changes
 `DB_ACCOUNTS`' schema in ways an in-place rerun can't follow, so they go in the release piece 4
 lands in, under the storage epoch selfhost-lead's refusal reads, and the upgrade suite's
-move-instead-of-in-place exception covers them too. Landing 1 (facts to `FACTS_DB`) only adds
+move-instead-of-in-place exception covers them too. Landing 1 (facts to `facts`) only adds
 stores and is rebuildable, so it can go earlier.
 
 ## Owned agents and ids (2026-12-14, with plat-retire, architect and platform-lead)
@@ -296,7 +297,7 @@ blocks the owner takes from D1 (`id_blocks`). What that changes here:
 
 Adding a fact store moves some tenants' facts from one store to another (`tenant mod F`).
 That's a **runbook step**, not something the code does on its own: declare the new
-`FACTS_<i>_DB`, deploy, then run the facts rebuild (`/-/setup/rebuild-facts`, bounded pieces
+`facts_<i>`, deploy, then run the facts rebuild (`/-/setup/rebuild-facts`, bounded pieces
 driven one request at a time, as the backfill is) and delete the moved tenants' rows from their
 old stores. docs/selfhost gets the runbook with landing 1. The event shards don't enter into it.
 
@@ -366,7 +367,7 @@ None needs a DO. If review finds one that does, that write keeps a writer, and o
 inside `blockConcurrencyWhile`, and a failure is logged and the DO carries on: lead's read of the
 DO docs, via platform-lead). That doesn't carry over. **The deploy applies them, before the new
 code is live, and a failure stops the deploy:** `scripts/selfhost` runs `wrangler d1 migrations
-apply <db> --remote` for `DB_ACCOUNTS` and each `FACTS*_DB` (wrangler records each in D1's own
+apply <db> --remote` for `DB_ACCOUNTS` and each `facts*` (wrangler records each in D1's own
 `d1_migrations`, so D1 is the authority on its schema), exits non-zero naming the file and D1's
 error on any failure, and only then runs `wrangler deploy`. So a failed migration never serves:
 the old code keeps running on the old schema it was built for. That needs **expand, then
@@ -380,7 +381,7 @@ the gate. Nothing in a request or a DO constructor migrates D1.
 **Why the deploy and not a Domain, against backend-d1** (lead asked). The owner's backend-d1
 skill has a Domain apply migrations to a D1 it owns, tracked in its own DO SQL, because the
 Domain is the authority on that database's schema. That fits a **per-Domain** database the DO
-provisions itself, which no deploy step knows about. `DB_ACCOUNTS` and the `FACTS*_DB` stores are
+provisions itself, which no deploy step knows about. `DB_ACCOUNTS` and the `facts*` stores are
 **global**: declared in wrangler config, bound to every isolate, written by many callers, owned
 by no one DO, so the deploy that declares them is the one place that knows them all and can stop
 before the code that needs them goes live. Putting them under a Domain would bring back a
@@ -430,7 +431,7 @@ from the creating call, after the row. That is today's order and today's window,
 
 ## Landings
 
-1. **Facts move to `FACTS_DB`:** the index consumer writes `factStore(env, tenant)` for each
+1. **Facts move to `facts`:** the index consumer writes `factStore(env, tenant)` for each
    fact (F = 1: one store), the Tenant's `setReach` writes its tenant's store, and `forgetFacts`
    goes. Nothing in it reads the event shards. This removes caps 1 and 2 from the
    event path.
