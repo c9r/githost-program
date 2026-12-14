@@ -445,7 +445,7 @@ session lives and cleared when it ends. A renew reads the role again. `PATCH …
 anew and the agent hears it as one goal-reason line. The platform section was reviewed by
 runner-lead and notify-lead (10 points, all applied).
 
-## Resume, server half (V8a) (2026-12-14, runner-server)
+## Resume, server half (V8a) (2026-12-14, runner-server, githost main 6fdd8c603)
 
 A stopped agent started again resumes with its memory. The rule is in Account.startSession. If
 the agent's newest session ended `stopped` with a `native_id`, and the start names that runner or
@@ -459,4 +459,27 @@ only rows the Account already has. runner-local's half is on main at c1c66d726. 
 sends: "its folder was reclaimed", "no conversation <id> in its folder", "claude couldn't
 resume it: …". The transcript starts at the resume. Folders are reclaimed only under low disk,
 so resume is the common case. The vitest is in test/supervise.test.ts "resume". The served
-"remembers" check is runner-local's, once this half is on main.
+"remembers" check is runner-local's, now that this half is on main.
+
+## Fixes from the owner's first run (2026-12-14, runner-server, githost main 384c3d416)
+
+The run is written up in notes/runner-first-run.md on owner-side/convergence.
+
+- **Provenance URL.** A bare session id was recorded on commits made through MCP `commit_files`.
+  REST and MCP writes hand the Repo `auth.actor`, whose `session` is the session token's bare id.
+  Only git.ts's receive path turned it into a URL. Now the Repo converts it in one place,
+  provenance/store.ts `actorSession`. A session with no "://" becomes
+  `<PUBLIC_ORIGIN>/agents/<agent>/sessions/<id>`, and with no PUBLIC_ORIGIN nothing is recorded.
+  scripts/serve.ts sets PUBLIC_ORIGIN, and the vitest pool doesn't.
+- **Transcript completeness.** `X-Githost-Transcript-Complete` was true only on the last page.
+  It's now the transcript's: true once closed, on every page. `Link` says whether pages remain,
+  and the web view marks complete only on its last page.
+- **Questions at the terminal.** Both turns ended on a question. The platform guide now opens
+  with: nobody is at your terminal, so ask through githost (a comment, a decision, `send`) and
+  end your turn.
+- **Left to others.** The wakeDue recheck went to notify, per runner-lead, and the pull request
+  tools to collab.
+
+**Gate notes.** With GITHOST_SERVE_SLOTS=0 and every suite at once, serve (no ready line in
+10 min), ui (aria-busy after 30 s) and an oauth browser check timed out from load. All three
+passed rerun with GATE_JOBS=2. GATE_JOBS=4 is a reasonable default here.
