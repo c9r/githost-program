@@ -2,6 +2,22 @@
 
 plat-git, 2026-12-14. For platform-lead's review before building. It's step (2) of architect's `projects/architecture/events.md` (project/architecture), which lead decided: Repo and Account DOs deliver their ordered log to their Tenant with an ack, the Tenant computes notification recipients at ingest, and the gap, resync and repair machinery goes. It carries architect's conditions, the owner's point on who owns the retry (via lead), and plat-pack's stream key. Facts about today's code are from githost main, read with file:line (kept in plat-git's transcript); `emit.ts` is `apps/gateway/src/events/emit.ts`, `T:` is `tenant.ts`.
 
+## Starting from the owner's actor queue (backend-actor) and aspects (backend-aspect)
+
+Lead's direction: these are the starting point, proven on this stack for exactly this problem. What the actor queue is: a `queue` table in the DO's SQL (type `<aspect>/<action>`, priority, scheduled time, attempts). Enqueue is synchronous, in the same transaction as the change. The alarm is the sole consumer, a single-threaded drain. The alarm is armed at the tail of every fetch and alarm, with no `await` at enqueue. Applied here:
+
+- **Sender (Repo DO, Account DO): delivery is an actor-queue message.** A change that emits an event also enqueues `delivery/tenant` in the same transaction, at foreground priority. The alarm's drain runs it. Its receiver makes the one Tenant call with everything unsent up to the caps, and on failure it reschedules itself by the queue's own `scheduled` and `attempts`. That's the backoff (2 s doubling to 5 min, with jitter), with no separate mechanism. Nothing on the request path calls the Tenant: today's inline `flush()` goes.
+- **The departure, and why: the events stay in `repo_events`, not one queue row each.** The message is coalesced, one pending row per destination (enqueue is an upsert on its key), and carries no events, only "deliver from the ack". Two reasons:
+  1. `repo_events` exists anyway as the source's own record: `GET …/events`, the refetch of truncated payloads, and 90 days of the newest 300. One row per event in a second table would copy every event.
+  2. Delivery wants ordered batches. A cursor over the log gives a batch of 100 by one range read. Per-event messages would make each batch a claim of 100 rows, then 100 deletes, for the same effect.
+  The skill's guarantees still hold: the event row and the delivery message are written in the change's transaction, and the drain is the only sender.
+- **Receiver (Tenant): its follow-ups are its own queue's messages.** `ingest` applies in the request (local SQL, no subrequests) and, in the same transaction, enqueues what must follow: `notify/compute` for applied events that carry notification specs, and fed views' `grants/deliver` for direct-grant homes. Background priority, rare by construction, goes to the deterministic resync and the head check (`ingest/resync`, `ingest/check`). The Tenant's alarm drains them under the per-turn subrequest budget: each receiver declares its cost, and the drain claims what fits.
+- **plat-actors' task table is this queue.** Its per-key backoff landing in retention.ts (`alone`, `failed`, `succeeded`, `backingOff`) and the skill's `scheduled`/`attempts` must be one mechanism, not two. I'll settle that with plat-actors before piece A, and jitter goes in the shared retry function so every class gets it (plat-actors' suggestion).
+- **Tenant's factoring follows backend-aspect:**
+  - each concern below is an aspect directory with `<aspect>.ts` types, `<aspect>-sql.ts` (its tables and migrations, spread into the Tenant's `applyAspectMigrations`, which the Tenant already uses), `<aspect>-ops.ts`, and `<aspect>-actor.ts` (its messages and `receive`);
+  - `tenant` is the composing aspect: the class, its entry points, and the actor dispatch by prefix;
+  - no departure planned. The concerns move out as each is reworked, the convention to be written by plat-actors in `notebooks/do-structure.md`.
+
 ## The sender's queue is already there
 
 The owner's point: a DO enqueues reliably into its own SQLite, in the same transaction as the change it reports, and its alarm drains that with retries and backoff, off the request path. **`repo_events` is that queue today.**
@@ -20,7 +36,7 @@ What changes is where it's delivered, and three gaps:
 | Duty | Where | How |
 |---|---|---|
 | Keep what's undelivered, durably | sender's `repo_events` | written in the change's own transaction; never pruned above `tenant_acked` (retention.md gets the rule, and a test) |
-| Retry with backoff, never blocking the sender | sender's alarm: a `deliver` pass under the task table's isolation (plat-pack's 54823f54; plat-actors' per-key backoff and next-due) | one call per turn, bounded at 10 s; on failure the pass backs off on its own key, 2 s doubling to 5 min, **with jitter** (architect) so an org's thousands of sources don't all resume at once; the other passes run |
+| Retry with backoff, never blocking the sender | sender's actor queue: the coalesced `delivery/tenant` message, drained by the alarm (the queue's `scheduled` and `attempts` are the backoff) | one call per turn, bounded at 10 s; on failure the pass backs off on its own key, 2 s doubling to 5 min, **with jitter** (architect) so an org's thousands of sources don't all resume at once; the other passes run |
 | Batch under load | the same pass | each call carries every unsent event up to 100 events or 240 KB, today's `once()` caps; under load, batches grow on their own, since events pile up while a call is in flight |
 | Bound what's held | sender's retention | unacked rows capped at the larger of 7 days and 512 MB (architect); past it, the oldest go, and `events_pruned_through` records it |
 | Repeats and reorders harmless | Tenant's `ingest` | apply keyed by (source, stream, seq): ≤ acked is acked again and ignored; acked + 1 … applies in order; `from` > acked + 1 (the sender pruned past the cap) queues **one deterministic resync** of that source, today's `sync` / `members` paging, kept for this alone |
