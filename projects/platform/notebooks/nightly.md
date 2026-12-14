@@ -10,3 +10,4 @@ Since 2026-12-13, landings run only the checks their change could break (lead's 
 
 (one line per run: date, main SHA, result, where failures went)
 - 2026-12-14 00:30 and 00:53: skipped at load 168 and 129. Started by hand with --force at 01:07 (load 78). The load skip is removed.
+- 2026-12-14 01:07, 12f06d0c (forced): 17 of 18 suites passed in 34 min. api/2 failed 2: graphql CommentCreate measured 8 > plan 7, after collab's comment path gate (to plat-md); record roll-up board shows an extra "review" column, likely the board-columns test's shared state (to collab-lead). Machine: none.
