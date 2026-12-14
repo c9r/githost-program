@@ -5,9 +5,12 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead, is that
-githost's reads scale and every tenant is isolated, at hundreds of thousands of tenants on a plain
-Cloudflare account, before githost.ai opens to strangers.
+Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (restated as
+an outcome on 2026-12-13): githost's foundation holds up as githost.ai opens to strangers. Reads stay
+fast and bounded as tenants, repositories and history grow to hundreds of thousands of tenants on a
+plain Cloudflare account. Every tenant is kept apart from every other, no limit silently truncates or
+denies what's allowed, and no real tenant ever needs migrating. How it's built is platform's to
+decide.
 
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
@@ -30,13 +33,15 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | serve-slots-machine-wide (ci-open-items done) | webhook-owner-type, serve-opens-file-watchers, the events section of ARCHITECTURE.md, mcp-for-you-project-views, ci-test-times-out-under-load |
-| plat-d1 | the four audit gaps, landing (listings, admin search, notify pages, automerge pages) | architecture-docs-drift, small-leftovers |
-| plat-retire | path-grants (landing) | engine-holds-internal-secret |
-| plat-record | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
-| plat-md | local-serves-leak-sockets; markdown-rendering (security part landed: 8cd12d7d, 6e154798, 8c2b4975, 53cf44b6) | fidelity, then one renderer everywhere |
-| plat-fetch | local-serves-leak-sockets | fetch-filters-and-deepen-not, incremental-fetch-in-worker |
-| plat-pack | frozen-pack-rewrite (built, waits on a gate) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
+| plat-git | tenant-team-resync round 2: converging after a lost event (round 1 b1e985f5; notify-behind-check 5f8404ed) | mcp-for-you-project-views, ci-test-times-out-under-load |
+| plat-d1 | users-and-agents-wire (with sweep-account); reads plat-git's access fixes as they land. The four audit gaps and architecture-docs-drift are done (ece1a464, 3a720798, 68cde829, 64ca8e4c, df588b89, c1453aa7) | commit-identity, login-case-matches (2)–(4), small-leftovers |
+| plat-retire | path-grants (landing), then engine-holds-internal-secret | scoped-agents |
+| plat-record (paused for load) | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
+| plat-md | raw files shown in the browser (the owner's report); markdown-rendering: security landed, fidelity landed (51e00c21), per-route CSP checks (79d434c7) | one renderer for issue and pull request bodies |
+| plat-fetch | fetch-filters-and-deepen-not, incremental-fetch-in-worker (measuring before/after) | |
+| plat-pack | frozen-pack-rewrite (also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
+
+On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).

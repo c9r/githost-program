@@ -13,3 +13,11 @@ Done when: board cards (and the conversation, if design wants it there) carry `a
 ## Notes
 
 - 2026-12-13, platform-lead: requested by design-director (projects/design/issues/planning-pages.md). plat-record takes it after id-zero-means-none.
+
+- 2026-12-13, plat-record, where it stands (paused-safe):
+  - **Built:** branch `active` in plat-record's githost clone.
+    - Record migration 16 adds the index `ref_log(lower(agent), at)`.
+    - Cards carry `assignees_active: {login: last push at | null}`, read in the board's existing query through json_each, so no extra subrequest.
+    - Covered in web's types, tests/api/record.ts and docs/api/record.md.
+    - It also carries the ARCHITECTURE.md "12M objects ≈ 2.3 GiB" fix.
+  - **Left:** battery shards record, core, conversations, acceptance, budget and v3; rebase after id-zero lands (both append a migration; keep both); land; send the SHA to design-director.

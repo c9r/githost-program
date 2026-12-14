@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-git]
 labels: [tooling, gates]
 ---
@@ -23,3 +23,8 @@ Done when: acceptance:serve and every gate's serve open no file watchers, so any
   preload. Fix: the preload's config hook also clears `dev.registry`. Miniflare enables the
   registry only when that path is set. The test: tests/serve runs a serve with `fs.watch` traced and
   fails on any call. That lands after events parts A and B.
+- 2026-12-13 (plat-git): landed on githost main at cd7e9748. The nowatch preload clears `dev.registry`
+  along with `dev.watch`, so a serve opens no file watcher. tests/serve's new check 6 preloads a
+  tracer into every Node process of its serve and fails on any `fs.watch`, `fs.watchFile` or
+  `fs/promises` watch. Without the fix it caught exactly the registry watch; with it, all six checks
+  pass, and UI pages still render through the WEB binding. Closed.

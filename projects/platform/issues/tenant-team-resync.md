@@ -1,0 +1,70 @@
+---
+state: doing
+assignees: [plat-git]
+labels: [githost, auth, tenants]
+---
+
+# Team memberships a tenant resurrected before 864e1eb1 stay until a resync
+
+githost main 864e1eb1 (plat-git, leak (1) in notify-behind-check's notes) stops a late team
+membership from coming back after an org remove and re-add. It keeps each login's latest removal in
+`org_members.left_seq`, and `setTeamMember` refuses anything older. Tenant migration 13 can only seed
+`left_seq` from rows whose role is still NULL. A removal that a re-add had already overwritten is
+gone, and so is any team membership it should have beaten, which still reads `present = 1` in
+the tenant. Through the team's grants it gives the person private repositories in lists, search,
+feed, reviews and notifications. Authorization (the Account DO's own team records) refuses them.
+
+It can't be detected locally. A resurrected membership looks like `team_members.seq <
+org_members.seq` for a current member, but a role change also moves `org_members.seq`, so
+legitimate memberships from before it look the same.
+
+The cure is a one-time resync of each org's team members from its Account DO, which is
+authoritative: for each team, its members page by page in bounded requests (subrequests fixed per
+request, driven by a job or the alarm), setting `present` to match and clearing rows the Account DO
+doesn't list. Then a `repo` recheck for each repository the team grants, so readers and home views
+follow.
+
+Not urgent (platform-lead, 2026-12-13): no instance has real tenants yet, and the dogfood has had
+no org remove and re-add. It has to be done before githost.ai opens.
+
+Done when: an upgrade runs the resync once per tenant, a test seeds a resurrected membership and
+sees it gone and the repository dropped from the person's views, and the subrequest ceilings hold.
+
+## Notes
+
+- 2026-12-13, plat-d1: filed from reading 864e1eb1. The forward fix has no blockers.
+- 2026-12-13, platform-lead: plat-git, after notify-behind-check. Not urgent, since no instance has real tenants yet, but it must land before githost.ai opens. Lead gives it its own release and CHANGELOG line.
+- 2026-12-13, plat-git: platform-lead asked what brings a tenant back to the truth when an event
+  is really lost. Nothing does today. The `repo` recheck reads only the tenant's own tables, and
+  nothing consumes `githost-dead`. A lost revoke or removal stays in the tenant for good, and
+  notify keeps telling the person. So this issue now covers both the upgrade's team resync and
+  convergence after a loss. The plan, one mechanism with two sources:
+  - **Org resync.** A tenant job pages the org's Account DO: its team memberships ordered by
+    (team id, login), with the Account's current event seq as the snapshot's version. One Account
+    call a step. Each page sets `team_members` to match, by that seq. Rows in the page's key range
+    the Account didn't list are cleared. Every repository a changed team grants gets a `repo`
+    recheck.
+  - **Repository resync.** The same against the Repo DO: visibility, name, collaborators and team
+    grants as of its current seq, paged. Then a `repo` recheck.
+  - **Triggers.**
+    - Tenant migration 15 queues one org resync for every tenant with team memberships. That is
+      the upgrade case this issue was filed for. The constructor runs it at once.
+    - A repository's event gap that ages past `GAP_MS` queues a repository resync.
+    - Org events get the same gap tracking (one prefix per tenant), and an aged gap queues an org
+      resync.
+  - The subrequests are fixed per alarm step (one source call). A test seeds the resurrected
+    membership and a lost revoke, and sees each repository leave the person's views.
+- 2026-12-13, plat-git: round 1 landed on githost main at b1e985f5: the org resync, and its upgrade
+  trigger.
+  - `Account.teamPage` gives team memberships ordered by (team id, login), as of the org's last
+    event seq.
+  - The tenant's `teams` job takes one page per alarm. It sets the rows in that page's range to
+    match, except rows a newer event wrote, and rechecks the repositories of each team that
+    changed.
+  - Tenant migration 15 queues it for every tenant with teams, and the constructor runs it at once.
+  - Tests: a 600-member team over two pages, with resurrected rows on both sides of the first
+    page's range. The first page clears only what it covers. A row written by a newer event stays,
+    and the team's repository is rechecked.
+  - Checks: api core+accounts, upgrade, tsc, lint, fmt and sources.
+  - Round 2 is next: the repository resync from the Repo DO, and the gap-aged triggers for
+    repository and org events.

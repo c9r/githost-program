@@ -61,7 +61,7 @@ process.on("exit", () => {
 await new Promise<void>((done, fail) => {
   const t = setTimeout(() => fail(new Error("serve: no ready in 15 min")), 900_000);
   const look = (b: Buffer): void => {
-    for (const l of b.toString().split("\n")) if (/repack/i.test(l)) repackLines.push(l);
+    for (const l of b.toString().split("\n")) if (/repack|receive .*: (cut|traversed)/i.test(l)) repackLines.push(l);
     const at = /engine on (127\.0\.0\.1:\d+)/.exec(b.toString());
     if (at?.[1] !== undefined) engineAddr = at[1];
     if (/ready/.test(b.toString())) {
@@ -139,6 +139,9 @@ const measure = async (
   run: () => Promise<string> | string,
   settle = 3000,
 ): Promise<void> => {
+  // ONLY_OPS=<regex> measures only the operations it matches (and the push they need).
+  const only = process.env.ONLY_OPS;
+  if (only !== undefined && !op.startsWith("push:") && !new RegExp(only).test(op)) return;
   await idle(settle);
   const before = await memory();
   let peak = before.rss;
@@ -202,6 +205,11 @@ await measure("push: the repository (one pack) and a tag halfway", () => {
   git(src, "push", "-q", authed, "main", "refs/tags/mid");
   return "";
 });
+// ONLY_PUSH=1 stops here, with the engine's receive lines (where the push's time went).
+if (process.env.ONLY_PUSH === "1") {
+  process.stdout.write(`${repackLines.join("\n")}\n`);
+  process.exit(0);
+}
 await measure("after the push: record, search index and tree mirror settle (20 s)", async () => {
   await idle(20_000);
   return "";
@@ -261,6 +269,6 @@ await measure(`push-then-fetch, ${ROUNDS} rounds (fetches only are timed in the 
   const ms = loop.map((l) => l.ms).sort((a, b) => a - b);
   return `fetch p50 ${ms[Math.floor(ms.length / 2)]} ms, max ${ms.at(-1)} ms; engine answers ${loop.filter((l) => l.paths.includes("engine")).length} of ${loop.length}`;
 });
-writeFileSync(outArg, JSON.stringify({ at: new Date().toISOString(), rows, loop }, null, 2));
+writeFileSync(outArg, JSON.stringify({ at: new Date().toISOString(), rows, loop, serve: repackLines }, null, 2));
 stop();
 process.exit(0);

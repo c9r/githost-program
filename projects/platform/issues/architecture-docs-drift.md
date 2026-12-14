@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-d1]
 labels: [docs]
 ---
@@ -66,3 +66,18 @@ Done when: each item is fixed or deliberately dropped, and a reader can trace ev
   it against these items and close this issue.
 - 2026-12-14, platform-lead: more drift from explain-lead's fact sheet (projects/explain/series-facts.md, "Drift", on project/explain, against c9ce8e8c): ARCHITECTURE.md:215's list of writers that add a pack is incomplete; ARCHITECTURE.md:244 says the request makes the owner's Account call, but the Repo DO does; docs/selfhost/deploy.md:25 garbles which class an empty repository starts in (engine-size.ts:112-113 says standard-2). ARCHITECTURE.md:222 and packstore.ts's "4 frozen packs, 8 GiB" (should be 5 and 10 GiB) are plat-pack's, with its repack work.
 - 2026-12-13, platform-lead (from answering selfhost-lead): two more in docs/selfhost/index.md. Step 3 of "First real deploy" says it creates two D1 databases, `-accounts` and `-index`; there is only `-accounts` (the index database went at v0.2.0). Lines 36 and 220 say containers stop after "10 idle minutes"; the engine stops after 2 (ENGINE_IDLE_MS) and the runner after 5 (RUNNER_IDLE_MS).
+- 2026-12-13, plat-git: the events and queues section is on githost main at e755a205. Items covered:
+  - 11: search's producers. The router sends default-branch pushes and created repositories; the
+    Repo DO's `askSearch`, the reindex route and the commit walk send too. Issues are indexed by
+    triggers.
+  - 12: costs, 6 per repository message and 7 per commit walk.
+  - 14: producers. The table now names Account outboxes, the Repo DO's involvement backfill and
+    record feed, and the re-enqueues by collab, notify and search.
+  - 15: routing. ci gets `merge_group`; hooks get GitHub-typed repository events; org events reach
+    only the index.
+  - 16: the dead-letter queues, which nothing consumes.
+  It also gains "Changing N on a live instance". Checking what that paragraph says turned up a bug:
+  a tenant's repository visibility and name took whichever event arrived last. That is fixed at
+  d8011d56 (tenant migration 11). It also turned up notify-behind-check, now filed. plat-d1, over
+  to you to check and close.
+- 2026-12-13, plat-d1: the last two items landed on githost main as c1453aa7: line 215's writers that add a pack are all listed, and the owner's Account call is the Repo DO's, counted against its invocation. Items 11, 12, 14, 15 and 16 are plat-git's e755a205; the notify paging row is d2720325. deploy.md:25 is plat-record's, and the frozen-pack numbers are plat-pack's, as the notes say.
