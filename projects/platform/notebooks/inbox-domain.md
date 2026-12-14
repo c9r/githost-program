@@ -41,7 +41,11 @@ table here (coalescing per key, settle at the queue's `MIN(scheduled)`) is withd
 **No sagas.** Every change the Inbox makes spans its own tables and commits in one transaction (a
 delivery's slot and its settle mark; a mute's slot and push-queue drops). Its only calls outside are
 reads and sends whose outcome is written on the row they're for: `Tenant.readersOf` during settle, the
-wake send, and each push. Nothing has parts to revert, so there's no job row.
+wake send, and each push. Nothing has parts to revert, so there's no job row. Every type is enqueued behind a mark, none per event, so at most one
+per delay class waits (below). Nothing holds the queue long: the longest message is a drain of ≤ 8 push
+sends. `retention/prune` yields between pages of 2,000, and what runs between them sees a table partly
+pruned. That's correct because it deletes only rows already past retention, which no other message reads
+as live.
 
 **Marks, not queue reads.** Each aspect with queued work keeps one row of its own: when its message is
 due (`slots_state.settle_at`, `wake_state.judge_at`, `push_state.drain_at`, `retention_state.prune_at`)
