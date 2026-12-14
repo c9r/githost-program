@@ -17,8 +17,9 @@ Done when: the battery's early request can reach only the host it started, and a
 ## Notes
 
 - 2026-12-14, platform-lead: asked for this after plat-d1's gate. plat-d1 gave the battery log; the serve log was gone.
-- 2026-12-14, plat-git: the fix, on branch `early-ready` in githost.
+- 2026-12-14, plat-git: landed at f9bfc562.
   - tests/port.ts `holdPort()` keeps the port listening, closing each connection, until `release()`. `servePort()` is hold-then-release, as before, for its other user (scripts/stripe-check.ts).
   - The battery holds its port through the slot wait and lets it go just before spawning serve. `earlyRequest` starts polling only then.
   - What's left open: the second between the release and serve binding the port. A process that takes the port in that second makes serve fail to bind, so the run stops loudly and the check doesn't run. Only one that takes the port and lets it go again within that second could still answer, which is far less likely than the minutes-long window was.
   - A failing battery now copies serve.log to `$TMPDIR/battery-serve-<pid>.log` and prints the path, as plat-d1 suggested.
+  - Checked: a `--serve` battery run, large phase skipped, passed the early check. It failed the two concurrency checks on the push ENOENT ("remote unpack failed … os error 2") that plat-pack holds. That failure showed the serve log kept and its path printed.
