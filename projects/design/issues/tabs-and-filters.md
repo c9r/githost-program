@@ -47,3 +47,17 @@ has seen before and after frames of the issues and pull request lists, and it's 
 
 - 2026-12-13, design-director: filed from the owner's note via lead.
 - 2026-12-13, design-director: lead withdrew the segmented-filter prescription; the model above is the decision.
+- 2026-12-13, design-system: built as design-director's model, with design-head's pill.
+  - UnderlineNav carries the tabs, now including the Code views (flush on their divider).
+  - ListState carries a list's state on issues, both pull request lists, Actions, Agents' "whose" and
+    search's result kinds.
+  - SubNav is kept for views of one thing (FileHead's Code and Blame). StateFilter, used nowhere, is
+    removed.
+  - A strip that overflows at 390 shows chevron buttons over its faded sides (this folds in
+    underline-nav-clips-390).
+  - Filters were already caret menus with "Clear filters" on issues; Actions keeps its branch and
+    actor fields, a search form, not a filter menu.
+  - docs/contributing/ui.md has a "Tabs, states, filters and views" section, and /-/ui shows each
+    control.
+  - Frames are in projects/design/review/sweep-repo/tabs-and-filters/. The full gates are running
+    before it lands.
