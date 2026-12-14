@@ -124,3 +124,46 @@ Measured on githost main (81372d5) under apps/gateway/src: 335 SQL calls in temp
 abbreviated-oid length, search/involve.ts's placeholder-built `who`, account.ts's column probe)
 bind every value. But proving that took reading each one, and under concatenation a search for
 `${` would find every risk. The rebuild replaces this code rather than converting it.
+
+## Correction: a failing message gets a bounded number of attempts (lead, 2026-12-14)
+
+The decision above said "nothing behind it runs until it succeeds". That retries forever, and the
+owner's pattern doesn't: the queue tracks attempts. What happens at the bound is the design.
+
+**Where the bound lives.** On the row, not in Cloudflare's alarm retries. Cloudflare retries a
+throwing `alarm()` up to 6 times, backing off from 2 s, but that applies only to the latest
+`setAlarm`. The drain's `finally` re-arms, and every request's tail re-arms, so Cloudflare's count
+never bounds anything here. `claim` counts an attempt as it claims. A claim left stale by an
+invocation that died mid-message counts too, so a message that crashes the isolate every time
+(CPU, memory) is bounded like one that throws.
+
+**During the attempts:** the message holds the head. Its next attempt waits for its backoff, and
+nothing behind it runs, so order holds while there's a chance the failure was transient. Only
+unexpected failures throw, since expected ones are domain state (above), so a long window buys
+nothing: a bug doesn't fix itself in an hour. The policy is one for every type: 6 attempts from
+2 s, doubling, about two minutes, matching Cloudflare's own alarm policy. A type that needs
+another says why.
+
+**At the bound, the message is set aside, and the drain goes on.** An object that stops all its work
+forever over one message is the worse failure. Order is broken deliberately at that point, and its
+cost is kept small by how the rest is built:
+- **Kept, not dropped.** The row stays in the queue table, marked dead, out of `claim` and
+  `nextDue`, and it's logged loudly with the object, type, key, error and attempts. It's listed on
+  the object's admin read, and it can be requeued once the bug is fixed. A newer dead row of the
+  same type and key replaces the older one, so dead rows stay bounded.
+- **Coalescing still works.** A dead row is outside the unique index on unclaimed (type, key), so
+  a fresh cause enqueues a new message instead of merging into the dead one.
+- **Nothing is lost from the work itself.** A message is a pointer, and the work is in the
+  aspect's rows behind its cursor. The next message of that type and key catches up on what the
+  dead one missed. Each receiver is written so that's true. A one-shot job keeps its job row,
+  incomplete and visible.
+- **Later receivers don't assume earlier ones ran.** Each re-reads the state it depends on
+  (do-convention.md §3), so a dead predecessor gives a correct no-op or a visible refusal, never a
+  write over state it didn't expect.
+
+Tests:
+- a receiver that always throws holds everything behind it through its attempts, is then marked
+  dead and logged, and the rest run;
+- a receiver that dies without throwing (a stale claim) is bounded the same way;
+- a fresh cause after the dead message enqueues and runs;
+- requeueing a dead message runs it again.
