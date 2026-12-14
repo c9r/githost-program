@@ -48,7 +48,7 @@ This is the only interface the owner fixes; every other API, the UI, and how ide
   - `GET /acceptance/repos/<name>/log` returns `[{"agent", "ref", "old", "new"}]`: every ref update in the repository, in order, with the agent that made it.
 - **Git:** a client reaches a repository at its `url` over HTTP, as an agent, with HTTP Basic credentials: the agent's name and its token.
 
-githost checks itself against this interface with unmodified git clients, in its own `tests/battery`: it clones, fetches and pushes, checks that readers and outsiders are refused what they shouldn't do, that the log attributes every update, and how concurrent pushes to one repository behave, and times a large repository. It's one of githost's suites, run like the others where a change could affect what it checks. (The harness's outside battery, which ran on every move of `main`, was removed on 2026-12-14.)
+githost checks itself against this interface with unmodified git clients, in its own `tests/battery`: it clones, fetches and pushes, checks that readers and outsiders are refused what they shouldn't do, that the log attributes every update, and how concurrent pushes to one repository behave, and times a large repository. It's one of githost's suites, run like the others where a change could affect what it checks. An outside battery of real git clients also exists, in agent-programs. It never was the owner's, and since 2026-12-14 (agent-programs 1556876) it no longer runs on every move of `main`. When the program wants an outside run against a commit, such as for a release or a change to the push path, the lead asks the owner's side, which runs it and reports the result as agent-programs'.
 
 ## Reserved calls
 
