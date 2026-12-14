@@ -224,3 +224,29 @@ agents' `owner/name` logins will need the `:agent` route segment widened.
 Next: session tokens, once scoped agents land (plat-retire: within hours of 2026-12-14 01:00, if
 its gate is green; build against proposal/plat-retire/scoped-agents meanwhile; keep token parsing
 in tokens.ts for phase 2's id-addressing).
+
+## Landings 7–8: sessions say more; transcripts that last (2026-12-14, runner-server)
+
+- **bb47aa6a9.** Account migration sessions/4.
+  - `goal_version`: 0 at start, +1 each PATCH, because goal_set_at is in whole seconds.
+  - `ended_by`: who stopped or renewed the session, set on the move to stopping.
+  - A renew that leaves out `goal` keeps the old one; null clears it. Before this, a renew
+    started with no goal, contrary to renew.md (runner-ui found it).
+- **b5a58de41.** The part-count wall, decided on the server, because the cadence belongs to the
+  live tail and the size to storage (runner-lead).
+  - **Merging.** `transcripts.run` counts the small parts (< 512 KiB) that end the transcript in
+    a row. At 16, an Account alarm work item folds the run's first 8 into one object: ≤ 8 gets
+    and 1 put, inside the paged-work ≤ 12. A merged part has its own key,
+    `<start16>-<end16>`, so it never overwrites an append's. The parts' keys go to
+    transcript_gone with `after` = now + 5 min, so a read that listed them still finds them.
+    If the transcript changed during the merge (parts dropped or pruned), the merged object goes
+    instead. If a part is missing from R2, the run is reset, not looped on.
+  - **The bound.** Parts ≈ bytes / 512 KiB + isolated smalls + a < 16 tail, whatever the
+    cadence. MAX_PARTS stays only as a guard.
+  - **Past 512 MiB.** The oldest parts go (≤ 64 per append), `kept_from` moves, and reads say
+    `X-Githost-Transcript-Start`. Offsets and `have` are still every byte ever appended.
+  - tests/api/budget.ts: the PATCH session ceiling is 3 (an asleep wake). notify-core's
+    goal-line deliver will take it to 4.
+- A stale vitest cache (node_modules/.vitest-cache) made every suite fail with "Module not
+  found …/views/for-you.html" after main added generated views. The fix: build the views
+  (scripts/build.ts buildView) and remove the caches.
