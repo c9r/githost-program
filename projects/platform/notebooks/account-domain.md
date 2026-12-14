@@ -356,3 +356,11 @@ Nothing else is queued. `addChild`/`dropChild`, `markAgent`, `setAgentsCreator`,
 - For forward-only sagas, show the refusal is recorded and the saga completes.
 - For must-not-be-lost types, show no throw reaches the queue.
 - Wake marks: many causes produce one message, and a cause during a run produces exactly one successor. Each is checked on the aspect's row, never in the queue.
+
+### Architect's review of "5, redrawn" (approved, with three additions)
+
+1. **May-drop handlers clear their wake mark first.** A may-drop handler clears (or advances) its mark in its first transaction, before any await that can fail. So a message dropped at the bound leaves the mark unset, and the next cause re-arms it. This covers `account/outbox`, retention, `transcript/merge`, the `*/listed` reports, `session/asleep` and `tree/rechain`'s mark.
+   - **Test:** drop one at the bound, then show that one more cause enqueues exactly one message and the work completes.
+2. **Part 1, the job row and the enqueue commit in one transaction.** For `tree/retire`, `tree/revoke` and `org/remove-member`, the request's part 1, the job row's insert and the saga's enqueue happen in one `transactionSync`. A crash can't leave an agent revoked with no saga to finish it. `agents/create` likewise reserves the name, inserts the job row and enqueues in one transaction.
+   - **Test:** kill the request right after that transaction, and show the saga finishes the operation.
+3. **`agents/create`'s hold.** `AgentCreateJob` carries `heldBy` (the request's rid) and `heldUntil`. The request takes the hold in its first transaction and releases it when it answers. A handler that finds the job held and unexpired reschedules itself at `heldUntil` instead of running parts alongside the request. The job row decides, not the clock.
