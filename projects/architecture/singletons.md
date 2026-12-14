@@ -227,3 +227,23 @@ it would to a name DO.
 **What I asked for in return:** record the split design and its trigger now, while it is cheap to
 keep the schema compatible with it. Specifically, how a rename moves between claim partitions:
 claim the new login in its partition first, then release the old one, as ordered work.
+
+### The later split: reviewed (2026-12-14)
+
+plat-fetch's design is in registry-design.md on project/platform. The design is sound:
+- the trigger (sustained peak writes past half of one database, or 5 GB);
+- keying by tenant;
+- per-partition login claims;
+- the claim-first rename;
+- the read-your-writes bookmark with one retry against the primary.
+
+**I asked for one change: no home derived from id bits.**
+
+The design as written makes D ≤ 16 databases × 2^27 ids, with home = `id >> 27`. That fixes a cap on
+both the databases and the ids per database, only to stay under GraphQL's Int.
+
+Instead:
+- Each database is granted blocks of ids as it needs them.
+- An append-only range table, cached in every isolate, maps an id range to its database.
+- Ids past 2^31 take `databaseId` null and `fullDatabaseId` BigInt, as owned agents already do, and
+  as GitHub did for repository ids.
