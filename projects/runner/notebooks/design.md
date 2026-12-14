@@ -135,8 +135,6 @@ there.
 ## Open questions, by owner
 
 - platform: session-token format and lifetime; the runner token kind; where the runner queue lives.
-- product: transcripts (keep? how they arrive? linking); renew as an act; "start" as its own act or a
-  grant plus a run.
 - selfhost: the record's cutover write-up (service vs. harness-run githost).
 - design-head: runners and sessions in the UI.
 - lead (reserved, the owner's): how githost.ai carries customers' model credentials.
@@ -160,6 +158,17 @@ there.
   cutover is selfhost's to prepare and the owner's side's to decide and do (repointing remotes is
   the daemon's); selfhost advises against the terminal-run dogfood at 7800 as master, since Ctrl-C
   would stop the program, and is writing up both options (a service, or a githost the harness runs).
+
+- **Product's three calls** (githost-product, 2026-12-14; VISION V8a and "Where I'm least sure" 6
+  on project/product; parent issue projects/product/issues/program-runs-on-githost.md):
+  - *Transcripts kept, optionally:* `transcripts: keep|off` in `.githost/config`, on by default for
+    runs githost starts; appends at each turn's end and every 30 s, by offset, closed at the end;
+    the run page tails them. **No `Via-Session:` trailer and no position from the agent:** githost
+    anchors each act to the transcript by its own clock through the session it came from (session
+    token, or the existing `Agent-Session:` trailer). Issue: issues/transcripts.md.
+  - *Renew* as drafted, plus who and why recorded, an optional "bring your record current" before,
+    and "start fresh" in the protocol beside "wake". Issue: issues/renew.md.
+  - *Start is an act of its own:* "started by X, goal Y, on runner Z", composed of existing pieces.
 
 ## Raised by design-head (2026-12-13), to settle with platform
 
