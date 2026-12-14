@@ -233,3 +233,22 @@ Earlier: on githost `proposal/plat-git/tenant-domain`. Not for main until lead's
   ordered per-stream delivery a row's own stream orders its writes, and the writes keep the facts
   exact. The one cross-stream case, a team grant from a repository's stream landing after its team
   was removed, reaches no one (the team has no members, and team ids aren't reused). A test covers it.
+
+## After piece 1: what the reference platform's Part 2 changes (plat-git, 2026-12-14)
+
+From the owner's write-up (owner-side/convergence, notes/references/reference-workers.md, Part 2),
+measured against its stated weaknesses:
+1. **Principals keyed by accountId, not login.** Piece 1 keys orgMembers, teamMembers, access,
+   siteAdmins and repos.owner by login. A rename would drop access, and the next holder of a freed
+   login would inherit the old one's grants. Every reach and directory row keys principals by
+   accountId, and rank() takes the accountId. The login lives only in directory.accounts, for
+   display, updated by Account's rename event. 0001 changes in place, since nothing is deployed.
+2. **Membership has a single writer: the org's Tenant.** Membership, teams and grants are written
+   only there, synchronously in the request, and the access check reads the same rows in the same
+   object. There's no second store and no copy to lag a removal. Account's stream carries account
+   facts (creation, kind, rename, deletion), not membership. A member's "my orgs" list reaches their
+   home Tenant through views/deliver, for display only.
+3. **Invariants in the same transaction:** the last owner can't be removed or demoted; members must
+   be Users (directory.accounts kind, which never changes); an org is never a member.
+Already beats it: roles are evaluated at check time (reachRole), not expanded into rows; the kind is
+a union with a SQL CHECK.
