@@ -424,3 +424,7 @@ next. Three changes requested:
   - archive old closed items to R2 before splitting for storage;
   - make the no-cross-group-SQL invariant a static test.
   Per-stream logs strengthen item 4.
+- The RPC error test landed on githost main at 00ad02d9 (plat-d1, `test/crossed.test.ts`): a
+  StoreError(422) thrown from a real DO outside `tx()` reaches the client as a 422, and errors are
+  matched by name (`src/crossed.ts`). Leftover sent: the alarm's `instanceof SubrequestBudgetExceeded`
+  (`repo.ts:2129`) should match by name.
