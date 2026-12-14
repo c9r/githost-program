@@ -41,6 +41,8 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-fetch | fetch-filters-and-deepen-not, incremental-fetch-in-worker (measuring before/after) | |
 | plat-pack (paused for load) | frozen-pack-rewrite (built on its proposal branch; now also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
 
+On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
+
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
 
