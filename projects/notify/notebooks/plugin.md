@@ -12,8 +12,8 @@ superseded but kept for its reasoning (project/platform, `notebooks/plugin.md`).
   `.claude-plugin/marketplace.json` (githost's repository is the marketplace), the `plugin` gate
   suite, a CHANGELOG line. Inert until the server answers. Checked: gate tsc, fmt, lint, plugin,
   paths green on 7e4d3d2f. The docs page (`docs/using/claude-code-plugin.md`) waits on branch
-  `notify/plugin` until `take_delivery` is on main (lead's call: docs never describe a tool githost
-  doesn't have).
+  `notify/plugin` until `take_delivery` is on main (so the docs wouldn't describe a tool githost didn't
+  have yet).
 - **In use** needs the dogfood setup (a githost the agents reach, a `githost` MCP server per
   agent, the plugin enabled in the platform's sessions): notify-lead asks lead once the server
   half lands.

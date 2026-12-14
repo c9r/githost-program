@@ -48,8 +48,9 @@ limit. Give it 30 min.
     collab-lead reading it. I sent the commit to collab-lead after the fact.
   - My push chain piped the gate into `tail`, so a red fmt didn't stop the push. The red was
     main's own: e834fc62 left `critters/colony.ts` unformatted. I fixed it with 23620c3f.
-  - From now on: test the gate's exit code itself, never through a pipe, and wait for the
-    lead's go before pushing.
+  - What it taught: a pipeline reports its last command's status, so `gate | tail` hides a red
+    gate. Read the gate's own exit status before a push depends on it. And code another team owns
+    is better read by them before it lands, since they know what it can break.
 
 **Stats is on branch `notify/stats`, waiting for notify-lead's go.**
 - Inbox aspect `stats` v1 counts by hour: `delivery:<channel>`, `lines:<channel>`, `nil`, `fold`.
