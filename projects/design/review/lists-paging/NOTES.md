@@ -1,0 +1,59 @@
+# lists-paging: lists past their first page (platform's limits-ui-first-page-only)
+
+*lists-paging, design project. Started 2026-12-14.*
+
+## Where it stands
+
+- Round 1 on `proposal/lists-paging/1` (githost 709bd828e): the pieces in the design system
+  (Pagination by number, MoreRow, MenuFilter, Count / Counter with a Tally, `lib/paging.ts`),
+  docs/contributing/ui.md "Long lists", and one page of each kind (org Members / Teams / settings,
+  repo Access, a pull's Commits tab, the issue and pull sidebar menus). Frames in `frames-1/`,
+  sent to design-head. Not landed yet.
+
+## Decisions, and why
+
+- **Counts come from the API, not the page.** The gateway sends `x-total-count` (githost's, as
+  issues/http.ts already did for collab lists) where it counts in the same read: org members (up
+  to 1000, which it reads anyway), org teams (`teamsPage`: rows and COUNT in one DO call), a
+  repo's direct collaborators (`collaboratorPageCounted`). No subrequest added anywhere.
+  Where no total is cheap, a `Tally` lower bound: "100+".
+- **Access reads `affiliation=direct`**, not `all` filtered in the page: the same rows for that
+  page, and pageable with a count. Direct grants page by number past 400 (5000), since they come
+  from the Repo DO alone.
+- **Inside-page lists read at most three pages** (`moreWindow`): page 1, the slice asked for, and
+  the last page. Load more's URL renders that slice in place, so the no-JS link and the JS fetch
+  are the same request. The pull Commits ceiling went 6 → 7.
+- **Menus filter on the server** with an added `q` (labels by name, milestones by title,
+  assignees by login; LIKE, escaped) passed through the `…/lists` bundle as `labels_q` etc.: the
+  bundle's parts stay fixed. Shown only once a menu passes its first page or a filter is set.
+- **The pager's window is the ends and one either side** (not GitHub's two): it fits 390 on one
+  line with chevron-only Previous / Next.
+- **Tab counters cap at 999+**, not 99+, so a tab agrees with the list's head ("131").
+
+## Rows (the issue's), as they land
+
+| Row | Kind | State |
+|---|---|---|
+| Comments and events on an issue / pull | inside | to do: needs a merged window; see below |
+| Reviews, inline review comments | inside | to do |
+| A pull's commits tab | inside | proposal 1 |
+| Labels, milestones, assignees menus (sidebar) | menu | proposal 1 |
+| Labels, milestones, assignees on issues list filters and new issue | menu | to do |
+| Check runs and statuses on commit / merge box | inside + tally | to do |
+| Workflows, jobs, Actions runs past 40 pages | subject / inside | to do |
+| Org members (and owners matched), teams, team members | subject | proposal 1 |
+| An org's repositories | subject | to do |
+| Collaborators ("N with direct access"), teams on access | subject + tally | proposal 1 |
+| Agents | subject | to do |
+| Watches | subject | to do |
+| Activity, agent activity, live feed trim | subject | to do |
+| Home tallies (500 events), notification filters (100 threads) | tally | to do |
+| Minor: notices 20, branch and check-name suggestions, hand-to, Recent notes 6, invitations | menu / minor | to do |
+
+## The timeline (open)
+
+An issue's or pull's conversation merges comments, events (and for pulls reviews and review
+comments), each paged by 100 separately, sorted by time. A middle slice of the merged stream can't
+be read from per-list page numbers. `since` on comments filters by update time, so it can't cut by
+creation. Options: a time cursor (created after T) on each list, with the window cut at the
+earliest "full" list's last item; or a merged timeline read in the Repo DO. Deciding next round.
