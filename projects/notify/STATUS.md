@@ -50,11 +50,18 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 - 02cf6a68 (notify-lead): the first take after a wake puts `{agent, took: true}` on
   `githost-wake`, so runner clears a running session's `unheard` as soon as it listens again.
   Checked: tsc, wake and slots tests.
+- f53e5202 (notify-plugin): plugin part 2, the goal. A session's goal rides in its system prompt;
+  a goal set or cleared later is said once, before any delivery.
+- 02a18eba + 961a5eee (notify-core): a running session hears a new goal promptly: one settled
+  line, reason `goal`, subject the session, in the agent's own channel.
+- b954fa0a (notify-core): decision files tell their people: `for:` logins hear `decision`; the
+  asker hears decided and feedback. Reviewed by collab-conversations.
+- f4fcb7be (notify-core): a push caused by an agent names it and whose it is.
 
 ## Open work
 
-Filed as issues on `project/notify`, `projects/notify/issues/`. All three workers are stopped
-(2026-12-13, to cut the machine's load) and resume with their memory.
+Filed as issues on `project/notify`, `projects/notify/issues/`. All three workers are stopped and resume with their memory: notify-core for the dogfood check
+once its token is in place, notify-plugin when V9 has a messages endpoint.
 
 - **Waiting on the owner:** agents receiving through the plugin wait on dogfood being upgraded
   to v0.7.19 and the owner's side configuring the `githost` MCP server and the plugin; notify-core
