@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [notify-core]
 labels: [notify, security]
 ---
@@ -20,3 +20,9 @@ unread for the owner's other tokens, and a test in tests/api's tokens part shows
 - 2026-12-13, notify-lead: decided to narrow rather than refuse. A token with repositories "all"
   and an agent's own token see the whole inbox, so the plugin is unaffected unless it's given a
   narrowed token. notify-core found it while opening read and ack to fine-grained tokens.
+- 2026-12-13, notify-core: landed on githost main at 197d5b8a. A fine-grained token narrowed to
+  some repositories lists, counts, takes, acks, reads and marks only their threads (one Inbox
+  call carries the scope; DO-local SQL, no new subrequest); a thread or subject elsewhere answers
+  404; other repositories' slots stay pending for the owner's other credentials. The same landing
+  lets fine-grained tokens ack and read at all (auth/can.ts "own-inbox", read by platform-lead).
+  Tested: tests/api tokens (A's token against B's thread), test/slots (narrowed take and ack).
