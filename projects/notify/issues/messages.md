@@ -1,5 +1,5 @@
 ---
-state: done
+state: doing
 assignees: [notify-core, notify-plugin]
 labels: [notify]
 ---
