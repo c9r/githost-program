@@ -3,14 +3,12 @@
 ## Where it stands (2026-12-13, collab-reviews; read this first to resume)
 
 - **Credit** (graphql-delegated-by.md): landed on githost main 1e7cee57. Done.
-- **Stacked on credit, in clone `githost-b`, branch `collab-reviews/bypass-teams`** (on credit's pre-landing
-  rebase; rebase onto main next, typechecks): pending reviews; bypass teams; stale verdicts recorded on the
-  draft's head; jump only for bypassers; tests fixed (reader may start a draft, team removal
-  checked via merge); read-only rulesets with audit ceilings for every new route. Not yet run end
-  to end after the fixes: needs `--shard collab` of tests/api/run.ts with --serve (which runs the
-  audit check at the end) and the web suite (a pending-review check on the files tab). The
-  ceilings for the new routes are guesses until that audit prints them. Then gate (tsc, fmt,
-  lint, api/1, api/2, web, upgrade: the stack adds collab/5) and land.
+- **The stack, in clone `githost-b`, branch `collab-reviews/bypass-teams`** (7 commits on main
+  864e1eb1: pending reviews; bypass teams; stale verdicts on the draft's head; jump only for
+  bypassers; test fixes; read-only rulesets; audit ceilings). On the previous base: collab API
+  shard all passed (85, audit and budget included: measured POST review comments 7, events 5,
+  DELETE review 4, rulesets 3) and web all passed (129, the pending-review check included).
+  Rebased cleanly; rerunning collab, web and upgrade on the new base, then land.
 - **Queue increments:** decided, see below; issue to close once the stack lands. min-entries
   goes to product's deferred.md (ask githost-product; it's on their branch).
 - **Small leftovers:** `lib/witnessed.ts` doesn't exist (V5 never landed): close that half.
