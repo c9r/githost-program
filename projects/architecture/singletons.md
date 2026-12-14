@@ -159,3 +159,42 @@ One place, every method, the alarm included.
 This is the same rule do-structure.md adopts from backend-actor. It should land before the actor
 queue does, so that every DO, queue or not, derives its alarm from state. That is plat-actors'
 piece.
+
+### §1, revised after plat-fetch's counterpoint (2026-12-14)
+
+**plat-fetch is right about owner renames under the shape I wrote.** If each repository's name DO is
+keyed by `owner/name`, renaming an owner means claiming a new name DO for every one of its
+repositories: a saga as long as the owner's repository list, with a half-renamed owner visible while
+it runs. But the fix isn't D1 UNIQUE. It is the pattern applied at the right level:
+
+- **Repository names are unique within an owner, so the owner's own DO is their uniqueness point.**
+  That is exactly plat-d1's answer for agents in their owner's Account DO, and the "per-name
+  uniqueness inside a parent" case both of them already accept. There is no per-repository name DO.
+- **Only top-level logins get a name DO** (`n:` + the folded login).
+
+What that does to plat-fetch's three points:
+- **Owner rename.** Claim the new login's name DO, repoint the account, and turn the old login into
+  a redirect. That is three ordered steps, however many repositories the owner has. Repositories are
+  addressed by id and keyed under their owner's id, so their names don't move. The D1 mirror's
+  `owner/name` is one UPDATE by owner_id plus an owner_redirects row, as in plat-fetch's design,
+  except it is written as a mirror, not as the truth.
+- **The second hop.** An exact `owner/name` read goes login → owner (name DO, or D1) → the repo
+  name in the owner's DO. Most reads (listings, pages, git routing) use the D1 mirror's join and pay
+  no extra hop. Only writes that must be exact pay it: two DO calls, both of them per entity, within
+  the budget.
+- **The id counter.** A rebuild carries the sequence as the largest id stored in any DO, plus one.
+  The counter is derivable, so D1 is still fully derived.
+- **The planned later split** (by tenant, with a login-claim table and a sweep). The login-claim
+  table is a global uniqueness point again, and the sweep moves tenants' rows: a gradual migration,
+  but still a migration. Its trigger is far off, which is why this is a design choice now and not
+  an incident later.
+
+Repository-search facts: plat-fetch's plan already moves them out of DB_ACCOUNTS (the `facts` store,
+landing 1). Item 3's removal is owned there.
+
+**Recommendation, as revised:**
+- Logins get a name DO each.
+- Repository names are unique within the owner's DO.
+- D1 is a mirror written by the owners.
+
+I agree with plat-fetch that owner renames should be designed before landing 2 if lead picks this.
