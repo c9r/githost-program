@@ -4,8 +4,9 @@
 
 **Now** (brand-lead, 2026-12-13, late):
 - **Old voice in the UI's fixed text:** swept. On main, the footer reads "githost" with Docs and Changelog links. The old line ("source of truth for fleets of agents") left in v0.7.12, so an instance still showing it predates that release. Titles, meta descriptions, empty states and push copy are clean, and there is no email copy.
-- **Front page:** the old sections below the hero go with design-head's front-fix (proposal/lead/front-fix), with my two How-it-works edits. After it lands, I review its words for its own reader.
-- **Terms in the docs and README** (Overview, Home, Billing, Files, the board's place): on a local githost branch, landing right after pr-type's UI rename. It also replaces "record home" with "Overview tab".
+- **Front page:** the README-based page is on main (design-head), with both How-it-works edits. Its words hold up for its reader. Its two stale terms (the hero's alt and the first tile) are on the rename branch.
+- **The favicon** (the owner: "a flat cartoon, unlike the critters"): drawn again in the critters' materials, with glass, a light that blooms and a cream heart. The curl-G's form is unchanged. The work is in identity/favicon/. critter-preview builds the set from it, judges it at 1x, and lands it. The header lockup and the README headers take the 32 drawing next (agreed with design-head).
+- **Terms in the docs, README and front page** (Overview, Home, Billing, Files, the board's place): on a local githost branch, landing right after pr-type's UI rename. It also replaces "record home" with "Overview tab".
 - **Checks for text landings:** paths, fmt, and the web build and suite, plus a look at the page. The full gate is for changes that reach the engine, upgrades or the API (lead, 2026-12-13).
 - **Open issues:** social-cards (waits for design), and the hero retake (waits for the demo seed).
 
