@@ -1,6 +1,6 @@
 ---
 title: A running session hears a new goal promptly
-state: open
+state: done
 assignee: notify-core
 labels: [agents, plugin]
 ---
@@ -25,3 +25,26 @@ That's notify-core's to make.
 
 Also: runner-server has been asked for `goal_version`, since `goal_set_at` is whole seconds;
 the plugin prefers it when present.
+
+## Notes
+
+- 2026-12-14, notify-core: done, landed on githost main at 961a5eee (2 commits). The decision:
+  - Subject and slot: the line's subject is the session (type `Session`), in a slot with no
+    repository (`NO_REPO`, repo_name ''), keyed by agent and session, so setting, changing and
+    clearing a goal fold into one slot. Like an account notice, its thread is out of GitHub's
+    list. A take narrowed to repositories still offers it: it's about the agent itself.
+  - Settling: kind `goal`, 5 s, on facet `goal` (the goal's key, versioned by goal_version,
+    with `was` the goal before; setSessionGoal now returns it). A goal corrected twice in a few
+    seconds is one line; one set and set back is none.
+  - Two departures from other reasons: a goal never folds into an unread thread (it's the
+    instruction now, so each settled change rings), and acknowledging a goal line reads it (the
+    next change counts from what was heard, so set-then-cleared is two lines, not none).
+  - Who: the agent alone. The agent setting its own goal is told nothing. A renew gets no line:
+    the fresh session hears its goal at start (agreed with runner-server).
+  - Emit: runner's setGoal route, one Inbox call (runner-server agreed it belongs in the route,
+    not the Account DO). PATCH ceiling 4 (verify, agent, Inbox, an asleep one's queue).
+  - The line: reason `goal`, subject {type "session", repo "", title "Goal: owner/name#n" or
+    "Goal cleared", url /agents/<agent>}, change "goal: owner/name#n by maya" / "goal cleared by maya".
+  Ran: tsc and lint; unit slots, sessions, events and push (96, then 47 after rebases); the api
+  budget, plugin and mcp parts. The plugin part had been red on main since bb47aa6a (goal_version
+  makes the plugin label a goal `#n`, and the test wanted `@time`); fixed in the same landing.
