@@ -25,9 +25,28 @@
 - **The old curl-G's inward spiral at the tail.** It read as a snail or a 6, so the tail ends in the G's bar.
 - Round 7's readings in identity/mark/ (coil-G, palpon-G, flask-G, berries) were the starting point. This one merges its B and C as round 7 recommended: the palpon's firm glass, with the flask's single swelling body. The light moved off the head into the belly.
 
-## Open
+## Small sizes: as drawn, by the kit's own rules
 
-- **Carry-down:** at 180 it holds beside the critters. At 40 and under it fades as the critters do by night. It needs the kit's line floor (`NIGHT_LINE_PX`) and a small-size form, as `individual()` has under 28px, before it replaces the favicon and the header mark (`identity/mark/small.ts` is the precedent).
-- Not wired into the kit's `mark()` or into githost. That waits for the owner's read of the large sheets.
+*g-critter, 2026-12-13, after lead's note that every attempt to re-weight the critters for small sizes made them worse.* I looked at the G as drawn at 16–40 beside ines, builder-7 and ada. At 40 and 32 it held as they do. At 24 and 16 it was thinner and fainter, but only because it didn't yet follow the rules `individual()` itself draws by. So it takes them exactly, and nothing else:
+- By night at 40px and under, no line finer than 1.25 CSS px.
+- Under 28px, the small drawing: a 2.6 line, lights 1.3×, no stem, no inner line or highlight, and scale 1.22.
 
-**Rebuild:** `node sheet.ts $TMPDIR/out`, then capture `large.html` (2192×1160) and `family.html` (3264×1280) at 1x with `projects/brand/tools/shot.ts`.
+At 1024 and 512 nothing changes. No separate small-size drawing is needed.
+
+## The free drawing: lockup and favicon
+
+`gCritter(mode, px, { free: true })` is the same critter with no ground and no stem, its viewBox trimmed to the body. `px` is its rendered height, and the size rules follow from it. Two things differ from the tiles, both for where it sits beside type and in tabs:
+- **The glows are radial gradients, not blur filters,** because WebKit draws blur badly at tab sizes (mark-colony's finding). It has `overflow="visible"`, so a bloom isn't cut at the box.
+- **A day line floor of 0.9 px at 64px and under.** In the header the day glass came out at about 0.3 px beside a 600-weight word, a ghost of a G. By night the kit's own floor already holds it, and the lights there are 1.3× as in the small drawing.
+
+`{ stem: true }` keeps a short length of the stem, fading at both ends. I tried it in the lockup as brand-lead asked (3-lockup.webp, right). At 80px it's a pleasant ornament, and at the header's 20px a loose hair. **The lockup ships without it,** and the app icon keeps the full stem as the critters' tiles do.
+
+## The identity in use
+
+- `3-lockup.webp`: the lockup (lockup.ts), with brand-lead's shipped wordmark and the G critter in place of the curl-G. It's shown large (ascender 80) and at its real sizes: the header's 20px ascender and the front page's 28px height, day and night. Beside it are the stem version and the shipped curl-G at the same size. The G is set as the font's own round letters are (the owner's rule): its ink overshoots the baseline and the ascender by 1.2 units. It's at the letter's size, not the airy colony mark's 1.15×, because it reads as a solid letter. The gap to the word is 0.3 of the ascender, judged by eye at both sizes.
+- `4-tab-and-app-icon.webp`: favicon.svg at 16px in Chrome- and Safari-like tab strips, light and dark. Also the app icons: 180 day and night, on a home screen at 60pt, and the maskable icon in a circle.
+- `5-*`: the real product with the new assets in place, githost's own pages served and shot by scripts/ui-shots.ts.
+
+**In githost:** `assets.ts` writes every asset into a githost checkout: the lockups (src/assets/brand and public/brand), favicon.svg, the app-icon SVGs, the 180/192/512 PNGs, the maskable icon, and the notification badge (the body's silhouette). Then `node scripts/favicons.ts` makes favicon.ico. They're on githost branch `proposal/g-critter/1`. The README's headers (public/brand/readme-header-*.svg) and the social card are still the curl-G's, and those are brand-lead's to move.
+
+**Rebuild:** `node sheet.ts <dir>` and `node present.ts <githost>/apps/web <dir>` (put the shipped lockups beside it as shipped-lockup*.svg), then capture with projects/brand/tools/shot.ts. `PLAYWRIGHT=<dir>/node_modules/playwright-core/index.mjs node assets.ts <githost>/apps/web`.
