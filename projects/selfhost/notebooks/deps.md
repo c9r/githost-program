@@ -11,7 +11,7 @@ sh-deps, 2026-12-14. Goal from selfhost-lead: the owner asked for Astro 7.5, @as
   - playwright-core ^1.66.0
   - pixelmatch ^8.0.0
   - `cargo update` within semver: autocfg, cookie, httpdate, indexmap, tar.
-- @astrojs/cloudflare stays on 14.4.10 in this piece. Its peer range, astro ^7.4.0, includes 7.5. Lead and the owner want adapter 15, so the move to `cf` follows as its own piece. See [issues/cf-move.md](../issues/cf-move.md).
+- @astrojs/cloudflare stays on 14.4.10 in this piece only, so the plain bumps don't wait. Its peer range, astro ^7.4.0, includes 7.5. The owner decided the whole move to adapter 15 and `cf`, gateway included, at full pace. See [issues/cf-move.md](../issues/cf-move.md).
 - @types/node stays on 24.x, the oldest Node in `engines`. @astrojs/check's TypeScript stays on 6 in a named catalog, because @astrojs/check 0.9.12's peer is ^5 || ^6.
 
 ## Newer Rust majors (not bumped)
@@ -25,7 +25,7 @@ All three move to digest 0.11. Type aliases become newtypes, output is hybrid-ar
 
 ## Adapter 15 and @cloudflare/vite-plugin 2: what the docs say (read 2026-12-14)
 
-- vite-plugin 2.0.0 went stable on 2026-12-08, and the latest is 2.0.3. The "v2-beta" left in the docs URL is a leftover. Adapter 15.0.0 came out 2026-12-11. It needs astro ^7.5.0 and vite-plugin ^2.0.3.
+- vite-plugin 2 and adapter 15 shipped stable together after a long beta. The "v2-beta" left in the docs URL is a leftover. Adapter 15 needs astro ^7.5.0 and vite-plugin ^2.0.3.
 - v2 "reads configuration from `cloudflare.config.ts`. It does not load Wrangler configuration files." "Wrangler cannot deploy applications built with Vite plugin v2." Adapter 15 fails the build if a wrangler.json(c)/toml exists without a cloudflare.config.ts. Its `configPath` option is gone.
 - The `cf` CLI (`cf dev`, `cf build`, `cf deploy [--dry-run] [--secrets-file] [--mode]`) replaces wrangler for those projects. Wrangler ignores cloudflare.config.ts.
 - How githost's resources are written in cloudflare.config.ts:

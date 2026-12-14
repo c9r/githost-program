@@ -10,14 +10,17 @@ The owner asked for adapter 15, and lead decided we make the move (2026-12-14). 
 
 ## Plan (sh-deps' proposal to selfhost-lead)
 
-1. **Spike.** Answer these locally before building:
+The whole move goes ahead, gateway included: the owner's decision, 2026-12-14. The spike doesn't decide whether to move. It settles the design questions below.
+
+1. **Spike.** Answer locally:
    - Can web under `cf dev` reach a gateway under `wrangler dev` by service binding through the local dev registry?
    - Can `cf` serve prebuilt output without a Vite dev server? serve.ts runs prebuilt dist.
    - Does node prerendering still work in the sandbox?
    - Does @cloudflare/vitest-plugin read cloudflare.config.ts?
    - Does `cf deploy --dry-run` work offline as the selfhost dry run's stand-in?
-2. **Step 1: web on adapter 15 and `cf`.** Done only if the dev registry bridges the two toolchains. web's config, serve, selfhost deploy, its dry run, tests/selfhost and docs/selfhost land together, because main has to keep serving and deploying.
-3. **Step 2: the gateway on `cf`.** The DO migration history (11 tags, 3 deleted classes) becomes an exports map with tombstones, and Containers, Workflows and secrets move into config. plat-md writes or checks that part. plat-pack's wrangler patches retire if its measurements show the dev-proxy hops are gone.
+   - Does a `cf dev` serve leak loopback connections? (plat-pack's method; it decides whether plat-pack's wrangler patches retire)
+2. **Step 1: web on adapter 15 and `cf`.** This is a separate step only if the dev registry connects the two toolchains. web's config, serve, selfhost deploy, its dry run, tests/selfhost and docs/selfhost land together, because main has to keep serving and deploying.
+3. **Step 2: the gateway on `cf`.** plat-md is brought in as soon as there's a config shape, not after step 1. The DO migration history (11 tags, 3 deleted classes) becomes an exports map with tombstones, and Containers, Workflows and secrets move into config. plat-md writes or checks that part. plat-pack's wrangler patches retire if its measurements show the dev-proxy hops are gone.
 
 If the two toolchains can't reach each other in dev, steps 1 and 2 land as one.
 
@@ -27,4 +30,4 @@ githost main builds the web UI with @astrojs/cloudflare 15. `pnpm acceptance:ser
 
 ## Notes
 
-- 2026-12-14, sh-deps: filed. The bumps landed first, on adapter 14.4.10 with Astro 7.5.1. Cost estimate sent to selfhost-lead: about 40–60.
+- 2026-12-14, sh-deps: filed. The bumps landed first, on adapter 14.4.10 with Astro 7.5.1. Cost estimate sent to selfhost-lead: about 40–60. The owner then decided the whole move at full pace, and sh-deps' budget is $100.
