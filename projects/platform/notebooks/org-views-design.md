@@ -134,3 +134,9 @@ It's an estimate, ±50%. Pieces 1 and 2 land and are useful alone: piece 1 makes
 - The page cache's 30 s is stated as an idle lifetime, not staleness (architect's point 3).
 - The 410 on old numeric `/api/events` cursors is fine (githost's own API); the CHANGELOG says so.
 - Piece 1 first, on its own. architect sees the revised bounds before building.
+
+## Piece 1 (one rule): where it stands (plat-git, 2026-12-14)
+
+Built and checked on githost branch `proposal/plat-git/one-rule`: `auth/reach.ts` holds the rule as one table of facts, each fact paired with its SQL term. `can()` and Tenant's rank both come from it, and `test/reach.test.ts` cross-checks them on 400 random tenants. tsc and lint pass, and 45 of the 46 unit files that touch access pass.
+
+The one failure is a timing bound. `principals-scale` "a member's page…" took 2310 ms, then 2667 ms worst, against a bound of 2000 ms on a loaded machine. Measuring main's sources the same way was cut off when the machine ran out of loopback ports. The rule's team term adds two key lookups per matching grant: `t.deleted = 0` through `teams.tid`, and a live membership through `org_members.login`. Both are primary keys. The writers already keep `team_members.present` consistent (setTeam and setMember), so the two checks guard against rows lingering, not against a leak. If main measures clearly faster, the cheaper equal rule keeps the lookups out of the per-row path, and the random worlds are generated with the writers' invariant. To do before landing: time branch against main on the same machine, then run the gate.
