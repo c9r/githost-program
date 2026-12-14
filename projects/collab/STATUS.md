@@ -12,6 +12,7 @@ Now: someone reading only because a repository is public sees just its owner on 
 - collab-pr-fixes: retired after landing the pull request page follow-ups (851a5000).
 - collab-mergeable: retired after landing 292ec766 (notebooks/mergeable.md).
 - collab-decisions-feed: retired after landing c63395d9 (notebooks/decisions-feed.md). Top-of-column ("you're next") is notify-core's, on its `kind` seam.
+- Running: collab-reviews (started 2026-12-13): GraphQL credit (delegated-by), pending reviews, bypass teams, queue increments, pull request leftovers.
 - Running: collab-conversations. It has landed the conversations layer, the planning parts, batch filing and the similar hint; next are the Issues tab reading issue files, the issue-file notifications, the timeline with presence, then file-comment-edit, board-add-column and file-issue-numbers. Its issues are in projects/collab/issues/.
 - collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
 
