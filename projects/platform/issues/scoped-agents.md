@@ -66,6 +66,7 @@ Done when this is on main with the battery passing, gh and Octokit are tested ag
 - **Ids are never resolved per row for display.** The ref log, commits, comments and grants keep the login written at the time. Where an id must be resolved (commitPeople's noreply `<id>+…`, `/user/:id`), lookups are batched by block owner and capped by distinct owners per page, as mentions are.
 - **The owner's DO keeps every agent it ever made,** because a retired id still needs id→name. MAX_AGENTS caps live agents, not this history. A retired row is small (id, name, retired_at), and every listing pages by key. The bound is written down: a busy org at 10k spawns a day holds about 3.6M rows a year.
 - **A block per owner, even for one agent:** 5M owners use about 5·10^9 ids, well inside 2^53.
+- **For piece 4's build (architect):** the block and the account's row go in one D1 batch (id = last_insert_rowid()·1024), so a name conflict rolls the block back too. Blocks start at 1, so no id is 0 (issues/id-zero-means-none). Constants such as ACCEPTANCE_TENANT = 1 no longer match any account id, so grep for code that assumes the built-in org's account id equals its tenant id.
 - **Range split:** not needed, since top-level accounts draw from blocks too (one counter, above).
 - **Registry coupling (plat-fetch):** the facts, reach and agents views stop expecting owned agents in DB_ACCOUNTS.
 
