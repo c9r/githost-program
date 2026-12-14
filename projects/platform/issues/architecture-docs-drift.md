@@ -64,3 +64,4 @@ Done when: each item is fixed or deliberately dropped, and a reader can trace ev
 - Items 11, 12, 14, 15 and 16 (the events and queues section) are plat-git's, agreed with them.
   Their sharding (part B) changes that section, and they write it after part B lands. I'll check
   it against these items and close this issue.
+- 2026-12-14, platform-lead: more drift from explain-lead's fact sheet (projects/explain/series-facts.md, "Drift", on project/explain, against c9ce8e8c): ARCHITECTURE.md:215's list of writers that add a pack is incomplete; ARCHITECTURE.md:244 says the request makes the owner's Account call, but the Repo DO does; docs/selfhost/deploy.md:25 garbles which class an empty repository starts in (engine-size.ts:112-113 says standard-2). ARCHITECTURE.md:222 and packstore.ts's "4 frozen packs, 8 GiB" (should be 5 and 10 GiB) are plat-pack's, with its repack work.
