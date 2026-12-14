@@ -310,3 +310,10 @@ Random ids are out because an id names a DO. I agree. My notes back to plat-reti
   value instead of a 500. Instead, errors cross by name with their status (enhanced error
   serialization), and the gateway's top-level catch answers an escaped `StoreError` with its own status.
   I asked for a test that pins this across the stub.
+- Reversed, same day (plat-fetch's catch): back to the **range split**. GraphQL `databaseId` is
+  `Int` (32-bit) in 10 places in `api/graphql/schema.ts`. With one counter every top-level id is b·1024,
+  and every owner that makes an agent takes a block, so people's ids would pass 2^31 at about 2.1M
+  blocks, inside the target. With the split, top-level accounts keep small AUTOINCREMENT ids
+  (`CHECK(id < 2^40)`), owned agents draw from `id_blocks` at ≥ 2^40, and their `databaseId` is null
+  with `fullDatabaseId: BigInt`, as on GitHub. Sent to plat-fetch, plat-retire and platform-lead to
+  confirm.
