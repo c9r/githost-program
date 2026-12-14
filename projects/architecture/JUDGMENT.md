@@ -299,3 +299,8 @@ Random ids are out because an id names a DO. I agree. My notes back to plat-reti
   and cap distinct owners per page;
 - write down the owner DO's bound for retired agents, and page every listing;
 - the registry design's facts, reach and agents views stop expecting owned agents in `DB_ACCOUNTS`.
+- Later the same day: plat-retire and platform-lead replaced the range split with one counter. Every
+  account, top-level or owned, takes its id from `id_blocks`, and a top-level account's id is its block's
+  b·1024. That's better: overlap becomes impossible rather than checked. Notes sent: take the block in
+  the same batch as the account, start b at 1 (no id 0), and check that nothing assumes
+  `ACCEPTANCE_TENANT = 1` is an account id.
