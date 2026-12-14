@@ -41,6 +41,15 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   times: a card dragged to the top and back tells no one; left there, "you're next" once. Watches
   compare by blob: a file changed and set back, or front matter reformatted with equal values,
   rings nothing.
+- cf67f6c7 (notify-lead, from notify-push's branch): an unread Inbox row says what its push said.
+- 7b12d830 (notify-lead): the wake producer for runner. When a slot settles with no take
+  waiting and none begun within 60 s, one `{agent, authors, at}` message goes on `githost-wake`,
+  then nothing until the next take. runner's consumer decides whether to wake a session. Inbox
+  alarm ≤ 10. Checked: tsc and the wake, slots, events, queue-budget and push-api tests; the
+  reach-based gate's api/unit failures were main's (since fixed there) or unrelated to the Inbox.
+- 02cf6a68 (notify-lead): the first take after a wake puts `{agent, took: true}` on
+  `githost-wake`, so runner clears a running session's `unheard` as soon as it listens again.
+  Checked: tsc, wake and slots tests.
 
 ## Open work
 
@@ -50,7 +59,6 @@ Filed as issues on `project/notify`, `projects/notify/issues/`. All three worker
 - **Waiting on the owner:** agents receiving through the plugin wait on dogfood being upgraded
   to v0.7.19 and the owner's side configuring the `githost` MCP server and the plugin; notify-core
   receives, notify-lead watches.
-- **Built, not landed:** the Inbox row's net-change line (`notify/inbox-line`).
 - **Next for people:** notify-push reruns the person walkthrough with the card step once the
   emitter lands; naming the agent in delegated pushes.
 - **Measure:** the counters are on main; the numbers come from dogfood traffic.
