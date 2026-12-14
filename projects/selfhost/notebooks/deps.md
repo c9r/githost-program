@@ -181,6 +181,17 @@ So four of the six points fail, and two of them fail in code with no option to c
 
 For the suites, the harness's test-shaped defaults would fit, but its input doesn't: after the move there is no Wrangler config for it to read. `@cloudflare/vitest-pool-workers` 1.11.3 reads `cloudflare.config.ts` directly (`cloudflareTest({ config: true })`), so that is the suites' path, not the harness.
 
+## First serve on one Miniflare, and the dev registry under v2 (sh-deps, 2026-12-14, after the restart)
+
+`pnpm acceptance:serve` on `proposal/sh-deps/cf` (95dcf3978) runs the gateway's `cf build --mode local` output and web's `astro build` output in one Miniflare in serve's process. It's still behind front.ts; plat-pack is removing that. It was ready in 14.6 s and 16.8 s, and in 69 s when web had to rebuild. /healthz, /signin, /docs and /sw.js all answered 200, and nothing logged an error.
+
+Sockets across all of serve's processes, sampled every 2 s. In the sandbox lsof sees only the processes the sampling command started, so this is exactly serve's tree:
+- Idle: 12 TCP, 6 of them listening, and 26–29 unix. By process: serve's node with front 15, workerd 11, engine 3, runner 3.
+- With 20 concurrent page requests per tick: 88 TCP (node 53, workerd 49). That's front.ts's keep-alive pool plus the inbound connections, and it was still there 10 s after the load.
+- On SIGTERM, serve's whole tree was gone.
+
+Does Vite plugin 2 still start the dev registry's watcher in the prerender? **Yes.** In adapter 15, `dist/prerenderer.js` runs Vite `preview()` on localhost:0. That goes to the plugin's `getPreviewMiniflareOptions`, which sets `unsafeDevRegistryPath: getDefaultDevRegistryPath()` unconditionally. One build with `prerenderEnvironment` at its default failed in "prerendering static routes" with `EMFILE … watch` (FSWatcher), after the harmless `Request.cf` ENOTFOUND. Architect traced that EMFILE to the sandbox denying FSEvents, not to a shortage of handles. ::1 now works. So `prerenderEnvironment: "node"` stays, and workarounds #16 ("turn the watcher off") is dropped: no config reaches it.
+
 ## limits.subrequests in the new config
 
 Its form is `worker.limits: { subrequests, cpuMs }`, with camelCase keys (/cf/projects/cloudflare-config/, /cf/wrangler/reference/ "limits → worker.limits"). It's enforced only when deployed. plat-record adds it to both Workers after its seal, and has been told the form.
