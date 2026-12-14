@@ -22,3 +22,11 @@ empty repository leads to a first push. Code is at /tree. Projects with none yet
 - Next: the Overview onto a page read (platform's typed UiApi reads), then code home, then the pull
   request page, each page's ceiling measured before and after.
 - Waiting on collab: New project (POST …/record/projects) and New issue with no issues folder.
+- 2026-12-14, pr-type: collab landed projects and issues by convention for every repository
+  (POST …/projects {name, parent?} → {path, commit}; /record* are aliases until v0.9.0). Now
+  unblocked: New project on the Projects blank slate and New issue with no issues folder; drop
+  lib/sentences.ts (status_line comes cut at a sentence); the Overview read wraps
+  `Repo.projectRead` with plat-record. I suggested collab-record split the board's Unset line in two:
+  a folder with no project names the STATUS.md step, and issues turned off says so.
+- 2026-12-14, pr-type: shared conversation parts (Participants, Development, the locked line) are on
+  githost proposal/pr-type/parts. The web suite passed; landing after the frames.
