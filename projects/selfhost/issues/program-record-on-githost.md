@@ -33,3 +33,4 @@ This is step 1 of "This program runs on githost" (the parent issue, on project/p
   - repoint each agent's remote with its own token.
   This waits on platform's runner-identity only if agents' tokens should come from there instead of dogfood-mint.
 
+- 2026-12-14, selfhost-lead: timing is lead's call: after platform's scoped agents (owner/name, token-only sign-in) is on main, so agents are repointed once, onto lasting identities. Before then, dogfood's enroll and mint move to scoped agents, and the start, mint and cutover tests are re-run on that release.
