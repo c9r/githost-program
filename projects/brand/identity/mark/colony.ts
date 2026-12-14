@@ -1064,13 +1064,13 @@ ${colony(main, mode, id)}</svg>`;
 }
 
 // ——— githost's mark: the signature individual of the colony (brand/identity/mark, mark-colony) ———
-// A colony whose body curls into the g: the float at the start of the curl, a shoulder of swimming bells
-// along the upper arc, a living glass tube that swells under the bells and tapers into the inner turn (the
-// g's bar), and a few large lights, people's and agents', hanging into the bowl with short trailing tentacles.
+// A colony whose body curls along the curl-G: a glass float at the start of the curl with its light inside, a
+// column of swimming bells making the g's shoulder, a fine warm stem along the curl's centerline with the glass
+// body around it (swelling where members attach, nearly vanishing between them), and four lights, people's and
+// agents', hanging into the bowl with short beaded tentacles. The inner hook is the g's bar.
 
-/** The g's spine, head first, in the 100 box. */
+/** The g's spine, head first, in the 100 box: the old curl-G's own centerline, read from its outline. */
 const BRAND_G: Pt[] = [
-  // the old curl-G's own centerline (read from its outline), from the float to the hook's tip
   [72.5, 31],
   [61, 28.2],
   [48.7, 26.6],
@@ -1094,13 +1094,16 @@ export type BrandOpts = Common & {
   /** Time in seconds; omit for the still. */
   t?: number | undefined;
 };
-type Light = { u: number; dir: number; len: number; warm: boolean; tent: number };
-const BRAND_LIGHTS: Light[] = [
-  { u: 0.43, dir: -42, len: 1.05, warm: true, tent: 1 },
-  { u: 0.79, dir: 38, len: 0.95, warm: false, tent: 1 },
-  { u: 0.905, dir: 4, len: 1.1, warm: true, tent: 1 },
-  { u: 0.995, dir: -8, len: 0.85, warm: false, tent: 1 },
+type BrandLight = { u: number; dir: number; len: number; warm: boolean };
+const BRAND_LIGHTS: BrandLight[] = [
+  { u: 0.43, dir: -42, len: 1.05, warm: true },
+  { u: 0.79, dir: 38, len: 0.95, warm: false },
+  { u: 0.905, dir: 4, len: 1.1, warm: true },
+  { u: 0.972, dir: -8, len: 0.85, warm: false },
 ];
+const BRAND_BELLS = 5;
+const bellU = (i: number) => 0.05 + (i / (BRAND_BELLS - 1)) * 0.23;
+
 /** githost's mark at any size. */
 export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
   const day = mode === "day";
@@ -1109,114 +1112,114 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
   const T = o.t ?? STILL.mark;
   const ctrl = o.t === undefined ? BRAND_G : swim(BRAND_G, T, 0.8);
   const sp = spine(ctrl);
-  const N = 140;
-  // the body's half-width along it: swelling under the bells, tapering to a firm tip at the bar
-  const hw = (u: number) =>
-    u < 0.06
-      ? 1.9 + (u / 0.06) * 1.5
-      : u < 0.3
-        ? 3.4 + 0.2 * Math.sin(((u - 0.06) / 0.24) * Math.PI)
-        : (3.4 - 2.3 * Math.pow((u - 0.3) / 0.7, 0.85)) * (u > 0.965 ? Math.sqrt(Math.max(0.02, 1 - Math.pow((u - 0.965) / 0.035, 2))) : 1);
-  // which side is outward: away from the bowl's center
+  const N = 160;
+  const bump = (u: number, at: number, w: number) => Math.exp(-Math.pow((u - at) / w, 2));
+  // the glass body's half-width: full under the bell column, swelling at each light's attachment, nearly gone between
+  const hw = (u: number) => {
+    let w = 0.35 + 2.4 * (u < 0.3 ? Math.pow(Math.sin(Math.PI * Math.min(1, (u + 0.02) / 0.34)), 0.6) : bump(u, 0.3, 0.05));
+    for (const l of BRAND_LIGHTS) w += 1.5 * bump(u, l.u, 0.028);
+    const tip = u > 0.975 ? Math.sqrt(Math.max(0.05, 1 - Math.pow((u - 0.975) / 0.025, 2))) : 1;
+    return w * tip;
+  };
   const C: Pt = [44, 52];
   const outward = (p: Pt, t: Pt): Pt => {
     const n: Pt = [-t[1], t[0]];
     return n[0] * (p[0] - C[0]) + n[1] * (p[1] - C[1]) > 0 ? n : [-n[0], -n[1]];
   };
-  const L: Pt[] = [],
-    R: Pt[] = [],
+  const OUT: Pt[] = [],
+    IN: Pt[] = [],
     hi: Pt[] = [],
-    coreL: Pt[] = [],
-    coreR: Pt[] = [];
+    stL: Pt[] = [],
+    stR: Pt[] = [];
   for (let i = 0; i <= N; i++) {
     const u = i / N,
       { p, t } = sp.at(u),
       w = hw(u),
-      n: Pt = [-t[1], t[0]],
       no = outward(p, t);
-    L.push([p[0] + n[0] * w, p[1] + n[1] * w]);
-    R.push([p[0] - n[0] * w, p[1] - n[1] * w]);
-    hi.push([p[0] + no[0] * w * 0.55, p[1] + no[1] * w * 0.55]);
-    const cw = w * (day ? 0.19 : 0.24);
-    coreL.push([p[0] + n[0] * cw, p[1] + n[1] * cw]);
-    coreR.push([p[0] - n[0] * cw, p[1] - n[1] * cw]);
+    OUT.push([p[0] + no[0] * w, p[1] + no[1] * w]);
+    IN.push([p[0] - no[0] * w, p[1] - no[1] * w]);
+    hi.push([p[0] + no[0] * w * 0.62, p[1] + no[1] * w * 0.62]);
+    // the stem: a fine warm filament, finest at the tip
+    const sw = 0.42 * (1 - 0.55 * u);
+    stL.push([p[0] + no[0] * sw, p[1] + no[1] * sw]);
+    stR.push([p[0] - no[0] * sw, p[1] - no[1] * sw]);
   }
-  const poly = (a: Pt[], b: Pt[]) =>
-    `M${a.map((p) => p.map(f).join(",")).join("L")}L${[...b].reverse().map((p) => p.map(f).join(",")).join("L")}Z`;
-  const line = (a: Pt[], from = 0, to = a.length) =>
-    "M" + a.slice(from, to).map((p) => p.map(f).join(",")).join("L");
-  let rings = "";
-  for (let i = 6; i < N - 4; i += 3) {
-    const a = L[i]!, b = R[i]!, c = sp.at(i / N).p, bow = hw(i / N) * 0.35, tt = sp.at(i / N).t;
-    rings += `M${f(a[0])},${f(a[1])}Q${f(c[0] + tt[0] * bow)},${f(c[1] + tt[1] * bow)} ${f(b[0])},${f(b[1])}`;
-  }
-  const tube = poly(L, R),
-    core = poly(coreL, coreR);
+  const pts = (a: Pt[]) => a.map((p) => p.map(f).join(",")).join("L");
+  const poly = (a: Pt[], b: Pt[]) => `M${pts(a)}L${pts([...b].reverse())}Z`;
+  const body = poly(OUT, IN),
+    stem = poly(stL, stR);
+  const glass = `url(#${id}g)`;
   let glow = "",
     back = "",
     bells = "",
     lights = "";
-  const glass = `url(#${id}g)`;
-  // ——— the body ———
-  const rim = day ? "rgba(25,100,140,.55)" : "rgba(215,243,255,.6)";
-  const stemC = day ? CREATURE.day.body : CREATURE.night.body;
-  if (day) glow += `<path d="${tube}" transform="translate(2.2,3.4)" fill="${CREATURE.day.caustic}" opacity=".5"/>`;
-  else glow += `<path d="${sp.d}" fill="none" stroke="#58c8ff" stroke-width="7" opacity=".16"/>`;
-  const body =
-    `<path d="${tube}" fill="${glass}"/>` +
-    `<path d="${rings}" fill="none" stroke="${day ? "rgba(20,90,125,.13)" : "rgba(190,235,255,.16)"}" stroke-width="${day ? 0.16 : 0.18}"/>` +
-    `<path d="${core}" fill="${stemC}" opacity="${day ? 0.6 : 0.85}"/>` +
-    `<path d="${line(hi, 4, N - 8)}" fill="none" stroke="${day ? "#fff" : "rgba(255,255,255,.7)"}" stroke-width="${day ? 0.7 : 0.45}" stroke-linecap="round"/>` +
-    `<path d="${tube}" fill="none" stroke="${rim}" stroke-width="${day ? 0.32 : 0.38}" stroke-linejoin="round"/>`;
-  // ——— the swimming bells: a shoulder along the upper arc, larger mid-column, opening aft ———
-  const NB = 5;
+  const warmC = day ? CREATURE.day.person : CREATURE.night.person,
+    coolC = day ? CREATURE.day.agent : CREATURE.night.agent;
+  // ——— the body: glass around the stem. The outer edge catches the light; the inner one dissolves ———
+  if (day) glow += `<path d="${body}" transform="translate(2,3.2)" fill="${CREATURE.day.caustic}" opacity=".42"/>`;
+  glow += `<path d="${sp.d}" fill="none" stroke="${day ? "#ffb060" : CREATURE.night.body}" stroke-width="2.4" opacity="${day ? 0.35 : 0.3}"/>`;
+  const edge = (from: number, to: number) => "M" + pts(OUT.slice(from, to));
+  const bodySvg =
+    `<path d="${body}" fill="${glass}" mask="url(#${id}m)"/>` +
+    `<path d="${edge(2, N - 1)}" fill="none" stroke="${day ? "rgba(25,100,140,.5)" : "rgba(215,243,255,.55)"}" stroke-width="${day ? 0.26 : 0.3}" stroke-linecap="round" mask="url(#${id}m)"/>` +
+    `<path d="M${pts(hi.slice(6, N - 10))}" fill="none" stroke="${day ? "#fff" : "rgba(255,255,255,.6)"}" stroke-width="${day ? 0.55 : 0.36}" stroke-linecap="round" mask="url(#${id}m)"/>` +
+    `<path d="${stem}" fill="${day ? "#d98a45" : CREATURE.night.body}" opacity="${day ? 0.75 : 0.95}"/>` +
+    (day ? "" : `<path d="${sp.d}" fill="none" stroke="#fff8ec" stroke-width=".14" opacity=".7"/>`);
+  // the mask fades the glass where it thins: a stroke along the spine, as wide as the body, opaque where the body is full
+  let mask = "";
+  for (let i = 0; i < N; i += 2) {
+    const a = sp.at(i / N).p,
+      b = sp.at(Math.min(1, (i + 2.6) / N)).p,
+      w = hw(i / N);
+    mask += `<path d="M${f(a[0])},${f(a[1])}L${f(b[0])},${f(b[1])}" stroke="#fff" stroke-opacity="${f(Math.min(1, 0.25 + w / 1.6))}" stroke-width="${f(w * 2 + 1.5)}"/>`;
+  }
+  // ——— the swimming bells: a column along the upper arc, mouths opening aft and outward, each over the next ———
   const bellsAt: string[] = [];
-  for (let i = 0; i < NB; i++) {
-    const q = i / (NB - 1);
-    const u = 0.045 + q * 0.235;
+  for (let i = 0; i < BRAND_BELLS; i++) {
+    const q = i / (BRAND_BELLS - 1);
+    const u = bellU(i);
     const { p, t } = sp.at(u);
     const no = outward(p, t);
     const k = Math.sin(Math.PI * (0.25 + 0.6 * q));
-    const w = 11.5 + 4 * k,
-      h = 10 + 3.2 * k;
-    const off = hw(u) + h * 0.22;
+    const w = 11 + 4 * k,
+      h = 11 + 3 * k;
+    const off = 0.9 + h * 0.16;
     const cx = p[0] + no[0] * off,
       cy = p[1] + no[1] * off;
     const outSign = no[0] * -t[1] + no[1] * t[0] > 0 ? 1 : -1;
-    const ang = (Math.atan2(t[1], t[0]) * 180) / Math.PI - 90 - outSign * 16;
+    const ang = (Math.atan2(t[1], t[0]) * 180) / Math.PI - 90 - outSign * 34;
     const pulse = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (T / BEAT) - i * 0.9)), 3);
     const gtr = `translate(${f(cx)},${f(cy)}) rotate(${f(ang)}) scale(${f(1 - 0.08 * pulse)},${f(1 + 0.04 * pulse)})`;
-    const cup = `M0,${f(-h * 0.55)} C${f(w * 0.42)},${f(-h * 0.55)} ${f(w * 0.56)},${f(-h * 0.05)} ${f(w * 0.44)},${f(h * 0.5)} Q0,${f(h * 0.36)} ${f(-w * 0.44)},${f(h * 0.5)} C${f(-w * 0.56)},${f(-h * 0.05)} ${f(-w * 0.42)},${f(-h * 0.55)} 0,${f(-h * 0.55)}Z`;
-    const lip = `M${f(-w * 0.44)},${f(h * 0.5)} Q0,${f(h * 0.36)} ${f(w * 0.44)},${f(h * 0.5)}`;
+    // the colony's soft cup, its mouth a little flared, and inside it the velum: a second, inner rim
+    const cup = `M0,${f(-h * 0.55)} C${f(w * 0.42)},${f(-h * 0.55)} ${f(w * 0.56)},${f(-h * 0.08)} ${f(w * 0.47)},${f(h * 0.48)} Q0,${f(h * 0.3)} ${f(-w * 0.47)},${f(h * 0.48)} C${f(-w * 0.56)},${f(-h * 0.08)} ${f(-w * 0.42)},${f(-h * 0.55)} 0,${f(-h * 0.55)}Z`;
+    const lip = `M${f(-w * 0.47)},${f(h * 0.48)} Q0,${f(h * 0.3)} ${f(w * 0.47)},${f(h * 0.48)}`;
+    const velum = `M${f(-w * 0.32)},${f(h * 0.4)} Q0,${f(h * 0.22)} ${f(w * 0.32)},${f(h * 0.4)}`;
     const ridge = (k2: number) =>
-      `M${f(-w * 0.44 * k2)},${f(h * 0.46)} C${f(-w * 0.5 * k2)},${f(-h * 0.05)} ${f(-w * 0.36 * k2)},${f(-h * 0.5 * k2)} 0,${f(-h * 0.52 * k2)} C${f(w * 0.36 * k2)},${f(-h * 0.5 * k2)} ${f(w * 0.5 * k2)},${f(-h * 0.05)} ${f(w * 0.44 * k2)},${f(h * 0.46)}`;
+      `M${f(-w * 0.44 * k2)},${f(h * 0.44)} C${f(-w * 0.5 * k2)},${f(-h * 0.05)} ${f(-w * 0.36 * k2)},${f(-h * 0.5 * k2)} 0,${f(-h * 0.52 * k2)} C${f(w * 0.36 * k2)},${f(-h * 0.5 * k2)} ${f(w * 0.5 * k2)},${f(-h * 0.05)} ${f(w * 0.44 * k2)},${f(h * 0.44)}`;
     const shine = `M${f(-w * 0.3)},${f(-h * 0.3)} Q${f(-w * 0.12)},${f(-h * 0.48)} ${f(w * 0.1)},${f(-h * 0.47)}`;
     bellsAt.push(
       day
-        ? `<g transform="${gtr}"><path d="${cup}" fill="${glass}"/><path d="${ridge(0.72)}" fill="none" stroke="rgba(20,90,125,.16)" stroke-width=".22"/><path d="${ridge(0.42)}" fill="none" stroke="rgba(20,90,125,.12)" stroke-width=".2"/><path d="${cup}" fill="none" stroke="rgba(25,100,140,.5)" stroke-width=".26"/><path d="${shine}" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/><path d="${lip}" fill="none" stroke="rgba(30,150,200,${f(0.6 + 0.3 * pulse)})" stroke-width=".5" stroke-linecap="round"/></g>`
-        : `<g transform="${gtr}" style="mix-blend-mode:screen"><path d="${cup}" fill="${glass}"/><path d="${cup}" fill="none" stroke="rgba(215,243,255,.55)" stroke-width=".32"/><path d="${ridge(0.72)}" fill="none" stroke="rgba(190,235,255,.28)" stroke-width=".26"/><path d="${ridge(0.42)}" fill="none" stroke="rgba(190,235,255,.18)" stroke-width=".22"/><path d="${shine}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".6" stroke-linecap="round"/><path d="${lip}" fill="none" stroke="rgba(225,248,255,${f(0.75 + 0.25 * pulse)})" stroke-width=".7" stroke-linecap="round"/></g>`,
+        ? `<g transform="${gtr}"><path d="${cup}" fill="${glass}"/><path d="${ridge(0.72)}" fill="none" stroke="rgba(20,90,125,.15)" stroke-width=".2"/><path d="${ridge(0.42)}" fill="none" stroke="rgba(20,90,125,.11)" stroke-width=".18"/><path d="${cup}" fill="none" stroke="rgba(25,100,140,.42)" stroke-width=".22"/><path d="${shine}" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round"/><path d="${velum}" fill="none" stroke="rgba(30,150,200,.3)" stroke-width=".22"/><path d="${lip}" fill="none" stroke="rgba(30,150,200,${f(0.38 + 0.3 * pulse)})" stroke-width=".32" stroke-linecap="round"/></g>`
+        : `<g transform="${gtr}" style="mix-blend-mode:screen"><path d="${cup}" fill="${glass}"/><path d="${cup}" fill="none" stroke="rgba(215,243,255,.5)" stroke-width=".28"/><path d="${ridge(0.72)}" fill="none" stroke="rgba(190,235,255,.26)" stroke-width=".24"/><path d="${ridge(0.42)}" fill="none" stroke="rgba(190,235,255,.17)" stroke-width=".2"/><path d="${shine}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width=".55" stroke-linecap="round"/><path d="${velum}" fill="none" stroke="rgba(200,240,255,.35)" stroke-width=".24"/><path d="${lip}" fill="none" stroke="rgba(225,248,255,${f(0.55 + 0.3 * pulse)})" stroke-width=".42" stroke-linecap="round"/></g>`,
     );
-    if (day)
-      glow += `<g transform="translate(2.2,3.4) ${gtr}"><path d="${cup}" fill="${CREATURE.day.caustic}" opacity=".5"/></g>`;
-    glow += `<g transform="${gtr}"><path d="${lip}" fill="none" stroke="${day ? "#2aa7e0" : "#58c8ff"}" stroke-width="3.2" opacity="${f((day ? 0.18 : 0.35) + 0.35 * pulse)}"/></g>`;
+    if (day) glow += `<g transform="translate(2,3.2) ${gtr}"><path d="${cup}" fill="${CREATURE.day.caustic}" opacity=".45"/></g>`;
+    glow += `<g transform="${gtr}"><path d="${lip}" fill="none" stroke="${day ? "#2aa7e0" : "#58c8ff"}" stroke-width="2.6" opacity="${f((day ? 0.14 : 0.3) + 0.35 * pulse)}"/></g>`;
   }
-  // nearest the float on top, as if the column were seen from its head
   bells = bellsAt.reverse().join("");
-  // ——— the lights: people's and agents', hanging into the bowl, each with its bloom, cream heart and a short tentacle ———
-  const tentC = day ? "rgba(180,105,45,.5)" : "rgba(255,214,160,.5)";
+  // ——— the lights: small cores in a soft bloom, lit inside glass flasks, each trailing a beaded tentacle ———
+  const tentC = day ? "rgba(180,105,45,.45)" : "rgba(255,214,160,.45)";
   BRAND_LIGHTS.forEach((l, i) => {
     const { p } = sp.at(l.u);
-    const c = day ? (l.warm ? CREATURE.day.person : CREATURE.day.agent) : l.warm ? CREATURE.night.person : CREATURE.night.agent;
+    const c = l.warm ? warmC : coolC;
     const sway = o.t === undefined ? 0 : 6 * Math.sin(2 * Math.PI * (T / LOOP) + i);
-    const dir = l.dir + sway;
+    const dir = l.dir + sway,
+      rad = (dir * Math.PI) / 180;
     const pl = 10.5 * l.len,
       pw = pl * 0.42;
-    const rad = (dir * Math.PI) / 180;
     const flask = `M0,0 C${f(pw * 0.5)},${f(pl * 0.2)} ${f(pw * 0.72)},${f(pl * 0.7)} 0,${f(pl)} C${f(-pw * 0.72)},${f(pl * 0.7)} ${f(-pw * 0.5)},${f(pl * 0.2)} 0,0Z`;
-    const ly = pl * 0.72;
+    const ly = pl * 0.68;
     const gx = p[0] - Math.sin(rad) * ly,
       gy = p[1] + Math.cos(rad) * ly;
-    // its tentacle, trailing from the flask's tip, beaded
     const tx = p[0] - Math.sin(rad) * pl,
       ty = p[1] + Math.cos(rad) * pl;
     const tl = 9 + 3 * i;
@@ -1224,25 +1227,33 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
       ey = ty + tl,
       mx = tx - Math.sin(rad) * tl * 0.4,
       my = ty + tl * 0.45;
-    back += `<path d="M${f(tx)},${f(ty)} Q${f(mx)},${f(my)} ${f(ex)},${f(ey)}" fill="none" stroke="${tentC}" stroke-width=".28" stroke-linecap="round"/>`;
+    back += `<path d="M${f(tx)},${f(ty)} Q${f(mx)},${f(my)} ${f(ex)},${f(ey)}" fill="none" stroke="${tentC}" stroke-width=".24" stroke-linecap="round"/>`;
     for (let b = 1; b <= 4; b++) {
       const s2 = b / 4.6;
       const bx = (1 - s2) * (1 - s2) * tx + 2 * (1 - s2) * s2 * mx + s2 * s2 * ex,
         by = (1 - s2) * (1 - s2) * ty + 2 * (1 - s2) * s2 * my + s2 * s2 * ey;
-      back += `<circle cx="${f(bx)}" cy="${f(by)}" r="${f(0.42 * (1 - s2 * 0.5))}" fill="${c}" opacity="${f(0.85 - s2 * 0.5)}"/>`;
+      back += `<circle cx="${f(bx)}" cy="${f(by)}" r="${f(0.36 * (1 - s2 * 0.5))}" fill="${c}" opacity="${f(0.8 - s2 * 0.5)}"/>`;
     }
+    // the bloom carries the color; inside the flask, a small core and its cream heart
     lights += day
-      ? `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(150,205,230,.16)" stroke="rgba(18,70,100,.42)" stroke-width=".24"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.74)}" fill="${c}"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.34)}" fill="#fffdf7"/></g>`
-      : `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(170,225,255,.08)" stroke="rgba(205,240,255,.45)" stroke-width=".3"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.62)}" fill="${c}" opacity=".6"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.26)}" fill="#fffdf7"/></g>`;
-    glow += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(pw * 1.7)}" fill="${c}" opacity="${day ? 0.75 : 0.85}"/>`;
+      ? `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(150,205,230,.14)" stroke="rgba(18,70,100,.36)" stroke-width=".2"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.44)}" fill="${c}"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.2)}" fill="#fffdf7"/></g>`
+      : `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(170,225,255,.07)" stroke="rgba(205,240,255,.4)" stroke-width=".26"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.42)}" fill="${c}" opacity=".75"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.15)}" fill="#fffdf7"/></g>`;
+    glow += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(pw * (day ? 1.5 : 1.55))}" fill="${c}" opacity="${day ? 0.7 : 0.8}"/>`;
   });
-  // ——— the float: the brightest point, at the start of the curl ———
+  // ——— the float: a glass bulb with the warm light inside it, the brightest point by contained glow ———
   const h0 = sp.at(0),
     fa = (Math.atan2(h0.t[1], h0.t[0]) * 180) / Math.PI - 90;
-  const fx = h0.p[0] - h0.t[0] * 2.2,
-    fy = h0.p[1] - h0.t[1] * 2.2;
-  const float = `<ellipse cx="${f(fx)}" cy="${f(fy)}" rx="3.3" ry="4.6" transform="rotate(${f(fa)} ${f(fx)} ${f(fy)})" fill="${day ? "#fffaf0" : CREATURE.night.float}"${day ? ` stroke="rgba(230,140,30,.6)" stroke-width=".3"` : ""}/><ellipse cx="${f(fx - 0.7)}" cy="${f(fy - 1)}" rx="1" ry="1.4" fill="#fff" opacity=".9"/>`;
-  glow += `<circle cx="${f(fx)}" cy="${f(fy)}" r="${day ? 11 : 10}" fill="${day ? "#ff9f1a" : CREATURE.night.float}"/>`;
+  const fx = h0.p[0] - h0.t[0] * 2.6,
+    fy = h0.p[1] - h0.t[1] * 2.6;
+  const ftr = `translate(${f(fx)},${f(fy)}) rotate(${f(fa)})`;
+  const bulb = `M0,${f(-5.2)} C${f(3.4)},${f(-5.2)} ${f(3.9)},${f(-0.5)} ${f(2.7)},${f(2.8)} Q${f(1.4)},${f(4.6)} 0,${f(4.9)} Q${f(-1.4)},${f(4.6)} ${f(-2.7)},${f(2.8)} C${f(-3.9)},${f(-0.5)} ${f(-3.4)},${f(-5.2)} 0,${f(-5.2)}Z`;
+  const float = day
+    ? `<g transform="${ftr}"><path d="${bulb}" fill="url(#${id}f)"/><path d="${bulb}" fill="none" stroke="rgba(25,100,140,.42)" stroke-width=".22"/><circle cx="0" cy="-1" r="1.3" fill="#fffdf6"/><path d="M-2.1,-3.2 Q-1.2,-4.4 .4,-4.5" fill="none" stroke="#fff" stroke-width=".55" stroke-linecap="round"/></g>`
+    : `<g transform="${ftr}"><path d="${bulb}" fill="url(#${id}f)"/><path d="${bulb}" fill="none" stroke="rgba(255,240,215,.55)" stroke-width=".26"/><circle cx="0" cy="-1" r="1.3" fill="#fffdf6"/><path d="M-2.1,-3.2 Q-1.2,-4.4 .4,-4.5" fill="none" stroke="rgba(255,255,255,.8)" stroke-width=".4" stroke-linecap="round"/></g>`;
+  glow += `<circle cx="${f(fx)}" cy="${f(fy)}" r="${day ? 5.5 : 6.5}" fill="${day ? "#ffa53a" : CREATURE.night.float}" opacity="${day ? 0.55 : 0.8}"/>`;
+  const fgrad = day
+    ? `<radialGradient id="${id}f" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fff6e0"/><stop offset=".35" stop-color="#ffc76a" stop-opacity=".95"/><stop offset=".75" stop-color="#ffb04d" stop-opacity=".35"/><stop offset="1" stop-color="#cfe9f3" stop-opacity=".4"/></radialGradient>`
+    : `<radialGradient id="${id}f" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="#ffe2b0" stop-opacity=".95"/><stop offset=".75" stop-color="#ffc46b" stop-opacity=".35"/><stop offset="1" stop-color="#9adfff" stop-opacity=".12"/></radialGradient>`;
   const grad = day
     ? `<stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset=".7" stop-color="#cfe9f3" stop-opacity=".35"/><stop offset="1" stop-color="#9fd0e4" stop-opacity=".5"/>`
     : `<stop offset="0" stop-color="#9adfff" stop-opacity=".05"/><stop offset=".7" stop-color="#9adfff" stop-opacity=".12"/><stop offset="1" stop-color="#c8efff" stop-opacity=".34"/>`;
@@ -1256,7 +1267,7 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
     ? ""
     : `<path d="${shape}" fill="url(#${id}t)"${day ? ` stroke="${CREATURE.day.tileEdge}" stroke-width="${f(100 / size)}"` : ""}/>`;
   const std = size >= 100 ? 1.8 : 1.2;
-  const defs = `<defs>${blur(id + "b", std)}${ground}<radialGradient id="${id}g" cx=".5" cy=".4" r=".62">${grad}</radialGradient></defs>`;
+  const defs = `<defs>${blur(id + "b", std)}${ground}<radialGradient id="${id}g" cx=".5" cy=".4" r=".62">${grad}</radialGradient>${fgrad}<mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" fill="none" stroke-linecap="round">${mask}</mask></defs>`;
   const glowG = `<g filter="url(#${id}b)" opacity=".9"${day ? ' style="mix-blend-mode:multiply"' : ""}>${glow}</g>`;
-  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(.94) translate(-51,-48)">${glowG}${back}${day ? body : `<g style="mix-blend-mode:screen">${body}</g>`}${lights}${bells}${float}</g></svg>`;
+  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(.94) translate(-51,-48)">${glowG}${back}${day ? bodySvg : `<g style="mix-blend-mode:screen">${bodySvg}</g>`}${lights}${bells}${float}</g></svg>`;
 }

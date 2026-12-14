@@ -38,3 +38,14 @@ What it is, following brand-lead's notes on round 1:
 What I rejected along the way: the kit's own `colony()` on a G-shaped spine (round 1, A). Its hairline stem and twelve small lights read as fairy lights. A first round-2 spine of my own made the G too small and round against the old one, so I replaced it with the old curl-G's centerline.
 
 Open: at 1024 by day the tube's stripes (rim, highlight, stem, rim) still read a little as a pipe, and I'm watching that.
+
+## Round 3: glass around a filament
+
+*mark-colony, 2026-12-13.* The first sheet, `3-glass-colony-512.png`, shows the mark at 512, day and night, over the old curl-G and beside four critters at 200. The second, `3-glass-colony-1024.png`, shows it at 1024. Changes, following brand-lead's notes on round 2:
+- **The tube was a hose, so it's gone.** The stem is now a fine warm filament along the curl-G's centerline, and by night it carries a hot thread down its middle. The glass body around it swells under the bell column and at each light's attachment, and nearly vanishes between them: a mask fades the glass as it thins. Only the outer edge has a rim and a highlight, the inner edge dissolves, and there are no rings.
+- **The lights are lit from inside.** Each core is less than half its round-2 size, with a cream heart inside a glass flask. The bloom carries the color, multiplied by day as the critters' are.
+- **The float is a glass bulb** with the warm light inside it: a radial glow contained by the glass, with a rim and a shine. Its bloom is now smaller than the bells.
+- **The bells open aft and outward,** tilted 34° from the swimming direction, with a soft, thinner lip and an inner rim (the velum). Each one is drawn over the bell behind it, so the mouths show, as in a nectophore column.
+- **Kept:** the shoulder of bells, the four lights with beaded tentacles, the open hook, and the night palette.
+
+**Rejected on the way:** the round-2 light size (buttons) and a two-tone stem by day (a white thread on the warm stem, which read as a doubled wire).
