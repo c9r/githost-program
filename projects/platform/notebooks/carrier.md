@@ -380,11 +380,13 @@ break. So the two recorded RPC exceptions are revisited:
   cycle. In this layout the router binds web, and web binds the services and reads them through typed HTTP
   clients, so there is no cycle and nothing to pass. (Until the split, the current layout keeps its
   staged first deploy; no RPC is built for a cycle the split removes.)
-- **The push-hook sandbox** stays RPC only if HTTP genuinely can't carry it. The skew argument applies here
-  more than anywhere: the loaded code is a repository's own `register.ts`, built against whatever SDK version
-  it pinned, so the host and the hook meet across versions on every push. Whoever holds hooks checks whether
-  the Dynamic Worker's `fetch` can carry the hook call as a versioned JSON request, and records the answer
-  here, with the reason if it can't.
+- **The push-hook sandbox converts too** (architect). Its three RPC methods (register, push, pushed;
+  pushhooks/push.ts:260-305) take and return plain data, and no capability stub crosses (`env: {}`,
+  `globalOutbound: null`). The runtime module ships with its caller and the Loader's cache key includes
+  RUNTIME_VERSION, so skew doesn't arise there, but one transport and one error shape everywhere is worth one
+  JSON encode per call. The runtime exposes `fetch` with POST /register, /push and /pushed, and the host calls
+  it through a small typed client. It converts with the move, by whoever holds push hooks.
+So no RPC exception remains in the layout.
 
 **How a route changes shape across deploys.** Deploy order alone doesn't keep callers and callees in step,
 so routes evolve under these rules, checked in review:
@@ -397,6 +399,15 @@ so routes evolve under these rules, checked in review:
 - **A changed shape is a new route,** not a changed one. Callees deploy first; callers move to the new
   route in a later deploy; the old route is removed only after no caller has used it for a full deploy.
   This is the queue rule's "receivers first", applied to routes.
+- **Removing a field takes two deploys:** first every reader stops depending on it, then the writer stops
+  sending it.
+- **Enums are open.** A client maps an unknown value to an explicit unknown rather than failing; a server
+  answers a request it can't read with 400 and a contract error.
+- **Queue messages and stored data outlive deploys.** A receiver accepts every message shape still within the
+  queue's retention and retry window, not only the producer's last deploy; stored claims and DO rows the same.
+- **Tested against the previous release.** Each typed client keeps request and response fixtures per route,
+  and the callee's tests replay the previous release's fixtures, so a change that would break a caller one
+  deploy behind fails at test time.
 - **Claims carry a version.** An endpoint refuses a claims version it doesn't know with a distinct error,
   never by guessing.
 
