@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: []
+assignees: [plat-fetch]
 labels: [scale, queues]
 ---
 

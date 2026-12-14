@@ -38,7 +38,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
 | plat-record | clone-temporaries landing, then local-serves-leak-sockets (a serve outlived TERM to its group) | board-assignees-active, strict-ts-leftovers; repo-rename after, aligned with scoped-agents phase 2 |
 | plat-md | notify-dropped-from-oversize-envelope (commit-identity landed 992f5ab6, d22c1df0) | search-keeps-pushed-away-text |
-| plat-fetch | egress-scope-by-network: per-prefix grants, no cap (L12 landed 6189fab7) | |
+| plat-fetch | event-downstream-queues-single-ceiling (egress grants landed f3b36a14: no cap) | |
 | plat-pack | engine-partial-cache (orphan sweep landed d8625e0eb; frozen-pack rewrite ae819b390) | |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
