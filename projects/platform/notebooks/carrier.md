@@ -187,7 +187,14 @@ The proposal branch proposal/plat-record/edge-auth, on main from before bff08939
 
 After the restart: rebase onto main, rerun the MCP scoped-agents check alone, then run api/2 and the suites that didn't run.
 
-## One Worker per Domain (platform-lead, 2026-12-14, from lead and the owner)
+## One Worker per Domain: WITHDRAWN (platform-lead, 2026-12-14)
+
+**Withdrawn, the owner's decision, 2026-12-14:** the owner rejected a Worker per Domain outright. It came
+from a misreading of their question about one Worker serving auth, MCP and the API. Nothing is built
+toward it; the `cf` move and the Domain rebuild carry on in the current Worker layout. Lead is asking the
+owner what split they had in mind. The text below is kept as the record of what was proposed, not as a
+decision.
+
 
 **What's wrong today.** `apps/gateway` is one script holding git, REST, MCP, OAuth and sign-in, billing,
 CI, search, hooks, the queues and every DO class. The owner's pattern (backend-domain, "Worker entrypoint
