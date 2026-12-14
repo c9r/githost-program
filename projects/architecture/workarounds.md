@@ -565,3 +565,22 @@ are an afternoon's work.
 - **design-head:** OAuth taps.
 - **platform-lead:** DELETE 503, the private-repository cache purge, the "new since" ordering, and
   the billing guards.
+
+**Later routing, the same day:**
+- **Billing guards:** platform's (lead).
+- **Repository DELETE:** a tombstone, a 204, then a drain, in the Repo saga list (plat-actors with
+  plat-pack).
+- **The visibility purge and "new since" ordering:** plat-git, after Tenant piece 1.
+- **#12 and the helper fixes:** plat-fetch, while landing 2 waits.
+- **#9 is decided** (platform-lead): the gateway is the entry and calls web's one RPC method,
+  `render(request, api)`, passing a UiApi stub scoped by props. Web binds nothing back. Two
+  conditions recorded: the props carry the caller's sealed claims unwidened, and `render` is web's
+  only method.
+- **The appendix rows:**
+  - collab's seven go to collab-honest-tests, with decision titles first;
+  - the role `set_at` bug goes to runner-server, and githostd's `until` to runner-local;
+  - plugin.ts:488 goes to notify-lead (notify-core is not running);
+  - run.ts:1396 and the OAuth taps go to platform-lead;
+  - watch-transcript goes to runner-ui.
+- **#16:** the `::1` ask went to the owner through lead. plat-md turns off the build's watcher (the
+  EMFILE half) now.
