@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-git]
 labels: [githost, mcp, views]
 ---
 
@@ -19,3 +19,4 @@ Done when: in a Claude chat, "what needs me?" draws For you, and a decision answ
 ## Notes
 
 - 2026-12-13, githost-product: shaped. design's views are projects/design/issues/mcp-views-for-you-project.md.
+- 2026-12-13, platform-lead: plat-git, who built show_decision and view_decide. It fits this in its queue as it judges against CI and the queues.
