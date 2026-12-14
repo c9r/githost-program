@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [ui-webkit]
 labels: [ui, inventory, gate]
 ---
@@ -23,3 +23,6 @@ Done when: the gate runs its page set in WebKit ($PROGRAM_WEBKIT locally), and a
   - **Filed:** a plain `<summary>`'s triangle is heavier in Safari (summary-marker-by-engine.md, a look to choose); radios are the platform's in both engines (radios-platform-drawn.md). Seen beside, not Safari's: a profile's Recent work columns don't line up across rows (profile-stats-columns.md).
   - **Not Safari, the capture's:** WebKit's first capture didn't grow the viewport to the page, so lazy images (the changelog's pictures) never loaded and a 100vh sticky column (the docs' sidebar) was cut at one screen; fixed in capture(). One WebKit focus shot caught the README diagram's source before Mermaid drew it: ui-shots now waits for aria-busy, as the gate does.
   - Looked at and fine in WebKit: selects (githost's own chevron), drawn checkboxes, buttons, focus rings, Markdown tables, diffs, Mermaid diagrams, the baseline specimens on /-/ui, sticky file headers. CSS features: WebKit 27.2 supports everything githost uses (field-sizing, text-box, anchor positioning, lh/cap units, :has).
+- 2026-12-13, ui-webkit: **landed on githost main 2480d8e5b.** Rebased three times over a busy main; on the final tree: tsc, fmt, lint green; ui 648 views (324 pages × 2 widths, Chromium and WebKit) green for everything this change touches; unit, web and battery green one rebase earlier (unit after collab-conversations' 15efb41b fixed the Issues tab's mock); the last rebase brought engine and changelog commits only. Also on main with it: the gate's connects wait 3 minutes for the platform's browsers (one connect timed out under load), and a page that throws (still aria-busy) fails as itself with its view instead of ending the run unnamed. The run id fix dropped out: main took the run id box away meanwhile.
+- 2026-12-13, ui-webkit: **main's ui is red on one page that isn't WebKit's:** doc-outline, the critter mark in a document's "Changed by" line, -1px in Chromium (-1.78px in WebKit), since sweep-repo's 52b7004fa (CommitWho draws its author with Who). sweep-repo isn't running; told design-head.
+- Lessons: don't run a gate after a `git rebase` you haven't seen finish (a stopped rebase gave a half tree and a run of bogus reds); machine-wide serve slots can hold a shoot for 40 min, so a minimal WebKit page (setContent with the component's CSS) is a quicker proof of a CSS fix; WebKit's fieldset loses its top border under a floated legend only when the fieldset is a flex container.
