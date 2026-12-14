@@ -24,8 +24,8 @@ for (const [file, mode] of [["lockup.svg", "day"], ["lockup-on-dark.svg", "night
 
 // the favicon: square, the free G centered by its box, day and night inside
 function favicon(px: number) {
-  const day = gCritter("day", px, { free: true, tab: true, id: "fd" }),
-    night = gCritter("night", px, { free: true, tab: true, id: "fn" });
+  const day = gCritter("day", px, { free: true, id: "fd" }),
+    night = gCritter("night", px, { free: true, id: "fn" });
   const vb = /viewBox="([^"]+)"/.exec(day)![1]!.split(" ").map(Number) as number[];
   const side = Math.max(vb[2]!, vb[3]!),
     x = vb[0]! - (side - vb[2]!) / 2,

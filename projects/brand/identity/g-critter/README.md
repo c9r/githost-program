@@ -41,9 +41,7 @@ At 1024 and 512 nothing changes. No separate small-size drawing is needed.
 
 **The wordmark lockup has no stem anywhere** (brand-lead, 2026-12-14). The stem belongs to the icons: the app icon, the maskable icon, and the social card's large G.
 
-**The favicon keeps its own 16px drawing,** the one the owner has liked: the kit's small drawing with a 0.9 px day floor.
-
-**By night** it also has the faint deep halo under its glass (`9-night-favicon-on-light-and-dark-bars.webp`), so a dark-scheme favicon on a light tab bar keeps an edge. On a dark bar the halo vanishes. Open: on a light bar the halo is an outline, which the owner has turned down elsewhere, and the case is narrow (Safari takes its bar's color from the page). I'd take it out. It's brand-lead's call, since the favicon is the owner's exception.
+**The favicon** first kept its own 16px drawing (the kit's small drawing, a 0.9 px day floor, and a faint night halo, `9-night-favicon-on-light-and-dark-bars.webp`). Both the halo and the small drawing are gone now; see below.
 
 `10-day-lockup-line-0.9-1.15-1.4.webp` stays as the record of the floor that was tried and withdrawn.
 
@@ -51,12 +49,12 @@ At 1024 and 512 nothing changes. No separate small-size drawing is needed.
 
 *g-critter.* The owner still saw thickened edges, and lead asked me to match the G to the critters at every real size and place. Brand-lead's point: the reference is the drawing itself (the longroom boards, the colony at size), not in-product avatars, which carry design-director's night floor at 40px and under. So the comparisons draw every critter at 512 and scale it.
 
-What was still thickened: **the day lockup** carried a firmer stroke opacity (.95 against the critters' .7), and **the night favicon** had a 1.9× dark halo. Both are gone. Every free G is now the critter's full thin drawing, as drawn, scaled to wherever it's shown, and the same drawing as the app icon's, with one exception, the favicon.
+What was still thickened: **the day lockup** carried a firmer stroke opacity (.95 against the critters' .7), and **the night favicon** had a 1.9× dark halo. Both are gone. Every free G is now the critter's full thin drawing, as drawn, scaled to wherever it's shown, and the same drawing as the app icon's, the favicon included.
 
-**The favicon keeps its own drawing, on purpose. Don't "fix" it to match.** It is the small drawing as it first shipped (githost 8065ecb7, byte for byte): the kit's 2.6 line, a 0.9 px day floor, and lights at 1.3×, now with no night halo. In a tab row beside 12px tab text, the thin drawing is a pale ghost on every light bar (brand-lead's `16-favicon-tab-bars-2x.png` and `-1x-enlarged.png`), and a favicon is the one place the mark has to be found among other sites' icons. The small one is the same body and lights with a line that holds, and it doesn't read heavy at 16. In code: `gCritter(mode, px, { free: true, tab: true })`.
+**The favicon is the thin drawing too** (lead, 2026-12-14; brand-lead landed it as githost cfe304809). For a while it kept the small drawing, because in a tab row the thin one is pale on light bars (brand-lead's `16-favicon-tab-bars-2x.png`). Lead saw the small one as a heavy outline beside everything else: the brand should be the same critter everywhere, and the tab icon is where legibility matters least. The `tab` option stays in `g-critter.ts` as the record of that drawing; nothing uses it.
 
 **The inner line stays as drawn.** I saw it doubling the G's narrow inner edge and dropped it (board 14). The owner, lead and brand-lead all saw the reverse: without it the G went flat, a bent tube rather than a glass body. A line close inside a curved edge is how glass shows its thickness, as every critter's inner line does. It's back, unchanged.
-- `13-in-place-beside-critters.webp`: the G in the header (20px ascender), the README (280 wide), the favicon (16) and the app icon (180), each beside critters at the same size, day and night, at 2x. The favicon there is the thin one that was tried, before it went back.
+- `13-in-place-beside-critters.webp`: the G in the header (20px ascender), the README (280 wide), the favicon (16) and the app icon (180), each beside critters at the same size, day and night, at 2x. The favicon there is the thin one, which is what ships.
 - `14-inner-line-variants.webp` and `15-favicon-16-shipped-small-thin.webp`: what was tried.
 
 ## The identity in use
