@@ -188,6 +188,18 @@ there.
   - Open: confirm `headersHelper` re-runs often enough for an hour's token (runner-local);
     cloud sessions without a socket (maybe an environment token with a shorter expiry).
 
+- **The local runner is Rust** (runner-local, 2026-12-13): `crates/githostd`. The ended-work
+  read uses gix and runs nothing the agent controls, the push is over smart HTTP with no system git,
+  and libc handles the sweep. Details in `local-runner.md`.
+- **headersHelper** (runner-local, from Claude Code's docs) re-runs on connect and on a 401/403 from
+  a tool call, not on a TTL. So githost must answer **401** to an expired or ended session token,
+  and a renewed token then reaches the live session. The nonce goes on the helper's command line,
+  not in env (plugin helpers' env has TOKEN/SECRET/KEY/AUTH stripped).
+- **Ended work** is one commit on `ended/<agent>/<UTC yyyymmddThhmmssZ>`: the worktree's tree,
+  HEAD as first parent, other unpushed tips as further parents. It's pushed with the agent's
+  session token, which stays valid until the runner acks the ending job. Open with platform: may
+  an agent always create `ended/<own login>/*` where it can write?
+
 ## Design-head's points (2026-12-13)
 
 - **The word: settled with platform, one "runner"**, a machine that takes work, as GitHub uses it.
