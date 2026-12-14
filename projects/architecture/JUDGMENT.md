@@ -398,3 +398,9 @@ next. Three changes requested:
   costs 3, plus 2 per later probe (7 with 3 probes), and each child ≤8, at any number of orgs. Agreed,
   with notes: skip the child for 0 or 1 sources; count invocations as well as subrequests; confirm
   the signature cache's two authorization rules are in.
+- plat-git's final revision closes a leak I missed. A page ranked live for a promoted member, but
+  filed under their stale lower signature, would show more to others holding that signature. Pages
+  are now cached only under the (sig, epoch) the org computed. An epoch in the head entry, bumped on
+  every rule-input change, makes older signatures miss, and the root writes the fresh one to the
+  home. Removals and demotions clear the signature synchronously. Root ≤8, child ≤8, 3 probes kept.
+  Nothing more from me; piece 1 is under way.
