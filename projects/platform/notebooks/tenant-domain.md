@@ -179,3 +179,23 @@ Nothing else so far. This list grows as the code is written, and every entry get
 3. Replication: `ingest`, and the senders' `replication/deliver`, deleting the repair machinery.
 4. Fed views pieces 2–5 in `feed` and `reach`. The `views` push shrinks to direct grants.
 5. The remaining routes, each with its callers moved.
+
+## Where it stands (plat-git, 2026-12-14)
+
+On githost `proposal/plat-git/tenant-domain`. Not for main until lead's line-by-line read.
+- The entity row (`tenant`), and the class with its context gated on it. No edge or queue yet:
+  those wait on the shared module's revision.
+- Piece 1, the one rule, in the new shape. `auth/reach.ts` is the rule in TypeScript, and `can()`
+  reads through it. The `reach` aspect owns the facts (members, base, teams, team members, team
+  grants, direct grants, site admins), and `directory` owns the copies of repositories and accounts.
+  The rule's SQL is built term by term from `Reach`'s facts by concatenation, and reads no tombstones.
+  The writes keep the rows exact instead.
+- `test/tenant-reach.test.ts`: `reachRole`, `can()` and the SQL agree on 400 random histories (each
+  world in a tenant of its own, in one object, thanks to fully qualified keys), plus one case per
+  invariant. Breaking any of the four invariants in the writes fails it (checked by mutation). A
+  Tenant never constructed has no context, and looking writes nothing (`databaseSize` unchanged).
+- Departures: none beyond the module's three.
+- Dropped from the old design: the `seq`, `present`, `deleted` and `left_seq` columns. Under
+  ordered per-stream delivery a row's own stream orders its writes, and the writes keep the facts
+  exact. The one cross-stream case, a team grant from a repository's stream landing after its team
+  was removed, reaches no one (the team has no members, and team ids aren't reused). A test covers it.
