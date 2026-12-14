@@ -63,3 +63,5 @@ and OIDC, WebKit.
 
 - brand-lead: the footnote goes from the joining page (signin.astro:88 rendered it whatever the page
   showed), landing with the new front-page message. Check /signin?join=1 when it lands.
+- design-head: both confirmed. The empty repository went to pr-type and the sign-up header to
+  design-system. When they land, walk it again with tools/walk-newcomer.ts and compare frames 04 and 09.
