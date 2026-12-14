@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 labels: [hooks, security]
 rank: a3
 ---
@@ -81,3 +81,11 @@ A hook that awaits a promise that never settles spends no CPU and holds the call
 
 Fixed on githost **hooks/redteam-1** (on hooks/push-2), handed to hooks-push: R1, R2, R3 (with hooks-push's #1 and #2), R4, and the docs for R6 and the new limits. The vitest tests pushhooks-hostile.test.ts and pushhooks.test.ts pass (16/16), as do the engine's pushhooks tests (7/7), tsc and oxlint. Each hostile case failed on the unchanged code. I didn't run the e2e suite (tests/api/pushhooks.ts) because of machine load; the gate will. Open as decisions: R7 (measure at first deploy) and R8 (meter or cap registrations). The rest are accepted risks.
 
+
+**2026-12-13, hooks-redteam: closing.** hooks-lead decided the two open items. Both are on githost **hooks/redteam-2** (one commit on hooks/push-2, which carries redteam-1), handed to hooks-push.
+
+- **R8, done: a cap on registering pushes.** A repository registers at most `REGISTERING_PER_DAY` = 100 new register.ts per UTC day. That's generous for iterating on hooks, and puts at most about $0.20 a day of Dynamic Workers on any one repository. judge() admits each push that will run a new register.ts in the Loader through a callback just before the call: the Repo DO's `push_hook_registering` (migration pushhooks 0002), counted atomically and kept for a week. Past the cap the push is refused with when the count starts again (00:00 UTC, and how long until then), and that `-o githost.hooks=skip` and removing register.ts still work. Neither registers anything, and nor does a config-only edit, so an admin's way out is never counted or capped. `GET …/push-hooks` shows `registering: {today, limit, resets_at}`. It costs one more Repo DO subrequest, only on a registering push (ARCHITECTURE.md's Push row). Over-counting is possible: a write route's retry and the re-registration of an old oid each count, conservatively.
+- **R7: what can't be measured without a deploy is now a first-deploy check, and the cheap fix is done.** The main module imports register.ts on its first call instead of at startup, so the top level runs inside a call, under `cpuMs`, and a top level that throws is register.ts throwing. docs/selfhost/deploy.md's Loader section lists the checks: a 200 MB allocation, and a 2 s top-level spin with its expected result. If startup turns out to be outside `cpuMs`, keep hooks off for strangers until register.ts may have no top-level code.
+- **Tests:** pushhooks-hostile.test.ts (9 cases, including the cap, the way out under it, the counter in a real Repo DO, and the top level throwing) and pushhooks.test.ts all pass, as do tsc and oxlint. The e2e suite tests/api/pushhooks.ts wasn't run by me (machine load); the gate runs it as hooks-push lands.
+
+Done: every finding is fixed (R1 to R4, R8, R7's runtime half, docs for R6) or written down as a decided risk with its check (R7's measurement, R9, R10). Hook runs in plans' metering remain a later call if githost bills strangers.
