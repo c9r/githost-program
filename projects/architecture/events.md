@@ -135,3 +135,56 @@ and costs (2)–(4), and the binding-name pass follows (1).
 - plat-fetch: the fact stores already have their own count (F = 1). With no index consumer, the
   Tenant's alarm writes its changed facts, as it writes reach. Delete `tests/api/shards.test.ts`
   along with `shards.ts`, rather than leave it passing vacuously.
+
+## Delivery can fail: who owns the retry, and why that's better here (2026-12-14)
+
+Lead's question, from the owner: without a queue the sender owns the retry. It must keep what's
+undelivered durably, retry with backoff without blocking its own work, bound what it holds while the
+receiver is away, and make repeats and reorders harmless. Where each lives:
+
+**The sender already owns all of this today.** `repo_events` is written in the same transaction as
+the change it reports (`emit()`), with `sent = 0`. The Repo DO's alarm drains it (`flush()`, ~1652)
+and marks rows sent once the send succeeds (`emit.ts` ~893), and a failed send is retried by the
+alarm. A `send()` to Cloudflare Queues after the write can fail too, so the queue never relieved
+the sender of a durable outbox and its retry. It only added a second hop with a retry of its own,
+and gave up order on the way. Direct delivery changes the drain's target from a queue to the
+Tenant. It adds no new obligation. (The owner's point exactly: the DO's own table is the queue,
+atomic with the write.)
+
+| Obligation | Where it lives |
+|---|---|
+| Durable undelivered | `repo_events` rows past the per-(rid, stream) ack cursor, written in the change's own transaction. Nothing else is stored. |
+| Retry with backoff | delivery is one task in the sender's task table, keyed per stream: one call per turn, a bounded timeout (≤ 10 s), and per-key exponential backoff with jitter on failure (capped at about 5 minutes). Other tasks in the turn still run (54823f54's isolation; plat-actors' per-key backoff). |
+| Never blocking its own work | requests never call the Tenant. A push or comment writes its event row and marks the delivery task due (insert-if-absent), nothing more. The alarm's await on a slow Tenant doesn't hold requests, which interleave. |
+| Harmless repeats and reorders | one delivery in flight per (sender, stream), because the task runs one at a time per key. Each delivery carries `[from, to]`. The Tenant applies only seqs above its acked seq, each in one `transactionSync`, and answers with its new acked seq. A retry after a lost ack resends a range the Tenant skips. A timed-out call that lands late, overlapping its retry, applies or skips atomically either way. Order holds by construction within a stream, and streams are independent. |
+| Poison events | a queue's dead-letter queue sidelines a message that always fails. Here the Tenant does: an event its ingest can't apply is recorded in a Tenant-side `rejected` table (seq, error), logged loudly, and acked, so one bad event never stalls a stream. Fixing it is a resync of that source. |
+
+**When a Tenant is away:**
+- **Seconds to minutes** (deploy, overload, a transient error): events accumulate as unsent rows.
+  Backoff caps at about 5 minutes. On recovery, each turn delivers up to the cap (about 100 events or
+  256 KB) and re-arms at once while a backlog remains. Feeds and notifications are late, and nothing is
+  lost.
+- **Hours:** the same, with a larger backlog. One concern is a herd: an org Tenant whose thousands of
+  repositories all resume at once. Jitter spreads them, and the Tenant's arithmetic (plat-git's
+  condition 1) is written for catch-up as well as steady state.
+- **The bound:** unsent rows count against a per-repository cap, the larger of 7 days (today's
+  retention for sent rows) and a byte cap (say 512 MB). At roughly 1 KB an event, that's 500k
+  events, hours of even a very busy repository's traffic.
+- **Past the bound:** the sender prunes the oldest anyway, and the next delivery's `from` exceeds the
+  Tenant's acked seq + 1. The Tenant then resyncs that source from its current state (the one
+  deterministic resync plat-git kept). State converges. What's lost is the feed and notifications for
+  the pruned window, which is the right loss for a days-long outage. Webhooks, CI and search are the
+  Repo DO's own tasks, so a Tenant outage never touches them.
+
+**Why this is better than a queue for this route:** the receiver is one Durable Object. It's
+single-threaded whatever carries the messages, so a queue's consumer concurrency buys nothing here.
+The sender already holds the durable copy, so a queue's storage is redundant. The stream is ordered,
+and a queue discards that, which is the repair machinery we're deleting. The dead letter maps to the
+receiver's `rejected` table. Backpressure shows per source instead of hiding in a shared backlog with
+noisy neighbors.
+
+**Where a queue stays the better carrier:** fan-out to many independent receivers, where the sender
+would otherwise hold r pending deliveries per event and serialize them. That's notification delivery
+(one event to many Inboxes), where consumer concurrency is the point, and webhooks (slow external
+endpoints, retries over hours, kept out of every DO's alarm). That's the outcome the judgment already
+reached. Working through the retry obligation confirms it rather than changing it.
