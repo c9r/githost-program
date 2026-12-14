@@ -12,10 +12,15 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
   (docs/api/runners.md, 93b736368). Tests: 3 unit, 6 ended-work, 4 end-to-end (about 45 s in all).
   Checked before landing: `cargo test -p githostd`, clippy clean, `cargo build --workspace`. Nothing
   outside the crate changed except the workspace member list and Cargo.lock.
-- **Waiting on the server half** for two endpoints githostd already calls: session tokens
-  (`POST /api/runner/sessions/<id>/token` → `{token, expires_at}`, after scoped agents) and
-  transcripts (`PUT …/transcript?offset=N[&final=1]`). Until tokens land, a start against the real
-  server fails, and says that it can't mint the session's token.
+- **Transcripts** are on githost main (96b2f32c3). githostd sends them every 30 s while a session
+  runs, at once when it falls asleep, and closes them at the end. A 413 (over 4 MiB a piece, 512
+  MiB or 20,000 parts a transcript) stops them for that session, with a record. At 30 s, 20,000
+  parts is about 166 hours of steady work; the 15 s tick would have hit it in about 83, which a
+  lead running for three days could reach.
+- **Waiting on the server half** for session tokens (`POST /api/runner/sessions/<id>/token` →
+  `{token, expires_at}`; 409 once ended, 404 for a session not on the runner), next after scoped
+  agents. Until they land, a start against the real server fails, and says that it can't mint the
+  session's token.
 - **Not yet:** device-flow registration (`register` takes a person's token in `$GITHOST_TOKEN`);
   the runner token in the OS keychain (it's in `<home>/runner-token`, mode 0600); `githostd
   install` (launchd/systemd); Claude-cloud sessions.
