@@ -460,7 +460,13 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 
 ## Status (plat-retire, 2026-12-14): step 1 built, work in progress
 
-- **Branch:** githost `proposal/plat-retire/account-domain-3`, on main (the Domain module landed at d2c6712b); account-domain-2 is superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
+- **Branch:** githost `proposal/plat-retire/account-domain-4`, rebased on main after the binding rename (b5933ab6), with Workers types imported explicitly. Its last commit has not been typechecked or tested yet: a platform restart interrupted the check. Earlier tips were tsc, oxlint and 16/16 clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
+- **Cloudflare DO docs check (2026-12-14).**
+  - `ctx.id.name` is set when the object is reached through `getByName`/`idFromName`, and during alarms scheduled after 2026-03-15. That matches `selfNameOf`. Alarms are only ever set from fetch, so no old-alarm gap.
+  - Cursors are consumed synchronously and `transactionSync` callbacks are synchronous. Both match.
+  - Alarm retry is 6 attempts from 2 s. That matches the queue default.
+  - Cloudflare recommends RPC over `fetch()` for new projects. The Domain keeps HTTP routes per the backend-routing skill, which gives a typed client, a dispatch tree and an HttpError contract over one surface. **Departure 6**, listed for lead's review.
+  - Per-DO limits that matter here: 100 bound parameters per statement and 100 KB per statement. The prune page of 2000 binds 1 parameter, and the token list stays under both.
 - **What it has:**
   - the `AccountDomain` class with its gate;
   - account: create, profile, PATCH by self;
