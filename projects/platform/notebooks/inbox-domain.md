@@ -43,14 +43,24 @@ delivery's slot and its settle mark; a mute's slot and push-queue drops). Its on
 reads and sends whose outcome is written on the row they're for: `Tenant.readersOf` during settle, the
 wake send, and each push. Nothing has parts to revert, so there's no job row.
 
-**Marks, not queue reads.** Each aspect with queued work keeps one row of its own holding when its
-message is due (`slots_state.settle_at`, `wake_state.judge_at`, `push_state.drain_at`,
-`retention_state.prune_at`). A cause sets the mark and enqueues in the same transaction only when the
-mark goes from unset to set. For settle, wake and push, a cause also enqueues when it moves the mark
-*earlier*: a slot due in 5 s must not wait behind one due in 5 min. The later message then finds nothing
-due and does nothing, so duplicates stay bounded by causes and harmless. The handler clears its mark in
-its first transaction, which is synchronous and holds no await, and sets it again, with a successor, at
-its end if work remains.
+**Marks, not queue reads.** Each aspect with queued work keeps one row of its own: when its message is
+due (`slots_state.settle_at`, `wake_state.judge_at`, `push_state.drain_at`, `retention_state.prune_at`)
+and, for settle, wake and push, which delay classes have a message pending (a small bitmask). A cause sets
+the mark and enqueues in the same transaction only when the mark goes from unset to set.
+
+**Moving a mark earlier, and the bound** (accepted by lead with this bound, 2026-12-14). A slot due in 5 s
+must not wait behind one due in 5 min, so a cause also enqueues when its due is earlier than the mark,
+but only if no message of its own delay class is pending. Each message carries its class, and the
+handler clears that class's bit. So at most one message per class is pending per mark: settle's classes
+are 5 s, 30 s and 60 s, plus the handler's own successor (backoff or the next folding window), so at most
+4. Wake has the take's minute plus the successor (2), and push has the settle's "now" plus the successor
+(2). A same-class cause never needs to move the mark: a pending message of its class was enqueued
+earlier and is due sooner.
+
+**The handler's no-op check.** A handler first reads its mark. If the mark is unset or not yet due, it
+clears its class bit and does nothing else: an earlier message already did the work, or a later one will.
+Otherwise it clears the mark in its first transaction, which is synchronous and has no await, does the
+work, and at its end sets the mark again, with a successor, if work remains.
 
 | Message | Kind, and why | Mark | What a failure does | Replaces | Cost |
 |---|---|---|---|---|---|
@@ -74,6 +84,9 @@ of them throws on an expected failure; a throw from any of them is a bug.
 - retention dropped at the bound (a forced throw): one more `deliver` re-arms it, and the prune
   completes.
 - a delivery due sooner than the pending settle settles at its own due, not the pending one's.
+- a burst of same-class causes yields one message, and a burst of mixed classes at most one per
+  class (counted by the handler runs, not by reading the queue); a message whose mark isn't due does
+  nothing.
 
 Tests don't read the queue: each asserts what the handler leaves in its aspect's rows and what was sent.
 
