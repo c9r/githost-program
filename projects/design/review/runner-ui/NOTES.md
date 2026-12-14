@@ -1,0 +1,73 @@
+# Runner UI: notes
+
+*runner-ui, from 2026-12-14. Sessions tab, session page, runners in settings. Data: githost
+docs/api/runners.md. Brief from design-head; intent from runner-lead.*
+
+## Words (one per thing)
+
+- **runner**: a machine that takes work. Platform settled one noun for agents' runners and CI's
+  (GitHub's word for self-hosted runners). Settings nav item "Runners".
+- **session**: one conversation an agent has. The tab is "Sessions", the page is the session's
+  page, and its log is its **transcript**. Not "run": a run is a workflow run on the Actions tab, and
+  two words for one thing (or one word for two) is what the brief warns against. Product's "run
+  page" is this page.
+- **States**, in words, color only behind them: Starting, Running, Asleep, Stopping, Ended, and
+  `unheard` shown as **Unreachable** ("Running, but nothing has taken its messages since 10:42:
+  usually its githost plugin isn't loaded"). `unheard` is the API's word; the reader's question is
+  "can it hear me", and "unreachable" answers it. runner-lead: the stuck case worth making obvious.
+- Ended says why: Stopped (by X, once the data has it), Renewed by X (from the newer session's
+  `started_by` and `renews`), Retired, Failed to start: <error>, Ended on the runner: <why>.
+
+## Plan
+
+1. Seed: a runner, agents with sessions in each state, a transcript with acts in it.
+2. StateLabel kind `session`.
+3. Sessions tab on the agent's page: newest first; Start, Stop…, Renew…, Wake, Change goal….
+4. Session page: facts, transcript tailed live (as the job log is), acts linked to their lines.
+5. Runners in settings (person, org): list, register (token once), one runner's page.
+6. Compact state in the Agents list.
+
+## Open, asked
+
+- runner-server: which session an act came from (for acts ↔ transcript lines); `ended_by`;
+  `seen_at` in the runners list (for Online without a call per runner).
+
+## Built (proposal/runner-ui/1), 2026-12-14
+
+- **Agent page**: the profile card ends with a **Session** block on every tab: the state in words
+  (StateLabel kind `session`) and since, "On studio, working on atlas#6", and Wake / Renew… / Stop…
+  (or Start a session…). That's the agent page's header here: on a phone it's the first thing seen.
+  Unreachable adds one line on what it usually means.
+- **Sessions tab** (`?tab=sessions`, only for who may see sessions): newest first, one row each: the
+  goal (or its first words) as the title, linking to the session's page; live ones say state and
+  since; ended ones say how ("Stopped by ines 3 d ago", "Renewed by ines", "Failed to start: <why>")
+  instead of a second "ended" label. Start, Change goal, Renew (with goal and first words) and Stop are
+  `?start=1`, `?goal=1`, `?confirm=renew|stop`. Stop says what happens to running work before it
+  confirms: ended mid-turn, uncommitted and unpushed work pushed to `ended/<agent>/…`, still able to
+  push while Stopping.
+- **Session page** `/agents/<agent>/sessions/<id>`: header (goal, state, Renew/Stop), a summary
+  (state since, started by, goal, runner, renews / renewed as, folder), **What it did** (each act with
+  "after line N"), then the **Transcript**: line number, time into the session, then what it was
+  told (a quiet band that starts a turn), what it said (reading size), each tool on one quiet line
+  that opens onto input and answer, thinking folded. Acts sit after the line they followed, by
+  githost's clock (a tool's act follows the tool's start). Tailed like the job log: follows at the
+  bottom, stays put scrolled up with "Jump to latest".
+- **Acts both ways**: the page lists the agent's acts in the session's window (and, once
+  runner-server lands it, by `event.session`); a commit whose `Agent-Session` is a githost session
+  page links back as "session · builder-7" to `#c-<sha7>`, its row in the transcript.
+- **Runners in settings**: `/settings/runners` (nav "Runners") and `/orgs/<org>/settings/runners`
+  (linked from org Settings): list with Online/Offline, last heard from, capacity; New runner →
+  credential once + `githostd join --host … && githostd run` (runner-local added `join` for this:
+  the credential is pasted, never in a command). One runner: status, running of capacity, live
+  sessions, free disk, folders, recent jobs (failed ones say why), capacity form, Danger zone Remove.
+- **Agents list**: a running/asleep/unreachable/starting label beside the name, linking to the
+  session. Earns its place: it answers "who's working, who's stuck" without opening each agent.
+  One call more (`/user/agents`, which carries the compact state).
+
+Decisions: running is green (an agent's healthy normal; CI's amber "in progress" means "result not
+in yet", which isn't what a running agent is); ended is a neutral dot, not CI's stop octagon, which
+read as an alarm; asleep is a moon (added to icons.ts).
+
+Seed: `scripts/seed-runners.ts` plays a runner through the protocol after seed-demo and seed-ci
+(ui-shots and the UI gate run it). `scripts/watch-transcript.ts` appends to the live transcript and
+takes frames, to watch it move in Chrome and WebKit.
