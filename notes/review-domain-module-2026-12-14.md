@@ -239,3 +239,33 @@ where it's coordinated, and each "at most one per key" becomes aspect state.
    row records who holds it, with an expiry. The message's handler, finding it held and unexpired,
    reschedules itself rather than running parts alongside. The job row says who acts, not the clock.
    Account's `agents/create` is the case today.
+
+## Correction: a long saga is a design choice, not a rule against holding the queue (the owner, 2026-12-14)
+
+*The owner: the queue is sequentially consistent with respect to its other messages, even across
+await points (though not with requests). So a saga can take an extended time, but the queue is
+blocked meanwhile, which can make the object unresponsive elsewhere. Messages can still be enqueued
+while another runs, so buffer bloat stays possible. There is no panacea; it takes careful,
+deliberate design.*
+
+This replaces point 3 of "Sagas are one message", which said the queue "sees only short steps that
+decide". That treated every long saga as wrong. The choice is real on both sides:
+
+- **Hold the queue.** The saga runs in one message, across its awaits. Every other message sees it
+  either not started or finished, so nothing else has to tolerate a half-applied saga. Requests
+  still interleave at each await, and they re-read as do-convention.md §3 says. The cost is that
+  everything behind it waits for its whole duration, and causes keep enqueueing meanwhile.
+- **Yield between steps.** The saga runs a bounded step, then enqueues its own successor, so other
+  messages run in between. The object stays responsive. The cost is that every message that can run
+  in between sees the saga half-applied, and has to be correct against that.
+
+Each saga's design states which it does and why:
+- If it holds: its longest expected duration, what waits behind it for that long, and why that's
+  acceptable.
+- If it yields: which message types can run between its steps, and why each is correct against the
+  partial state (or is held off by the job row, which it checks).
+
+**Bloat is argued per type.** Wherever a type is enqueued per event rather than behind a wake mark
+(a saga per request, `billing/stripe` per event), its design states what bounds how many can wait,
+including while a long saga holds the queue. Where nothing does, the cause is refused or folded
+into a mark.
