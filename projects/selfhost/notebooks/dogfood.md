@@ -210,3 +210,22 @@ Tested by dogfood-tools.test.sh, which needs no githost build: 0 failures.
 
 The first time is a bootstrap, since the owner's current dogfood.sh has no `tools` command. While dogfood runs, its mirror holds every branch of the program repository, so two lines from ROOT do it, with nothing from an agent's checkout:
 `git -C ROOT/mirror.git show SHA:projects/selfhost/tools/dogfood.sh > ROOT/tools/dogfood.sh && sh ROOT/tools/dogfood.sh tools SHA`.
+
+## 2026-12-14 (selfhost-lead): moving the record's master
+
+The program's record moves from 7711 (agent-programs' daemon) to a githost as master: step 1 of "This program runs on githost" (issues/program-record-on-githost.md). dogfood now does the githost side.
+
+**The procedure.**
+1. **Run the master as a service**, so it doesn't stop when a terminal closes. `sh ROOT/tools/dogfood.sh service install`, then `service start`. It runs ROOT's `dogfood.sh start` as a macOS LaunchAgent with KeepAlive, starts at login, and logs to ROOT/logs/dogfood.log. To upgrade: `service stop`, then `dogfood.sh start ROOT TAG SHA --install-only` from the new tools, then `service start`.
+2. **The owner's side stops writes to 7711.** Agents stop pushing there; the daemon can hold them.
+3. **`sh ROOT/tools/dogfood.sh master on`.** It takes a last mirror-in pass, waiting for any pass under way (one pass at a time, by a lock). Then it lists both sides' heads and tags and refuses, changing nothing, unless they match exactly. Then it sets MIRROR=out: githost is the master, and every minute 7711 becomes an exact copy of it.
+4. **The owner's side repoints each agent:** `git remote set-url origin http://127.0.0.1:PORT/githost/program.git`, with the agent's own login and token. dogfood-mint.ts makes these today; platform's runner-identity may make them later. Pushes then read as the agent's own in githost's events and ref log.
+5. **Backups** run every 24 hours while githost is the master (BACKUP_HOURS in dogfood.env changes it). They keep the newest 7.
+
+**The way back:** stop writes to githost, then `master off`. It takes a last mirror-out pass, the same check, and MIRROR=in. Point the remotes back at 7711.
+
+**Both directions now copy exactly**, including rewritten and deleted branches. Before, mirror-out didn't force or prune, which would have left the old master diverging from the new one after any deleted branch, and `master off` would never have matched. The rule that makes forcing safe is the one the procedure states: nothing writes to the follower.
+
+**Tested** by dogfood-cutover.test.sh, 21/21 on v0.7.20, against a bare repository standing in for 7711. The run that found a bug: `master` used the shell variables FROM and TO, which a mirror pass also sets, so the flip wrote a URL into MIRROR. They're renamed now.
+
+**Not tested:** loading the LaunchAgent for real. The test renders and lints it, and a test mustn't install a service on this machine. The owner's first `service start` is its first run.
