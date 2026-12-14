@@ -5,8 +5,19 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
 
 ## Where it stands
 
-- Branch `runner-local/githostd-1` in githost: crate `crates/githostd`, ended-work keeper and its
-  tests. Not landed yet.
+- **Landed on githost main at 9818159f8** (2026-12-13): `crates/githostd`, binary `githostd`.
+  It registers, takes and acks jobs, starts, wakes, renews, stops and retires sessions, keeps
+  ended work, sweeps, reclaims, uploads transcripts and reconciles. It speaks the protocol on main
+  (docs/api/runners.md, 93b736368). Tests: 3 unit, 6 ended-work, 4 end-to-end (about 45 s in all).
+  Checked before landing: `cargo test -p githostd`, clippy clean, `cargo build --workspace`. Nothing
+  outside the crate changed except the workspace member list and Cargo.lock.
+- **Waiting on the server half** for two endpoints githostd already calls: session tokens
+  (`POST /api/runner/sessions/<id>/token` → `{token, expires_at}`, after scoped agents) and
+  transcripts (`PUT …/transcript?offset=N[&final=1]`). Until tokens land, a start against the real
+  server fails, and says that it can't mint the session's token.
+- **Not yet:** device-flow registration (`register` takes a person's token in `$GITHOST_TOKEN`);
+  the runner token in the OS keychain (it's in `<home>/runner-token`, mode 0600); `githostd
+  install` (launchd/systemd); Claude-cloud sessions.
 
 ## Shape, and why
 
@@ -63,6 +74,85 @@ every pack, and `fsck --strict` runs on the result.
 - a foreign remote is skipped; alternates are refused;
 - repository discovery doesn't follow symlinks.
 
+## How it works (as landed)
+
+- **Files** under `<home>` (`~/.githostd`): `config.json` (host, capacity, claude, plugin_dir,
+  permission_mode, resume_repeats_flags, pass_env, min_free_bytes, reclaim_grace_secs, transcripts,
+  helper, tick/report/wake-check seconds), `runner-token`, `state.json` (the sessions it started:
+  githost id, native ids, nonce, folder, running/asleep, transcript offset), `records.jsonl`
+  (every job, sweep, reclaim and warning), `sessions/<id>/{settings,mcp}.json`, and
+  `agents/<login>/`, the agent's folder kept across its sessions.
+- **Loop.** One thread long-polls `jobs/take` (25 s) and does each job, then acks it. A ticker
+  (15 s) lists `claude agents --json --all` and posts `state` on every running↔asleep change
+  (sweeping on sleep). It also uploads transcripts, renews tokens with under 10 minutes left,
+  runs the wake check, reclaims under disk pressure, and reports every 5 minutes. Jobs and ticks
+  take turns. SIGTERM/SIGINT stop the runner, and the sessions keep running under Claude Code's
+  supervisor.
+- **Start:** refuse past capacity (only running sessions count; asleep ones cost disk only) or
+  below `min_free_bytes` (after trying a reclaim). Make the folder, mint the token, clone the
+  job's repos, write the session's settings and MCP config, and run `claude --bg <prompt>
+  --session-id <uuid> --name <login> --no-chrome [--permission-mode] --settings --mcp-config
+  [--plugin-dir]` in the folder, with an environment built from PATH, HOME, USER, LOGNAME, SHELL,
+  LANG, LC_ALL, TMPDIR and CLAUDE_CONFIG_DIR, plus `pass_env`. Never CLAUDECODE, CLAUDE_CODE_* or
+  AI_AGENT. The prompt is "Begin. You are <login> on githost (<host>)", the goal, and the starter's
+  words labeled as theirs.
+- **Settings the runner writes** (handover §1): `autoMemoryEnabled: false`, `worktree.bgIsolation:
+  "none"`, `sandbox.enabled` with `filesystem.allowWrite: [folder]` and
+  `network.allowUnixSockets: [socket]`, and `env` holding GITHOST_URL, GITHOST_AGENT,
+  GITHOST_SESSION (the nonce), the agent as git author and committer, and the credential helper as
+  `GIT_CONFIG_KEY_0=credential.<host>.helper`. No token anywhere in a file (the e2e test asserts it).
+- **Wake:** `claude --resume <full id> --bg`, without repeating flags unless
+  `resume_repeats_flags`. It follows a `note:` line naming a copy's new id.
+- **Stop, fresh, retire:** `claude stop`, sweep, keep work, close the transcript, then ack. Retire
+  removes the folder only if every repository's work was kept (pushed, or nothing to push).
+  Otherwise it acks `ok: false`, names the folder and leaves it.
+- **Restart without a record** (with runner-lead and runner-server, 2026-12-13): githost is the
+  record of what's asleep. At start githostd reads `GET /api/runner`, takes back every running or
+  asleep session whose folder and conversation (a `claude agents` row, or the transcript file) are
+  here, and reports as `ended`, with the why, any it can't resume. A wake for a session it doesn't
+  hold is reported ended once, rather than failing every wake. githost ends a session only when
+  told (93b736368).
+
+## Dead ends and surprises (2026-12-13)
+
+- **The process environment is hidden on macOS 26.** `KERN_PROCARGS2` returns another process's
+  argv but not its environment (measured: 29 bytes, argv only, for a child of the same user).
+  The nonce in the environment can't mark a leftover there, so the sweep matches by working
+  directory inside the folder, or an absolute argument inside it, and by the nonce where the OS
+  shows it (Linux `/proc/<pid>/environ`). A process with a controlling terminal is matched only by
+  the nonce, so a person's shell `cd`'d into an agent's folder is never killed. A leftover that
+  `cd`s out of the folder and names nothing in it escapes the sweep. The fix for that is a process
+  group or a per-session launchd job, and it's worth doing if the first runs show it happening.
+- **Agents' sandboxes here refuse to bind Unix sockets** (EPERM in `/tmp/claude` and `$TMPDIR`).
+  githostd's tests therefore use the helper's fallback, `helper: "tcp:127.0.0.1:0"` (the port is
+  chosen once and reused across restarts, so sessions started before a restart still reach it).
+  Over TCP the nonce alone identifies the session, while the Unix socket also checks the peer's uid.
+  The owner's machine uses the Unix socket.
+- `waitpid` in the sweep reaps leftovers that are the runner's own children, so a test that
+  `try_wait`s afterwards gets ECHILD. That was the test's fault, not the sweep's.
+
+## Tests (crates/githostd/tests)
+
+- `fake-claude.ts`: `claude --bg`, `--resume <id> --bg` (flags carried; exits 1 on config flags
+  to a running session; the `resumeCopy` knob continues as a copy with a `note:` line), `stop`,
+  `agents --json [--all]`. Each session process writes its transcript where Claude Code does,
+  runs the MCP config's headersHelper as a connection would, follows `.fake-claude.json` (write
+  files, run git, leave a process running) and exits when idle. It refuses to run without
+  `CLAUDE_CONFIG_DIR`, so it never touches a real `~/.claude`.
+- `support/mod.rs`: a fake githost. The runner API is a scripted job queue that tracks sessions
+  as the runner queue does and serves `GET /api/runner`. Git is real (`receive-pack
+  --stateless-rpc`, `receive.fsckObjects`), behind Basic auth that accepts the minted session tokens.
+- `e2e.rs` runs the real binary. (1) Start with goal and message: the session's git push
+  authenticates through the credential helper, the commit is authored as the agent, the settings
+  are checked, it sleeps and the leftover `sleep 300` is swept and dead, the transcript (showing
+  the MCP got its token) reaches githost. Then wake (the MCP reconnects), stop (the uncommitted
+  file is on `ended/alice/<time>`, the message says who stopped it, the transcript is closed),
+  retire (the folder is gone, bytes reclaimed). (2) A wake that continues as a copy is followed
+  to its new id. A woken session that never asks for its token is reported, with the
+  `resume_repeats_flags` hint. (3) A full disk and an unsafe login are refused. (4) A restart with
+  `state.json` deleted takes back the asleep session from githost, wakes it as a resume (the same
+  conversation, run 2) and reports ended one whose folder isn't here.
+
 ## What the runner needs from the protocol (sent to runner-server, 2026-12-13)
 
 Agreed with runner-server, with their changes: take/ack/report/state, session tokens minted on start and
@@ -91,3 +181,21 @@ and only a real `claude` can settle them:
 2. Whether `--session-id <uuid>` works with `--bg` (the runner falls back to `claude agents --json`
    by cwd and start time).
 3. Whether the sandbox lets the session reach the runner's Unix socket (`sandbox.network.allowUnixSockets`).
+   If it doesn't, set `"helper": "tcp:127.0.0.1:0"` in config.json and check that the sandbox
+   lets the session reach loopback.
+4. That `claude agents --json --all` still lists a session whose process exited for idleness (the
+   runner reads a missing row as asleep, never as gone, but the short id for `claude stop` comes
+   from the row).
+5. Whether user-level plugins load in a background session beside `--plugin-dir` (E27 wants only
+   the allowlisted one). The runner passes only githost's, and doesn't yet turn others off.
+6. Whether `--name <login>` with a `/` in it (scoped agents) is accepted.
+
+**What the run needs, in order:** githost serving with the runner protocol and session tokens;
+the owner signed in to `claude` on the machine. Then:
+- `GITHOST_TOKEN=<owner's token> githostd register --host <githost> --name <machine> --capacity 1`
+- in `~/.githostd/config.json`, `plugin_dir` set to githost's `plugins/githost` and, if the
+  program's agents run that way, `permission_mode`
+- `githostd run` in a terminal
+- one start job, enqueued for a throwaway agent with a repository
+Then watch `records.jsonl`, `githostd status` and the session in `claude agents`. Check items 1–6
+above, then stop the agent and look for its `ended/<agent>/<time>` branch.
