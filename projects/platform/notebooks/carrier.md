@@ -139,3 +139,16 @@ from the skill without a reason that beats it. I agree, and this note supersedes
 - **The seal travels as the token,** in `Authorization: Bearer`, through the skill's `formatAuthorization`.
   The raw outside token goes to Account, and the seal goes to every other Domain. Each edge tells them
   apart by prefix. Sealed claims remain the one departure, accepted by lead.
+
+Four points from plat-d1's review carry over to these shapes, and they're required:
+1. **On someone's behalf.** A queued message that acts for someone stores that principal's id as data.
+   When its receiver acts on another Domain, the service claims name that principal as "on behalf of",
+   and the target re-checks its own policy against it. A principal revoked between enqueue and run
+   loses the write.
+2. **`aud`.** The seal names its target Domain and id, and the edge checks it. A seal minted for repo A
+   is refused by repo B.
+3. **Never from outside.** The gateway refuses an incoming `Authorization` that carries the seal prefix.
+   A non-Account edge refuses a raw token outright rather than treating it as anonymous.
+4. **Service claims name the caller.** They name the calling Domain, its purpose and, where there is
+   one, the principal acted for, never a bare "service". Only the Domains' own sender code mints them,
+   under a lint import boundary and a test.
