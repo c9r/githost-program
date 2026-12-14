@@ -60,14 +60,29 @@ queue.
 
 ## Construction
 
-Lazy, as it is today (answered to plat-d1). A Tenant is a derived index named for an account. Every id
-comes from D1 or from a Domain created through it, and an empty Tenant is a correct one. Reads before
-the first delivery answer empty.
+Lazy, as answered to plat-d1, with the guard's rule kept: **a read never constructs.** A Tenant is a
+derived index named for an account. Every id comes from D1 or from a Domain created through it, and
+an empty Tenant is a correct one. So a read on a Tenant that has had no delivery answers empty and
+writes nothing: no migrations, no tables, no meta row. A stream of reads can't allocate storage.
+Only a write constructs: the first `replication/deliver`, or a `views/receive` or `views/hide` (a
+reader's home). The edge decides it by asking whether the schema exists (a read of `sqlite_master`)
+before routing. Read routes answer their empty value if it doesn't; write routes apply the migrations
+first. Test: reads of every read route on a fresh Tenant leave `ctx.storage.sql.databaseSize`
+unchanged, as plat-d1's guard test does, and the first deliver constructs.
+
+## The class: fresh, beside the old one
+
+platform-lead's decision (do-actor-plan.md, "Decision"): the Tenant Domain is a new class beside
+today's `Tenant`, behind a switch, and the battery runs with the switch on. The code moves into the
+new aspects. The new edge never calls into the old class. Where an aspect starts as a port of
+today's method, that method's body moves into the aspect's ops and SQL, and the old class keeps its
+copy until the switch is removed.
 
 ## Order
 
-1. The aspect directories and the edge, with today's methods as one-line delegates, against plat-actors'
-   1a module as it firms up. No behavior changes.
+1. The new class, its edge and aspect directories, against plat-actors' 1a module as it firms up.
+   Today's methods are ported into the aspects' ops and SQL (moved, not delegated to the old class),
+   behind the switch, with no behavior change. The gates and the battery run with the switch on.
 2. Fed views piece 1 (the rule) into `reach`, from branch `proposal/plat-git/one-rule`.
 3. Replication: `ingest` and the sender's `replication/deliver` (event path step 2), deleting the
    repair machinery.
