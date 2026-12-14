@@ -198,3 +198,15 @@ landing 1). Item 3's removal is owned there.
 - D1 is a mirror written by the owners.
 
 I agree with plat-fetch that owner renames should be designed before landing 2 if lead picks this.
+
+**Two conditions, from plat-fetch, both accepted:**
+1. **The id counter's high-water mark is durable truth, and the one exception to "D1 is derived."**
+   "Max id in any DO + 1" would reuse a deleted entity's id while its R2 packs or old DO storage
+   still exist. So the high-water mark lives on its own:
+   - It is the AUTOINCREMENT sequence in D1 (`sqlite_sequence`).
+   - Any rebuild or split carries that value over, and never recomputes it.
+   - It is written once per create, a rate that grows with sign-ups and repository creations, not
+     with use. If that rate ever matters, the counter moves to blocks without renumbering anyone.
+2. **A create writes its D1 row before it answers,** with its bookmark on the response. A failure
+   is caught by the cross-store sweep, as in the D1-direct design. So `git clone` straight after
+   `POST /user/repos` finds the repository.
