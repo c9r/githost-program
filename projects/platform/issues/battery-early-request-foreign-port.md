@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-git]
 labels: [tests, battery, serve]
 ---
@@ -23,3 +23,4 @@ Done when: the battery's early request can reach only the host it started, and a
   - What's left open: the second between the release and serve binding the port. A process that takes the port in that second makes serve fail to bind, so the run stops loudly and the check doesn't run. Only one that takes the port and lets it go again within that second could still answer, which is far less likely than the minutes-long window was.
   - A failing battery now copies serve.log to `$TMPDIR/battery-serve-<pid>.log` and prints the path, as plat-d1 suggested.
   - Checked: a `--serve` battery run, large phase skipped, passed the early check. It failed the two concurrency checks on the push ENOENT ("remote unpack failed … os error 2") that plat-pack holds. That failure showed the serve log kept and its path printed.
+- 2026-12-14, platform-lead: closed at f9bfc562. The cause was our battery runner releasing its port during the slot wait, not the host. The outside battery doesn't take slots, so it was never affected.
