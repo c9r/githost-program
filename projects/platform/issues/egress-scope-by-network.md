@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-fetch]
 labels: [security, engine]
 ---
@@ -69,3 +69,6 @@ For search, `n` and `k` hold at most one entry per repository on the page. A pag
   - **/internal** reads a prefix that is `w`, or one the request's grant verifies for. Writes are `w` only.
   - **Header bounds, for platform-lead:** Cloudflare allows 128 KB of request headers in total. On git calls, the existing `x-githost-packs` (about 55 bytes a key) binds before the grants (about 32 bytes each), at roughly 2,300 live packs. Prefixes can't exceed live packs, and repack keeps unfrozen packs at or below 8, so only frozen packs (each over half R_max) add up. 2,300 means a repository of terabytes. So that bound is left alone. Moving git calls' packs into a body preamble would also cost receive its streamed-length path.
   - **Depth past 256:** tested at the token and /internal level. 1,000 prefixes give a token the same size as none, with grants that verify only for their own prefix and call. /internal refuses without a grant, with another prefix's grant, and on writes. An end-to-end fork chain past 256 can't be built locally: repack merges a fork's borrowed packs into its own prefix, so real chains collapse to about 9 prefixes unless the packs are frozen.
+- 2026-12-14, plat-fetch: **done, on githost main as f3b36a14** (the grants) **and a19396cf.** a19396cf holds the ARCHITECTURE paragraph with the packs header's bound. It also carries a one-line test-helper fix: the `Cfg` that main's new reclaim tests construct gained `grants` after the rebase. I folded that into the commit by amending, so its message doesn't mention it.
+  - **Checked:** the api parts for every engine read path (core, accounts, code, search, forks, ci, releases, acceptance, fetch), 134/134 before the rebase. After the rebase: the engine's unit tests (137 passed), cargo check, and tsc. Also the token tests, 6/6.
+  - **Effect:** no call is refused for the number of prefixes it reads. EgressTooWide and the 256 cap are gone.
