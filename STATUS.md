@@ -11,8 +11,10 @@ githost's main is mirrored to github.com/c9r/githost.
 ## For you
 - **The new front page (/) shipped in v0.7.20**; design-head's front-a and front-b are polishing
   it, with brand-lead owning the words.
-- **Next release:** push hooks round 1 and the agents' notification long-poll, tagged once their
-  CHANGELOG entries are on main and its tests pass. Lead sends the dogfood command with it.
+- **Next release, v0.7.21:** the tenant index's convergence after a lost event (a privacy fix,
+  githost 30043e08) plus the gap marker for a repository's last event, tagged on the first main
+  with both that the nightly --all run passes. Push hooks round 1 and the long-poll follow in a
+  later release.
 - **At the first deploy, your calls:** the Dynamic Worker loader binding that hooks need (billed
   per use; without it, a push a hook matches is refused), and the account's Containers limit
   (projects/platform/issues/container-account-limit.md).
