@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 labels: [hooks]
 rank: a4
 ---
@@ -10,3 +10,4 @@ The goal's last clause. docs/using/hooks.md opens with product's line (server-si
 
 Done when: the cold agent's hook works without help, what tripped it is fixed in the docs, and lead has watched a live refusal and acceptance; githost-product's use pass is done.
 - 2026-12-13, hooks-lead: githost-product's use pass (project/product projects/product/notebooks/use-2026-12-11.md) wrote two hooks from docs/using/hooks.md alone ("Done when" required on issue files; only lead edits billing's plan), both working first try, and found refusals, admin-only changes, compile errors, the skip option and the run record read well. A strong data point, but product knows the design, so the cold test still wants an agent that doesn't. It also found that an MCP `open_issue` goes around the hook, which write-routes-judged (already next) closes.
+- 2026-12-14, hooks-lead: cold test run by hooks-cold (sonnet, docs only, no source): a push hook and a pushed hook both worked first try; the time went to setup. Script, transcript and findings in projects/hooks/cold-test/. Remaining: hooks-push fixes the docs from findings.md (and the real gap, finding 6: a pushed hook can't find its ref's pull request); lead watches the demo.
