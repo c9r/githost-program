@@ -100,6 +100,23 @@ Pages: developers.cloudflare.com/durable-objects/reference/durable-objects-migra
 `packages/vite-plugin-cloudflare/src/{miniflare-options,plugin-config}.ts`,
 `packages/miniflare/src/plugins/{shared/index,do/index,do/namespaces}.ts`.
 
-## Gate on the bumps
+## Spike: what the tools actually do (sh-deps, 2026-12-14, in a scratch workspace)
 
-(filled in as suites finish)
+Versions: cf 1.1.0, @cloudflare/vite-plugin 2.0.3, @cloudflare/config 1.1.1, miniflare 5.20261208.1, astro 7.5.1, @astrojs/cloudflare 15.0.0, vitest-plugin 1.11.3.
+
+- **Web builds under adapter 15 in the sandbox.** `astro build` with `prerenderEnvironment: "node"` prerenders and writes Build Output to `.cloudflare/output/v1/workers/default/` (`worker.config.json`, `bundle/`, `assets/`). It doesn't write a wrangler.json. The adapter enables a `SESSION` KV binding on its own, and githost's `session: false` should turn that off (still to check).
+- **One Worker per cloudflare.config.ts.** `CloudflareConfig` has `worker` and `containers` only. So the gateway and web stay two projects. web binds the gateway with `bindings.worker({ worker: "githost-gateway", exportName: "UiApi" })`.
+- **cf picks a bundler per project.** It uses Vite if `@cloudflare/vite-plugin` is declared, and otherwise "Wrangler" (cf delegates to wrangler ≥ 4.163). The gateway can keep wrangler's esbuild bundling.
+- **`cf migrate` 1.1.0 does more than the docs say.** It turned `migrations` into `exports` (deleted classes became `state: "deleted"`). It moved wrangler-only tooling (`rules`: CompiledWasm, Text) to `wrangler.config.ts` (`defineWranglerConfig` from `wrangler/experimental-config`). It converted queues (as `triggers.queue` and `bindings.queue`), D1, R2, ratelimits, worker_loaders and vars. `cf build` then bundled the .wasm and .sql modules. Lead said not to port the tag history, so the gateway's exports list only the live classes either way.
+- **vitest-plugin 1.11.3 already reads cloudflare.config.ts.** Its pool options take `config: boolean | string`, and its resolver records `newConfig: true` for a cloudflare.config.ts. `wrangler.configPath` remains for the old shape.
+- **`cf dev` on the gateway crashed with EMFILE.** Miniflare's chokidar watch failed, and that's the dev-registry watcher. `scripts/wrangler-nowatch.ts` already strips it from `wrangler dev` (program projects/platform/issues/serve-opens-file-watchers.md). `cf dev` has no flag for it.
+- **Miniflare 5 takes the new config shape natively.** `new Miniflare({ workers: [{ config: <WorkerConfig>, dev: {...}, legacy?: {...} }] })`, and the instance options include `enableDevRegistry` (default true), `resourcePersistencePath` and `isolatedResourcePersistencePath`. cf's own local runtime builds Miniflare this way. The Vite plugin's preview builds its options from Build Output (`getPreviewMiniflareOptions`), then serves through Vite's Node server with `dispatchFetch`. That's a Node hop, like wrangler's ProxyWorker.
+
+### Where this points for serve (proposal, not built yet)
+
+serve runs prebuilt output and never wants a watcher, a reload, a dev registry or an inspector. Each of those is a wrangler-dev feature githost patches out today. The direct route is for serve to start **one Miniflare** with both Workers' Build Output (gateway and web), `enableDevRegistry: false`, and the state directory as `resourcePersistencePath`, then put its own front in front of it as it does now. Nothing would be left to patch, because there's no ProxyWorker, inspector or watcher. cf stays the build and deploy tool, and `cf dev` stays available to anyone developing interactively. To check next: the worker options for a Build Output bundle (cf's `local-runtime` and the plugin's `getPreviewMiniflareOptions` show how), the Containers stand-in (serve's ENGINE_URL var), and plat-md's state-path question (wrangler-era state served by this Miniflare).
+
+## Gate on the bumps (proposal/sh-deps/1, Astro 7.5.1 on adapter 14)
+
+- Passed: tsc, lint, fmt, paths, cargo.
+- unit failed. apps/web's browser tests reported axe `target-size` on the `.sections` nav links at 390 px (light) and timeouts in other checks. I ran `pnpm install` in the same checkout during the run, which swapped playwright-core under it, so the run is suspect. To rerun alone, and to compare with main if it repeats.
