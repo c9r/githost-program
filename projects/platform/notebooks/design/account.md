@@ -51,7 +51,7 @@ Each table has exactly one writer aspect. The composing aspect is `account`. Eve
 
 ## Routes
 
-Callers: **P** is a principal seal (user, agent or connector), minted by auth's Account verify. **S(issuer, purpose, for)** is service claims signed with the issuer Worker's own key. **R** is runner claims. **raw** is a raw credential, accepted only by the exchange routes. Every non-2xx is a thrown HttpError.
+Callers: **P** is a principal seal (user, agent or connector), minted by auth's Account verify. **S(iss, purpose, for)** is service claims `{iss, purpose, for}` signed with the issuing Worker's own Ed25519 key. An issuer is always a Worker (auth, repo, api, mcp, web, git), never a Domain. A Domain's sender code signs as the Worker that defines it and names the Domain in `purpose`. Principal, job and runner claims all have iss=auth (plat-record). **R** is runner claims. **raw** is a raw credential, accepted only by the exchange routes. Every non-2xx is a thrown HttpError.
 
 The **subrequest bound** counts what the route itself makes: outgoing fetches, DO calls, D1, R2 and Queue sends. SQL on its own storage isn't a subrequest. Every bound is a fixed number; none grows with anything.
 
@@ -115,8 +115,8 @@ The **subrequest bound** counts what the route itself makes: outgoing fetches, D
 |---|---|---|---|
 | POST/DELETE `/session`, PUT `/session/goal`, `/session/role`, POST `/session/undo` | start, stop and steer an agent's session | P mayRun (admin, person owner or chain) | start: 2 (owner's `/runners/pick`, then RunnerQueue enqueue); others 0–1 |
 | GET `/session[/list]`, `/session/wakeable`, `/transcripts/:s` | read | P mayRun or self | 0; a transcript page 1 (R2) |
-| POST `/session/moved` | a runner moved the session (takes the outbox seq) | S(runner-queue,"moved") | 0 |
-| POST `/session/heard`, `/session/wake-check` | the wake consumer | S(inbox,"wake") | 0 |
+| POST `/session/moved` | a runner moved the session (takes the outbox seq) | S(RunnerQueue's Worker,"runner-queue/moved") | 0 |
+| POST `/session/heard`, `/session/wake-check` | the wake consumer | S(Inbox's Worker,"inbox/wake") | 0 |
 | POST `/session/usage` | an agent reports usage | P the agent itself | 0 |
 | PUT/POST `/transcripts/:s` | check or append a transcript part | R, checked against the session's runner | 1 (R2 put) |
 
@@ -198,7 +198,7 @@ Every message is on the object's own actor queue, which is never read for its co
 |---|---|---|
 | auth's **Ed25519 principal private key** | `verify`, `connector/verify`, `runner/verify`, `sessions` (mint P and R) | auth's alone; other Workers hold the public key as a var |
 | auth's **service-claims key** (issuer `auth`) | every outgoing call: Tenant, Repo, Inbox, RunnerQueue, the owner's Account | rotates per issuer (plat-d1) |
-| the **public keys** of the issuers it accepts (`api`, `mcp`, `web`, `git`, `repo`, `runner-queue`, `inbox`) | every route taking S | vars, not secrets |
+| the **public keys** of the issuers it accepts (`api`, `mcp`, `web`, `git`, `repo`, plus whichever Workers define Inbox and RunnerQueue) | every route taking S | vars, not secrets |
 | `STRIPE_SECRET_KEY`, `STRIPE_PORTAL_CONFIGURATION` | billing | the webhook secret is read by auth's service scope, not by Account |
 | none for token hashes | — | tokens are 256-bit secrets stored as SHA-256 (no pepper needed) |
 
@@ -225,4 +225,4 @@ Bindings: D1 directory (write), R2 `transcripts`, the events Queue (producer) an
 - **Q2. The D1 `accounts` writer.** auth's service-scope create claims the name and id before the object exists, and Account's rename and tree marks update the row. That's one package with two code sites. plat-fetch to confirm that fits "one writer per table".
 - **Q3. Account → Repo.** Retiring or deleting an agent hands its repositories back to the owner. Repo calls Account for plan admission, so a direct Account → Repo call makes auth ↔ repo a cycle. Proposed: the hand-back is a Workers Queue message (`repo/hand-back`, must not be lost, idempotent by repo id and generation) that the repo Worker consumes. Then the bindings are repo → auth only. plat-actors to confirm.
 - **Q4. Rename's atomicity.** D1 and the DO can't share a transaction. The order is: claim the new name in D1, then update the row, then emit the event. A failure after the claim leaves the new name held by the same id, which is harmless and retried. The old name keeps a redirect row. That matches plat-git's "atomic rename with one event" in effect, not in mechanism. Worth stating in the system design.
-- **Q5. The issuer list per route.** The S rows above name issuers by Worker. plat-record's seal design decides the exact issuer names, and plat-d1 the keys. I'll align the names once they settle.
+- **Q5. Issuer names: settled (plat-record).** An issuer is a Worker: auth, repo, api, mcp, web or git. Inbox's and RunnerQueue's calls sign as whichever Worker plat-md places them in, with the Domain in `purpose`. Two rows wait on that placement.
