@@ -288,3 +288,19 @@ verification per request, not one per Domain touched. It doesn't change the skil
 
 **Contracts are written as Ref, Def and Val:** insert takes `Def & Partial<Val>`, update takes
 `Ref & Partial<Val>`, select takes `Ref`.
+
+**plat-d1's four conditions on the seal, all accepted (2026-12-14):**
+1. **On behalf of.** A queued message that acts on someone's behalf stores the principal's id as
+   data. When its receiver acts into another Domain, the service claims carry "on behalf of <id>",
+   and the target re-checks its own policy against it. So a principal revoked between enqueue and
+   run is refused there. A receiver acting only on its own Domain's state relies on the check made
+   at enqueue.
+2. **`aud`.** A seal names its target Domain and id, and the edge checks it: a seal minted for repo A
+   is refused by repo B.
+3. **Seals never come from outside.**
+   - The gateway refuses any incoming `Authorization` that carries the seal prefix, so a leaked seal
+     can't be replayed from outside for its minute.
+   - A non-Account edge refuses a raw token (401) rather than reading it as anonymous.
+4. **Service claims name the calling Domain, the purpose, and the principal when there is one.** They
+   are minted only in each Domain's own sender code, held there by a lint import boundary and a test.
+   Any code holding the key could mint one, so the boundary is the only control.
