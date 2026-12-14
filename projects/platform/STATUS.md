@@ -33,9 +33,9 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | the serve-slot takeover race (serve cap landed 1d35f545; webhook-owner-type a2bf0d61) | serve-opens-file-watchers, the events section of ARCHITECTURE.md, mcp-for-you-project-views, ci-test-times-out-under-load |
-| plat-d1 | the four audit gaps, landing (listings, admin search, notify pages, automerge pages) | architecture-docs-drift, small-leftovers |
-| plat-retire | path-grants (landing) | engine-holds-internal-secret |
+| plat-git | notify-behind-check, with the audit of what events copy out (privacy fix d8011d56; events docs e755a205) | mcp-for-you-project-views, ci-test-times-out-under-load |
+| plat-d1 | the four audit gaps, landing (listings, admin search, notify pages, automerge pages) | users-and-agents-wire (with sweep-account), architecture-docs-drift, small-leftovers |
+| plat-retire | path-grants (landing), then engine-holds-internal-secret | scoped-agents |
 | plat-record (paused for load) | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
 | plat-md | raw files shown in the browser (the owner's report); markdown-rendering: security landed, fidelity landed (51e00c21), per-route CSP checks (79d434c7) | one renderer for issue and pull request bodies |
 | plat-fetch | fetch-filters-and-deepen-not, incremental-fetch-in-worker (measuring before/after) | |
