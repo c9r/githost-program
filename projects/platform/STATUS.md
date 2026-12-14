@@ -5,9 +5,12 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead, is that
-githost's reads scale and every tenant is isolated, at hundreds of thousands of tenants on a plain
-Cloudflare account, before githost.ai opens to strangers.
+Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (restated as
+an outcome on 2026-12-13): githost's foundation holds up as githost.ai opens to strangers. Reads stay
+fast and bounded as tenants, repositories and history grow to hundreds of thousands of tenants on a
+plain Cloudflare account. Every tenant is kept apart from every other, no limit silently truncates or
+denies what's allowed, and no real tenant ever needs migrating. How it's built is platform's to
+decide.
 
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
