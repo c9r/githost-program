@@ -42,3 +42,21 @@ Measured at 1440 in both engines:
 - BranchPicker: typing "fix" in the filter, then Down goes into the filtered list, Up comes back to the filter, and End stays in the field.
 
 Not checked on a device: nobody here has an iPhone, so WebKit with touch at 390 stands in.
+
+## Popover, and the board's and reactions' panels (githost main 88fc52605)
+
+`Popover.astro` is the primitive: a button plus a `popover="auto"` panel, in one sheet. `Menu` is a Popover holding a list; BranchPicker shares its classes. These moved onto it:
+- the board card's Move (a Menu);
+- Rename column and Add column (Popover, with the server-opened inline variant);
+- the reaction picker.
+
+Measured in both engines, at 1440 (light) and 390 (dark, touch):
+- every panel anchors to its button;
+- each closes on an outside tap and on Escape;
+- two board panels are never open at once (opening the second closes the first).
+
+From the frames, the board's Move menu stands over the cards below it, and Rename column stands over the board instead of being clipped by its column.
+
+- spec-menu-open-webkit-390.png: the component library's open Menu specimen, rendered in place with no popover, the same sheet.
+
+Not measured: a refused rename, because no column in the demo seed offers the rename form (they're all on project branches).
