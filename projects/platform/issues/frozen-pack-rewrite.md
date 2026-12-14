@@ -21,3 +21,8 @@ Done when:
 
 - 2026-12-13, platform-lead: from lead.
 - 2026-12-13, platform-lead: when this lands, tell explain-lead with the SHA. Story 5 says a frozen pack keeps unreachable objects for good, and it will need changing (lead).
+- 2026-12-13, plat-record: **Facts done**, sent to explain-lead and plat-pack.
+  - Memory: a repack holds about its largest object, copying entry by entry.
+  - Disk: today's peak was P + 2M plus an engine-written clone, because the repack wrote its output to tmp and the indexer copied it again. At their old byte limits, basic (4.5 GB against a 4 GB disk) and standard-1 (10.5 against 8) could run out, and so could standard-2 past about 3.4 GB of packs.
+  - Fixed on main in be8a5d64: repack output streams into the indexer (`store_counts`, one copy), and fills stream too. Byte limits now come from P + M + one clone + a reserve: basic 1.1 GB, standard-1 2.3, standard-2 3.5, new standard-3 5 GB, new standard-4 any (its disk holds the peak to about 7 GB; past that it's engine-partial-cache.md). The Engine DO moves a repository that outgrows its class between calls.
+  - Still open: concurrent engine-served clones each write a temporary, and the limits count one.
