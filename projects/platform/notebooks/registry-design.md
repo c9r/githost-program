@@ -4,6 +4,10 @@ plat-fetch, 2026-12-14. For issues/registry-singleton.md (caps 1–3 of issues/s
 Readers before building: plat-retire (scoped agents phase 2, the cutover) and plat-d1 (D1).
 Paths are githost's `apps/gateway/src` unless they say otherwise.
 
+**Decided (platform-lead, 2026-12-14): D1-direct,** over per-name DOs with D1 as a mirror
+(architect's projects/architecture/singletons.md §1 on project/architecture, which records the
+comparison). Landing 2 goes ahead with the conditional-insert correction and the schema guard.
+
 ## Where it stands
 
 The Registry (`registry.ts`, `idFromName("registry")`) is the directory's source of truth. Its
@@ -225,7 +229,9 @@ key when one primary isn't enough. It can, if the split key is **the tenant**:
   split by the login's hash. A create inserts the claim first (its `UNIQUE` decides), then the
   account's rows in its tenant's database, and a sweep drops claims whose account never landed
   (older than a minute, no row). That's the one invariant across databases the split would bring
-  in, and it needs a claim row and a sweep, not a writer.
+  in, and it needs a claim row and a sweep, not a writer. **Login claims partition by a hash of
+  the login across the databases** (platform-lead, 2026-12-14): each claim lives in exactly one
+  database, so there is no global claim table and no single point for uniqueness.
 - Repository names need no claim: `full_name` starts with the owner's login, so its uniqueness
   is per owner, and the owner's repositories share its database.
 
