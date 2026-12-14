@@ -92,6 +92,24 @@ runner route checks that principal against this object's own runner row: the reg
 `runner.id`, and the owner is `runner.owner_id`. Not service claims: a runner is an outside client, and
 service claims are minted only by the Domains' own sender code.
 
+## The runner seal: conditions the edge and routes meet (plat-d1, required by platform-lead)
+
+The principal is `{ kind: "runner", runner, owner, queues }` (carrier.md). It names and doesn't
+grant: the rows decide.
+1. take, ack (finish) and report check `runner` = `runner.id` and `owner` = `runner.owner_id`. For an
+   org's runner that's the org on the registration row, never the token's creator.
+2. aud names this one RunnerQueue, and a seal for X is refused at Y (the edge's check, plat-record).
+3. ack and report check that the job row's runner is the principal's runner, so R2 can't finish R1's
+   job. Each object holds one runner's jobs, so with (1) this is the same check, made explicit on the
+   job row anyway.
+4. take, ack and report refuse a registration whose row is revoked.
+5. The owner boundary is at dispatch: `POST /jobs` (enqueue) checks the dispatching repository's
+   owner id against `runner.owner_id`. take's owner check is the backstop.
+
+Tests: owner A's runner at owner B's queue gets a 403 and nothing is written; an aud for X is refused
+at Y; R2 can't finish R1's job; a dispatch from B's repository never reaches A's queue, and A's runner
+taking gets nothing; a revoked registration's take and ack are refused.
+
 ## Notes for the build (runner-server, 2026-12-14)
 
 - Tests that read the Account straight after an ack or a state call will see the alarm turn:
