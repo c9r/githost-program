@@ -243,3 +243,28 @@ Left: copy's "so the pack is never thin" (it is the engine's output pack, `allow
 not the push rule); the 5.4 GB streamed clone in budget (the streamed-clone evidence is this
 story's, and story 6 doesn't repeat it); route's "no object in two of them" as the forward pointer
 to overlap.
+
+## Consistency pass, round 2 (explain-fetch, 2026-12-13, githost main e6ba6b6b)
+
+- **overlap** (Round 2's one account; series-facts 3): the cause line now says "two pushes to
+  different branches land close together"; the writers are the engine's count at a push, the Repo
+  DO raising it when another pack was listed after the snapshot the engine checked against
+  (repo.ts insertPack `known`), and a writer that lists a pack itself, such as a pull-request
+  merge, setting it outright "as the last story shows" (merge.ts:218). The last writer is a line
+  of its own, after the label appears.
+- **budget**: a new line says why the clone's pack list is a second Repo DO call: whether the
+  request wants refs, a clone or a fetch is in its body, read only after authorizing (series-facts
+  7; git.ts:150-221). "Sixteen" is now "the sixteen githost allows a request, its own cap, far
+  under Cloudflare's" (src/budget.ts; docs/selfhost/deploy.md:74, Paid allows 10,000). The
+  `eight` pulse now points at l3.
+- **deliver**: the header and the R2 caption now name one key. The engine names
+  `<repo>/fetch-<id>.pack` (main.rs:1975) and sends it in `x-githost-pack-key`; the Worker's
+  packKey puts fetch and archive keys under `tmp/` (packstore.ts:18-19), so R2 holds
+  `tmp/r7/fetch-<id>.pack` and the header reads `r7/fetch-<id>.pack`. The narration says the
+  Worker puts temporary packs under tmp/ (pronounced "temp"). R2's cylinder widened to 3.5 so the
+  key fits.
+- **Shared-picture captions and keys**: map, handoff and recap already read "one object per pack",
+  with the Repo DO and engine captions as Round 2 has them; no beat shows a `packs/` key, so
+  nothing to change.
+
+Filmed overlap, budget and deliver; no checker warnings.
