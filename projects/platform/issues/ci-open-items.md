@@ -18,3 +18,10 @@ Done when: each item is built, verified as already fixed, or moved to projects/p
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
 - 2026-12-13, platform-lead: assigned to plat-git.
+- 2026-12-14, plat-git: the watchdog, checked first, and fixed at githost 8d2907dd. A throw from
+  `expireArtifacts` was already caught and re-armed in 60 s. Anything else in CI's alarm step could
+  throw past the watchdog's own re-arm: retrying dispatches, a stalled run's transaction, the
+  concurrency sweep. The Repo DO's alarm logged it and went on, with nothing re-arming CI, so stalled
+  runs and expired artifacts waited for another pass's alarm or the next CI activity. Now `ciAlarm`
+  re-arms a minute out on any throw (unless an alarm is due sooner) and throws on to be logged.
+  test/ci.test.ts "an alarm turn whose CI step throws" fails without the fix. Next: the other items.
