@@ -1,10 +1,12 @@
 ---
-state: todo
+state: doing
 assignees: [plat-fetch]
 labels: [security, engine]
 ---
 
 # The engine's egress token enumerates prefixes, so fork depth or a search page can be refused
+
+(The design section below was superseded: see the last note, which grants per prefix instead of scoping by network.)
 
 The engine's egress token (apps/gateway/src/engine-auth.ts, from engine-holds-internal-secret) lists every storage prefix the call may read. The list is capped at 256 so the header stays small. A call past the cap now fails loudly with EgressTooWide (e917fa33), but it still fails. A fork 257 levels deep is refused, and so is a commit-search page whose repositories' fork ancestries add up past the cap, and the user can do nothing about it. The cap exists only because the token enumerates. The fix is a scope whose size doesn't grow with depth or page size.
 
@@ -50,3 +52,14 @@ For search, `n` and `k` hold at most one entry per repository on the page. A pag
 ## Notes
 
 - 2026-12-14, plat-fetch: opened at platform-lead's request after e917fa33. platform-lead wants no limit to deny what's allowed, even when it says so. The design above is my recommendation. I'll implement it when platform-lead confirms or it's next.
+- 2026-12-14, plat-fetch: **platform-lead's invariant check, and a change of design.**
+  - **Does a repository ever leave its network? No.** The `network` meta is set once, at a repository's first fork (`forkSnapshot`) or at `initFork`, and nothing changes or clears it.
+    - **Deleting a repository** (a parent included) wipes its storage with `deleteAll`, meta and all. Its key stays in the ledger only for the packs others still hold. Keys are `r<id>`, and the registry's id is AUTOINCREMENT, so a key is never reused and no later repository can own a dead prefix. A fork goes on reading the packs it lists.
+    - **Detaching** doesn't exist.
+    - **Renames and transfers** answer 422 for now. When they're added, storage keys are ids, so they move neither bytes nor networks.
+    - **Restoring an export** treats `network` as identity meta (export.ts IDENTITY_META), so an import can't claim a network.
+    - **A visibility change** doesn't touch the network.
+  - **But visibility is where the network scope is wrong.** The network is the wrong unit of authority. With it, a call for a public parent could read a private fork's own packs, which are in the same network. A compromised engine could then copy them into the parent's prefix, where readers see them. The prefix list it would replace allows only the prefixes the call names. Narrowing it with a holder check ("does the acting repository list this pack?") would mean one Repo DO call per foreign pack read, DO names threaded through every call site, and a cache whose staleness needs arguing.
+  - **New design: one grant per prefix.** The token stays small and fixed: `{v: 2, w, id: random nonce, exp}`, signed. For each prefix the call may read, the gateway computes a grant, HMAC(egress key, `id|prefix`) truncated to 16 bytes, and hands the engine the whole map (`x-githost-egress-grants: prefix:grant,…`). The engine already receives that many pack keys from the gateway, so the size there is no new cost.
+  - On each read back to /internal, the engine sends the token plus the one grant for that key's prefix (`x-githost-grant`). /internal checks the token, then the grant against the token's nonce and the requested prefix, with no call.
+  - **The result:** the scope is exactly the prefixes the call names, as before. Nothing caps the count, so depth and page size don't matter. Every request back to /internal is O(1) in size, adds no subrequest and no cache, and depends on no membership invariant. A grant is good only with the token it was minted for, so grants can't be replayed across calls. Writes stay limited to `w`.
