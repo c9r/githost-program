@@ -2,6 +2,20 @@
 
 *For the owner. selfhost-lead, 2026-12-13.*
 
+*Updated 2026-12-14 for the move to `cf`: the steps below were written for wrangler. sh-cfdeploy updates their commands (sign-in, deploy, log tail) and the API token table when the `cf` move lands on main. The account side is done: githost.ai registered, Workers Paid and R2 on.*
+
+## The short checklist: what staging proves that local runs can't
+
+Deploy staging (`staging.githost.ai`, names `githost-staging-*`, acceptance on), run the battery against it, then check:
+
+1. **Every binding is there.** The deploy prints each Worker's bindings. Compare them with the config: gateway and web, every Durable Object class, D1, R2, the queues, the rate limiter, the Containers, the web→gateway service binding, and **HookLoader, the Worker Loader behind push hooks** (Dynamic Workers need Workers Paid, which the account has). Then exercise push hooks: push a repository with a `.githost/register.ts` that refuses, and check the push is refused with its message.
+2. **Subrequests against real R2.** The `x-githost-subrequests` header on a clone, a push and a page, for a small repository and a large one. Small, and the same for both. Any "Too many subrequests" or "budget exceeded" in the live log is a bug: send it, and don't raise a limit.
+3. **Edge body delivery.** Time a 90 MB stock `git push`, with the zone's request body buffering on Standard and then on Full. Note both. A body over the cap answers 413.
+4. **The rate limiter.** 61 quick anonymous requests to one public page: the 61st answers 403.
+5. **The Containers.** A shallow clone wakes an engine within seconds. A workflow step `id -u; cat /proc/1/environ; ls /data` shows the sandbox (the log's `Sandbox:` line, and `cat` and `ls` fail). Note the instance types in the Containers dashboard while the large repository is pushed and cloned, and the cost a day later.
+
+Send back the deploy's output and these five results. Rows 7–18 of the full table below are the rest of what a first deploy can show, and are worth the extra hour once.
+
 What you'll do, in order, and what each step needs from you. A staging instance first: the same code as production, under its own names (`githost-staging-*`) and hostname, with the acceptance interface on so the battery can run against it. Production can go beside it in the same account later. The full guide behind this page is githost's [docs/selfhost/index.md](https://github.com/c9r/githost/blob/main/docs/selfhost/index.md); this page is the path through it for this deploy, with nothing left to look up.
 
 Rough time: an hour, most of it the first build and the first image copy.
