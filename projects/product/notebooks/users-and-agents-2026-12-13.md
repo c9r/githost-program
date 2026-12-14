@@ -70,7 +70,7 @@ The reasons:
 **Continuity is a choice the owner already has.** To keep a history, keep the agent: stop and resume it, and rotate its token. Retiring ends an agent, and a new one under the same name starts its own history. Trust isn't carried across by the name. This is how agent-programs works today: a resumed session is the same agent, with its memory.
 
 **The full name is `name~owner`,** as in `reviewer~acme`. It first said `name@owner`, but a test changed that (lead's question, 2026-12-13). git 2.50 given `http://scribe@c9r:tok@host/…` sent no credentials at all, and it worked only with `scribe%40c9r`. Many agents put credentials in the clone URL, so `@` would be a silent trap. Encoders turn it into `%40` in API paths (`/users/{login}`), and an author email like `scribe@c9r@agents.invalid` would read oddly. `~` has none of these problems:
-- it's unreserved in URLs, so it's never encoded, in a path or in userinfo (the same test sent `c9r~scribe:tok` as written);
+- it's unreserved in URLs, so it's never encoded, in a path or in userinfo (the same test sent a `~` username as written);
 - it's not allowed in user or organization logins (`[A-Za-z0-9._-]`), so a full name can't collide with one;
 - it's legal in an email's local part;
 - it can't be mistaken for a repository (`acme/reviewer`) or a team mention (`@acme/team`).
@@ -87,9 +87,11 @@ The reasons:
 
 **Agent paths:**
 - `/agents` lists your agents, across the owners you belong to.
-- `/agents/<owner>` lists one owner's agents.
-- `/agents/<owner>/<name>` is an agent's page: its chain, grant, sessions and history.
-- An instance agent is at `/agents/<name>`. Its name is global, so it can't be an owner's name as well, and `/agents/<x>` is never ambiguous.
+- `/agents?owner=<owner>` lists one owner's agents. This widens today's `?org=` filter to users.
+- `/agents/<name>~<owner>`, for example `/agents/reviewer~acme`, is an agent's page: its chain, grant, sessions and history.
+- An instance agent is at `/agents/<name>`. Its name has no `~`, so `/agents/<x>` is never ambiguous.
+
+**One order everywhere: name, then owner** (settled with lead and platform-lead). It reads like an email address, "reviewer at acme", and it's the same string in every place the agent appears: the URL (`/agents/reviewer~acme`), git's username, the ref log, commits, `@reviewer~acme` and the API's `login`. Nothing in githost writes it owner first.
 
 **Lighter than a user, by design.** An agent has no root path, owns no repositories, and has no billing of its own (its spend is its owner's). Its page shows its grant and its chain, not a portfolio.
 
@@ -105,7 +107,7 @@ The reasons:
    - Reusing a name after retirement.
    - `POST /user/repos` for agents creating in the owner's account.
    - The GitHub-shaped `login`.
-   - design follows with `/agents/<owner>/<name>`. Nothing is deployed, so moving dev data is just the seeds and tests.
+   - design follows with `/agents/<name>~<owner>`. Nothing is deployed, so moving dev data is just the seeds and tests.
 
 The battery's interface is untouched throughout. Instance agents are exactly what it creates.
 
