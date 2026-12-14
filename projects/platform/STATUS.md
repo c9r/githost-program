@@ -30,13 +30,13 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | serve-slots-machine-wide (ci-open-items done) | webhook-owner-type, serve-opens-file-watchers, the events section of ARCHITECTURE.md, mcp-for-you-project-views, ci-test-times-out-under-load |
+| plat-git | the serve-slot takeover race (serve cap landed 1d35f545; webhook-owner-type a2bf0d61) | serve-opens-file-watchers, the events section of ARCHITECTURE.md, mcp-for-you-project-views, ci-test-times-out-under-load |
 | plat-d1 | the four audit gaps, landing (listings, admin search, notify pages, automerge pages) | architecture-docs-drift, small-leftovers |
 | plat-retire | path-grants (landing) | engine-holds-internal-secret |
-| plat-record | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
+| plat-record (paused for load) | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
 | plat-md | local-serves-leak-sockets; markdown-rendering (security part landed: 8cd12d7d, 6e154798, 8c2b4975, 53cf44b6) | fidelity, then one renderer everywhere |
 | plat-fetch | local-serves-leak-sockets | fetch-filters-and-deepen-not, incremental-fetch-in-worker |
-| plat-pack | frozen-pack-rewrite (built, waits on a gate) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
+| plat-pack (paused for load) | frozen-pack-rewrite (built on its proposal branch; now also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
