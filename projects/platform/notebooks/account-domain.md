@@ -456,3 +456,4 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
   - a registration marked removed or revoked mints nothing (401);
   - `queues` is a hint the rows override.
   - **Tests, Account side:** a removed runner's token mints nothing; an org runner's seal carries the org's id.
+  - **`queues` is read from the registration row at verify time,** never from the request, and capped in mintClaims as `aud` is (plat-d1, platform-lead). **Test:** a request naming extra queues or another owner gets a seal carrying only the row's values.
