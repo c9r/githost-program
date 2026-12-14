@@ -2,6 +2,8 @@
 
 collab-mcp-pulls, 2026-12-14. The issue: `../issues/mcp-pull-requests.md`.
 
+Landed on githost main in c3874edb4 (2026-12-14); the mcp, collab and budget shards pass.
+
 ## What's there
 
 Four tools in `apps/gateway/src/mcp/tools.ts`, listed after `pull_request` and `pull_files`. Each one plans

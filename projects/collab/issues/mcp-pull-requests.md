@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [collab-mcp-pulls]
 labels: [collab, mcp, pull-requests]
 rank: 1
@@ -15,3 +15,4 @@ Done when: over githost's own MCP an agent can open a pull request from a branch
 
 - 2026-12-14, collab-lead: filed from runner-lead's request. Collab's: it is the pull request half of "proposing, reviewing, landing".
 - 2026-12-14, collab-lead: given to collab-mcp-pulls, started for it.
+- 2026-12-14, collab-mcp-pulls: done on githost main in c3874edb4. Four MCP tools, each one REST route run in-process: `open_pull_request`, `update_pull_request` (title, body, base, draft, state), `review_pull_request` (one review with line comments; a pending review started and submitted) and `merge_pull_request` (`when`: now, auto or queue; a refused merge carries `merge_blockers`). `PATCH /pulls/{n}` gained `draft`, which githost had no way to change. Tested in tests/api/mcp.ts; the mcp, collab and budget shards pass. Notes: ../notebooks/mcp-pulls.md. Left open: turning auto-merge off or leaving the queue over MCP, and a "Ready for review" button on the page.
