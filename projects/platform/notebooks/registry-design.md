@@ -62,7 +62,7 @@ loses a race gets its conflict as an error and answers it as it does today (409 
 | `signin*` | Each is one batch from the sign-in flow. `SignInIdentity`'s primary key `(provider, issuer, subject)` decides a concurrent link. `signinJoin` creates the account and links the identity in one batch. |
 | `setInstanceName`, `setSigninPolicy`, invites | Administrators only: one statement each. |
 | `accountsForWrite` | A `first-primary` read of the logins it checks. It's on request paths at the rate of grants and memberships, not events. |
-| `setReach` | Each Tenant DO's alarm writes its accounts' reach with one `INSERT … ON CONFLICT DO UPDATE` statement, with a `changed` guard so unchanged reach writes nothing. See "The cost", below. |
+| `setReach` | It moves with the facts: each Tenant DO's alarm writes its accounts' reach to its own shard's fact store (`account_reach`, keyed by account id), in one statement. The facts section below has the details. |
 | `forgetFacts` | Gone with the Registry's facts (next section). |
 
 **The row is written first and the DO set up second, as now.** If the second step fails, the row
@@ -97,22 +97,45 @@ They feed `/search/repositories` (`repos_fts`) and the administrators' recency w
   already runs for its descriptions (`tenant.ts`), sent through the index queue. Changing N
   moves tenants between shards. Facts stay in their old store until a rebuild, and a
   tenant-keyed delete on the old store clears them.
-- **Searching them all is global public search's issue (to be split out).** It's a fixed fan-out
-  over N stores, or one aggregator. Until that lands, `/search/repositories` reads shard 0's
-  store, and with one shard that's everything. While N = 1, the gate and every instance today
-  behave exactly as they do now. With N > 1, repository search covers shard 0 until the global
-  search issue lands, and its answer says `incomplete_results: true`.
-- `setReach` stays in the directory: it's one row per account, written by its tenant at alarm
-  rate. The administrators' agents view reads it as now.
+- **Searching them all is global public search's issue (to be split out), and the keying leaves
+  it room.** A fan-out of N from one request meets the 16-subrequest budget at about N = 14, so
+  global search can't be one request querying every store. It can be a **fan-out tree**. A search
+  request calls at most B (say 8) search invocations through a service binding. Each answers
+  for N/B stores, splitting again past B, and merges the top results by score on the way up.
+  Every invocation makes at most B subrequests, whatever N is, and the depth is ⌈log_B N⌉
+  (3 levels reach 512 shards, well inside Workers' chain depth). The stores need nothing more
+  than they hold now (ranked candidates by `MATCH`, keyed by repository id), so fixing their
+  shape now doesn't box the tree in. A store count independent of N would cost every index
+  batch up to that many writes, and an aggregator would be a single store again, so I'd rule
+  both out.
+- **Until global search lands, repository search reads shard 0's store.** With N = 1 (the gate and
+  every instance today) that's everything, and nothing changes. With N > 1 it covers shard 0's
+  tenants and says `incomplete_results: true`. **So an opening that needs N > 1 depends on the
+  global search issue.** At N = 1 the opening doesn't, and N = 1 carries about 2,500 pushes or
+  comments a second (ARCHITECTURE "Load").
+- **Reach moves with the facts.** `account_reach(id INTEGER PRIMARY KEY, tenant INTEGER, repos
+  INTEGER, at INTEGER)` lives in each fact store, keyed by account id. Each Tenant DO's alarm
+  writes its own shard's store (it knows its tenant, so it knows its shard), one statement with
+  a `changed` guard. Its one reader, the administrators' agents view, pages accounts from the
+  directory (≤ 100) and reads their reach from the stores of their tenants' shards. That's one
+  query per distinct shard on the page, at most N, through the same tree past B. Like the facts,
+  reach is derived (each Tenant recomputes it), so a store can be rebuilt.
 
 ### Event-rate reads off the primary
 
 - **`ownersAndAdmins` (notify):** read from the replica (`first-unconstrained`). A login it
-  doesn't find may only be too new for the replica, so the event is retried once after the
-  replica's lag (the existing catch-up delay), and the second miss means it doesn't exist.
-  Owners, admins and tenants of existing accounts don't change in ways a few seconds' lag can
-  get wrong. The site-admin bit can, but it's checked again where it grants anything (on the
-  request), and notifying an administrator a few seconds late is harmless.
+  doesn't find may only be too new for the replica, so the event waits and retries on the catch-up
+  delays notify already has (`events/catch-up.ts`), for up to a minute. It then delivers to the
+  logins it found and logs the ones it didn't (`notify: unknown logins`), so a gap shows in the
+  logs. **Why a drop past a minute is acceptable:** it can only hit an account created less than
+  a replica lag before it was mentioned. With D1's replica a minute behind, every read in
+  the service is a minute stale, and an Inbox missing one mention is the least of it. The
+  mention itself stays in the thread, so nothing is lost but the notification. **Why not a
+  bookmark:** none exists to carry. The request that writes the comment never reads the
+  directory, and taking a bookmark for it would cost every comment a D1 call to fix a race that
+  only touches new accounts. Owners, admins and tenants of existing accounts don't change in ways
+  the lag can get wrong. The site-admin bit can, but it's checked again on the request wherever it
+  grants anything.
 - **`tenantsOfLogins` (index):** only envelopes from DOs older than tenants lack one. Phase 2's
   cutover re-creates every DO with its tenant, so the lookup is deleted then. Until then it reads
   the replica, and a miss retries as above.
@@ -129,6 +152,26 @@ Registry's budget rather than the route's. So no route gets more expensive, and
 DO's ceiling (32) goes. The index consumer's `indexFacts` becomes its shard's D1 batch: the same
 count. `setReach` becomes the Tenant alarm's own D1 statement in place of a Registry call: the same
 count.
+
+### If the directory is split by key later
+
+Creates are one D1 primary at signup rate, and that's fine only if the directory can be split by
+key when one primary isn't enough. It can, if the split key is **the tenant**:
+- An account's rows, its owned agents' (`owner/name`, the same tenant) and its repositories'
+  (`repo_tenants`) live in its tenant's database.
+- So the create batches' cross-row reads stay inside one database: a Bot's owner's tenant (the
+  owner is in the Bot's tenant), and the plan count by owner (the owner's repositories are with
+  it).
+- **Global uniqueness of logins is the one thing a split by tenant breaks.** Two tenants'
+  databases can't share a `UNIQUE`. At the split, logins get a claim table keyed by `login_lc`,
+  split by the login's hash. A create inserts the claim first (its `UNIQUE` decides), then the
+  account's rows in its tenant's database, and a sweep drops claims whose account never landed
+  (older than a minute, no row). That's the one invariant across databases the split would bring
+  in, and it needs a claim row and a sweep, not a writer.
+- Repository names need no claim: `full_name` starts with the owner's login, so its uniqueness
+  is per owner, and the owner's repositories share its database.
+
+Nothing in this design has to change for that split, and nothing builds it now.
 
 ### Every directory query indexed
 
@@ -160,14 +203,15 @@ The Registry's SQLite and D1 already hold the same rows (the mirror). The move:
 4. Deploy the code that writes D1. The Registry class stays one release as a stub for
    Cloudflare's class migration, then goes.
 
-**The dogfood moves once.** Phase 2's cutover (plat-retire's runbook) exports, then re-imports into
-a fresh instance under the existing ids. If this lands before phase 2's piece 4, the fresh
-instance is already D1-first, so the runbook's import writes D1 with explicit ids. Its check
-`seq >= max(id)` becomes `seq >=` the exported sequence, which takes in deleted repositories'
-ids. Steps 1–3 are then the import itself, and the dogfood moves only at the cutover. If this
-lands after piece 4, the same steps run as an upgrade migration (tested by `tests/upgrade`) on
-the cut-over instance. That's a second move of its directory, so I'll land this first.
-Self-hosted instances that never cut over get steps 1–4 as their upgrade.
+**The dogfood moves once.** Phase 2's cutover (plat-retire's runbook, scoped-agents.md "Ids at
+the cutover") restores the dogfood through `scripts/backup.ts` onto a fresh instance. The restore
+makes the same calls an administrator would, so the new instance assigns ids of its own. Nothing
+that keyed on an old id survives: the "a:"/"i:" DOs are created fresh, and every token is
+reissued. So once this has landed before piece 4, the fresh instance is D1-first from its first
+row, the restore writes D1 through the new create paths, and steps 1–3 don't run for the
+dogfood at all. It moves once, at the cutover. **Steps 1–3 are for in-place upgrades** of
+self-hosted instances. There, R2 packs are keyed by repository id, so the sequence has to start
+past every id the Registry ever handed out (step 2). `tests/upgrade` covers that.
 
 ## What doesn't need a dedicated writer, and why
 
@@ -185,7 +229,7 @@ from the creating call, after the row. That is today's order and today's window,
 ## Landings
 
 1. **Facts move to `DB_FACTS`:** the index consumer writes its shard's store, the Tenant's
-   `setReach` writes D1 directly, and `forgetFacts` goes. This removes caps 1 and 2 from the
+   `setReach` writes its shard's store, and `forgetFacts` goes. This removes caps 1 and 2 from the
    event path.
 2. **Account and repository creates and deletes go to D1:** `AUTOINCREMENT` rebuild, conditional
    inserts, tests of concurrent creates (two creates of one login at once, of one repository, and
@@ -199,10 +243,9 @@ they call `createAccount` and `createRepo`, which change underneath them.
 
 ## Questions for the readers
 
-- **plat-retire:**
-  - Does phase 2's import write D1 directly, with explicit ids, if landing 2 is in first?
-  - Is the exported sequence (not `max(id)`) what your check compares against?
-  - Anything in piece 4 that reads the Registry DO by name?
+- **plat-retire (answered 2026-12-14):** the cutover restores through `scripts/backup.ts` under the
+  new instance's own ids. There's no explicit-id import and no sequence check, so landing this
+  first is what's wanted. Still open: anything in piece 4 that reads the Registry DO by name?
 - **plat-d1:**
   - Can the `AUTOINCREMENT` table rebuild in D1 (create, copy, drop, rename) run inside one
     migration with the FTS and recency triggers and the `agents` view recreated?
