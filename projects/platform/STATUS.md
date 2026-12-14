@@ -30,13 +30,13 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | events part A landing | event-queues-single-ceiling part B (shards), index-notify-tenant-cap, event-downstream-queues-single-ceiling, ci-test-times-out-under-load |
-| plat-d1 | the second goal audit's gaps: listings-cut-without-saying, admin-repo-search-scans-directory, notify-recipients-cut-at-50, automerge-scan-first-20 (audit: notebooks/goal-audit-2.md) | architecture-docs-drift, once events land |
+| plat-git | event-queues-single-ceiling and index-notify-tenant-cap (parts A and B together, final gate) | ci-open-items, webhook-owner-type, serve-opens-file-watchers, the events section of ARCHITECTURE.md, ci-schedule-trigger, event-downstream-queues-single-ceiling, ci-test-times-out-under-load |
+| plat-d1 | listings-cut-without-saying, admin-repo-search-scans-directory, notify-recipients-cut-at-50, automerge-scan-first-20 (audit: notebooks/goal-audit-2.md) | architecture-docs-drift, small-leftovers |
 | plat-retire | stopped; its four goal-audit issues are closed | |
-| plat-record | facts for explain (repack memory, disk per class), issues-on-main-hidden-by-branch | |
+| plat-record | the disk fix (one copy per repack, byte limits per class, restart on outgrowth) | id-zero-means-none, board-assignees-active, strict-ts-leftovers, repo-rename (plan first) |
 | plat-md | markdown-rendering: image proxy (8cd12d7d) and nofollow/ugc (6e154798) landed; CSP ready, waits on serve | fidelity, then one renderer everywhere |
 | plat-fetch | fetch-filters-and-deepen-not | incremental-fetch-in-worker |
-| plat-pack | frozen-pack-rewrite | engine-partial-cache (after plat-fetch) |
+| plat-pack | fork-pack-survival | frozen-pack-rewrite, engine-partial-cache |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
