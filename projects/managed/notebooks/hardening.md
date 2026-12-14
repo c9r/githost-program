@@ -43,7 +43,11 @@ The question: what can someone with a free account do to another account, or to 
   - One opt-in, GitHub's rule: creating a repository (including a fork into the token's own account), only with `repositories: "all"` and `administration: write`.
   - Reads stay, except that repository lists, and the legacy feeds that are lists over repositories, filter to the token's repositories.
 - **Built** (harden-3): the rule sits in `auth/can.ts` (`fineGrainedWrite`), applied by the v3 dispatcher, GraphQL, forks and the legacy API. The Index DO filters lists and feeds by the token's repositories inside its queries. Legacy reviews, refs and log need `contents:read` (closes L7). Job tokens are refused on account-level writes too.
-- **Not yet filtered:** `GET /orgs/:org/teams/:t/repos`, the notifications list, and `/api/events` for a token's own repositories regardless of permission type. To follow.
+- **The reads left over** (managed-lead, 2026-12-13; branch managed/token-scope, landing pending). A one-repository token could read the account's whole inbox, an org team's whole repository list, and the user's mutes and watches, because each is the account's and wasn't narrowed. Now each narrows to the token's repositories inside its query, on GitHub's routes and the legacy `/api/orgs/:org/teams/:t/repos`. For mutes, the filter is in the handler, since the list comes back whole. A thread by id outside the token is 404, and the unread count counts only the token's threads.
+  - The account's delivery channel (`GET /notifications?wait=`) refuses such a token with 403. The channel spans the whole account. A fine-grained token can't acknowledge a delivery (writes on user routes are refused), so taking one would read the other repositories and hold their deliveries leased away from the agent's real consumer.
+  - `/api/events` already narrowed by the token's repositories (`Tenant.visible` → `only()`). The new check shows it.
+  - The check is in tests/api/tokens.ts ("a token limited to one repository reads nothing of the others"). Without the fix it fails on the notifications list.
+  - Still open, and smaller: within its own repositories, the feed doesn't narrow by permission type (a token with only `issues:read` sees push events there).
 
 **H3. Webhook SSRF that returns the response.** *Verified while fixing.* Status: in review, `managed/harden-4` 5ce3a44c (with M3).
 - `hooks/api.ts:81` checks only the http(s) scheme, and delivery stores the status, headers and 4 KB of the body, which the hook's admin can read (`hooks/deliver.ts:99-104`).
@@ -161,6 +165,24 @@ The question: what can someone with a free account do to another account, or to 
   - Why not `ANON_LIMITER`: its period is at most 60 s, so a bot would still get about 3,600 accounts an hour.
   - Waiting for signin to land on main. sh-signin also limits every sign-in start per address.
 - **Verified email required.** sh-signin is adding it as an instance setting under Open.
+
+## Medium and low findings, triaged (managed-lead, 2026-12-13)
+
+Each was checked against githost main on 12-13 and is fixed, filed or accepted:
+- **M5, creation multiplies limits:** open. Filed: issues/creation-caps.md.
+- **M8, singletons grow:** fixed by others. The feed moved into each tenant's DO with a 90-day window (FEED_KEEP_MS), and search into each repository's DO, so no instance-wide store grows with the instance.
+- **L1, notifications outlive access:** accepted. A thread keeps only what was already delivered to the person while they had access, and new events are filtered, like an email already sent. Removing threads at revocation would mean a call into each affected inbox, which for an org change is many: the subrequest constraint rules it out.
+- **L2, delivery logs and threads grow:** fixed. Deliveries are kept to 500 and 30 days (hooks/store.ts), and threads to 152 days (THREAD_KEEP_MS).
+- **L3, pings and redeliveries repeat at will:** bounded per account by the write limit since H4, and kept off private targets since H3. The per-hook limit and deactivation are filed: issues/webhook-ping-limit.md.
+- **L4, GraphQL has no cross-site check:** fixing on managed/hardening-low (v3's check, applied to cookie callers).
+- **L6, look-alike logins:** `avatars` reserved on managed/hardening-low, since every `avatar_url` points at `/avatars/<login>`. Punctuation look-alikes are filed: issues/login-lookalikes.md.
+- **L9, any reader lists collaborators:** decided (githost-product, 2026-12-12). A reader who reaches a repository only because it's public is refused, as on GitHub. People inside the repository see each other, because seeing who else works there is part of working there. Outside collaborators are hidden from org non-members without write.
+- **L10, release assets without nosniff:** fixing on managed/hardening-low.
+- **L11, an empty INTERNAL_SECRET:** fixed. Both upload MACs refuse to sign without a secret (ci/artifacts.ts, ci/cache.ts), and no dispatch token is signed without one.
+- **L12, the engine holds INTERNAL_SECRET:** open, and platform's. Filed: projects/platform/issues/engine-holds-internal-secret.md.
+- **L13, non-constant-time comparisons:** fixing on managed/hardening-low (the engine's and the runner's secret checks).
+- **L14, job-log polls count as page views:** fixed by H4 (5). The job log calls the API directly, and only a page render carries the page-view header.
+- **L16, CI isolation on Cloudflare:** can be checked only on a real Container. It's on STATUS's staging list.
 
 ## Checked and fine
 
