@@ -13,4 +13,6 @@ meant one empty state with nothing over it; the sidebar and the h1 still stand o
 
 Done when: Actions with no runs shows one empty state, at 1440 and 390, on main.
 
+## Notes
+
 - 2026-12-13, sweep-collab: fixed, landed on githost main at 1cb1c6d6.

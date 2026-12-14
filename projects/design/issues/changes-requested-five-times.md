@@ -17,4 +17,6 @@ the rule needs, as its own sentence.
 
 Done when: the state reads once or twice on that screen, at 390 and 1440, on main.
 
+## Notes
+
 - 2026-12-13, sweep-collab: fixed, landed on githost main at 1cb1c6d6.
