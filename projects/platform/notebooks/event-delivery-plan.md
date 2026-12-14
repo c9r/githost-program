@@ -48,7 +48,12 @@ Gone, since in-order acked delivery makes them unnecessary:
 - A bug in one event's apply is a poison row, so it doesn't stop the stream. A bug in every apply is a down Tenant.
 - The backlog is bounded per source by 7 days or 512 MB. Within that, recovery is the minutes case, just longer.
 - Notifications arrive hours late but arrive. GitHub delivers late ones too.
-- **Past the bound** (a Tenant down for more than 7 days): the oldest unacked rows are pruned. The next delivery's `from` is past acked + 1, and the Tenant resyncs that source's state (access, membership, visibility, name: paged, today's `sync`). The feed rows and notifications of the pruned events are lost, and the Tenant logs how many. This is the one place loss is possible, and it is said.
+- **Past the bound** (a Tenant down for more than 7 days): the oldest unacked rows are pruned. The next delivery's `from` is past acked + 1, and the Tenant resyncs that source's state (access, membership, visibility, name: paged, today's `sync`). Exactly what's lost, and how each reader is told:
+  - **State: nothing.** The resync brings the Tenant's access, membership, visibility and name back to the source's record, so who reads what, repository lists and review lists are right again.
+  - **Feed history for the gap.** The pruned events' feed rows were never applied. The Tenant writes **a marker row** in their place, on that repository's feed (or the org's, for an Account source): "Events from <first time> to <last time> (seqs a–b) aren't available: this organization's index was unreachable for longer than githost keeps undelivered events." Every feed, list and API answer that shows the feed shows the marker, so the gap is said where it is, not only in a log line (the goal's "no limit silently truncates"). `/api/events` gives it as an event of its own type, `githost.gap`, with the range.
+  - **Notifications for those events.** They were never computed, so they aren't sent. The marker is the account of it; the Tenant also logs the count.
+  - **Untouched:** the source's own record (a repository's issues, pull requests and its `GET …/events` list) still has everything it keeps; only the Tenant's copy has the gap.
+  This is the one place loss is possible, and it is said to readers.
 
 ## Why direct delivery beats a queue here, and where a queue stays
 
@@ -110,7 +115,7 @@ Each owns its tables and every write to them (architect's correction: splitting 
 | A. Sender | tenant cursor per (source, stream); `deliver` pass in Repo and Account alarms, off the request path, with backoff and jitter; caps per call; retention below both cursors, the 7-day/512 MB cap, deletes flushed | 1.5 | 75 |
 | B. Receiver | ordered, idempotent ingest by (source, stream, seq); `rejected` rows; the one deterministic resync; the head check; removing gaps, marks, `noteLost`, the index consumer and route | 1.5 | 75 |
 | C. Notify at the Tenant | the notify pass (D1 directory query, local ranking, paging, notify-deliver); removing the notify consumer and catch-up | 1.5 | 75 |
-| D. Proof and docs | a Tenant down for minutes and for hours (a test Tenant that refuses, then answers); repeats and reorders; a poison event; past the cap (resync, logged loss); unacked rows survive retention; deletes; 1,000 sources resuming with jitter; per-call costs measured; ARCHITECTURE.md and retention.md | 1 | 50 |
+| D. Proof and docs | a Tenant down for minutes and for hours (a test Tenant that refuses, then answers); repeats and reorders; a poison event; past the cap (resync, the marker row in feeds and `/api/events`, notifications not sent); unacked rows survive retention; deletes; 1,000 sources resuming with jitter; per-call costs measured; ARCHITECTURE.md and retention.md | 1 | 50 |
 | | | **5.5** | **~275** |
 
 An estimate, ±50%, at about $50 per focused agent-day.
