@@ -34,7 +34,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | Worker | Now | Next |
 |---|---|---|
 | plat-git | notify-behind-check, with the audit of what events copy out (privacy fix d8011d56; events docs e755a205) | mcp-for-you-project-views, ci-test-times-out-under-load |
-| plat-d1 | the four audit gaps, landing (listings, admin search, notify pages, automerge pages) | users-and-agents-wire (with sweep-account), architecture-docs-drift, small-leftovers |
+| plat-d1 | users-and-agents-wire (with sweep-account); reads plat-git's access fixes as they land. The four audit gaps and architecture-docs-drift are done (ece1a464, 3a720798, 68cde829, 64ca8e4c, df588b89, c1453aa7) | login-case-matches (2)–(4), small-leftovers |
 | plat-retire | path-grants (landing), then engine-holds-internal-secret | scoped-agents |
 | plat-record (paused for load) | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
 | plat-md | raw files shown in the browser (the owner's report); markdown-rendering: security landed, fidelity landed (51e00c21), per-route CSP checks (79d434c7) | one renderer for issue and pull request bodies |
