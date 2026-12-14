@@ -71,3 +71,7 @@ Why not whole packs on demand: a shallow clone of a big tip, or an incremental f
 **Measuring "needs it at":** a tool that grows a repository through pushes, then runs a push, a repack, an engine clone, an incremental fetch and a shallow clone, sampling the engine's data directory (st_blocks) for the peak. It fits peak = P + M + C + reserve against plat-record's arithmetic, then states per class the P at which the full cache no longer fits. The test runs the engine with `GITHOST_CACHE_BYTES` at a few MB under a repository several times larger: clone (concatenated and engine-walked), incremental fetch, shallow clone and repack all answer correctly (fsck), while the cache's disk stays under its budget between requests.
 
 **Order:** after the rewrite lands, after plat-fetch's fetch work (it touches write_pack and upload_pack), and after plat-record's streamed fetch packs.
+
+Settled with platform-lead while building (2026-12-14):
+- **Ranged gets per request:** coalesce missing runs across small gaps (fetch the gap too when it's under a tolerance), and fetch up to a small number of runs in parallel. Measure a cold shallow clone on the grown repository.
+- **One request past the disk:** the budget is soft between requests, but the disk is hard. A request first evicts unpinned chunks of other packs within itself. If its own pinned need would still pass the disk less a reserve, it's refused cleanly with a message naming the size, never ENOSPC halfway.
