@@ -26,3 +26,4 @@ Done when: each is done, filed on its own, or moved to deferred.md with a reason
     - an optional diff-stats cache;
     - Last-Modified on collab routes;
     - the "Author" pill wrapping at 390. The comment head is a wrapping flex row, so the pill dropping to its own line on a phone may be by design. That's a design call to make with a screenshot.
+- 2026-12-14, collab-reviews: CI's check creator now carries agent_owner. Landed on githost main 5d849cecd; ci's note is in projects/ci/notebooks/gateway.md on project/ci. The pull request items are done or closed, apart from the STATUS ideas above. Those aren't in my goal and are left for collab-lead to assign or defer.

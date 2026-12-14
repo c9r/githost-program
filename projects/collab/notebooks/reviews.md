@@ -1,25 +1,26 @@
 # Reviews: credit, pending reviews, bypass teams, the queue's increments (collab-reviews)
 
-## Where it stands (2026-12-13, collab-reviews; read this first to resume)
+## Handover (2026-12-14, collab-reviews, retiring)
 
-- **Credit** (graphql-delegated-by.md): landed on githost main 1e7cee57. Done.
-- **The stack** (pending reviews, bypass teams, stale verdicts, jump, rulesets): landed on githost main ab403f6b0. On the stack: collab API shard, web and upgrade passed on 864e1eb1; battery passed on 22066cc4; rebased twice more over unrelated changes (tsc, fmt and lint pass). The upgrade check needed a rule: rules/branches' ruleset_id was 0.
-- **Queue increments:** closed (jump and rulesets landed; min-entries in product's deferred.md).
-- **CI agent_owner** (small-leftovers.md, now mine): branch `collab-reviews/ci-owner` in clone
-  `githost`, one commit. ci_actors gains owner and owner_type (migration ci/6). who() upserts
-  them, keeping an owner a re-run's actor (read back from a row) doesn't carry. A check run's and
-  a status's `creator` carries agent_owner, and ChecksSummary reads it before the page's people
-  map. Test: tests/api/ci.ts (alice's check run and status say "acceptance"). Running the ci API
-  part, web, unit and upgrade, then land, and note it in projects/ci on project/ci.
-- **hooks-parity:** closed with the reason in its issue (hooks don't judge merges or server
-  commits, so moving a protection check onto one would weaken protection; protection's switch in
-  config would give one setting two writers).
-- **Path grants routes:** after platform's pathsWritable lands (plat-retire sends the SHA).
-  Hooks rule covers only `.githost/register.ts`; merges pass merge-base..head paths, toDefault
-  when the base is the default branch; enqueuer's grants at landing; capped list fails closed.
+Everything collab-reviews was asked for is landed on githost main, or closed with its reason in its issue. Nothing of mine is running, and my test folders and build output are deleted.
 
-The pull request and review side of collab: graphql-delegated-by, pending-reviews, bypass-teams,
-queue-increments and the pull request items of small-leftovers (projects/collab/issues/).
+| What | Where | State |
+|---|---|---|
+| Credit on every pull request act (graphql-delegated-by.md) | main 1e7cee57 | done |
+| Pending reviews, bypass teams, stale verdicts recorded on the draft's head, jump only for bypassers, read-only rulesets (pending-reviews.md, bypass-teams.md, queue-increments.md) | main ab403f6b0 | done; min-entries deferred in product's deferred.md |
+| CI check creator's agent_owner (small-leftovers.md) | main 5d849cecd | done; noted for ci in projects/ci/notebooks/gateway.md |
+| hooks-parity.md | | closed, reason in the issue |
+| Path grants on merges, auto-merge, enqueue, landing (path-grants-routes.md) | main 7940f3da4 | done |
+| One path check on CollabCtx (`paths`, a PathGate; writePaths removed) | main f274fc24b | done |
+
+**For whoever picks this up:**
+- **Path checks.** `CollabCtx.paths` (auth/can.ts `pathGate`, over platform's `pathsWritable`) is the one path check. Conversation commits, merges, enqueue and landing all call `check(paths, complete, toDefault)`. `needed(toDefault)` lets a merge skip the engine's changed-paths read when no grant or hooks rule applies. Landing uses `authorizeAs(...).paths()`.
+- **Owners at the act.** Keep an agent's owner where the act is recorded (`authorCols`/`actingFor` in issues/store.ts; `ci_actors.owner`). Rebuilding an actor from an event loses `on_behalf_of`; that was the worst part of the credit bug.
+- **Pending reviews** live in their own tables (collab/5), so no reader can leak a draft. Ids are reserved in sqlite_sequence. A verdict sent after a push is recorded on the draft's head; the stale rule decides whether it counts.
+- **Bypass teams** are stored by team id. A push, or a write through `/api/v3`, sees a membership change within the owner-facts minute. `/api/repos` writes ask the owner fresh.
+- **Rulesets** are read-only, and the id is FNV-1a of the pattern. Writes were deliberately not built (reason under "Merge queue increments" below).
+- **Open, not mine:** small-leftovers' STATUS ideas (the 3000-file audit case, a diff-stats cache, Last-Modified on collab routes, the "Author" pill at 390px).
+- **Testing on this machine:** run only the API shard a change can reach (`node tests/api/run.ts --serve --shard <parts>`). The audit check then lists routes from parts you didn't run as unmeasured; that's expected. Platform restarts kill background runs, so check a log's last line before trusting it.
 
 ## 2026-12-13: credit on every pull request action
 
