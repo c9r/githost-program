@@ -25,3 +25,11 @@ comes first.
   collab-mcp-pulls, who had stopped by then; it needs an owner who knows the NEXT line and the
   merge box.
 - 2026-12-14, design-system: landed at f34819dd4; frames are in review/draft-controls/after.*. The gateway part (waiting_on, the review index's draft flag) is left for its owner, via design-head.
+- 2026-12-14, collab-drafts: the gateway part landed at githost main 8e11855fa. waitingOn
+  (pulls/store.ts) returns `author` for an open draft, so GET pull, the v3 list, MCP's
+  pull_request and the review index all say it (GraphQL doesn't expose waiting_on). Index rows
+  carry `draft`. Collab migration 6 rewrites stored open drafts and resends their index rows.
+  PullHeader's draft override from f34819dd4 is gone (it still words the author's wait as a
+  draft). /pulls passes `draft` to its rows, and the Overview lists drafts in their own "Drafts"
+  group under In progress, out of conflicts, ready to merge, open questions and needs changes.
+  Notes: projects/collab/notebooks/drafts.md on project/collab.
