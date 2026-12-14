@@ -70,3 +70,10 @@ Where it differs from the design above, and why:
 - **register.ts throwing as it loads:** the sandbox returns the error once, and the gateway gives it to every matched hook by name (it used to reach them as "gave no answer").
 - **Found on the way:** the runs list labeled every run `event: "push"`; it now keeps each run's own.
 - **Next effect:** comments on issue files, which are commits. Their push carries `by_hook: true` and never `pushed_hooks`, so they set off no reaction. The e2e check for that comes with them.
+
+## Issue files, e.pulls, duration (hooks-push, 2026-12-14), landed on githost main at a7070479
+
+- **Issue-file comments.** `pushedDone` queues `{issue: n}` comments that aren't database issues in `push_hook_files` (pushhooks migration 4), at most 3 per push. The consumer then runs `authorizeAs` for the pusher (contents:write on the ref, plus path rules) and calls `Repo.pushedFiles(seq, ref, refused)` once per ref. That makes up to 3 tries of `conversationCommit` as `register.ts[hook]` against the tip, retrying on conflict. A refusal, or a protected ref, is recorded as a `threw` run naming the issue and path. The ref update carries by_hook, so it sets off no further reaction, and the e2e asserts it. The audit allows ≤ 13 subrequests per pushed job; measured ≤ 7.
+- **e.pulls.** Open pull requests from or into the pushed ref (same-repo heads only), newest first, ≤ 20, from `reviews JOIN issues`. This closes cold-test finding 6.
+- **duration_ms.** The isolate's `Date.now()` doesn't advance during compute, so every run read 0. It is now the Loader call's wall time measured in the gateway, shared by the hooks of one call; not-reached runs record 0.
+- **Checks before landing:** typecheck, lint, unit tests (46), and `tests/api/run.ts --serve --shard hooks` all green. fmt:check flagged only tests/web/run.ts, which is main's. Landed past known main failures (gh run-watch race, notice_pages upgrade) per platform-lead.
