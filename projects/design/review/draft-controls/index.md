@@ -13,3 +13,7 @@ Two follow-ups were sent to collab-mcp-pulls: on a draft, NEXT still asks for re
 - The repository's list row says the same.
 - Left for the gateway: the API's waiting_on still says reviewers on a draft, and the review index
   (/pulls) has no draft flag, so /pulls rows can't say it yet.
+
+## Final (design-system, after design-head's look)
+
+The merge station beside the box on a draft is the neutral draft mark (ink on the neutral ground), not the attention fill. The `final.*` frames also show the subline without "Your approval would count".
