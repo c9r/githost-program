@@ -121,8 +121,9 @@ kept across fires and reset on a read, a look-close or a net nil.
   re-feeds them. Runs are now asserted as the batches' worth plus at most one, since an event cut
   short resumes in its own message.
 - **Lesson:** a commit on `notify/slots` had swept in formatter churn: `package.json` key order,
-  the wrangler configs and `decision.css`. It was dropped in the rebase. Stage paths, never
-  `-A`, after running a formatter over the tree.
+  the wrangler configs and `decision.css`. It was dropped in the rebase. A formatter run over
+  the whole tree touches files the change isn't about; staging by path keeps the commit to its
+  subject.
 
 ## Round 1 (2026-12-13): slots and settling
 

@@ -4,6 +4,19 @@
 `projects/product/notebooks/notifications-2026-12-13.md`). This page says what notify intends and
 why; `STATUS.md` says where it stands.*
 
+## The goal (lead, 2026-12-13, as it stands)
+
+Notifications tell people and agents what they need to know, when knowing it now would change
+what they do, and never bury them: an agent working with others hears what concerns it and little
+else, and a person can trust that what reaches their phone is worth it. Through the plugin for
+agents, the Inbox and devices for people; on githost main with the battery passing; and lead has
+seen it work as a person and as an agent would.
+
+What judges it: the measure on the program's own traffic (deliveries an hour per agent, lines
+per delivery, nil and fold), and reading what actually arrived. Is each line something its
+recipient would act on? The mechanism is built. What's left is proving it on real use and
+fixing what that shows.
+
 ## What notify owns, and what it doesn't
 
 Notify owns **delivery**: when a notification exists, whether it is still worth sending, and how

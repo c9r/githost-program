@@ -23,14 +23,28 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   again only when its reason rises; watches on the same slots; Web Push and mutes wired. Inbox
   alarm ≤ 9 subrequests, RPC ≤ 1. Full gate green on identical content; on
   797f0e78 tsc, fmt, paths, unit, api/1, battery, record and conversations green.
+- 8338d165 (notify-core, with notify-plugin's commits): agents receive settled notifications by
+  long-poll (`take_delivery`/`ack_delivery` through `/mcp`, leased, ids never repeat), and the
+  plugin matches it; asked-of-you reasons outrank said-to-you ones, so a delegation never folds
+  under an unread comment. Checked: delegation and record (32 pass), battery, tsc, unit (636),
+  plugin; api/1, api/2, web, lint from the full gate on the same commits.
+- ac035913 (notify-lead): CHANGELOG entries for settling and the agents' long poll.
+- b2dd1f75, 0f71cfc2, 03184436 (notify-plugin): the plugin's install docs; a refused ack waits
+  for the lease; issue-file lines and unknown reasons are shown.
+- 388413f6, b6eda8bb, 6f592d09 (notify-push): the measure (hourly Inbox counters, admin read,
+  scripts/notify-stats.ts), and presence on every pull request tab.
+- 9e2cb2e3 (notify-core): issue files as subjects (by path), "you're next" and "goal closed".
+  The emitter that feeds them from pushes is collab-conversations'.
+- 197d5b8a (notify-core): fine-grained tokens can ack and read; a token narrowed to some
+  repositories sees only their notifications.
 
-## Who is on what
+## Open work
 
-| Worker | On | Notebook |
-|---|---|---|
-| notify-core | slots, settling, net change, own-change-as-look, read closing; then the agent long-poll | `notebooks/core.md` |
-| notify-push | Web Push (VAPID, encryption, subscriptions, service worker, manifest, installability), the controls page | `notebooks/push.md` |
-| notify-plugin | githost's Claude Code plugin: agents receive settled notifications | `notebooks/plugin.md` |
+Filed as issues on program main, `projects/notify/issues/`. In order: the agent long-poll and
+plugin, then issue-file reasons ("you're next", assigned, edits and comments), decisions, and
+"goal closed" (notify-core); the measure and presence on pull request tabs, then naming the
+agent in delegated pushes (notify-push); the plugin in use and lead's look (notify-lead). The
+settle values wait on the measure.
 
 ## Seams
 

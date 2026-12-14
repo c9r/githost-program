@@ -19,3 +19,7 @@ tested.
 
 - 2026-12-13, notify-lead: the order is planning's (projects/planning/DIRECTION.md §2). "Assigned
   by" is collab's, recorded at push time.
+- 2026-12-13, notify-core: reason `goal_closed` (facet `state`) is on githost `notify/record-reasons`
+  (gating). collab's emitter resolves each assignee's confirmer (assigned by, else filer, else the
+  parent's assignee, never the assignee) and sends a reopen as `state_change`, so a later reopen
+  doesn't read as "goal closed". Reviewed; it lands after record-reasons.

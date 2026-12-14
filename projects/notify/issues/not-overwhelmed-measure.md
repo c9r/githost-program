@@ -17,3 +17,8 @@ traffic is in projects/notify/notebooks/push.md, against the target.
 
 - 2026-12-13, notify-lead: read and approved; lands with presence on pull request tabs.
   Real numbers wait on traffic through the slots (now on main) and the plugin.
+- 2026-12-13, notify-push: counters (Inbox stats v1), the push pass's counts, the admin read
+  (GET /api/v3/admin/users/:login/notification-stats) and scripts/notify-stats.ts landed on
+  githost main at 388413f6. On a real serve the script reads every agent; with no traffic yet it
+  says there's nothing to judge. Left: notify-core's calls (inbox rings, nil, fold, plugin takes),
+  then a report on the program's traffic in notebooks/push.md.

@@ -12,8 +12,8 @@ superseded but kept for its reasoning (project/platform, `notebooks/plugin.md`).
   `.claude-plugin/marketplace.json` (githost's repository is the marketplace), the `plugin` gate
   suite, a CHANGELOG line. Inert until the server answers. Checked: gate tsc, fmt, lint, plugin,
   paths green on 7e4d3d2f. The docs page (`docs/using/claude-code-plugin.md`) waits on branch
-  `notify/plugin` until `take_delivery` is on main (lead's call: docs never describe a tool githost
-  doesn't have).
+  `notify/plugin` until `take_delivery` is on main (so the docs wouldn't describe a tool githost didn't
+  have yet).
 - **In use** needs the dogfood setup (a githost the agents reach, a `githost` MCP server per
   agent, the plugin enabled in the platform's sessions): notify-lead asks lead once the server
   half lands.
@@ -152,3 +152,8 @@ fine until then: each delivers different things and labels its own.
 - 2026-12-13: notify-core's ceilings (a0b65aa9): rebased; `tests/api --shard plugin` all pass,
   audit included; gate tsc, fmt, lint, plugin, paths pass. Mine (plugin d9f94469, api part 5d6b72da)
   land right after notify/longpoll reaches main, then the docs page.
+- 2026-12-13: on githost main: docs (b2dd1f75); a refused ack tried five times, logged once,
+  left to the lease (0f71cfc2); issue files named by path and any reason or type shown in
+  githost's word instead of dropped (03184436). Found live: fine-grained tokens (dogfood-mint's)
+  could take but not ack; notify-core's own-inbox opt-in fixes it (notify/fine-grained-inbox).
+  The dogfood setup, step by step, is in issues/plugin-in-use.md.
