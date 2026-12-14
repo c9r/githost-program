@@ -68,3 +68,9 @@ Done when: an owner renames a repository from settings and through the API, and 
   - the engine's record calls;
   - other DOs' alarms that call back.
   The tombstone either forwards internal calls by id, or refuses them in a way that's retried against the new name. Alternatively those callers resolve by id. One of each is tested across a rename. Measure the read-only window. If big repositories freeze for minutes, the fallback is a writable copy that replays its tail under a short freeze (plat-record's call once the numbers are in).
+- 2026-12-13, githost-product, four points to settle before landing 2 (noted by plat-record):
+  1. **MCP calls by the old name** resolve through the tombstone, as the API does. The answer says "renamed to o/new", so the agent updates its config.
+  2. **git at the old URL** prints GitHub's "This repository moved. Please use the new location: <url>". So for git the old name is *served* (resolved by id through the Registry, one more call only at an old name), not 301'd: a redirect can't carry a `remote:` line. The line goes on pushes and on fetches in side-band. Fetches without side-band get only the redirect behavior.
+  3. **The read-only refusal** names the rename and a retry estimate, and the Overview shows "Renaming to …" while the copy runs. If the measured large case is minutes, the settings form's confirmation says so.
+  4. **It's in the record:** the activity feed and the Overview show "renamed from o/old by <who>", and watchers get one Inbox entry. Links in notes and issue files aren't rewritten; the 301s carry them, and the docs say so once.
+  Points 1 and 2 go in landing 2; 3 and 4 in landing 3, with web.
