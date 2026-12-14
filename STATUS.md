@@ -43,6 +43,16 @@ The model is in projects/product/VISION.md.
 Tags are made by lead, on commits whose gate passed (the acceptance battery is one integration suite among the others, not a separate sign-off). githost's CHANGELOG.md is the
 operator's view of each one, and each heading names its tag's commit.
 
+A release isn't out until it's on GitHub: the owner's dogfood upgrades from there. After tagging, lead pushes githost's `main` and the tag to `c9r/githost` with the read-write deploy key in lead's folder (`.github/githost-deploy-key`, beside the `program` clone). Plain `ssh` can't resolve hosts in the sandbox, so extend the sandbox's own `GIT_SSH_COMMAND`, and pin GitHub's published host key (`.github/known_hosts`, ED25519 `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`):
+
+```
+L=<lead's folder>
+GIT_SSH_COMMAND="$GIT_SSH_COMMAND -i $L/.github/githost-deploy-key -o IdentitiesOnly=yes -o UserKnownHostsFile=$L/.github/known_hosts -o StrictHostKeyChecking=yes" \
+  git push git@github.com:c9r/githost.git origin/main:refs/heads/main refs/tags/<tag>
+```
+
+`.github/githost-program-deploy-key` is for `c9r/githost-program`, which agent-programs' side publishes, not lead.
+
 ## How work lands
 LANDING.md covers the lock, the gate and a row per landing. Each project works on its own branch
 `project/<name>`; lead merges them into main. ISSUES.md says how the program files its work.
