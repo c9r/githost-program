@@ -84,7 +84,7 @@ Current: githost proposal/push-perf/check@dffd005 (connectivity check); gate: ba
 
 ## 2026-12-09 23:10–23:55, push-perf: (1) the check on main at 57dc051
 
-Gates on the connectivity check, old-shape battery, random ports: dffd005 (on f58f433) 55/55, large push 162.5 s, clone 19.3 s, load 100–140; db8c943 (on 90b51de) 55/55, 181.1 s, 11.0 s; cd8147f (on 541c098, accounts) 55/55, 169.0 s, 9.6 s, load 140–285; test:api and test:web green on each. Main moved under each gate (collab, accounts, search). Last rebase onto 8a19dab (search, web; no conflicts; main.rs overlap is one visibility change) got cargo test + api + web only, and landed as 57dc051. Lead: connectivity is on the narrow git path, so that should have been a full gate; the outside battery on 57dc051 decides, revert first if red. Lesson: on the git path, gate the exact tip pushed, and push immediately after.
+Gates on the connectivity check, old-shape battery, random ports: dffd005 (on f58f433) 55/55, large push 162.5 s, clone 19.3 s, load 100–140; db8c943 (on 90b51de) 55/55, 181.1 s, 11.0 s; cd8147f (on 541c098, accounts) 55/55, 169.0 s, 9.6 s, load 140–285; test:api and test:web green on each. Main moved under each gate (collab, accounts, search). Last rebase onto 8a19dab (search, web; no conflicts; main.rs overlap is one visibility change) got cargo test + api + web only, and landed as 57dc051. Lead: connectivity is on the narrow git path, so that should have been a full gate; the acceptance battery on 57dc051 decides, revert first if red. Lesson: on the git path, gate the exact tip pushed, and push immediately after.
 
 Large-push wall times in gates (160–180 s) are load (100–285), not code: the same push measured 15–19 s at load 35–52.
 

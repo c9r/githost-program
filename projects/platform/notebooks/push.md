@@ -368,7 +368,7 @@ Current: githost main@fa021792 (step 2's adopt, overlap, prewarm and agents-auth
 
 ## Battery historyPushes (2026-12-11, plat-push)
 
-**Question (platform-lead).** The outside battery on main 7826b0b3 timed historyPushes at 30.4 s, against 23–26 s on eddb29b and f8f14f2; on 0c61b0a8 it timed 80.9 s, with clones slowing about as much. Do the step-2 speedups show up there? Does any hop cost more on 7826b0b3 (H4's meter, prewarm) or on 0c61b0a8 (harden-8's has_workflows scan at receive)?
+**Question (platform-lead).** The acceptance battery on main 7826b0b3 timed historyPushes at 30.4 s, against 23–26 s on eddb29b and f8f14f2; on 0c61b0a8 it timed 80.9 s, with clones slowing about as much. Do the step-2 speedups show up there? Does any hop cost more on 7826b0b3 (H4's meter, prewarm) or on 0c61b0a8 (harden-8's has_workflows scan at receive)?
 
 **Answer.** On this machine, historyPushes measures the client's git processes and the machine's load, not the host.
 - The server's part of each push is 40–60 ms at p50, and the wall time is 800–1270 ms.

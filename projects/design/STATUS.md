@@ -22,7 +22,7 @@
 - Document prose at 16px with its own line height; conversation bodies stay 14 (design-system, queued).
 - Expand triangles: our own chevron in both engines. Radios: the platform's, with our accent-color (ui-webkit).
 - Due dates are quiet until past due, then said in words in the danger tone; no pill, no edge (sweep-collab).
-- Fixes go in the system first. A landing runs the checks its change can break; the outside battery on main is the backstop.
+- Fixes go in the system first. A landing runs the checks its change can break; the acceptance battery on main is the backstop.
 
 **In flight:**
 - critter-preview: the full retake from 229ef37e or later (README, changelog, docs/shots), then the favicon and lockup once brand-lead redraws the mark big (held; the lit-glass build waits on a local branch).

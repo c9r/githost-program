@@ -47,7 +47,7 @@ The docs warn that two servers on one local cache "will race and cause spurious 
 
 ## The binary cache (proposed githost change, opt-in)
 
-`GITHOST_BIN_CACHE=<dir>`. When set, `buildNative` (scripts/build.ts) looks for each binary there before building it. When it isn't set, nothing changes: self-hosters, CI, Docker and the outside battery are unaffected.
+`GITHOST_BIN_CACHE=<dir>`. When set, `buildNative` (scripts/build.ts) looks for each binary there before building it. When it isn't set, nothing changes: self-hosters, CI, Docker and the acceptance battery are unaffected.
 
 **The key** is `<name>/<sourceHash>-<host triple>-<rustc commit hash, 12 hex>`. For example: `githost-engine/src-0123…-aarch64-apple-darwin-48a229ceaefd`.
 - `sourceHash` is build.ts's own (crates/source-hash.rs). It covers:

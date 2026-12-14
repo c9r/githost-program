@@ -383,6 +383,6 @@ Server time is already under the 50 ms stretch goal locally. Production placemen
 **Rate limits treat both paths alike (decided, 2026-12-12, on platform-lead's H4 fact).** Speech is speech whichever path it takes:
 - **Each conversation file in a push** to `refs/conversations/new/…` counts as one content creation, the same as an API comment, against the 80-per-minute limit. The push itself still counts toward core, as every push does.
 - **A push that would exceed the limit is refused whole,** before anything is recorded. The push response carries the same message and retry-after hint the API gives, so the agent learns in that response and never finds a half-applied push.
-- **Pushes to code refs never count as content creations.** The outside battery (220 sequential pushes) is unaffected.
+- **Pushes to code refs never count as content creations.** The acceptance battery (220 sequential pushes) is unaffected.
 
 Whether the count happens at receive or at replay is platform's call, as long as both conditions hold.

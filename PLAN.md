@@ -66,7 +66,7 @@ Order: platform starts first, because its data model is the contract. code and w
 7. **Bounded work.** The charter's subrequest and body limits govern everything new. If a handler's cost grows with data, it's wrong: page it, index it, or move it to the engine. The counter's budget stays at 16.
 8. **The engine** is the one native Rust service, the Container. It owns all git object work (index, pack, merge, blame, diff, archive, search index), exposes a stable internal HTTP interface per stream (`/engine/<area>/...`), and stays stateless apart from its cache.
 9. **UI.** Astro 7.4 SSR, with React islands only where state changes live. GitHub's information architecture: repository header and tabs (Code, Issues, Pull requests, Actions, Settings), the global shell, and a notifications inbox. Agents and people appear side by side everywhere. Every page is light and dark, works at 390 and 1440 wide, and is axe-clean.
-10. **Landing.** main must keep building, serving and passing the outside battery; LANDING.md says why and what tends to work.
+10. **Landing.** main must keep building, serving and passing the acceptance battery; LANDING.md says why and what tends to work.
 
 ## Milestones (each one usable end to end, shown to the owner)
 
@@ -110,7 +110,7 @@ apps/web/               Astro 7.4 UI Worker (SSR, React islands), reached via se
 crates/wire/            Rust -> wasm, used by gateway
 crates/engine/          Rust native: the Container
 scripts/serve.mjs       builds, starts engine + wrangler dev, prints "ready"
-tests/battery/          our stand-in for the outside battery (real git clients)
+tests/battery/          our stand-in for the acceptance battery (real git clients)
 ```
 
 ## What agents get, and how
@@ -178,5 +178,5 @@ Known limit: a single R2 `put` caps one pack at 5 GiB. Past that, the engine spl
 Incoming Worker request bodies are capped by the zone plan (100 MB on Free and Pro). Bodies a DO or Container sends out are capped at 100 MiB by default. The rule: **no body that grows with the repository crosses a Worker, DO or Container boundary. Large bytes move in parts of at most 64 MiB, or go R2 → Worker → client as a stream** (Worker responses to clients aren't capped).
 
 - **Engine outputs** (repacks, merge packs, packs the engine generates for shallow, filtered or non-aligned fetches) go to R2 as multipart uploads, one ≤64 MiB part per Worker request (1 R2 call each), with the engine driving the loop. The Worker then streams the result from R2 to the client with one `get`. The engine never returns a pack in a response body.
-- **Pushes** arrive as one request body; git can't split a push. Under the cap they work as now. Over it, production answers 413 before anything is stored. The host then tells the client, in git's own error text, to push in steps; `docs/AGENTS.md` gives the one-liner for that. Bulk imports go out of band: `POST /api/repos/<r>/imports` returns R2 multipart upload URLs, the agent uploads a bundle or pack straight to R2 in parts, and the engine ingests it. Local development enforces the push cap only in strict mode, because the outside battery pushes 283 MB in one `git push` (see the owner question below).
+- **Pushes** arrive as one request body; git can't split a push. Under the cap they work as now. Over it, production answers 413 before anything is stored. The host then tells the client, in git's own error text, to push in steps; `docs/AGENTS.md` gives the one-liner for that. Bulk imports go out of band: `POST /api/repos/<r>/imports` returns R2 multipart upload URLs, the agent uploads a bundle or pack straight to R2 in parts, and the engine ingests it. Local development enforces the push cap only in strict mode, because the acceptance battery pushes 283 MB in one `git push` (see the owner question below).
 - The counter's twin: in dev and tests, the Worker checks incoming body size and engine/DO outgoing body size against the caps, and fails past them in strict mode.

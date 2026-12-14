@@ -163,7 +163,7 @@ The design above was written against 9ebffa64. Since then the tenants and D1 wor
 
 **Staffing:** plat-d1 builds V2-1 and V2-2. It has authorize, access, the org-facts cache, the Account DO and agent_owner in hand. A fresh worker takes V2-3 once V2-1 lands, alongside V2-2, coordinating with collab on assignments and review requests.
 
-Current: githost main 346784c8 (goal 7 holds); gate: outside battery pending; next: lead's OK and budget, then V2-1.
+Current: githost main 346784c8 (goal 7 holds); gate: acceptance battery pending; next: lead's OK and budget, then V2-1.
 
 ## V2-1 as approved (plat-d1, 2026-12-12; platform-lead OK, (b) amended)
 

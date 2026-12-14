@@ -4,7 +4,7 @@
 
 ## Goal
 
-githost can run as githost.ai: a managed multi-tenant service with a free tier and a paid tier, from the same codebase anyone self-hosts. Plans and limits are enforced, Stripe billing is proven against Stripe's test mode, strangers can share one instance safely, and there's a public front page. All of it is off by default for self-hosters. It lands on githost main with the outside battery passing.
+githost can run as githost.ai: a managed multi-tenant service with a free tier and a paid tier, from the same codebase anyone self-hosts. Plans and limits are enforced, Stripe billing is proven against Stripe's test mode, strangers can share one instance safely, and there's a public front page. All of it is off by default for self-hosters. It lands on githost main with the acceptance battery passing.
 
 The owner runs it to cover costs and as a showcase, not for profit. So the capability has to be there and correct; the prices don't have to be clever.
 

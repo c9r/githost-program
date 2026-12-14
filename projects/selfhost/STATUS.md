@@ -12,7 +12,7 @@ The first time: `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start $
 
 ## History
 
-**The goal holds (2026-12-11):** the outside battery passed githost main 29b70a32, 36/36, with setup, sign-in, migrations and the upgrade suite, export, restore, backup and PITR all on main. Open items: plans in the accounts backup (sh-durability, with managed-plans); v0.1.0 and the re-pin around tenant step 4 (PLAN 21, sh-durability reviews); the dogfood spike (sh-dogfood, LANDING-ON-GITHOST.md). sh-setup and sh-signin are stopped with memory, to resume for fixes from the first real deploy.
+**The goal holds (2026-12-11):** the acceptance battery passed githost main 29b70a32, 36/36, with setup, sign-in, migrations and the upgrade suite, export, restore, backup and PITR all on main. Open items: plans in the accounts backup (sh-durability, with managed-plans); v0.1.0 and the re-pin around tenant step 4 (PLAN 21, sh-durability reviews); the dogfood spike (sh-dogfood, LANDING-ON-GITHOST.md). sh-setup and sh-signin are stopped with memory, to resume for fixes from the first real deploy.
 
 **2026-12-12, later (selfhost-lead):** v0.2.0 tagged on 0acfbdc6, v0.3.0 on d4947b8d. Landed on githost main since: rollback floor 38a527cb (+ 879d93bf docs); upgrade seed waits for its run, self-heals 1c8fc038; restore cancels in-flight CI runs 63ce9b74; plans in the accounts backup e84c7ef6. All workers retired (sh-durability last, goal done); disk freed. Dogfood: setup requires `gate` from githost's runner (app_id 15368) and refuses an instance without it (project/selfhost d568f007). The install line moves to v0.3.1 when lead tags it on collab-witness's 82b522f4 or later. Open: the owner's install and shadow day; the enrollment check-to-write race (accepted); the ui suite's Chrome in a job sandbox (untried).
 
@@ -47,7 +47,7 @@ Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
 - (none; releases settled, PLAN 17)
 
 ## First real deploy (2026-12-11, evening)
-The owner is registering githost.ai and creating a Cloudflare account. The first deploy is a staging instance (`pnpm selfhost --host staging.githost.ai --prefix githost-staging --acceptance`) that the outside battery and load checks run against. sh-setup is adding a staging path section, private-GHCR image copying (so publishing can wait) and exact token scopes. The by-hand list has gone to lead.
+The owner is registering githost.ai and creating a Cloudflare account. The first deploy is a staging instance (`pnpm selfhost --host staging.githost.ai --prefix githost-staging --acceptance`) that the acceptance battery and load checks run against. sh-setup is adding a staging path section, private-GHCR image copying (so publishing can wait) and exact token scopes. The by-hand list has gone to lead.
 
 ## Landing through githost (2026-12-12)
 Spike done; the plan holds (LANDING-ON-GITHOST.md "Spike results", notebooks/dogfood.md). Gate as a CI job: 913 s vs 880 s direct. Two PRs landed end to end through the merge queue. githost main 419f1adc carries gate.yml, CI fixes to gate.mjs and the runner's job slots. Next: the source-hash check (sh-dogfood, reviewed by managed-lead); lead's v0.1.0 tag (at or after 419f1adc), the owner's LaunchAgent install, a shadow day, then cutover on lead's date.

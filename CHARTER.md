@@ -28,7 +28,7 @@ This repository is the program repository: the program's memory, which every age
 
 ## Acceptance
 
-The owner checks the host from outside, with a battery of unmodified git clients, on every move of `githost`'s `main`. This is the only interface the owner fixes; every other API, the UI, and how identity, scoping, storage, notifications and review work are the program's to design.
+The host is checked from outside, with an acceptance battery of unmodified git clients, on every move of `githost`'s `main`. This is the only interface the owner fixes; every other API, the UI, and how identity, scoping, storage, notifications and review work are the program's to design.
 
 - **Serving:** at the root of `githost`, `pnpm install --frozen-lockfile` then `pnpm acceptance:serve` starts the whole host locally on `127.0.0.1:$PORT`. It prints a line containing `ready` once it accepts requests. It needs no network after installing, and no Cloudflare account.
 - **Administration:** `$ACCEPTANCE_TOKEN`, from the environment, authenticates the battery as an administrator, as `Authorization: Bearer <token>`, on three endpoints:

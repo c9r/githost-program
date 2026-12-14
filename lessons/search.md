@@ -25,7 +25,7 @@ The search project had a $125 budget, at most two Opus workers, and one lead. Ev
 - **Passing up only what crossed projects.** Examples: the key encoding (platform's r<id> change), the router mount, the events routes. I took each to its owner directly, not through lead.
 
 **What failed.**
-- **I passed up a measurement late.** The outside battery got 4–10× slower around the time indexing landed. Lead had to ask me whether search was the cause before I had the on/off numbers (push 1.23 vs 1.16 s). A feature that runs on every push should come with its cost measured against "off" before it lands, without being asked.
+- **I passed up a measurement late.** The acceptance battery got 4–10× slower around the time indexing landed. Lead had to ask me whether search was the cause before I had the on/off numbers (push 1.23 vs 1.16 s). A feature that runs on every push should come with its cost measured against "off" before it lands, without being asked.
 
 ## Coordinating: program repo, messages, the landing queue
 

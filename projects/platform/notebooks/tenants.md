@@ -127,7 +127,7 @@ Current: tenant-r5/4e@7654acc9 (steps 1-3 + 4-expand on main 35d9463d); gate: fu
 Current: githost main@dbdbc5f1 (steps 1-3 + 4-expand landed); gate: green (as above); next: 4-contract after selfhost tags v0.1.0 (Index class deleted, DB_INDEX dropped, baseline re-pin with sh-durability, UPGRADING "Required stops"); private search facts into tenants after S4+S3; step 4b.
 
 ## 4-contract built (2026-12-12, plat-tenant)
-- v0.1.0 is tagged on dbdbc5f1 (the outside battery passed 36/36).
+- v0.1.0 is tagged on dbdbc5f1 (the acceptance battery passed 36/36).
 - After landing, gate11 on dbdbc5f1: api/2 failed because its serve died about 1500 s in (connection refused, then kill ESRCH), and every budget part after that said "fetch failed". The same gateway code passed api/2 on 550dc2bb. I read it as the environment (load 170, or a reap). 4c's full gate reruns it.
 - 4c-r1 @ c51a425b on v0.1.0:
   - Index class deleted (local v9 deleted_classes; production exports "state": "deleted"); INDEX and DB_INDEX bindings gone.

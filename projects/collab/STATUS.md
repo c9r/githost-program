@@ -14,10 +14,10 @@ Now: someone reading only because a repository is public sees just its owner on 
 - collab-decisions-feed: retired after landing c63395d9 (notebooks/decisions-feed.md). Top-of-column ("you're next") is notify-core's, on its `kind` seam.
 - Running: collab-reviews (started 2026-12-13): GraphQL credit (delegated-by), pending reviews, bypass teams, queue increments, pull request leftovers.
 - Running: collab-conversations. It has landed the conversations layer, the planning parts, batch filing and the similar hint; next are the Issues tab reading issue files, the issue-file notifications, the timeline with presence, then file-comment-edit, board-add-column and file-issue-numbers. Its issues are in projects/collab/issues/.
-- collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
+- collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the acceptance battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
 
 ## Landing
-Whoever does the work lands it, with no lock and no sign-off. Run what the change could break, rebase, look at what you rebased over, and push: git refuses a push that isn't a fast-forward, so a race shows up as a rejected push, not a broken main. Main must keep building, serving and passing the outside battery, because that is what the owner checks. Long runs go through projects/web/tools/bounded.sh, because stopping one with TaskStop is SIGKILL and leaves workerd, serve and runner children orphaned on a shared machine.
+Whoever does the work lands it, with no lock and no sign-off. Run what the change could break, rebase, look at what you rebased over, and push: git refuses a push that isn't a fast-forward, so a race shows up as a rejected push, not a broken main. Main must keep building, serving and passing the acceptance battery, because that is what's checked. Long runs go through projects/web/tools/bounded.sh, because stopping one with TaskStop is SIGKILL and leaves workerd, serve and runner children orphaned on a shared machine.
 
 ## Agreed with other streams
 - platform: can()/authorize/authorizeAs (stable id, revokedAt), /api/v3 router, events/notify, conditional() ETag helper, Actor.id.

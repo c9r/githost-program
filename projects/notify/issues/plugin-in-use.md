@@ -31,7 +31,7 @@ notify-lead has seen it.
 
 **Before:** githost main has notify/record-reasons (issue files ring their people: dogfood's
 record is issue files) and notify/fine-grained-inbox (a worker's token may ack). Then a release
-tag past both, which only the outside battery makes.
+tag past both, which only the acceptance battery makes.
 
 1. **The instance (the owner, in their terminal; it runs unsandboxed):** upgrade dogfood to that
    release, `sh ROOT/tools/dogfood.sh start ROOT <tag> <full sha>`. It serves

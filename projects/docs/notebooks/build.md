@@ -303,7 +303,7 @@ docs/program/decisions.md "The decision page", for docs-program and docs-lead.
 **Last round** (2026-12-13):
 - `--stale` on main retook needs-you (the Overview, after a35106215 and 851a50008), landed at
   7328b084d.
-- From a fresh clone of 7328b084d: `pnpm install --frozen-lockfile` and the outside battery passed
+- From a fresh clone of 7328b084d: `pnpm install --frozen-lockfile` and the acceptance battery passed
   56 of 56. `scripts/serve.ts` (what `acceptance:serve` runs) served /docs,
   /docs/program/evals, search (0 subrequests) and the shots, all 200 signed out. The labeled frames
   are in `projects/docs/review/main-7328b084/`.
