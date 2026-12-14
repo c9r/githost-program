@@ -12,3 +12,5 @@ By web-review, 2026-12-10, against [../CHECKLIST.md](../CHECKLIST.md) §13 State
 ## For the design list, not changed now
 
 1. In light, the current fill (--bg-selected, #e6ebf1 on white) is faint, so semibold weight carries most of the signal. Raised by web-lead. Consider a stronger light --bg-selected, checked against hover (--bg-hover) so current and hover stay distinct.
+2. /notifications at 390: the filter segmented controls (.subnav) have uneven segments. "Participating" is cramped and "All" is stretched, and the second control's segments don't line up with the first's. Raised by lead. See notifications.{light,dark}.390.png. Consider equal-width segments per control on phones, aligned across both controls.
+3. /notifications at 390: the two filters stack as two heavy blue blocks (the current segment is --bg-accent-emphasis). Raised by lead. Consider a lighter selected segment (selected fill, or a raised neutral segment), or one combined filter row.
