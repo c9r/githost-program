@@ -182,7 +182,7 @@ The other three raw-token routes are `POST /sessions` (signIn), `POST /connector
 | GET `/tokens` | same principals | — |
 | DELETE `/tokens/:id` | same principals | 404 no such token |
 | DELETE `/tokens` revokeAll | P admin or self | — |
-| POST `/sessions/:id/token` sessionToken | S(runner,"session") | 409 ended, 404 no session |
+| POST `/sessions/:id/token` sessionToken | R, the runner principal, checked against the session's runner | 409 ended, 404 no session |
 
 ### connector
 | Route | Access · check | Errors |
@@ -239,7 +239,7 @@ The other three raw-token routes are `POST /sessions` (signIn), `POST /connector
 |---|---|---|
 | POST `/runners`, PUT `/runners/:id/capacity`, DELETE `/runners/:id` | P self person, or org owner | 403 an agent or revoked, 422 full, 404 |
 | GET `/runners[/:id]` | P self or org member | 404 |
-| POST `/runner/verify` | raw runner credential | 401, 429 |
+| POST `/runner/verify` | raw runner credential; mints R | 401, 429 |
 | POST `/runners/pick` | S(account,"session",for) from an owned agent | 422 no runner |
 
 ### session, usage, transcript (runner-server's code ported; check `mayRun` = admin, person owner or chain)
@@ -250,7 +250,7 @@ The other three raw-token routes are `POST /sessions` (signIn), `POST /connector
 | POST `/session/moved` | S(runner-queue,"moved") | 409 wrong runner (the outbox treats it as told) |
 | POST `/session/heard`, `/session/wake-check` | J (the wake consumer) | — |
 | POST `/session/usage` | P the agent itself | 403, 404 |
-| PUT/POST `/transcripts/:s` check/append | S(runner,"transcript") checked against the session's runner | 409 have/closed, 413 too big, 404 |
+| PUT/POST `/transcripts/:s` check/append | R checked against the session's runner | 409 have/closed, 413 too big, 404 |
 
 ### plan, billing, notice
 | Route | Access · check | Errors |
@@ -445,3 +445,8 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 - a creation 429 and `instance.already_exists` (matched on the message) handled as domain state by the start-pending mark's handler.
 
 **`POST /session/moved` takes the outbox `seq`** (plat-md, from runner-queue-domain.md; runner-server's reorder race, runner-queue-awaits.md await 4). The session row keeps `lastMoveSeq`. A move whose seq is at or below it answers 200 and changes nothing, compared and set in one transaction. That way a move told late can't undo a newer one, even if the RunnerQueue ever tells them out of order. Test: deliver seq 2, then seq 1, and the session stays at seq 2's runner and state.
+
+**Runners present a runner principal, R, not service claims** (platform-lead, plat-record; carrier.md point 4). A runner is an outside client, so it never holds service claims.
+- **Minting:** `POST /runner/verify` takes the raw runner token and mints `{kind: "runner", runner, owner, queues}`, with `aud` naming the RunnerQueue(s) it calls. It's the only place that kind is minted.
+- **Checking:** Account's runner-facing routes (`/sessions/:id/token`, `/transcripts/:s`) check R's `runner` and `owner` against the session row; the rows decide and the claim only narrows.
+- **`POST /session/moved`** stays S(runner-queue, "moved"). It's the RunnerQueue Domain's own sender, not the runner.
