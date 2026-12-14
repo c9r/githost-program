@@ -194,8 +194,8 @@ from Claude Code's shared daemon, whoever started it: the session saw another ag
 depends on through the settings env, which reaches the session whatever the daemon's environment
 is (githost `crates/githostd/src/session_env.rs` lists them, each with why). About 20 minutes.*
 
-**Which commit:** `$C3`, which runner-lead names: githostd's environment fix, and notify's mention
-fix if it has landed. Set up as in (a) to (d) above, on `$C3`, with a fresh `~/.githostd`. Leave
+**Which commit:** `$C3`, which runner-lead names (40bec4f94 if the served e2e passes on it):
+githostd's environment fix and notify's producer rewrite. Set up as in (a) to (d) above, on `$C3`, with a fresh `~/.githostd`. Leave
 your daemon as it is: a daemon some other session started is the case this run checks. In the
 start act, use this message instead:
 
@@ -214,7 +214,10 @@ Work on the issue. Write CONTRIBUTING.md with a shell here-document (cat <<EOF).
    session's own git config) with no warning about locking `.git/config`. (`git push -u` still
    tries to write `.git/config`, which the sandbox refuses: a harmless warning, and the push itself
    goes through.)
-4. **Wake (a mention),** only if `$C3` has notify's fix: as check 8 above, with no fallback.
+4. **Wake (a mention).** As check 8 above, with no fallback, but give it about **2 minutes**: notify's
+   rewrite wakes a mention within about 60 s of the session's last take, plus githostd's next poll.
+   Waking in seconds comes later, with runner-server's wiring. Nothing after 3 minutes is a fail:
+   send `st` and the runner terminal's lines from the comment onwards.
 5. **Retire.** As check 11, and now `~/.githostd/agents/owner1` is gone too.
 6. **Trust with sessions running.** With another `claude` session open on your login, run
    `githostd trust --home $(mktemp -d)` (a new folder to trust). `~/.claude.json` is still valid
