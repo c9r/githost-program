@@ -20,6 +20,8 @@ RunnerQueue DO per runner (take, ack, state, report; 2 subrequests a call); docs
 credential helpers by nonce; ended work through gix; sweep, disk, reclaim; transcripts by offset.
 8ce299175 (runner-server): starting an agent on a runner is an act (`POST /api/v3/users/<agent>/sessions`),
 recorded with started_by, goal and message; notify told to resume the plugin's part 2.
+76859302a (runner-server): waking. notify's githost-wake message (7b12d830) wakes an asleep
+session when an author is in the agent's tree; a running session nobody takes for shows as `unheard`.
 2815ab61b: the billing test that runners/1 turned red, fixed.
 Tested against a fake githost and a fake claude. A real start waits on session tokens (landing 4).
 The owner's first-run checks are in `notebooks/local-runner.md`.
