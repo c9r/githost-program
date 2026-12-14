@@ -93,3 +93,18 @@ Sheets:
 **Open:**
 - In the header, set at the wordmark's ascender height, the mark reads a little small next to the heavy wordmark, because it's airy where the old curl-G was solid. One option is to set it at about 1.15× the ascender. That's brand-lead's call.
 - A real Safari tab still needs someone with the GUI.
+
+## Carry-down, round 2 (brand-lead's three notes)
+
+*mark-colony, 2026-12-13.* The 1024 and 512 are frozen while the owner looks: `brandMark` at both sizes is byte-identical to round 4, checked after every change, and so are `svg/mark-*-1024.svg` and `svg/mark-*-512.svg`.
+
+1. **The float was cut at 16 and 24.** The trimmed box clipped the float lamp's disc and glow, which showed as a hard orange block at 6x. Now `brandSmall`'s box is computed from what it draws, glows included: the glow gradients fade to nothing at 72% of their radius, and the box takes in that radius. The float is pulled into the curl's head at 16 and is a little smaller at every size, so the box doesn't balloon. Day and night share one box, so the favicon switches drawings without the mark moving. The cost is that the 16's ink fills about 80% of its box rather than 90%.
+2. **The 64 sat small in its tile.** It's now drawn at scale 1.06 in its tile instead of 0.94, about the 180's proportion. The line floor goes through the same scale, so it holds.
+3. **The header:** the mark's solid ink (without its glows) is 1.15× the wordmark's ascender and centered on it. Its right edge sits a third of the ink's width before the word, measured from the ink, so the gap is the same at every size. `brandSmallInk(size)` gives the ink's place in the box for setting it beside type. `header.ts` builds the mock from the shipped lockup's wordmark.
+
+**Sheets:**
+- `6-carry-down.png`: the tiles at 180 and 64, and 16, 24, 28 and 32 at 1x on the tab grounds.
+- `6-tabs-chrome-6x.png` and `6-tabs-webkit-6x.png`: true 1x pixels, enlarged 6x. Between the engines the mean pixel difference is 1.6/255, and 0.3% of pixels differ by more than 40, on antialiased edges.
+- `6-header-chrome-2x.png` and `6-header-webkit-2x.png`: the mark's ink at 24 and 28px tall beside the wordmark.
+
+`svg/` was re-exported. The changed files are the favicons, the 64 tiles and `mark-small-*`.

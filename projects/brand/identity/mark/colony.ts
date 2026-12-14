@@ -1280,21 +1280,50 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
   const defs = `<defs>${blur(id + "b", std)}${ground}<radialGradient id="${id}g" cx=".5" cy=".4" r=".62">${grad}</radialGradient>${fgrad}<mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" fill="none" stroke-linecap="round">${mask}</mask></defs>`;
   const glowG = `<g filter="url(#${id}b)" opacity=".9"${day ? ' style="mix-blend-mode:multiply"' : ""}>${glow}</g>`;
   // no line finer than 0.75 CSS px by day, 1 by night (in drawing units, through the scale); at 1024 this changes nothing
-  const floor = ((day ? 0.75 : 1) * 100) / size / 0.94;
+  // the 64 sits larger in its tile: its lights and bells are what carry it there
+  const sc = mid ? 1.06 : 0.94;
+  const floor = ((day ? 0.75 : 1) * 100) / size / sc;
   const creature = `${back}${day ? bodySvg : `<g style="mix-blend-mode:screen">${bodySvg}</g>`}${lights}${bells}${float}`.replace(
     /stroke-width="([\d.]+)"/g,
     (m, w: string) => (Number(w) < floor ? `stroke-width="${f(floor)}"` : m),
   );
-  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(.94) translate(-49,-47)">${glowG}${creature}</g></svg>`;
+  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(${mid ? "1.06" : ".94"}) translate(-49,-47)">${glowG}${creature}</g></svg>`;
 }
 
+/** brandSmall's box: one for day and night (so a favicon holding both switches drawings without moving), trimmed to
+ * the ink with its glows, so nothing is cut. The box sets how many units a pixel is, which sets the line widths, which
+ * move the ink a little: so it settles in a few passes. */
+function smallBox(size: number): readonly [number, number, number] {
+  const both = (px: number) => {
+    const [a, b] = [smallDraw("day", size, {}, px).box, smallDraw("night", size, {}, px).box];
+    const x0 = Math.min(a[0], b[0]),
+      y0 = Math.min(a[1], b[1]),
+      w = Math.max(a[0] + a[2], b[0] + b[2]) - x0,
+      h = Math.max(a[1] + a[2], b[1] + b[2]) - y0,
+      sd = Math.max(w, h);
+    return [x0 + (w - sd) / 2, y0 + (h - sd) / 2, sd] as const;
+  };
+  let box = both(69 / size);
+  for (let k = 0; k < 3; k++) box = both(box[2] / size);
+  return box;
+}
+/** Where brandSmall's solid ink sits in its box (drawing units), for setting it optically beside type. */
+export function brandSmallInk(size: number) {
+  const box = smallBox(size);
+  return { box, ink: smallDraw("day", size, {}, box[2] / size).ink };
+}
 /**
  * The mark at tab size (under 40px, and the header's 24–28): the same creature, simplified the way the critters
- * simplify. The curl as one glass body (the shoulder of bells merged into it, as scallops on its outer edge at 32),
- * the float as a lamp, and one or two larger lights. No SVG filter anywhere (WebKit and Chrome draw filters
- * differently at this size): glows are radial gradients. Free on a transparent ground, trimmed to the ink.
+ * simplify. The curl as one glass body (the shoulder of bells merged into it, scalloped on its outer edge), the
+ * float as a lamp, and one or two larger lights. No SVG filter anywhere (WebKit and Chrome draw filters differently
+ * at this size): glows are radial gradients that fade out inside the box. Free on a transparent ground.
  */
 export function brandSmall(mode: Mode, size: number, o: Common = {}) {
+  const [x, y, w] = smallBox(size);
+  const d = smallDraw(mode, size, o, w / size);
+  return `${svgOpen(`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${w.toFixed(1)}`, size, o)}${d.svg}</svg>`;
+}
+function smallDraw(mode: Mode, size: number, o: Common, px: number) {
   const day = mode === "day";
   const id = o.id ?? idFor("brandSmall", mode, size);
   const tiny = size < 24;
@@ -1302,7 +1331,27 @@ export function brandSmall(mode: Mode, size: number, o: Common = {}) {
   const N = 60;
   const g = (n: number) => n.toFixed(1);
   // drawing units per CSS px, in the trimmed box (76 units across)
-  const px = 69 / size;
+  let X0 = Infinity,
+    X1 = -Infinity,
+    Y0 = Infinity,
+    Y1 = -Infinity;
+  // the solid ink alone (no glows), for setting the mark optically beside type
+  let I0 = Infinity,
+    I1 = -Infinity,
+    J0 = Infinity,
+    J1 = -Infinity;
+  const solid = (x: number, y: number, r = 0) => {
+    I0 = Math.min(I0, x - r);
+    I1 = Math.max(I1, x + r);
+    J0 = Math.min(J0, y - r);
+    J1 = Math.max(J1, y + r);
+  };
+  const ext = (x: number, y: number, r = 0) => {
+    X0 = Math.min(X0, x - r);
+    X1 = Math.max(X1, x + r);
+    Y0 = Math.min(Y0, y - r);
+    Y1 = Math.max(Y1, y + r);
+  };
   const side = (() => {
     const m = sp.at(0.5);
     return -m.t[1] * (m.p[0] - 44) + m.t[0] * (m.p[1] - 52) > 0 ? 1 : -1;
@@ -1366,13 +1415,15 @@ export function brandSmall(mode: Mode, size: number, o: Common = {}) {
   const bodySvg = `<path d="${body}" fill="${ink}" opacity="${day ? 0.92 : 0.9}"/>${stem}`;
   // glows as gradients, not filters
   const radial = (gid: string, c: string, a: number) =>
-    `<radialGradient id="${gid}"><stop offset="0" stop-color="${c}" stop-opacity="${a}"/><stop offset=".45" stop-color="${c}" stop-opacity="${f(a * 0.45)}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+    `<radialGradient id="${gid}"><stop offset="0" stop-color="${c}" stop-opacity="${a}"/><stop offset=".4" stop-color="${c}" stop-opacity="${f(a * 0.4)}"/><stop offset=".72" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
   const light = (u: number, dir: number, len: number, c: string, gid: string, r: number) => {
     const { p } = sp.at(u),
       rad = (dir * Math.PI) / 180;
     const x = p[0] - Math.sin(rad) * len,
       y = p[1] + Math.cos(rad) * len;
-    return `<path d="M${g(p[0])},${g(p[1])}L${g(x)},${g(y)}" stroke="${ink}" stroke-opacity=".6" stroke-width="${g(line * 0.8)}"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r * 3)}" fill="url(#${gid})"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r)}" fill="${c}"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r * 0.45)}" fill="#fffdf7"/>`;
+    ext(x, y, r * 1.7);
+    solid(x, y, r);
+    return `<path d="M${g(p[0])},${g(p[1])}L${g(x)},${g(y)}" stroke="${ink}" stroke-opacity=".6" stroke-width="${g(line * 0.8)}"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r * 2.4)}" fill="url(#${gid})"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r)}" fill="${c}"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r * 0.45)}" fill="#fffdf7"/>`;
   };
   const lr = (tiny ? 2.2 : 2) * px;
   const lights = tiny
@@ -1380,10 +1431,20 @@ export function brandSmall(mode: Mode, size: number, o: Common = {}) {
     : light(0.4, -40, 6.5, warm, `${id}w`, lr) + light(0.95, -4, 7.5, cool, `${id}c`, lr);
   // the float: a lamp in a contained glow, the brightest point
   const h0 = sp.at(0);
-  const fx = h0.p[0] - h0.t[0] * 2.4,
-    fy = h0.p[1] - h0.t[1] * 2.4;
-  const fr = (tiny ? 3.1 : 2.4) * px;
-  const float = `<circle cx="${g(fx)}" cy="${g(fy)}" r="${g(fr * 2.6)}" fill="url(#${id}f)"/><circle cx="${g(fx)}" cy="${g(fy)}" r="${g(fr)}" fill="${day ? "#ffb347" : "#ffd59a"}"/><circle cx="${g(fx - fr * 0.12)}" cy="${g(fy - fr * 0.12)}" r="${g(fr * 0.5)}" fill="#fffdf6"/>`;
-  const defs = `<defs>${radial(`${id}f`, day ? "#ff9a14" : "#ffd59a", day ? 0.55 : 0.6)}${radial(`${id}w`, warm, 0.5)}${radial(`${id}c`, cool, day ? 0.5 : 0.55)}</defs>`;
-  return `${svgOpen("15 15 69 69", size, o)}${defs}${shoulderSvg}${bodySvg}${lights}${float}</svg>`;
+  const fx = h0.p[0] - h0.t[0] * (tiny ? 0.5 : 2),
+    fy = h0.p[1] - h0.t[1] * (tiny ? 0.5 : 2);
+  const fr = (tiny ? 2.1 : 2) * px;
+  ext(fx, fy, fr * 1.4);
+  solid(fx, fy, fr);
+  const float = `<circle cx="${g(fx)}" cy="${g(fy)}" r="${g(fr * 1.9)}" fill="url(#${id}f)"/><circle cx="${g(fx)}" cy="${g(fy)}" r="${g(fr)}" fill="${day ? "#ffb347" : "#ffd59a"}"/><circle cx="${g(fx - fr * 0.12)}" cy="${g(fy - fr * 0.12)}" r="${g(fr * 0.5)}" fill="#fffdf6"/>`;
+  const fglow = `<radialGradient id="${id}f"><stop offset="0" stop-color="${day ? "#ff9a14" : "#ffd59a"}" stop-opacity="${day ? 0.55 : 0.6}"/><stop offset=".4" stop-color="${day ? "#ff9a14" : "#ffd59a"}" stop-opacity="${day ? 0.22 : 0.25}"/><stop offset=".72" stop-color="${day ? "#ff9a14" : "#ffd59a"}" stop-opacity="0"/></radialGradient>`;
+  const defs = `<defs>${fglow}${radial(`${id}w`, warm, 0.5)}${radial(`${id}c`, cool, day ? 0.5 : 0.55)}</defs>`;
+  for (const q of [...OUT, ...IN, ...SH]) {
+    ext(q[0], q[1], line / 2);
+    solid(q[0], q[1], line / 2);
+  }
+  // a square box around the ink, centered on it, with half a pixel to spare
+  const span = Math.max(X1 - X0, Y1 - Y0) + px;
+  const box: [number, number, number] = [(X0 + X1 - span) / 2, (Y0 + Y1 - span) / 2, span];
+  return { svg: `${defs}${shoulderSvg}${bodySvg}${lights}${float}`, box, ink: [I0, J0, I1, J1] as const };
 }
