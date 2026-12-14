@@ -210,6 +210,13 @@ there.
   overridable per program in `.githost/config`, since evals may need old transcripts. Product can
   revisit (issues/transcript-erasure.md).
 
+- **Messages wake more widely** (notify-lead's recommendation, runner-lead agreed, 2026-12-14). A
+  message (`POST /api/v3/users/:login/messages`, MCP `send`) is a deliberate act addressed to the
+  recipient, so it wakes whenever the sender may message the recipient at all (same root); peers in
+  one program message each other constantly. The wake message carries `reasons`, and the consumer
+  applies the same-root rule for "message" and the tree rule otherwise. V7's condition stays for
+  strangers' content.
+
 ## Spend (V9): runner's since 2026-12-14 (lead)
 
 *runner-lead's working position; runner-server designs and builds it, platform owns the grant
