@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: [lead]
+state: doing
+assignees: [selfhost-lead]
 labels: [inventory, deploy]
 ---
 
@@ -18,3 +18,4 @@ Done when: one checklist (here or in docs/selfhost) names every check with its s
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, selfhost-lead: taken over from lead. The one list is now the table in projects/selfhost/first-deploy.md, step 8: managed's, code's, push-perf's, selfhost's and platform-lead's checks, each with its source. It's ticked off when the owner sends back what each check showed.

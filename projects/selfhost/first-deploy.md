@@ -96,9 +96,33 @@ And your own battery against the same URL and token. In a second terminal during
 
 Then the checks only a real deploy can make, gathered from every project's notes (projects/selfhost/issues/first-deploy-checks.md). Each says where it came from; note what each shows:
 
-| Check | How | Passing | From |
-|---|---|---|---|
-| CHECKLIST: being completed | | | |
+During the battery, keep `wrangler tail` open. A line saying "budget exceeded" (the gateway's or a Durable Object's), "Too many subrequests", "exceeded CPU" or a memory limit is a bug. Report it, and don't raise a limit to make it go away.
+
+| # | Check | How | Passing | From |
+|---|---|---|---|---|
+| 1 | The account steps | the deploy's own output | every step completes, with no "Authentication error" | selfhost |
+| 2 | The image copy and container start | `git clone --depth 1` of a repository the battery made (shallow clones are the engine's) | it clones; the first wait is a few seconds | selfhost |
+| 3 | Subrequests against real R2 | `curl -sS -o /dev/null -D - -u <agent>:<token> "$HOST/<owner>/<repo>.git/info/refs?service=git-upload-pack" \| grep -i x-githost-subrequests`, on a clone, a push and a page | small, and the same for a big repository as a small one (the gateway's own cap is 16) | code, PLAN |
+| 4 | A streamed clone over 1 GB | a full `git clone` of the battery's large repository, or of one over 1 GB | completes; no memory line in the tail | code (scale-line) |
+| 5 | A large push body at the edge | time a 90 MB stock `git push`, with the zone's request body buffering on Standard, then on Full (Rules → Configuration Rules) | note both times | push-perf; deploy.md "Request bodies" |
+| 6 | The anonymous rate limit | 61 quick anonymous requests to one public page | the 61st answers 403 | managed; deploy.md "Rate limits" |
+| 7 | The internal routes are closed | `curl -sS -o /dev/null -w '%{http_code}' $HOST/internal/` | 404 | managed |
+| 8 | Webhooks can't reach private networks | create a repository webhook with the URL `http://10.0.0.1/` | refused | managed |
+| 9 | CI isolation in a real Container | after claiming, push a workflow whose one step is `id -u; cat /proc/1/environ; ls /data` | the log's `Sandbox:` line names the isolation, and `cat` and `ls` both fail | managed, selfhost; docs/selfhost/index.md "The checks" |
+| 10 | The cache keeps signed-in pages private | while signed in, load a private page, then `curl` the same URL with no cookie | curl doesn't get the signed-in page | platform |
+| 11 | The engine cache works | the same anonymous code read twice | the second doesn't wake an engine (Containers dashboard, or the tail) | platform |
+| 12 | Engine sizing | a push that outgrows the smallest container (the battery's large repository may be one) | it's refused with "push again", and the retry starts a larger instance type; note which | platform |
+| 13 | D1 read replication | Storage & Databases → D1 → `githost-staging-accounts` | read replication shows "auto"; note the size (the cap is 10 GB) | platform |
+| 14 | Queue backlogs | Queues → the `-dead` and `-search-dlq` queues after the battery | empty | platform |
+| 15 | Registry storage | Containers → registry usage, after a rerun | note it; the account's limit is 50 GB across all images | platform |
+| 16 | Sign-in round trip | step 7 | it works | selfhost |
+| 17 | Rerun | step 6's command again | creates nothing new; only the setup token is replaced | selfhost |
+| 18 | Real container costs | the account's billing → Containers usage, a day after the battery | note it, against docs/selfhost/deploy.md "Cost"; engines stop after 2 idle minutes, runners after 5 | managed |
+
+These wait for later deploys:
+- **Rollback**, at the first upgrade: before it, there's no earlier version worth rolling back to.
+- **The API token's minimum permissions**, if you ever deploy with a token.
+- **Stripe's test mode** (managed: scripts/stripe-check.ts), when billing is turned on.
 
 ## 9. Afterward
 
