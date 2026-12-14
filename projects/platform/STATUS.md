@@ -39,13 +39,14 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | ci-dispatch-blocks: the actual cause, with evidence, then the fix (runnerFetch's timeout regardless) | |
-| plat-d1 | reads each scoped-agents phase 2 piece and registry-design.md; landing the merge-box fix (f34819dd hid every blocker on non-draft pulls) | |
-| plat-retire | scoped-agents phase 2: piece 1 in its gate; pieces 2–4 next. The dogfood cutover restores onto a fresh instance with new ids | |
-| plat-record | repo-rename landings 2 and 3 (landing 1 goes at phase 2's cutover) | |
-| plat-md | notice_pages' account migration (the upgrade suite was red on main) | scale-caps 4–5: wake and dead sharded, wake's ordering kept per agent |
-| plat-fetch | registry-singleton: design in review, then landings 1–4 (facts first) | global public search, split out |
-| plat-pack | engine-partial-cache's remaining suites | the hot keys of scale-caps |
+| plat-git | release: rate limiting isn't counting (api/1 limits) | runnerFetch's 60 s bound (ci-dispatch-blocks: harness-only); org fed-views design (pull model, read relief) |
+| plat-d1 | RPC errors: match by name (notebooks/rpc-errors.md); reads each phase 2 piece | INTERNAL_SECRET rotation; ci-secrets-at-rest (design first) |
+| plat-retire | release: agents-tree test race; phase 2 piece 1 in its gate. Owned agents leave the global directory, with ids from id_blocks (issues/scoped-agents.md) | pieces 2–4 |
+| plat-record | battery timing, ee728bd vs cfe3048 (notebooks/push.md) | Repo DOs addressed by id at the cutover; rename re-cut |
+| plat-md | release: notice_pages account migration | wake and dead sharded, wake ordering kept per agent |
+| plat-fetch | registry-singleton landing 1: facts and reach to DB_FACTS (notebooks/registry-design.md) | landings 2–4; global public search |
+| plat-pack | Repo alarm: isolate each pass, so a failing repack can't stop the rest | partial cache; busy-repository write ceiling and split line |
+| plat-actors | DO concurrency, alarms and structure, a judgment (notebooks/do-concurrency.md) | |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
