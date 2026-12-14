@@ -460,7 +460,7 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 
 ## Status (plat-retire, 2026-12-14): step 1 built, work in progress
 
-- **Branch:** githost `proposal/plat-retire/account-domain-7`, on main after b20d25b7, with the claims stand-in mirroring plat-record's edge-auth, with Workers types imported explicitly. Its tsc (src 21 s and test 27 s, single-threaded), oxlint and account-domain tests (16/16) are clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
+- **Branch:** githost `proposal/plat-retire/account-domain-8`, on main after b20d25b7, with the claims stand-in mirroring plat-record's edge-auth and the kind as a discriminated union (baseRole gone to Tenant), with Workers types imported explicitly. Its tsc (single-threaded), oxlint and account-domain tests (17/17) are clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
 - **Cloudflare DO docs check (2026-12-14).**
   - `ctx.id.name` is set when the object is reached through `getByName`/`idFromName`, and during alarms scheduled after 2026-03-15. That matches `selfNameOf`. Alarms are only ever set from fetch, so no old-alarm gap.
   - Cursors are consumed synchronously and `transactionSync` callbacks are synchronous. Both match.
@@ -585,3 +585,5 @@ The Tenant side is in tenant-domain.md, "After piece 1: what the reference platf
 - One namespace, UNIQUE across kinds: the D1 Registry's name→id claim, mirrored on the Account row in the same create.
 - The reserved list is derived from the routes plus a hand-kept part with reasons. A test fails when any static top-level segment isn't reserved: `apps/web/src/pages`, the middleware's TOP and the gateway's top-level routes.
 - Rename is atomic in D1 and Account, and emits one `account/renamed` event. Every other copy is keyed by id and display only. The old name's redirect row keeps it from being claimed while it redirects.
+
+**Settled since (2026-12-14).** plat-git's route is `POST /reach/members/which {ids}`: at most 100 ids (more is 422, never cut), service claims with purpose "members", answering `{members, owners}`, through `tenant-client.whichMembers`. baseRole, org invitations and repository invitations are Tenant's. Repository invitations are collab's code today, and plat-git brings collab-lead a cutover plan first. Step 1 now has Def discriminated on `type` (ownerId only on Bot, with a CHECK) and no baseRole; construction refuses a base role, or an owner on a non-Bot, with 422.
