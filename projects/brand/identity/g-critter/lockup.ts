@@ -35,14 +35,12 @@ export function lockup(word: ReturnType<typeof wordOf>, mode: Mode, o: LockupOpt
   const ascPx = o.ascenderPx ?? 20,
     pxPerUnit = ascPx / ASC;
   const inkH = ASC + 2 * OVER;
-  // the G's drawing depends on its rendered size; settle it in two passes
-  let size = 32,
+  // One drawing at every size the file is shown (header, front page, README): the critter's full drawing, as with
+  // its stem, never the tab-size small one, and no line floors. The owner, 2026-12-14: the two lockups should be the
+  // same drawing, differing only by the stem. So it is drawn as if large, and scales.
+  void pxPerUnit;
+  const size = 96,
     geo = freeInk(size);
-  for (let i = 0; i < 3; i++) {
-    const u = inkH / (geo.ink[3] - geo.ink[1]);
-    size = Math.round(geo.box[3] * u * pxPerUnit * 100) / 100;
-    geo = freeInk(size);
-  }
   const svgG = gCritter(mode, size, { free: true, stem: o.stem === true });
   const vb = /viewBox="([^"]+)"/.exec(svgG)![1]!.split(" ").map(Number) as [number, number, number, number];
   const [ix0, iy0, ix1, iy1] = geo.ink;

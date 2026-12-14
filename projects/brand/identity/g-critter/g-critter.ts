@@ -132,11 +132,13 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
   // individual()'s own size rules, exactly: under 28px the small drawing (a 2.6 line, lights 1.3x, no stem, no inner
   // lines, scale 1.22), and by night at 40px and under no line finer than NIGHT_LINE_PX (1.25 CSS px)
   const small = eq < 28;
-  // and, free beside type (the lockup, the favicon), a floor by day at 1.4 px (0.9 in the small drawing, the favicon: at 1.4 it went solid), so the glass holds the weight of the
-  // 600-weight word beside it (finer, it fades to a ghost of the word); where the drawn line is wider, it wins
+  // and, free by day in the small drawing (the favicon), a floor of 0.9 px so the glass holds in a tab. The lockup
+  // takes no floor: it is the critter's own thin drawing, the same with or without its stem, at every size it is
+  // shown (the owner, 2026-12-14: a thicker line was no crisper and scaled down no better). It was 1.4 px, drawn for
+  // the 20px header and thickened wherever the same file was shown larger.
   const freeDay = free && day;
   const floor =
-    !day && eq <= 40 ? (1.25 * 100) / eq / (small ? 1.22 : 1.08) : freeDay ? ((small ? 0.9 : 1.4) * 100) / eq / (small ? 1.22 : 1.08) : 0;
+    !day && eq <= 40 ? (1.25 * 100) / eq / (small ? 1.22 : 1.08) : freeDay && small ? (0.9 * 100) / eq / 1.22 : 0;
   const sw = (w: number) => f(Math.max(w, floor));
   const glass = day
     ? `fill="rgba(40,110,160,${small ? ".12" : ".07"})" stroke="#1c5680" stroke-opacity="${small || freeDay ? ".95" : ".7"}" stroke-width="${sw(small ? 2.6 : 1.3)}"`
