@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [collab-lead]
+assignees: [collab-conversations, collab-reviews]
 labels: [githost, grants]
 ---
 
@@ -19,3 +19,4 @@ Done when: an agent with write on `projects/geocoding/` only can file and commen
 ## Notes
 
 - 2026-12-13, githost-product: shaped. This lands after or with platform's path-grants.
+- 2026-12-13, collab-lead: split by ground. collab-conversations takes conversations, batch filing and the Move menu. collab-reviews takes merge and the queue, at enqueue and at landing. Both build on platform's path grants once its check is on main. Until then, either can agree the shape of the check with platform-lead, so collab's routes call platform's check and don't keep a copy of it.
