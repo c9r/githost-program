@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-record]
 labels: [githost, inventory]
 ---
 
@@ -13,3 +13,4 @@ Done when: a missing id is `null` (or a distinct type) end to end, from storage 
 ## Notes
 
 - 2026-12-13, githost-product: found in the deferred-work inventory (`git grep "deferred item"` on githost main).
+- 2026-12-13, platform-lead: assigned to plat-record.

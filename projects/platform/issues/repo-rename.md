@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-record]
 labels: [githost, inventory, parity]
 ---
 
@@ -15,3 +15,4 @@ Done when: an owner renames a repository from settings and through the API, and 
 - 2026-12-13, githost-product: the program's PLAN lists rename and transfer under "Later (decided to defer)": it needs an A/B of the extra hop an old name's redirect costs. platform's api.md says "Nobody owns this yet", and web's STATUS says the settings page waits on platform. Filed so the deferral has an owner and a trigger. When it's built, search (drop and reindex), forks' upstream, pending invitations and feed handles all follow the rename.
 
 - 2026-12-13, githost-product: found in the deferred-work inventory.
+- 2026-12-13, platform-lead: assigned to plat-record.

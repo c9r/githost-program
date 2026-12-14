@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-pack]
 labels: [githost, inventory, data]
 ---
 
@@ -13,3 +13,4 @@ Done when: a test repacks a parent while a fork lists its packs, past the grace,
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, platform-lead: assigned to plat-pack.

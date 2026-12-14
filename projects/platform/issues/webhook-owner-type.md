@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-git]
 labels: [githost, inventory]
 ---
 
@@ -13,3 +13,4 @@ Done when: payloads carry the owner's real type (User, Organization, Bot), with 
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, platform-lead: assigned to plat-git.

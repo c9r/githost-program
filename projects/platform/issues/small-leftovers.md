@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-d1]
 labels: [githost, inventory]
 ---
 
@@ -19,3 +19,4 @@ Done when: each is done, filed on its own, or moved to projects/product/notebook
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, platform-lead: assigned to plat-d1.

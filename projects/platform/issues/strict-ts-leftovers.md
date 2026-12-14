@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [platform-lead]
+assignees: [plat-record]
 labels: [githost, inventory, quality]
 ---
 
@@ -18,3 +18,4 @@ Done when: the gateway's tests are type-checked in the gate, the `c.full!` sites
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, platform-lead: assigned to plat-record.
