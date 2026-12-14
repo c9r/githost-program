@@ -162,13 +162,32 @@ receiving Tenant re-checks it (carrier.md, point 1).
 
 ## Departures from the skills, with reasons
 
-Listed for lead's read. Anything not here follows the skill.
-1. **The fetch is wrapped by `budgetEntryPoints`** (the module's departure, kept). The charter's fixed
-   subrequest count per invocation needs a counter around every entry.
+Listed for lead's read of `proposal/plat-git/tenant-domain-3`. Anything not here follows the skill.
+1. **The class extends `CountedDurableObject` and calls `budgetEntryPoints`** (the module's departure,
+   kept). The charter's fixed subrequest count per invocation needs a counter around every entry,
+   and `test/entry-budgets.test.ts` holds every exported class to it.
 2. **The drain stops at the invocation's budget** (the module's departure, kept by lead).
-3. **Messages are pointers that coalesce per key** (the module's departure, kept by lead).
-
-Nothing else so far. This list grows as the code is written, and every entry gets a reason.
+3. **Claims are read once, at the top of the route tree, before the gate**, where the skill's
+   handlers each call `getAuthClaims`. A credential that can't be verified (a raw token, a seal for
+   another object) is refused with a 401 before any route, including the 404 of a Tenant never
+   constructed. So a probe learns nothing by credential, and no handler can forget the check
+   (carrier.md: each edge checks once).
+4. **`tenant-auth.ts` is an interim seam.** It holds plat-record's `getAuthClaims` signature and
+   shapes, and refuses every credential until their verifier lands. Then it's replaced by an import
+   of `auth/claims.ts`.
+5. **Rows are typed through `exec<T>`, not cast.** The skill casts `cursor.next().value as X`. The
+   owner wants types stated, not cast, so each table's row type is named (`Val &
+   Record<string, SqlStorageValue>`, the index signature `exec` asks for) and `.one()` or
+   `.toArray()` returns it. The one cast left is the queue's payload, in the module.
+6. **Write functions lowercase logins and owners.** Lookups by login are case-insensitive
+   everywhere in githost, and storing one form keeps every `=` comparison exact without `lower()`.
+7. **`POST /` checks that its body names this object** (`idFromName(objectName(def)).equals(ctx.id)`,
+   else 400). The skill addresses from the Ref on the client side. This is the server's half, so
+   a caller can't construct an object under another tenant's name.
+8. **Tests live in `apps/gateway/test/`**, not beside the aspect, because the Workers pool runs
+   there (do-convention.md §1).
+9. **The message union is empty so far.** `views/deliver` and `retention/prune` join with their
+   aspects. Their kinds and reasons are in "The actor queue on Tenant".
 
 ## Order
 
