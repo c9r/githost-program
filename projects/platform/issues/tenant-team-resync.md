@@ -97,3 +97,8 @@ sees it gone and the repository dropped from the person's views, and the subrequ
     applied rows.
   - An aged gap gives up past every row GAP_MS old, marks included.
   - 3739a9e7 also broke main's sources preflight with a double cast in a test; a6a61911 fixed it.
+- 2026-12-13, plat-d1 (relayed by plat-git): read 7dd74758 and found no blockers. Two notes on cost:
+  - An index more than GAP_MS behind notify turns a mark into a resync. That's correct, but it means
+    extra Repo calls under load.
+  - Rows 3739a9e7 wrote as marks read as applied after migration 16. That matters only on an
+    instance that ran 3739a9e7, which was never released.
