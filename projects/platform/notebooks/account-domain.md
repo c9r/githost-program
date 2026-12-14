@@ -492,3 +492,11 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 **Storage epoch (plat-fetch, 2026-12-14).** The epoch lives in one place, `apps/gateway/src/epoch.ts`, from plat-fetch's landing 2 (`plat-fetch/d1-direct`). It holds `EPOCHS`, each entry with what it changed, and `CURRENT_EPOCH`. env.ts re-exports it, and selfhost's refusal imports it and takes its text from `EPOCHS`. Piece 5, the switch of the last Domain, adds the `'ids'` entry with its text, bumps `CURRENT_EPOCH`, and writes the marker only into an empty directory, as its 0012 migration does. Nothing defines a second epoch.
 
 **V9 (spend) port note (runner-server, 2026-12-14).** V9 landed on main at 81bad1ae6. The port note is `projects/runner/notebooks/v9-port.md` on project/runner: tables, moves, exhaustion, subrequest chains, spec tests. Only `budget-sql.ts` writes V9's tables, apart from `agents.budget` on the owner's list, which `budget_listed` replaces. They port whole into the `budget` aspect in step 4, with the note's spec tests.
+
+### Incoming: repo/delete's uncount-storage call (plat-actors, 2026-12-14)
+
+The Repo Domain's delete saga is one must-not-be-lost message, delivered at least once, so a call can arrive twice with the same arguments. Step 4 (usage) serves it as `DELETE /usage/storage/<repoId>?seq=<plans_seq>`, behind a service seal from the gateway with purpose "uncount". The usage aspect records the (repoId, seq) pairs it has applied. A repeat answers 204 and subtracts nothing, and a test calls the route twice. See `repo-domain-sagas.md`, "Parts that cross into other Domains".
+
+### Landing rule (platform-lead, 2026-12-14)
+
+Domain pieces land on main once the full gate passes on a fresh rebase. lead then reads them on main and sends findings back. Step 1 waits only for plat-record's claims module (`src/auth/claims*.ts`), which isn't on main yet. `claims-shim.ts` mints unsigned seals and must never land.
