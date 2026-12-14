@@ -285,3 +285,17 @@ method and every alarm step is written out in the one class. The task table abov
 cut, since each aspect would contribute its own tasks. Then let each aspect contribute its methods, as
 concerns are next touched. That way `repo.ts` becomes the composition and nothing else. Don't do a
 big-bang rewrite. Nothing here migrates data.
+
+## Item 3 decided (2026-12-14)
+
+plat-retire changed the shape (project/platform `issues/scoped-agents.md`, "Owned agents leave the
+global directory"). Owned agents get no global row. The owner's Account DO decides the name and mints
+ids from blocks of 1,024 taken from a D1 `id_blocks` table, which also answers id → owner. Tokens are
+`gh<k>_<secret>.<v>.<id>`, with a version marker. Their reason is stronger than mine: storage, since
+retired rows are kept forever (~900M rows a year at 2.5M spawns a day), binds before write rate does.
+Random ids are out because an id names a DO. I agree. My notes back to plat-retire and plat-fetch:
+- enforce the range split as a constant: block ids ≥ 2^40, `CHECK(id < 2^40)` on `accounts`;
+- display reads keep logins as data written at the time; where ids must be resolved, batch per owner
+  and cap distinct owners per page;
+- write down the owner DO's bound for retired agents, and page every listing;
+- the registry design's facts, reach and agents views stop expecting owned agents in `DB_ACCOUNTS`.
