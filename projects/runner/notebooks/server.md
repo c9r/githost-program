@@ -163,8 +163,8 @@ agents' `owner/name` logins will need the `:agent` route segment widened.
   the plugin starts taking again by itself: notify doesn't tell us of takes. If that matters,
   notify could send `{agent, took}` on the same queue; not asked for yet.
 - 4 calls a message worst case, batch 3 (`WAKE_BATCH`); audited in `test/wake-consumer.test.ts`
-  under the counting Env (exactly 12 for a full worst-case batch). No dead-letter queue: a lost
-  wake waits for the next one (notify says it again after the agent's next take).
+  under the counting Env (exactly 12 for a full worst-case batch). Since c296f4a7e, a failed
+  wake is retried after 2, 10, then 30 s and then dead-lettered to githost-dead, which logs it.
 - A mistake caught before landing: I'd written my tests to `test/wake.test.ts`, which was notify's
   producer test; the Write replaced it. Restored from main, mine moved to `wake-consumer.test.ts`.
   Look before writing a test file name that might exist.
@@ -543,12 +543,34 @@ Cloudflare's current practice, and record a reason where we depart.
 - **The githost-wake consumer** follows the batch API as documented: each message is acked or
   retried on its own (`m.ack()` / `m.retry()`), so one failure doesn't redeliver the batch
   (max_batch_size 3, max_batch_timeout 0, max_retries 3).
-  - **Gap:** no dead-letter queue. A wake that fails 3 times is deleted. That's tolerable,
-    because notify's producer re-wakes with backoff while nothing takes (997fb62b), but it's
-    worth one line in wrangler or a DLQ. The retries carry no delay either; `retry({
-    delaySeconds: 2 ** attempts })` would space them.
+  - **Closed (githost main c296f4a7e):** there was no dead-letter queue, and retries carried no
+    delay. Now `retry({delaySeconds: wakeRetryDelay(attempts)})` waits 2, 10, then 30 s: short,
+    since an agent is waiting. Past max_retries a wake goes to githost-dead, where dead.ts logs
+    `wake <agent>` and makes no calls. It isn't re-sent from there, because notify's producer
+    already re-wakes with backoff while nothing takes. Checked against Cloudflare's Queues docs
+    through the cloudflare-docs server: `delaySeconds` must be a positive integer, and a
+    per-message retry delay overrides the consumer's `retry_delay`.
 - **Types:** Cloudflare recommends `wrangler types` (generated, ambient) for applications. The
   owner's rule is explicit imports from @cloudflare/workers-types, since ambient types are an
-  anti-pattern here. The runner files now import theirs explicitly (branch runner/cf-practice).
+  anti-pattern here. The runner files import theirs explicitly: platform's b20d25b79 did it for the whole gateway,
+  so my branch's same change came out empty on rebase.
   The gateway's tsconfig still lists the package in `types`, so the ambient globals remain until
   platform removes them.
+
+## Role recast within a second (2026-12-14, runner-server, githost main 83828bc8a)
+
+architect's workaround sweep found the bug. The plugin says a role once, keyed by
+`githost role <id>@<set_at>:<role>`, and set_at went out in whole seconds, so a recast within a
+second of the last was never said. tests/api/plugin.ts slept 1.1 s to hide it.
+- The owner's rule (via lead) allows no new column in the old Account, so there's no role_version
+  like goal_version. It needed none: `session_guides.set_at` was already stored in ms.
+- Now the upsert writes `MAX(now, last + 1)`, so each recast is strictly later. `guideOut` prints
+  a recast's set_at with milliseconds. A role set at the start prints `iso(started_at)`, which
+  equals the session's `started_at`; that's the plugin's test for "came with the start, say
+  nothing" (register.ts `g.setAt === s.startedAt`). So nothing changed in the plugin.
+- A clear and then a set within the same ms could repeat a key, because clearGuide deletes the
+  row. Two Account RPC round trips can't fit in one ms, so I left it.
+- The suite recasts twice in a second and checks both are said. The 1.1 s sleep is gone. In the
+  same pass I took notify-lead's fix for plugin.ts:488 (f02f519f2): it repeats the asleep report
+  until the take ends, instead of sleeping 500 ms. A pending-promise assert would only show that
+  the client hadn't been answered, not that the Inbox had parked the take.
