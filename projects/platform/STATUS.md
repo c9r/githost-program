@@ -34,10 +34,10 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | Worker | Now | Next |
 |---|---|---|
 | plat-git | idle, about $25 left: kept for tenant and events questions (tonight: org tracking 899fb892, MCP views 3e22744f, tool call state e0f2f1b2, test timeouts bbe3b9b7, upgrade seed df55a6eb, retention part f632be06) | |
-| plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
-| plat-retire | scoped-agents: one gateway agentPage helper (six sites), then phase 2 in four pieces (~3 days) with the dogfood cutover runbook (phase 1 9a7cfa98, agent pages a115c147) | |
+| plat-d1 | reads each scoped-agents phase 2 piece; landing the merge-box fix (f34819dd hid every blocker on non-draft pulls) | |
+| plat-retire | scoped-agents phase 2: agentPage helper and piece 1 gating; pieces 2-4 not started (phase 1 9a7cfa98) | |
 | plat-record | strict-ts-leftovers: the retention protocol's number | undefined (strict-ts landed 3ea4a2e0) | repo-rename's plan |
-| plat-md | limits-record-caps (fanout, listings, text landed 669721c8; references c2cb405c) | |
+| plat-md | idle: all five limits issues landed (record caps e4c2d309) | |
 | plat-fetch | limits-retention-unsaid's pruned_before (search-unsaid landed 01349d75; queues 47651106) | |
 | plat-pack | reclaim.ts's waits, then engine-partial-cache's remaining suites (push ENOENT fixed 43b488d0a; dev alarms on the shifted clock 8af6f0e69) | |
 
