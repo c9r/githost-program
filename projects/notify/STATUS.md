@@ -33,6 +33,8 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   for the lease; issue-file lines and unknown reasons are shown.
 - 388413f6, b6eda8bb, 6f592d09 (notify-push): the measure (hourly Inbox counters, admin read,
   scripts/notify-stats.ts), and presence on every pull request tab.
+- 9e2cb2e3 (notify-core): issue files as subjects (by path), "you're next" and "goal closed".
+  The emitter that feeds them from pushes is collab-conversations'.
 
 ## Open work
 
