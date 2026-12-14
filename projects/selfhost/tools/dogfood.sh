@@ -277,16 +277,18 @@ start)
   ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
   curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "something already answers on 127.0.0.1:$PORT: is dogfood running in another terminal?"
 
-  # Serve in the background of this shell; everything it starts goes when we stop it.
+  # Serve in a process group of its own, so stopping it stops everything it started (workerd,
+  # the git server, the containers) and nothing outlives this script holding ports. The group's
+  # id is the serve's pid; dogfood: serve pid N in the log lets a test check the group is gone.
   SERVE= LOOP=
   stop() { # STATUS
     trap - INT TERM HUP EXIT
     say "stopping"
     [ -z "$LOOP" ] || kill "$LOOP" 2>/dev/null || true
-    if [ -n "$SERVE" ] && kill -0 "$SERVE" 2>/dev/null; then
-      kill -TERM "$SERVE" 2>/dev/null || true
-      for _ in $(seq 1 30); do kill -0 "$SERVE" 2>/dev/null || break; sleep 1; done
-      kill -0 "$SERVE" 2>/dev/null && { say "serve didn't stop in 30 s; killing it"; kill -KILL "$SERVE" 2>/dev/null || true; }
+    if [ -n "$SERVE" ] && kill -0 -"$SERVE" 2>/dev/null; then
+      kill -TERM -"$SERVE" 2>/dev/null || true
+      for _ in $(seq 1 30); do kill -0 -"$SERVE" 2>/dev/null || break; sleep 1; done
+      kill -0 -"$SERVE" 2>/dev/null && { say "serve didn't stop in 30 s; killing it and everything it started"; kill -KILL -"$SERVE" 2>/dev/null || true; }
     fi
     wait 2>/dev/null || true
     say "stopped; nothing left running"
@@ -294,6 +296,7 @@ start)
   }
   trap 'stop 130' INT; trap 'stop 143' TERM; trap 'stop 129' HUP; trap 'stop $?' EXIT
   SERVE_SCRIPT=$(release_script serve) || exit 1
+  set -m # the next background job leads its own process group
   (
     cd "$R/release"
     export PORT GITHOST_STATE_DIR="$R/state"
@@ -302,8 +305,10 @@ start)
     exec node "$SERVE_SCRIPT"
   ) &
   SERVE=$!
+  set +m
+  say "serve pid $SERVE"
   until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null; do
-    kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped before it was ready (its log is above)"; }
+    kill -0 "$SERVE" 2>/dev/null || { die "githost stopped before it was ready (its log is above)"; }
     sleep 2
   done
   # The record, you and the mirror: made the first time, checked every time (dogfood-setup.ts).
@@ -319,7 +324,7 @@ start)
   [ "${DOGFOOD_SERVICE:-0}" = 1 ] && say "running as a service: sh $R/tools/dogfood.sh service stop stops it" || say "Ctrl-C stops everything."
   echo
   while :; do
-    kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped (its log is above)"; }
+    kill -0 "$SERVE" 2>/dev/null || { die "githost stopped (its log is above)"; }
     mirror "$R" || true
     # Backups on a schedule: every BACKUP_HOURS (dogfood.env; 24 while this is the master, else off).
     . "$R/dogfood.env"; H=${BACKUP_HOURS:-}; [ -n "$H" ] || { [ "${MIRROR:-in}" = out ] && H=24 || H=0; }

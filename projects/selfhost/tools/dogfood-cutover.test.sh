@@ -17,7 +17,15 @@ export DOGFOOD_CARGO_TARGET_DIR=${DOGFOOD_CARGO_TARGET_DIR:-$TMPDIR/dogfood-buil
 ok() { echo "ok   $*"; }; bad() { echo "FAIL $*"; FAILS=$((${FAILS:-0}+1)); }
 rm -rf "$T"; mkdir -p "$T" "$A/lead" "$A/w1/program"
 PG=
-cleanup() { [ -z "$PG" ] || { kill -INT -"$PG" 2>/dev/null; sleep 5; kill -KILL -"$PG" 2>/dev/null; }; [ "${KEEP:-0}" = 1 ] || rm -rf "$T"; }
+# Stops whatever this test started, however it ends: dogfood.sh's group, then every serve group
+# its logs name (dogfood.sh starts githost in a group of its own, so killing dogfood.sh's group
+# alone would leave the serve holding ports).
+serve_groups() { sed -n 's/^dogfood: serve pid \([0-9][0-9]*\)$/\1/p' "$T"/*.log 2>/dev/null | sort -u; }
+reap() {
+  [ -z "${PG:-}" ] || { kill -INT -"$PG" 2>/dev/null; sleep 5; kill -KILL -"$PG" 2>/dev/null; }
+  for g in $(serve_groups); do kill -KILL -"$g" 2>/dev/null; done
+}
+cleanup() { reap; [ "${KEEP:-0}" = 1 ] || rm -rf "$T"; }
 trap cleanup EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 G() { n=$1; shift; git -c user.name="$n" -c user.email="$n@agents.invalid" "$@"; }
@@ -29,7 +37,9 @@ git clone -q "$O" "$T/seed" 2>/dev/null; (cd "$T/seed" && echo start > README.md
 run() { log=$1; shift
   perl -e '$SIG{INT}="DEFAULT"; setpgrp(0,0); exec @ARGV' sh "$@" >"$log" 2>&1 &
   PG=$!; until grep -q "dogfood: ready" "$log"; do kill -0 "$PG" 2>/dev/null || return 1; sleep 3; done; }
-stop() { kill -INT -"$PG"; while kill -0 "$PG" 2>/dev/null; do sleep 1; done; PG=; }
+stop() { kill -INT -"$PG"; while kill -0 "$PG" 2>/dev/null; do sleep 1; done; PG=
+  [ -n "$(serve_groups)" ] || bad "no serve pid in the logs, so nothing checks the serve's group"
+  for g in $(serve_groups); do kill -0 -"$g" 2>/dev/null && bad "the serve's group $g outlived dogfood"; done; }
 J() { node "$TOOLS/json-field.ts" "$1"; }
 adm() { curl -s -H "authorization: Bearer $(cat "$R/secrets/acceptance-token")" "$@"; }
 # A pass now, rather than waiting a minute: the loop's and ours never overlap (the lock).
