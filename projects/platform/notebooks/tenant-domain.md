@@ -53,8 +53,9 @@ service claims (carrier.md, revised): the calling Domain, its purpose, and the p
 Redrawn to the owner's rules (lead's note, 0e681770). The queue is append, claim and ack, and nothing
 reads it for its contents. Only ordered or scheduled work goes on it. Where work must not pile up, the
 aspect's own row says so: it holds a `wakeDueAt` beside its cursor. A cause sets it and enqueues only
-when it goes from unset to set, in the same transaction. The handler clears or advances it in the
-transaction that does the work, so a cause arriving while it runs sets it again. Tests check that
+when it goes from unset to set, in the same transaction. The handler clears it in its first
+transaction, before any await that can fail, so a dropped message leaves it unset and a cause
+arriving while it runs sets it again (lead's note, last section, item 1). Tests check that
 row, never the queue's.
 
 | Type | On | Kind | Why | State that keeps it from piling up |
