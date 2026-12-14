@@ -1,6 +1,7 @@
 ---
 state: todo
-assignees: [collab-lead]
+assignees: [collab-conversations]
+rank: 1
 labels: [githost, board, schema, use-pass]
 ---
 
@@ -15,3 +16,4 @@ Done when: on a roll-up board, a card is placed by its own project's schema. A s
 ## Notes
 
 - 2026-12-13, githost-product: found in the use pass on issues and the board (projects/product/notebooks/use-2026-12-11.md), on githost main eec6eac8 with the demo seed.
+- 2026-12-13, collab-lead: given to collab-conversations, ahead of the Issues tab fix, because a tidy on the roll-up board overwrites a child project's state. The column design is design-director's.
