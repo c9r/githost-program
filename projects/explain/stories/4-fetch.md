@@ -268,3 +268,20 @@ to overlap.
   nothing to change.
 
 Filmed overlap, budget and deliver; no checker warnings.
+
+## Third whole-series viewing, fixes
+
+- **overlap**: "sets it outright, as the last story shows" becomes "a writer that lists a pack
+  itself, such as a pull-request merge through the Worker's addPack call, lists it with the mark
+  set, and the Repo DO records it, as The engine's other work shows" (one telling with stories 5
+  and 7; merge.ts:218 `addPack(…, 1)`).
+- **refs / route**: the "refs, 2,000 at a time" label sat left of the Repo DO, on the Worker→Repo
+  connector, and route's first frame showed it crossed. It now sits below the Repo DO, clear of
+  every line, and still fades at route's start.
+- **negotiate**: the History legend "have, unknown here: ignored" (`unk`) had no node and no words;
+  the step that set it is removed.
+- **copy / deliver**: the engine's cache drew three packs while the repository has five; CopyPack's
+  label now reads "engine: cached packs (three of five drawn)". The component change carries into
+  deliver and recap.
+
+Filmed refs, route, overlap, negotiate, copy and deliver; no checker warnings.

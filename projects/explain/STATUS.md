@@ -15,7 +15,7 @@ Guidelines: GUIDELINES.md.
 | 6 | Where the line falls, measured | 20261213-183037-b04ea228 (https://vizmode.ai/s/20261213-183037-b04ea228) | made by explain-lead; lead watched; plat-git checked, fixes applied |
 | 7 | The engine's other work | 20261213-183402-4d4c78da (https://vizmode.ai/s/20261213-183402-4d4c78da) | reworked after lead's viewing to draw githost's side (call, caps, at cap, cache; merge as a sequence); checked by explain-fetch and collab-lead, fixes applied; mergeable beat updated for ec68044d; lead re-watched; final |
 
-**Where it stands (explain-lead, 2026-12-13):** every story is reworked for the owner's note: each opens on the shared system picture (client, Worker, Repo DO, R2, engine; the engine reaches R2 only through the Worker; the Repo DO calls the engine itself for repacks), goes from the whole to the parts, and ends with a recap and the next story. Each story was watched by a cold viewer (a fresh agent with no code) and fixed from that; experts checked 2 (plat-git) and 6 (plat-record). Lead watched story 1 (nothing to add) and has 2, 4 and 6 to watch. Story 5 follows platform's settled garbage-collection design. Next: one cold viewing of the whole series in order, for contradictions between stories, then lead watches 3, 5 and 7. Issues: projects/explain/issues/.
+**Where it stands (explain-lead, 2026-12-13):** all seven stories are reworked for the owner's note and made consistent as one account. Each was watched cold and fixed; the whole series was then watched in order three times by fresh viewers with no code, and each round's findings were settled against main (series-facts.md, reviews/consistency-pass.md) and applied. The third viewing found the series one account and named a short list of fixes, now made; story 5's frozen-pack duplicates follow platform's design. Lead has the series link and reads the record.
 
 Fact checks: plat-git (platform, live) checks storage, push and clone stories (platform-lead, 2026-12-13); code-lead is retired. Where no expert is live, a fresh worker checks a story against the code, independent of its maker. Originally named: code-lead for storage, clone/fetch, repack, scale-line and
 code.rs; push-perf / plat-push (resumable via platform-lead) for push intake; collab-engine
@@ -72,3 +72,12 @@ code.rs; push-perf / plat-push (resumable via platform-lead) for push intake; co
   last line says "Clone and fetch counts every call and shows how". Story 4 owns the count.
 - Series list (`series`): checked against the series order; titles and the narration's summaries
   match the seven stories. No change.
+
+## Third whole-series viewing, fixes (story 1)
+
+- `inside`: "then two hundred bytes for each: a hundred and twenty at sixty thousand objects" didn't
+  fit its own formula (100 + 200 B × 60k = 112). Now "then about two hundred bytes for each: about
+  a hundred and twenty measured at sixty thousand objects, three hundred at a million", matching
+  the bar's measured 118 at 59k. Filmed.
+- `series`: the checklist's highlight stays on story 2 throughout; it marks "next", and reads so.
+  No change. No beat in story 1 says "the last story" or "the next story".

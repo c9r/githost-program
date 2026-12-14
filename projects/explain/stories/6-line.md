@@ -274,3 +274,15 @@ recap; each filmed, no checker warnings.
 Left: "sixteen gigabytes" in disk and "standard-3's 16" in disk-classes are disk sizes, not the
 subrequest cap, so unchanged. The rule beat names compare and diff after engine-memory glossed
 compare; no change.
+
+## Third whole-series viewing, fixes
+
+- **map**: "the two lines the last story added" now names Deltas and repacking.
+- **disk**: staged pushes are "each at most 100 megabytes, the request body limit on Free and Pro
+  plans that Push described" (limits.ts:1-7). The opening's "every live pack … sits there" is
+  qualified: "about seven on the largest type, past which the disk holds only part of them".
+- **partial**: said plainly as the design: "Past about seven gigabytes of packs, the disk is a
+  partial cache, by design: the engine keeps the recent packs and every index there, and reads cold
+  objects from R2 by byte range."
+
+Filmed map, disk and partial; no checker warnings.
