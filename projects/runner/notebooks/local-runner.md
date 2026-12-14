@@ -29,10 +29,13 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
 - **Commit identity** (platform 992f5ab6/d22c1df0): jobs always carry the agent's name and
   `<id>+<login>@noreply.<host>`. The `@agents.invalid` fallback is gone, and ended-work commits are
   authored by the agent's name. A session taken back after a restart learns them from its next job.
-- **Waiting on the server half** for session tokens (`POST /api/runner/sessions/<id>/token` →
-  `{token, expires_at}`; 409 once ended, 404 for a session not on the runner), next after scoped
-  agents. Until they land, a start against the real server fails, and says that it can't mint the
-  session's token.
+- **Session tokens** are in review on githost `proposal/runner-server/session-tokens` (9ec46e5c8,
+  with plat-retire): `gha_…` tokens an hour long, valid while stopping, 401 once ended, unable to
+  create or rotate tokens. I read it against githostd on 2026-12-14: the token, Job and JobAgent wire
+  match. Asked of runner-server: `by` on jobs (whose act queued it, for the first prompt's "From
+  <by>" and the ended commit's "stopped by <by>"), and `kept` entries that carry `result` and
+  `notes`, so work that wasn't kept shows on githost instead of being dropped. The ended-ref rule
+  comes after tokens. Until both are on main, a real start fails for want of a token.
 - **Not yet:** device-flow registration (`register` takes a person's token in `$GITHOST_TOKEN`);
   the runner token in the OS keychain (it's in `<home>/runner-token`, mode 0600); `githostd
   install` (launchd/systemd); Claude-cloud sessions.
