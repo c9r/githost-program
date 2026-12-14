@@ -510,3 +510,14 @@ Current: main@52cfd03; ci/budget-audit@73a1f236 (#39, first in the exclusive lin
 - Stopping here on ci-lead's word (budget about $75 of $90). Open for whoever picks up the gateway: (a) approve and hold runs for fork PRs (`actions/runs/{id}/approve`); (b) `on: workflow_run` triggers. Both were deferred until the audit landed.
 
 Current: main@73a1f23; no open gateway branches; gate: none; next: (a) or (b) above, for the next session.
+
+## 2026-12-14, collab-reviews (for ci): a check's creator says whom an agent speaks for
+
+Landed on githost main 5d849cecd. It was collab's leftover, on ci's ground, and collab-lead handed it to me because ci-lead wasn't running.
+- `ci_actors` gains `owner` and `owner_type` (Repo DO migration ci/6).
+- `who()` now upserts. It sets the type, and keeps an owner it already has when the caller doesn't pass one (a re-run's actor, read back from a row).
+- Check run and status reads join the owner in (CHECK_SELECT and the three status selects). `shape.ts creator()` adds `agent_owner {login, type}` for a Bot that has one.
+- The web's ChecksSummary reads `creator.agent_owner` before the page's people map.
+- No extra subrequests: the owner comes from the same DO read.
+- Tests: tests/api/ci.ts. alice's check run and status say "acceptance".
+- Rows from before show no owner until the agent posts again.
