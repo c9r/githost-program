@@ -28,6 +28,8 @@ export type Opts = {
   free?: boolean;
   /** Free only: keep a short length of the colony's stem it hangs from, fading out at both ends. */
   stem?: boolean;
+  /** Unclipped: the stem runs on past the 100 box (overflow visible), to the edge of whatever holds it (the social card). */
+  bleed?: boolean;
 };
 
 /** The free drawing's box in the 100 drawing, for the scale `k` and offset `dy` the size rules choose. */
@@ -130,11 +132,11 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
   // individual()'s own size rules, exactly: under 28px the small drawing (a 2.6 line, lights 1.3x, no stem, no inner
   // lines, scale 1.22), and by night at 40px and under no line finer than NIGHT_LINE_PX (1.25 CSS px)
   const small = eq < 28;
-  // and, free beside type (the lockup, the favicon), the same floor by day at 0.9 px: a fine glass line beside a
-  // heavy wordmark otherwise fades to a ghost of the word
-  const freeDay = free && day && eq <= 64;
+  // and, free beside type (the lockup, the favicon), a floor by day at 1.4 px (0.9 in the small drawing, the favicon: at 1.4 it went solid), so the glass holds the weight of the
+  // 600-weight word beside it (finer, it fades to a ghost of the word); where the drawn line is wider, it wins
+  const freeDay = free && day;
   const floor =
-    !day && eq <= 40 ? (1.25 * 100) / eq / (small ? 1.22 : 1.08) : freeDay ? (0.9 * 100) / eq / (small ? 1.22 : 1.08) : 0;
+    !day && eq <= 40 ? (1.25 * 100) / eq / (small ? 1.22 : 1.08) : freeDay ? ((small ? 0.9 : 1.4) * 100) / eq / (small ? 1.22 : 1.08) : 0;
   const sw = (w: number) => f(Math.max(w, floor));
   const glass = day
     ? `fill="rgba(40,110,160,${small ? ".12" : ".07"})" stroke="#1c5680" stroke-opacity="${small || freeDay ? ".95" : ".7"}" stroke-width="${sw(small ? 2.6 : 1.3)}"`
@@ -169,6 +171,12 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
       x1 = hang[0] + 26;
     s += `<defs><linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="${f(x0)}" y1="0" x2="${f(x1)}" y2="0"><stop offset="0" stop-color="${sc}" stop-opacity="0"/><stop offset=".35" stop-color="${sc}" stop-opacity=".6"/><stop offset=".65" stop-color="${sc}" stop-opacity=".6"/><stop offset="1" stop-color="${sc}" stop-opacity="0"/></linearGradient></defs><path d="M${f(x0)},${f(yT - 4.5)} Q${f(hang[0])},${f(yT + 1.5)} ${f(x1)},${f(yT - 6)}" fill="none" stroke="url(#${id}s)" stroke-width="${sw(1.7)}" stroke-linecap="round"/><path d="M${f(hang[0])},${f(yT - 1)} L${f(hang[0])},${f(top + 1)}" stroke="${sc}" stroke-opacity=".55" stroke-width="${sw(1.4)}"/>`;
   }
+  // the favicon by night may sit on a light tab bar (Safari can take the page's color): a faint deep halo under the
+  // pale glass gives it an edge there, and vanishes into a dark bar
+  if (free && !day && small) {
+    const lw = Number(sw(2.6));
+    s += `<path d="${outline(sp)}" fill="none" stroke="${CREATURE.night.tile}" stroke-opacity=".6" stroke-width="${f(lw * 1.9)}" stroke-linejoin="round"/>`;
+  }
   s += `<path d="${outline(sp)}" ${glass} stroke-linejoin="round"/>`;
   // the inner line, as the bell's: a fainter contour inside the glass, along the inner side
   if (!small) s += `<path d="${side(0.05, 0.86, -0.5)}" fill="none" stroke="${line}" stroke-opacity=".3" stroke-width="${sw(0.8)}" stroke-linecap="round"/>`;
@@ -196,7 +204,7 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
       `<radialGradient id="${id}${k}"><stop offset="0" stop-color="${c}" stop-opacity="${day ? 0.5 : 0.6}"/><stop offset=".45" stop-color="${c}" stop-opacity="${day ? 0.2 : 0.25}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.map(f).join(" ")}" width="${f((size * v[2]) / v[3])}" height="${size}" overflow="visible" ${a11y}><defs>${g("w", warm)}${g("k", cool)}</defs>${inner}</svg>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" ${a11y}><defs><clipPath id="${id}c">${clip}</clipPath><filter id="${id}b" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${small ? 2.2 : 3}"/></filter><radialGradient id="${id}r" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="${warm}" stop-opacity=".2"/><stop offset="1" stop-color="${warm}" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#${id}c)">${fill}${glow}<g transform="translate(50,${small ? 50 : 55}) rotate(-4) scale(${small ? 1.22 : 1.08})">${s}</g></g>${day && ground === "tile" ? `<path d="${sq}" fill="none" stroke="${CREATURE.day.tileEdge}" stroke-width="${f(100 / size)}"/>` : ""}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"${o.bleed === true ? ' overflow="visible"' : ""} ${a11y}><defs><clipPath id="${id}c">${clip}</clipPath><filter id="${id}b" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${small ? 2.2 : 3}"/></filter><radialGradient id="${id}r" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="${warm}" stop-opacity=".2"/><stop offset="1" stop-color="${warm}" stop-opacity="0"/></radialGradient></defs><g${o.bleed === true ? "" : ` clip-path="url(#${id}c)"`}>${fill}${glow}<g transform="translate(50,${small ? 50 : 55}) rotate(-4) scale(${small ? 1.22 : 1.08})">${s}</g></g>${day && ground === "tile" ? `<path d="${sq}" fill="none" stroke="${CREATURE.day.tileEdge}" stroke-width="${f(100 / size)}"/>` : ""}</svg>`;
 }
 
 /** The G's body as one solid shape, in white on transparent: the notification badge, which the system tints. */
