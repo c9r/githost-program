@@ -140,6 +140,100 @@ Beats now: map, call, diff, mergeable, merge, blame, archive, search, whole.
   disk and mapped (search.rs:772–817).
 - Series recap numbers: githost's main pack 39,583 objects (story 2).
 
+## After a cold viewing (checked against githost main 197d5b8a)
+
+A cold viewer watched the story; these are the places they lost the thread, and what changed.
+
+- **map**: opens by saying it's the last story and picks up from the measurements ("no request's
+  subrequests grow with the repository, but the engine's work does"). "Pushes and fetches move
+  packs between git clients and R2" became "clones stream packs out of R2 through the Worker, and
+  pushes bring them in through the engine, which sends them on to R2", drawn as R2 → Worker →
+  client, then client → Worker → engine → Worker → R2.
+- **The promise**: "for each: call · cap · at the cap · kept" was not kept by merge and archive,
+  and the panels said "cached". It is now "for each: one call · bounded · kept", which every job
+  meets (merge: six subrequests; archive: kept 12 h); the GhSide tag reads "kept" in every panel,
+  and the ending says "its answer kept" instead of "a cache".
+- **call**: new line: one engine per repository, a container that sleeps when idle and wakes on the
+  next call, refilling its disk from R2; the engine's caption shows it, then returns to its disk
+  caption. "Wakes each engine" became "wakes a repository's engine".
+- **diff**: the trees are labelled base / head. The merge base is defined at first use ("the
+  commit where the two branches split"), in its own line. A changed-files strip under the trees
+  (marked "example") shows the cut at 300 and "truncated · totalFiles: 412", appearing as the
+  cap is said.
+- **mergeable**: settled: a move of head or base asks the engine (collab consumer), and opening the
+  pull request asks again; the answer is noted in the Repo DO for (head, base tip), where pull
+  request lists and branch protection read it without calling the engine. The history labels the
+  merge base and draws, in memory, the merge commit, the squash and the rebase's replayed commits
+  as each is named. "base: 422" reads "base too far: 422".
+- **merge**: rebuilt as a numbered Sequence that counts to six: 1 prepare, 2 dry run (if checks or
+  code owners aren't yet known), 3 prepare again, 4 merge, 5 addPack, 6 move. The engine's pack
+  goes out mid-call as its own HTTP request ("PUT pack", then "put, streamed" to R2), its own
+  Worker invocation with its own budget, so it isn't one of the six. "Index into its cache" is
+  drawn as an engine self-message. "addPack (duplicates 1)" became "addPack: may overlap", said as
+  a flag: a tree or blob the merge made can already sit in a pack on another branch, so clones go
+  through the engine until a repack folds it in. Branch protection's "verdict" became its
+  "blockers, such as a missing approval or a failing check", worked out in the Repo DO.
+- **blame**: a meter under the file fills to 50,000 commits, "engine memory ≈ 230 MB", and turns
+  red at the cap; the line ties it to Why git is hard to host on Workers ("the gigabytes a long
+  history needs"). The advice reads "blame fewer lines, such as lines ten to twenty, or start the
+  walk from an older commit" (row: "fewer lines, or an older commit").
+- **archive**: tmp/ "expires in a day" (R2 caption); a new line on parts: each is its own request
+  out of the container, its own Worker invocation and budget, one R2 call, streamed through, so
+  no invocation grows; the marker's 12 hours are "well inside R2's day"; a download costs "one
+  engine call and one R2 read, plus the usual credential check and Repo DO read".
+- **search**: a row across the top draws push to default branch → search queue → consumer ·
+  Worker → engine, each as it is named. A Repo DO box ("segment list · indexed commit") appears
+  as the list is said. A new line says how the engine's answer comes to be incomplete while an
+  index is behind: the Repo DO compares the commit its list indexes with the branch's tip, says
+  so, and asks the queue again.
+- Long static stretches: diff (file strip), mergeable (the three methods), blame (the meter) and
+  search (the pipeline and the Repo DO) now change on their words. Every changed beat filmed.
+
+### Newly checked facts
+
+- Merge's six: Repo DO prepareMerge 1; only when strict checks or code owners aren't known for this
+  head and tip, an engine dry run 1 and prepareMerge again 1; engine merge 1; addPack ≤ 1; Repo DO
+  merge 1: apps/gateway/src/pulls/merge.ts:2–5, 121–158, 180–237.
+- The engine's merge uploads its pack and indexes it into its cache within the call
+  (write_pack_between → upload → index_into → record): crates/engine/src/api.rs:551–571;
+  `upload` PUTs to `<gateway>/internal/packs/<key>`, one put or multipart parts of 64 MiB
+  (`PART`), reading one part at a time: crates/engine/src/main.rs:502–551.
+- The container's only way out is gateway.internal, served by EngineEgress, one R2 call per
+  request: apps/gateway/src/container.ts:7–9, 246–254; ARCHITECTURE.md:167, 280. Each egress
+  invocation has its own budget of 16: ARCHITECTURE.md:256, 268; apps/gateway/src/ceilings.ts:25.
+  The Worker passes the body straight to R2 (`PACKS.put(…, req.body)`, `uploadPart(…, req.body)`):
+  apps/gateway/src/internal.ts:99–119.
+- addPack's `duplicates` flag: "the two may share objects ... the streamed clone path then stays
+  off until a repack": apps/gateway/src/repo.ts:2844–2856; repack folds a pack with duplicates > 0:
+  apps/gateway/src/packstore.ts:141, 171.
+- Branch protection (the gate): an ordered list of blockers, evaluated in the Repo DO from rows it
+  holds, no subrequests; run again inside the merge's transaction: apps/gateway/src/pulls/gate.ts:1–5.
+- One engine per repository, a Container that sleeps after ENGINE_IDLE_MS (default 2 minutes) and
+  refills its disk cache from R2 on the next start: apps/gateway/src/container.ts:1–4, 43–44;
+  ARCHITECTURE.md:280, 314 ("the Engine DO starts a sleeping container for every call").
+- Opening a pull request asks the engine for mergeability (with a stats-only diff and a log) and
+  notes the result via settlePull: apps/gateway/src/pulls/routes.ts:408–494, 1079; head and base
+  moves are checked by the collab consumer: apps/gateway/src/pulls/mergeable.ts:1–14.
+- R2 expires `tmp/` after one day (`expire-fetch-tmp`): docs/selfhost/deploy.md:197; marker 12 h:
+  crates/engine/src/code.rs:39, 1047–1068.
+- An archive download reads the repository's state through the Repo DO (`c.state`) after the
+  caller is authenticated: apps/gateway/src/code/routes.ts:2, 579–595; archive cost: archive.ts:1–6.
+- Blame: 4.6 KB a commit (code.rs:939), cap 50,000 commits or 10 s (code.rs:940–941), so ≈ 230 MB
+  at the cap.
+- Search "behind": the Repo DO compares the manifest's `indexed` commit with the default branch's
+  tip, marks the answer incomplete and asks the search queue again: apps/gateway/src/repo.ts:2569–2575;
+  the gateway ORs it into `incomplete_results`: apps/gateway/src/search/api.ts:123, 175–177. The
+  queue and its consumer: ARCHITECTURE.md:151, 179.
+- Diff's 300 (MAX_FILES, code.rs:24, truncated with totalFiles at 407, 437). The strip's 412 is an
+  example, marked so on screen.
+
+### Left as is
+
+- The ending (whole) keeps its recap; only "a cache" became "its answer kept". Its long stretch is
+  a recap that walks the series picture story by story, each title appearing as it's said.
+- Merge and archive have no GhSide panel: merge is its Sequence (where the count of six is drawn),
+  archive is drawn on the series picture. The promise was softened to fit all six jobs instead.
+
 ## Not covered
 
 History by path (priority-queue walk, TREESAME), the record summary, commit and issue search (FTS5
@@ -147,5 +241,5 @@ in the Repo DO): real work, but each a story of its own if the series grows.
 
 ## Left as is
 
-- No cold viewing by a separate viewer this pass; the maker checked each beat by film and frames.
+- The progressive-disclosure pass had no cold viewing; the pass after it did (above).
 - Blame's "about 4.6 kilobytes of memory each" stays as evidence for the cap (code.rs:937–941).
