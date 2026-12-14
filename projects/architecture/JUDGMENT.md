@@ -355,3 +355,9 @@ stays for integrations, gh and islands that update in the browser.
   headroom of every per-repository hot key. Do it page by page, hottest first: the code home, the pull
   request page, then the Overview. For the Overview that means no endpoint: its first render is a
   page read, and the browser's updates use the existing issue and project APIs.
+- Decided by lead: platform-lead owns the UiApi page-read mechanism, and collab-record builds the
+  Overview on it first, with the shape agreed between them before either builds. Then design-head and
+  platform move pages over, hottest first. My shape notes to both: the web never asserts a principal
+  (for example, `UiApi.page(session)` returns an RpcTarget bound to the verified principal); measure
+  what calls on a returned stub cost against both budgets; roll-ups are composed from the REST routes'
+  ops, so there's one authorization path.
