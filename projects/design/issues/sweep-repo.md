@@ -46,3 +46,19 @@ main or has a reason to wait.
   change-how-when. Shot and judged clean at dark 2000, dark 390 and light 1440: tree, tree-deep,
   tags, settings (General, Access, Branches). The blob and blame ref bar are design-system's
   (blob-ref-context.md), not touched. Section-head inset stays (owner's call, via design-head).
+- 2026-12-13, sweep-repo, signing off. Seen and left alone (small, or someone else's call):
+  - A critter beside a 13px meta name (commit bylines) sits about 1.5px below the name's cap
+    middle; the mark rule is tuned for 14px. Measured on the history page.
+  - A Who in a muted meta line is ink and underlined (the meta-link underline still applies),
+    while Who's own "for ines" is ink without one: "pushed by planner for ines" and "planner for
+    ines" side by side in one commit list differ.
+  - Commit page: a diff's "@@" hunk line starts 8px left of its file header's path.
+  - Ref log: the Ref column mixes chips (branches, tags) with blue chipless mono links (pull
+    requests).
+  - Tags: the commit id reads as plain text, but it is a link.
+  - Branches at 390: the history and compare icons take a line of their own on each card.
+  - Settings, Access at 2000: the description runs under the "Add people or agents" button and
+    leaves "own." alone on its last line.
+  - Tooling: the web unit tests and scripts/serve.ts build into the same apps/web/dist. Run
+    together, the server serves pages whose CSS no longer exists (unstyled frames). Run one at a
+    time.
