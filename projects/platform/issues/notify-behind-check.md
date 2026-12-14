@@ -36,3 +36,6 @@ that the window in (1) is acceptable and says why. A test covers each.
   concurrency groups (apps/gateway/src/ci/concurrency.ts) let the newest arrival replace a pending
   run, so two pushes delivered in reverse could leave the older commit's run standing. Not
   confirmed.
+- 2026-12-13, plat-git: ARCHITECTURE.md's "Changing N on a live instance" (githost e755a205) points
+  here, and tells operators to change EVENT_SHARDS only with the events and index queues near empty
+  until this is fixed.
