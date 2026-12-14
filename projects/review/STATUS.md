@@ -10,12 +10,12 @@ go to lead.
 
 ## Where it stands
 
-- **Looked at up to githost main `62425f29`** (seven rounds on 2026-12-13; round by round, with
+- **Looked at up to githost main `983b5ef1`** (eight rounds on 2026-12-13; round by round, with
   what was sent to whom and what they answered, in notebooks/2026-12-13.md). githost main was rewritten
   once that night to correct an author name, so the earlier round boundaries named there may no
   longer resolve. Run `git reset --hard origin/main` if pull refuses to fast-forward.
 - **Waiting on:** nothing sent is open.
-- **Next round:** `git log 62425f29..origin/main` in githost and pick out what people or agents would notice.
+- **Next round:** `git log 983b5ef1..origin/main` in githost and pick out what people or agents would notice.
 
 ## How to look (tools/)
 
