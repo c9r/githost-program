@@ -313,3 +313,9 @@ tests/api/plugin.ts to expect the `#n` label now that runner sends goal_version.
   says exhausted.
 - I checked the platform section against register.ts: deliveries enter a running turn at its next
   step (wait: false), the goal sits beside the guide, 16 KB per message.
+
+- 2026-12-14, notify-lead: the edge notify-plugin accepted for roles ("a role set within the
+  start's own second isn't announced") is gone. runner-server's 83828bc8a sends a role's `set_at`
+  in milliseconds, each later than the last, with a role set at start keeping `set_at` equal to
+  `started_at`. No plugin change was needed. The plugin test's fixed sleeps are gone too
+  (f02f519f2, 83828bc8a).
