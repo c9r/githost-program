@@ -29,6 +29,8 @@ const stop = async (): Promise<void> => {
     try { process.kill(-(k.pid ?? 0), "SIGKILL"); } catch {}
   }
 };
+// A crash still stops what this started.
+for (const ev of ["uncaughtException", "unhandledRejection"] as const) process.on(ev, (e) => { console.log("crash", String(e)); void stop().then(() => process.exit(1)); });
 for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"] as const) process.on(sig, () => { void stop().then(() => process.exit(1)); });
 const log = createWriteStream(join(tmpdir(), "shoot-serve.log"));
 const run = (cmd: string, args: string[], env: NodeJS.ProcessEnv, ms: number): Promise<number | string> => {
