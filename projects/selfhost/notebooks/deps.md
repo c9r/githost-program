@@ -131,7 +131,7 @@ Interactive development keeps `cf dev`.
 
 To check next: the worker options for a Build Output bundle (cf's `local-runtime` and the plugin's `getPreviewMiniflareOptions` show how), the Containers stand-in (serve's ENGINE_URL var), and plat-md's state-path question (wrangler-era state served by this Miniflare).
 
-## Possible upstream issue: Vite plugin 2 has no way to turn off Miniflare's dev registry (withdrawn)
+## Vite plugin 2 and the dev registry: not filed, the owner's decision, 2026-12-14: ours to fix
 
 **Withdrawn** (lead, 2026-12-14): the EMFILE came from this machine's watch handles, used up by everyone's dev servers, not from the Vite plugin. On a normal machine the plugin's one watcher is fine. Kept below for the record.
 
