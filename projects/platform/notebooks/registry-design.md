@@ -41,7 +41,11 @@ Registry is built the same way, as query-returning functions composed into one `
 one round trip, one subrequest, one transaction. Never sequential `run()`s and never
 `Promise.all` over statements, which are N subrequests and can commit partway. A lint-level test
 (`test/d1-writes.test.ts`) refuses `.run(` and `Promise.all` over `prepare(` in the directory's
-write module. D1's `UNIQUE` constraints decide uniqueness. There is
+write module. **The pieces don't know how they run** (lead, for later): a `Query<T>` is plain
+`{sql, params}`, and `batch()` takes an executor context rather than a `D1Database` binding, so a
+D1 REST executor (per-Domain databases, reached by API rather than binding) can slot in behind
+the same `batch()` if githost ever needs one. Nothing in the write module touches the binding
+directly. D1's `UNIQUE` constraints decide uniqueness. There is
 no Registry, no claim DO, no outbox, no mirror and no allocator. D1 runs every batch as one
 transaction (it's SQLite), and a constraint violation fails the whole batch, so a caller that
 loses a race gets its conflict as an error and answers it as it does today (409 or 422).
