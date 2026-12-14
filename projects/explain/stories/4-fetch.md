@@ -3,10 +3,14 @@
 *explain-fetch, 2026-12-13. Session 20261213-182849-73e2a7e9, https://vizmode.ai/s/20261213-182849-73e2a7e9.
 Checked against githost main 6e96192b (v0.7.10).*
 
-Beats: ask, concat, valid, budget (scene "Two ways to answer a fetch"); negotiate, count (scene
-"The engine fetch"); copy (scene "Copying entries"). Components: PackStream (stored packs streamed
-as one), History (a commit line: haves, walk, shallow cut, counted objects, filter, tag),
-CopyPack (the engine copying entries into a new pack); Budget and palette from story 1.
+Beats (since the progressive-disclosure rework, below): map, route (scene "Clone and fetch");
+stored, skip, header, hash, valid, overlap, tips, since, budget (scene "Streaming stored packs");
+handoff (scene "The engine's path"); negotiate, shallow, objects, filter (scene "The engine
+fetch"); copy, deliver (scene "Copying entries"); recap (scene "Clone and fetch"). Components:
+PackStream (stored packs streamed as one; `from` streams only packs from index k on), History (a
+commit line: haves, walk, shallow cut, counted objects, filter, tag), CopyPack (the engine copying
+entries into a new pack); Budget and palette from story 1. The claims below the rework section
+were made for the first cut; the rework section says which changed.
 
 ## Claims and sources
 
@@ -126,3 +130,85 @@ records the ref tips after it landed; a client that `have`s every tip as of push
 k+1..n), and its panel shows the routing rule rather than gateway code. The count beat explains
 deepen-not, tree:depth, object:type and combine with the rest. The copy beat's list of unbuilt
 pieces is gone. Implementation status is tracked in platform's issues, not here.
+
+## Reworked for progressive disclosure (explain-fetch, 2026-12-13, githost main 482d3a99)
+
+The owner asked for progressive disclosure; stories 1 and 2 set the pattern. Nineteen beats,
+whole to parts and back:
+
+- **map** (new): the series picture copied from story 2's map (client, Worker, Repo DO, R2,
+  engine; Worker↔R2 and Worker↔engine double, no engine↔R2 line). Says where the story sits (a
+  request in, one pack out), the two ways ("streamed, unopened" / "a new pack"), and why it
+  matters (a clone is the largest thing a host sends; fixed subrequests, flat memory).
+- **route** (new, replaces ask): the Worker's choice as a panel revealed line by line as said
+  (full clone; haves hold push k's tips → packs k+1…n; ≤ 8 packs, no overlap; else the engine).
+  Defines k in the narration.
+- **stored** (new): the four stored packs as story 2's example rows (39,134 + 412 + 31 + 6 =
+  39,583, "example rows, not to scale"), each header · entries · trailer.
+- **skip**, **header**, **hash** (were one beat, concat): ranged gets skip old header and
+  trailer; one new header, count = 39,583; entries pass while PackConcat hashes; hash is the
+  trailer. The output lane is labelled as the Worker's, with an arrow to the client.
+- **valid**: OFS_DELTA offsets relative; **corrected**: REF_DELTA's base is *in the same pack*
+  (no-thin), not "in an earlier pack" as the first cut drew it. That contradicted story 2 ("every
+  base sits in the same pack") and the engine, which indexes each pushed pack with no outside
+  objects. Ends on the line story 1 hands over: self-contained packs and relative offsets.
+- **overlap** (split from valid): why an object can be in two packs (a push carrying objects the
+  repository already holds, or two pushes landing together), who marks it, the clone goes to the
+  engine until a repack clears it.
+- **tips**, **since** (new; story 1's second question): each pack's tips recorded as it landed
+  (example tips A–E); a client whose haves include every tip as of pack 2 gets packs 3–4, same
+  mechanism (count 31 + 6 = 37). Valid because each pack carries its own delta bases and what
+  their commits and trees point back to is reachable from the client's tips. A repack merges the
+  boundaries inside a merged pack away, so a client whose last fetch falls inside one goes to the
+  engine.
+- **budget**: as before, now with "never more than eleven" and "with room to spare"; memory line
+  absorbs the 1 MiB slices / side-band-64k sentence from concat.
+- **handoff** (new): back to the system picture; what goes to the engine; one call; the engine's
+  steps listed (negotiate · walk · count · write).
+- **negotiate**: first line now sets up the example (want c9, have c5) instead of repeating the
+  routing.
+- **shallow**, **objects**, **filter** (were one beat, count): same words, one change each.
+- **copy**, **deliver** (were one beat, copy): **corrected** the picture: the engine's put now
+  goes through the Worker to R2 (the first cut drew engine → R2 directly). The six subrequests
+  are named.
+- **recap** (new): the system picture again, what the story showed, "Next: Deltas and
+  repacking".
+
+A cold viewer (a subagent briefed as an engineer who knows git, not githost) watched it; applied:
+k defined in route, the R2 label made the same in map and recap, the cause of overlap, "with room
+to spare" for the eight-pack cap, "one call to the engine", the six subrequests named.
+
+### Facts newly checked (482d3a99)
+
+- Routing condition and the ≤ 8 / `duplicates === 0` / `objects < 2**32` guard:
+  apps/gateway/src/git.ts:188-218. MAX_STREAM_PACKS = 8: apps/gateway/src/packstore.ts:8; 1 MiB
+  SLICE: packstore.ts:30.
+- streamPacks: header first (`concat.header`), one `readPack(env, p.key, 12, p.bytes - 32)` per
+  pack as its turn comes, `concat.update` on the same bytes it enqueues, `concat.finish()` last:
+  git.ts:817-860 (readPack at :842).
+- PackConcat: crates/wire/src/lib.rs:498-530 (pack_header :498, doc comment :504-506 "valid
+  because stored packs are self-contained (`no-thin`) and OFS_DELTA offsets are relative");
+  wasm exports :654-680.
+- Packs streamed in `ORDER BY seq`: apps/gateway/src/repo.ts:2951-2956.
+- No-thin and self-contained packs: ARCHITECTURE.md:195; story 2's notes (main.rs `index_in`
+  indexes with no outside-object source). Hence REF_DELTA bases in the same pack.
+- Duplicates counted by the engine or marked by the DO (`checked.duplicates ?? 1`):
+  ARCHITECTURE.md:274; git.ts:509. Repack takes in every overlapping pack and writes the result
+  with `duplicates = 0`: ARCHITECTURE.md:220, :224.
+- Subrequests: ARCHITECTURE.md:246 (streamed clone: 1 + 2 + one get per pack, ≤ 8) and :247
+  (engine fetch: 1 + 2 + engine 1 + get 1 + delete 1 = 6).
+- The engine stores the fetch pack through the gateway: `upload` posts to
+  `{gateway}/internal/packs/{key}`, crates/engine/src/main.rs:505-508; key `<repo>/fetch-<id>.pack`
+  at main.rs:1957; ARCHITECTURE.md:280 (the container reaches R2 only through EngineEgress).
+- write_counts: `PackCopyAndBaseObjects`, `allow_thin_pack: false`: main.rs:1593-1602.
+- Push-aligned incremental fetch: program PLAN.md:88 (design). Inferred, not written there: a
+  merged pack keeps one record, so boundaries inside it are gone and such a client goes to the
+  engine; the tips record is drawn beside each pack (example ids A–E, invented).
+
+### Left as they are
+
+- History's dots have no legend (trees green, blobs blue are the series colors); the filter
+  beat lists five filters over one picture change; the copy beat's box reads "engine: cached
+  packs" with the new pack drawn inside it. Small, and each would need a component change.
+- deepen-not, tree:depth, object:type and combine stay as the design (lead's earlier revision);
+  main's engine parses blob:none, blob:limit and tree:0 (main.rs:1286-1300).
