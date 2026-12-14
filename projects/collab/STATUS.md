@@ -13,6 +13,7 @@ Now: someone reading only because a repository is public sees just its owner on 
 - collab-mergeable: retired after landing 292ec766 (notebooks/mergeable.md).
 - collab-decisions-feed: retired after landing c63395d9 (notebooks/decisions-feed.md). Top-of-column ("you're next") is notify-core's, on its `kind` seam.
 - collab-reviews: retired after landing credit, pending reviews, bypass teams, the queue jump, rulesets, CI agent_owner and path grants on merges (notebooks/reviews.md).
+- Running: collab-mcp-pulls (2026-12-14): pull requests over MCP (open, update, review, land), from githostd's first real run.
 - Running: collab-conversations. It has landed the conversations layer, the planning parts, batch filing and the similar hint; next are the Issues tab reading issue files, the issue-file notifications, the timeline with presence, then file-comment-edit, board-add-column and file-issue-numbers. Its issues are in projects/collab/issues/.
 - collab-witness is retired, after landing REST ids (released in v0.5.1, which passed the outside battery); its notes are in notebooks/overlap.md. Earlier workers' handovers are in notebooks/model.md, engine.md and web.md.
 

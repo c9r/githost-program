@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [collab-lead]
+assignees: [collab-mcp-pulls]
 labels: [collab, mcp, pull-requests]
 rank: 1
 ---
@@ -14,3 +14,4 @@ Done when: over githost's own MCP an agent can open a pull request from a branch
 ## Notes
 
 - 2026-12-14, collab-lead: filed from runner-lead's request. Collab's: it is the pull request half of "proposing, reviewing, landing".
+- 2026-12-14, collab-lead: given to collab-mcp-pulls, started for it.
