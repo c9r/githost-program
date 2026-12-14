@@ -1101,8 +1101,7 @@ const BRAND_LIGHTS: BrandLight[] = [
   { u: 0.8, dir: 30, len: 1.0, warm: true, tl: 11 },
   { u: 0.95, dir: -4, len: 1.1, warm: false, tl: 13 },
 ];
-const BRAND_BELLS = 5;
-const bellU = (i: number) => 0.05 + (i / (BRAND_BELLS - 1)) * 0.23;
+const bellU = (i: number, n: number) => 0.05 + (i / (n - 1)) * 0.23;
 
 /** githost's mark at any size. */
 export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
@@ -1111,8 +1110,16 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
   const id = o.id ?? idFor("brandMark", mode, size, tile, o.t);
   const T = o.t ?? STILL.mark;
   const ctrl = o.t === undefined ? BRAND_G : swim(BRAND_G, T, 0.8);
-  const sp = spine(ctrl);
-  const N = 160;
+  const sp0 = spine(ctrl);
+  // carried down: under 100px (the 64) four bells, three larger lights, plain tentacles; the 1024 drawing is unchanged
+  const mid = size < 100;
+  const NB = mid ? 4 : 5;
+  const LIGHTS = mid ? [BRAND_LIGHTS[0]!, BRAND_LIGHTS[2]!, BRAND_LIGHTS[3]!] : BRAND_LIGHTS;
+  const lk = mid ? 1.45 : 1;
+  // under 200px the paths are written at icon resolution: fewer points, one decimal (the same drawing, a third of the bytes)
+  const lean = size < 200;
+  const sp = lean ? { ...sp0, d: sp0.coarse } : sp0;
+  const N = lean ? 80 : 160;
   const bump = (u: number, at: number, w: number) => Math.exp(-Math.pow((u - at) / w, 2));
   // the glass body's half-width: full under the bell column, swelling at each light's attachment, nearly gone between
   const hw = (u: number) => {
@@ -1124,8 +1131,8 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
     return w * tip;
   };
   // the curl turns one way all along, so "outward" (away from the bowl) is one side of the spine throughout
-  const mid = sp.at(0.5),
-    side = -mid.t[1] * (mid.p[0] - 44) + mid.t[0] * (mid.p[1] - 52) > 0 ? 1 : -1;
+  const midP = sp.at(0.5),
+    side = -midP.t[1] * (midP.p[0] - 44) + midP.t[0] * (midP.p[1] - 52) > 0 ? 1 : -1;
   const outward = (_p: Pt, t: Pt): Pt => [-t[1] * side, t[0] * side];
   const OUT: Pt[] = [],
     IN: Pt[] = [],
@@ -1145,7 +1152,8 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
     stL.push([p[0] + no[0] * sw, p[1] + no[1] * sw]);
     stR.push([p[0] - no[0] * sw, p[1] - no[1] * sw]);
   }
-  const pts = (a: Pt[]) => a.map((p) => p.map(f).join(",")).join("L");
+  const fp = lean ? (n: number) => n.toFixed(1) : f;
+  const pts = (a: Pt[]) => a.map((p) => p.map(fp).join(",")).join("L");
   const poly = (a: Pt[], b: Pt[]) => `M${pts(a)}L${pts([...b].reverse())}Z`;
   const body = poly(OUT, IN),
     stem = poly(stL, stR);
@@ -1168,17 +1176,18 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
     (day ? "" : `<path d="${sp.d}" fill="none" stroke="#fff8ec" stroke-width=".14" opacity=".7"/>`);
   // the mask fades the glass where it thins: a stroke along the spine, as wide as the body, opaque where the body is full
   let mask = "";
-  for (let i = 0; i < N; i += 2) {
+  const ms = lean ? 2 : 2;
+  for (let i = 0; i < N; i += ms) {
     const a = sp.at(i / N).p,
-      b = sp.at(Math.min(1, (i + 2.6) / N)).p,
+      b = sp.at(Math.min(1, (i + ms * 1.3) / N)).p,
       w = hw(i / N);
-    mask += `<path d="M${f(a[0])},${f(a[1])}L${f(b[0])},${f(b[1])}" stroke="#fff" stroke-opacity="${f(Math.min(1, 0.25 + w / 1.6))}" stroke-width="${f(w * 2 + 1.5)}"/>`;
+    mask += `<path d="M${fp(a[0])},${fp(a[1])}L${fp(b[0])},${fp(b[1])}" stroke="#fff" stroke-opacity="${f(Math.min(1, 0.25 + w / 1.6))}" stroke-width="${fp(w * 2 + 1.5)}"/>`;
   }
   // ——— the swimming bells: a column along the upper arc, mouths opening aft and outward, each over the next ———
   const bellsAt: string[] = [];
-  for (let i = 0; i < BRAND_BELLS; i++) {
-    const q = i / (BRAND_BELLS - 1);
-    const u = bellU(i);
+  for (let i = 0; i < NB; i++) {
+    const q = i / (NB - 1);
+    const u = bellU(i, NB);
     const { p, t } = sp.at(u);
     const no = outward(p, t);
     const k = Math.sin(Math.PI * (0.25 + 0.6 * q));
@@ -1209,7 +1218,7 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
   bells = bellsAt.reverse().join("");
   // ——— the lights: small cores in a soft bloom, lit inside glass flasks, each trailing a beaded tentacle ———
   const tentC = day ? "rgba(180,105,45,.45)" : "rgba(255,214,160,.45)";
-  BRAND_LIGHTS.forEach((l, i) => {
+  LIGHTS.forEach((l, i) => {
     const { p } = sp.at(l.u);
     const c = l.warm ? warmC : coolC;
     const sway = o.t === undefined ? 0 : 6 * Math.sin(2 * Math.PI * (T / LOOP) + i);
@@ -1229,7 +1238,7 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
       mx = tx - Math.sin(rad) * tl * 0.4,
       my = ty + tl * 0.45;
     back += `<path d="M${f(tx)},${f(ty)} Q${f(mx)},${f(my)} ${f(ex)},${f(ey)}" fill="none" stroke="${tentC}" stroke-width=".24" stroke-linecap="round"/>`;
-    for (let b = 1; b <= 4; b++) {
+    for (let b = 1; b <= (mid ? 0 : 4); b++) {
       const s2 = b / 4.6;
       const bx = (1 - s2) * (1 - s2) * tx + 2 * (1 - s2) * s2 * mx + s2 * s2 * ex,
         by = (1 - s2) * (1 - s2) * ty + 2 * (1 - s2) * s2 * my + s2 * s2 * ey;
@@ -1237,8 +1246,8 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
     }
     // the bloom carries the color; inside the flask, a small core and its cream heart
     lights += day
-      ? `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(150,205,230,.14)" stroke="rgba(18,70,100,.36)" stroke-width=".2"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.44)}" fill="${c}"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.2)}" fill="#fffdf7"/></g>`
-      : `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(170,225,255,.07)" stroke="rgba(205,240,255,.4)" stroke-width=".26"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.42)}" fill="${c}" opacity=".75"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.15)}" fill="#fffdf7"/></g>`;
+      ? `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(150,205,230,.14)" stroke="rgba(18,70,100,.36)" stroke-width=".2"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.44 * lk)}" fill="${c}"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.2 * lk)}" fill="#fffdf7"/></g>`
+      : `<g transform="translate(${f(p[0])},${f(p[1])}) rotate(${f(dir)})"><path d="${flask}" fill="rgba(170,225,255,.07)" stroke="rgba(205,240,255,.4)" stroke-width=".26"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.42 * lk)}" fill="${c}" opacity=".75"/><circle cx="0" cy="${f(ly)}" r="${f(pw * 0.15 * lk)}" fill="#fffdf7"/></g>`;
     glow += `<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(pw * (day ? 1.5 : 1.55))}" fill="${c}" opacity="${day ? 0.7 : 0.8}"/>`;
   });
   // ——— the float: a glass bulb with the warm light inside it, the brightest point by contained glow ———
@@ -1270,5 +1279,111 @@ export function brandMark(mode: Mode, size: number, o: BrandOpts = {}) {
   const std = size >= 100 ? 1.8 : 1.2;
   const defs = `<defs>${blur(id + "b", std)}${ground}<radialGradient id="${id}g" cx=".5" cy=".4" r=".62">${grad}</radialGradient>${fgrad}<mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" fill="none" stroke-linecap="round">${mask}</mask></defs>`;
   const glowG = `<g filter="url(#${id}b)" opacity=".9"${day ? ' style="mix-blend-mode:multiply"' : ""}>${glow}</g>`;
-  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(.94) translate(-49,-47)">${glowG}${back}${day ? bodySvg : `<g style="mix-blend-mode:screen">${bodySvg}</g>`}${lights}${bells}${float}</g></svg>`;
+  // no line finer than 0.75 CSS px by day, 1 by night (in drawing units, through the scale); at 1024 this changes nothing
+  const floor = ((day ? 0.75 : 1) * 100) / size / 0.94;
+  const creature = `${back}${day ? bodySvg : `<g style="mix-blend-mode:screen">${bodySvg}</g>`}${lights}${bells}${float}`.replace(
+    /stroke-width="([\d.]+)"/g,
+    (m, w: string) => (Number(w) < floor ? `stroke-width="${f(floor)}"` : m),
+  );
+  return `${svgOpen("0 0 100 100", size, o)}${defs}${tileEl}<g transform="translate(50,50) scale(.94) translate(-49,-47)">${glowG}${creature}</g></svg>`;
+}
+
+/**
+ * The mark at tab size (under 40px, and the header's 24–28): the same creature, simplified the way the critters
+ * simplify. The curl as one glass body (the shoulder of bells merged into it, as scallops on its outer edge at 32),
+ * the float as a lamp, and one or two larger lights. No SVG filter anywhere (WebKit and Chrome draw filters
+ * differently at this size): glows are radial gradients. Free on a transparent ground, trimmed to the ink.
+ */
+export function brandSmall(mode: Mode, size: number, o: Common = {}) {
+  const day = mode === "day";
+  const id = o.id ?? idFor("brandSmall", mode, size);
+  const tiny = size < 24;
+  const sp = spine(BRAND_G);
+  const N = 60;
+  const g = (n: number) => n.toFixed(1);
+  // drawing units per CSS px, in the trimmed box (76 units across)
+  const px = 69 / size;
+  const side = (() => {
+    const m = sp.at(0.5);
+    return -m.t[1] * (m.p[0] - 44) + m.t[0] * (m.p[1] - 52) > 0 ? 1 : -1;
+  })();
+  // the body: at least 1.6px thick at its tip by night (1.3 by day), fuller under the shoulder
+  const tipW = (day ? 1.3 : 1.6) * px,
+    fullW = (tiny ? 2.3 : 2.6) * px;
+  const hw = (u: number) => {
+    const w = u < 0.3 ? fullW : fullW - (fullW - tipW) * ((u - 0.3) / 0.7);
+    const head = u < 0.04 ? 0.7 + 0.3 * (u / 0.04) : 1;
+    const tip = u > 0.97 ? Math.sqrt(Math.max(0.2, 1 - Math.pow((u - 0.97) / 0.03, 2))) : 1;
+    return (w / 2) * head * tip;
+  };
+  const OUT: Pt[] = [],
+    IN: Pt[] = [],
+    SH: Pt[] = [];
+  // the shoulder: the bells' glass, outside the body along the upper arc, scalloped by its bells at 32
+  const bells = tiny ? 3 : 4;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N,
+      { p, t } = sp.at(u),
+      n: Pt = [-t[1] * side, t[0] * side],
+      w = hw(u);
+    OUT.push([p[0] + n[0] * w, p[1] + n[1] * w]);
+    IN.push([p[0] - n[0] * w, p[1] - n[1] * w]);
+    if (u >= 0.02 && u <= 0.34) {
+      const q = (u - 0.02) / 0.32;
+      const env = Math.pow(Math.sin(Math.PI * q), 0.5);
+      const scallop = 0.72 + 0.28 * Math.abs(Math.sin(Math.PI * q * bells));
+      const sw = w + (tiny ? 6 : 8.5) * env * scallop;
+      SH.push([p[0] + n[0] * sw, p[1] + n[1] * sw]);
+    }
+  }
+  const pts = (a: Pt[]) => a.map((p) => p.map(g).join(",")).join("L");
+  const body = `M${pts(OUT)}L${pts([...IN].reverse())}Z`;
+  const i0 = Math.round(0.02 * N),
+    i1 = i0 + SH.length - 1;
+  const shoulder = `M${pts(SH)}L${pts(OUT.slice(i0, i1 + 1).reverse())}Z`;
+  const ink = day ? "#1c5680" : CREATURE.night.glass;
+  const warm = day ? CREATURE.day.person : CREATURE.night.person,
+    cool = day ? CREATURE.day.agent : CREATURE.night.agent;
+  const line = Math.max(day ? 1 : 1.25, 1) * px;
+  // the shoulder's glass: a tint with a rim, and at 32 the lips between bells
+  let lips = "";
+  if (!tiny)
+    for (let b = 1; b < bells; b++) {
+      const u = 0.02 + (0.32 * b) / bells,
+        { p, t } = sp.at(u),
+        n: Pt = [-t[1] * side, t[0] * side],
+        w = hw(u);
+      lips += `M${g(p[0] + n[0] * w)},${g(p[1] + n[1] * w)}L${g(p[0] + n[0] * (w + 6.5) - t[0] * 2.2)},${g(p[1] + n[1] * (w + 6.5) - t[1] * 2.2)}`;
+    }
+  const glassFill = day ? "rgba(40,110,160,.16)" : "rgba(170,225,255,.2)";
+  const shoulderSvg =
+    `<path d="${shoulder}" fill="${glassFill}" stroke="${ink}" stroke-opacity="${day ? 0.75 : 0.7}" stroke-width="${g(line)}" stroke-linejoin="round"/>` +
+    (lips !== "" ? `<path d="${lips}" fill="none" stroke="${ink}" stroke-opacity="${day ? 0.5 : 0.5}" stroke-width="${g(line * 0.9)}" stroke-linecap="round"/>` : "");
+  // the body itself: solid in the glass's line color, with the warm stem inside at 32
+  const stem = size < 28
+    ? ""
+    : `<path d="M${pts(Array.from({ length: 50 }, (_, i) => sp.at(0.03 + (i / 49) * 0.9).p))}" fill="none" stroke="${day ? "#f0a050" : CREATURE.night.body}" stroke-width="${g(0.7 * px)}" stroke-linecap="round" opacity="${day ? 0.7 : 0.85}"/>`;
+  const bodySvg = `<path d="${body}" fill="${ink}" opacity="${day ? 0.92 : 0.9}"/>${stem}`;
+  // glows as gradients, not filters
+  const radial = (gid: string, c: string, a: number) =>
+    `<radialGradient id="${gid}"><stop offset="0" stop-color="${c}" stop-opacity="${a}"/><stop offset=".45" stop-color="${c}" stop-opacity="${f(a * 0.45)}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+  const light = (u: number, dir: number, len: number, c: string, gid: string, r: number) => {
+    const { p } = sp.at(u),
+      rad = (dir * Math.PI) / 180;
+    const x = p[0] - Math.sin(rad) * len,
+      y = p[1] + Math.cos(rad) * len;
+    return `<path d="M${g(p[0])},${g(p[1])}L${g(x)},${g(y)}" stroke="${ink}" stroke-opacity=".6" stroke-width="${g(line * 0.8)}"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r * 3)}" fill="url(#${gid})"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r)}" fill="${c}"/><circle cx="${g(x)}" cy="${g(y)}" r="${g(r * 0.45)}" fill="#fffdf7"/>`;
+  };
+  const lr = (tiny ? 2.2 : 2) * px;
+  const lights = tiny
+    ? light(0.95, -4, 7.5, cool, `${id}c`, lr)
+    : light(0.4, -40, 6.5, warm, `${id}w`, lr) + light(0.95, -4, 7.5, cool, `${id}c`, lr);
+  // the float: a lamp in a contained glow, the brightest point
+  const h0 = sp.at(0);
+  const fx = h0.p[0] - h0.t[0] * 2.4,
+    fy = h0.p[1] - h0.t[1] * 2.4;
+  const fr = (tiny ? 3.1 : 2.4) * px;
+  const float = `<circle cx="${g(fx)}" cy="${g(fy)}" r="${g(fr * 2.6)}" fill="url(#${id}f)"/><circle cx="${g(fx)}" cy="${g(fy)}" r="${g(fr)}" fill="${day ? "#ffb347" : "#ffd59a"}"/><circle cx="${g(fx - fr * 0.12)}" cy="${g(fy - fr * 0.12)}" r="${g(fr * 0.5)}" fill="#fffdf6"/>`;
+  const defs = `<defs>${radial(`${id}f`, day ? "#ff9a14" : "#ffd59a", day ? 0.55 : 0.6)}${radial(`${id}w`, warm, 0.5)}${radial(`${id}c`, cool, day ? 0.5 : 0.55)}</defs>`;
+  return `${svgOpen("15 15 69 69", size, o)}${defs}${shoulderSvg}${bodySvg}${lights}${float}</svg>`;
 }

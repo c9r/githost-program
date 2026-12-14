@@ -60,3 +60,36 @@ Open: at 1024 by day the tube's stripes (rim, highlight, stem, rim) still read a
 Sheets:
 - `4-owner-1024.png` is the owner's sheet: clean, at 1024, day and night side by side, each beside four critters at 200. `owner.ts` builds it.
 - `4-hook-512.png` shows the mark at 512, over the old curl-G.
+
+## Carried down: 180, 64, 32, 16 (and the header's 24–28)
+
+*mark-colony, 2026-12-13.* brand-lead approved round 4 at large size, and the owner's sheet went to lead. The large drawing is frozen. Every change below is gated by size, and `brandMark(mode, 1024)` and `(mode, 512)` were checked byte-identical to round 4 after each one.
+
+**180 and 64: `brandMark()`, on the tile.** It's the same drawing, carried down the way the critters are:
+- **A line floor.** No stroke is finer than 0.75 CSS px by day or 1 px by night, through the scale. At 1024 the floor sits below every line, so it changes nothing there.
+- **Under 100px (the 64):** four bells instead of five, three lights instead of four, with cores 1.45× larger, and plain tentacles without beads.
+- **Under 200px:** the paths are written at icon resolution (fewer points, one decimal) to keep the files lean.
+
+**16 to 32: `brandSmall()`, free on a transparent ground, trimmed to the ink.** It's a deliberate simplification, not a shrink:
+- The curl is one solid body in the glass's line color (ink blue by day, pale glass by night). It is at least 1.3 px thick at its tip by day and 1.6 px by night.
+- The shoulder of bells is a glass tint outside the body along the upper arc. It is scalloped by four bells, with lip lines between them, at 24 and up, and by three soft scallops, with no lips, at 16.
+- The warm stem shows inside the body at 28 and up.
+- The float is a lamp: a warm disc with a cream heart in a contained glow.
+- The lights: a warm one on the left and a cool one hanging from the bar at 24 and up, and only the cool one at 16, larger.
+- **No SVG filter anywhere.** Every glow is a radial gradient, so WebKit and Chrome draw it the same. Measured on the 1x strip, which covers each size on six tab grounds: the mean per-pixel difference between the engines is 1.7/255, and 0.3% of pixels differ by more than 40, all on antialiased edges.
+
+**Files:** `node export.ts svg` writes `svg/`:
+- `mark-{day,night}-{1024,512,180,64}.svg`: on the tile. At 64 and 180 they are about 22–26 KB raw and 5.5 KB gzipped.
+- `favicon-{16,32}.svg`: day and night inside, switched by `prefers-color-scheme`, about 6–8 KB raw and 1.7 KB gzipped.
+- `mark-small-{day,night}.svg`: for the header.
+
+**Sheets:**
+- `5-carry-down.png`: the tiles at 180 and 64, and 16, 24, 28 and 32 at 1x on the page, on Safari's and Chrome's tab grounds and on the deep, beside ines and builder-7 at 16.
+- `5-tabs-chrome-6x.png` and `5-tabs-webkit-6x.png`: the same sizes at true 1x pixels, enlarged 6x with pixelated scaling, one sheet per engine.
+- `5-header-chrome-2x.png` and `5-header-webkit-2x.png`: the mark beside the shipped wordmark (githost's lockup with its mark swapped) at 24 and 28, by day and by night.
+
+**Tools:** `zoom.ts` builds the pixel strips, and `header.ts` the header mock. `shot.ts` captures Chrome by screencast frame. WebKit has no screencast through Playwright's server, so for WebKit it takes a page screenshot.
+
+**Open:**
+- In the header, set at the wordmark's ascender height, the mark reads a little small next to the heavy wordmark, because it's airy where the old curl-G was solid. One option is to set it at about 1.15× the ascender. That's brand-lead's call.
+- A real Safari tab still needs someone with the GUI.
