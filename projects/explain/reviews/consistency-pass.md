@@ -61,3 +61,33 @@ changes in your stories/N-*.md. Other editors share the program checkout: if .gi
 wait; fetch and rebase onto origin/project/explain; commit only your file; end the message with
 "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Final reply: each change in a line, and
 what you left and why.
+
+## Round 2 (after the second whole-series viewing)
+
+The second whole-series viewer found the running example, the counts, blame, the repack and the
+engine's lifecycle now agree everywhere. What's left, decided here; series-facts points 3, 7 and 9
+have the sources.
+
+- **Captions on the shared picture:** R2 is "one object per pack" in every shared picture (a story
+  may say more in its own beats, as story 2 does). Pack keys carry their prefix everywhere:
+  `packs/r7/<time>-<id>.pack`. The Repo DO is "refs · pack list · ref log". The engine is
+  "Container · .pack + .idx on disk" (story 7 may change it where it says why).
+- **Repo DO lines:** story 5 adds Repo DO→engine (alarm) and Repo DO→R2 (delete), and says it adds
+  both. Every full picture after it (story 6 map and recap, story 7 map and whole) keeps both.
+- **Overlap's writers, one account:** the pack list's duplicates column; the engine's count at a
+  push; the Repo DO raising it when another pack was listed after the snapshot the engine checked
+  against (two pushes to different branches landing close together); and writers that set it
+  outright when they list a pack: a pull-request merge (the Worker's addPack call), a merge-queue
+  build. A repack writes 0. Each story that touches overlap says only what it needs and doesn't
+  list sources the others contradict.
+- **Repo DO calls:** a push and a clone each make two. The push's authorize call also returns the
+  pack list, because the Worker knows a push needs it before reading the body; a clone's kind (refs,
+  full clone, fetch) is in the body, read after authorizing, so its pack list is a second call; the
+  push's second call is the ref update. Story 3 says the push's half in a line; story 4 the clone's.
+- **Push size:** a request body is at most 100 MB on Cloudflare's Free and Pro plans; larger zone
+  plans admit more. Story 3 says so where large pushes are described; story 6 refers back.
+- **Sixteen** is githost's own cap, far under Cloudflare's: every story that says sixteen says it as
+  githost's.
+- **Owners, again:** the blame and compare numbers belong to story 6 (story 7 refers back); the
+  repack's memory mechanism and number belong to story 5 (story 6 refers back); the engine's
+  lifecycle to story 1 (others in a clause).
