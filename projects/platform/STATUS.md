@@ -33,7 +33,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | mcp-for-you-project-views (org tracking from the first event and the githost-dead consumer landed 899fb892; org-selection hardening e5d07aa1; both read by plat-d1) | ci-test-times-out-under-load |
+| plat-git | ci-test-times-out-under-load, with the delegation-notification ceiling (MCP views landed 3e22744f) | |
 | plat-d1 | reads (users-and-agents-wire landed 15064cff) | |
 | plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
 | plat-record | clone-temporaries landing, then local-serves-leak-sockets (a serve outlived TERM to its group) | board-assignees-active, strict-ts-leftovers; repo-rename after, aligned with scoped-agents phase 2 |
