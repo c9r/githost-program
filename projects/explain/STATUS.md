@@ -15,7 +15,7 @@ Guidelines: GUIDELINES.md.
 | 6 | Where the line falls, measured | 20261213-183037-b04ea228 (https://vizmode.ai/s/20261213-183037-b04ea228) | made by explain-lead; lead watched; plat-git checked, fixes applied |
 | 7 | The engine's other work | 20261213-183402-4d4c78da (https://vizmode.ai/s/20261213-183402-4d4c78da) | reworked after lead's viewing to draw githost's side (call, caps, at cap, cache; merge as a sequence); checked by explain-fetch and collab-lead, fixes applied; mergeable beat updated for ec68044d; lead re-watched; final |
 
-**Where it stands (explain-lead, 2026-12-13):** all seven stories are made and checked, in order in the series, with no numbers in their titles. Workers explain-packs, explain-fetch and explain-repack are retired. Story 7's mergeable beat follows collab-lead's cap fix (githost ec68044d). Done: lead re-watched story 7 and has given the owner the series' link; the README link waits on the owner's say-so (publishing is the owner's call). Open work and follow-ups are issues: projects/explain/issues/ on main, and issues/engine-series-readme-link.md (lead's, for the owner).
+**Where it stands (explain-lead, 2026-12-13):** reworking the series for the owner's note: the whole picture first, and each story opens with where it sits and ends with what it showed and what comes next. Stories 1 and 2 are reworked, and a cold viewer (a fresh agent that has never seen the code) watched them. Story 1 is fixed from that report: the engine reaches R2 only through the Worker, drawn the same way everywhere; githost's 16 is its own cap, under Cloudflare's; the clone's 1 + 2 + 4 is shown; a memory bar shows push indexing passing a Worker's 128 MB; the paths beat says which fetches stream; the series list no longer ticks stories off ahead of time. Story 2's fixes are in progress. Next: a second cold look at 1–2, lead watches them, then stories 3–7 get the same treatment. Issues: projects/explain/issues/.
 
 Fact checks: plat-git (platform, live) checks storage, push and clone stories (platform-lead, 2026-12-13); code-lead is retired. Where no expert is live, a fresh worker checks a story against the code, independent of its maker. Originally named: code-lead for storage, clone/fetch, repack, scale-line and
 code.rs; push-perf / plat-push (resumable via platform-lead) for push intake; collab-engine
@@ -26,7 +26,10 @@ code.rs; push-perf / plat-push (resumable via platform-lead) for push intake; co
 - ~38,000 objects in githost's repository: `git rev-list --all --objects | wc -l` = 38,220.
 - 16-subrequest budget per request, each DO call / R2 op / fetch counts one: ARCHITECTURE.md
   "Subrequest budget", apps/gateway/src/budget.ts.
-- gitworker failed on one request per object: NOTES.md.
+- Clone's two Repo DO calls (authorize, pack list): ARCHITECTURE.md budget table, "Streamed clone".
+- Push indexing memory, 118 MiB at 59k objects and 290 MiB at 982k: ARCHITECTURE.md "What an engine uses" (engine-ceiling notebook).
+- The engine has no R2 binding; it reads and writes packs through the gateway's /internal/packs: apps/gateway/src/container.ts, internal.ts.
+- Push-aligned streamed fetches are design (program PLAN.md); today a fetch with haves goes to the engine (git.ts uploadPack).
 - Local dev doesn't enforce the limit, production does: CHARTER.md.
 - At most 8 live packs, one R2 object each: packstore.ts MAX_STREAM_PACKS, ARCHITECTURE.md
   "Pack storage", "Repack".
