@@ -47,6 +47,15 @@ At 1024 and 512 nothing changes. No separate small-size drawing is needed.
 
 `10-day-lockup-line-0.9-1.15-1.4.webp` stays as the record of the floor that was tried and withdrawn.
 
+## The thin drawing everywhere (2026-12-14)
+
+*g-critter.* The owner still saw thickened edges, and lead asked me to match the G to the critters at every real size and place. Brand-lead's point: the reference is the drawing itself (the longroom boards, the colony at size), not in-product avatars, which carry design-director's night floor at 40px and under. So the comparisons draw every critter at 512 and scale it.
+
+What was still thickened: **the favicon** drew the tab-size small drawing (a 2.6 line) with a 0.9 px day floor and, by night, a 1.9× dark halo, the heaviest G there was. **The day lockup** carried a firmer stroke opacity (.95 against the critters' .7). Now a free G (lockup, favicon) is always the critter's full thin drawing, as drawn, scaled to wherever it's shown: the same drawing as the app icon's, with no small drawing, no floors and no halo (`eq = Infinity` in `gCritter`). The halo was my call as part of this: an outline is what the owner keeps turning down.
+- `13-in-place-beside-critters.webp`: the G as shipped on githost branch g-critter/thin-g, in the header (20px ascender), the README (280 wide), the favicon (16) and the app icon (180), each beside critters at the same size, day and night, at 2x.
+- `15-favicon-16-shipped-small-thin.webp`: at 16px on tab bars, 1x enlarged. It shows the previous favicon, the kit's small drawing, the thin drawing, then two critters as drawn. The thin one is faint and glassy, as the critters are at 16.
+- **Still open, my read:** the full drawing's inner line (the bell's echo, at half the body's width) hugs the G's inner edge, because the G's body is narrow where the bell's is wide, so at README and header sizes that edge reads doubled. `14-inner-line-variants.webp` shows both lines, the highlight only, and neither, at 512 to 16 beside the critters. I'd drop the inner line and keep the highlight. It changes the drawing itself, so it isn't part of the swap.
+
 ## The identity in use
 
 - `3-lockup.webp`: the lockup (lockup.ts), with brand-lead's shipped wordmark and the G critter in place of the curl-G. It's shown large (ascender 80) and at its real sizes: the header's 20px ascender and the front page's 28px height, day and night. Beside it are a stem version (since withdrawn: the wordmark lockup has no stem) and the shipped curl-G at the same size. The G is set as the font's own round letters are (the owner's rule): its ink overshoots the baseline and the ascender by 1.2 units. It's at the letter's size, not the airy colony mark's 1.15×, because it reads as a solid letter. The gap to the word is 0.3 of the ascender, judged by eye at both sizes.

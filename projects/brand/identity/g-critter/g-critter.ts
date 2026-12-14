@@ -59,23 +59,14 @@ function freeBox(small: boolean, stem = false): [number, number, number, number]
 const STEM_RISE = 7; // how far above the body's top the free drawing's stem passes, in body units
 /** Where the body's ink sits in the free drawing's viewBox (for setting it beside type): [x0, y0, x1, y1] and the box. */
 export function freeInk(size: number) {
-  const [x0, y0, x1, y1] = freeBox(freeSmall(size));
+  const [x0, y0, x1, y1] = freeBox(false);
   return { ink: [x0, y0, x1, y1], box: freeView(size) };
 }
 const PAD = 4; // room for the lights' blooms past the glass
 function freeView(size: number, stem = false): [number, number, number, number] {
-  const [x0, y0, x1, y1] = freeBox(freeSmall(size), stem);
+  const [x0, y0, x1, y1] = freeBox(false, stem);
   return [x0 - PAD, y0 - PAD, x1 - x0 + 2 * PAD, y1 - y0 + 2 * PAD];
 }
-/** The size of the 100 drawing a free drawing `size` px high stands for, and whether that is the small drawing. */
-function equiv(size: number, small: boolean) {
-  const [x0, y0, x1, y1] = freeBox(small);
-  return (size * 100) / (y1 - y0 + 2 * PAD);
-}
-function freeSmall(size: number) {
-  return equiv(size, true) < 28;
-}
-
 /** The body's half-width along the spine, 0 (head) to 1 (the bar's tip). A head that swells like a flask's bulb,
  * a neck where it hangs, a belly round the bowl, and a tail that tapers into the bar but never to a hair. */
 export function halfWidth(u: number) {
@@ -124,7 +115,9 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
   const free = o.free === true;
   const id = o.id ?? `gc${mode[0]}${String(size).replace(".", "_")}${free ? (o.stem === true ? "s" : "f") : (o.ground ?? "tile")[0]}`;
   const stemFree = free && o.stem === true;
-  const eq = free ? equiv(size, freeSmall(size)) * (freeView(size)[3] / freeView(size, stemFree)[3]) : size;
+  // free (the lockup, the favicon): always the critter's full thin drawing, as drawn, scaled to wherever it is shown;
+  // no small drawing and no floors (the owner, 2026-12-14: every thickening of it was the wrong fix)
+  const eq = free ? Infinity : size;
   const sp = body(0.9);
   const line = day ? "#1c5680" : CREATURE.night.glass;
   const warm = day ? CREATURE.day.person : CREATURE.night.person;
@@ -132,16 +125,11 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
   // individual()'s own size rules, exactly: under 28px the small drawing (a 2.6 line, lights 1.3x, no stem, no inner
   // lines, scale 1.22), and by night at 40px and under no line finer than NIGHT_LINE_PX (1.25 CSS px)
   const small = eq < 28;
-  // and, free by day in the small drawing (the favicon), a floor of 0.9 px so the glass holds in a tab. The lockup
-  // takes no floor: it is the critter's own thin drawing, the same with or without its stem, at every size it is
-  // shown (the owner, 2026-12-14: a thicker line was no crisper and scaled down no better). It was 1.4 px, drawn for
-  // the 20px header and thickened wherever the same file was shown larger.
-  const freeDay = free && day;
   const floor =
-    !day && eq <= 40 ? (1.25 * 100) / eq / (small ? 1.22 : 1.08) : freeDay && small ? (0.9 * 100) / eq / 1.22 : 0;
+    !day && eq <= 40 ? (1.25 * 100) / eq / (small ? 1.22 : 1.08) : 0;
   const sw = (w: number) => f(Math.max(w, floor));
   const glass = day
-    ? `fill="rgba(40,110,160,${small ? ".12" : ".07"})" stroke="#1c5680" stroke-opacity="${small || freeDay ? ".95" : ".7"}" stroke-width="${sw(small ? 2.6 : 1.3)}"`
+    ? `fill="rgba(40,110,160,${small ? ".12" : ".07"})" stroke="#1c5680" stroke-opacity="${small ? ".95" : ".7"}" stroke-width="${sw(small ? 2.6 : 1.3)}"`
     : `fill="rgba(170,225,255,.10)" stroke="#cdeeff" stroke-opacity="${floor > 0 ? ".8" : ".62"}" stroke-width="${sw(small ? 2.6 : 1.3)}"`;
   // free (lockup, favicon): the bloom is a radial gradient, not a blur filter, which WebKit draws badly at tab sizes
   const light = (x: number, y: number, R0: number, c: string, R = R0 * (small || (free && eq <= 64) ? 1.3 : 1)) =>
@@ -172,12 +160,6 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
       x0 = hang[0] - 26,
       x1 = hang[0] + 26;
     s += `<defs><linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="${f(x0)}" y1="0" x2="${f(x1)}" y2="0"><stop offset="0" stop-color="${sc}" stop-opacity="0"/><stop offset=".35" stop-color="${sc}" stop-opacity=".6"/><stop offset=".65" stop-color="${sc}" stop-opacity=".6"/><stop offset="1" stop-color="${sc}" stop-opacity="0"/></linearGradient></defs><path d="M${f(x0)},${f(yT - 4.5)} Q${f(hang[0])},${f(yT + 1.5)} ${f(x1)},${f(yT - 6)}" fill="none" stroke="url(#${id}s)" stroke-width="${sw(1.7)}" stroke-linecap="round"/><path d="M${f(hang[0])},${f(yT - 1)} L${f(hang[0])},${f(top + 1)}" stroke="${sc}" stroke-opacity=".55" stroke-width="${sw(1.4)}"/>`;
-  }
-  // the favicon by night may sit on a light tab bar (Safari can take the page's color): a faint deep halo under the
-  // pale glass gives it an edge there, and vanishes into a dark bar
-  if (free && !day && small) {
-    const lw = Number(sw(2.6));
-    s += `<path d="${outline(sp)}" fill="none" stroke="${CREATURE.night.tile}" stroke-opacity=".6" stroke-width="${f(lw * 1.9)}" stroke-linejoin="round"/>`;
   }
   s += `<path d="${outline(sp)}" ${glass} stroke-linejoin="round"/>`;
   // the inner line, as the bell's: a fainter contour inside the glass, along the inner side
