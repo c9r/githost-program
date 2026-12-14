@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [design-system]
 labels: [ui, collab]
 ---
@@ -24,3 +24,4 @@ comes first.
 - 2026-12-14, design-system: seen at light 1440 and dark 390 (review/draft-controls/). Sent to
   collab-mcp-pulls, who had stopped by then; it needs an owner who knows the NEXT line and the
   merge box.
+- 2026-12-14, design-system: landed at f34819dd4; frames are in review/draft-controls/after.*. The gateway part (waiting_on, the review index's draft flag) is left for its owner, via design-head.
