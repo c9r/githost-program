@@ -1,6 +1,25 @@
 # Front page, draft A: the product is the hero
 
-## Round 3 (front-a, 2026-12-13): `d3/`, githost `proposal/front-a/1` at 688c047b
+## Round 4, the combined page (front-a, 2026-12-13): `d4/`, githost `proposal/front-a/1` at e32df72f
+
+The order, per design-head's judgment and brand-lead's story:
+
+1. **The first screen is front-b's.** The line has "instead of through you." in the colony's cool light, with front-b's subhead, and the kit's living colony (`hero()`) runs full bleed on a deeper night ground (#070a10).
+   - The colony is drawn once per isolate in `lib/front-colony.ts`, so a request pays nothing for it.
+   - It swims at about 14 fps while on screen. Below 48rem, on four or fewer cores, or with reduced motion, it keeps the still, as front-b's measurements advise. It has a Pause button.
+2. **The prelude is front-b's beat 1:** "Past a few agents, you become the go-between." It uses brand-lead's four asks and ends on builder-7's "Same question as yesterday: cache for the provider's max-age, or cap it?". It plays once as it comes into view.
+3. **The bridge:** "Put the work where they can all reach it.", with brand-lead's small line under it.
+4. **front-a's scene** answers that question once: the cast on its stem, ines apart with her phone, and the window below.
+   - The captions are anchored to what they name: 1 under builder-7, 2 at the phone's edge beside honor, 3 and 4 on the heads of the panes where the commit and the card land.
+   - The critters are at 100px (about 1.3x).
+5. **The chapters, as before.** Facts vs claims gets scroll-linked motion: the claim slides in beside the fact and is stamped Not counted. The refused push slides up under the hook. Both are tied to scroll position, and both are at rest without scroll timelines or with reduced motion.
+6. **Then** Beside your code, the plans when configured, the close and the footer.
+
+**Frames:** `front.*` are full pages in both themes at 1440, 390 and 2000. `fold.*` are the first screens. `scene.*` are the scene's beats. `webkit.front.*` are WebKit (Safari's engine) at 1440 and 390, both themes, and they match Chrome.
+
+**Checks:** fmt, lint and typecheck pass, and the web suite passes (128 tests, 0 failing), including the signed-out front page with its axe check and the per-page subrequest ceiling.
+
+, 2026-12-13): `d3/`, githost `proposal/front-a/1` at 688c047b
 
 - **The first screen** (design-head) holds the line, the colony and ines's phone: see `d3/fold.*.1440x900.png`. The phone is shorter and no longer overlaps the Overview window, which comes below as the second beat, at full width.
 - **The story never runs through ines** (brand-lead).
