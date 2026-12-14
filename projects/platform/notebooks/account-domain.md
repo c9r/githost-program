@@ -531,3 +531,30 @@ Later steps call other Domains (Inbox, Repo, the directory) only through their t
 
 - **No members resync.** Tenant never calls Account: there's no members page and no resync message. Account's outbox delivers to its Tenant in order, with an ack, and retention never prunes an unacked event. When a batch's first seq isn't the Tenant's last acked seq + 1, the Tenant applies nothing and answers with the seq it holds. The outbox's deliver receiver then resends from that seq, inside the same message's handling. That's the only backstop against loss. (Step 2: the replication aspect's deliver handles that answer, and its test drops a batch and checks the resend.)
 - **repoPage** is plat-git's Tenant `GET /directory/repos?after=<repoId>&limit=<n>`. Callers send service claims with purpose "list". Pages go by repoId ascending, `after` is exclusive, and the limit is at most 100. The answer is `{repos: [{repoId, name, owner, visibility}], next}`, through `tenant-client.listRepos(access, ref, {after, limit})`. The deletion saga and the agents directory code against it, and it lands with Tenant's directory routes.
+
+## Against the reference platform's kinds of account (plat-retire, 2026-12-14)
+
+The owner's the reference platform write-up, Part 2 (`owner-side/convergence`, notes/references/reference-workers.md), is advisory. Where we agree: one Domain with a kind (User, Organization and Bot share the class and the aspects, and an org's unused tables cost nothing), one handle namespace across kinds, and roles read at check time rather than turned into permission rows. That last one rules out its "role changes rewrite rows" and "two code paths for one mapping" outright. Below, how each weakness it names is beaten, and what that changes.
+
+**1. A string-typed kind lets illegal states through.** the reference platform types the kind as a string, so an org can own an org, and an org can be added as a member.
+- `Account.Def` becomes a discriminated union on `type`. `ownerId: number` appears only on Bot and `baseRole` only on Organization, and `baseRole` is typed as a union, not a string. The SQL keeps a CHECK on `type`, plus one that ties `ownerId` to Bot. *(Step 1: being done now.)*
+- Cross-kind rules are checked where both rows are visible, each with a test:
+  - an agent's owner is a User or an Organization, never a Bot (`agents/create` part 1, at the owner);
+  - an org's creator is a User;
+  - only Users become org members, and only Users are invited (`org` and `invitation`, at the org, from the invitee's seal kind);
+  - an org never owns itself.
+- Tenant's `kind` imports the same union from `account/account.ts`, never a string. *(Tenant contract, plat-git.)*
+
+**2. A handle copied in five places, with no rename propagation.** Authority goes by id everywhere. A login has one authority: the D1 Registry's name→id claim, mirrored on the Account row in the same create. Every other copy has to be fed by the Account's ordered outbox, or it doesn't exist. Today those copies are Tenant's directory copy (replication/deliver) and the seal's `login`, which lives one minute. Repo policy keyed by login is the known exception, and it moves to ids (claims.ts says so).
+- A test reads every Domain's migrations and fails on a `login`, `handle` or `name`-of-an-account column not in an allowlist. Each allowlist entry names its feed.
+- Rename (§6), when it comes, adds a fourth step: the Account's outbox emits `account/renamed`, and every fed copy applies it in seq order. The old name's redirect row in the Registry keeps it from being claimed while redirects still point at it. The reference platform left exactly that open.
+
+**3. A reserved list not derived from the routes.** Our `accounts/names.ts` RESERVED is hand-kept too, with the same failure: a top-level page added without its word makes an unreachable profile.
+- The list becomes two parts. One is derived from the routes: the top-level entries of `apps/web/src/pages` and the gateway's top-level dispatch segments. The other is hand-kept, each word with its reason: GitHub's paths, the identities the host acts as, `x-access-token`.
+- A test fails when any route's first segment isn't reserved. That fails closed: a new page can't ship without its word. *(Account's create and the agents aspect both check the one list. Not schema, so the old-class rule doesn't apply.)*
+
+**4. Two stores for membership, with no transaction.** We have the same shape: the org's `members` (in the org's object) and the member's own `memberships` copy (in the member's object), written one after the other. What beats it is that only one of them is authority.
+- The org's rows decide every access check. `org/remove-member` drops them in part 1, in one transaction with its job row.
+- The member's copy grants nothing. It serves `/user/orgs` listings only. It's written by an idempotent `PUT /memberships/:org` as a must-not-be-lost saga part, so it converges, and a half-applied state shows at worst a stale listing, never access.
+- The Tenant's member copy is fed only by replication.
+- A test kills the saga between the parts and checks that access already matches the org's rows.
