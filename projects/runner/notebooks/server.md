@@ -315,3 +315,19 @@ in tokens.ts for phase 2's id-addressing).
   that inherits its goal copies the renewed session's keep_days.
 - runner-lead decided the goal repo is where a program says it; no goal means the defaults; the
   runner's own setting may be stricter.
+
+## Landings 15–17: acts by session, kept, forgotten sessions (2026-12-14, runner-server)
+
+- **533dbd2a7.** git.ts receive-pack: with no `-o session=` and `auth.actor.session` set, the
+  provenance session is `githostSessionUrl(origin, agent, id)` = `<origin>/agents/<agent>/
+  sessions/<id>`, which is runner-ui's run page.
+  - Caution: git.ts builds `{repo, ...auth.actor, session}`, and the local provenance `session`
+    (url | null) deliberately overrides `actor.session` (the id) there.
+  - No unit test can push real git; I asked runner-local's served e2e to assert the commit's
+    provenance.
+- **76601b36d.** The ack's `kept` rides the ending move: moveSession's `kept`, then the outbox
+  `kept` column (runner-queue/3), then sessionMoved, then sessions.kept (sessions/6), then the
+  session JSON's `kept`.
+- **4ec39dc38.** A retire for a session the queue no longer knows re-notes it ended ("forgotten")
+  and queues the job.
+- Left: an IP limit on /api/runner 401s.
