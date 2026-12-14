@@ -316,6 +316,9 @@ it's in.*
   hashes or the principal key. git loads repositories' own code (hooks, through the Worker Loader) and
   parses untrusted packs; web and the API render untrusted Markdown and content. The cost is one Worker's
   config and bindings, and the per-Worker keys and claim checks below carry most of it.
+  auth holds both sides of OAuth (the owner, from the reference platform): the authorization server that MCP clients and
+  apps use, and the client side of sign-in through GitHub, Google and OIDC. web owns only the public URLs
+  and forwards them, narrowly and deliberately.
   Three things follow (architect):
   - web forwards auth's sign-in and OAuth URLs through a typed client or a route table checked by a test,
     never as hand-written paths (the reference platform's forwarded Stripe webhook 404s because nothing checked one);
