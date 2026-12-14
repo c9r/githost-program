@@ -509,3 +509,46 @@ in gateway vitest means stale caches or a full disk. Delete node_modules/.vitest
 root and apps/gateway/node_modules/.vite, run one small file to warm the cache, then the
 rest. "os error 49" means the machine is out of loopback ports. Run one serve at a time, with
 --maxWorkers=2.
+
+## Against Cloudflare's current guidance (2026-12-14, runner-server)
+
+Read from developers.cloudflare.com on 2026-12-14: DO limits, lifecycle, alarms, SQLite storage,
+invoking methods, Queues batching and retries, Workers limits, TypeScript. Owner's rule: follow
+Cloudflare's current practice, and record a reason where we depart.
+
+- **The long-poll take** (RunnerQueue.take, up to 50 s; Inbox's take_delivery likewise). It's
+  allowed: a DO request has "no hard limit while the caller stays connected", waiting on a timer
+  isn't CPU, and a pending timer keeps the object from eviction for up to 15 minutes.
+  - **Cost:** the pending timer also keeps it from hibernating. Duration is billed on 128 MB
+    for the whole hold, so a runner that always holds a take is about 0.128 GB × 86,400 s ≈
+    11,000 GB-s a day, or about 330,000 GB-s a month. The Paid plan includes 400,000, and past
+    that it's $12.50 per million: roughly $4 a month per always-connected runner, and the same
+    again per agent with a plugin holding take_delivery.
+  - **Departure, kept for now:** Cloudflare's hibernatable path is WebSockets with the
+    Hibernation API, which a held HTTP request can't use. We keep long-polling because githostd
+    and the plugin are plain HTTP clients and the wire is the acceptance-facing shape.
+  - **Revisit** if runners or agents number in the hundreds: a hibernating WebSocket take, or a
+    shorter hold, cuts the duration to near zero.
+  - A runtime update gives in-flight requests 30 s, so a take can be cut. githostd takes again,
+    and nothing is lost, since a job is leased only when it's handed out.
+- **Alarms:** one per object, at least once, and a throwing `alarm()` is retried 6 times from 2 s.
+  RunnerQueue's alarm doesn't throw. tell() catches the Account call's failure and re-arms in
+  5 s, which is what Cloudflare recommends ("catch exceptions and reschedule"). Nothing to change.
+- **SQL cursors** are consumed before any await: `untold` calls toArray before tell's first
+  Account call, and so does every *-sql.ts read I checked. Nothing to change.
+- **RPC vs fetch:** Cloudflare says new projects "should prefer to invoke RPC methods" on a DO.
+  The old classes do. The new Domains route through `fetch` with typed clients (the owner's
+  backend skills): a departure, and carrier.md (project/platform) gives the reason: one
+  claims-checked edge per Domain, errors as HTTP, and a route tree that can be read and budgeted.
+- **The githost-wake consumer** follows the batch API as documented: each message is acked or
+  retried on its own (`m.ack()` / `m.retry()`), so one failure doesn't redeliver the batch
+  (max_batch_size 3, max_batch_timeout 0, max_retries 3).
+  - **Gap:** no dead-letter queue. A wake that fails 3 times is deleted. That's tolerable,
+    because notify's producer re-wakes with backoff while nothing takes (997fb62b), but it's
+    worth one line in wrangler or a DLQ. The retries carry no delay either; `retry({
+    delaySeconds: 2 ** attempts })` would space them.
+- **Types:** Cloudflare recommends `wrangler types` (generated, ambient) for applications. The
+  owner's rule is explicit imports from @cloudflare/workers-types, since ambient types are an
+  anti-pattern here. The runner files now import theirs explicitly (branch runner/cf-practice).
+  The gateway's tsconfig still lists the package in `types`, so the ambient globals remain until
+  platform removes them.
