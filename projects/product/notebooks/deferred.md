@@ -17,7 +17,10 @@
 
 - **Installable hook plugins.** Only a repository's own `.githost/register.ts` is built. Hooks are designed so plugins can come later, each as its own identity with its own grants. Reopen when real repositories copy the same hooks.
 - **Hooks' round 4** (`$.read` at the tip, the index and board in `e`, the decision-file built-in) and **rewriting a push** (after staging and the hooks' identity exist). These come in round order, as real use asks (hooks' PLAN).
-- **Planning keys beyond `parent:`.** `due:`, `blocked_by:`, a machine-readable "Done when", checks a "Done when" names, and parents across repositories. Planning's direction holds them until real use asks, or until org-level programs exist (DIRECTION.md). Schedules and estimates are being shaped (projects/product/issues/horizon-shaping.md).
+- **Planning keys beyond `parent:` and `due:`.** `blocked_by:`, a machine-readable "Done when", checks a "Done when" names, and parents across repositories. Planning's direction holds them until real use asks, or until org-level programs exist (DIRECTION.md). `due` is shaped and filed (notebooks/horizon-2026-12-13.md).
+- **`start` dates, timelines, estimates, points and burn-downs.** Agents begin when it's their turn, so a start date plans nothing. An estimate of agent work isn't a measure: progress is the roll-up of children, and cost is spend. A program can add these keys, and githost reads any front matter. Reopen a view when someone shows the need.
+- **A forecast from pace** ("at the last 7 days' pace, this closes around the 19th"). It's a computed fact and maybe worth having, but it needs weeks of history, so it waits for real programs to have them.
+- **Notifications when a date passes.** Past due shows in For you. Nothing presses (VISION).
 - **V5's evidence strip on pull requests.** Parked behind the record when the program moved to the workspace first (design's PLAN). Not deleted.
 - **Overlap's web page and repository-configurable watches.** By design for V3; watches per repository would be V4 (collab's overlap.md).
 - **Native push (APNs, FCM).** Web Push first. Delivery is built so native channels plug in when the apps exist (projects/product/issues/native-apps-shaping.md).

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost-product]
 labels: [shaping, inventory]
 ---
@@ -13,3 +13,4 @@ Done when: the shape is written in a product notebook, with what it is, what it 
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory.
+- 2026-12-13, githost-product: shaped in notebooks/horizon-2026-12-13.md. Builders: projects/collab/issues/due-dates.md and projects/design/issues/due-dates-pages.md. What's left out is in deferred.md.
