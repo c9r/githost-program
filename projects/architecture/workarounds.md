@@ -539,3 +539,29 @@ browser). Those stay.
 **Who owns it:** each production bug in the table goes to its area's owner now, independent of any
 harness move. plat-md owns the helper fixes (`until` that swallows, loops that fall through), which
 are an afternoon's work.
+
+## Routing (2026-12-14)
+
+**Lead and platform-lead assigned the items:**
+- **#1:** plat-pack builds serve on `createTestHarness()`. It first checks `listen()` on a fixed
+  `$PORT` with no network; if either fails, raw Miniflare is the documented departure. selfhost is
+  also informed.
+- **#2:** plat-record, after the seal. Counting moves to tests at the binding boundary,
+  `limits.subrequests` becomes the production backstop, the budget is per message, and nothing
+  slices batches.
+- **#3:** plat-d1 now takes the public `/internal` branch and the raw `x-githost-secret`, with
+  plat-record reviewing. plat-pack takes `ENGINE_URL` and the container lifecycle after the serve.
+- **#4:** plat-actors.
+- **#6:** plat-md's Inbox Domain.
+- **#7:** plat-d1.
+- **#8–#16:** my recommended order went to platform-lead: 12, then 11 and 10, then 8 with landing 2,
+  then 9, 14, 15, 13 and 16.
+
+**The appendix's hidden production bugs went to their owners, with lead copied on each:**
+- **collab-lead:** decisions-feed confidentiality first, then turn ordering, revocation, the merge
+  race, read-your-write on Close, the edited marker, and absence proved by sleeping.
+- **plat-pack:** reclaim's stale cache.
+- **runner-lead:** the role version.
+- **design-head:** OAuth taps.
+- **platform-lead:** DELETE 503, the private-repository cache purge, the "new since" ordering, and
+  the billing guards.
