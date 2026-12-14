@@ -460,7 +460,7 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 
 ## Status (plat-retire, 2026-12-14): step 1 built, work in progress
 
-- **Branch:** githost `proposal/plat-retire/account-domain-4`, rebased on main after the binding rename (b5933ab6), with Workers types imported explicitly. Its last commit has not been typechecked or tested yet: a platform restart interrupted the check. Earlier tips were tsc, oxlint and 16/16 clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
+- **Branch:** githost `proposal/plat-retire/account-domain-5`, rebased on main after the 2026-12-14 restart, with Workers types imported explicitly. Its last commit has not been typechecked or tested yet: a platform restart interrupted the check. Earlier tips were tsc, oxlint and 16/16 clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
 - **Cloudflare DO docs check (2026-12-14).**
   - `ctx.id.name` is set when the object is reached through `getByName`/`idFromName`, and during alarms scheduled after 2026-03-15. That matches `selfNameOf`. Alarms are only ever set from fetch, so no old-alarm gap.
   - Cursors are consumed synchronously and `transactionSync` callbacks are synchronous. Both match.
@@ -500,3 +500,7 @@ The Repo Domain's delete saga is one must-not-be-lost message, delivered at leas
 ### Landing rule (platform-lead, 2026-12-14)
 
 Domain pieces land on main once the full gate passes on a fresh rebase. lead then reads them on main and sends findings back. Step 1 waits only for plat-record's claims module (`src/auth/claims*.ts`), which isn't on main yet. `claims-shim.ts` mints unsigned seals and must never land.
+
+### Typecheck stall (plat-retire, 2026-12-14)
+
+With TS 7 on account-domain-5, `tsc --noEmit -p apps/gateway --singleThreaded` printed nothing for over 10 minutes. On main it takes about 10 s (platform-lead). The machine was at load 160, but that alone doesn't explain it, so I'm checking whether something in the branch blows up the type checking. My explicit `@cloudflare/workers-types` imports follow main's `queue/*.ts`. Next: time main, then bisect the branch's three commits with `--extendedDiagnostics`.
