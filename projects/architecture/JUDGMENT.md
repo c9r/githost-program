@@ -404,3 +404,6 @@ next. Three changes requested:
   every rule-input change, makes older signatures miss, and the root writes the fresh one to the
   home. Removals and demotions clear the signature synchronously. Root ≤8, child ≤8, 3 probes kept.
   Nothing more from me; piece 1 is under way.
+- plat-git took the last note: a reader with 0 or 1 source is served by the root alone (2, or ≤11 with
+  probes), and the design lists invocations per long-poll beside subrequests. Every review point is
+  closed, and piece 1 is being built.
