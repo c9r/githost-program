@@ -58,3 +58,17 @@ code.rs; push-perf / plat-push (resumable via platform-lead) for push intake; co
 - Object ids: SHA-1 of type, size and contents.
 - "a clone spends all sixteen on its first sixteen objects" → "has spent all sixteen before it has
   read a handful" (3 go to the credential and the Repo DO).
+
+## Story 1 in the consistency pass (2026-12-13, against githost main a1fd06d1)
+
+- `b1`: new line for the engine's lifecycle (series-facts point 1): each repository gets its own
+  engine, a container its Engine DO (named here, so story 6 can use it) starts on the first call
+  and stops after two idle minutes; its disk is only a cache, refilled from R2 when it wakes.
+  Sources: budget.ts `engineFetch`, container.ts:43, plans-config.ts:172-176 (`ENGINE_IDLE_MS`,
+  default 2 minutes), crates/engine/Dockerfile:15 ("disposable … refills from R2"). The line before
+  drops "the engine can rebuild its whole disk from it" so the disk is said once.
+- `packs`: the streamed-clone count is a teaser now ("a few fixed calls, then one R2 read per pack;
+  seven of the sixteen here"); the meter goes 0 → 3 → 7 without naming each call, and the beat's
+  last line says "Clone and fetch counts every call and shows how". Story 4 owns the count.
+- Series list (`series`): checked against the series order; titles and the narration's summaries
+  match the seven stories. No change.

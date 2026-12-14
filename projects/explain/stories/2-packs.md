@@ -169,3 +169,17 @@ An expert viewer checked every byte; the arithmetic held. Timing and a few gaps 
 - `pack` and `exists`: captions and flashes where the words change subject (the local clone, the
   same format in R2; each part of the recap).
 
+## Consistency pass (2026-12-13, against githost main a1fd06d1)
+
+- `where`, `list`, `disk` now keep the shared picture's shape: git client and Worker on the left,
+  the Repo DO above and to the right, R2 on the right, the engine below and to the right, with
+  Worker↔R2 and Worker↔engine double. The client is drawn again (it was missing), the Repo DO moves
+  from left of the Worker to above it, and the delta tree, the packs table and the disk listing go
+  in the band below (the listing now sits right of the engine). Same steps and timing as before.
+- `check` and `dups`: the push is "a made-up push"; the duplicates row has no seq ("–") and a
+  caption "a hypothetical push (example)", so it isn't read as a fifth pack. The series' fifth pack
+  is story 3's c41a (22 objects, 0 duplicates).
+- `dups` no longer repeats "a pack that fails the check is deleted from R2" (`disk` says it once).
+- `disk`: "the whole disk can be lost" becomes "lost on every sleep" (series-facts point 1); story
+  1 states the lifecycle, this beat shows how the markers make the refill work.
+
