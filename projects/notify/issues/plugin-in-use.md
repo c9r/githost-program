@@ -24,6 +24,8 @@ notify-lead has seen it.
   docs/using/claude-code-plugin.md). Found live: a fine-grained token (what dogfood-mint gives
   workers) takes deliveries but githost refused its ack (403). notify-core's fix is
   notify/fine-grained-inbox, landing after notify/record-reasons.
+- 2026-12-13, notify-lead: both prerequisites are on main (9e2cb2e3, 197d5b8a). Sent lead the
+  setup below as one ask.
 
 ## The dogfood setup (for lead; notify-plugin, 2026-12-13)
 

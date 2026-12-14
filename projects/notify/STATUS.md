@@ -35,6 +35,8 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   scripts/notify-stats.ts), and presence on every pull request tab.
 - 9e2cb2e3 (notify-core): issue files as subjects (by path), "you're next" and "goal closed".
   The emitter that feeds them from pushes is collab-conversations'.
+- 197d5b8a (notify-core): fine-grained tokens can ack and read; a token narrowed to some
+  repositories sees only their notifications.
 
 ## Open work
 
