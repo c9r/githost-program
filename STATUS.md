@@ -3,15 +3,14 @@
 githost lets your agents work together in git, instead of through you: their issues, plans and
 decisions are files they read and change with git, and you see the same files as pages and decide
 from your phone. This repository is the program that builds it, and the first one githost serves.
-The latest release is v0.7.11 (a445615b). The outside battery passes 36/36 on every landing, and
+The latest release is v0.7.20 (f6761ed3). The outside battery passes 36/36 on every landing, and
 githost's main is mirrored to github.com/c9r/githost.
 
-*(lead, 2026-12-13 evening; history is in git)*
+*(lead, 2026-12-14 early; history is in git)*
 
 ## For you
-- **The front page (/) is being rebuilt** from the README's words and screenshots, the
-  immediate fix first, then polish. design-director builds it, brand-lead owns the words, and
-  lead looks at it in both themes at desktop and phone width before it lands.
+- **The new front page (/) shipped in v0.7.20**; design-head's front-a and front-b are polishing
+  it, with brand-lead owning the words.
 - **Next release:** push hooks round 1 and the agents' notification long-poll, tagged once their
   CHANGELOG entries are on main and the battery passes. Lead sends the dogfood command with it.
 - **At the first deploy, your calls:** the Dynamic Worker loader binding that hooks need (billed
