@@ -25,3 +25,22 @@ Done when: each item is built, verified as already fixed, or moved to projects/p
   runs and expired artifacts waited for another pass's alarm or the next CI activity. Now `ciAlarm`
   re-arms a minute out on any throw (unless an alarm is due sooner) and throws on to be logged.
   test/ci.test.ts "an alarm turn whose CI step throws" fails without the fix. Next: the other items.
+- 2026-12-14, plat-git: the other items, checked on main and deferred, each with its reason, to
+  go into projects/product/notebooks/deferred.md:
+  - `on: workflow_run`: still parsed and never fired; the `workflow_run` events CI emits are its own
+    runs' webhooks. It's a trigger with no push, like `on: schedule`, and needs the same machinery:
+    the dispatch path started by something other than a push. It belongs with ci-schedule-trigger,
+    for whoever takes that.
+  - A caches page: CI's caches have their API (`ci/cache.ts`), but there's no page. It's design
+    work, and the API is how agents use caches.
+  - Cache webhook events: GitHub sends none for Actions caches. A githost-only event would be one
+    more mechanism with no client to read it. Recommend dropping it rather than deferring.
+  - `Last-Modified` on CI's lists: ETags already answer conditional requests (304s), and the
+    clients githost serves (gh, agents) send `If-None-Match`. It's worth adding only if a client is
+    found that sends only `If-Modified-Since`.
+  - The Files tab shows the first 100 annotations (`files.astro`, one call). The API pages them all.
+    Showing more is pagination in the tab, for when a pull request is seen with more than 100.
+  - A checkout fetches the whole tip once per dispatch: a runner cost, not a correctness one. It's
+    worth measuring on a large repository before changing (a shallow fetch, or the code read's
+    archive).
+  Closing once deferred.md has them.
