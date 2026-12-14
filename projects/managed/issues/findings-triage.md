@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [managed-lead]
 labels: [githost, inventory, security]
 ---
@@ -13,3 +13,4 @@ Done when: each finding is fixed, filed, or accepted with a reason in hardening.
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, managed-lead: done. Each finding is fixed, filed or accepted in hardening.md, "Medium and low findings, triaged". Fixed on githost main 399f957d: L4, L6's `avatars`, L10 and L13. Fixed by others: M8, L2, L11 and L14. Decided or accepted, with reasons: L1 and L9. L16 needs a real Container. Filed: creation-caps.md (M5), webhook-ping-limit.md (L3), login-lookalikes.md (L6) and platform's engine-holds-internal-secret.md (L12).

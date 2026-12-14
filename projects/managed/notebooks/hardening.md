@@ -175,13 +175,13 @@ Each was checked against githost main on 12-13 and is fixed, filed or accepted:
 - **L1, notifications outlive access:** accepted. A thread keeps only what was already delivered to the person while they had access, and new events are filtered, like an email already sent. Removing threads at revocation would mean a call into each affected inbox, which for an org change is many: the subrequest constraint rules it out.
 - **L2, delivery logs and threads grow:** fixed. Deliveries are kept to 500 and 30 days (hooks/store.ts), and threads to 152 days (THREAD_KEEP_MS).
 - **L3, pings and redeliveries repeat at will:** bounded per account by the write limit since H4, and kept off private targets since H3. The per-hook limit and deactivation are filed: issues/webhook-ping-limit.md.
-- **L4, GraphQL has no cross-site check:** fixing on managed/hardening-low (v3's check, applied to cookie callers).
-- **L6, look-alike logins:** `avatars` reserved on managed/hardening-low, since every `avatar_url` points at `/avatars/<login>`. Punctuation look-alikes are filed: issues/login-lookalikes.md.
+- **L4, GraphQL has no cross-site check:** fixed on githost main 399f957d. A mutation on a session cookie from another site is refused, as v3's writes are; tests/api/run.ts checks it with the session-cookie checks.
+- **L6, look-alike logins:** `avatars` is reserved (399f957d), since every `avatar_url` points at `/avatars/<login>`. Punctuation look-alikes are filed: issues/login-lookalikes.md.
 - **L9, any reader lists collaborators:** decided (githost-product, 2026-12-12). A reader who reaches a repository only because it's public is refused, as on GitHub. People inside the repository see each other, because seeing who else works there is part of working there. Outside collaborators are hidden from org non-members without write.
-- **L10, release assets without nosniff:** fixing on managed/hardening-low.
+- **L10, release assets without nosniff:** fixed (399f957d); tests/api/releases.ts checks the header.
 - **L11, an empty INTERNAL_SECRET:** fixed. Both upload MACs refuse to sign without a secret (ci/artifacts.ts, ci/cache.ts), and no dispatch token is signed without one.
 - **L12, the engine holds INTERNAL_SECRET:** open, and platform's. Filed: projects/platform/issues/engine-holds-internal-secret.md.
-- **L13, non-constant-time comparisons:** fixing on managed/hardening-low (the engine's and the runner's secret checks).
+- **L13, non-constant-time comparisons:** fixed (399f957d). The engine and the runner compare `x-githost-secret` in constant time, as the gateway already did.
 - **L14, job-log polls count as page views:** fixed by H4 (5). The job log calls the API directly, and only a page render carries the page-view header.
 - **L16, CI isolation on Cloudflare:** can be checked only on a real Container. It's on STATUS's staging list.
 

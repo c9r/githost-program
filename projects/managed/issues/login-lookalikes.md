@@ -12,4 +12,4 @@ Done when: the Registry refuses a new login whose form with `.`, `_` and `-` fol
 
 ## Notes
 
-- 2026-12-13, managed-lead: filed in the findings triage. The other half of L6, `avatars` not being reserved while every `avatar_url` points at `/avatars/<login>`, is fixed on managed/hardening-low.
+- 2026-12-13, managed-lead: filed in the findings triage. The other half of L6, `avatars` not being reserved while every `avatar_url` points at `/avatars/<login>`, is fixed on githost main 399f957d.
