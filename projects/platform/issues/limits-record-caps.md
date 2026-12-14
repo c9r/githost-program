@@ -21,7 +21,7 @@ is refused with the reason. A test for each.
 ## Notes
 
 - 2026-12-14, plat-md: found by the limits audit (notebooks/limits-audit.md, which has every row's table entry).
-- 2026-12-14, plat-md: done, landed on githost main as c7e0c2a5. Each row:
+- 2026-12-14, plat-md: done, landed on githost main as e4c2d309. Each row:
   - Status, plan or notes over 1 MiB (record.rs BLOB_MAX): **says, never absent.** The engine tells
     a file too large to read from a missing one (`File::TooLarge`): it's still the project's status
     or plan file, its document says `too_large` (bytes) with `markdown: null`, its status line says
