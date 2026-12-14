@@ -460,7 +460,7 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 
 ## Status (plat-retire, 2026-12-14): step 1 built, work in progress
 
-- **Branch:** githost `proposal/plat-retire/account-domain-6`, rebased on main after b20d25b7 (no ambient Workers types), with Workers types imported explicitly. Its tsc (src 21 s and test 27 s, single-threaded), oxlint and account-domain tests (16/16) are clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
+- **Branch:** githost `proposal/plat-retire/account-domain-7`, on main after b20d25b7, with the claims stand-in mirroring plat-record's edge-auth, with Workers types imported explicitly. Its tsc (src 21 s and test 27 s, single-threaded), oxlint and account-domain tests (16/16) are clean. account-domain-3 and -2 are superseded. The earlier `proposal/plat-retire/account-domain` is abandoned: it picked up re-committed copies of main commits in a rebase.
 - **Cloudflare DO docs check (2026-12-14).**
   - `ctx.id.name` is set when the object is reached through `getByName`/`idFromName`, and during alarms scheduled after 2026-03-15. That matches `selfNameOf`. Alarms are only ever set from fetch, so no old-alarm gap.
   - Cursors are consumed synchronously and `transactionSync` callbacks are synchronous. Both match.
@@ -504,3 +504,13 @@ Domain pieces land on main once the full gate passes on a fresh rebase. lead the
 ### Typecheck stall: solved (plat-retire, 2026-12-14)
 
 TS 7's checker hung, with no output for over 10 minutes, on `declare ctx: DurableObjectState<{}>` in AccountDomain. The cause was relating the imported `DurableObjectState` to the ambient copy that the tsconfig's `types: ["@cloudflare/workers-types"]` still loaded. plat-git hit the same hang. Main dropped the ambient types at b20d25b7. Rebased onto it, tsc takes 21 s.
+
+### The swap to plat-record's claims module (plat-retire, 2026-12-14)
+
+`claims-shim.ts` now mirrors edge-auth's API: the type names Principal, Token and Service; the seal layout `v1.<b64url>.<mac>` carrying `{v, claims, aud, exp, rid}`; `getAuthClaims(env, request, self)`; and `mintClaims`'s 500 bad-claims refusals. Every route opens its seal with `getAuthClaims`; the old `claimsOfRequest` is gone. POST /verify checks the caller's `aud` against `OBJECT_NAME` and `MAX_SEAL_AUD` and answers 422 for a bad one, since it's the caller's input. mintClaims's own check stays as the backstop.
+
+When the module lands, the swap is:
+- point `Claims`, `Principal`, `Token`, `Service` and `MAX_SEAL_AUD` at `../auth/claims`, `getAuthClaims` and `isSeal` at `../auth/claims-auth`, `mintClaims` at `../auth/claims-mint` (tests: `mintServiceClaims` for the gateway seals), and `OBJECT_NAME` at `../env`;
+- delete the stand-in;
+- make sure the test env has `INTERNAL_SECRET`;
+- then the full gate, one suite at a time.
