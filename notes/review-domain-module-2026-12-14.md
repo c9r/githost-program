@@ -110,3 +110,17 @@ and retention. The cause was treating an expected failure as a throw. So:
 Test: a receiver that throws holds every later message, whatever its type or key, until it
 succeeds. A receiver whose engine call fails records the failure, its successor runs later, and the
 messages behind it run now.
+
+## SQL: consistency with backend-sql (the owner, 2026-12-14)
+
+The rebuild writes SQL as concatenated strings with `?` placeholders, with explicit columns,
+RETURNING on every mutation, and named parameter types. Template literals aren't forbidden, but
+each one needs a clarity reason written beside it, and it's listed as a departure. The owner's
+reason: a template literal makes it too tempting to substitute a value instead of binding it, and
+it makes the SQL less explicit, so consistency matters.
+
+Measured on githost main (81372d5) under apps/gateway/src: 335 SQL calls in template literals and
+1,470 concatenated, with 324 substitutions. The ones read (tenant.ts's role alias, repo.ts's
+abbreviated-oid length, search/involve.ts's placeholder-built `who`, account.ts's column probe)
+bind every value. But proving that took reading each one, and under concatenation a search for
+`${` would find every risk. The rebuild replaces this code rather than converting it.
