@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [plat-git]
 labels: [tests, upgrade, ci]
 ---
@@ -15,3 +15,8 @@ Done when: the upgrade suite's result doesn't depend on its cache's age. For exa
 ## Notes
 
 - 2026-12-14, platform-lead: filed from runner-server's analysis. tests/upgrade was plat-tenant's; platform holds it now.
+- 2026-12-14, plat-git: landed at df55a6eb. The cause isn't the cache's age as such. The seed waited for its own workflow_dispatch run, not for the runs its five pushes dispatch, so a loaded machine could cache a dispatch still pending or a run unfinished. CI's alarm then finished it when the cache was served later, depending on its age: retryDispatches re-sends a pending dispatch once its backoff has passed, and the watchdog ends a run after STALL_MS. Run 3 is one of those push runs.
+  - The fix: tests/upgrade/settled.ts reads the state's Durable Object SQLite files (a pending dispatch has no run yet, so no API lists it). The seed now waits until no dispatch is pending and no run is unfinished, up to 10 min, before its snapshot. A cached seed that isn't settled is seeded again, which repairs caches made before this.
+  - Why age then can't matter: CI's age-based alarm paths select only pending dispatches (retryDispatches) and runs not completed (the watchdog). DISPATCH_KEEP_MS (7 days) clears kept dispatches, which matters only to a re-run, and the suite doesn't re-run seeded runs.
+  - Checked: my fresh seed was settled (9 dispatches sent, 6 runs completed; the push runs fail in about 40 ms, since those commits have no matching workflow). A fabricated unsettled state is reported exactly. The suite passes after reseeding ("CI settled 18 ms after seeding").
+  - Not done literally: a test serving a cache older than both bounds. Faking every stored time in a copied state would be a large, fragile test. With the state settled, no age-based path has anything to select, which is shown above from CI's own queries. Left at doing for platform-lead to accept this or ask for the aged test.
