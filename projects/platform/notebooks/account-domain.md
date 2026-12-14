@@ -443,3 +443,5 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
 - the per-instance subrequest bound;
 - chaining past a width cap (`retire:<id>:<gen>:<n>`);
 - a creation 429 and `instance.already_exists` (matched on the message) handled as domain state by the start-pending mark's handler.
+
+**`POST /session/moved` takes the outbox `seq`** (plat-md, from runner-queue-domain.md; runner-server's reorder race, runner-queue-awaits.md await 4). The session row keeps `lastMoveSeq`. A move whose seq is at or below it answers 200 and changes nothing, compared and set in one transaction. That way a move told late can't undo a newer one, even if the RunnerQueue ever tells them out of order. Test: deliver seq 2, then seq 1, and the session stays at seq 2's runner and state.
