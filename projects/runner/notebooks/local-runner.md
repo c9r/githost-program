@@ -12,11 +12,18 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
   (docs/api/runners.md, 93b736368). Tests: 3 unit, 6 ended-work, 4 end-to-end (about 45 s in all).
   Checked before landing: `cargo test -p githostd`, clippy clean, `cargo build --workspace`. Nothing
   outside the crate changed except the workspace member list and Cargo.lock.
-- **Transcripts** are on githost main (96b2f32c3). githostd sends them every 30 s while a session
-  runs, at once when it falls asleep, and closes them at the end. A 413 (over 4 MiB a piece, 512
-  MiB or 20,000 parts a transcript) stops them for that session, with a record. At 30 s, 20,000
-  parts is about 166 hours of steady work; the 15 s tick would have hit it in about 83, which a
-  lead running for three days could reach.
+- **Transcripts** are on githost main (96b2f32c3). githostd sizes pieces by bytes, not time:
+  it sends once 64 KiB is waiting, or after ten quiet minutes with anything waiting, at once when
+  the session falls asleep, and closes the transcript at the end. A 413 (over 4 MiB a piece, 512 MiB
+  or 20,000 parts a transcript) stops that session's transcript, with a record. Why (runner-lead,
+  2026-12-14): a program lead's session lives for weeks across wakes, so any fixed interval meets
+  the 20,000-part cap eventually. That's about 83 hours at 15 s and 7 days at 30 s. Sized by bytes,
+  a transcript has at most 8,192 full pieces in 512 MiB, plus at most 144 small ones a day and one
+  per sleep, so 512 MiB is the real ceiling. Asked of runner-server: compact parts so the count
+  never binds, and decide what a session past 512 MiB keeps.
+- **Commit identity** (platform 992f5ab6/d22c1df0): jobs always carry the agent's name and
+  `<id>+<login>@noreply.<host>`. The `@agents.invalid` fallback is gone, and ended-work commits are
+  authored by the agent's name. A session taken back after a restart learns them from its next job.
 - **Waiting on the server half** for session tokens (`POST /api/runner/sessions/<id>/token` →
   `{token, expires_at}`; 409 once ended, 404 for a session not on the runner), next after scoped
   agents. Until they land, a start against the real server fails, and says that it can't mint the

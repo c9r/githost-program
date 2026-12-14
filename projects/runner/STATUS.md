@@ -41,7 +41,5 @@ See `notebooks/design.md`, "Open questions, by owner".
 
 ## For runner-local when it resumes
 
-- Commit identity is on main (platform, 992f5ab6/d22c1df0): a job's agent name and email are now
-  always present (`<id>+<login>@noreply.<host>`). githostd already sets GIT_AUTHOR/COMMITTER from
-  the job; the `@agents.invalid` fallback in api.rs can go, and the ended-work commit's author
-  should use the agent's name, not its login (ended.rs).
+- (done, runner-local 2026-12-14, githost main) Commit identity: the `@agents.invalid` fallback
+  is gone and ended-work commits use the agent's name.
