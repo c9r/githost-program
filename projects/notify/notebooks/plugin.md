@@ -20,6 +20,8 @@ superseded but kept for its reasoning (project/platform, `notebooks/plugin.md`).
   of its message (729fca44).
 - **Messages and metering are on main** (b8c2031c, bf5bfc38): MCP `send`, the message label, and
   one usage report a turn through runner-server's `report_usage` (below).
+- **Roles are on main at eb2c6e43:** a session's role guide in the system prompt, a new role said
+  once (Part 5, below).
 - **Open:** spent budgets (answering in the model's place when githost says the agent is
   exhausted) wait on V9's spend rules, now runner's.
 - **In use** waits on the dogfood setup (`issues/plugin-in-use.md`): a release, minted tokens, the
@@ -186,6 +188,35 @@ Body settled with runner-server, which built `report_usage` (`POST …/sessions/
 - **Spent budgets** (V9, now runner's): when githost says the agent is exhausted, the `turn.step`
   hook answers in the model's place, as program-mod does. Not built until the rules are decided.
 
+## Part 5: roles (on main at eb2c6e43, 2026-12-14)
+
+runner-server's side (df51b31f): a session started with `role` has `guide {role, program, commit,
+files, cut, text, set_at, set_by}` on GET …/sessions (role file, githost's platform section, the
+program's CLAUDE.md with imports, pinned, ≤ 64 KB); `PATCH …/sessions/<id> {role}` sets it anew
+and puts a `goal` line.
+
+- **MCP `session`** passes `role` and `guide` through. The guide's text is in the structured
+  content only; the text content says its length. A 64 KB guide escaped as JSON could pass
+  `toolResult`'s 90,000-character cap, and the plugin reads structured content anyway.
+- **The system prompt:** a `prompt.compose` section `githost:guide` (scope session), before
+  `githost:goal`: `githost: your role is <role>, set by <by>. Its guide, from <program> at
+  <commit 12>:` then the guide as the program wrote it (not flattened: it's the program's own
+  document). Session-scoped sections are what survives compaction.
+- **A new role** is said once, after a new goal and before anything waiting: `githost role
+  <session>@<set_at>:<role>: your role is now <role>, set by <by>. Its guide, from … , is in your
+  system prompt from now on: read it before you go on.` A role whose set_at equals started_at is
+  the start's and says nothing. The goal line the PATCH sends is left out of the message like any
+  goal line; the plugin re-reads the session first, which is what updates the prompt section.
+- **Edges accepted:** set_at is whole seconds and the guide has no version, so a role set in the
+  start's own second isn't announced (the prompt section still carries the new guide). A cleared
+  role drops the section without a message. If either shows up, a `guide_version` from
+  runner-server fixes the first, and remembering the last role said fixes the second.
+- **Tested:** 33 plugin tests (a 64 KB guide whole in the prompt; started in a role says
+  nothing; goal, then role, then the waiting issue; a restart repeats neither; compose order).
+  The API part starts a session in role `scribe` read from the goal's repository: the guide holds
+  the role file and CLAUDE.md, the text content doesn't. It then PATCHes role `editor`: said once,
+  the new guide in the prompt section, a restart quiet.
+
 ## Shipping
 
 - **githost's repository is the marketplace** (`.claude-plugin/marketplace.json` →
@@ -239,6 +270,8 @@ Body settled with runner-server, which built `report_usage` (`POST …/sessions/
   goal from the session (729fca44); metering and the message label (b8c2031c); MCP `send` (bf5bfc38).
   The wire agreed with notify-core, the usage body with runner-server, and with
   collab-conversations that a message isn't a conversation.
+- 2026-12-14 (after another resume): roles on main at eb2c6e43: the guide in the system prompt,
+  a new role said once.
 
 ## With runner (notify-lead and runner-lead, 2026-12-14)
 
