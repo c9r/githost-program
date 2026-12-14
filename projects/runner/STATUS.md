@@ -15,6 +15,11 @@ decoupled from the record's move with selfhost. Two workers building.
 
 **On githost main:** 983b5ef18 (runner-server), runner registration, the `ghn_` credential and a
 RunnerQueue DO per runner (take, ack, state, report; 2 subrequests a call); docs/api/runners.md.
+93b736368, a report's omission never ends a session (a runner restart keeps asleep agents).
+9818159f8 (runner-local), `crates/githostd`: start, wake, fresh, stop, retire on `claude --bg`;
+credential helpers by nonce; ended work through gix; sweep, disk, reclaim; transcripts by offset.
+Tested against a fake githost and a fake claude. A real start waits on session tokens (landing 4).
+The owner's first-run checks are in `notebooks/local-runner.md`.
 Scoped agents (plat-retire) are about a day out, and only the session-token kind waits on them.
 
 ## Who is on what
