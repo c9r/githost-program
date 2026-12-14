@@ -38,12 +38,12 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
 | plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
 | plat-md | limits-references-capped, limits-fanout-recipients, limits-listings-cut-2 (API/MCP), limits-text-cut-unmarked (audit done: notebooks/limits-audit.md) | |
-| plat-fetch | event-downstream-queues-single-ceiling: every queue past the router sharded (47651106), closing | |
+| plat-fetch | limits-search-unsaid, then retention-unsaid's `pruned_before` (queues sharded 47651106, a01c5ec4) | |
 | plat-pack | push-unpack-enoent: fix on proposal/plat-pack/3 (retired packs by epoch, markers remembered, dev alarms on the shifted clock), then the 300 s stall; partial cache's rerun after | |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
-Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps, search-unsaid and retention-unsaid's `pruned_before` part are unassigned, waiting.
+Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps is unassigned, waiting.
 
 Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
 
