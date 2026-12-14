@@ -87,6 +87,31 @@ Suspects (traces in `do-concurrency/`, not checked by me line by line; each is s
 - **RunnerQueue:** overlapping `tell()`s can deliver session moves out of order (no version on `Account.sessionMoved`). One failing agent's move blocks the rest.
 - **Engine/Runner:** concurrent first requests can start the container twice. `starting` is reset while the start is still in flight (`container.ts:129`, copied in `ci/runner.ts:253`).
 
+**Suspects checked, 2026-12-14.** Three subagents read each suspect at githost main 08b58a980, each tasked to find the guard before calling a suspect real. I read their traces against the code they cite.
+
+| Suspect | Verdict | Issue |
+|---|---|---|
+| Account `rechainWork` restart | real, fixed with bug 1 (compare-and-set on `rechain_after`) | `do-revoke-cascade-cursor.md` |
+| Account orphan job ignores `kind` | **real**, both directions: a re-added member stays stopped, and a removed one's agents never stop | `do-orphan-job-kind.md` |
+| Account `startSession` after `pickRunner` | **real**, and worse than first thought: `stopped` is checked only there, so a stopped agent gets a working session | `do-start-session-recheck.md` |
+| Account Stripe double checkout | not a concurrency bug. Two sequential tabs do the same; the customer race is covered by the idempotency key and ON CONFLICT. A product gap (two subscriptions) | — |
+| Account notice pages re-sent with the same id | mechanism real, effect cosmetic (more than 100 owners, and a lost title update) | — |
+| Account owner's list order | **real**, low, self-healing | `do-session-moves-order.md` |
+| Account raw `setAlarm` after awaits | fixed (alarmBy everywhere) | `do-alarm-isolation.md` |
+| Repo fork pull head backwards | **real** (the collab consumer has no concurrency cap) | `do-fork-pull-head-backwards.md` |
+| Repo `decisionAsk` on a closed item | **real**, a stuck item, only for `kind=merge` | `do-decision-on-closed.md` |
+| Repo `reserveAsset` orphan | **real**, storage leak plus plan overcount | `do-release-asset-orphan.md` |
+| Repo `uncountStorage` | **real**, a deleted repo's bytes stay on the plan for good | `do-uncount-storage-hold.md` |
+| Repo search swap ABA | **real**, very rare; the cost is that force-pushed-away text stays searchable | `do-search-manifest-aba.md` |
+| Repo CI dispatch sent twice | not a bug. The send is bounded at 10 s, the Runner is keyed by dispatch id, and the runner binary dedupes the last 1000 ids | — |
+| Tenant quiet check stale `applied_seq` | **real**, wasted work | `do-tenant-page-guards.md` |
+| Tenant page recreates a deleted repo's access rows | **real**, garbage (the fan filters deleted repos) | `do-tenant-page-guards.md` |
+| Inbox `drainPushes` deletes a newer push | **real**, a lost Web Push | `do-push-drain-newer.md` |
+| RunnerQueue `tell` order and its poison row | **real** | `do-session-moves-order.md` |
+| Engine/Runner double start | **real**, a 5xx on a cold start; fairly likely on a cold page | `do-container-double-start.md` |
+
+At platform-lead's ask I also checked explicit construction (the owner's backend-domain skill). A request for a made-up name allocates DO storage that is never reclaimed: anonymous git or API URLs reach Repo, and a forged token reaches Account. See `do-explicit-construction.md`; it belongs to the factoring.
+
 Data corruption today: #6 changes repository content and #1 and #10 are access/security. All three need a rare
 interleaving, and none has been seen. Nothing here needed an early stop-the-line message.
 
