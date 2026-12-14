@@ -221,7 +221,7 @@ The other three raw-token routes are `POST /sessions` (signIn), `POST /connector
 | PUT `/base-role` | P org owner or admin | 404 not an org, 422 |
 | PUT `/members/:id`, POST `/members` (owners at create) | P org owner or admin; S(gateway,"create-org") | 404 not an org |
 | DELETE `/members/:id` | P org owner, or the member themself | 404 not a member |
-| GET `/members`, `/members/page`, `/teams...` | P member; S(tenant,"resync") for pages | 404 not an org |
+| GET `/members`, `/members/page`, `/teams...` | P member (Tenant never calls Account: its member copy comes only from Account's replication/deliver, in seq order) | 404 not an org |
 | POST/DELETE `/teams[/:slug]`, team members, team repos | P org owner (repos: S(gateway,"grant") for repo admin) | 409 taken/agent, 404 no team, 422 not a member |
 | DELETE `/repos/:id` forgetRepo | S(repo,"delete") | — |
 | PUT `/memberships/:org`, GET `/memberships[/:org]` | S(account,"membership") (the member's copy); P self | 404 |
@@ -515,7 +515,11 @@ When the module lands, the swap is:
 - make sure the test env has `INTERNAL_SECRET`;
 - then the full gate, one suite at a time.
 
-### Its own Worker package (platform-lead's heads-up, 2026-12-14)
+### Its own Worker package: WITHDRAWN (2026-12-14)
+
+The owner rejected "One Worker per Domain" (carrier.md, ad14902b), so nothing below is being built. The Domain stays in the current Worker. What still holds: Account calls Tenant one way only (construct, replication/deliver, DELETE /, repoPage), and Tenant never calls Account (agreed with plat-git).
+
+The original note:
 
 The Account Domain moves into its own package before the cutover, after the cf move and plat-md's package template (carrier.md, "One Worker per Domain"). Step 1 makes no cross-Domain calls. What it imports from the gateway:
 - the shared modules (`util/http-error`, `util/routing`, `queue/*`, `migrate`, `env`'s name helpers, and the claims module), which the template has to share;
