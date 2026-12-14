@@ -304,3 +304,9 @@ Random ids are out because an id names a DO. I agree. My notes back to plat-reti
   b·1024. That's better: overlap becomes impossible rather than checked. Notes sent: take the block in
   the same batch as the account, start b at 1 (no id 0), and check that nothing assumes
   `ACCEPTANCE_TENANT = 1` is an account id.
+- RPC errors, revised (plat-d1, with platform-lead; project/platform `notebooks/rpc-errors.md`): my
+  suggestion to convert `StoreError` into a `Result` inside `budgetEntryPoints` is declined, rightly.
+  It would hand `{error, status}` to callers typed for `Foo`, so a missed catch would become a wrong
+  value instead of a 500. Instead, errors cross by name with their status (enhanced error
+  serialization), and the gateway's top-level catch answers an escaped `StoreError` with its own status.
+  I asked for a test that pins this across the stub.
