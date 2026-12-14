@@ -34,3 +34,7 @@ Numbers are shared by pulls, issues and issue files. One aspect owns the sequenc
 ## Until then
 
 No new collab work on the old Repo. Findings in our area are filed as issues against the new Domain, unless they're safety patches. collab-record lands its change, then hands over what the port must carry.
+
+No table or column goes into any old class meanwhile (the owner's ask via lead, 2026-12-14): the old classes create schema inline, which is what the rebuild replaces. Storage that collab work needs goes into the new Domain's aspect migration or waits; anything in flight that would add schema goes to lead, case by case. Read-only changes to the old classes are fine.
+
+The port keeps: an issue file's notification subject URL is its issue page, `/<repo>/issues/<n>` from its number, and the blob URL only for unnumbered files such as decisions (notify-push, 2026-12-14).
