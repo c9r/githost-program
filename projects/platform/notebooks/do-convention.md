@@ -43,6 +43,27 @@ their `finally` arms the alarm from the queue. (Revised 2026-12-14: this said gi
 boundary. `carrier.md` reverses that: HTTP routes and typed clients, with the claims credential
 checked at the edge. A class moves as it's factored, and new methods are routes.)
 
+**A departure from Cloudflare's guidance: fetch routes, not RPC.** Cloudflare's docs say that projects
+with a compatibility date of 2024-04-03 or later "should prefer to invoke Remote Procedure Call (RPC)
+methods" (durable-objects/best-practices/create-durable-object-stubs-and-send-requests, read
+2026-12-14). githost follows the owner's backend-routing and backend-client instead, for these
+reasons:
+- one error model, `HttpError` over HTTP status and its round trip, where RPC would carry thrown
+  errors whose class identity doesn't cross the boundary (which is why we match
+  `SubrequestBudgetExceeded` by name);
+- the sealed claims credential travels as an Authorization header, which the edge checks once
+  (carrier.md);
+- the same route serves another Domain, the gateway and a Workflow step alike;
+- streamed bodies need nothing special.
+The cost is a typed client per aspect, which the skills already require.
+
+Checked against the same docs, with no change needed:
+- every SQL cursor is read synchronously, before the next await;
+- `transactionSync` callbacks are synchronous;
+- migrations are synchronous SQL in init, so they need no `blockConcurrencyWhile`;
+- the alarm schedules its next run in `finally`;
+- githost's subrequest budget (16, budget.ts) is its own, far inside Cloudflare's current 10,000.
+
 **Ownership is checked.** architect's step 0 is a static test mapping each table to its aspect, with
 today's violations as an allowlist that may only shrink. A change that touches a concern removes its
 entries from the allowlist.
