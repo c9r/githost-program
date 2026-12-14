@@ -123,6 +123,23 @@ back to asleep (`reconcile`'s first loop checks for no job in flight; its second
 served check "wake (the act)" failed on it once: it saw "asleep again" before the resumed turn
 existed. githostd can't close it alone, since its snapshot can predate the lease.
 
+**What githostd relies on from Workers, checked against Cloudflare's docs** (2026-12-14: the
+Workers and Durable Objects limits pages, modified 2026-11-25 and 2026-11-13; the changelog URL
+returned a 404). githostd is Rust over HTTP and uses no Workers API, so only three behaviors
+matter:
+
+- **The long-poll take** (25 s wait, 90 s client timeout). Workers: "HTTP request | No limit" while
+  the client stays connected. A Durable Object has no hard wall-time limit while a request is in
+  flight, and waiting costs no CPU. A runtime update gives open requests up to 20 minutes, but
+  crashes can cut them sooner. githostd treats a dropped take as an error, backs off and takes
+  again, and the job's lease is githost's to re-offer.
+- **Transcript uploads** go in pieces of at most 4 MiB, githost's own limit. The platform's body
+  limit depends on the domain's plan: 100 MB on Free and Pro, more above.
+- **401 timing** for session tokens is githost's own logic (the token's hour and the end of a
+  session), not a Workers behavior.
+
+Nothing departs from Cloudflare's guidance here.
+
 ## After the owner's first real run (2026-12-14)
 
 The owner's side ran githostd at 35c76b39b with a real `claude` (owner-side/convergence,
