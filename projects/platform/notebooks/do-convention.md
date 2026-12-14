@@ -49,37 +49,67 @@ entries from the allowlist.
 
 ## 2. The actor queue: what goes on it, and how retry works
 
-These rules follow backend-actor:
-- One `queue` table per object.
-- Enqueue is synchronous, in the transaction of the change that causes the work.
-- The alarm is the only consumer.
-- The tail of every invocation arms the alarm. That tail lives in the `budgetEntryPoints` wrapper,
-  which plays the role of the skill's `fetch` `finally`.
+Rewritten 2026-12-14 (plat-actors) to the owner's rules as they stand. The code is
+`apps/gateway/src/queue` (aspect `actor`, table `actor_queue`; `queue` is the merge queue's), and
+its header says the same. These rules follow backend-actor:
+- one queue table per object;
+- enqueue is synchronous, in the transaction of the change that causes the work;
+- the alarm is the only consumer;
+- every fetch and alarm ends in `scheduleNextAlarm`.
 
-**Only ordered or scheduled work goes on the queue.** The message type's comment says which, and why
-(see architect's list). Requests stay off it: pushes, commits, conversation writes, ingest and reads
-are handled directly and re-validate (see section 3).
+**Only ordered or scheduled work goes on the queue.** Requests stay off it: pushes, commits,
+conversation writes, ingest and reads are handled directly and re-validate (see section 3).
 
-**Retry and backoff live on the queue row** (settled with plat-git and platform-lead). A failed
-message reschedules itself: `attempts + 1`, `scheduled = now + retryAfter(attempts, bounds)`, where
-the bounds are the message type's own. The curve is the one function `retryAfter` in
-`src/retention.ts`: it doubles from `baseMs` to `capMs`, with any jitter added there. The default is
-a minute to an hour, and a replication delivery uses 2 s to 5 min. Because a failed message moves to
-its new time, the others run, so isolation and per-key backoff come from the same row.
-`retention.ts`'s `alone`, `failed`, `backingOff` and the `fails` column are interim, for today's
-alarm passes. They fold into the queue once a class has one.
+**The queue is append, claim and ack.** Nothing else reads it, tests included: there are no keys,
+no coalescing and no pending(). Where work must not pile up, the owning aspect's own row holds a
+mark ("wake due at", or dirty beside its cursor). A cause sets it and enqueues only when it goes
+from unset to set.
 
-**Debounce and throttle mean enqueue-if-absent among *unclaimed* messages of that type and key.** A
-request made while a message runs then enqueues a fresh one. That is the structural fix for the lost
-wake-up that `retain()` had (do-retain-lost-wakeup.md).
+**Every type declares its kind, why, and its cost** (`TypePolicy`, exhaustive over the Domain's
+union).
+- *May be dropped:* losing it costs nothing the next cause won't redo. Its receiver may throw. It
+  clears or advances its mark in its first transaction, before any await that can fail, so a
+  dropped message leaves the mark unset and the next cause re-arms it (architect, lead).
+- *Must not be lost:* its receiver never lets a throw out. It records failures in its own rows and
+  arranges its own continuation.
 
-**githost departs from the skill in three ways:**
-1. The drain stops at the invocation's subrequest budget, using each type's declared cost, and
-   re-arms for now. The charter requires a fixed count per invocation.
-2. A message that waits on the engine is one bounded step that enqueues its successor, so nothing
-   queued sits behind a long receiver.
-3. Each type has a cap on pending messages. Most are keyed, so the cap is one per key, which avoids
-   the buffer bloat the owner warns of.
+**A throw is consent to be dropped.** The message holds the head for 6 attempts from 2 s, doubling,
+counted as it's claimed (a stale claim counts too). Then it is dropped and logged loudly with its
+kind: `DROPPED must-not-be-lost …` is a bug, `DROPPED may-be-dropped …` is routine. There is no
+dead-letter table and no requeue.
+
+**At least once.** A receiver's writes commit at its awaits, and the message is deleted after. An
+invocation that dies in between runs the message again. Every receiver reaches the same end when
+run twice, and each Domain's tests show it.
+
+**A saga is one message pointing at a job row** that records the parts done, with a rollback or a
+stated forward-only nature. Each saga states whether it holds the queue or yields between steps,
+which request handlers can see its partial state and why each is correct, and whether it lives in
+the queue or in a Workflow (lead's note, notes/review-domain-module-2026-12-14.md).
+
+**Versions: a contract ships before its use and is retired after its last user** (lead, architect).
+During a gradual deploy or a rollback, old code meets what new code wrote or sent.
+- A new message type's receiver ships one deploy before anything produces it. A type is retired
+  only after its producers have been gone a deploy. An unknown type is then a bug; the drain bounds
+  it and drops it as `unknown-type`.
+- The same holds for routes, between the gateway and a Domain and between Domains. A new route, or
+  a new field a route requires, ships one deploy before any caller uses it. A route or field is
+  removed only after its callers have been gone a deploy.
+- The edge validates its input, so a skew that slips through answers 400 `type: "contract"`, never
+  a 500.
+
+**Read every RETURNING.** In workerd, a mutation's cursor that is never read leaves its statement
+open, and the next `transactionSync` fails with a bare "internal error" (found 2026-12-14). So
+"RETURNING on every mutation" (backend-sql) also means reading every result with `.toArray()` or
+`.one()`.
+
+**githost departs from the skill**, each departure with its reason, as lead accepted them for
+0785973e4:
+1. The drain stops before a message whose declared cost exceeds the invocation's remaining
+   subrequest budget, and caps itself at 50 messages. The charter fixes subrequests per invocation.
+2. Bounded attempts and drop, per the owner's rule, instead of retry forever.
+3. `scheduleNextAlarm`'s `also` keeps today's `_retention` passes armed while classes move onto
+   the queue.
 
 ## 3. The interleaving account: what review checks
 
