@@ -71,7 +71,7 @@ Pulling moves every member's reads to one object, the org's tenant. A Durable Ob
 
 **Cache calls count as subrequests** (Workers limits: the Cache API "shares the same quota as subrequests"), so the bounds count them. Revised (2026-12-14) to fit comfortably under the 16 production enforces; the first draft's long-poll was 19, or 28 with 3 probes:
 - **A page read:** the root makes 1 tenant lookup + 1 home + 1 `sources` child = **3**. The child makes, per source, 1 cache read + at most 1 call: **≤8**. A child that splits instead makes 4 calls.
-- **The long-poll:** 2 probes per wait (now, then one at mid-wait, 12 s apart instead of 8), each reading the home and one `sources` child. The root makes 3 for the first read + 2 for the later probe = **5**. Each `sources` probe child makes 4 head-cache reads + at most 4 calls when a head moved: **≤8**. Each is well under 12, at any number of orgs.
+- **The long-poll:** today's 3 probes per wait (now, then every 8 s), each reading the home and one `sources` child. The root makes 3 for the first read + 2 for each later probe = **7**. Each `sources` probe child makes 4 head-cache reads + at most 4 calls when a head moved: **≤8**. Both are well under 12, at any number of orgs, and no freshness is given up.
 
 ## Not in this redesign: Repo-to-Tenant delivery (architect's item 4)
 
@@ -99,7 +99,7 @@ Estimated in agent-days, from what similar pieces of the tenant subsystem took; 
 | 1. One rule | the term table; RANK_SQL generated; `roles()` and `can()` on it; the randomized cross-test; the three differences made one (read by plat-d1) | 1.5 | 75 |
 | 2. Push only direct grants | `check` and jobs without members; `source`/`unsource`/`sig` to homes; rechecks for teams and base role removed; rollout cleanup | 1 | 50 |
 | 3. Pull reads | `pull` for repositories, reviews, events, search; the Worker's merge and compound cursors; the tree past B; docs/api and the cursor change | 2 | 100 |
-| 4. Relief | head cache for probes; page cache by signature; probes from 3 to 2; the `sources` child on every path | 1 | 50 |
+| 4. Relief | head cache for probes; page cache by signature; the `sources` child on every path | 1 | 50 |
 | 5. Proof | an org of 1,000 members × 200 repositories (member rows ~0, writes per event O(1)); a person in 6 orgs (the tree); the long-poll and page subrequest counts held to their bounds; ARCHITECTURE.md arithmetic | 1 | 50 |
 | | | **6.5** | **~325** |
 
@@ -107,6 +107,6 @@ It's an estimate, ±50%. Pieces 1 and 2 land and are useful alone: piece 1 makes
 
 ## Decided (platform-lead, 2026-12-14)
 
-- B = 4. The long-poll must sit comfortably under 16 (≤12): revised above to 5 at the root and ≤8 per child.
+- B = 4. The long-poll must sit comfortably under 16 (≤12): revised above to 7 at the root and ≤8 per child.
 - The 410 on old numeric `/api/events` cursors is fine (githost's own API); the CHANGELOG says so.
 - Piece 1 first, on its own. architect sees the revised bounds before building.
