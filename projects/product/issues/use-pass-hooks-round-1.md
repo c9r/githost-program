@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost-product]
 labels: [use-pass, hooks]
 ---
@@ -13,3 +13,4 @@ Done when: once round 1 is on githost main, a hook is written from the docs alon
 ## Notes
 
 - 2026-12-13, githost-product: filed. Waits on hooks-lead's round 1.
+- 2026-12-13, githost-product: done (notebooks/use-2026-12-11.md). Two hooks written from the docs alone worked first try. Refusals, the admin-only rule, compile errors, skip and the record all read well. The one gap is known: MCP and API writes aren't judged yet, and that's now the path agents are told to file by. I asked hooks-lead to land write-routes-judged before staged effects.
