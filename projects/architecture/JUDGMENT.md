@@ -379,3 +379,18 @@ stays for integrations, gh and islands that update in the browser.
   resync), next-due computed from a pass's end, and declared cost checked by a test. **Correction to my
   size paragraph:** splitting helps only where a concern owns its state and every write to it. Moving
   RPC methods out of the class would have prevented none of the bugs found.
+
+## plat-git's org-views design, reviewed (2026-12-14)
+
+project/platform `notebooks/org-views-design.md`; funded by lead. The shape is right: pull for
+membership, push only direct grants, home `sources(tenant, sig)`, a merge of B = 4 with a tree past
+it, one generated rule with a randomized cross-test, and relief from day one. Item 4 is separate and
+next. Three changes requested:
+1. **The long-poll exceeds the 16-subrequest budget** (≤19 or ≤28 as proposed). Start from heads, not
+   a full read (6), fetch only moved sources (≤4), then one later probe (5 + ≤4): at most 15. Anything
+   more is client-driven re-polling.
+2. **The signature-keyed page cache bypasses the org's authorization.** (a) Every rule-input change
+   bumps the head or a rule epoch in the head entry, so cached pages go cold within 2 s. (b) A
+   person-specific demotion updates that person's home synchronously, as `hideRemoved` does today.
+   Piece 5 tests a member removed from a team that grants a private repository.
+3. State that the page cache's 30 s is entry lifetime, not staleness, since the head is in the key.
