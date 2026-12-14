@@ -281,9 +281,27 @@ in tokens.ts for phase 2's id-addressing).
 - **Last hour** (a6e05f70e, plat-retire's catch). A revoked account mints and verifies session
   tokens only if it was retired < 1 h ago and the session is stopping. Otherwise a runner that
   never acks a retire could mint forever.
-- **The ended rule** (proposal/runner-server/ended-rule, in review). can.ts `endedRefusal`
+- **The ended rule** (9e973a741, plat-retire reviewed it; a fine-grained token's own refs still narrow ended/, at their ask). can.ts `endedRefusal`
   runs beside the ref scope for Bots under refs/heads/ended/: own login, a
   `\d{8}T\d{4}(\d{2})?Z` time, `opts.create` only, protection after. pushCheck passes `create:
   old === ZERO_ID`.
 - A mistake caught before landing: `git reset --soft` left the WIP staged, so a later
   `git add <files> && commit` swept it in. Check `git show --stat` before pushing.
+
+## Landing 13: transcript retention (2026-12-14, runner-server, githost main a76400a56)
+
+- 90 days after a session ends (`transcripts.keep_days`, NULL → TRANSCRIPT_DAYS), the
+  "transcripts-age" pass drops ≤ 10 transcripts a turn to the gone list. That's local SQL only;
+  the gone pass then makes one batched R2 delete. `sessionMoved` to ended calls retainBy for the
+  expiry time.
+- Listed sessions carry `transcript: {bytes, start, complete}` or null. `start > 0`: the oldest
+  bytes were dropped past 512 MiB (runner-lead asked that the record say so).
+- Open: where `transcripts_days` and `transcripts: off` come from. I proposed the goal repo's
+  `.githost/config` at start; asked runner-lead.
+- The served plugin check (tests/api/plugin.ts) was red from bb47aa6a until notify-core fixed it.
+  The plugin labels goals by goal_version. **Standard, amended:** when a change adds or alters a
+  field the plugin or MCP reads (sessions, goals, tokens, /api/me), run tests/api plugin and mcp
+  before landing.
+- Still open from earlier: `kept` on the session record (an outbox column); retiring an agent whose
+  last session left the queue's 30-day memory; an IP limit on /api/runner 401s; `session` on
+  events (runner-ui's acts-by-session), which `actor.session` makes easy.
