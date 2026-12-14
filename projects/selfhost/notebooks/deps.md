@@ -162,6 +162,24 @@ The plugin creates its Miniflare instance without `enableDevRegistry`. Miniflare
 
 **Why it matters to githost:** it's one of the three reasons serve embeds Miniflare instead of using `vite preview` (above). The other two are the Node hop and the `request.cf` fetch. The Node hop is by design, so fixing this alone wouldn't make preview suitable for serve. It would make `cf dev` usable on agents' machines.
 
+## createTestHarness (wrangler 4.173.1) checked for serve: it doesn't fit, raw Miniflare stays (sh-deps, 2026-12-14)
+
+The architect and the lead asked whether wrangler's `createTestHarness()` (cloudflare-docs, /workers/testing/test-harness/) could replace raw Miniflare for `acceptance:serve`. I read its types (`wrangler-dist/cli.d.ts`, `TestHarnessOptions` and `WorkerInput`) and its implementation (`createTestHarness` in `wrangler-dist/cli.js`). Its options are `root` plus `workers: [{ configPath, env, prebuiltWorkerDir, vars, secrets, bindingOverrides }]`. Everything else is fixed inside it, in the `dev` block it passes to `DevEnv`:
+
+| Need | Harness | Result |
+|---|---|---|
+| listen() on a fixed port | `server: { hostname: "127.0.0.1", port: 0 }`, hard-coded; `listen()` takes no arguments | **fails** |
+| a persistence path for the state dir | `persist: false`, hard-coded | **fails** |
+| no inspector or proxy hop | `inspector: false` passes. But the primary Worker sits behind DevEnv's ProxyController (the extra hop the wrangler patch exists to quiet), and outbound `fetch` goes through Node (`outboundService` calls `globalThis.fetch`) | **fails** |
+| input our build produces | `configPath` must be a Wrangler config. `prebuiltWorkerDir` takes `wrangler deploy --dry-run --outdir` output. Neither accepts `cloudflare.config.ts` or the Build Output v1 that `cf build` and Vite plugin 2 write | **fails** |
+| no network at start | `auth` only resolves an account for remote bindings, which we don't have, so likely passes | passes (not run) |
+| Containers stand-in | `containerBuildId` is set, so a `containers` entry would mean an image build. The stand-in would have to be a service-binding override | doubtful |
+| stops cleanly with its process group | `close()` tears down every DevEnv in-process | passes |
+
+So four of the six points fail, and two of them fail in code with no option to change: the port and the persistence. Raw Miniflare (`scripts/workers.ts`) stays the documented departure for serve. The reasons: the harness is built for tests (random port, throwaway state) and reads only Wrangler configs, and serve needs a fixed `$PORT`, the state dir and our Build Output.
+
+For the suites, the harness's test-shaped defaults would fit, but its input doesn't: after the move there is no Wrangler config for it to read. `@cloudflare/vitest-pool-workers` 1.11.3 reads `cloudflare.config.ts` directly (`cloudflareTest({ config: true })`), so that is the suites' path, not the harness.
+
 ## limits.subrequests in the new config
 
 Its form is `worker.limits: { subrequests, cpuMs }`, with camelCase keys (/cf/projects/cloudflare-config/, /cf/wrangler/reference/ "limits → worker.limits"). It's enforced only when deployed. plat-record adds it to both Workers after its seal, and has been told the form.
