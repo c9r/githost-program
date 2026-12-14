@@ -4,7 +4,7 @@
 
 ## For you
 - **The first deploy, staging.githost.ai, step by step:** projects/selfhost/first-deploy.md. It lists what you do, in order, and what each step needs from you, then the checks only a real deploy can make. Use v0.7.14 or later: that's the first release with the preflight, which says up front what would stop the run.
-- **Your live view can move to v0.5.1 whenever you like.** After Ctrl-C in its terminal, run `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start $ROOT v0.5.1 e0827fb4dfadd831d8e384e629741a5fb22ca100`. Everything else is remembered, and your data as it was stays in `$ROOT/state.before-upgrade`. It's tested from v0.5.0 with real use carried through.
+- **Your live view's tools now update by your choice of commit.** Once, from your ROOT while dogfood runs: `git -C ROOT/mirror.git show 29b9a7c3e6541e6650db198522c6792376496e1a:projects/selfhost/tools/dogfood.sh > ROOT/tools/dogfood.sh && sh ROOT/tools/dogfood.sh tools 29b9a7c3e6541e6650db198522c6792376496e1a`. This brings the crate-fetch fix that the v0.7.16 upgrade needed. After that, each start says when newer tools are on program main and prints the line that takes them.
 - **One choice is yours: where it reads this program repository from.** It can be a path or a URL; a URL that needs a credential reads it from `$ROOT/secrets/record-auth`. Until you say, it's 7711's.
 
 ## Running the live view
