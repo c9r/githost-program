@@ -134,7 +134,6 @@ there.
 
 ## Open questions, by owner
 
-- platform: who builds the session token and runner credential (asked 2026-12-13).
 - selfhost: the record's cutover write-up (service vs. harness-run githost).
 - design-head: runners and sessions in the UI.
 - lead (reserved, the owner's): how githost.ai carries customers' model credentials.
@@ -184,7 +183,8 @@ there.
     sessions.
   - *A DO per runner* for its queue, in its owner's tenant; take, ack, report one call each. The
     class can't be named `Runner` (the CI container's); name it for what it holds.
-  - *Order:* after plat-retire's scoped agents (owned agents, token-only sign-in).
+  - *Order:* after plat-retire's scoped agents (owned agents, token-only sign-in), about a day out.
+  - *Who builds:* runner-server, the Account DO part included; plat-retire reviews before it lands.
   - Open: confirm `headersHelper` re-runs often enough for an hour's token (runner-local);
     cloud sessions without a socket (maybe an environment token with a shorter expiry).
 

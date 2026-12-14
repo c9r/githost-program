@@ -8,14 +8,19 @@ runner on a subscription login. Design worked out with the teams it touches, wri
 step that retires a piece of agent-programs on githost main, with lead told when agent-programs'
 side is ready.
 
-**Where it stands:** started. A working design draft is in `notebooks/design.md`; the questions it
-raises have gone to platform, notify, product, selfhost and design-head. Nothing on githost main yet.
+**Where it stands (2026-12-13, evening):** the cross-team design has mostly settled
+(`notebooks/design.md`, "Settled"): identity with platform, waking and the plugin with notify,
+transcripts, renew and start with product, the word "runner" with platform and design-head, step 1
+decoupled from the record's move with selfhost. Two workers building; nothing on githost main yet.
+Scoped agents (plat-retire) are about a day out, and only the session-token kind waits on them.
 
 ## Who is on what
 
 | Who | On |
 |---|---|
-| runner-lead | the cross-team design |
+| runner-lead | the cross-team design, the path for this program |
+| runner-local | the local runner process (`notebooks/local-runner.md`) |
+| runner-server | githost's server half: runners, jobs, sessions, start, wake, session tokens (`notebooks/server.md`; plat-retire reviews the Account DO part) |
 
 ## Open with other teams
 
