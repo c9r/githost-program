@@ -328,3 +328,44 @@ The first is one I should have caught: it contradicts plat-d1's point 1. My own 
 - **key slots:** both are accepted at the edges;
 - **`aud`:** an insufficient `aud` fails loudly, with a test;
 - **dogfood tokens:** reissue them in the cutover runbook.
+
+### The queue's contents are never read; sagas are one message (the owner's rules, via lead, 2026-12-14)
+
+Source: program notes/review-domain-module-2026-12-14.md, the last section. These reverse parts of
+this file, which stay above as history:
+- **Item 4 above, "bounded by construction":** keyed messages, at most one pending per key. That is
+  coalescing, which reads the queue. It is withdrawn.
+- **The table rows saying "one engine step per message"** (search indexing; repack, reclaim and
+  orphan sweep). Withdrawn.
+- **The departure "long engine work as stepped messages."** Withdrawn.
+
+The rules now:
+1. **The queue is append, claim and ack. Nothing reads it for its contents, tests included.**
+   - Where work must not pile up, the aspect's own row holds a "wake due at" or a dirty mark beside
+     its cursor.
+   - A cause sets that mark, and enqueues only when it goes from unset to set, in the same
+     transaction.
+   - The handler clears or advances the mark as it works.
+
+   Debouncing (search's 10 s) is a "wake due at" on the aspect's row, not a scheduled message found
+   by looking in the queue.
+2. **A saga is one message, pointing at a job row in the owning aspect** that records the parts done.
+   - The handler runs the parts. When one fails for good, it reverts the parts already done.
+   - A part that is forward-only by nature (revocation) says so, and the handler drives the whole to
+     completion.
+   - Its parts are never queued as messages of their own.
+3. **A long saga is coordinated where it holds up nothing unrelated.**
+   - Its slow parts run where they belong: the engine's Container runs a repack and reports back.
+   - The object's queue sees only short, deciding steps.
+   - Each saga says where it is coordinated, and why that blocks nothing else.
+
+**events.md under these rules:** delivery's backlog already lives in the event rows behind an ack
+cursor, which is the "rows beside a cursor" shape. Delivery needs only a "wake due at" on the stream
+row, with the same unset-to-set enqueue. Its retry with backoff is the handler setting that wake
+later, not a keyed queue message.
+
+**What I check in reviews:**
+- no code or test reads the queue;
+- each anti-pile-up mark is set and enqueued in one transaction;
+- each saga names its job row, its rollback (or why a part is forward-only) and where it is
+  coordinated.
