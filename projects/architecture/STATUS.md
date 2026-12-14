@@ -19,7 +19,7 @@ already had an owner. Every such place now has an owner and a decided fix.
 | 2. Repo DOs addressed by name | yes | Decided (lead, via platform-lead): addressed by id at phase 2's cutover, plat-record building it, +1 D1 read on a cold isolate's first request. |
 | 3. Owned agents in the global directory | yes | Decided (plat-retire): no global row, ids from `id_blocks` ≥ 2^40, top-level accounts on AUTOINCREMENT ids below it, token with a version marker. |
 | Registry singleton → D1 written directly | yes | plat-fetch is building it. Agreed, with two conditions, both met. |
-| 4. Event path rebuilds ordering the source has | no | plat-git takes it next, after org views. Per-stream logs (item 5) strengthen the case. |
+| 4. Event path: no bus (see `events.md`) | sharding out now; the rest no | Judged: take `EVENT_SHARDS` out now. Then direct Repo/Account → Tenant delivery with notify in the Tenant (plat-git's next after org views), then own work as Repo DO tasks. Queues stay only for notify-deliver and hook-deliveries. Sent to lead and platform. |
 | 5. Hot keys and a busy repository's writes | no (relievable later) | Judged by plat-pack. The split line is on paper, with invariants that must hold meanwhile. Rule: no read writes to the Repo DO. |
 | Pages read through the JSON API over HTTP | no | Decided (lead). plat-record builds typed UiApi page reads, collab-record builds the Overview on it, then pages move over hottest first. |
 | Repo alarm failure isolation | bug | Fixed on githost main at 54823f54. Leftover: the alarm's `instanceof` check should match by name. The per-DO task table is with plat-actors. |
@@ -28,6 +28,8 @@ already had an owner. Every such place now has an owner and a decided fix.
 | `INTERNAL_SECRET` rotation (current + previous key) | no | plat-d1, same issue: two key slots and a signing selector, and every verifier accepts both. |
 
 **Open:** nothing unplaced. Everything above has an owner and a decided fix.
+
+| One runner mechanism (see `runners.md`) | no | Judged yes for dispatch, credentials, leases and cleanup (one pull protocol, queues per runner, owner pool or hosted dispatch, never per instance). After runner-lead's step 2. Agreed by runner-lead, platform-lead and plat-git. |
 
 **Not reviewed:** the UI, CI runner internals, billing, the MCP server, and per-route subrequest
 numbers (taken as audited).
