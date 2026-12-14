@@ -42,6 +42,11 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
   compare by blob: a file changed and set back, or front matter reformatted with equal values,
   rings nothing.
 - cf67f6c7 (notify-lead, from notify-push's branch): an unread Inbox row says what its push said.
+- 7b12d830 (notify-lead): the wake producer for runner. When a slot settles with no take
+  waiting and none begun within 60 s, one `{agent, authors, at}` message goes on `githost-wake`,
+  then nothing until the next take. runner's consumer decides whether to wake a session. Inbox
+  alarm ≤ 10. Checked: tsc and the wake, slots, events, queue-budget and push-api tests; the
+  reach-based gate's api/unit failures were main's (since fixed there) or unrelated to the Inbox.
 
 ## Open work
 
