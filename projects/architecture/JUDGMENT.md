@@ -166,3 +166,13 @@ with a disjoint range.
 The UI, CI runner internals, billing, the MCP server, and the per-route subrequest numbers (I took the
 audits as stated). The Cloudflare limits used (DO ~1,000 req/s soft, 10 GB per DO, 5,000 msg/s per
 queue) are from platform's notes and current docs as they cite them; I didn't re-measure.
+
+## Discussion with platform (2026-12-14)
+
+platform-lead agreed with the D1-direct read and its two conditions, and gave each item an owner:
+- **Item 3** (owned agents in the global directory): plat-retire with plat-fetch, decided before
+  scoped-agents phase 2 piece 4 fixes the token and id shape. platform-lead: "the one I'd have missed."
+- **Item 2** (Repo DOs by id): plat-record, who planned the rename, decides it with its cost.
+- **Item 1's two design points** (a fixed bound on merged sources, one shared authorization rule) and
+  **item 4** (direct Repo→Tenant delivery): input to plat-git's fed-views redesign.
+- Still open, unowned: item 5's busy-repository write ceiling (measure, and draw the split line on paper).
