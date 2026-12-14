@@ -67,6 +67,9 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 - 439f669a (notify-lead): a line settling within a minute of the last take is held and looked at
   again a minute after it, so a session that went quiet right after a take is still woken
   (runner's first real run, item 7).
+- 254901c0 (notify-lead): an issue file's Inbox row says Issue, and the summary doesn't name the
+  row's actor twice (notify-push's walkthrough step 7 found it; the step itself now runs:
+  dragged and back tells no one, left at the top tells once).
 
 ## Open work
 
