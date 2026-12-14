@@ -369,3 +369,18 @@ later, not a keyed queue message.
 - each anti-pile-up mark is set and enqueued in one transaction;
 - each saga names its job row, its rollback (or why a part is forward-only) and where it is
   coordinated.
+
+### Review: Account §5 redrawn (a33d03f4, 2026-12-14)
+
+The redraw follows the rules: seven sagas over job rows, wake marks for the single-part messages,
+and nothing reads the queue. It is approved, with three findings.
+
+1. **Module-wide: a may-drop message plus a wake mark can stall forever.** If the message is dropped
+   at its bound while its mark is still set, later causes never re-enqueue it. The rule: a may-drop
+   handler clears or advances its mark in its first transaction, before any await that can fail.
+   The test: drop the message at the bound, then show one more cause enqueues exactly one message
+   and the work completes.
+2. **Part 1 of a saga, its job row and its enqueue commit in one transaction,** with a test that
+   kills the request between them.
+3. **`agents/create`:** the job row records who holds the job, with an expiry. The 60 s message
+   reschedules itself while the request holds it.
