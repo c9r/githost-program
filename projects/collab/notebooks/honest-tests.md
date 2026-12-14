@@ -9,14 +9,15 @@ fix needs schema in an old DO class, write up here what it needs.
 
 | # | Finding | State |
 |---|---------|-------|
-| 1 | Ex-collaborator still sees decision titles | Fixed on branch `proposal/collab-honest-tests/1`; gate pending (platform restart) |
-| 1b | Same gap for org-member removal | Fixed on the same branch; gate pending |
-| 2 | waitingOn turn order by ms `at` | Not started |
-| 3 | Revoked user's pull still syncs | Not started |
-| 4 | Merge PUT retried to 200 | Not started |
-| 5 | Close redirect from the pending index | Not started |
-| 6 | "edited" needs a second to pass | Not started |
-| 7 | Spoofed check report, absence by sleep | Not started |
+| 1 | Ex-collaborator still sees decision titles | Branch `proposal/collab-honest-tests/1`; gate pending (platform restart) |
+| 1b | Same gap for org-member removal | Same branch |
+| 1c | Removal reaches the owner's tenant in the request, whoever's home | Same branch; four ceilings +1 |
+| 2 | waitingOn turn order by ms `at` | Branch `…/2` (turnAt); gate pending |
+| 3 | Revoked user's pull still syncs | Branch `…/3`, on top of `…/1`; gate pending |
+| 4 | Merge PUT retried to 200 | Needs a run to see the refusal it absorbs |
+| 5 | Close redirect from the pending index | Reading |
+| 6 | "edited" needs a second to pass | Branch `…/6`; gate pending |
+| 7 | Spoofed check report, absence by sleep (+ queue, protection, conversation) | Branch `…/7`; gate pending |
 
 ## 1. A removed collaborator still sees a private repository's decision titles
 
@@ -54,3 +55,72 @@ agent (homed in the org's tenant) removed from the org kept the base role's reac
 job, which is what the event does. Test: tests/api/agents.ts, in the org-agent check. The agent
 becomes a member, which is a queued add, so the test waits on a positive signal: the repository
 appears in the agent's list. It is then removed, and the next read must lack the repository.
+
+### 1c. The owner's tenant revokes whoever's home it is
+
+Found while doing #3. The fork-sync check (`syncForkPulls`) asks the *repository's* tenant
+`readersOf`, which ranks by that tenant's `access` and `org_members`. Those changed only when the
+queued event was applied, whatever tenant the removed person lives in. So for that long, a
+revoked author could still receive a private repository's new commits into their fork's pull
+request. `hideRemoved` now always calls `Tenant.revoke` on the owner's tenant at the event's seq,
+and calls `hide` on the home in parallel when the home is another tenant. That is one subrequest
+more in that case, and the ceilings are raised deliberately in tests/api/budget.ts:
+`DELETE /api/orgs/{org}/members/{u}` 6 → 7, `/api/v3/orgs/{org}/members/{u}` and
+`memberships/{u}` 7 → 8, `/api/v3/repos/{o}/{r}/collaborators/{u}` 6 → 7. Platform's ceiling
+table (projects/platform/notebooks/api.md on project/platform) should follow. collab-lead has been told.
+
+## 2. A reply in the review's millisecond leaves the pull waiting on its author
+
+**Cause.** `waitingOn` takes the latest `at` on each side across comments, verdicts and
+revisions, and gives the turn to the author when `lastOther >= lastAuthor`. Inside a Worker,
+`Date.now()` doesn't advance during a request's synchronous work, so turns tie easily: fast agents
+reply within the same millisecond.
+
+**Fix, without schema.** The three tables share no column that orders their rows, and adding a
+sequence column would mean schema in the Repo DO, which is an old class. Instead,
+`pulls/turns.ts turnAt(sql, n, now)` stamps each new turn `max(now, latest turn + 1)`: a review, a
+review comment, an issue comment on a pull request, and a revision past the first. `at` then
+orders turns strictly with no new column. A turn may be stamped a millisecond or so ahead of the
+clock, so a comment edit is now stamped `updated_at = MAX(now, at + 1)` and still reads as edited.
+The two `setTimeout(5)` calls in tests/api/collab.ts are gone.
+
+## 3. The revoked user's fork pull request
+
+The loop at collab.ts:3370 now does one read: olga's repository list lacks V immediately (#1, #1c).
+The 4 s sleep is replaced by a witness. walt still reads V, forks it, and opens the same pull
+request in his fork. A push syncs the pull requests it names ordered by base (repo.ts
+`outgoing_pulls ORDER BY base, number`), and walt's fork sorts after olga's (the test checks
+that). So once walt's pull has V's push, olga's has been decided. This needs #1c: without it,
+readersOf could still count olga when the push's sync ran before the removal event.
+
+## 4. Merge retried until 200
+
+Not yet run. The candidates in pulls/merge.ts: 409 "Base branch was modified" (`stale`: the host's
+own close commit for the earlier "Fixes #n" push moving main mid-merge), or 405 with gate blockers
+not yet known for the new head. The run will say which.
+
+## 6. "edited" needs a second
+
+The pages' comments are file comments, and `entryOf` (repo/record.ts) marked a file edited when
+`at > asked_at`, comparing git commit times, which are whole seconds. The record row has no
+column for the last-changing commit's sha (`sha` is the pass's tip). Fix, without schema: when
+`putIssueFile` writes an issue or comment whose `changed_by` commit is not its adding commit and
+whose time doesn't exceed the add's, the row's `at` becomes `asked_at + 1`. Removed: the 1.1 s
+sleeps at tests/web/run.ts (edit-comment, line-edit) and tests/api/conversations.ts. Database
+comments already carried milliseconds (issues/http.ts `iso`); the ms-tie guard is in #2.
+
+## 7. Absence proven by sleeping
+
+The queue settles a group in the same transaction that records its check
+(`headChecksChanged` → `queueChecksChanged` → `settleChecks`), and the list computes a check's
+`reported` state from those same rows. So the read that first shows the spoofed report as
+`reported` already shows the queue's answer, and the test asserts the entry is still
+`AWAITING_CHECKS` there. The siblings:
+- queue.ts:368: #2's group is MERGEABLE behind #1's AWAITING_CHECKS.
+- queue.ts:577: groupOf already observed the group awaiting its own checks.
+- protection.ts:1426: auto-merge is decided in the status's own transaction (`autoMergeDue`); the
+  test asserts `merged` false and `auto_merge` null.
+- conversation.ts:244: the existing wait for the author's notification is overlap.ts's signal,
+  and the extra 500 ms is gone. Residual, the same in overlap.ts: each recipient's delivery is its
+  own `notify-deliver` message, so a delivery the notify pass chose is sent with the author's but
+  not ordered with it.
