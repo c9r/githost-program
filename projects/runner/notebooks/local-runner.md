@@ -190,6 +190,34 @@ every pack, and `fsck --strict` runs on the result.
   `state.json` deleted takes back the asleep session from githost, wakes it as a resume (the same
   conversation, run 2) and reports ended one whose folder isn't here.
 
+## The served e2e (tests/runner/githostd.ts; 2026-12-14)
+
+githostd against a real githost: `node tests/runner/githostd.ts --serve` serves its own host in one
+serve slot (or `PORT=… ACCEPTANCE_TOKEN=…` against one already serving), builds githostd, and does
+everything as the person would, through the public API, with the fake claude as the harness:
+
+1. The admin makes a person (`POST /api/users`). The person makes a repository (`POST
+   /api/v3/user/repos`) and an agent (`POST /api/v3/user/agents`) with a grant of that repository
+   and `refs/heads/topic` only, adds it as a collaborator with push, and mints it a token for the
+   test's own checks (the session never sees it).
+2. `githostd register` with the person's token, then `githostd run` (helpers on loopback TCP, since
+   the sandbox refuses Unix sockets; tick 1 s).
+3. The start act with `repos` and a message: running; githostd cloned the repository; the session
+   pushed `topic` with its session token through githostd's credential helper; the push's
+   provenance names `<host>/agents/<agent>/sessions/<id>`; its MCP took the token (an initialize
+   probe answered 200); the prompt says "From <person>, who started you".
+4. Idle: asleep, the `sleep 600` it left swept with a record, the transcript on githost.
+5. The wake act, then a mention by the person in an issue: githost wakes it on its own.
+6. The stop act: ended by the person; the uncommitted file is on `ended/<agent>/<time>`, authored by
+   the agent and committed by githostd. Create-only, at the push level (plat-retire's ask): the
+   agent's force push to the same ref and its delete are refused and the ref hasn't moved; a push
+   outside its grant is refused. The transcript is complete.
+7. The retire act: the folder is gone, with a `retired` reclaim record.
+
+History: the first runs waited for a slot (6/6 held machine-wide) and were restarted to pick up
+runner-server's mains. One failed because serve on 9e973a741 didn't build the MCP views when the
+install had skipped its prebuild (`--ignore-scripts`). Main builds them in serve now.
+
 ## What the runner needs from the protocol (sent to runner-server, 2026-12-13)
 
 Agreed with runner-server, with their changes: take/ack/report/state, session tokens minted on start and
