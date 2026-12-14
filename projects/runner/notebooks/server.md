@@ -368,3 +368,66 @@ notify-lead (messaging stays notify's: a message is a delivery line, reason `mes
   reusable) and an unknown owner type left null.
 - Left out: `fund` (V9). Persons' OAuth connector doesn't list these tools yet; its list is the
   mcp.md note's and would be a separate call.
+
+## Usage, as reported (2026-12-14, runner-server, githost main d99b5ec0e)
+
+notify-plugin and I agreed the body: `{turns: [{turn, state: working|idle, at, usage: [{model,
+requests, input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens}]}]}`,
+≤20 turns, ≤8 models a turn, by MCP `report_usage` (or `POST …/sessions/<id>/usage`), as the agent
+itself, a session token only for its own session. Deduped by the plugin's turn id, not a sequence
+number (notify-lead: a sequence breaks when the plugin restarts); the newest 64 per session are
+kept. Activity is the state of the latest turn by `at`. usage/1 keeps sums per session and per
+agent (kept when old sessions go) and the owner's list copy. Verify, agent, owner's list: 3.
+
+## Waking on a message from the same root (2026-12-14, runner-server, githost main 444b5e415)
+
+notify's wake message carries `reasons`. With `message` among them, an author under the same root
+(the same owner, or the owner itself) may wake the agent, not only one inside its tree
+(runner-lead's rule; messaging is notify's and is already limited to the root).
+
+## Spend (V9) (2026-12-14, runner-server)
+
+runner-lead approved the shape ("go"), with: the check after the turn; the budget on the agent, so
+a renew keeps it; **only retire returns budget** (stop is a pause, and a stopped agent keeps its
+budget and memory); plat-retire reviews `budget_usd` on the grant; design-head's runner-ui gets the
+ledger shape when it lands. Managed's billing is separate.
+
+- **Prices** (src/runners/prices.ts): Anthropic's list prices per MTok, from the claude-api
+  skill's table (cached 2026-11-03), longest id first; a platform prefix (`us.anthropic.`), a date
+  (`-20251001`/`@…`) or `[1m]` after the id still matches; anything else is unknown and priced at
+  the dearest known ($10/$50), named in `unpriced_models`, so a budget never under-counts. Cache
+  writes at 1.25× input (the 5-minute TTL), since the plugin's report doesn't split TTLs. Integer
+  micro-dollars throughout, rounded up per model per report.
+- **State** (budget/1, src/runners/budget-sql.ts), on the agent's own Account: budget (null:
+  unlimited), spent, allotted, unpriced, exhausted_at; headroom = budget − spent − allotted. A
+  ledger row at every change (set, spend, allot, release, fund, return, returned) with the state
+  after it, newest 500 kept. The owner's `agents` row holds a JSON copy (`budget` column) so lists
+  read it free.
+- **Narrowing:** `grant.budget_usd` at POST /user/agents. A person's agents may have one or not; an
+  agent with a budget must give one (422 naming its headroom) and it's allotted on the creator
+  first (1 call), released if the make fails (1 more): the route's ceiling went 6 → 8, start_agent
+  11 → 13. budget_usd isn't stored in grant_json: it doesn't authorize anything.
+- **The check** sits in Account.sessionUsage after recording, in the same transaction. The answer
+  has `exhausted` and `budget`; report_usage's text says to stop and wait. The turn that crosses
+  sends the creator (chain[0]) one delivery, reason `budget` (events/budget.ts): to an agent, a
+  Session subject (url `/agents/<agent>#budget`, so its slot never collides with the goal's), which
+  settles on facet `budget` and wakes an asleep supervisor (the author is its report, inside its
+  tree); to a person, an account notice, which their inbox lists. usage's ceiling 3 → 4.
+- **Fund:** POST /users/<agent>/budget {amount_usd}, by whoever may retire it; an agent funds only
+  the agents it made (a grandchild's budget would otherwise come back to the wrong creator on
+  retire), never itself. Allotted from a funder agent first, released if refused: ≤ 6. One
+  exhausted gets a `budget` line ("funded by …"), so its session goes on with its memory, and an
+  asleep one wakes. A person funding an agent without a budget gives it one: spent + allotted +
+  amount.
+- **Retire:** the retire alarm's first page writes the agent's `return` row and calls its creator
+  (an agent with the child budgeted) once: the creator's allotted drops by the child's budget and
+  gains the child's own allotments (its reports move up holding them), and the child's spend
+  becomes the creator's spent. Both rows are written once (a retried alarm finds them).
+- **MCP:** `budget` (2: state and ledger, 20 a page), `fund` (6); start_agent's grant takes
+  budget_usd; agents, agent and whoami show `budget` (no extra calls: the sessions list and the
+  owner's list carry it).
+- Tested in test/supervise.test.ts ("budgets: …", in-process, costs included) and
+  test/prices.test.ts.
+- Not done: a person's OAuth connector doesn't list fund (V10a, product's call); a budget can't be
+  lowered (fund only adds); the spend check doesn't stop the runner, it tells the session, which
+  the plugin and the agent honor.
