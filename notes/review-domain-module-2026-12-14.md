@@ -181,3 +181,42 @@ Tests:
   and the rest run. One that dies without throwing (a stale claim) is bounded the same way.
 - For each must-not-be-lost type, the failures it can meet (the engine down, a refusal, a bad item)
   are recorded and continued without a throw reaching the queue.
+
+## Sagas are one message, and the queue is never read for its contents (the owner, 2026-12-14)
+
+*The owner: a saga is never enqueued as separate events, since that makes rollback difficult or
+impossible; it's a single message, so that the failure of one part can revert the whole saga.
+Queues are never scraped to see what messages they contain. A very long-running multi-part
+transaction is coordinated thoughtfully in the appropriate place, so that it doesn't needlessly
+block unrelated work.*
+
+This reverses two things accepted above.
+
+**1. Coalescing by (type, key) in the queue goes.** It's the queue read for its contents: the
+partial unique index, `release` looking for a twin, `pending()`, and the Inbox's reliance on the
+queue's `MIN(scheduled)`. The queue is append, claim and ack, and nothing reads it otherwise, tests
+included. Where work must not pile up, the aspect says so in its own state. Its row holds a "wake
+due at" (or a dirty mark) beside its cursor. A cause sets it and enqueues only when it goes from
+unset to set, in the same transaction. The handler clears or advances it in the transaction that
+does the work, and a cause arriving while it runs sets it again. Tests check the aspect's state,
+never the queue's rows.
+
+**2. A saga is one message, and its handler owns the whole.** A multi-part operation (retire,
+revoke, removing an org member, a repack, a merge) is one message type. It points at a job row in
+the owning aspect, which records which parts are done. The handler runs the parts, and when one
+fails for good, it reverts those done (or, where a part is forward-only by nature, such as a
+revocation, says so and drives the whole to completion). Its parts are never queued as independent
+messages that are retried or dropped on their own. Account's `tree/registry`, `tree/reparent` and
+`agents/mark` as separate messages for a retire are exactly what this rules out.
+
+**3. A long saga is coordinated where it doesn't hold up unrelated work.** The object's queue is
+one line, and a message awaiting slow work holds the head. So a saga's long parts happen where they
+belong, and the queue sees only short steps that decide. For example, the engine's Container runs a
+repack and reports completion, and the Repo's message swaps packs in one short transaction. A cross-
+object cascade is each object doing its own part, with the job row at its origin holding the whole.
+Each saga's design says where its coordination lives and why that blocks nothing else.
+
+What changes: plat-actors' queue loses coalescing, `pending()` and the release merge. Each Domain's
+message table (do-actor-plan.md, account-domain.md §5, inbox-domain.md, tenant-domain.md) is
+redrawn: each multi-part operation becomes one saga message over a job row, with its rollback and
+where it's coordinated, and each "at most one per key" becomes aspect state.
