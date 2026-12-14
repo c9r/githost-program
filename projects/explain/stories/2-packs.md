@@ -92,7 +92,7 @@ follows gix's `lookup` (gix-pack 0.78.0 src/index/access.rs ~283-300: bounds `fa
 - The copy/insert bars in the delta's lens are not to scale (said on screen).
 - REF_DELTA and the thin pack in `thin` are "(example)": this pack has no REF_DELTAs. The base id
   shown is real (aa1fa80e, the delta's base from `delta`); the first cut's 5d2e90c1 was invented.
-- The disk listing and the R2 key `r7/1797200000000-5f0c….pack` are an example of the naming
+- The disk listing and the R2 key `packs/r7/1797200000000-5f0c….pack` are an example of the naming
   (said on screen); githost does not hold this local pack. The R2 cylinder's caption shortens the
   key to `packs/r7/1797…-5f0c….pack` so it fits.
 - The packs table rows ("example rows: githost's 39,583 objects as four packs", as story 1's
@@ -183,3 +183,17 @@ An expert viewer checked every byte; the arithmetic held. Timing and a few gaps 
 - `disk`: "the whole disk can be lost" becomes "lost on every sleep" (series-facts point 1); story
   1 states the lifecycle, this beat shows how the markers make the refill work.
 
+## Consistency pass, round 2 (2026-12-13)
+
+- `exists`: the recap's R2 caption is "one object per pack", as in every shared picture (was
+  "packs, written once"; the line still says it aloud).
+- `list`: the Repo DO caption is "refs · pack list · ref log"; the table's keys carry their prefix
+  (`packs/r7/…-5f0c….pack` and so on), and the line says "Each key is packs/, the repository's
+  storage key, r7, then …".
+- `dups`: the hypothetical row's key is `packs/r7/…-9b2e….pack`; the row moves left 1.4 so its
+  caption still fits beside it. The line is "The engine's count goes into the push's row", so
+  story 2 names only the engine's count at a push (the Repo DO's own mark and the writers that set
+  it outright are later stories').
+- `disk`: the marker is "named by the R2 key less its packs/ prefix": main.rs `marker` (:448)
+  names it by the list's key (`r7/…`, `/` → `_`), and the R2 object is `packs/<key>` (packstore.ts
+  `packKey`), so the listing's `r7_…` stays as it is and the words now match it.
