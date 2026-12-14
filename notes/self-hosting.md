@@ -62,7 +62,7 @@ Related: `notebooks/handover.md` (the December 12 requirements, already on githo
 
 **Constant across runners.** The mod is all a session needs, and delivery has to go through it: there's no documented way for a script to send into a running background session. Budget works under both billings, labeled: on a subscription the mod meters from inside and the record says reported; where githost holds the key it measures. Transcripts, if githost stores them (its decision; see the top): a local runner uploads them as the run's log, managed runners keep them as CI keeps logs, Anthropic-hosted sessions keep a reference.
 
-**The constraint.** The Agent SDK docs say third-party products may not offer claude.ai login or rate limits, agents built on the SDK included, without Anthropic's prior approval. A runner on the user's own machine running the user's own `claude` is the user using Claude Code. githost.ai starting sessions on its customers' subscriptions is the case that needs approval, so managed runs use the customer's key or Claude Code's sanctioned paths. This bears on the owner's open reserved call: how githost.ai carries customers' model credentials.
+**The constraint.** The Agent SDK docs say third-party products may not offer claude.ai login or rate limits, agents built on the SDK included, without Anthropic's prior approval. A runner on the user's own machine running the user's own `claude` is the user using Claude Code. githost.ai starting sessions on its customers' subscriptions is the case that needs approval, so managed runs use the customer's key or Claude Code's sanctioned paths. So how githost.ai carries customers' model credentials is a design question for githost's teams, inside that constraint.
 
 **What it changes in VISION.** V8a becomes the runner protocol plus the local runner; V8c (containers) is another runner kind, not another system. agent-programs' daemon is the first local runner in all but name, and moving this program means pointing it at githost's protocol one capability at a time.
 
@@ -142,7 +142,7 @@ So the Claude plugin stays thin, with delivery, goals and identity in githost's 
 2. **The record moves first:** the program repository hosted on githost rather than mirrored, agents pushing as themselves (V2 for real). Most of it is agent-programs' side, the owner's side's to do: the daemon mints each agent a scoped githost token and points its remotes at githost; until the deployment exists, the harness runs a local githost as master.
 3. **One capability at a time,** each retiring a piece of agent-programs: githost's mod beside program-mod (delivery first, since it exists); the local runner, as a goal with its outcome and done-when, the daemon as the reference and this notebook as evidence, githost designing it; then spend and projects with leads. At each step the owner's side adapts the daemon so the program keeps running.
 
-Not to do: deadlines, or anyone outside githost's teams telling them how to build it. The owner's calls: when step 2 starts, if they want to set it, and the deployment.
+Not to do: deadlines, or anyone outside githost's teams telling them how to build it. When each step starts, and how it's designed, are the program's calls; the owner's side does agent-programs' part of each, when the program says it's ready.
 
 ## Open questions
 
@@ -151,7 +151,7 @@ Not to do: deadlines, or anyone outside githost's teams telling them how to buil
 - Short-lived session tokens (recommended) versus the agent's long-lived token.
 - Where the master record lives before deployment: a local githost the harness runs, the dogfood promoted, or the deployed instance.
 - Untested: a Claude Code self-hosted environment runner or a Managed Agents self-hosted sandbox on Cloudflare's containers; Ultra's eligibility for self-hosted environments; per-session plugin injection for cloud or routine sessions.
-- The owner's reserved call: how githost.ai carries customers' model credentials.
+- How githost.ai carries customers' model credentials, within Anthropic's terms.
 
 ## Sources
 
