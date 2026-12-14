@@ -33,10 +33,10 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | tenant-quiet-loss-check: a githost-dead consumer as primary, the sweep daily (first cut 586b203b) | mcp-for-you-project-views, ci-test-times-out-under-load |
+| plat-git | mcp-for-you-project-views (org tracking from the first event and the githost-dead consumer landed 899fb892; org-selection hardening e5d07aa1; both read by plat-d1) | ci-test-times-out-under-load |
 | plat-d1 | users-and-agents-wire (with sweep-account, mention links included) | |
-| plat-retire | scoped-agents (critical path: githost runs this program) | reviews runner-lead's session-token work |
-| plat-record | id-zero-means-none (battery timing: load, not a regression; notebooks/push.md) | clone temporaries, board-assignees-active, strict-ts-leftovers, repo-rename |
+| plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
+| plat-record | id-zero-means-none, landing (funded through strict-ts) | clone temporaries, board-assignees-active, strict-ts-leftovers; repo-rename after, aligned with scoped-agents phase 2 |
 | plat-md | waiting on users-and-agents-wire (small-leftovers done: 0e63eb18, 5e4a0913, the rest deferred with reasons) | commit-identity |
 | plat-fetch | engine-holds-internal-secret (L12, from plat-retire's branch) | — (filters, deepen-not and Worker-streamed incremental fetch landed 9fccfa82; receive cut 0.7 s on 982k objects, ff59f30c) |
 | plat-pack | frozen-pack-rewrite (also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
