@@ -407,3 +407,8 @@ next. Three changes requested:
 - plat-git took the last note: a reader with 0 or 1 source is served by the root alone (2, or ≤11 with
   probes), and the design lists invocations per long-poll beside subrequests. Every review point is
   closed, and piece 1 is being built.
+- collab-record's Overview read on plat-record's page reads: `overview(repo, path?)` makes a
+  memoized authorize and state read, then one Repo DO call (`projectRead`, shared with the REST
+  route), with no engine call, and the status HTML is rendered at push. Agreed, with two notes: store
+  the renderer version with the HTML so a fix re-renders it, and cap every list in the answer with a
+  cursor.
