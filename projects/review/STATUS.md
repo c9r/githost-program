@@ -30,3 +30,8 @@ go to lead.
 - Repository pages take query parameters, not GitHub's paths:
   `/acceptance/orbit/tree?ref=refs%2Fheads%2Fmain&path=projects` and `/acceptance/orbit/blob?ref=…&path=PLAN.md`.
   orbit is the program repository (Record, Files, board), and atlas is the code repository (pulls, merge queue).
+
+## Routing
+
+- When a project has stopped, route to the live lead whose area the finding sits closest to (lead,
+  2026-12-13). The docs pages' UI, the outline included, goes to design-head; the docs' words go to brand-lead.
