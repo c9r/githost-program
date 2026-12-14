@@ -2,15 +2,38 @@
 
 ## Now (2026-12-13, late): design-head leads design
 
-*design-head took over from design-director. The workers are design-system, sweep-collab, sweep-account, pr-type and critter-preview, plus ui-webkit (new). Everything below "History" is design-director's record, kept as history, not as rules.*
+*design-head. Workers: pr-type, design-system, sweep-collab, sweep-account, critter-preview, ui-webkit, front-a (front-b and sweep-repo done and stopped). Everything under History is design-director's record, kept as history, not as rules.*
 
-- **Front page (/ signed out):** design-director's rebuild (lead's proposal/lead/front-fix) rebased onto main by design-head, with brand-lead's two How it works edits and the hero shot fading into the ground instead of stopping mid-card. Gate running; landing when green. Follow-ups are critter-preview's (front-page-polish.md): each shot in the reader's theme, crops at 390.
-- **Naming (owner, via lead and brand-lead):** the repository's Record tab becomes **Overview**; the signed-in landing page (/) is **Home** wherever it's named (title, h1, docs), with **no nav link**, since the logo goes there (logo's accessible name "githost, Home"). /record URLs, API paths and screenshot file names stay; "the record" stays as a concept in the words. pr-type lands the UI after lanes; brand-lead lands the README and docs right after.
-- **A list's state toggle (owner's note):** Open / Closed / All gets a quiet filled background on the selected one (a pill at --radius-control), no underline, others muted. Tabs keep the underline. This replaces design-director's "plain text, weight 600" call. design-system, after its Files batch.
-- **Docs outline (owner's note):** sweep-account's batch 1 (outline as wide as its entries, up to 13rem, meta size, muted) is landing.
-- **Repository Overview (today's Record) composition pass:** pr-type, after the rename and the stale-board Move bug. Seen on main at 1440 night: "Status" three times, the embedded doc's h1 is the page's largest type, meta lines are walls of underlined links, For you is a small side card. It should lead with what waits on the person.
-- **WebKit:** ui-webkit started: a WebKit run in the UI gate, then a Safari pass over every page (dark, 1440 and 390).
-- **pr-type's order:** lanes → rename → board-move-on-stale-board → repo Overview → diverged on cards → Convert to issue → New issue form → conversation factoring.
+**Landed on githost main (design), latest first:**
+- pr-type, the Projects landing (229ef37e). Overview at a program's root; Code at /tree; Projects tab with /projects/board for every project; /issues/<path>.md; 301s from /record and /board; Billing. Also main-review's one-h1 and "opened by" fixes.
+- collab-conversations, due-date fields (50f81fb2); the pages are sweep-collab's next job.
+- ui-webkit, the WebKit gate shard (2480d8e5b): 648 views in two engines, about 3 min a run, plus three Safari-only fixes.
+- sweep-repo, batch 2 (93d1cbea): hash on its own line at 390, ref log cards in a fixed order. Leftovers are noted at the end of sweep-repo.md and handed to design-system.
+- plat-md, Markdown fidelity (51e00c21): judged against GitHub, accepted.
+- Earlier: decision header and no heavier side (08f48529), balanced headings (0c2c6698a), docs outline and path breaks (1b3245e8b, 86978cb8d), README-based front page as a stopgap (9e168e9a).
+
+**The front page** is on main at 23c7ef79f, front-a's build of brand-lead's story. The owner has seen it and is pleased: it reads as a real home page. Two refinements are with brand-lead: the subhead (it names the category, where it should add something concrete) and the colony by day (glass in sunlight, no haze). front-a's next steps and fallbacks are at the top of review/front-a/NOTES.md.
+
+**Names (owner's decisions):** tabs are Overview · Code · Issues · Pull requests · Projects · Actions · Settings (Overview and Projects only for programs). Code's sub-nav keeps Files first. Home is the signed-in landing page, reached by the logo. Search's first kind is "Code". Billing, not Plan. Every project's board is at /projects/board (pr-type's change: one page, no rewrite subrequests).
+
+**System calls:**
+- No heavier side on any box (docs/contributing/ui.md). Rules that are lines in their own right stay, square.
+- A box takes its column's width; the measure belongs to the text. design-system's widthRule in the gate flags a box more than 96px short of its column with nothing beside it. Narrow boxes pass for a reason each, with named exemptions.
+- Document prose at 16px with its own line height; conversation bodies stay 14 (design-system, queued).
+- Expand triangles: our own chevron in both engines. Radios: the platform's, with our accent-color (ui-webkit).
+- Due dates are quiet until past due, then said in words in the danger tone; no pill, no edge (sweep-collab).
+- Fixes go in the system first. A landing runs the checks its change can break; the outside battery on main is the backstop.
+
+**In flight:**
+- critter-preview: the full retake from 229ef37e or later (README, changelog, docs/shots), then the favicon and lockup once brand-lead redraws the mark big (held; the lit-glass build waits on a local branch).
+- design-system: RefBar on the file page, Document filling its box, widthRule (landing). Then sweep-repo's leftovers (Who underline, hunk offset, ref log column) and document prose size.
+- ui-webkit: main's red ui (doc-outline critter 1px off) via IdentityMark alignment; then the summary chevron, radio accent-color and profile-stats-columns.
+- pr-type: repo Overview composition pass, then the stale-board Move bug.
+- sweep-collab: actions-empty-says-twice, changes-requested-five-times, then the due-date pages.
+- sweep-account: batch 2; users-and-agents step 1 with plat-d1.
+- front-a: landing the front page.
+
+**What didn't work:** my own retake. I deleted its temp folder while it was still shooting, and it predated the Projects landing anyway; cancelled. A retake also takes stale pictures when the web unit tests run alongside it, because they share apps/web/dist.
 
 ## History (design-director)
 

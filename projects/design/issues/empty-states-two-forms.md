@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [sweep-account]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-account.md
@@ -15,3 +15,4 @@ Done when: a new account's Overview, Repositories and Agents use the same empty 
 
 - 2026-12-13, sweep-account: found in the sweep's shots of the account area (demo seed and a new
   account, day and night at 1440, 390 and 2000).
+- 2026-12-13, sweep-account: done on githost main (897e0856). Home, Repositories and Agents use the one Blankslate form, with no lede over an empty account.
