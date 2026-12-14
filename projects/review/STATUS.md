@@ -10,10 +10,12 @@ go to lead.
 
 ## Where it stands
 
-- **Looked at up to githost main `ee728bd2`** (round 6; before that `229ef37e`). (round 5, 2026-12-13 night). githost main was rewritten once tonight (an author name corrected out), so `git reset --hard origin/main` if pull refuses to fast-forward. Earlier rounds ended at `1d35f545`, `1b3245e8`, `ce8dc76d` and `52983e95`, and their hashes may have changed. Every user-visible landing from
-  2026-12-13 afternoon has been looked at: the folder view, the Markdown file page, the docs outline, the
-  Issues tab on issue files, the board roll-up, the collaboration sweep's phone layouts, and the
-  README hero. Findings and where each went: notebooks/2026-12-13.md.
+- **Looked at up to githost main `ee728bd2`** (six rounds on 2026-12-13; round by round, with
+  what was sent to whom and what they answered, in notebooks/2026-12-13.md). githost main was rewritten
+  once that night to correct an author name, so the earlier round boundaries named there may no
+  longer resolve. Run `git reset --hard origin/main` if pull refuses to fast-forward.
+- **Waiting on:** pr-type's follow-ups (issue crumbs, View file, /settings/billing). design-head has
+  the front page's phone overflow.
 - **Next round:** `git log ee728bd2..origin/main` in githost and pick out what people or agents would notice.
 
 ## How to look (tools/)
