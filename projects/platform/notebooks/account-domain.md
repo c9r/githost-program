@@ -526,3 +526,8 @@ The Account Domain moves into its own package before the cutover, after the cf m
 - `accounts/ratelimit.ts`, the old Account's: the types, `limitsOf` and `validCaps`. The ratelimit aspect takes those over at the move, since the old class goes away at cutover.
 
 Later steps call other Domains (Inbox, Repo, the directory) only through their typed `*-client.ts`, never through a stub.
+
+### Account → Tenant, settled (plat-git, platform-lead, 2026-12-14)
+
+- **No members resync.** Tenant never calls Account: there's no members page and no resync message. Account's outbox delivers to its Tenant in order, with an ack, and retention never prunes an unacked event. When a batch's first seq isn't the Tenant's last acked seq + 1, the Tenant applies nothing and answers with the seq it holds. The outbox's deliver receiver then resends from that seq, inside the same message's handling. That's the only backstop against loss. (Step 2: the replication aspect's deliver handles that answer, and its test drops a batch and checks the resend.)
+- **repoPage** is plat-git's Tenant `GET /directory/repos?after=<repoId>&limit=<n>`. Callers send service claims with purpose "list". Pages go by repoId ascending, `after` is exclusive, and the limit is at most 100. The answer is `{repos: [{repoId, name, owner, visibility}], next}`, through `tenant-client.listRepos(access, ref, {after, limit})`. The deletion saga and the agents directory code against it, and it lands with Tenant's directory routes.
