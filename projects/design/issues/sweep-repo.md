@@ -41,3 +41,8 @@ main or has a reason to wait.
   edges stacked: commit ("Changes" under a flush h1), settings ("Repository", "About" under
   "General"), the ref log's caption, history's day heads. GitHub sets them on one edge.
   section-head-inset-jumps.md is the narrow case of this.
+- 2026-12-13, sweep-repo: batch 2 on githost main at 93d1cbea (frames in review/sweep-repo/batch-2/):
+  a commit's full id no longer breaks mid-hash at 390; ref log phone cards read who / ref /
+  change-how-when. Shot and judged clean at dark 2000, dark 390 and light 1440: tree, tree-deep,
+  tags, settings (General, Access, Branches). The blob and blame ref bar are design-system's
+  (blob-ref-context.md), not touched. Section-head inset stays (owner's call, via design-head).
