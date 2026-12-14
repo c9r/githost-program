@@ -1,5 +1,28 @@
 # Reviews: credit, pending reviews, bypass teams, the queue's increments (collab-reviews)
 
+## Where it stands (2026-12-13, collab-reviews; read this first to resume)
+
+- **Credit** (graphql-delegated-by.md): one commit, "Credit on every pull request action", on
+  githost branch `collab-reviews/credit` in my clone `githost`, rebased on main 8d2907dd. Gate
+  before the rebase: all suites passed except api/2, which failed on connection errors during the
+  machine's port exhaustion. Rerunning tsc, fmt, lint, api/1, api/2 and battery on the rebase.
+  Next: push to main and record the SHA in the issue.
+- **Stacked on credit, in clone `githost-b`, branch `collab-reviews/bypass-teams`** (rebased on the
+  rebased credit, typechecks): pending reviews; bypass teams; stale verdicts recorded on the
+  draft's head; jump only for bypassers; tests fixed (reader may start a draft, team removal
+  checked via merge); read-only rulesets with audit ceilings for every new route. Not yet run end
+  to end after the fixes: needs `--shard collab` of tests/api/run.ts with --serve (which runs the
+  audit check at the end) and the web suite (a pending-review check on the files tab). The
+  ceilings for the new routes are guesses until that audit prints them. Then gate (tsc, fmt,
+  lint, api/1, api/2, web, upgrade: the stack adds collab/5) and land.
+- **Queue increments:** decided, see below; issue to close once the stack lands. min-entries
+  goes to product's deferred.md (ask githost-product; it's on their branch).
+- **Small leftovers:** `lib/witnessed.ts` doesn't exist (V5 never landed): close that half.
+  agent_owner on CI's check creator needs ci's tables: file with ci-lead. STATUS ideas: open.
+- **Path grants routes:** after platform's pathsWritable lands (plat-retire sends the SHA).
+  Hooks rule covers only `.githost/register.ts`; merges pass merge-base..head paths, toDefault
+  when the base is the default branch; enqueuer's grants at landing; capped list fails closed.
+
 The pull request and review side of collab: graphql-delegated-by, pending-reviews, bypass-teams,
 queue-increments and the pull request items of small-leftovers (projects/collab/issues/).
 
