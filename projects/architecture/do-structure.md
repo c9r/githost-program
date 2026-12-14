@@ -536,3 +536,27 @@ nothing a Domain's edge must verify itself.
 - **The first package is the first rebuilt Domain to land,** probably Account (plat-retire's), as
   `packages/account` with its own config. The gateway binds `AccountDomain` across scripts.
 - **The gateway shrinks to the entry** as each Domain cuts over.
+
+**The shared library (architect, settling platform-lead's lean).** One workspace package, not a
+Worker, imported by every Domain package. This is backend-client's `@mypackage/util`.
+
+It holds the generic machinery:
+- queue, util (`HttpError`, routing, domain-fetch) and migrate. Each Domain still owns its queue
+  table and its migrations; the library only runs them;
+- the claims verifier and types;
+- reach's pure rule.
+
+It does not hold:
+- **Env.** Each package has its own named `Env`, and library functions take narrow parameter types.
+- **Any minting.** The Account seal and its key derivation stay in Account. Service-claim minting
+  stays in each sender's own code, and the lint allows a package to mint only claims for its own
+  domain.
+
+Because packages deploy independently:
+- the library's wire formats (the claims encoding, the `HttpError` body, message envelopes) change
+  receivers-first, and the claims carry a version;
+- reach's rule may skew between packages for one deploy. That is safe because the Domain holding
+  the resource is the authoritative check, and the entry's `can()` is admission only.
+
+`counted` and `CEILINGS` leave production with #2. Each package's budgets live in its tests and set
+its `limits.subrequests`.
