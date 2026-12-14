@@ -1,7 +1,8 @@
 # Story 2: Packs and their indexes
 
-*explain-packs, 2026-12-13; revised after a cold viewing the same day. Checked against githost main
-eec6eac8, gix-pack 0.78.0 (the vendored crate in the cargo cache), and git's gitformat-pack(5)
+*explain-packs, 2026-12-13; revised after two cold viewings the same day. Checked against githost main
+eec6eac8 (and again at 482d3a99 for the second revision: crates/engine, apps/gateway/src/git.ts,
+packstore.ts and ARCHITECTURE.md are unchanged between them), gix-pack 0.78.0 (the vendored crate in the cargo cache), and git's gitformat-pack(5)
 (`man gitformat-pack`).*
 
 Session: 20261213-182652-f1d4f883 (https://vizmode.ai/s/20261213-182652-f1d4f883), series
@@ -13,14 +14,16 @@ the commit names its tree) · `delta` (OFS_DELTA, its offset encoding, its instr
 copy and insert) · `thin` (REF_DELTA, thin packs, no-thin, each pack indexes alone) · `idx` (the
 .idx to scale, then its layout) · `lookup` (the commit's tree found: two fanout reads, binary
 search, offset back to the strip) · `where` (R2, the engine builds the index, deltas resolved as a
-tree) · `disk` (the engine's disk, R2 key vs checksum name, the keys/ marker) · `list` (the Repo
-DO's packs table) · `check` (a push's references and new tips) · `dups` (duplicates, why they
+tree) · `list` (the Repo DO's packs table, the key's parts) · `disk` (the engine's disk, R2 key vs
+checksum name, a failed check deletes the streamed pack, the keys/ marker) · `check` (a push's references and new tips) · `dups` (duplicates, why they
 happen, the column) · `exists` (recap on the system picture, "Next: Push").
 
 Components: `Pack` (strip + byte lens: `lens` 0 header, 1 trailer, 2 first entry, 3 the delta, 4
-its instructions; `side` the inflated commit; `found` the looked-up tree and the line from the
-offset; `idx` the .idx to scale), `Thin`, `Idx` (fanout drawn from data `fan`; `fan` shows the
-staircase; `look` 0..10 the lookup), `DeltaTree`, `Check` (`t` 0..6 references then the tip;
+its instructions; `step` reveals a view's bit fields, then its sub-note, then its formula, one at a
+time; `types` the type codes; `side` the inflated commit; `found` the looked-up tree and the line from the
+offset; `idx` the .idx to scale), `Thin` (`nothin` the no-thin caption, apart from the thin pack), `Idx` (fanout drawn from data `fan`; `fan` shows the
+staircase; `look` 0..12 the lookup: 1 first byte, 2 fanout[E9], 3 fanout[EA], 4 the 153-id range,
+5..11 the probes, 12 the offset), `DeltaTree`, `Check` (`t` 0..6 references then the tip;
 `dup` 0..1 duplicates). `ObjectCloud` and `palette` from story 1.
 
 ## The real pack
@@ -47,9 +50,10 @@ follows gix's `lookup` (gix-pack 0.78.0 src/index/access.rs ~283-300: bounds `fa
 | entry at 2,113,919: `EE 01` type 6, delta size 14 + 1 × 16 = 30; offset bytes `84 06` = (4 + 1) × 128 + 6 = 646 back; base at 2,113,273 = blob aa1fa80e, whole, 1,068 bytes | `xxd`; verify-pack lines for 1f158bac and aa1fa80e; gitformat-pack "offset encoding" (adds 2^7 for a two-byte offset: the "+1 per extra byte") |
 | the 30 bytes inflated: `AC 08` base size 1,068, `B4 08` result 1,076, `90 20` copy 0+32, `13` insert 19 ("the githost authors"), `B1 2B 01 04` copy 43+1,025 | zlib-inflated entry, decoded per gitformat-pack "Deltified representation" |
 | the result is githost's LICENSE (1f158bac); the base is `apps/web/src/components/octicons.LICENSE`, an MIT license that differs only in its copyright line | `git ls-tree -r HEAD`; the instructions copy everything but bytes 32-43 |
-| REF_DELTA names its base by its 20-byte id | gitformat-pack "Deltified representation" |
+| REF_DELTA names its base by its 20-byte id; the example names aa1fa80e, the real base of the OFS_DELTA above (as a REF_DELTA would name it) | gitformat-pack "Deltified representation"; `git rev-parse aa1fa80e` |
 | githost advertises no-thin, so every base is in the same pack and each pack indexes alone | apps/gateway/src/git.ts:54; ARCHITECTURE.md "Push"; main.rs `index_in` passes no outside-object source (`None::<gix::objs::find::Never>`, main.rs:458-475) |
-| .idx v2 layout; 28 bytes an object plus the fanout: 8 + 1024 + 28 × 39,583 + 40 = 1,109,396 | gitformat-pack "Version 2 pack-*.idx"; the file size |
+| githost never sends a thin pack on fetch either: upload-pack does not advertise `thin-pack`; the engine writes fetch packs with `allow_thin_pack: false`, a delta whose base isn't sent going out as its base object; the Worker-streamed clone concatenates stored packs, which are self-contained | git.ts:36-50 (`UPLOAD_CAPS`); main.rs `write_counts` (:1586-1602); ARCHITECTURE.md "Fetch (upload-pack)" (:274, streamed path: "valid because stored packs are self-contained") |
+| .idx v2 layout; 28 bytes an object plus the fanout: 8 + 1024 + 28 × 39,583 + 40 = 1,109,396; ids 791,660 ("792 KB"), CRC32s and offsets 158,332 each ("158 KB") | gitformat-pack "Version 2 pack-*.idx"; the file size |
 | fanout[N] = number of ids whose first byte ≤ N | gitformat-pack |
 | CRC32s exist so compressed data can be copied from pack to pack without undetected corruption | gitformat-pack, the v2 idx table list |
 | lookup of ea200121: fanout[E9] = 36,176, fanout[EA] = 36,329, 153 ids; probes 36,252 · 36,214 · 36,195 · 36,185 · 36,190 · 36,193 · 36,194; offsets[36,194] = 12,774,514 | the .idx, the script |
@@ -60,12 +64,14 @@ follows gix's `lookup` (gix-pack 0.78.0 src/index/access.rs ~283-300: bounds `fa
 | claim | source |
 |---|---|
 | a pack is one R2 object, `packs/<key>`, key `<repo key>/<ms>-<uuid>.pack`, repo key `r<id>` | packstore.ts `packKey` (:18), `validPackKey` (:25); git.ts:355; accounts/names.ts:114 |
-| written once through the Worker, never rewritten (every key is new; repack writes a new pack) | packstore.ts header; ARCHITECTURE.md "Pack storage", "Repack" |
+| written once through the Worker, never changed; a repack writes a new pack and retires the merged ones (pack list swapped, old objects to `pack_garbage`, deleted from R2 after 15 minutes) | packstore.ts header; ARCHITECTURE.md "Pack storage", "Repack" (:224) |
+| the key: the repository's storage key (`r7` in the example), the push's arrival time in ms, a random UUID | git.ts:355 (`${repo.key}/${Date.now()}-${crypto.randomUUID()}.pack`); accounts/names.ts:114 |
+| a pack streamed to R2 before its check is deleted when the check fails (and when every object was already stored) | main.rs `receive` :1186-1201 (`discard_upload`), `discard_upload` :1205-1211, `delete_object` :1215 |
 | no index is stored in R2; the engine builds it reading the pack once | main.rs `index_in` (:458) |
 | an id is the hash of the whole object, so every delta is rebuilt; bases resolved as a tree, each decoded once for its children | plat-git's review; main.rs `references` (:800-858, `DeltaTreeLookup`) for the engine's own traversals |
 | on disk the pack and index are named `pack-<checksum>.{pack,idx}` | main.rs `index_in` doc (:457) |
 | the Worker names a pack when the push starts, before its checksum exists, and the engine streams the pack to R2 under that key as it arrives | git.ts:355 (key built before the engine call); main.rs `receive` (:975-1000: the put runs while `index_in` reads, when the body declares its length and the pack fits one put; otherwise the staged file is uploaded during the check, under the same key) |
-| a marker per held pack under `keys/`, named by the R2 key (`/` → `_`) and holding the checksum | main.rs `marker` (:448), `record` (:582, writes `data_hash`), `adopt_staged` (:386, writes the pack file's checksum name) |
+| a marker per held pack under `keys/`, named by the R2 key (`/` → `_`, so `r7_1797200000000-5f0c….pack`: the name ends in .pack because the key does) and holding the checksum; the disk listing shows its contents on the line below | main.rs `marker` (:448), `record` (:582, writes `data_hash`), `adopt_staged` (:386, writes the pack file's checksum name) |
 | a key with no marker is fetched from R2 and indexed; the disk can be lost | main.rs `ensure_packs` (:592), `fetch_and_index` (:477); ARCHITECTURE.md "Engine interface" |
 | Repo DO `packs(seq, key, objects, bytes, duplicates, agent, at)`, in push order; a pack is live only once the list names it; the Worker sends the list to the engine | repo/schema.ts:74-82; main.rs `staging` doc (:377-379); git.ts `x-githost-packs` |
 | a push's pack is indexed as it arrives into staging, which no fetch reads | main.rs `receive` (`index_in(&stage…)`), `staging` (:380); ARCHITECTURE.md "Push" step 2 |
@@ -84,10 +90,16 @@ follows gix's `lookup` (gix-pack 0.78.0 src/index/access.rs ~283-300: bounds `fa
   trees and blobs about 79% deltas). The delta example sits at cell 13 and the looked-up tree at
   cell 23, their entries' places by count.
 - The copy/insert bars in the delta's lens are not to scale (said on screen).
-- REF_DELTA and the thin pack in `thin` are "(example)": this pack has no REF_DELTAs.
+- REF_DELTA and the thin pack in `thin` are "(example)": this pack has no REF_DELTAs. The base id
+  shown is real (aa1fa80e, the delta's base from `delta`); the first cut's 5d2e90c1 was invented.
 - The disk listing and the R2 key `r7/1797200000000-5f0c….pack` are an example of the naming
-  (said on screen); githost does not hold this local pack.
-- The packs table rows ("example rows", four packs as in story 1's example) and the push in
+  (said on screen); githost does not hold this local pack. The R2 cylinder's caption shortens the
+  key to `packs/r7/1797…-5f0c….pack` so it fits.
+- The packs table rows ("example rows: githost's 39,583 objects as four packs", as story 1's
+  example) add up to the real pack: 39,134 + 412 + 31 + 6 = 39,583, and 170 MB + 2.5 MB + 470 KB +
+  9 KB ≈ 173 MB; the split is made up. The Check component's live-index counts match the rows.
+- The .idx's magnified layout is not to scale (said on screen and aloud): at scale the fanout would
+  be a hundredth of a unit beside the ids. and the push in
   `check`/`dups` ("(example)": ten entries, five references, four live packs, two duplicates) are
   made up; which index answers each reference is made up.
 
@@ -130,3 +142,30 @@ follows gix's `lookup` (gix-pack 0.78.0 src/index/access.rs ~283-300: bounds `fa
 
 - plat-git read the first cut, 2026-12-13: nothing untrue; its qualifications are kept (delta tree;
   tags' targets; submodule commits skipped). The revision has not had an expert read yet.
+
+## Second revision, after the second cold viewing (2026-12-13)
+
+An expert viewer checked every byte; the arithmetic held. Timing and a few gaps were fixed:
+
+- `lookup`: the fanout values, the range and the ladder appear as each is said (E9 read, EA read,
+  153-id range, then the probes); before, they arrived about 25 s late. The range's right end reads
+  36,328, as spoken.
+- `entry`: the header's bit fields appear one by one (more, type, size, then the second byte), the
+  type codes on "Types", the "sits above" note and then the formula as the arithmetic is spoken.
+  Pulses are flashes throughout the story (pulses were too faint to follow).
+- `delta`: the offset's two bytes appear as "4, then 6" is said; the line now says why the +1
+  exists (one byte covers 0 to 127, so two-byte distances start at 128) and gives 5 × 128 + 6.
+- `thin`: the no-thin caption appears when spoken; it says githost never sends thin packs on
+  fetch either; the REF_DELTA's base is the real aa1fa80e.
+- `idx`: "Magnified, and no longer to scale", with a "widths not to scale" caption and byte sizes
+  on each section.
+- `where`: a repack writes a new pack and retires the old ones.
+- `list` now comes before `disk`, so the viewer has seen keys before "a key in the list with no
+  marker"; it explains the key's parts (storage key r7, time, random id) and moves the full key to
+  a caption that fits the cylinder.
+- `disk`: a failed check deletes the pack streamed to R2; the marker is "a small file" and the
+  listing shows its contents; the listing's lines are banded as they're named.
+- `check`: "per object it points to"; flashes on the staged pack, its index and the live indexes.
+- `pack` and `exists`: captions and flashes where the words change subject (the local clone, the
+  same format in R2; each part of the recap).
+
