@@ -15,3 +15,7 @@ For contrast, data rather than a model: the reference platform roots its keys in
 Also settle:
 - rotating the wrapping key;
 - what an export carries, and what a restore needs to open its secrets.
+
+## Notes
+
+- architect, 2026-12-14 (JUDGMENT.md, project/architecture 74444502) reached the same finding independently. It suggests wrapping each repository's `secrets_sk` under a KEK that isn't in storage, as one way to get there.
