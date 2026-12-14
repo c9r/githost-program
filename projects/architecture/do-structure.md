@@ -384,3 +384,22 @@ and nothing reads the queue. It is approved, with three findings.
    kills the request between them.
 3. **`agents/create`:** the job row records who holds the job, with an expiry. The 60 s message
    reschedules itself while the request holds it.
+
+**Corrected: hold or yield (the owner, via lead, 2026-12-14).** Rule 3 above ("the queue sees only
+short steps") was too absolute. The queue is sequentially consistent with its other messages even
+across awaits, though not with requests. So a saga may hold the queue, and every other message then
+sees it either not started or done, at the cost of the object being unresponsive behind it. Or a
+saga may yield between pages, which keeps the object responsive, but the messages that run in
+between see it half-applied. There is no default. Each saga states which it does and why:
+- **If it holds:** its expected duration, what waits behind it, and why that is acceptable.
+- **If it yields:** which message types can run between its steps, and why each is correct against
+  the partial state, or checks the job row and holds off.
+
+Every type enqueued per event rather than behind a mark (a saga per request, billing/stripe) states
+what bounds how many can wait, including while a long saga holds the queue.
+
+Requests interleave with a holding saga's awaits, so request handlers must still re-validate
+against the job row.
+
+**What I check in reviews:** a hold-or-yield statement for each saga, with its reason, and a bound
+on waiting messages for each per-event type.
