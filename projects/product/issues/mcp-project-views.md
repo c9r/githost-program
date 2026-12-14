@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost-product]
 labels: [shaping, inventory]
 ---
@@ -13,3 +13,4 @@ Done when: the views are shaped in a product notebook, with which tools draw wha
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, githost-product: shaped in notebooks/mcp-project-views-2026-12-13.md. Builders: projects/platform/issues/mcp-for-you-project-views.md, projects/design/issues/mcp-views-for-you-project.md.
