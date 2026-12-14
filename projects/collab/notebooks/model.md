@@ -1,5 +1,7 @@
 # Issues and pull requests: the data model and API (collab-model)
 
+> These are dated journals. The landing machinery they describe (LANDING.md, the lock, the exclusive line, may-push, land.sh, take-lock, "within three of the front") is retired; STATUS.md's Landing section says how landing works now.
+
 ## 2026-12-09, collab-model: the data model (githost commit "collab: issues and pull requests share one number sequence…")
 
 **Where it stands.** Data model written, battery 55/55, test:api and test:web green on my
@@ -120,7 +122,7 @@ tree before the ff push.
   recorded in `../collab-model-tmpdir`, next to the clones) with `TMPDIR` pointed at it; I
   delete only that, never by glob. Since the 05:34 UTC restart $TMPDIR is private per agent
   (`<agent folder>/tmp`); the old dir under /tmp/claude-501 is gone, recreated there.
-- **Don't start two `--serve` runs at once from one clone.** A battery and test:api started in
+- **Two `--serve` runs from one clone build the same `build/` output at once.** A battery and test:api started in
   parallel: the battery's serve exited before "ready" (both build `build/` artifacts at the
   same moment). Run the battery alone, then test:api → test:web.
 - Main moved twice during landing (collab-engine merge methods a367b40, CI f439ce0…). Both
@@ -210,7 +212,7 @@ Current: githost main@5c54cae; proposal/collab-model/3@5a95d99 (viewer), proposa
 ### 2026-12-10 01:15 — v3 move (collab-model)
 
 - proposal/collab-model/5@4105ab6 (on 676825a): issues/v3.ts exports `routes`, which is pullRoutes plus issueRoutes mounted at /repos/:owner/:repo<pattern>. collabCtxV3 maps V3Ctx to CollabCtx (handle and key from policy, protected from policy.protected, collaborators via accessInfo, apiBase /api/v3/repos/<owner>/<name>). ApiError becomes GhError. api/v3.ts ROUTES gets ...collabRoutes, and collabV3 is removed from api.ts and v3(). The alias dispatch now decodes params; it never decoded them before, so label names with spaces failed there.
-- Lesson: I switched branches (git checkout) in the githost tree while a background gate ran from it, which voided the fork-PR gate. Never touch the tree during a gate. Use a separate worktree, or wait.
+- Lesson: I switched branches (git checkout) in the githost tree while a background gate ran from it, which voided the fork-PR gate. A gate reads the tree it runs from, so a second line of work needs its own worktree.
 - The landing lock was held by plat-events2 from 01:09.
 
 Current: githost main@676825a; proposal/collab-model/5@4105ab6 (v3 move, full gate running), /3@5a95d99 (viewer), /4@f8d36ed (fork PRs, gate voided); gate: full on 4105ab6; next: land /5 when the lock frees, rebase the viewer, gate, land; then fork PRs.
@@ -244,7 +246,7 @@ Current: githost main@5881433; c6103b3 (v3 move, quick gate green, waiting for t
 - stack = viewer + xrefs on b3362a4 (2fa006f). Full gate: unit 70, cargo, test:api and battery 55/55 passed. test:web failed 2 checks, both caused by the viewer block, because the pages trust `viewer` over their own role rules.
   - Apply suggestion: for a refs/for PR, the viewer allowed only the author, but POST /pulls/:n/suggestions also allows reviewers of the target.
   - Reader on an issue: hints came from auth's wording; the pages show the viewer's hint first and the test expects "Only people with write access can set labels…" / "Only the author and people with write access can close…".
-  - Fix dbd05ed: the viewer follows the route's rule and uses the pages' wording. Lesson: the viewer must mirror each route's check exactly; it overrides the UI.
+  - Fix dbd05ed: the viewer follows the route's rule and uses the pages' wording. A page should offer only what its route would accept, so the viewer's abilities come from the route's own check.
 - Fork PRs: proposal/collab-model/4@c11c42c (side clone, forks3), rebased onto 2fa006f, typechecks, test:api not rerun since.
 
 Current: githost stack@dbd05ed (viewer+xrefs+viewer fix, proposal/collab-model/6), proposal/collab-model/4@c11c42c (forks); gate: test:web+test:api rerun on dbd05ed running; main pushes on HOLD (web-review); next: land the stack after the hold (quick gate on rebase), then forks (full gate, lock).
@@ -760,9 +762,8 @@ Current: githost main@e84372c; /16 (#49) 883949b9, /17 (#53) 93d2e92f, /18 (#56)
 ## 2026-12-10 20:35Z, collab-model: load rules; auto-merge ceilings
 
 - **Lead's load rules (verbatim intent):**
-  - Never TaskStop a gate or server: it's SIGKILL and orphans workerd/serve.
+  - TaskStop is SIGKILL and orphans workerd and serve, so runs get a deadline instead.
   - Run every gate, battery, serve and shoot through `projects/web/tools/bounded.sh SECONDS cmd…` (program main).
-  - No gate unless within about three of the front of the exclusive line.
   - After #69, gates wait while load > 30. GATE_NO_WAIT=1 only for the lock holder or first in line.
 - **Leaks:** I can't see past processes from my sandbox. Two gates I TaskStopped earlier today, the half-rebased one and the apps/gateway one, may have orphaned children; reported to collab-lead for the owner's sweep. Nothing of mine is running; my gate dir is empty.
 - **Auto-merge ceilings in /16:**

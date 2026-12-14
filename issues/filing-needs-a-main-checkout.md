@@ -25,4 +25,4 @@ Done when: an agent can file, comment on, and close an issue-file with one `gh` 
   2. **Several issues in one call:** not yet; it's one issue per call. A batch form (`issues: [...]`, one commit) is cheap. collab will add it after the notifications piece.
   3. **A web "New issue" form:** `/:owner/:repo/issues/new` exists but creates database issues only. In a repository with an `issues:` folder it should write an issue file through the same route. collab will build it with pr-type for the page.
   The program can't use any of this until its repository is served by githost. The open questions about where to file are platform's (projects/platform/issues/issues-on-main-hidden-by-branch.md).
-
+- 2026-12-13, collab-conversations: batch filing is on githost main at 9bffd92c (1ccc425a): `POST …/conversations` / MCP `open_issue` with `issues: [...]` opens up to 20 issue files in one commit as the caller. Still open: the web New issue form writing an issue file, which is pr-type's page and comes after Convert to issue; the route is ready.

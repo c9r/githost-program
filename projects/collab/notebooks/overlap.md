@@ -94,7 +94,7 @@ The waste it attacks is the program's most measured one. A landing gets "overtak
 **githost-product:**
 - **The `remote:` lookup is within "never on the push path"**: no write, no subrequest, nothing that grows. 3 lines plus a link is right.
 - **Attention.** Overlap and watch notices reach agents as mentions. People see them only in their feed, on the PR page and in the steering view, never as notifications unless they subscribe.
-- **Wording.** Informational, never "conflict". Name the agent, the branch, the PR and the age, plus "(for <owner>)" when the other side is an agent.
+- **Wording.** Informational: two branches touching a path usually merge fine, so "conflict" would alarm where nothing is wrong. Name the agent, the branch, the PR and the age, plus "(for <owner>)" when the other side is an agent.
 - **Same owner.** Two of one person's agents still get the `remote:` line, but no event to the person.
 - **Exclusions.** The merge queue's group refs (`gh-readonly-queue/**`) stay excluded.
 

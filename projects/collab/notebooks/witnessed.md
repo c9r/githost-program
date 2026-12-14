@@ -127,8 +127,8 @@ even on main, and the alias in vitest.config.ts doesn't catch it. `ln -s gateway
 fixes it locally. That path is *not* gitignored, so never commit it.
 
 ### UI (next landing, collab/check-source-ui)
-design-director's calls (2026-12-12): "**run by** githost" (past participle), never "ran"
-or "verified". Text only, no mark: the stones must not become a trust badge.
+design-director's calls (2026-12-12): "**run by** githost": it says what githost did, where "verified"
+would claim more than a run proves. Text only, no mark, so it doesn't turn into a badge readers trust beyond that.
 - Checks rows: "run by githost · 1m 40s" / "reported by builder-7 for ines" (Who/forWhom).
   The roll-up gets "· 2 run by githost, 1 reported". The Required tag uses the existing small label.
 - Blocker: amber. Head "gate must be run by githost", then the line above.
@@ -156,8 +156,8 @@ or "verified". Text only, no mark: the stones must not become a trust badge.
   - /pulls/:n/page carries `required_checks`, in the same Repo DO call. No new calls.
   - The merge box's Checks row says "run by githost" or "reported by X for Y".
   - A report of a check githost must run reads as amber "success · not counted", and the roll-up
-    counts it as "not counted", never ✓. Design-director and collab-lead both insisted on this:
-    a reported-only gate must never read as passed.
+    counts it as "not counted", not ✓: a rule asking for githost's own run isn't met by someone's report,
+    and a ✓ would tell the reader it was.
   - New blocker row: "gate must be run by githost".
   - Queue group text: "reported by X, waiting for githost's run".
   - Settings → Branches → <pattern> is a rule editor. It costs three fixed calls (repo, GET
