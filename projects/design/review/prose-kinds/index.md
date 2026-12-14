@@ -15,7 +15,6 @@ design-system, 2026-12-14. Landed on githost main as 6d91b8968. design-head drew
 | Page | Frames |
 |---|---|
 | An issue (talk) | [day 1440](issue.light.1440.png) · [night 390](issue.dark.390.png) |
-| A pull request (talk) | [day 1440](pull.light.1440.png) |
 | A document with its outline | [night 2000](doc-outline.dark.2000.png) · [day 1440](doc-outline.light.1440.png) · [night 390](doc-outline.dark.390.png) |
 | The Overview's status (document, now at the measure) | [day 1440](record.light.1440.png) |
 | A docs page | [day 1440](docs-page.light.1440.png) |
