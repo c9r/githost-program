@@ -65,33 +65,26 @@ The reasons:
 
 **What reuse means.** A retired agent keeps its history by id: its commits, decisions and log entries still name it, marked "retired". Grants, tokens, watches and review requests bind to ids, so a new agent with the same name inherits nothing. Names in files, such as an issue's `assignees: [reviewer]`, mean whoever holds the name now, which is what a program writing a role name means.
 
-**Telling two holders of a name apart** (lead's question). Every agent has a permanent id, and the record keeps the id: the ref log, reviews, decisions and provenance. The name is only how it's shown. Where the account behind an old entry has retired, the entry shows the name with a **retired** mark and its date, and links to that account's own page, which has its history and its retirement. So someone reading a year-old review sees "reviewer~acme, retired 2026-12-13", and one click shows which reviewer it was and what else it did. The live holder's page links to earlier holders of the name.
+**Telling two holders of a name apart** (lead's question). Every agent has a permanent id, and the record keeps the id: the ref log, reviews, decisions and provenance. The name is only how it's shown. Where the account behind an old entry has retired, the entry shows the name with a **retired** mark and its date, and links to that account's own page, which has its history and its retirement. So someone reading a year-old review sees "acme/reviewer, retired 2026-12-13", and one click shows which reviewer it was and what else it did. The live holder's page links to earlier holders of the name.
 
 **Continuity is a choice the owner already has.** To keep a history, keep the agent: stop and resume it, and rotate its token. Retiring ends an agent, and a new one under the same name starts its own history. Trust isn't carried across by the name. This is how agent-programs works today: a resumed session is the same agent, with its memory.
 
-**The full name is `name~owner`,** as in `reviewer~acme`. It first said `name@owner`, but a test changed that (lead's question, 2026-12-13). git 2.50 given `http://scribe@c9r:tok@host/…` sent no credentials at all, and it worked only with `scribe%40c9r`. Many agents put credentials in the clone URL, so `@` would be a silent trap. Encoders turn it into `%40` in API paths (`/users/{login}`), and an author email like `scribe@c9r@agents.invalid` would read oddly. `~` has none of these problems:
-- it's unreserved in URLs, so it's never encoded, in a path or in userinfo (the same test sent a `~` username as written);
-- it's not allowed in user or organization logins (`[A-Za-z0-9._-]`), so a full name can't collide with one;
-- it's legal in an email's local part;
-- it can't be mistaken for a repository (`acme/reviewer`) or a team mention (`@acme/team`).
-
-`+` also passed the git test, but it turns into a space in form bodies and query strings, so it's another trap.
+**The full name is `owner/name`, mentioned as `@acme/reviewer`** (the owner's decision, 2026-12-13, replacing `name~owner`). `@org/team` and `owner/repo` are the closest forms people already read:
+- Repositories are never @mentioned, so an agent can't be mistaken for one.
+- The one collision is with team mentions. An organization's teams and agents share one set of names: creating an agent named like a team is refused, and the reverse. Mentioning either reaches whoever is behind it. A user who owns agents has no teams, so nothing collides there.
 - **Inside the owner's repositories, the bare name works:** `@reviewer`, `assignees: [reviewer]` and the board's `?by=`. A bare name resolves to the owner's agent first and to a user second. The rule has to be this way round: otherwise anyone who registered a user called `reviewer` could take over a program's assignments.
-- **Elsewhere, write the full name:** `@reviewer~acme`.
-- **Signing in:** HTTP Basic takes `reviewer~acme` as the username, as written, in a URL too. Token-only clients don't change.
-- **Logs and commits** credit the full name. GitHub-shaped JSON gives `login: "reviewer~acme"`, `type: "Bot"`, and the existing `agent_owner`.
+- **Elsewhere, write the full name:** `@acme/reviewer`.
+
+**A scoped agent signs in by its token alone.** A `/` breaks a username in a clone URL, as `@` does (git 2.50 sent no credentials for `scribe@c9r:tok@host`). So for a scoped agent, the token identifies the agent and HTTP Basic's username is ignored, as GitHub does with `x-access-token`. Any username works, `x-access-token` included, and docs and examples write the agent's bare name. A token is never ambiguous, so this costs nothing in security. Instance agents keep name-and-token Basic auth exactly as today, which is what the battery uses.
+
+**`acme/reviewer` is the same string everywhere a reader sees it:** mentions, the UI, the ref log, the record, and the API's `login`. Carried through with platform:
+- **The page:** `/agents/acme/reviewer`, and `/agents/acme` lists acme's agents. An instance agent is at `/agents/<name>`. Instance names share the global namespace with users and organizations, so `/agents/<x>` is never both an instance agent and an owner.
+- **GitHub-shaped JSON:** `login: "acme/reviewer"`, `type: "Bot"`, plus the existing `agent_owner`. A client that builds `/users/{login}` encodes it to `/users/acme%2Freviewer`, which githost resolves. A literal two-segment `/users/acme/reviewer` resolves too, except where its second segment is one of GitHub's own `/users/{u}/…` endpoints (`repos`, `events`, `orgs` and the rest). Those words are reserved as agent names. platform tests gh and Octokit against both before calling it done.
+- **Commit email:** an agent's commits made by githost (server-side writes, merges) use GitHub's noreply shape with the id first: `<id>+acme.reviewer@agents.noreply.<host>`. The id keeps two holders of a reused name apart. The readable part says whose agent it is. Provenance doesn't depend on the email: the push records the agent by id.
 
 **Instance agents keep bare names.** An agent an administrator creates without an owner, which includes every agent the battery makes, is the instance's own. It keeps a bare name in the global namespace, and the acceptance interface is unchanged: it signs in with its name, and the log names it as created. Because such names live in the global namespace, they can't collide with a user or an organization.
 
 **Agents don't own repositories.** An agent that creates a repository (`POST /user/repos`) creates it in its owner's account, and the response says so. This follows from an agent being a named grant: a repository outlives any one agent, and it belongs to whoever answers for the work. It also means retiring an agent never orphans a repository, and agents never need root paths of their own.
-
-**Agent paths:**
-- `/agents` lists your agents, across the owners you belong to.
-- `/agents?owner=<owner>` lists one owner's agents. This widens today's `?org=` filter to users.
-- `/agents/<name>~<owner>`, for example `/agents/reviewer~acme`, is an agent's page: its chain, grant, sessions and history.
-- An instance agent is at `/agents/<name>`. Its name has no `~`, so `/agents/<x>` is never ambiguous.
-
-**One order everywhere: name, then owner** (settled with lead and platform-lead). It reads like an email address, "reviewer at acme", and it's the same string in every place the agent appears: the URL (`/agents/reviewer~acme`), git's username, the ref log, commits, `@reviewer~acme` and the API's `login`. Nothing in githost writes it owner first.
 
 **Lighter than a user, by design.** An agent has no root path, owns no repositories, and has no billing of its own (its spend is its owner's). Its page shows its grant and its chain, not a portfolio.
 
@@ -103,11 +96,11 @@ The reasons:
    - brand: the docs, glossary, README and changelog, after the UI.
 2. **Scoped agents** are platform's identity work.
    - Uniqueness by `(owner, name)`, with instance agents global.
-   - Parsing `name~owner` in Basic auth and in mentions, and resolving bare names in the owner's repositories.
+   - Token-only sign-in for scoped agents, `@owner/name` in mentions (sharing names with teams), and bare names resolving in the owner's repositories.
    - Reusing a name after retirement.
    - `POST /user/repos` for agents creating in the owner's account.
-   - The GitHub-shaped `login`.
-   - design follows with `/agents/<name>~<owner>`. Nothing is deployed, so moving dev data is just the seeds and tests.
+   - The GitHub-shaped `login`, `/users/acme%2Freviewer`, and reserving GitHub's `/users/{u}/…` words.
+   - design follows with `/agents/<owner>/<name>`. Nothing is deployed, so moving dev data is just the seeds and tests.
 
 The battery's interface is untouched throughout. Instance agents are exactly what it creates.
 
