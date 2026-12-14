@@ -13,11 +13,7 @@ The Registry (`idFromName("registry")`, src/registry.ts) is the single writer of
 
 It goes before githost.ai opens (lead, 2026-12-14). The directory's source of truth can't move once real tenants are in it without migrating them.
 
-Direction (platform-lead; the design is the worker's):
-1. Nothing per-event touches a singleton. Public facts are written to D1 by the index consumer itself, batched, with recency at a coarse grain.
-2. Names: a single writer per name, not one for all names. For example, a claim DO per name (`idFromName("name:" + login_lc)`, and per owner/repo), which never needs resharding, writes its directory row to D1 through its own outbox.
-3. Ids without a central counter (a sharded allocator, or random ids disjoint from existing ones), still plain numbers, so scoped-agents phase 2's id-addressed DOs are unaffected.
-4. The Registry's other writes (setReach, sign-in, revoke, retire) move to the account's own DO or its claim DO.
+Direction (revised 2026-12-14, from lead; the design is the worker's): the simplest thing first. D1 is the directory's source of truth, and each entity (an account's DO, a repository's) writes its own row directly. UNIQUE(login_lc) and UNIQUE(owner_id, name) make the insert the arbiter of uniqueness, and a conflict comes back as the caller's error. Ids come from the insert (RETURNING id). No claim DO, outbox or allocator. A dedicated writer earns its place only for a named case a single D1 statement or transaction can't settle, for example: a rename moving two rows atomically; a DO created after its row (and the failure between); D1's own write rate (about 1,000 q/s for the whole service) on the event-rate facts path, which still wants batching and a coarse recency; or an invariant spanning databases. Design for those alone. (platform-lead's first direction, per-name claim DOs and a separate id allocator, was more machinery than the problem needs.)
 
 Constraint from lead: the dogfood's record moves once, at scoped-agents phase 2's cutover. If this changes anything the dogfood stores about names or ids, it folds into that same cutover (with plat-retire's runbook), not a second one. If it can't, say so to platform-lead early.
 
