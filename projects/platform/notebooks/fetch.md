@@ -76,4 +76,35 @@ one answer.
 
 ## Measurements
 
-(filled in below as they're taken)
+2026-12-13, plat-fetch. Measured with `tools/fetch-measure.ts` on the many-objects repository (2,000 commits, 981,516 objects, 91 MB pack, a tag `mid` at main~1000). Before is main at cd7e9748; after is the change rebased onto it. The machine was running about 30 sessions on 10 cores, so times vary 2-3x between identical runs; I ran the questionable ones back to back on both builds. Memory is the engine's own `/memory` sample: anon during the operation, then process peaks over the whole run.
+
+**Incremental fetch (the point of the change).** Ten rounds: push one small commit, then `git fetch`, path read from `x-githost-path`.
+
+| | engine answers | fetch p50 | max |
+|---|---|---|---|
+| before | 10 of 10 | 536 ms | 587 ms |
+| after, run 1 | 0 of 10 (all `stream`) | 701 ms | 900 ms |
+| after, run 2 | 0 of 10 (all `stream`) | 635 ms | 1,251 ms |
+
+The latency is about the same, inside this machine's noise. On a loaded machine the engine answers a small fetch about as fast as the Worker streams one. The gain is that no engine wakes: in production, a Container that's asleep stays asleep, and a cold start is seconds. Subrequests are Account 1 + Repo 2 + one R2 get per pack (tests/api/budget.ts).
+
+**The cut at receive.** The first version walked every tree in the pack. On the 982k push that was 200,000 trees and about 100 s; the push took 111 s against 7.6 s on main. The fix sorts the pack's outside references first. Commits join the bottom; trees and blobs need proving, and only then does the walk run. It stops once everything is proved and is capped at 10,000 trees, about 0.5 ms each with the parents' trees, so a few seconds at worst. After the fix, the same push's cut is 0.63-0.79 s over three runs. Pushes back to back: main 12.1 s and 19.5 s, the change 16.2 s and 22.5 s, with traversal alone varying 3.1-7.3 s. The loop's small pushes walk only their changed trees, and every one proved a cut (all fetches streamed).
+
+**Filters and deepen-not.** Before, main refused all of these with HTTP 400. Only blob:none, blob:limit and tree:0 were served.
+
+| clone | objects | after (two runs) | engine anon during |
+|---|---|---|---|
+| tree:0 | 2,001 | 1.7 / 1.9 s | ≤ 120 MiB |
+| tree:1 | 4,001 | 23 / 18 s | ≤ 121 MiB |
+| tree:2 | 58,460 | 14 / 12 s | ≤ 160 MiB |
+| tree:3 (everything) | 981,516 | 62 / 99 s | ≤ 148 MiB |
+| object:type=commit | 2,001 | 0.8 / 3.0 s | ≤ 149 MiB |
+| object:type=tree | 56,462 | 31 / 24 s | 214 / 246 MiB |
+| combine:tree:3+blob:limit=1k | 981,516 | 79 / 78 s (18 / 32 s back to back) | ≤ 329 MiB |
+| --shallow-exclude=mid | 493,119 | 27 / 40 s | ≤ 329 MiB |
+| --shallow-exclude=mid --filter=blob:none | 29,248 | 14 / 17 s | ≤ 253 MiB |
+
+Every count matches what git's own upload-pack sends for the same request (tests/api/fetch.ts compares them exactly on a fixture). Over the whole run, the engine's process peaks were 471-501 MiB RSS and 338-379 MiB anon after the change, against 568 / 447 on main. Full clones and the 982k push dominate both. Filters keep the engine's memory where clones already put it: the tree:<n> walk holds one (kind, depth) per object, the same order of size as counting, and delta compression is unchanged.
+
+blob:limit=1k at first looked slower (120-129 s after, against 53 s before), but it's the same per-object filter loop as main's. Back to back, it was 30 / 31 s on the change and 16 / 38 s on main, so that was noise.
+
