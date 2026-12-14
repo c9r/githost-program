@@ -653,3 +653,13 @@ guard holds.
 - **The lint allows documented operator settings, with a link to their doc.**
 - **These go:** `IMAGE_PROXY_PRIVATE_TARGETS`, `OAUTH_CIMD_ALLOW_LOOPBACK`, and OAuth turning the
   webhook setting on whenever loopback is allowed.
+
+**#4 lint landed (plat-actors, githost main `85256d0d3`).**
+- **Operator settings:** `OPERATOR_SETTINGS` lists the documented ones, starting with
+  `WEBHOOK_PRIVATE_TARGETS` and its doc. The check fails if that doc stops naming it.
+- **Test switches** still shrink.
+- **Tests and tools that turn an operator setting on** are refused. The three that do so today are
+  listed in `TESTS_REMAINING`, which shrinks as their checks move to the pool.
+- **A host or CIDR list instead of `allow`:** left as a feature nobody has asked for. The deploy doc
+  already says to set `allow` only on a private network where everyone who can create repositories
+  is trusted.
