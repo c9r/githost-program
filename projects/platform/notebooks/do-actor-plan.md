@@ -156,3 +156,46 @@ its cap.
   caller moves.
 - **A slow receiver.** One engine step can take seconds. Foreground priority runs at the next claim,
   and `activeStream` aborts a step (the skill's preemption), so nothing waits behind more than one step.
+
+## Decision: each Domain is written fresh beside the old class, and cut over one at a time
+
+platform-lead, 2026-12-14, with architect. Lead made the rebuild platform's top priority and asked whether
+each Domain is rebuilt in place or written fresh with its storage moved across once. I leaned toward in
+place. architect argued for fresh, and its reasons win:
+
+- **No real tenant's storage exists yet.** Nothing is deployed, the battery starts empty, and the dogfood
+  moves anyway at phase 2's crossing. Moving storage once is nearly free now and never gets cheaper.
+- **The schemas encode decisions we're reversing:** Repo by name, the bus-shaped outbox, mirror tables,
+  asserted actors, seven failure channels. In place, every table migrates through each reversal. Fresh,
+  each table is designed once and owned by one aspect.
+- **Parallel builders don't collide.** Repo is a single 7,000-line class. Four workers in it at once would
+  collide all day. Fresh Domains live in their own directories.
+
+How it stays safe:
+- **Behavior is ported, structure isn't.** Each aspect lifts its logic, GitHub's edge cases included, from
+  the old code. The HTTP-level suites and tests/battery are the spec, and a new Domain passes both before
+  its cutover.
+- **Main keeps serving.** Each new class is a new SQLite class beside the old one. Routing flips per Domain
+  behind one switch. The old class is deleted (`deleted_classes`) only after the battery passes on the new
+  one.
+- **Contracts first.** Each Domain publishes its route tree, typed client and `Access` before its internals.
+  architect reviews them, and later reviews each cutover.
+- **Storage moves at most once.** The dogfood and any self-host move through the existing export and
+  restore. So the dogfood's crossing (phase 2 piece 5) waits until every Domain is cut over, and phase 2's
+  id addressing is built into the new Domains directly rather than into the old classes.
+
+The cost is drift. Collab, ci and hooks keep landing on the old Repo until its cutover, and the Repo
+builder ports what lands. That's why Repo cuts over last, while its builder starts its aspects now.
+
+**Order of cutover:** Inbox and RunnerQueue (they prove the shared module), then Tenant, then Account,
+then Repo.
+
+**Builders:**
+
+| Part | Builder |
+|---|---|
+| shared module | plat-actors, with plat-record (claims credential) and plat-d1 (construction guard) at the edge |
+| Inbox and RunnerQueue | plat-md |
+| Tenant | plat-git |
+| Account | plat-retire |
+| Repo | plat-pack |
