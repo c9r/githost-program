@@ -111,7 +111,7 @@ During the battery, keep `wrangler tail` open. A line saying "budget exceeded" (
 | 9 | CI isolation in a real Container | after claiming, push a workflow whose one step is `id -u; cat /proc/1/environ; ls /data` | the log's `Sandbox:` line names the isolation, and `cat` and `ls` both fail | managed, selfhost; docs/selfhost/index.md "The checks" |
 | 10 | The cache keeps signed-in pages private | while signed in, load a private page, then `curl` the same URL with no cookie | curl doesn't get the signed-in page | platform |
 | 11 | The engine cache works | the same anonymous code read twice | the second doesn't wake an engine (Containers dashboard, or the tail) | platform |
-| 12 | Engine sizing | a push that outgrows the smallest container (the battery's large repository may be one) | it's refused with "push again", and the retry starts a larger instance type; note which | platform |
+| 12 | Engine sizing | the Containers dashboard while the battery's large repository is pushed and cloned | a new repository's first push starts a standard-2 engine; note which instance type each engine ran on. Only a repository past a class's limit (basic: 1.6 GB of packs, standard-2: 6.5 GB) shows the "push again" retry onto a larger type, so staging may not exercise it | platform, plat-record |
 | 13 | D1 read replication | Storage & Databases → D1 → `githost-staging-accounts` | read replication shows "auto"; note the size (the cap is 10 GB) | platform |
 | 14 | Queue backlogs | Queues → the `-dead` and `-search-dlq` queues after the battery | empty | platform |
 | 15 | Registry storage | Containers → registry usage, after a rerun | note it; the account's limit is 50 GB across all images | platform |
