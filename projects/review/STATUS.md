@@ -14,8 +14,7 @@ go to lead.
   what was sent to whom and what they answered, in notebooks/2026-12-13.md). githost main was rewritten
   once that night to correct an author name, so the earlier round boundaries named there may no
   longer resolve. Run `git reset --hard origin/main` if pull refuses to fast-forward.
-- **Waiting on:** pr-type's follow-ups (issue crumbs, View file, /settings/billing). design-head has
-  the front page's phone overflow.
+- **Waiting on:** pr-type's follow-ups (issue crumbs, View file, /settings/billing).
 - **Next round:** `git log ee728bd2..origin/main` in githost and pick out what people or agents would notice.
 
 ## How to look (tools/)
