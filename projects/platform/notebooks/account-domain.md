@@ -96,6 +96,6 @@ Built to backend-client, -actor, -types, -domain, -aspect, -routing and -sql as 
 
 Known departures, each with its reason. The list sent with every SHA is the complete one:
 1. **`getByName("a" + id)`, not the bare id.** The prefix keeps the new class's names apart from the old class's (`idFromName(login)`) for as long as both run behind the switch.
-2. **The sealed claims travel in `x-githost-claims`, not `Authorization: Bearer`.** The edge's `Authorization` carries the caller's raw git and REST credential, and the seal is a different thing (auth/claims.ts, plat-record's).
+2. ~~The sealed claims in their own header~~: withdrawn. Per architect's authority.md correction, the seal rides in `DomainAccess.token` under `formatAuthorization` unchanged. Account receives the raw token (it's where verify mints), every other Domain the seal, and each edge tells them apart by prefix. Ops take `ContextAccess {context, claims: Claims | undefined}`; `undefined` is anonymous, and actor receivers run with `{context}`.
 3. **Owner-side `<aspect>_listed` rows are written by queued messages from the agent's DO,** not by a request. They are a cross-DO denormalization, and a message is idempotent and generation-keyed where a request would race.
 4. **Column naming,** only if githost's lint or shared helpers force snake_case. Otherwise the skill's camelCase is used in the new tables.
