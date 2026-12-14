@@ -118,3 +118,31 @@ runner-lead landed a fix that checks order, not "last"). I'd run migrate.test bu
 For every migration added to a DO that has some: `git grep -l '<CLASS>_MIGRATIONS\|appliedMigrations'
 apps/gateway/test` and run all of them (for Account: billing, migrate, retention, d1,
 accounts-export). The nightly run decides releases, so a red unit test costs one.
+
+## Landing 2: the start act and sessions (2026-12-14, githost main 8ce299175)
+
+- `POST /api/v3/users/:agent/sessions {runner, goal?, message?}` → 201, `starting`. The session row
+  (agent's Account DO, migration sessions/1) records started_by, goal, message, runner: the act.
+  Stop, renew (`fresh`), wake under `…/sessions/:id/`. `GET …/sessions` → compact + newest first.
+- Who: the agent's person (not for org agents), anyone in its chain, an administrator; the agent
+  reads its own. Others get 404. Runner must be the agent's owner's (RunnerQueue refuses
+  `wrong-owner`; the route undoes the start, so nothing is left live).
+- One live: a partial unique index over starting/running/asleep. `stopping` doesn't count, so a
+  renew's new session overlaps the old one stopping. The queue still refuses a plain start while
+  the agent's last session on that runner is stopping (409).
+- Runner → agent: RunnerQueue outbox (runner-queue/2), told inline on take/ack/state/report (≤ 2),
+  else its alarm (≤ 8 a turn); `test/runners.test.ts` "the queue's outbox" holds the alarm to 8
+  under the enforced budget. The agent DO tells the owner's list in its own invocation (1 call).
+- Compact state: `session_state` one-row table on the agent; `agents.session_state/_since` on the
+  owner (`session` on each `GET /user/agents` row). `none` with the last end time when idle.
+- No account event yet for start/stop: an `account` event with a new action reaches the index and
+  feed, and I didn't want to widen that path in this landing. The act is the session row; an
+  event (and the agent page's Sessions tab) is design's and a later landing's.
+- Subrequests: start ≤ 4 (verify, agent, queue, undo), renew ≤ 5 (+ a read of the old session's
+  runner), stop ≤ 4, wake 3, list 2.
+- Ran: tsc (src, test), sessions (4), runners (13), billing, migrate, retention, accounts-export,
+  agents-cap, entry-budgets, v3 (80 together), lint and fmt. Rebased over kinds/1 (account
+  migrations: sessions/1 after kinds/1).
+
+Open: a retire job when an agent retires (the retire flow doesn't call the runner yet); scoped
+agents' `owner/name` logins will need the `:agent` route segment widened.
