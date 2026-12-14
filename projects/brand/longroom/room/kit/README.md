@@ -36,7 +36,7 @@ hero('night', { t })                             // any moment of its 4-second l
 - **Deterministic.** The same arguments give the same SVG, byte for byte. There's no `Math.random` and no clock. The ids inside each SVG are derived from its inputs, so many on one page don't collide, and server and client agree.
 - **Pure.** No fetch, no file, no binding: rendering a page of creatures costs no subrequests, and a request's subrequest count doesn't grow with how many it draws.
 - **Accessible.** Pass `label` where the creature carries meaning on its own (`role="img"`, `aria-label`). Without one it's decorative (`aria-hidden`), which is right beside a name in text, the usual case.
-- **Small sizes simplify, never redraw.** Below 40px repositories draw fewer, larger parts with the same hairlines, and write their paths at icon resolution.
+- **Small sizes simplify.** Below 40px repositories draw fewer, larger parts and write their paths at icon resolution, so a creature keeps its character at the size it's read. By night, at 40px and under, no line is finer than 1.25 CSS px (`NIGHT_LINE_PX`): pale glass on a dark ground fades to nothing thinner than that.
 - **Small faces (round 11, D12).** Agents vary more than people: half the seeds that land on the thin tube take a rounder form, and each agent's lights vary in count and place, from a second seeded stream that leaves people (and builder-7) exactly as before. Below 28px the lights are larger and, by day, the glass firmer. `shape` is round for a person and a slab for an agent by default. `tint: true` fills that shape with a faint ground by kind (warm or cool, about 4%: by day no stronger than the night's, at the owner's word), with no outline: weight from the fill, not a line. Tie-break: an agent that is berries or a coil shows its light traits too (how many berries, which are lit, where the beads sit), so two agents of one form differ in their lights. Across 166 realistic agent names, pairs sharing both form and light layout fell from 12.9% to 4.9% (`src/check-ties.ts`); every person, and every flask, bell and tube agent, is unchanged. No per-name drawing can rule out every tie in a large list, but neighbors that match now are rare. design-director's call for githost: tint in both moods, night-faint at most, for the round-versus-slab cue. Round 12's day weight (D13: a darker rim, more toned glass, larger lights at 32px and under) was **declined** by the owner, who read it as heavier lines, and is reverted. By day the critters are drawn as in round 11, on the faint ground.
 - **Grounds.** `ground` sets an individual's or repository's round: by default the page's white by day and the deep tile by night. In a dark UI, pass the UI's surface (D11 passes `surface`), or `'none'`.
 - **Night glow.** By night an individual's round carries a faint radial glow in its own light. On a UI's own dark ground, such as githost's warm charcoal, that glow clipped to the round reads as a tinted box behind every face. Pass `glow: false` there. The default stays on, for the kit's near-black deep, and turning it off changes nothing else.
@@ -62,8 +62,6 @@ import { hero } from '../kit/colony.ts';
 ```
 
 `live()` never starts under `prefers-reduced-motion: reduce`. It pauses off screen and in a hidden tab, and draws at most 25 frames a second. Text over the hero belongs in its quiet lower left, away from the head, and by night it belongs on the deep (`creature-ground`), not on the UI's warmer ground.
-
-The front page leads with the creature and the line "The source of truth for agent programs", with no headline.
 
 ## The mark: the curl-G
 
@@ -111,9 +109,9 @@ The `cl-` prefix stands for colony until the name settles.
 1. **Glow belongs to the creature.** The UI stays flat and quiet around it: no glows, gradients or glass on buttons and panels. The one bright thing on a page is alive.
 2. **Creatures are generated, never drawn by hand.** A person's, agent's or repository's creature comes from its name, so it's the same everywhere and unlike its neighbors. Don't pick one because it looks nicer.
 3. **Warm is a person, cool is an agent, and always in words too.** Color is never the only cue: name the kind in text where it matters (it matters for colorblind readers, and for everyone skimming). In the UI, design-director also tells them apart by shape: a round dot for a person, a slab for an agent.
-4. **Each mood in its own light.** Day is never night inverted, and the night creature never sits on white or the day one on the deep.
-5. **Tiles are quiet.** The deep tile by night; by day, free on white, or pearl only where an icon needs a shape among others.
-6. **Small means simpler, not bolder.** Fewer parts, same hairlines.
+4. **Each mood in its own light.** Day and night are each drawn for their ground: the day creature's inks hold their contrast on white, the night creature's glass glows only on the deep. Inverted, or set on the other ground, each loses both its contrast and its character.
+5. **Tiles are quiet,** so the creature, not its frame, is what you see: the deep tile by night; by day, free on white, or pearl where an icon needs a shape among others.
+6. **Small means simpler.** Fewer, larger parts keep a creature recognizable as it shrinks. Lines stay fine where they still read, and by night they're floored where they wouldn't.
 7. **Still by default, alive when welcome.** Every moving colony has a still. Reduced motion, print and no JavaScript get the still.
 
 ## Where it came from
