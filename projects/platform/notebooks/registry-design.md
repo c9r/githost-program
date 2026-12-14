@@ -42,12 +42,38 @@ loses a race gets its conflict as an error and answers it as it does today (409 
   again, even after its row is deleted (`sqlite_sequence`). Ids stay plain numbers, unique forever,
   which is what phase 2's `"a:"+id` Account DOs and `gh<k>_<secret>.<id>` tokens need. Tenants
   keep being their root account's id, so there's no counter for them either.
-- **Uniqueness:** case-insensitive logins through `login_lc UNIQUE`, owned agents (`owner/name`)
-  included. Repositories through `full_name_lc UNIQUE` and `handle UNIQUE`, as now. Two
+- **Uniqueness:** case-insensitive logins through `login_lc UNIQUE`, for people, organizations
+  and instance agents. Owned agents leave D1 (next section). Repositories through `full_name_lc UNIQUE` and `handle UNIQUE`, as now. Two
   concurrent creates of one name: one insert wins, and the other gets `SQLITE_CONSTRAINT`.
-- Renames and transfers don't exist yet (PATCH says "rename not supported"). When they come,
-  each is one `UPDATE` of one row, settled by the same `UNIQUE` constraints. A rename that also
-  keeps a redirect is a two-statement batch, still one transaction. Neither needs a writer.
+- **Only the specific `UNIQUE` maps to a name conflict** (architect): a create answers 409 or 422
+  when the error is `SQLITE_CONSTRAINT` on `login_lc`, `full_name_lc` or `handle`, the constraint
+  it names. Any other insert error, other constraints included, stays a failure (500), so a
+  broken schema or a foreign-key bug never reads as "name taken".
+- **Renames and redirects (plat-record's four needs, 2026-12-14).** Renames don't exist yet
+  (PATCH says "rename not supported"); this is the schema they land on, so plat-record's work
+  doesn't need another migration of the directory:
+  1. *Name → id of a live repository:* `repos(owner_id, name_lc)` behind `full_name_lc UNIQUE`,
+     a primary-key-speed lookup; deleting rows go to `state = 'deleting'` and are filtered out.
+  2. *Renames with redirects:* `repo_redirects(full_name_lc TEXT PRIMARY KEY, repo_id INTEGER
+     NOT NULL, at INTEGER NOT NULL)`, indexed by `repo_id`. A rename is one batch: insert the old
+     name's redirect, then `UPDATE repos SET name = ?, full_name_lc = ? WHERE id = ? AND
+     full_name_lc = ?` (the conditional re-checks the name it was read with). A lookup that
+     misses `repos` reads `repo_redirects` once, so a miss costs one more indexed read in the
+     same statement (`… UNION ALL SELECT repo_id FROM repo_redirects WHERE full_name_lc = ?`).
+     **A create at a redirected name ends the redirect:** the create's batch first deletes
+     `repo_redirects WHERE full_name_lc = ?`, then inserts; both in one transaction, so no
+     lookup ever sees both the redirect and the new repository.
+  3. *Owner renames as one statement:* `repos` stores the owner by **id** (`owner_id`), and
+     `full_name_lc` is the one column that carries the owner's login. An owner rename is one
+     batch: `UPDATE accounts SET login…`, then `UPDATE repos SET full_name_lc = ? || '/' ||
+     name_lc WHERE owner_id = ?` (index `repos_owner_id`), plus one `repo_redirects` row for the
+     **owner's old prefix** (`owner_redirects(login_lc PRIMARY KEY, account_id)`), not one per
+     repository, so the statement count doesn't grow with the owner's repositories. Its row
+     writes do: that update touches each of the owner's repositories, at most its plan's limit,
+     inside one statement. A lookup miss tries `owner_redirects` for the owner part.
+  4. *Uniqueness among live repositories:* `full_name_lc UNIQUE` and `handle UNIQUE`, as now;
+     a redirect row never blocks a create (2).
+  Each is one D1 statement or batch, settled by the `UNIQUE` constraints, with no writer.
 - `RESERVED` names and the login rules stay in code (`accounts/names.ts`), checked before the
   insert as now.
 
@@ -212,6 +238,44 @@ row, the restore writes D1 through the new create paths, and steps 1–3 don't r
 dogfood at all. It moves once, at the cutover. **Steps 1–3 are for in-place upgrades** of
 self-hosted instances. There, R2 packs are keyed by repository id, so the sequence has to start
 past every id the Registry ever handed out (step 2). `tests/upgrade` covers that.
+
+## Owned agents and ids (2026-12-14, with plat-retire, architect and platform-lead)
+
+plat-retire's scoped-agents.md ("Owned agents leave the global directory") takes owned agents
+out of D1's `accounts`: their names live in their owner's Account DO, and their ids come from
+blocks the owner takes from D1 (`id_blocks`). What that changes here:
+
+- **Two ranges, enforced (agreed by architect and platform-lead).** People, organizations and
+  instance agents keep `accounts.id INTEGER PRIMARY KEY AUTOINCREMENT` with `CHECK (id < 2^40)`,
+  and the create's single statement `INSERT … RETURNING id`. Owned agents' ids are
+  `2^40 + b·1024 + i`, with `id_blocks(b INTEGER PRIMARY KEY AUTOINCREMENT, owner_id)`.
+  **Why not one counter:** GraphQL's `databaseId` is `Int` (32-bit) in ten types in
+  `api/graphql/schema.ts`, and graphql-js errors past 2^31−1. With one counter a person's id is
+  `b·1024`, so every account's `databaseId` would break after about 2.1M blocks, inside the
+  several-million-user target. With the split, top-level ids stay small for good. Owned agents'
+  ids are past `Int` either way, so their `databaseId` is null and they carry
+  `fullDatabaseId: BigInt`, as GitHub does.
+- **Id → account:** below 2^40, `accounts`; at or above, `id_blocks` gives the owner, then the
+  owner's DO gives the agent. Legacy owned agents on an in-place upgrade keep their old small ids
+  in `accounts` rows marked as moved (`owner_id` set), so the same rule finds their owner.
+- **createRepo's grantees:** top-level ones are bound by id in the batch, as above. Owned-agent
+  grantees resolve through their owner's DO before the batch: one call, since they share the
+  repository's owner. Their retire race is the one the grant sweep on retire already covers.
+- **Agents own no repositories** (ARCHITECTURE "Agents": an agent's `POST /user/repos` creates in
+  its owner's account), so `repos.owner_id` always names a row in `accounts`.
+- **Unaffected:** facts and reach are keyed by id with no foreign key into `accounts`. The
+  `agents` view in `DB_ACCOUNTS` lists top-level accounts only.
+- **Self-host upgrades:** whether they go in place (steps 1–3 above) or through the same
+  backup/restore as the dogfood is selfhost-lead's call. Both paths stay in this design until
+  it's decided.
+
+## Changing N, the number of fact stores (architect)
+
+Adding a shard adds a fact store, and moves some tenants' facts from one store to another.
+That's a **runbook step**, not something the code does on its own: declare the new
+`DB_FACTS_i` and queue copies, deploy, then run the facts rebuild (`/-/setup/rebuild-facts`,
+bounded pieces driven one request at a time, as the backfill is) and delete the moved tenants'
+rows from their old stores. docs/selfhost gets the runbook with landing 1.
 
 ## Against the owner's backend-d1 pattern: why direct writes here
 
