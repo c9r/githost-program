@@ -62,6 +62,13 @@ Done when this is on main with the battery passing, gh and Octokit are tested ag
 
 **Names in text stay bounded (platform-lead's check).** Today the notify consumer and the renderer resolve every name in a text with one D1 query. Owned names now resolve through their owners' DOs, so each invocation groups a text's `@owner/name` mentions by owner and makes **one call per distinct owner, at most MENTION_OWNERS = 10**. Top-level names still go in the one D1 query. Mentions past the cap stay plain text and aren't notified, and the author sees that: the comment's or issue's API response carries `mentions_not_notified: [names]`, and the page shows "Not notified: …" under the text (platform-lead). The calls don't grow with the text's length or its number of mentions. It's a row in the budget audit (tests/api/budget.ts) for the notify consumer and the markdown render, with a test that 11 distinct owners make 10 calls.
 
+**From architect's review (2026-12-14):**
+- **Ids are never resolved per row for display.** The ref log, commits, comments and grants keep the login written at the time. Where an id must be resolved (commitPeople's noreply `<id>+…`, `/user/:id`), lookups are batched by block owner and capped by distinct owners per page, as mentions are.
+- **The owner's DO keeps every agent it ever made,** because a retired id still needs id→name. MAX_AGENTS caps live agents, not this history. A retired row is small (id, name, retired_at), and every listing pages by key. The bound is written down: a busy org at 10k spawns a day holds about 3.6M rows a year.
+- **A block per owner, even for one agent:** 5M owners use about 5·10^9 ids, well inside 2^53.
+- **Range split:** not needed, since top-level accounts draw from blocks too (one counter, above).
+- **Registry coupling (plat-fetch):** the facts, reach and agents views stop expecting owned agents in DB_ACCOUNTS.
+
 **What this moves.** Global reads over agents become reads through their owners:
 - mentions: `@owner/name` resolves through one call to the owner's DO per distinct owner, under the mention cap;
 - admin listings: by owner;
