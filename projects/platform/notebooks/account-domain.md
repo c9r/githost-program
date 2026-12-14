@@ -33,7 +33,7 @@ Each aspect owns its tables, and no table is written by two aspects. The alarm's
 | `ratelimit` | `rate`, `rate_writes`, `rate_caps` (out of the account row) | rateLimit, setRateLimit, chargeLate | |
 | `tree` | `tree` (owner_id/type, creator, chain, grant, stopped), `children`, `narrowed`, `orphan_jobs`, `orphaned` | children, reparent, restoreChain, setGrant, creatorLeft/Back, retirement, retire, revokeTree | cascade, retire, rechain, narrowing and orphan walks become queue messages with a generation (the cascade fix's lesson) |
 | `agents` | `agents` (the owner's directory: id key, name, creator_id, retired_at, live-name UNIQUE), id block state | addAgent, agentMade, agentKey, dropAgent, markAgent, setAgentsCreator, agentsPage | **piece 3 lives here**: id blocks, `owner/name` resolution. The page joins the `*_listed` tables below; it writes none of their columns |
-| `org` | `members`, `teams`, `team_members`, `team_repos`, `memberships`, `team_ids` (out of counters) | ownerView, members/teams pages, setMember(s), removeMember, team CRUD, team members and repos, recordMembership, memberships, forgetRepo | removeMember queues the tree's orphan work as a message instead of writing `orphan_jobs` |
+| `org` | `members`, `teams`, `team_members`, `team_repos`, `memberships`, `team_ids` (out of counters) | ownerView, members/teams pages, setMember(s), removeMember, team CRUD, team members and repos, recordMembership, memberships, forgetRepo | removeMember queues the tree's orphan work as a message instead of writing `orphan_jobs` | **Superseded: membership leaves Account; see "Account side of the the reference platform contract".**
 | `invitation` | `repo_invitations_in`, `org_invitations`, `org_invitations_made`, `org_invitations_in` | hold, drop, invite, accept, remove, list | stored holders carry ids (the stored-row by-login sites go) |
 | `runner` | `runners` | add, list, get, pick, remove, setCapacity, verifyRunner | |
 | `session` | `sessions`, `session_tokens`, `session_state`, `session_guides`; on the owner's side `session_listed` (agent id PK, state, since, runner) | start, undoStart, stop, goal, role, wakeable, moved, heard, wakeCheck, list, compact | ported from sessions-sql.ts as is (runner-server: only src/runners writes these). setSessionRole's inline `DELETE FROM session_guides` moves into SessionsSql.clearGuide. An agent's session change reaches its owner as a queued message that writes `session_listed` |
@@ -217,14 +217,14 @@ The other three raw-token routes are `POST /sessions` (signIn), `POST /connector
 ### org
 | Route | Access · check | Errors |
 |---|---|---|
-| GET `/view?subject=&chain=` ownerView | S(repo,"access",for); P any (a public org's base facts) | — |
+| GET `/view?subject=&chain=` ownerView | S(repo,"access",for); P any (a public org's base facts) | — | **Superseded: access reads the org's Tenant.**
 | PUT `/base-role` | P org owner or admin | 404 not an org, 422 |
-| PUT `/members/:id`, POST `/members` (owners at create) | P org owner or admin; S(gateway,"create-org") | 404 not an org |
-| DELETE `/members/:id` | P org owner, or the member themself | 404 not a member |
-| GET `/members`, `/members/page`, `/teams...` | P member (Tenant never calls Account: its member copy comes only from Account's replication/deliver, in seq order) | 404 not an org |
-| POST/DELETE `/teams[/:slug]`, team members, team repos | P org owner (repos: S(gateway,"grant") for repo admin) | 409 taken/agent, 404 no team, 422 not a member |
+| PUT `/members/:id`, POST `/members` (owners at create) | P org owner or admin; S(gateway,"create-org") | 404 not an org | **Superseded: the org's Tenant.**
+| DELETE `/members/:id` | P org owner, or the member themself | 404 not a member | **Superseded: the org's Tenant.**
+| GET `/members`, `/members/page`, `/teams...` | P member (Tenant never calls Account: its member copy comes only from Account's replication/deliver, in seq order) | 404 not an org | **Superseded: the org's Tenant.**
+| POST/DELETE `/teams[/:slug]`, team members, team repos | P org owner (repos: S(gateway,"grant") for repo admin) | 409 taken/agent, 404 no team, 422 not a member | **Superseded: the org's Tenant.**
 | DELETE `/repos/:id` forgetRepo | S(repo,"delete") | — |
-| PUT `/memberships/:org`, GET `/memberships[/:org]` | S(account,"membership") (the member's copy); P self | 404 |
+| PUT `/memberships/:org`, GET `/memberships[/:org]` | S(account,"membership") (the member's copy); P self | 404 | **Superseded: no member copy; "my orgs" is a home-Tenant display view.**
 
 ### invitation
 | Route | Access · check | Errors |
@@ -333,7 +333,7 @@ The queue is append, claim and ack. Nothing reads it for its contents, tests inc
 | `tree/revoke` (the cascade) | `RevokeJob` (tree): generation, cursor over children, refused | 1. own revocation (in the request) · 2. D1: mark revoked · 3. owner's `agents`: mark revoked · 4. each child, one page per run: `POST /revoke` on the child, which starts the child's own `tree/revoke`. Each object does its own part, and each origin's job row holds its own level | **Forward-only** (revocation). A restore before the cascade ends bumps the generation; the handler sees the bump and stops | At each revoked object, for its own children only, so a wide tree is many short sagas, not one long one |
 | `tree/reparent` (adopt, or a hand-back's child) | `ReparentJob` (tree): from, to, phase, generation | 1. this agent's creator and chain set (local) · 2. new creator: add child · 3. old creator: drop child · 4. owner's `agents`: creator set · 5. own children told to rechain | **Reverts** if step 2 is refused for good (the new creator is gone or revoked): undo step 1 and leave the old creator. Steps 3–5 follow the committed truth and are forward-only once step 2 succeeds | At the moved agent. Steps are single short calls |
 | `tree/rechain` | the `tree` row's `rechainAfter` cursor + wake mark | one page of own children per run, each told to rechain itself | **Forward-only:** it converges on the chain's truth, and a newer reparent bumps the generation | At each agent, for its own children |
-| `org/remove-member` | `MemberRemovalJob` (org): member id, cursor, refused | 1. membership and team memberships dropped (in the request) · 2. the member's own copy (`PUT /memberships/:org`) · 3. agents the member created in the org, one page per run: `creatorLeft` (stopped until an org owner adopts) · 4. the notice to org owners | **Forward-only:** the removal is the committed decision, and the parts follow it. An agent that refuses is recorded and listed | At the org's object. Each run is one bounded page, and org requests interleave |
+| `org/remove-member` | `MemberRemovalJob` (org): member id, cursor, refused | 1. membership and team memberships dropped (in the request) · 2. the member's own copy (`PUT /memberships/:org`) · 3. agents the member created in the org, one page per run: `creatorLeft` (stopped until an org owner adopts) · 4. the notice to org owners | **Forward-only:** the removal is the committed decision, and the parts follow it. An agent that refuses is recorded and listed | At the org's object. Each run is one bounded page, and org requests interleave | **Superseded: no saga; see below.**
 | `agents/create` | `AgentCreateJob` (agents): name, id from the D1 claim, creator, phase | 1. name reserved in the directory (in the request) · 2. the agent's object constructed (`POST /`) · 3. its first token · 4. the creator's child list · 5. directory row marked made | **Reverts:** if 2–4 fail for good, the reservation and the D1 claim are released and a constructed object is revoked. The request runs the parts inline and answers; the message, enqueued with the reservation for 60 s later, finishes or reverts whatever the request didn't (a dropped connection, an isolate that died) | At the owner's object. The request does the work, and the message only finishes or reverts, in one short run |
 | `notice/page` | `NoticeJob` (notice): the notice, cursor over recipients | delivery to the deliver queue, one page per run | **Forward-only** (a notice once sent stays sent) | At the org's object, one page per run |
 
@@ -553,8 +553,35 @@ The owner's the reference platform write-up, Part 2 (`owner-side/convergence`, n
 - The list becomes two parts. One is derived from the routes: the top-level entries of `apps/web/src/pages` and the gateway's top-level dispatch segments. The other is hand-kept, each word with its reason: GitHub's paths, the identities the host acts as, `x-access-token`.
 - A test fails when any route's first segment isn't reserved. That fails closed: a new page can't ship without its word. *(Account's create and the agents aspect both check the one list. Not schema, so the old-class rule doesn't apply.)*
 
-**4. Two stores for membership, with no transaction.** We have the same shape: the org's `members` (in the org's object) and the member's own `memberships` copy (in the member's object), written one after the other. What beats it is that only one of them is authority.
+**4. Two stores for membership, with no transaction.** *Superseded by "Account side of the the reference platform contract" below: membership leaves Account altogether.* We have the same shape: the org's `members` (in the org's object) and the member's own `memberships` copy (in the member's object), written one after the other. What beats it is that only one of them is authority.
 - The org's rows decide every access check. `org/remove-member` drops them in part 1, in one transaction with its job row.
 - The member's copy grants nothing. It serves `/user/orgs` listings only. It's written by an idempotent `PUT /memberships/:org` as a must-not-be-lost saga part, so it converges, and a half-applied state shows at worst a stale listing, never access.
 - The Tenant's member copy is fed only by replication.
 - A test kills the saga between the parts and checks that access already matches the org's rows.
+
+## Account side of the the reference platform contract (agreed: plat-git, platform-lead, 2026-12-14)
+
+The Tenant side is in tenant-domain.md, "After piece 1: what the reference platform's Part 2 changes". This is what it means for Account, and it supersedes the rows marked so above.
+
+**Account holds no membership.** The org's Tenant is the only writer of membership, teams, grants and their invariants, written synchronously in the request, and the access check reads those same rows.
+- Gone from Account: the `org` aspect's `members`, `teams`, `team_members`, `team_repos`, `memberships` and `team_ids`; the routes `/members`, `/teams`, `/memberships` and `/view` (ownerView); and the `org/remove-member` saga with its `MemberRemovalJob`.
+- An org on Account is its account row (kind Organization) and what every account has: profile, credentials, agents, plan and billing.
+- **Proposed, to settle with plat-git:** `baseRole` moves to the Tenant too, since access reads it. Org invitations and repository invitations move there as well, since accepting one writes membership or a grant. A user's "invitations for me" becomes a home-Tenant display view, like "my orgs".
+
+**An org's agents whose creator left the org.** Account no longer learns of a removal, and it doesn't need to.
+- Authority is computed. The Tenant refuses an agent acting in the org when its chain's creator is no longer a member, from the same rows the removal wrote, so it's exact at once.
+- The "creator left" mark is computed too. The org's agents page asks the org's Tenant (Account → Tenant, one bounded call per page, through tenant-client) which creators on the page are still members.
+- When an org owner adopts an agent, Account writes it after asking the Tenant whether the caller is an owner.
+- The same call answers every "P org owner" check left on Account's routes, such as retiring an org agent.
+- No reverse edge, no saga and no orphan walk. `orphan_jobs` and `orphaned` leave the `tree` aspect.
+
+**The stream carries account facts only:** `account/created` (id, login, kind, ownerId), `account/renamed` (id, login), `account/profile` (display fields) and `account/deleted` (id). It's delivered in order, with an ack, to the account's Tenant (and the owner's, for an agent), and "resend from N" goes in the deliver answer. Every copy it feeds is keyed by accountId and is display only.
+
+**The kind** is a union with a CHECK in both Domains.
+- `Account.Def` is discriminated on `type`: Bot carries `ownerId` and Organization carries `baseRole` (while it stays). The SQL ties `ownerId` to Bot with a CHECK.
+- Cross-kind rules are checked where both rows are visible: an agent's owner is a User or an Organization, checked at the owner when the agent is created. Membership kinds are the Tenant's.
+
+**Handles.**
+- One namespace, UNIQUE across kinds: the D1 Registry's name→id claim, mirrored on the Account row in the same create.
+- The reserved list is derived from the routes plus a hand-kept part with reasons. A test fails when any static top-level segment isn't reserved: `apps/web/src/pages`, the middleware's TOP and the gateway's top-level routes.
+- Rename is atomic in D1 and Account, and emits one `account/renamed` event. Every other copy is keyed by id and display only. The old name's redirect row keeps it from being claimed while it redirects.
