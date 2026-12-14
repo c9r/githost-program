@@ -10,11 +10,11 @@ go to lead.
 
 ## Where it stands
 
-- **Looked at up to githost main `1b3245e8`** (round 2, 2026-12-13 evening; round 1 ended at `1d35f545`). Every user-visible landing from
+- **Looked at up to githost main `ce8dc76d`** (round 3, 2026-12-13 20:20; earlier rounds ended at `1d35f545` and `1b3245e8`). Every user-visible landing from
   2026-12-13 afternoon has been looked at: the folder view, the Markdown file page, the docs outline, the
   Issues tab on issue files, the board roll-up, the collaboration sweep's phone layouts, and the
   README hero. Findings and where each went: notebooks/2026-12-13.md.
-- **Next round:** `git log 1b3245e8..origin/main` in githost and pick out what people or agents would notice.
+- **Next round:** `git log ce8dc76d..origin/main` in githost and pick out what people or agents would notice.
 
 ## How to look (tools/)
 
@@ -36,3 +36,8 @@ go to lead.
 
 - When a project has stopped, route to the live lead whose area the finding sits closest to (lead,
   2026-12-13). The docs pages' UI, the outline included, goes to design-head; the docs' words go to brand-lead.
+- Serve slots are shared machine-wide (4). On a busy evening the wait was about 10 minutes before the
+  serve started, and serve-seeded's deadline counts that wait.
+- To see a Markdown file rendered: create a repository through `POST /acceptance/repos` (its URL is
+  `/<name>.git`, its pages are under `/acceptance/<name>`), push githost's tests/markdown/fixture, and open
+  its README. Its `IMAGES/…` images 404 here, because the image service (tests/images/service.ts) isn't run.
