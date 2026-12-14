@@ -1,5 +1,19 @@
 # Front page, draft A: the product is the hero
 
+## Round 7, what Chrome's long frames are (front-a, 2026-12-14)
+
+Round 6 landed on githost main at 9327a02862201d4813d6821b499059c138ab2a8f, after design-head's go. It includes brand-lead's two kit notes: a halo's reach scales with its light (the tail no longer blobs), and the night stem glow is ten bands weighted to a bell curve, so no band edge shows.
+
+design-head then measured that the live colony roughly doubles Chrome's stalls here, and asked what the long frames are. **Trace** (CDP Tracing, 15 s, 1440, night, live):
+- **Main thread is light:** script about 2 ms a frame (FunctionCall 0.8 s in 15 s), style and layout under 1 ms, no GC among the top costs. The per-frame strings and the painter aren't the problem. The far layer's drift causes no layer churn: Layerize totals 0.3 s.
+- **The cost is GPU-side raster of the near layer:** `RasterDecoderImpl::DoEndRasterCHROMIUM::Flush` takes 10.1–10.4 s of the 15, with single flushes up to 2.8 s. Paused, there is no raster at all. This Chrome rasterizes on the GPU (ANGLE on Metal, M1 Max), not in software.
+
+**Bench variants** (raster flush time over 15 s): as landed 10.1–10.4 s; without the stem bands 8.4 s; without the halos 4.4 s; without the glow group's `opacity=".9"` 4.6–5.1 s; also without the bells' blend modes 6.0 s (no extra gain); without the far layer, or without its CSS blur, the same as with them. **The glow group's opacity was half the cost:** it makes Chrome draw the whole glow into an offscreen layer and blend it back every frame.
+
+**Fixed, on githost main at 614469bbe0ebd7745744f2557b1eb8a4a2756447:** in halo mode the kit no longer wraps the glow in a group with opacity. Each halo carries the 0.9 itself (`HALO_GROUP` in colony.ts); the result looks the same. Raster time drops to 4.5–5.9 s per 15 s. On the page at 1440 by night, Chrome's stalls go from 2–3 per 10 s to about one, which still lasts 2–3 s.
+
+**Left as is:** that remaining stall is a single raster flush of 2–3 s, about every 10–20 s. It shows with or without halos and far layer; one-rect control pages show stalls at a similar rate. design-head measured the live page with more stalls than a blank animated page. Getting rid of it would mean a colony that never repaints (canvas sprites, or compositor-only motion), which is a redesign, not a cheap fix. WebKit holds 60 fps in both themes (p99 about 21 ms).
+
 ## Round 6, the colony behind the line, moving (front-a, 2026-12-13): `d6/`, githost `proposal/front-a/3`
 
 The owner saw the colony move at a frame or two a second, as a band below the line. design-head asked for it behind the headline, moving smoothly at the display's rate.
