@@ -28,11 +28,20 @@ skill's file names where a layer exists:
 
 Its events go through the shared `emit()`, in the writing transaction, as they do today.
 
+**An aspect imports its types explicitly: no ambient globals** (the owner's principle, via
+platform-lead, 2026-12-14). Workers types, `Env`, other aspects' types: each comes from an `import
+type` the file names, never from a tsconfig `types` entry or a `declare global`. A reader of the file
+then sees where every name comes from, and the aspect composes without a global it assumes. What must
+stay ambient (the module shims for `.sql`, `.wasm` and `.html`) says why in a comment where it's
+declared. plat-md is moving today's ambient Workers types and `declare global`s.
+
 **The composing class holds only composition.** That means the constructor, the migrations spread,
-the actor union and its dispatch by prefix, the alarm (a drain, see section 2), and one-line RPC
-delegates into aspect ops. githost departs from the skill here: it keeps RPC at the object's boundary
-instead of an HTTP dispatch tree. Errors cross by name with their status (src/crossed.ts), and the
-class's method list is both the typed RPC interface and the budget surface (`budgetEntryPoints`).
+the actor union and its dispatch by prefix, the alarm (a drain, see section 2), and `fetch`: the
+route tree that forwards each aspect's routes to its ops. Each aspect has its own routes and a typed
+client (`<aspect>-client.ts`), as in the skills. `budgetEntryPoints` wraps `fetch` and the alarm, and
+their `finally` arms the alarm from the queue. (Revised 2026-12-14: this said githost keeps RPC at the
+boundary. `carrier.md` reverses that: HTTP routes and typed clients, with the claims credential
+checked at the edge. A class moves as it's factored, and new methods are routes.)
 
 **Ownership is checked.** architect's step 0 is a static test mapping each table to its aspect, with
 today's violations as an allowlist that may only shrink. A change that touches a concern removes its
