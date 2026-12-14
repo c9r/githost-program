@@ -39,14 +39,14 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | org fed views (notebooks/org-views-design.md, read by architect): piece 1, one authorization rule with a cross-test | pieces 3, 2, 4, 5; then direct Repo-to-Tenant delivery (architect's item 4) |
+| plat-git | org fed views piece 1 (one authorization rule) in its gate | event delivery per events.md step 2 (notebooks/event-delivery-plan.md: an actor-queue message per destination, ~$275) |
 | plat-d1 | ci-secrets-at-rest (values and keys wrapped under CI_SECRETS_KEYS); INTERNAL_SECRET rotation in two slots; RPC errors matched by name | reads each phase 2 piece |
 | plat-retire | scoped agents phase 2 piece 1 in its gate. Owned agents leave the global directory: ids from id_blocks ≥ 2^40, range split (issues/scoped-agents.md) | pieces 2–4; storage epoch for selfhost |
 | plat-record | page reads on UiApi (notebooks/page-reads.md), shape to agree with collab-record and architect | Repo DOs by id at the cutover; upgrade suite proves the backup-and-restore crossing |
-| plat-md | wake and dead sharded, wake's undo on a failed send | |
+| plat-md | event sharding out (N = 1, shard code, bindings and templates deleted; self-host drains in one deploy). Wake fixes landed 61cae181 | binding-name pass on what remains |
 | plat-fetch | registry-singleton landing 1: facts and reach to DB_FACTS | landings 2–4 (createRepo's owner bound by id; only SQLITE_CONSTRAINT is a conflict); global public search |
 | plat-pack | busy-repository write ceiling and split line | partial cache's suites |
-| plat-actors | DO concurrency bugs (issues/do-*.md): revoke cascade first, then alarms isolated with backoff, retain, the rest | the task table, later |
+| plat-actors | DO bugs (issues/do-*.md): revoke cascade first; alarm passes isolated with backoff | actor queue and aspect factoring per architect's do-structure.md, plan and cost to platform-lead |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
