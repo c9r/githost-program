@@ -183,3 +183,32 @@ it interleaves. Each piece of work, with its reason:
 
 Anything not on these lists stays off the queue. A new piece of work goes on it only with a reason
 from these two words, written in its message type's comment.
+
+## waitUntil and blockConcurrencyWhile (2026-12-14, from lead's reading of Cloudflare's DO docs)
+
+**The rules for the factoring:**
+- `waitUntil` is only for work whose loss costs nothing. It doesn't promise completion, and it's
+  cancelled 30 s after the response.
+- `blockConcurrencyWhile` is only for initialization that must precede every event and makes no external
+  I/O. A throw or 30 s resets the object, and external I/O inside it stalls every request. SQLite storage
+  calls are synchronous and atomic without it.
+- Anything that must happen goes in the DO's actor queue, written in the transaction of the change that
+  causes it.
+
+**What's on main, and what changes:**
+1. **`search/seam.ts` `enqueueIndex`** (a reindex send under `waitUntil`) has **no callers**. Search
+   hears of pushes from the event router, which is fed by the Repo's durable outbox, so no index goes
+   stale through it today. Delete it now. Under step 4, the reindex becomes a `search/index` message in
+   the Repo's actor queue, enqueued in the push's transaction and debounced (`do-structure` table).
+2. **`afterResponse`** has three uses: the image proxy's cache put, prewarm, and the rate limit's late
+   charge on a job token (`api/v3.ts` ~489 → `Repo.chargeJobLate`). All three are acceptable as best
+   effort. The late charge is rate limiting, not billing, so a lost one lets one call go uncharged.
+   Rename the helper to say so (`bestEffort`), with a comment that forbids durable work in it. If a
+   charge ever feeds billing, it goes in the queue instead.
+3. **The Registry's constructor** runs a D1 migration (external I/O) inside `blockConcurrencyWhile`,
+   and logs and carries on if it fails. It goes with the Registry. **Don't carry the pattern into the
+   D1-direct design:** apply D1 migrations as the deploy's explicit sync step (`mirror-sync.ts` exists),
+   and have writes check the schema version and fail closed, never migrate lazily in a constructor.
+4. **The Account and Tenant constructors** wrap a bare `alarmBy` in `blockConcurrencyWhile`, which does
+   nothing a storage call doesn't already do. Under the actor queue, a constructor that finds backfill
+   work enqueues a **scheduled** message, and the tail arms the alarm. Until then, drop the wrapper.
