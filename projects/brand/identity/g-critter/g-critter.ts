@@ -28,6 +28,8 @@ export type Opts = {
   free?: boolean;
   /** Free only: keep a short length of the colony's stem it hangs from, fading out at both ends. */
   stem?: boolean;
+  /** Unclipped: the stem runs on past the 100 box (overflow visible), to the edge of whatever holds it (the social card). */
+  bleed?: boolean;
 };
 
 /** The free drawing's box in the 100 drawing, for the scale `k` and offset `dy` the size rules choose. */
@@ -202,7 +204,7 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
       `<radialGradient id="${id}${k}"><stop offset="0" stop-color="${c}" stop-opacity="${day ? 0.5 : 0.6}"/><stop offset=".45" stop-color="${c}" stop-opacity="${day ? 0.2 : 0.25}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.map(f).join(" ")}" width="${f((size * v[2]) / v[3])}" height="${size}" overflow="visible" ${a11y}><defs>${g("w", warm)}${g("k", cool)}</defs>${inner}</svg>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" ${a11y}><defs><clipPath id="${id}c">${clip}</clipPath><filter id="${id}b" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${small ? 2.2 : 3}"/></filter><radialGradient id="${id}r" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="${warm}" stop-opacity=".2"/><stop offset="1" stop-color="${warm}" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#${id}c)">${fill}${glow}<g transform="translate(50,${small ? 50 : 55}) rotate(-4) scale(${small ? 1.22 : 1.08})">${s}</g></g>${day && ground === "tile" ? `<path d="${sq}" fill="none" stroke="${CREATURE.day.tileEdge}" stroke-width="${f(100 / size)}"/>` : ""}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"${o.bleed === true ? ' overflow="visible"' : ""} ${a11y}><defs><clipPath id="${id}c">${clip}</clipPath><filter id="${id}b" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${small ? 2.2 : 3}"/></filter><radialGradient id="${id}r" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="${warm}" stop-opacity=".2"/><stop offset="1" stop-color="${warm}" stop-opacity="0"/></radialGradient></defs><g${o.bleed === true ? "" : ` clip-path="url(#${id}c)"`}>${fill}${glow}<g transform="translate(50,${small ? 50 : 55}) rotate(-4) scale(${small ? 1.22 : 1.08})">${s}</g></g>${day && ground === "tile" ? `<path d="${sq}" fill="none" stroke="${CREATURE.day.tileEdge}" stroke-width="${f(100 / size)}"/>` : ""}</svg>`;
 }
 
 /** The G's body as one solid shape, in white on transparent: the notification badge, which the system tints. */

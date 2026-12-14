@@ -53,3 +53,7 @@ At 1024 and 512 nothing changes. No separate small-size drawing is needed.
 **In githost:** `assets.ts` writes every asset into a githost checkout: the lockups (src/assets/brand and public/brand), favicon.svg, the app-icon SVGs, the 180/192/512 PNGs, the maskable icon, and the notification badge (the body's silhouette). Then `node scripts/favicons.ts` makes favicon.ico. They're on githost branch `proposal/g-critter/1`. The README's headers (public/brand/readme-header-*.svg) and the social card are still the curl-G's, and those are brand-lead's to move.
 
 **Rebuild:** `node sheet.ts <dir>` and `node present.ts <githost>/apps/web <dir>` (put the shipped lockups beside it as shipped-lockup*.svg), then capture with projects/brand/tools/shot.ts. `PLAYWRIGHT=<dir>/node_modules/playwright-core/index.mjs node assets.ts <githost>/apps/web`.
+
+## The social card
+
+`social.ts` builds apps/web/public/social-card.png (1200 × 630, by day: a card has no color scheme). It's a 1x capture with projects/brand/tools/shot.ts. The old card carried the retired line ("Room to try. A record to trust.") and the curl-G. The new one has the shipped lockup, the front page's line set as its hero sets it (Host Grotesk 600, the turn in the accent), and githost.ai. The G critter hangs large on the right, from a stem that runs off the card's edges as the critters' stems run out of their rounds. That uses `gCritter(..., { bleed: true })`, which is unclipped. The fonts are embedded from githost's @fontsource packages. `11-social-card.webp` shows it.
