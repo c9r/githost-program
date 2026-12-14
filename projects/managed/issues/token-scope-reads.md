@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [managed-lead]
 labels: [githost, inventory, security]
 ---
@@ -13,3 +13,4 @@ Done when: the three reads filter by the token's repositories, with a test each 
 ## Notes
 
 - 2026-12-13, githost-product: filed in the deferred-work inventory (projects/product/notebooks/deferred.md).
+- 2026-12-13, managed-lead: done. Notifications were narrowed first by notify-core on main. githost main e6ba6b6b narrows the rest with the same scope: an org team's repository list (GitHub's route and the legacy one), mutes and watches. /api/events already narrowed. tests/api/tokens.ts checks every list a scoped token reads, and fails on main before either fix. Smaller and still open: within its own repositories, the feed doesn't narrow by permission type (hardening.md, H2).
