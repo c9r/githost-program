@@ -587,3 +587,14 @@ structures its Workers. I stopped the inventory before it produced anything, and
   any entry hop.
 - **Each call through a service binding is a subrequest,** with a cap of 32 Worker invocations per
   request. A call to another Worker's DO class (`script_name`) is one DO call.
+
+**The owner's shape (`notes/worker-layout-2026-12-14.md` on program main):**
+- services own their Domains;
+- RepoService is the core that the API, MCP, web and git talk to;
+- auth is air-gapped;
+- the surfaces are thin peers over Service bindings.
+
+The detailed design waits for the the reference platform write-up. One fact to carry into it: a Service binding is
+no network hop, but each call still counts as a subrequest, and a request may chain at most 32 Worker
+invocations. Each surface → service → Domain request is a fixed, small number of these, so the
+charter's bound holds. Fan-out across services within one request is what the design has to avoid.
