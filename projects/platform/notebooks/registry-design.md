@@ -374,6 +374,17 @@ offline for the step, said in its CHANGELOG **Action**. Locally, the gate's serv
 same way before starting (`wrangler d1 migrations apply --local`), so a broken migration fails
 the gate. Nothing in a request or a DO constructor migrates D1.
 
+**Why the deploy and not a Domain, against backend-d1** (lead asked). The owner's backend-d1
+skill has a Domain apply migrations to a D1 it owns, tracked in its own DO SQL, because the
+Domain is the authority on that database's schema. That fits a **per-Domain** database the DO
+provisions itself, which no deploy step knows about. `DB_ACCOUNTS` and the `DB_FACTS*` stores are
+**global**: declared in wrangler config, bound to every isolate, written by many callers, owned
+by no one DO, so the deploy that declares them is the one place that knows them all and can stop
+before the code that needs them goes live. Putting them under a Domain would bring back a
+singleton (and its constructor's external I/O) only to run migrations. If githost gains
+per-Domain databases, those follow the skill: the Domain migrates its own, tracked in its DO SQL,
+from a scheduled actor message, not from its constructor.
+
 **Writes check the schema and fail closed (architect), at no extra subrequest.** Each directory
 write batch starts with a guard statement: `INSERT INTO schema_guard (v) SELECT ? WHERE (SELECT
 count(*) FROM d1_migrations) < ?`, with the code's bundled migration count as both parameters,
