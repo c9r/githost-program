@@ -41,8 +41,8 @@
 
 | Row | Kind | State |
 |---|---|---|
-| Comments and events on an issue / pull | inside | proposal 2: merged /timeline, window of 50 + Load more 100 + 50 (frames-2) |
-| Reviews, inline review comments | inside | reviews: in the timeline (proposal 2); inline comments: to do |
+| Comments and events on an issue / pull | inside | landed 08b58a980: merged /timeline, window of 50 + Load more 100 + 50 (frames-2) |
+| Reviews, inline review comments | inside | reviews: in the timeline (landed 08b58a980); inline comments: to do |
 | A pull's commits tab | inside | landed 661d14e6d |
 | Labels, milestones, assignees menus (sidebar) | menu | landed 661d14e6d |
 | Labels, milestones, assignees on issues list filters and new issue | menu | to do |
@@ -57,7 +57,7 @@
 | Home tallies (500 events), notification filters (100 threads) | tally | to do |
 | Minor: notices 20, branch and check-name suggestions, hand-to, Recent notes 6, invitations | menu / minor | to do |
 
-## The timeline (decided, proposal 2)
+## The timeline (landed on githost main at 08b58a980)
 
 Decided with collab-conversations (who agreed to the merged list; they weren't running when it was
 ready, so design-head was copied and it lands on the gate): GET …/issues/:n/timeline is GitHub's
@@ -70,3 +70,11 @@ each is placed in the shown run its time falls in, and one in the hidden middle 
 slice is loaded. The issue's linked pull requests (sidebar) are derived from the cross-reference
 events the window holds. Inline review comments under reviews still come from the pull bundle's
 first 100: a row of their own, next.
+
+Landing notes (2026-12-14): main's lib/entries.ts (pr-type: one Entry, two loaders) arrived while
+this was in review; the pages draw each run of the window (head, slice, tail) with those loaders,
+so their filters stay in one place (lib/timeline.ts windowRuns). The Load more landing draws no
+ring on focus the page moved, and marks the first new entry with an accent edge easing back
+(design-head's call). Gate on the branch: everything that failed also failed on main
+(the merge box's "failing required check" web test, verified on main 3b861d786) or was load
+(30 s timeouts in ui, a 30 min ui.test run that passes alone).
