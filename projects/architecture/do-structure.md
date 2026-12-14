@@ -1,7 +1,7 @@
 # Factoring githost's Durable Objects (architect, 2026-12-14)
 
 Lead's ask, after the owner asked whether githost's DOs are monolithic: factor them so each concern can
-be understood, changed and tested on its own. Do it as part of the coming work (the task table,
+be understood, changed and tested on its own. Do it as part of the coming work (the actor queue,
 direct replication, the event bus coming out), touching each class as it's reworked, not as a
 separate rewrite. Read on githost main (`repo.ts` 7,871 lines, `accounts/account.ts` 4,731,
 `tenant.ts` 3,397).
@@ -38,8 +38,8 @@ directory or module that contributes five things to its DO:
    The DO class keeps one-line RPC delegates, because the class's method list is the budget surface
    (`budgetEntryPoints` counts per method) and the typed RPC interface. A delegate is cheap, and a
    hidden method is not.
-3. **Its tasks,** registered with the DO's task table (plat-actors' design): a kind, a handler, a
-   declared subrequest cost and a backoff policy. The alarm is the scheduler, which knows no concern.
+3. **Its actor messages:** `<aspect>/<action>` types with a receiver and a declared subrequest cost,
+   unioned and dispatched by prefix in the composer. The alarm is the drain, which knows no concern.
 4. **Its events,** through the shared `emit()`, in the writing transaction, as today.
 5. **Its tests,** against the aspect's functions with a real DO SQL context (the Workers pool), without
    the rest of the class.
@@ -55,25 +55,73 @@ joins covers access checks that run before a read, as plat-pack's invariant 2 al
 busy-repository split. It lands first with today's violations as an allowlist that may only shrink: a
 ratchet, so every change that touches a concern leaves it better and the number shows progress.
 
-**What I take from the owner's aspect structure, and what not:**
-- **Take** the directory per concern, the context passed to plain functions, per-aspect migrations
-  (githost already has them), each aspect contributing its async work to the composer, and the
-  composer as the only class.
-- **Don't take** the actor queue as the serialization point (drain one message at a time). githost's
-  model is optimistic: re-validate in `transactionSync` after awaits. The task table is keyed and
-  coalesced tasks, not a message log, and engine-length awaits must not serialize a DO.
-- **Don't take** HTTP routing inside DOs. githost's RPC keeps typed signatures end to end, and errors
-  cross by name (00ad02d9).
+**Starting point: the owner's actor queue and aspect/domain structure** (lead, 2026-12-14: they're
+the starting point, proven on this stack for exactly these problems. Departures need specific
+reasons.) Read from `.claude/plugins/backend/skills/backend-actor`, `-aspect` and `-domain`.
+
+**What the actor queue gives githost, as is.** It's a `queue` table in DO SQL: type `<aspect>/<action>`,
+payload, priority, scheduled time and attempts. Producers enqueue synchronously, in the same
+transaction as the change. The alarm is the only consumer, and it isn't re-entrant, so queued work
+never interleaves with other queued work. The tail of every invocation arms the alarm for the next due
+message, or deletes it so the DO hibernates. That one mechanism covers what I had been specifying
+piecemeal:
+- **The timer:** a delayed message.
+- **Debounce and throttle:** enqueue only if no unclaimed message of that type and key is pending.
+  Because only *unclaimed* messages count, a request made while a message runs enqueues a new one, so
+  plat-actors' lost wake-up can't happen.
+- **Per-key backoff:** a failed message reschedules itself with its attempt count.
+- **Isolation:** one message's failure retries that message, and the others run.
+- **Outbound delivery:** `replication/deliver` is a message, so the sender's retry, backoff and bound
+  live in its own queue (the owner's answer on the event path).
+- **Self-dispatch through a bus:** ci, search, push hooks and collab become `<aspect>/<action>` messages
+  in the Repo DO's own queue.
+
+So "the task table" in the plans above **is** the actor queue, built per the skill.
+
+**Correcting my earlier objection.** I argued an actor queue would put a 30 s repack ahead of every
+push. That was wrong. Pushes are requests, not queued messages, and the queue serializes only queued
+work. Requests still interleave at awaits ("DOs aren't actors"), so the re-validate-after-await rule
+stays for request paths and for receivers that await the engine. The actor queue removes the races
+among background work, which is where the alarm's hand-ordered passes are today.
+
+**Where githost departs, and why:**
+1. **The drain stops at the invocation's subrequest budget.** The skill's drain loops until the queue is
+   empty. githost's charter requires every invocation to stay within a fixed subrequest count, so each
+   message type declares its cost. The loop claims messages while the remaining budget covers the next
+   one's cost, then re-arms the alarm for now. That replaces the hand-summed alarm ceilings in
+   `ceilings.ts` with a check that's tested.
+2. **Long engine work is in steps, behind priority.** Some messages wait on a container for seconds to
+   minutes (repack, reclaim scan and rewrite, search indexing). A long receiver would delay everything
+   queued behind it. Two things keep that bounded: the engine's work is already in bounded, resumable
+   steps (one step per message, re-enqueued), and delivery and other foreground work take
+   `PRIORITY_FOREGROUND`, so they run at the next claim. The skill's `activeStream` abort covers
+   cancelling a step.
+3. **RPC, not an HTTP dispatch tree, at the DO's boundary.** the reference platform chose HTTP routes because thrown
+   errors lost their detail over RPC. githost now carries errors across RPC by name with their status,
+   pinned by an end-to-end test (00ad02d9), and RPC keeps typed signatures the compiler checks. The
+   class keeps one-line RPC delegates into aspect ops. The tail that arms the alarm goes in the wrapper
+   every method already passes through (`budgetEntryPoints`), which plays the role of the skill's
+   `fetch` `finally`.
+4. **Bounded by construction.** Following the owner's warning about buffer bloat, each message type has a
+   cap on pending messages (most are keyed, so it's one per key). Delivery's backlog is the event rows
+   themselves, bounded as `events.md` says.
+
+**From the aspect and domain skills, taken as is:** a directory per concern with types, `-sql`, `-ops`
+and `-actor` files as the concern needs; a context passed to plain functions; per-aspect migrations
+(already there); each aspect contributing its messages to the composer's union and dispatched by
+prefix; the composing aspect as the only class; explicit construction and an existence gate (githost's
+`initRepo` and `Account` creation already do this; keep them strict); and external resources first on
+construction, last on deletion. Tests run per aspect against a real DO SQL context.
 
 ## The order, folded into the work already planned
 
 | Step | The work that's happening anyway | The factoring it carries |
 |---|---|---|
 | 0 | none (cheap, first) | the table-ownership test, with today's violations as a shrinking allowlist |
-| 1 | **the task table** (plat-actors), first in Repo | a shared `tasks/` module. Each of the Repo alarm's ~15 steps moves into its owning aspect as a registered task (search, CI, record, packs, retention, outbox, merge queue, overlap and watches, tree mirror, billing). The alarm becomes the scheduler, and every concern is touched once. Then Account, Tenant and Inbox register theirs. |
+| 1 | **the actor queue** (plat-actors, built per backend-actor), first in Repo | a shared queue module (`queue-sql`, `queue-ops`, a budgeted drain). Each of the Repo alarm's ~15 steps moves into its owning aspect as `<aspect>/<action>` messages and receivers (search, CI, record, packs, retention, outbox, merge queue, overlap and watches, tree mirror, billing). The alarm becomes the scheduler, and every concern is touched once. Then Account, Tenant and Inbox move theirs. |
 | 2 | **direct replication** (event path step 2) | a `replication` module shared by Repo and Account (per-stream delivery task, ack cursor, retention guard), and an `ingest` aspect in Tenant (apply, rejected, notify at ingest). Tenant's gap, mark, resync and quiet-loss code is **deleted**, not factored. |
 | 3 | **fed views** (plat-git, in flight) | Tenant's `views` aspect (sources, signatures, pushed direct grants, pull) and the generated `access-rule` module, each with its own tests, written in their own files as they're rewritten. |
-| 4 | **own work as tasks** (event path step 3) | CI, search, push hooks and collab's same-repository steps move from queue consumers into their Repo aspects' tasks. Each concern's RPC methods move into its aspect when it's touched. |
+| 4 | **own work as actor messages** (event path step 3) | CI, search, push hooks and collab's same-repository steps move from Cloudflare queue consumers into their Repo aspects' actor messages. Each concern's RPC methods move into its aspect when it's touched. |
 | 5 | **runner unification** (after runner step 2) | CI's dispatch becomes the runners protocol. The CI aspect's methods leave `repo.ts`. |
 | 6 | **scoped agents phase 2, piece 4** (id addressing) | Account's one aspect splits along what piece 4 touches: tokens and sessions, the agent tree, org membership and teams. |
 | 7 | whatever's left | Tenant's remainder (repository search, principals, facts and reach) moves to its own files, a file move only. Then each class is composition only, and the allowlist is empty. |
@@ -89,6 +137,6 @@ Durable Objects section lists each class's aspects and the tables they own.
 ## Who
 
 The work carries its own factoring, so the owners are the workers already on each piece: plat-actors
-(task table), plat-git (replication, fed views), platform for CI's own tasks and runners, and plat-retire
+(actor queue), plat-git (replication, fed views), platform for CI's own messages and runners, and plat-retire
 for Account at piece 4. Step 0, the ownership test, is small. platform-lead should give it to whoever
-starts first, ideally plat-actors, since the task table depends on knowing which aspect owns what.
+starts first, ideally plat-actors, since the actor queue's prefixes depend on knowing which aspect owns what.

@@ -188,3 +188,8 @@ would otherwise hold r pending deliveries per event and serialize them. That's n
 (one event to many Inboxes), where consumer concurrency is the point, and webhooks (slow external
 endpoints, retries over hours, kept out of every DO's alarm). That's the outcome the judgment already
 reached. Working through the retry obligation confirms it rather than changing it.
+
+- **Terminology (2026-12-14):** "the task table" and "tasks" in this note mean the owner's **actor queue**
+  (backend-actor), built per that skill with githost's departures listed in `do-structure.md`.
+  Delivery is a `replication/deliver` message at foreground priority, and a DO's own work is
+  `<aspect>/<action>` messages.
