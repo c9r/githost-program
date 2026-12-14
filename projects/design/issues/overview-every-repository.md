@@ -15,6 +15,10 @@ empty repository leads to a first push. Code is at /tree. Projects with none yet
 
 - 2026-12-14, pr-type: landed on githost main at 7ffbcdb82. The web suite passed; the root measured
   11 subrequests (ceiling 12) and /tree 9 (ceiling 10). Frames: frames/overview-every/.
-- Follow-up (design-head): Recent activity filters out queue and read-only refs, as Home does;
-  Projects moves up after Status in the stacked order; a project's summary ends visibly.
+- 2026-12-14, pr-type: follow-ups landed at 49bc02ac2. Recent activity leaves out the merge queue's
+  refs; Projects follows Status when stacked (ProjectMap, not a landmark: it's drawn twice, one shown);
+  status lines end at a whole sentence (lib/sentences.ts). The README's diagram draws in WebKit and
+  Chrome; the first frame came before the lazy chunk.
+- Next: the Overview onto a page read (platform's typed UiApi reads), then code home, then the pull
+  request page, each page's ceiling measured before and after.
 - Waiting on collab: New project (POST …/record/projects) and New issue with no issues folder.
