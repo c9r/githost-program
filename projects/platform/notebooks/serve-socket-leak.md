@@ -64,8 +64,10 @@ Checked on wrangler 4.173.1 and miniflare 5.20261208.1, both the latest on 2026-
 
 ## Status
 
-- The patch and check are on githost proposal/plat-pack/4. Landing waits on the collab shard
-  end-to-end run and the serve and unit gates.
+- **Landed** on githost main: the proxy's request log (abef2e89) and the inspector (545e0a0a). Both
+  are pnpm patches to wrangler 4.171.1, and check 7 holds them. lead judged the long run the answer.
+- **Next:** port both patch parts to wrangler 4.173.1 on selfhost's dependency bump. Both retire if
+  `cf dev` takes wrangler's proxies out of the serve path; measure that with the method below.
 - The SIGKILL orphan fix comes second. TaskStop sends SIGTERM to the whole tree and then SIGKILL within
   about 1 to 3 s, detached children included (measured). So what survives is whatever had already left
   the tree: a process that outlived its command (as mine did, with `&`), or one whose parent exited
