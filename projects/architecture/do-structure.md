@@ -598,3 +598,71 @@ The detailed design waits for the the reference platform write-up. One fact to c
 no network hop, but each call still counts as a subrequest, and a request may chain at most 32 Worker
 invocations. Each surface → service → Domain request is a fixed, small number of these, so the
 charter's bound holds. Fan-out across services within one request is what the design has to avoid.
+
+## Reading the reference platform's Worker split for githost (architect, 2026-12-14)
+
+Read whole: `notes/references/reference-workers.md` on `owner-side/convergence`, and the owner's
+`notes/worker-layout-2026-12-14.md`. Platform-lead designs the split in `carrier.md`; these are my
+inputs to it. The reference platform's real gain is that secrets stay in the Worker that defines the classes using
+them. Its real weakness is that its authority boundary is all five Workers together. githost should
+keep the first and fix the second.
+
+**1. Who may mint.** Two kinds of token, two signers.
+- **User claims:** auth alone holds the Ed25519 private key, and auth's Account DO mints the seal.
+  Every other Worker and DO holds only the public key, as a var rather than a secret, and verifies.
+- **Service claims, S(domain, purpose, for):** each service signs its own with its own key, and
+  verifiers know which public key belongs to which service. A compromised MCP can then claim only to
+  be MCP. The reference platform's shared `SERVER_KEY` makes every Worker able to mint as anyone, and so does a
+  shared HMAC.
+- **Packaging:** a package's `index.ts` never exports a minting function. The reference platform exports
+  `createToken`.
+
+**2. Fronts through AuthService, or Domains checking claims? Domains check, every time.**
+- **Every Domain edge verifies the sealed claims itself,** and answers only for the subject in the
+  seal, never for one a caller names in a query or body. That is the authority decision already
+  taken. The reference platform's `actorAccountPost` and `getPermission` are exactly what it rules out.
+- **That makes calls from fronts to Domain DOs safe** over cross-script bindings, with no detour
+  through AuthService. An extra hop per call would buy nothing a verified seal doesn't.
+- **AuthService is for service-scope auth work:** exchanging a raw credential for a seal (once per
+  request), sign-in, OAuth.
+- **Service routes with no Domain still check a seal.** the reference platform's "only bound Workers can reach it"
+  is what made one compromised Worker everyone.
+
+**3. Revocation.** the reference platform's API never re-checks a grant, so a revoked key keeps working. githost's
+seal lasts at most 60 s, with lead's conditions on the revocation window. That covers it, as long as
+no surface caches a verdict beyond the seal's life. Workaround #7, the bot chain cached for 60 s per
+isolate, is exactly that kind of cache.
+
+**4. Plaintext crosses into fronts.** the reference platform's MCP receives decrypted credentials for every call.
+In githost, CI secrets decrypted with `CI_SECRETS_KEYS` should go from the Domain that holds the key
+straight to the runner's container, never through a surface Worker.
+
+**5. Writes across Workers.** the reference platform's sign-up, org creation and bridge creation have no
+compensation. In githost every write that spans services is a saga under the queue rules already
+decided: a job row and a message that must not be lost, with rollback or a forward-only declaration.
+No front stitches two services together the way the reference platform's web does.
+
+**6. Handles.** the reference platform stores a handle in six places, and renames don't propagate.
+- **Store ids and resolve handles once, at the edge,** against the single D1-direct authority.
+- **Any denormalized handle is a display cache,** refreshed by an event. Nothing routes by it.
+- **Derive reserved handles from the route table,** with a test. The reference platform's hand list misses two
+  routes.
+
+**7. Hops per page.** the reference platform's profile page makes six to eight sequential cross-Worker calls.
+githost should give each page and API route a fixed budget of cross-service calls, asserted in its
+budget test. RepoService should offer the reads a surface needs in one call, not a call per piece.
+
+**8. Packages and configuration.**
+- **Packages:** acyclic, following the call graph. auth depends on nothing but util.
+- **Configuration:** one `cloudflare.config.ts` per Worker, importing the others' `defineWorker`
+  for typed cross-Worker bindings, plus the binding-parity test. Dev never reuses production
+  resource ids.
+- **Contracts shared as strings are checked by a test.** the reference platform's auth hard-codes hub's operation
+  names.
+
+**9. Tests across Workers.** the reference platform has none. githost runs every Worker in the one-Miniflare serve,
+and the pool runs cross-Worker contract tests with auxiliary Workers.
+
+**Part 2 (kinds of account)** goes to plat-git and plat-retire, routed by lead. My one note: if
+membership roles turn into permission rows, the role itself has to be consulted at check time, or a
+change to a role's operations never reaches existing members. That is the reference platform's last weakness.
