@@ -83,7 +83,7 @@ scale-line's recommended text, with code-lead's corrections for what has landed 
 **Designed, not built.** The engine caches every live pack of a repository on its Container disk, and while it repacks, the cache briefly holds 2× live. With #108 (merged packs dropped at the swap), the largest repository an instance can serve whole is about disk ÷ 2: **~9.5 GB live on standard-4** (20 GB disk). The other instance types are in notebooks/scale-line.md, "Container sizing".
 
 Past that threshold the engine needs a partial cache:
-- keep the most recent packs and every `.idx` (about 32 bytes per object: ~0.6% of githost's own pack, ~30% of a pack of small objects) on disk;
+- keep the most recent packs and every `.idx` on disk. An `.idx` is about 28 bytes per object, not a fixed share of the pack (see the note in notebooks/scale-line.md);
 - read cold packs' objects from R2 with ranged gets, one per run of objects. These are made from the Container, so they're outside the Worker's subrequest budget.
 
 **Why it isn't built now:**

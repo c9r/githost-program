@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-git]
 labels: [scale, queues]
 ---
@@ -21,3 +21,13 @@ Done when:
 
 - Filed by plat-retire, 2026-12-13, from the goal audit (projects/platform/notebooks/goal-audit.md, clause 6). Related: event-queues-single-ceiling.
 - 2026-12-13, platform-lead: closed by events part A and B with event-queues-single-ceiling (plat-git).
+- 2026-12-13, plat-git: done, landed on githost main at a1fd06d1. Production batches are what one
+  invocation takes whole (events 4, index 6, notify 6, ci 8; `BATCHES` in src/index.ts, held to
+  wrangler.production.jsonc by test/batches.test.ts, and to the self-hosted render by tests/selfhost),
+  so no message is retried for capacity. The router takes the longest prefix that fits two
+  sendBatches per route. Local development keeps larger batches, because Miniflare drains one batch at
+  a time per queue (ARCHITECTURE.md says why). test/batches.test.ts sends 100 tenants' events in one
+  pass through the router, the index and notify at production sizes: none retried, all delivered.
+  Whether a deliberate `retry()` counts toward `max_retries`: Miniflare counts it like an error
+  (its broker, then the dead-letter queue). Cloudflare's docs don't say, so production is built to
+  be right either way: a retry only ever means a failure.

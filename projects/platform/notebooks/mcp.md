@@ -194,7 +194,7 @@ VISION V10a's rule, made concrete:
   - a rendering token over exactly what the view showed;
   - a compare-and-swap on what was rendered: the blob for a file, the head for an approval or a merge;
   - the owner as the actor, with `via: "view"`.
-- **Never generic:** no act is a general-purpose write tool for the view.
+- **Each act bound to what was shown:** a general-purpose write tool would let a view's model do anything the owner can, not only what the owner saw and chose, which is what makes an act in a view trustworthy.
 
 **The owner's tap on githost's page.** Where the view isn't drawn (today, every agent's client), the decision tool's result ends with the decision page's link. The owner taps there, signed in on githost, and the page commits through `/files` with the owner's session: plat-record's design, unchanged. It's the same witnessed commit by the owner, with `via` the page.
 

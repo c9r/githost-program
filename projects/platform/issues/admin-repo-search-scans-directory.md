@@ -1,0 +1,24 @@
+---
+state: todo
+assignees: [plat-d1]
+labels: [scale, d1, search]
+---
+
+# A site administrator's repository search counts and sorts every public repository in D1
+
+A site administrator's `GET /search/repositories` reads the whole directory: `search/repos.ts:49-64`,
+reached from `search/metaapi.ts:411-419` with `readable: "all"` (githost main b8a00fd5). It runs
+`count(*)` over `repo_facts JOIN repos`, and pages with `ORDER BY coalesce(f.pushed_at,
+r.created_at)` (no index on that expression) and `OFFSET`. Each page is a scan of every public
+repository. D1 runs one query at a time per database, and the same database serves every
+directory read on the instance. At a few million public repositories, an administrator paging
+search holds up everyone's sign-ins and lookups. Everyone else's repository search goes to their
+own Tenant.
+
+Done when: the administrator's search is bounded by an index. That could be keyset paging on an
+indexed column, with the total capped or estimated the way `incomplete_results` already allows, or
+an index on the sort expression. Its D1 query plan shows no full scan.
+
+## Notes
+
+- 2026-12-13, plat-d1: found by the goal audit (notebooks/goal-audit-2.md, clause 1).

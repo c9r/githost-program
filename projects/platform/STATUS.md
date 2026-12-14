@@ -26,13 +26,17 @@ Cloudflare account, before githost.ai opens to strangers.
 
 ## Who is on what
 
+Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
+
 | Worker | Now | Next |
 |---|---|---|
-| plat-retire | stopped 2026-12-13 to free a session slot, all four goal-audit issues closed (last: DO budgets, 1cbf3021; notify ≤ 12, af030e5d). Resumes with its memory if needed | |
-| plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
-| plat-d1 | edge-cache-public-reads: stranger cache on main (e15d5891, audit 5033981d; c=32 9 → 56 pages/s); done, with no-cookie hardening (258dfd74). Now: anonymous engine reads cached by commit, so crawlers stop waking containers (done: code page cc0e5ef1; directory writer through 6cb47dd0) | |
-| plat-record | engine-ceiling: a restart guard for basic engines after heavy push intake (retained memory unverified until a Linux deploy); then collab-lead's per-subject history (done: per-repository sizing 2f8e0970; idle 2 min 4fab01ab; one entry per chunk and push-only prewarm, through e8c010a8) | |
-| plat-md | Markdown as safe and faithful as GitHub's: (A) signed image proxy, site-wide CSP, nofollow/ugc; (B) allowlist, alerts, autolinks, math, references; (C) one renderer everywhere. design-director judges the frames | notebooks/markdown.md |
+| plat-git | serve-slots-machine-wide (ci-open-items done) | webhook-owner-type, serve-opens-file-watchers, the events section of ARCHITECTURE.md, mcp-for-you-project-views, ci-test-times-out-under-load |
+| plat-d1 | the four audit gaps, landing (listings, admin search, notify pages, automerge pages) | architecture-docs-drift, small-leftovers |
+| plat-retire | path-grants (landing) | engine-holds-internal-secret |
+| plat-record | id-zero-means-none (second fix), clone temporaries (built; byte limits rise) | board-assignees-active, strict-ts-leftovers, repo-rename (plan approved: three landings) |
+| plat-md | local-serves-leak-sockets; markdown-rendering (security part landed: 8cd12d7d, 6e154798, 8c2b4975, 53cf44b6) | fidelity, then one renderer everywhere |
+| plat-fetch | local-serves-leak-sockets | fetch-filters-and-deepen-not, incremental-fetch-in-worker |
+| plat-pack | frozen-pack-rewrite (built, waits on a gate) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).
