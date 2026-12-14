@@ -20,6 +20,15 @@ Cloudflare facts come from the cloudflare-docs MCP, today.
 - (since this morning) one config with environments and a binding-parity test (plat-md, after I
   found that `wrangler.production.jsonc` has no `worker_loaders`, so push hooks are off in
   production).
+  - **Correction (platform-lead):** I was wrong to call that a bug. `docs/selfhost/deploy.md`
+    leaves hooks off on purpose, because Dynamic Workers bill per use, so turning them on is the
+    operator's call. For githost.ai, that means the owner's.
+  - The "fix" is reverted. The Instance gets `hooks: boolean`, false by default, and production
+    binds `HookLoader` only when it is true.
+  - With hooks off, a hook registration is refused with a stated reason. The binding-parity test
+    expects `HookLoader` exactly when hooks are on.
+  - What my report actually showed is that `push.ts:275` throws when the binding is absent: the
+    deliberate default was handled as a crash.
 
 Where an item below is the root those in-hand pieces grow from, I say so.
 
