@@ -215,3 +215,8 @@ from these two words, written in its message type's comment.
 - Placed by platform-lead: (1) and (2) go to plat-md alongside the sharding removal. (3) plat-fetch's
   design already applies D1 migrations in the deploy step and fails the deploy on error; it's being
   asked about the write-time schema check. (4) goes to plat-actors.
+- (3) settled by plat-fetch (registry-design.md, "Who applies D1's migrations"). The deploy applies D1
+  migrations before `wrangler deploy` and stops on failure (expand, then contract). Every directory write
+  batch begins with a `schema_guard` insert that violates `CHECK (0)` only when fewer migrations are
+  applied than the code expects, so a write against an old schema rolls back whole and answers 503,
+  at no extra subrequest. Asked for a test of exactly that.
