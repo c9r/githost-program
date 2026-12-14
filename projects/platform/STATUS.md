@@ -38,7 +38,7 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 | plat-retire | scoped-agents (critical path: githost runs this program) | reviews runner-lead's session-token work |
 | plat-record | id-zero-means-none (battery timing: load, not a regression; notebooks/push.md) | clone temporaries, board-assignees-active, strict-ts-leftovers, repo-rename |
 | plat-md | waiting on users-and-agents-wire (small-leftovers done: 0e63eb18, 5e4a0913, the rest deferred with reasons) | commit-identity |
-| plat-fetch | fetch-filters-and-deepen-not, incremental-fetch-in-worker (landing) | engine-holds-internal-secret |
+| plat-fetch | engine-holds-internal-secret (L12, from plat-retire's branch) | — (filters, deepen-not and Worker-streamed incremental fetch landed 9fccfa82; receive cut 0.7 s on 982k objects, ff59f30c) |
 | plat-pack | frozen-pack-rewrite (also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
