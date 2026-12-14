@@ -3,8 +3,9 @@
 *explain-repack, 2026-12-13. Session 20261213-183231-52973f13,
 https://vizmode.ai/s/20261213-183231-52973f13. Checked against githost main e834fc62.*
 
-Beats: delta (scene main); search; reuse; pile, cap (scene pile); swap ("One repack step");
-series. Components: DeltaChain (a delta rebuilding a blob from its base; a chain v1 ← v4),
+Beats: map (scene map); delta (scene main); search; reuse; pile, cap (scene pile); swap ("One
+repack step"); garbage ("Garbage in frozen packs"); recap. (See "Progressive-disclosure rework".)
+Component Rewrite (a frozen pack scanned and rewritten) added. Components: DeltaChain (a delta rebuilding a blob from its base; a chain v1 ← v4),
 SearchWindow (a delta search's window over sorted objects, against 128 MB), PackCopy (two
 stored packs copied entry by entry into one written pack), PackPile (repackPlan, ported line for
 line, run on 40 simulated pushes, with a demo merge cap); Budget, ObjectCloud and palette from
@@ -172,6 +173,80 @@ story 1 (carried, unused).
   CopyPack draws them as triangles. A later pass could make the two agree.
 - Inserted (new) bytes in a delta are `pink`; frozen packs are outlined `teal`; an overlapping
   pack is outlined `red`.
+
+## Progressive-disclosure rework (2026-12-13)
+
+Checked against githost origin/main 197d5b8a (the local checkout's HEAD was 0f004ed7; main had
+moved past 482d3a99, so line numbers below are origin/main's).
+
+Beats now: **map, delta, search, reuse, pile, cap, swap, garbage, recap** (was delta, search,
+reuse, pile, cap, swap, series). New component Rewrite; PackCopy edited.
+
+What changed, beat by beat:
+- **map** (new, scene "map", title "Deltas and repacking"): story 2's map shape (client, Worker,
+  Repo DO, R2, engine; Worker↔R2 and Worker↔engine double, no engine↔R2 line). Says where the
+  story sits (every push adds a pack; a full clone streams stored packs while ≤ 8 and none
+  overlap), what it opens ("deltas · never searched", "repack · back to eight packs", left of the
+  engine, "opened in this story"), and why it matters (a delta search is the work that outgrows a
+  Worker; a clone off the streamed path wakes the engine).
+- **delta**: now opens its own scene ("main"); first line says it is a recall from the packs story.
+- **search**: answers story 1's promise plainly. New line and on-screen text: in the engine a
+  search would fit but costs memory and CPU on every push and repack, on an engine of 1 to 12 GiB
+  and ¼ to 4 vCPUs, redoing work the client's git already did. Picture moved up for the captions.
+- **reuse**: opens "Instead, githost keeps the deltas clients made. Every pushed pack arrives
+  deltified…". "Kept pack" is now said with its meaning ("a kept pack that isn't being merged").
+  PackCopy: v3's greying and the "kept pack holds v3: left out" label now follow `whole` (shown
+  as line 4 says it) instead of `copy` (they appeared a line early). Pack strips moved below the
+  title.
+- **pile**: "Now repacking." opens it; "overlap" defined ("holding objects they already hold");
+  a line says the first repack merged all nine (the readout showed it unexplained); the rule line
+  now carries the 9→12 animation (the overlap at push 12), so no 25 s still stretch.
+- **cap**: two on-screen lines (memory ≈ largest object, +63 MiB for 453 MB of 48 MiB blobs;
+  disk = inputs + output, time grows with bytes) appear as lines 1–2 say them; "63 mebibytes"
+  (was "63 megabytes", the source is MiB). The garbage line moved to its own beat.
+- **swap**: the engine's put to R2 goes through a Worker lifeline (PUT /internal/packs/<key>,
+  then put), never engine→R2. Order follows main: the copy streams into the indexer (indexed on
+  disk as written), then upload, then drop_merged.
+- **garbage** (new, scene "Garbage in frozen packs", component Rewrite): a merge never collects
+  garbage; the design's scan and frozen-pack rewrite, explained as the design.
+- **recap** (replaces "series"): the map again; deltas and repack boxes return as said; recap in
+  three lines; "Next: Where the line falls, measured" on screen and in narration.
+
+Newly checked facts (origin/main 197d5b8a):
+- Copy, never search: crates/engine/src/main.rs:1600-1610 `write_counts`
+  (`Mode::PackCopyAndBaseObjects`, `allow_thin_pack: false`, `chunk_size: 1`).
+- Repack: main.rs:1716 `repack()`; cap check :1727; ids not in kept packs :1737-1743;
+  `store_counts` :1763 (streams into `index_streamed`, then `upload`, then `record`);
+  `drop_merged` :1791. Upload is a PUT to the gateway's /internal/packs: main.rs:512-519
+  `upload_to`.
+- Engine sizes "1 to 12 GiB, ¼ to 4 vCPUs": ARCHITECTURE.md:300-304 (basic … standard-4);
+  apps/gateway/src/engine-size.ts:64-91.
+- REPACK_MAX_BYTES 4 GiB and its comment (memory ≈ largest object, +63 MiB for 453 MB; cap
+  bounds disk and time): apps/gateway/src/packstore.ts:114-124. repackPlan :155-187 (frozen
+  :160, share :170, `< 2 * tail` :178). MAX_STREAM_PACKS :8.
+- ARCHITECTURE.md:213-224 "Repack (geometric)": R_max, frozen, share, merge, "drops duplicates,
+  never unreachable objects", rewrite "designed and deferred".
+- Repo DO: repo.ts:450 PACK_GRACE_MS; :1878 alarm calls repack; :2358 scheduleRepack; :2373
+  repack (one engineFetch, one transactionSync swap); :2434 collectPacks.
+- no-thin: apps/gateway/src/git.ts:54.
+- Full clone past 8 packs wakes the engine: ARCHITECTURE.md "What wakes an engine".
+- Garbage design: program projects/code/notebooks/scale-line.md "Frozen-pack rewrite" (scan only
+  after a non-fast-forward update or deletion, at most daily; live bytes from index offsets, no
+  inflation; rewrite one frozen pack per alarm step, copy as stored, no search, kept deltas'
+  bases stay, duplicates left out; swap only if the ref-log sequence is unchanged; output
+  ≤ R_max/2 thaws). Neither `/scan` nor `/rewrite` exists on main (grep), so the beat explains it
+  as the design. The Rewrite drawing's 12 entries are illustrative.
+
+Left as they were, and why:
+- **Unfrozen packs' garbage**: main's merges never drop unreachable objects, frozen or not, and
+  the design's rewrite targets frozen packs only; the notebook's trigger reasoning assumes
+  unfrozen garbage "gets merged away", which the code doesn't do. The story says what a merge
+  does and what the rewrite does; an expert may still ask about unfrozen garbage. For lead /
+  code: the design should say.
+- The Repo DO calls the engine directly (Engine DO binding), not through the Worker; the map
+  draws Repo DO–Worker only, as stories 1 and 2 do, and the recap's flow runs Repo DO → Worker →
+  engine. Left to match the series' picture.
+- A stale draft (d3b2001) sits unseen in the session.
 
 ## Revised (explain-lead, 2026-12-13)
 
