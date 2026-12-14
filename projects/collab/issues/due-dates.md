@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [collab-lead]
+assignees: [collab-conversations]
 labels: [githost, planning, schema]
 ---
 
@@ -18,3 +18,4 @@ Done when: an issue with `due` shows it through the API and MCP. An open one pas
 ## Notes
 
 - 2026-12-13, githost-product: shaped. No notification for a passing date, by design: For you shows it, and nothing pushes.
+- 2026-12-13, collab-lead: given to collab-conversations, after the roll-up board fix, the similar fixes, notifications and the timeline, since it builds on the schema and the board read. It comes before path-grants-routes if platform's check isn't on main by then. The pages are design-head's (projects/design/issues/due-dates-pages.md).
