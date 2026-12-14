@@ -42,20 +42,20 @@
 | Row | Kind | State |
 |---|---|---|
 | Comments and events on an issue / pull | inside | landed 08b58a980: merged /timeline, window of 50 + Load more 100 + 50 (frames-2) |
-| Reviews, inline review comments | inside | reviews: in the timeline (landed 08b58a980); inline comments: to do |
+| Reviews, inline review comments | inside | reviews: in the timeline (landed 08b58a980); inline comments: the Files tab pages them 100 at a time (comments_page), proposal 4 |
 | A pull's commits tab | inside | landed 661d14e6d |
 | Labels, milestones, assignees menus (sidebar) | menu | landed 661d14e6d |
-| Labels, milestones, assignees on issues list filters and new issue | menu | to do |
-| Check runs and statuses on commit / merge box | inside + tally | to do |
-| Workflows, jobs, Actions runs past 40 pages | subject / inside | to do |
+| Labels, milestones, assignees on issues list filters and new issue | menu | proposal 4: the list's menus search the server (MenuFilter); new issue takes typed names past 100, first 100 suggested |
+| Check runs and statuses on commit / merge box | inside + tally | proposal 3: host orders by state (sort=state), Load more on the commit, the merge box folds the passing, roll-up from the host (frames-3, signed) |
+| Workflows, jobs, Actions runs past 40 pages | subject / inside | proposal 3: runs numbered to 10,000 with a filter hint, workflows and jobs paged |
 | Org members (and owners matched), teams, team members | subject | landed 661d14e6d |
 | An org's repositories | subject | landed 661d14e6d (bounded count: the Tenant DO's filtered list isn't counted cheaply) |
 | Collaborators ("N with direct access"), teams on access | subject + tally | landed 661d14e6d |
 | Agents | subject | landed 661d14e6d (counted in the Account DO, an agent's own list too) |
 | Watches | subject | landed 661d14e6d (pages; bounded count, the API has no total) |
-| Activity, agent activity, live feed trim | subject | to do |
-| Home tallies (500 events), notification filters (100 threads) | tally | to do |
-| Minor: notices 20, branch and check-name suggestions, hand-to, Recent notes 6, invitations | menu / minor | to do |
+| Activity, agent activity, live feed trim | subject | proposal 4: events take before=<id> with last; Older / Newest pages on Activity and an agent's tab. The live list still trims at 200; what it drops is on the Older pages |
+| Home tallies (500 events), notification filters (100 threads) | tally | proposal 3: n+ when cut, titled |
+| Minor: notices 20, branch and check-name suggestions, hand-to, Recent notes 6, invitations | menu / minor | proposal 4: notices 20+; suggestions are datalists on typed fields already (accounted); hand-to typed past 100; Recent notes says 6 of N with History; invitations 100 and says so |
 
 ## The timeline (landed on githost main at 08b58a980)
 
