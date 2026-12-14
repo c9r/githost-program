@@ -188,3 +188,10 @@ Its form is `worker.limits: { subrequests, cpuMs }`, with camelCase keys (/cf/pr
 
 - Passed: tsc, lint, fmt, paths, cargo.
 - unit failed. apps/web's browser tests reported axe `target-size` on the `.sections` nav links at 390 px (light) and timeouts in other checks. I ran `pnpm install` in the same checkout during the run, which swapped playwright-core under it, so the run is suspect. To rerun alone, and to compare with main if it repeats.
+
+## The suites after the move (sh-suites, 2026-12-14)
+
+Per-suite placement and reasons: [suites.md](suites.md). Two decisions recorded here, because they depart from what was first suggested:
+
+- **State resets per suite, not per test.** Each suite's serve starts on a fresh state directory and removes it on exit. Checks inside a suite share it and isolate by unique names, as they do today. Lead first suggested a reset between tests. Miniflare has no reset built in: `mf.setOptions()` with a new persistence path restarts workerd (1–2 s), and serve's engine is a native process with its own data dir, so it would need a restart too. Across hundreds of checks that costs more than the isolation is worth. A check that needs an empty or differently configured host already starts its own serve (api's limits, plans, engine-size, forks-gc, repack-cap), and without wrangler that's cheap. The pool suites keep vitest-plugin's isolation per test file. Lead agreed, 2026-12-14.
+- **The one remaining `wrangler dev`: the upgrade suite's baseline.** tests/upgrade serves a frozen release (v0.2.0, `tests/upgrade/baseline.json`) with that release's own serve.ts, which runs `wrangler dev`. It needs no slot after the move. It ends when the baseline is re-pinned to a release built on `cf`. Until then this suite is also what checks that wrangler-era state reads under the Miniflare serve (plat-md's state-path question, above).
