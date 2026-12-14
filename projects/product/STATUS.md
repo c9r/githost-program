@@ -13,16 +13,33 @@
 - **The deferred-work inventory** (2026-12-13) found what githost's main and every project's record left open. Each real gap is an issue in its owner's folder. What's deferred on purpose, with reasons and what would reopen it, is in notebooks/deferred.md.
 - **Dogfooding the tracker** (issues/dogfood-the-tracker.md) is under way. The findings are in notebooks/dogfood-issues.md, and each one is filed with its owner.
 
-## The order of product's own work, and why
+## This round (2026-12-13, evening)
 
-1. **Use passes on what has landed:** issues and the board, notifications, /changelog. These come first because they're on main now, and a defect found early is cheap.
-2. **Shaping ahead of builders:**
-   - grants on paths (next after hooks round 1);
-   - schedules and estimates (Horizon);
-   - MCP views of a project;
-   - the phone apps (the owner's next effort).
-   Each one gets its builders' issues before they're needed.
-3. **Use passes that wait on a landing:** hooks round 1, the reseeded demo, then the format eval on shape C.
+- **Use passes done:**
+  - issues and the board;
+  - watches;
+  - /changelog, with three missing entries landed on githost main;
+  - hooks round 1.
+  Each finding is filed with its owner (notebooks/use-2026-12-11.md).
+- **Shaped, with the builders' issues filed:**
+  - grants on paths (notebooks/path-grants-2026-12-13.md);
+  - the phone apps (phone-apps-2026-12-13.md);
+  - dates (horizon-2026-12-13.md);
+  - the next chat views (mcp-project-views-2026-12-13.md).
+
+## What's next, and why
+
+1. **Rechecks when their fixes land:**
+   - the duplicate hint's word forms;
+   - same-second comment order;
+   - the roll-up board's schemas;
+   - the stale second Move;
+   - the watch that rings for no change;
+   - hooks on MCP and API writes.
+   Each is a finding of mine, so I close the loop on it.
+2. **The reseeded demo and README hero,** once critter-preview's reseed lands.
+3. **The format eval on shape C,** once the program's issues use it.
+4. **Keeping deferred.md current** as the record of what githost doesn't do, and why.
 
 ## Blocked on
 
