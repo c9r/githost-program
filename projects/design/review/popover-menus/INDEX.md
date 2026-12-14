@@ -17,3 +17,28 @@ Behavior, measured on all five in both engines at both widths:
 - in Chromium, Tab moves into the panel, and focus leaving the menu closes it.
 
 WebKit's Tab skips links and buttons by default (Safari's setting), so in WebKit it moves into a panel only where the panel holds a field. A static page showed focus leaving the panel closes it there too. Not checked on a device: nobody here has an iPhone, so WebKit with touch at 390 stands in for one.
+
+## BranchPicker (githost main 81372d520)
+
+- webkit-390-bpick-tree.png: the picker on the tree page at 390 (dark). The panel is anchored under the button, and opening it focuses the filter.
+
+## The navigation drawer as a modal dialog (githost main c2666e9aa)
+
+- drawer-webkit-390-dark.png: the open drawer at 390 (dark), opened by a touch tap. The dialog itself has focus, so no ring shows on its first link.
+
+Measured at 390 with touch in Chromium and WebKit, light and dark:
+- focus moves in and stays in under Tab;
+- a tap inside keeps it open;
+- a wheel over the scrim doesn't scroll the page;
+- a scrim tap, ✕ and Escape all close it;
+- Escape after a keyboard open returns focus to ☰.
+
+After a touch open in WebKit, focus doesn't return to ☰, because WebKit never focused it.
+
+## Arrow keys in menus (same commit)
+
+Measured at 1440 in both engines:
+- account menu: Down, Down, End, Down (wraps), Up (wraps), Home all land where they should;
+- BranchPicker: typing "fix" in the filter, then Down goes into the filtered list, Up comes back to the filter, and End stays in the field.
+
+Not checked on a device: nobody here has an iPhone, so WebKit with touch at 390 stands in.
