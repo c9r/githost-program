@@ -52,9 +52,12 @@ tests/serve/run.ts, check 7. The serve suite runs in every gate.
 - serve.log must hold no `[wrangler:info] GET /healthz` lines, which would mean the proxy logs each
   request again, for example after an upgrade that dropped the patch.
 
-## For lead to raise upstream (publishing is the owner's call; not filed)
+## Upstream write-ups: not filed, the owner's decision, 2026-12-14: ours to fix
 
-Both are for workers-sdk. They're written to stand alone, and lead carries them to the owner.
+The leak was mainly ours: a dev server used as a long-lived test server, a gateway that logs on
+ordinary requests, and a saturated machine. The fixes are the one-Miniflare serve (no wrangler, front,
+inspector or dev registry), the gateway logging audit, and check 7 counting every serve process's
+sockets over time. The notes below are kept as a record of the mechanism only.
 
 **Versions:** wrangler 4.173.1, miniflare 5.20261208.1 and workerd 1.20261208.1 (the latest on
 2026-12-14), on Node 26.15, macOS arm64.
