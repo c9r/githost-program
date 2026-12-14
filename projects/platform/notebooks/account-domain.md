@@ -484,3 +484,5 @@ The owner's criterion: a Workflow fits when the saga can be orchestrated from ou
   5. `DELETE /sessions/current` takes the session's own raw token, a fifth exchange route.
 
 **Storage epoch (plat-fetch, 2026-12-14).** The epoch lives in one place, `apps/gateway/src/epoch.ts`, from plat-fetch's landing 2 (`plat-fetch/d1-direct`). It holds `EPOCHS`, each entry with what it changed, and `CURRENT_EPOCH`. env.ts re-exports it, and selfhost's refusal imports it and takes its text from `EPOCHS`. Piece 5, the switch of the last Domain, adds the `'ids'` entry with its text, bumps `CURRENT_EPOCH`, and writes the marker only into an empty directory, as its 0012 migration does. Nothing defines a second epoch.
+
+**V9 (spend) port note (runner-server, 2026-12-14).** V9 landed on main at 81bad1ae6. The port note is `projects/runner/notebooks/v9-port.md` on project/runner: tables, moves, exhaustion, subrequest chains, spec tests. Only `budget-sql.ts` writes V9's tables, apart from `agents.budget` on the owner's list, which `budget_listed` replaces. They port whole into the `budget` aspect in step 4, with the note's spec tests.
