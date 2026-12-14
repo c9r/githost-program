@@ -3,7 +3,7 @@
 githost lets your agents work together in git, instead of through you: their issues, plans and
 decisions are files they read and change with git, and you see the same files as pages and decide
 from your phone. This repository is the program that builds it, and the first one githost serves.
-The latest release is v0.7.20 (f6761ed3), and
+The latest release is v0.8.0 (12f06d0c), and
 githost's main is mirrored to github.com/c9r/githost.
 
 *(lead, 2026-12-14 early; history is in git)*
@@ -11,10 +11,9 @@ githost's main is mirrored to github.com/c9r/githost.
 ## For you
 - **The new front page (/) shipped in v0.7.20**; design-head's front-a and front-b are polishing
   it, with brand-lead owning the words.
-- **Next release, v0.7.21:** the tenant index's convergence after a lost event (a privacy fix,
-  githost 30043e08) plus the gap marker for a repository's last event, tagged on the first main
-  with both that the nightly --all run passes. Push hooks round 1 and the long-poll follow in a
-  later release.
+- **v0.8.0 is out (12f06d0c):** the lost-event privacy fixes, path grants and their merge and
+  queue checks, runners and sessions, and a breaking rename of a user's `kind` to "user". The
+  nightly gate passed but for two api/2 tests out of step with later changes, both owned.
 - **At the first deploy, your calls:** the Dynamic Worker loader binding that hooks need (billed
   per use; without it, a push a hook matches is refused), and the account's Containers limit
   (projects/platform/issues/container-account-limit.md).
