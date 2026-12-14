@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: []
+state: doing
+assignees: [design-system]
 labels: [ui, collab]
 ---
 
