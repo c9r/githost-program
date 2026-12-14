@@ -142,7 +142,7 @@ For lead to take to the owner. Filing upstream is the owner's call. sh-deps, 202
 - astro 7.5.1 with @astrojs/cloudflare 15.0.0
 - Node 26.15.0, macOS
 
-**What happens:** `vite preview` (and `vite dev`) crash at start with:
+**What happens:** `vite preview` crashes at start with the error below. `vite dev` likely does too, since it builds the same Miniflare options, but we didn't run it.
 
 ```
 Error: EMFILE: too many open files, watch
