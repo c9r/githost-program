@@ -247,3 +247,11 @@ Instead:
 - An append-only range table, cached in every isolate, maps an id range to its database.
 - Ids past 2^31 take `databaseId` null and `fullDatabaseId` BigInt, as owned agents already do, and
   as GitHub did for repository ids.
+
+plat-fetch took the change (registry-design.md on project/platform):
+- An id's home comes from `id_ranges(start, end, db)`, which is append-only and cached per isolate.
+- A database takes a new block of ids when it runs out, and nothing caps the number of databases or ids.
+- Ids past 2^31 get `databaseId` null and `fullDatabaseId`.
+- Landing 2's list says that nothing derives a row's home from an id's bits.
+
+The split is settled.
