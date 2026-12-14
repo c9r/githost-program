@@ -30,4 +30,9 @@ Done when: a lead with write on `projects/geocoding/` starts a worker with part 
   - **Server-side writes:** `/files` (and so MCP `commit_files`) checks the edits' paths.
   - **Collab:** sent the surface to collab-lead, collab-conversations and collab-reviews. Repo.conversationCommit is theirs to check.
   - **Docs:** docs/api/auth.md "Path grants".
+- 2026-12-13 18:20, plat-retire: where it stands.
+  - **First full gate:** fmt, lint, tsc and a hooks-test message were mine, and are fixed. api/2, web, upgrade and selfhost failed on the 18:10 loopback-port exhaustion (EADDRNOTAVAIL), not on the code.
+  - **Lead → worker check:** added to tests/api/path-grants.ts. The paths part passes 9/9 alone.
+  - **Budget ceiling:** POST /api/v3/user/agents is now 6, its fixed worst case. An agent giving a grant with a repository list adds one D1 id lookup. That cost predates path grants; this test is the first to reach it.
+  - **Next:** the second full gate is running on proposal/plat-retire/paths, rebased on main at 8d2907dd. If it passes: land, close this issue with the SHA, and tell platform-lead.
 
