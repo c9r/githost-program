@@ -70,6 +70,8 @@ Done when this is on main with the battery passing, gh and Octokit are tested ag
 - **Range split:** architect's, kept (above). The block-batch and blocks-start-at-1 checks apply to agent blocks only.
 - **Registry coupling (plat-fetch):** the facts, reach and agents views stop expecting owned agents in DB_ACCOUNTS.
 
+**gh and a null databaseId (checked, 2026-12-14):** gh's recorded queries (apps/gateway/test/graphql-gh-texts.ts) read an account's `databaseId` only on assignees (`assignees{nodes{id,login,name,databaseId}}`, issue and pull request view). Authors of issues, comments and reviews are read as `author{login,...on User{id,name}}`, with no databaseId. gh decodes into Go ints, where JSON null leaves 0 without an error, so an owned-agent assignee shows `databaseId: 0` in `--json` and nothing fails. Piece 4 adds gh cases: an issue and a pull request assigned to an owned agent and commented on by it, through `gh issue view`, `gh pr view`, and `--json assignees,comments`.
+
 **Owned agents own no repositories** (plat-fetch's coupling (b)): `repos.owner_id` always names a D1 account. Phase 1 already creates an agent's repositories in its owner's account. At the cutover, the restore puts any repository an agent still owns under that agent's owner, and the runbook lists them. A grant to an owned agent resolves through the repository owner's DO before createRepo's D1 batch: one call, since the grantees share that owner.
 
 **Self-host upgrades:** plat-fetch recommends one path, backup and restore as the dogfood does, since piece 4 reissues every token anyway. That drops the in-place AUTOINCREMENT and sequence steps. It's selfhost-lead's call.
