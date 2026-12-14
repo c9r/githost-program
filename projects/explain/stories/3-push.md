@@ -2,102 +2,142 @@
 
 *explain-lead, 2026-12-13. Session 20261213-182401-6918d6f3, https://vizmode.ai/s/20261213-182401-6918d6f3.
 First cut checked against githost main 6e96192b (v0.7.10); reworked for progressive disclosure and
-re-checked against main 482d3a99 the same day.*
+re-checked against main 482d3a99; reworked after a cold viewing and re-checked against main 53cf44b6
+the same day.*
 
-Beats (11): `map` (the series picture, story 2's map shape; where a push sits, what the story
-shows, why it matters) · `outline` (the four steps as a checklist, each lit on the picture) ·
-`request` (what git sends: commands, flush, one pack; no-thin) · `authorize` (credential, one Repo
-DO call returning the live pack list, the R2 key named up front; subrequests 1, 2) · `pipe` (body to
-the engine untouched, why, the wire crate; 3) · `tee` (the engine box opens: staging, stream to R2
-through the Worker, 64 MiB condition, the engine's R2 calls aren't the push's) · `check` (references
-by binary search, never older history, duplicates and tips, the engine's answer; failures) · `cas`
-(ref-name and branch checks, CAS + pack row in one transaction, report-status, four subrequests,
-events from the outbox) · `race` (two pushes, stale info, the loser's R2 delete, --atomic) · `adopt`
-(nobody tells the engine; the list adopts the staged pack; sweep; the disk rebuilds from R2) · `end`
-(back on the series picture, the checklist ticked off as the recap says each step, "Next: Clone and
-fetch").
+Beats (15): `map` (the series picture; where a push sits, what the story shows, why it matters) ·
+`outline` (the four steps as a checklist) · `request` (one POST: commands, flush, one pack; no-thin) ·
+`authorize` (the credential check, drawn as the Account DO box; the Repo DO call returning the live
+pack list; the R2 key; subrequests 1, 2) · `pipe` (body to the engine untouched, why, the wire
+crate; 3) · `tee` (the engine box opens: staging, four live packs, stream to R2 through the Worker,
+the engine's put as its own request with its own meter, no JS on those bytes, written and hashed
+once) · `large` (the two conditions for streaming, why a large push usually misses them, the staged
+file uploaded in parts during the check; either way the engine answers once the pack is in R2) ·
+`check` (references by binary search, never older history, duplicates and tips, the engine's
+answer) · `drop` (what the engine itself drops and deletes: a failed pack, an all-duplicates pack)
+· `names` (the engine answers; ref names and branch-to-commit checked after the pack is in R2) ·
+`cas` (one transaction, each ref compared on its own, the pack row with object and duplicate
+counts, report-status, four subrequests, events through the outbox) · `race` (two pushes, the
+winner's row kept on screen, stale info, the Worker deletes the loser's pack on the loser's meter) ·
+`atomic` (several refs: without --atomic each stands alone and a moved ref keeps the pack; with it,
+one refusal refuses all) · `adopt` (nobody tells the engine; same engine and disk for every request;
+adoption, five live packs; sweep; a lost disk refilled from R2) · `end` (recap checklist of six,
+"Next: Clone and fetch").
 
-## Rework for progressive disclosure (2026-12-13)
+## Changes after the cold viewing (2026-12-13)
 
-- New `map` beat: the same shape and boxes as stories 1 and 2 (client, Worker, Repo Durable
-  Object, R2, engine; Worker↔R2 and Worker↔engine double connectors; no engine↔R2 line). The path
-  lights as it is said (we and wr2 purple, wr yellow) and stays lit, and a note says what the story
-  follows.
-- New `outline` beat: a four-step checklist (authorize, pipe, index/store/check, move refs) that
-  comes back in `end` and ticks off as the recap says each step.
-- The working layout is the map itself. The engine box opens into the EngineDisk drawing (staging,
-  live packs with their .idx) in `tee`, where it starts to matter; R2 traffic always flows engine →
-  Worker → R2 (the old direct "via Worker" connector from engine to R2 is gone).
-- Each step's title says where we are ("Push · 1 Authorize" … "Push · afterwards").
-- `request` and `authorize` split (what git sends; what the Worker does first). The R2 key is
-  named in `authorize`, on the Worker's caption, and shows again on R2 as the stream lands.
-- `check` now builds the engine's answer on screen (example: 22 objects, as the strip draws 22,
-  duplicates 0, tip kind) so `cas` can say "the engine answers" over something visible.
-- `race` draws the loser's pack (a second staged strip in the engine, a second strip in R2, deleted
-  when the Worker deletes it) so "both packs are indexed, stored and checked" has a picture.
-- The ref-transaction panel sits top left, beside the Worker → Repo DO path.
-- All-duplicate packs: "isn't kept, though its refs can still move" (the old "isn't kept" alone read
-  as a refused push).
-- EngineDisk: frame height 3.4 → 3.1 (fits above the caption band), `second` prop for the loser's
-  staged pack, live label inside the frame.
+- `tee` no longer promises "in R2 by the time it is checked" for every push. It says so for a
+  streamed push, and the new `large` beat says which case is typical: git declares a length only
+  for a body under its 1 MiB `http.postBuffer`, so a larger push arrives chunked and streams only
+  if the edge in front of the Worker buffered it whole; a pack over 64 MiB never does. The
+  fallback is drawn: the R2 strip empties and refills from the staged file during the check, with
+  a flow per part. Either way the engine answers only once the pack is in R2.
+- The engine's put is drawn as its own request: a second Budget meter ("the engine's put: its own
+  request", 1 / 16) under the push's ("the push request's subrequests"). `tee` says the Worker
+  hands the body to R2 as a stream, with no JavaScript on those bytes, and what "hashed once" buys
+  (object ids and the pack checksum from the indexing pass; the pack is never read back).
+- Continuity: the key is `r7/1797…-c41a….pack` (story 2's `5f0c` was its large base pack).
+  EngineDisk now holds four live packs (stories 1 and 2) and the adopted pack becomes the fifth;
+  its frame is 3.5 tall with five rows, placed at scale 0.72. EngineDisk gained a `lost` prop for
+  the lost-disk picture.
+- The Account DO is drawn on first mention (gray box "Account DO · credential check", arrow from
+  the Worker, the first subrequest ticks as the call is said), and removed in `pipe`.
+- `map`: "every pack in R2 either came in this way or was merged by a repack from packs that did"
+  (repack output doesn't come through a push). The "this story" note is larger (0.36, top left).
+- Transaction rules settled against the code: each ref is compared on its own inside one
+  transaction, and without --atomic a stale ref is refused while the others move; with --atomic
+  one refusal refuses all (`atomic` beat, drawn with a hypothetical `dev` ref on the loser's push).
+  The pack row is written only for a stored pack and only if a ref moved; an all-duplicates pack is
+  never stored, so it has no row while its refs still move (`drop`).
+- Who deletes a dead pack: the engine, when the pack fails (index or check) or holds only
+  duplicates (`drop`); the Worker (`settle`), when the pack was stored but no ref moved (`race`,
+  `atomic`). Both delete only the R2 object; the engine's staged copy of a Worker-refused pack ages
+  out by sweep.
+- Ref names are checked by the Worker after the engine answers, so after the pack is in R2; said
+  in `names`. A refused ref is refused alone unless the push is atomic.
+- The outbox line now says what it is: events are written in the same transaction, and the Repo
+  DO's outbox sends them to a queue afterwards, on its own budget.
+- The pack row in `cas` reads `packs + …c41a….pack · 22 obj · 0 dup`.
+- `race` keeps the winner's pack row; the panel moves up and the meter moves to the bottom left;
+  the meter's title becomes "the loser's request's subrequests" before it ticks to 5.
+- `adopt`: the stale meter is gone; it says every request for a repository reaches the same
+  engine, one container with its own disk; the disk empties and refills from R2 on "a lost disk
+  loses nothing".
+- `check` no longer flashes red on our (passing) pack; failure and duplicates moved to `drop`,
+  drawn on a second staged strip and a ghost R2 strip.
+- `end`: the checklist has six rows (the race, the adoption), each ticked as the recap says it;
+  "Next: Clone and fetch" moved to the bottom left.
+- Motion added per clause in `request` (the pack strip fills, larger, at scale 1.35), `pipe`
+  (chunk flows; the Worker's caption becomes "body: native stream, no JS"), `tee`, `check` (the
+  reference arrows draw as "point to" is said), `cas` (each row appears as it is said).
 
-## Claims and sources (main 482d3a99)
+Every changed beat was filmed.
 
-- A push is one POST: command list (old, new, ref), flush, one pack: git's protocol; the engine reads
-  it (`read_commands`, crates/engine/src/main.rs:756; `x-githost-parse: 1`, apps/gateway/src/git.ts:366).
+## Claims and sources (main 53cf44b6)
+
+- A push is one POST: command list (old, new, ref), flush, one pack: git's protocol; the engine
+  reads it (`read_commands`; `x-githost-parse: 1`, apps/gateway/src/git.ts:366).
 - githost advertises no-thin and atomic: git.ts:51-55 (`RECEIVE_CAPS`); ARCHITECTURE.md:195.
-- Credential and authorization: the Account DO's verify runs alongside the Repo DO's `access`
-  (apps/gateway/src/auth/authorize.ts:443-462; ARCHITECTURE.md:189); for receive-pack the access call
-  also returns `pushStart()` (index.ts:204-214, `also: {push: true}`; repo.ts:751, 2902-2909), so the
-  live pack list comes in the same answer (git.ts:344-349).
-- The Worker names the pack before the engine call: `${repo.key}/${Date.now()}-${crypto.randomUUID()}.pack`
-  (git.ts:355); the example key `r7/1797…-5f0c….pack` is story 2's.
-- The body goes to the engine untouched, the pack list and key in headers (`x-githost-key`,
-  `x-githost-packs`): git.ts:358-382. Why: "Reading it here would put every chunk of the pack through
-  JS: git sends large pushes chunked in small pieces, and per-chunk cost dominated" (git.ts:314-316).
-- Before reading the pack the engine makes sure it holds every listed live pack and sweeps old
-  stages (`ensure_packs`, `sweep_staging`, main.rs:944-945). Not said aloud; story 2 covers the
-  disk refill.
-- Indexed straight from the request into `<repo>/staging/<key>`, which no fetch reads
-  (main.rs:377-382, 967-970); with a declared length and a pack ≤ PART (64 MiB, main.rs:495) the
-  bytes are teed to R2 in one put while indexed (main.rs:972-997: `Tee`, `ChannelReader`);
-  otherwise the staged file is uploaded during the check (main.rs:1017-1026). "Written once and
-  hashed once" is the code's own comment (main.rs:967-968).
-- The engine's R2 calls go through the gateway's `/internal/packs` routes, one R2 call per request
-  (apps/gateway/src/internal.ts:30-36; ARCHITECTURE.md:103); in production through the
-  `EngineEgress` entrypoint, its own invocation with its own budget (container.ts:242-245,
-  ceilings.ts:25; ARCHITECTURE.md:256).
-- Check: every reference of the new pack looked up in its own .idx, then each live .idx (binary
-  search, `lookup`); never older history (main.rs:938-941 doc, 1044-1057); duplicates = the new
-  pack's objects found in the live indexes (main.rs:1058-1061); tips resolved with their kind
-  (main.rs:1072-1100).
-- Failure: the stage is removed and the streamed R2 object deleted (`discard_upload`,
-  `delete_object`, main.rs:1197-1219); the Worker answers report-status `unpack <error>`
-  (git.ts:451-455). All-duplicate pack: not stored, R2 object deleted (main.rs:1162, 1186-1196); the
-  refs still go to the CAS (git.ts:504-514 `pack` undefined, the updates proceed).
-- The Worker checks ref names ("funny refname") and that a branch points to a commit (git.ts:537-543).
-- One Repo DO call, `push` → `updateNow` (git.ts:651; repo.ts:3115, 3168-3220): every ref compared
-  inside one `transactionSync`; a stale `old` is `stale info (fetch first)` (repo.ts:3181); with
-  atomic, all or none (repo.ts:3202); the pack row is inserted in the same transaction only if at
-  least one update applied (repo.ts:3212-3222).
-- Subrequests: Account 1 + Repo 2 + engine 1 = 4, + 1 R2 delete if refused (ARCHITECTURE.md:248).
-  Refused pack: `settle` deletes it (git.ts:518-521, 756).
-- Events are written in the same transaction and sent by the Repo DO's outbox (repo.ts:440-447), not
-  from the Worker request.
-- Nobody tells the engine the outcome; a later request's list naming the key adopts the staged pack
-  without a download (`ensure_packs` → `adopt_staged`, main.rs:377-415, 592-606); unnamed stages are
-  swept after an hour by a later receive (`STAGING_MAX_AGE`, main.rs:417-445, 945); a lost disk
-  refills from R2 (`fetch_and_index`, main.rs:477).
+- The credential check is one call to the caller's Account DO (`verify`), beside the Repo DO's
+  `access`, which for receive-pack also returns the live pack list: ARCHITECTURE.md:163, 189;
+  git.ts:339-349 (`auth.also?.push`).
+- The key is named before the engine call: git.ts:355.
+- The body goes to the engine untouched, list and key in headers: git.ts:358-382; why:
+  git.ts:314-316. A declared length is enforced by the runtime; only a chunked body gets the JS
+  counting cap, in strict mode: git.ts:329-336.
+- Staging: `<repo>/staging/<key>`, read by no fetch: crates/engine/src/main.rs:377-382, 976-977.
+- Streaming needs a declared length and a pack ≤ PART (64 MiB): main.rs:979-982, 500-502; the tee
+  and the channel-fed put: main.rs:983-1006, 1242-1279. Otherwise the staged file is uploaded during
+  the check: main.rs:1024-1033; in one put or 64 MiB multipart parts, one request each:
+  main.rs:506-573. The upload is joined before the engine answers: main.rs:1147-1179.
+- "Written once and hashed once, while it arrives": main.rs:974-975 (indexing straight from the
+  request).
+- git sends a body larger than `http.postBuffer` (default 1 MiB) with `Transfer-Encoding: chunked`:
+  `man git-config`, http.postBuffer. Whether a chunked push reaches the Worker with a length
+  depends on the edge's body buffering: docs/selfhost/deploy.md:78-89 (the local front buffers and
+  adds a `Content-Length`).
+- The engine's R2 calls are requests to `/internal/packs`, one R2 call each, at most PART bytes:
+  apps/gateway/src/internal.ts:26-37; in production through `EngineEgress`, its own invocation with
+  a ceiling of 16: apps/gateway/src/container.ts:7-9, 246-255; ceilings.ts:25; ARCHITECTURE.md:256,
+  280. The put hands `req.body` to `env.PACKS.put` (no JS per chunk): internal.ts:98-102.
+- Check: references looked up in the new .idx, then each live .idx (binary search); never older
+  history: main.rs:945-948, 1055-1064; duplicates are the new pack's objects found in live
+  indexes: main.rs:1065-1068; tips with their kind: main.rs:1076-1107.
+- The engine drops and deletes: a pack that fails indexing (main.rs:1007-1017) or the check
+  (main.rs:1204-1208), and a pack with no new object (`duplicates < num_objects` fails,
+  main.rs:1169, 1193-1203), via `discard_upload` / `delete_object` (main.rs:1212-1226). git prints
+  `unpack <error>`: git.ts:451-455. An all-duplicates pack returns `stored: false`, so `pack` is
+  undefined and the refs still go to the CAS: git.ts:503-514.
+- Ref names and branch-to-commit are checked after the engine answers: git.ts:534-544; a refused
+  ref is refused alone (`results`), unless atomic: git.ts:585-595.
+- One Repo DO call, `push` → `updateNow`: one `transactionSync`, each ref compared on its own
+  (repo.ts:3170-3191, stale info at 3178-3181); with atomic and any refusal, nothing applies
+  (repo.ts:3202-3210); otherwise the matching ones apply. The pack row (key, objects, bytes,
+  duplicates) is inserted in the same transaction only if a stored pack came and at least one
+  update applied (repo.ts:3211-3223).
+- The Worker deletes a stored pack no ref (or review) kept: `settle`, git.ts:515-521, called at
+  575, 587, 601, 637, 756. Subrequests: Account 1 + Repo 2 + engine 1 = 4, + 1 R2 delete if
+  refused: ARCHITECTURE.md:248.
+- Events are written in the transaction and sent by the Repo DO's outbox to the `events` queue:
+  repo.ts:440-448.
+- Nobody tells the engine; a later list naming the key adopts the staged pack: main.rs:377-415,
+  596-609; unnamed stages are swept after an hour by a later receive: main.rs:417-445, 952.
+- Every request for a repository reaches the same engine and disk: one Engine DO and container per
+  repository (`getByName(repo)`): container.ts:1-5; ARCHITECTURE.md:280, 292. The disk can be
+  rebuilt from R2 at any time; a key with no marker is fetched and indexed: ARCHITECTURE.md:280;
+  main.rs:476-483, 599-609.
 
 ## Illustrative, and marked so
 
-- The ids (a1c0…, 7f3e…, 9b2d…) and the engine's answer ("(example)": 22 objects, 0 duplicates)
-  are made up; the key is story 2's example key.
-- Three live packs in EngineDisk (story 2 draws four); the drawing doesn't count them.
+- The ids (a1c0…, 7f3e…, 9b2d…, 3e8a…), the key's `c41a`, and the engine's answer ("(example)":
+  22 objects, 0 duplicates) are made up. The `dev` ref in `atomic` is hypothetical, and said so
+  ("Had the loser also created a branch").
+- Four live packs before the push, five after, as in stories 1 and 2.
 
 ## Left out on purpose
 
 Branch protection (protect.rs), push hooks, overlap lines, provenance trailers, plans and storage
-admission, the per-class object cap (`PushTooLarge`), imports over 100 MB, refs/for review pushes,
-the DO marking `duplicates >= 1` for packs recorded after the engine's snapshot (`known`; story 5's).
-Each is true and a detour from the one idea.
+admission, the per-class object cap (`PushTooLarge`), imports over 100 MB, refs/for review pushes
+(they also keep a pack, git.ts:680-694), the DO marking `duplicates >= 1` for packs recorded after
+the engine's snapshot (`known`; story 5's), a failed streamed put retried from the staged file
+(main.rs:1157-1164). Each is true and a detour from the one idea.
