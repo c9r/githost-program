@@ -663,3 +663,13 @@ guard holds.
 - **A host or CIDR list instead of `allow`:** left as a feature nobody has asked for. The deploy doc
   already says to set `allow` only on a private network where everyone who can create repositories
   is trusted.
+
+**Hooks default, final (lead, later on 2026-12-14).** `hooks` defaults to true, and HookLoader is
+restored in production.
+- **Why:** hooks are githost's difference in kind. Dynamic Workers are pay-per-use at Workers
+  Standard rates, plus $0.002 per unique Dynamic Worker per day past 1,000 a month, so they cost
+  nothing until a repository registers a hook. The owner's spending call is made at each deploy, and
+  the deploy brief lists the cost.
+- **Operators:** can set `hooks` to false. `docs/selfhost` says what hooks cost and how to turn them
+  off; the doc lands with plat-md's flag.
+- **This supersedes** the correction above that made them default to off.
