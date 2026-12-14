@@ -89,3 +89,13 @@ Each lands behind the switch with the battery run twice.
 ## The owner-side listing (runner-server's note via plat-md, 2026-12-14)
 
 The old `agents` table carried columns that three runner concerns wrote: session_state/since/runner, usage/activity/activity_since, and budget. In the Domain, each concern owns a small `<aspect>_listed` table in the owner's DO, keyed by the agent's **id** (not login). It's written only by that aspect's receiver for a queued, idempotent message from the agent's DO, carrying the agent's generation so a stale update can't overwrite a newer one. The agents page (and the runners' listing) read them with a join, as named read-only cross-aspect reads. So one writer per table holds, and `agents` is the directory alone.
+
+## Conformance to the owner's backend skills (plat-retire, 2026-12-14)
+
+Built to backend-client, -actor, -types, -domain, -aspect, -routing and -sql as written: `Account.Ref = {accountId: number}`; DomainAccess `{AccountDomain, token}` (the skill's PascalCase binding name, which plat-md's binding pass gives the namespace); clients address through the Ref, never a bare stub; Context past the gate; POST `/` the only construction; HttpError for every non-2xx; message payloads named per `<aspect>/<action>`, dispatched by prefix with a throwing default; migrations as `.sql` files per aspect.
+
+Known departures, each with its reason. The list sent with every SHA is the complete one:
+1. **`getByName("a" + id)`, not the bare id.** The prefix keeps the new class's names apart from the old class's (`idFromName(login)`) for as long as both run behind the switch.
+2. **The sealed claims travel in `x-githost-claims`, not `Authorization: Bearer`.** The edge's `Authorization` carries the caller's raw git and REST credential, and the seal is a different thing (auth/claims.ts, plat-record's).
+3. **Owner-side `<aspect>_listed` rows are written by queued messages from the agent's DO,** not by a request. They are a cross-DO denormalization, and a message is idempotent and generation-keyed where a request would race.
+4. **Column naming,** only if githost's lint or shared helpers force snake_case. Otherwise the skill's camelCase is used in the new tables.
