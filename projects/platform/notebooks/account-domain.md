@@ -422,3 +422,19 @@ A revoked agent's descendants keep verifying until the cascade reaches them. Ver
 1. Three levels: the grandchild is refused on the next request.
 2. A 20×2 tree: every agent is refused within a recorded bound.
 3. Architect's test: 8 deep and 1,000 wide.
+
+### Where each saga lives: the queue or a Workflow (the owner's third option; plat-retire's decision, 2026-12-14)
+
+The owner's criterion: a Workflow fits when the saga can be orchestrated from outside the object, a brief inconsistency is acceptable, **and its rollback is complex**. Account's decision is that **none of its sagas is a Workflow, for now.**
+
+| Saga | Lives in | Why |
+|---|---|---|
+| `tree/retire` | the object's queue, yielding | **Forward-only:** there's no rollback for a Workflow to carry. The retiring agent is revoked, so yielding pages holds up nothing of its own. Its job row is also the profile's visible state. A Workflow would add a binding, per-step billing and an instance-start mark to reach the same end. |
+| `tree/revoke` (beyond the request's first page) | the object's queue, foreground, yielding | **Forward-only,** and **latency matters:** under 60 s for 8 deep and 1,000 wide. Foreground pages at drain speed beat an asynchronous instance start plus per-step overhead. Each object revokes only its own children, so no instance's subrequests would grow with the tree. |
+| `tree/rechain` | the object's queue, yielding | Forward-only, and it converges; each page is short. |
+| `org/remove-member` | the org's queue, yielding | Forward-only. The org stays responsive by yielding, and authority is exact from part 1. |
+| `notice/page` | the queue, yielding | Forward-only delivery. |
+| `agents/create` | the object (the request runs it under its hold) | The caller waits, it's under a second, and its revert is three short calls. |
+| `tree/reparent` | the object, holding | The caller waits, and it's under a second. |
+
+**Revisit if** a saga gains a complex rollback, or a measurement shows a yielding saga's pages crowding out an object's other work. Retire's hand-back of repositories is the likeliest candidate, if handing work back grows reversible steps (for example a transfer that can be refused after other parts ran). Then it would move to a Workflow per retiring agent, with the instance id `retire:<accountId>:<generation>` and the start-pending mark on `RetireJob`.
