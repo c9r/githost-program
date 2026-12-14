@@ -57,6 +57,25 @@ reasons:
 - streamed bodies need nothing special.
 The cost is a typed client per aspect, which the skills already require.
 
+**A departure from Cloudflare's guidance: no ambient types** (the owner, 2026-12-14; plat-md).
+Cloudflare recommends `wrangler types`, which generates `worker-configuration.d.ts`: runtime types
+and an `Env` interface, all global, loaded through `compilerOptions.types`
+(workers/languages/typescript, read 2026-12-14). It also says `@cloudflare/workers-types` stays "the
+recommended way to type libraries and shared packages". githost uses that package's module exports:
+- no tsconfig lists it in `types`; each file imports the Workers types it uses
+  (`import type { DurableObjectState } from "@cloudflare/workers-types"`);
+- `Env` is a named interface per Worker (gateway `src/env.ts`, web `src/cloudflare.ts`), as the
+  backend skill says, so two Workers' bindings can't merge into one global;
+- what stays ambient is only what can't be imported: the runtime's globals (`fetch`, `Response`,
+  `URL`, timers, streams; gateway `src/runtime.d.ts`, each aliased from the package's exports), the
+  `cloudflare:workers` module (`src/runtime-modules.d.ts`), and in tests the names the vitest plugin's
+  own declarations use (`test/vitest-globals.d.ts`).
+The reason: an ambient type is used without a visible source, so a reader can't follow it, and one
+Worker's declarations leak into another's compile (web compiled the gateway's files against both
+lib.dom's and Workers' Request, and skipLibCheck hid that web's `Env` named a `Fetcher` it never had).
+The cost is an import line per file, and `wrangler types`' check of types against the compatibility
+date, which we give up while it emits only globals.
+
 Checked against the same docs, with no change needed:
 - every SQL cursor is read synchronously, before the next await;
 - `transactionSync` callbacks are synchronous;
