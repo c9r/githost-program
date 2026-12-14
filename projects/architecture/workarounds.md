@@ -591,3 +591,21 @@ passing it. Either the take waits out its 40 s and fails "ended well before", or
 assigned line and fails the null check. So it is a flake, not a hidden false pass; the appendix
 overstated it. The fix stands. notify-lead offered runner-server a draft on
 `notify/plugin-test-park`.
+
+**#1 revised (platform-lead and plat-pack, measured on wrangler 4.173.1).** `createTestHarness()`
+can't serve acceptance:
+- `listen()` takes no port: it hardcodes port 0, and the URL can change on `reset()`;
+- it runs the full DevEnv, so the proxy Miniflare and its hop remain;
+- it routes every Worker's outbound through a Node function, measured at 1,000 requests → 1,000
+  loopback hops.
+
+So serve runs on raw Miniflare, as a documented departure:
+- one instance holds both Workers on `$PORT`;
+- no `outboundService`, no inspector, no registry and no request logging;
+- the suites share it, resetting from outside through Miniflare's API, with no reset route in
+  shipped code.
+
+The departure is recorded in the serve's notebook, to revisit when the harness takes a port. I
+accept it: the reasons are measured, and it removes the CLI, the patch and nowatch all the same.
+The other half of #1 is unchanged: Domain and unit tests move to the Vitest pool (alarms, queues,
+fake timers), and that is where most of the polls and switches go away.
