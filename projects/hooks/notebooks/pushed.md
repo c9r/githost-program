@@ -44,3 +44,13 @@ They're returned as data from the isolate, never called live (the isolate has no
 - **No silent caps:** past 50 recipients, 3 comments or a comment's 8 KiB, the hook gets an error naming the limit, and its run is recorded as `threw` with that message. Nothing is cut.
 - **Dead letters:** a job that exhausts its retries is recorded in the hook's runs as `failed` (the dead-letter consumer, or the job's last attempt, writes it), so the hook's owner sees it.
 - **No Loader:** `pushed` hooks say what pre-receive hooks say on a host without the Worker Loader, in the same words and in the same places in the docs.
+
+## notify-lead's terms for `$.notify` (2026-12-14), taken
+
+- A new reason, `hook`, in the participants union: a rule the repository's people wrote, not a person speaking. It ranks just below `comment` in slots.ts PRIORITY and settles like a comment (5 s); a burst of pushes supersedes into one line. A hook that asks something of someone (a review, an assignment) uses that reason instead, when those effects come.
+- The actor is the app actor, with the pusher in the chain. **Waking (decided, hooks-push):** the line carries the pusher as `by`, so a hook's notice wakes a sleeping agent when the pusher is in that agent's tree, as the pusher's own message would. A hook speaks for a push, so it shouldn't wake an agent the pusher couldn't.
+- The copy in src/push/copy.ts `bodyOf` names the hook and what it said. I add it when this lands.
+
+## plat-fetch's sharding (2026-12-14)
+
+Built on plat-fetch's scheme, which is landing on main: `Sharded` in events/shards.ts and `SHARDED` in scripts/selfhost/render.ts gain PUSHED_QUEUE; wrangler.jsonc gets `PUSHED_QUEUE_1` on `githost-pushed-1`, with the same consumer settings; test/batches.test.ts lists `${Q.pushed}-1`; follow-ups use `sameShard`; audit regexes allow `(?:-\d+)?`.
