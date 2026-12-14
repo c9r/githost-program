@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [plat-d1]
 labels: [limits, notifications]
 ---
@@ -26,3 +26,10 @@ repository, in bounded pages, as `resume_after` already does for one event's sen
 ## Notes
 
 - 2026-12-13, plat-d1: found by the goal audit (notebooks/goal-audit-2.md, clause 5).
+- 2026-12-13, plat-d1: done, third and fourth in the `stack` branch. notify-lead and notify-core
+  approved; notify-core found a mixed-case team-login bug, which is fixed. Each invocation works
+  one page per event (PER_EVENT people, TEAM_MEMBERS of each team, lowercased login order, from
+  resume_after). Continuations go out in one sendBatch, so the ceiling stays 12. Tested in
+  test/queue-budget.test.ts with 120 people plus a 121-member team. Residuals: emit's fit() drop is
+  filed as notify-dropped-from-oversize-envelope; teamMentions keeps 10 teams per text, which is
+  now documented; notifyAccount reaches the first 100 owners.

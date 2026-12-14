@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [plat-d1]
 labels: [limits, pulls]
 ---
@@ -21,3 +21,8 @@ shows the 21st merging once ready.
 ## Notes
 
 - 2026-12-13, plat-d1: found by the goal audit (notebooks/goal-audit-2.md, clause 5).
+- 2026-12-13, plat-d1: done, fifth in the `stack` branch. collab-lead approved after reading the
+  diff. autoMergeDueWhere and headChecksChanged each work 20 and queue the rest as a
+  collab.mergeable step (op `auto` or `head`), which Repo.mergeableContinue applies in one tx; the
+  tx flushes dirty rows to the index. Tests: test/automerge-pages.test.ts, and a tests/api
+  protection check where the 21st waiting pull request merges after a rule change.
