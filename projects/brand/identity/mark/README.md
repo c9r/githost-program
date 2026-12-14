@@ -123,3 +123,16 @@ Sheets:
 5. **No filters, no ids colliding.** The ids derive from the inputs (mode and size). If the same mark appears twice on one page, the gradients are identical, so it's harmless, but pass `id` to make it explicit.
 
 For static assets rather than generated ones, `svg/mark-small-{day,night}.svg` are drawn at 28. They can stand in for the header at 24–28 by scaling, but the computed layout above is exact only at the size you call it with.
+
+## Round 7: githost's G as one critter
+
+*mark-colony, 2026-12-13.* **The owner's ask, as lead and brand-lead have now stated it:** the mark is githost's G made into *one* critter, a single creature of the family that `individual()` draws (flask, palpon, bell, berries, coil). The G is the creature's own body. It is not a colony curled into a G (rounds 2–6, which stay here as the record), and not a letter filled with critter material.
+
+`7-one-critter-readings-512.png` shows four readings at 512, day and night, beside ines and builder-7 drawn at **512 too**, the same scale. At 200 the critters' lines look finer than a 512 mark's and misjudge the comparison. Each reading is drawn in `individual()`'s own hand, with its exact materials: glass with a 1.3-unit line and a faint tint, `light()` with its blurred bloom, core and cream heart, and the colony's stem passing across the top that every critter hangs from. `critter.ts` draws them.
+
+- **A, the coil-G.** The coil morph (hosting's kind): one fishing tentacle wound once into the curl-G and beaded with lights. The line runs from warm at the root, where it hangs from the stem, to cool at the tip: a person and agents along one body. *My read:* it is the plainest kin, and it reads as a G. It's slight, though, the lightest presence of the four.
+- **B, the palpon-G.** The palpon (the glass tube individual), its body curled into the curl-G, with an inner line, a highlight and three lights inside. *My read:* it reads as a G most plainly, and it is unmistakably glass of the family. Its head end, a blunt hook at the top right, needs drawing.
+- **C, the flask-G.** A flask whose neck runs on and curls: the bulb with its warm light is the G's head, where the curl-G's float was, and the glass tapers around the bowl to a fine tip at the bar. *My read:* this is the most creature-like idea, a body with a head. As drawn, though, the bulb is too small, and the tapering tail turns into a double hairline.
+- **D, berries along the curl.** The berries' glass spheres set along the curl, diminishing toward the tip, some lit. *My read:* the G reads weakly, and it's busy. I'd drop it.
+
+**Recommendation:** B or C, or a merger of the two: the palpon-G's firm glass tube, given C's bulb as a head holding the warm light, so it is a creature with a head and not a tube. A is the fallback if a line suits the small sizes better.

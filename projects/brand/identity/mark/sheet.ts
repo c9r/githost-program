@@ -7,12 +7,15 @@ const [out, title, sizeS, mod, fns] = process.argv.slice(2);
 const size = Number(sizeS);
 const m = (await import(mod!)) as Record<string, (mode: Mode, size: number) => string>;
 const names = fns!.split(",");
-const critters: [string, "person" | "agent"][] = [
-  ["ines", "person"],
-  ["hosting", "agent"],
-  ["builder-7", "agent"],
-  ["mara", "person"],
-];
+const critters: [string, "person" | "agent"][] = process.env.CRITS
+  ? process.env.CRITS.split(",").map((c) => c.split(":") as [string, "person" | "agent"])
+  : [
+      ["ines", "person"],
+      ["hosting", "agent"],
+      ["builder-7", "agent"],
+      ["mara", "person"],
+    ];
+const CS = Number(process.env.CRITSIZE ?? 200);
 const row = (mode: Mode) => {
   const day = mode === "day";
   const bg = day ? "#ffffff" : "#03050a",
@@ -21,10 +24,10 @@ const row = (mode: Mode) => {
     .map((n) => `<figure>${m[n]!(mode, size)}<figcaption>${n} · ${mode} · ${size}</figcaption></figure>`)
     .join("");
   const crit = critters
-    .map(([n, k], i) => `<figure class="c">${individual(n, k, mode, 200)}<figcaption>${n} · ${k} · 200</figcaption></figure>`)
+    .map(([n, k], i) => `<figure class="c">${individual(n, k, mode, CS)}<figcaption>${n} · ${k} · ${CS}</figcaption></figure>`)
     .join("");
-  const h = hero(mode, { width: 1100, height: 300 });
-  return `<section style="background:${bg};color:${fg}"><div class="row">${cells}<div class="crit">${crit}</div></div><div class="hero">${h}<span>hero() · ${mode}</span></div></section>`;
+  const h = process.env.NOHERO ? "" : hero(mode, { width: 1100, height: 300 });
+  return `<section style="background:${bg};color:${fg}"><div class="row">${cells}<div class="crit">${crit}</div></div>${h ? `<div class="hero">${h}<span>hero() · ${mode}</span></div>` : ""}</section>`;
 };
 fs.writeFileSync(
   out!,
