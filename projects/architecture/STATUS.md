@@ -27,11 +27,12 @@ already had an owner. Every such place now has an owner and a decided fix.
 | CI secret keys in plain DO storage | before strangers store secrets | plat-d1, designed and approved, being built (`issues/ci-secrets-at-rest.md`): `secrets_sk` and every secret value (also found in plain text) wrapped under `CI_SECRETS_KEYS`, a Worker secret outside storage. |
 | `INTERNAL_SECRET` rotation (current + previous key) | no | plat-d1, same issue: two key slots and a signing selector, and every verifier accepts both. |
 
-**Open:** nothing unplaced. Everything above has an owner and a decided fix.
+**Open:** name uniqueness (singletons.md §1) is for lead to decide between my recommendation and plat-fetch/plat-d1's. Everything else has an owner.
 
 | One runner mechanism (see `runners.md`) | no | Judged yes for dispatch, credentials, leases and cleanup (one pull protocol, queues per runner, owner pool or hosted dispatch, never per instance). After runner-lead's step 2. Agreed by runner-lead, platform-lead and plat-git. |
 
 | DO structure (see `do-structure.md`) | with the work | Starts from the owner's actor queue and aspect/domain skills, with departures named (RPC, a budgeted drain, stepped engine work). The ownership test comes first as a ratchet, then each class is factored as the actor queue, replication, fed views, own-work, runners and piece 4 touch it. My earlier "maintainability cost" and the repack objection are corrected there. |
+| Hidden singletons (see `singletons.md`) | proposed | 8 funnels. The Registry and the event bus are already being removed. New: sign-in `lastUsedAt` and repo-search facts leave the global directory, and the engine's `"default"` fallback becomes an error. On name uniqueness I recommend per-name DOs with D1 as a derived mirror, over D1 UNIQUE; plat-fetch and plat-d1 chose the latter. DOs initialize on first touch (confirmed): construct explicitly. Arm the alarm at the tail, in `counted.ts`. |
 
 **Not reviewed:** the UI, CI runner internals, billing, the MCP server, and per-route subrequest
 numbers (taken as audited).
