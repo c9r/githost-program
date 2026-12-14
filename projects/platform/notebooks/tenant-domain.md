@@ -50,21 +50,42 @@ service claims (carrier.md, revised): the calling Domain, its purpose, and the p
 
 ## The actor queue on Tenant
 
-Only ordered or scheduled work goes on it (`do-convention.md` §2):
-- `views/deliver` (ordered: a reader's home receives its view items in order; keyed by home). It
-  replaces the `outbox` drain. Fed views shrink it to direct grants.
-- `retention/<table>` (scheduled: periodic pruning of `feed`, `hides`).
+Redrawn to the owner's rules (lead's note, 0e681770). The queue is append, claim and ack, and nothing
+reads it for its contents. Only ordered or scheduled work goes on it. Where work must not pile up, the
+aspect's own row says so: it holds a `wakeDueAt` beside its cursor. A cause sets it and enqueues only
+when it goes from unset to set, in the same transaction. The handler clears or advances it in the
+transaction that does the work, so a cause arriving while it runs sets it again. Tests check that
+row, never the queue's.
 
-Ingest is a request, not a message. The sender's `replication/deliver` is the message, on the sender's
-queue.
+| Type | On | Kind | Why | State that keeps it from piling up |
+|---|---|---|---|---|
+| `views/deliver` | Tenant | must not be lost | A reader's home must receive its view items in order. Each item is an `outbox` row | `viewHomes` (tenantId, home): `cursor` (last item delivered), `wakeDueAt`, `attempts`, `lastError` |
+| `retention/prune` | Tenant | may be dropped | Pruning `feed` and `hides` is periodic, and the next run redoes what a dropped one skipped | `tenant` meta: `pruneDueAt` |
+| `replication/deliver` | Repo, Account (my code, their `replication/` aspect) | must not be lost | The Tenant's copy of the stream is built from it, and retention never prunes an unacked event | the stream's ack row: `acked`, `wakeDueAt`, `attempts`, `lastError` |
 
-**Each message type's kind** (lead, 2026-12-14, note a3bc9cea). A throw is consent to be dropped.
+Ingest is a request, not a message. The sender's `replication/deliver` is the message, on the
+sender's queue.
 
-| Type | On | Kind | Why |
-|---|---|---|---|
-| `views/deliver` | Tenant | must not be lost | A reader's home must receive its view items. Each item is a row in `outbox`, and the cursor per home says how far it got |
-| `retention/<table>` | Tenant | may be dropped | Pruning is periodic, and the next run redoes what a dropped one skipped |
-| `replication/deliver` | Repo, Account (my code, their `replication/` aspect) | must not be lost | The Tenant's copy of the stream is built from it, and retention never prunes an unacked event |
+### Sagas: none on Tenant, and why
+
+No Tenant operation is multi-part in the sense the rule means. Each candidate:
+- **First delivery to a Tenant not yet constructed** (`POST /` then deliver, in one
+  `replication/deliver`). Construction is forward-only by nature: an empty constructed Tenant is
+  valid, and the Account's create would have made it anyway. Delivery is idempotent by seq. So a
+  failure between the two leaves nothing to revert. The next attempt finds the Tenant and delivers.
+  The stream's ack row records where it got to.
+- **A resync** is the sender's cursor moving back to the seq the Tenant names: one write on the ack
+  row.
+- **Fed views.** Membership reach is pulled at read time from the org's Tenant, so removing a member
+  or a team is one transaction in that Tenant (rows deleted, epoch bumped), with nothing fanned out.
+  Only direct grants stay pushed. A grant's change is one ordered `views/deliver` item to the reader's
+  home, and its home applies it in one transaction.
+- **Deleting a Tenant** is a part of the Account's deletion saga (plat-retire's, coordinated on the
+  Account's job row). The Tenant offers `DELETE /`, which is idempotent: deleteAll, then the alarm.
+
+If fed views piece 4 or replication turns up a real saga, it gets one message over a job row in its
+aspect, its rollback or the reason it's forward-only, and where it's coordinated. Lead sees it before
+it's built.
 
 The two must-not-be-lost handlers never let a throw out:
 - A Tenant that doesn't answer, or answers 5xx, is a failure recorded on the cursor row (attempts, last
