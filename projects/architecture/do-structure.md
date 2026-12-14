@@ -567,3 +567,23 @@ Because packages deploy independently:
 
 `counted` and `CEILINGS` leave production with #2. Each package's budgets live in its tests and set
 its `limits.subrequests`.
+
+## Worker layout: on hold (2026-12-14)
+
+Lead put the Worker layout on hold. The design will start from the owner's write-up of how the reference platform
+structures its Workers. I stopped the inventory before it produced anything, and drafted no design.
+
+**Facts read in Cloudflare's docs today, for whoever designs it.** These are not a proposal.
+- **A Durable Object runs with its defining Worker's env and limits.** Whichever Worker defines a
+  class holds every binding and secret that class uses. `limits.cpu_ms`, up to 5 minutes, applies
+  per invocation to all DOs of that Worker's classes. The CPU a push needs is spent in the Repo DO
+  and the engine Container, not in the Worker that receives the request.
+- **HMAC verification needs the signing key,** so any verifier can also mint. If only one Worker
+  should be able to mint, the seal has to be asymmetric. Workers' Web Crypto supports Ed25519 sign
+  and verify, and ML-DSA behind `webcrypto_modern_algorithms`.
+- **Zone routes can send a path prefix straight to a Worker** (`host/prefix/*`), but not an infix
+  pattern (`*.git/*` is invalid). The most specific route wins, though `/*` has a documented
+  specificity bug. A path prefix in the repository URL, which is ours to choose, would let git skip
+  any entry hop.
+- **Each call through a service binding is a subrequest,** with a cap of 32 Worker invocations per
+  request. A call to another Worker's DO class (`script_name`) is one DO call.
