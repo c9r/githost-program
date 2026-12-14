@@ -548,7 +548,9 @@ writes move in one landing**, and the Registry is deleted in it.
      lower) and ARCHITECTURE's directory and Load sections.
    **Its crossing:** it rides piece 5's crossing (same release, storage epoch, upgrade-suite
    move-instead-of-in-place exception), so it carries no in-place conversion of a Registry's
-   SQLite. **Decided (platform-lead, 2026-12-14): the crossing starts at landing 2.** Landing 2
+   SQLite. **The post-deploy `/-/setup/migrate` loop** (selfhost) drives `Registry.sync()` today;
+   it changes in this landing to the D1 migrations step, told to selfhost-lead. **Repo creates'
+   retry** relies on `Repo.initRepo` being idempotent, which it is (plat-d1). **Decided (platform-lead, 2026-12-14): the crossing starts at landing 2.** Landing 2
    creates `instance_meta(k TEXT PRIMARY KEY, v TEXT NOT NULL)` and runs `INSERT INTO
    instance_meta SELECT 'storage_epoch', 'd1' WHERE NOT EXISTS (SELECT 1 FROM accounts)`: the
    row is written **only when `accounts` is empty**, never by a migration over existing data, so
@@ -622,6 +624,20 @@ uniqueness within the owner is its own `UNIQUE`. The owner's tenant is the agent
 User, Bot and Organization, as GitHub has it. gh cases (plat-retire's list): `gh issue view`,
 `gh pr view`, `--json assignees,comments` on an issue and a pull request assigned to an owned
 agent and commented on by it.
+**From plat-d1's read (2026-12-14):**
+- **The owner cap is per route, not a flat 10:** each capped route's cap is 16 minus its own worst
+  case without owners, written beside its ceiling and checked in the budget audit. **Why the
+  fan-out and not a D1 name→id mirror:** owned agents leave D1 for **row growth** (every agent
+  ever made, ~900M rows a year at the program's rate, plat-retire's arithmetic), not write rate;
+  a mirror's rows would grow exactly as fast, so the fan-out is the price.
+- **id blocks:** the owner's DO records a newly taken block in its own storage before handing out
+  any id from it, so a crash wastes a block, never reuses one. Tested.
+- **An owner that's gone:** an id whose owner has no row answers "unknown" (404), never 500.
+- **No probing through the owner:** `owner/name` resolution answers a caller exactly what the
+  top-level lookup would for that owner: if the caller can't see the owner, not found, the same
+  answer as a name that doesn't exist, so repeated probes learn nothing about its agents.
+- **GraphQL:** a gh case reads `.id` as an int64 for an owned agent.
+
 **Removed from D1:** owned agents' `accounts` rows, their `account_tenants` rows, and the `agents`
 view's Bot rows with an owner; `ownersAndAdmins`' agent-owner query.
 **Tests:** the owner-DO directory (unique names under concurrent creates in one owner; reuse after
