@@ -1,6 +1,6 @@
 ---
 state: todo
-assignees: [plat-retire]
+assignees: [plat-fetch]
 labels: [security, engine]
 ---
 
@@ -26,3 +26,4 @@ Done when: the engine holds a credential that reaches only what it needs (its ow
   - **Plan, part 4:** the engine clones Cfg per request with that token, and uses it for its outbound calls.
   - **Rotation:** everything derives from INTERNAL_SECRET, so the window stays the same.
 
+- 2026-12-13, platform-lead: moved to plat-fetch after its fetch landing, because plat-retire moves to scoped-agents, which is on the owner's critical path (githost running this program). Nothing is deployed, so this has no exposure before a deploy. It stays ahead of any deploy.

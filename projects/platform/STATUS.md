@@ -35,10 +35,10 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 |---|---|---|
 | plat-git | the gap-marker blocker in 3739a9e7 (holds v0.7.21) | tenant-quiet-loss-check?, mcp-for-you-project-views, ci-test-times-out-under-load |
 | plat-d1 | users-and-agents-wire (with sweep-account, mention links included) | small-leftovers |
-| plat-retire | engine-holds-internal-secret (path-grants done: a53691b3 … 359117b7) | scoped-agents; reviews runner-lead's session-token work |
+| plat-retire | scoped-agents (critical path: githost runs this program) | reviews runner-lead's session-token work |
 | plat-record | id-zero-means-none (battery timing: load, not a regression; notebooks/push.md) | clone temporaries, board-assignees-active, strict-ts-leftovers, repo-rename |
 | plat-md | login-case-matches, the lower-severity three ((2)–(4) done: 23c3766a) | commit-identity, after users-and-agents-wire |
-| plat-fetch | fetch-filters-and-deepen-not, incremental-fetch-in-worker (measuring before/after) | |
+| plat-fetch | fetch-filters-and-deepen-not, incremental-fetch-in-worker (landing) | engine-holds-internal-secret |
 | plat-pack | frozen-pack-rewrite (also clears duplicates) | fork-pack-survival closes with it, engine-partial-cache, orphaned-packs-in-r2 |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
