@@ -70,3 +70,30 @@ Checked on wrangler 4.173.1 and miniflare 5.20261208.1, both the latest on 2026-
   about 1 to 3 s, detached children included (measured). So what survives is whatever had already left
   the tree: a process that outlived its command (as mine did, with `&`), or one whose parent exited
   first.
+
+## Second hop: the inspector (2026-12-14, later)
+
+- The owner measured a 12-minute serve holding 22,754 connections on workerd's side, 11,000 of them in
+  CLOSE_WAIT, against node's FIN_WAIT_2. That's about 30 new a second.
+- The cause: wrangler's devtools inspector proxy forwards every `Runtime.consoleAPICalled` to the
+  ProxyController as a `debug-log` POST to Node, one per console line the gateway writes.
+- **Fix (githost main 545e0a0a):** the wrangler patch adds GITHOST_WRANGLER_NO_INSPECTOR, and serve sets
+  it. Cloudflare's docs give no supported switch for the inspector.
+- **Check 7, rebuilt:**
+  - It drives requests the gateway logs (GITHOST_AUDIT).
+  - It counts the sockets of every process under serve; the first version saw only serve.ts's own group.
+  - It fails if Miniflare's loopback hears from workerd per request
+    (tests/serve/loopback-trace.ts).
+  - With the inspector on, it fails: 1,506 debug-logs over 1,500 requests.
+
+**Long run on the fix:** one serve, the collab, graphql and conversations shards, 8.5 minutes,
+sampled every 20 s.
+- Sockets: 3 at start, 61 once serving, then 25–60 throughout, 0 at stop. No growth and no CLOSE_WAIT.
+- The loopback traffic left is 10,895 `/core/log` calls from Miniflare's queue broker, one per queue
+  batch. The broker awaits each, so they don't accumulate.
+
+**For every checkout:** run `pnpm install --frozen-lockfile` after pulling. A serve from an older install
+still leaks. To confirm: `grep -c GITHOST_WRANGLER_NO_INSPECTOR
+apps/gateway/node_modules/wrangler/wrangler-dist/cli.js` prints 1.
+
+**Method, for selfhost's cf dev measurement:** this note, plus tests/serve/loopback-trace.ts and check 7.
