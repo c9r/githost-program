@@ -213,6 +213,81 @@ dogfood at all. It moves once, at the cutover. **Steps 1–3 are for in-place up
 self-hosted instances. There, R2 packs are keyed by repository id, so the sequence has to start
 past every id the Registry ever handed out (step 2). `tests/upgrade` covers that.
 
+## Against the owner's backend-d1 pattern: why direct writes here
+
+backend-d1 keeps a DO as D1's sole writer: "Global D1 … writes go DO-first and are mirrored
+after". That's githost today, the Registry plus its mirror. Considered, here's why the directory
+departs from it and the facts don't.
+- **What the sole writer buys is serialized read-decide-write and one coordinator for the steps
+  that span stores.** For an entity's own state that's its own DO. **The directory's decisions
+  aren't any one entity's:** "is this login free" spans every account. A DO-first writer for it
+  is one DO for all names (the cap), or a claim DO per name, which is a second store to keep in
+  step with D1. D1's primary already serializes writes, and a `UNIQUE` or a conditional statement
+  makes the decision inside that serialization. So for the directory, D1 is the arbiter and the
+  writer sits in front of nothing.
+- **Where the pattern does fit, the design keeps it:**
+  - The facts and reach stores have one writer each: their shard's index consumer, and each
+    Tenant for its own reach.
+  - An account's mutable columns (`revoked`, `retired_at`, `creator_id`) are written only from
+    the flows its Account DO runs.
+  - A repository's row changes only through its create and delete.
+
+**(a) Steps that span D1 and something else, and what recovers each:**
+
+| Write | Steps | A failure between them | Recovery |
+|---|---|---|---|
+| Create an account | D1 batch (row `state = 'pending'`, its tenant rows), then the Account DO's setup, which flips the row to `ready` with one D1 statement from the DO | A pending row with no DO: the login is held | Reads treat pending as absent. The **sweep** (below) asks the Account DO whether it's set up: if so it flips the row, and if not it deletes a pending row older than 10 minutes. A retried create of the same name by the same caller finds its own pending row and resumes setup (idempotent: the DO's setup is a create-if-absent). |
+| Create a repository | D1 batch (row pending, `repo_vis`, `repo_tenants`), then `initRepo`, which flips it to ready | A pending row with no Repo DO | The same: the sweep and an idempotent retry. `initRepo` is already idempotent. |
+| Delete a repository | One D1 statement marks the row `deleting`, then the Repo DO's delete (packs in R2 included, as now), then a D1 batch deletes the rows | A `deleting` row whose DO is half-deleted | The sweep re-runs the Repo DO's delete (idempotent), then deletes the rows. Reads treat `deleting` as absent from the first step. |
+| Facts, reach | Derived and rebuildable from the Tenant | A store behind its Tenant | The next batch, or a rebuild |
+
+**The sweep** is a Workers cron trigger (every few minutes), not a DO. Each run takes at most 20
+pending or deleting rows older than their grace period, using an index on `(state, at)`. Its
+cost per run is fixed, and its rate grows with failures, not with use. Today the same windows
+exist after a Registry write, and nothing recovers them. This closes them.
+
+**(b) Writes that read, decide in code, then write, across round trips:**
+- **Create a repository** reads its owner and grantees (ids, types, whether an owned agent's owner
+  is the caller), decides "not owned" in code, then inserts. That's two round trips. What it reads
+  doesn't change under it: accounts aren't deleted or renamed, and an account's type and owner
+  never change. A grantee retired in between gets a grant on a retired account, as a grant made
+  a moment before the retire would. The decision that can race, the plan limit, is inside the
+  conditional insert.
+- **Sign-in join** reads its identity and the settings, then creates the account and links the
+  identity. It's one batch: the identity insert is decided by its primary key `(provider, issuer,
+  subject)`, and the account insert by `login_lc`. The site-admin claim is a conditional insert of
+  `SignInSetting('claimed')`, whose primary key lets one claim win.
+- **Sign-in resolve** reads, decides, then updates `lastUsedAt` and maybe the email: last write
+  wins on one row's own columns, which is what it means.
+- **Everything else** is one statement: revoke, retire, set creator, link, unlink, settings.
+- **Renames and transfers don't exist.** When they come, each is one conditional `UPDATE`, or a
+  batch with a redirect row.
+
+None needs a DO. If review finds one that does, that write keeps a writer, and only that one.
+
+**Who applies D1's migrations.** Today the Registry does (`d1migrate.ts`, recorded in its SQLite).
+They move to the deploy's migrate step (`/-/setup/migrate`, which deploys already run). It
+applies each bundled file as one batch and records it in D1 itself (`d1_migrations`, as wrangler
+does), so D1 is the authority on its own schema. A request that meets an older schema (`no such
+table` or column) answers 503 "upgrading", as a Registry still migrating does now. That step is
+called once per deploy, not per request, so it isn't a cap.
+
+**plat-d1's notes for landing 2's migration:**
+- Drop and recreate the `agents` view around the rebuild.
+- Recreate the triggers ON `accounts` and `repos` (`repo_recency_repo`).
+- No BEGIN or COMMIT.
+- `sqlite_sequence` gets an UPDATE after the copy.
+- Whether production D1 lets a migration write `sqlite_sequence` is unverified, so the deploy
+  notes name it as the step to watch.
+- Replica reads need read replication on (`--read-replication-mode auto`), a deploy-time setting
+  that is the owner's call and goes in the operators' notes. Locally every read is the primary.
+
+**On notify's misses (plat-d1's alternative):** plat-d1 suggests retrying a miss on the primary
+instead of the replica. That's +1 subrequest only on a miss, and authoritative. I'd keep the
+replica retry and the logged drop. How often a miss happens is up to the users, because anyone
+can mention `@nonexistent` in every comment, so a primary read per miss is cap 3 again at
+whatever rate they choose.
+
 ## What doesn't need a dedicated writer, and why
 
 - **Concurrent creates of one name:** one `INSERT` per name, decided by `UNIQUE`.
