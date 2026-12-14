@@ -105,3 +105,84 @@ Left: the engine-memory chart mixes peaks and deltas (blame 4,600 is +4.6 GB, th
 peak, repack 63 is a delta), all labelled MB though the engine notebooks measure MiB; the
 differences are a few percent and don't change the argument. The disk chart's standard-1 to
 standard-3 bars don't show their room for code caches separately (it's inside "room").
+
+## Cold-viewer fixes (explain-lead's brief, 2026-12-13)
+
+Checked against githost main 197d5b8a. Beats now: map, shapes, flat, worker-memory, engine-memory,
+disk, disk-classes (new), partial (new), rule, recap. Every changed beat filmed.
+
+- **shapes.** The Budget meter is gone from here; a line of text names the four things recorded
+  (subrequests, Worker memory, engine memory and time, engine disk).
+- **flat.** The meter comes back tied to one path on one shape: the 5 GiB repository's streamed
+  clone (shape lit), 3 calls (credential, Repo DO pack list) then one R2 read per pack, 8 of 16,
+  5.37 GB in ~75 s on the test machine. Then the table, as before.
+- **worker-memory.** Each bar names its shape ("100k branches", "1M files", "2 GiB of blobs").
+  Bars are red only while over 128 MB (the color follows the value, so a falling bar turns green
+  as it crosses). The 11 MB is said as what it is: the whole 6.5 MB advertisement's cold cost,
+  Worker and Repo DO together (local workerd holds both). The heap cap is said as measured: in
+  workerd with V8's heap capped at 128 MB.
+- **engine-memory.** Instance types named first (basic 1 GiB, standard-1 4 GiB, standard-4 12 GiB,
+  Cloudflare Container instance types); the chart appears with the basic and standard-1 lines,
+  then blame's 4.6 GB bar crosses standard-1, the type its 3M-object repository runs on. Labels
+  carry time: "blame, 1M commits: 95 s" → "blame, capped: 0.4 s". Red means over the type's
+  memory; every bar within it is purple (no green). Push and repack are named as their own test
+  repositories (982k small objects; nine 48 MiB blobs). Headroom said as the code's rule: each
+  object limit keeps a push's indexing near half the memory (2M ≈ 0.47 GiB of 1; 12M ≈ 2.33 of 4).
+- **disk** (split in three). disk: one type, standard-3, built up as said (packs, merge output,
+  clone, reserve) to 3P + reserve, then P grows past the merge cap and the merge piece stops at
+  4.3 GB ("merge, capped"). Distinct colors (purple, teal, pink, gray-light; room dark). All disk
+  figures in GB (R_max said once as "four gibibytes, 4.3 gigabytes"). The clone is said as the
+  engine-served one: past 8 packs, overlapping, shallow or partial. disk-classes: the other types
+  appear as named; standard-4's small reserve explained; the 1 GiB shape (1.07 GB of packs) just
+  fits basic and the 5 GiB one (5.37 GB) needs standard-4; the ratio label sits under basic.
+  partial: the partial cache as design, its R2 reads said plainly (through the Worker, each a
+  call with its own budget, so no client request pays).
+- **rule.** "stored packs, and archives the engine has written, one R2 read each"; release assets
+  dropped. The engine half of TheLine fades in on "engine" (new prop `e`). The repack line has a
+  picture: a dashed purple arrow from the engine side to the stored packs, "≤ 8 packs, none
+  overlapping" (prop `r`).
+
+Newly checked:
+
+- Streamed clone 3 + one R2 get per pack: ARCHITECTURE.md:246. 5 GiB shape: 5 packs, 5.37 GB,
+  74.8 / 70.8 s: program projects/code/notebooks/scale-line.md:239; live packs 5.373 GB: :233.
+  1 GiB shape: live packs 755 + 168 + 84 + 67 MB = 1.07 GB: scale-line.md:205.
+- 2.15 GB clone is from a 2 GiB-of-blobs shape (four packs), with V8 old-space capped at 128 MB
+  in local workerd (`MINIFLARE_WORKERD_V8_FLAGS`): scale-line.md:265-267.
+- Ref advertisement: one DO call, pages of 2,000 (`ADVERTISE_PAGE`, apps/gateway/src/repo.ts:195);
+  +11 MB cold / +1 warm for the 6,500,368-byte advertisement at 100k refs, local workerd (Worker
+  and DOs in one process): projects/code/notebooks/scale-worker.md:63, :68. 2,000 × 1.5 KB is not
+  the right product: 1.5 KB a ref was the whole-list cost (four copies), not a page's.
+- Tree: the 134 MB was measured on a 120,000-file tree that truncates at 100,000 entries "as on
+  shape (d)" (scale-trees.md:54, :80), not on the 1M-file shape itself (+53 MB there,
+  scale-line.md:413). Said as the million-file repository's tree, which the API cuts at 100k.
+- Blame: 1M-commit shape has 3.0M objects (scale-line.md:358), so standard-1 (≤ 12M,
+  engine-size.ts:70-74); 95 s, +4,649 (scale-line.md:385); capped: 422 in 441 ms, peak 366
+  (projects/code/notebooks/scale-engine.md:91). A second uncapped run took 42.8 s (same line).
+- Push 290 MiB at 982k objects on a synthetic repository: projects/platform/notebooks/
+  engine-ceiling.md:113. Repack +63 MiB on nine 48 MiB blobs, 453 MB: engine-ceiling.md:68, :82.
+- Object limits "at about 55% of memory": engine-size.ts:51-53. By the formula (100 MiB + 200 B
+  an object) basic's 2M is 0.47 GiB (47%), standard-1's 12M 2.33 GiB (58%). ARCHITECTURE.md:306
+  says "about 2.5 GiB" for 12M and "about half to spare"; close, not exact.
+- Disk: peak P + M + C + reserve, M ≤ min(P, R_max), C ≈ P, 250 MB for code caches:
+  ARCHITECTURE.md:296; engine-size.ts:51-61. The clone the engine writes is the engine-served
+  one (more than 8 packs, overlap, shallow, filtered, fetches): ARCHITECTURE.md:215, :274-275.
+- Reserve = 300 MB + 30 B × the type's object limit (engine-size.ts:104-110). standard-4 has no
+  object limit (`maxObjects: null`), so its reserve is 300 MB: smaller than standard-3's 1.02 GB
+  by construction. At 7 GB of packs its peak is 7 + 4.29 + 7 + 0.3 = 18.6 GB, leaving 1.4 GB of
+  the 20 for indexes and code caches (ARCHITECTURE.md:306, "about 7 GB").
+- What sits beside a pack on the engine's disk: its `.idx` (crates/engine/src/main.rs:1813,
+  :2086), plus `keys/` markers and `staging/` (ARCHITECTURE.md:280). A v2 .idx is 28 bytes an
+  object (20 id + 4 CRC + 4 offset) plus a 1 KB fanout, so as a share of pack bytes it varies:
+  ~0.6% for githost's own pack (39,583 objects, 173 MB), ~30% for the 982k-object 89 MiB pack.
+  The "~3% of pack bytes" in projects/code/PLAN.md:86 and scale-line.md:132 is not a constant;
+  the story now says "28 bytes an object" and drops the percentage.
+- Partial cache's R2 reads go through EngineEgress, each its own invocation with its own budget:
+  ARCHITECTURE.md:256, :280; design in projects/code/PLAN.md:82-87.
+- Archives: the engine writes the archive to R2 (`tmp/`), the Worker streams the stored object:
+  ARCHITECTURE.md:324.
+
+Left: the engine-memory chart still mixes peaks and deltas and labels MB where the engine
+notebooks measure MiB (as noted above). Bar charts re-lay out when a hidden bar first shows (the
+axis shifts sideways once in worker-memory and engine-memory); harmless, not fixed. The rule
+beat's repack arrow is a picture of the effect, not a simulation (story 5 has that).
