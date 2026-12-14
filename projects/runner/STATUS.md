@@ -8,11 +8,13 @@ runner on a subscription login. Design worked out with the teams it touches, wri
 step that retires a piece of agent-programs on githost main, with lead told when agent-programs'
 side is ready.
 
-**Where it stands (2026-12-14):** step 1 is with agent-programs' side. Everything a first real run
-needs is on githost main, and the served e2e (githostd against `pnpm acceptance:serve`, fake claude,
-10 checks) is green at 35c76b39b. The owner's side has the steps in `first-run.md` (sent to lead).
-Next, when it comes back: step 2, the program's new agents starting through githost's
-`start_agent`, which needs the record's cutover (selfhost, ready) and the daemon's spawn changed.
+**Where it stands (2026-12-14, later):** step 1's first real run is back (owner-side/convergence
+notes/runner-first-run.md, f0e77dca): it ran end to end; 1, 3, 5, 6, 8, 9 passed; 2 (push from the
+sandbox, no pull request) and 4 (sleep an hour late) failed; 7 woke only by fallback. Routed:
+runner-local (sandbox network, idle sleep, trust, isolation, TMPPREFIX, leftovers, stale snapshot),
+runner-server (provenance session URL, transcript completeness, headless guidance), notify (the
+60 s wake gap), collab (an MCP tool to open a pull request). A second owner-side run follows, with
+scoped names. Then step 2 (`step-2.md`), which also waits on resume (server half) and V9.
 
 **On githost main, in order:** runner registration and RunnerQueue (983b5ef18); omission never
 ends a session (93b736368); githostd (9818159f8…33b43ca41, 951a7594b); the start act (8ce299175);
