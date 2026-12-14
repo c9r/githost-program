@@ -16,6 +16,7 @@
 1. **Pale glass in a thin line, the critters' bodies** (sheets 1–3). In WebKit tabs (critter-preview, design-head) it read as an outline by day and nearly vanished by night on Safari's #3a3a3c.
 2. **A dense, solid G in the glass's colors** (sheets 4–5). It was legible, but at 16 it was close to the old flat letter again. lead pointed out that the owner's complaint was the flatness, not the legibility.
 3. **The lit tube** (sheets 6–8): as solid as the old G, but lit from inside like glass.
+4. **The lit tube without a filter at 16 and 32** (sheets 9–10). WebKit draws erode-and-blur as a blur over the whole stroke, which turned 16 to mush in Safari (critter-preview's frames). So the tab sizes draw the core with no filter: the ribbon is filled with the core's light, and the skin is the outline stroked wide and clipped to the ribbon, leaving a lit middle. The core is narrower at 16. The tiles keep the soft filtered core, because they ship as PNGs.
 
 **Files:** `favicon-16.svg` and `favicon-32.svg` each hold day and night, switched by `prefers-color-scheme`, on a transparent ground. `icon-{day,night}-{180,192,512}.svg` are the tiles. `fav.ts` draws them all, and `node export.ts <dir>` writes the set.
 
@@ -30,4 +31,4 @@
 - critter-preview judges each size in WebKit at 1x beside the app's critters before landing.
 - A real Safari tab needs someone with the GUI.
 - The header lockup's mark and the README headers take the 32 drawing after the favicon lands (agreed with design-head).
-- The SVGs use a filter (feMorphology and feGaussianBlur) for the core. Browsers that draw SVG favicons support it, and the ICO is rasterized from the SVG.
+- The favicon SVGs use no filter, only a clip path. favicon.svg is the one SVG a tab draws at both 1x and 2x, so build it from favicon-16's drawing: its narrower core holds at 32, while the 32 drawing's wider core goes pale at 16.

@@ -26,11 +26,19 @@ export function favicon(mode: Mode, px: number, o: { id?: string; head?: number;
   // At tab sizes (32 and under) the G is a lit glass tube, as the critters read small: a skin in the glass's
   // colors, darker at the edge, and a soft bright core inside it (the ribbon eroded to its middle, blurred).
   const dense = o.tube !== false;
-  const erode = px <= 16 ? 2.6 : px <= 32 ? 2.9 : 2.6, soft = px <= 16 ? 1.1 : px <= 32 ? 0.9 : 1.4;
-  const body = dense
-    ? `<filter id="${id}core" x="-10%" y="-10%" width="120%" height="120%"><feMorphology operator="erode" radius="${erode}"/><feGaussianBlur stdDeviation="${soft}"/></filter>` +
-      `<path d="${D}" fill="${mode === 'day' ? '#1c5680' : '#7fc4e6'}"/>` +
+  // The core without a filter (WebKit draws erode-and-blur as a blur over the whole stroke): the ribbon is
+  // filled with the core's light, and the skin is the outline stroked wide, clipped to the ribbon, so it
+  // covers the edges inward and leaves a lit middle. Two widths give the core a soft edge.
+  const [wide, narrow] = px <= 16 ? [7.8, 6.6] : [7.0, 5.6];
+  const skin = mode === 'day' ? '#1c5680' : '#7fc4e6';
+  const body = dense && px >= 64
+    ? `<filter id="${id}core" x="-10%" y="-10%" width="120%" height="120%"><feMorphology operator="erode" radius="2.6"/><feGaussianBlur stdDeviation="1.4"/></filter>` +
+      `<path d="${D}" fill="${skin}"/>` +
       `<path d="${D}" fill="${mode === 'day' ? '#9fd6f0' : '#f4fbff'}" fill-opacity="${mode === 'day' ? '.9' : '1'}" filter="url(#${id}core)"/>`
+    : dense
+    ? `<clipPath id="${id}r"><path d="${D}"/></clipPath>` +
+      `<path d="${D}" fill="${mode === 'day' ? '#a9dbf2' : '#f4fbff'}"/>` +
+      `<g clip-path="url(#${id}r)" fill="none" stroke="${skin}" stroke-linejoin="round"><path d="${D}" stroke-width="${wide}" stroke-opacity=".55"/><path d="${D}" stroke-width="${narrow}"/></g>`
     : glass
     ? `<path d="${D}" fill="${fillC}" stroke="${c.line}" stroke-opacity="${mode === 'day' ? '.9' : '.85'}" stroke-width="${f(lineW)}" stroke-linejoin="round"/>`
     : `<path d="${D}" fill="${c.line}" fill-opacity="${mode === 'day' ? '.92' : '.9'}"/>`;
