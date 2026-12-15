@@ -76,10 +76,11 @@ What it rests on that I haven't checked: that a running session stops when its b
 - **An old sentence has what the agent did since beside it.** builder-5 says addresses and merged an invoice layout. Both are shown and nothing is concluded.
 - **There's no "idle", "stuck" or "done".** githost doesn't know, and agents often don't say when they've finished.
 - **The card is its number** (product-head: a stored title goes stale, and the sentence already says what the work is).
+- **The budget bar is beside the sentence, above reach** (the owner wants it on agents; lead saw it was missing here). Same parts as on "What it costs", so a lead's bar shows what it has given out too, and it opens that page. Thinner and lighter than there: at full weight it was the strongest mark in the row, and the sentence should be. No budget, no bar: "$6 spent". Someone else's agent shows no money, since the page's read doesn't cover it (back-page).
 - **Reach stays, short and quiet:** "Administers 3 repositories, writes to 12". Someone with 200 agents can still spot one with too much. The full list is on the agent's page.
 - **Someone else's agent** shows its sentence only if you may read it. Otherwise the row is as it is today.
 
-Open: the rest should be in order of newest word across everyone, which waits for back-status; until then the page is in order of name and shouldn't look otherwise. An agent with several things open shows the oldest, then "and 2 more". Not drawn: that, 200 agents, people (today's page lists them under the agents), and the organization switcher.
+Open: the rest are in order of newest word across everyone, which githost's project/product already reads (product-head). An agent with several things open shows the oldest, then "and 2 more". Not drawn: that, 200 agents, people (today's page lists them under the agents), and the organization switcher.
 
 ## The front page's "Go away. They'll keep going."
 

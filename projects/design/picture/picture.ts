@@ -210,10 +210,17 @@ i.addEventListener("change",()=>{const was=r.dataset.was;if(i.value===was)return
 const u=document.createElement("button");u.className="btn quiet";u.textContent="Undo";u.onclick=()=>{i.value=was;r.dataset.was=was;show();say.textContent="";i.focus()};say.append(u)});}`);
 
 /* ---- Agents: what each is up to. Those with something open for you, then the newest word. */
-interface Row { who: string; when: string; says?: string; did?: string; card?: string; open?: [string, string]; reach: string }
+interface Row { who: string; when: string; says?: string; did?: string; card?: string; open?: [string, string]; reach: string; spend?: number }
+/** The numbers on "What it costs"; a lead's bar is its project's. No budget, no bar. */
+const agentMoney = (r: Row): string => {
+  const own = MONEY.find(([l]) => l === r.who);
+  const [spent, given, total] = r.who === "ines/planner" ? [spentAll, givenAll, TOTAL] : own ? [own[2], 0, own[3]] : [r.spend ?? 0, 0, 0];
+  if (total > 0) return `<a class="ag-b" href="budget.html">$${spent} of $${total} spent${money(spent, given, total)}</a>`;
+  return spent > 0 ? `<span class="ag-b">$${spent} spent</span>` : "";
+};
 const agentRow = (r: Row) => `<article class="ag">${mark(r.who, 36)}<div class="ag-m"><p class="ag-n"><a href="#"><b>${short(r.who)}</b></a> <span>${r.when}</span></p>
 ${r.says ? `<p class="words">${r.says}</p>` : ""}${r.open ? `<p class="ag-o"><a href="#">${r.open[1]}</a><span>${r.open[0]}</span></p>` : ""}
-${r.card || r.did ? `<p class="meta">${[r.card ? `On <a href="#">${r.card}</a>` : "", r.did ?? ""].filter((x) => x !== "").join(" · ")}</p>` : ""}</div><p class="ag-r">${r.reach}</p></article>`;
+${r.card || r.did ? `<p class="meta">${[r.card ? `On <a href="#">${r.card}</a>` : "", r.did ?? ""].filter((x) => x !== "").join(" · ")}</p>` : ""}</div><div class="ag-r">${agentMoney(r)}<p>${r.reach}</p></div></article>`;
 const OPEN: Row[] = [
   { who: "ines/builder-7", when: "2 hours ago", says: `Taking the old API out, on a branch. ${guess("Nobody outside uses it")}; I only checked our own code.`, open: ["A question for you", "Does anyone outside still use the old API?"], card: "#14", did: "pushed to remove-old-api 10 minutes ago", reach: "Writes to 1 repository" },
   { who: "ines/builder-9", when: "50 minutes ago", says: "List search is ready. It takes a thousand addresses in about nine seconds.", open: ["Ready for your review", "Search a whole list of addresses at once"], card: "#9", reach: "Writes to 2 repositories" },
@@ -222,7 +229,7 @@ const REST: Row[] = [
   { who: "ines/planner", when: "20 minutes ago", says: "Dropping our own postcode index. The public one covers everywhere we deliver.", card: "#11", reach: "Administers 3 repositories, writes to 12" },
   { who: "ines/scout", when: "6 hours ago", says: "Writing the guide to moving off the old API.", card: "#14", did: "pushed to main 5 hours ago", reach: "Writes to 1 repository, reads 4" },
   { who: "ines/builder-5", when: "Yesterday", says: "Making Japanese addresses read the way people there write them.", card: "#21", did: "merged “A new invoice layout” 3 hours ago", reach: "Writes to 2 repositories" },
-  { who: "ines/old-indexer", when: "", did: "Pushed to main 3 days ago", reach: "Writes to 6 repositories" },
+  { who: "ines/old-indexer", when: "", did: "Pushed to main 3 days ago", reach: "Writes to 6 repositories", spend: 6 },
   { who: "rhea/ledger", when: "", did: "Commented on “Totals a cent off” an hour ago", reach: "Reads 1 repository" },
 ];
 page("agents", "Agents", `
