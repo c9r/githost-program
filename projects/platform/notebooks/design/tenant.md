@@ -44,7 +44,7 @@ Only the owning aspect writes its tables. Others read through its `-sql.ts` read
 | `feed` | `feed(tenantId, seq, at, repoId, actorId, type, payload)`; `feedWindow` | The tenant's events; the fed-views pull, ranked per reader; the head |
 | `reviews` | `reviewIndex` | Pull requests and issues, for review pages |
 | `notify` | `notifyOut(tenantId, rowId, seq, recipientId)`; `notifyCursor(tenantId, sent, wakeDueAt, attempts, lastError)` | Recipients computed at ingest, in ingest's transaction, from local reach rows; sent to the notify queue |
-| `usage` | `limits(tenantId, plan, storageBytes, repoCount, ciSeconds, seq)`; `usage(tenantId, storageBytes, reservedBytes, repoCount, ciSeconds)`; `reservations(tenantId, reservationId, repoId, bytes, createdAt)` | The payer's counters, written synchronously by Repo (same Worker). Plan limits come from Account's stream (`account/plan`, by seq). Admission is local: reserve before a push, settle on its event. Account reads usage for billing and display |
+| `usage` | `limits(tenantId, plan, storageBytes, repoCount, ciSeconds, seq)`; `usage(tenantId, storageBytes, reservedBytes, repoCount, ciSeconds, engineSeconds)`; `ciCharges`; `ciNotices`; `reservations(tenantId, reservationId, repoId, bytes, createdAt)` | The payer's counters, written synchronously by Repo (same Worker). Plan limits come from Account's stream (`account/plan`, by seq). Admission is local: reserve before a push, settle on its event. Account reads usage for billing and display |
 | `views` | Home side: `sources(tenantId, sourceId, sig, epoch)`, `views`, `viewRepos`, `hides`. Org side: `outbox(tenantId, itemId, homeId, item)`, `viewHomes(tenantId, homeId, cursor, wakeDueAt, attempts, lastError)` | Direct grants to non-members are pushed to the reader's home. Everything membership reaches is pulled at read time. A home's `sources` lists the orgs it reads, with the signature cache's `(sig, epoch)` |
 
 **Invariants in the same transaction** (reach's and usage's writes refuse them):
@@ -80,7 +80,7 @@ Every route below makes **0 subrequests** unless the table says otherwise. They'
 | `POST /directory/repos/by-name` | directory | ≤100 names to repositories | the reader | 0 |
 | `GET /directory/search?q=&cursor=` | directory | Search | the reader | 0 |
 | `DELETE /directory/repos/:repoId` | directory | Unlist. 204 when already gone; a newer repoId under the same name is untouched | service `unlist`, from Repo | 0 |
-| `POST /usage/reserve` | usage | `{repoId, bytes}` to `{reservationId}`, or 403 `over-limit`, in one transaction | service `admit`, from Repo | 0 |
+| `POST /usage/reserve` | usage | `{repoId, bytes, use}` to `{reservationId, warnings}`, or 403 `over-limit` with the readable refusal, in one transaction | service `admit`, from Repo | 0 |
 | `POST /usage/settle` | usage | `{reservationId, actualBytes}`, or the counter change of a repack, a create or a delete (uncount), idempotent by reservation or event id | service `usage`, from Repo | 0 |
 | `POST /usage/ci` | usage | CI compute seconds charged, checked against the limit | service `usage`, from Repo (ci) | 0 |
 | `GET /usage` | usage | Counters and limits | service `usage`, from Account; or an owner or org owner | 0 |
@@ -110,6 +110,24 @@ are org-views-design.md's:
 Cache API calls count toward these bounds. The head cache (2 s) and the page cache by
 `(tenant, sig, kind, head)` are derived, so neither is a migration. Removals clear the home's
 `sources` row in the removing request, and an epoch bump makes every older signature miss.
+
+**What usage carries** (from today's `src/plans/*`, agreed with plat-retire):
+- **Limits with grace:** `account/plan` carries the limits, their grace factor (PLANS.grace, 1.1 by
+  default), or `unlimited`, which is self-host's default when PLANS is off. A refusal starts at
+  limit × grace.
+- **A use kind on reserve:** push, release asset, artifact or cache entry. Uploads reserve like
+  pushes.
+- **The readable answer:** 80% and 100% warnings in the answer, and the refusal text, built here
+  because the largest repositories are local ("delete repositories you no longer need (largest:
+  a/b 600 MB, …)").
+- **CI minutes:** admit refuses a new dispatch past the limit and never stops a running one. A
+  charge applies once per charge key, in the monthly period it was incurred (`ciCharges(tenantId,
+  chargeKey, period, seconds)`).
+- **Notices:** at 80% and 100% of CI minutes, once a month each, through notify's queue to the inbox
+  (`ciNotices(tenantId, period, level)`).
+- **Engine minutes:** recorded per push for the operator, never limited.
+- **The repositories limit** is counted here, at create. The agents limit stays Account's, over its
+  own Agent rows.
 
 ## Typed clients and who calls them
 
