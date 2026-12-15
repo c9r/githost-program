@@ -88,6 +88,7 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
   - **Owed before cutover (collab-lead, 2026-12-15):**
     - **goal_closed:** tell each assignee's confirmer (assigned_by, else the filer, else the parent's first assignee, never the assignee). For now a close tells the assignees and the filer as state_change. assigned_by needs main's soloPusher over the ref log.
     - **`next`:** tell a column's new and old top card's assignees.
+    - **Project branches (collab-lead, 2026-12-15):** main writes a project's issue files, comments, promotions and columns on the project's own branch when it has one. R3 and /16 write only to the default branch, so this is a regression at the switch. The writes need the project's branch from the index (`record_files.branch`), can()'s contents:write on that ref, and commitFiles on it.
   - **Not done yet:**
     - value counts (GET /issues/counts);
     - rename detection, so a renamed file keeps its number;
