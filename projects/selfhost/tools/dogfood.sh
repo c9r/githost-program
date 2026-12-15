@@ -52,6 +52,32 @@ set -eu
 SELF_DIR=$(cd "$(dirname "$0")" && pwd -P)
 die() { echo "dogfood: $*" >&2; exit 1; }
 say() { echo "dogfood: $*"; }
+# Does anything listen on 127.0.0.1:PORT? A wedged githost accepts connections and never answers,
+# so a healthz probe that fails doesn't mean the port is free.
+port_held() { nc -z -G 2 127.0.0.1 "$1" >/dev/null 2>&1; }
+# Who listens on PORT, for a message: "workerd pid 123, node pid 456".
+port_holders() { lsof -nP -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | awk 'NR > 1 { print $1 " pid " $2 }' | sort -u | paste -sd, - | sed 's/,/, /g'; }
+# Stop the serve that ROOT's start recorded in logs/serve.pgid, and everything in its process group
+# (workerd, the git server, the containers): TERM, up to GRACE seconds, then KILL. The serve leads a
+# group of its own, so it outlives a start script that was killed before it could stop it (launchd
+# kills a service ExitTimeOut seconds after asking it to stop, and a start blocked on a wedged
+# githost can't run its trap in time). A group with no process working in ROOT (the serve runs in
+# ROOT/release) is an old record whose id was reused: left alone. Fails if the group is still there after KILL.
+serve_group_stop() { # ROOT GRACE
+  f="$1/logs/serve.pgid"; [ -s "$f" ] || return 0
+  g=$(cat "$f")
+  if ! lsof -nP -g "$g" -a -d cwd -Fn 2>/dev/null | grep -qF "n$1/"; then rm -f "$f"; return 0; fi
+  say "stopping githost's serve (process group $g)"
+  kill -TERM -"$g" 2>/dev/null || true
+  i=0; while kill -0 -"$g" 2>/dev/null && [ "$i" -lt "$2" ]; do sleep 1; i=$((i + 1)); done
+  if kill -0 -"$g" 2>/dev/null; then
+    say "it didn't stop in $2 s; killing it and everything it started"
+    kill -KILL -"$g" 2>/dev/null || true
+    i=0; while kill -0 -"$g" 2>/dev/null && [ "$i" -lt 5 ]; do sleep 1; i=$((i + 1)); done
+  fi
+  kill -0 -"$g" 2>/dev/null && return 1
+  rm -f "$f"
+}
 # One of the release's own scripts, as it has it: scripts/NAME.ts, or scripts/NAME.mjs in releases
 # from before githost moved to TypeScript.
 release_script() { for x in ts mjs; do [ -f "$R/release/scripts/$1.$x" ] && { echo "scripts/$1.$x"; return; }; done; die "the release has no scripts/$1.ts"; }
@@ -297,7 +323,7 @@ start)
     [ -d "$R/githost/.git" ] && [ ! -d "$R/release" ] && { say "replacing ROOT/githost with ROOT/release"; rm -rf "$R/githost"; }
     # Never move the release under a running instance.
     P=$(sed -n 's/^PORT=//p' "$R/dogfood.env" 2>/dev/null || true); P=${P:-${DOGFOOD_PORT:-7800}}
-    curl -fsS -o /dev/null "http://127.0.0.1:$P/healthz" 2>/dev/null && die "something answers on 127.0.0.1:$P: if it is this dogfood, stop it (Ctrl-C in its terminal) before moving it to another release; otherwise set DOGFOOD_PORT"
+    port_held "$P" && die "127.0.0.1:$P is in use: if it is this dogfood, stop it (sh $R/tools/dogfood.sh service stop, or Ctrl-C in its terminal) before moving it to another release; otherwise set DOGFOOD_PORT"
     # Moving to another release: keep the state as it was. githost's migrations go forward only,
     # so this copy, with the old release, is the way back (an APFS clone: instant, no extra space).
     OLD_SHA=$(cat "$R/release.sha" 2>/dev/null || true)
@@ -347,23 +373,26 @@ start)
     (cd "$R/release" && pnpm install --frozen-lockfile && cargo fetch --locked) && echo "$SHA" > "$R/installed"
   fi
   ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
-  curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "something already answers on 127.0.0.1:$PORT: is dogfood running in another terminal?"
+  # A serve an earlier start left behind (its script was killed before it could stop it) goes first.
+  mkdir -p "$R/logs"
+  serve_group_stop "$R" 30 || die "githost's serve from an earlier start (process group $(cat "$R/logs/serve.pgid")) survived SIGKILL"
+  port_held "$PORT" && die "127.0.0.1:$PORT is in use ($(port_holders "$PORT")): is dogfood running in another terminal?"
 
   # Serve in a process group of its own, so stopping it stops everything it started (workerd,
   # the git server, the containers) and nothing outlives this script holding ports. The group's
-  # id is the serve's pid; dogfood: serve pid N in the log lets a test check the group is gone.
-  SERVE= LOOP=
+  # id is the serve's pid, kept in logs/serve.pgid so `service stop` and the next start can stop
+  # it even when this script is gone; dogfood: serve pid N in the log lets a test check the group.
+  SERVE= LOOP= WORK=
   stop() { # STATUS
     trap - INT TERM HUP EXIT
     say "stopping"
     [ -z "$LOOP" ] || kill "$LOOP" 2>/dev/null || true
-    if [ -n "$SERVE" ] && kill -0 -"$SERVE" 2>/dev/null; then
-      kill -TERM -"$SERVE" 2>/dev/null || true
-      for _ in $(seq 1 30); do kill -0 -"$SERVE" 2>/dev/null || break; sleep 1; done
-      kill -0 -"$SERVE" 2>/dev/null && { say "serve didn't stop in 30 s; killing it and everything it started"; kill -KILL -"$SERVE" 2>/dev/null || true; }
-    fi
+    # The minute's work (a mirror pass, enrolling, a backup) and the git or node it is waiting on.
+    [ -z "$WORK" ] || { pkill -TERM -P "$WORK" 2>/dev/null || true; kill "$WORK" 2>/dev/null || true; }
+    serve_group_stop "$R" 30 || say "githost's serve (process group $SERVE) survived SIGKILL"
     wait 2>/dev/null || true
-    say "stopped; nothing left running"
+    if port_held "$PORT"; then say "stopped, but 127.0.0.1:$PORT is still in use ($(port_holders "$PORT"))"
+    else say "stopped; nothing left running"; fi
     exit "$1"
   }
   trap 'stop 130' INT; trap 'stop 143' TERM; trap 'stop 129' HUP; trap 'stop $?' EXIT
@@ -397,8 +426,9 @@ start)
   ) &
   SERVE=$!
   set +m
+  echo "$SERVE" > "$R/logs/serve.pgid"
   say "serve pid $SERVE"
-  until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null; do
+  until curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null; do
     kill -0 "$SERVE" 2>/dev/null || { die "githost stopped before it was ready (its log is above)"; }
     sleep 2
   done
@@ -421,18 +451,22 @@ start)
   echo
   while :; do
     kill -0 "$SERVE" 2>/dev/null || { die "githost stopped (its log is above)"; }
-    mirror "$R" || true
-    # While this is the master, an agent spawned since gets its credentials within a minute.
-    [ "${MIRROR:-in}" = out ] && { node "$R/tools/dogfood-enroll.ts" --all --new-only || true; }
-    # Backups on a schedule: every BACKUP_HOURS (dogfood.env; 24 while this is the master, else off).
-    . "$R/dogfood.env"; H=${BACKUP_HOURS:-}; [ -n "$H" ] || { [ "${MIRROR:-in}" = out ] && H=24 || H=0; }
-    # A failed one waits an hour before the next try (logs/backup.tried), never a retry every minute:
-    # each try opens an export snapshot on every repository, and a busy master is the worst time.
-    if [ "$H" -gt 0 ] && [ -z "$(find "$R/backups/latest/" -maxdepth 0 -mmin -$((H * 60)) 2>/dev/null)" ] \
-      && [ -z "$(find "$R/logs/backup.tried" -maxdepth 0 -mmin -60 2>/dev/null)" ]; then
-      touch "$R/logs/backup.tried"
-      sh "$R/tools/dogfood.sh" backup || say "the scheduled backup failed (above); it's tried again in an hour"
-    fi
+    # The minute's work runs in the background and this waits for it, so a stop (Ctrl-C, or launchd's
+    # TERM) runs its trap at once, even when a pass hangs on a githost that stopped answering.
+    (
+      mirror "$R" || true
+      # While this is the master, an agent spawned since gets its credentials within a minute.
+      [ "${MIRROR:-in}" = out ] && { node "$R/tools/dogfood-enroll.ts" --all --new-only || true; }
+      # Backups on a schedule: every BACKUP_HOURS (dogfood.env; 24 while this is the master, else off).
+      . "$R/dogfood.env"; H=${BACKUP_HOURS:-}; [ -n "$H" ] || { [ "${MIRROR:-in}" = out ] && H=24 || H=0; }
+      # A failed one waits an hour before the next try (logs/backup.tried), never a retry every minute:
+      # each try opens an export snapshot on every repository, and a busy master is the worst time.
+      if [ "$H" -gt 0 ] && [ -z "$(find "$R/backups/latest/" -maxdepth 0 -mmin -$((H * 60)) 2>/dev/null)" ] \
+        && [ -z "$(find "$R/logs/backup.tried" -maxdepth 0 -mmin -60 2>/dev/null)" ]; then
+        touch "$R/logs/backup.tried"
+        sh "$R/tools/dogfood.sh" backup || say "the scheduled backup failed (above); it's tried again in an hour"
+      fi
+    ) & WORK=$!; wait "$WORK" || true; WORK=
     sleep 60 & LOOP=$!; wait "$LOOP" || true; LOOP=
   done
   ;;
@@ -465,7 +499,7 @@ master)
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; mkdir -p "$R/logs"
   WANT=${2:-}
   case "$WANT" in on) MFROM=in MTO=out ;; off) MFROM=out MTO=in ;; *) die "master on|off (now: $([ "${MIRROR:-in}" = out ] && echo on || echo off))" ;; esac
-  curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null || die "githost isn't answering on 127.0.0.1:$PORT: start it first"
+  curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null || die "githost isn't answering on 127.0.0.1:$PORT: start it first"
   [ "${MIRROR:-in}" = "$MFROM" ] || die "master is already $WANT (MIRROR=${MIRROR:-in})"
   say "a last pass in the old direction ($MFROM), waiting for any pass under way"
   i=0; until mirror "$R"; do i=$((i + 1)); [ $i -lt 30 ] || die "the last pass failed or stayed busy for a minute (logs/mirror.last); nothing changed"; sleep 2; done
@@ -500,12 +534,12 @@ cutover)
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; mkdir -p "$R/logs"
   [ "${MIRROR:-in}" = out ] && { say "this githost is already the master"; node "$R/tools/dogfood-enroll.ts" --all || true; exit 0; }
   if ! service_running; then
-    curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "a dogfood is running in a terminal: Ctrl-C it, then run cutover again (it starts dogfood as a service)"
+    curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "a dogfood is running in a terminal: Ctrl-C it, then run cutover again (it starts dogfood as a service)"
     sh "$R/tools/dogfood.sh" service install || exit 1
     sh "$R/tools/dogfood.sh" service start || exit 1
   fi
   say "waiting for the service's dogfood to be ready (logs/dogfood.log)"
-  i=0; until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && [ -s "$R/secrets/mirror-token" ]; do
+  i=0; until curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && [ -s "$R/secrets/mirror-token" ]; do
     i=$((i + 1)); [ $i -lt 300 ] || die "not ready after 10 minutes; see $R/logs/dogfood.log"; sleep 2
   done
   # agent-programs also enrolls each agent at its session start, so a failure here only warns.
@@ -525,8 +559,15 @@ service)
     start)
       [ -f "$P" ] || die "not installed: sh $R/tools/dogfood.sh service install"
       lc bootstrap "$D" "$P" 2>/dev/null || lc kickstart "$D/$LABEL"; say "started; it restarts if it stops, and at login. Logs: $R/logs/dogfood.log" ;;
-    stop) lc bootout "$D/$LABEL" 2>/dev/null || true; say "stopped (still installed: service start runs it again)" ;;
-    remove) lc bootout "$D/$LABEL" 2>/dev/null || true; rm -f "$P"; say "removed" ;;
+    stop)
+      lc bootout "$D/$LABEL" 2>/dev/null || true
+      # launchd stops the start script; the serve leads a group of its own and is stopped here too,
+      # in case the script was killed before it could. Then the port has to be free, or this fails.
+      . "$R/dogfood.env"
+      serve_group_stop "$R" "${DOGFOOD_STOP_GRACE:-30}" || die "githost's serve (process group $(cat "$R/logs/serve.pgid")) survived SIGKILL; nothing else done"
+      port_held "$PORT" && die "stopped the service, but 127.0.0.1:$PORT is still in use ($(port_holders "$PORT")), by something this didn't start: stop that, then service start"
+      say "stopped; 127.0.0.1:$PORT is free (still installed: service start runs it again)" ;;
+    remove) sh "$R/tools/dogfood.sh" service stop || exit 1; rm -f "$P"; say "removed" ;;
     status) [ -f "$P" ] && say "installed: $P" || say "not installed"; lc print "$D/$LABEL" 2>/dev/null | grep -E '^\s*(state|pid|last exit code) =' || say "not running as a service" ;;
     *) die "service install|start|stop|remove|status" ;;
   esac
