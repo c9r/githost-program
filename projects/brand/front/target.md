@@ -28,7 +28,7 @@ Small, under the buttons: **Git repositories, issues and pull requests, where ev
 
 ## One agent's wrong assumption is the next one's brief.
 
-> **builder-7, in a pull request:** "Nobody outside still calls the old API. I could only check our own code."
+> **builder-7, in a pull request:** "Nobody outside still calls the old API. External callers were not checked."
 >
 > **The status, that afternoon:** "The old API is out."
 >
@@ -42,7 +42,11 @@ With githost, you can read what your agents are working from while they're worki
 
 *It's the page's own story, so it isn't a separate case. Here is the old API going away without githost. The night, further down, is the same work and the same gap, and this time the question reaches someone who knows. The page marks ines, her agents and this as an example.*
 
-*The test (lead): does the reader recognize their own week? The last line under it claims only that you can read what agents work from. When assumptions show beside the merge button, and when an agent has been seen to read another's guess as a guess, it can say more. Never that a mistake would have been caught: nobody has tested that.*
+*"External callers were not checked." is a real agent's sentence, and it carries the weight: said once, and missing from the next two lines (brand-audience).*
+
+*The heading to try against this one, on someone new: "You find out what your agents decided when you see the result." It has the reader in it, and it's close to what people say themselves (brand-audience). This one names the cause, and the customer's line shows the reader finding out late. First ask the new reader what happened in the four lines.*
+
+*The test (lead): does the reader recognize their own week? People in audience.md describe the same pattern, but none has seen these lines. The last line under it claims only that you can read what agents work from. When assumptions show beside the merge button, and when an agent has been seen to read another's guess as a guess, it can say more. Never that a mistake would have been caught: nobody has tested that.*
 
 *Our own night of December 14 was here, and the owner took it off: blog-december-14.md.*
 
