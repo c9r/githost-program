@@ -7,7 +7,9 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
 - **issues:** types, migration, -sql.ts, -ops.ts and tests proposed on githost `proposal/collab-port/1` (2026-12-14), for plat-actors' review. Routes, messages and client wait on the shell.
 - **issues and pulls, stage 2 (approved):** githost `proposal/collab-port/2` @ 9ea57f2e2 was approved by plat-actors and handed to platform-lead to merge after `proposal/plat-actors/stored-1`. Review's one must-fix is done: a thing's history (GET …/versions) is readable only by whoever may change it (`mayReadHistory`, restoreVersion's rules), and anyone else gets 404. Full apps/repo suite: 367 passed, 1 skipped.
 - **pulls:** the same, in the same proposal. The merge gate, auto-merge and the queue are the merge aspect's (next stage); `recordMerged` is pulls' half of a merge.
-- **merge, queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
+- **Stage 2 merged** into githost project/platform at ed3d63dc9 (platform-lead, 2026-12-14).
+- **merge (stage 3, in progress):** work in progress is pushed to githost `proposal/collab-port/3`. Done so far: types, the migration and -sql; a pure gate `evaluate` (merge-gate.ts, ported from the gateway's pulls/gate.ts); MergeOps (compute marks, auto-merge enable and disable, the attempt check, versions and sweep); `ports.engine` (engine-port.ts, a 503 until EngineDomainClient and grant minting exist); the mergeability and merge answer types in CodeActions; and pulls-sql reads for verdicts, the pusher and unresolved threads. Still to do: merge-actor.ts (merge/compute, merge/base, merge/auto at cost 2, merge/sweep), wiring the messages and migrations, the head-move hooks, the routes (GET merge box, PUT/DELETE auto-merge), the client and the tests.
+- **queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
 
 ## Destructive writes in the old aspects (collab-port, 2026-12-14)
 
@@ -172,4 +174,14 @@ Settled with platform-lead, 2026-12-14:
   - plat-actors' PUT merge calling `MergeOps.gate` before and `recordMerged` after;
   - how merge/auto reaches the merge path from an actor message within the bound;
   - who owns the engine's merge-tree action for mergeability.
+- **Stage 3 seams, settled (2026-12-14):**
+  - The gate makes 0 subrequests. Protection comes from ProtectionOps.ruleFor once it lands, ProtectionSql.list plus mostSpecific until then. Checks come from CiSql.checkStates (plat-actors, to come). CODEOWNERS is cached in merge_checks by merge/compute.
+  - plat-actors' `MergePath.merge` runs gate, then engine merge, then one transaction (re-check, ref update, recordMerged); PUT merge and merge/auto both call it. Push hooks run inside it and refuse as `{refused: "hooks", lines}`.
+  - can()'s `bypass` is the only bypass input.
+  - merge/compute calls the engine directly, one subrequest, coalesced per pull.
+  - Owner sets resolve in merge/compute in at most 3 subrequests:
+    - the engine;
+    - the directory: `@githost/directory/read` accountsByLoginsQuery plus agentsByLoginsQuery in one batch (plat-fetch);
+    - tenant.teamIds (plat-git, pending).
+  - Until those ports land, owner sets are stored as text, and merges stay refused (fail closed) while a rule requires code owners. Resolved ids are keyed by (base tip, CODEOWNERS blob oid).
 - **Stage 4, the queue** (about $20): entries, groups, builds, landing, jump and stall.
