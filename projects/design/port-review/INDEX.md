@@ -21,7 +21,7 @@ attention, never danger.
 | /settings/agents | web-account | 1f5a1e9a0 | cd3b3cf4a | same apart from (a)–(f), decided by design-head; 390 footer fix in web-account/6 (sign web on it); switches once /6 has the footer fix and the flash's "It can do whatever <agent> is granted." line | recheck /6 | sheets/settings-agents/ |
 | issues/new | web-collab | fb3f04038 | cd3b3cf4a | layout matches; the port falls back to the plain form (no Project, Done-when template or commit) until gap repo-record (plat-actors); recommended to design-head: hold until it closes. WebKit after the build hold | design-head: hold? | sheets/issues-new/ |
 | /pulls, /[org], issue search, Unread | web-home | 7e074572d | cd3b3cf4a | Chrome same apart from fixture data; asked web-home about /grace 404, the signed-out org page (main 404, port redirects to sign-in) and a conflicting pull in the stand-in; recommended lifting the search hold. WebKit after the build hold | web-home: 3 questions | sheets/home/ |
-| /settings/watching, /settings/tokens | web-account | cd7429c0c (/6) | cd3b3cf4a | to review after the build hold (and /settings/agents' /6 fixes) | | |
+| /settings/agents (/6), /settings/watching, /settings/tokens | web-account | cd7429c0c | cd3b3cf4a | both engines: footer fixed, flash says the reach (signed); nit: "Expires in 90 days" should be a date. Watching signed (Deleted repositories better than main). Tokens same; no "No expiration" and no Rotate sent to design-head, recommend accept | design-head: (1) (2) | sheets/settings-agents/ |
 
 ## design-head's decisions on ported pages
 - 2026-12-15, agent names: "builder-1 for ada" wherever "for <owner>" follows; "ada/builder-1" only where the name

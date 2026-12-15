@@ -458,9 +458,10 @@ if (WATCHING) {
   const W = "/api/v3/repos/acceptance/atlas/watches";
   await api("PUT", `${W}/src`, { paths: ["src/"], ref: "main" }, ada.token);
   await api("PUT", `${W}/everything`, { paths: ["**"] }, ada.token);
-  await api("POST", "/api/repos", { name: "gone", writers: ["ada"] });
-  await api("PUT", "/api/v3/repos/acceptance/gone/watches/docs", { paths: ["docs/"] }, ada.token);
-  await api("DELETE", "/api/v3/repos/acceptance/gone", undefined, ada.token);
+  // acceptance repositories can't be deleted (403), so the gone one is ada's own.
+  await api("POST", "/api/v3/user/repos", { name: "gone" }, ada.token);
+  await api("PUT", "/api/v3/repos/ada/gone/watches/docs", { paths: ["docs/"] }, ada.token);
+  await api("DELETE", "/api/v3/repos/ada/gone", undefined, ada.token);
 }
 await clock(null);
 // --org: hopper's invitation, on the real clock: an invitation lasts 7 days (repo/access.ts
