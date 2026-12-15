@@ -12,7 +12,16 @@
   state, and nothing was needed on web's side.
 - The doubled /projects/projects/<path> address is old main's too. It's to be considered after the deploy
   (design-head).
-- port-review walks the real seed next, now that demo:system seeds (6712338b4 fixed the git 401).
+- port-review walked the real seed: close to old main apart from two findings, both fixed in ec28bf79e.
+  - One agent in two lanes (`builder-7` and `ines/builder-7`). The cause is seed data: seed-system writes the login.
+    Fixed with board-order `assigneeNames`: one name per account where a single owner has that name, used for lanes,
+    the Assignee menu and `assignee:`. A lane move writes the other assignees as the file had them.
+  - Blocked marked unlisted at the root, which also lost Cutover runbook's NEXT. The cause was the repo's board read.
+    Ported old main's rule as `record-schema.statesBelow`: up to 64 schema files read inside the repo object, past
+    which a state counts as unlisted.
+- Web suite's "Record and projects" checks: plat-webhooks ported their API reads to the v3 record routes. Decided:
+  no api board route just for a test; the "N changed since" check asserts the line's shape, not each card's
+  `updated`. Waiting on their post-fix list.
 
 **Landed: Projects on the system, githost main f266d1539..e8009acc9 (unwalked).** On a minimal fixture under ines (seed-system can't finish locally: org-repo and invitation 404s, with platform), every Projects route answers 200 and draws, in Board, Table and Roadmap, with ?view=, ?q= and lanes. port-review walks it against 1b1c9a187^2 next.
 
