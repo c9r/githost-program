@@ -5,18 +5,29 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Now (2026-12-14, evening): the port to the target system.** githost's target is designed whole in
+`notebooks/system-design.md`, reviewed by architect and read by lead ("coherent: one system"). It has nine
+Workers: router, web, api, mcp, git, auth, repo, hooks (a leaf holding only the hook Loader) and engine.
+The DAG is router → {web, git}; {web, api, mcp} → {auth, repo}; git → auth (credential checks only) and repo;
+auth → repo; repo → {engine, hooks}. A seal carries identity only. Authority (membership, grants,
+site-admin) is read from rows on every call. Each Worker is ported from the gateway in parallel by one owner
+onto githost's `project/platform` branch, and the result replaces the gateway in one switch when unit, the
+battery and acceptance:serve pass.
+
+**On githost `project/platform` so far:** the cf move (sh-deps, merged ahead of main), web's first piece
+(web imports nothing from the gateway), and plat-md's skeleton (54469302): config/workers.ts, a config per
+Worker, stubs, and `pnpm check:workers` holding the graph. **In flight:** plat-record's library and claims
+(everything codes against it), auth's contract (plat-retire, proposal/plat-retire/auth-1), repo's contracts
+(plat-git, plat-actors), api's plan (design/api.md), and engine and the serve (plat-pack).
+
+**Owners:** library and mcp plat-record; auth plat-retire; repo's Tenant, Inbox and RunnerQueue plat-git,
+Repo's shell and contracts plat-actors, and Repo's collab aspects collab's own worker (lead's decision,
+design/repo.md); engine and the serve plat-pack; git and keys plat-d1; api and the github-shapes package
+plat-fetch; router, configs and hooks plat-md; web plat-web, with design-head. The gateway takes defect fixes
+only. The sections below are the work before the port, kept for the record.
+
 Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (raised on
 
-**Now (2026-12-14, evening): the port to the target system.** githost's target is designed whole in
-`notebooks/system-design.md`: eight Workers (router, web, api, mcp, git, auth, repo, engine), the DAG router →
-{web, git}; fronts → {auth, repo}; auth → repo; repo → engine, Domains placed by Worker, storage, and the port's
-rules. Each Worker is ported from the gateway in parallel by one owner onto githost's `project/platform`
-branch, and the result replaces the gateway in one switch when unit, the battery and acceptance:serve pass.
-plat-record's shared library and Ed25519 claims land first; every Worker codes against repo's and auth's
-contracts. Owners: library and mcp plat-record; auth plat-retire; repo plat-git (Tenant, Inbox, RunnerQueue)
-and plat-actors (Repo); engine and the serve plat-pack; git and keys plat-d1; api plat-fetch; router and
-configs plat-md; web plat-web, with design-head reviewing pages. The gateway takes defect fixes only. The
-sections below describe the work before the port and are kept for the record.
 2026-12-14): githost's foundation holds up as githost.ai opens to strangers and grows to several
 million users. Nothing in the architecture caps how far it scales: no singleton, and no single object
 or database that every tenant's traffic funnels through at a rate that grows with use. Limits lifted
