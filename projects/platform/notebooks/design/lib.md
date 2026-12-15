@@ -548,3 +548,16 @@ mechanism is the Repo delete saga's (tombstone, 204, drain after `RESTORE_WINDOW
   - Streaming clients use the server-only `domain-fetch-stream`.
   - The reason: web compiles with the DOM lib. A client typed with Workers' Response doesn't compile
     there, and ambient types are ruled out.
+- **A job claim may ride in a service claim's `on`** (plat-d1, architect 69e301d8).
+  - It's verified by the kind table: repo's service ring, a 24 h cap, and `aud` including the callee.
+  - Repo mints job claims with `aud ["git", "api", "repo"]`, so a front opens one itself and sheds a forged
+    or expired token without calling repo.
+  - lib exports `requireJobFor(opened, repoId)`, which throws 403 `job-repo` when the job names another
+    repository.
+  - Repo checks the job row's state (an ended job is refused) and the permissions block itself.
+  - Fixtures:
+    - opened at git, then nested at repo;
+    - an aud without git, refused at git;
+    - from auth's ring, refused;
+    - expired;
+    - a mismatched repoId.
