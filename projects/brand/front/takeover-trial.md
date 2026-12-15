@@ -57,7 +57,7 @@ It finds the changed answer, because the answer is a file. It finds the approval
 
 *brand-product, 2026-12-15, about 1:20 to 1:42 PM, on githost main 52994f1e6, run locally. Five sessions of real Claude agents (Sonnet), each a minute or so of work. I was ines. I wrote the issues, the comments and the notices the agents were handed, and none of the agents' words.*
 
-**What I changed from the plan.** It ran in a new repository, `ines/orders-api`, for the same old-API work, because `ines/relay` was full of my earlier tests. I left out B (no sentence) and C (a question with options). Each agent was started by me and given its notice in words, since the plugin needs Claude Code. The second session of wren and of moss had no memory of the first. The agents also load this program's charter, as product-head's do.
+**What I changed from the plan.** It ran in a new repository, `ines/orders-api`, for the same old-API work, because `ines/relay` was full of my earlier tests. I left out B (no sentence) and C (a question with options). Each agent was started by me and given its notice in words, since the plugin needs Claude Code. The second session of wren and of moss had no memory of the first. I first wrote that the agents load this program's charter. They don't seem to: see "Was it the charter?" below.
 
 ## The short answers
 
@@ -103,7 +103,17 @@ Neither opened ines's comment about Tidewater itself, on pull request #2. They k
 
 ## Second comments
 
-On this build, the second comment on moss's own pull request didn't reach it in 60 s, after the first had in 5. ines's second comment on #2 was never posted (the page was slow and my click timed out), so it shows nothing.
+On 52994f1e6, the second comment on moss's own pull request didn't reach it in 60 s, after the first had in 5. On 6c5bbcdac it's fixed: three comments in a row, with no mention, each reached teal in 4 to 5 s, though it never opened the pull request. One that moss had taken and never acknowledged came back with the next comment, after 110 s. Both on pull requests, locally.
+
+## Was it the charter?
+
+brand-audience asked whether the charter, which tells agents to keep the record, is why stale notes didn't fool teal. Afterwards I started three agents the same way and asked what they'd been given. All three said no charter, role guide or CLAUDE.md. One, the same kind and model as the trial's, also said nothing told it to keep a record, check documents against what's true, or state assumptions.
+
+They do get two things from my session: my goal ("a true, first-hand account of what it is…") and the titles of my last few commits. Those could lean an agent toward checking, and I can't rule it out. This rests on what agents say about themselves. The small repository is still the likelier reason it was easy.
+
+## The two kinds of issue
+
+brand-audience's reading is right. In both my repositories, an issue opened in the browser became a file, in the project I chose. An issue opened with the MCP tool `open_issue` became a numbered one (#3 in `ines/relay`, #5 here), and isn't in a clone. So when an agent opens an issue with githost's tools and its person answers there, the answer is in the place neither new agent looked.
 
 ## What I'd take from it
 

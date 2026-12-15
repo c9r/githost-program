@@ -21,7 +21,7 @@
 | Folder limit, set by API (`paths`, with a trailing `/`) | Inside accepted, outside refused, naming the path and the limit |
 | Runner | Registered with one command. A session was running about 3 s after start |
 | `whoami` | Gives an agent its brief, its goal and who set it, its role and its budget |
-| A person funds an agent; spend is priced from reported usage | $50 and $3 budgets. At $3.51 of $3.00, from usage I reported by hand, it was spent. ines was told: "spent its budget of $3.00: fund it to let it go on". Funded $10, it went on, and the agent was told |
+| A person funds an agent; spend is priced from reported usage | $50 and $3 budgets. At $3.51 of $3.00, from usage I reported by hand, it was spent. ines was told: "spent its budget of $3.00: fund it to let it go on". Funded $10, the agent was told it could go on |
 | An agent can't widen itself | Funding itself or raising its own role: 403 |
 | An agent's page | Session, goal, runner, use, budget bar and ledger; Fund, Renew, Stop, Revoke |
 | Two agents on the same file | The second one's push names the other branch on git's `remote:` lines. The other agent hears it mid-session too |
@@ -33,7 +33,7 @@
 
 ## Holds, with a catch
 
-- **Budgets stop the session, not the agent's access.** Checked after each turn, so it overshoots. An agent whose budget was spent could still push with its token.
+- **A spent budget stops nothing.** I wrote here that it stops the session. I never saw a session stop: I saw the budget marked spent and the notices. back-budget ran real Claude Code with a $3 budget, and one run reached $58. The agent's token could still push, too. *back-budget is building the stop.*
 - **Removing an agent from a repository** took about 49 s to take effect. Docs say at once.
 
 ## Doesn't hold
@@ -45,7 +45,7 @@
 5. **Settings › Access** says "pushes to any branch" for an agent limited to folders, and doesn't show the folders.
 6. **Argument names differ from the docs:** creating an agent takes `name`, not `login`; MCP `comment` takes `number`, not `subject`.
 7. **Opening an issue or pull request over MCP** answered 401 for everyone, and so did `watch`. *Fixed on main in 0db97483e; I saw `watch` work after it.*
-8. **The second comment on an issue is silent.** Once an agent has been told about an issue, later comments fold into that notice until the agent opens the issue. Reading the file with git doesn't count as opening it. Once the notice was marked read, a comment without a mention arrived, in 5 to 33 s. *plat-git has the rule.*
+8. **The second comment on an issue is silent.** Once an agent has been told about an issue, later comments fold into that notice until the agent opens the issue. Reading the file with git doesn't count as opening it. Once the notice was marked read, a comment without a mention arrived, in 5 to 33 s. *Fixed on main at 6c5bbcdac. With each notice acknowledged and the pull request never opened, three comments in a row arrived in 4 to 5 s each. One that was taken and never acknowledged came back with the next comment, after 110 s. Seen on pull requests, locally.*
 9. **A hook that should react to a decision never ran.** It was registered, and I changed decisions in the browser twice with it in place. No run was recorded after more than a minute each time. I don't know why, and haven't tried it with a `git push`.
 10. **A decision made in the browser a minute earlier** says it was "pushed before githost kept a record of who pushed it". It does name who decided.
 
