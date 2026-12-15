@@ -445,3 +445,20 @@ Not yet:
   for the cold engine, not the steady state.
 - Load diff in place with script.
 - Page 2's 250 commit rows weigh 1.8 MB: CommitTable is about 7 KB a row. Worth a look.
+
+## Landed 2026-12-15 (pr-type)
+
+- The diff budget and compare's states: githost main 65fe8252a (see "The diff budget, built"),
+  signed by design-head with three fixes: one totals form, the file tree folded on a phone, the
+  commits row on the card's edge. Main had refused one 100+ MB push since plat-d1's limit, so
+  `work/cmp.sh` now pushes githost's history in first-parent steps.
+- Code pages date a change by its commit: githost main 7993e13d5 (+ efcf31be7, 7e374f2f1).
+  - Why the program repo read "today": rows used `pushedBy.at`, and the folder's latest was the
+    newest push time among commits that all arrived in one push.
+  - Now: committer date everywhere on the code pages, and the engine names `latest` in history
+    order.
+  - Commit page: "As the commit claims" (authored, committed when it differs) and "As the host
+    recorded" (pushed by, when, verified).
+  - No ref on the push line: a multi-ref push ties each commit to one of its ref-log rows, which
+    can be a ref the commit isn't on. Naming it right needs the push to record the ref per commit.
+- Next: the `Later` placeholder and stream for a cold engine, and Load diff in place.
