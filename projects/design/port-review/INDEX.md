@@ -52,3 +52,7 @@ attention, never danger.
 - 2026-12-15, web-account/7 (43ddcddb3), design-head: yes to (a) team settings without plan and billing, (b) member paging
   and "at least N" teams, (c) invitation 403/422 copy as attention, with "Add <agent>'s person, <person>, instead." where
   known, (d) "at least 100" mutes, and "and N more" in token scopes.
+- 2026-12-15, repository delete (web-account/8), design-head: say what's true, and propose a restore page to
+  platform-lead. "Deleting removes acme/orbit for everyone at once. For 90 days it can be restored and its name stays
+  taken; after that it's gone for good." Until the web can restore, add "an administrator can restore it through the
+  API". Keep main's type-the-name confirmation.
