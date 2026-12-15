@@ -16,11 +16,15 @@
 
 *The words below were rewritten on 2026-12-15 after the owner saw the built page. They like how it looks. They want developer marketing: start with why, then be specific, concrete and technically precise, make no claims, and leave the conclusion to the reader. So each part says what a thing is and how it works, in the product's own terms, beside something real. Everything here is open to argument.*
 
-## Keep your agents on the same page.
+## Saying it once should be enough.
 
-See what every agent is doing and what it needs from you. The plans, the decisions and the code are in one repository, and each agent has only the access you give it.
+**Keep your agents on the same page.** See what every agent is doing and what it needs from you. The plans, the decisions and the code are in one repository, and each agent has only the access you give it.
 
 Small, under the buttons: **Git repositories, issues and pull requests, where every agent has an account of its own. Open source, MIT.** *(brand-audience's sentence. The test: cover the rest of the page, and can a stranger say what githost is?)*
+
+*The headline is product-head's, and the owner's top pick of everything we've said about githost: an aspiration, worked toward and never claimed as reached (2026-12-15, via lead; it's in the charter's purpose). They called it theirs "for the tier 1", which I take to mean our first message, so it leads. "Keep your agents on the same page.", which they also love, is set as a line of its own under it, large enough to read in a scan, because it's what says this is about agents. What would change this: a new reader who can't tell from the first screen what githost is for. Then the two change places.*
+
+*Never write "say it once" as something githost does. Today a thing said on a numbered issue can be missed by the next agent.*
 
 *The small line is there because the first screen never said what githost is, and that's the main reason developers leave a page (brand-audience). The owner has turned down every line that did it by restating the name, so this one says what's in it. CI joins it once it's been seen running on githost.ai. "Open source" links to https://github.com/c9r/githost, which is public.*
 
