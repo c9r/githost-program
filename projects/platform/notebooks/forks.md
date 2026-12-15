@@ -164,3 +164,29 @@ A commit page reads "pushed by ada to main". Never a wrong ref: none where it is
 - **Next:** plat-pack's `carriedBy` on the receive answer, one walk over the pack's own commits, names the rest of a multi-ref push's commits in the port.
 
 **Known cost, left as is** (platform-lead, 2026-12-15): a pull merged after its head fork was deleted reads the head from packs the base now lists, so borrowedFor answers [] for it. merge-path still sends `carry`, so the merge pack copies head objects the base already holds. That's storage only; the result is correct.
+
+## The fork review: rev-git F1–F4 (plat-actors, 2026-12-15)
+
+rev-git found that reads through a fork didn't check who was reading. The guards main had (it authorizes merge-upstream's caller on the parent, and M1 checks a pull author's read on every sync) had been dropped in the port. The fixes:
+
+- **F1** (forks-reader-1, merged at 911bbfe97). `forks/lend` takes a `reader` and lends only while can(contents:read) lets them read the lender. It answers 403 `unreadable` otherwise. The reader is:
+  - merge-upstream's caller;
+  - a pull's author, for its reads and merges (borrowedFor);
+  - the opener, for POST /pulls.
+
+  Head-following is M1: `forks/synchronized` queues `forks/follow`. That step asks the head's new `POST /forks/readers` which authors read it now. A public head answers everyone; the owner and the owner's agents always read; for the rest, the Tenant's `/reach/roles` answers (≤ 2 calls). Only those authors' pulls move.
+
+  Why the author and not the viewer: the author offered the head's commits to the base's readers by opening the pull, as on GitHub. A viewer check would refuse a base reader who can't read a private fork.
+
+  Limit: can() keeps a Tenant role for 60 s, so a just-removed reader's loan can last a minute. `/forks/readers` isn't cached.
+- **F2** (forks-review-2). A deleted head gives its packs to bases only if it's public. A private head's pulls are only marked, and they lose their heads at its purge.
+
+  The real fix is main's adopt-only: copy into the base only what a pull's head reaches beyond it. The native engine has `adopt`, but the engine Worker and repo's engine port have no route for it yet.
+- **F3** (forks-review-2). `GET /forks/refs` takes the fork's visibility. It refuses (403) a fork more widely read than the parent is now, and the copy then stops.
+- **F4** (forks-review-2). merge-upstream now checks what a push of its result would:
+  - a path-limited writer, or the hooks rule on the default branch, gets the engine's paths dry run, as pull merges do;
+  - a branch with linear history takes no merge commit (409).
+
+  Gap: a fast-forward that brings in the parent's own merge commits isn't checked for linearity.
+
+Also from that review round, rev-authority's C1 (job-live-1): can() gives a job's claims write only while main's `jobLive` holds. The job must be its run's current attempt, and neither the job nor the run completed.
