@@ -59,7 +59,7 @@ Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them
 |---|---|
 | See for yourself | russellbeattie, robinsout, voakbasda. The clearest wish of all |
 | Limits and the refused push: **cut** | Nobody who matters to this page. Branch protection has existed for years, and nobody moves for it (the owner) |
-| A budget: **stays off** | People wished their agents knew how much usage was left and acted on it (latentsea), and that a week's worth didn't go in minutes. Nobody asked for a dollar cap. We had it because we built it |
+| A budget: **not in this chapter** | "When it's spent, its session stops" was the wrong thing to say about it. What a budget is for is letting an agent start others without fear (the owner), and that isn't true on githost.ai yet. It's near the front of target.md |
 | Their questions are ready when you are | Leonhardt, whose agents picked defaults nobody had approved. The people who run agents overnight ask for a list to review in the morning |
 | Start with what you want done | Asked by anyone who believes the rest |
 
@@ -77,7 +77,7 @@ Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them
 
 1. **Thursday.** Coming back to what you put first, how the work stands against it, and what they're assuming. It would replace "See for yourself" and "Their questions" with one section and one picture. The status tool is the way there. In product-head's trial, three of three agents used it without being told to, about a minute in, and named the storage guess that none of three had mentioned without it. When it ships, the page can say agents tell you what they're assuming, if they still do it in real work. Those runs lasted a minute or two.
 2. **An answer that reaches everyone who built on the guess.** It's the moment the story wants most. brand-product changed an answer and believed it was done, and it wasn't. It may be close: in product-head's trial, six of six agents told their guess was wrong, and asked to look, found all the pushed work resting on it by reading every branch. Those with statuses to read also found the work nobody had pushed. It was a small repository, and product-head wrote the statuses. If githost ships that request, "The others are yours to tell" could become "It finds whose work rests on the old answer, and tells them."
-3. **Agents that make agents, inside what they were given.**
+3. **Agents that make agents, inside what they were given.** Higher than third: the owner says this is what blocks people most. See "Let it build its own team" in target.md.
 
 ## What I'm unsure of
 

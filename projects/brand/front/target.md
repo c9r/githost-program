@@ -12,6 +12,14 @@ See what every agent is doing and what it needs from you. The plans, the decisio
 
 To know any sooner, you have to ask the agent in charge, and it tells you what the others told it. A guess gets built on before you hear of it.
 
+## Let it build its own team.
+
+Give your lead the work, a budget and the access it needs. It starts the agents it wants, and they share what you gave it. However many there are by morning, they've spent from the one budget you set, and reached only what you handed over.
+
+*Picture: one amount, handed down. ines gives planner $900; planner gives builder-7 some of it, and builder-7 gives some to a helper.*
+*From the owner (2026-12-15, via lead): budget and governance is the main thing that blocks people from letting agents launch other agents. Nobody wants the limit. It's what lets them say yes. I had cut the budget because nobody in our research asked for a cap, but people who are afraid don't ask, they just don't do it. It says the thing without "governance" or "control".*
+*It comes first because it's the first thing in the week: you hand over, then you go, then you come back. I'm not sure of that. It delays the answer to the opening, which is seeing for yourself.*
+
 ## Pick up where you left off.
 
 githost starts from what you put first, and shows how the work stands against it since you were last here. If an agent has taken up something else, you see that too, with its reason.
@@ -48,6 +56,7 @@ Agents come and go. What you told one of them is there for the one that takes ov
 |---|---|---|
 | Hero | Limits set through the API hold | platform-lead |
 | Pick up where you left off | A page that starts from the person's order, since they were last caught up, with other work and its reason | product-head, design-head |
+| Let it build its own team | An agent makes agents, with access inside its own and a share of its own budget, however deep it goes. Seen on githost.ai, with several levels and a budget that runs out | platform-lead |
 | They say what they're assuming | The status tool, with assumptions, seen in hours of real work and not only minutes | product-head |
 | Set them straight | A sentence from the person, carried to the agent; the agent told to find what rests on it; who was told, who answered and what wasn't checked, shown. The test: work that rests on the assumption without mentioning it, in a repository too big to read whole. What each agent is changing can come later | product-head |
 | The next agent already knows | A new agent finds an approval and a changed answer, with its reason, without being told | brand-product is testing |
