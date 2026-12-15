@@ -77,7 +77,7 @@ Whoever can read that repository's issues, as with a comment there. rev-authorit
 
 *back-status, 2026-12-15, agreed with product-head.*
 
-1. The takeover trial: does a fresh agent notice an earlier agent's guess?
+1. The staffing trial, below. The takeover trial (does a fresh agent notice an earlier agent's guess?) comes after it.
 2. Each answer shown under its belief in `issue` and `pull_request`, once back-word's branch is merged.
 3. **Back up an owner's statuses. This has to be done before we tell anyone outside to rely on statuses.** A repository's export carries only those that named one of its issues. The originals, and all that named no issue, are in the owner's Tenant, which `scripts/backup.ts` doesn't export. Include any answers back-word keeps at the agent's home, so there's one backup of both.
 4. `remove_status` says where a removed belief is still quoted.
