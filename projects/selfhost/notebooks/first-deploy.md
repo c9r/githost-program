@@ -405,7 +405,7 @@ It passed, so githost.ai needs no wipe: the older token and browser session stil
 
 A push of today's `main` in pieces was refused by `noHomePaths` in `.githost/register.ts`, over a web address with a folder named `home` in it. Two changes:
 
-- **The rule** no longer matches inside a web address or a folder named `home`.
+- **The rule** lets through a public web address with a folder named `home`, and nothing else. My first version also let through home paths after a compiler flag or an escaped newline; lead caught it before it reached main. `tools/home-paths.test.ts` holds those cases.
 - **The seed** pushes with `githost.hooks=skip`, which an admin may do and the push's hook runs show. A copy has exactly what its source has. Without it, a seed cut off after `main` landed could be refused on its retry.
 
 Still to run: the full seed into an empty repository, stopped partway with `main` there, then run again.
