@@ -252,3 +252,36 @@ measured against its stated weaknesses:
    be Users (directory.accounts kind, which never changes); an org is never a member.
 Already beats it: roles are evaluated at check time (reachRole), not expanded into rows; the kind is
 a union with a SQL CHECK.
+
+## The port: repo's contracts (plat-git, 2026-12-14)
+
+Tenant piece 1 doesn't land on the gateway. platform-lead folded it into the port: under the port the
+gateway takes defect fixes only, and piece 1 fixed no live defect, since nothing on main calls TenantDomain.
+Its code moves into apps/repo with the bodies, rekeyed by accountId. siteAdmins is dropped there,
+because site admin rides in auth's seal.
+
+Contracts on githost project/platform, in apps/repo. The route tables are the source, and each
+function's doc names its route's issuer and purpose:
+- Tenant: `src/tenant/` (tenant-routes.ts, 49 routes; tenant-client.ts; one type file per aspect).
+- Inbox: `src/inbox/` (33 routes). RunnerQueue: `src/runner-queue/` (11 routes). Both channels are
+  Hibernatable WebSockets that api forwards as upgrades, so neither has a client function.
+- The merged reads, in the service scope: `src/reads/` (`/reads/{repos,reviews,events,search}`, and
+  `/reads/sources` for the child), with org-views-design.md's bounds.
+- Fixtures are in `test/fixtures/<domain>.ts`, as keyed objects that `satisfies Fixture<Body, Answer>`.
+  `test/contract.test.ts` checks each fixture against its route and caller. `test/<domain>-client.test.ts`
+  replays each fixture through the client: the request it sends and the answer it decodes. There are
+  no casts, and a fixture without a client case fails to compile.
+
+What changed on the way, and why:
+- **Agent grant versions** (system-design.md, claims): `account/grant {accountId, version}` reaches
+  the agent's home Tenant on the same call. `/reach/role` takes `homeId` and answers `grantVersion`,
+  reading the home itself when the repo's Tenant isn't it (bound 1), so Repo makes one Tenant call.
+  Every route that accepts a principal counts +1 for that read.
+- **can()'s narrowing**: RoleAnswer carries a direct grant's `refs` and `paths` for the principal and
+  each chain link, as the gateway's refScopes and pathScopes compute the grant parts.
+- **web's gaps** (plat-web): team members, a repository's teams, team create, received invitations,
+  Inbox messages, a membership PUT on a non-member invites (pending), and filters (via, repoId,
+  actorId). I declined sort orders and an events types filter until a page needs them.
+
+Next: the bodies, Tenant first (shell, ingest of Account's stream including plan and grant, directory,
+reach with single-writer membership, usage), then Inbox and RunnerQueue, then the merge.
