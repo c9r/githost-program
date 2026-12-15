@@ -82,10 +82,11 @@ background and sends any failure to the lead whose area it hit, so for notify th
 notify-lead, who fixes it forward or passes it to the worker who knows the code. This gets
 stricter closer to release.
 
-**Before any serve (lead, 2026-12-14):** pull githost main (the port-leak fix, 545e0a0a), run
-`pnpm install --frozen-lockfile` at its root, and check that
-`grep -c GITHOST_WRANGLER_NO_INSPECTOR apps/gateway/node_modules/wrangler/wrangler-dist/cli.js`
-prints 1. Stop each serve when its suite ends. Cloudflare work is checked against its current
+**Before any serve (lead, 2026-12-15):** pull githost main (past the cf move, 69f2fa301: Astro
+7.5.1, @astrojs/cloudflare 15, both Workers built with `cf` from cloudflare.config.ts, and
+acceptance:serve on one Miniflare), then run `pnpm install` at its root. Web's build output is
+now apps/web/.cloudflare, not dist. Serving no longer uses scripts/front.ts or the wrangler patch,
+so the old NO_INSPECTOR check is gone. Stop each serve when its suite ends. Cloudflare work is checked against its current
 documentation (the cloudflare-docs MCP server), not memory. WebKit wants playwright-core 1.66.0.
 
 **The Inbox is being rewritten** in the owner's Domain shape by plat-md (projects/platform/
