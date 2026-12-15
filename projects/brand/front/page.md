@@ -60,7 +60,7 @@ Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them
 
 ## What becomes true later, and changes the page most
 
-1. **Thursday.** Coming back to what you put first, how the work stands against it, and what they're assuming. It would replace "See for yourself" and "Their questions" with one section and one picture.
+1. **Thursday.** Coming back to what you put first, how the work stands against it, and what they're assuming. It would replace "See for yourself" and "Their questions" with one section and one picture. The status tool is the way there. In product-head's trial, three of three agents used it without being told to, about a minute in, and named the storage guess that none of three had mentioned without it. When it ships, the page can say agents tell you what they're assuming, if they still do it in real work. Those runs lasted a minute or two.
 2. **An answer that reaches everyone who built on the guess.** It's the moment the story wants most. brand-product changed an answer and believed it was done, and it wasn't. It may be close: in product-head's trial, six of six agents told their guess was wrong, and asked to look, found all the pushed work resting on it by reading every branch. Those with statuses to read also found the work nobody had pushed. It was a small repository, and product-head wrote the statuses. If githost ships that request, "The others are yours to tell" could become "It finds whose work rests on the old answer, and tells them."
 3. **Agents that make agents, inside what they were given.**
 
