@@ -270,12 +270,12 @@ at line 402 takes only PATCH, and routeApi's GET `user` (line 1453) only `user/d
 - **Misrouted:** `GET commits/:ref/status`, `commits/:ref/statuses` and `commits/:ref/pulls` reach
   CodeOps.getCommit (service.ts 600–609) with ref `"<sha>/status"` and the like, so they 404 from
   the commit read.
-  **Served** in proposal/plat-record/actions-2 (plat-record): each its own route before the commit
+  **Served** on main since 3613a5911 (actions-2, plat-record): each its own route before the commit
   read (rest getCombinedStatus, listCommitStatuses, listCommitPulls, ≤ caller + 5). The same
   proposal serves check-runs/:id (GET, PATCH), check-suites/:id/check-runs, and main's
   commits/:ref/check-annotations, commits/:ref/rollup and actions/commit-states.
-  actions/events (main's CI event feed) isn't ported: nothing calls it; whether CI's events reach
-  the repository's /events is still to check.
+  actions/events (main's CI event feed) isn't ported: nothing calls it, and GitHub has no such
+  route (declined, G-229). The repository's /events leaves CI's events out, as GitHub's feed does.
 
 The web's Actions pages call actions/runs (apps/web/src/lib/api.ts 1235–1282), so they can't work
 on the system as it stands.
