@@ -35,7 +35,7 @@ What made that test mislead at first:
 
 ## A change of access holds on the next request
 
-Branch `proposal/plat-d1/removal-now-1`, in review. brand-product measured about 49 s between
+Branch `proposal/plat-d1/removal-now-2`, in review. brand-product measured about 49 s between
 removing an agent from a repository and its reads being refused.
 
 - **Cause.** The Repo holds its owner's Tenant's answer for 60 s, for reads only (row 2 of
@@ -51,6 +51,17 @@ removing an agent from a repository and its reads being refused.
   - the note is written before the answer leaves;
   - a row goes only once its repository was told, and only if it hasn't asked again since;
   - an answer on its way while a repository is told goes into the map that was dropped.
+- **What rev-authority's review found, fixed in the branch's second commit.**
+  - A public repository made private still let a signed-in outsider read for up to a minute: the
+    Tenant counted a public repository's read as a role, and the Repo held it. The Tenant now answers
+    only roles someone holds, and the Repo adds what its own visibility allows at that moment. "No
+    role" is held only while the repository is open to the caller, so a public one's signed-in
+    readers don't each ask the Tenant.
+  - An agent's grant replaced at the repository owner's own Tenant told no one. It does now, for any
+    newer version; a first grant has no one to tell.
+  - The first test for the made-private case passed on the old code too, because the Tenant hadn't yet
+    heard that the repository was public. It now runs the Repo's alarm first and checks what the
+    Tenant has stored.
 - **Still open.**
   - An agent's grant narrowed at a home that isn't the repository owner's Tenant isn't told, so it
     can take up to a minute for reads.
