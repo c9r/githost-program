@@ -15,8 +15,11 @@ the board and a plain list.
   - Saved views come through the repo: `RecordClient.readViews`, in the same parallel read as the board, and
     `changeViews`, which applies one ViewOp and commits. The page no longer reads or commits `views.yaml` itself.
     The flash's wording is rebuilt from the op, as record-views-file words its commit.
-  - Columns: add and rename go through the record client. The repo has no routes yet for delete, limit, color and
-    description, so those say "isn't on this host yet" rather than half-working. That backend is a follow-up.
+  - Columns: the whole column menu (add, rename, delete, limit, color, description) goes through the record client,
+    landed in 64127dc24. Delete and the details had looked missing, but the repo's PATCH and DELETE
+    /record/board/columns and RecordClient's editBoardColumn and deleteBoardColumn were already on main, so no
+    platform route was needed. A write within a second or two of the last one gets the repo's 409 (the record
+    hasn't caught up) and shows old main's "Try again"; the retry succeeds.
   - The roadmap's dates write as main's `steer()` does: `code.blob`, then `CommitsClient.commitFiles`. Lib
     `withKeys` takes null to remove a key, as old main's did.
   - `boardOf` maps a card's `start` and a column's color, description and limit, which main's repo already reads.
