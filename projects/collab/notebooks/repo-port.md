@@ -127,6 +127,17 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - Reads return `reach: [{accountId, act: "now"}]`.
     - Also R3's client functions.
     - Not done yet: pulls (line comments, replies, review summaries, a pending review asked at submit).
+  - **/14 (collab-port, 2026-12-15), for web-collab:** githost proposal/collab-port/14 @ 26b6dfce2, based on project/platform.
+    - GET /pulls items are Pulls.Listed, with `queue` ({position, state, enqueuedAt} | null) from one query.
+    - Pulls.Stored gains `revision`.
+    - Full suite: 724 passed.
+  - **Asked for, not built yet:**
+    - **web-collab:** `before` and `prev` on GET /issues and GET /pulls, which would bring back "Newer". It's a reversed keyset on the same index. I'll do it if design's port-review wants it.
+    - **roadmap-ux (DIRECTION §10–11):**
+      - `start` on board cards, read like `due`.
+      - `from=&to=` with a `window` echoed back: cards whose [start ?? due, due ?? start] meets the window, plus open cards with neither date.
+      - My call: the window filters within the capped 2,000-file read, and `truncated` still applies. The dates aren't columns, by the earlier agreement.
+      - These go with the board's new fields, after closes #n.
   - **Closes #n:** collab-lead gave it to me. plat-actors' conditions:
     - (a) armed in applyRefs' transaction, when the default branch moves forward;
     - (b) log capped at about 100 commits, with a cursor;
