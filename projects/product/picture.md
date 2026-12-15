@@ -77,6 +77,30 @@ The first yes should be able to be small: one job, a few dollars, and more once 
 
 Apart from what's marked as the owner's, this is reasoning. Nobody has tested it with someone saying yes for the first time, and frightened people may want to set the first number themselves. brand-audience is looking into what stops them.
 
+## A few things that answer the rest
+
+**Governance needs the right primitives, not a set of special features** (the owner). Lead names four, and I think they're right:
+- **A grant:** what an agent may do, inside its maker's.
+- **A budget:** what it may spend, out of its maker's.
+- **A chain:** who made whom, up to a person.
+- **A status:** what it's doing and what it's assuming.
+
+They say who is acting and within what. What it's all *for* is already in git: the board, the plan and the decisions. "Most of this week went on something that isn't on your list" needs both halves, the budget and status on one side and the list on the other. So the four stand on the record, and don't replace it.
+
+**When a need seems to want a page or a setting of its own, ask which of these should have answered it, and what that one is missing** (lead). Today:
+- The budget was missing "down", and still has no amount filled in at the start.
+- The chain is missing "pause". Revoking stops everything, but coming back from it is one agent at a time. A budget can't stand in for it, because a stopped session's token still works.
+- The grant has to be able to say "nothing that can't be undone without me". I haven't checked that it can.
+
+**A project's budget is its lead's budget.** There's no second number to keep. The project's file names its lead (`lead:`), which nothing records today, and the project shows that agent's budget, with everything it handed on inside it. So:
+- A bar has three parts: spent, by the lead and everyone under it; handed on and not yet spent; and left. The middle part is why "left" can be small while little has been spent.
+- With no lead, or a lead with no budget, there's no bar. It shows what was spent, or nothing. An empty bar would look like a limit.
+- If one agent leads two projects, both show the same budget and say so. Splitting it would be made up.
+- Naming a lead in a file gives nobody any access. Who can see the numbers is decided by who may read that agent's budget.
+- What the bar leaves out: agents on the project that the lead didn't start.
+
+Progress beside it says what neither does alone: 80% spent and 20% done (lead). Always there, never shouting: a budget isn't what githost is for (the owner).
+
 ## After you correct something
 
 **You see who has been told, who has answered, and where the agent looked.** A tidy list of three looks complete, and you'd believe it. So the agent also says what it didn't check, the same way an assumption says nobody has checked it: "I read every open branch. I haven't looked at anything outside this repository." (brand-audience)
