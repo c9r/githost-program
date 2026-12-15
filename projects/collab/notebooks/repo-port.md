@@ -8,7 +8,7 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
 - **issues and pulls, stage 2 (approved):** githost `proposal/collab-port/2` @ 9ea57f2e2 was approved by plat-actors and handed to platform-lead to merge after `proposal/plat-actors/stored-1`. Review's one must-fix is done: a thing's history (GET …/versions) is readable only by whoever may change it (`mayReadHistory`, restoreVersion's rules), and anyone else gets 404. Full apps/repo suite: 367 passed, 1 skipped.
 - **pulls:** the same, in the same proposal. The merge gate, auto-merge and the queue are the merge aspect's (next stage); `recordMerged` is pulls' half of a merge.
 - **Stage 2 merged** into githost project/platform at ed3d63dc9 (platform-lead, 2026-12-14).
-- **merge (stage 3, in review):** githost `proposal/collab-port/3` @ e8590216e is with plat-actors. The full apps/repo suite passes: 415 passed, 1 skipped.
+- **merge (stage 3, merged):** githost `proposal/collab-port/3` was approved by plat-actors after their ten-point review and merged into project/platform at its tip a3fb1aa69. That tip includes RefsOps.apply calling baseMoved. The full apps/repo suite passed: 507 passed, 1 skipped. The list below is how it stood in review; the review changed four things. Unknown mergeability blocks and can't be skipped. The engine stub answers a 503 refusal, not a throw. A bypass comes only from can(). Each re-arm hook runs inside its cause's transaction.
   - **What's in it:** types, migration and sql; a pure gate; MergeOps; and the actor:
     - merge/compute, cost 3: the engine, one directory batch, Tenant teamIds;
     - merge/base, paged 25 at a time;
@@ -39,7 +39,16 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
   - **Found and fixed along the way:** a comment on a pull through /issues didn't refresh its stored waiting-on.
   - **Still open:** a deleted comment doesn't refresh waiting-on either. It's minor, so it's noted rather than fixed.
 - **POST /pulls by branch name:** githost `proposal/collab-port/4` @ 759c27d7a, merged into project/platform. A branch of this repository needs no oid. A given oid that its branch has moved past is 409. This is for mcp's open_pull_request (plat-record).
-- **queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
+- **Turn order /5:** merged. plat-actors' nit: an issue's updatedAt still takes the raw clock on edits. It's harmless while nothing orders by it; fix it if record needs it.
+- **merge queue (stage 4, in review):** githost `proposal/collab-port/6` @ d5018dda0 is with plat-actors. The full apps/repo suite passes: 517 passed, 1 skipped. The design is below under "Stage 4", with these changes in the build:
+  - **Entry points:** they live in MergeQueueOps, so the import graph has no cycle, and each calls MergeOps itself. They are headMoved (the push path, plat-d1 told), baseMoved (already called from RefsOps.apply; a deleted base clears the queue), checksChanged, ruleChanged(access, base, now) (ProtectionOps' to call) and pullEdited (pulls and issues PATCH). A restore goes through RefsOps.apply, so it needs no restored hook.
+  - **Seam:** `merge-queue-path.ts` QueuePath has group, prepareLand, applyLand (sync) and writeRefs. It is unwired (`domainPath = unwiredPath`): builds fail with "MergePath isn't connected yet" and landings are refused. When plat-actors' MergePath.group/prepare/apply land, wire them there.
+  - **collab-lead's two requirements, both tested in merge-queue.test.ts:**
+    - HEADGREEN is refused with a plain 422 at entry and never treated as ALLGREEN.
+    - A landing is re-judged through the path. A refusal (paths or hooks) removes the entry with BRANCH_PROTECTIONS, naming the enqueuer, and turns auto-merge off.
+  - **Ticks:** they're armed by the earliest deadline. A stale earlier tick runs, finds nothing, and arms the next one.
+- **decisions:** next. **record and projects:** plan its shape and cost to collab-lead before writing code. **watches:** tell collab-lead before starting.
+- **For record (collab-lead, 2026-12-14):** the old b2ab23af4 shows "edited" on issue files and file comments by keeping a row's time just past its adding commit. Port it as the last-changing commit's sha stored on the row, with a same-second test.
 
 ## Destructive writes in the old aspects (collab-port, 2026-12-14)
 
