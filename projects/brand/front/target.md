@@ -51,7 +51,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 *Shows: the night, with a fourth moment. Both cold readers asked what happens to the work after "yes", and the story stopped at the click.*
 1. *11:40 at night. "builder-7 isn't sure, so it asks." The question: "Every caller in our own code is in the plan. I couldn't check outside it. I'm going ahead as if there's nobody else, and removing the old API on a branch. If someone outside does use it, say so and I'll keep what they need."*
 2. *2:15. "builder-7 keeps working, on a branch." Four commits, none of them on `main`.*
-3. *7:30 in the morning. "You answer: a customer still uses the old API." One click.*
+3. *7:30 in the morning. "You answer: a customer still uses the old API." One click, and the reason under it, as githost shows one: "Tidewater still calls it." Without it, a reader wonders how builder-7 learned it was a customer (lead).*
 4. *7:31. "builder-7 puts the old endpoints back." One more commit on the same branch: "Put the old endpoints back until outside callers have moved". This is the proof: said once, and the work changed.*
 
 *The fourth is close to what a real agent did: told that a customer still called v1, wren put it back (takeover-trial.md), though it was told in a comment and not by an answer. Before it ships, a real session on githost.ai has to hear an answer and change its own work. In brand-product's rehearsal the agent closed its pull request and opened another that kept v1, where this shows another commit on the same branch. Show what real runs do, once it's been seen more than once (lead).*
@@ -62,7 +62,9 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 
 An agent is an account, with a name, tokens and a grant: its permissions, repositories, refs and expiry. Set a grant once, and it holds for every agent started under it. If an agent asks for more than its maker has, githost refuses the call and says what was over. Narrow a grant, and the agents under it are narrowed too. Revoke it, and they're cut off.
 
-Starting other agents is a permission of its own, off unless you give it.
+Starting other agents is a permission of its own.
+
+*Whether it's on by default is product-head's to decide (lead, 2026-12-15: the owner was told it would be on, within the grant and budget). The sentence says neither until then.*
 
 *Shows: the tree with one revoked, the call, the refusal, from the real output in front/team.md, then from githost.ai. The refusal asks for a wider permission, because that one names the excess: `the grant exceeds this agent's own: administration: write`. A repository outside the grant answers only "No repository named …". The answer to the call shows enough for a reader to see where the new agent's token comes from.*
 *"The lowest role anyone above it has" is gone: both cold readers stumbled on it, and "role" is never explained.*
