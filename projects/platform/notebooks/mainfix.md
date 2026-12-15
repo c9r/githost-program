@@ -109,3 +109,37 @@ startup it also deletes `<data>/tmp` entries an hour old or more.
   list multipart uploads.
 
 **Lesson.** Never run `cargo fmt` here: it reformats the whole crate.
+
+## githost.ai push hang, search pile-up, stalled readers (plat-mainfix, 2026-12-15)
+
+**The hang.** On 2026-12-15, 11:00–11:51 UTC, a push to githost/githost (repository r17) on
+githost.ai hung for 51 minutes.
+- r17's engine filled its packs, then its receive waited on the pushed pack's PUT to the
+  gateway's egress. The PUT never reached the gateway.
+- The engine's ureq calls went through the default agent, which has no timeouts. The gateway
+  awaited the engine with no deadline. The Worker used 2 ms of CPU in 51 minutes.
+- Fixed by /20 (main b1055f13c):
+  - Every engine call to the gateway goes through `gateway_http()`: a 30 s connect timeout, and
+    120 s per read and per write.
+  - The gateway holds a push's engine call to progress (`push-deadline.ts`). Each body chunk
+    the engine takes re-arms a 10-minute timer, and after the body the engine has 10 minutes to
+    answer. Otherwise git gets report-status naming every ref: "nothing was changed. Push again."
+  - Each receive logs its start, the pack received, and its end, with the repository and the key.
+
+**Search pile-up.** About 30 concurrent index builds of r18 queued behind the engine's
+process-wide lock, then died together.
+- /21: one build per repository at a time (`IndexFlight`). A second request gets 409 at once,
+  and the consumer retries it after 60 s.
+- Repo DO logs don't get a line per call: the receive lines already trace a push.
+
+**Stalled readers.** upload-pack holds its Using while it streams, and the engine had no write
+timeout.
+- /19: the connection gets SO_SNDTIMEO of 120 s.
+- macOS doesn't copy a listener's SO_SNDTIMEO to accepted sockets (it reads back None), while
+  Linux does. So the socket is found by its peer address: /proc/self/fd on Linux, proc_pidinfo
+  on macOS.
+
+**Overlap (open, plat-pack's design).** r1 stores 2.46 GB of live packs for 1.16 GB of content.
+Repack never merges a pack past GITHOST_REPACK_MAX_BYTES, so the big pack sits beside newer
+packs that overlap it. To confirm it's live overlap, list `packs` and `garbage` with
+`GET /api/repos/<o>/<r>/forks/network` (admin) and sum their sizes from R2.
