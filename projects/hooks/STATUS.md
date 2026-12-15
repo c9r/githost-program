@@ -8,7 +8,7 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 **Now:**
 - hooks-build/2 (an agent with a spent budget isn't started) is approved and in platform-lead's next branch, `wip/platform-lead/next-3`. Not on main yet.
 - hooks-build/3 (issue events, notify and comment; 93686780f) is approved by hooks-lead and rev-authority. The engine's and repository's whole suites are running.
-- hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 22755b9f6) is approved by hooks-lead. It waits on rev-authority, the whole suite and a system test.
+- hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 22755b9f6) is approved by hooks-lead and rev-authority. It waits on the whole suite and a system test.
 - Next: every event a webhook gets, then issues that are files.
 - hooks-watch is building "tell me once when this finishes". Its design is agreed with rev-authority.
 - Starting agents: the budget stop is on main (d4b677a66). What else it waits for is in workflows.md, "Needs from others".
