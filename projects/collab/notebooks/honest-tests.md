@@ -9,9 +9,9 @@ fix needs schema in an old DO class, write up here what it needs.
 
 | # | Finding | State |
 |---|---------|-------|
-| 1 | Ex-collaborator still sees decision titles | Branch `proposal/collab-honest-tests/1`; gate pending (platform restart) |
-| 1b | Same gap for org-member removal | Same branch |
-| 1c | Removal reaches the owner's tenant in the request, whoever's home | Same branch; four ceilings +1 |
+| 1 | Ex-collaborator still sees decision titles | **Landed** a0442bb19 |
+| 1b | Same gap for org-member removal | **Landed** 8ff381d26; its test 12da9b7e1 |
+| 1c | Removal reaches the owner's tenant in the request, whoever's home | **Landed** 4e6543140; four ceilings +1 |
 | 2 | waitingOn turn order by ms `at` | Branch `…/2` (turnAt); gate pending |
 | 3 | Revoked user's pull still syncs | Branch `…/3`, on top of `…/1`; gate pending |
 | 4 | Merge PUT retried to 200 | Needs a run to see the refusal it absorbs |
@@ -124,3 +124,23 @@ The queue settles a group in the same transaction that records its check
   and the extra 500 ms is gone. Residual, the same in overlap.ts: each recipient's delivery is its
   own `notify-deliver` message, so a delivery the notify pass chose is sent with the author's but
   not ordered with it.
+
+## Landing #1 (2026-12-15)
+
+- The gate on 8b3091a9b (main plus #1) ran tsc, fmt, lint, unit, api/1 and api/2. All passed
+  except two api/2 checks:
+  - "scoped agents … (MCP)": red on main, collab-notify-path's.
+  - "oauth: … the decision view in an MCP Apps host decides as the owner", which failed in
+    Chromium on "one tap on a ready view, and the view took it". `--shard oauth` passed alone on
+    the same commit right after.
+- The cause of the oauth failure is unknown. It is NOT settled as load. If it recurs, look for a
+  race: the "took it" check reading before the view's write is visible, or the ready signal
+  firing before the view takes a press. Handed to design-system and plat-git, the latest to
+  change it (d976c8a04, 970730f02).
+- Landed at tip 4e6543140, after a rebase over three main commits: engine-size polling, the
+  engine's empty issue index, and issue files' mentions (bbc2e66f3). The mentions change reaches
+  readersOf, so the conversation, record, conversations and collab parts were rerun on main after
+  landing.
+- The org-member test I first wrote listed GET /api/repos by `full_name`, but that route answers
+  with `name`, so the list was always empty. It now reads /api/v3/user/repos. Run without the
+  rid-0 revoke, it fails with the repository still listed. Landed 12da9b7e1.
