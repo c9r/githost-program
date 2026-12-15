@@ -30,3 +30,14 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   Wire types live in each aspect's `<aspect>.ts`, ported from the gateway with ids where it had logins. Fixtures are in `test/fixtures/`. The contract test checks that each fixture names a table route, that bounds are fixed, and that the inbound validators hold. tsc, oxlint and node tests pass.
   - Decided on the way: OAuth codes and grants stay at the person's Account (the connector aspect), as design/account.md has them. The service scope reaches them in one subrequest, since a code or refresh token names its account.
   - Next: lib's first cut. Move Meter/Bucket/RateState and inbound to `@githost/lib/{ratelimit,inbound}`, drop runtime.d.ts, write the clients, then the bodies. Rebase onto plat-md's per-Worker config (src/index.ts entry, catalog devDeps).
+- 2026-12-14 (plat-retire): the contract merged into githost project/platform at a8bf6257 (auth-2, rebased onto plat-md's per-Worker skeleton). It uses that layout: src/index.ts entry, catalog devDeps, tsconfig including the gateway's runtime declarations until lib has them. resources.ts reads consumer batches from routes.ts's CONSUMERS.
+- 2026-12-14 (plat-retire): verify's contract after plat-d1's review, as platform-lead ruled (auth-3, d55156737):
+  - aud names Workers;
+  - the answer is a narrow principal, with no authority;
+  - kinds p, s, u and a; every other shape is refused by `verifiable()` with one body;
+  - the hash covers the whole text, and the object checks the tail;
+  - rows decode through validators.
+
+  Still for the body: the tail-swap test at the object, which also asserts the storage is untouched.
+- Waiting on: lib's first cut (plat-record, about 1–2 h), which will take ratelimit and inbound from auth.
+- plat-git's Tenant contract (repo-contract-2): Account's side fits. I asked for account/revoked and account/retired to be added to ingest.
