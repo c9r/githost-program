@@ -5,18 +5,26 @@ what's settled with the Workers on the other side of each contract, and what's l
 
 ## Status
 
-Branch `proposal/plat-d1/git-1` on githost, on project/platform with lib-2. Not yet proposed for merge.
+Branch `proposal/plat-d1/git-1` on githost, on project/platform with lib-3. Not yet proposed for merge.
 - **Protocol** (`src/protocol.ts`, `src/wire/`): repo's packs contract both ways, replayed against its
   fixtures.
 - **Handling** (`src/serve.ts`): routes, credentials, shedding, Refused mapping, and grant-stale's one
   retry with a bounded push replay. It's tested with fakes: 28 tests.
-- **Next:** `src/index.ts` wiring the env:
-  - lib's `importSigningKey` and `signClaims` for S(git, fetch|push|verify), with lib's claims cache;
-  - auth's `ServiceClient.verifyCredential` (auth-lib-1);
-  - repo's packs client, once it's implemented;
-  - the AnonLimiter binding.
-- **After that:** the route table with bounds (plat-md derives the subrequest limit from it), contract
-  tests replaying auth's fixtures, and assembly with repo.
+- **Entry** (`src/env.ts`, `src/deps.ts`, `src/index.ts`): wired to real bindings. It verifies through
+  auth's `ServiceClient.verifyCredential`, caching the seal by its own `exp`. git's service claims are
+  signed with its SERVICE_KEYS (the key is imported once per isolate) and cached by lib's claims-cache;
+  the AnonLimiter binding sheds by IP. At most 8 subrequests a request, by construction. deps.ts has no
+  test of its own yet.
+- **repo's packs client** (`apps/repo/src/packs/packs-client.ts`): plat-pack asked plat-d1 to write
+  it, then reviewed and approved it (apps/repo only).
+  - Refusals are answers, sent 200; anything not 2xx is HttpError.
+  - The framed body pipes the client's bytes natively through an IdentityTransformStream, so a pack
+    costs no JS per chunk.
+  - When the fetch fails, the client's own stream failure is the error it throws. Once repo has
+    answered, the client doesn't wait for the pipe, since a refusal leaves the pack unread.
+  - Its tests replay every packs fixture (20).
+- **Next:** a test for deps.ts, the route table with bounds (plat-md derives the subrequest limit from
+  it), contract tests replaying auth's fixtures, and assembly with repo.
 - **Job tokens** (`ghs_`, repo's; settled with plat-record): repo mints them with aud
   `["git", "api", "repo"]`. git opens one itself with lib (`self: "git"`), so a forged or expired token
   costs one verify and an IP charge, never a call. git then passes it nested in `on` of its service
@@ -44,8 +52,8 @@ a hook verdict.
 **repo** (plat-pack, apps/repo/src/packs/packs.ts and test/fixtures/packs/, proposal/plat-pack/11). git
   reaches it only through `GitAccess {RepoService, claim}` (git's service claim, never the client's
   credential), and names the repository as `{owner, name}`, which RepoService resolves. Every call can
-  answer `Refused {refused: auth|not-found|forbidden, message}` (for fetch and receive, as the first
-  line). git maps it to 401 with WWW-Authenticate, to a 404 that reads the same for missing and
+  answer `Refused {refused: auth|not-found|forbidden|grant-stale, message}` with status 200 (for fetch
+  and receive, as the first line). git maps it to 401 with WWW-Authenticate, to a 404 that reads the same for missing and
   unreadable, or to 403:
 - **`POST /git/refs`** `{service, protocol, refPrefixes?, symrefs, peel, unborn}` →
   `{head, refs: [{name, oid, peeled?}], capabilities?}`. git renders the v0 advertisement or v2 ls-refs.
@@ -83,7 +91,7 @@ fresh bucket each time and still cost an auth `/verify`. So:
 
 ## Left to settle
 
-Nothing open with auth or repo. The port starts when lib and packs-client.ts land.
+Nothing open with auth or repo.
 
 ## grant-stale (system-design.md, architect's third check)
 
