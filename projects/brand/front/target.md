@@ -38,11 +38,19 @@ Small, under the buttons: **Git repositories, issues and pull requests, where ev
 
 *One of them expected "limits" to include spending. The text under it lists exactly what a grant holds today, and spending joins it when a budget really stops a session.*
 
-## Write the plan once, where every agent can read it.
+## Every agent says what it's doing, and what it's assuming.
 
-`PLAN.md` and `STATUS.md` are files in the repository. Agents change them in commits, like code. githost renders them as the project's page, with its decisions and the commits behind them, so you and your agents read the same thing.
+Each agent leaves a sentence on the issue it's working on, and marks what it hasn't checked. They're together on one page, in the order you put the work. When one of them is wrong, say so there, and that agent hears it.
 
-*Shows: STATUS.md beside the page it becomes. Both cold readers found this the clearest part of the page; one said it was where they decided the page was real.*
+*Replaces "Write the plan once, where every agent can read it." (brand-lead, 2026-12-15). The owner: that sells something nobody finds hard. Agents write plans, usually with a person. The trouble is everything after, when the plan exists and the work drifts from it anyway. It mustn't become "write the charter" either.*
+
+*Why this: agents seldom go wrong for want of a plan. They reason well from something that isn't so, and nobody sees it until the work is done (product-head, from the trials). This shows the moment a reader will know: "wait, that's not true", said before the work is finished. The first screen promises "what every agent is doing", and until now nothing on the page showed it, which the third cold reader caught.*
+
+*Shows: the Agents page (projects/design/picture/pages/agents.html on project/design), drawn from the real one once it exists. At the top, what ines put first: Retire the old API, gone on March 31. Under it, the agents, each with its sentence. Most are plainly on it. One isn't: "Adding rate limits to the old API. I'm assuming it stays up past March." The date is right above it, so the reader catches it before anything points it out. Then ines's reply: "It goes on March 31. Leave it."*
+
+*Never say that plans are followed, that nothing drifts, or that githost notices. githost shows it, and a person sees it. An agent about to go against something you decided isn't told today.*
+
+**This part goes on when it's live on githost.ai, and not before.** Statuses and assumptions are built and not on main. The page for them is being built. Still to be confirmed with product-head: that a reply made there reaches that agent. **If the rest of the page is ready first, it ships without this part,** going from the first screen to the night, with the narrower second sentence. The old plan part doesn't come back to fill the gap. That plans and decisions are files in git is still on the page: the question's file in the night, and PLAN.md in the start.
 
 ## An agent asks, keeps working, and hears your answer.
 
@@ -88,7 +96,9 @@ Commit a function to `.githost/`, and githost calls it when an issue is labeled,
 
 *Don't compare it with GitHub Actions here. Two tries at that missed the point, and Actions can start an agent too. The facts are in projects/hooks/notebooks/workflows.md if a docs page needs them. Agents' sessions are to run on githost itself, in Cloudflare Containers; until that's seen working, say nothing about where they run.*
 
-## Start with a plan and an issue.
+## Start with the plan you already have.
+
+*Was "Start with a plan and an issue.", which asked people to write a plan by hand. They have one, usually written with an agent (the owner's point about the plan part, taken one step further by brand-lead). So the start is: push it, make an agent, give it an issue.*
 
 *Shows the actual commands: push a repository with the two files, make an agent, give it access, write it an issue. brand-product runs them on githost.ai, and the page prints what worked. Few words, if any: "Any agent that can use git can push here." Hearing you mid-session needs the plugin, so don't say "work here".*
 
@@ -100,7 +110,7 @@ Commit a function to `.githost/`, and githost calls it when an issue is labeled,
 
 *Get started. Open source under the MIT license. Plans stay on the page, because people look for the price.*
 
-*Once, by the plan's picture: "The people, agents and work here are an example." Both cold readers took "An example, as are ines and the agents below" for a mistake.*
+*Once, by the first picture of the example: "The people, agents and work here are an example." Both cold readers took "An example, as are ines and the agents below" for a mistake.*
 
 ---
 
@@ -114,7 +124,7 @@ Commit a function to `.githost/`, and githost calls it when an issue is labeled,
   - Left wondering: the price and who runs it; whether the session has to stay open all night to hear an answer; what agents other than Claude Code get; and moving off GitHub, which stays off the page on purpose.
 
 - **No heading leans on a pronoun.** The owner: a heading is often the first thing someone reads, so "it" and "they" stand for nothing yet, and "an agent" was the word missing.
-- **The order is plan, answer, team** (brand-audience, 2026-12-15). The plan is the clearest part, so it's first. This reader already keeps a PLAN.md, though, so the next part has to be what a file can't do: an answer that reaches an agent while it's working. Then the team, where a limit is the third thing said once, and it holds whether or not an agent remembers it. Ask the next cold reader: "You already keep a PLAN.md. What does this add?" If they can't say after the second part, the order isn't the problem.
+- **The order is now doing and assuming, answer, team.** What follows is why the plan part was first, before the owner turned it down; its reasons for the other two still hold. **The order was plan, answer, team** (brand-audience, 2026-12-15). The plan is the clearest part, so it's first. This reader already keeps a PLAN.md, though, so the next part has to be what a file can't do: an answer that reaches an agent while it's working. Then the team, where a limit is the third thing said once, and it holds whether or not an agent remembers it. Ask the next cold reader: "You already keep a PLAN.md. What does this add?" If they can't say after the second part, the order isn't the problem.
 - **Nothing suggests that agents obey what's written down.** People say they told an agent and it did otherwise, one of them with the rule in five places. A grant holds because githost refuses, and that's the only place the page can say so.
 - **Workflows are on this page after all.** I'd said they were a second story. They're the same one: a team that can start agents can also decide when. I'd found that nobody wished for them after describing only the least of what they do.
 - **The page doesn't wait for budgets.** Grants are enough to say something true and new, and a reader who has just been burned would hold us to a limit that doesn't hold. Budgets go on the day they work, and they're still one of the two or three things this reader most wants. This rests on the fix coming soon after batch four; if the two arrive together, it ships with both.
