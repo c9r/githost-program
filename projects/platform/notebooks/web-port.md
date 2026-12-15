@@ -88,7 +88,11 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   held by test/signin.test.ts. Two new sentences (join `state`, claim `session`) sent to design-head.
 
 - plat-web/5 (merged): oxfmt on api.ts and signin.test.ts.
-- plat-web/8 (75715779d, proposed): signed-out raw answers send `Cache-Control: no-cache` (plat-d1).
+- plat-web/9 (37d53c509, proposed, on plat-git's repo-exports-1): repo's clients see a structural
+  DomainResponse (platform-lead's ruling, lib-2 takes the same shape), and web's push devices and read
+  marks over InboxClient (src/lib/inbox/push.ts).
+- plat-web/10 (3c05ac268, proposed): CodeFailed.value typed; /code's cost per action.
+- plat-web/8 (merged): signed-out raw answers send `Cache-Control: no-cache` (plat-d1).
 - plat-web/7 (14a4b2e9 merge): raw's isolation headers (below) and CodeClient generic per action.
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
@@ -189,3 +193,10 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   (notifications, threads, mutes, watches, devices, marks) as functions over InboxClient, like
   src/lib/code/, ready for the switch; then Tenant's reach (orgs, teams, access, invitations).
   Still waiting on: lib (claims, for seals), plat-fetch's directory merge, plat-pack's packs-client.
+- 2026-12-15: pieces 9 and 10. Decided (platform-lead): a client depends only on a structural
+  DomainResponse lib declares, never a runtime's global Response, so clients typecheck in web's DOM
+  build. Push device ids are b64url(SHA-256(endpoint))[16 bytes]; the Inbox checks the push-service
+  allowlist (SSRF) and the cap. auth's clients (plat-retire, auth-clients-1) and plat-pack's
+  packs-client land after lib-2; web's services/auth-client.ts goes then. GitHub-shaped areas go into
+  @githost/rest (plat-fetch, notifications first); web's own: sessions, transcripts, runners, budget,
+  sign-in settings, push (done), the feed.
