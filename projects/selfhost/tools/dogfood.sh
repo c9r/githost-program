@@ -183,6 +183,9 @@ mirror_pass() { # ROOT
     git -C "$M" fetch -q --prune "$FROM" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*' || { echo "dogfood: mirror $MIRROR: fetch from $FROM failed"; exit 1; }
     KEEP=
     if [ "$MIRROR" = out ]; then carry_out "$1" || exit 1; fi
+    # Out, the push lands on the origin's own hooks (a local path runs them too): REMOTE_USER names
+    # the pusher there, so the origin's push log credits `mirror`.
+    [ "$MIRROR" = out ] && { REMOTE_USER=mirror; export REMOTE_USER; }
     # shellcheck disable=SC2086
     if git -C "$M" push --porcelain $FORCE "$TO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' $KEEP > "$1/logs/mirror.last" 2>&1; then
       u=$(grep -cE '^[-*+]' "$1/logs/mirror.last" | tr -d ' ')

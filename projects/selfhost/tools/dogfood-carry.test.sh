@@ -24,11 +24,15 @@ export DOGFOOD_MASTER_URL=$MA
 c() { git -C "$W" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$1"; git -C "$W" rev-parse HEAD; }
 A=$(c A); git -C "$W" push -q "$MA" main; git clone -q --bare "$MA" "$F"
 pass() { mirror_pass "$R" > "$T/pass.log" 2>&1; }
+# The follower's hook records who pushed, as the platform's log does from REMOTE_USER.
+hook() { mkdir -p "$F/hooks"; printf '#!/bin/sh\necho "${REMOTE_USER:-unset}" >> "%s"\n' "$T/pushers" > "$F/hooks/post-receive"; chmod +x "$F/hooks/post-receive"; }
 at() { git -C "$1" rev-parse -q --verify "$2" 2>/dev/null || echo none; }
 
 pass && [ "$(at "$F" main)" = "$A" ] && ok "a first pass with both sides equal changes nothing" || { bad "first pass"; cat "$T/pass.log"; }
-B=$(c B); git -C "$W" push -q "$MA" main
+hook; B=$(c B); git -C "$W" push -q "$MA" main
 pass && [ "$(at "$F" main)" = "$B" ] && ok "the master's new commit reaches the follower" || { bad "master to follower"; cat "$T/pass.log"; }
+[ "$(sort -u "$T/pushers")" = mirror ] && ok "the follower's hooks see REMOTE_USER=mirror" || bad "pusher: $(cat "$T/pushers" 2>/dev/null)"
+rm -f "$F/hooks/post-receive"
 
 # An agent not yet repointed pushes to the follower: a fast-forward of main, a new branch, a new tag.
 D=$(c D); git -C "$W" push -q "$F" main; git -C "$W" push -q "$F" main:refs/heads/x; git -C "$W" push -q "$F" "$D:refs/tags/t1"
