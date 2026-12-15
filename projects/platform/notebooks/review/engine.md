@@ -586,9 +586,10 @@ is reading the pages themselves.
 request may carry up to 2 GiB (packages/rest/src/releases.ts), as far as the zone's own upload limit lets it.
 For githost-docs.
 
-**Parity rows that say "when it lands" and have no plan behind them:** A-115 and A-383, putting an
-organization's members back from a backup. docs/selfhost/backup.md should say a restore leaves them out, if
-it does; I haven't checked that page.
+**Parity rows that are out of date:** A-69, A-114, A-115, A-186 to A-188 and A-383 say githost has no
+restore, so nothing there needs guarding. It has one: scripts/backup.ts calls `/api/admin/accounts/:login/grant`,
+`…/identities`, `/api/admin/orgs/:org/members/:login` and others, all in apps/api/src/routes.ts. The rows'
+checks should be located there. I haven't checked that those routes make them. For plat-retire and plat-git.
 
 **What I'd do first:** 1, then 4 and 5. Each is small next to 2 and 3, and each breaks tools that otherwise
 work here unchanged. That rests on my knowledge of those tools, not on running them against githost.
