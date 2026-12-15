@@ -1,10 +1,37 @@
 # Design: status
 
-## Now (2026-12-14, late): design-head leads design
+## Now (2026-12-15, overnight): design-head leads design
 
-*design-head. Active workers: reach-ui, projects-ux (mine); runner-ui stopped, resumable (owes frames of a seeded resume). Working with me, reporting elsewhere: pr-type, design-system. Retired: restore-ui, front-a, front-b, sweep-repo, ui-webkit, ui-primitives, lists-paging, web-deps. Everything under History is design-director's record, kept as history, not as rules.*
+*design-head. Active workers (mine): projects-ux (board, table), views-ux (saved views and the query), roadmap-ux (roadmap), port-review (reviews pages ported to the new system). Stopped, resumable: reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
 
-**Late evening, latest first:**
+**Priorities, from the owner via lead:** Projects views are design's first priority, alongside reviewing the switch's ported pages. Plan: projects-views/PLAN.md. Issues: issues/projects-*.md.
+
+**Decided tonight:**
+- Saved views live in git, in `<issues folder>/views.yaml`; column color, description and limit go in schema.yaml; `start` sits beside `due`; any number field sums (lead, for the owner; planning DIRECTION §4 updated).
+- The reach mark records the ask, not the outcome ("ines commented and asked builder-7 to look now"); a send gets no mark (review/reach-agent/DESIGN.md).
+- Reach applies to review summaries and inline review comments too (collab-reach serves them; reach-ui's line resumes later).
+- "On this page" is the outline's one name everywhere.
+- The mock API retires; the serve must be able to show every state a page needs (told architect).
+- Mentions of the branch picker's cap: "The first 100 branches · View all branches", only when capped.
+
+**Landed on githost main overnight, latest first:**
+- design-system: the issue page's sections on the shared Outline (78e0b5693), and the outline beside files and docs with the sticky file bar (3474122ec).
+- reach-ui: the reach line on runner's real read (c24e1ed34), first built at c062e5ce5; the comment mark (45abb7309).
+- pr-type: a decision's options all in view (5c060addc..e1f3f72bd, then e81099146); Clone as the Code page's primary action (53a7fb079); the file list's last-commit column (67d1c298c); three nits (c8cb59b1c).
+- Main's typecheck went red from 8fcf62045 (collab-reach) and is green again at e50d7a22f.
+
+**In flight:**
+- projects-ux: the board is signed (lead and owner saw it, and the owner's +-offset catch is fixed and measured), landing now; then the table. Follow-up: Parent as a Display field and a lane grouping.
+- views-ux and roadmap-ux: DIRECTIONs signed (views-ux/, roadmap-ux/); prototypes now.
+- pr-type: column heads, after the board lands.
+- port-review: its harness is built; it's waiting on the system serve's seed (plat-retire).
+- plat-web: sign-in pages signed with two changes (review/signin/); the code pages come through port-review.
+
+**What didn't work, tonight:**
+- I signed the board's frames and missed the column's + sitting 50px in from the edge; the owner caught it. A trailing-edge rule is going into ui:rule (design-system) so it isn't left to anyone's eye.
+- pr-type landed a second outline (Contents) an hour after the shared one, without frames. It's rebuilt on the shared piece now. The rule that still holds is frames before anything people see lands.
+
+**Late evening (2026-12-14), latest first:**
 - **Reaching an agent from a comment:** settled (review/reach-agent/DESIGN.md, reach-ui's NOTES.md and frames). One checkbox under the box ("Interrupt it now" / "Wake it now"), the button names the act, the mark is in the verb. Lead said go after showing the owner four frames; reach-ui builds it on main against a stub of runner's reach read, which gains `default` and `manage` once runner-server lands the session aspect (days). Frames of the built pages before landing.
 - **Outline (owner: "smushed and mixed with the content"):** design-system's Outline is a panel beside the document (popover when narrow), h2–h4 with a filter, and the file toolbar is a one-line sticky bar that names the file once stuck. Signed; landing. Nits left to it: seat the panel's top with the bar's; code headings in mono on docs. Frames go to review/outline/.
 - **Code page:** pr-type landed the last-commit column (67d1c298c; headline dropped at 390, size gone, blank past the walk's cap with one line saying why; Code front page ceiling 10→11) and the three nits (c8cb59b1c: "Markdown" hint, "Nothing for you" only when there's something to look in, one-line single changes). Owed: a frame of the capped case. Clone button weight is pr-type's call.
