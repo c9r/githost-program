@@ -80,7 +80,7 @@ The cost is a repository that can't take writes during its own backup. For the s
 ## Decided (platform-lead, 2026-12-15)
 
 1. **No data moves at the switch**: githost.ai is redeployed fresh. So format 2 only, and no format-1 adapter.
-2. **Freeze**, as recommended in point 2.
+2. ~~**Freeze**, as recommended in point 2.~~ **Superseded the same day: port main's trigger snapshot, not the freeze** (plat-d1's correction of point 2, which platform-lead accepted). Main didn't freeze: `exportStart` recorded each exported table's highest rowid and installed triggers in one transaction, so the first update or delete of a row that existed saves it as it was into `_x_o_<table>`, and `exportRows` pages the live table up to that rowid, preferring the saved copy. RepoDomain is one Durable Object's SQLite, as main's Repo DO was, so it ports as is: every page belongs to one moment, writes never stop, and the extra storage is only the rows changed while the export is open.
 3. **Keep main's paths** (`/api/repos/:r/export|restore`), so backup.ts barely changes.
 
 plat-d1 will likely build it, since it rides on the imports multipart path they wrote.
