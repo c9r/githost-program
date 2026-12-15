@@ -239,3 +239,29 @@ sources check ([]), mcp's 38 tests and lib's 116 Node and 10 workerd tests are a
 - **The connector token's resource** must be mcp's own host's `/mcp` after the split. (plat-retire)
 - **Supervisor tools** need `auth` in the seal's aud and an auth client. (plat-retire)
 - **The switch to rest's composition**, per tool, as each area lands. (plat-fetch)
+
+## Status: issues and pulls (plat-record, 2026-12-14)
+
+- **Issue tools, merged into project/platform** (mcp-issues): issues, issue, open_issue, update_issue,
+  comment, edit_comment and delete_comment, onto Repo's /issues with S(mcp, collab).
+  - Database issues are the only issues in the target (collab-port, plat-actors). Issue files and
+    `promote` come back with the record and conversations aspects.
+  - Each tool resolves `owner/name` and the logins it names in one directory batch
+    (`repoAndLogins`, new in @githost/directory/read). A read names its people with one more batch
+    (`namedByIds`).
+  - Bounds: issues 3, issue 4 (with the Inbox's subject mark on a first read), the writes 2. A
+    tool's bound counts its directory reads as well as its client calls.
+  - Mentions are the logins rest's bodies link (`candidates`). A bare `@name` is the repository
+    owner's agent when there is one, else the person.
+- **Pull tools, proposed** (mcp-pulls): pull_request 4, open_pull_request 4, update_pull_request 3,
+  review_pull_request 2.
+  - POST /pulls reads this repository's own tips in its transaction (collab-port/4), so
+    open_pull_request names branches. A given oid that moved is 409. A fork's head is read from the
+    fork's object through repo's new refs-client.
+  - Waiting: pull_files and review line comments need the engine's diffs (plat-pack's code aspect).
+    merge_pull_request and cancel_merge need the merge aspect (collab-port/3) and the merge path.
+- **A check:workers miss, fixed forward:** mcp-issues' fakes imported `@githost/directory/d1`, which
+  only its writers may import. The fakes now take `D1Like` from read. plat-md's crons review also
+  relaxed the check to ignore type-only imports.
+- **Next:** the supervisor and session tools, on auth's clients, which have landed, then code reads
+  and commit_files as plat-pack's code aspect lands.
