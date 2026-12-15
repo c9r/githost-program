@@ -5,6 +5,28 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-15 night): main at 819ccb0f1, after the history rewrite (githost main was 2711fd21d, now 95316fa14 and on).** githost.ai is being deployed from main by selfhost (sh-cfdeploy). lead withdrew the earlier conditions at the owner's word, so it redeploys as fixes land.
+- **Landed since the evening:**
+  - CI end to end: the runner on /api/runner, queued runs before a runner takes them, the hand-over race fixed, and a silent runner's dispatch failed after 15 minutes (plat-md). Artifacts, Actions and check REST (plat-record).
+  - The REST surface from plat-pack's live route audit (notebooks/route-audit.md):
+    - the viewer's own routes (plat-fetch);
+    - notifications and notices (plat-git);
+    - agents' sessions, tokens, budget and messages (plat-mainfix);
+    - GitHub's org routes (port-backup-auth);
+    - watches, overlaps and requested reviewers with teams (rev-git);
+    - the search index (plat-retire).
+  - A-615 relanded with git's seal addressed to auth, after a revert that cost an afternoon of 401s (rev-authority).
+  - A site administrator is not admin on every repository; backup gets its own S(api, admin) export door instead (plat-d1, reviewed by rev-authority). The reason is tenant isolation on a public host.
+  - Strangers' raw images have their own limit, and the 429 page names the limit that refused (rev-authority).
+  - /join, the code-page walk (979/979 links), the empty repository's Projects, and REST @mentions.
+  - The web suite runs on serve:system (plat-webhooks): 76/133 at the last count, with the failures triaged by owner in notebooks/web-suite.md.
+- **Checks at 4a1470ad7:** api 881/881; repo 1460/1461; tsc clean; config/check and gaps clean. Battery 58/58 at e974b0519; test:system 21/22 there. The one failure is the subrequest audit crediting a concurrent alarm's Tenant call to a CI read; the route makes 1, and sys-battery is fixing the attribution.
+- **Open:**
+  - Concurrency on one repository: no long work inside a Durable Object's request. plat-actors is establishing it on every git path and for maintenance before the record moves to githost.ai.
+  - plat-gql's review and merge-queue fixes need main merged in.
+  - GET /orgs/:org/agents: port-backup-auth.
+  - The remaining web-suite failures: by owner in web-suite.md.
+
 **Update (platform-lead, 2026-12-15 evening): main is the system, now at fed6af0e2.** project/platform is retired, and every proposal merges into main.
 - **Landed today:**
   - backup B-11..30, so no backup row is missing;
