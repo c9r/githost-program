@@ -4,51 +4,46 @@
 repo, api, mcp, web, git, and the router for githost.ai's mixed host) are carrier.md's "The Worker
 layout". This section says how each Worker's configuration is written, checked and varied.*
 
-## One config per Worker, as code
+## One config per Worker, as data (landed as proposal/plat-md/split-1)
 
-Each Worker has `apps/<worker>/cloudflare.config.ts`, a `defineConfig(({ mode }) => …)` for the
-`cf` CLI (@cloudflare/config). The config builds on a plain-data `resources.ts`, which holds the
-names of D1 databases, R2 buckets, queues, containers and rate limits, and which Worker defines
-which DO class. Two modes:
-- **`local`:** `wrangler dev` and the Vitest pool. Local vars with valid defaults (a local origin,
-  empty secrets the code refuses at use), no containers (the native engine and runner stand in).
-- **`production`:** an instance's deploy. Names come from the instance file that
-  `GITHOST_INSTANCE` points at (scripts/selfhost/instance.ts): a prefix, its domains, the pinned
-  container image references, `hooks`.
-
-What's landed on the gateway today follows this. Each Worker in the split gets the same shape.
-Resources shared across Workers (a D1 database, an R2 bucket) are named once in a root
-`resources.ts` that every Worker's config imports, so two configs can't disagree on a name.
-
-## Bindings form a DAG, checked
-
-Each Worker binds only what it calls: DO namespaces cross-script (`bindings.durableObject({ worker,
-exportName })`), and other Workers as `bindings.worker`. Calls go one way:
+- **`config/workers.ts`** is the one hand-written list: each Worker's role, package, the Durable
+  Object classes it defines, and its edges, meaning which Workers it binds and which of their
+  classes it calls directly. An edge may be local-only. It also holds `QUEUES`: each queue's one
+  consumer and the Workers allowed to send to it, since a queue binding is the authority for its
+  messages (design/secrets.md).
+- **`apps/<role>/resources.ts`** declares what that Worker owns: D1, R2, KV, the queues it
+  consumes and sends to, Containers, rate limiters, secret names and local vars. A resource
+  another Worker binds is named there by its owner (`uses: { owner, kind, binding }`), so every
+  name lives once.
+- **`config/worker-config.ts`** turns those into a cf config. Every
+  `apps/<role>/cloudflare.config.ts` is three lines. Modes are `local` (serve and tests, with
+  native engine and runner) and `production`, where an instance file (`GITHOST_INSTANCE`)
+  supplies `workers[role] = { name, resources, vars, host }`.
 
 ```
-router → web, git
-web, api, mcp, git → auth, repo
+router → web, git                (+ api, mcp locally: one host and port for serve)
+web → auth, repo
+api, mcp → auth, repo, web       (web: the page cache's purge)
+git → repo
 auth → repo
-repo → engine
-engine → (none in the platform)
+repo → hooks, engine
+hooks, engine → (none)
 ```
 
-(platform-lead, 2026-12-14, final; system-design.md wins where this differs.) repo never calls
-auth, and engine calls nothing in the platform, so pushes and reads don't depend on auth being
-up. repo verifies seals with auth's public key. Whatever repo has to tell Account goes by a
-Workers Queue that auth consumes: `githost-wake` (the Inbox's wakes and takes) and
-`githost-session-moved` (the RunnerQueue's moves). A queue binding isn't a script edge, so the
-check counts producers and consumers apart from the DAG. Because no Worker binds one that binds it
-back, a deploy in order from the leaves (engine, repo, auth, then the fronts, then the router) never names a script that doesn't
-exist yet. That ends the staged first deploy and its `-first` config: the
-`withWeb`/`instance.web` switch goes once the router exists.
+(platform-lead, 2026-12-14; system-design.md wins where this differs.) repo never calls auth:
+what repo tells Account goes by queue (`githost-wake`, `githost-session-moved`). A deploy from
+the leaves never names a missing Worker, so the staged first deploy and `withWeb` go.
 
-**The check** (`checks/bindings.ts`, per Worker, run by `pnpm check:bindings` and in CI):
-- build each config with `cf build` in each mode and with the instance switches (hooks on/off);
-- assert the built `worker.config.json`'s bindings equal what the Worker's `Env` declares, with
-  nothing missing and nothing extra, and the mode-absent set exact (containers in local);
-- a root check reads every Worker's built config and asserts the cross-script edges form the DAG
-  above, with no cycle, and that every DO class has exactly one defining Worker.
+**The check** (`pnpm check:workers`, config/check.ts) builds every Worker in three cases (local,
+an instance, an instance with hooks off) and asserts:
+- each Worker binds exactly its edges and classes, and exports exactly what it defines;
+- the call graph has no cycle;
+- each class has one definer;
+- each queue has one consumer and only `QUEUES`' producers;
+- HookLoader is bound exactly when hooks are on.
+
+web stays on its Astro config until its port, listed as pending. Per-Worker parity against each
+Worker's own `Env` comes with each port.
 
 ## Limits per Worker
 
