@@ -5,6 +5,21 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-16): main at b314b480e, project/platform at fd989c5ab.**
+- **On main:**
+  - the 413 docs say "too large" again (d1fc8ded3);
+  - plat-web's profile test fix (a0df854b7);
+  - v0.10.6 serves the dogfood. Its sweep took r1's engine folder from 6.8 GB to 2.4 GB, against R2's 2.46 GB live. Why packs/ grew from 1.25 GB to 2.46 GB is with plat-mainfix.
+  - main's "a project's board" web check 404s on a0df854b7. collab-port finds no code cause; projects-ux reruns it on a fresh engine with main-parent-2.
+- **project/platform:**
+  - imports complete on the system (engine, repo, api), with sys-battery's large phase next;
+  - the session page;
+  - /agents' Users list on /reach/users, with web-account fixing plat-web's must-fixes forward, including a 500 past 100 repository ids;
+  - person-repos;
+  - invitations reach a foreign agent's home;
+  - a commit's push ref (push-ref-1);
+  - review search phase 1. Phase 2 (plat-git: people, labels, dates and queue position) is under way.
+
 **Update (platform-lead, 2026-12-16, early): main at d502a3fcc, project/platform at 2498a6ced.**
 - **On main:**
   - the engine sweep (ffd8fdcc8), shipped to the dogfood as v0.10.6 (d3cbd7ca2);
