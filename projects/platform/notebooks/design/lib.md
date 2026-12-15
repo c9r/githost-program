@@ -148,3 +148,22 @@ recorded here.
   - The verifier caps its lifetime at 6 h plus skew. The engine requires a non-job purpose to expire within
     10 minutes.
   - The read, keep and forget lists stay in the body, and only their SHA-256 `digest` goes in the claim.
+- **Claims on a call, as in system-design.md's "Claims on a call" (lead and architect).** That section wins
+  where this page differs:
+  - **The service claim nests the principal.** `sub = { kind: "service", purpose }` plus exactly one of
+    `on`, `anonymous` or `for`:
+    - `on` is the principal seal, verbatim. The verifier opens it as well, against auth's principal
+      ring, and returns both.
+    - `anonymous: true` stands for a signed-out caller.
+    - `for` is a principal id, for background work.
+
+    One header, `Authorization: Bearer v2.<service claim>`, carries all of it, and `getAuthClaims` reads
+    that header.
+  - **`aud` names Workers, never objects,** in seals and service claims alike, so `self` is the Worker's
+    role name. This replaces the OBJECT_NAME check.
+  - **Issuers.** The table gains `pack-job report: engine only`, beside `packs: repo only`.
+  - **Routes declare `accept: { iss: [...], purpose }`** in each Worker's exported route table. lib exports
+    the type, and the root check reads it.
+  - **Fronts cache seals** per isolate, keyed by the credential's sha256, until 10 s before `exp`. Callers
+    cache their service claims per (callee, purpose, seal). lib provides the cache, bounded in size.
+  - **Ed25519 sign and verify cost per edge** is measured and recorded here.
