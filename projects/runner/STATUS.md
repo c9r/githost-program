@@ -25,6 +25,14 @@ message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes 
 and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b); the env leak, trust merge and plain push
 (5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36); wake retries and dead letters (c296f4a7e); a role recast within a second is said (83828bc8a); a teammate who writes there wakes the agent (079f9c4f4).
 
+**runner-server, stopped 2026-12-15 for slots (lead).** When resumed, fetch its unpushed work first:
+program `refs/archive/ended/runner-server/20261215T061540Z/heads/project/runner`, and githost
+`refs/archive/ended/runner-server/20261215T061540Z/worktree`, which holds uncommitted blockers work on
+proposal/runner-server/blockers over 79d964c. Then: the session aspect's cutover blockers (Inbox lines
+through the actor queue, retention config, org same-root, usage in SessionListed, guide text once
+/code lands), reach's Domain port with `default` and `manage`, "Woken by…", and folding
+transcript/0002 into 0001.
+
 ## Who is on what
 
 | Who | On |
