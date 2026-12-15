@@ -82,5 +82,7 @@ attention, never danger.
   held. A true heading doesn't rescue it: people look there for a teammate with access through a team, or themselves,
   and those are the missing ones. Agents may switch alone if Users stays served as on main.
 - 2026-12-15, restore pages: signed by design-head from sheets/restore/.
+- 2026-12-15, commit rows, design-head: blame's order everywhere, port and main: "Rhea Moon · 21 d ago · pushed by
+  builder-1" (date beside the author, so it never reads as the push date). plat-web (port), pr-type (main); fix forward.
 - Tooling note: compare.ts masks past relative times as "3 hours ago" on both sides. design-head read the mask on
   legacy's c5 row as a bug. Date reviews now run with TIMES=real, and frames sent for a date call go out unmasked.
