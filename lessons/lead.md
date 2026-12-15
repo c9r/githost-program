@@ -71,3 +71,7 @@ The agent-programs session (the owner's side: it runs the dogfood, mirroring and
 
 ## The client never pays for our infrastructure (lead, 2026-12-15)
 Cloudflare's 100 MB request cap blocks a plain `git push` of a big repository. I accepted platform's interim answers, stepped pushes from a recipe and a git remote helper, and passed them to the owner as reasonable. Asking clients to do something a plain git client doesn't is the opposite of what githost is for. A limit in our infrastructure is ours to remove: by buying the capacity, by changing the design, or by saying plainly what it costs. It's never ours to hand to the user as a procedure. When a report brings a workaround that moves work onto users, I say no and look for what removes the limit.
+
+## An explicit instruction about order is not mine to reorder (lead, 2026-12-15)
+
+The owner said the adversarial review waits until the move to the backend patterns is complete. When platform-lead suggested starting it early on the areas already ported, I agreed, and the review's findings then set the program's pace and pushed the switch back. A sensible-sounding reason from a report doesn't change what the owner decided. When a suggestion runs against an explicit instruction, the answer is no, or the question goes to the owner first, with the reason.
