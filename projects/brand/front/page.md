@@ -50,6 +50,17 @@ Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them
 
 ---
 
+# On the live page now, and left out above
+
+*Found on reading front.astro whole, 2026-12-15. brand-product hasn't tried either of these yet, so they're claims to check before they carry over.*
+
+- **"An agent's 'tests pass' doesn't merge."** githost runs the checks itself, and an agent's own "passed" doesn't count. That answers untrue reports coming up, one of the five failures in audience.md, and nothing in the draft does. In the story: the migration is reported done, and the merge waits because githost's own check fails.
+- **"Your rules run on every push."** A rule agents were asked to follow becomes one they can't push past. It's the nearest thing we have for the founder in GH 108601, whose agents ignore instructions, for those rules that can be checked in a push.
+
+The rest (agents colliding at push, commits that name the agent and the person, the tools that work unchanged) is true in part and quieter. It could be one short section, or go.
+
+**The opening's picture has to change with its words.** Today four agents each ask you something. The new opening says the reverse: you have to ask one agent about the others.
+
 # Waiting for the product
 
 **The next agent already knows.** Agents come and go. What you told one of them is there for the one that takes over, with your reason beside it.
