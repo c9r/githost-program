@@ -289,3 +289,10 @@ After the cutover, every push to the dogfood failed with HTTP 500 in receivePack
 - My reproduction on a fresh v0.8.0 with the program repository's 27 branches didn't fail. It couldn't have: it ran no backup.
 
 The 777 MB trace store was Miniflare's local observability, which wrangler dev turns on by default (X_LOCAL_OBSERVABILITY). The serve now sets it to false and deletes state/wrangler/v3/observability at each start; it holds no githost data. The one-Miniflare serve from the cf move doesn't turn it on.
+
+## Trimming the dogfood tools, stopped early (sh-trim, 2026-12-15)
+
+Lead asked me to sweep projects/selfhost/tools for paths nobody uses. Then the goal changed: githost.ai becomes the record's home, and the local dogfood is a stop-gap, so the trim stopped here.
+- **Landed:** removed `dogfood-join.mjs` and `dogfood-mint.mjs` (166 lines). They were leftover JavaScript copies from before the TypeScript move. Nothing ran or copied them (TOOLS lists only the `.ts` files), and no test used them.
+- **Not landed:** the rest of the trim is in an unpushed commit on local branch `sh-trim/wip`, which the platform keeps under `refs/archive/ended/sh-trim/` once I'm stopped. It covers: a fresh start is the master; `--record` is a path, with no `record-auth`; no `cutover`, `MIRROR=off` or `enroll --all`; mint, join and repoint are gone; no `.mjs` release-script fallback, ROOT/githost migration, "human" kind or pre-links fallback; no pbcopy, plutil or `cp -c` fallbacks; `master on|off` is kept as the way back. tools, carry and stop pass 0 failures with it. The build tests (start, upgrade, master) weren't brought over or run against v0.10.1.
+- **Found while reading:** agent-programs calls `dogfood-enroll.ts NAME [--maintainer]` and reads `MIRROR=out` from dogfood.env (owner, log #277039), so both have to stay. At v0.10.1, `POST /api/principals` with `owner` keeps the bare name (CHANGELOG), so enrolled agents are `name`, not `githost/name`. dogfood-upgrade.test.sh greps "something answers on", but dogfood.sh now says "is in use", so that check fails as written.
