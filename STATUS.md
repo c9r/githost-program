@@ -8,6 +8,8 @@ githost's main is mirrored to github.com/c9r/githost.
 
 *(lead, 2026-12-14 early; history is in git)*
 
+**A new lead session reads `roles/program-lead.md`, the charter's Guidance and `lessons/lead.md` in full before acting on anything.** On 2026-12-15 a session skipped them and repeated nearly every failure written there in one evening: recipes in briefs, an audit over the leads' heads, the owner's side's words passed on as the owner's, and the owner asked to make calls that were the lead's.
+
 ## For you
 - **The new front page (/) shipped in v0.7.20**; design-head's front-a and front-b are polishing
   it, with brand-lead owning the words.
