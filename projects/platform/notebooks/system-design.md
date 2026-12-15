@@ -171,7 +171,7 @@ One header carries everything a callee checks:
   - `purpose`;
   - `exp`: 60 s;
   - `rid`;
-  - and exactly one of:
+  - `acting`, exactly one of (lib's `acting.kind`):
     - `on`: the principal seal, verbatim;
     - `anonymous`;
     - `for`: a principal id, for background work.
@@ -179,7 +179,8 @@ One header carries everything a callee checks:
   signatures: the outer one against the issuers it accepts for this route, the inner one against auth.
   Nesting binds the seal to the caller and the purpose, so a seal lifted from one call can't be
   replayed by another Worker or for another purpose. It's also one header, which is what
-  `getAuthClaims` reads. *plat-record: this is `on` in the service claim, beside lib.md's `for`.*
+  `getAuthClaims` reads. As built in `@githost/lib` (lib-2): Ed25519 v2, `aud` the callee's role,
+  and verifier keys as `IssuerKeys {principal, service}`.
 - **`aud` names Workers, never objects,** in seals and service claims alike. A front asks auth for
   a seal addressed to the Workers it will call (git: `["repo"]`). A seal isn't bound to an object,
   because a front doesn't know an object's id before it resolves the name, and the binding would add
