@@ -1,5 +1,9 @@
 # githost's first deploy: staging.githost.ai
 
+*2026-12-15: superseded. The owner chose to deploy production, githost.ai, directly: no staging and no checklist gates. sh-cfdeploy sends the deploy commands. This page stays as the list of checks worth running on any instance, and as the path for a future staging.*
+
+**OAuth clients are never shared across environments (the owner, 2026-12-15).** Dev, staging and prod each have their own GitHub and Google apps, with their own client ids, secrets and callbacks. A staging instance gets its own apps and reads only its own environment's auth file. It never takes a second redirect URI on production's client.
+
 *For the owner. selfhost-lead, 2026-12-13.*
 
 *Updated 2026-12-14 for `cf` and for deploying main, after a dry run of these steps on main at 2589b21a072f29890be10125c23fd686216e287b passed. The account side is done: githost.ai registered, Workers Paid and R2 on.*
@@ -56,7 +60,7 @@ The engine and CI runner run as Cloudflare Containers from images that githost's
 
 ## 4. Sign-in: a GitHub OAuth app for staging (GitHub)
 
-The claim link in step 7 makes you the instance's administrator by signing in, so a provider must exist before it. GitHub OAuth apps have exactly one callback URL, so staging gets its own app, and production will get another.
+The claim link in step 7 makes you the instance's administrator by signing in, so a provider must exist before it. Staging gets its own apps, never production's (above).
 
 - github.com → Settings → Developer settings → OAuth Apps → New (under an organization's settings if it shouldn't be yours personally).
 - Homepage URL `https://staging.githost.ai`, Authorization callback URL `https://staging.githost.ai/signin/github/callback`.
