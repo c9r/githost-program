@@ -336,3 +336,21 @@ All of these are merged on githost `project/platform` except the last, which is 
   - repo's git routes accepting a job `on` (401 `auth` for a dead run, 403 `forbidden` for a live job without the permission; agreed with plat-d1);
   - goal items 1 (org fed views) and 2 (the event path, whose plan and cost go to platform-lead first);
   - assembly on the one-Miniflare serve.
+
+## Lists in GitHub's orders, and the grant check made two-sided (plat-git, 2026-12-14)
+
+- **Repository lists** (tenant-lists-1, merged). This follows platform-lead's decision on lists.
+  - `GET /directory/repos` takes `sort=name|created` and `direction`, with GitHub's defaults (name ascending, created newest first).
+  - It pages by a keyset on (key, repoId), each sort through its own index. Directory 0002 adds `created_at` from repo/created's `at`, a generated `name_lc`, and owner-first twins for `?ownerId=`. A person's Tenant also holds their agents' repositories, so rest asks for one owner's.
+  - The cursor is opaque and names its sort and direction. A cursor from another list is refused, never misread.
+  - The reader's rank is computed in the page's own read, so reach costs no extra query per row. It is the lowest over the principal and each link of its chain, using SQLite's scalar `MIN`, which a single argument would turn into an aggregate.
+  - The page scans at most 2000 rows and filters in code, so a reader who reaches little gets a short page with a `next`, never an unbounded read.
+  - An agent's grant and a fine-grained token's `repos` narrow the list, and an expired grant lists nothing.
+  - **Who the reader is.** The grant comes from `requireFreshGrant`, which now returns it on `ContextAccess`, so there is no second home read. A signed-out reader sees the public repositories. A front's service claim `on` a seal reads as that principal. Account acting `for` an id reads every repository.
+  - `role` is the role by the one rule, before the grant's scopes narrow what the agent may do. can() stays the judge of that.
+- **Org reads.**
+  - `GET /` answers `base`.
+  - Teams carry `members`, a count kept by INSERT/DELETE triggers on team_members (reach 0003). The upsert in putTeamMember fires no INSERT trigger on a repeat, and a test checks that.
+  - `GET /reach/members?role=` filters through `members_by_role`.
+- **Grant versions must be equal** (architect's record; plat-record's lib change). An older seal is 401 `grant-stale`, so the front re-verifies. A newer one is 503 `grant-pending` with Retry-After, so the front waits, because the home hasn't taken auth's change yet. Before this, an unacked narrowing left the wider grant in force. Repo's call sites didn't change. grant-pending-1 adds the test that an undelivered narrowing refuses the agent at once, at its home and elsewhere, and that delivery restores it.
+- **Still owed from the list work:** description, fork, defaultBranch, updatedAt and pushedAt come with a `repo/facts` event in the event-path plan. Rest leaves them null until then.
