@@ -390,3 +390,23 @@ On projects-ux's BoardColumns (main db8deec49). Frames: `projects/design/frames/
 - The name stays a bare text node in the heading: the web checks read `board-col-h"…>Todo `.
 - WebKit's actionability check says `<html>` intercepts clicks on the "…" button though
   elementFromPoint is its icon; Chrome's real clicks work. Shots click by script in WebKit.
+
+### Compare and the diff budget (pr-type, 2026-12-15): the plan
+
+Asked by design-head (four states: placeholder, truncated lists, large diffs, too large) and
+platform-lead (bounded read at the source, `Later` streaming at the body's end, fragment URLs; our
+own component and script, no islands, no framework endpoints). One budget in the engine's shared
+file diff, used by compare, commit and pull files:
+- Inline: about 50 files, 3,000 lines or 2 MiB a response. A file past 500 changed lines or 4 MiB
+  is omitted (sized from the object header, never loaded). Tree diff stops at cap+1. Per file:
+  `omitted: budget | large | binary | generated` (lockfile names; .gitattributes only if one
+  bounded read). One file's diff on its own: compare with `path=`.
+- From plat-limits2's audit (row in their read-bounds notebook): commit stats only over what was
+  diffed, flagged partial when filesTruncated; paged commit/pull files build only that page's
+  patches; pull files stop at 3,000 changes with `truncated`; raw .diff/.patch sizes from headers;
+  MCP compare reads through the same budget (tell plat-limits2 the field names).
+- Engine 422 "Timeout:" becomes the "too large to show here" state, never an error page.
+- Sizes: land-storage...hooks/pushed is 1,319 commits, 1,397 files, 15.8 MB of patch. main...
+  hooks/pushed is 0 ahead, 448 behind, no files, yet 10 s in production: time gateway against
+  engine, and the engine's object reads against its walk (work/cmp.sh); pack access goes to
+  plat-pack through platform-lead.
