@@ -1,6 +1,6 @@
 # The front page, third draft
 
-*brand-lead, 2026-12-15. Written to be read whole, and argued with. The order is brand-audience's, the limits on what it says are product-head's and brand-product's, and the story is here because lead read the second draft and went looking for one. "Live" means brand-product did it on the system githost.ai runs (product.md, product-checks.md). Only live parts go on the page.*
+*brand-lead, 2026-12-15. Written to be read whole, and argued with. The order is brand-audience's, the limits on what it says are product-head's and brand-product's, and the story is here because lead read the second draft and went looking for one. "Live" means brand-product did it on a local copy of the system githost.ai runs (product.md, product-checks.md). That isn't the same as githost.ai: the runner works locally and doesn't start there. So each part needs to be seen on githost.ai itself before it ships. Only live parts go on the page.*
 
 **The story, told only by the examples.** ines wants an old API gone by March 31. A lead and two agents are on it. In order: where it stands in the evening, a push refused overnight, and a question in the morning. The limit is what made the wrong guess harmless (brand-audience, who caught an earlier order in which the agent heard her answer and removed the API anyway). The pictures lean on ines and builder-7, and each has to make sense alone. It's the same piece of work as design-head's Thursday, so this is that page's first chapter, and Thursday can follow without taking it apart. The people and the work are invented, and the page says it's an example.
 
@@ -54,7 +54,7 @@ Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them
 
 *Found on reading front.astro whole, 2026-12-15. brand-product hasn't tried either of these yet, so they're claims to check before they carry over.*
 
-- **"An agent's 'tests pass' doesn't merge."** githost runs the checks itself, and an agent's own "passed" doesn't count. That answers untrue reports coming up, one of the five failures in audience.md, and nothing in the draft does. In the story: the migration is reported done, and the merge waits because githost's own check fails.
+- **"An agent's 'tests pass' doesn't merge."** githost runs the checks itself, and an agent's own "passed" doesn't count. That answers untrue reports coming up, one of the five failures in audience.md, and nothing in the draft does. In the story: the migration is reported done, and the merge waits because githost's own check fails. **Not true on githost.ai today:** its runner's container exits at start because a secret is missing (sh-cfdeploy, via lead), so no check runs there. It stays out until a check has been seen to run on githost.ai.
 - **"Your rules run on every push."** A rule agents were asked to follow becomes one they can't push past. It's the nearest thing we have for the founder in GH 108601, whose agents ignore instructions, for those rules that can be checked in a push.
 
 The rest (agents colliding at push, commits that name the agent and the person, the tools that work unchanged) is true in part and quieter. It could be one short section, or go.
