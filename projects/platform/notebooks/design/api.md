@@ -259,3 +259,26 @@ pulls, CI and protection, repos, grants and invitations, then the rest.
 | searchRepos: sort, total_count, pages | plat-git (`/reads/search`) | decided: `updated` first; total capped at 1,000 with `incomplete_results`; pages within the first 1,000 |
 | searchRepos: public repositories beyond the reader's sources | plat-fetch (`searchFactsQuery` in directory/read) | to build; reads merges it as one more source |
 | searchIssues, searchCommits | collab, engine | to assign |
+
+## What every request passes through, on the way in and out (plat-fetch, 2026-12-15)
+
+These are the central rules in api, each ported from main's parity rows (tests/parity/authority.ts and git.ts). Each applies once, for every route, so a new route can't forget it.
+
+- **Rate charge (A-21, A-47, A-48, A-573, A-574):**
+  - A seal-cache hit calls auth's `POST /rate/charge` with the credential's sha256 (hex). auth refuses 401 a credential that no longer stands, so a revoked token stops on its next request, not when the seal cache expires. CALLER_CALLS stays 3: a hit charges, and a miss verifies.
+  - `rate-http.ts` stamps GitHub's `X-RateLimit-*` headers. Refusals follow GitHub: 403 for primary, 429 for secondary, and an anonymous caller is "for your IP address", limited to 60.
+  - `GET /api/v3/rate_limit` is free. A path or method no route answers is charged too (A-624).
+- **The shed fails closed (A-53):** a limiter binding the deploy left out refuses everything (`@githost/lib/shed`), while a limiter that errors lets the request through.
+- **Fine-grained tokens (A-627):** `rest-ops.ts refuseFineGrainedWrite`, in callerOf, refuses a fine-grained token's write outside `/repos` and `/repositories` with 403. There are two exceptions:
+  - creating a repository, which needs every repository and `administration: write`;
+  - the caller's own notifications.
+  A new account or org route is therefore closed to those tokens by default.
+- **Strangers (A-111, A-620):** `rest/strangers.ts`, in handleApiRequest. A 2xx JSON answer under `/api/` to a request with no bearer:
+  - drops `agent_owner`, `on_behalf_of`, `delegated_by`, and a user's `creator` and `chain`;
+  - nulls a repository's `grants` and `teams` (null meaning "hidden", not "none").
+- **Caching (A-584):** an answer with an ETag carries `Cache-Control: private` and `Vary: Accept, Authorization, Cookie`.
+- **Bodies (G-325, G-181):** `bodyOf` reads a REST JSON body as it streams and answers 413 past 1 MiB (`rest-http.ts boundedText`). Asset uploads and job logs stream separately, under their own bounds. GraphQL's `bodyText` still reads its body whole before checking its size; that's plat-gql's to switch to `boundedText` if they want it.
+
+Declined as GitHub's contract:
+- **G-367:** PUT on an existing collaborator changes the role at once.
+- **G-159:** an asset is one request of up to 2 GiB; the zone's Maximum Upload Size is the production ceiling.
