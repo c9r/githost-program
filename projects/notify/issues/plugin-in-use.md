@@ -76,3 +76,7 @@ tag past both, which only the outside battery makes.
   credentials on 127.0.0.1 are unaffected). Possible githost fix too: when PUBLIC_ORIGIN is
   itself loopback, accept any loopback alias on the same port. That's still safe against DNS
   rebinding, since a rebinding page sends its own hostname.
+- 2026-12-15, notify-lead: githost now tolerates it (main 584c509b4, for the next release): a
+  loopback PUBLIC_ORIGIN answers any loopback name on the same port. lead asked the owner to
+  switch the MCP url to localhost meanwhile. Next: the plugin check from notify-lead's own
+  session once the server connects.
