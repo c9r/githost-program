@@ -123,6 +123,15 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - **The form does set roles,** one call for each repository, at most 10. With the shell, the create and the start that may come close to web's 20. Count it before building.
 - **The older create forms** at /settings/agents and an organization's agents page go, and tests/web, which makes its agents there, moves in the same change.
 
+## What Stop says
+
+*product-head decided what Stop promises, 2026-12-15. The page's part is mine. Read in the code, nothing run or built.*
+
+- **"Stopped" only when githost knows the session ended.** While its computer hasn't answered, the page says so: "It can't change anything on githost. It may still be running on ines-mac, and spending, until that computer is back."
+- **Whether it has answered** is the computer's last call compared with when the stop began. auth's `online` means a call in the last 3 minutes, so a laptop just closed would still read as online.
+- **"It can't change anything on githost" isn't true yet.** A stopping session keeps its token for up to an hour and may push, merge, comment and start agents. plat-retire is closing that, and the sentence lands with it or after it.
+- **Stopping a whole tree** uses the same words for each agent that couldn't be reached, and counts them.
+
 ## First look (2026-12-15)
 
 Screenshots are in [page/](page/): `none` is the demo seed as it is, with no statuses. `many` is 30 **invented** statuses, fed from a local file that isn't in the code. `noboard` is a repository with no ranked cards. They were taken just before the headings became "What comes first" and "Under way".
