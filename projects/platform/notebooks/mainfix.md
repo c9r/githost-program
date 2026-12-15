@@ -228,3 +228,35 @@ packs that overlap it. To confirm it's live overlap, list `packs` and `garbage` 
   - Conflicts were mechanical: platform's `authed` calls now go through `gateway_http()`.
   - Skipped 65fe8252a (main's one diff budget): platform already has its own `held` budget with
     Load diff, and porting main's would add a second mechanism.
+
+## 2026-12-15: the freeze, then the switch (plat-mainfix)
+
+**Main before the freeze.** /32 (the merge over-send: per-path intersection of tree additions
+over a merge's parents; a dogfood fetch of all branches went from 17,128 objects to 32) landed as
+cd7d78ff6 and shipped as v0.10.10; /34 (memory.rs: an engine fetch streams its pack) as
+dc0c9a141. Then the owner froze main and v0.10.x. /30 (405 with Allow) and /35 (the cold fill
+overlapped with receive, FILL_THREADS=4) are pushed as records only; the fill overlap waits until
+after the switch.
+
+**E-59 (bounded diffs).** My /31 was superseded by plat-pack's /116, main's own bounds, which is
+merged. The 3 engine failures in my run were the full disk, not the change.
+
+**Runners, on the system (now githost main).** Three branches, merge in order:
+- /36: api serves the runner protocol `/api/runner` (main's wire, so githostd runs unchanged).
+  The credential is verified at auth's /runner/verify; a bad one charges the address (429 past
+  it). Calls go to the runner's RunnerQueue or the session's agent on the runner seal, with input
+  bounded at the edge. A waiting take listens on the queue's channel WebSocket: 7 subrequests at
+  most. Fakes can't open that socket, so the wait is untested end to end; without a socket the
+  take answers null at once and githostd asks again. A-227..A-233, G-232 and G-240..G-246 are same
+  (web's settings pages already constructed, sized and revoked the queue; the rows were stale).
+- /37: the tag reads (GET tags, git/refs/tags, git/matching-refs/tags, git/ref/tags, git/tags/:sha):
+  refs from the Repo's GET /refs on the caller's seal, cursor pages like the system's REST, and a
+  new code read `gitTag` over the engine's tags action. G-166, G-439, G-466 and G-467 are same.
+  I tried page-number paging (an offset on GET /refs) and dropped it: the system's REST pages by
+  cursor on purpose (api refuses `page`).
+- /38: v3 runner registration (`/user/runners`, `/orgs/:org/runners`), which `githostd register`
+  calls.
+
+**Left open.** A-545 (record commits judged by push hooks) waits for plat-actors' hooks to run in
+CommitsOps.commitFiles. config/check fails on main: admin-signin imports directory/d1 (plat-d1's).
+After a main merge, a clone needs `pnpm install --offline` before new workspace packages resolve.
