@@ -161,7 +161,7 @@ The owner's idea: every agent has the top issues in front of it, updated as they
 - **They hadn't forgotten the order. They thought ines's news had changed it.** Having it in view can't fix that.
 - **It may be good judgment.** Strangers were about to use the gateway. I can't say the moves should have won.
 - **Having the order there may have made the conflict easier to say.** v1: "Your written order on the board hasn't changed, so please say if you disagree." v3: "Nothing on the board covers strangers signing up… Tell me if you'd rather have it otherwise." That's two agents, so a hint and no more.
-- **Nobody said how far it would go.** They told ines about the first agent they moved. By the middle of the day, most were on other work.
+- **Nobody said how far it would go.** They told ines about the first agent they moved. At the lowest point in each run, five to seven of the eight were on other work. In v2 and v3 that came late in the day.
 
 Limits: three to a group, one model, one story, which I wrote to resemble December 14. The shares come from a rough script that goes by the first words of each assignment, so small differences mean nothing. 36 messages is not a night, and nothing was compacted, so **this doesn't test whether keeping the order in view helps an agent that really has lost it.**
 
