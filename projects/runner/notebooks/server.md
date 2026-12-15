@@ -574,3 +574,20 @@ second of the last was never said. tests/api/plugin.ts slept 1.1 s to hide it.
   same pass I took notify-lead's fix for plugin.ts:488 (f02f519f2): it repeats the asleep report
   until the take ends, instead of sleeping 500 ms. A pending-promise assert would only show that
   the client hadn't been answered, not that the Inbox had parked the take.
+
+## Porting into the Account Domain (2026-12-15, runner-server)
+
+plat-retire handed runner's aspects of the new Account Domain (apps/auth, on githost's
+`project/platform` until the switch) to runner-server: budget, usage, runner, session and
+transcript, then reach's Account half. Each is on its own stacked proposal branch, delegated to a
+fresh-context agent with a full brief and reviewed here; plat-retire reviews the auth side and
+platform-lead merges.
+- **usage-reach** (budget and usage), at 7367336a8. plat-retire's review found two real bugs on a child's return, both fixed:
+  - the return's once-only marker was a ledger row the 500-row keep could trim;
+  - it subtracted the child's whole budget, funds from elsewhere included.
+
+- **runner**, at 7accd33a6: the Runner rows hashed like tokens, RunnerPlacement, verify minting
+  through credential-ops `sealRunner` (the only runner mint), and pick.
+- **session** (with transcript): in progress, stacked on runner. It also makes usage's session
+  check real, and prunes usage rows with session retention.
+- **Wake consumer `writers`** landed on main (079f9c4f4): a teammate wakes, one Account call.
