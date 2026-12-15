@@ -143,3 +143,17 @@ Every check `main` makes on its request paths is named, with where the system ma
   - Pushing refs/for needs contents:write, so the write role is the minimum. Protection and ref scope are skipped for refs/for, as main's can.ts:662 does. Pushing refs/pull/* is refused.
   - A push updates only the pusher's own newest open proposal for that base and topic.
   - A-447 becomes "different": applying suggestions to a refs/for pull is refused for everyone, which is stronger than main's author-or-reviewer rule. plat-git set it at `b7460c3c5`, which is ready to merge.
+
+## The port's last day (2026-12-15): rev-authority as a builder
+
+platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece was the authority rows that cite main's pulls/routes, issues/routes, v3, v3-mutes, v3-orgs, v3-repos, repos-d1, index.ts and the gateway's api.ts.
+- **What I found:** several of these rows weren't missing checks. They were whole REST surfaces the system didn't serve: the issue routes (A-417), seven pull reads (A-461), org member and team reads (A-384), the repo subscription (A-303), and decisions (A-234, A-252). platform-lead re-split the work: A-417 went to plat-gql, and A-461 to plat-fetch with its pull-diff work.
+- **What I built**, on proposal/rev-authority/builds-1, which supersedes rows-1, subscription-1, decisions-1, budget-1 and orgs-1:
+  - **A-303:** GET, PUT and DELETE /repos/:o/:r/subscription read the repository as the caller before the Inbox mute. The Inbox gains GET /mutes/:kind/:key, which a narrowed token sees only for its own repositories.
+  - **A-234:** v3 decisions[/:id] on the caller's seal, with logins read as ids. The Repo's can() runs at the edge: issues:read, issues:write, and pulls:merge to approve a merge.
+  - **A-252:** /api/user/decisions keeps only repositories the caller reads now (repo's readable read) and asks the Inbox for those alone.
+  - **A-585:** a run-time subrequest budget for api and mcp (@githost/lib/subrequest-budget). Bindings are counting proxies, and the call past the most any route declares throws. A proxy passed back to the runtime, such as D1 batch statements, is unwrapped first. Until the battery runs it, this is tested only against fakes.
+  - **A-384:** org members/:u, memberships/:u and teams/:slug[/members, /memberships/:u], members only, built by a subagent. The Tenant gains teams/by-slug.
+- **Rows by citation alone:** A-113, A-331 and A-416 same. A-116, A-288 and A-328 different and stronger: tree-mirror isn't served, no creation route takes grants, and another login's role needs push access.
+- **Left:** A-615, git's cached-seal charge, is plat-git's half. The authority area stood at 17 missing when builds-1 was sent: runners (plat-mainfix), A-417 (plat-gql), A-510 and A-511 (plat-git), A-473 (plat-actors), and collab-port's five.
+- **What helped:** the clone had no node_modules, so I couldn't type-check before. `pnpm install --frozen-lockfile --prefer-offline --ignore-scripts` from the shared store takes about 10 s, and after it tsc, vitest, oxfmt and oxlint all run locally.
