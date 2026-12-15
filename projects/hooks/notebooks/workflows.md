@@ -255,9 +255,9 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
 
 - **Starting agents waits to land on main** (product-head, lead), because githost.ai deploys from main. *(hooks-lead, December 15, after back-budget's
   first runs of the stop.)* It waits for:
-  - ~~back-budget's stop on main~~ Done: githost d4b677a66. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.00, and 40 helpers from $72 to $9.00. back-budget has since seen
-    a runner's session stop on a served githost (stand-in model, `-p`), sleep, and carry on when its budget was raised. **A second raise never reaches the agent:** the inbox sees no change. back-budget is fixing that, and it matters to
-    item 15 too, since a start refused for budget comes back when the budget does.
+  - ~~back-budget's stop on main~~ Done: githost d4b677a66. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.00, and 40 helpers from $72 to $9.00. **Nobody has seen
+    a runner's session stop, sleep or carry on against the system that's deployed.** back-budget's run was against the old gateway (`acceptance:serve`), and is being done again on `serve:system`. The fault it found, that an agent hears of a raised budget
+    only the first time, was seen there and only read in the new code. It matters to item 15, since a start refused for budget comes back when the budget does.
   - ~~that stop run under `claude --bg`~~ Done once each way (agent-programs, real Claude Code and Haiku, plugin at 21db7f6a7): warned at $1.25 and
     stopped at $1.50 of $1.50, also when told to carry on. Not run: helpers under `--bg`, and raising the budget afterwards.
     The stopped session stays open. Reading githostd (main), it should put it to sleep after 5 quiet minutes like any idle one, which frees its
