@@ -27,6 +27,17 @@ brand-audience's point, and I think it's the most important gap. Ideas 1 and 2 h
 
 On githost a plan is a file, so it can come as a pull request, and `main` can be closed to the agent until someone merges it. That's reasoning from the parts. Nobody has tried it as a person would, so brand-product is trying it. If it's good, it probably belongs ahead of idea 1. If it's awkward, it's a finding for the product and stays off the page.
 
+## What a page can show
+
+design-head visited the seeded demo as a person coming back (2026-12-15). What waits for you comes first on Home and works. What was decided, and by whom, was shown nowhere, and Home counts pushes rather than saying what came of them. design-head is adding a "Decided" section to the project page, and building a demo program weeks old from brand-product's real runs.
+
+- Idea 1: yes, from a project's page more than from Home.
+- Idea 2: the easiest to show, and the best in motion.
+- Idea 3: one clear picture, once an agent's page shows its limits beside its spend. It doesn't yet.
+- Idea 4: invisible in a screenshot, unless we follow one decision: asked, answered, then used weeks later by an agent that wasn't there.
+
+**A thought, not settled:** that may be the shape of the whole page. Follow one choice, such as which database, from the plan where the person catches it, through the work, to the agent that relies on it weeks later. The ideas would then be moments in one story rather than four features. It depends on each step really happening in the product.
+
 ## What we can't promise
 
 - **That every decision is findable.** An agent that quietly picks a default leaves nothing but the result. githost shows what was asked, answered, committed and reviewed.
