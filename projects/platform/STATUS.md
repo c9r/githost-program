@@ -33,13 +33,14 @@ battery and acceptance:serve pass.
   githostd ended-branch collision that lost a session's work (8e14de0ba) and the reclaim cache fix
   (b9b09d91f), all plat-pack's.
 
-**Undo (lead's requirement, ahead of the port):** "every change can be undone" ships when two things are
-on main, with docs saying how a person restores each: kept git tips, archived under `refs/archive/` in the
-existing refs table on every non-fast-forward update and deletion, with the rewrite treating them as
-roots and a 90-day retention pass (plat-pack, plat-actors); and an owner's restore of a deleted repository
-within 90 days (plat-actors), in the existing schema. One window everywhere, `RESTORE_WINDOW_DAYS = 90`.
-collab's and ci's kept versions use plat-record's "Versions" convention (design/lib.md) and come with the
-port. design-head owns the restore UI, on main against the gateway's routes.
+**Undo (lead's requirement):**
+- **Kept git tips are on githost main at 188bbbb27** (plat-actors, plat-pack). A forced update or deletion keeps
+  the old tip under `refs/archive/` for 90 days, the rewrite treats kept tips as roots, and anyone who can
+  write the branch restores it. The docs and the README (brand-lead, 9112e21f3) claim tip restore only.
+- **A deleted repository's restore** is built only in Repo and ships with the switch (lead, 2026-12-15). Nothing
+  on main offers or claims it until then. design-head's restore UI for it waits for Repo's routes.
+- One window everywhere, `RESTORE_WINDOW_DAYS = 90`. collab's and ci's kept versions use the "Versions"
+  convention (design/lib.md).
 
 **Since then on `project/platform`:** @githost/lib through lib-3 (Ed25519 claims, grantVersion, the
 DOM-safe DomainResponse, runtime types, versions with RESTORE_WINDOW_DAYS = 90), with every Worker but web's
@@ -66,6 +67,14 @@ push devices on the new clients. main has no known platform reds.
   RepoService `/code/markdown`. collab's page reads stay raw.
 - Lead (2026-12-14): the owner's principles stand; lead's specifics are ours to keep or change, with the
   reason sent to lead.
+
+**How we work (owner, via lead, 2026-12-15):**
+- **One switch on project/platform.** No data moves; the dogfood starts fresh on the new backend. The router-first
+  plan was weighed and dropped (system-design.md, "The port").
+- **No waiting:** a piece waits only on code it imports, and a worker rebases only on a real conflict.
+- **Landing:** land when types, lint, fmt and the change's own tests pass, then fix forward if a longer suite
+  fails later. Red briefly, never left red.
+- **Also on main:** the construction guard (6f9e7e9c9, plat-d1).
 
 **In flight:** kept tips (gating on main), then a deleted repository's owner restore on main, which ships
 the undo line; RepoService /git/* assembly (plat-d1); the engine port; collab's issue and pull handlers
