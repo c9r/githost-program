@@ -6,6 +6,8 @@
 
 **Priorities, from the owner via lead:** Projects views are design's first priority, alongside reviewing the switch's ported pages. Plan: projects-views/PLAN.md. Issues: issues/projects-*.md.
 
+**The owner, on githost.ai in production** (iPad, dark): "Glorious!" for the front page, the line, the hung critters and the lights. Credit to front-a, front-b, brand-lead and design-system.
+
 **Decided tonight:**
 - Saved views live in git, in `<issues folder>/views.yaml`; column color, description and limit go in schema.yaml; `start` sits beside `due`; any number field sums (lead, for the owner; planning DIRECTION §4 updated).
 - The reach mark records the ask, not the outcome ("ines commented and asked builder-7 to look now"); a send gets no mark (review/reach-agent/DESIGN.md).
