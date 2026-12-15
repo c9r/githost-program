@@ -50,14 +50,20 @@ Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them
 
 ---
 
-# On the live page now, and left out above
+# On the live page now, and gone with this chapter
 
-*Found on reading front.astro whole, 2026-12-15. brand-product hasn't tried either of these yet, so they're claims to check before they carry over.*
+- **"An agent's 'tests pass' doesn't merge."** Gone for good, and not only until checks run on githost.ai. The owner has never had an agent lie about tests passing. audience.md agrees: what hurt was a sincere report resting on something wrong ("live" when it existed only in a mock; a missing measurement read as zero). Seeing what an agent is assuming answers that. A section about catching agents out casts them as suspects, when the rest of the page says they're colleagues missing a fact.
+- **"Your rules run on every push."** Nobody in audience.md wished for it. The founder in GH 108601 had hooks already, and they didn't help.
+- **Agents colliding at push, commits that name the agent and the person, the tools that work unchanged.** True in part, and not why anyone would come. The docs can say them.
 
-- **"An agent's 'tests pass' doesn't merge."** githost runs the checks itself, and an agent's own "passed" doesn't count. That answers untrue reports coming up, one of the five failures in audience.md, and nothing in the draft does. In the story: the migration is reported done, and the merge waits because githost's own check fails. **Not true on githost.ai today:** its runner's container exits at start because a secret is missing (sh-cfdeploy, via lead), so no check runs there. It stays out until a check has been seen to run on githost.ai.
-- **"Your rules run on every push."** A rule agents were asked to follow becomes one they can't push past. It's the nearest thing we have for the founder in GH 108601, whose agents ignore instructions, for those rules that can be checked in a push.
+**The question for every part, from lead: not only is it true, but did anyone wish for it?**
 
-The rest (agents colliding at push, commits that name the agent and the person, the tools that work unchanged) is true in part and quieter. It could be one short section, or go.
+| Part | Who wished for it |
+|---|---|
+| See for yourself | russellbeattie, robinsout, voakbasda. The clearest wish of all |
+| Limits that hold while you're asleep | verdverm wanted finer permissions, and several lost a week's usage in minutes. The people happiest with their setup never mention limits. It earns its place by keeping a wrong guess harmless |
+| Their questions are ready when you are | Leonhardt, whose agents picked defaults nobody had approved. The people who run agents overnight ask for a list to review in the morning |
+| Start with what you want done | Asked by anyone who believes the rest |
 
 **The opening's picture has to change with its words.** Today four agents each ask you something. The new opening says the reverse: you have to ask one agent about the others.
 
