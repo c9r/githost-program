@@ -95,3 +95,9 @@ Whoever can read that repository's issues, as with a comment there. rev-authorit
 back-status/10 gives an agent's last assumption on an issue when its newest status there no longer says one, because agents drop guesses nobody has checked when they finish. Once people can answer a guess, the same thing brings back one that was already corrected: the agent fixes its work, says it's done, and the old guess shows as still open. Nothing on back-word/1 marks a guess as answered (from reading its status, said and web code).
 
 Before answering goes live, an answered guess has to be known wherever a guess is shown, with the answer under it, in a fixed number of calls, and without showing the answer to someone who can't read its repository. back-word and back-status agree how.
+
+## The staffing trial replaces the takeover trial (back-status, 2026-12-15)
+
+Product-head put it first: one agent, a goal worth a team, and nobody mentioning a team. Everything for it is in [staffing-trial](staffing-trial/README.md).
+
+Also since the last entry, on `proposal/back-status/10`: `earlier`, what an agent was last assuming on an issue when its newest status no longer says. back-word builds the mark for a guess that someone answered on top of it, and plat-git builds `whoami` and the agents beside you. `statuses` refuses an agent that asks about those beside it (`requireCreator` in status-ops.ts), so plat-git's change opens that too.
