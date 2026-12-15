@@ -58,7 +58,29 @@ Forks found sound:
 - Subrequests are fixed: creation 6, merge-upstream ≤ 5, a copy step ≤ 2. A visibility change
   doesn't fan out to forks.
 
-## Findings: imports (all owned by plat-d1, sent 2026-12-15, awaiting)
+## Findings: imports (all owned by plat-d1, sent 2026-12-15)
+
+**Outcomes:**
+
+*project/platform:* fixed on proposal/plat-d1/imports-review-1 at dcce08a79, pending merge. I read
+the fix.
+- I1: finish refuses more than 5,000 updates with a 413, before the engine runs.
+- I2: the row and its object are kept until every update applies, so the same import can be
+  completed again without re-uploading.
+- I3: the window is max(10 min, size at 1 MiB/s), capped at 6 h. The grant stays a call's.
+- I5: complete's body is read within its bound.
+- I7: a short part body gets a 400.
+- I4, in part: at most 4 open imports per repository.
+- One low note on I2, sent back: two concurrent completes can both run their engine, because the
+  stale receive is read before the awaited reserve. No ref is lost.
+
+*main:* proposal/plat-d1/imports-cap-1 at 2af0dcea4 gives main's gateway the 5,000 cap and a bounded
+bundle header (I1 and I7). I haven't read it.
+
+*Still open:*
+- I4: presign signs only `host`, so part size is unbounded, on main too.
+- I6: imports onto a protected branch.
+- I2–I5 on main's gateway: plat-d1 is doing these next.
 
 - **I1. HIGH: no cap on an import's ref updates.** Pushes stop at 5,000 (`main.rs:1221`). An
   import without `updates` makes every bundle ref an update (`main.rs:2482`;
