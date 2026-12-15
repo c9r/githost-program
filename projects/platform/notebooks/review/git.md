@@ -414,3 +414,36 @@ sh-sysdog's 796b7ef68, so the branch's later commit 52935f92c isn't needed):
 **Not changed:** a fetch from an authenticated client that doesn't pre-send still counts as
 anonymous, because the server can't tell. Pre-sending is the fix for that; selfhost-lead's enroll
 and the plugin should set it up.
+
+## Organizations, grants and the sweep's first find (rev-git, 2026-12-15)
+
+**Landed**
+- **agent-admin-1**: on main in batch three, 6c5bbcdac.
+- **grant-limits-1** (plat-fetch's; I read it): two faults, both proved on the branch by running it. Accepting an old invitation undid a narrowed grant, and a pending invitation's limits were lost on a direct PUT. Fixed in 55e10568e, read again and right. On main in batch four, e07d8be0c.
+- **transcripts-2** (rev-engine's; read only): `transcripts: off` in a stranger's repository stopped an agent being recorded, and a config that doesn't parse was taken for the default. Fixed: only a repository of the agent's owner decides, and the start is refused with the config's line. On main in batch four, e07d8be0c.
+
+**Built, waiting**
+- **org-owner-1** (c5faaa11d): waits for the backup round trip, which has never finished.
+- **org-agents-members-1** (fa139b861, on e07d8be0c): agents as organization members. rev-authority passed it with one change, made in the last merge: joining and retiring call `ReachAskersOps.changed`, so a repository holding the old role forgets it. Waits for tests on this base and the same round trip.
+
+**Read, waiting on their own tests**
+- **role-guides-2** (rev-engine's, b702af9cf): `importLines` expanded every repeat of an import before the 64 KB cut. Its own code on a 30 KB CLAUDE.md naming a 60 KB file gave 300 MB, in an object with 128 MB. Fixed: each import once. Two smaller ones fixed too: a role set during a renew was undone, and a resumed session lost its role.
+- **start-repos-2** (rev-engine's, 5975c1da2): nothing found.
+
+### A workflow's GITHUB_TOKEN (G-288, G-203, G-289)
+
+The sweep's first serious find: api sent every bearer to auth, which doesn't know a job's token, so `gh` in a workflow got 401. ci.md promises it works. Built as **job-token-1** (90df37026).
+
+How it works, and why:
+- **A job is never an account.** `can()` already knew it as its own kind. `actingOf` refuses it, and a route opts in with `actingWithJob`, so a new route is closed to it until someone decides otherwise.
+- **The stored author is JOB_ID, -1,** beside NOBODY, 0. I first made the author nullable: about 80 type errors in repo and 300 across the packages, for a distinction that only names need. Authority never reads JOB_ID.
+- **The Repo that minted the token charges it,** in the same call that says whether the job is live. One call a request, as auth's is for an account.
+- **An id that's no account has no inbox stream.** One guard, in `ReplicationOps.inboxOutbox`, covers notifications, decisions and overlaps.
+
+What went wrong on the way:
+- Adding `job` to ci's shared `write` list opened secrets and variables to `actions: write`. The test for variables caught it. ci now has `jobWrite`, and each route that takes a job says so.
+- I reverted two uncommitted files with a `git checkout` at the front of a read-only command, and had to rewrite them. Commit work in progress before anything else.
+
+Left out, and said in ci.md: merging with the token (GitHub allows it), since merge-path assumes an account in about eleven places. Changing workflow files with it should be refused: `issues/job-token-writes-workflows.md`. Approving a pull request your own job opened: rev-authority took that to plat-mainfix.
+
+Tests: before merging batch four, api 905/905, and 480 of 482 in the Repo files it touches. The two failures were main's own by my reading, and batch four changed both. Nothing has run since the merge but type checks.

@@ -7,6 +7,20 @@ gateway's API, and proposal/plat-pack/125 moves them to the system's.
 
 ## Where it stands
 
+**Red at the export's grants (plat-pack, 2026-12-15, main e07d8be0c).** The seed passes, CI settles,
+and upa's tables and objects export, so export-keys-1 and refused-1 hold here. Then
+`exportGrants` (scripts/backup.ts) gets 404 "No such repository here" from
+`GET /api/v3/repos/acceptance/upa/collaborators`. It and the `/teams` read after it are ordinary
+repository routes, and a site administrator holds no role on a repository they aren't in. A restore
+has its administrator's way in (`PUT /api/admin/repos/:r/grants/:login`, admin-grants.ts); the
+export has none to read grants. Wanted: an administrator's read of both lists, checked by
+`siteAdmin` and made on S(api, admin) as the export is. Restore and verify haven't run on the system
+yet, so what they find is unknown.
+
+Run with `GITHOST_RUNNER_ALLOW_UNISOLATED=1` where the sandbox can't nest sandbox-exec.
+
+The two below are earlier, and fixed:
+
 **Red at the export, owner plat-d1.** On the system a site administrator holds no role on a
 repository they aren't in. Old main's `if (s.siteAdmin) return "admin"` (gateway auth/can.ts:217)
 is gone, and the lead decided to keep it gone (tenant isolation). Backup gets a narrow way in

@@ -78,7 +78,7 @@ Main pruned with `delivery_id <= id - 500` on a repository-wide id, so a busy ho
   - The delivery body is the event's own payload plus `repository` and `sender` (github-shapes deliveryBody without `shaped`).
   - Main built GitHub's full `issue` / `comment` / `pull_request` objects for conversation events (hooks/conversation.ts).
   - github-shapes has the builders: issueCommentPayload, issuesPayload, pullRequestPayload. They need the REST shapes of the issue or pull, read in `prepare` from the Repo's own SQL.
-  - Not a parity row, but integrations read those objects.
+  - Integrations read those objects, so this is a gap. plat-record has it (2026-12-15).
 - **The system test through a real receiver.**
   - tests/api/run.ts has main's webhooks part (ping, signed push, 5xx retry, redeliver).
   - It reaches a loopback receiver through serve's routing of a public-looking name. Whether `pnpm serve:system` can do the same for the repo Worker's outbound fetch is unchecked.
