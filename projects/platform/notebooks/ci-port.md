@@ -144,3 +144,65 @@ The acceptance-log loss (sys-battery r6) is still open. I read every ok path, an
   - A read at the end costs no engine call.
 - **Not done:** live logs while a job runs (parts), and the run's ZIP.
 - **Why the engine's log test is a node unit test:** engine-domain.test needs the cargo-built engine. `storeLog` takes its sized stream from the caller, so node can test it without workerd's FixedLengthStream.
+
+## The runner on /api/runner/ci, runs queued at once, the handover race, a silent runner (2026-12-15, plat-md)
+
+**On main since e974b0519:**
+- crates/runner speaks main's /api/runner/ci on each dispatch's own token (runner-lead). That covers
+  caches, artifacts, summaries, secrets and annotations. A runner's final refusal ends the
+  dispatch. The job page tails a running job's live log. The web suite plays the runner on those
+  routes.
+- **A push's runs show queued the moment it's admitted (placeholders-1).** GitHub shows runs as
+  queued as soon as the push lands, and someone who sees an empty Actions list thinks CI is
+  broken.
+  - **How the Repo knows which workflows will run:**
+    - On the dispatch's first admitted try, it reads the commit's workflow files: one engine call.
+    - It judges each file's `on:` (ci-triggers.ts): branches and tags with GitHub's either-or rule,
+      and pull request types with their defaults.
+    - It makes a queued run for each file that passes (ci_placeholders).
+    - What it can't judge counts as starting: `paths` filters, and a file it can't parse.
+  - **Registration adopts the placeholder,** keeping its run id and number.
+  - **The runner settles the rest.** Its `POST …/settled {workflows}` names what it registers
+    runs for, and the Repo drops the other placeholders. A delete trigger on ci_runs keeps the
+    counts right. Gaps in run numbers are fine: GitHub has them too (lead).
+  - **The trigger test caught a real bug:** a bare `on: pull_request` skipped the default types,
+    so a closed pull would have shown a queued run.
+
+**The handover race (plat-pack's find; proposal/plat-md/handover-1):**
+- **The race:**
+  - The runner answers `/dispatch` with 202 and starts at once.
+  - Its first `GET …/workflows` could reach the Repo before that 202 came back to it. The Repo
+    wrote `sent` only after the 202 came back, so the read was refused 404.
+  - The runner takes a 404 as final. Whether a dispatch ran was a matter of timing: on tests/backup
+    none did, and my own end-to-end run had won the race.
+- **The fix closes the window rather than retrying across it:**
+  - sendDue marks the dispatch `sent` before the call.
+  - Not taken, it's pending again (`CiDispatchSql.unsend`). The exception is a dispatch whose runner
+    registered runs while its answer was on the way: that runner took it.
+- **The test** serves the runner's first read, and a registration, from inside the runner port's
+  call, through the ops: a test's port runs inside the Repo, which can't fetch itself.
+- **The test checks the fix:** without the fix it reproduces the 404.
+- **Watch:** sys-battery saw git.test's audit count 2 DO calls against this route's bound of 1, on
+  the same run where the alarm made 6 calls instead of 2. The route's own code makes one. With the
+  fix, the runner's read always overlaps the alarm's await, so if the count credits an
+  overlapping call to the wrong invocation, it will show more often. To measure:
+  `node --test tests/system/git.test.ts` on the fix.
+
+**A runner that stops answering (proposal/plat-md/sweep-1, stacked on the race fix):**
+- **The problem:** a runner that dies leaves its runs queued or in progress for good, the same
+  confusion the placeholders fixed.
+- **What the Repo watches:** each sent dispatch (`ci_dispatch_watch`, ci/0019), and when its runner
+  was last heard from on any runner route. It writes at most once a minute per dispatch.
+- **Why silence means death:** a running job reports every 30 s, and a run or job waiting on a
+  concurrency group asks every 2 s.
+- **What happens after 15 minutes of silence (DISPATCH_GRACE_MS):**
+  - ci/dispatch's step judges the dispatch, a batch at a time, in SQL only.
+  - Its placeholders fail.
+  - Its runs' unfinished jobs end failed, each with an annotation saying the runner stopped
+    answering.
+  - The dispatch is failed, which allows a re-run.
+  - A dispatch whose runs all finished just stops being watched.
+- **What it leaves alone:** held fork runs are already completed (`action_required`).
+- **Why a watch table rather than a new state:** the dispatch state's CHECK constraint would mean
+  rebuilding the table, and the watch table holds only work in flight. Export leaves it out, like
+  ci_dispatches.
