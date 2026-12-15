@@ -292,3 +292,18 @@ Later the same day:
 - **E5.** Fixed on proposal/plat-pack/93 (01c9c0434), which I reviewed and found correct; it's
   pending merge. A receive records the packs listed when it opened and passes them as `known`.
 - **/92.** Reviewed and correct: the held restart's deadline now stops whatever is running.
+- **E2 (2).** proposal/plat-pack/96 (08b5b0e32) is reviewed and correct in shape:
+  - jobs are recorded in EngineDomain's KV and launched with a short call;
+  - the alarm polls them, at most 4 a turn;
+  - a 404 or no Container running fails a job at once;
+  - the deadline runs from startedAt, and polls keep the Container awake.
+
+  Two at-most-once gaps were sent as suggestions; both waste work but lose no data:
+  - jobs.rs `collect` forgets an answer on its first 200;
+  - endJob deletes its record before sending the report.
+
+  E2 closes when /96 merges.
+- **/94, /95.** Both reviewed and correct:
+  - /94: api's POST /api/admin/repos/:r/kept/expire. E-19 and E-20 become "different" on merge,
+    because the system's administrator rule is stronger than main's.
+  - /95: E5, rebased as packs migration 0006.
