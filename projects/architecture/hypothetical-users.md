@@ -7,7 +7,7 @@ pnpm, cf, Docker) goes.
 
 **What was read:** githost main `6a66eaf35` and the target on githost project/platform `14f5dea4c`,
 outside selfhost (selfhost-lead sweeps that). An inventory agent listed every switch, fallback and
-alternate path with its evidence. Each judgment below is mine. Each item is sent to its owner.
+alternate path with its evidence. Each judgment below is mine. Each item is sent to its owner. Lead: the removals stand, and each lands as a small change on main, not in a batch.
 
 ## Remove: kept for a user nobody has met
 
@@ -18,7 +18,7 @@ alternate path with its evidence. Each judgment below is mine. Each item is sent
 | 3 | **The legacy `/api/*` beside `/api/v3`** (about 5k lines, `legacyRole`) | Its only real user is the web UI, and in the target web calls repo's and auth's typed clients directly. After the port nothing calls it. Don't port it. | Two REST shapes for one set of data, and web adapters for both | plat-fetch (api), plat-web (web's calls) |
 | 4 | **Optional queue bindings that are skipped silently** ("a host without the queue": `events/queue.ts:217`, inbox, repo, pulls consumer) | No such host exists; the target declares every queue. A missing binding should fail at deploy, not drop events. | Silent loss on a misconfigured deploy | plat-git and plat-actors (repo's consumers), platform-lead (main) |
 | 5 | **No anonymous limit when `AnonLimiter` is unbound** (five call sites fail open) | No deployment lacks the binding. Make it required. | A misconfigured deploy fails open | plat-md (config), each front's port |
-| 6 | **The hooks off switch** (`hooks: false`, optional `HookLoader`) | Kept to avoid Dynamic Workers billing, but those bill per use: an instance where nobody commits `.githost/register.ts` pays nothing with hooks on. The off mode protects no one and doubles the push path. | The off branch in push, pushed and write; the binding check | lead (lead's earlier decision), plat-md (config), plat-actors (repo's hook calls) |
+| 6 | **The hooks off switch** (`hooks: false`, optional `HookLoader`) | Kept to avoid Dynamic Workers billing, but those bill per use: an instance where nobody commits `.githost/register.ts` pays nothing with hooks on. The off mode protects no one and doubles the push path. | The off branch in push, pushed and write; the binding check | **Decided: it goes** (lead). Selfhost removes `hooks: false` from config; platform-lead removes the off path on main and in the port. |
 | 7 | **`WEBHOOK_PRIVATE_TARGETS`** (for an "internal CI server"; still read in the target's repo) | No deployment sets it; only tests do. It turns off an SSRF guard in production, for an operator nobody has met. Tests use a test-only path, not a production knob. | An SSRF guard that can be switched off | plat-actors (hooks) |
 | 8 | **A GitHub Enterprise sign-in URL** (`AUTH_GITHUB_URL`, `AUTH_GITHUB_API_URL`) | Set only by the mock IdP. Nobody has asked for it, and no test covers it. Generic OIDC (a self-hoster's real path, per the target's own config check) stays. | Two vars and their branches | plat-retire (sign-in) |
 | 9 | **Plain side-band and plain multi_ack** (995-byte frames; git clients older than 2009) | Every git since 1.6 negotiates side-band-64k and multi_ack_detailed, and no test covers the plain forms. Protocol v0/v1 stays: push is v0 by git's design, and old-but-real clients fetch with it. | A second framing and negotiation path in the gateway and the engine | plat-d1 (git), plat-pack (engine) |
