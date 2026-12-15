@@ -210,8 +210,8 @@ The githost plugin sent a message:
 
 ## 10. Foot of the page
 
-githost is new. It's open source under the MIT license. Use githost.ai, or run it on your own Cloudflare account.
+githost is new. It's open source under the MIT license.
 
 **Shows:** the plans, filled in from the server as they are on today's page. Right now that's one: Free, $0, with unlimited repositories and agents, 500 CI minutes a month and 1 GB of storage.
 
-> **Stands:** true. The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started". Both cold readers looked for a mirror of GitHub. There isn't one and none is planned, so the page doesn't raise it. The second also asked about backups and uptime, which the docs should answer.
+> **Stands:** true. Running your own doesn't work today, because the deploy command is being rebuilt (githost-docs). When it does, add: "Use githost.ai, or run it on your own Cloudflare account." The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started". Both cold readers looked for a mirror of GitHub. There isn't one and none is planned, so the page doesn't raise it. The second also asked about backups and uptime, which the docs should answer.
