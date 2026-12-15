@@ -142,4 +142,4 @@ Every check `main` makes on its request paths is named, with where the system ma
 - **plat-git refs-for-1 (`b37e16d32`), refs/for ported:** read by rev-authority for authority; sound.
   - Pushing refs/for needs contents:write, so the write role is the minimum. Protection and ref scope are skipped for refs/for, as main's can.ts:662 does. Pushing refs/pull/* is refused.
   - A push updates only the pusher's own newest open proposal for that base and topic.
-  - A-447 becomes "different": applying suggestions to a refs/for pull is refused for everyone, which is stronger than main's author-or-reviewer rule. plat-git is asked to set the row on the branch; it merges after that.
+  - A-447 becomes "different": applying suggestions to a refs/for pull is refused for everyone, which is stronger than main's author-or-reviewer rule. plat-git set it at `b7460c3c5`, which is ready to merge.
