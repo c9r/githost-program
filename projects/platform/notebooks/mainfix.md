@@ -260,3 +260,21 @@ merged. The 3 engine failures in my run were the full disk, not the change.
 **Left open.** A-545 (record commits judged by push hooks) waits for plat-actors' hooks to run in
 CommitsOps.commitFiles. config/check fails on main: admin-signin imports directory/d1 (plat-d1's).
 After a main merge, a clone needs `pnpm install --offline` before new workspace packages resolve.
+
+## 2026-12-15: live githostd against serve:system (plat-mainfix)
+
+At main 8891f20e0, with githostd built from the same tree and the fake claude, the run went end to end. Steps:
+- claim the first admin (the code must be at least 32 characters, or the claim page answers "didn't match");
+- create an agent with POST /api/v3/user/agents;
+- `githostd register`;
+- `githostd run`;
+- MCP start_agent.
+
+Results:
+- The runner took the start job about 1 s after start_agent, using the take wait over the channel.
+- It acked the job, and the session went running in 1.1 s, then asleep in 4.1 s.
+- The transcript was appended over /api/runner, and MCP `transcript` read it back.
+
+Gotcha: githostd's `claude` setting must be an absolute path, because it is spawned from the agent's workdir.
+
+Still missing on main: the agent sessions REST surface (/api/v3/users/:agent/sessions, tokens, retire) that docs/api/runners.md and tests/runner/githostd.ts use.
