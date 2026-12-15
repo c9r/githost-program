@@ -355,3 +355,9 @@ Later still (rev-engine):
     listed packs, as in main's git.ts:690 and :768.
 
   The rows move when these merge. rev-git and plat-git approved /109.
+- **Merged.** /109, /112 and /113 are on project/platform at 511709b9d.
+- **parity-7** (a623deb07) moves E-48, E-61 and E-62 to "same". Counts: 65 same, 22 different,
+  5 declined, 6 missing.
+- **Left missing:**
+  - E-14..18: plat-pack, next.
+  - E-59: plat-mainfix.
