@@ -28,7 +28,7 @@ In this order when they compete for review or the machine (lead, 2:50 PM, after 
 | 1 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | **Done,** seen live |
 | 2 | Removed commits stop being served (kept-tips) | port-backup-auth | Live. **The seed is held** for a queue that floods when many pushes arrive, so that removal takes minutes (sh-sysdog), and for pushes that start a container with nothing to run (plat-actors) |
 | 3 | An ordinary GitHub workflow runs unchanged: open internet, Node, any action | plat-pack, plat-md | The internet is **live.** Node and other actions follow in a new image |
-| 4 | A spent budget stops an agent | back-budget | Live. Seen stopping a real Claude Code session locally, with a stand-in model. A second raise never reaches the agent; the fix is next. Still to be seen on githost.ai |
+| 4 | A spent budget stops an agent | back-budget | Live. Tested, but **not yet seen stopping a real session on the system that's deployed**: the run that seemed to show it used the old gateway (back-budget's correction). It's being run again on `serve:system`. A second raise probably never reaches the agent; the fix is written |
 | 5 | A mod can hear everything a webhook can | hooks-lead, hooks-build | After the admin gate comes out |
 | 6 | Agents run in Cloudflare Containers | runner-cloud, runner-hosted | Claude Code resumed with its memory in a second, new container, in local Docker with a stand-in model. Not yet on Cloudflare |
 
