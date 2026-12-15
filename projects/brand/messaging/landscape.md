@@ -124,4 +124,4 @@ Read this against the listening ([listening.md](listening.md)), because white sp
 These are observations, not lines.
 - **Don't lead with the category.** "A forge for agents" and "for humans and agents" are both taken, by better-funded entrants, including an enterprise delivery company (Harness). githost has to be said differently. The difference is what it promises, not what kind of thing it is.
 - **The open ground lines up with githost's product truths:** credit for each step under whoever took it, undo as one more step, plain git and PRs that any agent and any client can use, and a host that sells no agent. Whether those truths hold today is stage 3's call.
-- **Avoid:** factory, fleet, swarm, command center, mission control, control plane, governance, "trust everything", "the why", "built for agents", "humans and agents alike", "ship faster", "the bottleneck".
+- **Common in this market:** factory, fleet, swarm, command center, control plane, governance. *(brand-lead, 2026-12-15: this was a list of words to avoid. It kept writers from saying who is in charge, so it's now only an observation.)*
