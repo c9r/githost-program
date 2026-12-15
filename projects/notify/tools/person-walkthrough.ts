@@ -29,6 +29,7 @@ import { parseArgs } from "node:util";
 interface CDPSession {
   send(method: string, params?: Record<string, unknown>): Promise<unknown>;
   on(event: string, f: (e: Record<string, unknown>) => void): void;
+  detach(): Promise<void>;
 }
 interface Locator {
   first(): Locator;
@@ -69,6 +70,9 @@ const { values } = parseArgs({
     githost: { type: "string" },
     out: { type: "string" },
     port: { type: "string", default: "18930" },
+    // Walk and check everything, widths included, without capturing frames (when the browser
+    // endpoint delivers no screencast frames).
+    "no-frames": { type: "boolean", default: false },
   },
 });
 if (values.githost === undefined || process.env.PROGRAM_BROWSER === undefined) {
@@ -194,11 +198,18 @@ async function frame(ctx: Context, page: Page, name: string, label: string) {
     undefined,
   );
   if ((width[0] ?? 0) > (width[1] ?? 0)) fail(`${name}: the page is ${String(width[0])} px wide in a ${String(width[1])} px screen`);
+  if (values["no-frames"] === true) {
+    await cdp.detach();
+    say(`  frame skipped: ${name} (${label}; the page ${String(width[0])} px wide)`);
+    return;
+  }
   // Only a frame painted at 390 × 760 counts: the first can come at the headless window's own
   // size, scaled down (the page then looks narrower than the picture). Repaint until one does.
+  const sizes: string[] = [];
   const got = new Promise<string>((res) =>
     cdp.on("Page.screencastFrame", (f) => {
       const m = f.metadata as { deviceWidth?: number; deviceHeight?: number };
+      sizes.push(`${String(m.deviceWidth)}×${String(m.deviceHeight)}`);
       void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId });
       if (Math.round(m.deviceWidth ?? 0) === 390 && Math.round(m.deviceHeight ?? 0) === 760) res(String(f.data));
     }),
@@ -213,7 +224,7 @@ async function frame(ctx: Context, page: Page, name: string, label: string) {
         if (l !== null) l.style.opacity = l.style.opacity === "0.92" ? "0.93" : "0.92";
       }, undefined);
   }
-  if (painted === undefined) fail(`${name}: no frame at 390 × 760`);
+  if (painted === undefined) fail(`${name}: no frame at 390 × 760 (frames came at ${sizes.join(", ") || "none"})`);
   writeFileSync(join(out, `${name}.png`), Buffer.from(painted ?? "", "base64"));
   await cdp.send("Page.stopScreencast");
   say(`  frame: ${name}.png (${label}; the page ${String(width[0])} px wide)`);
