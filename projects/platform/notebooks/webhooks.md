@@ -84,3 +84,24 @@ Main pruned with `delivery_id <= id - 500` on a repository-wide id, so a busy ho
   - It reaches a loopback receiver through serve's routing of a public-looking name. Whether `pnpm serve:system` can do the same for the repo Worker's outbound fetch is unchecked.
 - **mcp and web** have no hook routes yet. They would call the same webhooks-client.
 - **The `webhooks.*` events** are recorded, with subject kind `webhook`, but are never delivered, as main didn't deliver them.
+
+## Bodies: GitHub's payload for every event (plat-record, 2026-12-15)
+
+Proposal `proposal/plat-record/hook-bodies-1`, with the lead for review. Before it, most events carried our own event's payload beside `repository` and `sender`.
+
+**How a body is made** (apps/repo/src/webhooks/webhooks-body.ts): `prepare` reads the event's subject from the Repo's own rows when the delivery is sent, and shapes it with the same github-shapes functions REST uses. Two things follow.
+- The rows can be newer than the event, so what the event itself decides is put back over them (`asOf`): `opened` is open, `in_progress` hasn't finished, `synchronize` is at the head it pushed. A release can be gone by then, so its events keep a few of its facts (`was`), never its notes.
+- Who a body names is only known once it's shaped. So it's shaped twice: the first pass records every id asked for, one directory batch names them, and the second pass uses the names. No list of "the ids this event needs" has to be kept in step with the shapes.
+
+**Cost.** `prepare` is bound to 3 subrequests: 1 directory batch for every event, plus engine reads for the commits (a push 1 or 2; workflow_run, check_suite and status 1). The consumer still makes 3 a message.
+
+**Compared with GitHub** by capturing real deliveries on serve:system and walking their fields against the examples in octokit's webhooks package. What differs is listed in docs/api/v3.md, "What differs from GitHub". pull_request_review_thread and fork weren't captured live.
+
+**Open:**
+- `workflow_run` and `check_suite` `requested` and `workflow_job` `queued` are never sent: events.ts declares `runs.requested`, `suites.requested` and `jobs.queued`, and nothing records them.
+- A push's paths are all on its head commit. Each commit's own need an engine read that lists files per commit.
+- `requested_team` is an id alone: the Repo keeps no team names.
+
+## A merge is a push (plat-record, 2026-12-15)
+
+On main since 52994f1e6. A pull's merge, a queue's landing, a fork's sync and the deletion of a merged head moved their branch without recording `refs.pushed`, so no `on: push` workflow ran and no push webhook was sent. They now go through `recordPushed` (apps/repo/src/refs/refs-ops.ts). Anything new that moves a branch should too. tests/system/merge.test.ts merges a pull request and waits for both.
