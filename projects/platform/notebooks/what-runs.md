@@ -95,7 +95,8 @@ Inside the container the job may be root, and no separate user is needed: everyt
 2. The job's report claims and routes, beside today's (plat-actors). `/job` in the runner (plat-md).
 3. `ci/step`, `ci/start` and the container's object per job. Today's dispatch path goes in the same change.
 4. The Tenant's cap, then environments.
-5. rev-authority's tests, from a root job on githost.ai. Then the warning in ci.md goes.
+5. rev-authority's tests, from a root job on githost.ai, with a second job running: it can't reach that job's files,
+   secrets or container. Then the warning in ci.md goes.
 
 ## Assumed, not checked
 
