@@ -78,6 +78,26 @@ INTERNAL_SECRET, so it has to rotate safely until the Ed25519 seal replaces it.
 **Never in a Worker:** the Cloudflare API token `cf` deploys with. It's operator-only, in the secrets
 folder. Provisioning (D1 databases included) happens in `cf` at deploy, never from a Worker at run time.
 
+## Formats
+
+What `pnpm selfhost` writes and the code parses (agreed with plat-record and sh-cfdeploy):
+
+- **Ed25519 private rings** (`PRINCIPAL_KEYS`, each `SERVICE_KEYS`): a JSON array `[{kid, privateJwk}]`, with
+  `privateJwk` = `{kty: "OKP", crv: "Ed25519", d, x}`. The first entry signs. A new instance starts at kid
+  `k1`, and a rotation adds `k2` and so on. lib refuses a ring that is empty, has a repeated kid, or has a
+  curve other than Ed25519.
+- **Public vars:** `PRINCIPAL_PUBLIC_KEYS` = `{kid: publicJwk}` (auth alone signs). `SERVICE_PUBLIC_KEYS` =
+  `{issuer: {kid: publicJwk}}`, keyed by role (`auth`, `repo`, `api`, `mcp`, `web`, `git`, `engine`), which
+  is what a claim's `iss` says. `publicJwk` = `{kty: "OKP", crv: "Ed25519", x}`. Every Worker gets all of
+  them: they're public, and each route names the issuers it accepts.
+- **Symmetric rings** (`AUTH_SEAL_KEYS`, `IMAGE_PROXY_KEYS`, `DATA_KEYS`): `[{kid, key}]`, with `key` the
+  standard base64 of 32 random bytes and kids unique. The first entry signs or wraps. The HMAC rings start at
+  `k1`. `DATA_KEYS` starts at `c1`. An instance with `CI_SECRETS_KEYS` copies its entries in verbatim, with
+  kids and order kept.
+- **VAPID:** `VAPID_KEYS` = `{publicKey, privateKey}`, base64url (the 65-byte uncompressed P-256 point; the
+  32-byte d), with `VAPID_SUBJECT` a plain var on repo. web's var is `VAPID_PUBLIC_KEY`, the same
+  base64url string.
+
 ## Rotation, by kind
 
 **Asymmetric (principal and service keys, and with them job and egress tokens).**
