@@ -178,3 +178,40 @@ The gh suite will tell whether any of these matters.
 - **web's loaders** call the same functions. Pages that need one read per Domain use repo's page
   reads instead.
 - **Order:** the areas web's port needs first (web-port.md). plat-web hears each SHA.
+
+## Where the api Worker stands (plat-fetch, 2026-12-14)
+
+- **On project/platform:** the Worker's skeleton, caller authentication (auth's verify, the seal
+  cache, the shed limiters, mirrored from mcp), service claims as its only signer, the three
+  `/acceptance/*` endpoints and the admin sign-in links. Each route's bound is in
+  `apps/api/src/routes.ts`; config value-imports only that table (plat-md's rule), so constants a
+  bound needs (`LOG_PAGES`) live there.
+- **`/acceptance/repos`:**
+  - one directory read for the names (`agentsByLogins`, owner 1);
+  - repo's create;
+  - the Tenant's `bulkAccess`, tried once more if it fails. A second failure is a 502 naming the
+    repository, never a 2xx for a repository its writers can't push to.
+  - The bound is 4.
+- **`/acceptance/repos/<name>/log`:** being moved to repo's streamed `acceptanceLog` (plat-d1's
+  log-stream-1): one call at any size, the agents named from ref_log's own `login`. The paging
+  and the `namedByIds` batch go, and no log is ever capped.
+- **serve:system** applies every D1's migrations before "ready" (`scripts/d1-migrations.ts`,
+  recorded in `d1_migrations` as the directory's schema guard counts them), and gives each Worker
+  `PUBLIC_ORIGIN` = the port served. Without the first, every directory write refused
+  "upgrading" and the battery failed 12 of 13 from its first request.
+- **Not yet:** REST v3 and GraphQL routes over `@githost/rest`, `/api/*`, Link/ETag/rate-limit
+  headers.
+
+## Reads web asked for, and whose they are (plat-web's list, 2026-12-14)
+
+| Read | Owner | State |
+|---|---|---|
+| repos: defaultBranch, updatedAt, lastPush, refs count | plat-git (facts / Tenant lists) | after B (repo/facts) |
+| repo: permissions, role, protected patterns, `empty` | plat-actors (Repo.View), rest getRepo | in |
+| repo: grants, openReviews | Tenant reach, Repo.View | to compose in rest |
+| repo: `.githost/` record present | plat-pack (engine tree) | to ask |
+| repo: plan_warnings | Tenant usage | to compose in rest |
+| RepoPort client file | plat-d1 (`repo-service-client`) | in (log-stream-1) |
+| searchRepos: sort, total_count, pages | plat-git (`/reads/search`) | decided: `updated` first; total capped at 1,000 with `incomplete_results`; pages within the first 1,000 |
+| searchRepos: public repositories beyond the reader's sources | plat-fetch (`searchFactsQuery` in directory/read) | to build; reads merges it as one more source |
+| searchIssues, searchCommits | collab, engine | to assign |
