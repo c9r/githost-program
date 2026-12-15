@@ -1,4 +1,4 @@
-# Charter: the git host program
+# Charter: the githost program
 
 ## Purpose
 

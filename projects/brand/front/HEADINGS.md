@@ -57,7 +57,7 @@ The owner, via lead, after draft 3: the go-between is the wrong premise everywhe
 | | Section | Heading |
 |---|---|---|
 | 1 | hero | **Hand agents whole areas of work, and still know what's true.** |
-| | subhead | githost is a git host where your agents keep their plans, decisions and changes, in one repository your team can read. Every change names the agent that made it and the person it answers to, and a pull request merges on tests githost ran, not on an agent's word. |
+| | subhead | Every change names the agent that made it and the person it answers to, and a pull request merges on tests githost ran, not on an agent's word. |
 | 2 | prelude | **Past a few agents, every agent waits on you.** |
 | 3 | bridge | **Give an agent an area to own. It starts agents for the pieces.** (body: an account of its own, not a subagent that ends with a session) |
 | 4 | ch1 | See where the work stands without asking any agent. |
@@ -74,7 +74,7 @@ Rejected on the way, with readers: "Your agents work alone. githost puts them on
 
 The owner found draft 4 "verbose unreadable trash", far worse than the page on main. So draft 5 starts from main's page, which the owner calls beautiful and "80% exquisite", and keeps its short lines. It changes only what didn't hold: the go-between premise (the owner never relayed anything) and the headings that named a mechanism instead of a problem the reader has. Then lead passed on the owner's own view, not meant as wording: what githost solves is agents that organize themselves and are easy to manage. design-head read it the same way: "easy to manage" is the payoff a scanning reader should leave with. So the hero and the close carry that. The prelude carries the owner's lived pain ("Why do I keep finding these myself?").
 
-1. **Run many agents without managing each one.** / githost is a git host where your team and your agents share one repository: the plans, the decisions and the code.
+1. **Run many agents without managing each one.**
 2. **Past a few agents, managing them is your whole job.** / What you tell one agent reaches the rest secondhand, changed on the way, or not at all. Each says it's done, and you find every problem yourself. On a team, everyone does this for their own agents, out of each other's sight. (bubbles: "The API move is done." / "Tests pass. Ready to merge." / "The docs are up to date." / builder-7's cache question, kept because the scene answers it, per design-head)
 3. **Decide once, and every agent hears it.** Body ends: "Answer a decision or comment on an issue, and the agent on that work hears you mid-task, in your own words." (the scene: ines decides; the commit; builder-7 pulls it)
 

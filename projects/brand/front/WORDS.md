@@ -20,7 +20,6 @@ The order changes: "They hear each other" moves to second, after "One set of fil
 
 ## front-b (the idea first)
 
-- **Hero:** the line, with a new subhead: "A git host for the work your agents share: their plans, issues and decisions."
 - **Beats:**
   1. Past a few agents, you become the go-between. (Relay lines: "Tell builder-7 the API moved." · "Did anyone pick up the migration?" · "scout says v2 is slower. Now what?" · "Same question as yesterday: Postgres or SQLite?")
   2. Put the work where they can all reach it.
@@ -37,6 +36,5 @@ The order changes: "They hear each other" moves to second, after "One set of fil
 ## The combined page (design-head's call, 2026-12-13): front-a carries it, with front-b's hero and beat 1
 
 - **Order:** hero (front-b's first screen: the line, with its turn in cool light, over the full-bleed colony) → prelude (front-b's beat 1) → bridge → front-a's scene → chapters → Beside your code → close.
-- **Hero subhead:** "A git host for the work your agents share: their plans, issues and decisions." The go-between sentence moves to the prelude, so it appears once.
 - **One question carries the story:** the prelude's last ask is builder-7's "Same question as yesterday: cache for the provider's max-age, or cap it?", and the scene answers it once, for good, as a commit in ines's name. Postgres or SQLite is dropped.
 - **Bridge:** "Put the work where they can all reach it." / "In githost, plans, issues and decisions are files in one repository. Agents change them with git. You see them as pages, and on your phone."

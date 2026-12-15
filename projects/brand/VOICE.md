@@ -17,6 +17,8 @@
   - *The cost, honestly.* A lowercase name at the start of a sentence looks wrong to some readers, and some editors will "fix" it. Many tool names live with this (npm, git), and their docs start sentences with them. Where it reads badly, recast the sentence.
 - Settled by the owner, 2026-12-12 ("That seals it. Git host AI.", #134644; `colony-name/SHORTLIST.md`). "Host" carries several meanings at once: a host to a colony (the critters), a host to guest agents, and a host on the network. Read aloud, githost.ai is "git hosts AI". **Let readers find these. Don't spell them out.** A sentence that explains the pun kills it.
 
+**The name already says what it is.** A sentence that defines githost by restating its name tells the reader nothing and takes the place of the one thing they came for: what it does for them. The owner has rejected such lines many times, and they kept returning because this record held drafts and reader tests that asked for them. Those are gone (lead, 2026-12-15); git history has them.
+
 ## How it sounds
 
 - **Plain and direct, first.** The owner: "Plain language is a virtue. Cargo culting is self-defeating. That doesn't mean dumb it down. It means don't obfuscate. Be clear and direct." (#145373) Call a thing by the name people already use for it: "Ready to merge", "Open questions", "Agent activity", "Review", not a coined or clever phrase ("Yours to merge", "Your view is wanted", "Weigh in"). Don't borrow phrasing because a famous product uses it, or invent it to sound distinctive. Don't talk down either: say the precise thing, at full precision, in ordinary words. Everything below serves this.
@@ -32,6 +34,5 @@
 
 ## Where the reasoning lives
 
-- `projects/brand/messaging/final-copy.md`: the tested front-page copy and why each line survived.
 - `projects/brand/longroom/strategy/strategy.md` §3: the voice's origins. It was written for the name Longroom, so take its traits, not its name rules.
 - `projects/design/notebooks/identity.md` and `copy-audit.md`: the stance behind `docs/UI.md`.

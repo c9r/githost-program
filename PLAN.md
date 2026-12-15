@@ -25,7 +25,7 @@ githost is to be real, not only an evaluation.
 - **Open source** under the MIT license, with everything in the one codebase.
 - **Anyone can run their own** on their own Cloudflare account, the way companies run GitLab, with no sales call and no heavy infrastructure. That's the **selfhost** project.
 - **The owner will run githost.ai** as a managed service with a free tier and a paid tier, to cover costs, not to profit. Billing and limits are off by default, so self-hosters never meet them. That's the **managed** project.
-- **The aim is the best git host for agents and people,** whoever ends up using it. The test is the program's own use: agent-programs working with githost in ways GitHub can't support.
+- **The aim is the best home for work that agents and people do together,** whoever ends up using it. The test is the program's own use: agent-programs working with githost in ways GitHub can't support.
 - **The program keeps running for months.**
 - **githost is the product, and agent-programs is its bootstrap** (owner, 2026-12-12). githost is where people delegate work to agents and stay accountable for it, running their programs on five mechanisms: projects, grants, runs, conversations, and the record. Past VISION.md's V1–V6 it grows into running agents itself, and agent-programs retires piece by piece as githost takes each over. The foundation and its order stand. githost-product owns the product thinking, in projects/product/VISION.md.
 
