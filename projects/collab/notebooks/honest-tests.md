@@ -12,10 +12,12 @@ fix needs schema in an old DO class, write up here what it needs.
 | 1 | Ex-collaborator still sees decision titles | **Landed** a0442bb19 |
 | 1b | Same gap for org-member removal | **Landed** 8ff381d26; its test 12da9b7e1 |
 | 1c | Removal reaches the owner's tenant in the request, whoever's home | **Landed** 4e6543140; four ceilings +1 |
-| 2 | waitingOn turn order by ms `at` | Branch `…/2` (turnAt); gate pending |
+| 2 | waitingOn turn order by ms `at` | **Landed** b55278690, 7aff813cc |
 | 3 | Revoked user's pull still syncs | Branch `…/3`, on top of `…/1`; gate pending |
 | 4 | Merge PUT retried to 200 | Needs a run to see the refusal it absorbs |
-| 5 | Close redirect from the pending index | Reading |
+| 5 | Close redirect from the pending index | Needs a run (githost already indexes its own commits in the writing call, noteCommitted) |
+| — | Issue file comments as HTML (collab-lead's ask) | **Landed** 1803bbba5 |
+| — | Lost @org/team mention (issues/team-mention-wrong-thread.md) | Hypothesis recorded; repro next |
 | 6 | "edited" needs a second to pass | Branch `…/6`; gate pending |
 | 7 | Spoofed check report, absence by sleep (+ queue, protection, conversation) | Branch `…/7`; gate pending |
 
