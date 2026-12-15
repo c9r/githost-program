@@ -99,3 +99,33 @@ Public keys are plain vars.
    whole host on one port. That's one `wrangler dev` with every Worker's config (multi-config
    dev), or the router in front. This is sh-deps' serve script's call, but the configs have to
    allow it.
+
+## Status (plat-md, 2026-12-14, evening)
+
+Merged into githost project/platform:
+- split-2 (54469302): the Workers as data, a config per Worker, `pnpm check:workers`;
+- router-1 (215d5dc4): the router, with the credential shed split from the anonymous one;
+- hooks-1 (198606c4): the hooks leaf and its three JSON routes, with no claims (agreed).
+
+Proposed: auth-routes-1 (c5472019), which carries system-1 and these:
+- scripts/system.ts and config/keys.ts, so serve starts every Worker, each holding exactly what it
+  declares;
+- auth's apex routes, taken from its PUBLIC_PATTERNS, with the router's local table built from the
+  same list;
+- required secrets (the OAuth clients);
+- limiter namespaces taken from the instance;
+- a local origin of http://localhost:7800;
+- www → apex in the router.
+
+Decided on the way:
+- A credential is shed once, by the public Worker it arrives at. Unverified credentials are also
+  charged to the IP by the fronts, because a fresh random credential is never shed by key
+  (platform-lead).
+- An override from serve may set only a name the Worker declares.
+- web stays pending until plat-web moves apps/web onto workerConfig. PENDING (config/workers.ts)
+  may only shrink.
+
+Still to do:
+- serve.ts calls system.ts at the cutover (plat-pack's part);
+- per-Worker `limits.subrequests` from each Worker's route table (auth exports maxSubrequests());
+- per-Worker parity against each port's own Env.
