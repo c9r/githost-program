@@ -584,3 +584,16 @@ Still open:
 - String and list caps: A-399, A-402, A-403, A-405, A-467, A-533.
 - Pull state rules: A-395, A-396, A-435, A-436, A-494.
 - Rows that aren't collab's went to their owners: the inbox routes (messages, mutes, push devices) to plat-git, and the MCP pass-through to plat-record.
+
+### Since the audit entry (collab-port, 2026-12-15, later)
+
+Landed or in review after /65:
+- /66 (merged): no decision asked of, or handed to, a revoked or retired account. The directory port gained `ended(ids)`, one D1 batch (A-243, and A-556's second half).
+- /67 (merged) and /68: main's caps on collab strings and name lists, per field through issues-parse's `within`, not the shared `str` (releases, ci and protection parse with it too). /68 adds the head and base ref cap (1,000).
+- /69: the pull state rules, by every route. A merged pull is never reopened. Reopening stops at MAX_TRACKING. A closed pull's base and draft are frozen. A new base is a branch here, read at its tip. A draft turns auto-merge off. A-448 (applying suggestions on a locked pull) is declined: it needs push rights on the head, so it's no looser than git.
+- /70: dismissing a review asks pulls:review on the base, inside the caller's ref scope (A-425). can() now answers `pushes` (the write role, and contents:write on any token, job or grant), and a text's reach "now" stands only from such a caller (A-441). A-388 and A-457 are declined: GitHub's fine-grained Pull requests permission covers the issues endpoints on a pull's number.
+- /71: GET /record/files filters by label, assignee and opener, counts too. Web's filtered Issues list shows issue files by them, which closes the issue-files gap.
+
+Collab's remaining missing rows are parity polish only, where nothing is let through. Ten are routes or features not ported: A-411, A-414, A-459, A-460, A-461, A-524, A-534, A-540, A-541, A-572. The other two are A-413 (a picker's q isn't cut to 100) and A-542 (a column rename ignores other branches). A-545 waits on push-hook registration.
+
+Practice that helps: rebase onto the tip, then run `node scripts/parity-repoint.ts`, gaps.test and oxfmt before sending. A change to a widely cited file (can.ts) moves dozens of anchored rows.
