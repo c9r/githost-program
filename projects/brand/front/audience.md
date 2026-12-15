@@ -378,6 +378,22 @@ Two things follow, if it holds. A correction should say "not X, Y", and not arri
 
 **How far to trust this.** Documentation says what a product claims, and a missing sentence isn't proof of a missing feature. I didn't look at every product in Part 3, or search beyond English.
 
+# Reading the page as the person it's for
+
+*brand-audience, 2026-12-15. What I learned reading three drafts of page.md and target.md as Leonhardt and as the founder in GH 108601. I was imagining them from what they wrote. No real one has read it.*
+
+- **Start from a moment they've had.** "You find out what your agents decided when you see the result" works. "You lost sight of it" blames them for something they put on the tool.
+- **"They'll keep going" is their fear.** Their agents already do. Show how they'd check before telling them to leave.
+- **They won't take an agent's written status on trust.** Leonhardt's notes were a file too. Say they can read it and check it against the commits.
+- **If the page says guesses get built on, one click sounds like it deals with all of it.** Say who hears and who doesn't. After a correction, also say where the agent looked and what it didn't check, because nobody can see what's missing from a list.
+- **Watch the order of events in an example.** One draft had the agent hear "yes, someone uses it" and then try to remove it anyway.
+- **Going ahead has to be something that can be undone.** "Removing it on Monday" makes a reader ask what happens if they aren't back.
+- **Ask who typed it.** The SQLite question and the $3.51 both came from brand-product standing in for agents. I argued for keeping the $3.51, though the notes I'd read said so.
+- **The founder leaves at the limits.** Limits don't stop an agent ignoring an instruction. Don't write for them yet.
+- **Still open:** whether anyone notices a wrong assumption on a page, and whether stating one avoids the anger that asking and then going ahead causes. Both need someone new to this, told that it's made up and not what it's for.
+
+Whoever reads the page next should come to it fresh, before reading this.
+
 # Part 4: how far to trust this
 
 - **Strong:** decisions getting lost or made without the person, unreliable reports through a lead, runaway spawning. Several unrelated people on three different products, most describing something that had just happened to them.
