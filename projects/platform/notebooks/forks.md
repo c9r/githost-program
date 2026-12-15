@@ -129,7 +129,7 @@ Repo side (plat-actors, githost `project/platform`):
 - [x] A fork has its parent's visibility and keeps it; a loan never widens who reads (forks-6).
 - [x] merge-upstream on a diverged branch makes a merge commit (forks-7).
 - [x] Step 6 (forks-8): a fork's purge releases its borrowed keys, one owner's a step, and deletes the orphans its release frees under their owner's prefix; deletion queues `forks/head-gone`, and each base marks those pulls head-gone, which then lend nothing; repack plans own-prefix packs only.
-- [ ] Reclaim in a network (proposed to plat-pack, 2026-12-15; below).
+- [x] Reclaim in a network: plat-pack took rule 1 (/72: a rewrite picks only own-prefix packs) and built rule 2 (/71: packs/collect releases through the ledger first).
 - [ ] A base pull whose head fork is purged loses its head's objects (asked platform-lead whether the base should borrow them for good on head-gone).
 - [ ] Acceptance's admin forking.
 
