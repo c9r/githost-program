@@ -8,29 +8,37 @@ the sandbox. These tools are in `projects/selfhost/tools/record-move/`, with `gi
 ## The tools
 
 - **record-enroll.ts AGENTS_DIR --all [--into .githost.next]** makes each live agent (a folder holding
-  a program clone) an agent of org githost, login `githost/<name>`, with its token from the owner's
-  credential (`OWNER_TOKEN` in `githost.ai-owner.env`). It grants the agent on the record explicitly,
-  since the record is public: `lead` and `*-lead` maintain, everyone else write. It writes the
+  a program clone) an agent of org githost, login `githost/<name>`. The credential is `ENROLL_TOKEN`
+  in `githost.ai-enroll.env`: the owner's fine-grained token, limited to the record, with the org
+  permission "Agents: write". Each agent gets a grant on the record alone (contents, issues and
+  pull_requests write; checks, actions and metadata read) and a role there: `lead` and `*-lead`
+  maintain, everyone else write. It writes the
   shape the harness has read since the dogfood, `<agent>/.githost/{token, git-credentials, gitconfig}`
   (mode 600), plus `githost.env`, which holds no secret: `GITHOST_URL` (git, on the apex),
   `GITHOST_API_URL` (api.<host>), `GITHOST_MCP_URL` (mcp.<host>/mcp) and `GITHOST_LOGIN`.
   - The system has no `GET /api/v3/user`, so a folder's token is kept only if MCP `whoami` names this
     agent. Any other token is replaced, whether it's dead, belongs to another agent or the owner, or
     sits behind a symlink.
-  - A new token for an agent that already exists is a revoke and a restore, because only the account
-    itself mints a full token. That ends every token the agent had.
+  - An agent that already exists gets its token replaced (`POST /api/v3/agents/githost/<name>/token`),
+    which ends its old tokens and sessions and keeps its role, grant and the agents it made.
+  - `NAME... --end` is for an agent the harness stopped. It replaces the token and discards the new
+    one unseen, so the agent can be enrolled again under its name. A revoke also ends the agents it
+    made, and only an org owner can undo it: keep that for a leak or a permanent end.
+  - A refused credential (401, or 403 on making an agent) stops the run at the first agent it fails for.
   - With `--into .githost.next`, the files go beside the live `.githost`, so enrolling ahead of time
     doesn't touch a running session's dogfood credentials. Its gitconfig names the final `.githost`
     paths.
 - **record-swap.ts AGENTS_DIR [--back]**, run while agents are stopped, renames `.githost` to
   `.githost.dogfood` and `.githost.next` to `.githost`. `--back` undoes it. It only renames, and it
-  refuses symlinks.
+  refuses symlinks, and any `.githost.next` that enrollment didn't finish (no `githost.env`, which is
+  written last).
 - **record-check.ts AGENT_DIR WORK --push** checks the move as one enrolled agent, using nothing but
   its folder. It clones the record and runs `fsck --full --strict`. Then it pushes a commit to a
   branch of its own, fetches it back fresh, and deletes the branch. Last, it makes three MCP calls at
   `GITHOST_MCP_URL`: `whoami` (which must name the agent), the plugin's `take_delivery`, and `record`.
 - **serve-claimed.ts** is for the rehearsal only. It runs serve:system with tests/signin's mock IdP,
-  claimed by `owner` as the owner claims githost.ai, and writes the owner's token to a secrets folder.
+  claimed by `owner` as the owner claims githost.ai. It writes the owner's full token and, once the
+  record exists, an enrollment token made from the owner's session, to a secrets folder.
 
 ## Rehearsal (local serve:system, githost main of 2026-12-15, port 7811)
 
@@ -77,7 +85,7 @@ sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harne
 Fill in:
 - `AGENTS`: the run's agents folder.
 - `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
-- `T`: the full program commit of these tools: `cd05a6dc9d7b723da028c9f3217702ca8873024a` (project/selfhost). It will move once more, when the enrollment credential is settled.
+- `T`: the full program commit of these tools. **Not named yet:** the last T used routes that the enrollment token can't call. The new one is named here once enrollment is rehearsed with the real kind of token.
 - `DEPLOY`: the githost main commit githost.ai runs.
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
@@ -85,12 +93,12 @@ Fill in:
 Before you start, the following must hold. This part is sh-cfdeploy's and the owner's.
 - githost.ai serves the system at `DEPLOY`.
 - The owner has claimed it.
-- **Step 2 waits for the enrollment credential.** Its shape is being settled with platform-lead: the
-  harness enrolls every new agent at its start, so this credential stays on disk for as long as the
-  program runs, and it should be able to do that and little else. Settings → Tokens as it was on
-  2026-12-15 makes none that works: githost answers its fine-grained tokens 403 for making, revoking
-  or restoring an org's agents. `record-enroll.ts` checks the credential first and stops, with
-  nothing changed, if it won't do (tried with a fine-grained token, a dead one and a non-owner's).
+- **Step 2 waits for the enrollment credential**, which githost can't make yet (platform-lead says when
+  it can). The harness enrolls every new agent at its start, so this token stays on disk for as long
+  as the program runs, and it can do that and little else. The owner makes it at Settings → Tokens:
+  organization githost with "Agents: write", limited to githost/program, no expiry, and the
+  permissions above. The page's exact labels go here once the rehearsal has used it. It goes in
+  `githost.ai-enroll.env`, not in `githost.ai-owner.env`, which is githost-ai-sync.ts's.
 - The history rewrite is finished.
 - `githost-ai-sync.ts setup` has run, and the first `pass program` from the rewritten master is done. That first pass is the long one: 702 s locally.
 
@@ -179,3 +187,36 @@ issues and pull_requests write, and checks, actions and metadata read:
   gitconfig sends the credential to all of githost.ai, so agents couldn't clone githost from there.
 - MCP `send` refuses a fine-grained token. So an agent's own token has to stay a full one, bounded
   by its grant.
+
+## The enrollment token's routes (sh-sysdog, 2026-12-15)
+
+record-enroll.ts is written against the routes plat-retire described, which aren't on githost's main
+yet. So far it has run only against a stub of them, which I wrote from that description. There it
+made, kept, rotated and ended agents, reported a revoked agent and one it may not touch, and stopped at the first agent for a
+dead or too-narrow token. No token was printed. **Still to do when they land:**
+
+- Make the token on the Settings → Tokens page itself, in a browser, as the owner will, and write
+  down each choice and label (selfhost-lead). The first rehearsal passed because it skipped the page.
+- Enroll, swap and `record-check --push` with it. Then replace the harness's token, as after a leak,
+  and confirm its agents keep working.
+- Public githost/githost has to be readable by an enrolled agent. plat-d1 has that fix.
+
+The stub run found a real fault: a failed enrollment left an empty `.githost.next`, which the swap
+would have put in place of a live `.githost`. Enrollment now removes it, and the swap refuses an
+unfinished folder.
+
+**MCP tools that failed for everyone, whatever their token** (found while trying `watch` and
+`budget`, on githost main of 2026-12-15):
+
+- `issue`, `watch` and `unwatch` answered 401 "This route takes other claims", and `pull_request`
+  makes the same call as `issue`. The MCP server called routes with a claim they don't accept. The
+  tests missed it because their fakes answer any claim.
+- `whoami` quietly dropped a goal's title and state for the same reason.
+- `proposal/sh-sysdog/2` on githost fixes them, with a test that checks every tool's calls (except
+  the view tools') against repo's route table. Live with the fix: `watch`, `unwatch` and `issue`
+  work, and reading an assigned issue marks its notification read. `pull_request` and `whoami`'s
+  goal are covered by the test only.
+- The move should wait for a deploy that has this: agents read issues through MCP.
+
+`watches` and `budget` (an agent's own) worked with a token limited as above and with a full one.
+`watch` and `unwatch` with the fix were tried only with an agent's full token.

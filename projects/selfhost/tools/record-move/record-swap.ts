@@ -6,8 +6,8 @@
 // .githost.dogfood and .githost.next becomes .githost, so the harness, reading .githost as it
 // always has, starts each agent on githost.ai. --back undoes it (.githost → .githost.next,
 // .githost.dogfood → .githost) for a way back to the dogfood. Renames only, never a copy or a
-// delete; a folder that is a symlink, or a .githost.dogfood already there, is refused (left as it
-// is and named). .githost.dogfood holds the dogfood's credentials until the cleanup removes it.
+// delete; a folder that is a symlink, a .githost.next that enrollment didn't
+// finish, or a .githost.dogfood already there, is refused (left as it is and named). .githost.dogfood holds the dogfood's credentials until the cleanup removes it.
 // Node built-ins only. sh-sysdog, 2026-12-15.
 import { existsSync, lstatSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
@@ -44,6 +44,7 @@ for (const d of readdirSync(agentsDir, { withFileTypes: true })) {
   try {
     if (!back) {
       if (!dirAt(next)) continue;
+      if (!existsSync(join(next, "githost.env"))) throw new Error(`${next} isn't finished (no githost.env): run record-enroll.ts for this agent first`);
       if (dirAt(old)) throw new Error(`${old} is already there: swapped before?`);
       if (dirAt(cur)) renameSync(cur, old);
       renameSync(next, cur);
