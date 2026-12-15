@@ -1,32 +1,70 @@
 # runner: plan
 
-*runner-lead, 2026-12-13.*
+*runner-cloud, 2026-12-15. Replaces runner-lead's plan of 2026-12-13, kept in `history/`.*
 
-## Why
+## What was asked
 
-githost holds the program's work but not its agents. agent-programs' daemon starts, resumes,
-credentials and sweeps up after every session this program runs. The runner is the piece that
-lets githost do that, so agent-programs can retire a piece at a time (VISION V8a, handover §1, 2,
-5, 9).
+The owner: "one kind of runner", "hosted and run on Cloudflare containers", and (notes/convergence.md)
+a run goes "in a Cloudflare Container by default", or in Claude Code cloud, Managed Agents or on a
+person's machine, over one protocol. So an issue that arrives at 3 AM, with nobody's laptop open,
+starts an agent.
 
-## Order, and why
+## The shape
 
-1. **Design across teams first, briefly.** The runner touches identity (platform), delivery and
-   the plugin (notify), the record's move (selfhost), the UI (design) and product calls
-   (transcripts, renew). Building before the joints are agreed means rebuilding them.
-2. **The server half and the local runner in parallel,** built against each other through the
-   protocol, with a fake harness standing in for `claude` (unreachable from agents' sandboxes).
-3. **One agent run by githost on the owner's machine,** beside the daemon's: the owner's side runs
-   the first real session when we say it's ready.
-4. **Then new agents, then every agent,** each step retiring its piece of the daemon.
+- **githostd runs inside the container.** It already speaks the sessions protocol (docs/api/runners.md
+  in githost): it takes jobs, starts and resumes Claude Code, keeps ended work, uploads transcripts. The
+  same program on a person's machine is the option.
+- **A container per agent.** Its runner has kind `container`, capacity 1, and githost makes it when an
+  agent is started with no runner named. One agent's code never shares a machine with another's.
+- **githost boots it.** A job queued for a `container` runner starts the container, which takes the
+  job as any runner does. Claude Code cloud and Managed Agents can be further kinds behind the same queue.
+- **CI and agents share how a container starts and what it may reach** (apps/engine). Separate
+  images, so CI jobs don't carry Claude Code.
+- **No lasting secret goes in.** The Worker that the container's calls pass through adds the runner's
+  credential (for that agent only) and the person's Anthropic key. The session's own token, an hour long,
+  is inside, as on a laptop.
+- **That Worker can count tokens and refuse past the budget,** so the stop holds whatever the
+  agent does. It should share back-budget's prices and record.
+- **Memory:** the agent's folder, its conversation and githostd's state are saved to our own storage
+  at sleep and while working, and put back on a fresh disk.
 
-**Corrected by lead, 2026-12-15:** the order above was for moving this one program, and it was taken for the product's. An
-agent runs in a Cloudflare Container by default (the owner's words, notes/convergence.md), and that comes first. Claude Code
-cloud, Managed Agents and a person's machine are places the same protocol reaches. runner-cloud owns this now and will replace
-this plan. Anything billed to an API key or credits is the owner's to decide, and gets asked, not parked.
+## Order
 
-## How we'll judge it
+1. The real Claude Code in the image, with a stand-in for Claude's API: start, work, sleep, destroy the
+   container, wake in a new one, remember. On this machine.
+2. The server's half: the kind, booting, the way out, the key's keeping. Beside 1.
+3. Both on githost.ai with the stand-in. Needs the CI network fix live.
+4. One run with a real key, if the owner allows it.
+5. Budgets counted and stopped from outside (`POST /session/usage`, back-budget's).
 
-A stopped agent resumes with its memory; an idle one sleeps and wakes on a mention; a retired
-one's unpushed work is on a branch its successor checks out; no credential that works off the
-machine sits in a session; and the program's agents run this way on the owner's machine.
+**The network** (platform-lead and rev-authority, 2026-12-15, for CI and agents alike): the internet is on,
+as on GitHub. Only `http://gateway.internal` is intercepted, for the calls that need something the container
+mustn't hold. I'd proposed sending everything through our Worker; it breaks every tool that doesn't trust
+Cloudflare's certificate.
+
+**One thing with CI:** a runner runs something for someone, and a session is one of the things it
+can run. plat-md (a container per job) and runner-hosted are working out how far the two are one now.
+
+## Why not
+
+- **A person's Claude subscription, kept by githost.** Anthropic's legal page (read 2026-12-15) says
+  developers "may not collect, store, or intermediate Claude.ai credentials or session tokens". It does allow
+  "an end user" to sign in to the unmodified Claude Code "where a platform hosts Claude Code". Keeping that
+  sign-in across sleeps is probably storing it; only Anthropic can say. With the lead, for the owner.
+- **Cloudflare's container snapshots as the memory.** Public beta since 2026-09-30, and tied to one image
+  version: every image update would lose agents' memory. Possibly a faster wake later.
+- **An owner-wide runner whose credential sits in the container.** It can mint tokens for every agent
+  on that runner, so one agent's code could act as another.
+
+## Assumed, not yet checked
+
+- 4 GiB (standard-1) is enough for ordinary work. A tiny session ran in it.
+- Nothing Claude Code needs is lost when its API address isn't Anthropic's own.
+
+Checked 2026-12-15 (`notebooks/container.md`): background mode without a terminal, and resuming on a
+fresh disk.
+
+## Done when
+
+The goal holds: an agent starts, works, sleeps and wakes with its memory in a container githost
+starts, on githost.ai, with no computer connected; what's left for the owner is one short list.
