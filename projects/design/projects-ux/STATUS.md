@@ -1,6 +1,6 @@
 # projects-ux: status
 
-*projects-ux, for design-head, 2026-12-15. Table v2 signed by design-head.*
+*projects-ux, for design-head, 2026-12-15.*
 
 **Now:** the board and the table are both on githost main.
 - **The board** landed at db8deec49. Its lint was fixed forward at 38438894b.
@@ -21,12 +21,19 @@
 alignment, ruled by design-head. design-system's trailRule holds it since b0bdf26b2; heads over text keep the
 symmetric inset.
 
-**In review:** the Parent follow-up, on githost `proposal/projects-ux/3`. Its frames are on `frames/projects-ux`, under
-`projects-ux/parent/`.
-- The board's Display has a Card fields section: goal, project, due, progress, labels and assignees, each on by
-  default and hidden with `hide=`.
-- Lanes by goal leave the goal line off, and lanes by project the project, since the lane's head says it.
-- Nothing is dropped because most cards share it.
+**Landed:** goal lanes and card fields, at githost 5e9342fde (signed by design-head).
+- The board's Display has Card fields: goal, project, due, progress, labels, assignees. All are on by default and
+  hidden with `cardhide=`. pr-type's `hide=` already means hidden columns.
+- Lanes by goal are headed by the goal: its name linked, its progress and due date. A sub-goal is a card in its
+  parent's lane and heads a lane of its own.
+- A lane is a section with its own fold button. A link inside a `<summary>` failed axe.
+- Next marks each column's top card in whichever lane it falls.
+- Cards carry no branch mark.
+- Five columns fit at 1440, and a clipped row fades at its end.
+- An empty table group's one row is Add item; "None" shows only to someone who can't add.
+
+**Record:** the program repository was frozen for the owner's history rewrite. These notes wait in my clone, to be
+replayed onto the rewritten `project/design` when lead says.
 
 **History, for context:** design-head signed the frames, and lead said go. Landing waits on two things: main's typecheck going green
 again (collab-reach's 8fcf62045 pulled the gateway into web's tsc), and the web suite passing on the rebased branch.
