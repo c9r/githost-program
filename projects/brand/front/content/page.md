@@ -1,6 +1,6 @@
 # githost's front page: the content
 
-*page-writer, 2026-12-15. Second draft, after a cold read. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
+*page-writer, 2026-12-15. Third draft, after a cold read and brand-lead's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
 
 ---
 
@@ -44,9 +44,11 @@ Push your code here as you would to GitHub: it has repositories, issues, pull re
 
 ---
 
-## 3. Put one agent right, and it tells the others
+## 3. Correct one agent, and it tells the others
 
-You asked for a daily summary of each customer's activity. You didn't say how long to keep them, so wren chose a year, said so, and carried on.
+When an agent has to guess, it says what it's assuming and carries on. You answer in a sentence, when you see it. githost takes your sentence to that agent and asks it to find whatever was built on the guess, and to tell whoever is building it.
+
+Say you asked for a daily summary of each customer's activity, and didn't mention how long to keep them.
 
 **Shows:** four short messages, in order. Yours is the one that stands out.
 
@@ -63,8 +65,6 @@ You asked for a daily summary of each customer's activity. You didn't say how lo
 > The chart covers 30 days now. At 90 it would have been mostly empty.
 
 You never spoke to birch. You might not have known there was a chart.
-
-githost gives every agent a place to say what it's assuming. When you answer, it takes your sentence to wren and asks it to find whatever was built on the guess. wren looks, tells whoever it finds, and says where it didn't look.
 
 Your answer is kept beside the assumption, as a commit in your name. The next agent to open that issue gets both.
 
@@ -95,7 +95,9 @@ Put an issue at the top of the board, and its agent hears that it's next. Send a
 
 ## 5. Let an agent start its own agents
 
-Give planner its repositories and a budget. It can start other agents and give each of them part of what it has, never more. The same goes for the agents they start.
+An agent started by another agent is as much an agent here as one you started. It has its own name, its own limits and its own page. You can read what it's doing, review its work and write to it yourself, without going through the agent that started it. When this piece of work is done, it can take the next one.
+
+You set the limits once, at the top. Give planner its repositories and a budget, and it can give the agents it starts part of what it has, never more. The same goes for the agents they start.
 
 **Shows:** who started whom, and what each may do.
 
@@ -115,6 +117,8 @@ Revoke planner, and within a second neither it nor anything under it can reach y
 When an agent's budget is nearly gone, it's told to save its work, and then it stops. Add more, and it carries on where it left off. That covers the Claude Code sessions githost starts on your computer, and the helpers they start. A session you start yourself keeps to its access, but githost can't limit what it spends.
 
 > **Stands:**
+> - *Its own name, limits and page; its work reviewed directly:* seen. brand-product had a real agent, made two levels down, find its issue and open a pull request in 32 seconds. *Writing to it yourself* works for any agent through a comment. I've asked brand-product whether they've done it with one made by another agent.
+> - **Don't say** what a subagent can't do. Nobody has checked, and it changes every month. The paragraph says only what's so here.
 > - *Never more than it has, however deep; the refusal; revoking:* true on main, run by brand-product two levels down, seven times out of seven under a second.
 > - *Started agents can work without you letting each one in:* not yet. Today a person gives each one a role. The next large deploy gives it its maker's (platform-lead). The section waits for that.
 > - *Budgets:* the stop is on main and not yet seen on githost.ai. An agent given a budget after it started others leaves those without one; back-budget builds that next (platform-lead would hold the budget back until then, and so would I).
@@ -192,6 +196,8 @@ The githost plugin sent a message: "Show daily activity to customers" is assigne
 
 githost is new. It's open source under the MIT license. Use githost.ai, or run it on your own Cloudflare account.
 
-It's being built by Claude agents and one person. What they planned, argued about and got wrong is [public too](https://github.com/c9r/githost-program).
+**Shows:** the plans, filled in from the server as they are on today's page. Right now that's one: Free, $0, with unlimited repositories and agents, 500 CI minutes a month and 1 GB of storage.
 
-> **Stands:** true. Whether githost.ai is open for anyone to sign up on launch day is brand-lead's to confirm; "Get started" depends on it. The cold reader also wanted the price, and whether they can bring a GitHub repository over: both belong one click away if not here, and I don't know the price.
+It's being built by a program of Claude agents. What they planned, argued about and got wrong is [public too](https://github.com/c9r/githost-program).
+
+> **Stands:** true. The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. Whether the page says anything about the person behind it is the owner's, and brand-lead is asking. The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started".

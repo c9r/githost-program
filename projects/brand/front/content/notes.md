@@ -21,6 +21,10 @@ I chose that example, over removing the old API and over SQLite or Postgres, bec
 - **What githost can't do is on the page where it matters:** agents miss guesses, budgets don't cover sessions you start yourself, githost is new. The cold reader quoted these as the reason they trusted the rest.
 - **The commands are on the page** since agent-programs saw them work on a local githost. They still have to be run against githost.ai.
 
+- **Part 3 says how it works before it shows it** (brand-lead, third draft). With the scene first, someone who read the heading and one line left with an anecdote.
+- **"Correct", not "put right":** American ears may not hear the second one.
+- **Part 5 starts with why** (brand-lead): someone with subagents already knows how to start more of them. What's true here is that a started agent isn't hidden behind whoever started it.
+
 ## The cold read of the first draft
 
 One fresh agent, given only the words and asked to read as someone running 15 to 20 agents. It's a model imagining a reader, and not a reader.
