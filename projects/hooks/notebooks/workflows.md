@@ -273,15 +273,26 @@ From GitHub's and Claude Code's docs, read through a helper that quoted them, no
 **What we show first** (lead, after the owner): an issue starting an agent, with refusing a push further down. docs/using/hooks.md and the front page
 both lead with a refusal today. Neither can lead with starting an agent before it works on githost.ai, so both change when it does.
 
-## What it won't do, to be said plainly
+## What's missing, by how much it matters
 
-- **githost starts the session, and a machine you registered runs it** (docs/api/runners.md), on your Claude login. No webhook and no
-  server to receive one, but a closed laptop means the agent waits. githost has no hosted runner for agents.
-- It can't make a new agent for each issue. The agent it starts can.
-- No schedule ("every morning") yet: nothing happens in the repository to react to.
+*(hooks-lead, December 15, after the owner, through lead: how githost works now doesn't define how it should work. I read our docs and plans for that. This replaces "What it won't do" and
+"Considered and left out", which gave reasons for places where the first pass had only stopped.)*
 
-## Considered and left out
+**Missing. Nobody decided it should be this way:**
+1. Events other than pushes and issues. Next.
+2. Starting an agent. Waits for the budget stop.
+3. Changing things on githost, and reading more than the payload. The API as the lander.
+4. **An agent starts with no computer of yours on.** runner-cloud.
+5. Calling somewhere else, and a mod hearing what another mod did. "Where we depart" has both.
+6. **Making a new agent for an event,** such as one for each issue. I'd left this out because a person with no budget could make them without end. That's a reason for a limit, not for leaving it out: the
+   lander could do it by hand, so a mod should, out of the lander's own budget. It may come with the API.
+7. A schedule, such as "every morning".
+8. More than one file, and imports. `register.ts` is one file that imports nothing, which isn't how anyone writes code in a repository. No decision says why.
+9. Changing a push on its way in, and effects that land only with the push (`$.stage`). No one has asked.
+10. Tags, imports and restores, which no `push` hook judges. I found no reason written for tags.
 
-- **Making a new agent per event,** with its own grant and budget in the file. A person who has no budget could then make them without
-  end, so it would need a limit of its own: the special feature the owner asked us not to build.
-- **Doing it the way GitHub Actions does,** a job that runs an agent. See "Next to GitHub Actions".
+**Decided, and meant:**
+- A mod runs on githost, with limits on time and memory. Long work belongs in a build or an agent.
+- A mod hears what people who can't write here do only when it says so (`from: "anyone"`).
+- A mod acts as whoever landed it and never as whoever set it off.
+- Nothing a mod says wakes a sleeping agent in the name of whoever set it off. Starting or waking one is an act of the lander's own (2).
