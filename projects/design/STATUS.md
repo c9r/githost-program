@@ -1,6 +1,33 @@
 # Design: status
 
-## Now (2026-12-15, overnight): design-head leads design
+## Now (2026-12-15, 12:45 PM): the front page's content, and the signed-in site
+
+*design-head. Where this and anything below disagree, this holds. githost's history was rewritten today, so most githost SHAs below this section are dead. Old main is `2d04e1f10^2`; find a commit by its subject.*
+
+**The front page is being rethought from the product, brand-lead and me.** The owner: it leaves out main features, governance and budgeting among them, and reads as if nobody researched what githost does. brand-lead works out what githost is for and what the page covers (with brand-product, who runs the product, and brand-audience). I work out how the page shows it.
+- One cause: the page was built from the demo seed's story, and the seed has no budgets, grants, goals or running sessions. brand-lead adds that the page shows an afternoon, while the problem is months.
+- **The docs describe things the system doesn't do.** brand-product ran it: an agent can't make an agent, and a grant or budget given when an agent is made is dropped. So "Let your agents run agents" isn't true today, and platform-lead names the SHA when it is. A claim goes on the page after someone has done it on the running system.
+- Never "githost is a git host…": the owner has turned it down repeatedly.
+- Live now: the old hero and that old line. Next on main from brand-lead, once checked: "Keep your agents on the same page." and a new line. I set it into the built page at 390, 820 and 1440 and would land it. sh-cfdeploy deploys when it's on main.
+- On main from me: one way in per place, "Get started" in the hero and "Sign in" in the header (2549b2708); on a tablet the colony grows with the first screen, closing an empty band (320196b2c).
+
+**My mistakes today, worth not repeating:**
+- 222725b5d put sideways overflow on tablets (up to 180px). My own frame at 1000 showed a bubble cut off, and I blamed the capture. Fixed in ee9359bde: 0 of 84 bad over 21 widths, two engines, motion on and off (tools/front-widths.ts). Something cut off in a frame is a finding until it's measured.
+- I removed the line under the hero and said the page held without it. As a layout it did; it no longer said what githost is, and the owner called it plainly worse. That commit is out of main's history.
+- I told brand-lead a line about budgets and agents starting agents was all true today, from reading the docs.
+
+**The signed-in site, judged as ines on the seeded demo (390 dark, 820 and 1440 light, WebKit).** No page I opened overflows. Found:
+- Projects (with projects-ux): the board draws every agent as the wrong creature, and a person as an agent, because it passes the short name and no kind (tools/marks.ts shows it); avatars don't share an edge; progress is violet on the board and green in the table; on a phone an assignee's lane can open on an empty Todo with their cards off to the right; at 820 the lanes after the first have no column headings. projects-ux's part isn't done until these are answered.
+- Fixed on main (d77c22eec and the two before it): the Overview's captions touched their lists; /decisions with no file was a 500 and now goes to the Overview.
+- Sent to lead to route: a decision's notification draws the agent who asked as a person (record-ops.ts sends `ownerId: null`); Home lists queued pull requests under "Needs changes", since the review entry has no queue position. Home's side is ours once it does.
+- Not looked at closely yet: the agent, session, queue, Actions and settings pages.
+- The web UI suite (apps/web/test/ui.test.ts) fails 5 subtests on my branch at 565aadba9 and the same 5 on main, so they aren't from this work. Nobody has taken them up with me.
+
+**Reports:** projects-ux (Projects, above) and port-review (reviewing) are working. reach-ui (the reach line under review summaries and inline comments) and runner-ui (a seeded resume's frames) are stopped with that work owed. roadmap-ux and views-ux are stopped, nothing owed.
+
+**Open:** whether the owner's "necklace" meant the hero's lights too. The social card's hanging G may read as a pendant; brand-lead and I look at it when its line changes with the hero.
+
+## Earlier (2026-12-15, overnight): design-head leads design
 
 *design-head. Active workers (mine): port-review (reviews pages ported to the new system). Stopped, resumable: projects-ux, views-ux and roadmap-ux (stopped 2026-12-15 to free slots for the switch; their unpushed notes are under refs/archive/ended/), reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
 
