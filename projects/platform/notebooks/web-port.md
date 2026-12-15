@@ -104,10 +104,12 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   untouched (plat-pack), so workerd pipes it; streamFrom only for peeked text and stand-ins.
 - plat-web/15 (22f089dfe, proposed, on 14): identify() over @githost/auth/credential-client; web's
   auth-client, auth-contract and domain modules gone; cloudflare:workers from lib's runtime-modules.
-- plat-web/17 (20f9f3026, accepted, merges after plat-d1's git-1, in place of 16): withGrant
+- plat-web/17 (fd4f01473, merged in 7b24bdb46): withGrant
   (src/lib/grant.ts): grant-pending, lib's 503 or a code read's Refused, waits Retry-After (max 5 s)
   and retries with the same seal, at most twice; grant-stale re-verifies once. At most 4 calls and 1
   verify.
+- plat-web/18 (c3e6f8ec1, proposed): @githost/rest/bodies, Markdown bodies to HTML for every
+  front in at most 3 calls (link facts, the directory batch, one /code markdown render).
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
@@ -255,3 +257,9 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   one engine render, 3 calls a page; I recommend web compose it over a Repo linkFacts read and an
   engine markdown action on RepoService. (2) Agent owner/name from ids in one bounded read. The
   directory has no agent names, and auth costs one call per owner.
+- 2026-12-15: markdown bodies (platform-lead): fronts compose, in @githost/rest. collab-port owns
+  GET /issues/link-facts ({issues: [{number, pull}]}), plat-pack the markdown action (merged as
+  plat-pack/20), plat-d1 routes it in RepoService. bodies.ts takes ports bound to the repo, not rest's
+  Deps (plat-fetch may move them in). Waiting: the directory agents index (plat-fetch), for agent
+  mentions. collab-port/2 now carries cross-ref sources, handedFrom, auto_merge_refused, and queue
+  removal codes. Agent names (platform-lead): directory `agents` display index, written by auth only.
