@@ -39,3 +39,8 @@ Most endings record `runs.completed`. These don't, and each now tells the watche
 ## What didn't work
 
 Chaining file edits behind a queued `turn.ts` command: they waited with it. Queue the install alone.
+
+## While hooks-watch was stopped
+
+- **rev-authority, December 15, at 93020eb49:** the agent being the author of its own wait running out is right, so keep it. Only the agent's own asking leads to that delivery, a spent budget still stops the wake, and when the thing did
+  happen the delivery names whoever did it. It read `wakeCheck` and `expireStep` only, and reads the rest when the branch is ready. *(Recorded by hooks-lead.)*
