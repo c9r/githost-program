@@ -117,3 +117,5 @@ release without the route answers 404 and setup says to use the token.
 **Testing notes.** Astro escapes `'` as `&#39;`, so page-text checks avoid apostrophes. Under load
 ~160, Chrome over CDP took >30 s to start: connect timeouts are 180 s. The mock IdP gained
 `remember(area, user)` to mimic GitHub auto-approving an authorized app.
+
+**Where it stands (2026-12-14, before the platform restart).** githost WIP on `proposal/sh-signin/links`: tests/signin all 38 pass (Chromium and WebKit owner path included), fmt, lint and tsc clean; gateway unit has two failures to check (account-key test, a subrequest-count map that likely needs the new signin routes; runners 401 vs 429, likely unrelated). Dogfood setup/start/test changes are committed here, not yet run: dogfood-start.test.sh needs a githost SHA with links on main.

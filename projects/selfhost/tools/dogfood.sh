@@ -7,7 +7,8 @@
 #        The first time (and to move to a new release): check out githost at TAG under ROOT
 #        (a folder of your own), refuse unless it is commit SHA (the full 40 hex), build it, copy
 #        these tools to ROOT/tools, then start. The first start makes the record: the private
-#        repository, the `mirror` agent, the first import (a few minutes), your sign-in token.
+#        repository, the `mirror` agent, the first import (a few minutes), your sign-in token;
+#        while no GitHub or Google identity is linked to you, each start opens a one-time sign-in link.
 #        SRC: the program repository to show and mirror, a path or a URL (default 7711's); a
 #        URL that needs a credential reads it from ROOT/secrets/record-auth. DIR: your own githost
 #        checkout (cloned from GitHub if absent); dogfood builds and serves ROOT/release, its own
@@ -357,7 +358,12 @@ start)
   if [ -s "$R/secrets/owner-token" ] && command -v pbcopy >/dev/null && pbcopy < "$R/secrets/owner-token" 2>/dev/null; then where="on your clipboard (also $where)"; fi
   echo
   say "serving githost ${TAG:-} ($SHA) from $R/release, dogfood's own copy at that commit${CHECKOUT:+: your edits in $CHECKOUT do not change what runs}."
-  say "ready: ${PUBLIC_ORIGIN:-http://localhost:$PORT}/githost/program, sign in as $OWNER_LOGIN with your token, $where. (Use this host in the browser: sign-in returns to it.)"
+  # With no identity linked yet, setup opened a one-time sign-in link (ROOT/secrets/signin.html):
+  # that is the way in, and the token stays the fallback.
+  if [ -s "$R/secrets/signin.html" ]; then how="with the sign-in link setup opened (or your token, $where)"
+  elif [ "$ON" != "" ]; then how="with${ON} (or your token, $where)"
+  else how="with your token, $where"; fi
+  say "ready: ${PUBLIC_ORIGIN:-http://localhost:$PORT}/githost/program, sign in as $OWNER_LOGIN $how. (Use this host in the browser: sign-in returns to it.)"
   if [ "${MIRROR:-in}" = out ]; then say "this githost is the record's master; every minute it mirrors out to ${MIRROR_ORIGIN:-${RECORD_ORIGIN:-7711}}."
   else say "the mirror follows ${RECORD_ORIGIN:-7711} every minute."; fi
   [ "${DOGFOOD_SERVICE:-0}" = 1 ] && say "running as a service: sh $R/tools/dogfood.sh service stop stops it" || say "Ctrl-C stops everything."
