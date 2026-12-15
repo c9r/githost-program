@@ -26,6 +26,7 @@ No route on api, mcp or web reaches it.
 | **Issue and pull request lists** | Empty in the new owner's lists and search until each issue next changes. The issues themselves are safe in the Repo | nothing sends `review/upsert` for the ones there already |
 | **Activity** | The old Tenant deletes its copy of the feed; the new one starts empty | `removeRepoEvents` |
 | **Storage** | The new owner is charged for 0 bytes, and the old one keeps paying for all of them: `routeTransfer` passes `bytes = 0` | repo-domain.ts `routeTransfer` |
+| **A push in flight** | It reserves at the old payer and settles at whoever pays when the settling runs, under a reservation number that isn't the new payer's. So the message has to carry the payer it reserved at | packs-actor.ts and releases-actor.ts, `settle(repo.tenantId, …)` |
 | **Protection** | **A team may gain power it was never given.** A rule's bypass teams are kept by id, and each organization counts its teams from 1. After a move, "team 1 may skip review" means the new organization's team 1 | protection.ts `ProtectionBypassTeam`; reach's `team_ids` |
 | **Who may ask** | The Repo trusts the front to have checked both ends | repo-routes.ts `/transfer` |
 
@@ -115,8 +116,6 @@ rev-authority should read 1 and 2: the mistake to fear is access gained or lost 
 
 ## Assumptions, to check first
 
-- **Reservations in flight.** A push that reserved at the old payer may settle after the move. I haven't checked
-  that it settles where it reserved.
 - **Notifications on their way.** Each Inbox refuses an older stream once the new one starts. I haven't checked
   whether a notice recorded before the move and delivered after is lost.
 - **A running job's token.** I believe it names the repository by id and is judged at the Repo; not checked.
