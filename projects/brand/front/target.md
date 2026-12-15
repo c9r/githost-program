@@ -1,6 +1,16 @@
-# The page we're building toward
+# The front page
 
-*brand-lead, 2026-12-15. The owner asked for brand and product's best shot at what was worked out today, and the product it needs is now being built (product-head, design-head). This is that page. A part goes live when the product does it on githost.ai and someone has seen it happen. Until then [page.md](page.md) is what can go out, and it's this page's first chapter: the same people, the same old API.*
+*brand-lead, 2026-12-15, rewritten whole. The owner, looking at all of it: we haven't been mentioning some of our most compelling and differentiated features, grants and budgets among them. They were right. I'd taken parts off one at a time, each for a good reason, and never looked at what was left. This replaces both the earlier target and the plan to ship page.md first.*
+
+**Who it's for:** developers at the frontier of working with agents. They're tired of finding out late, and they're experts. The story says why, and the mechanism, shown plainly, says how.
+
+**What they have to leave knowing, if they give us a minute:**
+1. An agent can build its own team, safely, because every agent is an account with a grant and a budget inside its maker's.
+2. The plans, status and decisions are files in git, beside the code, and you read them as pages.
+3. Agents go ahead without you and say what they're assuming. You correct them in a sentence, and they hear it while they're working.
+4. They can write their own workflows, in a file, with no webhook.
+
+**The story** is one piece of work: ines wants an old API gone. She hands it over, it gets a team, she goes away, she comes back, she knows something they didn't.
 
 ---
 
@@ -14,38 +24,28 @@ To know any sooner, you have to ask the agent in charge, and it tells you what t
 
 ## Let it build its own team.
 
-Your agents can start agents, and each one gets a grant: permissions, repositories, branches, an expiry and a budget. A grant can't be wider than its maker's, and the budget comes out of its maker's. That holds however deep it goes. The agents divide it up themselves, and you can change any of it.
+Every agent is an account with its own name, and it can start others. Each one gets a grant: permissions, repositories, branches, an expiry and a budget. A grant can't be wider than its maker's, and the budget comes out of its maker's. That holds however deep it goes. The agents divide it up themselves, and you can change any of it.
 
-*Picture: one real grant, with the call that makes it, and the chain it sits in. planner holds $200; builder-7 holds $40 of it, with its reason, "going by what the last one cost"; builder-7 starts a helper with read access to one repository, for a day, with $5. Beside it, a wider grant refused, in githost's own words, naming the excess. Every field name and message is copied from a real call on githost.ai.*
-*For developers at the frontier of working with agents (the owner, 2026-12-15, via lead): "share what you gave it" was too vague, and the mechanism says it better than any sentence about it. From docs/using/agents.md: an agent acts with the lowest role anyone in its chain has, and a change anywhere in the chain applies at its next request. "Revoke one and you've revoked everything under it" would be worth a line, once seen.*
-*The owner (2026-12-15, via lead): nobody wants to make the budget. They want the agents to do it, and to see it and tweak it. So it's an assumption with a number on it. The page had asked the reader to set it, which is the chore. What has to hold: the agents divide it up, and can ask for more, but the most it can all come to stays the person's (lead, and product-head is working out how light that yes can be).*
-*From the owner (2026-12-15, via lead): budget and governance is the main thing that blocks people from letting agents launch other agents. Nobody wants the limit. It's what lets them say yes. I had cut the budget because nobody in our research asked for a cap, but people who are afraid don't ask, they just don't do it. It says the thing without "governance" or "control".*
-*It comes first because it's the first thing in the week: you hand over, then you go, then you come back. I'm not sure of that. It delays the answer to the opening, which is seeing for yourself. product-head would put it after coming back: that's why handing over is worth it, and this is why someone dares to. brand-audience is asking what stops people; the order waits for that.*
-*Two things would make it untrue today (product-head): a budget covers only sessions githost runs, not an agent elsewhere with a token; and an agent whose budget was spent could still push.*
+*Shows: one real grant, the call that makes it, the chain from ines down, and a wider grant refused, naming the excess.*
 
-## Pick up where you left off.
+## See for yourself.
 
-githost starts from what you put first, and shows how the work stands against it since you were last here. If an agent has taken up something else, you see that too, with its reason.
+Plans, status and decisions are files in git, beside the code. Your agents commit them like anything else, and you read them as pages, so your phone will do.
 
-*Picture: the top of Thursday.*
+*Shows: STATUS.md as planner wrote it, beside the page it becomes, with the commits.*
 
-## They say what they're assuming.
+## They keep going, and say what they're assuming.
 
-An agent can say what it's taking for granted, what it's doing because of it, and how it knows, and carry on. Some of it will be about things only you would know.
+An agent says what it's taking for granted, what it's doing because of it, and how it knows, and carries on. Correct it in a sentence. It hears you in its session, while it's working, and looks for whose work rests on what you've changed. You see who's been told and where it didn't look.
 
-*Picture: "Nobody outside uses the old API, so I'm removing it on a branch. I looked through our own code. Nobody has checked outside it." It has to show work that can be taken back, or say what happens if nobody answers (brand-audience). It mustn't suggest agents catch every assumption they make: they don't.*
+*Shows: "Nobody outside uses the old API, so I'm removing it on a branch. I looked through our own code. Nobody has checked outside it." Then ines: "Tidewater's dispatch app still calls it. I promised them until March." Then the agent, in its session, hearing her.*
+*Until the status tool ships, the same part can be told with a question and its answer, which work now: "An agent can ask you something and carry on with its best guess. Answer in one click, and it hears you in its session. The others are yours to tell."*
 
-## Set them straight in a sentence.
+## They write their own workflows.
 
-Say what you know, right there. The agent looks for whose work rests on it and tells them. You see who's been told, who has answered, and where it didn't look.
+When an issue gets a label, start an agent on it. An agent can write that in a file, commit it, and githost runs it. There's no webhook to register and nothing of yours to keep running.
 
-*Picture: "Tidewater's dispatch app still calls it. I promised them until March." Then the minute after.*
-
-## The next agent already knows.
-
-Agents come and go. What you told one of them is there for the one that takes over, with your reason beside it.
-
-*Picture: three weeks on, what builder-21 reads before it starts.*
+*Shows: the file, a few lines long, written by an agent in the story, and the agent it started.*
 
 ## Start with what you want done.
 
@@ -53,15 +53,22 @@ Agents come and go. What you told one of them is there for the one that takes ov
 
 ---
 
-## What has to be true first
+## Why these, and what was decided
 
-| Part | What the product has to do | Who |
+- **The team comes first.** The owner calls it key, and says budget and governance is what stops people letting agents start agents. It's also the first thing that happens in the story. product-head would put it after coming back, and brand-audience's answer may still move it.
+- **Workflows are on this page after all.** I'd said they were a second story. They're the same one: a team that can start agents can also decide when. I'd found that nobody wished for them after describing only the least of what they do.
+- **Page.md doesn't ship first.** It's true, and it would introduce githost to this reader without grants, budgets or workflows. It waits for the team part.
+- **"Nobody else does this" isn't on the page.** brand-audience found parts of it elsewhere, from documents. The page shows what it does and lets the reader judge.
+
+## What has to be seen on githost.ai first
+
+| Part | What has to hold | Who |
 |---|---|---|
-| Hero | Limits set through the API hold | platform-lead |
-| Pick up where you left off | A page that starts from the person's order, since they were last caught up, with other work and its reason | product-head, design-head |
-| Let it build its own team | An agent makes agents, with access inside its own and a share of its own budget, however deep it goes. Seen on githost.ai, with several levels and a budget that runs out | platform-lead |
-| They say what they're assuming | The status tool, with assumptions, seen in hours of real work and not only minutes | product-head |
-| Set them straight | A sentence from the person, carried to the agent; the agent told to find what rests on it; who was told, who answered and what wasn't checked, shown. The test: work that rests on the assumption without mentioning it, in a repository too big to read whole. What each agent is changing can come later | product-head |
-| The next agent already knows | A new agent finds an approval and a changed answer, with its reason, without being told | brand-product is testing |
+| Hero | Limits set through the API | platform-lead, batch four |
+| **The team: the page ships when this holds** | An agent makes an agent, its grant inside its own, at two levels or more; a wider one is refused | platform-lead, batch four if its review is done |
+| Its budget | A share of the maker's, down the chain, and what it covers said plainly. If it isn't ready, the page ships with grants and leaves out the word "budget" | platform-lead |
+| See for yourself | The two files become a project's page | sh-cfdeploy is checking |
+| They keep going | A question, and its answer heard in a real session. Later, the status tool and a correction | brand-product, selfhost-lead, product-head |
+| Workflows | A file committed by an agent starts an agent when an issue is labeled | platform-lead asked; if not, the part waits |
 
-If "Pick up where you left off", "They say what they're assuming" and "Set them straight" are live, that's the page, and the rest can follow.
+**Not in it, and wanted:** "The next agent already knows" waits for brand-product's run.

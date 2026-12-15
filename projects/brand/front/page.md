@@ -1,3 +1,5 @@
+> **Superseded, 2026-12-15:** the page is now [target.md](target.md). This chapter doesn't ship by itself, because it introduces githost without its grants, budgets and workflows. Its story, its start and its notes on who wished for what still stand.
+
 # The front page, third draft
 
 *brand-lead, 2026-12-15. Written to be read whole, and argued with. The order is brand-audience's, the limits on what it says are product-head's and brand-product's, and the story is here because lead read the second draft and went looking for one. "Live" means brand-product did it on a local copy of the system githost.ai runs (product.md, product-checks.md). That isn't the same as githost.ai: the runner works locally and doesn't start there. So each part needs to be seen on githost.ai itself before it ships. Only live parts go on the page.*
