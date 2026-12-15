@@ -288,3 +288,11 @@ numbers are inflated, and the paired runs, which alternate v1 and v2 in one proc
   - **Fronts cache seals** per isolate, keyed by the credential's sha256, until 10 s before `exp`. Callers
     cache their service claims per (callee, purpose, seal). lib provides the cache, bounded in size.
   - **Ed25519 sign and verify cost per edge** is measured and recorded here.
+- **An agent's grant in the principal claims** (architect, f9106c46): `grant: {scopes, repos, refs, paths,
+  expiresAt} | null` sits beside `token`, under the same MAX_TOKEN_* caps.
+  - auth mints it from the agent's Account row.
+  - `null` means only "no grant". An expired grant is refused at verify with 401 `grant-expired`.
+  - Every field is required.
+  - Fixtures: null, a narrow grant, an expired grant, and a missing field.
+- **`vitest-globals.d.ts` goes in lib as one copy**, beside runtime.d.ts and its globals test
+  (platform-lead). Every Worker's tests need it. The upstream write-up is in notebooks/upstream/.
