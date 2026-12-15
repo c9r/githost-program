@@ -41,3 +41,15 @@ The total is about 5 days and $250. Order: A, then C, then B and D, then E. A al
 - Old-path removals are plat-actors' step 3: ci, search, pushed and collab become Repo messages, and the router and `githost-events` go.
 - Fed views pieces 2 to 5 (`org-views-design.md`: push only direct grants, pull reads, relief, proof; about 4.5 d) are separate. They serve `/views/*` and the merged reads.
 - Documents to align (architect's): system-design.md still has the events queue in the push table (:336, :349); ARCHITECTURE.md describes only the gateway.
+
+## Piece A as built (plat-git, 2026-12-15)
+
+A-1 is merged into project/platform; A-2 is proposed.
+
+- **One recorder.** `Record.event` (apps/repo/src/events/record.ts) is how every write records: repo_events, then replication's recorder, then notify's (D). Both run in the write's transaction, read the repository's row as the write left it, and make no call.
+- **Outbox.** replication_out holds `(dest, seq, event)`, and replication_cursor holds each destination's last_seq, acked and due_at. A destination is `tenant:<tenantId>@<generation>` or `inbox:<accountId>@<generation>`. Every destination has its own contiguous seq, and the receivers' ack and resendFrom use it.
+- **Delivery.** There is one `replication/deliver` queued per destination at a time; the due_at mark guarantees that. Each delivery is at most 100 events or 240 KB, one subrequest through the Tenant or Inbox port, with repo's `replication` claim acting for no one. Failures back off from 2 s, doubling to a 10 min cap.
+- **Gone.** 410 drops the destination at once. A plain 404 is retried. Objects are constructed explicitly, so one not built yet answers 404 just as a deleted (wiped) one does. A 404 that lasts 160 retries (about a day) is taken as gone, with an error logged, so a deleted account can't hold the delete saga forever. If deleted objects ever answer 410 (a tombstone), the day's wait goes away.
+- **Transfer.** The old payer's stream ends with `repo/removed`. The new one starts at seq 1 under the new generation, which is the epoch. Tenant ingest and the Inbox stream both restart on a newer epoch and answer 410 to an older one.
+- **Delete saga.** It waits until replication is drained. repo_event_cursor is no longer read.
+- Tests: apps/repo/test/replication.test.ts, and the epoch case in tenant-domain.test.ts.
