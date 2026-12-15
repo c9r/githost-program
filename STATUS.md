@@ -65,6 +65,8 @@ The model is in projects/product/VISION.md.
 Tags are made by lead, on commits whose gate passed (the acceptance battery is one integration suite among the others, not a separate sign-off). githost's CHANGELOG.md is the
 operator's view of each one, and each heading names its tag's commit.
 
+**githost's main goes to GitHub after every landing, not only at releases** (owner, 2026-12-14): people follow progress at c9r/githost. Lead's session runs `.github/mirror-main.sh` (in lead's folder) in the background. It fetches origin/main every 2 minutes and fast-forwards GitHub's main when main has moved. A new lead session starts it first thing. Before ending, it checks that GitHub's main matches origin/main and pushes if not.
+
 A release isn't out until it's on GitHub: the owner's dogfood upgrades from there. After tagging, lead pushes githost's `main` and the tag to `c9r/githost` with the read-write deploy key in lead's folder (`.github/githost-deploy-key`, beside the `program` clone). Plain `ssh` can't resolve hosts in the sandbox, so extend the sandbox's own `GIT_SSH_COMMAND`, and pin GitHub's published host key (`.github/known_hosts`, ED25519 `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`):
 
 ```
