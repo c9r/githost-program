@@ -1,16 +1,19 @@
 #!/usr/bin/env node
-// githost-ai-sync.ts setup --owner LOGIN | pass [githost|program ...]
+// githost-ai-sync.ts setup | pass [githost|program ...]
 //
 // Seeds githost.ai's public githost/githost and githost/program, once, in steps that fit under the
 // edge's 100 MB request cap; the owner's own loop keeps them current after that (lead, 2026-12-15).
 // githost/program is public, so it only ever gets the published history: github.com/c9r/githost-program,
 // which publish/program.sh rewrites (home path, personal details). Never the raw record.
-//   setup  With githost.ai's administrator token (ACCEPTANCE_TOKEN in githost-gateway.prod.env),
-//          after the owner has claimed the instance: org `githost` with the owner as its owner, the
-//          repositories githost/githost and githost/program, and the agent `mirror` with
-//          admin on just those two (a mirror carries what its source has, the hooks in .githost/
-//          included, and only an admin may change those). Its token goes to the secrets folder as githost.ai-mirror.gitconfig,
-//          an extraHeader git reads through an include, never through argv or the environment.
+//   setup  On the system, as the owner: OWNER_TOKEN in githost.ai-owner.env (secrets folder), a
+//          token the owner makes at <host>/settings/tokens after claiming the instance. The API is
+//          api.<host>. Org `githost` with the owner as its first owner, githost/githost and
+//          githost/program public, and the org's agent `mirror` with admin on just those two (a
+//          mirror carries what its source has, the hooks in .githost/ included, and only an admin
+//          may change those; the system has no team routes, so a grant to the agent stands where the
+//          team did). Its token goes to the secrets folder as githost.ai-mirror.gitconfig, an
+//          extraHeader git reads through an include, never argv or the environment, and as
+//          GITHOST_AI_MIRROR_USER and _TOKEN in githost.ai-mirror.env, its other lines kept.
 //   pass   For each repository: fetch the source into SYNC_DIR/<name>.git, push what's new in
 //          steps that fit under the edge's 100 MB cap, then make githost.ai's branches and tags
 //          exactly the source's (forced, pruned). refs/synced/ remembers what githost.ai has.
@@ -40,53 +43,65 @@ const envValue = (file: string, key: string): string | undefined => {
   return undefined;
 };
 
+/** The system's GitHub-style API: its own host (api.<host>), GITHOST_AI_API_URL to override. */
+const API = process.env.GITHOST_AI_API_URL ?? HOST.replace("://", "://api.");
+/** The owner's token, made at <host>/settings/tokens after the claim, kept in the secrets folder. */
+const OWNER_FILE = join(SECRETS, "githost.ai-owner.env");
+
 async function api<T>(method: string, path: string, body?: unknown, ok: number[] = [200, 201, 204]): Promise<{ status: number; json: T }> {
-  const token = envValue(join(SECRETS, "githost-gateway.prod.env"), "ACCEPTANCE_TOKEN");
-  if (token === undefined) throw new Error(`no ACCEPTANCE_TOKEN in ${join(SECRETS, "githost-gateway.prod.env")}`);
-  const r = await fetch(HOST + path, {
+  const token = envValue(OWNER_FILE, "OWNER_TOKEN");
+  if (token === undefined || token === "") throw new Error(`no OWNER_TOKEN in ${OWNER_FILE}: the owner claims the instance, makes a token at ${HOST}/settings/tokens and keeps it there`);
+  const r = await fetch(API + path, {
     method,
-    headers: { authorization: `Bearer ${token}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) },
+    headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", ...(body !== undefined ? { "content-type": "application/json" } : {}) },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const text = await r.text();
-  if (!ok.includes(r.status)) throw new Error(`${method} ${path} → ${r.status} ${text.slice(0, 300)}`);
+  // Never the response of a call that answers a token.
+  if (!ok.includes(r.status)) throw new Error(`${method} ${path} → ${r.status} ${path.endsWith("/agents") || path.endsWith("/restore") ? "" : text.slice(0, 300)}`);
   return { status: r.status, json: (text !== "" ? JSON.parse(text) : undefined) as T };
 }
 
-async function setup(owner: string): Promise<void> {
-  const acct = await api<{ type?: string }>("GET", `/api/admin/accounts/${owner}`, undefined, [200, 404]);
-  if (acct.status === 404) throw new Error(`${owner} has no account on ${HOST} yet: the owner claims the instance first`);
-  if ((await api("GET", `/api/orgs/${ORG}`, undefined, [200, 404])).status === 404) {
-    await api("POST", "/api/orgs", { login: ORG, baseRole: "read" });
-    say(`org ${ORG}: made`);
-  }
-  await api("PUT", `/api/admin/orgs/${ORG}/members/${owner}`, { role: "owner" });
-  const teams = new Set((await api<{ slug: string }[]>("GET", `/api/orgs/${ORG}/teams`)).json.map((t) => t.slug));
-  if (!teams.has("mirror")) await api("POST", `/api/orgs/${ORG}/teams`, { name: "mirror", slug: "mirror" });
+/**
+ * On the system (program system-design.md): everything as the owner, whose token makes the org
+ * theirs. The org githost, its public githost and program, and its agent `mirror` with admin on
+ * both: the system has no team routes, so a grant to the agent stands where the team `mirror` did.
+ */
+async function setup(): Promise<void> {
+  // The caller (the owner's token) becomes the org's first owner.
+  if ((await api("GET", `/api/v3/orgs/${ORG}`, undefined, [200, 404])).status === 404) {
+    await api("POST", "/api/v3/admin/organizations", { login: ORG });
+    say(`org ${ORG}: made, the owner its first owner`);
+  } else say(`org ${ORG}: exists`);
   for (const { name } of REPOS) {
-    const full = encodeURIComponent(`${ORG}/${name}`);
-    if ((await api("GET", `/api/repos/${full}`, undefined, [200, 404])).status === 404) {
-      await api("POST", "/api/repos", { name, owner: ORG, visibility: "public" });
-      say(`${ORG}/${name}: made, public`);
+    if ((await api("GET", `/api/v3/repos/${ORG}/${name}`, undefined, [200, 404])).status === 404) {
+      await api("POST", `/api/v3/orgs/${ORG}/repos`, { name, private: false, visibility: "public" });
+      say(`${ORG}/${name}: made`);
     }
     const v3 = (await api<{ private?: boolean }>("GET", `/api/v3/repos/${ORG}/${name}`)).json;
     if (v3.private !== false) throw new Error(`${ORG}/${name} isn't public`);
-    await api("PUT", `/api/repos/${full}/teams/mirror`, { role: "admin" });
   }
-  if ((await api("GET", "/api/admin/accounts/mirror", undefined, [200, 404])).status === 404)
-    await api("POST", "/api/principals", { name: "mirror", kind: "agent", owner: ORG, fullName: "Mirror of the local primaries" });
-  await api("PUT", `/api/admin/orgs/${ORG}/members/mirror`, { role: "member" });
-  await api("PUT", `/api/orgs/${ORG}/teams/mirror/members/mirror`);
-  // A fresh token each setup; only its header is kept, in the secrets folder, readable by the owner alone.
-  const token = (await api<{ token: string }>("POST", "/api/principals/mirror/token")).json.token;
-  const basic = Buffer.from(`mirror:${token}`).toString("base64");
+  // A fresh token each setup: made with the agent, or a revoke and restore when it exists.
+  const made = await api<{ login: string; token?: string }>("POST", `/api/v3/orgs/${ORG}/agents`, { name: "mirror", display_name: "Mirror of the local primaries" }, [201, 409, 422]);
+  let login: string;
+  let token: string | undefined;
+  if (made.status === 201) ({ login, token } = made.json);
+  else {
+    await api("POST", `/api/v3/agents/${ORG}/mirror/revoke`);
+    ({ login, token } = (await api<{ login: string; token?: string }>("POST", `/api/v3/agents/${ORG}/mirror/restore`)).json);
+  }
+  if (token === undefined) throw new Error("the mirror agent's token wasn't answered");
+  for (const { name } of REPOS) await api("PUT", `/api/v3/repos/${ORG}/${name}/collaborators/${encodeURIComponent(login)}`, { permission: "admin" });
+  // Only the header is kept, in the secrets folder, readable by the owner alone.
+  const basic = Buffer.from(`${login}:${token}`).toString("base64");
   writeFileSync(HEADER_FILE, `[http "${HOST}/"]\n\textraHeader = Authorization: Basic ${basic}\n`, { mode: 0o600 });
   chmodSync(HEADER_FILE, 0o600);
   // The same credential as NAME=value lines, for the owner's push loop.
   const envFile = join(SECRETS, "githost.ai-mirror.env");
-  writeFileSync(envFile, `GITHOST_AI_MIRROR_USER=mirror\nGITHOST_AI_MIRROR_TOKEN=${token}\n`, { mode: 0o600 });
+  const keep = existsSync(envFile) ? readFileSync(envFile, "utf8").split("\n").filter((l) => l !== "" && !l.startsWith("GITHOST_AI_MIRROR_USER=") && !l.startsWith("GITHOST_AI_MIRROR_TOKEN=")) : [];
+  writeFileSync(envFile, [...keep, `GITHOST_AI_MIRROR_USER=${login}`, `GITHOST_AI_MIRROR_TOKEN=${token}`, ""].join("\n"), { mode: 0o600 });
   chmodSync(envFile, 0o600);
-  say(`mirror: token kept as a git header in ${HEADER_FILE}; ${REPOS.map((r) => `${ORG}/${r.name}`).join(" and ")} ready`);
+  say(`mirror (${login}): admin on ${REPOS.map((r) => `${ORG}/${r.name}`).join(" and ")}; its token kept in ${HEADER_FILE} and githost.ai-mirror.env`);
 }
 
 function pass(only: string[]): boolean {
@@ -127,15 +142,12 @@ function pass(only: string[]): boolean {
 const [cmd, ...rest] = process.argv.slice(2);
 try {
   if (cmd === "setup") {
-    const i = rest.indexOf("--owner");
-    const owner = i >= 0 ? rest[i + 1] : undefined;
-    if (owner === undefined || owner === "") throw new Error("setup --owner LOGIN: the owner's githost.ai login, after they've claimed it");
-    await setup(owner);
+    await setup();
   } else if (cmd === "pass") {
     const unknown = rest.filter((n) => !REPOS.some((r) => r.name === n));
     if (unknown.length > 0) throw new Error(`no repository ${unknown.join(", ")}: ${REPOS.map((r) => r.name).join(" or ")}`);
     process.exit(pass(rest) ? 0 : 1);
-  } else throw new Error("usage: githost-ai-sync.ts setup --owner LOGIN | pass [githost|program ...]");
+  } else throw new Error("usage: githost-ai-sync.ts setup | pass [githost|program ...]");
 } catch (e) {
   console.error(`sync: ${errorMessage(e)}`);
   process.exit(1);
