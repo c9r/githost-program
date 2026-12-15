@@ -9,9 +9,9 @@
 - **Also live:** the "tests pass" section is gone (8e9b3b398).
 - **Live since:** the phone layout is fixed (2e68ec1e6), and the GitHub CLI is off the page until sh-cfdeploy has run `gh` against githost.ai (ddd8effb0). Captures now run with motion on.
 - **On main, deploy asked for:** 34324da81. The collision and hook sections print what githost prints today (brand-product checked them with real pushes).
-- **The page we're building:** front/target.md has the words and the order: first screen, plan, answer, team, start, close. The owner settled the first screen and the shape. brand-page has built it in that order (front/page-1/); the start section is still to do. design-head finds the first screen right and signs the rest once it's served.
-- **The second sentence waits for the product.** "See what every agent is doing and what each needs next" takes three pages today. lead has asked product-head for one place that shows it, and that place becomes the page's first picture. If the page is ready first, use "See what each agent last did, and what's ready for you."
-- **It ships after the deploy that follows batch four,** when a person decides which agents can start others and an agent made by an agent works with its maker's role. Before that: a real agent on githost.ai hears an answer and changes its own work; the start steps run whole in Claude Code; "see what every agent is doing and what each needs next" is true, or narrowed; a full serve looked at in Chrome and WebKit; and someone new reads it.
+- **The new page's launch is on hold, and its content is being written afresh** in front/content/ (2026-12-15). The first screen's two lines and the look stay. The page's design starts again once there's content.
+- **Still needed whatever the page says:** the team calls on githost.ai once `agents: write` is there, a budget stopping a real session, and the Claude Code start run (brand-product).
+- **The docs are githost-docs',** started 2026-12-15: projects/brand/docs/.
 - **Seen locally on 6fa2a3b18:** agents making agents two levels down, branch limits on every route, and a revoke at the top reaching everything below within a second (front/team.md).
 - **Joining it later, each once seen on githost.ai:** budgets, when one stops a session; assumptions, when they show before a merge for a teammate's agents too; and workflows, shown by what they start and not by what they refuse.
 - **Kept for later:** a blog post about the night of December 14 (front/blog-december-14.md).

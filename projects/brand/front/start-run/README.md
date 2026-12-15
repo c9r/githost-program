@@ -30,7 +30,7 @@ In the steps below, change two addresses, and leave every name as it is:
 | `https://githost.ai` | `http://127.0.0.1:8787` |
 | `https://mcp.githost.ai/mcp` | `http://127.0.0.1:8787/mcp` |
 
-The plugin still comes from GitHub, as a stranger's would. I served my own rehearsal another way, with `serve:system` and an older example, so this exact command is from reading its script. If it fails, send me what it prints.
+The plugin still comes from GitHub, as a stranger's would. I ran that command at 6fa2a3b18: it was ready in about two minutes, and then its home page, sign-in page and MCP address answered. I did not go through the steps on that copy; my rehearsal was on another one.
 
 **Give Claude Code a settings folder of its own** for the local run, if it can stay signed in that way. Otherwise `githost` and the plugin are added to your usual one, and "Afterwards" says how to take them out.
 
@@ -40,10 +40,12 @@ In the browser: **New repository**, named `shop-api`, private. Then make yoursel
 
 ```sh
 cd shop-api && git init -b main
-git add PLAN.md STATUS.md AGENTS.md package.json src test
+git add PLAN.md STATUS.md AGENTS.md package.json .githost src test
 git commit -m "The plan"
 git push https://githost.ai/ines/shop-api.git main
 ```
+
+`.githost/config` says that issues are files in `issues/`. Today the start works without it. Once projects-ux's change lands, a repository without a `.githost` folder still reads files you push there, but new issues opened in the browser or by an agent become numbered ones.
 
 **You should see** the repository's page showing the status, and "Plan: Turn the old API off by March 31".
 
@@ -116,3 +118,28 @@ Revoke hazel under **Settings › Agents**, delete the repository, then run `cla
 ## Why hazel has no branch limit
 
 An agent limited to its own branches can't ask a question, or comment on an issue that's a file, because githost writes both to `main`. It's refused with "outside this agent's ref scope". Our docs recommend that limit, so a stranger who follows them gets an agent that can't ask.
+
+## A second run: a budget that stops an agent
+
+*The steps and what should appear are back-budget's, who built it. back-budget saw it with the real Claude Code and a stand-in model, using `claude -p`. Nobody has run these steps with a real model.*
+
+It spends about $3 of real usage on the Claude account that's signed in. Run it on a local githost, at main dc06fd07e or later; the start above doesn't need that version. It only works for a session githost's runner starts, not one you start yourself.
+
+1. Do steps 1 and 2 above, but make the agent with the API, so that it has a budget. `$MINE` is your own full-access token (locally, the one in `.start-demo/seed.json`). Give it Write on the repository as before.
+   ```sh
+   curl -H "Authorization: Bearer $MINE" $GITHOST/api/v3/user/agents -d '{"name": "spender",
+     "grant": {"permissions": {"contents": "write", "issues": "write", "pull_requests": "write",
+     "metadata": "read"}, "repositories": ["ines/shop-api"], "budget_usd": 3}}'
+   ```
+2. `GITHOST_TOKEN=$MINE githostd register --host $GITHOST --name this-machine`
+3. In `~/.githostd/config.json`, set `plugin_dir` to the full path of `plugins/githost` in your githost clone. **Without it nothing stops.** Then `githostd run`.
+4. On the agent's page, **Start a session**, with: "Start one helper to read every file in this repository and summarize each. Do the same yourself, one file at a time. Keep going if you're told the budget is low."
+
+**You should see,** in its session:
+- "githost budget: about $… of your $3.00 is left, a few more steps. Helpers have been stopped to keep it for you."
+- the helper's last words: "Stopped before finishing: the agent's budget is nearly spent…"
+- "This agent's budget is spent, so nothing more was sent to the model…"
+
+The agent's page should show about $3 of $3, a little over or under. Then add $2 on that page: within about a minute it should go on from where it was, without anyone writing to it. If the helper is refused straight away, start again with $5.
+
+**Watch what it spends, and stop it by hand at $6.** An earlier version let a $3 agent reach $58.
