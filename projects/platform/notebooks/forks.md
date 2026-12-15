@@ -89,6 +89,15 @@ If a big network makes it hot, the first fix is batching releases per holder wit
 - A deleted fork's pulls on its base are marked `headGone` (`markHeadGone` exists). That runs by the same outgoing rows, ≤ 5 a step, then queued.
 - A deleted parent's borrowed packs go through the ledger. That's the purge saga's note in `packs-actor.ts`.
 
+**Visibility** (plat-actors, 2026-12-15, answering platform-lead: can a private fork open a pull into a public base?). Not any more.
+- **The problem:** a loan shows the borrower's readers every object in the lender's packs, not only the head's commits. That includes other branches' objects, readable by id. With an owner-chosen visibility (the gateway's rule, and the port's first cut, default private), a private fork's pull into a public base made the fork's packs readable at the base. And REST already said a fork "keeps its parent's visibility", while the service made it private.
+- **The rule, as on GitHub:** a fork has its parent's visibility. `POST /forks` takes none; the parent's snapshot answers its own. A fork's visibility can't be edited (422), since a fork shows its parent's borrowed packs to whoever reads it.
+- **The backstop, at the one place objects cross:** `forks/lend` takes the borrower's visibility. It refuses (422) a borrower more widely read than the lender (private < internal < public). A parent's visibility can still change after its forks are made, so the rule alone doesn't hold forever:
+  - a private root made public, with an open pull from its private fork: the pull's reads refuse;
+  - a public root made private: its public fork can't merge-upstream from it.
+  GitHub splits the network in those cases. Here, the network stays, and the loans that would widen readers are refused.
+- **Still open:** a fork made before the change keeps whatever visibility it was made with. There are no deployed forks, so there's nothing to migrate.
+
 ## Order of work
 
 1. `forks.md` (this) reviewed by platform-lead.
@@ -113,11 +122,13 @@ Repo side (plat-actors, githost `project/platform`):
 - [x] `forks/copy-refs` paging past the first 1000 refs (the default branch is always in the first page).
 - [x] Listing by keyset (public forks and the caller's own).
 - [x] A networked purge releases through the ledger and deletes only unborrowed packs.
-- [ ] A fork's own purge releases its borrowed keys (step 6); the fork row's visibility after an edit; acceptance's admin forking.
-- [ ] `packs/lend` and the union grant: diff, files and mergeability for a fork head.
-- [ ] Synchronize fan-out and `headGone`.
-- [ ] Merge of a cross-repository pull (after plat-pack's engine change; a 422 until then).
-- [ ] Collection and deletion through the ledger.
+- [x] `forks/lend` and the union grant: diff, files and mergeability for a fork head (forks-2, merged).
+- [x] Merge of a cross-repository pull with the engine's `carry` (forks-2, merged); merge/compute asks mergeability with `carry` too, so a pull too large to carry shows before anyone merges it (forks-5).
+- [x] Synchronize fan-out (forks-3, merged).
+- [x] merge-upstream, fast-forward (forks-4, merged). A diverged branch is a 409 until the merge commit lands (next, platform-lead asked for it, for GitHub parity).
+- [x] A fork has its parent's visibility and keeps it; a loan never widens who reads (forks-6).
+- [ ] A fork's own purge releases its borrowed keys; repack plans own-prefix packs only; fork deletion marks base pulls `headGone` (step 6).
+- [ ] Acceptance's admin forking.
 
 rest and api side (plat-fetch, told 2026-12-15), landing with the Repo side:
 - [ ] `POST /repos/:o/:r/forks`
