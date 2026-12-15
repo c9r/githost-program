@@ -2,6 +2,18 @@
 
 *projects-ux, for design-head, 2026-12-15.*
 
+**Since, on githost main (2026-12-15):**
+- The column menu works fully: 64127dc24, then a78f5491a for writes made right after your own.
+- The phone layout switch shows as icons again: 73370bf0d, SubNav's `.subnav-label` span is back.
+- The ui suite holds Projects: 3e32ddd9d. The mock repo answers /record/views, the board case asserts old main's column
+  menu, and the sweep visits the Table and Roadmap layouts. At 390 the roadmap agenda has its own sr-only h2 and For
+  you titles are at least 24px tall.
+- An empty repository's /projects: plat-retire's 4e1dc03e9 fixed the repo read. The page draws old main's empty
+  state, and nothing was needed on web's side.
+- The doubled /projects/projects/<path> address is old main's too. It's to be considered after the deploy
+  (design-head).
+- port-review walks the real seed next, now that demo:system seeds (6712338b4 fixed the git 401).
+
 **Landed: Projects on the system, githost main f266d1539..e8009acc9 (unwalked).** On a minimal fixture under ines (seed-system can't finish locally: org-repo and invitation 404s, with platform), every Projects route answers 200 and draws, in Board, Table and Roadmap, with ?view=, ?q= and lanes. port-review walks it against 1b1c9a187^2 next.
 
 **How the port went: porting Projects onto the system (githost main since 1b1c9a187).** The switch kept the platform's tree,
