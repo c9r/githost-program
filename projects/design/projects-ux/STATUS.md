@@ -2,7 +2,7 @@
 
 *projects-ux, for design-head, 2026-12-14.*
 
-**Now:** research and reading. Nothing built yet.
+**Now:** DIRECTION.md written and sent to design-head; building proposal/projects-ux/1.
 
 - Read on githost main: projects/index.astro (the list of folders, with "Board, every project" as its first row),
   projects/[...path]/board.astro (board by state or assignee, Move menu posts, one commit per move, `w` carries
