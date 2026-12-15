@@ -1,0 +1,65 @@
+# apps/git: the port
+
+*plat-d1, 2026-12-14. Owner of the git Worker (system-design.md, "Who"). This page is the port's record:
+what's settled with the Workers on the other side of each contract, and what's left.*
+
+## Status
+
+The git port's branch is cut from githost project/platform after plat-md's per-Worker skeleton
+(apps/git's stub). No code yet: the gateway's construction guard lands first, and then the port waits on
+lib's first cut (plat-record) and repo's packs-client.ts types and fixtures (plat-pack).
+
+## What git is
+
+git holds its service key and the git protocol, and nothing else. It binds auth (`/credentials/verify`
+only) and repo (RepoService). It never binds a Durable Object, never sees a pack grant, and never relays
+a hook verdict.
+
+## Contracts, settled
+
+**auth** (plat-retire's auth-1; platform-lead's rulings on plat-d1's read):
+- `POST /verify` on the token's own account (the id is in the token's tail). The bearer is the Basic
+  password. The body is `{aud: ["repo"], rid, meter}`.
+- The answer is `{seal|null, account (narrow: id, login, kind), kind, token (limits), rate}`. The seal is
+  null when the rate limit refused.
+- A late charge is `POST /rate/late` with S(git, "rate").
+- `aud` names Workers, never objects (architect's claims section).
+
+**repo** (plat-pack, packs-client.ts; types and fixtures to come):
+- **`POST /git/refs`** `{service, protocol, refPrefixes?, symrefs, peel, unborn}` →
+  `{head, refs: [{name, oid, peeled?}], capabilities?}`. git renders the v0 advertisement or v2 ls-refs.
+- **`POST /git/fetch`**: one call. The body is a 4-byte BE length, then a JSON head
+  `{wants, haves, shallow, deepen, deepenNot, filter, done, protocol, caps}`, then the client's original
+  upload-pack bytes (the engine's Rust negotiation needs them). The answer is NDJSON head lines, then
+  bytes:
+  - `{error}` → git renders ERR;
+  - `{stream: {acks, ready, shallowInfo}}`, then `{pack: true}`, then the raw pack → git renders the
+    negotiation and frames the pack on band 1;
+  - `{engine: {bytes: n, sideband}}`, then n bytes of git-encoded lines written verbatim, then
+    optionally `{pack: true}` and the pack, framed on that band;
+  - `{progress}` lines may come before `{pack}` and go to band 2.
+  
+  The pack grant never leaves repo. plat-pack first proposed returning it to git for a second call.
+  plat-d1 pushed back, because git would then hold replayable pack authority, and plat-pack agreed.
+- **`POST /git/receive`**: a 4-byte BE length, a JSON head `{commands: [{old, new, ref}], options}` (git
+  refuses a head over 1 MB), then the raw pack. The answer is NDJSON: `{progress}` lines, then
+  `{report: {unpack, refs: [{ref, ok}|{ref, error}]}}`. git renders sideband 2 progress and report-status.
+
+## The shed (platform-lead)
+
+The credential limiter keys on the presented credential, so a random password per request would get a
+fresh bucket each time and still cost an auth `/verify`. So:
+- A request whose credential isn't yet verified counts against the per-IP AnonLimiter.
+- Only a credential that verifies (an isolate seal-cache hit, or a `/verify` that returns a seal) earns
+  its own bucket.
+- A refused credential is charged to the IP.
+- git's shed tests include the random-credential case.
+
+## Isolate caches
+
+- Seals are cached by sha256 of the credential until 10 s before `exp`.
+- Service claims are cached per (callee, purpose, seal) the same way.
+
+## Left to settle
+
+Nothing open with auth or repo. The port starts when lib and packs-client.ts land.
