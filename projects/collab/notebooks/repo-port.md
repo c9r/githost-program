@@ -201,6 +201,50 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
   - Then the record's reads: record, conversations, file conversations and their writes, openIssue for files, newProject, board and columns, and decisionsAsked.
 - **For record (collab-lead, 2026-12-14):** the old b2ab23af4 shows "edited" on issue files and file comments by keeping a row's time just past its adding commit. Port it as the last-changing commit's sha stored on the row, with a same-second test.
 
+- **Rounds of 2026-12-15 (collab-port).** These were written up together after the fact. Proposals are named by number; all of them through /31 are on githost project/platform.
+  - **Board:** column looks, limits, `start` and number sums from x-githost.columns (/17). A view's `q=` (view-query moved into @githost/lib, /19). The list layout `?layout=list` for roadmaps (/22: ordered by start, else due, then path; `include=undated`; cards with parent, children, movable and rank). Saved views in views.yaml (/20: a parent views.yaml that warns is refused, so it can't hide the parent's views).
+  - **Writes:**
+    - POST /record/issues takes `parent` and refuses a state outside the columns.
+    - Column changes (/16) answer 409 unless the index is at the default branch's tip with no rebuild running, and commit with `expect` on that tip.
+    - Apply-suggestion (/23): no bases, `expect` checked on every try, and the pull follows its head through RefsOps.apply.
+  - **Pulls:**
+    - reach and review mentions (/18, MENTIONS_MAX 50, one tell per account per review);
+    - pending comments' edit and delete (/23);
+    - reviewer verdicts (/26, pulls 0006 with backfill);
+    - line comments pinned to the head they were written on (409 when it moved);
+    - a pull's sessions bounded in the read;
+    - the thread reply count (/28, pulls 0007).
+  - **Closes #n for database issues** (/15): pages from the last frontier with `hide`, one close per issue per commit, and backoff on failure.
+  - **Issue files on GET /record/file** (/27, record 0007):
+    - parent, children (subtree counts, at most 50 direct, late and stale) and viewer;
+    - record 0007 forgets `issues_from`, so the next pass rebuilds, and the record reads arm that pass.
+  - **Renames** (/29, record 0008): a diff pass pairs a deleted issue file with a new one of the same title and body (`movedTo`, `stale`).
+  - **Decisions** (/30): who pushed the deciding commit (`pushedBy`, from provenance's commit_pushes; null when none is recorded).
+  - **/31:**
+    - RecordFile.oid (a write's base);
+    - the issue's schema keys on the conversation;
+    - each assigned issue's column and due on the summary.
+  - **/32, in review:**
+    - The board's six fields for web: Card.parent, children, movable and schema; Board.description and columnsEditable.
+    - Children are counted from one more read of the board's range, each child by its own project's schema. Card.schema is set only when the card's project's schema isn't the page's.
+    - movable and columnsEditable check the viewer's path grants on the default branch.
+    - Issue and comment lines from the engine now always carry `oid` (plat-pack's engine change). README and schema lines carry none, so RecordFile.oid is null for those two kinds only.
+    - A noted write stores the blob its commit wrote, so a second write before the pass has its base.
+    - IssueKeys.state.open is what a reopen writes.
+  - **Lessons:**
+    - A test that calls compute itself can't see that nothing arms compute in production.
+    - Mixing `?N` and `?` parameters in one SQLite statement binds the wrong values.
+    - A type-only import still makes tsc compile the module for every importer.
+    - lib/migrate refuses a gap, so of two proposals wanting the same migration number, whichever lands second renumbers.
+  - **Handed to collab-watches-port:** goal_closed and `next`, the Home decisions feed, and the feed payloads.
+  - **Left (mine):**
+    - assigned_by: a record migration storing who assigned each assignee, the pusher from commit_pushes, else the author.
+    - The confirmer is assigned_by, then the filer, then the parent's first assignee. Never the assignee, and each confirmer once.
+    - A close with no assignees tells the filer goal_closed, and a reopen tells each assignee state_change (collab-lead's rules).
+    - The merge queue entry's title and author (web-collab, to confirm still wanted).
+    - An org owner reads as "collaborator" in closes #n.
+    - Column renames have no test yet for sub-project schemas.
+
 ## Destructive writes in the old aspects (collab-port, 2026-12-14)
 
 Every write in apps/gateway's issues, pulls, conversations, repo/record*, decisions, watches and overlap that destroys history, and how the port keeps it. "Version" means a row in the aspect's `<aspect>_versions` table (plat-record's helper, design/lib.md "Versions"), written in the change's transaction. "Tombstone" means the row stays with `deleted_at` set, and the aspect's own alarm purges it after `RESTORE_WINDOW_MS`, a bounded page at a time.
