@@ -65,7 +65,7 @@ function enrollToken(): string {
   return t;
 }
 
-/** The enrollment token was refused: no other agent would fare better, so the run stops. */
+/** The enrollment token was refused, or a grant didn't hold: no other agent would fare better, so the run stops. */
 class Refused extends Error {}
 
 /** A REST call with the enrollment token; throws on a status not in `ok`. Only an error's body is ever printed: a success's may hold a token. */
@@ -123,6 +123,25 @@ async function whoami(token: string): Promise<string | undefined> {
   }
 }
 
+/**
+ * Throws unless the agent's own account says its grant is exactly GRANT: no wider, and no narrower.
+ * Asked with the agent's own token before that token is written anywhere, so an agent whose limits
+ * didn't hold never gets a credential (githost once took a grant and dropped it, 2026-12-15).
+ */
+async function requireGrant(login: string, token: string): Promise<void> {
+  const r = await fetch(`${API}/api/v3/users/${encodeURIComponent(login)}`, { headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json" } });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`its grant couldn't be read back: ${String(r.status)} ${text.slice(0, 200)}`);
+  const { grant } = JSON.parse(text) as { grant?: { permissions?: Record<string, string>; repositories?: unknown; refs?: unknown; paths?: unknown; expires_at?: unknown } | null };
+  const flat = (p: Record<string, string>): string => JSON.stringify(Object.entries(p).sort(([a], [b]) => a.localeCompare(b)));
+  const same =
+    grant != null &&
+    flat(grant.permissions ?? {}) === flat(GRANT.permissions) &&
+    JSON.stringify(grant.repositories) === JSON.stringify(GRANT.repositories) &&
+    grant.refs == null && grant.paths == null && grant.expires_at == null;
+  if (!same) throw new Refused(`its grant isn't what was sent. githost says ${JSON.stringify(grant ?? null)}; no new token was written. Revoke ${login} on ${HOST} and don't go on`);
+}
+
 /** The role each agent gets on the record. */
 const permissionOf = (name: string): string => (name === "lead" || name.endsWith("-lead") ? "maintain" : "write");
 
@@ -142,6 +161,7 @@ async function enroll(agentsDir: string, name: string, { rotate, newOnly, into }
   } else {
     try {
       ({ token, how } = await newToken(name));
+      await requireGrant(login, token);
     } catch (e) {
       try {
         rmdirSync(dir); // only an empty folder goes: one agentDir just made
@@ -149,14 +169,16 @@ async function enroll(agentsDir: string, name: string, { rotate, newOnly, into }
       throw e;
     }
   }
+  if (keep) await requireGrant(login, token);
   await api("PUT", `/api/v3/repos/${RECORD}/collaborators/${encodeURIComponent(login)}`, { permission: permissionOf(name) });
   const host = new URL(HOST);
   agentDir(agentsDir, name, into); // again, just before writing
   if (how !== "kept") writeSecret(dir, "token", `${token}\n`);
   // Percent-encoded, as git's credential store reads them: the login's slash would end the user part.
   writeSecret(dir, "git-credentials", `${host.protocol}//${encodeURIComponent(login)}:${encodeURIComponent(token)}@${host.host}\n`);
-  // The paths name where the harness reads the folder: .githost, which .githost.next becomes at the swap.
-  const final = join(dirname(dir), ".githost");
+  // The paths name where the harness reads the folder: .githost.next becomes .githost at the swap; any
+  // other folder stays where it is.
+  const final = into === ".githost.next" ? join(dirname(dir), ".githost") : dir;
   writeSecret(
     dir,
     "gitconfig",
@@ -215,7 +237,7 @@ for (const n of all) {
   } catch (e) {
     console.error(`enroll: ${n}: ${errorMessage(e)}`);
     if (e instanceof Refused) {
-      console.error(`enroll: stopped at ${n}; nothing was changed for it or any agent after it`);
+      console.error(`enroll: stopped at ${n}: no credential was written for it, and no agent after it was touched`);
       process.exit(1);
     }
     failed++;
