@@ -155,6 +155,19 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - Read-your-writes: the commit's files go into the index at once (built_from "noted"). What each row was before is kept in record_noted until the next pass, so that pass's diff still tells whom the file names. A finished rebuild clears all of it.
     - record-text.ts ports the gateway's front-matter and file-shape helpers. The engine contract gains `blobs`, which code.rs already serves.
     - Tests: test/record-writes.test.ts, with real commit.wasm and an engine faked from a map of files. Full suite: 678 passed, 1 skipped.
+  - **plat-actors' round 3 on /9 (2026-12-15), fixed at cfa3a3c55 and approved by plat-actors with /10. Each fix has a test that fails without it:**
+    - A refusal unpins only a later rebuild (issues_from set) whose pinned tips are no longer the branches, and then arms once. A refusal at the current tips keeps the pin and the cursor and arms nothing, so a refusal that repeats (on cursor pages only, or an intermittent 4xx) waits for the next push instead of looping.
+    - A first build keeps its pin on a refusal. Unpinned, it would absorb untold what was filed since.
+    - Round 2's "no pin where issues are off" is reverted. It reopened the untold first build (issues off at A, turned on at B, filed at C, built at C), and issues_off was cleared only on an index answer.
+    - New tests: a two-page rebuild (cut short, then whole) followed by a second rebuild; the flag's reset when a rebuild starts over for other project branches; the cursor dropped on unpin.
+    - Merged up into /10 2a395df9d, /11 5c88b1f54, /12 4c7c2b5a1 and /13 e999341a5.
+  - **/15, closes #n for database issues (in review):** githost proposal/collab-port/15 @ 404a2b624, based on project/platform.
+    - RefsOps.applyRefs arms `issues/closes` (must-not-be-lost, cost 2) when the default branch moves forward. The pending range is kept in issue_closing (issues migration 3) per pusher, and `new` is widened while it waits.
+    - Each step reads `new ^old` in pages of 100 through the engine's log, with a cursor. It closes this repository's issues only, never pull requests, from commit messages and a merged pull's body (found by merged_oid), and it credits the merger or pusher. A refused step retries after 60 s, up to 5 attempts.
+    - Full suite: 727 passed.
+    - **Numbering:** /13's issues 0003-reach and /15's 0003-closing collide. Whichever lands second renumbers.
+    - Issue files closing by keyword come later, on the record stack.
+  - **Ownership (collab-lead, 2026-12-15):** watches and overlap belong to collab-watches-port, which has been told about the applyRefs arming and the reach on events. Mine next: promote and board columns, then the board fields and `q=`.
 - **web's reads from collab (plat-web, 2026-12-15), in the pull page's order:**
   - decisionsOn and answer: done in /7.
   - pullFiles and pullCommits, which need the engine.
