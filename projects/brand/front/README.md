@@ -28,3 +28,4 @@ design-head's finding: the page was built from the demo seed's story, and the se
 - [audience.md](audience.md): who the page is for, what they're up against, what else they're offered.
 - [product-checks.md](product-checks.md): what githost does, tried.
 - [idea.md](idea.md): what I think the page is about.
+- [a-week.md](a-week.md): what githost would be like to use if it were exactly what these people need. A picture, not a claim.

@@ -2,6 +2,8 @@
 
 *brand-lead, 2026-12-15. Mine, and up for argument. It rests on [audience.md](audience.md) (who and what hurts) and [product-checks.md](product-checks.md) (what githost does today). These are ideas, not lines for the page.*
 
+> **How to read this now:** "True today?" below decides what the live page may say. It doesn't decide what githost should be, and I had started to let it. The owner's point (2026-12-15, via lead): don't let a five-day-old product harden around today's limits. The picture without those limits is [a-week.md](a-week.md).
+
 ## The idea
 
 Putting an agent in charge of the others gives a person their attention back. It also puts them behind that agent: they know what it tells them, and the others hear what it passes on. They lost two things they didn't mean to give up, seeing the work and having a say in it.
