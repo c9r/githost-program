@@ -52,6 +52,20 @@ one reads ahead, and receives share one bounded cache (64 MB of blocks, 64 MB of
   time). It grows with the number of packs, which repacks bound, not with the repository's bytes.
 - **Fetches the engine builds, merges, code reads and reclaim still fill whole packs.**
 - **Not measured on a real Container start or real R2.**
-- **One push failed on main, unexplained:** "No such file or directory (os error 2)" in a warm
-  burst, just after a repack job was refused with "Network connection lost" and packs were being
-  filled again. I think the engine had restarted mid-burst, but didn't confirm it. Seen once.
+
+## The push that failed with "No such file or directory"
+
+Found and fixed in proposal/plat-pack/127, which builds on 126. One push failed this way in a warm
+burst on main. My first guess, an engine restart, was wrong. A stress test (8 threads fetching one
+pack while another drops it) gives the same error in 24 of 24,000 tries, and none of 120,000 with
+the fix. That the burst's failure was this race is inferred: same error, and 169 packs were being
+fetched again at that moment, as after a repack's drop.
+
+When a repack finishes, the engine drops the merged packs from its cache while requests that still
+list them fetch them again, under the same file names. Four gaps: files deleted before their marker
+named them; a pack dropped twice deleted at the first drop's turn; a marker read while empty; a
+marker removed just before it was remembered for running requests. Deletes and markers now take turns
+under one lock, and markers are written whole.
+
+126 alone makes it rarer, since a push no longer fetches packs whole, but doesn't close it. The push
+fails cleanly and nothing is lost; the next request fetches the pack again.
