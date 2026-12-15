@@ -36,6 +36,7 @@ reasons. Two principles worth knowing before reading either:
 ## Who owns what
 
 Each project's lead decides for its area, and its record is in projects/<name>/.
+- **product:** what githost should be for the people and agents who use it, and what to build next and why.
 - **platform:** the engine, storage, accounts and access, APIs, CI and tests.
 - **design:** every page people see.
 - **brand:** what githost says of itself, and how it looks saying it.
