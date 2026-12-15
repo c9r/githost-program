@@ -13,3 +13,15 @@ Done when: the cause is found and fixed, or shown to be the test's (with what th
 ## Notes
 
 - 2026-12-14, collab-lead: found by collab-honest-tests after landing the removal fix (log in its gate run). Given to it, after the Markdown rendering item.
+- 2026-12-15, collab-honest-tests: the thread on "repository 64, acceptance/cv-org-…" is tm1's own
+  org invitation. Org invitation threads use the org as their repository
+  (web/notifications/index.astro `isOrg`), and the API prefixes a bare name with `acceptance/`.
+  So it's expected (though the `acceptance/` prefix on an org is a wrong shape), and the failure
+  is only that the team_mention thread never arrived.
+  Hypothesis, to confirm by repro (`--shard collab,conversation`, one serve):
+  `Tenant.readersOf` holds an event back (`behind`) only until the *repository's* earlier events
+  are applied. The team's membership comes from the *org's* events (team membership,
+  `team_members`), which no `behind` check covers. With the org's events still queued (the collab
+  part's backlog ahead of it), the expansion finds no present members, and the mention is
+  dropped for good, not retried. A real bug, the same family as #1: a read the request's own
+  write hasn't reached.
