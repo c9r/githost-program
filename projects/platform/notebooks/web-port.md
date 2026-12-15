@@ -139,7 +139,7 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   Instance sign-in (/service/signin/*, "admin" claim; invites named via locals.services.directory()).
   design-head's changes: no Sign in or Get started in the header across /join…, and "Go to Home".
 - plat-web/26 (merged): `@githost/repo/repo-client` get (GET / → Repo.View). plat-actors owns it.
-- plat-web/27 (proposed, 2026-12-14): the code pages on /code. commits, commit/[oid], blob, blame,
+- plat-web/27 (merged with /28, 8003a9d22): the code pages on /code. commits, commit/[oid], blob, blame,
   branches and tags are served; PENDING is down to 62. What's new:
   - `lib/repo/read.ts`: readRepo costs 2 subrequests (the directory, then the view) and gives the
     gateway's RepoDetail with the default branch as a full ref. readRefs costs 2 (100 branches and
@@ -155,6 +155,18 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   - Still to do: tree, the repo home (CodeHome needs log, pulls and propose) and compare (needs
     createPull and pulls from collab). GrantStale from /code is a 500 until the fresh-seal retry is
     wired.
+- plat-web/28 (merged): "Merged in #n" from repo's pulls-by-commit; commit-pulls closed.
+- plat-web/29 (11fa39c30, proposed): grant refusals, using lib/services/seal.ts and withGrant.
+  Every call that carries a seal goes through services.withSeal. grant-stale gets one re-identify
+  of the same cookie and one more call; later calls keep the fresh seal. branch-pulls is closed
+  through pullsForHeads, which takes short names. The old gateway mock (test/mock/api.ts,
+  collab.ts) is deleted, along with the ambient d.ts.
+- plat-web/30 (29cb869d0, proposed): FEATURES removed (architect).
+- plat-web/31 (ec7a3d1f2, on /29): when a ref picker is capped, its foot says "The first 100
+  branches · View all branches" (design-head). design-head OK'd the raw and archive moves.
+- Reviewed plat-md's web entry (no-router-3): www redirects only from www. + PUBLIC_ORIGIN's host.
+- Owed to architect: list every page state with an owner for its seed, then retire the auth and
+  repo stand-ins once ui.test can run on seeds against the real serve.
 
 ## GAPS (platform-lead, 2026-12-14)
 
@@ -170,9 +182,7 @@ Gaps as of /27, with the owner of each:
 | repo-record | no Record tab | plat-actors |
 | plan-warnings | no over-plan line | plat-actors |
 | commit-checks | no checks on commits | plat-actors (CI) |
-| commit-pulls | no "Merged in #n" | collab-port |
 | watches | Watch never shows "watching" | plat-git |
-| branch-pulls | no pull column on Branches | collab-port (/pulls/heads, short names) |
 | tag-releases | no release labels on Tags | plat-actors |
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
