@@ -131,7 +131,11 @@ it. That leaves a ref pointing at an object the copy dropped: clones fail, and s
 Stock git doesn't produce such a push; a writer's own client can. ARCHITECTURE.md says such a push
 is refused as stale.
 
-Sent to plat-pack. Outcome: pending.
+Sent to plat-pack. Outcome: fixed on proposal/plat-pack/87 (bde0fedaf), which I've reviewed and
+found correct; it's pending merge. It restores main's reclaim_gone:
+- swapRewrite records the pick among the last 32 rewritten (pack_work 'rewritten'), in the swap's
+  transaction.
+- git-receive refuses a push whose `used` packs include one, before the merged acceptance.
 
 ### E4: code search's caches grow for as long as a container stays up (medium; plat-pack)
 
