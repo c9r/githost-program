@@ -25,7 +25,12 @@ a hook verdict.
 - A late charge is `POST /rate/late` with S(git, "rate").
 - `aud` names Workers, never objects (architect's claims section).
 
-**repo** (plat-pack, packs-client.ts; types and fixtures to come):
+**repo** (plat-pack, apps/repo/src/packs/packs.ts and test/fixtures/packs/, proposal/plat-pack/11). git
+  reaches it only through `GitAccess {RepoService, claim}` (git's service claim, never the client's
+  credential), and names the repository as `{owner, name}`, which RepoService resolves. Every call can
+  answer `Refused {refused: auth|not-found|forbidden, message}` (for fetch and receive, as the first
+  line). git maps it to 401 with WWW-Authenticate, to a 404 that reads the same for missing and
+  unreadable, or to 403:
 - **`POST /git/refs`** `{service, protocol, refPrefixes?, symrefs, peel, unborn}` →
   `{head, refs: [{name, oid, peeled?}], capabilities?}`. git renders the v0 advertisement or v2 ls-refs.
 - **`POST /git/fetch`**: one call. The body is a 4-byte BE length, then a JSON head
