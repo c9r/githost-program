@@ -65,6 +65,9 @@ async function start(name: string, tree: string, script: string, argv: string[] 
       GITHOST_DEV_CLOCK: "1",
     },
     stdio: ["ignore", "pipe", "pipe"],
+    // Its own process group: stop() signals the whole tree (serve-system, workerd, the engine), which outlives a
+    // leader that exits by itself (demo-system when its seed fails).
+    detached: true,
   });
   const exited = new Promise<number | null>((ok) => child.on("exit", (c) => ok(c)));
   child.stderr!.pipe(log);
@@ -87,9 +90,15 @@ async function start(name: string, tree: string, script: string, argv: string[] 
 }
 
 async function stop(s: Server | undefined) {
-  if (s === undefined || s.child.exitCode !== null) return;
-  s.child.kill("SIGTERM");
-  const c = await s.exited;
+  if (s === undefined) return;
+  const gone = s.child.exitCode !== null || s.child.signalCode !== null;
+  try { process.kill(-s.child.pid!, "SIGTERM"); } catch { /* the group is already empty */ }
+  const c = gone ? s.child.exitCode : await s.exited;
+  // Wait for the rest of the group to end too (signal 0 throws once nobody's left), up to 30 s.
+  for (let i = 0; i < 60; i++) {
+    try { process.kill(-s.child.pid!, 0); } catch { break; }
+    await new Promise((ok) => setTimeout(ok, 500));
+  }
   say(`${s.name} stopped (${c})`);
 }
 

@@ -185,3 +185,17 @@ main is either the stand-in (`run`, as before) or, for Projects and the demo sto
 - Tooling: compare.ts routes take portPath and portAs (the sides' fixtures differ), "oidc:<user>" sign-in through the
   system's mock IdP, "views" (only some viewports), and steps "type" (key by key) and "press" (focus, then keys).
   serve-pair stops the side that started when the other fails to start: it used to leave that side running.
+- Seed outage: main's demo:system 401'd on every git request after builds-3 (443427b37, A-615: git's cached seal sent
+  to auth, which only opens seals addressed to it). Reverted in 6712338b4; plat-fetch's ff2cb35db carries the relanding.
+  My bisect agreed: 75786e7f4, before builds-3, seeds and pushes.
+- Projects on the real seed (demo:system at 6712338b4, geo/orbit as ines) against old main: within 0.1% on most
+  views; SubNav fix (73370bf0d) confirmed at 390. Fell short, sent to projects-ux:
+  1. One agent in two lanes: "builder-7 · 1" and "ines/builder-7 · 2" where old main has "builder-7 · 3".
+  2. Blocked (from billing's schema.yaml) reads "A state only some projects use" with no + on the root board; old main
+     lists it as the board's own state. Cutover runbook lost its NEXT there. Possibly the record's schema reads (A-524).
+- plat-web/54 on main d1a64ea33 (stand-in) against old main: all six gaps closed (Revoked capitalized, the revoked
+  agent's Session block, "Revoked 15 d ago · Never used", joined Nov 3, "assigned builder-1", the commit page's two
+  lines). Small follow-ups sent: the push line lacks "to main"; issue sidebar's Assignees reads "ada/builder-1" where
+  old main had "builder-1" (design-head's call); a cross-reference reads "Someone mentioned this".
+- Tooling: serve-pair runs each side in its own process group and stops the whole group, then waits for it to empty, so a
+  side whose leader exits by itself (demo-system when its seed fails) no longer leaves workerd and the engine running.
