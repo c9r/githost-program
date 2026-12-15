@@ -17,7 +17,8 @@ const mark = (login: string, size = 36): string => {
     individual(login, person ? "person" : "agent", mode, size, { ground: "none", shape: person ? "round" : "slab", glow: false, id: id + mode[0] }).replace("<svg ", `<svg class="cr-${mode}" `);
   return `<span class="mk ${person ? "p" : "a"}" style="--s:${size}px" aria-hidden="true">${draw("day")}${draw("night")}</span>`;
 };
-const short = (login: string) => login.split("/").at(-1)!;
+/** Her own agents by their short names; someone else's with whose it is. */
+const short = (login: string) => login.replace(/^ines\//, "");
 /** Someone's words, beside them. */
 const says = (login: string, words: string, after = "", cls = "") =>
   `<div class="says ${cls}">${mark(login)}<div><p class="name">${short(login)}</p><div class="words">${words}</div>${after}</div></div>`;
@@ -33,6 +34,7 @@ const css =
 const DAYS = [
   ["monday", "Monday"],
   ["tuesday", "Tuesday"],
+  ["wednesday", "Wednesday"],
   ["thursday", "Thursday"],
   ["later", "A minute later"],
   ["weeks", "Three weeks on"],
@@ -85,6 +87,23 @@ page("tuesday", "What comes first", `
 `const go=()=>{document.querySelector("#list").replaceChildren(document.querySelector("#moved").content.cloneNode(true));scrollTo(0,0)};
 if(location.hash==="#moved")go();
 document.querySelector("#first")?.addEventListener("click",()=>document.startViewTransition?document.startViewTransition(go):go());`);
+
+/* ---- Wednesday: who's working on what, in their words, beside what's happened since */
+const status = (l: string, words: string, when: string, since: string, turnedUp = "") =>
+  `<article class="sheet pad status">${says(l, `<p>${words}</p>`, `<p class="meta">${when}</p>${since}${turnedUp}`)}</article>`;
+const since = (...xs: string[]) => `<ul class="since">${xs.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+const talk = (...xs: [string, string][]) => `<div class="talk">${xs.map(([l, w]) => `<div class="reply">${mark(l, 28)}<p><b>${short(l)}</b> ${w}</p></div>`).join("")}</div>`;
+page("wednesday", "Working now", `
+<header class="top"><h1>Working now</h1></header>
+<section class="room">
+${status("ines/builder-9", "Finding out why some totals are a cent off.", "Said 50 minutes ago", since("Added a test that fails: 3 items at $1.115"), talk(["rhea/ledger", "We had this in billing. We were rounding each line, then adding. Ours is fixed in one place, if you want to use it."], ["ines/builder-9", "That’s it. Using yours."]))}
+${status("ines/builder-7", `Taking the old API apart. ${guess("Nobody outside uses it")}, so it goes on Monday.`, "Said 2 hours ago", since("Removed four calls", "Removed their tests"))}
+${status("ines/builder-5", "Making Japanese addresses read the way people there write them.", "Said 3 hours ago", since("Changed how invoices are numbered", "Changed the invoice layout"))}
+${status("ines/scout", "Writing the guide to moving off the old API.", "Said 6 hours ago", '<p class="meta">Nothing since.</p>')}
+</section>
+<section><h2>builder-7 before that</h2><div class="sheet pad chain">
+${says("ines/builder-7", "<p>Counting which calls the old API still gets.</p>", `<p class="meta">Tuesday, 4 PM, for an hour</p>${since("Wrote down all eleven")}`)}
+${says("ines/builder-7", "<p>Making the new API answer everything the old one does.</p>", `<p class="meta">Monday, 11 AM, for five hours</p>${since("Added the three that were missing", "Merged")}`)}</div></section>`);
 
 /* ---- Thursday, and a minute later */
 const RESTS: [string, string, string, string][] = [

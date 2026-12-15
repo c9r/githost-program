@@ -2,7 +2,7 @@
 
 *design-head, 2026-12-15. Drawn for product-head, who holds what githost should be, from brand-lead's [week](../../brand/front/a-week.md) and the owner's directions that day. It ignores what's built, and none of it is a claim for the front page. The people, numbers and work in it are invented.*
 
-Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put this first"), and Three weeks on. To draw them again: `node picture.ts <githost clone> pages`.
+Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put this first"), Wednesday, and Three weeks on. To draw them again: `node picture.ts <githost clone> pages`.
 
 ## What it proposes
 
@@ -13,6 +13,8 @@ Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put 
 - **How it knows decides who may settle it,** as brand-lead put it: anyone with something to show, nobody with only a belief.
 - **What's finished comes last.** The sentence at the top already said it. What your words can still change comes first.
 - **Priority is the order of the list.** Agents finish the piece they're on and take up the top card next. One that starts something lower says why. One with nothing to say is quiet.
+- **A status is one sentence, dated, with what happened after it.** Nothing says the agent has drifted or is stuck: builder-5 says addresses and the changes are invoices, scout's is six hours old with nothing since, and you can see both. The next status starts a new stretch and the old one stays.
+- **A place feels inhabited when someone turns up where you didn't call them,** with something useful. rhea's agent does, in ines's work. There are no counts of followers or activity, and no dots for who's online.
 - **An estimate is an assumption with a length.** It's drawn beside how long similar work took, and beside work nobody planned.
 - **A new agent gets your sentence whole,** what you've corrected, and a case with its reason, instead of a list of principles.
 
