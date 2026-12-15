@@ -5,34 +5,35 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Where it stands
 
-**githost.ai runs 6fa2a3b18.** Seen working there: queued work, a webhook, gh, Octokit (sign-in,
-issues, GraphQL) and MCP with the official client. **Seen missing: CI** (a run stays queued), and
-`POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch).
+**githost.ai runs 913a6edff, and CI runs there:** a push with three jobs finished in about 10 seconds.
+Also seen working: queued work, a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the
+official client. **Missing:** GitHub's `git/*` writes, such as `POST …/git/refs`, so a GitHub client
+can't start a branch that way (plat-fetch is building all of them).
 
-**main is 913a6edff:** 6fa2a3b18 plus the first half of CI's fix, not yet deployed.
+**main is d4b677a66,** to be deployed in two steps:
+- ca8087ab6: a CI job has the internet, as on GitHub.
+- d4b677a66: the list of force-pushed and deleted commits is closed to people who can't write, and an admin
+  can remove one for good; and a spent budget stops a running session. Neither of the program's
+  repositories goes on githost.ai before the first is seen to work there.
 
 ## What comes next, in order
 
-1. **CI runs on githost.ai.** 913a6edff gives the runner its way back to githost.
-2. **A job gets the internet** (plat-pack, one commit on top), as on GitHub. Then **a workflow someone
-   already has on GitHub runs with nothing in it changed** (plat-md: Node, `gh`, any JavaScript or
-   composite action). After that: `schedule` and `issues`, which are accepted today and never fire
-   (plat-webhooks), then `sudo` and `services:`.
-3. **The list of force-pushed and deleted commits closes to people who can't write,** and an admin can
-   remove one early (port-backup-auth). It gives way to nothing but CI. It's merged and its suites pass;
-   its end-to-end run is what's left. Neither of the program's repositories goes on githost.ai before
-   it's live there.
-4. **New engine image:** pushes from a shallow clone (plat-pack), and a hole: a writer limited to some
-   folders can push a tag holding any workflow, and CI runs it with the repository's secrets (rev-git).
-   A proposal (`refs/for/…`) from such a writer does the same; that fix follows and needs no image.
-5. **A spent budget stops a running session** (back-budget/2). Reviewed; two test runs left.
+1. **A workflow someone already has on GitHub runs with nothing in it changed** (plat-md: Node, `gh`,
+   any JavaScript or composite action, in a new runner image).
+2. **One job can't reach another's secrets** (plat-actors, with plat-md): a container and a narrow token
+   for each job, and only the secrets it names. It shares a design with agents' sessions in containers,
+   in `notebooks/what-runs.md`. It opens `sudo` and `services:` too.
+3. **`schedule` and `issues` in a workflow,** accepted today and never fired (plat-webhooks).
+4. **New engine image:** pushes from a shallow clone (plat-pack).
+5. **Queued work left waiting** in a quiet repository when a drain dies at the wrong moment
+   (plat-mainfix/51, being read).
 6. **The next large deploy,** on `wip/platform-lead/next-3`.
 
 **Live before strangers are invited:** both of number 4's holes; a deleted or edited comment's words leaving the
 feed (plat-d1); issue search and the Inbox keeping to what a token or grant may read (plat-record,
 plat-git); a job kept
-from its repository's other secrets (plat-md); a cap on CI across one account (it goes in plat-md and
-runner-cloud's shared design; per repository it's 20 runs at once).
+from its repository's other secrets (plat-md); a cap on CI across one account (part of number 2; per
+repository it's 20 runs at once).
 
 **Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue
 kept as a file (projects-ux, plat-record); required reviews counting an agent by the nearest agent above
@@ -50,9 +51,9 @@ intercepted, for the runner's own calls.
 - **What doesn't hold yet: a job may be able to become root in its container,** and from there read every
   secret of its own repository, named in its workflow or not (plat-md from the runner's code, plat-pack
   from Cloudflare's docs; nobody has tried it). We open the network anyway, because the harm stays inside
-  one repository and, as far as I know, none on githost.ai has a real secret. Until it's closed, nobody puts one there.
-  plat-md narrows it in the new runner image; one container per job, with a token for that job only,
-  closes it.
+  one repository and, as far as I know, none on githost.ai has a real secret. Until it's closed, nobody
+  puts one there. On githost.ai a job does start shut in (bubblewrap, no capabilities), so the way left is
+  a link it plants for the runner to follow as root. plat-md closes that; number 2 removes the reason for it.
 - **What it gives up:** a job can send out what its own workflow was given, as on GitHub.
 - **Passing everything through our Worker was the other choice.** It breaks tools that don't trust our
   certificate, and blocks ssh and databases. It's the fallback if a private address answers from inside
