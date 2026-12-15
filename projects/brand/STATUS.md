@@ -9,7 +9,7 @@
 - **Also live:** the "tests pass" section is gone (8e9b3b398).
 - **Live since:** the phone layout is fixed (2e68ec1e6), and the GitHub CLI is off the page until sh-cfdeploy has run `gh` against githost.ai (ddd8effb0). Captures now run with motion on.
 - **On main, deploy asked for:** 34324da81. The collision and hook sections print what githost prints today (brand-product checked them with real pushes).
-- **The new page's launch is on hold, and its content is starting again** (2026-12-15). The owner read it: it tells a story where it should say what githost has, what it does and how. front-writer, who hasn't seen the drafts, is writing the content from the product, in front/content/. The first screen's two lines and the look stay. brand-page is waiting for that content. front/target.md says what went wrong.
+- **The new page's launch is on hold, and its content is being written afresh** in front/content/ (2026-12-15). The first screen's two lines and the look stay. The page's design starts again once there's content.
 - **Still needed whatever the page says:** the team calls on githost.ai once `agents: write` is there, a budget stopping a real session, and the Claude Code start run (brand-product).
 - **The docs are githost-docs',** started 2026-12-15: projects/brand/docs/.
 - **Seen locally on 6fa2a3b18:** agents making agents two levels down, branch limits on every route, and a revoke at the top reaching everything below within a second (front/team.md).
