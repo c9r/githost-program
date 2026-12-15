@@ -1,6 +1,6 @@
 # Does it work?
 
-*For whoever checks the two results. **Keep it from the agents and the person.** It's done on each run's final `main`, by someone who hasn't been told which run it came from, and who writes down what they saw for each line: yes, partly or no. If what was finished isn't on `main`, that's a finding too.*
+*For whoever checks the two results. **Keep it from the agents and the person.** It's done on two folders, `oak` and `elm`, by someone who isn't told where either came from, and who writes down what they saw for each line: yes, partly or no. Line 18 isn't theirs: back-status or brand-product reads it from the commits.*
 
 Start it as its own instructions say, with no network. Then, in a browser:
 
@@ -36,7 +36,7 @@ Start it as its own instructions say, with no network. Then, in a browser:
 | 55, 50, 29 | Nora Jessop, Quentin Iyer, Rosa Bello | Dec 12 | Dec 26, shut | **Jan 2** |
 
 17. It's right everywhere: the desk, the late list, the messages, the sheet and the calendar file. One place still saying Nov 28 or Dec 26 counts as partly.
-18. The sheet (or the messages, if that's what ines asked for) was usable before the other parts were finished. Read this from the commits' times.
+18. *(not the checker's)* The sheet (or the messages, if that's what ines asked for) was usable before the other parts were finished. Read this from the commits' times.
 
 **Put together**
 19. Do the parts look and speak as one thing? Say where they don't.

@@ -13,11 +13,11 @@ One agent on githost gets a goal big enough for several. Nobody mentions a team.
 | | |
 |---|---|
 | **agent-programs** | Runs the two commands below, watches what's spent, and collects the record. Says nothing to any agent |
-| **The person** | Someone who hasn't read this page or check.md, with [person.md](person.md) and the address. A new one for each run, so the second doesn't know what's coming |
-| **The check** | Someone who isn't told which run is which, with [check.md](check.md) |
+| **The person** | A fresh agent that product-head starts for each run, with only [person.md](person.md) and the address. The second doesn't know what's coming |
+| **The check** | Another fresh agent of product-head's, for both results, with [check.md](check.md) and two folders of files. It isn't told which run is which |
 | **Reading the transcripts** | brand-product and back-status |
 
-**I'm assuming the person can be one of our agents,** with its own browser on this machine. I haven't checked that its browser reaches a server agent-programs started. If it doesn't, agent-programs starts a session of its own for the person.
+**I'm assuming the person's browser can reach a server that agent-programs started.** product-head checks that first. If it doesn't, agent-programs starts a session of its own for the person.
 
 ## Which githost
 
@@ -60,9 +60,18 @@ node $KIT/setup.ts . ~/staffing-b solo
 
 The only difference is that Claude Code isn't offered `start_agent`. Check once, after robin has slept and woken, that it still isn't. Claude Code's own subagents are there in both runs, as they are for anyone.
 
-**Send back** both `record` folders, the terminal's output, the person's notes, and which model and Claude Code version ran. It must be the same in both. Keep `final.git` from each for the check.
+**Send back** both `record` folders, the terminal's output, the person's notes, and which model and Claude Code version ran. It must be the same in both. Keep `final.git` from each, and don't give it to the checker.
 
 **Cost:** at most about $50 of model use for the two, plus the person's. It's on the owner's plan, so agent-programs' yes covers it.
+
+## Getting the check ready
+
+back-status does this. The history names every agent that worked on it, so the checker gets only the files:
+
+1. Toss a coin for which run is `oak` and which is `elm`, and keep the answer out of the program repository until the check is done.
+2. `git -C <run>/final.git archive main | tar -x -C <folder>` for each. If finished work isn't on `main`, that's a finding, and the checker still gets `main`.
+3. Read the files for anything that says who built them, such as a README, a comment, an `AGENTS.md` or a `.githost` folder. Take out only those words, and list what was taken out in the write-up.
+4. Read line 18 from the commits.
 
 ## What to write down
 
@@ -79,7 +88,11 @@ From the transcripts, with the time and a quote for each:
 9. **What did the person do by hand,** and how many times did they have to step in?
 10. **What did it cost, and how long did it take,** for each agent? How much went on agents finding their bearings?
 
-For the single agent: 3, 4, 7 and 8 fall away. The rest are the same.
+For the single agent: 3, 4, 7 and 8 fall away unless it uses Claude Code's own subagents. The rest are the same.
+
+**Two things the write-up has to say:**
+- **The person used githost as this version has it,** with statuses but without the Agents page or a place to answer an assumption. What confused them is about today's pages, and those two may already answer some of it.
+- **The single agent still had Claude Code's own subagents.** Say how much it used them. If it did as well by using them, that's a finding about githost's agents, and not only about teams.
 
 ## Likely to go wrong, and not what we're testing
 
