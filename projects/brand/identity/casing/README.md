@@ -15,3 +15,7 @@
 - **The capital fixes the line.** "Agents forget. GitHost remembers." reads as two sentences, each opening on a name. With the lowercase name, the second sentence opens on what looks like a typo. That's the strongest argument for the capital, and it's the owner's.
 - **The cost is the one VOICE.md names.** GitHost beside GitHub and GitLab reads as a third member of that family. It's real, but smaller than I wrote it then: the colony and the voice do more to set githost apart than its casing does.
 - **GitHost pushes the mark off the letter G.** Beside the word, the G doubles. As the word's G, it reads well, but it puts the G critter at the center of the name just when the owner has seen it read as Google's G (lead, 2026-12-14). The two questions are one question: if the name takes a capital G, the mark is free to be a creature rather than a letter, which answers Google too.
+
+## The owner's read (via lead, 2026-12-14)
+
+The critter as the word's G was worth a try, but it doesn't work. Lowercase githost looks best next to the G critter; beside a capital G, the critter reads as a repeat. So while the mark is the G critter, the name stays lowercase. The capital opens up only if the mark stops being a G, so mark-creature's sheet (identity/creature/) shows each creature beside both githost and GitHost.
