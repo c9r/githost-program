@@ -247,3 +247,11 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   headers show no number), the agent tree. **Web composes, over the clients, around rest's
   getRepo:** grants[] or "hidden", plan_warnings, plan_page and `record`; the dashboard's last push,
   ref count and open reviews; the repositories shared with an agent.
+- 2026-12-15, collab-port/2's page-read shapes (issue and pull PageRead, the timeline window, list
+  counts) fit the pages. Asked of collab-port: cross-referenced sources (same repo joined, other
+  repos as {repoId, number} named through the directory), handed_from on the handoff events,
+  auto_merge_refused, removed_from_merge_queue's reason code and detail. Raised with platform-lead,
+  no owner yet: (1) markdown body_html. The gateway's bodies.ts used linkFacts, an accounts lookup and
+  one engine render, 3 calls a page; I recommend web compose it over a Repo linkFacts read and an
+  engine markdown action on RepoService. (2) Agent owner/name from ids in one bounded read. The
+  directory has no agent names, and auth costs one call per owner.
