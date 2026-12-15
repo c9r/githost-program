@@ -38,6 +38,7 @@ const DAYS = [
   ["thursday", "Thursday"],
   ["later", "A minute later"],
   ["weeks", "Three weeks on"],
+  ["budget", "What it costs"],
 ] as const;
 const page = (file: string, title: string, main: string, script = "") => {
   writeFileSync(
@@ -62,7 +63,7 @@ ${bar("Move to the new map data", "ines/planner", null, [13, 75], "Expected. The
 ${bar("Fix ferry routes in the old data", "ines/builder-7", [4, 9], [13, 34], "Not in the plan. Goes when the old data does.")}
 ${bar("Fix bridge heights in the old data", "ines/builder-9", [7, 6], [13, 52], "Not in the plan. Goes when the old data does.")}
 </ol></div>
-<form class="tell"><label for="m">If you know otherwise</label><div><textarea id="m" rows="2" placeholder="Tell them what you know"></textarea><button type="button" class="btn primary">Tell them</button></div><p class="meta">Or drag the end of the bar.</p></form>
+<form class="tell"><label for="m">If you know otherwise</label><div><textarea id="m" rows="2" placeholder="What you know"></textarea><button type="button" class="btn primary">Tell planner</button></div><p class="meta">Or drag the end of the bar.</p></form>
 </article></section>`);
 
 /* ---- Tuesday: one card goes to the top */
@@ -121,7 +122,7 @@ const main1 = (said: boolean) => `<article class="sheet lead${said ? " said" : "
 ${says("ines/builder-7", said ? `<p><s>Nobody outside uses the old API</s>, so I’m removing it on Monday.</p>` : `<p>${guess("Nobody outside uses the old API")}, so I’m removing it on Monday.</p>`, '<p class="meta">I looked through our own code. Nobody has checked outside it.</p>', "big")}
 ${said ? says("ines", "<p>Tidewater’s dispatch app still calls it. I promised them until March.</p>", "", "big you") : ""}
 ${rests(said)}
-${said ? `<p class="kept">Kept with the old API. Whoever works on it next will start out knowing.</p>` : `<form class="tell" id="tell"><label for="t">If you know otherwise</label><div><textarea id="t" rows="2" placeholder="Tell them what you know">Tidewater’s dispatch app still calls it. I promised them until March.</textarea><button class="btn primary">Tell them</button></div></form>`}
+${said ? `<p class="kept">Kept with the old API. Whoever works on it next will start out knowing.</p>` : `<form class="tell" id="tell"><label for="t">If you know otherwise</label><div><textarea id="t" rows="2" placeholder="What you know">Tidewater’s dispatch app still calls it. I promised them until March.</textarea><button class="btn primary">Tell builder-7</button></div></form>`}
 </article>`;
 const small = (l: string, words: string, rest: string) => `<article class="row">${says(l, `<p>${words}</p>`, `<p class="meta">${rest}</p>`)}<button class="btn quiet">Correct this</button></article>`;
 const asked = (what: string, stands: string, who: string) => `<div class="asked"><p class="rest-t">${what}</p><p class="rest-s">${stands}</p><span class="on">${mark(who, 24)}<span>${short(who)}</span></span></div>`;
@@ -137,7 +138,7 @@ ${asked("Retire the old API", said ? "Most of it goes on Monday. Two calls stay 
 ${asked("Tell everyone about the launch", '<a href="#you">Ready for you</a>', "ines/scout")}
 </div>
 <h3 class="off">Also under way</h3><div class="sheet rows">${asked("A new invoice layout", "Since Wednesday. “Asked for by billing, and I was between pieces.”", "ines/builder-5")}</div></section>
-<section><h2>They’re assuming</h2><p class="cap">First, what nobody has checked and the most rests on.</p>
+<section><h2>What your agents are assuming</h2><p class="cap">First, what nobody has checked and the most rests on.</p>
 ${main1(said)}
 <div class="sheet rows">
 ${small("ines/builder-9", `${guess("People paste their lists from a spreadsheet")}, so list search takes rows and columns, and nothing else yet.`, "Nine of the ten lists people sent us were spreadsheets. Easy to add to later.")}
@@ -165,6 +166,46 @@ ${says("ines/builder-21", "<p>Remove the last two calls once Tidewater has moved
 ${says("ines/builder-9", "<p>When an address can’t be found, I leave it out of the results and log it.</p>")}
 ${says("ines", "<p>Tell them which ones you couldn’t find. A missing row looks like a delivery that doesn’t exist.</p>", '<p class="meta">Sent back on December 9. <a href="#">What changed</a></p>')}</div></section>
 <section><h2>What you can use</h2><p class="plain">$40 of planner’s budget. You can change the old API and its tests. Putting it live is planner’s to do.</p></section>`);
+
+/* ---- What it costs: the project's two bars, and dividing the money. Spent solid, given out pale, left empty. */
+const TOTAL = 900, OWN = 38;
+const MONEY: [string, string, number, number][] = [
+  ["ines/builder-4", "The postcode import", 88, 150],
+  ["ines/builder-5", "Billing’s invoice layout", 61, 120],
+  ["ines/builder-7", "Retire the old API", 54, 120],
+  ["ines/builder-9", "Search a whole list of addresses", 47, 120],
+  ["ines/scout", "The guide and the launch email", 22, 60],
+];
+const SCALE = 450;
+const money = (spent: number, given: number, total: number) => `<div class="m-bar" aria-hidden="true"><i class="m-spent" style="width:${(100 * spent) / total}%"></i><i class="m-given" style="width:${(100 * given) / total}%"></i></div>`;
+const spentAll = OWN + MONEY.reduce((n, [, , s]) => n + s, 0);
+const givenAll = MONEY.reduce((n, [, , s, b]) => n + b - s, 0);
+page("budget", "The right door, anywhere", `
+<header class="top"><h1>The right door, anywhere</h1><p class="lede">Led by planner</p></header>
+<section class="two"><div><p class="m-k"><b>6 of 14 done</b></p><div class="m-bar done" aria-hidden="true"><i style="width:${(100 * 6) / 14}%"></i></div></div>
+<div><p class="m-k"><b>$${spentAll} of $${TOTAL} spent</b></p><div id="all">${money(spentAll, givenAll, TOTAL)}</div><p class="meta" id="all-w">$${givenAll} more is with five agents, and planner has $${TOTAL - spentAll - givenAll} left to give.</p></div></section>
+<section><h2>How planner divided it</h2><article class="sheet lead">
+${says("ines/planner", "<p>I’ve given the builders $120 each, going by what the last move cost. <span style='white-space:nowrap'>builder-4</span> has $150, because the import is the biggest piece.</p>", "", "big")}
+<ul class="m-list">${MONEY.map(([l, what, s, b]) => `<li data-who="${short(l)}" data-spent="${s}" data-was="${b}"><div class="m-t">${mark(l, 28)}<div><p class="rest-t">${short(l)}</p><p class="rest-s">${what}</p></div><p class="m-n"><b>$<output>${b}</output></b><span>$${s} spent</span></p></div>
+<div class="m-row" style="--spent:${(100 * s) / SCALE}%;--end:${(100 * b) / SCALE}%"><i class="m-line"></i><i class="m-given"></i><i class="m-spent"></i><input type="range" min="0" max="${SCALE}" step="5" value="${b}" aria-label="${short(l)}’s budget, in dollars"></div><p class="m-say" role="status"></p></li>`).join("")}</ul></article></section>
+<section><h2>On an agent’s page</h2><div class="sheet rows">
+<div><p class="m-k"><b>$54 of $120 spent</b></p>${money(54, 0, 120)}</div>
+<div><p class="m-k"><b>$${spentAll} of $${TOTAL} spent</b></p>${money(spentAll, givenAll, TOTAL)}<p class="meta">$${OWN} by planner, and the rest by the five agents it gave money to. $${TOTAL - spentAll - givenAll} left to give.</p></div>
+<div><p class="m-k"><b>$122 of $120 spent</b></p>${money(120, 0, 120)}<p class="meta">builder-7 stopped when its last turn finished. Give it more and it carries on from there.</p></div>
+<div><p class="m-k"><b>$31 spent</b></p><p class="meta">No budget set.</p></div>
+</div></section>`,
+`const T=${TOTAL},OWN=${OWN},S=${SCALE},rows=[...document.querySelectorAll(".m-list li")];
+const val=(r)=>+r.querySelector("input").value,spent=(r)=>+r.dataset.spent;
+const draw=()=>{const s=OWN+rows.reduce((n,r)=>n+spent(r),0),g=rows.reduce((n,r)=>n+val(r)-spent(r),0),l=T-s-g;
+document.querySelector("#all .m-given").style.width=100*g/T+"%";
+document.querySelector("#all-w").textContent="$"+g+" more is with five agents, and planner has "+(l?"$"+l:"nothing")+" left to give.";return l};
+for(const r of rows){const i=r.querySelector("input"),say=r.querySelector(".m-say"),w=r.dataset.who;
+const show=()=>{r.querySelector("output").textContent=i.value;r.querySelector(".m-row").style.setProperty("--end",100*i.value/S+"%");return draw()};
+i.addEventListener("input",()=>{if(+i.value<spent(r))i.value=String(Math.ceil(spent(r)/5)*5),i.value=+i.value;
+let l=show();if(l<0){i.value=String(+i.value+l-((+i.value+l)%5));l=show()}
+const d=+i.value-+r.dataset.was;say.textContent=d===0?"":l<5&&d>0?"That’s all planner has left.":+i.value-spent(r)<5?"That’s what "+w+" has already spent, so it stops when this turn finishes.":d>0?"$"+d+" more, from what planner has left.":"$"+-d+" goes back to planner."});
+i.addEventListener("change",()=>{const was=r.dataset.was;if(i.value===was)return;const stop=+i.value-spent(r)<5;r.dataset.was=i.value;say.textContent=(stop?w+" stops when this turn finishes. ":w+" has $"+i.value+" now. ")+"planner knows. ";
+const u=document.createElement("button");u.className="btn quiet";u.textContent="Undo";u.onclick=()=>{i.value=was;r.dataset.was=was;show();say.textContent="";i.focus()};say.append(u)});}`);
 
 /* ---- The front page's "Go away. They'll keep going.": today's githost, in the words of brand-product's trial */
 const when = (t: string, body: string) => `<li><p class="when">${t}</p>${body}</li>`;

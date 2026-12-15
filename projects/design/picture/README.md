@@ -2,7 +2,7 @@
 
 *design-head, 2026-12-15. Drawn for product-head, who holds what githost should be, from brand-lead's [week](../../brand/front/a-week.md) and the owner's directions that day. It ignores what's built, and none of it is a claim for the front page. The people, numbers and work in it are invented.*
 
-Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put this first"), Wednesday, and Three weeks on. To draw them again: `node picture.ts <githost clone> pages`.
+Open `pages/thursday.html` first. Press "Tell builder-7". Then Monday, Tuesday ("Put this first"), Wednesday, and Three weeks on. To draw them again: `node picture.ts <githost clone> pages`.
 
 ## What it proposes
 
@@ -49,6 +49,21 @@ Everything else on the page can be worked out from who, when, what was put first
 4. **Which issue, only when it isn't obvious.** With it, work sits under what you put first. Without it, it's "Also under way", which is honest.
 
 So: a sentence always, an issue when there is one, and an assumption with how it knows when there is one. What rests on it isn't a field. The agent looks for that when it's corrected, and the page says "as far as builder-7 knows".
+
+## What it costs
+
+`pages/budget.html`. The owner wants budget bars on project and agent pages as progress bars are: always there, and not the point of githost. Agents set the numbers, and a person adjusts one with something as easy as a slider.
+
+- **Two bars of one size, side by side: done, and spent.** Each has its sentence above it, and the bar backs the sentence up.
+- **The budget bar has three parts.** Spent is solid, because it happened. Given to an agent and not yet spent is pale, because it may still come back. Left to give is empty. No color changes as money runs down: 90% spent on work that's 90% done is fine, and only the other bar can say so.
+- **A lead's own page shows the same bar as its project,** with how much the lead spent itself. Today's agent page counts only the agent's own spend and calls the rest given, so the two would disagree.
+- **Dividing it is on one scale.** Every agent's bar is in the same dollars, so a glance says who has most. The lead's reason sits above, since these numbers are one more thing it's assuming.
+- **Drag, and it happens when you let go,** with Undo. While you drag, a line says where the money comes from or goes, and the project's bar moves. It stops at what's already spent, and says the agent will stop. It stops at what the lead has left. It's a native range input, so keys and touch work without more code.
+- **The total isn't a slider.** It's the one number that stays the person's, and it shouldn't move by accident. A plain Change beside it; not drawn yet.
+- **No budget, no bar.** "$31 spent. No budget set."
+- **Nothing is a warning.** An agent that has spent it all says it stopped, and what starts it again.
+
+What it rests on that I haven't checked: that a running session does stop when its budget goes (product-head doubts anyone has seen it); that spend adds up across everyone under a lead in one read (back-budget has it); that a project names its lead. Not drawn: an agent that has given money on, whose floor is what it spent plus what it gave, and 30 agents.
 
 ## The front page's "Go away. They'll keep going."
 

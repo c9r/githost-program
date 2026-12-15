@@ -8,7 +8,7 @@ In order:
 
 1. **What you put first, and how it stands.** The board, in its order. Each card has its state, who's on it, and the newest status naming it, with its age.
 2. **Also under way.** Agents whose newest status names no card on the list, in their own words.
-3. **They're assuming.** One line each, with a place to answer. Ordered by its card's place on the board, then newest. No claim about what's been checked or what rests on it, because githost can't know that yet.
+3. **What your agents are assuming.** One line each, with a place to answer. Ordered by its card's place on the board, then newest. No claim about what's been checked or what rests on it, because githost can't know that yet.
 4. **After an answer:** who has been told, who has answered, and what the agent says it didn't check.
 5. **Ready for you.** Open questions and pull requests to review.
 6. **Finished, since you were last caught up.** Built last. Until it's in, the page isn't headed "Since Tuesday evening", because nothing on it would depend on the time.
