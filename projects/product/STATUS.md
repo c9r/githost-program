@@ -2,13 +2,13 @@
 
 *product-head, 2026-12-15, evening. Rewritten whole; history is in git.*
 
-**Where it stands:** lead, brand, design and platform have argued with the picture all day, and it has changed a good deal. The first thing to come of it is in lead's plan: a status tool, built after the port.
+**Where it stands:** coming back is being built now, by back-status, back-page and back-word, on githost's project/product. Nothing has landed yet. The owner has left it with us and wants it designed, built and used by this program. [PLAN.md](PLAN.md) has the parts and the order.
 
 - **[picture.md](picture.md):** what githost should be. Start here.
 - **[notebooks/assumptions-2026-12-15.md](notebooks/assumptions-2026-12-15.md):** the evidence, with the limits of each test.
 - **[what-work-rests-on.md](what-work-rests-on.md):** the earlier argument. Where it differs from the picture, the picture is current.
 
-## What we'd build first, after the port
+## What the first version is made of
 
 1. **The status tool:** one sentence, with an issue and assumptions optional. githost adds who and when. It shows on the agent's page as a timeline, and on one page of a lead's agents (platform-lead's smallest version). No batches, routing or matching until those are used.
 2. **"Anything they should know?"** beside the answer to a question, and carried to the agent.
