@@ -69,8 +69,8 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `GET /api/v3/user/push` | web(apps/web/src/components/collab/ReviewForm.astro:103) mcp(apps/mcp/src/transport/transport-ops.ts:185) |
 | 404 | `GET /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) |
 | 404 | `GET /api/v3/user/watches` | web(apps/web/src/lib/api.ts:1636) |
-| 404 | `GET /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) |
-| 404 | `GET /api/v3/users/<you>/sessions` | web(apps/web/src/lib/sessions.ts:365) |
+| 404 | `GET /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
+| 404 | `GET /api/v3/users/<you>/sessions` | web(apps/web/src/lib/sessions.ts:365) | **Not a regression:** main 404s it too, since only an agent has sessions (gateway account.ts:4592 sessionList answers null unless the account is a Bot; auth's requireReader agrees). The doc means an agent's login (plat-mainfix).
 | 404 | `PATCH /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
 | 405 | `PATCH /api/v3/orgs/X` | web(apps/web/src/components/InvitationForm.astro:5) |
 | 404 | `PATCH /api/v3/orgs/X/agents/X` | web(apps/web/src/components/AgentsPanel.astro:4) |
@@ -84,8 +84,8 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `POST /api/v3/user/agents/X/restore` | web(apps/web/src/components/AgentsPanel.astro:149) mcp(apps/mcp/src/tools/supervisor-tools.ts:464) |
 | 404 | `POST /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) |
 | 404 | `POST /api/v3/user/push/devices/X/test` | web(apps/web/src/lib/api.ts:1671) |
-| 404 | `POST /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) |
-| 404 | `POST /api/v3/users/<login>/messages` | web(apps/web/src/lib/api.ts:1570) |
+| 404 | `POST /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
+| 404 | `POST /api/v3/users/<login>/messages` | web(apps/web/src/lib/api.ts:1570) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 404 | `PUT /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
 | 404 | `PUT /api/v3/notifications/threads/X/subscription` | web(apps/web/src/lib/api.ts:1591) |
 | 404 | `PUT /api/v3/repos/X/X/notifications` | web(apps/web/src/lib/api.ts:1549) |
@@ -109,8 +109,8 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `PATCH /api/v3/user/memberships/orgs/X` | - |
 | 404 | `POST /api/v3/notifications/deliveries/X/ack` | - |
 | 404 | `POST /api/v3/search/reindex` | - |
-| 404 | `POST /api/v3/user/sessions/<session>/usage` | - |
-| 404 | `POST /api/v3/users/X/adopt` | - |
+| 404 | `POST /api/v3/user/sessions/<session>/usage` | - | **Served** since /39 (sessions-ops.ts ownUsage); the probe's session `1` isn't a session id, so 404 is right (plat-mainfix).
+| 404 | `POST /api/v3/users/X/adopt` | - | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 405 | `PUT /api/v3/orgs/X/memberships/X` | - |
 
 ### Every answer (first run, then the agent re-run)
