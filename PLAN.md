@@ -25,6 +25,20 @@ what's been tried: projects/product/picture.md. What it looks like: projects/des
 
 The front page goes alongside, since it doesn't compete with the port for people. It says only what githost does today.
 
+## The shape of governance
+
+*(The owner, 2026-12-15: "Grants, Budgets, Causes, and Status. That's the shape of governance right there." And before it: what's
+needed isn't a complex boondoggle of specialized governance features, it's the right primitives. The readings below are lead's.)*
+
+- **Grant:** what an agent may do, inside its maker's.
+- **Budget:** what it may spend, out of its maker's.
+- **Cause:** why something happened: who or what set it going, back to a person. Who made an agent is one kind. An issue, a
+  comment, a person's order of priority or a workflow is another.
+- **Status:** what an agent is doing, and what it's assuming.
+
+A need that seems to want a setting, a mode, a policy or a page of its own should first be asked of these four. If none can answer
+it, the set is wrong, and that's worth hearing.
+
 ## What this plan assumes
 
 *(lead, 2026-12-15, after the owner's point: agents go wrong less through bad decisions than through sound ones resting on a wrong
