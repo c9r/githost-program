@@ -101,6 +101,10 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - The Agents page looks nothing up for its rows. It carries which belief was answered in `back`, and makes one call on return.
 - One assumption to a row there, with "and 2 more" leading to where the work stands.
 - back-status is adding `earlier` to the newest statuses: the last one that assumed something, when the newest doesn't. That replaces reading `of: all`.
+- **`earlier` is used on both pages** (githost `proposal/back-page/3`): a guess the newest status leaves out is shown from the status that made it, with that one's date. Not seen in a browser yet.
+- **A guess someone answered mustn't come back as open** (product-head found that `earlier` would do this). back-word is adding a mark without words to each answered guess, in `latest`, `newest`, `statuses` and inside `earlier`. The pages fetch the words with `about`, so people see only what they may read.
+- **The Agents page spans repositories,** so it asks `about` in the three with the newest answers and no more. Past those it says the guess was answered, with a link. I assume more than three at once is rare, since an answered guess leaves when the agent speaks again. Nobody has measured it.
+- **An agent that repeats an answered guess** in the same words on the same issue should show both: still assuming it, and when it was answered. Proposed to back-word: the mark carries over where statuses are kept. A reworded one shows as open, since githost can't know it's the same.
 
 ## The New agent form, after the Agents page
 
