@@ -15,14 +15,21 @@
   - Watch writes live only in the Repo Domain; the Inbox's PUT and DELETE /watches routes and their 1,000-watch cap are gone. plat-git agreed no cap is needed.
   - The Inbox stream carries delivery, watch-put, watch-delete and decision.
 - **Owed (collab-port takes these; collab-port's notes, 2026-12-15):**
-  - Quiet reordering: proposal/collab-port/42.
+  - Quiet reordering: /42, landed (957a055ca).
     - Record migration 0011 adds `changed_keys`, the keys the last indexed change touched plus #title and #body. A new or rebuilt row gets null, never quiet. A new blob with the same values gets [].
     - ringPage drops default-branch issue files whose change touched only the order key or no value (RecordOps.quietPaths), and waits up to 30 s for the record to read the update.
     - Branch issues aren't judged, so a reorder on another branch still rings.
   - MCP's watch tools: already on the Repo client (29497889c), nothing owed. The `watches` tool reads the Inbox's copy across repositories, which is right.
-  - Purge-time forget: proposal/collab-port/41. beginPurge puts an `inbox/watch-delete` on the outbox for each watch in the repository (no new wire type), and the purge drains the outbox before it wipes.
-  - Not started: the built-in AGENTS.md watch for agents with open work.
-  - Not started: the overlap feed row and names in titles.
+  - Purge-time forget: /41, landed (957a055ca). beginPurge puts an `inbox/watch-delete` on the outbox for each watch in the repository (no new wire type), and the purge drains the outbox before it wipes.
+  - The built-in AGENTS.md watch: proposal/collab-port/43.
+    - A default-branch change to a file in Overlap.WATCHED (AGENTS.md, CLAUDE.md, .github/AGENTS.md, CODEOWNERS) leaves an overlap_pending row of kind `watched`.
+    - The fold tells each agent with open work once (reason subscribed), never the pusher or a person: 50 a step, one indexed seek each (overlap migration 0002: branch_paths_agents, cursor).
+  - The overlap feed row: proposal/collab-port/44, stacked on /43.
+    - Event `overlap.found` on the push's ref, payload {ref, otherRef, paths, pathsTotal, pull, otherPull, other}, once per new overlap.
+    - web's Activity doesn't show it yet (SHOWN_KINDS); web-collab has been told.
+  - Names in titles: not done, put to collab-lead.
+    - The Repo knows ids, not logins, and a login is a D1 read the synchronous fold can't make.
+    - Each delivery carries its `actor`. Recommended: the reader shows "by <actor>".
   - Done: plat-actors' 20-ref cap on pushLines, merged with /40.
 - **Known failures on the tip, not ours:** mcp caller.test "grant-stale" and contract.test "unread threads" expect threads `next: false` and get `null`.
 - **Practice:** run tsc for repo, repo/test, rest, api, api/test, mcp, mcp/test and web before every proposal (platform-lead). Take turns with collab-port for anything longer than a minute.

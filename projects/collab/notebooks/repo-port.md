@@ -246,7 +246,7 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - A type-only import still makes tsc compile the module for every importer.
     - lib/migrate refuses a gap, so of two proposals wanting the same migration number, whichever lands second renumbers.
   - **Handed to collab-watches-port:** goal_closed and `next`, the Home decisions feed, and the feed payloads.
-  - **Left (mine):** /39 in review; /41 and /42 (watches, inherited) in review; the AGENTS.md watch and the overlap feed row not started (watches-port.md's handover).
+  - **Left (mine):** /39, /43 and /44 in review; names in overlap titles waits on collab-lead (watches-port.md's handover).
     - The merge queue entry's title and author (web-collab, to confirm still wanted).
     - An org owner reads as "collaborator" in closes #n.
     - Column renames have no test yet for sub-project schemas.
