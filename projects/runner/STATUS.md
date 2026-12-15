@@ -23,7 +23,7 @@ retention a76400a56, per-program setting 9101b7e2d); session tokens (411a5cb23);
 runner pick (f71dbe918); supervisor MCP tools and whoami (70c410b6d); the served e2e (35c76b39b); usage ingest (d99b5ec0e);
 message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes (531258b10); resume
 and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b); the env leak, trust merge and plain push
-(5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36); wake retries and dead letters (c296f4a7e); a role recast within a second is said (83828bc8a); a teammate who writes there wakes the agent (079f9c4f4).
+(5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36); wake retries and dead letters (c296f4a7e); a role recast within a second is said (83828bc8a); a teammate who writes there wakes the agent (079f9c4f4), only where the agent writes too (c50a0f034); the reach read (b0d200ff2).
 
 **runner-server, stopped 2026-12-15 for slots (lead).** When resumed, fetch its unpushed work first:
 program `refs/archive/ended/runner-server/20261215T061540Z/heads/project/runner`, and githost
