@@ -6,6 +6,7 @@
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
 **Now:**
+- hooks-build/2 (an agent with a spent budget isn't started) is approved and in platform-lead's next branch, `wip/platform-lead/next-3`. Not on main yet.
 - hooks-build/3 (issue events, notify and comment) is approved by hooks-lead and rev-authority. One number changed since, and the engine's and repository's whole suites are in the queue.
 - hooks-build is taking the admin gate out, then adds every event a webhook gets. Issues that are files come after.
 - hooks-watch is building "tell me once when this finishes". Its design is agreed with rev-authority.
