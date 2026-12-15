@@ -31,6 +31,6 @@ githost-product's five modes (truths-fleets.md), checked against the listening r
 ## Limits
 
 - Reddit and X were unreachable.
-- Non-code fleets and multi-year horizons are thin (listening Part D), so the owner's "not only on code", "years" claim rests on reasoning more than evidence.
+- Non-code fleets and multi-year horizons are thin (listening Part D), so the owner's "not necessarily repositories for code", "years" claim (#98784) rests on reasoning more than evidence.
 - About a third of the practitioner sources sell coordination tools.
 - The reader's words are "drift", "losing track", "stepping on each other" and "decisions". "Fleet" and "coherence" aren't theirs (B8), so the subheads use the reader's words under the owner's line.

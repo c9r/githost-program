@@ -2,7 +2,7 @@
 
 *brand-lead, 2026-12-14.*
 
-**Why.** Lead read the line "Let your agents work together in git, instead of through you." as cutting the person out: "instead of through you" sounds like you're no longer part of it. What githost does is take the relaying off the person while they stay in charge of the work. The charter's purpose is delegating and staying accountable. The owner approved the line on 2026-12-13 as good enough for now, to be revisited. The hook was "instead of through you", because being the go-between is a real, shared pain. So the test was whether a line can keep that pain and also say where the person stands.
+**Why.** The owner had reservations about the line "Let your agents work together in git, instead of through you.": it "sounds like it's cutting the user out, instead of unburdening the user" (#226955). Lead passed it to brand in its own words (#226957): "instead of through you" sounds like you're no longer part of it. What githost does is take the relaying off the person while they stay in charge of the work. The charter's purpose is delegating and staying accountable. The owner approved the line on 2026-12-13 as good enough for now, to be revisited (#169512). The hook was "instead of through you", because being the go-between is a real, shared pain. So the test was whether a line can keep that pain and also say where the person stands.
 
 **How.** Three cold readers, each a fresh model with no context, read five lines, each shown alone as a front page's headline. The personas were a tech lead relaying context between four or five coding agents, an engineering manager wary of anything that makes them less able to answer for the work, and a research lead who delegates analysis, isn't an engineer by trade, and wants to see and steer. Each said what the product does, where it puts them (quoting the words), and whether they'd read on.
 
@@ -20,7 +20,7 @@
 - 5 came last for all three: "keep you" sounds like a spare part, rationed, or condescending.
 - Two readers said that "in charge" is a claim. Each wanted to see next how they would see and answer for the agents' work. The front page's subhead and "How it works" carry that: the plans, issues and decisions in one repository, review, and provenance.
 
-**Recommendation: 2. "Let your agents work together in git. You stay in charge, not in the middle."** It keeps the first sentence the owner found crystal clear, word for word. It keeps the go-between pain as "the middle", which pairs with the README's "Past a few agents, you become the go-between". And it says the person's place plainly. Its weakness is that it's two sentences and reads a little like a slogan; the manager said so. Three readers is a small test, but a unanimous one, and it confirms the concern that started it.
+**Recommendation: 2. "Let your agents work together in git. You stay in charge, not in the middle."** It keeps the first sentence the owner found crystal clear (#169512), word for word. It keeps the go-between pain as "the middle", which pairs with the README's "Past a few agents, you become the go-between". And it says the person's place plainly. Its weakness is that it's two sentences and reads a little like a slogan; the manager said so. Three readers is a small test, but a unanimous one, and it confirms the concern that started it.
 
 ## Superseded: tests 8 and 9, the whole message (2026-12-14, later)
 
@@ -49,7 +49,7 @@ It leads with the person and gives them a role: lead, which carries being in cha
 
 ## Test 10: opening on "Lead" (2026-12-14, evening)
 
-The owner, through lead, found "Be your agents' lead, not their go-between." stronger than the line it replaced. What held it back for them was opening on "Be", a weak verb at the head of the line. Six headlines went to the same four personas, fresh readers, each over the shipped subhead: the current one, and five that open on "Lead". Those five were "Lead your agents. Let git be their go-between.", "…Git is their go-between.", "Lead your agents, not their conversations.", "…Stop being their go-between." and "Lead your agents instead of relaying between them."
+The owner, through lead, found "Be your agents' lead, not their go-between." stronger than the line it replaced. What held it back for them was opening on "Be": "I don't love it starting with a be verb. Starting with a verb like lead might be stronger." (#231331) Six headlines went to the same four personas, fresh readers, each over the shipped subhead: the current one, and five that open on "Lead". Those five were "Lead your agents. Let git be their go-between.", "…Git is their go-between.", "Lead your agents, not their conversations.", "…Stop being their go-between." and "Lead your agents instead of relaying between them."
 
 - **All four chose the current line.** "It's the only one where I'm 'lead' as a role, not just told to lead" (skeptic). "It tells me what I am and what I'm freed from" (manager). "It frames the role as an identity" (research lead). "It puts me in the seat and names the thing I resent" (tech lead).
 - "Lead your agents" as an imperative read as the house phrase, or mild management-speak, "'orchestrate your AI team' territory" (skeptic). "Lead" as a noun didn't.

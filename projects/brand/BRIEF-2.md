@@ -4,11 +4,13 @@
 
 ## What the owner said
 
-1. **On the marks:** "there's no identity here. A square on a line is not an identity. The little inner nested circles, these are diagrams and visualizations. This isn't an identity." All three round-1 marks were concepts drawn literally (a seal on a rule, a doorway, nested scopes). They explained an idea; none was a form people would recognize, remember or feel something about. My brief asked for that, by making each mark "pass a test" of carrying the idea.
-2. **On the line "work you hand off is still yours":** "like some dystopian nightmare. So like, never forget you are a slave now. Serf. That's what that message says to me." Read from the agent's side, it's possession and servitude, the opposite of githost's spirit.
-3. **On the name:** the domain is part of the brand, not a check afterward. githost.ai being available was a key reason the owner chose githost.
+1. **On the marks** (#79874, lightly edited): "there's no identity here. A square on a line is not an identity. The little inner nested circles, these are diagrams and visualizations. This isn't an identity." All three round-1 marks were concepts drawn literally (a seal on a rule, a doorway, nested scopes). They explained an idea; none was a form people would recognize, remember or feel something about. My brief asked for that, by making each mark "pass a test" of carrying the idea.
+2. **On the line "work you hand off is still yours"** (#79890, where "Serf" is transcribed "Surf"): "like some dystopian nightmare. So like, never forget you are a slave now. Serf. That's what that message says to me." Read from the agent's side, it's possession and servitude, the opposite of githost's spirit.
+3. **On the name:** the domain is part of the brand, not a check afterward. githost.ai being available was a key reason the owner chose githost (#79831).
 
 ## githost's spirit, as the owner holds it
+
+*(The first sentence is the owner's side's (#73391: "because every change is versioned, attributed and revertible, people can give agents real autonomy over any kind of work"). The rest is brand's reading, not the owner's words.)*
 
 Git makes it safe for people to give agents real autonomy. githost is a space where anyone can try things, because every step is visible and can be undone. People and agents work together in the open, and trust is built from the record.
 
@@ -18,7 +20,7 @@ The strategy is being rethought from here (strategy/, brand-strategist with gith
 
 ## What an identity is
 
-What the owner asked for, and what round 1 missed: a mark people **recognize, remember, and feel something about**. The best identities:
+What the owner asked for (an identity, #79874), and what round 1 missed, in brand's words: a mark people **recognize, remember, and feel something about**. The best identities:
 - are a **form with character**, not a picture of the product. Airbnb's Bélo, Mastercard's two circles, Apple's apple, Nike's swoosh, Target's bullseye, Stripe's and FedEx's wordmarks, Slack's octothorpe. Meaning accrues to them, often several meanings, but none is a diagram of what the company does;
 - have a **silhouette you could draw from memory** after seeing it once, and that you'd recognize at a glance, small, in a crowd;
 - have **an attitude**: confident, warm, sly, generous. You feel something before you think anything;

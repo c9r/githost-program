@@ -2,7 +2,7 @@
 
 *brand-lead, 2026-12-11. For managed-front, or whoever builds githost.ai's front page.*
 
-The owner approved githost's identity, the stones, and githost.ai's front page as designed ("Dig it").
+The owner approved githost's identity, the stones, and githost.ai's front page as designed ("Dig it", #84506, on the F4 front page and world board).
 
 **Source:** the program repo, branch `project/brand`, `projects/brand/identity/symbol/final/` at 0aa1b5a.
 
@@ -17,7 +17,7 @@ The owner approved githost's identity, the stones, and githost.ai's front page a
 - Square buttons.
 - The settle motion on load. Users who prefer reduced motion get the still mark.
 
-**What matters most to the owner:**
+**What matters most to the owner** (brand's distillation of #83385, #83500, #83556, #83797, #84173):
 
 - Clay appears only as the leaning stone and the i's dot. A clay ground exists only at icon scale.
 - Never light type on clay.
