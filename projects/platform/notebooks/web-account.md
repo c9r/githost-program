@@ -6,16 +6,27 @@ onto auth's, Tenant's and Repo's typed clients, each call with the viewer's seal
 platform-lead merges. The pattern and the call map are in web-port.md; this notebook keeps what is
 particular to these pages.
 
-## Status
+## Status (web-account, 2026-12-15)
 
-| Page | State | Proposal |
-| --- | --- | --- |
-| /settings/profile | approved; port-review: same as main; with platform-lead | web-account/1 |
-| /orgs, /orgs/[org]/people, /orgs/[org]/teams | approved; with platform-lead and port-review | web-account/2 |
-| /settings/runners(/[id]), /orgs/[org]/settings/runners(/[id]) | with plat-web and port-review | web-account/3 |
-| /settings/agents, /orgs/[org]/agents | next (/4); gap "agent-activity" asked of platform-lead | |
-| /orgs/[org]/invitation | after plat-git's reviews-kind-1 merges (invitee lists theirs at the org's Tenant) | |
-| the other /settings/*, /agents/*, /orgs/[org]/*, /new, /repos, repo people/invitations/settings | to do | |
+| Pages | State |
+| --- | --- |
+| /settings/profile, /orgs, org people and teams, runners | merged (/1–/3) |
+| settings/agents, org agents, watching, tokens, notifications, billing, org settings and invitation, /new | merged (/5–/7) |
+| /repos; the repository's people, invitations, settings (General, Access, Branches, branch rule); /settings/repositories and the org's (restore) | merged (/8, 02686b015) |
+| /8's follow-ups: tab pull request count, expired invitations, /repos cursor pager and empty page, Access limitedBy (gap repo-access-limits closed), gap watch-purge | /9, with plat-web and port-review |
+| /agents, /agents/[...name], /agents/[...name]/sessions/[id] | next |
+| /organizations/new | after auth's POST /service/accounts |
+
+Open gaps of mine and what closes them:
+- repo-row-facts: row-facts-1 (plat-git). design-head: /repos keeps its rows until it lands.
+- token-repo-check: token-repo-check-1 (ReadsClient.readable).
+- watch-purge: collab-watches-port.
+- repo-people: maintainers can't see a repository's teams (Tenant).
+
+Open questions:
+- The Access grant follows the posted action (invite a person, grant an agent, or change a
+  grant). plat-web and I agree the safeguard, if it's wanted, is the Tenant's: putAccess
+  refusing a direct grant to a person who has none. That's plat-git's call.
 
 ## Shape (from web-account/1, approved by plat-web)
 
