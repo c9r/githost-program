@@ -549,6 +549,26 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
   releases/tag and organizations/new. Found: refs-client's logBefore closes recent-pushes. repo's
   /code doesn't serve the engine's tree-commits, so each entry's last commit waits on a gap. Then the
   jsdom axe failure on /search?type=issues, which is on the tip without anyone's change.
+- 2026-12-15, later (plat-web):
+  - /41, /43, /44 merged. The Overview and /tree are on repo's ref log and refs counts. Each row's last
+    commit comes from repo's /code treeCommits, which wraps the engine's tree-commits: it scans up to
+    5000 commits and 1000 names. An entry the scan doesn't reach reads a quiet "older", with
+    "Last changed before the newest N commits on this branch" as its title. Gaps closed:
+    recent-pushes, tree-commits, ref-counts. port-review signed the Code front page and src.
+  - /45 merged: the Overview's Recent activity and Open pull requests name an agent "builder-1" (Who
+    saidFor), as main did. Port-review's last note on /41.
+  - /42, /log on repo's clients: on RefsClient.logBefore; kept tips through keptName; restore through
+    kept.ts's repoRestore, with repo's 403 "protected" shown as 422. /compare stays PENDING
+    deliberately. Main's compare moved on while the port was underway (?commits= paging, ?file=, the
+    too-large box), so porting the old page would be a regression. It is ported from main's current
+    version after the next main→platform sync.
+  - Reviews: web-account/15 (org description, the admin's every-person list) merged before my review.
+    It reads right, with two orphaned doc comments. plat-git agents-everyone-2 was also merged before
+    review. Its admin agents list shows bare names, where main showed joined, "In N repositories" and
+    revoked. platform-lead asked plat-git to fill them in or narrow admin-principals back (-3/-4).
+  - The "axe" sweep's failures are mostly pages that fail to render, not axe findings: its h1 check
+    reports "Page not found" or "Something went wrong". Branches and Tags were the stand-in missing
+    /refs/kept, fixed by plat-actors' stand-in-kept-1. Read the sweep's h1 lines before chasing axe.
 
 ## The release pages (plat-actors, 2026-12-15)
 
