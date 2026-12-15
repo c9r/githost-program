@@ -232,7 +232,15 @@ One header carries everything a callee checks:
   Tenant, folded into `/reach/role` when the repository's Tenant is the agent's home (the common case),
   and none when the Domain is that Tenant. The read is per owner, so it funnels nothing across tenants.
   repo still never calls auth, and the seal stays a cache of identity. Widening waits for the seal to
-  refresh (≤ 60 s). A person's own token revocation keeps the 60 s window. The grant counts toward `MAX_SEAL_BYTES` under the same caps as a token's lists. `null`
+  refresh (≤ 60 s). A person's own token revocation keeps the 60 s window. Three things make it hold:
+  - **Every repo Domain that acts for an agent compares the version,** including routes that don't
+    otherwise ask `/reach/role`. The home-Tenant read is counted in each route's declared bound.
+  - **Every narrowing Account change bumps the version:** a grant narrowed or revoked, an agent token
+    revoked, the agent stopped. Any one left out falls back to 60 s.
+  - **A front retries `grant-stale` once, with a fresh seal, and never more,** so a stopped agent is
+    refused by auth rather than looping.
+
+  The grant counts toward `MAX_SEAL_BYTES` under the same caps as a token's lists. `null`
   means only "no grant" (a person, or an unrestricted agent). An expired grant is refused at verify
   (401 `grant-expired`), never sealed as `null`, and every grant field is required, so a missing one
   fails closed. Anything
