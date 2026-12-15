@@ -139,4 +139,19 @@ about 50 s to download and unpack a version with two other jobs running. Not mea
 **Until then,** the runner touches a job's folder only with that job's user's rights (Linux's fsuid, `act_as` in
 exec.rs), which closes the link attack. Tested as root in the image, by crates/runner/tests/image.sh.
 
+**Built: proposal/plat-md/runner-job-1** (plat-md, 2026-12-15), on runner-actions-2. `/dispatch` is unchanged, so it can land
+before the engine uses it. One test drives the binary over HTTP, against a stand-in for githost; the real routes don't exist yet.
+
+- **The request** is `JobReq` in crates/runner/src/one.rs: repoId, jobId, repo, sha, branch, reportToken,
+  workflow {path, source}, job, key, name, matrix, strategy, needs, github, inputs, vars, secrets, allSecrets, githubToken.
+  202 at once; the same job sent twice runs once. At most 32 MiB.
+- **Calls** go to `/api/runner/ci/jobs/<repoId>/<jobId>/…`: the dispatch's paths, less their `jobs/<id>`. Reports go to
+  that address itself. The code is fetched with `githubToken`.
+- **The order at the end:** the log, then the last report with `outputs`. An output with a secret in it is left out.
+  Outputs past 256 KiB together fail the job.
+- **A job that can't start** (a file that doesn't parse, no such job) fails with the reason in its log.
+- **Cancel** is `POST /cancel {repoId, jobId}`, or `cancel: true` in a report's answer. Then `always()` steps and posts
+  run, five minutes in all. `running: false` can also mean the job was accepted a moment ago, so keep answering `cancel`.
+- **Not built:** root for a container that is one job's own, real `sudo`, `services:`, tools already in the image.
+
 ## Sessions (runner-cloud)
