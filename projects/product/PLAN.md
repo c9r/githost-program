@@ -21,3 +21,12 @@ The port comes first on this machine and on githost's main. Coming back is being
 5. **Keep the picture true** ([picture.md](picture.md)), and add to the tool only when a real case needs it.
 
 **hooks-lead is building a mod that starts an agent when something happens,** such as an issue getting a label. The owner says driving workflows is what mods are for. Today a mod hears only pushes and can't start an agent (platform-lead, from reading main). The part to settle before any code is whose agent it is: who answers for it, whose grant it sits inside and whose budget it spends. A file anyone can push to mustn't be a way to spend someone else's money. A status could be one of the things a mod reacts to (lead).
+
+## Where we've departed from what was asked, and what would close it
+
+*Kept here so that none of these turns into the design by standing long enough.*
+
+| Asked | Today | Why, for now | What closes it |
+|---|---|---|---|
+| **Git is the master for issues and comments** (December 12) | In an ordinary repository they're rows in githost's database. Files are for repositories with a project or a setting | A commit for every comment on the default branch would refuse people's pushes and put their pull requests behind (projects-ux) | projects-ux's write-up of where those commits go, after its steps 1 and 2. Then files by default |
+| **Timelines and estimates** (December 13) | Not built, apart from the board's roadmap view | Coming back, decisions and agents in containers come first | Shaping it once those are in |
