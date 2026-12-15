@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// record-check.ts AGENT_DIR WORK_DIR [--push] [--shallow]
+// record-check.ts AGENT_DIR WORK_DIR [--push] [--shallow] [--from=DIR]
 //
 // The move's check, as one enrolled agent, from what record-enroll.ts wrote in its folder
-// (AGENT_DIR/.githost: githost.env, gitconfig, token) and nothing else:
+// (AGENT_DIR/.githost, or the folder --from names, such as .githost-trial: githost.env, gitconfig,
+// token) and nothing else:
 //   1. a fresh clone of the record (GITHOST_URL/<RECORD_REPO>.git, default githost/program), its
 //      credential through the folder's gitconfig (an include, never argv or the environment), and
 //      `git fsck --full --strict`; with --shallow, main's newest commit alone, for a busy machine;
@@ -20,10 +21,10 @@ import { mcpCall } from "./mcp.ts";
 
 const [agentArg, workArg, ...flags] = process.argv.slice(2);
 if (agentArg === undefined || workArg === undefined) {
-  console.error("usage: node record-check.ts AGENT_DIR WORK_DIR [--push] [--shallow]");
+  console.error("usage: node record-check.ts AGENT_DIR WORK_DIR [--push] [--shallow] [--from=DIR]");
   process.exit(2);
 }
-const dir = join(resolve(agentArg), ".githost");
+const dir = join(resolve(agentArg), flags.find((f) => f.startsWith("--from="))?.slice("--from=".length) ?? ".githost");
 const work = resolve(workArg);
 const env: Record<string, string> = {};
 for (const l of readFileSync(join(dir, "githost.env"), "utf8").split("\n")) {

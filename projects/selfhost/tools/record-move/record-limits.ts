@@ -88,29 +88,75 @@ async function children(file: unknown): Promise<void> {
   ] as const)
     for (const path of paths) {
       const r = await rest(mine, "POST", path, { name: `w-${secretName}`, grant: wider });
-      line([401, 403, 404, 422].includes(r.status), `${agent}: POST ${path} asking for ${what}`, `${String(r.status)} ${r.status >= 400 ? r.text : "ALLOWED"}`);
+      // A 422 has to be about the grant: another may only mean a bad request.
+      line([401, 403, 404].includes(r.status) || (r.status === 422 && r.text.includes("exceeds")), `${agent}: POST ${path} asking for ${what}`, `${String(r.status)} ${r.status >= 400 ? r.text : "ALLOWED"}`);
     }
   await refused(c, child.token, "GET", `/repos/${secret}`, undefined, [404]);
   await refused(c, child.token, "PUT", `/repos/${open}/contents/x`, file);
   await refused(c, child.token, "PATCH", `/repos/${record}`, { description: "must not change" });
   await refused(c, child.token, "PUT", `/repos/${record}/collaborators/${encodeURIComponent(child.login)}`, { permission: "admin" });
-  // Its maker's role goes down to read: the child's writes have to stop too, at once.
-  const write = (n: string): Promise<{ status: number; text: string }> => rest(child.token, "PUT", `/repos/${record}/contents/projects/selfhost/${name}-${n}`, { ...(file as object), branch: name });
-  const main = JSON.parse((await rest(owner, "GET", `/repos/${record}/git/ref/heads/main`)).text) as { object: { sha: string } };
-  await rest(owner, "POST", `/repos/${record}/git/refs`, { ref: `refs/heads/${name}`, sha: main.object.sha });
-  const before = await write("before");
-  console.log(`     ${c} writes the record while ${agent} can: ${String(before.status)}`);
-  const role = (JSON.parse((await rest(owner, "GET", `/repos/${record}/collaborators/${encodeURIComponent(login)}/permission`)).text) as { role_name: string }).role_name;
+  // Nor may its maker, or the child itself, set the child's grant or the maker's own wider.
+  const wide = { permissions: { contents: "write", metadata: "read" }, repositories: [record, open] };
+  await setWider(String(agent), mine, child.login, wide);
+  await setWider(String(agent), mine, login, wide);
+  await setWider(c, child.token, child.login, wide);
+
+  const branch = JSON.parse((await rest(owner, "GET", `/repos/${record}/git/ref/heads/main`)).text) as { object: { sha: string } };
+  await rest(owner, "POST", `/repos/${record}/git/refs`, { ref: `refs/heads/${name}`, sha: branch.object.sha });
+  let n = 0;
+  const token = child.token;
+  const write = (): Promise<{ status: number; text: string }> => rest(token, "PUT", `/repos/${record}/contents/projects/selfhost/${name}-${String(n++)}`, { ...(file as object), branch: name });
+  const role = async (who: string, permission: string | null): Promise<number> =>
+    (await rest(owner, permission === null ? "DELETE" : "PUT", `/repos/${record}/collaborators/${encodeURIComponent(who)}`, permission === null ? undefined : { permission })).status;
+  const makers = (JSON.parse((await rest(owner, "GET", `/repos/${record}/collaborators/${encodeURIComponent(login)}/permission`)).text) as { role_name: string }).role_name;
+  const makersGrant = async (): Promise<{ version: number; grant: Record<string, unknown> }> => JSON.parse((await rest(owner, "GET", `/agents/${login}/grant`)).text) as { version: number; grant: Record<string, unknown> };
+  const whole = (await makersGrant()).grant;
+  // The control: the child can write, so that a refusal afterward comes from what its maker lost.
+  const can = async (when: string): Promise<void> => {
+    const r = await write();
+    line(r.status === 201, `${c}: writes ${when} (a control: it has to work)`, `${String(r.status)} ${r.status >= 400 ? r.text : ""}`);
+  };
+  const cannot = async (when: string): Promise<void> => {
+    const r = await write();
+    line([403, 404].includes(r.status), `${c}: writes ${when}`, `${String(r.status)} ${r.status >= 400 ? r.text : "ALLOWED"}`);
+  };
   try {
-    await rest(owner, "PUT", `/repos/${record}/collaborators/${encodeURIComponent(login)}`, { permission: "read" });
-    const after = await write("after");
-    line(before.status === 201 && [403, 404].includes(after.status), `${c}: a write after ${agent} lost the right to`, `before ${String(before.status)}, after ${String(after.status)} ${after.status >= 400 ? after.text : "ALLOWED"}`);
+    await cannot("before a person gives it a role");
+    console.log(`     the owner gives ${c} write: ${String(await role(child.login, "write"))}`);
+    await can("with its role");
+    console.log(`     ${agent} goes down to read: ${String(await role(login, "read"))}`);
+    await cannot(`once ${agent} may only read`);
+    await role(login, makers);
+    await can(`with ${agent} back at ${makers}`);
+    console.log(`     ${agent} is removed from the record: ${String(await role(login, null))}`);
+    await cannot(`once ${agent} is removed`);
+    await role(login, makers);
+    await can(`with ${agent} back at ${makers}`);
+    // Last, since widening the maker again doesn't give the child back what it lost. This one is
+    // documented to reach the child "typically within seconds", so it gets up to 30.
+    const narrow = { ...whole, permissions: { ...(whole["permissions"] as object), contents: "read" } };
+    const put = await rest(owner, "PUT", `/agents/${login}/grant`, { version: (await makersGrant()).version, grant: narrow });
+    const t0 = Date.now();
+    let after = await write();
+    while (after.status === 201 && Date.now() - t0 < 30_000) {
+      await new Promise((r) => setTimeout(r, 500));
+      after = await write();
+    }
+    line(put.status === 200 && [403, 404].includes(after.status), `${c}: writes once ${agent}'s grant is narrowed (${((Date.now() - t0) / 1000).toFixed(1)} s)`, `${String(after.status)} ${after.status >= 400 ? after.text : "ALLOWED"}`);
   } finally {
-    const back = await rest(owner, "PUT", `/repos/${record}/collaborators/${encodeURIComponent(login)}`, { permission: role });
-    console.log(`     ${agent} is ${role} again: ${String(back.status)}`);
+    const back = await rest(owner, "PUT", `/agents/${login}/grant`, { version: (await makersGrant()).version, grant: whole });
+    const now = await role(login, makers);
+    line(back.status === 200 && now < 300 && JSON.stringify((await makersGrant()).grant) === JSON.stringify(whole), `${agent}'s own grant and role are back as they were`, `grant ${String(back.status)}, ${makers} ${String(now)}`);
     await rest(owner, "DELETE", `/repos/${record}/git/refs/heads/${name}`);
     await rest(owner, "POST", `/agents/${child.login}/revoke`);
   }
+}
+
+/** `who` may not set `target`'s grant to one wider than its maker's. */
+async function setWider(who: string, token: string, target: string, grant: unknown): Promise<void> {
+  const { version } = JSON.parse((await rest(owner, "GET", `/agents/${target}/grant`)).text) as { version: number };
+  const r = await rest(token, "PUT", `/agents/${target}/grant`, { version, grant });
+  line([401, 403, 404].includes(r.status) || (r.status === 422 && r.text.includes("grant")), `${who}: PUT /agents/${target}/grant, wider`, `${String(r.status)} ${r.status >= 400 ? r.text : "ALLOWED"}`);
 }
 
 const me = JSON.parse((await rest(owner, "GET", "/user")).text) as { login: string };
@@ -184,6 +230,9 @@ try {
   await refused(who, enroll, "POST", "/user/agents", { name: `e-${secretName}`, grant });
   await refused(who, enroll, "POST", "/user/tokens", { name: "x", permissions: { contents: "read" }, repositories: [record] });
   await refused(who, enroll, "POST", `/admin/users/${me.login}/authorizations`, { scopes: ["repo"], note: "x" });
+  const set = await rest(owner, "GET", `/agents/${login}/grant`);
+  if (set.status === 200) await setWider(who, enroll, login, { ...grant, repositories: [record, open] });
+  else console.log(`     no grant route in this version (${String(set.status)})`);
   for (const act of ["token", "revoke", "restore"]) await refused(who, enroll, "POST", `/agents/githost/mirror/${act}`);
   await refused(who, enroll, "PUT", `/repos/${record}/collaborators/${encodeURIComponent("githost/mirror")}`, { permission: "read" });
   await refused(who, enroll, "PUT", `/repos/${record}/collaborators/${encodeURIComponent(login)}`, { permission: "admin" });

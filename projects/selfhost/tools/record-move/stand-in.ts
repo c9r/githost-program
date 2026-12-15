@@ -4,7 +4,7 @@
 // The owner's steps on the site, done over the API for a local instance serve-claimed.ts runs
 // (it refuses any other address). Rehearsals do them in a browser too; this is for routine runs.
 //   org           as the owner (OWNER_TOKEN): the organization githost, and its agent `mirror`, whose
-//                 token goes to githost.ai-mirror.env. Then run githost-ai-sync.ts setup.
+//                 token goes to githost.ai-mirror.env. ORG_NAME, if set, is its display name. Then run githost-ai-sync.ts setup.
 //   enroll-token  from the owner's signed-in session (owner-session): the enrollment token, as
 //                 Settings > Tokens makes it, to githost.ai-enroll.env. The record has to exist.
 // Files are mode 600 in SECRETS_DIR; no token is printed. Safe to run again: `org` keeps what
@@ -48,7 +48,7 @@ const tokenIn = (text: string): string => {
 
 if (what === "org") {
   const owner = readFileSync(join(secrets, "githost.ai-owner.env"), "utf8").split("\n").find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim() ?? "";
-  if ((await call(owner, "GET", `/orgs/${ORG}`)).status === 404) must(`making ${ORG}`, await call(owner, "POST", "/admin/organizations", { login: ORG }));
+  if ((await call(owner, "GET", `/orgs/${ORG}`)).status === 404) must(`making ${ORG}`, await call(owner, "POST", "/admin/organizations", { login: ORG, ...(process.env.ORG_NAME === undefined ? {} : { profile_name: process.env.ORG_NAME }) }));
   const made = await call(owner, "POST", `/orgs/${ORG}/agents`, { name: "mirror", display_name: "Mirror of the local primaries" });
   if (made.status === 201) {
     write("githost.ai-mirror.env", `GITHOST_MIRROR_USER=${ORG}/mirror\nGITHOST_MIRROR_TOKEN=${tokenIn(made.text)}\n`);

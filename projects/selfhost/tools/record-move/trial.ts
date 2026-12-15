@@ -118,14 +118,16 @@ async function start(to: string): Promise<boolean> {
   return false;
 }
 
-/** What says, on the trial itself, that it's a trial: githost's own fields, nothing in the copied files. */
+/**
+ * What says, on the trial itself, that it's a trial: githost's own fields, nothing in the copied files.
+ * The organization's name says it too, set when stand-in.ts makes it: no route changes it later.
+ */
 async function notices(): Promise<void> {
   const token = readFileSync(join(at("secrets"), "githost.ai-owner.env"), "utf8").split("\n").find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim() ?? "";
   const call = async (method: string, path: string, body: unknown): Promise<void> => {
     const r = await fetch(`${base}/api/v3${path}`, { method, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(`${method} ${path}: ${String(r.status)} ${(await r.text()).slice(0, 300)}`);
   };
-  await call("PATCH", "/orgs/githost", { name: "githost (a trial, will be deleted)", description: "A trial on one machine. Everything written here will be deleted. Keep anything that matters in the real record." });
   await call("PATCH", "/repos/githost/program", { description: "TRIAL COPY of the program's record. Anything written here will be deleted; commit what's worth keeping to the real record." });
   await call("PATCH", "/repos/githost/githost", { description: "TRIAL, empty on purpose. Anything written here will be deleted." });
   await call("POST", "/repos/githost/program/issues", {
@@ -143,7 +145,7 @@ async function reset(agents: string, to: string): Promise<void> {
   rmSync(at("sync"), { recursive: true, force: true }); // it remembers what the last instance had
   save({});
   if (!(await start(to))) throw new Error(`${to} didn't come up: ${at("serve.log")}`);
-  const env = { GITHOST_AI_URL: base, GITHOST_AI_API_URL: base, GITHOST_AI_MCP_URL: `${base}/mcp`, GITHOST_SECRETS_DIR: at("secrets"), SYNC_DIR: at("sync") };
+  const env = { GITHOST_AI_URL: base, GITHOST_AI_API_URL: base, GITHOST_AI_MCP_URL: `${base}/mcp`, GITHOST_SECRETS_DIR: at("secrets"), SYNC_DIR: at("sync"), ORG_NAME: "githost (a trial, will be deleted)" };
   const node = (file: string, ...args: string[]): void => run(process.execPath, [join(tools, file), ...args], env);
   node("record-move/stand-in.ts", base, at("secrets"), "org");
   node("githost-ai-sync.ts", "setup");
