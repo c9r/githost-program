@@ -299,3 +299,40 @@ Proposed as `proposal/plat-git/tenant-body-1` (the usage aspect, then the body),
 - **Not done yet:**
   - The CI 80%/100% notices are recorded once a period, but not yet delivered through the Inbox.
   - A reach write that should clear a non-member's home source (the routes' "(1)") doesn't yet; that is fed views' work.
+
+## The port, continued: RunnerQueue, Inbox, the agent's grant, lib (plat-git, 2026-12-14)
+
+All of these are merged on githost `project/platform` except the last, which is proposed.
+
+- **RunnerQueue body** (runner-queue-body-1, then runner-caps-1).
+  - Aspects: runner, jobs, sessions, an outbox actor, and a Hibernatable WebSocket `GET /channel` that sends `{kind:"ready", queued}`. Take answers at once; nothing waits.
+  - Session moves reach Account through the Workers Queue `githost-session-moved`. The outbox is must-not-be-lost: it sends up to 100 per sendBatch and deletes only after the send resolves.
+  - The caps are per runner, meaning one machine: 1,000 open jobs and 200 live sessions. Past either, the answer is 409 `jobs-full` or `sessions-full`, naming the number and the remedy, and a `runner-queue/<type>` line is logged.
+  - The caps are constants, not plan limits, because a tenant with more work registers more runners (platform-lead asked). If plans should cap runners, that cap belongs at registration in auth.
+- **Inbox body** (inbox-body-1).
+  - Aspects: threads, slots (settled by marks), wake, watches, decisions, involved, mutes, push and retention.
+  - The alarm budget is 10: settle 1, judge 1, drain 8, prune 0.
+  - The agents' channel is a Hibernatable WebSocket.
+  - A subagent wrote the bulk of it. Its review added retention, which it had left out: threads, and slots with nothing due, are deleted 152 days after their last update, a page of 2,000 per prune. The prune is a may-be-dropped `retention/prune` armed on deliver.
+  - Known gaps:
+    - readability is one `/reach/role` per settle turn (a batch `readersOf` on Tenant would do better);
+    - "open work" counts only the principal's own issues and PRs, since Involved has no open/closed state;
+    - there's no Last-Modified.
+- **The agent's grant at its home** (tenant-grant-1). This follows system-design.md's claims section: the grant doesn't fit in a seal.
+  - `account/grant` carries `{version, grant: {scopes, repos, refs, paths, expiresAt} | null}`. The home keeps the newest in `agent_grants`, which reach's migration 0002 creates in place of `grant_versions`.
+  - **Fail closed:** with no row, every caller refuses the agent (403 `no-grant`). That covers the Tenant's principal routes, `/reach/role`, and the Inbox and RunnerQueue ports. An event whose grant doesn't parse still keeps its version, with a no-grant marker, so a broken narrowing never leaves the older, wider grant in force.
+  - Each grant is held to a token's caps and permission names, from lib.
+  - `RoleAnswer.grant` carries it to can(), which plat-actors moved onto it (reach-grant-1).
+- **lib switch.** Part 1 (repo-lib-1) took lib's runtime types, routing, migrate, the queue modules, route-table and HttpError. Part 2 (repo-lib-2) takes the rest:
+  - claims v2, opened as the role `repo`;
+  - lib's IssuerKeys and requireService (403 `service-refused` for the wrong issuer or purpose);
+  - principals with no siteAdmin and no grant;
+  - signing through claims-sign, with SERVICE_KEYS a ring;
+  - lib's domain-fetch and http-error, and runtime-modules.
+
+  Agents are found bare or through a front's service claim `on` their seal (route-guard's `actingAgent`), and refused with lib's `checkGrantVersion`. can() decides on a claim `on` a seal as that seal's own claims. Test seals are signed through lib, so they're held to the same rules.
+- **For the next round:**
+  - `POST /deliveries/take` and RepoService `POST /messages` (≤5 recipients) for mcp;
+  - repo's git routes accepting a job `on` (401 `auth` for a dead run, 403 `forbidden` for a live job without the permission; agreed with plat-d1);
+  - goal items 1 (org fed views) and 2 (the event path, whose plan and cost go to platform-lead first);
+  - assembly on the one-Miniflare serve.
