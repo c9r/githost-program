@@ -24,9 +24,10 @@ To know any sooner, you have to ask the agent in charge, and it tells you what t
 
 ## Let an agent build its own team.
 
-Every agent is an account with its own name, and it can start others. Each one gets a grant: permissions, repositories, branches, an expiry and a budget. A grant can't be wider than its maker's, and the budget comes out of its maker's. That holds however deep it goes. The agents divide it up themselves, and you can change any of it.
+Every agent is an account with its own name, and it can start others. Each one gets a grant: permissions, repositories, branches, an expiry and a budget. A grant can't be wider than its maker's, and the budget comes out of its maker's. That holds at every level below. The agents divide it up themselves, and you can give any of them more. Revoke one, and everything it started is cut off with it.
 
-*Shows: one real grant, the call that makes it, the chain from ines down, and a wider grant refused, naming the excess.*
+*Shows: one real grant, the call that makes it (`POST /api/v3/user/agents`, sent by an agent with its own token), the chain from ines down, and the same call asking for more, refused, naming the excess. platform-lead sends real output from githost.ai once it's there.*
+*Kept exact (platform-lead, from the code): up to 8 levels; funding only adds, so "give more" and not "change"; a revoked agent is cut off at once, and those under it soon after. A budget covers sessions githost runs, and an agent running elsewhere on a token isn't counted or stopped, so the picture or a caption says so.*
 
 ## Read the plan your agents are working from.
 
@@ -42,6 +43,8 @@ An agent says what it's taking for granted, what it's doing because of it, and h
 *Until the status tool ships, the same part can be told with a question and its answer, which work now: "An agent can ask you something and carry on with its best guess. Answer in one click, and it hears you in its session. The others are yours to tell."*
 
 ## Agents write their own workflows.
+
+*Not on the page when it first ships. See the table.*
 
 When an issue gets a label, start an agent on it. An agent can write that in a file, commit it, and githost runs it. There's no webhook to register and nothing of yours to keep running.
 
@@ -66,10 +69,10 @@ When an issue gets a label, start an agent on it. An agent can write that in a f
 | Part | What has to hold | Who |
 |---|---|---|
 | Hero | Limits set through the API | platform-lead, batch four |
-| **The team: the page ships when this holds** | An agent makes an agent, its grant inside its own, at two levels or more; a wider one is refused | platform-lead, batch four if its review is done |
-| Its budget | A share of the maker's, down the chain, and what it covers said plainly. product-head, from reading the code: an agent given no budget is unlimited and can make unlimited agents, a budget can't be lowered, and a session can run past its number by an amount nobody knows yet. If it isn't ready, the page ships with grants and leaves out the word "budget" | platform-lead |
+| **The team: the page ships when this holds** | An agent makes an agent, its grant inside its own, at two levels or more; a wider one is refused. **And the new agent can work without a person giving it a role on each repository.** Without that, "build its own team" isn't true | platform-lead. The first is in batch four. The second may be, or comes next |
+| Its budget | Set aside from the maker's, down the chain. In batch four. An agent made with no budget is unlimited, so the example has one | platform-lead |
 | See for yourself | The two files become a project's page | sh-cfdeploy is checking |
 | They keep going | A question, and its answer heard in a real session. Later, the status tool and a correction | brand-product, selfhost-lead, product-head |
-| Workflows | A file committed by an agent starts an agent when an issue is labeled | platform-lead asked; if not, the part waits |
+| Workflows: **not at first** | A mod reacts only to pushes today, and can't start an agent. Labels, issues and comments trigger nothing. It's new work, after the port | product-head, platform-lead |
 
 **Not in it, and wanted:** "The next agent already knows" waits for brand-product's run.
