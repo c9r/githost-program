@@ -82,7 +82,7 @@ Apart from what's marked as the owner's, this is reasoning. Nobody has tested it
 - What hurts at a limit is unfinished work thrown away.
 - Some wouldn't do it even for free, because the results aren't better or they can't keep up with checking them. A budget says nothing to them. Seeing how the work stands might.
 - Missing from my list: whether it's worth doing, how many it will start, and whether they can check what comes back.
-- They were never asked. So "can this agent start others?" has to be the person's to decide, in the grant.
+- They were never asked. So "can this agent start others?" has to be the person's to decide, in the grant. Today any agent can. A permission for it, off unless given, is being built; an agent made with no grant at all would still be able to.
 
 ## A few things that answer the rest
 
@@ -92,7 +92,9 @@ Apart from what's marked as the owner's, this is reasoning. Nobody has tested it
 - **A cause:** why anything happened. An agent was started by its lead, for this issue, because of something a person said. Who made whom, the chain, is one kind of cause.
 - **A status:** what it's doing and what it's assuming.
 
-**The first causes are a person's words:** what you put first, and what you say. Follow any agent, any dollar or any line of code back far enough and you should reach them. That's also the plainest way to say what coming back shows: what has come of what you said. A status that names its issue is already naming its cause. I don't know yet how much of this githost records, beyond who and for whom.
+**The first causes are a person's words:** what you put first, and what you say. Follow any agent, any dollar or any line of code back far enough and you should reach them. That's also the plainest way to say what coming back shows: what has come of what you said. A status that names its issue is already naming its cause. 
+
+**githost records who nearly everywhere, and because of what in one place:** a session's goal, which is often an issue (platform-lead, from reading main at e07d8be0c). It records who woke an agent but not which comment did, and who made an agent but not for which issue. Those two are the gaps to fill next. A workflow will record the event that started a session.
 
 **When a need seems to want a page or a setting of its own, ask which of these should have answered it, and what that one is missing** (lead). Today:
 - The budget was missing "down", and still has no amount filled in at the start.
@@ -127,6 +129,19 @@ You can always just talk to your agents. But a conversation belongs to whoever w
 - **Only what changes someone else's work gets filed.** Most of what people say to an agent is thinking aloud, and a board full of musings looks like direction (brand-lead). When it isn't clear which it was, the agent changes nothing and says so.
 - **Nobody has to agree to it.** "Shall I file this?" after every remark is approving everything again. It needs an answer only when it's wrong (brand-lead).
 - **It can be undone,** like anything else in git.
+
+## Without ever opening a chat
+
+**Could someone lead agents well here by issues, order and reviews alone?** (the owner's thought, as lead passed it on; a test to hold ourselves to, and not a decision about who githost is for.) Plenty of good engineers don't take to sitting in transcripts. What agents need from them isn't prompting. It's their judgment and what they know, and they've been putting both into issues and reviews for years. Agents are weak in exactly that spot, because all they see is a narrow window of text.
+
+**Every place where the answer is "now go and tell the agent" is a place we lose them.** Where that stands, mostly from reading and from brand-product's trials:
+- **Putting something first:** they move a card. Whether agents notice is untested.
+- **Answering on an issue:** on a numbered one, the next agent never sees it. projects-ux has this.
+- **Correcting a belief:** one sentence, where they read it. back-word is building it.
+- **Giving work:** they assign an issue to an agent. I haven't checked what an agent that isn't running does then.
+- **Reviewing:** the author hears. Nobody else does.
+
+**The last one may matter most.** A review is where an experienced person says what they know, with the reason. Today it reaches one agent, once. It's the same kind of thing as a correction, a person's sentence that other work may rest on, so it should be able to travel the same way. It may also be how principles travel, which we called our hardest open question. I don't know yet how the right agent would meet it later.
 
 ## Three ways to look at one thing
 
