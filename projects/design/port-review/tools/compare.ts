@@ -42,9 +42,10 @@ async function clickOrPress(page: { locator(s: string): { first(): { click(o: { 
   await el.click({ timeout: 5_000 }).catch(() => el.evaluate((e) => e.click()));
 }
 
-/** A step after the page loads: fill a field, click (and wait for the navigation it starts), or wait. */
-type Step = { fill: [string, string] } | { click: string } | { wait: number };
-interface Route { id: string; path: string; as?: string; status?: number; steps?: Step[] }
+/** A step after the page loads: fill a field, click (and wait for the navigation it starts), go to a path, or wait. */
+type Step = { fill: [string, string] } | { click: string } | { wait: number } | { goto: string } | { text: [string, string] };
+// stepsOn: "port" runs the steps on the port only; main just loads the path (a form main can't submit alike).
+interface Route { id: string; path: string; as?: string; status?: number; steps?: Step[]; stepsOn?: "port" }
 const routes = (JSON.parse(readFileSync(opt("--routes")!, "utf8")) as Route[]).filter(
   (r) => only === undefined || only.includes(r.id));
 const side = {
@@ -133,12 +134,15 @@ async function shoot(b: Browser, engine: string, s: Side, r: Route, v: (typeof V
     const page = await ctx.newPage();
     const url = side[s].base + fill(r.path, side[s].seed);
     let res = await page.goto(url, { waitUntil: "load" });
-    for (const st of r.steps ?? []) {
+    for (const st of r.stepsOn === "port" && s === "main" ? [] : r.steps ?? []) {
       if ("fill" in st) await page.fill(st.fill[0], st.fill[1]);
       else if ("click" in st) {
         const [nav] = await Promise.all([page.waitForNavigation({ waitUntil: "load", timeout: 30_000 }).catch(() => null), clickOrPress(page, st.click)]);
         if (nav) res = nav;
-      } else await page.waitForTimeout(st.wait);
+      } else if ("goto" in st) res = await page.goto(side[s].base + fill(st.goto, side[s].seed), { waitUntil: "load" });
+      // text: replace an element's text, for checking how a long value wraps where the stand-in has a short one.
+      else if ("text" in st) await page.locator(st.text[0]).first().evaluate((e, t) => { e.textContent = t; }, st.text[1]);
+      else await page.waitForTimeout(st.wait);
     }
     await settle(page);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);

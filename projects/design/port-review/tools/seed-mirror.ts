@@ -144,7 +144,8 @@ const ARGS = process.argv.slice(2),
   WATCHING = ARGS.includes("--watching"),
   COLLAB4 = ARGS.includes("--collab4"),
   CI = ARGS.includes("--ci"),
-  RELEASES = ARGS.includes("--releases");
+  RELEASES = ARGS.includes("--releases"),
+  KEPT = ARGS.includes("--kept");
 const BASE = process.env.BASE ?? "",
   ADMIN = process.env.ACCEPTANCE_TOKEN ?? "",
   WORK = ARGS.find((a) => !a.startsWith("--")) ?? "";
@@ -684,4 +685,13 @@ if (RELEASES) {
   if (!up.ok) throw new Error(`asset upload -> ${up.status} ${await up.text()}`);
   await api("POST", R, { tag_name: "v0.2", name: "Quoting", body: "Quote-aware fields.", draft: true, target_commitish: "main" }, ada.token);
   console.log("seeded releases: v0.1 First cut (latest, 1 asset), v0.2 draft");
+}
+
+// --kept: a branch old-idea made from main and deleted by ada (both by push), so Branches shows its kept tip with Restore…
+if (KEPT) {
+  const dir = join(WORK, "kept");
+  git(WORK, "clone", "-q", url("atlas", ada), dir);
+  git(dir, "push", "-q", "origin", "main:refs/heads/old-idea");
+  git(dir, "push", "-q", "origin", "--delete", "old-idea");
+  console.log("seeded kept: old-idea deleted by ada");
 }
