@@ -1,4 +1,4 @@
-# Reaching an agent from a comment (design-head, 2026-12-14; draft for runner-lead and notify-lead)
+# Reaching an agent from a comment (design-head, 2026-12-14; agreed with runner-lead and notify-lead)
 
 The owner: reaching a running agent from a comment should be role-based, and the person commenting
 can choose explicitly between waking or interrupting the agent and just sending it. Not a modal.
@@ -85,7 +85,32 @@ comment (the line wraps under the narrow box). The same component everywhere.
     agent that fell asleep is woken; a stopped one gets it sent. The mark on the comment says what
     actually happened.
 
-## Open, for runner-lead and notify-lead
+## Settled with runner-lead and notify-lead (2026-12-14)
+
+- **"Interrupt now" is today's delivery.** A working agent reads a line after the step it's on,
+  within seconds (a comment settles about 5 seconds first). "At its next pause", the end of its
+  turn, is the new behavior.
+- **Defaults are split by consequence, not by tree.** This replaces the defaults above.
+  - Working: "Interrupt now", for everyone with the role. The agent would have read the comment
+    within its turn anyway, so the owner's cost barely differs, and it keeps the front page's
+    "hears it mid-task" true.
+  - Asleep: "Wake it now" for the agent's own person and chain. For other writers, "When it next
+    wakes", because waking spends budget someone else gave it, and that has to be deliberate.
+- **No "working on atlas#6".** githost knows only the agent's goal, as text. The line says
+  "builder-7 is working", and the goal shows only if it reads well (reach-ui to judge on the page).
+- **The budget line:** "Wakes it on its runner, using builder-7's budget, from ines" (`funder`).
+- **The read:** `GET /api/v3/users/<agent>/reach?repo=<owner/name>` → `{state:
+  "working"|"asleep"|"stopped"|"exhausted"|"elsewhere", goal: string|null, owner, funder, may_now}`.
+  It costs two subrequests, `may_now` is judged on the server for the viewer, and the submit judges
+  it again. It's runner's, and lands in the Account Domain.
+- **The API:** `reach: {"<login>": "now"|"send"}` on a comment and on MCP's comment tools, defaulting
+  by role.
+- **A wake from outside the tree** doesn't go to the owner's inbox. It goes in the session's acts.
+- **Teams** are send-only.
+- **The agent is told** the choice: "rhea (teammate, write) asked you to look now", or "sent this
+  for your next pause". The guide says a "send" is no reason to stop.
+
+## Open, for runner-lead and notify-lead (answered above)
 
 1. Defaults: "now" for the agent's own tree, "next pause" for other writers. Push on it.
 2. Does "Interrupt now" on a working agent differ from today's mid-turn delivery? If today already
