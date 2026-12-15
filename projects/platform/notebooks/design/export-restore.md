@@ -161,3 +161,25 @@ plat-d1 will likely build it, since it rides on the imports multipart path they 
 - **Left for later:**
   - Objects stored by a restore that is abandoned or expires stay in R2 until the repository's own are purged.
   - The sweeps' marks, kept-tip expiry, the log prune and the record pass aren't re-armed by the commit; collection is. Each re-arms on its next cause.
+
+**2026-12-15: the accounts half (B-11..B-30), the plan (plat-d1).** backup.ts's accounts calls, against what the system has. "v3" means an /api/v3 route that already serves; "below" means an auth Account or `/service` route, or a Tenant `/reach` route, that api doesn't expose yet.
+- **Move backup.ts onto routes that already serve:**
+  - B-11: GET /api/v3/repos/:owner/:repo.
+  - B-12: POST /api/v3/user/repos, or /orgs/:org/repos.
+  - B-27: GET /api/v3/orgs/:org/members. Paged by cursor; the role is read through `?role=admin`.
+  - B-28: GET /api/v3/orgs/:org/teams.
+  - B-25: POST /api/v3/admin/organizations, then the bio and base role through their own calls.
+  - B-23 (people): POST /api/v3/admin/users, then the site-admin flag and bio through their own calls.
+- **Expose at main's paths, as thin api routes over what's below:**
+  - B-14, B-16: auth `/service/signin/settings` and `/service/signin/instance`.
+  - B-17: the Account object's `GET /`, `/tree` and `/grant`, in one read.
+  - B-18, B-19: plan. There's a PUT below; the GET needs a read of the assignment.
+  - B-20: the Account object's `/rate`.
+  - B-22: grant. The Account object takes repository ids, so api resolves names first, in one directory batch.
+  - B-24: the Account object's `POST /revoke`.
+  - B-13, B-29, B-30 and team members: the Tenant's `/reach/teams…`. Its slugs and logins are resolved to ids.
+- **New below api:**
+  - B-15: an invite restored with its invitedBy, createdAt and usedBy.
+  - B-21: an administrator's identity link, plus an administrator's read of a person's identities for B-17. auth only has the sign-in flow's own.
+  - B-26: an administrator adding a member directly. The Tenant only invites today; its `/reach/restore` grants repositories but adds no members.
+- **B-23 (agents):** a restore makes an agent for its owner, with a creator and a grant pending. That belongs with plat-actors' owner-agent work, so it's built only with them.
