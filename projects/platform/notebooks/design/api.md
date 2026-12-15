@@ -23,6 +23,9 @@ acceptance interface doesn't change.*
   counts against the per-IP AnonLimiter. Only a credential that verifies earns its own bucket, and a
   refused one is charged to the IP. So random passwords can't buy fresh buckets, or an auth
   /verify each. The shed tests include the random-credential case.
+- **`grant-stale` (architect, system-design.md 9394abf9):** a Domain answering `grant-stale` makes
+  api re-verify once with auth and retry once. A second `grant-stale`, or auth's refusal, is the
+  answer, so a stopped agent is refused rather than looping. Tested.
 - **Errors:** a Domain's `HttpError` `type` maps to GitHub's error body and status in one table in
   api. A Domain never builds GitHub JSON.
 - **GraphQL** stays in api. Its dispatcher calls api's own REST handlers in-process, as today, so it
