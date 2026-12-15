@@ -16,14 +16,15 @@ I chose that example, over removing the old API and over SQLite or Postgres, bec
 
 - **The heading says the agent tells the others,** because that's how it works. githost doesn't know what rests on a guess. "Everyone hears" would be shorter and false.
 - **One cast for the whole page.** wren, birch, moss and planner on the first screen are the same ones further down, so each part is a closer look at something already seen.
-- **The review is separate from the assumption** because it needs nothing new from the reader. They've written that comment for years.
-- **Limits come fourth, not first.** Budgets and approvals are what every other product opens with (audience.md, part 3). But the cold reader said it's what they'd pay for, so it isn't small either.
+- **The first screen catches you in the middle of correcting wren.** Two readers (the cold one and lead) took the earlier version for an activity feed. Part 3 is now what happens next.
+- **The board and the review are with git, near the end.** They had a part of their own, fourth. lead slowed down there, not sure what was new, and brand-product found that Copilot and Claude Code on the web do some of it. They're still worth showing: nothing new to learn is good news, said once.
+- **Limits come fourth, straight after the correction.** Budgets and approvals are what every other product opens with (audience.md, part 3). But the cold reader said it's what they'd pay for, so it isn't small either.
 - **What githost can't do is on the page where it matters:** agents miss guesses, budgets don't cover sessions you start yourself, githost is new. The cold reader quoted these as the reason they trusted the rest.
 - **The commands are on the page** since agent-programs saw them work on a local githost. They still have to be run against githost.ai.
 
 - **Part 3 says how it works before it shows it** (brand-lead, third draft). With the scene first, someone who read the heading and one line left with an anecdote.
 - **"Correct", not "put right":** American ears may not hear the second one.
-- **Part 5 starts with why** (brand-lead): someone with subagents already knows how to start more of them. What's true here is that a started agent isn't hidden behind whoever started it.
+- **The part about agents starting agents begins with why** (brand-lead): someone with subagents already knows how to start more of them. What's true here is that a started agent isn't hidden behind whoever started it.
 
 ## The cold read of the first draft
 
