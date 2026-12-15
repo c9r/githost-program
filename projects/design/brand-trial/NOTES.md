@@ -61,7 +61,6 @@ The 390 frames therefore still show the 24px phone mark and a scrolling push com
   the section name to "Repositor…", so the phone's mark alone is 18px (mark-small, the README's drawing for below 24px).
 - **Settle:** removed, keyframes too.
 - **404 and empty repo:** a centered sheet, 40rem wide.
-- **Tagline:** "A git host where people and agents work together, in the open." in the footer and as the sign-in subtitle
   ("steer them" appeared only in Layout).
 - **Merged plum (#14):** it holds. The Merged chip, the timeline node and the card edge are plum, distinct from the indigo link (#13)
   next to it in both themes.

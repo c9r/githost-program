@@ -368,7 +368,7 @@ Current: githost main@fa021792 (step 2's adopt, overlap, prewarm and agents-auth
 
 ## Battery historyPushes (2026-12-11, plat-push)
 
-**Question (platform-lead).** The outside battery on main 7826b0b3 timed historyPushes at 30.4 s, against 23–26 s on eddb29b and f8f14f2; on 0c61b0a8 it timed 80.9 s, with clones slowing about as much. Do the step-2 speedups show up there? Does any hop cost more on 7826b0b3 (H4's meter, prewarm) or on 0c61b0a8 (harden-8's has_workflows scan at receive)?
+**Question (platform-lead).** The acceptance battery on main 7826b0b3 timed historyPushes at 30.4 s, against 23–26 s on eddb29b and f8f14f2; on 0c61b0a8 it timed 80.9 s, with clones slowing about as much. Do the step-2 speedups show up there? Does any hop cost more on 7826b0b3 (H4's meter, prewarm) or on 0c61b0a8 (harden-8's has_workflows scan at receive)?
 
 **Answer.** On this machine, historyPushes measures the client's git processes and the machine's load, not the host.
 - The server's part of each push is 40–60 ms at p50, and the wall time is 800–1270 ms.
@@ -422,3 +422,45 @@ Current: githost main@0c61b0a8 (step 2's adopt, overlap, prewarm and agents-auth
 plat-push is retired to free disk (lead's request). Its work: step 2 landed (64e2173c), historyPushes answered (b31ad337), access approved as githost proposal/plat-push/access-3 147749f3 (live packs and the advertisement ride on access()'s `also`; ceilings one lower). plat-d1 lands access next.
 
 Current: access-3@147749f3 (approved); gate: by plat-d1 under the lock; next: land, then push's goal holds.
+
+## Battery historyPushes, again: ee728bd2 against v0.7.11 (2026-12-13, plat-record)
+
+**Question (platform-lead, from lead).** The outside battery on ee728bd2 passed but was slow: historyPushes 381 s (17–81 s seen before), historyClone 2.9 s. Load, or a regression from today's engine changes (the restart after half memory in pushes, the 2-minute idle, sizing)?
+
+**Answer: load.** Back to back on this machine, the host's own time per push differs by about 12 ms; the wall time differs by 780 ms, and follows the load.
+
+- The restart guard and the idle can't touch a local battery. Both live in the Engine DO (container.ts), which only runs on Cloudflare Containers. `acceptance:serve` runs one native engine for the whole serve (scripts/serve.ts). Neither run's serve.log shows a restart or a refill: same engine lines (220 receive/index, 166–171 search passes), one engine process.
+- The pair, interleaved (ee728bd2 first, then v0.7.11), with our battery's "many pushes" phase. `BATTERY_SKIP_LARGE=1`: two harness restarts killed the full pair first, and lead asked to keep this short under load.
+
+| | ee728bd2 | v0.7.11 |
+|---|---|---|
+| load (1-min) over the run | 220 → 268 | 268 → 182 |
+| 220 pushes, wall per push | 2959 ms | 2177 ms |
+| receive-pack at the server (wrangler), p50 / p90 / mean | 43 / 90 / 52 ms | 34 / 70 / 44 ms |
+| info/refs at the server, mean (two a push) | 11 ms | 9 ms |
+| clone after 220 pushes, v2 / v0 | 793 / 1655 ms | 504 / 261 ms |
+
+- The server's whole part of a push is about 74 ms against 62 ms. That's at most 12 ms of the 780 ms difference, and some of it is load too. The rest is the client's git processes (add, commit, push; 925 ms a push at a similar load in the 2026-12-11 entry above), slowed by a load over 220.
+- The clone times are single samples under that load and move as much between protocol versions as between builds.
+- Not measured: the large phase (largePush, largeShallow). The engine's large path is unchanged between the two except the streamed repack write, which runs after the push, not in it.
+
+Method: projects/platform/tools/battery-ab.ts (each checkout's own tests/battery/run.ts --serve, BATTERY_KEEP=1, serve.log kept, temp dir removed), separate CARGO_TARGET_DIRs so neither reused the other's engine. Server times are wrangler's request durations for the `many-*` repository.
+
+## ee728bd2 vs cfe30480 vs 08b58a98: closed as load (2026-12-14, plat-record)
+
+platform-lead asked whether githost's share of a push or of startup grew, given historyPushes at
+632 s and then 483 s (381 s earlier) and largePush at 67 s (12.8 s). It didn't. On a quiet machine
+after the socket leak, the outside battery on 1a06a87 gave historyPushes 195 s and largePush 5.9 s, so
+the slowdowns were machine load (1-min load 200–520 through the day) and the leak.
+
+What was measured before the runs were stopped:
+- **Startup, alternating, 3 runs each, at load 190–220:** time to `ready` was 17.6–19.1 s on
+  ee728bd2 and 14.2–27.1 s on cfe30480. No growth beyond the spread (tools/pushbench/startup-ab.ts).
+- **One battery run (ee728bd2, load 203→317):**
+  - wall 3635 ms per push;
+  - server p50/p90 per push: 401 6/17 ms, info/refs 10/31 ms, POST receive-pack 61/193 ms.
+
+  So the server's share was about 77 ms of 3.6 s at p50, and the rest was the client under load
+  (tools/battery-ab.ts, tools/pushbench/batan.ts).
+- **The rest:** the cfe30480 and second ee728bd2 runs never got a server up (port exhaustion) and
+  were stopped when lead asked. Nothing was measured on 08b58a98.

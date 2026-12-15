@@ -126,6 +126,7 @@ wrong, and what it should be.
 - [ ] One button style per role (primary, secondary, merge, danger, link) across the app.
 - [ ] Same component for the same thing everywhere (identity, ref, hash, time, badge).
 - [ ] Copy is plain, short and specific; no jargon a reviewer wouldn't use; sentence case.
+- [ ] American English (the owner's rule, program PLAN.md). Flag British spellings in UI copy as an item for the page's owner: colour, behaviour, organisation, cancelled, centre, grey, licence (noun). To check, run `git grep -inE '\b(colour|behaviour|organis|cancelled|centre|grey|licence)' -- apps/web/src`.
 - [ ] Favicon, page titles (`<thing> · githost`), and the footer are deliberate.
 
 ## 13. States (every critique has a "States" section)

@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-record]
 labels: [record]
 ---
@@ -17,3 +17,4 @@ Done when:
 ## Notes
 
 - 2026-12-13, platform-lead: found by design-director from critter-preview's seed. Folded into record-subject-history, which walks the same commits.
+- 2026-12-13, plat-record: landed on githost main as 8b123a71. Issues and comments are dated by their own newest commit (setters' `changed_by`): in a diff from the push's range, in a rebuild from the bounded history walk. A rebuild keeps a stored time when the content is unchanged. Otherwise the time is null (unknown), never the tip's. Card and conversation `updated` and `activity` are `string | null`, and the web skips a missing time. The unit test has two issues from different pushes keeping their times across a rebuild, and the battery checks a card's time against its commit. Decisions keep the pass's time. docs/api/record.md "Times". Done.

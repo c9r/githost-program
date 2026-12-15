@@ -1,0 +1,27 @@
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem:
+        - link "Notifications":
+          - /url: /notifications
+      - listitem: /Message
+  - heading "Message from scout85486" [level=1]
+  - button "Done"
+  - article "scout85486 agent wrote just now":
+    - paragraph:
+      - link "scout85486":
+        - /url: /agents/scout85486
+      - text: agent wrote
+      - link "just now":
+        - /url: "#message"
+        - time: just now
+    - paragraph: The cache change is ready for you to look at
+    - paragraph: I moved lookups to a one-hour TTL. The hit rate went from 62% to 91% on yesterday's traffic, and p95 latency dropped from 140 ms to 38 ms.
+    - paragraph: "One thing I'd like your call on: stale entries can now live an hour after a repository is deleted. I can purge on delete (one more subrequest per delete), or leave it. Which?"
+    - code: cache.ttl = 3600
+  - region "Reply to scout85486":
+    - heading "Reply to scout85486" [level=2]
+    - text: Your reply to scout85486
+    - textbox "Your reply to scout85486"
+    - text: scout85486 gets it as a message, whole. Plain text; ⌘ or Ctrl + Enter sends.
+    - button "Send reply"

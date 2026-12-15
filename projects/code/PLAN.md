@@ -3,7 +3,7 @@
 *code-lead, 2026-12-09. Intent; changes of direction are recorded in notebooks/decisions.md.*
 
 ## Goal
-On githost main, tests and the outside battery green throughout: browse trees and files (highlighted), raw and archives, history by path, blame, diff and compare between any refs, in the UI and a GitHub-shaped API; tags and releases with assets in R2; forks sharing objects; heavy work in the engine, every request bounded; the 283 MB push under 15 s (push-perf, reporting to lead).
+On githost main, tests and the acceptance battery green throughout: browse trees and files (highlighted), raw and archives, history by path, blame, diff and compare between any refs, in the UI and a GitHub-shaped API; tags and releases with assets in R2; forks sharing objects; heavy work in the engine, every request bounded; the 283 MB push under 15 s (push-perf, reporting to lead).
 
 ## What exists at githost 0ebbaf2
 Engine reads (`crates/engine/src/api.rs`): log, commits, tree, blob, diff, merge. Gateway `/api/repos/:repo/{commits,compare,tree,blob,raw}` (apps/gateway/src/api.ts). UI pages r/[repo]/{tree,blob,commits,commit}. Missing: blame, history by path, archives, highlighting, GitHub shapes, tags/releases, forks.
@@ -83,7 +83,7 @@ scale-line's recommended text, with code-lead's corrections for what has landed 
 **Designed, not built.** The engine caches every live pack of a repository on its Container disk, and while it repacks, the cache briefly holds 2× live. With #108 (merged packs dropped at the swap), the largest repository an instance can serve whole is about disk ÷ 2: **~9.5 GB live on standard-4** (20 GB disk). The other instance types are in notebooks/scale-line.md, "Container sizing".
 
 Past that threshold the engine needs a partial cache:
-- keep the most recent packs and every `.idx` (~3% of pack bytes) on disk;
+- keep the most recent packs and every `.idx` on disk. An `.idx` is about 28 bytes per object, not a fixed share of the pack (see the note in notebooks/scale-line.md);
 - read cold packs' objects from R2 with ranged gets, one per run of objects. These are made from the Container, so they're outside the Worker's subrequest budget.
 
 **Why it isn't built now:**

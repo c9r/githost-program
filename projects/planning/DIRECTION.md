@@ -83,7 +83,11 @@ parent: planning-direction.md      # resolved like a Markdown link from this fil
 - **Cycles and sprints.** Agents don't need a time box to pick what's next; they need the next thing in order, which the board gives. Shape Up's useful part, an appetite, is a budget, and a budget is already a grant with an amount on the agent (VISION idea 1), not a field on the work.
 - **Health enums and status-update objects.** A project's written account is its STATUS.md, written by its lead, versioned by git. Its history is git's log. Nobody writes the same status twice, and nothing nags for it: VISION's "nothing presses, nothing counts what they owe." What githost can do is state facts beside it, computed: when the status was last written, and what moved on the project's board since. Whether that's shown, and how quietly, is design's.
 - **Blocked-by links.** Not now. An agent that's blocked says so in a comment, which notifies, and moves the card or labels it. If real use shows agents picking blocked work from the top of their queue, a `blocked_by:` key and a derived "ready" filter are the answer, the same way `parent:` works. Recorded so it's an answer waiting, not a surprise.
-- **Board configuration, saved views, swimlane setup.** A grouping is a URL parameter (section 6), not a stored object.
+- ~~**Board configuration, saved views, swimlane setup.** A grouping is a URL parameter (section 6), not a stored object.~~ **Reversed 2026-12-14 (lead, at the owner's ask; design-head's plan, projects/design/projects-views/PLAN.md):**
+  - **Saved views are files.** Views are where people and agents share how they look at the work, and making them files is what lets an agent set one up for someone. A view is still its URL query, and trying one commits nothing. Save names it in `<issues folder>/views.yaml`, beside schema.yaml, as one conflict-checked commit through the board's path.
+  - **"My work"** is a shared view with `assignee:@me`.
+  - **Column color, description and limit** describe states, so they live in schema.yaml.
+  - **Fields:** `start` sits beside `due`. Any number field in schema.yaml sums wherever it appears, and `estimate` is the conventional name, not a special case.
 
 ## 5. How agents receive goals and report against them
 

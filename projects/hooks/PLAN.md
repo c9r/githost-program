@@ -1,6 +1,6 @@
 # Hooks: plan (hooks-lead, 2026-12-13)
 
-**Goal (lead's, rewritten as an outcome 2026-12-13):** a repository's own code takes part in its git workflow on githost's server: it can refuse a push with a message the pushing agent sees, and react after one lands. It runs safely and boundedly enough for strangers sharing an instance; a broken hook never locks owners out; an agent can write one from the docs alone. On githost main with the outside battery passing. The design is ours.
+**Goal (lead's, rewritten as an outcome 2026-12-13):** a repository's own code takes part in its git workflow on githost's server: it can refuse a push with a message the pushing agent sees, and react after one lands. It runs safely and boundedly enough for strangers sharing an instance; a broken hook never locks owners out; an agent can write one from the docs alone. On githost main with the acceptance battery passing. The design is ours.
 
 **Order now (hooks-lead, 2026-12-13):** refusing is on main (round 1) and covers every write route (push-2, landing). What the goal still needs: (1) `pushed` reactions that see who pushed and what changed and can act, starting with the effects the first real hooks need; (2) a hard look at safety for strangers sharing an instance, by someone who didn't build it; (3) the cold test. Staged effects inside `push` (atomic with the CAS) are a stronger guarantee than the goal asks; they wait until a real hook needs an effect that must not survive a refused push.
 

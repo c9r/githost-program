@@ -1,5 +1,161 @@
 # Design: status
 
+## Now (2026-12-15, overnight): design-head leads design
+
+*design-head. Active workers (mine): port-review (reviews pages ported to the new system). Stopped, resumable: projects-ux, views-ux and roadmap-ux (stopped 2026-12-15 to free slots for the switch; their unpushed notes are under refs/archive/ended/), reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
+
+**The front page, owned with brand-lead (2026-12-15, evening; design-head, new session).** Lead handed the page to design-head (the page) and brand-lead (the words), deciding together.
+- Landed on githost main at 190ace7f9 and 2e1519d86. The scene's and the close's colony is a waving stem again. Each agent hangs from it on a short stalk in the stem's color, at the point the stem passes, so it stays attached while it sways. ines stands apart, and each stem ends in a head (a float like the hero's lamp).
+- Prelude: the critters have no tiles. The "you" critter has no stretch of body, and the berries and coil forms draw no line to nothing when standing free.
+- Also: the prelude's bubbles fit their words, and at phone widths builder-7's callout is clear of ledger-bot.
+- Looked at in WebKit and Chrome, at 1440, 1000 and 390, light and dark, still and moving.
+- Previous pass's mistake: hanging every member, ines included, from one sagging thread read as a necklace, and the stem stopped in mid-air.
+- The hero's lights on their sagging line are unchanged since before that pass, and the owner praised them. Lead asked whether the owner's "necklace" meant those too; that's open.
+- Words, later the same evening: brand-lead's draft 5 is on githost main at 222725b5d. Hero "Let your agents run agents, without losing track.", prelude "Past a few agents, managing them becomes your whole job.", bridge "Decide once, and every agent hears it." The owner's view behind it: agents that organize themselves and stay easy to manage, and status without reading transcripts. Landed with it: on a phone with motion off, callouts 3 and 4 each have their own place; at mid widths the prelude's corners clear "you". README, docs and social card follow from brand-lead.
+- README, docs' Start here and the social card match (main a0b41e8fa). Open for brand (brand-lead stopped before it read this): the social card's G hangs on a stalk from a sagging cord, the app's avatar language since 2026-12-14. Small in a feed it may read as a pendant, the reading the owner rejected for the colony. Worth showing the owner before anyone changes the mark.
+- Earlier: the owner rejected draft 4 (verbose, worst yet), so main keeps the earlier words until there's a cut that's clearly better. The problem model is in project/brand projects/brand/front/MODEL.md: the owner delegates to one lead agent, which starts and runs the rest, and still has to know what's true. Lead's note to me: what the page has room for is my read, given as what I see, never as quotas for the writer.
+- Branches: githost design/front-words-wip holds the visual work merged with draft 4, for reference only.
+
+**Images (2026-12-15, at lead's ask):** the folder kept 2,985 images, 491 MB that every clone paid for. A frame is evidence for a decision, and once the decision is made the words here carry it. The folder now keeps 17 images (under 1 MB):
+- the mark: marks/sheet-day, sheet-night and tabs-*-2x;
+- the critters: critter-preview/combined/glow-pair (PLAN cites it);
+- the type: type-trial/contact.column.{light,dark}, resized as WebP;
+- Projects as the owner saw it: review/projects-four/, as WebP.
+Everything else (review rounds, port sheets, trials, land frames) is in history: `git show 241e74b42:projects/design/<path>` (241e74b42 is the tip just before the removal). Notes that link removed frames still point at the paths there. From here on, frames for a review stay out of the program repository and out of githost's, since branches there cost every clone too. They go in $TMPDIR, or in a separate frames repository when they have to be shared. A frame enters the record only when it carries a decision a later reader needs to see, as WebP.
+
+**The owner's front-page pass (2026-12-15)**, "80% exquisite, 20% absolutely baffling". The 20% was small things the owner shouldn't have been the one to find. design-head went through the whole page at 390, 1000 and 1440, in both themes, with motion running and paused, in WebKit, and landed the fixes on githost main at 05e08d381:
+- Strands: every member, ines and the people too, hangs from one thread on its own string and sways about where it hangs. The thread runs past the edges, behind the phone in the scene. The close has its own cast of other kinds (triage, rhea, reviewer, pat, release-bot). colony.ts gained an opt-in `hung` option.
+- Motion: one pause for the page's motion, a quiet round control on the corner of each thing that moves (the first screen, the scene's window bar), instead of bare buttons.
+- Demo: page height constant through the 20-second loop, measured at 390, 1000 and 1440. The feed is sized by its last frame and stays full; the board's columns fit three cards; the moving card lands below Doing's existing card; the counts change as it lands. WebKit doesn't animate padding-block, which made the gaps on iPad.
+- Words: the check is `link-check`, the claim "All green on my machine." The close is "Be the lead. Let the repository be the go-between." (candidates sent to lead).
+- The lesson: look at a page whole, as a first-time visitor, at every width and in motion, before calling it done. Frames are review/front-pass/ (after the freeze).
+
+**Main is the system (2026-12-15, 1b1c9a187), and it lost Projects:** old main's tree wasn't kept, and the port carried only the board and the plain list. Gone from main: Table, Roadmap, saved views, the written query with suggestions, the column head menu (BoardTable, BoardRoadmap, RoadmapDrag, ViewTabs, QueryBox, BoardColumnMenu, lib/roadmap, record-views, table-fields, views-page), the board head order, and the commit page's two lines with dates (9e344db42). /compare is still pending (404). Old main is 1b1c9a187^2; the web commits to check are dcb84113f..1b1c9a187^2. Recommended to lead and platform-lead: port Projects back as one row with projects-ux, and port-review frames it against 1b1c9a187^2.
+
+**Projects was whole on old main (2026-12-15):** board, table, saved views and roadmap, plus lanes by goal, on githost main (68c4d51e2, then the roadmap's words at 4c2017e07). The set lead showed the owner is review/projects-four/. Lead's two catches on the roadmap are fixed: a bar ending after its goal says "ends after its goal" ("past due" only for overdue), and every bar holds its own title. Next on main: the board's head moves under the project picker (description, then the status line), with the count beside the results (projects-ux).
+
+**Dates on code pages (decided 2026-12-15, at the owner's catch):**
+- A date that answers "when did this change" is the commit's committer date: in file rows, a folder's latest, history and its day groups, blame and the file page. Never the push time.
+- "Latest" is the first commit in history order. The old pick, the newest push time among equal times, is why a history pushed at once read "today" everywhere.
+- Committer, not author, because history lists run in history order and committer dates follow it. My first reason, that rewrites reset committer dates, was wrong, as lead showed: this morning's rewrite kept them.
+- Rows read "Rhea Moon · 21 d ago · pushed by builder-1", the date beside the author. The commit page splits "As the commit claims" (authored, committed when it differs) from "As the host recorded" (pushed by, verified).
+- No "to <branch>" until pushes record which ref carried each commit (gap commit-push-ref, plat-actors).
+- Hovers read "Dec 3, 2026, 14:03 UTC" everywhere.
+- On main: 7993e13d5 (pr-type) and plat-web's relative() and blame. On the port: plat-web/34–39.
+
+**Port calls (2026-12-15, later):**
+- Held until their gaps close: /repos (row-facts-1, open pull requests per row) and /agents (viewer-people; the page can't switch in halves).
+- Lifted: the run and job pages (re-run, cancel and logs are in).
+- Signed (2026-12-15) from port-review's sheets: releases (list, tag page, no-notes), the branches page's deleted row, the org page with its description in the identity card (web-account/16), and /organizations/new, where a refused base role lands on the org page with a success notice. Fixes that can land after: top-align the org avatar at 390, and plain refused-name errors on /organizations/new.
+- Lifted: the Code front page and folders. tree-commits closed with plat-web/44, which brings in the quiet "older" whose hover says it was last changed before the newest 5,000 commits. Frames are in port-review/sheets/tree/. One open item, with plat-web: Recent activity and Open pull requests print "ada/builder-1" where they should name the agent alone.
+- Accepted for now: the Actions list without an Actor filter (ci-run-actor); a base-role member reads "Writes every repository in acme"; the agent's Credentials card gets "Manage tokens…" plus a one-click "Revoke builder-1…" as the emergency stop.
+- Restore pages are signed: a "Deleted repositories" list, rows saying when each is restorable until, and a neutral Confirm.
+- The diff budget is on main (65fe8252a): compare on a 1,397-file branch went from 11.3 s and 29 MB to 0.57 s and 3 MB.
+
+**Signed after the build hold (2026-12-15, morning):**
+- Goal lanes (projects-ux; githost main 5e9342fde): a goal heads its lane; a sub-goal is a card in its parent's lane and a lane of its own; one Next per column. In the table an empty group's one row is "+ Add item" ("None" only to someone who can't add). Board columns narrow to 14rem so five fit at 1440; the clipped end fades only while there's more.
+- Saved views (views-ux): signed with four changes, all made (Save and Discard on the tab row so the toolbar never moves; refused writes lead with "Not saved." and the like; one's own save folds "catching up" into the flash; the invalid-query empty state quotes what applied and "Did you mean" is a link). It lands after its four frames are taken again.
+- PageHeader on phones (design-system; main 1d4283157); the agents sweep and dead tokens (b739de5fd): a dead token says how it ended and when, with no Revoke; a revoked agent's page says it can't start a session and links to a new token; it names its person once.
+- Port: /search and repository search lift their hold (titles only, honest about what they skipped). issues/new, the run page (ci-control) and the job page (ci-logs) wait on their gaps, which are all lost actions. Agent tokens have no "No expiration" option: accepted, on condition that every token row and the agent's Credentials card show the expiry date, it reads as a warning in the last two weeks, and the docs say to generate the new token before revoking the old one. A token's deleted repositories read "a deleted repository".
+- Builds: a change gets the build and the tests it can affect. Web work typechecks apps/web while iterating and runs root typecheck once before landing, runs the web suite only through WEB_ONLY, never `pnpm test`, and keeps one serve at a time. Review checkouts are one per side, with GITHOST_SKIP_PREBUILD=1.
+
+**Signed today:**
+- /organizations/new (web-account; main 3051fd971), with three changes: the field marks a name error, a plainer hint, and an empty /orgs offers creating one.
+- Signed-out /<login>, /agents/<login>, /<org> and the 404 (plat-web, platform-lead's access rule): the rule holds. Five changes asked: the 404's sign-in returns to the asked-for path (it returned to /404), repo rows get description and updated, an agent's profile names its person, the Members tab is hidden when its page isn't public, and empty Issues signed out says "Sign in to open one".
+- Port decisions: an agent reads "builder-1 for ada" where "for <person>" follows, and the full "ada/builder-1" only where the name stands alone. Notifications' three behavior changes are accepted. Search pages don't switch until issue search returns results (platform-lead agrees).
+- Board heads over cards align their trailing control's box to the cards' outer edge, not to text symmetry (trailRule gains that case; design-system).
+
+**Priorities, from the owner via lead:** Projects views are design's first priority, alongside reviewing the switch's ported pages. Plan: projects-views/PLAN.md. Issues: issues/projects-*.md.
+
+**The owner, on githost.ai in production** (iPad, dark): "Glorious!" for the front page, the line, the hung critters and the lights. Credit to front-a, front-b, brand-lead and design-system.
+
+**Decided tonight:**
+- Saved views live in git, in `<issues folder>/views.yaml`; column color, description and limit go in schema.yaml; `start` sits beside `due`; any number field sums (lead, for the owner; planning DIRECTION §4 updated).
+- The reach mark records the ask, not the outcome ("ines commented and asked builder-7 to look now"); a send gets no mark (review/reach-agent/DESIGN.md).
+- Reach applies to review summaries and inline review comments too (collab-reach serves them; reach-ui's line resumes later).
+- "On this page" is the outline's one name everywhere.
+- The mock API retires; the serve must be able to show every state a page needs (told architect).
+- Mentions of the branch picker's cap: "The first 100 branches · View all branches", only when capped.
+
+**Landed on githost main overnight, latest first:**
+- design-system: the issue page's sections on the shared Outline (78e0b5693), and the outline beside files and docs with the sticky file bar (3474122ec).
+- reach-ui: the reach line on runner's real read (c24e1ed34), first built at c062e5ce5; the comment mark (45abb7309).
+- pr-type: a decision's options all in view (5c060addc..e1f3f72bd, then e81099146); Clone as the Code page's primary action (53a7fb079); the file list's last-commit column (67d1c298c); three nits (c8cb59b1c).
+- Main's typecheck went red from 8fcf62045 (collab-reach) and is green again at e50d7a22f.
+
+**In flight:**
+- projects-ux: the board is signed (lead and owner saw it, and the owner's +-offset catch is fixed and measured), landing now; then the table. Follow-up: Parent as a Display field and a lane grouping.
+- views-ux and roadmap-ux: DIRECTIONs signed (views-ux/, roadmap-ux/); prototypes now.
+- pr-type: column heads, after the board lands.
+- port-review: its harness is built; it's waiting on the system serve's seed (plat-retire).
+- plat-web: sign-in pages signed with two changes (review/signin/); the code pages come through port-review.
+
+**What didn't work, tonight:**
+- I signed the board's frames and missed the column's + sitting 50px in from the edge; the owner caught it. A trailing-edge rule is going into ui:rule (design-system) so it isn't left to anyone's eye.
+- pr-type landed a second outline (Contents) an hour after the shared one, without frames. It's rebuilt on the shared piece now. The rule that still holds is frames before anything people see lands.
+
+**Late evening (2026-12-14), latest first:**
+- **Reaching an agent from a comment:** settled (review/reach-agent/DESIGN.md, reach-ui's NOTES.md and frames). One checkbox under the box ("Interrupt it now" / "Wake it now"), the button names the act, the mark is in the verb. Lead said go after showing the owner four frames; reach-ui builds it on main against a stub of runner's reach read, which gains `default` and `manage` once runner-server lands the session aspect (days). Frames of the built pages before landing.
+- **Outline (owner: "smushed and mixed with the content"):** design-system's Outline is a panel beside the document (popover when narrow), h2–h4 with a filter, and the file toolbar is a one-line sticky bar that names the file once stuck. Signed; landing. Nits left to it: seat the panel's top with the bar's; code headings in mono on docs. Frames go to review/outline/.
+- **Code page:** pr-type landed the last-commit column (67d1c298c; headline dropped at 390, size gone, blank past the walk's cap with one line saying why; Code front page ceiling 10→11) and the three nits (c8cb59b1c: "Markdown" hint, "Nothing for you" only when there's something to look in, one-line single changes). Owed: a frame of the capped case. Clone button weight is pr-type's call.
+- **Restore:** branch-tip restore is on main (136702b0c). Deleted-repository restore waits for the new Repo; nothing on main may claim it.
+- **Projects (owner: a world-class board and list, a project picker like the branch picker):** projects-ux's DIRECTION.md reviewed with five points (conflict is attention; refuse only when the card or its after-neighbor changed; frame 390; keep a saving card usable and serialize quick drops). Prototype frames next, then lead before the big moves land.
+- **The cf move (69f2fa301)** checked on real pages in both engines at both widths: baseline, seat and overflow all 0.
+- **Program-repo pushes** failed from the dogfood switch until v0.9.1; workers shared frames on throwaway githost `frames/<topic>` branches meanwhile, now being moved here.
+
+**Evening, latest first:**
+- The owner on the front page: it "generally looks really strong". Credit to front-a (the colony clear of the headline), front-b (the idea-first direction) and brand-lead (the words). front-a and front-b are retired, so this note is where they'll find it.
+- The owner caught "Out of budget" sitting low beside the session page's h1. Measured, its words were on the h1's baseline. The 32px box hung 11px under it. A state is now 24px, seated in the h1's line (15a0716f8). There's a seat rule in ui:rule, scoped by design-system to labels beside headings (2f295032f) after my first cut failed 44 row labels on main. See review/baseline/ for the variants.
+- pr-type: Start a project on the Projects page (65c11ad1c, b7511e4fc, b259e3b72), the board's progress track (an outline, readable in dark), and the issue file's history between comments, with one person's quick moves collapsed (74924ccd4..d80d1a6af). collab-honest-tests is rendering file comments' markdown (they show raw asterisks today).
+- runner-ui: the out-of-budget points and watch-transcript's waits (589513985). Next: a seeded resume, and frames of it.
+- restore-ui: Restore on a branch's history of tips and deleted branches, on plat-actors' kept-tips routes (proposal/restore-ui/1). Signed after two changes (no repeated Ref column, shas as links). It lands after kept-tips is on main. Then deleted repositories: "Recently deleted", the delete dialog, the done line and the docs, changing together with the gateway change that holds the name for 90 days.
+- plat-web (platform) is porting web to its own Worker. I review each change page by page. Decided: raw and archive at GitHub's page paths, logs beside their pages, island reads under `/-/`. /join, /join/claim, /join/refused and /connect replace the old sign-in paths, with join and connect reserved. Cursor lists use the commit log's Previous/Next, show a count only where it's cheap, and hide the ends.
+
+**What didn't work, this evening:**
+- My seat rule judged any text at least 1.25 times a label's size as "larger words", so a 16px row name counted, and main's gate went red on 44 row labels. I'd checked four pages myself because the full gate couldn't seed. A new gate rule needs the whole page set before it lands, not a sample, even if that means waiting for the machine.
+- I stopped `serve.ts` with SIGKILL to its process group, in my scripts and once in the gate (reverted at 9c0456848). serve.ts stops its own children's groups on SIGTERM, so the kill orphaned them, which caused the platform's repeated reaps. Send it SIGTERM, send its output to a file rather than a pipe, and wait for it to exit.
+- I sent lead a variants image with an unexplained row in it. Label every row of a frame you send, with what it is.
+
+**Earlier today, landed on githost main (design), latest first:**
+- pr-type, the New issue form for issue files (b8425daa): title, project, description with "## Done when", assignees, labels. "Possibly the same as:" is a quiet aside under the title. A reader gets a sentence instead of a form.
+- sweep-collab's board column control, landed by me (d13ea8092). Add column sits at the toolbar's end, Rename on a column's head, and each change is one commit to the schema. A refusal reopens the form with the reason under the field. I looked at it in WebKit on a fixture of my own, because the seed was hanging.
+- runner-ui round 3 (1d1ae603e): provenance acts, role and reported use, "Started fresh" as a fact. It also fixed scoped agents' pages: the login segment was encoded twice, so every owner/name agent page returned 404.
+- sweep-account's Home first run, landed by me (dac7bb384), and my fix (5acd9d963). See "What didn't work".
+- design-system, a draft pull request says it's a draft (f34819dd4), with the draft mark at 3fa77580f. It broke the merge box on non-drafts; plat-d1 is landing the fix.
+- lists-paging batch 1 (661d14e6d): pager, more row, bounded counts, and the lists it applies them to.
+- Earlier today: front page (614469bbe, colony as backdrop at full frame rate), prose kinds (6d91b8968), width rule (1cae066a3), WebKit scoping (7e279e5c5).
+
+**Landed since (afternoon), latest first:**
+- design-system: the phone drawer is a modal `<dialog closedby=any>` (c2666e9aa). BranchPicker (81372d520) and every Menu (289aafabf) are on popover=auto with anchor positioning, the hand-rolled menu script is gone, and menus take arrow keys. The owner's tap-outside bug was first fixed at 5284e6a7f. This follows ui-primitives' audit (review/ui-primitives/AUDIT.md): platform primitives, no React library.
+- pr-type: every repository opens on its Overview, with the same tabs everywhere and no "program repository" switch (7ffbcdb82), plus follow-ups (queue refs hidden, Projects after Status, whole-sentence summaries). The owner saw the frames and likes them.
+- design-system: attention by day is #945000, clearly apart from danger (7f832c1a1), and three real failures moved to danger (40bec4f94). The brand kit follows.
+- lists-paging: the merged timeline with its landing mark (08b58a980). Checks ordered by state on the host, and a merge box that lists only what isn't passing.
+- front-a: the colony is clear of the headline (1a06a87a7). The composition changed (near colony beside the subhead), and the owner has frames. Typographic apostrophes on the front page (d11037067, me).
+- collab-drafts: a draft's waiting_on is `author` everywhere (8e11855fa).
+
+**In flight:**
+- design-system: the board's Move, Rename and Add column and the reaction picker on popover, then docs search.
+- pr-type: page reads with platform (one authentication per page), Overview first, then code home and the pull request page. Then New project, and New issue with no issues folder, once collab's API lands.
+- collab-record (collab-lead): finds issues, projects, plans, statuses and decisions by convention when a push is indexed, answers every repository, and drops the word "record". brand-lead rewrites the docs when it lands; send them the SHA.
+- runner-ui: budgets, signed; lands after runner/spend.
+- lists-paging: tallies, Actions, checks, then menus, activity and inline comments (funded to 55).
+- sh-astro-check (selfhost): type-checks .astro frontmatter and will list the fixes that change what a page shows.
+- Owed, owner's to try: an iPhone tap-on-text check, and a real screen reader.
+
+**System calls:** unchanged from 2026-12-13 (see History). Added today:
+- An expected stop that waits on someone (out of budget, a draft) is attention, never danger. Red is for faults.
+- githost repositories have no kinds: each part shows because its file is there. "Record" is gone as a word; name each thing as what it is.
+- Interactive pieces build on the platform's primitives (popover, `<dialog>`, invokers, anchor positioning, inert), not a React library.
+- Focus the page moves for you draws no ring. A landing is marked by the thing itself (an accent edge that eases out), and is still under reduced motion.
+
+**What didn't work:**
+- I pushed Home's first run after a rebase that went through without conflicts, without looking again. lists-paging's batch had changed listMyAgents to return a Paged, Home kept reading `.length`, and the first run never showed. Nothing type-checks .astro frontmatter (sh-astro-check is fixing that). Until it does, a clean rebase onto changed shared code isn't a clean landing: load the page.
+- I signed design-system's draft change from frames of drafts only. The break was in the non-draft branch of the same component. Look at the states a change didn't aim at, too.
+- I signed lists-paging's checks frames only after seeing that a failure could hide behind Load more: order by state on the host, before paging.
+- Leaving `serve.ts` running from a crashed script made the platform reap 30 processes. Run a server inside the command that stops it, or as a background command.
+
+## History (design-director)
+
 Now (2026-12-13, night):
 - **README and front page, on githost main.** The README has the Overview as hero, with 40px critters that read at night, a grid of six pages and brand-lead's text. The front page leads with "Let your agents work together in git, instead of through you." lead shows the owner both together. Before that, two README fixes are under way: self-host said plainly as not yet run against a real Cloudflare account (brand-lead), and the grid reordered so the workspace comes first (critter-preview).
 - **Demo seed as a program's workspace** (githost-product's shape, projects/product/notebooks/demo-seed-2026-12-13.md on project/product): orbit is the center and atlas is small. critter-preview builds it after /changelog, and the hero and the grid's first three images are retaken from it. The Overview's rows lead with workspace work once collab's per-push `record` event lands.

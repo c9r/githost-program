@@ -1,0 +1,416 @@
+# Review: git over HTTP, imports, forks
+
+Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `project/platform` at
+5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
+finding goes to its owner, who decides the fix; the outcome is recorded here.
+
+## What was read
+
+**git Worker** (`apps/git/src`): `index.ts`, `routes.ts`, `env.ts`, `deps.ts`, `serve.ts`,
+`protocol.ts`. Read in full.
+
+**Receive path**:
+- `apps/repo/src/git/`: `git-service.ts` (RepoService's `/git/refs`, `/git/fetch`,
+  `/git/receive`), `git-receive.ts` (start and commit), `git-push-checks.ts`, and the refs
+  handler in `git-routes.ts`.
+- `packs/frame.ts`, `packs/packs-client.ts`, `packs/packs-actor.ts` (receive expiry), `refs/refs-ops.ts`
+  (apply), `events/record.ts`.
+- In `repo/can.ts`: the reach and home-grant calls, to count subrequests.
+- `tenant/usage/usage-ops.ts` (reserve), and the engine's tip and connectivity checks in
+  `crates/engine/src/main.rs` (receive, around line 1560).
+- The shed: `lib/shed.ts`, `lib/client-ip.ts`, and the limiters in `config/resources.ts`.
+
+**Imports**: a subagent read the whole path end to end, and I checked each finding against the code
+before sending it. Files covered:
+- api: `apps/api/src/rest/imports-ops.ts`.
+- repo: `apps/repo/src/imports/*`, and the receive header in `repo-domain.ts`.
+- `packages/lib/src/presign.ts`.
+- engine: the import in `apps/engine/src` and `crates/engine/src/main.rs` (around line 2460).
+
+**Forks**: a subagent read the forks code. I checked F1 and F2 in `forks-upstream.ts` and
+`forks-ops.ts` myself; F3 and F4 are its reading. Files covered:
+- `apps/repo/src/forks/*` and `network/*`.
+- The fork paths in `repo/can.ts` and `packs/plan.ts`.
+- The REST side: `packages/rest/src/forks.ts`.
+
+## Findings: forks (plat-actors, plat-fetch cc'd; sent 2026-12-15, awaiting)
+
+- **F1. HIGH (private-data leak): a removed collaborator keeps reading the private parent through
+  their fork.** `mergeUpstream` (`forks-upstream.ts:67`) checks write on the fork only. The parent
+  is read on repo's own seal, and `lend` (`forks-ops.ts:189`) checks only the network and
+  visibility. The same holds for pulls that follow a head in the parent, and the DO's POST /pulls
+  never checks the caller can read the head repository.
+- **F2. MEDIUM-HIGH: a deleted private head fork's packs are listed in the base, whole and for
+  good.** `keptBy` and `headGone` (`forks-ops.ts:564-632`) do it, so the base's readers get the
+  fork's unrelated private objects. If the base has been made public meanwhile, those objects
+  become public.
+- **F3. HIGH harm, narrow window: the ref copy borrows the parent's packs with no visibility
+  check.** `refsPage` (`forks-ops.ts:170`) is where. If the parent goes private mid-copy, its new
+  packs are listed in a public fork.
+- **F4. MEDIUM: merge-upstream applies refs without the linear-history and path-grant checks**
+  that a push gets (`forks-upstream.ts:233`).
+
+Forks found sound:
+- A fork follows its parent's visibility, and can't change its own.
+- `lend`'s REACH check applies on every lend.
+- The pack ledger keeps borrowed packs past the parent's purge.
+- merge-upstream rechecks the branch inside the transaction and never forces.
+- Subrequests are fixed: creation 6, merge-upstream ≤ 5, a copy step ≤ 2. A visibility change
+  doesn't fan out to forks.
+
+## Findings: imports (all owned by plat-d1, sent 2026-12-15)
+
+**Outcomes:**
+
+*project/platform:* fixed on proposal/plat-d1/imports-review-1 at dcce08a79, pending merge. I read
+the fix.
+- I1: finish refuses more than 5,000 updates with a 413, before the engine runs.
+- I2: the row and its object are kept until every update applies, so the same import can be
+  completed again without re-uploading.
+- I3: the window is max(10 min, size at 1 MiB/s), capped at 6 h. The grant stays a call's.
+- I5: complete's body is read within its bound.
+- I7: a short part body gets a 400.
+- I4, in part: at most 4 open imports per repository.
+- One low note on I2, sent back: two concurrent completes could both run their engine, because the
+  stale receive was read before the awaited reserve. No ref was lost.
+- Closed by f99ad17d7, on the same branch, which I read: the open receive is read, taken and
+  replaced in the one transaction after the reserve.
+
+*main:* proposal/plat-d1/imports-open-1 at 2afba870a, stacked on imports-cap-1 (2af0dcea4). I
+haven't read either. plat-d1's account:
+- The 5,000 cap and a bounded bundle header (I1 and I7).
+- At most 4 open imports per repository (I4, in part).
+- complete's body read as it arrives, with a 2 MiB bound (I5).
+- I2 and I3 don't arise on main: it drops a failed upload, and has no receive window or
+  reservation.
+
+*Still open:*
+- I4: presign signs only `host`, so part size is unbounded, on main too.
+- I6: imports onto a protected branch.
+
+
+- **I1. HIGH: no cap on an import's ref updates.** Pushes stop at 5,000 (`main.rs:1221`). An
+  import without `updates` makes every bundle ref an update (`main.rs:2482`;
+  `imports-ops.ts:243`). The commit then applies them all in one DO transaction, so a bundle with
+  about 20k tags blows the DO's CPU limit, and the import row is already taken.
+- **I2. MEDIUM-HIGH: the upload is lost on any failure after complete.** `finish` takes the row
+  (`imports-ops.ts:172`) before the quota reserve (`:174`) and before the engine runs.
+- **I3. MEDIUM-HIGH: a 10-minute receive window covers the whole import** (`imports-ops.ts:189`).
+  A large bundle expires, and with I2 its upload is lost too.
+- **I4. MEDIUM: free R2 storage for abusers.** Parts aren't reserved. A presigned URL signs only
+  `host` (`presign.ts:99,116`), so a part isn't bounded to 64 MiB. Open imports aren't capped.
+- **I5. MEDIUM: `complete` reads a chunked body whole before checking its size**
+  (`apps/api/src/rest/imports-ops.ts:115-117`), so an oversized body can run the api isolate out of
+  memory.
+- **I6. MEDIUM-LOW: an import onto an existing protected branch always fails.** The engine passes
+  `protect: []`, so the update is refused as "too many updates in one push to check". Also, `old`
+  is resolved at commit time.
+- **I7. LOW:** the bundle header's `read_line` is unbounded; a short body gives a 500, not a 400.
+
+Imports found sound:
+- There is no import-from-URL, so there is no SSRF.
+- Every route requires the `S(api, imports)` claim and `can(contents:write)`. An import id is
+  scoped to its repo's DO.
+- The SigV4 signature covers method, path, partNumber, uploadId and expiry.
+- The engine writes only under its grant's prefix.
+- Subrequests are fixed: 3 to 5 per call.
+- Parts are streamed through FixedLengthStream, never buffered.
+- A truncated or incomplete upload fails its checksum or connectivity check with nothing applied.
+
+## Findings
+
+Ranked by harm. Each entry gives its owner and the outcome.
+
+### 1. HIGH: every push reserves 100 MB of storage quota (owner: plat-d1)
+
+- **Where:** `apps/repo/src/git/git-service.ts:186` and `:229-231`.
+- **Cause:** postReceive reads `Content-Length` off RepoService's own request. That request is the git
+  Worker's framed body: an IdentityTransformStream (packs-client.ts `frame()`), which carries no
+  length. So the reservation is always MAX_PUSH_BYTES. The client's real length is seen only at
+  `apps/git/src/serve.ts:295`.
+- **Failure:** take a Free account (1 GB, refused past 1.1 GB) with 1.01 GB stored. Pushing a
+  1 KB commit is refused with "would add 100 MB". Each push holds its 100 MB until commit, or for up
+  to 10 minutes if it dies. So at 500 MB used, only about 6 concurrent pushes are admitted, and the
+  rest get a 403.
+- **Outcome:** fixed on proposal/plat-d1/push-reserve-1 (87595b9c9). git sends the declared
+  length; repo reserves min(declared, 100 MiB), or 16 MiB for a chunked push. I read it and it
+  looks right. The final version is f981dfc27, pending merge.
+
+### 2. MEDIUM-HIGH: a shed anonymous clone of a public repo gets a 401 (owner: plat-d1; plat-retire passed it on, since plat-d1 wrote those lines)
+
+- **Where:** `apps/git/src/serve.ts:367-370`.
+- **Cause:** the AnonLimiter allows 60 requests a minute per IP. A v2 fetch is 3 requests, so an
+  address gets about 20 anonymous fetches a minute.
+- **Failure:** a NAT'd CI fleet, a university, or a package manager resolving git dependencies goes
+  past that. git then prints "Authentication failed", or "could not read Username", for a public
+  repository. The 401 is deliberate, so that credentialed git answers the challenge. Anonymous
+  readers are the ones misled, and nothing tells them to wait.
+- **Outcome:** sent to plat-retire 2026-12-15, who passed it to plat-d1 and favors option (b); awaiting plat-d1.
+
+### 3. MEDIUM: pushes of about 8.5k–10k refs get a 500 (owner: plat-d1)
+
+- **Where:** git caps the command list at 1 MiB of pkt-lines (`apps/git/src/protocol.ts:65`).
+  repo caps the JSON head it receives at 1 MiB too (`apps/repo/src/packs/frame.ts:11`).
+- **Cause:** JSON is about 20% larger than pkt-lines for the same commands.
+- **Failure:** a command list that passes git's cap fails repo's. repo answers 400 contract, which
+  git rethrows, and the client sees HTTP 500. `git push --tags` or `--mirror` on a tag-heavy project
+  reaches this.
+- **Outcome:** fixed in 87595b9c9. repo's frame cap is now 2 MiB. plat-d1 also found that the split
+  system had no cap on ref updates per push, and added one: repo refuses more than 5,000.
+
+### 4. MEDIUM-LOW: a slow push can never succeed, and is told to push again (owner: plat-d1)
+
+- **Where:** `git-receive.ts:171` and `:269-274`; the window is REQUEST_GRANT_MS = 10 min.
+- **Cause:** the 10 minutes include the client's upload, because the pack streams through the engine.
+- **Failure:** a 100 MB push below about 1.4 Mbit/s always expires. The client is told "push
+  again", which fails the same way.
+- **Outcome:** fixed on proposal/plat-d1/push-reserve-1 at f981dfc27, pending merge. I read it.
+- **How the fix went:**
+  - 87595b9c9 stretched the push grant's ttl to the window, up to 53 minutes. The engine refuses any
+    call grant past 10 minutes (`apps/engine/src/grants.ts:91-97`), so every chunked push, which is
+    any pack over 1 MiB, would have been refused by the engine.
+  - I sent that back. f981dfc27 keeps the grant at 10 minutes, and only the receive's exp follows
+    the window: the declared body at 256 kbit/s, at least 10 minutes.
+  - The engine checks the grant once, when the call opens. Egress reads use their own 6-hour token
+    and HMAC prefix grants, so a long upload isn't cut off.
+  - A test pins the grant at 10 minutes.
+  - The message now states the window in minutes, and each ref reads "upload window passed".
+
+### Noted, low (not sent yet)
+
+- `apps/git/src/serve.ts` `Replay` (around line 590): `stream()` copies `sent` when the retry starts.
+  The first stream's pull may still be in flight then. If so, that chunk is enqueued into the dead
+  first request and is missing from the replay. The pack's checksum would catch it, so the result is
+  a failed push ("unpacker error"), not corruption. It only happens on grant-stale, before repo reads
+  past the head. Unconfirmed: it depends on whether workerd stops pulling a service-binding request
+  body once the callee has answered.
+
+## Found sound
+
+- **Subrequest bounds on git's three routes:** at most 6, with nothing that grows. The Tenant's role
+  is asked once per push however many refs there are (`roleOnce`). A ref-qualified write never takes
+  can()'s `homeGrantOf` path. RefsOps.apply, events and provenance are local SQL with queued
+  delivery.
+- **Push connectivity:** the engine checks each tip (and each tag target) and every object the pack
+  references. It requires each to be in the new pack or a listed pack, so a ref can't name an object
+  the repository doesn't hold. Creating a branch at an existing commit works, because tips are looked
+  up in the live packs as well.
+- **Commit after expiry:** refused, with the pack sent to garbage and the reservation released, in
+  one transaction with the take. The expiry and the commit can't both apply.
+- **Refusals:** a signed-out caller sees a private or missing repository as a 401 challenge, and
+  never learns whether it exists. A signed-in one gets a 404.
+- **Receive-pack's advertisement** requires `contents:write`.
+- **Memory:** the receive pack is streamed, never buffered. upload-pack's request is bounded to
+  16 MiB after gunzip. The push body is counted before gunzip and refused past 100 MB with a 413
+  whose text git prints.
+- **Ref names** are checked by git before repo sees them; duplicate refs and `refs/for/*` are
+  refused per ref.
+
+## Does main (the gateway githost.ai runs) share F1 and F2?
+
+Checked against githost `main` at 9851ce47b, at platform-lead's request on 2026-12-15. Neither hole is
+on main.
+
+**F1:**
+- main's merge-upstream (`apps/gateway/src/forks/routes.ts:241`) authorizes the caller on the
+  parent with the caller's own request. It requires `contents:read`, and checks that the parent's
+  id still matches.
+- main's pull head-following (`apps/gateway/src/pulls/forks.ts` syncForkPulls) checks `readersOf`
+  for each pull's author on every sync. That is hardening.md M1, tested in tests/api/collab.ts.
+- So project/platform lost a hardening main already had.
+
+**F2:**
+- main never lends whole packs. A fork pull adopts into the base only what its head reaches beyond
+  the base (`forks/adopt.ts`, using `have`).
+- When a head fork is deleted, main marks the base's pulls and unlinks; no packs move.
+
+platform-lead: F1 blocks the switch. plat-actors fixes F1 first, then F2 and F3, and was pointed at
+main's code as prior art.
+
+## Outcomes as merged (project/platform first-parent, 2026-12-15)
+
+| Finding | Merge on project/platform | Owner |
+|---|---|---|
+| Receive 1 (100 MB reserve), 3 (JSON head 500), 4 (10-minute window); plus a 5,000-update cap per push | 0d78ddfad (push-reserve-1, final f981dfc27) | plat-d1 |
+| 2: anonymous shed answers 401 | 3b5ff0185 (git-anon-limit-2): its own limit, answering 429 with Retry-After. On main as git-anon-limit-1, c50174f96 | plat-fetch |
+| F1: reads through a fork | 911bbfe97 (forks-reader-1): every read through a fork checks the reader now; head-following is main's M1 | plat-actors |
+| F2–F4 | 235c15d1f (forks-review-2): a deleted private head gives no packs; fork refs check visibility; merge-upstream gets a push's checks | plat-actors |
+| I1–I5, I7 | 9efb7708e (imports-review-1); I2's race closed in cd92214d6 | plat-d1 |
+| I6: protected-branch imports | Not merged yet. Fixes are proposed for main (imports-protect-1, 693068a46, which I read; main failed open there) and for project/platform (imports-protect-platform-1, f5306c8f9, skimmed) | plat-d1 |
+| I4: part size unsigned in the presigned URL | Open on both branches | plat-d1 |
+
+**Main also had imports gaps**, proposed by plat-d1 but not merged:
+- imports-cap-1 (2af0dcea4): the 5,000-update cap and bounded header lines.
+- imports-open-1 (2afba870a): the 4-open cap and complete's bounded body.
+
+**Next:** the parity pass. platform-lead's switch condition is that every check main makes is located on the
+system. My area's rows are tests/parity/git.ts on githost.
+
+## The parity pass (platform-lead's switch condition, 2026-12-15)
+
+**The record:** githost `tests/parity/git.ts`, proposed as proposal/rev-git/parity-1, at eeb3fbc58
+when this was written.
+- It holds every authorization, rate, size, reserve and guarding-validation check on main d9bd88c9f's
+  paths for git fetch and push with its sheds, imports, forks, releases, CI, and rest's repository
+  routes. Each row says where the system makes the same check, or that it's missing or declined.
+- 523 rows. When proposed: 229 same, 79 different, 212 missing, 3 declined.
+- The gate is `cd apps/web && node --test test/gaps.test.ts`.
+
+**How it was built:**
+- Four subagent inventories walked main from its routes inward. I checked every severe row against
+  the code before sending it, and every status call against platform-lead's rule: "different" only
+  when as strong as main; weaker means missing, or declined with the owner's written reason.
+- The scratch tables and the build and patch scripts were in the session's TMPDIR, so they don't
+  outlive it. Each row's `how` starts with its inventory id (e.g. [G-git-44]), so it can still be
+  traced.
+
+**Declines:**
+- G-13: the 60 s revocation window (architect and platform-lead, account-domain.md).
+- G-16: verify:<ip> charged before verify (plat-d1).
+- G-41: an admin's force push where admins aren't enforced, as on GitHub (plat-actors; accepted by
+  platform-lead).
+
+**Severe finds from the pass:**
+- Live on main: the legacy PATCH /api/repos made a fork of a private repository public. Fixed in
+  fork-visibility-main-1, a62215b0e, which I read. I recommended a production sweep for forks
+  already made public.
+- On the system:
+  - New repositories defaulted to public. Fixed in rest-parity-2.
+  - CI minutes were never charged (G-ci-100, plat-md).
+  - A CI re-run didn't revoke the earlier dispatch (G-ci-48, plat-md).
+  - A push could change `.githost/register.ts` without the hooks rule. Fixed in bc5723a8c.
+  - Push hooks don't run (G-git-45, plat-actors, next).
+  - Main itself skipped protection on imports, failing open. Fixed in imports-protect-1, 693068a46.
+
+**Open:**
+- Every missing row is with its owner.
+- Most are routes the system doesn't serve yet, which fail closed. Each of main's checks there comes
+  back with its route.
+- Rows fixed on proposals move to same as their merges land.
+
+## Parity outcomes since then (rev-git, 2026-12-15)
+
+**Merged:**
+- parity-2, -3 and -4.
+- Declines with their owners' reasons:
+  - G-10, G-17 and G-16 (plat-d1);
+  - G-159 and G-367 (accepted by platform-lead);
+  - G-344 (plat-fetch).
+  They're written into each row's `how`.
+- Owners' fixes to my rows, from plat-fetch, plat-actors and plat-md, each recorded as same or different with an anchor as it merged.
+
+## The builder round (platform-lead's port-finish split, 2026-12-15 afternoon)
+
+platform-lead resumed me as a builder. I was given:
+- git rows on main's code/files.ts, forks/routes.ts and pulls/forks.ts;
+- the collab-port rows on conversations/routes.ts, api.ts and repo.ts.
+
+githost `main` replaced `project/platform`. What I built:
+
+**Merged on main (72ce7f684):**
+- **build-1.**
+  - G-135 fixed: a fork's stale sync step moved a pull back to an older head. forks/readers now
+    answers the branch's tip in the same call, and followStep skips a push the branch has moved past.
+  - G-392..394 same: REST file writes go through Repo POST /commits, using can() and the path gate.
+    The commit is never forced and has no merges.
+  - G-113 declined: forks/network was main's own operator view, and GitHub has no such route.
+- **columns-1**, A-540 and A-541 same:
+  - A column's color, description (≤200) and limit (1..10,000) go into x-githost.columns (withLook).
+  - DELETE refuses the closed column, and any column with an issue on any branch.
+  - api serves main's /api/repos/:o/:r/board/columns[/:value]; before this, the web's calls to it got a 404.
+
+**Proposed:**
+- **collab-2.** Built by two forks of me in worktrees; I reviewed and stacked them.
+  - A-524 same: issues/schema and issues/counts. Counts come from the issue index over the first
+    2,000 issue files, where main counted all of them.
+  - A-534 same: POST /record/issues with issues[] ≤20 as one commit, plus api's
+    POST /api/repos/:o/:r/conversations.
+  - Left out: similar-title hints come back empty, and with issue files off it answers 422 instead
+    of opening database issues.
+- **hooks-wire-1**, G-395, A-545 and G-124 same:
+  - commitFiles and merge-upstream call plat-actors' judgeWrite before their transaction and
+    commitWrite inside it.
+  - Cost: at most 3 more subrequests. A default-branch sync always asks the engine one push-hooks
+    call, because its paths aren't known.
+
+**Lessons:**
+- My row-patching script assumed 2-space row indents. authority.ts uses 4, so the script ran into
+  the next rows' anchors and the gate caught it. The script now bounds each row by the next `id:`.
+- Proposals that each touch api's route table conflict with every other. Stacking my own into one
+  branch saved the lead the resolution.
+
+## The web suite triage and the route audit (rev-git, 2026-12-15 evening)
+
+**A fork into the reader's own account answered "No such owner".** This was real, not test-side.
+- Cause: the system passed an owned agent's own id as the fork's owner. Owned agents live in the
+  `agents` table, so claimRepo found no account.
+- Main's rule (createUserRepo, users-and-agents-2026-12-13) is that an owned agent creates in its
+  owner's account. **fork-owner-1** applies it to forks: the viewer carries `ownerId`, and
+  `homeOf(viewer)` is the account both use. It is on main as of 020e5df60, per the lead.
+- Test-side, as I told plat-webhooks: the web suite's `critic/atlas-fork` and gh's
+  `acceptance-agents/pfern` land in the owner's account now, so they should read `full_name` from
+  the 202.
+
+**Route audit, my rows** (notebooks/route-audit.md is marked):
+- **watches-1:** GET, PUT and DELETE `/api/v3/repos/:o/:r/watches[/:id]`, fronting rest's existing
+  repoWatches, readRepoWatch, putRepoWatch and deleteRepoWatch (≤ caller + 2).
+  - 401 comes before any Domain call, and 422 for a watch without paths.
+- **overlaps-1**, stacked on watches-1 because both touch api's dispatch and route table:
+  - GET `/api/v3/repos/:o/:r/overlaps` in main's row shape, x-githost-truncated included. New rest
+    `listOverlaps`: the repository, the Repo's overlap index, then one names batch (≤ caller + 3).
+  - The mcp tool calls the Repo directly; the audit's hit was a comment in it.
+- **pulls/:n/view: doc corrected, not served.**
+  - On main, the gateway assembled REST bodies for its own GraphQL. Here GraphQL reads the Repo's
+    view directly, and the web "caller" was a comment.
+  - The Repo's view holds less than main's answer did (no review comments, check runs, statuses or
+    judged required checks). Serving main's shape would add Repo reads for a route with no reader.
+  - docs/api/graphql.md now says what GraphQL reads. This departs from the lead's "delete a doc
+    only where the route was never real", for the reason above.
+
+## After the rewrite (rev-git, 2026-12-15 night)
+
+On main e974b0519:
+- **routes-2:** watches, overlaps, the pulls/:n/view doc correction, and POST/DELETE
+  requested_reviewers. The lead agreed on the view doc.
+  - team_reviewers: slugs, bare or `org/slug`, go to the org Tenant's teams/which on the caller's
+    own seal, as team-repos-2 does. api gets no claim for it.
+- **agent-creator-2:** the web suite's 403 "You can't create repositories under this account" on a
+  fork was the system's fault.
+  - fork-owner-1 put the fork in the owner's account, but RepoService named the agent as the
+    creator. The owner's Tenant mayCreate lets in only the account itself or an org's owner.
+  - An owned agent's plain repository create in its owner's account failed the same way.
+  - `creatorUnder` (repo/creator.ts) skips the creator check under the caller's own account and,
+    for an owned agent, under its owner's.
+
+Proposed:
+- **teams-shape-1** (since merged to main, f711e38fb): pull answers' `requested_teams` was always `[]`.
+  - teams/which now takes ids and answers names.
+  - rest seenOf names the page's requested teams (≤100) in one Tenant call on the caller's seal,
+    which is +1 on each pull answer's bound.
+  - A caller outside the org, or an anonymous one, gets the teams left out, as GitHub leaves out a
+    team the reader can't see. I asked the lead whether outsiders of a public repository should
+    see them; that needs the Repo, not the caller's seal, to vouch.
+
+How the rewrite went:
+- I moved held work with `rebase --onto <new main> <old base>`.
+- Where main's route table had moved, a line-by-line union merge broke the objects. Taking main's
+  file and re-inserting my commits' added blocks before their following context worked. The
+  script that did it is in the transcript, not kept.
+
+## Anonymous git admission (sh-sysdog's finding, rev-git, 2026-12-15 night)
+
+**The finding:** the per-address start bucket (100 in 10 s) caught authenticated clients. git sends
+its stored credential only after a 401, so a push starts with an anonymous probe, and a public
+repository's fetches and ls-remotes arrive anonymous. In selfhost's load.ts, 25 agents behind one
+address got 8–25 429s per kind.
+
+**git-admission-1** (merged to main, 3a0e18c00; the docs' `include.path --add` is there too, from
+sh-sysdog's 796b7ef68, so the branch's later commit 52935f92c isn't needed):
+- A receive-pack request with no Authorization header is challenged before any limiter is charged.
+- The anonymous buckets go to 300 starts and 900 POSTs per 10 s, sized for a NAT of real people.
+- docs/start/agent.md pre-sends the credential from a 0600 include file. Neither the token nor the
+  header appears in argv, and the clone URL no longer carries it.
+
+**Not changed:** a fetch from an authenticated client that doesn't pre-send still counts as
+anonymous, because the server can't tell. Pre-sending is the fix for that; selfhost-lead's enroll
+and the plugin should set it up.

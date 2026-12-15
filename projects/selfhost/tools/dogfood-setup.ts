@@ -7,7 +7,8 @@
 // Dogfood hosts the program's record, this program repository, not githost's code (the owner,
 // 2026-12-12). Every step checks first and only makes what's missing, so it is safe to run again.
 //   1. The owner: a person, a site administrator (made with a token in ROOT/secrets/owner-token
-//      if they don't exist yet), recorded as OWNER in dogfood.env.
+//      if they don't exist yet), recorded as OWNER in dogfood.env. While no provider identity is
+//      linked to them, a one-time sign-in link, opened in the browser (ROOT/secrets/signin.html).
 //   2. Org `githost`, named for the program (base role read), the owner its owner; teams
 //      `agents` and `maintainers`.
 //   3. Repository `githost/program`, private, and refused if it isn't: program main holds the
@@ -20,10 +21,10 @@
 //      --maintainers and --agents, their tokens in their own folders (which needs this to run
 //      outside the agent sandbox). Workers after that: lead's dogfood-mint.ts, from its sandbox.
 // Node built-ins only. selfhost (sh-dogfood; reworked by selfhost-lead for the record), 2026-12-12.
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ORG, REPO, enroll, errorMessage, instance, nonEmpty, say, setEnv } from "./dogfood-lib.ts";
+import { ORG, REPO, enroll, errorMessage, importRecord, instance, mirrorAuth, nonEmpty, say, setEnv } from "./dogfood-lib.ts";
 import type { Account, Me } from "./dogfood-lib.ts";
 
 const args = process.argv.slice(2);
@@ -51,7 +52,10 @@ try {
   const ownerFile = join(I.root, "secrets/owner-token");
   const o = await api<Account>("GET", `/api/admin/accounts/${owner}`, undefined, { ok: [200, 404] });
   if (o.status === 404) {
-    const t = (await api<{ token: string }>("POST", "/api/principals", { name: owner, kind: "human", admin: true })).json.token;
+    // A person's kind is "user" in githost since 15064cff, "human" before it: try the new name first.
+    let made = await api<{ token: string }>("POST", "/api/principals", { name: owner, kind: "user", admin: true }, { ok: [200, 201, 400] });
+    if (made.status === 400) made = await api<{ token: string }>("POST", "/api/principals", { name: owner, kind: "human", admin: true });
+    const t = made.json.token;
     writeFileSync(ownerFile, `${t}\n`, { mode: 0o600 });
     say(`${owner}: made, a site administrator; their token is in ${ownerFile} (sign in with it, then link a provider)`);
   } else {
@@ -67,6 +71,32 @@ try {
   }
   setEnv(I.root, "OWNER", owner);
   env.OWNER = owner;
+
+  // 1b. The owner's way in without a token: while no provider identity is linked to their account
+  // and sign-in has a provider on, a one-time sign-in link (POST /api/admin/signin/links, githost
+  // since the links landed). Following it and continuing with GitHub (or Google) links that identity
+  // to this account and signs in. The link is a credential: it goes only into ROOT/secrets/signin.html
+  // (0600), which redirects to it, and `open` gets that file's path, never the link.
+  const linkFile = join(I.root, "secrets/signin.html");
+  rmSync(linkFile, { force: true });
+  const ids = (await api<{ identities?: unknown[] }>("GET", `/api/admin/accounts/${owner}`)).json.identities;
+  const on = (await api<{ providers?: { id: string }[] }>("GET", "/api/instance")).json.providers ?? [];
+  if (ids !== undefined && ids.length > 0) say(`${owner}: signs in with ${ids.length === 1 ? "a linked identity" : `${ids.length} linked identities`}`);
+  else if (on.length === 0) say(`${owner}: no provider is on (dogfood.sh signin), so sign in with the token`);
+  else {
+    const l = await api<{ url?: string; expiresAt?: string }>("POST", "/api/admin/signin/links", { login: owner, hours: 1 }, { ok: [201, 404, 405] });
+    if (l.status !== 201 || l.json.url === undefined) say(`${owner}: this release has no sign-in links; sign in with the token, then connect a provider under Settings → Sign-in methods`);
+    else {
+      const u = l.json.url.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+      writeFileSync(
+        linkFile,
+        `<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="refresh" content="0; url=${u}"><title>Sign in to githost</title><p><a href="${u}">Sign in as ${owner}</a></p>\n`,
+        { mode: 0o600 },
+      );
+      const opened = process.env.DOGFOOD_NO_OPEN !== "1" && process.platform === "darwin" && spawnSync("open", [linkFile], { stdio: "ignore" }).status === 0;
+      say(`${owner}: no identity linked yet; a one-time sign-in link (good for an hour) ${opened ? "is open in your browser" : "is waiting"}: ${opened ? "" : `open ${linkFile}, then `}continue with ${on.map((p) => p.id).join(" or ")} and it's yours`);
+    }
+  }
 
   // 2. The org and its teams.
   if ((await api("GET", `/api/orgs/${ORG}`, undefined, { ok: [200, 404] })).status === 404) {
@@ -116,30 +146,18 @@ try {
   // Afterwards, `dogfood.sh mirror` keeps one side following the other (MIRROR in dogfood.env).
   const refs = (await api("GET", `/api/repos/${R}/refs`)).json;
   const hasMain = JSON.stringify(refs).includes("refs/heads/main");
-  if (!hasMain) {
+  // An import a restart cut short left refs/imported/ in ROOT/mirror.git: it carries on from there.
+  const unfinished = existsSync(join(I.root, "mirror.git")) && spawnSync("git", ["-C", join(I.root, "mirror.git"), "for-each-ref", "--count=1", "refs/imported"], { encoding: "utf8" }).stdout.trim() !== "";
+  if (!hasMain || unfinished) {
     const origin = nonEmpty(process.env.DOGFOOD_RECORD_ORIGIN) ?? nonEmpty(env.RECORD_ORIGIN) ?? "http://127.0.0.1:7711/git/program.git";
-    // A credential for an http(s) origin, from ROOT/secrets/record-auth, given to git in its
-    // environment (never argv), as dogfood.sh's mirror does.
-    const authFile = join(I.root, "secrets/record-auth");
-    let gitEnv: NodeJS.ProcessEnv = process.env;
-    if (/^https?:/.test(origin) && existsSync(authFile)) {
-      const a = (readFileSync(authFile, "utf8").split("\n")[0] ?? "").trim();
-      gitEnv = { ...process.env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `http.${origin}.extraHeader`, GIT_CONFIG_VALUE_0: a.startsWith("Authorization:") ? a : `Authorization: ${a}` };
-    }
-    const tmp = mkdtempSync(join(I.root, "import-"));
-    try {
-      const t0 = Date.now();
-      execFileSync("git", ["clone", "-q", "--bare", origin, tmp], { stdio: "inherit", env: gitEnv });
-      // As the mirror, like every later pass: no branch should say a person pushed it. Its token
-      // goes to git in the environment, never argv.
-      const u = new URL(repo.json.url);
-      const pushEnv = { ...process.env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `http.${u.origin}/.extraHeader`, GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`mirror:${mirrorToken}`).toString("base64")}` };
-      execFileSync("git", ["-C", tmp, "push", "-q", u.toString(), "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env: pushEnv });
-      const n = execFileSync("git", ["-C", tmp, "for-each-ref", "--format=x"], { encoding: "utf8" }).split("\n").filter((l) => l !== "").length;
-      say(`${REPO}: imported ${n} branches and tags from ${origin} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
-    }
+    // The credentials (the mirror token, and the record's from ROOT/secrets/record-auth) go into
+    // ROOT/mirror.git's own config, as dogfood.sh's mirror_auth keeps them; git reads them from
+    // there, never from its environment or argv. As the mirror, like every later pass: no branch
+    // should say a person pushed it.
+    const u = new URL(repo.json.url);
+    const t0 = Date.now();
+    const n = importRecord(mirrorAuth(I.root, u.origin, mirrorToken, origin), origin, u.toString());
+    say(`${REPO}: imported ${n} branches and tags from ${origin} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   } else say(`${REPO}: has main already; not importing`);
 
   // 6. Enrollment, only when asked (--enroll): the owner's view needs none, and agents keep

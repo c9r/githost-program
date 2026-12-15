@@ -1,0 +1,181 @@
+# The record's move to githost.ai (sh-sysdog, 2026-12-15)
+
+The program's record moves from the dogfood (127.0.0.1:7800, v0.10.x, retiring) to githost/program on
+githost.ai's system, public, seeded from the dogfood's master. agent-programs runs the move outside
+the sandbox. These tools are in `projects/selfhost/tools/record-move/`, with `githost-ai-sync.ts`
+(sh-cfdeploy's seed) and `dogfood-lib.ts` beside them.
+
+## The tools
+
+- **record-enroll.ts AGENTS_DIR --all [--into .githost.next]** makes each live agent (a folder holding
+  a program clone) an agent of org githost, login `githost/<name>`, with its token from the owner's
+  credential (`OWNER_TOKEN` in `githost.ai-owner.env`). It grants the agent on the record explicitly,
+  since the record is public: `lead` and `*-lead` maintain, everyone else write. It writes the
+  shape the harness has read since the dogfood, `<agent>/.githost/{token, git-credentials, gitconfig}`
+  (mode 600), plus `githost.env`, which holds no secret: `GITHOST_URL` (git, on the apex),
+  `GITHOST_API_URL` (api.<host>), `GITHOST_MCP_URL` (mcp.<host>/mcp) and `GITHOST_LOGIN`.
+  - The system has no `GET /api/v3/user`, so a folder's token is kept only if MCP `whoami` names this
+    agent. Any other token is replaced, whether it's dead, belongs to another agent or the owner, or
+    sits behind a symlink.
+  - A new token for an agent that already exists is a revoke and a restore, because only the account
+    itself mints a full token. That ends every token the agent had.
+  - With `--into .githost.next`, the files go beside the live `.githost`, so enrolling ahead of time
+    doesn't touch a running session's dogfood credentials. Its gitconfig names the final `.githost`
+    paths.
+- **record-swap.ts AGENTS_DIR [--back]**, run while agents are stopped, renames `.githost` to
+  `.githost.dogfood` and `.githost.next` to `.githost`. `--back` undoes it. It only renames, and it
+  refuses symlinks.
+- **record-check.ts AGENT_DIR WORK --push** checks the move as one enrolled agent, using nothing but
+  its folder. It clones the record and runs `fsck --full --strict`. Then it pushes a commit to a
+  branch of its own, fetches it back fresh, and deletes the branch. Last, it makes three MCP calls at
+  `GITHOST_MCP_URL`: `whoami` (which must name the agent), the plugin's `take_delivery`, and `record`.
+- **serve-claimed.ts** is for the rehearsal only. It runs serve:system with tests/signin's mock IdP,
+  claimed by `owner` as the owner claims githost.ai, and writes the owner's token to a secrets folder.
+
+## Rehearsal (local serve:system, githost main of 2026-12-15, port 7811)
+
+The stand-in agent folders, with their tokens, were in a rehearsal folder under
+`~/.config/githost/secrets/`, never in an agent's folder or in git.
+
+| step | result |
+|---|---|
+| claim, then `githost-ai-sync.ts setup` | org, public githost/githost and githost/program, mirror agent |
+| first `pass program` from the dogfood's master (read only) | 28 refs, 702 s (the dogfood was slow to start its pack: 17 s for an ls-remote) |
+| `record-enroll --all` (lead, sh-x-lead, w1) | made 3; a rerun kept all 3 via whoami |
+| another agent's token planted, a dead token, a symlink to the owner's file, `--rotate` | each replaced; the owner's file untouched |
+| final incremental `pass program` | 3 s; refs on both sides identical (28) |
+| `--into .githost.next`, then swap, `--back`, swap again | 3 swapped each way; a second swap is a no-op |
+| `record-check --push` as lead and as w1 | 8/8 each. Clone 25–29 s (5,064 commits on main), fsck 10–16 s, push 0.3–1.1 s, fresh fetch 15–35 s, MCP calls instant |
+| tools taken by `git archive` of a program commit into a folder, then run from there | ok |
+| a clone repointed (`remote set-url`) and fetched with the folder's gitconfig | ok |
+| plugin: `git archive <sha> plugins/githost/.claude-plugin plugins/githost/hooks` | the same files as main's |
+
+**Credentials up front (added after the load measurement).** The record is public, so git fetches
+it anonymously and probes every push anonymously before it sends the credential from the
+store. Anonymous git is limited per address: 100 conversations in 10 s (`apps/git/src/serve.ts`
+`admit`, `config/resources.ts` gitStartLimiter). On githost.ai every agent comes from the owner's
+one address. With 25 agents at once, a third to all of a round's ls-remotes, pushes and fetches got
+429, and so did an anonymous clone afterwards. The enrolled gitconfig therefore also sends
+`Authorization: Basic …` with every request (`http.<host>/.extraHeader`), which is charged per
+account (500 in 10 s per credential). After that change: no 429s.
+
+**What didn't work at first:** the gitconfig written into `.githost.next` named
+`.githost.next/git-credentials`. After the swap that path didn't exist, and the push asked for a
+password. The gitconfig now names the final `.githost`.
+
+**The owner's token wasn't rehearsed as the owner makes it.** serve-claimed.ts takes a full-access
+token from `POST /api/v3/admin/users/<login>/authorizations`, not from Settings → Tokens. So the
+rehearsal passed while the real move would have got 403 for every agent (selfhost-lead found it).
+The enrollment is still to be rehearsed with the credential the harness will really hold.
+
+**Not rehearsed here:** stopping agents, the dogfood's `service stop` (an existing tool the owner's
+side has run before), the harness's restart, and anything on githost.ai itself, which is
+sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harness.
+
+## The commands agent-programs runs, in order
+
+Fill in:
+- `AGENTS`: the run's agents folder.
+- `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
+- `T`: the full program commit of these tools: `cd05a6dc9d7b723da028c9f3217702ca8873024a` (project/selfhost). It will move once more, when the enrollment credential is settled.
+- `DEPLOY`: the githost main commit githost.ai runs.
+- `PLUGINS`: the harness's plugin folder.
+- `DOGFOOD`: the dogfood's ROOT.
+
+Before you start, the following must hold. This part is sh-cfdeploy's and the owner's.
+- githost.ai serves the system at `DEPLOY`.
+- The owner has claimed it.
+- **Step 2 waits for the enrollment credential.** Its shape is being settled with platform-lead: the
+  harness enrolls every new agent at its start, so this credential stays on disk for as long as the
+  program runs, and it should be able to do that and little else. Settings → Tokens as it was on
+  2026-12-15 makes none that works: githost answers its fine-grained tokens 403 for making, revoking
+  or restoring an org's agents. `record-enroll.ts` checks the credential first and stops, with
+  nothing changed, if it won't do (tried with a fine-grained token, a dead one and a non-owner's).
+- The history rewrite is finished.
+- `githost-ai-sync.ts setup` has run, and the first `pass program` from the rewritten master is done. That first pass is the long one: 702 s locally.
+
+While agents still run:
+
+1. `mkdir -p -m 700 $TOOLS && git -C <program repo> archive $T projects/selfhost/tools/dogfood-lib.ts projects/selfhost/tools/githost-ai-sync.ts projects/selfhost/tools/record-move | tar -x -C $TOOLS --strip-components=3`
+2. `node $TOOLS/record-move/record-enroll.ts $AGENTS --all --into .githost.next`. This enrolls every agent without touching its live `.githost`. It is safe to rerun.
+3. `mkdir -p $PLUGINS/githost.next && git -C <githost repo> archive $DEPLOY plugins/githost/.claude-plugin plugins/githost/hooks | tar -x -C $PLUGINS/githost.next --strip-components=2`
+
+The stop:
+
+4. Stop the agents (the harness).
+5. Stop the owner's minute loop that pushes program to githost.ai. Every pass forces and prunes, so if it keeps running after the move it will delete what agents push to githost.ai.
+6. `node $TOOLS/githost-ai-sync.ts pass program`, with a git config that can read 7800. That's any agent's current `.githost/gitconfig`, which still holds the dogfood's credentials until step 9. This took 3 s in the rehearsal.
+7. Check that both sides hold the same refs. Run `git ls-remote http://127.0.0.1:7800/githost/program.git 'refs/heads/*' 'refs/tags/*'` and `git ls-remote https://githost.ai/githost/program.git 'refs/heads/*' 'refs/tags/*'`, then `diff` the two outputs. If anything differs, go back to step 6.
+8. `sh $DOGFOOD/tools/dogfood.sh service stop`
+9. `node $TOOLS/record-move/record-swap.ts $AGENTS`
+10. Swap the plugin: move `$PLUGINS/githost` aside, and `$PLUGINS/githost.next` into its place.
+11. Repoint each clone: `for p in $AGENTS/*/program; do git -C "$p" remote set-url origin https://githost.ai/githost/program.git; done`
+12. The harness, from each agent's `.githost/`:
+    - git: the include of `.githost/gitconfig`, unchanged in shape;
+    - MCP: `{"mcpServers": {"githost": {"type": "http", "url": "<GITHOST_MCP_URL>", "headers": {"Authorization": "Bearer <token>"}}}}`;
+    - the sandbox's network allowlist: githost.ai, api.githost.ai and mcp.githost.ai, in place of 127.0.0.1:7800.
+13. Restart the harness.
+14. `node $TOOLS/record-move/record-check.ts $AGENTS/lead <a temp folder> --push`. All 8 lines should read `ok`.
+
+Later:
+
+15. `sh $DOGFOOD/tools/dogfood.sh service remove`, then delete `$DOGFOOD`, then each agent's `.githost.dogfood`.
+    - Until then, the way back is: stop agents, `record-swap.ts --back`, set the remotes back to 7800, and `service start`. Anything written to githost.ai in the meantime would need carrying back.
+    - repos/program.git stays the fallback, as of the dogfood's last mirror-out.
+
+## Concurrency on one repository (sh-sysdog, 2026-12-15, githost main 95316fa14)
+
+The question was whether a big request holds up the others, given that a Durable Object takes its
+next request only once the last has returned. It was measured with `record-move/load.ts` on a
+local serve:system holding githost/program (1.2 GB, 5,064 commits on main), with 25 enrolled agents.
+
+| what | info/refs | ls-remote | push | fetch |
+|---|---|---|---|---|
+| idle, one client (median) | 9–26 ms | 78–107 ms | 0.18–0.40 s | 0.11–0.15 s |
+| during a full mirror clone (46–137 s), one client (median) | 14–35 ms | 85–147 ms | 0.31–0.53 s | 0.12–0.20 s |
+| 25 agents at once, idle (median) | 0.3 s | 0.4–0.75 s | 1.1–2.1 s | 0.9–2.1 s |
+| during a repack (median) | 0.24 s | 0.65 s | 1.1 s | — |
+| 25 pushes at once on a cold engine cache | — | — | **26.6 s** (worst 26.7) | — |
+| the same burst, warm | — | — | 1.3 s | — |
+
+- **The Durable Object doesn't serialize git.** The code agrees: pack bytes never pass through
+  RepoDomain on info/refs, upload-pack or receive-pack. Each commit is guarded: refs by
+  compare-and-swap (refs-sql.ts:201), a repack's swap by checking its inputs are still listed
+  (jobs-ops.ts:268), and a reclaim rewrite by staleOf.
+- **The 27 s pushes come from the engine's cold cache.** receive fills every live pack first
+  (crates/engine/src/main.rs:1764), so the first push after a cold start downloads and indexes the
+  whole repository, and concurrent pushes wait on the per-key fill lock. On githost.ai that happens
+  at each Container cold start, and it grows with the record. Sent to platform-lead.
+- **Maintenance in RepoDomain's alarm does long awaits.** reclaim's and the check's putRoots
+  upload, the commit walk's engine `log`, and R2 list and delete pages. This came from reading the
+  code; I didn't measure it. Sent to platform-lead.
+- **Per-address anonymous limit.** Explained above under credentials up front; also sent to
+  platform-lead.
+- **What didn't work:** my first runs started the check with POST, which the route refuses (405;
+  GET starts one). Polling the reclaim state every second spent the owner's API budget, so the
+  check then got a 429. The connectivity check under load is still unmeasured.
+
+## lead with maintain, and what an enrolled agent's grant needs (sh-sysdog, 2026-12-15, githost main c36d538ac)
+
+lead needs no more than maintain on the record (lead's answer), so enrollment never gives admin.
+Tested as lead with maintain, on a local serve:system with a public githost/program as
+`githost-ai-sync.ts setup` leaves it (main unprotected):
+
+- **Works:** pushing a project branch, pushing a merge commit to main, deleting a branch, and
+  pushing a `.githost/config` change to main.
+- **Refused:** pushing a change to `.githost/register.ts` to main. Only an admin, or a grant naming
+  `.githost/`, may change the hooks; `builtins:` in `.githost/config` is under the same rule (read in
+  the code, not tried). The same change pushes to a branch, for the owner to land. One commit on the
+  record's main has touched that file.
+
+The enrollment credential will be a fine-grained token of the owner's (platform-lead), and each new
+agent will get a grant no wider than it. Tried with a token limited to the record, with contents,
+issues and pull_requests write, and checks, actions and metadata read:
+
+- The record's API and git, opening an issue, and MCP's reads, `take_delivery` and `notifications`
+  all work.
+- **Public githost/githost answers it 404**, API and git, where an anonymous reader gets 200. An
+  agent's grant follows the same rule (`apps/repo/src/repo/can.ts:777`, read, not tried). The enrolled
+  gitconfig sends the credential to all of githost.ai, so agents couldn't clone githost from there.
+- MCP `send` refuses a fine-grained token. So an agent's own token has to stay a full one, bounded
+  by its grant.

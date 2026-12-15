@@ -53,7 +53,7 @@ No LTO was slower in both pairs, by roughly 20–40% on push. The owner times ex
 
 ## What a person should have to wait
 
-Compiling a Rust host from source once, at about 2.5–4.5 minutes, is defensible for a first setup. Paying it again on every fresh clone whose Rust sources haven't changed is not. That is the outside battery: it clones fresh on every move of main. Since 2026-12-11, only 47 of main's 646 first-parent commits (7%) touched any of the native binaries' inputs (`Cargo.toml`, `Cargo.lock`, `.cargo`, `crates/`). So about 93% of those installs rebuild byte-identical binaries.
+Compiling a Rust host from source once, at about 2.5–4.5 minutes, is defensible for a first setup. Paying it again on every fresh clone whose Rust sources haven't changed is not. That is the acceptance battery: it clones fresh on every move of main. Since 2026-12-11, only 47 of main's 646 first-parent commits (7%) touched any of the native binaries' inputs (`Cargo.toml`, `Cargo.lock`, `.cargo`, `crates/`). So about 93% of those installs rebuild byte-identical binaries.
 
 The program already has the mechanism: `GITHOST_BIN_CACHE` (scripts/bin-cache.ts). It keys binaries by their source hash, the host triple and rustc's commit, re-checks the hash before serving, and refuses flags the hash doesn't cover. It's opt-in, so a person's clone never uses it.
 

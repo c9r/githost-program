@@ -1,0 +1,52 @@
+[
+ {
+  "id": "pulls-open",
+  "path": "{path.atlas}/pulls",
+  "as": "ada"
+ },
+ {
+  "id": "pulls-closed",
+  "path": "{path.atlas}/pulls?state=closed",
+  "as": "ada"
+ },
+ {
+  "id": "pulls-label",
+  "path": "{path.atlas}/pulls?labels=bug",
+  "as": "ada"
+ },
+ {
+  "id": "pulls-anon",
+  "path": "{path.atlas}/pulls",
+  "as": "anon"
+ },
+ {
+  "id": "issues-open",
+  "path": "{path.atlas}/issues",
+  "as": "ada"
+ },
+ {
+  "id": "issues-closed",
+  "path": "{path.atlas}/issues?state=closed",
+  "as": "ada"
+ },
+ {
+  "id": "issues-label",
+  "path": "{path.atlas}/issues?labels=bug",
+  "as": "ada"
+ },
+ {
+  "id": "issues-anon",
+  "path": "{path.atlas}/issues",
+  "as": "anon"
+ },
+ {
+  "id": "issue-5",
+  "path": "{path.atlas}/issues/5",
+  "as": "ada"
+ },
+ {
+  "id": "issue-5-anon",
+  "path": "{path.atlas}/issues/5",
+  "as": "anon"
+ }
+]

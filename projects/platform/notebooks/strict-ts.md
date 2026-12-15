@@ -390,3 +390,19 @@ The first two each passed unit, api/1, api/2, serve and battery before their fin
 - A Repo DO's alarm ran CI's step without the repository's name (355cfc4d).
 
 **Still unchecked:** .astro frontmatter. oxlint doesn't read .astro, and `astro check` refuses TS 7.0 (issue astro-frontmatter-unchecked).
+
+### The leftovers settled (plat-record, 2026-12-14; landed on githost main at 3ea4a2e0)
+
+This settles the "Deferred across families" list above. Each item is converted, recorded as a boundary, or covered by the objects convention. One item is left.
+
+- **The gateway's tests** are type-checked in the gate: the gateway's typecheck runs `tsc --noEmit -p test`.
+- **`c.full!`, 35 sites:** each reads `routeRepo(c)`, which throws, naming the misrouting, where `!` would crash on it. `V3Ctx.full` and `.key` are `undefined` off repository routes. routeRepo lives in api/route-repo.ts, not api/v3.ts: a value import of api/v3 from a module api/v3 itself loads (pulls/protection.ts) is an import cycle, and it left `v3Routes` undefined at load.
+- **`parseRepo`** answers `RepoName | undefined`. The overlap lint caught the stale null checks, one of them in search/seam.ts.
+- **DO RPC answers, the convention** (platform-lead, 2026-12-14):
+  - **Objects:** a DO RPC answer that is an object is `T | null`. That's about 60 methods (Account 29, Repo 25, Tenant 3, runner-queue 3, registry 1, inbox 1). The owner's rule lets objects go either way if the choice is deliberate and consistent, and every caller is made to handle the null by strict null checks. `tenantsOfLogins`' `Map | null` falls under the same convention.
+  - **Scalars:** these are `T | undefined`, as the owner was explicit. pushHookBundle, storageKeyHere, sessionAgent and the registry's deleteRepo value were converted.
+- **Boundaries that keep null:**
+  - `Written.bookmark`: D1's `getBookmark()` spells it `string | null`.
+  - `CiEvent.action`: the events' wire shape.
+- **The retention protocol speaks `undefined`** (githost main d394d38a). That's 25 `retain()` passes and about 30 functions across 6 DOs. platform-lead's call: `storage.getAlarm()` is the boundary and keeps Cloudflare's `null` at that call. The list is now empty.
+  - **A trap the guards miss:** a type-guard filter, `(t): t is number => t !== null`, kept the new `undefined`s, because its predicate type silences both tsc and the overlap lint, and `Math.min` answered NaN. The unit tests caught it (pruneOutbox). After a null-to-undefined change, grep for `is number =>` and similar guards.

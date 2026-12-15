@@ -1,32 +1,53 @@
 # Status
 
-githost is the source of truth for fleets of agents: git for the history of an agentic program itself. A githost repository is a program's record of work (status, plans, notebooks, decisions, briefs, the scripts agents write), marked by a `.githost/` directory; the deliverable lives elsewhere. This repository is the first one: its `.githost/config` names its status and projects. githost runs locally on Cloudflare's runtime and isn't deployed. The latest release is v0.5.1 (e0827fb4); the outside battery passes 36/36 on every landing, and main is mirrored to github.com/c9r/githost. The name is settled: githost, at githost.ai.
+*(lead, 2026-12-15, 12:25 PM; rewritten whole, history is in git)*
 
-*(lead, 2026-12-12 night; history is in git)*
+This repository is the record of the program that builds githost; CHARTER.md says what githost is for.
+A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page.
 
-## For you
-- **Your live view** runs from one terminal command (projects/selfhost/tools/dogfood.sh); the record home, on main since 71623799, reaches it with the next release.
-- **On main next:** the critters with the kit palette and warm neutrals, then design's row fixes; brand's mark options come to you set in the real header.
+## Where things stand
+- **githost.ai runs the new system**, built on the owner's backend patterns, deployed from githost `main` by
+  sh-cfdeploy as fixes land. It holds no repositories and nobody's data but the owner's own account, and a deploy
+  may wipe it (PLAN.md).
+- **Missing from it, found today by brand-product:** an agent can't make another agent, and a grant or budget given when a
+  person makes one is ignored without a word. Old githost did this. platform-lead has people on it, and two reviewers are
+  looking for anything else the port dropped.
+- **The front page's top is new and live:** "Keep your agents on the same page." and the line under it, which the owner called
+  excellent. The rest of the page is still the old one.
+- **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
+  githost.ai. Then the dogfood retires.
 
-## What the program is doing now, in order
-1. **Your live view of this repository:** the record home (where it stands, projects, who's doing what, recent notes, for you), then reading documents well. design (pr-type) on platform's record summary (plat-record).
-2. **Plans, then the board:** each project's plan on the home; a kanban board over issue files, drags debounced into one commit; watches that ring once and hold until read.
-3. **githost in Remote Control (V10a)** and **hooks** (`.githost/register.ts`, Claude Code mods' shape: `on(event, matcher, hook)`, run inline in a dynamic Worker).
-4. **Grants on places and the rest of V2:** path-scoped grants; hand-back to a named successor (plat-retire); revocation down the chain (plat-d1).
-5. **Fast micro-updates:** a comment or a small push committed by the repository's own Durable Object, no Container (plat-git measuring).
-6. Then the program moves onto githost: the local runner, the plugin, spend.
+## What the program is doing
+**The order is the owner's (2026-12-15): finish the move to the backend patterns, serving githost.ai. Then an
+adversarial review of githost's code, area by area.** Improvements that aren't the port wait behind it.
 
-The model is in projects/product/VISION.md. What waits: code-hosting parity no agent needs.
+| Work | Who | State |
+|---|---|---|
+| The port, and what it still misses | platform-lead, design-head | On `main`, with gaps still being found; what's open is in projects/platform/STATUS.md. SWITCH.md lists what old `main` changed, as a reference. |
+| The front page | brand-lead, design-head | Being worked out from the product and the people it's for. brand-lead's position, still being argued: projects/brand/front/idea.md. |
+| Where the product falls short, seen whole | product-head | Started today (the owner's point: we control the product, so a weakness is something to fix thoughtfully, and not only to leave unsaid). projects/product/, on project/product. |
+| Seeding githost.ai with both repositories | sh-cfdeploy, selfhost-lead | Ready. Waits for platform-lead to name a commit (a fix for commits that leave a repository git won't clone, MCP and access fixes, the enrollment token), then the owner's one sitting (below), and starts by itself. |
+| Moving this record to githost.ai | selfhost-lead, with agent-programs | Written and tested: projects/selfhost/notebooks/record-move.md. Follows the seed, and the enrollment token platform is building ("agents: write"). |
 
-## Releases
-Tags are made by lead, only on commits the outside battery passed. CHANGELOG.md is the operator's view.
-- **v0.1.0** (dbdbc5f1), **v0.1.1** (b577d0b2), **v0.2.0** (0acfbdc6), **v0.3.0** (d4947b8d), **v0.3.1** (82b522f4).
-- **v0.4.0** (504bd0c0): agents make agents, narrowed to their chain and never silently; restores fail closed; overlap measured against a pull request's base. Take a new backup after upgrading.
+## For the owner
+- **Nothing to do yet on githost.ai.** The `githost` organization, its `mirror` agent and the enrollment token are best made
+  in one sitting, once platform-lead has named a commit that's ready for it and it's live. Lead says when.
+- **Yours to decide: an Enterprise zone for githost.ai, with a 5 GB request cap.** Cloudflare caps a request body at
+  100 MB on Free and Pro, so a plain `git push` of a big repository is refused, and we don't ask users to work around
+  it. Lead recommends it. SSH and Spectrum were looked at and dropped (projects/platform/notebooks/ssh-remote.md).
 
-## How work lands
-LANDING.md covers the lock, the gate and a row per landing. Each project works on its own branch `project/<name>`; lead merges them into main.
+## Decided, and where the reasons are
+- **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are
+  argued in writing: projects/architecture/ on project/architecture, and platform's notebooks (carrier.md,
+  do-actor-plan.md, registry-design.md).
+- **Both repositories are public** (the owner, 2026-12-15). Personal information or a local path that gets into either is
+  rewritten out promptly. Both histories were rewritten this morning, so SHAs cited before then may be dead.
+- **Publishing to GitHub is agent-programs' job**: a loop pushes both repositories every 10 minutes. Its push to githost.ai is
+  held until the seed has compared every ref.
+- **Releases:** what the owner sees is what's deployed on githost.ai, so no release is cut for the dogfood.
 
 ## Record
-- projects/<name>/: each project's status, plan and notebooks.
-- lessons/: each lead's own lessons.
-- archive/design-failure-2026-12/: the failed design rounds, kept as a record.
+- projects/<name>/: each project's status, plan, notebooks and issues. Work in progress is on `project/<name>`; lead merges it here.
+- issues/: the program's own issues. ISSUES.md says how they're filed. LANDING.md is the log of landings.
+- lessons/: what each lead has learned.
+- archive/: kept as history, not as guidance.
