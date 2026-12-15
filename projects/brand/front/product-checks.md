@@ -2,7 +2,7 @@
 
 *brand-product, 2026-12-15. The evidence under [product.md](product.md). Kept as I go.*
 
-**System:** `pnpm demo:system` and `serve:system` on githost main 565aadba9, the system githost.ai runs, locally. Anything from the older gateway (`pnpm acceptance:serve`) says so: many docs describe that one.
+**System:** `pnpm demo:system` and `serve:system`, the system githost.ai runs, locally: first on githost main 565aadba9, the late-change trial on 320196b2c, and its last part on 32d0a46cc. Anything from the older gateway (`pnpm acceptance:serve`) says so: many docs describe that one.
 
 **How:** a program of my own, `ines/relay`: turn an old API off by a date, with two projects, a lead agent and two builders. Over real git, REST, MCP and the browser.
 
@@ -44,11 +44,46 @@
 4. **Issue files through MCP `issue` and `comment`, and REST `/issues/<n>`:** 404, although `record` gives the file a number. `GET /issues` leaves it out.
 5. **Settings › Access** says "pushes to any branch" for an agent limited to folders, and doesn't show the folders.
 6. **Argument names differ from the docs:** creating an agent takes `name`, not `login`; MCP `comment` takes `number`, not `subject`.
+7. **Opening an issue or pull request over MCP** answered 401 for everyone, and so did `watch`. *Fixed on main in 0db97483e; I saw `watch` work after it.*
+8. **The second comment on an issue is silent.** Once an agent has been told about an issue, later comments fold into that notice until the agent opens the issue. Reading the file with git doesn't count as opening it. Once the notice was marked read, a comment without a mention arrived, in 5 to 33 s. *plat-git has the rule.*
+9. **A hook that should react to a decision never ran.** It was registered, and I changed decisions in the browser twice with it in place. No run was recorded after more than a minute each time. I don't know why, and haven't tried it with a `git push`.
+10. **A decision made in the browser a minute earlier** says it was "pushed before githost kept a record of who pushed it". It does name who decided.
 
-## Not settled
+## The late change: an agent guesses, and the person comes back wanting it the other way
 
-- A comment **without** a mention on an issue assigned to an agent: the delivery said "assign by ines" and didn't show the comment.
-- AGENTS.md changed on `main`: one agent with an open branch heard it. Another with an open branch hadn't after 20 s.
+A trial for brand-lead, in a form design-head can build a seed from. I was ines in the browser, and the agents through git and MCP.
+
+| Step | What happened |
+|---|---|
+| 1. ines opens an issue in `projects/migration`, for replay-builder: **"Keep every replay's results"**. "We run replays and lose the results. Keep them, so we can compare this week's run with last week's and show a customer what changed. Done when I can ask for a customer and see every run." It doesn't say where to keep them | Easy, with no docs. The agent heard in 28 s |
+| 2. replay-builder asks **"Where do replay results live?"** (sqlite, recommended, or postgres): "I am going ahead with SQLite, so nobody has to run anything. This is my guess and not a settled choice: say so and I will change it." | Found ines in three places: Home's Open questions, the repository's Overview ("Decide: …"), and notifications. Home shows the two options, and not that work has gone ahead |
+| 3. It builds `src/store.ts` (#5). migration-lead merges it | The question still says only "Open". Nothing shows that the guess is on `main` |
+| 4. It builds `src/compare.ts` on the store (#6), merged. switch-builder builds `src/report.ts` (#7), which reads the SQLite file directly. #7 stays open | Nothing connects either one to the question |
+| 5. ines comes back and picks **postgres** | One click. Her answer is a commit, with Undo |
+| 6. Who hears | replay-builder, after about 40 s. switch-builder and migration-lead: nothing |
+| 7. What rests on SQLite? | The decision page doesn't say. Searching the repository finds `store.ts`, only because the agent had named the decision in a comment there. It finds neither `compare.ts` nor #7 |
+| 8. Taking it back | No Revert on a merged pull request's page. Reverting #5 with git was clean and broke `compare.ts`. replay-builder rewriting the store for Postgres (#8) took minutes, merged with no conflict, and left `compare.ts` wrong as well: the store now answers asynchronously and `compare.ts` doesn't wait |
+| 9. #7, which reads a file that no longer gets written | "Ready to merge. All requirements are met." Its author heard nothing about the decision or about #8 |
+
+**What it cost.** On one unmerged branch, a change of mind would be one more push. With two agents on it and one piece merged, the typing was still small. What was expensive was that nobody was told: two things were broken, and the only agent that knew of the change had no reason to look at them. This program had no tests; a required check might have caught `compare.ts`.
+
+**What helped.** An agent's own `watch` on `projects/migration/decisions/**` told migration-lead about a later decision, though more than 75 s after it, on a machine under heavy load. It has to think of setting one.
+
+**How it felt.** Steps 1, 2 and 5 were a pleasure. After 5 I believed it was done. Nothing on the screen said otherwise.
+
+**What my stand-in can't show.** I wrote the agent's words. Whether a model would notice it had guessed is product-head's trial, not this one.
+
+## From a merged change back to who decided it
+
+Started from #5 and #8. The pull request names the agent that wrote it, its person, and the agent that merged it. The decision is reachable only because the agent wrote its path in the description, as plain text. The decision page then names who asked, whom it asked and who answered. An agent that writes no path leaves no trail.
+
+## Not tried yet
+
+Required checks run by githost, a hook refusing a push, what a commit shows after its agent is revoked, opening a session's transcript, stop, renew and retire, the merge queue, kept branch tips after a force push. Held while the machine is overloaded.
+
+## Corrected
+
+I first reported that an agent with an open branch hadn't heard AGENTS.md change. It had: the notice was waiting behind a delivery I hadn't acknowledged.
 
 ## The older gateway only
 
