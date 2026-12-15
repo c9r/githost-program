@@ -88,7 +88,8 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   held by test/signin.test.ts. Two new sentences (join `state`, claim `session`) sent to design-head.
 
 - plat-web/5 (merged): oxfmt on api.ts and signin.test.ts.
-- plat-web/6 (a19328b2e, proposed): web's code reads (src/lib/code/) over RepoService /code via
+- plat-web/7 (019ebbd2e, proposed): raw's isolation headers (below) and CodeClient generic per action.
+- plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
 ## Code reads (agreed with plat-pack and plat-fetch, 2026-12-15)
@@ -102,6 +103,22 @@ of what design-head reviews, except where a URL a browser follows has to move (b
 - web's own joins: emails→accounts (directory accountsByLogins), branch page→open pulls (collab),
   tag page→releases. Bounds: 1; blame 2; branches 3; tags 2.
 - Moved URL: a README's raw image links go to `/<o>/<r>/raw?ref=…&path=…` (were /api/repos/…/raw).
+
+## Raw bytes on the page host (platform-lead, plat-d1, 2026-12-15)
+
+Raw now serves user bytes on the origin that holds session cookies. Every raw answer:
+`Content-Security-Policy: sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'`,
+nosniff, CORP same-origin, `Vary: Cookie`, `Cache-Control: private` when the read carried a session.
+Type by extension only (png, jpeg, gif, webp, avif, ico; svg under the CSP); else text/plain, or an
+octet-stream attachment for binary. Never from the bytes or anything the repository declares. A
+signed-out read of a private repo is 404, like a missing one. The raw route (at the switch) never
+sets, refreshes or drops a cookie and never redirects into the app, with a test then.
+
+Later, the stronger answer: raw on its own host (as GitHub's raw.githubusercontent.com), so nothing
+on the page origin is user bytes. It needs a second hostname in the router and a way to authorize
+private reads there without the page's session cookie (a short-lived signed URL web mints, as the
+image proxy does). Not now: the headers above close what matters, and a second host is a
+deployment change (selfhost's DNS and TLS) that wants its own decision.
 
 ## Call map (2026-12-15, against project/platform 2bedcc7c and plat-git's reads)
 
