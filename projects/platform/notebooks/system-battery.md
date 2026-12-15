@@ -110,7 +110,8 @@ githost remote. Run nothing in parallel with it, and only in your build wave.
 
 | Run | Tree | Mode | Battery | Large | tests/system |
 | --- | ---- | ---- | ------- | ----- | ------------ |
-| **main** | **main 72ce7f684** | real flows, STRICT | **58 pass, 0 fail** | **import 48.7 s (load 39)** | **22/22, same SHA** |
+| **main** | **main 8891f20e0** (Projects, backup, hooks, CI, search, teams, tags) | real flows, STRICT | **58 pass, 0 fail** | **import 14.8 s (load 54)** | **22/22, same SHA** |
+| main | main 72ce7f684 | real flows, STRICT | **58 pass, 0 fail** | **import 48.7 s (load 39)** | **22/22, same SHA** |
 | oa3 | project/platform 0e05fc4f7 + owner-agent-3 (c97e0ea0a, A-339) + sys-battery/10 | real flows, STRICT | 58 pass, 0 fail (base alone: 58/0) | import 149 s (load 45; the disk was full) | 22/22 (base 22/22) |
 | **final4** | **project/platform 1e28dc457** (plat-d1's imports-expiry-1) | real flows, STRICT | **58 pass, 0 fail** | **import of 273 MiB: 5 parts, 144.4 s (load 85); clone, fsck and commit pass** | **22/22 (sys12), same tip** |
 | final3 | project/platform 760799564 (plat-retire's verify-key fix) | real flows, STRICT | 55 pass, 3 fail (the import's complete: the seal expired, below) | **import failed**: complete answered 401 claims-expired after 79.6 s | cache.test 4/4 on /ada/kiosk (sys-battery/8, on 50a831e70) |
@@ -176,6 +177,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **mf9e:** main 8891f20e0: battery 58/0 (220 pushes at 718 ms, import 14.8 s, load 45–54), test:system 22/22.
 - **m864:** main 72ce7f684: battery 58/0, test:system 22/22.
 - **t732:** project/platform 4e30e3b9e: 53/0 through many pushes, then stopped for main.
 - **oa3 / base:** owner-agent-3 and 0e05fc4f7 with sys-battery/10: both 58/0 and 22/22. Before /10, setup failed on both (3/14).
