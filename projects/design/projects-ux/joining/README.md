@@ -1,8 +1,7 @@
 # Issues on `main`, and a push that a comment never refuses
 
-*projects-ux, 2026-12-15. First half of the write-up product-head asked for: what a push is told, and
-how real clients take it. Nothing here is built in githost. The second half (checks, how the push is
-recorded, linear history, force pushes, whose words a comment is) is still to write.*
+*projects-ux, 2026-12-15. What a push is told, tried with real clients, and then what happens to it in
+githost, worked out from the code at 34ee57354. None of it is built.*
 
 ## What to tell a push
 
@@ -77,3 +76,81 @@ expect git's rows for them, but didn't try them. libgit2 wasn't tried, and gix h
 
 The pushed commit is the join's first parent. `git log --first-parent` then shows the code, the joins,
 and any comment somebody built on. It leaves out comments that were joined.
+
+
+# The commit you pushed is the one that counts
+
+product-head's condition: it has to count for builds, checks, watches and the push's answer. **I think it
+can.** Every ref write goes through one function (`RefsOps.apply`), and checks are read through one file
+(`ci-sql.ts`). This comes from reading the code, not from a trial.
+
+In what follows, you last saw `main` at **B**. Comments have moved it to **T**. You push **P**, and githost
+makes **J**, the join of P and T, and moves `main` from T to J.
+
+## One rule for checks: an issue commit has the checks of the code under it
+
+githost keeps, for each commit it writes for an issue and each join, the code commit it stands for: J
+stands for P, and a comment on top of P stands for P too. Checks are read and written through that. So
+`main` shows P's checks whatever is said on an issue afterward, and a status reported on J lands on P.
+
+**This is needed even without joining, and it should be built first.** githost starts no builds for a
+comment it commits for someone who can't push. From reading the code, that does this today:
+- **On `main`**, the newest commit has no checks once somebody comments.
+- **On a branch with an open pull request** (an issue on a project's branch, from issue-branch-2), one
+  comment gives the pull request a head with no checks, and none will start. Required checks then
+  block the merge until somebody pushes. It also drops approvals where the rule dismisses stale ones (the
+  default for a migrated rule), turns off auto-merge if somebody else turned it on, and takes the pull
+  request out of the merge queue.
+- **With a merge queue**, a comment on `main` rebuilds every group.
+- **With "branches must be up to date"**, a comment on `main` puts every pull request behind.
+
+The rule settles the checks. For the rest, a move that only brings issue commits has to be a quiet one:
+the pull request's head follows, and its approvals, auto-merge and place in the queue stay. The
+queue and "up to date" compare code commits. **For rev-authority to judge:** an approval would then stand
+for a head holding a comment the reviewer didn't see.
+
+## What each thing is told
+
+| | Told |
+|---|---|
+| Builds (`github.sha`, `event.before`) | P, and B |
+| The `push` webhook | `before` B, `after` P: your commits, and no comments. A new field names J |
+| A `push` mod, and path limits | B to P, which is what you changed. The mod doesn't judge the joined comments |
+| Watches, the feed, overlapping work | One push, by you, B to P |
+| Comments that were joined | Nothing new: each was heard when it was written |
+| "Fixes #14" | Your commits only, as today |
+| The ref log | One entry, by you: T to J, naming P |
+| The push's answer | That githost joined N comments, and J |
+| The repository page's newest commit | P |
+
+**Where it still shows:** `GET /branches/main` and `git ls-remote` give J. A tool that compares what it
+deployed with `main`'s tip sees a difference after every comment. Issues on `main` already do that
+without joining.
+
+## Where the join is made
+
+The engine makes it while it checks the push, since that needs the objects. The commit then reads `main`
+again in its transaction. If only another comment came, it joins once more. After that the push is told
+to push again. That adds at most two engine calls to a push, a fixed number. A push that changed the same
+issue file as a waiting commit is refused, as today. A new comment is a new file, so it can't
+conflict.
+
+## Two decisions
+
+- **Require linear history: the rule keeps its meaning, so nothing is joined.** A join is a merge commit,
+  and the rule says there are none. Replaying the comments on top of P would avoid the merge, but it
+  drops commits people already fetched. So under this rule a comment can still refuse a push, and the
+  setting should say so. It's off by default. *(For product-head: this is the one exception to the
+  promise.)*
+- **A force push keeps every comment you hadn't seen**, joined the same way. What you had seen and left
+  out is your doing, as today. Where githost isn't sure what you saw, it keeps them all. Taking words out
+  for good is what erasing is for.
+
+## Order
+
+1. Checks through the code commit, and quiet moves. It fixes the problem above on its own.
+2. What each credential last saw, and the answer to a push (with plat-d1).
+3. The join, the record of it, and force pushes.
+
+**What this rests on that I haven't checked:** that the engine's merge can join only issue files at a
+push's speed on a large repository, and that nothing outside `ci-sql.ts` reads checks by commit.
