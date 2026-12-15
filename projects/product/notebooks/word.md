@@ -115,3 +115,14 @@ So yes: in a repository too big to read whole, the notice alone got a real agent
 - Correcting an assumption that another agent's work rests on without mentioning it.
 - The same when the agent being corrected is already retired: does a person reading "wasn't told" know what to do next?
 - An answer changed afterwards, on a running system.
+
+## An answer arriving in the middle of the work it changes (agent-programs' run, recorded by product-head, 2026-12-15)
+
+From lead's account; I haven't read the transcript. One run: real Claude Code (Opus), the plugin on githost's main, a local githost.
+
+The issue asked for monthly statements and didn't say that ines's months close on the 25th. After 2 min 40 s hazel asked three questions, and built on stated assumptions meanwhile. ines answered one and added that months close on the 25th. It entered the session 37 s later, in the middle of a turn. hazel opened it 2 s after that, and 15 s on had rewritten the month code and everything built on it. The pull request was right, and named the unanswered questions as assumptions. 12 minutes, $2.45.
+
+**What it doesn't show:**
+- **hazel never said it was assuming calendar months.** It didn't know it was guessing. ines caught it by adding what she knew while answering something else. So a list of what agents say they're assuming won't show the guess that matters most. A question or a status still gives the person a moment to say it, even when it's about something nearby.
+- hazel had just read another repository's AGENTS.md that names `ask_decision`, so it may not have asked without it.
+- No second agent built on the same belief. That's [word-run.md](word-run.md).
