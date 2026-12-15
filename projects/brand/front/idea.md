@@ -21,11 +21,20 @@ Putting an agent in charge of the others gives a person their attention back. It
 
 Agents making agents, with a share of their maker's access and money, would make 3 much stronger. It isn't live, so it isn't in the idea's proof.
 
-## What's missing: the plan, before it's built
+## A wrong guess should be cheap
 
-brand-audience's point, and I think it's the most important gap. Ideas 1 and 2 help only once the work exists: Leonhardt could see that the agent had chosen SQLite, and say so, after it was built. People whose setups work see the plan first. So the idea needs a moment before the work, where a person reads what an agent means to do and changes it while that's cheap, without having to approve everything.
+brand-audience found the gap: ideas 1 and 2 help only once the work exists. Leonhardt could see that the agent had chosen SQLite, and say so, after it was built. I first wrote that a person needs to catch the choice in the plan. The owner sees it differently, and calls it central to why githost is built on git (2026-12-15, via lead): they'd rather an agent go ahead with its best guess and be steered later than sit idle for hours waiting for them. Forgiveness instead of permission, where that's appropriate.
 
-On githost a plan is a file, so it can come as a pull request, and `main` can be closed to the agent until someone merges it. That's reasoning from the parts. Nobody has tried it as a person would, so brand-product is trying it. If it's good, it probably belongs ahead of idea 1. If it's awkward, it's a finding for the product and stays off the page.
+I think that's the better idea. It lets someone leave, and waiting for approval doesn't. It asks four things of the product:
+
+1. **The guess is marked as a guess,** where the person will come across it.
+2. **Changing it reaches** the agents building on it.
+3. **What was built on it can be found.**
+4. **It can be taken back** without losing the rest.
+
+Git gives us much of the last one: the work is on a branch, with its history. The others are githost's to do. From the docs only: a decision file can carry the asker's recommendation and stay open while work goes on. Nothing I found says the agent has gone ahead on it, or links the work that rests on it. brand-product is trying it.
+
+Where it could fail: days of work on a wrong guess may not be cheap to undo; an agent may not know it guessed; and a deploy, money or an email can't be taken back, so those still need permission.
 
 ## What a page can show
 
@@ -36,7 +45,7 @@ design-head visited the seeded demo as a person coming back (2026-12-15). What w
 - Idea 3: one clear picture, once an agent's page shows its limits beside its spend. It doesn't yet.
 - Idea 4: invisible in a screenshot, unless we follow one decision: asked, answered, then used weeks later by an agent that wasn't there.
 
-**A thought, not settled:** that may be the shape of the whole page. Follow one choice, such as which database, from the plan where the person catches it, through the work, to the agent that relies on it weeks later. The ideas would then be moments in one story rather than four features. It depends on each step really happening in the product.
+**A thought, not settled:** that may be the shape of the whole page, and the owner thinks a narrative running through it, even only in the examples, could really help. Follow one choice. An agent makes its best guess, says so, and carries on. The person comes back the next day and wants it the other way. The agents building on it hear, and the work changes. Weeks later, an agent that wasn't there relies on the answer. The ideas would then be moments in one story rather than four features. It depends on each step really happening in the product.
 
 ## What we can't promise
 
