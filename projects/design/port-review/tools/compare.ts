@@ -35,6 +35,13 @@ type Png = InstanceType<typeof PNG>;
 type Page = import("playwright-core").Page;
 type Browser = import("playwright-core").Browser;
 
+/** Click; when something covers the target (WebKit's hit test after a full-page capture has said
+ *  <html> intercepts pointer events), activate it from the page instead, as a keyboard user would. */
+async function clickOrPress(page: { locator(s: string): { first(): { click(o: { timeout: number }): Promise<void>; evaluate(f: (el: HTMLElement) => void): Promise<void> } } }, sel: string): Promise<void> {
+  const el = page.locator(sel).first();
+  await el.click({ timeout: 5_000 }).catch(() => el.evaluate((e) => e.click()));
+}
+
 /** A step after the page loads: fill a field, click (and wait for the navigation it starts), or wait. */
 type Step = { fill: [string, string] } | { click: string } | { wait: number };
 interface Route { id: string; path: string; as?: string; status?: number; steps?: Step[] }
@@ -124,7 +131,7 @@ async function shoot(b: Browser, engine: string, s: Side, r: Route, v: (typeof V
     for (const st of r.steps ?? []) {
       if ("fill" in st) await page.fill(st.fill[0], st.fill[1]);
       else if ("click" in st) {
-        const [nav] = await Promise.all([page.waitForNavigation({ waitUntil: "load", timeout: 30_000 }).catch(() => null), page.click(st.click)]);
+        const [nav] = await Promise.all([page.waitForNavigation({ waitUntil: "load", timeout: 30_000 }).catch(() => null), clickOrPress(page, st.click)]);
         if (nav) res = nav;
       } else await page.waitForTimeout(st.wait);
     }

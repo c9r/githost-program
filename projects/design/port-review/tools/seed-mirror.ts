@@ -100,7 +100,8 @@ import { join } from "node:path";
 const ARGS = process.argv.slice(2),
   INBOX = ARGS.includes("--inbox"),
   RUNNERS = ARGS.includes("--runners"),
-  ORG = RUNNERS || ARGS.includes("--org");
+  ORG = RUNNERS || ARGS.includes("--org"),
+  AGENTS = ARGS.includes("--agents");
 const BASE = process.env.BASE ?? "",
   ADMIN = process.env.ACCEPTANCE_TOKEN ?? "",
   WORK = ARGS.find((a) => !a.startsWith("--")) ?? "";
@@ -429,6 +430,14 @@ if (INBOX && grace !== undefined) {
       await api("DELETE", `/api/v3/notifications/threads/${t.id}`, undefined, ada.token);
     }
   threads = { pull: t41.id, mention: t43.id };
+}
+// --agents: web-account's /settings/agents seed: builder-1 named "Builder", and old-bot, revoked.
+if (AGENTS) {
+  await clock(30);
+  await api("PATCH", "/api/v3/user", { name: "Builder" }, builder.token);
+  await api("POST", "/api/v3/user/agents", { login: "old-bot" }, ada.token);
+  await clock(20);
+  await api("DELETE", "/api/v3/user/agents/old-bot", undefined, ada.token);
 }
 await clock(null);
 // --org: hopper's invitation, on the real clock: an invitation lasts 7 days (repo/access.ts
