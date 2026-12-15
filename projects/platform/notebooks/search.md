@@ -95,3 +95,41 @@ api/2's "delegation: the delegate is notified with reason 'delegated'" failed tw
 - Cost, local serve: anonymous code search 3 subrequests (the limiter, the Repo DO, the engine), the
   same as a member's (tests/api asserts the two are equal); issue search 2. Latency c=1 p50 21 ms,
   c=32 112/s, about one repository read; a code page makes about 10 reads.
+
+## Review qualifiers, phase 2 (plat-git, 2026-12-15)
+
+The Tenant's reviews index now answers the rest of main's issue and pull request qualifiers. It
+came in three proposals: A for people, B for labels, C for dates and the merge queue. Each is a
+table or columns the review/upsert keeps. No old event shape is accepted, since no fixture replay
+needed one.
+
+- **People (A).** `review_people(repo, number, account, roles)`, where roles is a bitmask: 1
+  assigned, 2 asked to review, 4 mentioned, 8 commented. An upsert replaces bits 1 and 2 from the
+  entry's whole lists. Bits 4 and 8 come from the event's own `added` (its mentions, at most 50 a
+  text, and a comment's author) and only ever grow. So a long thread's commenters and mentions are
+  never capped. A 100-cap was considered and rejected as a silent wrong answer (platform-lead).
+  `involves:` is the author OR any bit.
+- **Labels (B).** `repo/label` is sent once per label created, edited, deleted or restored, never
+  once per issue. The Tenant keeps `repo_labels` (name, name_lc, color, deleted) and
+  `review_labels` (ids). A rename is one row. A deleted label's rows stay, hidden, so a restore
+  shows it again with nothing re-sent. Labels an issue creates by name now record their own
+  `issues.label_created`; before, nothing told the Tenant they existed. `label:a,b` is any of a
+  group, and repeated `label:` is every group, both case-insensitive.
+- **Dates and queue (C).** created_at, closed_at and merged_at are columns. A pull's queue entry
+  (base, seq, shown state, enqueued_at) lives in `review_queue`, and its position is counted at
+  read among the same repo and base (at most the Repo's 100 a queue), so a pull leaving sends
+  nothing for those behind it. Queue steps change the shown state without an event, so
+  merge-queue-ops calls `ReplicationOps.recordReview` for each change:
+  - build started, and build failed;
+  - locked to land, and settled to failed;
+  - each entry a jump or removal requeues (at most MAX_ENTRIES).
+- **Directory counts (admin-principals).** `repo_counts(owner_id, n)` counts ready repositories,
+  kept by triggers on `repos`, and accountsPage joins it, so a site administrator's list reads its
+  counts in its one query. Repo's test helper for the directory now keeps a trigger's BEGIN…END
+  whole; Miniflare's migrations already did.
+
+### One repository's search, for every reader (plat-git, 2026-12-15)
+
+`/reads/reviews?repoId=` no longer reads the reader's own sources. It reads the repository's own Tenant, which costs 2 calls: the directory's `repo_tenants` row, then the Tenant's `/feed/pull`. It reads on the reader's seal, or on an anonymous claim for a stranger, so the Tenant ranks whoever reads. Before this, a reader who reached a repository only because it was public got a false empty, because the merged read never had that Tenant among their sources. The answer's cursor is the merged reads' own (`c1.`), with one source. The issue-search-reach gap is gone.
+
+What didn't hold: web's mock review entries didn't carry the Listed fields that the qualifier phases added. Search then read `createdAt` from an entry that lacked it, and /search?type=issues returned a 500. The mock now fills those fields by default. When an entry type grows, update the mock in the same change.
