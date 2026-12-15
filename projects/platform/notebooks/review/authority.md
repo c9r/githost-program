@@ -299,6 +299,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | A CI job on githost.ai can connect anywhere (`enableInternet: true`). ci.md promised it couldn't. Found by rev-git. | plat-pack | **Decided: open is right** (platform-lead, 2026-12-15), and ci.md was wrong. See "CI's network" below. |
 | githost commits issue files on a locked branch: `writerOf` asks `can()` with no ref, so the lock isn't seen. | projects-ux, issue-files-2 | **Fixed** at `f5a461316`, read and passed; not landed, waiting on the next row. |
 | An issue file titled `Fixes #12` closes #12, even from someone with only the read role, because the closing walk trusts whoever moved the default branch. Found by plat-record; **rev-authority missed it** when passing the rule, and confirmed it by reading. | projects-ux, issue-files-2 | Open. Agreed fix: closing isn't armed for a commit marked as an issue (refs-ops.ts:110). Not in `f5a461316`; asked for again, with a test. To fix before it lands. |
+| Webhooks skip the operator's own Cloudflare protections. `repo` sends them (webhooks-queue.ts:35) without `global_fetch_strictly_public`, and Cloudflare's docs say a request to the Worker's own zone then goes straight to its origin. A repository admin could reach another site on a self-hoster's domain and read the answer in the delivery log. By reading, not tried. | plat-webhooks | Open, sent 2026-12-15. Suggested: set the flag on `repo` and on any Worker that fetches an address somebody else chose. |
 | A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
 
 ### Verdicts
@@ -373,6 +374,14 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
 - **Injecting alone isn't enough:** publishing or signing often needs the value inside the job.
 - **product-head's to decide:** whether a new secret works on every branch. rev-authority would keep GitHub's default and say on the page that everyone who can push can use it.
 - **Split with hooks-lead:** where a mod's calls may go, and how many, is theirs; the secret is in product-head's plan. rev-authority reviews both.
+
+- **How an agent uses a secret without seeing it** (the owner's question, through lead; product-head defines it). If the agent chooses the program, it chooses what happens to the secret. rev-authority's advice, from Cloudflare's docs, nothing run:
+  1. The usual way: the program gets a stand-in, and githost swaps in the value as the request leaves for that secret's host.
+  2. For signing, databases and SSH: a fixed, reviewed job that the agent can start but not change.
+  3. Where a service offers it, a key that lasts minutes.
+  - Scrubbing is a second layer. Hiding a key doesn't limit what it's used for, and on someone's own computer it holds only if the value stays on githost.
+- **Mods calling out** (hooks-lead, calls-out.md on project/hooks): one door for githost's API and the outside is fine. Asked for: rebuild the request without the mod's `cf` options, set the strictly-public flag, refuse `connect()` and WebSockets, and load a fresh sandbox for each run that calls out, since a warm one can't say which run is calling.
+- **One container per job** (plat-actors leads, what-runs.md). Asked for: whatever reads the workflow never runs a job's code or holds a value; the Repo decides what a job gets; a job's token and secrets are given out once. Where the names can't be read ahead (`toJSON(secrets)`), the job gets what its run may have, and its log says so.
 
 ### Designs agreed, code still to read
 
