@@ -37,6 +37,15 @@ Rebuild: `node sheet.ts <dir>`, then `NM=<node_modules with opentype.js, @fontso
 
 **At true 1x on a light tab bar** every reading is as pale as the G critter was (`4-tabs-16-at-1x-enlarged-3x.webp`). That's the thin drawing, and the record says not to thicken it. A compact silhouette (C), or a strong one (A), is what holds it there.
 
+## The casing: does a creature free the capital?
+
+*Added after the owner's read of identity/casing/: beside a G mark, a capital G reads as a repeat, so with the G critter the name stays lowercase.* Board 3 sets every reading beside githost and GitHost at the same size, day and night, with today's G critter in the first row for comparison. In that first row "G GitHost" stutters. **With every creature it doesn't. None of them is a letter, so nothing repeats, and GitHost reads as a name beside its mark.** On this question the readings differ only in how they sit beside the word:
+- **A, the pair:** its diagonal leans into the word, so the mark points at the name. It's the liveliest lockup.
+- **C, the cluster:** it sits round and still before the word, more like a seal than a letter. It's the steadiest at the header's 20px.
+- **B and D** also free the capital, but in the header B is a blob and D is a hat.
+
+So on casing, any creature frees the capital, and the choice between githost and GitHost goes back to the reasons in identity/casing/ (the line "Agents forget. GitHost remembers.") rather than to the mark.
+
 ## Recommendation
 
 **A, the pair, refined**, with C as the fallback. A has the beauty, etherealness and intrigue the owner asks of a mark, and its idea is githost's own: a person and an agent, one body, swimming together. Its one problem, the rocket, comes from posture and from the straight trail, not from the idea, and the next round can fix both. If refining it doesn't lose the rocket at 16 and 32, C is the safe choice: the clearest at every size, and calm, though less alive. Before deciding I'd show the owner A and C large, side by side.
