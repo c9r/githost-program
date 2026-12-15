@@ -265,3 +265,14 @@ sources check ([]), mcp's 38 tests and lib's 116 Node and 10 workerd tests are a
   relaxed the check to ignore type-only imports.
 - **Next:** the supervisor and session tools, on auth's clients, which have landed, then code reads
   and commit_files as plat-pack's code aspect lands.
+- **take_delivery and send, proposed** (mcp-inbox-2, stacked on mcp-pulls). take_delivery is Inbox's
+  POST /deliveries/take and answers at once; `wait` is accepted and ignored. send takes 3
+  recipients, down from the gateway's 5: one directory batch plus one Inbox /messages call each
+  fits the bound of 4. A refusal names who refused and why, and doesn't stop the other recipients.
+- **Waiting on auth:** the Account declares /whoami, /session*, /budget* and /session/usage in
+  routes.ts and its clients, but doesn't dispatch them yet. whoami, session, report_usage and the
+  supervisor tools wait for them, and then need `auth` in mcp's verify aud.
+- **The route tables undersay what the fronts send:** Repo's issues, pulls, refs and Inbox routes, and
+  the Account's, declare a bare `principal`. The fronts send S(front, purpose) on the seal, and both
+  Domains unwrap it at runtime, so calls work but check:workers can't catch a mismatch. Each route
+  should add service(FRONTS, purpose); I raised it with platform-lead.
