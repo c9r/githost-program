@@ -15,7 +15,202 @@ API_ROUTES' method and path. Wildcard routes match by prefix. This is rough: a d
 a route in prose matches too, and `<agent>`-style placeholders aren't normalized. Each row needs a
 look before anyone acts on it. The script is below so anyone can rerun it.
 
-## Result, checked against the dispatch (17:55 UTC)
+## Live, on main 5eec90e40 (18:10 UTC): the definitive answer
+
+How it was probed:
+- serve:system at 5eec90e40, claimed by `root` through the mock IdP. Setup made a repository
+  `root/probe` with one pushed commit, an org `porg` with team `core`, and an agent `root/pa`.
+- Each of the 77 lines (the 67 distinct documented routes, the 9 CI and status routes, and one
+  duplicate) was asked with root's full token and an empty JSON body. The status and the first
+  110 characters of each answer are kept below.
+- The first pass retired `root/pa` partway (its retire answered 202), so the agent routes after it
+  were asked again with a fresh agent and no retire before them. The second run's answers stand
+  where they differ.
+- A 404 shaped `{"type":"not-found","message":"Not Found"}` is api's own unrouted answer only when
+  the dispatch agrees. The two such 404s that were really a missing resource are marked served:
+  - a session's transcript: sessions-ops.ts:661 serves it, and session 1 didn't exist;
+  - DELETE user/tokens/:id: it answers `no-such-token`.
+
+**64 miss.** 48 have a caller in web, mcp or the plugin; the other 16 are only documented.
+
+Sorting by caller is a heuristic: it greps the route's last two literal segments in apps/web/src,
+apps/mcp/src and plugins, ignoring the method. So a hit says "something calls a path ending so",
+and a few hits are loose; GET /user's hit in AccountRepos.astro is one. gh isn't grepped. gh's own
+calls among the misses are GET /user (gh auth status, gh api user), and actions/runs and workflows
+(gh run, gh workflow).
+
+### Misses that something calls (the regression)
+
+| status | route | caller (first hit) |
+|---|---|---|
+| 405 | `DELETE /api/v3/orgs/X/members/X` | web(apps/web/src/lib/orgs.ts:1) |
+| 404 | `DELETE /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) |
+| 404 | `DELETE /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) |
+| 404 | `DELETE /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) |
+| 404 | `DELETE /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) |
+| 404 | `GET /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
+| 404 | `GET /api/v3/notifications/count` | web(apps/web/src/components/AppHeader.astro:10) |
+| 404 | `GET /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
+| 404 | `GET /api/v3/orgs/X/plan` | web(apps/web/src/lib/account/billing.ts:3) |
+| 404 | `GET /api/v3/orgs/X/teams/X/repos` | web(apps/web/src/pages/orgs/[org]/teams/index.astro:30) |
+| 404 | `GET /api/v3/repos/X/X/actions/runs` | web(apps/web/src/components/ChecksSummary.astro:15) |
+| 404 | `GET /api/v3/repos/X/X/actions/runs/X` | web(apps/web/src/components/ChecksSummary.astro:15) |
+| 404 | `GET /api/v3/repos/X/X/actions/runs/X/jobs` | web(apps/web/src/components/states.ts:46) |
+| 404 | `GET /api/v3/repos/X/X/actions/workflows` | web(apps/web/src/lib/api.ts:1218) |
+| 404 | `GET /api/v3/repos/X/X/overlaps` | mcp(apps/mcp/src/tools/overlap-tool.ts:4) |
+| 404 | `GET /api/v3/repos/X/X/pulls/X/view` | web(apps/web/src/lib/collab.ts:139) |
+| 404 | `GET /api/v3/repos/X/X/watches` | web(apps/web/src/lib/account/watching.ts:3) |
+| 404 | `GET /api/v3/search/index/X` | web(apps/web/src/lib/code/reads.ts:593) |
+| 405 | `GET /api/v3/user` | web(apps/web/src/components/AccountRepos.astro:19) |
+| 405 | `GET /api/v3/user/agents` | web(apps/web/src/lib/agents.ts:37) |
+| 404 | `GET /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) |
+| 404 | `GET /api/v3/user/notices` | web(apps/web/src/lib/api.ts:585) |
+| 404 | `GET /api/v3/user/plan` | web(apps/web/src/layouts/SettingsLayout.astro:36) |
+| 404 | `GET /api/v3/user/push` | web(apps/web/src/components/collab/ReviewForm.astro:103) mcp(apps/mcp/src/transport/transport-ops.ts:185) |
+| 404 | `GET /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) |
+| 404 | `GET /api/v3/user/watches` | web(apps/web/src/lib/api.ts:1636) |
+| 404 | `GET /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) |
+| 404 | `GET /api/v3/users/<you>/sessions` | web(apps/web/src/lib/sessions.ts:365) |
+| 404 | `PATCH /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
+| 405 | `PATCH /api/v3/orgs/X` | web(apps/web/src/components/InvitationForm.astro:5) |
+| 404 | `PATCH /api/v3/orgs/X/agents/X` | web(apps/web/src/components/AgentsPanel.astro:4) |
+| 404 | `PATCH /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) |
+| 404 | `PATCH /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) |
+| 404 | `POST /api/v3/notifications/read` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:1) |
+| 405 | `POST /api/v3/orgs/X/teams` | web(apps/web/src/lib/format.ts:211) |
+| 404 | `POST /api/v3/repos/X/X/actions/runs/X/cancel` | web(apps/web/src/components/ChecksSummary.astro:112) |
+| 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun` | web(apps/web/src/lib/api.ts:1270) |
+| 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun-failed-jobs` | web(apps/web/src/lib/api.ts:1277) |
+| 404 | `POST /api/v3/user/agents/X/restore` | web(apps/web/src/components/AgentsPanel.astro:149) mcp(apps/mcp/src/tools/supervisor-tools.ts:464) |
+| 404 | `POST /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) |
+| 404 | `POST /api/v3/user/push/devices/X/test` | web(apps/web/src/lib/api.ts:1671) |
+| 404 | `POST /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) |
+| 404 | `POST /api/v3/users/<login>/messages` | web(apps/web/src/lib/api.ts:1570) |
+| 404 | `PUT /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
+| 404 | `PUT /api/v3/notifications/threads/X/subscription` | web(apps/web/src/lib/api.ts:1591) |
+| 404 | `PUT /api/v3/repos/X/X/notifications` | web(apps/web/src/lib/api.ts:1549) |
+| 404 | `PUT /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) |
+| 404 | `PUT /api/v3/user/marks/X` | web(apps/web/src/components/collab/MergeBox.astro:198) |
+
+### Misses that are only documented (docs to correct, or routes to serve)
+
+| status | route | caller (first hit) |
+|---|---|---|
+| 404 | `DELETE /api/v3/orgs/X/invitations/X` | - |
+| 405 | `DELETE /api/v3/orgs/X/teams/X/memberships/X` | - |
+| 404 | `DELETE /api/v3/repos/X/X/invitations/X` | - |
+| 404 | `DELETE /api/v3/user/memberships/orgs/X` | - |
+| 404 | `DELETE /api/v3/users/X/repository_invitations` | - |
+| 404 | `GET /api/v3/admin/users/X/notification-stats` | - |
+| 404 | `GET /api/v3/orgs/X/invitations` | - |
+| 404 | `GET /api/v3/repos/X/X/invitations` | - |
+| 404 | `GET /api/v3/user/memberships/orgs` | - |
+| 404 | `GET /api/v3/user/memberships/orgs/X` | - |
+| 404 | `PATCH /api/v3/user/memberships/orgs/X` | - |
+| 404 | `POST /api/v3/notifications/deliveries/X/ack` | - |
+| 404 | `POST /api/v3/search/reindex` | - |
+| 404 | `POST /api/v3/user/sessions/<session>/usage` | - |
+| 404 | `POST /api/v3/users/X/adopt` | - |
+| 405 | `PUT /api/v3/orgs/X/memberships/X` | - |
+
+### Every answer (first run, then the agent re-run)
+
+```
+404  DELETE /api/v3/orgs/X/invitations/X  /api/v3/orgs/porg/invitations/1  {"type":"not-found","message":"Not Found"}
+405  DELETE /api/v3/orgs/X/members/X  /api/v3/orgs/porg/members/root  {"type":"method","message":"Method Not Allowed"}
+405  DELETE /api/v3/orgs/X/teams/X/memberships/X  /api/v3/orgs/porg/teams/core/memberships/root  {"type":"method","message":"Method Not Allowed"}
+404  DELETE /api/v3/repos/X/X/invitations/X  /api/v3/repos/root/probe/invitations/1  {"type":"not-found","message":"Not Found"}
+404  DELETE /api/v3/repos/X/X/watches/X  /api/v3/repos/root/probe/watches/1  {"type":"not-found","message":"Not Found"}
+404  DELETE /api/v3/user/agents/X  /api/v3/user/agents/pa  {"type":"not-found","message":"Not Found"}
+404  DELETE /api/v3/user/memberships/orgs/X  /api/v3/user/memberships/orgs/porg  {"type":"not-found","message":"Not Found"}
+404  DELETE /api/v3/user/mutes  /api/v3/user/mutes  {"type":"not-found","message":"Not Found"}
+404  DELETE /api/v3/user/push/devices/X  /api/v3/user/push/devices/1  {"type":"not-found","message":"Not Found"}
+404  DELETE /api/v3/user/tokens/X  /api/v3/user/tokens/1  {"type":"no-such-token","message":"No such live token"}
+404  DELETE /api/v3/users/X/repository_invitations  /api/v3/users/root/repository_invitations  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/admin/users/X/notification-stats  /api/v3/admin/users/root/notification-stats  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/notifications  /api/v3/notifications  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/notifications/count  /api/v3/notifications/count  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/notifications/threads/X  /api/v3/notifications/threads/1  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/orgs/X/invitations  /api/v3/orgs/porg/invitations  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/orgs/X/plan  /api/v3/orgs/porg/plan  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/orgs/X/teams/X/repos  /api/v3/orgs/porg/teams/core/repos  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/repos/X/X/actions/runs  /api/v3/repos/root/probe/actions/runs  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/repos/X/X/actions/runs/X  /api/v3/repos/root/probe/actions/runs/1  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/repos/X/X/actions/runs/X/jobs  /api/v3/repos/root/probe/actions/runs/1/jobs  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/repos/X/X/actions/workflows  /api/v3/repos/root/probe/actions/workflows  {"type":"not-found","message":"Not Found"}
+422  GET    /api/v3/repos/X/X/commits/X/pulls  /api/v3/repos/root/probe/commits/0179c743893d8578400377ba692a9ff219085126/pulls  {"type":"validation","message":"No commit found for SHA: unknown ref 0179c743893d8578400377ba692a9ff219085126/
+422  GET    /api/v3/repos/X/X/commits/X/status  /api/v3/repos/root/probe/commits/0179c743893d8578400377ba692a9ff219085126/status  {"type":"validation","message":"No commit found for SHA: unknown ref 0179c743893d8578400377ba692a9ff219085126/
+422  GET    /api/v3/repos/X/X/commits/X/statuses  /api/v3/repos/root/probe/commits/0179c743893d8578400377ba692a9ff219085126/statuses  {"type":"validation","message":"No commit found for SHA: unknown ref 0179c743893d8578400377ba692a9ff219085126/
+404  GET    /api/v3/repos/X/X/invitations  /api/v3/repos/root/probe/invitations  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/repos/X/X/overlaps  /api/v3/repos/root/probe/overlaps  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/repos/X/X/pulls/X/view  /api/v3/repos/root/probe/pulls/1/view  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/repos/X/X/watches  /api/v3/repos/root/probe/watches  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/search/index/X  /api/v3/search/index/root%2Fprobe  {"type":"not-found","message":"Not Found"}
+405  GET    /api/v3/user  /api/v3/user  {"type":"method","message":"Method Not Allowed"}
+405  GET    /api/v3/user/agents  /api/v3/user/agents  {"type":"method","message":"Method Not Allowed"}
+404  GET    /api/v3/user/memberships/orgs  /api/v3/user/memberships/orgs  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/user/memberships/orgs/X  /api/v3/user/memberships/orgs/porg  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/user/mutes  /api/v3/user/mutes  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/user/notices  /api/v3/user/notices  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/user/plan  /api/v3/user/plan  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/user/push  /api/v3/user/push  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/user/push/devices  /api/v3/user/push/devices  {"type":"not-found","message":"Not Found"}
+200  GET    /api/v3/user/tokens  /api/v3/user/tokens  [{"id":"ff75e7ac-dd4f-42c9-a76f-0ecc8427e8be","name":"first administrator","full_access":true,"permissions":{}
+404  GET    /api/v3/user/watches  /api/v3/user/watches  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/users/<agent>/budget  /api/v3/users/root%2Fpa/budget  {"type":"not-found","message":"Not Found"}
+422  GET    /api/v3/users/<agent>/reach  /api/v3/users/root%2Fpa/reach  {"type":"validation","message":"repo is the owner/name the comment is in"}
+200  GET    /api/v3/users/<agent>/sessions  /api/v3/users/root%2Fpa/sessions  {"state":"none","since":null,"session":null,"sessions":[],"pruned_before":null}
+404  GET    /api/v3/users/<agent>/sessions/<id>/transcript  /api/v3/users/root%2Fpa/sessions/1/transcript  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/users/<you>/sessions  /api/v3/users/root/sessions  {"type":"not-found","message":"Not Found"}
+404  PATCH  /api/v3/notifications/threads/X  /api/v3/notifications/threads/1  {"type":"not-found","message":"Not Found"}
+405  PATCH  /api/v3/orgs/X  /api/v3/orgs/porg  {"type":"method","message":"Method Not Allowed"}
+404  PATCH  /api/v3/orgs/X/agents/X  /api/v3/orgs/porg/agents/1  {"type":"not-found","message":"Not Found"}
+404  PATCH  /api/v3/user/agents/X  /api/v3/user/agents/pa  {"type":"not-found","message":"Not Found"}
+404  PATCH  /api/v3/user/memberships/orgs/X  /api/v3/user/memberships/orgs/porg  {"type":"not-found","message":"Not Found"}
+404  PATCH  /api/v3/user/push/devices/X  /api/v3/user/push/devices/1  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/notifications/deliveries/X/ack  /api/v3/notifications/deliveries/1/ack  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/notifications/read  /api/v3/notifications/read  {"type":"not-found","message":"Not Found"}
+405  POST   /api/v3/orgs/X/teams  /api/v3/orgs/porg/teams  {"type":"method","message":"Method Not Allowed"}
+404  POST   /api/v3/repos/X/X/actions/runs/X/cancel  /api/v3/repos/root/probe/actions/runs/1/cancel  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/repos/X/X/actions/runs/X/rerun  /api/v3/repos/root/probe/actions/runs/1/rerun  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/repos/X/X/actions/runs/X/rerun-failed-jobs  /api/v3/repos/root/probe/actions/runs/1/rerun-failed-jobs  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/search/reindex  /api/v3/search/reindex  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/user/agents/X/restore  /api/v3/user/agents/pa/restore  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/user/push/devices  /api/v3/user/push/devices  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/user/push/devices/X/test  /api/v3/user/push/devices/1/test  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/user/sessions/<session>/usage  /api/v3/user/sessions/1/usage  {"type":"not-found","message":"Not Found"}
+422  POST   /api/v3/user/tokens  /api/v3/user/tokens  {"type":"invalid","message":"permissions must be an object, e.g. {\"contents\": \"write\"}"}
+404  POST   /api/v3/users/<agent>/budget  /api/v3/users/root%2Fpa/budget  {"type":"not-found","message":"Not Found"}
+202  POST   /api/v3/users/<agent>/retire  /api/v3/users/root%2Fpa/retire  {"login":"root/pa","id":1099511628800,"node_id":"Qk9UXzEwOTk1MTE2Mjg4MDA","avatar_url":"http://127.0.0.1:53231
+404  POST   /api/v3/users/<agent>/sessions  /api/v3/users/root%2Fpa/sessions  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/users/<login>/messages  /api/v3/users/root%2Fpa/messages  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/users/X/adopt  /api/v3/users/root%2Fpa/adopt  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/users/X/retire  /api/v3/users/root%2Fpa/retire  {"type":"not-found","message":"Not Found"}
+422  POST   /api/v3/users/X/tokens  /api/v3/users/root%2Fpa/tokens  {"type":"invalid","message":"permissions must be an object, e.g. {\"contents\": \"write\"}"}
+404  PUT    /api/v3/notifications  /api/v3/notifications  {"type":"not-found","message":"Not Found"}
+404  PUT    /api/v3/notifications/threads/X/subscription  /api/v3/notifications/threads/1/subscription  {"type":"not-found","message":"Not Found"}
+405  PUT    /api/v3/orgs/X/memberships/X  /api/v3/orgs/porg/memberships/root  {"type":"method","message":"Method Not Allowed"}
+404  PUT    /api/v3/repos/X/X/notifications  /api/v3/repos/root/probe/notifications  {"type":"not-found","message":"Not Found"}
+404  PUT    /api/v3/repos/X/X/watches/X  /api/v3/repos/root/probe/watches/1  {"type":"not-found","message":"Not Found"}
+404  PUT    /api/v3/user/marks/X  /api/v3/user/marks/1  {"type":"not-found","message":"Not Found"}
+```
+
+```
+404  DELETE /api/v3/user/agents/X  /api/v3/user/agents/pa  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/users/<agent>/budget  /api/v3/users/root%2Fpa/budget  {"type":"not-found","message":"Not Found"}
+200  GET    /api/v3/users/<agent>/sessions  /api/v3/users/root%2Fpa/sessions  {"state":"none","since":null,"session":null,"sessions":[],"pruned_before":null}
+404  GET    /api/v3/users/<agent>/sessions/<id>/transcript  /api/v3/users/root%2Fpa/sessions/1/transcript  {"type":"not-found","message":"Not Found"}
+404  GET    /api/v3/users/<you>/sessions  /api/v3/users/root/sessions  {"type":"not-found","message":"Not Found"}
+404  PATCH  /api/v3/user/agents/X  /api/v3/user/agents/pa  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/user/agents/X/restore  /api/v3/user/agents/pa/restore  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/users/<agent>/budget  /api/v3/users/root%2Fpa/budget  {"type":"not-found","message":"Not Found"}
+422  POST   /api/v3/users/<agent>/sessions  /api/v3/users/root%2Fpa/sessions  {"type":"no-runner","message":"This agent's owner has no runner: register one (POST /runners)"}
+404  POST   /api/v3/users/<login>/messages  /api/v3/users/root%2Fpa/messages  {"type":"not-found","message":"Not Found"}
+404  POST   /api/v3/users/X/adopt  /api/v3/users/root%2Fpa/adopt  {"type":"not-found","message":"Not Found"}
+202  POST   /api/v3/users/X/retire  /api/v3/users/root%2Fpa/retire  {"login":"root/pa","id":1099511628800,"node_id":"Qk9UXzEwOTk1MTE2Mjg4MDA","avatar_url":"http://127.0.0.1:53729
+```
+
+## Earlier: read from the dispatch (17:55 UTC), before the live probe
 
 API_ROUTES turned out not to be a complete measure: it's the subrequest-bound registry, and
 apps/api/src/service.ts dispatches by hand. So each route was then checked against service.ts's
