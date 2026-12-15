@@ -1,14 +1,15 @@
 # The shared library and Ed25519 claims (plat-record, 2026-12-14)
 
-**Status:** lib-3, the third cut, built on proposal/plat-record/lib-3 over lib-2 (see "The third cut"
-below): the package alone, with apps/gateway untouched. It folds in everything in "Agreed since the
-proposal" up to the structural client types: `grantVersion` (without the grant, which moved to the
-Tenant), `checkGrantVersion` and the seal cache's `forget`, the structural client types, the
-`cloudflare:workers` declaration, and the versions helper. Not in it: a job claim in `on` and
-`requireJobFor` (agreed after this cut was briefed). Not yet landed: it needs architect's API review and
-the gate. The sections before "The third cut" are the proposal, the first cut on gateway main
-(proposal/plat-record/lib) and the second pass, kept for their reasons; where they differ, the latest
-cut and system-design.md win. This piece comes first on the path
+**Status:** lib-3 (rebased) + job in on, on proposal/plat-record/lib-3b (1d43f9c7): lib-3 rebased onto
+project/platform, auth's one consumer fix, and a job's claims in a service claim's `on` with
+`requireJobFor` (see "The third cut, rebased" below). The package, one mechanical fix in auth, and
+apps/gateway untouched. It
+folds in everything in "Agreed since the proposal" up to the job claim: `grantVersion` (without the
+grant, which moved to the Tenant), `checkGrantVersion` and the seal cache's `forget`, the structural
+client types, the `cloudflare:workers` declaration, the versions helper, and the job in `on`. Not yet
+landed: it needs architect's API review and the gate. The sections before "The third cut" are the
+proposal, the first cut on gateway main (proposal/plat-record/lib) and the second pass, kept for their
+reasons; where they differ, the latest cut and system-design.md win. This piece comes first on the path
 to the Worker split: every port codes against it (platform-lead, 2026-12-14).
 
 ## The package
@@ -464,6 +465,44 @@ tests/build/claims-keys.test.ts: 2.
 - **Fixtures were regenerated,** not only added: every principal gained a key. Nothing is released, so no
   replay depends on the old bytes.
 
+## The third cut, rebased, and the job in `on` (2026-12-14)
+
+On proposal/plat-record/lib-3b (1d43f9c7), lib-3's four commits rebased onto project/platform (which had
+merged lib-2 and moved on), then two more.
+
+**The rebase.** One conflict: project/platform deleted scripts/claims-keys.ts and its test
+(config/keys.ts is the one key generator now), and lib-3 had edited the test. It stays deleted, and lib-3's
+edit with it. Every app on project/platform that imports lib typechecks; one needed a fix:
+- **auth's clients** (apps/auth/src/client.ts) sent a transcript part's bytes through `fetchDomain` and
+  returned Workers' Response. lib-3's `fetchDomain` takes string bodies and returns the structural
+  DomainResponse, so auth's shared call now goes through `fetchDomainStream` (`DomainStreamStub`), as
+  "How a Worker adopts the third cut" says for a client with a bytes body. Mechanical: its callers read
+  only `json<T>()`, and its replay fakes still fit.
+
+**A job's claims in `on`** (the bullet in "Agreed since the proposal", now built).
+- `Sealed` is `Principal | Runner | Job`, and a service claim on a job opens to
+  `acting: {kind: "on", claims: Job, seal}`, the shape plat-git builds against. `SEALED_KINDS` lists what
+  may ride in `on`; a service claim or a pack grant there is 401 `claims-issuer`.
+- The inner seal is verified by its own kind's row: a job only from repo's service ring, at most
+  `MAX_JOB_CLAIMS_MS` (24 h) ahead, and its `aud` must include the callee. A job minted for
+  `["git", "api", "repo"]` opens at git with `self: "git"` and again nested at repo.
+- `requireJobFor(opened, repoId)` returns the job, opened directly (a front) or nested (repo). No claims:
+  401 `claims-missing`, as `requireService`. Claims that aren't a job's (a principal, a service claim on
+  one, anonymous or `for`): 403 `job-required`, since the caller is known and isn't a job. A job for
+  another repository: 403 `job-repo`. It checks neither the job row's state nor which Worker stated the
+  service claim (`requireService` does that).
+- **Size:** `signClaims` holds a job to `MAX_PRINCIPAL_SEAL_BYTES`, the bound on `on`; a job at every
+  field's longest (safe-integer ids, all six permissions at write, every `aud`, a 128-character rid) is
+  under a tenth of it. `MAX_SEAL_BYTES` is unchanged (118,913) and the header test passes as it was.
+- `checkGrantVersion` passes a nested job, as it passes a direct one.
+- **Fixtures:** 37; the 31 before are byte-identical. New: `job-at-git`, `service-on-job`,
+  `refused-job-repo` (403), `refused-job-audience` (aud `["repo"]` at git), `refused-service-on-job-from-auth`
+  (auth's principal ring) and `refused-service-on-job-expired`. A fixture may name `jobRepo`, and the
+  replay then calls `requireJobFor` with it.
+
+**Tests.** lib: 110 under `node --test` (37 of them the fixtures) and 10 in workerd. Apps that import lib:
+auth 107, hooks 8, router 12, web 251 passing of 257 (none failing), repo 226 (1 skipped).
+
 ## Measured
 
 How: each version opens a typical principal seal, a user with a full credential and one `aud`. The
@@ -653,7 +692,8 @@ mechanism is the Repo delete saga's (tombstone, 204, drain after `RESTORE_WINDOW
   - Streaming clients use the server-only `domain-fetch-stream`.
   - The reason: web compiles with the DOM lib. A client typed with Workers' Response doesn't compile
     there, and ambient types are ruled out.
-- **A job claim may ride in a service claim's `on`** (plat-d1, architect 69e301d8).
+- **A job claim may ride in a service claim's `on`** (plat-d1, architect 69e301d8). Built in lib-3b (see
+  "The third cut, rebased"), with `job-required` (403) for claims that aren't a job's.
   - It's verified by the kind table: repo's service ring, a 24 h cap, and `aud` including the callee.
   - Repo mints job claims with `aud ["git", "api", "repo"]`, so a front opens one itself and sheds a forged
     or expired token without calling repo.
