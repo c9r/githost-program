@@ -15,6 +15,11 @@ building all of them).
 can't write, lets an admin remove one for good, and stops a running session when its budget is spent.
 Neither of the program's repositories goes on githost.ai before the first two are seen to work there.
 
+**The record's move waits on a queue fault sh-sysdog found.** On a full-size copy of the record, a removed
+commit could still be read 6½ minutes later. CI's step queues a successor whatever is already waiting, so
+the repository's queue filled with 13,453 of them and everything else waited behind. sh-sysdog is fixing
+it. Beside it, every push starts a runner even when no workflow runs (plat-actors).
+
 ## What comes next, in order
 
 1. **A workflow someone already has on GitHub runs with nothing in it changed** (plat-md: Node, `gh`,
