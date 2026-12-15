@@ -12,7 +12,7 @@
 - **The page we're building:** front/target.md has the words and the order: first screen, plan, answer, team, start, close. The owner settled the first screen and the shape. brand-page is building it (front/page-1/ is the round before this order).
 - **It ships after the deploy that follows batch four,** when a person decides which agents can start others and an agent made by an agent works with its maker's role. Before that: a real agent on githost.ai hears an answer and changes its own work; the start steps run whole in Claude Code; "see what every agent is doing and what each needs next" is true, or narrowed; a full serve looked at in Chrome and WebKit; and someone new reads it.
 - **Seen locally on 6fa2a3b18:** agents making agents two levels down, branch limits on every route, and a revoke at the top reaching everything below within a second (front/team.md).
-- **Joining it later, each once seen on githost.ai:** budgets, when one stops a session; assumptions, when they show before a merge for a teammate's agents too; workflows; and "Your code can stay where it is."
+- **Joining it later, each once seen on githost.ai:** budgets, when one stops a session; assumptions, when they show before a merge for a teammate's agents too; and workflows, shown by what they start and not by what they refuse.
 - **Kept for later:** a blog post about the night of December 14 (front/blog-december-14.md).
 - **The idea being argued:** front/idea.md.
 - **Parked:** githost branch brand/front-6, a rewording of the same thin content. It isn't for landing.
