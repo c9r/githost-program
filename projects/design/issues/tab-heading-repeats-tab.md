@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui, sweep]
 parent: projects/design/issues/sweep-collab.md
@@ -14,3 +14,4 @@ Done when: a repository tab's index page shows no visible heading that repeats i
 ## Notes
 
 - 2026-12-13, sweep-collab: found in the sweep's first shots (pull request, compare, queue, Actions and commit pages; day and night at 1440, 390 and 2000).
+- 2026-12-14, design-system: landed at fd3589ab0; frames in review/tab-headings/.

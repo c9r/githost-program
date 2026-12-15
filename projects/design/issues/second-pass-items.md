@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [design-system]
 labels: [ui]
 ---
@@ -13,3 +13,4 @@ Done when: each item is fixed on githost main or closed in FINDINGS.md with a li
 ## Notes
 
 - 2026-12-13, design-director: design-system is stopped for session room. Its uncommitted work on these is archived at githost refs/archive/ended/design-system/20261213T182400Z/worktree.
+- 2026-12-14, design-system: done. Items 7–10 fixed on githost main in e95a65f97 (run page head order, stage arrows, API note; Actions Branch on its own row on a phone; /new owner and name on one row; settings form notes above their buttons) and 4dcf4caf9 (a summary is a label/value list on a phone). The Actions status tabs still wrap to two lines at 390, as ListState chooses (none hidden off an edge); the Branch placeholder isn't monospace.

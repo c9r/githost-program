@@ -1,0 +1,13 @@
+[
+ { "id": "tokens", "path": "/settings/tokens", "as": "ada" },
+ { "id": "tokens-agent", "path": "/settings/tokens?for={logins.builder}", "as": "ada" },
+ { "id": "tokens-revoke", "path": "/settings/tokens", "as": "ada", "steps": [ { "click": "a[aria-label^=\"Revoke \"]" } ] },
+ { "id": "agents-create", "path": "/settings/agents?new=1", "as": "ada", "steps": [
+   { "fill": ["#agent-login", "scribe"] }, { "click": "button[name=action][value=create]" } ] },
+ { "id": "org-settings", "path": "/orgs/acceptance/settings", "as": "ada" },
+ { "id": "org-invitation", "path": "/orgs/acceptance/invitation", "as": "ada" },
+ { "id": "settings-notifications", "path": "/settings/notifications", "as": "ada" },
+ { "id": "settings-billing", "path": "/settings/billing", "as": "ada" },
+ { "id": "new-repo", "path": "/new", "as": "ada" },
+ { "id": "new-repo-anon", "path": "/new", "as": "anon" }
+]

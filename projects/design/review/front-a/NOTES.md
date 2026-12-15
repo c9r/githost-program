@@ -1,5 +1,62 @@
 # Front page, draft A: the product is the hero
 
+## Round 9, every critter hangs from the shared thread (front-a, 2026-12-15): `d8/`, githost `proposal/front-a/6`
+
+**The owner's note (#269948):** the critters were "randomly plopped on top of the colony thread with their own truncated threads leading to nowhere". The kit drew each individual sitting at a point on the spine. Its one or two beaded tentacles started there and dangled down to nothing.
+
+**The fix: `Body.hang` in the kit,** asked for only by the hero (main and far colonies).
+- Each individual hangs on a tether from a knot on the shared thread, with its flask and light at the tether's end.
+- The knot is a point on the swimming spine each frame, so the tether is attached at every moment by construction.
+- The tether swings ±0.16 rad, slowly. Every second tether is longer, so neighbors' lights don't meet.
+- Bracts and the dangling tentacles are gone in hang mode.
+- Hanging draws from its own random stream. Avatars and every other caller of colony() are unchanged, byte for byte.
+
+**Checked.**
+- Chrome and WebKit, light and dark, at 1440, 2000 and 390, 3 moments 1.5 s apart (sheets in `d8/`). Two 12-frame sequences, 250 ms apart, of the hanging lights at 1440: `seq-chromium-dark-1440.png` and `seq-webkit-light-1440.png`.
+- The headline is clear in every frame, and the far colony at 2000 stays right of the line's end.
+- Frame rate, rAF over 240 frames at 1440: Chrome p50 16.7 ms, p99 16.8 ms; WebKit p50 17 ms, p99 19–23 ms.
+- Reduced motion draws the same kit still, so it hangs too.
+- fmt, lint and typecheck pass.
+- Serving: `node scripts/serve.ts` in the background of one script, stopped with SIGTERM and `wait` (it exits 143).
+
+**Landed** on main as a83e57a5a49af74b814511bef9cd40022f3a60df, signed by design-head.
+
+**Then Pause (main 291d57ab8f1907a9941ece4908df531f4e2d1573).** At 1440 light, a light swung behind the Pause button in the band's bottom-right corner.
+- The button moved into the words' column, under the invitation note, which no light enters at any width. Its label follows `aria-pressed`.
+- Checked in Chrome: pause stops the drawing, and play resumes it.
+- Frames: `d8/pause-1440.png` (both engines, both schemes) and `d8/pause-900.png` (the layout below 64rem).
+
+## Round 8, the headline clear of every light (front-a, 2026-12-14): `d7/`, githost main 1a06a87a
+
+**The problem.** With the headline "Be your agents' lead, not their go-between.", the near colony's head lamp drifted into the word space after "agents'" at 1440 light, and its glow swallowed the apostrophe.
+
+**What didn't work.** An h1 text-shadow aura in the ground color. It cleaned up the letters' edges, but the lamp itself still sat in the word gap beside the apostrophe.
+
+**The fix: composition, not dimming.** The near colony is now pinned to the headline's box, not to the band.
+- `.near` sits inside `.hero-line`, the h1's wrapper. Its svg is placed so the drawing's head (180,110) lands just below the last baseline and right of the 34rem subhead. The offsets clear the ~50-unit halo, the 8-unit drift and descenders.
+- So no light can reach the h1 at any width or moment, by construction, rather than by tuning per width.
+- Below 64rem, both colonies swim under the words, bottom-anchored. The hero's bottom padding is now 21rem and the svg sits at bottom -1.5rem, so the head also clears the buttons and the invitation note.
+- `.hero` has `overflow: clip`. `.hero::after` keeps the bottom fade over both colonies.
+- The script finds the near hosts with `document.querySelector(".near [data-mood=…]")`.
+
+**Watched.**
+- Chrome and WebKit, light and dark: 1440 for 8 frames over 8 s, 2000 for 3–4 frames, 390 still.
+- No light or glow sits on the headline in any frame. The far colonies stay top-right and bottom-left, clear of the text at 2000.
+
+**Frame rate (rAF, 300 frames, 1440, live).**
+- Chrome light and dark: p50 16.7 ms, p99 16.8 ms.
+- WebKit light and dark: p50 17 ms, p99 28–31 ms.
+- No cap.
+
+**Checks.**
+- fmt passes except `tests/web/run.ts` (collab-drafts' file, already off on main).
+- lint and typecheck pass after `pnpm install`.
+- test:web: the front page tests pass. The first run had 1 failure (sign out, `fetch failed`). The second run lost its server when the machine's loopback ports ran out (37 connection-refused failures). Both runs were under the load lead stopped.
+
+**For whoever next starts a server from a script.**
+- zsh can't use `set -m`. Start serve with `python3 -c 'import os; os.setsid(); os.execvp("pnpm", ["pnpm", "acceptance:serve"])' &` and stop it with `kill -- -$pid`.
+- An earlier untracked server of mine (port 8932, started with a plain `&`) may still be running. Outside the sandbox, `pkill -f acceptance:serve` stops it.
+
 ## Round 7, what Chrome's long frames are (front-a, 2026-12-14)
 
 Round 6 landed on githost main at 9327a02862201d4813d6821b499059c138ab2a8f, after design-head's go. It includes brand-lead's two kit notes: a halo's reach scales with its light (the tail no longer blobs), and the night stem glow is ten bands weighted to a bell curve, so no band edge shows.
