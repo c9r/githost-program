@@ -128,3 +128,17 @@ recorded here.
   module exports fetch, Response, crypto, timers or streams, and the DOM lib's types are wrong for Workers.
   Every other Cloudflare type is still imported explicitly. This is recorded as a departure. plat-d1 reads
   "no ambient types" as covering globals too; lead decides if that stands.
+- **Key names follow secrets.md** (platform-lead and plat-d1, 2026-12-14). These replace
+  CLAIMS_SIGNING_KEY and CLAIMS_ISSUERS above:
+  - `PRINCIPAL_KEYS` is auth's ring `[{kid, privateJwk}]`, where the first entry signs. It signs principal
+    and runner claims. Every verifier gets `PRINCIPAL_PUBLIC_KEYS`, as `{kid: publicJwk}`.
+  - `SERVICE_KEYS` is each Worker's own ring, in the same shape. It signs service claims, and in repo's
+    case job claims too. Verifiers get `SERVICE_PUBLIC_KEYS`, as `{issuer: {kid: publicJwk}}`.
+  - The verifier's table therefore names a ring as well as an issuer:
+    - principal and runner claims: the principal ring, with `iss` auth;
+    - job claims: the service ring of repo;
+    - service claims: the service ring of `iss`.
+
+    A seal can't pass for a service claim, and a service claim can't pass for a seal, because they come
+    from different keys. Every claim names its purpose, and the verifier checks the one it expects.
+- **The base** is githost project/platform, which has the cf move (13755557).
