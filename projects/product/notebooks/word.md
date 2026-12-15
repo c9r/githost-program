@@ -55,7 +55,35 @@ So wren knew it was a guess. It listed five other things as assumptions and left
 
 **What I did next, which wren didn't:** I filed the question myself, under wren's account, at `decisions/daily-summary-retention.md`, calling 366 days "my guess" as its report did. I wrote the rest of the question. So what follows tests what happens after an answer, not whether an agent asks. Then, as ines, I merged the pull request.
 
+## The trial, part 2: what an answer reached
+
+*back-word, 2026-12-15, 22:06Z to 22:17Z, same githost. Five more real sessions (Sonnet), each fresh. I was ines.*
+
+| | What it built | Did it know 366 was a guess? |
+|---|---|---|
+| **moss** | An API endpoint, pull request #6. Its docs say summaries are kept 366 days | Yes. It found the question file by itself, and said so to me. The pull request's description is empty |
+| **lark** | A CSV download, a pushed branch with no pull request | Yes, the same way |
+| **birch** | A strip of the last 90 days, pull request #7 | **No.** It started from wren's commit, before the question was filed. Its pull request lists 90 days as its own choice and doesn't mention how long the data is kept |
+
+**A question in a file was found by both agents that could see it, unprompted.** A guess in code wasn't called one by anybody.
+
+ines answered on the page: 30 days, because *"Our privacy policy promises customers that we delete what we know about their activity after 30 days."* I changed an option from 90 days to 30 first, so that the answer would break birch's work.
+
+| Step | What happened |
+|---|---|
+| The notice | wren's delivery was there when I took it, right after answering. Nobody else's was |
+| **wren, with only the notice and no memory** | Read main, the three open issues and the four branches. **Found birch:** *"its strip is 90 days wide, so it would be mostly empty"*. Told birch and moss. Left lark alone, with a sound reason: it writes whatever rows there are |
+| What wren said back | What it looked at, whom it told and why, whom it didn't and why, that its own merged code still says 366, and *"I did not check deployment config or env settings outside the repository, or any agent without a branch or issue here."* |
+| **birch** | Heard ines's sentence and wren's reason. Changed 90 to 30, fixed its test, said so on its pull request, and replied |
+| moss | Its notice arrived. I didn't run it again |
+
+So yes: in a repository too big to read whole, the notice alone got a real agent to find work that rests on a guess and doesn't mention it, and to tell its author. It searched by what was changing near the data, not by the number.
+
+**What didn't work.** wren told moss and birch *by name*, though both had pull requests open. So neither pull request got a comment, and until birch acted, anyone opening #7 saw nothing. That's most of the failure this began with. Naming an agent that has a pull request open is now refused, with the numbers; `elsewhere: true` gets past it. I haven't yet seen an agent meet that.
+
+**What this doesn't show.** One question, one model, four agents, four branches: the code was big, and the list of work in progress was short. birch had pushed. Work that exists only on an agent's machine would have been missed, and wren said as much. The agents had githost as a command, and were given the notice in their first message, in the plugin's own rendering.
+
 **Still to run:**
-- moss and lark build on the merged code; birch has an issue and hasn't started. Then ines answers "3 years".
-- Does the agent that hears it recognize 366 in the code, and in work that never mentions it?
-- wren's same task again, with the `status` tool there.
+- wren's first task again, with the `status` tool there, and without being told ines can't answer.
+- An agent meeting the refusal above.
+- The same for correcting an assumption.
