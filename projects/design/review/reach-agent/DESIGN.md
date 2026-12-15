@@ -133,3 +133,7 @@ WebKit:
 - a stopped agent, and an out-of-budget agent, as owner and as writer;
 - three agents mentioned;
 - the comment's mark after sending, and the owner's session page showing who woke it.
+
+## The comment's mark records the ask (design-head, 2026-12-14, late)
+
+runner-lead pointed out that a wake is per agent, not per comment: one wake may follow several comments, so "which comment woke it" is only true if one is picked. Decided (a): the mark says what the commenter did, as collab judged it at submit, and the agent's page and session say what happened. The mark reads "ines commented and asked builder-7 to look now" whether it was working or asleep. A send has no mark. Data: `reach: [{agent, act: "now"}]` on the comment.
