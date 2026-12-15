@@ -88,7 +88,8 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   held by test/signin.test.ts. Two new sentences (join `state`, claim `session`) sent to design-head.
 
 - plat-web/5 (merged): oxfmt on api.ts and signin.test.ts.
-- plat-web/7 (019ebbd2e, proposed): raw's isolation headers (below) and CodeClient generic per action.
+- plat-web/8 (75715779d, proposed): signed-out raw answers send `Cache-Control: no-cache` (plat-d1).
+- plat-web/7 (14a4b2e9 merge): raw's isolation headers (below) and CodeClient generic per action.
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
@@ -108,7 +109,9 @@ of what design-head reviews, except where a URL a browser follows has to move (b
 
 Raw now serves user bytes on the origin that holds session cookies. Every raw answer:
 `Content-Security-Policy: sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'`,
-nosniff, CORP same-origin, `Vary: Cookie`, `Cache-Control: private` when the read carried a session.
+nosniff, CORP same-origin, `Vary: Cookie`, `Cache-Control: private` when the read carried a session
+and `no-cache` when it didn't (the edge caches by extension and ignores Vary; the oid ETag makes it a
+304). Edge caching for public raw only ever with purge on visibility change.
 Type by extension only (png, jpeg, gif, webp, avif, ico; svg under the CSP); else text/plain, or an
 octet-stream attachment for binary. Never from the bytes or anything the repository declares. A
 signed-out read of a private repo is 404, like a missing one. The raw route (at the switch) never
@@ -182,3 +185,7 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   `before`), refs and counts, commit pulls, POST /commits; collab owns page reads, merge queue,
   record/board/decisions; directory read is plat-fetch's `@githost/directory/read`
   (proposal/plat-fetch/directory).
+- 2026-12-15: pieces 7 and 8 (raw isolation, generic CodeClient, no-cache). Next: Inbox's area
+  (notifications, threads, mutes, watches, devices, marks) as functions over InboxClient, like
+  src/lib/code/, ready for the switch; then Tenant's reach (orgs, teams, access, invitations).
+  Still waiting on: lib (claims, for seals), plat-fetch's directory merge, plat-pack's packs-client.
