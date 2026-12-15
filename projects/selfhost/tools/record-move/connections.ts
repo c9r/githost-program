@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// connections.ts BASE_URL API_URL WORK [--from 4] [--to 8] [--burst 25] [--hold 2] [--pause] [--gate FILE]
+// connections.ts BASE_URL API_URL WORK [--from 4] [--to 8] [--burst 25] [--hold 2] [--pause SECONDS] [--trickle]
+//   [--gate FILE]
 //
 // Can pushes held open on one repository stop the others? A Worker invocation may have six
 // connections waiting for response headers, and each push's call to the engine waits until its pack
@@ -15,7 +16,7 @@
 // A shared limit shows as a step: the clone and small push finish at N = 5 and wait at N = 6, while
 // ls-remote still answers. "Held" here means held by this proxy. That the Worker has an open engine
 // call for it has to be seen in the Workers' logs: each hold prints its UTC time for that, and
-// --pause keeps each hold 30 s longer for someone to look. --gate FILE waits after the warm-up until
+// --pause waits that long in each hold before the small operations. --gate FILE waits after the warm-up until
 // FILE exists (30 minutes at most, then it cleans up and stops), so whoever reads the logs can first
 // confirm that the small pushes show there.
 //
@@ -36,7 +37,7 @@ import { errorMessage } from "../dogfood-lib.ts";
 
 const [baseArg, apiArg, workArg, ...rest] = process.argv.slice(2);
 if (baseArg === undefined || apiArg === undefined || workArg === undefined) {
-  console.error("usage: node connections.ts BASE_URL API_URL WORK [--from 4] [--to 8] [--burst 25] [--hold 2] [--pause] [--gate FILE]");
+  console.error("usage: node connections.ts BASE_URL API_URL WORK [--from 4] [--to 8] [--burst 25] [--hold 2] [--pause SECONDS] [--trickle] [--gate FILE]");
   process.exit(2);
 }
 const opt = (name: string, or: number): number => {
@@ -49,6 +50,7 @@ const burst = opt("--burst", 25);
 const base = new URL(baseArg);
 const api = apiArg.replace(/\/+$/, "");
 const work = resolve(workArg);
+const trickle = rest.includes("--trickle");
 const HOLD = opt("--hold", 2) * (1 << 20);
 const DEADLINE_MS = 90_000;
 
@@ -73,6 +75,8 @@ async function call(method: string, path: string, body?: unknown): Promise<{ sta
   return { status: r.status, json, text };
 }
 
+const since = (t: number): string => `${((performance.now() - t) / 1000).toFixed(1)} s`;
+
 /** A loopback proxy to the site that adds the credential and, when `holds`, stops each push's pack after HOLD bytes. */
 interface Proxy {
   readonly server: Server;
@@ -88,19 +92,27 @@ async function proxy(holds: boolean): Promise<Proxy> {
   let released = false;
   const waiting: (() => void)[] = [];
   const server = createServer((req, res) => {
+    let heldAt: number | undefined;
     const secure = base.protocol === "https:";
     const { host: _host, connection: _connection, authorization: _authorization, ...headers } = req.headers;
     const up = (secure ? httpsRequest : httpRequest)(
       { hostname: base.hostname, port: base.port !== "" ? base.port : secure ? 443 : 80, method: req.method, path: req.url, headers: { ...headers, host: base.host, authorization: auth }, agent },
       (answer: IncomingMessage) => {
         const status = answer.statusCode ?? 0;
+        if (heldAt !== undefined && !released) say(`  a held push was answered ${String(status)} after ${since(heldAt)}, before its release`);
         statuses.set(status, (statuses.get(status) ?? 0) + 1);
         res.writeHead(status, answer.headers);
         answer.pipe(res);
         answer.on("error", () => res.destroy());
       },
     );
-    up.on("error", () => res.destroy());
+    up.on("error", (e) => {
+      if (heldAt !== undefined) say(`  a held push's connection to the site failed ${since(heldAt)} into its hold: ${e.message}`);
+      res.destroy();
+    });
+    res.on("close", () => {
+      if (heldAt !== undefined && !released) say(`  a held push ended ${since(heldAt)} into its hold (${res.writableFinished ? "answered" : "cut off"})`);
+    });
     res.on("close", () => {
       if (!res.writableFinished) up.destroy();
     });
@@ -120,11 +132,23 @@ async function proxy(holds: boolean): Promise<Proxy> {
       }
       const now = Math.max(0, HOLD - sent);
       sent = Infinity; // held once
+      heldAt = performance.now();
       if (now > 0) up.write(chunk.subarray(0, now));
       req.pause();
+      // With --trickle, 1 KiB of what's held goes out every 5 s, so the connection is never idle
+      // while its pack stays far from done.
+      let rest = chunk.subarray(now);
+      const drip = trickle
+        ? setInterval(() => {
+            if (rest.length > 1024) up.write(rest.subarray(0, 1024));
+            if (rest.length > 1024) rest = rest.subarray(1024);
+          }, 5000)
+        : undefined;
+      res.on("close", () => clearInterval(drip));
       waiting.push(() => {
+        clearInterval(drip);
         req.resume();
-        send(chunk.subarray(now));
+        send(rest);
       });
     });
     req.on("end", () => up.end());
@@ -288,7 +312,7 @@ try {
       while (p.held() < n && ended === 0 && performance.now() - t1 < DEADLINE_MS) await new Promise((r) => setTimeout(r, 100));
       if (p.held() < n) throw new Error(`only ${String(p.held())} of ${String(n)} pushes were held (${errors.join("; ")})`);
       say(`N = ${String(n)}: all held`);
-      if (rest.includes("--pause")) await new Promise((r) => setTimeout(r, 30_000));
+      await new Promise((r) => setTimeout(r, opt("--pause", 3) * 1000));
       const times = await probes(url);
       const still = ended === 0;
       say(`N = ${String(n)} held: ${JSON.stringify(times)}${still ? "" : " (INVALID: a held push ended first)"}`);
