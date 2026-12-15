@@ -224,6 +224,9 @@ One header carries everything a callee checks:
     and with its version, on the Account stream whenever it changes, on the same call, and the owner's
     action reports success only once the Tenant has acked. The agent's Account row stays the grant's
     authority, and the Tenant holds the copy repo reads.
+    An agent's grant (or its `null`, "unrestricted") is delivered at the agent's construction with
+    version 0, so the Tenant never infers anything from a missing row: an agent with no grant row is
+    refused, fail closed (plat-retire).
   - **`/reach/role` answers it** beside the collaborator grants' refs and paths, each with its
     source, so a refusal says whose limit it was. That's no extra call when the repository's Tenant
     is the agent's home, the common case. Elsewhere it's one bounded read of the home Tenant, counted
