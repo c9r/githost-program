@@ -96,3 +96,9 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - the other service routes answer 501;
   - the replay sends service fixtures through SELF, minting the body's credential in place of its placeholder.
 - Next: the agents aspect, with `account/grant` delivered to the home Tenant at construction (version 0) and on every change (tenant-grant-1). Then directory writes.
+- 2026-12-14 (plat-retire): `proposal/plat-retire/auth-agents-1` (cf6c39bd7) is stacked on auth-service-1. It holds:
+  - **The Account stream** (`src/stream/`): StreamEvent and a one-row StreamCursor (lastSeq, acked, dueAt). seq is counted in the cursor, never taken from the rowid, so pruning acked events can't reuse a seq. Delivery goes to the home Tenant (the owner's for an agent) under S(auth, "replication"). repo's route takes `replication`, while system-design says `account`; this is asked of plat-git. What a request's own delivery leaves goes on one `stream/deliver` message (must-not-be-lost), with dueAt as the mark.
+  - **An agent's grant** (`src/agents/`): an AgentGrant row at the agent's object, made at construction at version 0 and recorded with the account/created fact. PUT /grant only narrows (422 names the excess). It bumps the version, records, and delivers before answering. If delivery fails, the change stands, a retry is queued, and the answer is 503 `grant-undelivered`. Verify seals the row's grantVersion and refuses an expired grant.
+  - **The GET /tree contract** for rest (plat-fetch): `Agents.Tree` by ids, with grant and narrowed only for the near. It's a route on the agent's own object, because the owner's object holds only the name index.
+- Owed on grants: bumping the version on revoking or rotating an agent token, GET /grant for the chain and administrators, and org owners changing an org agent's grant (the Tenant's role).
+- Next: POST/GET /agents (the directory id block, a first token, budget), then the tree body.
