@@ -116,3 +116,20 @@ plat-d1 will likely build it, since it rides on the imports multipart path they 
 - **Re-armed after a restore:** the sweeps (the `*_sweep` marks), kept-tip expiry, the log prune and the record pass. Their marks aren't exported.
 - **`auto_merge`:** kept, but disabled, with a timeline entry. An automatic merge shouldn't fire on the target without its enabler there.
 - **AUTOINCREMENT counters:** restored from the `sqlite_sequence` page.
+
+**Restore: the plan (plat-d1, 2026-12-15).** This ports main's `restoreStart`, `restoreRows` and `restoreCommit` (apps/gateway/src/repo/export.ts), with the system's id remap added.
+- **Staging lives in `_r_*` tables made at the start** (`_r_state`, `_r_people`, `_r_rows`, `_r_uploads`), outside any migration. The commit drops and rebuilds the schema, and these must survive it.
+- **`POST …/restore {manifest}`** (B-6): the body is at most 4 MiB, the format is 2, and the shape is checked.
+  - Every export migration must be one this instance knows; a newer export is refused.
+  - The repository must be empty: no refs, packs, issues or releases.
+- **`POST …/restore/:id/tables/:t`** (B-7): `{columns, rows}`, within 2 × PAGE_BYTES. Ids are rewritten as they're staged, so the commit only moves rows.
+  - `people`: each page's logins are resolved to the target's ids in one directory batch. A login the target lacks maps to the ghost.
+  - Account columns map through `_r_people`, by the manifest's `ids`.
+  - `repo` columns become the target's id, or null for another repository (a fork's head, a parent).
+  - JSON that embeds ids is rewritten per `JSON_IDS`. That matters for safety: a bypass list naming account 12 would otherwise grant whoever is 12 on the target.
+- **Objects** (B-8..B-10): a whole PUT of at most PART, or a multipart upload owned in `_r_uploads`. A path must be a listed pack or under a listed prefix, filled in with the target's key and id.
+- **`POST …/restore/:id/commit`** is one transaction, as main's was, with 0 subrequests:
+  - Keep the queue aspect's tables and their `_migrations` rows, plus the target's identity (repo_id, owner, tenant, name, state, generation).
+  - Drop every other table. Apply the export's migrations, insert the rows by column name, then apply the newer migrations.
+  - Fix up the rest: pack keys under the target's key; the AUTOINCREMENT counters; event seqs past the target's own; the items listed above.
+  - The bytes are reserved at the payer before anything goes live, as an import's finish reserves them. That's one Tenant call, before the transaction.
