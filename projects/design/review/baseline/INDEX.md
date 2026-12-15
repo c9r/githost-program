@@ -14,10 +14,14 @@ centered on its words), and its box spans the h1's line from cap height to desce
 and state is `vertical-align: baseline` with its icon or swatch centered. No page overrides
 either, and none did before.
 
-`state-beside-h1.png` (WebKit, 2x): A is the old 32px, B the new 24px, and C and D were also tried
-(a 14px icon, a 26px box). In all four the words are on the h1's baseline (0px in Chrome, 0.2px in
-WebKit). B's box top is within 0.2px of the h1's cap height, and its bottom 7px under the baseline,
-at the h1's descenders. `issue-*.png`: an issue's 24px Open in its meta row.
+`state-beside-h1.png` (WebKit, 2x, rendered from main at 15a0716f8): **Before** is the old state
+(32px: 6px above and below, set inline to reproduce the old rule), and **After** is the state as
+main draws it now (24px). In both, the words are on the h1's baseline (0px in Chrome, 0.2px in
+WebKit). Before's box reaches 4px over the h1's caps and 11px under its baseline. After's top is
+within 0.2px of the cap height, and its bottom is 7px under the baseline, at the descenders. (The
+first version of this image had rows A, N, B, C and D from an exploration: A was a 34px stand-in,
+not the exact old pill, and N, the built default, was the same as B. It's replaced by this pair.)
+`issue-*.png`: an issue's 24px Open in its meta row.
 
 **How it's caught next time.** `seatRule` in tests/ui/rule.ts, run by `pnpm ui:rule` on every
 page in both engines: a label or state that shares a baseline with larger words (an h1 or a repo
