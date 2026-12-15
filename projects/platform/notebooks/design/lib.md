@@ -142,3 +142,9 @@ recorded here.
     A seal can't pass for a service claim, and a service claim can't pass for a seal, because they come
     from different keys. Every claim names its purpose, and the verifier checks the one it expects.
 - **The base** is githost project/platform, which has the cf move (13755557).
+- **A `packs` claim kind**, agreed with plat-pack for the engine's pack grants:
+  `{ kind: "packs", purpose: "fetch"|"push"|"code"|"job", for, repo, write: string|null, digest }`.
+  - It is valid only from repo's service ring, with `aud` ["engine"].
+  - The verifier caps its lifetime at 6 h plus skew. The engine requires a non-job purpose to expire within
+    10 minutes.
+  - The read, keep and forget lists stay in the body, and only their SHA-256 `digest` goes in the claim.
