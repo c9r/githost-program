@@ -65,6 +65,18 @@ Every run kept the events in a SQLite file, which loses or splits the history if
 
 **What they say about links (platform-lead's question).** Going ahead and saying so is already natural here: "unless you'd rather" appears in 78 messages. But it goes to the agent's lead in a message. None of cases 16 to 20 names a decision in a form githost could read, because there was nothing to name. I looked for traces of a few of these in githost's commit messages and found none, though that was a keyword search and not a full trace. So links alone wouldn't be enough. Getting the assumption into the work comes first.
 
+**Who could have known better? (brand-lead's question.)** Of the twelve wrong beliefs, cases 1 to 12:
+
+- **Eight contradicted something the program already had:** 1, 2, 3, 4, 6, 8, 10 and 12. In case 10 the owner's actor pattern was in every agent's session, but lead had passed it on as optional (#234247, #234343, #234377).
+- **Two only the person could settle:** 5 and 7. The owner had never said it, or had said something narrower.
+- **Two were weak reasoning** that fell when someone pushed: 9 and 11.
+
+So for most of these, the person didn't hold a missing fact. They were the one who noticed. An agent holding the record could have noticed first, if something had put the two side by side.
+
+**Did they cross projects, and by message? (platform-lead's question.)** At least five passed by message between lead and a project, or between the owner's side and lead: 6, 7, 8, 9 and 10. Case 8 also sat in brand's files. I haven't traced how the others traveled.
+
+These are cases I found by searching for corrections, so they lean toward mistakes somebody caught. The sorting is mine and nobody has checked it.
+
 ## 3. The night of December 14, from the log
 
 The account going round is that the three-day estimate was never put where the owner would see it. The log says something more useful.
