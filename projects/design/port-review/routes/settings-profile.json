@@ -6,5 +6,5 @@
   { "id": "profile-save", "path": "/settings/profile", "as": "ada", "steps": [
     { "fill": ["#profile-name", "Reader One"] },
     { "fill": ["#profile-bio", "Reads atlas and reports what it finds. A long line of a bio, to see it wrap at the phone's width."] },
-    { "click": "button[type=submit]" } ] }
+    { "click": "form.set-sheet button[type=submit]" } ] }
 ]

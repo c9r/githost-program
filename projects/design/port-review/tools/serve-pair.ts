@@ -3,7 +3,7 @@
 //
 //   node serve-pair.ts --main <githost tree> --port <port tree> --out <dir> [--seed <script>] [--stand-in] [--no-seed-port] [--hold] -- <cmd...>
 //
-// main serves with scripts/serve.ts, the port with `scripts/serve-system.ts`, each on a free port and its own
+// Without --main, only the port is served (to check its seed alone). main serves with scripts/serve.ts, the port with `scripts/serve-system.ts`, each on a free port and its own
 // state dir under <out>. --stand-in serves the port with apps/web/test/review-serve.ts (web's build beside the
 // mocked services; build web first), its session as ada, its fixture as the port's data. Each is seeded with its own tree's scripts/seed-demo.ts into <out>/{main,port}/seed.
 // The command runs with MAIN_BASE, PORT_BASE, MAIN_SEED, PORT_SEED, ACCEPTANCE_TOKEN set. With --hold and no
@@ -105,11 +105,12 @@ process.on("SIGTERM", onSignal);
 process.on("SIGINT", onSignal);
 try {
   [main, port] = await Promise.all([
-    start("main", MAIN, "scripts/serve.ts"),
+    opt("--main") === undefined ? Promise.resolve(undefined) : start("main", MAIN, "scripts/serve.ts"),
     start("port", PORT, opts.includes("--stand-in") ? "apps/web/test/review-serve.ts" : "scripts/serve-system.ts"),
   ]);
   const seeds: Record<string, string> = {};
   for (const s of [main, port]) {
+    if (s === undefined) continue;
     if (s.name === "port" && opts.includes("--stand-in")) {
       // The stand-in is its own fixture: its one session, as ada, is the port's seed.
       mkdirSync(join(OUT, "port", "seed"), { recursive: true });
@@ -129,7 +130,7 @@ try {
     if (c === 0) seeds[s.name] = join(into, "seed.json");
   }
   const env = {
-    MAIN_BASE: main.base,
+    MAIN_BASE: main?.base ?? "",
     PORT_BASE: port.base,
     MAIN_SEED: seeds.main ?? "",
     PORT_SEED: seeds.port ?? "",

@@ -2,7 +2,8 @@
 // (apps/web/test/mock/repo.ts and auth-worker.ts in the port), so main and the port can be compared
 // page for page. Standalone (node built-ins only); the calls are scripts/seed-demo.ts's.
 //   BASE=http://127.0.0.1:8911 ACCEPTANCE_TOKEN=… node seed-mirror.ts <workdir>
-// Writes <workdir>/seed.json: { base, human, token, agents: [{ name, token }], repos: { atlas, "empty-repo" } }.
+// Writes <workdir>/seed.json: { base, human, token, agents: [{ name, token }], repos: { atlas, "empty-repo" } },
+// and with --inbox, others: [{ name: "grace", token }].
 //
 // What it makes: ada (a human site administrator, "Ada Lovelace", bio "Writes the first programs."),
 // her agent builder-1, and acceptance/atlas ("A CSV toolkit written by agents.") with branches main,
@@ -30,15 +31,37 @@
 //   page lists only main and csv, and they would crowd main's branches page.
 // - Comment bodies on #5 and pull/issue bodies: the fixture has none ("" bodies, a comment count of 2);
 //   the two comments' text here is made up.
+//
+// --inbox: also ada's notifications Inbox as the fixture's (repo.ts `threads`), newest first:
+//   pull #3, review_requested, unread, from grace, now-1h (grace requests ada's review);
+//   issue #5, mention, read, from grace, now-5h (grace comments "@ada …", ada reads the thread,
+//   then grace deletes the comment so #5 keeps the fixture's 2 comments; the thread stays).
+// grace is a human, a writer on atlas (in the fixture: account 102, login only).
+// So that the base seed leaves ada no threads (the fixture's Inbox has none from it, read or not),
+// ada mutes atlas from its creation until the base seed is done, then unmutes it; anything that
+// still reached her (a late delivery) is marked done, which drops it from both of main's lists as
+// the fixture's has none. Muting rather than marking done afterwards is for #5: a thread's time
+// only ever moves forward on main, and builder-1's comment (now-3h) would hold it later than now-5h.
+// Not mirrored:
+// - thread 42, grace's message "Can you look at the parser?": main lets an account message only
+//   accounts under the same person (events/messages.ts rootOf); grace and ada are two people, so
+//   POST /users/ada/messages from grace is a 404. (main's reason for a message is "message", the
+//   fixture's "manual".)
+// - thread 44, the account notice "You've used 80% of your plan's storage": main's only storage
+//   notice comes from plans (PLANS unset in serve.ts's dev host, so off), goes to the repository
+//   owner's account (acceptance, an org: its owners), at the plan page, and reads
+//   "acceptance: storage X of Y (80%) on the <plan> plan. …", not the fixture's words.
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+const ARGS = process.argv.slice(2),
+  INBOX = ARGS.includes("--inbox");
 const BASE = process.env.BASE ?? "",
   ADMIN = process.env.ACCEPTANCE_TOKEN ?? "",
-  WORK = process.argv[2] ?? "";
+  WORK = ARGS.find((a) => !a.startsWith("--")) ?? "";
 if (BASE === "" || ADMIN === "" || WORK === "")
-  throw new Error("usage: BASE=… ACCEPTANCE_TOKEN=… node seed-mirror.ts <workdir>");
+  throw new Error("usage: BASE=… ACCEPTANCE_TOKEN=… node seed-mirror.ts [--inbox] <workdir>");
 
 interface Who {
   name: string;
@@ -132,10 +155,14 @@ const ada = await mk("ada", "user", true);
 const builder = await mk("builder-1", "agent", false, "ada");
 const reviewer = await mk("reviewer", "user", false); // not in the fixture: see the note at the top
 await api("PATCH", "/api/v3/user", { name: "Ada Lovelace", bio: "Writes the first programs." }, ada.token);
+const grace = INBOX ? await mk("grace", "user", false) : undefined; // --inbox: who writes to ada's Inbox
 
 // --- Repositories ---------------------------------------------------------------------------------
 await clock(72);
-await api("POST", "/api/repos", { name: "atlas", writers: ["ada", "builder-1", "reviewer"] });
+await api("POST", "/api/repos", { name: "atlas", writers: ["ada", "builder-1", "reviewer", ...(grace ? [grace.name] : [])] });
+// --inbox: nothing the base seed does reaches ada's Inbox (see the note at the top).
+const SUB = "/api/v3/repos/acceptance/atlas/subscription";
+if (INBOX) await api("PUT", SUB, { ignored: true }, ada.token);
 await api("PATCH", "/api/v3/repos/acceptance/atlas", { description: "A CSV toolkit written by agents." }, ada.token);
 await api("POST", "/api/repos", { name: "empty-repo", writers: ["ada"] });
 for (const [name, color] of [
@@ -235,6 +262,48 @@ for (let i = 0; i < 40; i++) {
 }
 if (!got[0]!.merged || got[1]!.mergeable !== true || got[2]!.mergeable !== false)
   throw new Error(`pull states: ${JSON.stringify(got.map((p) => ({ n: p.number, merged: p.merged, mergeable: p.mergeable, state: p.mergeable_state })))}`);
+
+// --- ada's Inbox (--inbox) ------------------------------------------------------------------------
+interface Thread {
+  id: string;
+  reason: string;
+  unread: boolean;
+  updated_at: string;
+  last_read_at: string | null;
+  subject: { type: string; title: string; url: string };
+}
+const inbox = () => api<Thread[]>("GET", "/api/v3/notifications?all=true&per_page=50", undefined, ada.token);
+/** A thread of ada's on `title` with `reason`, once it has settled (main settles deliveries for seconds). */
+async function arrived(title: string, reason: string): Promise<Thread> {
+  for (let i = 0; i < 120; i++) {
+    const t = (await inbox()).find((x) => x.subject.title === title && x.reason === reason);
+    if (t !== undefined) return t;
+    await new Promise((ok) => setTimeout(ok, 500));
+  }
+  throw new Error(`ada's Inbox: no ${reason} thread on "${title}" after 60 s: ${JSON.stringify(await inbox())}`);
+}
+if (grace !== undefined) {
+  // Let what the base seed set off reach ada's (muted) Inbox before she listens again.
+  await new Promise((ok) => setTimeout(ok, 3000));
+  await api("DELETE", SUB, undefined, ada.token);
+  // 43: grace mentions ada on #5 (now-5h); ada reads it. The comment then goes, so #5 keeps 2.
+  await clock(5);
+  const c = await api("POST", `/api/repos/atlas/issues/${i5.number}/comments`, { body: "@ada `parse(\"\")` still throws on main. Can you confirm the expected result is `[]`?" }, grace.token);
+  const t43 = await arrived("Empty input crashes parse()", "mention");
+  await api("PATCH", `/api/v3/notifications/threads/${t43.id}`, undefined, ada.token);
+  await api("DELETE", `/api/v3/repos/acceptance/atlas/issues/comments/${c.id}`, undefined, grace.token);
+  // 41: grace requests ada's review on #3 (now-1h); it stays unread.
+  await clock(1);
+  await api("POST", `/api/v3/repos/acceptance/atlas/pulls/${p3.number}/requested_reviewers`, { reviewers: ["ada"] }, grace.token);
+  const t41 = await arrived("Quote-aware CSV parsing", "review_requested");
+  // Anything else in ada's Inbox is done: the fixture's has nothing more, read or unread.
+  await new Promise((ok) => setTimeout(ok, 3000));
+  for (const t of await inbox())
+    if (t.id !== t41.id && t.id !== t43.id) {
+      console.log(`seed-mirror: ada's Inbox: marking done ${t.reason} "${t.subject.title}"`);
+      await api("DELETE", `/api/v3/notifications/threads/${t.id}`, undefined, ada.token);
+    }
+}
 await clock(null);
 
 writeFileSync(
@@ -245,6 +314,7 @@ writeFileSync(
       human: ada.name,
       token: ada.token,
       agents: [{ name: builder.name, token: builder.token }],
+      ...(grace !== undefined ? { others: [{ name: grace.name, token: grace.token }] } : {}),
       repos: { atlas: `${BASE}/atlas.git`, "empty-repo": `${BASE}/empty-repo.git` },
     },
     null,
