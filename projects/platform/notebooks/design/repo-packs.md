@@ -174,8 +174,8 @@ with their service claim and `{repo: {owner, name}, action, params}`; one call p
 4. `packs/swap` **holds the queue, briefly:** one `transactionSync` and no await inside it. It
    re-validates against everything that landed while the job ran:
    - **repack:** every merged pack is still listed;
-   - **rewrite:** the pack is still listed, and the roots hash equals the one the engine walked from
-     (no root moved);
+   - **rewrite:** the pack is still listed, and every root now is among those the engine walked from
+     (`pack_job_roots`). A root that moved doesn't refuse it: see Reclaim;
    - **both:** the repository has no tombstone, which is plat-actors' delete saga (`repo.md`).
 
    Then it swaps (inputs out to `pack_garbage`, output in, `duplicates = 0`) or refuses. A refusal is
@@ -192,12 +192,32 @@ re-validates. Only the swap holds, for one transaction.
 - While a job runs, the live list is unchanged and the output isn't listed, so reads and pushes see the
   old packs. A push checked against them is valid after the swap too:
   - a repack only drops duplicates, so the objects a pushed pack relies on stay present;
-  - a rewrite drops only what the roots it walked couldn't reach, and a root that moved refuses the swap.
+  - a rewrite drops only what the roots it walked couldn't reach, and a root that moved holds the swap
+    until the engine has collected what it reaches.
 - After the swap, any read takes the new list from the Repo DO.
 
 **Reclaim** is one must-not-be-lost saga with three steps, in `pack_jobs`: scan (a Container job, then
 `pack_live` written at its swap), rewrite (a Container job, swapped as above), then collect.
 - The rewrite step picks with `reclaimPick`: unreachable bytes first, with no threshold.
+- **A root that moved during a rewrite collects it again, as built** (plat-pack, 2026-12-15; platform-lead
+  approved). The design first had the swap refuse. As built, the swap ends the job without swapping,
+  keeps its key (`pack_work` `reclaim-collect`, with the extras so far), and marks reclaim due at once.
+  The next `packs/reclaim` starts the same rewrite again, same key, with the roots now, and the engine
+  collects it by key (reclaim.rs `collect`), walking only beyond what it reached and copying what the
+  moved roots reach that only the old pack held into an extra pack. Refusing would throw away minutes
+  of rewrite on any busy repository. The gateway did the same. The key goes to garbage only when its
+  pack leaves the list, through a lost start or a missed deadline it's kept for the next start.
+- **The roots** come from the aspects that own them (`selectRoots` in refs, pulls, merge-queue and
+  decisions): refs and kept tips with their peeled targets; pulls' heads, bases and merge commits; the
+  merge queue's heads, group bases and group heads; open decisions' heads. Draft releases and the
+  push-hook registration have no tables on the system yet. One query per column, so a fixed number;
+  past 250,000 roots reclaim doesn't run rather than walk from part of them.
+- **The trigger:** on the system a deleted or force-pushed tip is kept for the restore window, so
+  objects become unreachable when kept tips expire: `refs/expire-kept` marks reclaim due (a day after
+  the last scan at most). A frozen pack that may overlap older ones, never scanned, marks it due at once.
+- **Not in a fork network, yet:** forks read the repository's packs and their refs aren't among its
+  roots, so a rewrite could drop what only a fork reaches. Reclaim skips such a repository until the
+  network's ledger contributes roots.
 - **Forgetting is fenced, not timed.** At a rewrite's swap, the old key joins the `forget` list of every
   grant the Repo DO issues. Before the engine serves any call whose grant names `forget` keys, it
   retires them from its disk (`retire_pack` hides the index at once) and writes a tombstone for each.
