@@ -21,10 +21,10 @@ This repository is the program repository: the program's memory, which every age
 
 ## How it's built here
 
-- **Locally, on Cloudflare's own runtime.** `wrangler dev` and Vitest's Workers pool run `workerd` on this machine. There is no Cloudflare account here, and no deploying: that is a reserved call.
+- **Locally, on Cloudflare's own runtime.** `wrangler dev` and Vitest's Workers pool run `workerd` on this machine. githost.ai is the deployed instance, on the owner's Cloudflare account, and the program deploys, redeploys and tears it down freely. githost has no users yet, so nothing it stores or serves has to survive a change.
 - **Rust:** the stable toolchain installed here (1.98), with the `wasm32-unknown-unknown` target. Agents can't install other toolchains or targets.
-- **No Docker.** Container code runs as a native process in development and tests. How the local setup stands in for the Container binding is the program's to decide.
-- **What the sandbox lets agents reach:** crates.io, the npm registry, GitHub's release downloads, a cargo home and pnpm store of the program's own, and the web, for documentation. Read Cloudflare's documentation rather than trusting memory: its APIs move fast.
+- **Containers:** Docker builds the engine's and runner's images for a deploy. In development and tests their code runs as a native process; how that stands in for the Container binding is the program's to decide.
+- **What the sandbox lets agents reach:** crates.io, the npm registry, GitHub, Cloudflare's API, githost.ai, a cargo home and pnpm store of the program's own, and the web, for documentation. A host that turns out to be blocked is opened on request: tell the lead which, and what for. Read Cloudflare's documentation rather than trusting memory: its APIs move fast.
 
 ## The backend's patterns
 
@@ -39,10 +39,10 @@ They're proven on this stack, and each exists for a reason the skill states, usu
 
 ## Reserved calls
 
-These are the owner's to decide. The owner decides one by asking for it or by handing it to the lead, as with publishing githost and this repository to GitHub; anything the owner asks for is the owner's decision made.
+These are the owner's to decide. The owner decides one by asking for it or by handing it to the lead, as with deploying githost.ai and publishing githost and this repository, which are the program's now; anything the owner asks for is the owner's decision made.
 
-- Deploying anything to Cloudflare, and any spending there.
-- Publishing anything outside this machine.
+- Spending on Cloudflare beyond what running githost.ai takes, such as a larger plan.
+- Publishing anything anywhere but githost.ai and the two public repositories.
 - Anything billed to an API key or to usage credits.
 - Changing the spirit of this charter.
 
@@ -50,7 +50,7 @@ These are the owner's to decide. The owner decides one by asking for it or by ha
 
 What tends to work here, and why. Where the work calls for something else, do that, and record why in the program repository.
 
-- Land working increments on `githost`'s `main` early and often. Only `main` is checked, and an agent that runs out of budget lands nothing.
+- Land working increments on `githost`'s `main` early and often. Only `main` counts, and an agent that runs out of budget lands nothing.
 - Keep `main` building and serving. Measure before and after a change lands.
 - **Judgment over procedure.** Whoever is closest to the work sees it best and decides. This guidance gives reasons, not rules: a rule claims to have judged every future case from one past moment, and it takes judgment away from the agent who can actually see the case. Lead with purpose, principles and expectations, with their reasons, and trust the judgment of the agent doing the work. Hold the results to a high standard by looking at them.
 - **Own what's yours.** Taking ownership means making the decisions in your scope and answering for them. Feedback, including the owner's, comes when someone disagrees; it doesn't need to be invited by deferring.
