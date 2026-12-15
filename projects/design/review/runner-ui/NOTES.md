@@ -132,3 +132,32 @@ On top of runner-server's V9 (81bad1ae6). Frames 4 and 5 were reviewed by design
 - **Next:** design-head asked me to replace the seven fixed sleeps in tests/ui/watch-transcript.ts with waits on the page state.
 
 **How I look at a page:** `$TMPDIR/gh/look.sh <ids> <views>` serves, runs seed-demo and seed-runners, shoots with ui-shots, and kills its whole process group at the end. The exit code 144 is that kill, not a failure.
+
+## Round 5, landed on githost main at 589513985, 2026-12-14 (runner-ui)
+
+**Lead's four points on out of budget** (frames-6, signed by design-head):
+
+- **Said once:** "Out of budget" is said once, in the pill, with Fund… primary beside it. The banner, the State suffix and the transcript note are gone.
+- **One state:** the State line reads "Waiting for budget since …".
+- **Turns without a transcript:** the copy now says "N turns reported, no transcript received." The seed now sends scout's transcript, as a runner does.
+- **Ledger:** amounts are exact (`usdExact`, to a tenth of a cent), so its rows add up to its totals. Spends name their session by goal or short id.
+- **design-head's nit:** a strip value's parts get one word space. A flex gap plus a space was doubling it, so each such value is wrapped in one span.
+
+**watch-transcript waits:** the seven fixed sleeps are now waits on what each frame shows:
+
+- the status line (Live, Stopping, The session has ended);
+- the row count growing;
+- where the page is scrolled.
+
+When the reader is scrolled away, the script fails if the page follows new lines.
+
+**What the waits found:** the script acknowledged whichever runner job came first. The seed leaves planner's start job queued, so the session never ended, and the old 13-second sleep shot the stopping page as "ended". It now takes jobs until this session's stop.
+
+Runs, 32-41 s each, against a fresh seed:
+
+- Chrome at 390 dark;
+- WebKit at 1440 light, including the end.
+
+**Checks:** fmt, lint, tsc, web and ui pass on the landed tree, apart from ui being run one rebase earlier.
+
+**How I watch a transcript:** `$TMPDIR/gh/watch.sh` serves, seeds, runs the watch, and kills its process group at the end. As with look.sh, exit code 144 is that kill, not a failure.
