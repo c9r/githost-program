@@ -491,7 +491,7 @@ cutover)
   # every agent (credentials in its own folder), then master on. Rerunning is safe.
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh cutover"
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; mkdir -p "$R/logs"
-  [ "${MIRROR:-in}" = out ] && { say "this githost is already the master"; node "$R/tools/dogfood-enroll.ts" --all || exit 1; exit 0; }
+  [ "${MIRROR:-in}" = out ] && { say "this githost is already the master"; node "$R/tools/dogfood-enroll.ts" --all || true; exit 0; }
   if ! service_running; then
     curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "a dogfood is running in a terminal: Ctrl-C it, then run cutover again (it starts dogfood as a service)"
     sh "$R/tools/dogfood.sh" service install || exit 1
@@ -501,7 +501,8 @@ cutover)
   i=0; until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && [ -s "$R/secrets/mirror-token" ]; do
     i=$((i + 1)); [ $i -lt 300 ] || die "not ready after 10 minutes; see $R/logs/dogfood.log"; sleep 2
   done
-  node "$R/tools/dogfood-enroll.ts" --all || die "enrolling the agents failed (above); nothing else changed"
+  # agent-programs also enrolls each agent at its session start, so a failure here only warns.
+  node "$R/tools/dogfood-enroll.ts" --all || say "enrolling agents from here failed (above); agent-programs enrolls each at its next session start"
   sh "$R/tools/dogfood.sh" master on || exit 1
   ;;
 service)
