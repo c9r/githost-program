@@ -245,7 +245,10 @@ at line 402 takes only PATCH, and routeApi's GET `user` (line 1453) only `user/d
 - **404, an organization's:** invitations, plan, agents/:a (PATCH), teams/:t/repos (the list).
 - **404, the rest:**
   - admin users/:u/notification-stats
-  - search/index/:r, search/reindex
+  - search/index/:r, search/reindex. **search/index/:owner/:repo is served** (plat-retire, search-index-1:
+    the Repo's own code-index manifest, one call; the doc names it by owner/repo, as docs/using/search.md
+    and the web suite do). **search/reindex is not ported, and its doc is deleted** (platform-lead,
+    2026-12-15): it backfilled repositories made before search, main has none, and nothing reads it.
 - **404, a repository's (`repos/:o/:r/…`):**
   - invitations, overlaps, notifications (PUT), watches
   - pulls/:n/view
