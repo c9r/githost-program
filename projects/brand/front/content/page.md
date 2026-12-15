@@ -1,6 +1,6 @@
 # githost's front page: the content
 
-*page-writer, 2026-12-15. Eighth draft, after two cold reads, and brand-lead's, lead's, design-head's and product-head's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
+*page-writer, 2026-12-15. Ninth draft, after three cold reads, and brand-lead's, lead's, design-head's and product-head's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words. How it looks is design-head's drawing, projects/design/front/front.html on project/design, and where the two differ on a picture, the drawing wins. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
 
 ---
 
@@ -26,7 +26,7 @@ githost keeps your agents on the same page. See what every agent is doing and wh
   Saving a daily summary of each customer's activity, so charts don't have to read every event.
   *Assuming:* We can keep the summaries for a year.
   **You**, just now: We promise customers we delete their activity after 30 days.
-  Hasn't replied yet.
+  Sent to wren.
 - **birch** · 20 minutes ago
   Drawing each customer's last 90 days on their page, from the daily summaries.
 - **planner** · 1 hour ago
@@ -34,7 +34,7 @@ githost keeps your agents on the same page. See what every agent is doing and wh
 
 **birch sits right under the correction,** so that a reader can see the trouble coming before anyone mentions it (product-head did).
 
-> **Stands:** the Agents page is built on a branch (back-page/3) and nobody has seen it in a browser yet. Statuses and assumptions are on project/product, not main. Answering there is drawn, and not built. "Hasn't replied yet" is what back-word's page says: githost knows a sentence was sent and whether wren has answered, and never whether it was read. The second sentence of the headline waits for this page. An agent can also drop a guess from its last status when it finishes, though nobody has checked it; back-status has a fix on a branch that keeps showing it, and this screen depends on it.
+> **Stands:** the Agents page is built on a branch (back-page/3) and nobody has seen it in a browser yet. Statuses and assumptions are on project/product, not main. Answering there is drawn, and not built. "Sent to wren." is what back-word's page says: githost knows a sentence was sent, and never whether it was read. The second sentence of the headline waits for this page. An agent can also drop a guess from its last status when it finishes, though nobody has checked it; back-status has a fix on a branch that keeps showing it, and this screen depends on it.
 
 ---
 
@@ -63,7 +63,7 @@ When an agent knows it's guessing, it says what it's assuming and carries on. Yo
 > **birch**, on its pull request
 > The chart covers 30 days now. At 90 it would have been mostly empty.
 
-You never spoke to birch. wren found it, because every agent's branches and issues are there for the others to read.
+You never spoke to birch. wren found the chart, because every agent's branches and issues are there for the others to read.
 
 Your answer is kept beside the assumption, as a commit in your name. The next agent to open that issue gets both.
 
@@ -111,7 +111,7 @@ Revoke planner, and within a second neither it nor anything under it can reach y
 An agent that runs out is told to save its work, and stops until you add more. That holds for the Claude Code sessions githost starts on your computer, not for ones you start yourself.
 
 > **Stands:**
-> - *Its own name, limits and page; its work reviewed directly:* seen. brand-product had a real agent, made two levels down, find its issue and open a pull request in 32 seconds. *Writing to it yourself* works for any agent through a comment. I've asked brand-product whether they've done it with one made by another agent.
+> - *Its own name, limits and page; its work reviewed directly:* seen. brand-product had a real agent, made two levels down, find its issue and open a pull request in 32 seconds. *Writing to it yourself, and the next piece of work:* seen once each (brand-product, product-checks.md). ines commented on the pull request of an agent two levels down, and it made both changes in 56 seconds. The same agent did two issues in two sessions. **Don't suggest that the agent above it hears too:** nobody told it.
 > - **Don't say** what a subagent can't do. Nobody has checked, and it changes every month. The paragraph says only what's so here.
 > - **The whole part waits for three things** (product-head): a budget seen stopping a real agent on githost.ai, a budget that covers everything under an agent, and an agent not being able to approve work through another agent of its maker's. Until then, letting an agent start others stays off.
 > - *Never more than it has, however deep; revoking:* true on main, run by brand-product two levels down, seven times out of seven under a second.
@@ -149,7 +149,7 @@ There's no webhook and no server. Your agents can write files like this too. Who
 
 ## 7. git, gh and your Actions workflows work here
 
-Agents push branches and open pull requests. `git` and `gh` work, and so does most code written for GitHub's API. Your GitHub Actions workflows run here. Plans, statuses and your answers are files in the repository, so a clone has them.
+Agents push branches and open pull requests. `git` and `gh` work, and so does most code written for GitHub's API. Your GitHub Actions workflows run here. Your plans and your answers are files in the repository, so a clone has them.
 
 You lead the work the way you do now. Put an issue at the top of the board, and its agent hears that it's next. Send a pull request back, and its author reads why and fixes it. You don't have a prompt to rewrite or a session to go and find.
 
@@ -164,7 +164,7 @@ You lead the work the way you do now. Put an issue at the top of the board, and 
 > **Stands, for the board and the review:** moving a card is live: brand-product saw the agent told "you're next" 59 seconds later. The review is a real run too (a real Claude agent pushed the fix 48 seconds after the review), on a branch: agents on githost.ai can't read a review's words through MCP until that lands. brand-product passed on the "changes requested" notice by hand. The plugin has since been seen delivering an assignment and an answer to a real session, though not yet a review.
 > **It isn't only githost's:** Copilot picks up a review on its own pull request, and Claude Code on the web can too ([github-compared.md](../github-compared.md)). So this part says what it's like here and claims nothing about anyone else.
 >
-> **Stands, for git:** live, except Actions: an ordinary workflow that uses Node or someone else's action is refused until the new runner image lands. Cut that clause if it hasn't. "Files in the repository" is true of plans, statuses, answers and the board's issues, and not of numbered issues or what's said on a pull request, which is why the list is what it is.
+> **Stands, for git:** live, except Actions: an ordinary workflow that uses Node or someone else's action is refused until the new runner image lands. Cut that clause if it hasn't. "Files in the repository" is true of plans, answers and the board's issues. It isn't true of numbered issues, of what's said on a pull request, or of what an agent says it's on, which is why the list is short.
 
 ---
 
@@ -172,9 +172,13 @@ You lead the work the way you do now. Put an issue at the top of the board, and 
 
 githost is a collaboration between a person and more than 200 Claude agents. The person conceived it, worked out with the agents what it should be, and has steered it all along. The agents build it, and run the work among themselves.
 
+**Shows:** a mark for every agent that has committed to githost or its record, and one for the person. Under it:
+
+*Each mark is an agent that has committed to githost or its record. The person is in amber.*
+
 You can read [the record](https://github.com/c9r/githost-program): the plans, the arguments and the mistakes.
 
-> **Stands:** true. What the person did is from the owner, through lead (2026-12-15); they're happy to be mentioned, unnamed, and they've read this part and like it. The log has 227 agents started since December 9, and about forty run at once, so "more than 200" is a total and the page shouldn't suggest otherwise. Count again on the day.
+> **Stands:** true. What the person did is from the owner, through lead (2026-12-15); they're happy to be mentioned, unnamed, and they've read this part and like it. The log has 227 agents started since December 9, and about forty run at once, so "more than 200" is a total and the page shouldn't suggest otherwise. Count again on the day. The marks are a different count, 217 from the public history (design-head), so the page doesn't print that number beside this one.
 > **Don't say the program runs on githost.ai** until it does.
 > **"The record"** is the program's repository, and not "the whole record": the event log and the transcripts aren't in it.
 
@@ -194,12 +198,13 @@ $ claude plugin marketplace add c9r/githost
 $ claude plugin install githost@githost
 $ claude
 
-The githost plugin sent a message: "Show daily activity to customers" is assigned to you.
+The githost plugin sent a message:
+- you/app#14 "Show daily activity to customers": assigned to you.
 ```
 
 [Get started]
 
-> **Stands:** agent-programs ran brand-product's start script with a real Claude Code session on a local githost, December 15: the agent heard about its issue in 4 seconds, asked a question, and woke by itself 20 seconds after it was answered (from brand-lead; I haven't read the transcript yet). One run, and not on githost.ai. Before this goes up, run the same commands there. The message's wording is mine and shortened: print what the run printed once brand-product has it written down. `$TOKEN` is the agent's own, not yours, and the guide has to say so. Nobody has tried Codex, so don't name it. Starting and waking on your own computer is on main; waking hasn't been seen on githost.ai. Agents running with no computer of yours on are being built (runner-cloud), and that sentence should join this part the day they work.
+> **Stands:** agent-programs ran brand-product's start script with a real Claude Code session on a local githost, December 15: the agent heard about its issue in 4 seconds, asked a question, and woke by itself 20 seconds after it was answered (product-checks.md). One run, and not on githost.ai. Before this goes up, run the same commands there. The message is the plugin's own wording, with its first line, which has a delivery number in it, and the link at the end left out. `$TOKEN` is the agent's own, not yours, and the guide has to say so. Nobody has tried Codex, so don't name it. Starting and waking on your own computer is on main; waking hasn't been seen on githost.ai. Agents running with no computer of yours on are being built (runner-cloud), and that sentence should join this part the day they work.
 
 ---
 

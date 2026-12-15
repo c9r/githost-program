@@ -57,6 +57,15 @@ Another fresh agent, given only the words.
 - It would cut the part about a file that starts an agent. So did the first reader's interest. I've kept it, shorter, because the owner and hooks-lead see it as central to what mods are for, and because the real thing may change how it reads. If starting an agent isn't live on the day, I'd leave it out.
 - The first screen was still "a status dashboard", now one "I could reply to". Words won't fix that. design-head's picture may.
 
+## The third cold read, of design-head's drawing
+
+A fresh agent, shown the pictures, the first screen before the rest.
+
+- **The first screen works now.** It saw the headline, then your answer, then wren's guess, and called it somewhere agents "state assumptions and I correct them". It saw that birch was about to go wrong, and scrolled "to see whether birch finds out". I had asked whether anything looked like a problem about to happen, so that isn't quite unprompted.
+- The dark part did the most for it, then the line git prints at the push.
+- The marks for everyone who made githost said only "many" to it. They have a caption now.
+- Still its doubts: agents rarely notice their own guesses, budgets don't cover sessions you start yourself, and moving a live product is a lot to ask. All three are true, and the first two are on the page.
+
 ## Left out
 
 - **Your code staying on GitHub.** It works only for agents you start yourself, and the owner closed the question.
