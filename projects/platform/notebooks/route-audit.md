@@ -48,9 +48,9 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `DELETE /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest revokeOwnAgent, by name or owner/name; another owner's 404, an agent caller 403; ≤ caller + 3.
 | 404 | `DELETE /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): the caller's Inbox; ≤ caller + 1.
 | 404 | `DELETE /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push; ≤ caller + 1.
-| 404 | `GET /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
-| 404 | `GET /api/v3/notifications/count` | web(apps/web/src/components/AppHeader.astro:10) |
-| 404 | `GET /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
+| 404 | `GET /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS); in notify-1 it lists only repositories' threads, as main and GitHub do (plat-git).
+| 404 | `GET /api/v3/notifications/count` | web(apps/web/src/components/AppHeader.astro:10) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
+| 404 | `GET /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
 | 404 | `GET /api/v3/orgs/X/plan` | web(apps/web/src/lib/account/billing.ts:3) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): auth's GET /plan/usage in rest's planShape, ≤ caller + 2.
 | 404 | `GET /api/v3/orgs/X/teams/X/repos` | web(apps/web/src/pages/orgs/[org]/teams/index.astro:30) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): rest orgTeamRepos over a new Tenant read, GET /reach/team-slugs/:slug/repos (members only, paged by repository id; docs/api/v3.md updated), ≤ caller + 2.
 | 404 | `GET /api/v3/repos/X/X/actions/runs` | web(apps/web/src/components/ChecksSummary.astro:15) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
@@ -64,19 +64,19 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 405 | `GET /api/v3/user` | web(apps/web/src/components/AccountRepos.astro:19) | **Served** on githost main (viewer-1, plat-fetch): rest getViewer, GitHub's authenticated user; an agent with its agent_owner.
 | 405 | `GET /api/v3/user/agents` | web(apps/web/src/lib/agents.ts:37) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest listOwnAgents: a person's with what each reaches (their Tenant's feed), an agent's those it made; ≤ caller + 3.
 | 404 | `GET /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): the caller's Inbox; ≤ caller + 1.
-| 404 | `GET /api/v3/user/notices` | web(apps/web/src/lib/api.ts:585) | **Built** by plat-git, held for the rewrite: the caller's threads with no repository, as main answered; /notifications stops listing them.
+| 404 | `GET /api/v3/user/notices` | web(apps/web/src/lib/api.ts:585) | **Built** by plat-git, held for the rewrite: the caller's threads with no repository, as main answered; /notifications stops listing them. **Served** in proposal/plat-git/notify-1 (rest listNotices: the Inbox's threads with no repository, `?place=account`; caller + 2) (plat-git).
 | 404 | `GET /api/v3/user/plan` | web(apps/web/src/layouts/SettingsLayout.astro:36) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest viewerPlan, main's shape (planShape, which org plan reuses); ≤ caller + 2.
 | 404 | `GET /api/v3/user/push` | web(apps/web/src/components/collab/ReviewForm.astro:103) mcp(apps/mcp/src/transport/transport-ops.ts:185) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest pushInfo from api's VAPID_PUBLIC_KEY, no call. serve:system sets the pair in proposal/plat-fetch/vapid-system-1.
 | 404 | `GET /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push, the caller's Inbox; ≤ caller + 1.
 | 404 | `GET /api/v3/user/watches` | web(apps/web/src/lib/api.ts:1636) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): the caller's Inbox; ≤ caller + 1.
 | 404 | `GET /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 404 | `GET /api/v3/users/<you>/sessions` | web(apps/web/src/lib/sessions.ts:365) | **Not a regression:** main 404s it too, since only an agent has sessions (gateway account.ts:4592 sessionList answers null unless the account is a Bot; auth's requireReader agrees). The doc means an agent's login (plat-mainfix).
-| 404 | `PATCH /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
+| 404 | `PATCH /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
 | 405 | `PATCH /api/v3/orgs/X` | web(apps/web/src/components/InvitationForm.astro:5) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): {default_repository_permission}: Tenant PUT /reach/base, then getOrg's answer, ≤ caller + 6.
 | 404 | `PATCH /api/v3/orgs/X/agents/X` | web(apps/web/src/components/AgentsPanel.astro:4) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): {rate_limit: {core, graphql}}: auth's PUT /rate, which now also lets the owners of the agent's org set its caps. ≤ caller + 2.
 | 404 | `PATCH /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): `{rate_limit: {core?, graphql?} | null}`, rest capOwnAgent through auth's setRateCaps; ≤ caller + 3.
 | 404 | `PATCH /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push; ≤ caller + 1.
-| 404 | `POST /api/v3/notifications/read` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:1) |
+| 404 | `POST /api/v3/notifications/read` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:1) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
 | 405 | `POST /api/v3/orgs/X/teams` | web(apps/web/src/lib/format.ts:211) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): Tenant POST /reach/teams, in GitHub's team shape, ≤ caller + 2.
 | 404 | `POST /api/v3/repos/X/X/actions/runs/X/cancel` | web(apps/web/src/components/ChecksSummary.astro:112) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
 | 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun` | web(apps/web/src/lib/api.ts:1270) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
@@ -86,9 +86,9 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `POST /api/v3/user/push/devices/X/test` | web(apps/web/src/lib/api.ts:1671) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push, 202 when sent; ≤ caller + 1.
 | 404 | `POST /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 404 | `POST /api/v3/users/<login>/messages` | web(apps/web/src/lib/api.ts:1570) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
-| 404 | `PUT /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
-| 404 | `PUT /api/v3/notifications/threads/X/subscription` | web(apps/web/src/lib/api.ts:1591) |
-| 404 | `PUT /api/v3/repos/X/X/notifications` | web(apps/web/src/lib/api.ts:1549) |
+| 404 | `PUT /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
+| 404 | `PUT /api/v3/notifications/threads/X/subscription` | web(apps/web/src/lib/api.ts:1591) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
+| 404 | `PUT /api/v3/repos/X/X/notifications` | web(apps/web/src/lib/api.ts:1549) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
 | 404 | `PUT /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
 | 404 | `PUT /api/v3/user/marks/X` | web(apps/web/src/components/collab/MergeBox.astro:198) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): `{at}` (ms or ISO, capped at now) at the caller's Inbox, answering {thing, at, previous}; ≤ caller + 1.
 
@@ -101,13 +101,13 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `DELETE /api/v3/repos/X/X/invitations/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): at the owner's Tenant, ≤ caller + 2.
 | 404 | `DELETE /api/v3/user/memberships/orgs/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): declines the caller's invitation at the org's Tenant, ≤ caller + 3.
 | 404 | `DELETE /api/v3/users/X/repository_invitations` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): PATCH and DELETE …/:id for an agent at the inviting Tenant, ≤ caller + 2. GET lists an agent's invitations from its home, for whoever answers for it (new ?accountId= on the Tenant's GET /views/invitations), ≤ caller + 3.
-| 404 | `GET /api/v3/admin/users/X/notification-stats` | - |
+| 404 | `GET /api/v3/admin/users/X/notification-stats` | - | **Served** in proposal/plat-git/notify-1: a site administrator after auth's check, the Inbox's `/stats` on api's `notification-stats` seal, main's shape; the Inbox counts pushes, takes, nil and fold again (caller + 3) (plat-git).
 | 404 | `GET /api/v3/orgs/X/invitations` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): GitHub's org invitation shape, plus our expires_at, ≤ caller + 3.
 | 404 | `GET /api/v3/repos/X/X/invitations` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): GitHub's repository invitation shape, ≤ caller + 3.
 | 404 | `GET /api/v3/user/memberships/orgs` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): pending invitations (with inviter), then memberships, ≤ caller + 3.
 | 404 | `GET /api/v3/user/memberships/orgs/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): active, or pending while invited, ≤ caller + 4.
 | 404 | `PATCH /api/v3/user/memberships/orgs/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): {state: active} accepts at the org's Tenant, ≤ caller + 3.
-| 404 | `POST /api/v3/notifications/deliveries/X/ack` | - |
+| 404 | `POST /api/v3/notifications/deliveries/X/ack` | - | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
 | 404 | `POST /api/v3/search/reindex` | - |
 | 404 | `POST /api/v3/user/sessions/<session>/usage` | - | **Served** since /39 (sessions-ops.ts ownUsage); the probe's session `1` isn't a session id, so 404 is right (plat-mainfix).
 | 404 | `POST /api/v3/users/X/adopt` | - | **Served** in proposal/plat-mainfix/42 (plat-mainfix).

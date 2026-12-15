@@ -171,5 +171,44 @@ Awaits on anything other than this object's storage, from the survey:
 - Rebuilt in place or written fresh: being decided with architect (platform-lead, 2026-12-14). The map
   holds either way.
 - `stats/0001` names counters (`delivery:inbox`, `plugin`, `nil`, `fold`) that nothing writes: keep the
-  table to push counts only, or write them.
+  table to push counts only, or write them. **Decided: written** (plat-git, 2026-12-15). Main's
+  notify-core did write them, and admin notification-stats and scripts/notify-stats.ts read them;
+  see "Index lag and the notifications port" below.
 - `wake/0004`'s `held` column is unused: drop it in the port's migration.
+
+## Index lag and the notifications port (plat-git, 2026-12-15)
+
+The web suite's "Index and feeds" group failed five checks with "not caught up after 15 s". Of those,
+one was real:
+
+- **Real: a REST write's `@mentions` told nobody.** Repo takes mentions as account ids that the front
+  resolves. Web and mcp resolved them, but api's REST writes (issues, comments, pulls, reviews, line
+  comments) sent only the text. rest's `writeNames` now resolves a write's texts in the same directory
+  batch as the repository (bodies.ts `candidates`, as web and mcp do; an owner's agent wins a bare
+  name), so no bound moves.
+- **Test-side (plat-webhooks fixed them):**
+  - the two feed checks polled `/api/events`, which was main's own route;
+  - the /pulls draft row was right, but its sentence sat past the check's 4,000-character window;
+  - the fixes check read a private repository as ada, who isn't granted it.
+- `until()` swallowing errors made a 404 look like lag. When a check reads "not caught up", look at
+  what the poll got first.
+
+What the notifications port settled:
+
+- **Site administrators hold no implicit role** (platform-lead's decision, from plat-pack's backup
+  finding). Main's `inheritedRole` began `if (s.siteAdmin) return "admin"`, and the system's rule
+  has no such term. An administrator reaches another's state only through a narrow service-sealed
+  door, as purge does. Parity A-339 is "different".
+- **Admin notification-stats** uses that door: api asks auth first, then calls the Inbox's `GET /stats`
+  on `S(api, notification-stats)` acting for the administrator. That purpose opens `/stats` and
+  nothing else (the edge exempts it from "a front acts on its caller's seal"). The Inbox counts
+  main's ten numbers again: `pushes` and `takes` as deliveries beside the `pushed` and `taken`
+  lines, plus `nil` (settled to nothing) and `fold` (folded into an unread thread), in push/0002.
+- **`GET /threads?place=repository|account`.** GitHub's list asks for `repository`, and
+  `GET /user/notices` asks for `account` (account notices and messages). Before this, api's list
+  carried the no-repository threads with `repository: null`, which GitHub never does. Web reads both.
+- **A read marker's name** takes 1 to 300 characters with slashes, as main's did. Web's project
+  overview marks `record:<repoId>/<project>`, and the old pattern 404ed it, so "new since you last
+  looked" never moved.
+
+All of it is in proposal/plat-git/notify-1, waiting for review.
