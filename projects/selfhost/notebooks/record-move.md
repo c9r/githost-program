@@ -105,6 +105,10 @@ Before you start, the following must hold. This part is sh-cfdeploy's and the ow
   That first pass is the long one: 702 s locally.
 - agent-programs has run the new loop (githost.ai to `COPY`) against a small public scratch
   repository on githost.ai and into a scratch copy, its hold included: see "The loop's hold".
+- `COPY` holds the same branches and tags as the dogfood, or every difference is understood. Step 13
+  compares them in the middle of the stop, and a harmless difference would send us back:
+  `git ls-remote http://127.0.0.1:7800/githost/program.git 'refs/heads/*' 'refs/tags/*' > $LISTS/before-dogfood; git ls-remote $COPY 'refs/heads/*' 'refs/tags/*' > $LISTS/before-copy; diff $LISTS/before-dogfood $LISTS/before-copy`
+  (`COPY` runs up to a minute behind, so a branch pushed just now can differ.)
 - No agent's clone is shallow. githost refuses a push from one, with no reason shown:
   `for p in $AGENTS/*/program; do [ "$(git -C "$p" rev-parse --is-shallow-repository)" = false ] || echo "shallow: $p"; done`
   prints nothing. For one it names, run `git -C <clone> fetch --unshallow` while the dogfood serves.
@@ -117,7 +121,7 @@ While agents still run:
 
 The stop:
 
-4. Stop the agents (the harness).
+4. Stop the agents (the harness), then run step 2 again: an agent started since then isn't enrolled yet. Step 8 names any it still misses.
 5. `node $TOOLS/githost-ai-sync.ts pass program`, with a git config that can read 7800. That's any agent's current `.githost/gitconfig`, which still holds the dogfood's credentials until step 8. This took 3 s in the rehearsal.
 6. Save the dogfood's refs, since it's down for the second comparison, and compare:
     - `mkdir -p $LISTS && git ls-remote http://127.0.0.1:7800/githost/program.git 'refs/heads/*' 'refs/tags/*' > $LISTS/dogfood`
