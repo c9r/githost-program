@@ -116,17 +116,17 @@ verify() { # ROOT SHA: HEAD must still be SHA (also at every start: nothing may 
 
 # The record's source (RECORD_ORIGIN in dogfood.env): a path or a URL. A URL that needs a
 # credential reads it from ROOT/secrets/record-auth (an Authorization header value, such as
-# "Bearer …" or "Basic …"), given to git in the environment, never argv.
-git_header() { # URL VALUE: one more http.URL.extraHeader for git, after any GIT_CONFIG_* entries already set
-  i=${GIT_CONFIG_COUNT:-0}
-  eval "GIT_CONFIG_KEY_$i=\"http.\$1.extraHeader\" GIT_CONFIG_VALUE_$i=\$2; export GIT_CONFIG_KEY_$i GIT_CONFIG_VALUE_$i"
-  GIT_CONFIG_COUNT=$((i + 1)); export GIT_CONFIG_COUNT
-}
-record_auth() { # ROOT ORIGIN: adds the record's credential, for an http(s) origin that has one
+# "Bearer …" or "Basic …"), kept in the mirror's own config (mirror_auth).
+mirror_auth() { # ROOT ORIGIN: the mirror's credentials, kept in ROOT/mirror.git's own config, which only
+  # the owner can read: githost's mirror token for this instance, and the record's credential when the
+  # origin is http(s) and ROOT/secrets/record-auth has one. Every git command run in the mirror uses them.
+  M="$1/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
+  git -C "$M" config "http.http://127.0.0.1:$PORT/.extraHeader" \
+    "Authorization: Basic $(printf 'mirror:%s' "$(cat "$1/secrets/mirror-token")" | base64 | tr -d '\n')"
   case "$2" in http://*|https://*) ;; *) return 0 ;; esac
   [ -s "$1/secrets/record-auth" ] || return 0
   a=$(head -1 "$1/secrets/record-auth"); case "$a" in Authorization:*) a=${a#Authorization:}; a=${a# } ;; esac
-  git_header "$2" "Authorization: $a"
+  git -C "$M" config "http.$2.extraHeader" "Authorization: $a"
 }
 
 # The tools ROOT runs, and where they live in the program repository.
@@ -169,8 +169,7 @@ mirror_pass() { # ROOT
   # included. Nothing may write to the follower; `master on|off` checks that before it flips.
   if [ "$MIRROR" = in ]; then FROM=$OLD TO=$NEW; else FROM=$NEW TO=$OLD; fi; FORCE="--force --prune"
   (
-    git_header "http://127.0.0.1:$PORT/" "Authorization: Basic $(printf 'mirror:%s' "$(cat "$1/secrets/mirror-token")" | base64 | tr -d '\n')"
-    record_auth "$1" "$OLD"
+    mirror_auth "$1" "$OLD"
     git -C "$M" fetch -q --prune "$FROM" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*' || { echo "dogfood: mirror $MIRROR: fetch from $FROM failed"; exit 1; }
     # shellcheck disable=SC2086
     if git -C "$M" push --porcelain $FORCE "$TO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' > "$1/logs/mirror.last" 2>&1; then
@@ -187,10 +186,9 @@ refs_of() { # ROOT WHICH(old|new)
   . "$1/dogfood.env"
   OLD=${MIRROR_ORIGIN:-${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}}; NEW="http://127.0.0.1:$PORT/githost/program.git"
   (
-    git_header "http://127.0.0.1:$PORT/" "Authorization: Basic $(printf 'mirror:%s' "$(cat "$1/secrets/mirror-token")" | base64 | tr -d '\n')"
-    record_auth "$1" "$OLD"
+    mirror_auth "$1" "$OLD"
     if [ "$2" = old ]; then U=$OLD; else U=$NEW; fi
-    git ls-remote "$U" 'refs/heads/*' 'refs/tags/*' | grep -v '\^{}$' | sort -k2
+    git -C "$1/mirror.git" ls-remote "$U" 'refs/heads/*' 'refs/tags/*' | grep -v '\^{}$' | sort -k2
   )
 }
 
@@ -447,7 +445,7 @@ tools)
   T_SHA=${2:-}; echo "$T_SHA" | grep -Eq '^[0-9a-f]{40}$' || die "tools SHA: the full 40-hex program commit (got '$T_SHA'): a prefix could be forged"
   M="$R/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
   SRC=${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}
-  ( record_auth "$R" "$SRC"
+  ( [ -f "$R/secrets/mirror-token" ] && mirror_auth "$R" "$SRC"
     git -C "$M" fetch -q "$SRC" '+refs/heads/*:refs/heads/*' ) || say "couldn't fetch from $SRC; looking in what ROOT has"
   git -C "$M" cat-file -e "$T_SHA^{commit}" 2>/dev/null || die "commit $T_SHA isn't in the program repository ($SRC)"
   N="$R/tools.new"; rm -rf "$N"; mkdir -p "$N"
