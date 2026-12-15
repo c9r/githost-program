@@ -14,7 +14,7 @@
   - On a phone a row is two lines.
 - **Add item and the board's +** open New issue with the group's project, assignee, state or goal. New issue passes
   state and parent to openIssue, which collab-watches-port added at a1d3796c6.
-- **Frames** are on githost `frames/projects-ux`, under `projects-ux/table/`. That branch is a stand-in while the
+- **Frames** were on githost `frames/projects-ux`, under `projects-ux/table/`, since deleted. That branch was a stand-in while the
   program server can't serve packs.
 
 **Decided:** a head over a column of bordered cards ends its last control on the cards' outer edge. That's the owner's
@@ -28,7 +28,7 @@ symmetric inset.
 - design-head's first review put them below the toolbar. That read as describing the view's results, and the filter
   row split the project's name from what it is. Under the picker, they read as the project's.
 - `seed-demo` gives geocoding a README, so the demo shows a description by default.
-- Frames: githost `frames/projects-ux`, under `projects-ux/head/`.
+- Frames were on githost `frames/projects-ux`, since deleted.
 - A 404 I reported on main's board check was my invocation, not main. The check's shared browser signs in during
   "sign-in with a human's token…", so `WEB_ONLY` must name that check too:
   `WEB_ONLY="sign-in with a human,a project's board"`. With it, main plus collab-port's test fix (b57174f48) passes.
@@ -41,7 +41,7 @@ symmetric inset.
 - The roadmap's third layout widened Board | Table | Roadmap, so on a phone with Filter's count New issue wrapped.
   Display is its icon there now (named for screen readers); Filter and New issue keep their words.
 - Kept: "Part of <goal>" wraps on narrow cards rather than ellipsizing, since the goal's name is the useful part.
-- Frames: githost `frames/projects-ux`, under `projects-ux/regress/`, on the seeded demo (`pnpm demo:seed`).
+- Frames were on githost `frames/projects-ux`, since deleted; they were shot on the seeded demo (`pnpm demo:seed`).
 
 **Landed:** the phone toolbar, at githost cf4fff255 (signed by design-head).
 - On a phone, Mine, Assignee, Label and Project fold into one Filter menu that counts what's set. The row is Filter,
@@ -51,7 +51,7 @@ symmetric inset.
 - Add column is an invisible button. Its box was flush, but its 8px padding held the label 9px in from the cards'
   edge. It now bleeds by its padding, so the label ends where the cards do.
 - Measured at 1440: five columns of 237px in a 1232px row, no overflow, with or without lanes.
-- Frames: githost `frames/projects-ux`, under `projects-ux/filter/`.
+- Frames were on githost `frames/projects-ux`, since deleted.
 
 **Landed:** goal lanes and card fields, at githost 5e9342fde (signed by design-head).
 - The board's Display has Card fields: goal, project, due, progress, labels, assignees. All are on by default and
@@ -70,8 +70,8 @@ replayed onto the rewritten `project/design` when lead says.
 **History, for context:** design-head signed the frames, and lead said go. Landing waits on two things: main's typecheck going green
 again (collab-reach's 8fcf62045 pulled the gateway into web's tsc), and the web suite passing on the rebased branch.
 The prototype is githost `proposal/projects-ux/1`, rebased on main. The frames and alignment crops are on githost
-`frames/projects-ux`, a throwaway branch while the program repository's server (:7800) is down. The same frames are in
-[../frames/projects-ux/](../frames/projects-ux/) here, in local commits waiting for :7800.
+`frames/projects-ux`, since deleted: frames stay out of every repository now. The first round's, once in
+`projects/design/frames/projects-ux/`, are at 241e74b42 in the program repository.
 
 **What's in it:** Projects opens on the board, with:
 - the picker (Every project first, each project with its status line);
