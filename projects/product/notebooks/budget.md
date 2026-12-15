@@ -3,14 +3,16 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
-## Where it stands (2026-12-15, 14:05)
+## Where it stands (2026-12-15, 14:40)
 
-- **The stop** is written on githost `proposal/back-budget/1`, not yet proposed. Waiting for a quiet
-  machine to run: the two fixes marked "not run" below, the unit tests, auth's tests for the kept
-  share, and a session started with `--bg`.
+- **The stop** is proposed: githost `proposal/back-budget/2`, from main. Waiting for rev-authority and
+  product-head. Not run: `claude --bg` (it needs the owner's shared daemon, outside an agent's
+  sandbox), a real model, and a lead that hands on everything and then wakes to hear its agents.
 - **Next:** githostd refuses to start an agent that has a budget when it has no plugin for it, as
-  its own proposal from main (product-head and hooks-lead asked for it).
-- **Then:** setting a number. Designed and read by rev-authority, nothing built.
+  its own proposal from main. The job would say the agent has a budget (`jobAgentOf` in auth), and
+  githostd would refuse `start` and `wake` while `plugin_dir` is unset.
+- **Then:** setting a number. Designed and read by rev-authority, nothing built. An organization's
+  owner funding its agents goes with it (platform-lead asked).
 
 ## The stop: what was wrong
 
@@ -33,11 +35,13 @@ as whether it saves its work well when told to.
 | One session, $10, $0.50 a request | no stop | $10.00; the warning was in request 18 of 20 |
 | 3 helpers, $12, $1 a request | $29 (on a $3 budget) | $10 |
 | 6-agent workflow, $12, $1 a request | $58 (on a $3 budget) | $10 |
-| 40 helpers at once, $12 | $72 | $10.50 |
-| 40-agent workflow, $12 | $143 | $10.50 |
-| 120 helpers at once, $12 | not run | $13.00, over; fix not run |
-| 40 helpers 4 times dearer than anything seen, $12 | not run | $20.25, over; fix not run |
-| githost away for the first 12 s | not run | held, then went on by itself; $3 of $3 |
+| 40 helpers at once, $12, $0.50 each | $72 | $9.00 |
+| 40-agent workflow, $12, $0.50 each | $143 | $10.00 |
+| 120 helpers, 120 workflow agents, $12 | not run | $9.00, $10.00 |
+| 40 helpers, 40 workflow agents, 4 times dearer than anything seen | not run | $10.50, $9.75 of $12 |
+| 40-agent workflow on $500 | not run | all of it ran, $140.75 |
+| One session on $2, $0.50 a request | not run | $2.00; the warning was in request 4, the last |
+| githost away for the first 12 s or 25 s, one prompt | not run | held, then resumed by itself |
 | githost away from 3 s on, $10 | not run | $10.00, by its own count |
 
 ## How it works, and why

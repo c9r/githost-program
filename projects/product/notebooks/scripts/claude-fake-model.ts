@@ -7,7 +7,7 @@
 // In the environment: BUDGET and PRICE (dollars; PRICE is what one request costs), HELPER_PRICE,
 // CROWD (how many helpers), STEPS (commands each runs), TURNS, SLOW (ms a helper's answer takes),
 // DOWN=from-to (ms during which githost is away), RUNS=1 (as githostd starts a session),
-// DELIVER=1 (deliver one thing first: without it the plugin on main before the stop never
+// LINGER (ms to wait after the last turn, to see what it does by itself), DELIVER=1 (deliver one thing first: without it the plugin on main before the stop never
 // reports), DEBUG_GREP (lines of Claude Code's debug log to print).
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
@@ -124,15 +124,15 @@ writeFileSync(join(work, "mcp.json"), JSON.stringify({ mcpServers: { githost: { 
 const env: Record<string, string> = {};
 for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !/^(CLAUDE|ANTHROPIC|PROGRAM|AI_AGENT)/.test(k)) env[k] = v;
 // RUNS=1: as githostd starts one, so the plugin knows githost keeps its budget
-if (process.env.RUNS) env.GITHOST_SESSION = "n1";
+writeFileSync(join(work, "settings.json"), JSON.stringify({ env: process.env.RUNS ? { GITHOST_SESSION: "n1" } : {} }));
 Object.assign(env, { ANTHROPIC_BASE_URL: `http://127.0.0.1:${modelPort}`, ANTHROPIC_API_KEY: "fake-key-for-loopback", CLAUDE_CONFIG_DIR: join(work, "cfg"), CLAUDE_CODE_TMPDIR: work, CLAUDE_TMPDIR: work, TMPDIR: work, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", NO_PROXY: "127.0.0.1,localhost", no_proxy: "127.0.0.1,localhost" });
-const child = spawn(process.env.CLAUDE_CODE_EXECPATH ?? "", ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--plugin-dir", plugin, "--mcp-config", join(work, "mcp.json"), "--strict-mcp-config", "--permission-mode", "bypassPermissions", "--model", "claude-opus-5-5", "--debug-file", join(work, "debug.log")], { cwd: work, env });
+const child = spawn(process.env.CLAUDE_CODE_EXECPATH ?? "", ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--plugin-dir", plugin, "--mcp-config", join(work, "mcp.json"), "--strict-mcp-config", "--settings", join(work, "settings.json"), "--permission-mode", "bypassPermissions", "--model", "claude-opus-5-5", "--debug-file", join(work, "debug.log")], { cwd: work, env });
 const prompt = (text: string): void => void child.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: text } }) + "\n");
 let turns = 0, buf = "";
 const TURNS = Number(process.env.TURNS ?? 2);
 child.stdout.on("data", (c) => { buf += c; let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line === "") continue; const m = JSON.parse(line);
   if (m.type === "assistant") for (const b of m.message.content) if (b.type === "text") say(`   [${m.parent_tool_use_id ? "helper" : "main"}] says: ${b.text.slice(0, 300)}`);
-  if (m.type === "result") { turns++; say(`turn ${turns} ended: ${m.subtype}`); setTimeout(() => { if (turns < TURNS) { say("next prompt sent"); prompt("go on"); } else if (scenario !== "workflow" || process.env.TURNS) child.stdin.end(); else setTimeout(() => child.stdin.end(), 5000); }, 1500); }
+  if (m.type === "result") { turns++; say(`turn ${turns} ended: ${m.subtype}`); setTimeout(() => { if (turns < TURNS) { say("next prompt sent"); prompt("go on"); } else if (process.env.LINGER) { if (turns === TURNS) setTimeout(() => child.stdin.end(), Number(process.env.LINGER)); } else if (scenario !== "workflow" || process.env.TURNS) child.stdin.end(); else setTimeout(() => child.stdin.end(), 5000); }, 1500); }
 } });
 child.stderr.on("data", (c) => say("stderr: " + String(c).slice(0, 400)));
 const timer = setTimeout(() => { say("TIMEOUT"); child.kill(); }, 90_000);
