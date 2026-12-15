@@ -10,7 +10,7 @@
 
 **Monday night.** Nobody waits for you. Where an agent isn't sure, it says what it's assuming and what it's doing because of it, on the work itself, and goes on. Things that can't be taken back, such as a deploy, a payment or an email, are the ones that wait.
 
-**Tuesday.** A customer calls, and something else matters more now. You don't rewrite a plan or message anyone. You drag one card to the top. The agents working below it feel it: one finishes what's nearly done, one puts its work down where it can be picked up again, two move over. Each says which, on its own card. Anyone about to start something lower sees that it isn't the top card, and says why it's starting it anyway. You lead them the way you'd lead a team: by what you put first, who you give it to, and what you send back.
+**Tuesday.** A customer calls, and something else matters more now. You don't rewrite a plan or message anyone. You drag one card to the top. Nobody drops what they're holding. Each agent finishes the piece it's on, and the top card is what it takes up next, so if you change your mind in an hour and drag it back, little has moved. If you need them to stop now, you say so, and that's a different act. Anyone about to start something lower sees that it isn't the top card, and says why it's starting it anyway. You lead them the way you'd lead a team: by what you put first, who you give it to, and what you send back.
 
 **Tuesday night** you go away for two days.
 
