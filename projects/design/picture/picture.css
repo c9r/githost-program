@@ -223,3 +223,6 @@ summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
 
 /* A box that grows with what's written in it. */
 textarea.grow { field-sizing: content; min-block-size: 4.5em; }
+
+/* The wider yes, set apart from the plain one. */
+.k-pass { margin-block-start: 1.5rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--border-muted); } .k-pass .btn { padding-inline: .75rem; max-inline-size: 100%; }

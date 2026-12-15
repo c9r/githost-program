@@ -773,6 +773,9 @@ summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
 
 /* A box that grows with what's written in it. */
 textarea.grow { field-sizing: content; min-block-size: 4.5em; }
+
+/* The wider yes, set apart from the plain one. */
+.k-pass { margin-block-start: 1.5rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--border-muted); } .k-pass .btn { padding-inline: .75rem; max-inline-size: 100%; }
 </style>
 <nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html" aria-current="page">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="new-agent.html">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
 <main>
@@ -782,7 +785,8 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 <dl class="k-dl"><dt>Where it would go</dt><dd>api.cloudflare.com, only to deploy Workers and Pages</dd><dt>Who could use it</dt><dd>builder-7, in ines/maps, until March 31</dd></dl>
 <div class="k-f"><label>The key<input type="password" autocomplete="off" value="cf_example_not_a_real_key"></label><p class="meta">Make one at Cloudflare that can only <a href="#">edit Workers and Pages</a>. Paste it here and never to the agent.</p></div>
 <p class="acts"><button class="btn primary">Let builder-7 use it</button><button class="btn">Not this</button></p>
-<p class="meta">builder-7 hears that it may, and the name to use it by. It never gets the key.</p></form></section>
+<p class="meta">builder-7 hears that it may, and the name to use it by. It never gets the key.</p>
+<div class="k-pass"><p class="plain">planner started builder-7, and may start others that need this too.</p><p class="acts"><button class="btn">Let planner decide for its agents from now on</button></p><p class="meta">builder-7 and planner could then use it, and planner chooses who else. Take it from planner, and they all lose it.</p></div></form></section>
 <section><h2>You save one</h2><form class="sheet lead" onsubmit="return false">
 <div class="k-f"><label>Name<input value="CLOUDFLARE_API_TOKEN"></label><p class="meta">What programs look for.</p></div>
 <div class="k-f"><label>The key<input type="password" autocomplete="off" value="cf_example_not_a_real_key"></label></div>

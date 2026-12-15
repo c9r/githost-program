@@ -111,6 +111,7 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 - **A refused use is in the same list as the others,** in plain words and with no warning color. githost kept the key back, so nothing is wrong now.
 - **The record says what githost saw:** "6 requests to deploy, from 3f9ac21". Not "deployed", which only Cloudflare knows.
 - **An agent asks the way it asks anything,** and the answer has the field in it, so the key has only one place to be pasted.
+- **A key stays with whoever you gave it to** (product-head). The wider yes, letting the agent's lead decide for its agents from now on, is offered when one asks, since that's when it means something. It's under a line of its own, after the plain answer, with what it gives and how to undo it, so nobody presses it for the other one. It shows only when another agent started the one asking.
 - **The Claude key is the same page,** with a first visit that says what it's for. A subscription's sign-in is refused where it was pasted, with the reason and a link to Anthropic's terms.
 
 Not drawn: the list of keys, a key githost doesn't know (it has to say that a key able to make keys gives away more than its use), an organization's, and a handed-over key's own page.
