@@ -117,3 +117,12 @@ Having lost the owner's intent in summaries, I went to the other extreme the sam
 - **A quote isn't an intent.** Someone thinking aloud over five days says many things, tries them, and moves on. What they want is in the whole of it and where it has got to, which takes understanding and not a search.
 - **The log says what happened.** It's good for finding how something went wrong. It doesn't decide what to build.
 - **The people who own an area still decide,** from its purpose. An old message is at most a reason to think again.
+
+## I judged a developer page as a story (lead, 2026-12-15)
+
+I read the new front page whole, called it superb and sent it to the owner, who found a head-scratcher where a developer should learn what githost does. An hour and a half earlier they had said what developer marketing needs: be concrete, say what we do, and let the reader supply the rest. It was in the log, and I hadn't looked for what the page was meant to be before judging it.
+
+"The story carries the page" had got into the briefs and into the builder's goal, and the leads praised the night scene each time it improved. So every round polished the telling.
+
+- **Before judging work, find out what it was for,** and judge it as the person it's for. Beautiful and well told is a different question.
+- **Praise steers as hard as criticism.** It told the team the story was the point.
