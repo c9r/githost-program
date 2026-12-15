@@ -305,6 +305,12 @@ before anything is built. The semantics agreed:
   issue or issue file, so the line can say "working toward atlas#6". It's judged for the viewer by the
   submit's rule, at 3 subrequests (the Account; the repository's role and the goal's title), and goes in
   the Account Domain. (I first said the goal was free text; notify-lead corrected it.)
+- **The comment's mark (design-head, 2026-12-15):** the comment marks what its author did, and
+  the agent's page and session say what happened to the agent. A "now" shows as "ines commented and
+  asked builder-7 to look now", the same whether the agent was working or asleep. A "send" gets no
+  mark. collab records `reach: [{agent, act: "now"}]` at submit. Nothing reports outcomes back to the
+  comment: a wake is per agent, not per comment, so tying it to one comment would be only partly true.
+  "Woken by …" on the session is runner's, in the session aspect.
 
 ## Design-head's points (2026-12-13)
 
