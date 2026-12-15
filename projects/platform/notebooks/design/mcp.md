@@ -148,3 +148,30 @@ declared, for when a tool returns rendered HTML, which views may.
    tools whose clients exist: repos, notifications, read_notification, ack_delivery, watches, send.
 2. As repo's and auth's routes land, the rest of the tools, group by group, each with its contract replay.
 3. Assembly on the serve once repo and auth are up.
+
+## Settled since the draft (2026-12-14)
+
+- **Shared REST composition** (platform-lead). Where a tool does what a REST route does (repos, issues,
+  pulls, releases, collaborators, notifications, watches), mcp calls plat-fetch's `@githost/rest`
+  functions, the same ones api and web call. Each function declares its bound, so a tool's bound is the
+  sum. Tools without a REST twin go straight to the Domain clients: record, decisions, conversations,
+  overlaps, sessions and the supervisor tools.
+  - **rest's order:** Inbox; repositories, collaborators and invitations; orgs; tokens; releases; agents;
+    code, issues, pulls and CI. It starts once gateway landing 2 is on main.
+  - **Until rest has an area,** the shell's tools call the Domain clients directly and switch to rest when
+    the area lands. If mcp needs an area first, I write it in packages/rest on rest's pattern and tell
+    plat-fetch.
+- **Verify:** auth's `POST /service/credentials/verify` (4c01fcd6) for OAuth bearers.
+- **Repo's order** (plat-actors):
+  1. meta and refs, then code reads (with plat-pack's engine half, `/code/search` included);
+  2. commitFiles (`POST /commits`);
+  3. pulls;
+  4. conversations, overlaps and watches;
+  5. the record, with project-view and decide.
+
+  The tools port in that order.
+- **Inbox** (plat-git):
+  - `POST /deliveries/take` answers `{delivery | null}` with no wait. take_delivery calls it.
+  - Several recipients go through RepoService `POST /messages`, with `{to: ≤5 accountIds, …}`, answering
+    `{sent, refused}`. That's one call from mcp.
+  - Both land after Inbox's body.
