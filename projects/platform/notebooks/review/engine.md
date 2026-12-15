@@ -403,3 +403,7 @@ platform-lead asked for these before the switch, secrets first.
     - A refused reservation releases its hold in a transaction of its own, so the release isn't rolled back with the refusal.
   - Abandoned multipart uploads are left to the bucket's lifecycle rule.
 - **Open.** The runner (crates/runner/src/gateway.rs) still calls main's /internal/ci/caches URL with x-githost-secret. It needs moving to the api runner path above on dispatch claims. That's runner-side work, and I've raised it with platform-lead.
+- **Landed.** Both branches are on githost main at 221a4e76a, after I merged main into them (not rebased). Migrations are ci 15 (secrets) and ci 16 (caches), after main's 0014-concurrency; plat-record's artifacts took ci 17. export-tables:
+  - exported: ci_variables and ci_cache_policy, as settings;
+  - left out: ci_secrets and ci_secrets_key, sealed to this instance and repository like webhook secrets, and ci_caches, a cache.
+  - The runner move (gateway.rs onto /api/runner, caches included) is now plat-md's.
