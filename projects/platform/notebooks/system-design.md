@@ -65,6 +65,11 @@ The root binding check asserts this graph and that every DO class has one defini
 
 **Queue consumers and scheduled work run in the Worker that defines the Domain they write,** and sign as
 that Worker. Each queue has exactly one consumer (the root check). repo runs the directory sweep cron.
+**Queue messages between Workers aren't signed.** Only its named producer is bound to a queue, so the
+binding is the authentication, and the root check tests that each queue's producers are exactly the
+ones named. A message that acts for a principal carries that principal's id, and the consumer rechecks
+the principal's authority against its own rows. It never takes the message's word for it (the
+on-behalf-of rule; design/secrets.md).
 
 ## Storage
 

@@ -165,11 +165,16 @@ These were open in the first draft, and the system design answers them:
 - **Provisioning:** happens in `cf` at deploy, so no Worker holds a Cloudflare token.
 - **Data ring:** one in repo, with purposes, because CI and webhook secrets now have the same holder.
 
+- **Queue messages between Workers aren't signed** (platform-lead). The binding is the authentication:
+  only a queue's named producer is bound to it. The root check tests that each queue's producers are
+  exactly the ones named, so adding a producer is a reviewed config change. Under the on-behalf-of rule,
+  a message that acts for a principal carries that principal's id, never a claim or a seal. The consumer
+  rechecks that principal's authority against its own rows when it handles the message, as if the
+  principal had asked just then. A message's word on who may do what is never trusted, and authority
+  revoked between send and handling is in force. plat-git owns RunnerQueue's and Inbox's producers, and
+  plat-retire owns auth's consumer.
+
 ## Still open
 
-1. **Are queue messages signed?** Workers Queue messages between repo and auth (session moved, Inbox's
-   wake) come from a binding only the producer has, so the queue itself is the authentication. I propose
-   no signature, and a test that each consumer's queue has only its named producer bound. plat-git owns
-   RunnerQueue and Inbox, and plat-retire owns auth's consumer.
-2. **The image-proxy expiry, 7 days:** it needs no re-render, because web signs as it serves. plat-pack
+1. **The image-proxy expiry, 7 days:** it needs no re-render, because web signs as it serves. plat-pack
    and plat-md, whose renderer changes, should confirm.
