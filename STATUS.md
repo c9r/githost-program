@@ -34,7 +34,7 @@ runner-reliable breaks sessions on real containers. Its first guess at what fail
 
 | Work | Who | State |
 |---|---|---|
-| CI runs finish on githost.ai | plat-pack, sh-cfdeploy | **Done.** Whether a job over five minutes survives is being tried |
+| CI runs finish on githost.ai | plat-pack, sh-cfdeploy | Short jobs finish in about 10 s. **A job is killed at five minutes** (seen live, 2026-12-15), because Cloudflare takes its container for idle; plat-pack has the fix |
 | Copying our repositories to githost.ai | selfhost-lead, sh-sysdog | The code goes first, once the queue fix is live and a removal has been timed on try.githost.ai. The record waits on its own checks, a refused push above all |
 | An ordinary GitHub workflow runs unchanged | plat-md | Passes in the new image in Docker. The image waits on a fix: an action could read secrets its step wasn't given |
 | A spent budget stops an agent | back-budget | **Seen on the system we deploy, run locally,** with real Claude Code and a stand-in model: stop, raise, second raise, 40 helpers. Open: the same under `--bg`, and on githost.ai |
