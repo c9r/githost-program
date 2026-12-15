@@ -122,7 +122,7 @@ These were a cold start after the deploy, not a regression. The 90 MB time inclu
 - Vars: R2_S3_ENDPOINT and R2_BUCKET.
 - CORS was considered and dropped (plat-d1): imports never come from a browser.
 - Deployed at 7cf3c78bf: the token was created, and every other check passed (battery 51/51).
-- The import check (POST imports gives direct:true; GET parts/1 gives a URL; PUT; complete) reaches the URL. My sandbox then refuses `<account>.r2.cloudflarestorage.com`, so R2 accepting the PUT is unverified until that host is allowed or someone outside the sandbox runs the check.
+- The import check (POST imports gives direct:true; GET parts/1 gives a URL; PUT; complete) first stopped at my sandbox, which refused `<account>.r2.cloudflarestorage.com`. Once agent-programs allowed that host, it passed in full: R2 answered the presigned PUT with 200 and an ETag, and the import completed. Every deploy check now does this PUT, so a session that runs deploys needs that host allowed.
 - An acceptance repo's internal API path is `/api/repos/<name>`, with no `acceptance/` prefix.
 
 The selfhost suite's first-run expectations had been missing CI_SECRETS_KEYS since 86894590a. Fixed with the token work.
