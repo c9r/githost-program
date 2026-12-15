@@ -48,7 +48,7 @@ VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier
 
 **githost project/product is at 4597bb72f,** with exports and restores carrying statuses. It isn't on main yet. It waits for org-agents-members-1 and the two migrations, then our tests again on the merge.
 
-**On githost main:** the budget stop. **Nobody has yet seen it stop a session on the system that's deployed.** The served run that stopped one used the old gateway by mistake (back-budget found this and said so). What's shown: the plugin, githostd and the real Claude Code do their part, and auth's tests pass. In that run a second raise didn't reach the agent. The new code makes the same comparison, so the fix is written for it, and waits for a run on `serve:system` (proposal/back-budget/5).
+**On githost main:** the budget stop. **It now holds on the system we deploy, run locally** (back-budget, December 15, on proposal/back-budget/5). The agent stopped at $2.00 of $2.00, went on 2.3 s after a raise while its session was open, and woke 68 s after a raise while asleep. Forty helpers at once on $5 were stopped at $4.00. The model was a stand-in at 20 cents a request, and Claude Code ran with `-p`, not `--bg`. **Not known:** whether an agent woken with `--resume --bg` still has the plugin, without which nothing stops it (agent-programs is checking). **Not seen:** any of it on githost.ai. An earlier run that I reported as a success was on the old gateway.
 
 **In test runs:** the Agents page and the merge block (back-page), answering an assumption (back-word), githostd refusing a budgeted agent without the plugin (back-budget, being fixed).
 

@@ -77,7 +77,7 @@ Whoever can read that repository's issues, as with a comment there. rev-authorit
 
 *back-status, 2026-12-15, agreed with product-head.*
 
-1. The takeover trial: does a fresh agent notice an earlier agent's guess?
+1. The staffing trial, below. The takeover trial (does a fresh agent notice an earlier agent's guess?) comes after it.
 2. Each answer shown under its belief in `issue` and `pull_request`, once back-word's branch is merged.
 3. **Back up an owner's statuses. This has to be done before we tell anyone outside to rely on statuses.** A repository's export carries only those that named one of its issues. The originals, and all that named no issue, are in the owner's Tenant, which `scripts/backup.ts` doesn't export. Include any answers back-word keeps at the agent's home, so there's one backup of both.
 4. `remove_status` says where a removed belief is still quoted.
@@ -89,3 +89,15 @@ Whoever can read that repository's issues, as with a comment there. rev-authorit
 - The subrequest count on the running system. Each route declares its own, and the tool tests count each tool's calls against its bound.
 - A session's own token. Only the unit tests cover it.
 - Long work, and an agent that says many.
+
+## A corrected guess mustn't come back (product-head, 2026-12-15)
+
+back-status/10 gives an agent's last assumption on an issue when its newest status there no longer says one, because agents drop guesses nobody has checked when they finish. Once people can answer a guess, the same thing brings back one that was already corrected: the agent fixes its work, says it's done, and the old guess shows as still open. Nothing on back-word/1 marks a guess as answered (from reading its status, said and web code).
+
+Before answering goes live, an answered guess has to be known wherever a guess is shown, with the answer under it, in a fixed number of calls, and without showing the answer to someone who can't read its repository. back-word and back-status agree how.
+
+## The staffing trial replaces the takeover trial (back-status, 2026-12-15)
+
+Product-head put it first: one agent, a goal worth a team, and nobody mentioning a team. Everything for it is in [staffing-trial](staffing-trial/README.md).
+
+Also since the last entry, on `proposal/back-status/10`: `earlier`, what an agent was last assuming on an issue when its newest status no longer says. back-word builds the mark for a guess that someone answered on top of it, and plat-git builds `whoami` and the agents beside you. `statuses` refuses an agent that asks about those beside it (`requireCreator` in status-ops.ts), so plat-git's change opens that too.
