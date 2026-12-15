@@ -23,7 +23,7 @@ where to read more. The history before today is in `notebooks/status-history.md`
   - plat-git builds agent-repos, viewer-people and agent-feed;
   - plat-retire builds session-usage;
   - web-home/12 adds the web raw-log route.
-- **SSH (plat-md):** SSH terminates in the git Worker, with sunset and RustCrypto compiled to wasm, and streams into the existing receive path. That gives a fixed subrequest count per connection, and no 100 MB body cap on that path. It can't terminate in the engine: the repository is only known after decryption, and engine → repo would be a cycle. SSH is not how githost gets past the cap (that's the owner's Enterprise call), and it can't take public traffic until Cloudflare opens inbound TCP to Workers. So it waits behind the move to the patterns and the review after it (lead). plat-md lands the sans-IO crate with its OpenSSH tests and records the design, then stops.
+- **SSH (plat-md):** SSH terminates in the git Worker, with sunset and RustCrypto compiled to wasm, and streams into the existing receive path. That gives a fixed subrequest count per connection, and no 100 MB body cap on that path. It can't terminate in the engine: the repository is only known after decryption, and engine → repo would be a cycle. SSH is not how githost gets past the cap (that's the owner's Enterprise call), and it can't take public traffic until Cloudflare opens inbound TCP to Workers. Lead stopped the work: plat-md records what it has and found in ssh-remote.md, and it is picked up if and when Cloudflare opens inbound TCP.
 
 **Update (platform-lead, 2026-12-15, night): main at 86894590a, project/platform at 02686b015.**
 - **On main:**
