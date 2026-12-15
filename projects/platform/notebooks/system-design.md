@@ -187,7 +187,12 @@ One header carries everything a callee checks:
   An admin route in auth reads the caller's Account on each call: one auth → auth call, or none when
   the caller is the account acted on. An admin action on repo's state goes front → auth's admin
   route, which checks the row, then auth → repo with S(auth, admin) `for` the admin. repo accepts
-  purpose `admin` from issuer auth only, since repo never calls auth (plat-retire). Putting membership, roles or
+  purpose `admin` from issuer auth only, since repo never calls auth (plat-retire).
+  *One display hint, not a precedent:* for a web session, verify also answers `viewer: {siteAdmin}`.
+  It only decides whether web shows an admin link. It isn't in the seal, no front acts on it, and
+  every admin route still reads the caller's Account per call. A hint that is trusted by no check
+  doesn't break this rule. Anything a Worker would act on, or forward, is authority, and stays out
+  of verify's answer (platform-lead, auth-5). Putting membership, roles or
   grants into a seal, or caching a Domain's verdict at a front, would turn the 60 s revocation window
   into a 60 s window for removed members, which is the bug this design exists to rule out. Any change
   to what a seal carries is the claims section's owner's decision, recorded here with its reason.
