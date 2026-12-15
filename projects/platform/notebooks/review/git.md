@@ -105,7 +105,7 @@ Ranked by harm. Each entry gives its owner and the outcome.
   rest get a 403.
 - **Outcome:** fixed on proposal/plat-d1/push-reserve-1 (87595b9c9). git sends the declared
   length; repo reserves min(declared, 100 MiB), or 16 MiB for a chunked push. I read it and it
-  looks right; not merged yet.
+  looks right. The final version is f981dfc27, pending merge.
 
 ### 2. MEDIUM-HIGH: a shed anonymous clone of a public repo gets a 401 (owner: plat-d1; plat-retire passed it on, since plat-d1 wrote those lines)
 
@@ -135,13 +135,17 @@ Ranked by harm. Each entry gives its owner and the outcome.
 - **Cause:** the 10 minutes include the client's upload, because the pack streams through the engine.
 - **Failure:** a 100 MB push below about 1.4 Mbit/s always expires. The client is told "push
   again", which fails the same way.
-- **Outcome:** reopened. 87595b9c9 sizes the window, and the grant's ttl with it, at 256 kbit/s:
-  53 min for a chunked push.
-- **Regression in that fix:** the engine refuses any non-job grant that expires more than 10 minutes
-  out (`apps/engine/src/grants.ts:91-97`, CALL_GRANT_MS). Every chunked push (any pack over git's
-  1 MiB postBuffer) and every declared push over about 19 MB would get a 401 from the engine, which
-  the client sees as a 500.
-- Sent back to plat-d1 on 2026-12-15, asking that it not merge as it stands.
+- **Outcome:** fixed on proposal/plat-d1/push-reserve-1 at f981dfc27, pending merge. I read it.
+- **How the fix went:**
+  - 87595b9c9 stretched the push grant's ttl to the window, up to 53 minutes. The engine refuses any
+    call grant past 10 minutes (`apps/engine/src/grants.ts:91-97`), so every chunked push, which is
+    any pack over 1 MiB, would have been refused by the engine.
+  - I sent that back. f981dfc27 keeps the grant at 10 minutes, and only the receive's exp follows
+    the window: the declared body at 256 kbit/s, at least 10 minutes.
+  - The engine checks the grant once, when the call opens. Egress reads use their own 6-hour token
+    and HMAC prefix grants, so a long upload isn't cut off.
+  - A test pins the grant at 10 minutes.
+  - The message now states the window in minutes, and each ref reads "upload window passed".
 
 ### Noted, low (not sent yet)
 
