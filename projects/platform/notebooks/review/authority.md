@@ -188,11 +188,11 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
     - proposal/rev-authority/page-polls-1 @ `73551b64c`.
     - **Correction (plat-retire):** no feed was open. Their script opened ~2,000 distinct pages in ten minutes, so the limit worked as designed. The 2,000 an hour stays: it is far past a person and bounds the UI as a read path around the API. The feed fix is kept on its own merits.
 - **Green (rev-authority, 2026-12-15):** main 9a183f75c, with A-615 relanded, passes sys-battery's battery 58/0 and test:system 22/22. builds-3 is merged into main. page-polls-1 (`73551b64c`) is still waiting for platform-lead.
-- **Raw images, the 429 page and site-admin paths (rev-authority, 2026-12-15, built during the history rewrite):** both branches are committed locally on old main 2711fd21d and are waiting to be rebased onto the rewritten main.
-  - **raw-limit-1.** A stranger's /raw requests (a README's embedded images) are charged to a new RawLimiter: 600 a minute per address, under their own key. Archives and release downloads stay on AnonLimiter, and a signed-in raw request is still a page view.
+- **Raw images, the 429 page and site-admin paths (rev-authority, 2026-12-15, built during the history rewrite):** rebased onto the rewritten main 95316fa14 and pushed as proposal/rev-authority/raw-limit-2 @ `03b852c94` and admin-label-2 @ `cfe3f57d6`.
+  - **raw-limit-2.** A stranger's /raw requests (a README's embedded images) are charged to a new RawLimiter: 600 a minute per address, under their own key. Archives and release downloads stay on AnonLimiter, and a signed-in raw request is still a page view.
     - The 429 page now says which limit refused it: the account's page views an hour, or the network address's requests a minute.
     - Parity: A-51 is now different, by platform-lead's decision. A new UI test makes 70 raw requests with no 429, and fails when raw is charged as a page view.
-  - **admin-label-1.** Site administrators aren't admins on every repository (platform-lead's decision on plat-pack's finding), so /agents no longer tells everyone they "Can read and change every repository".
+  - **admin-label-2.** Site administrators aren't admins on every repository (platform-lead's decision on plat-pack's finding), so /agents no longer tells everyone they "Can read and change every repository".
   - **The review of other admin paths:** api's admin routes and the legacy accounts routes all check siteAdmin and then act on S(api, admin), so none relied on the blanket rule. plat-d1's export route is still to read.
 - **plat-d1's admin-export-2 (`2c621a51f`, on rewritten main 95316fa14): read by rev-authority; sound, no findings.**
   - S(api, admin) is minted only after auth confirms a person on their own full credential is a site administrator. The Repo takes it only on the export and restore services.
