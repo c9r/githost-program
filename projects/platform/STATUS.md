@@ -31,7 +31,7 @@ where to read more. The history before today is in `notebooks/status-history.md`
 - **The system behaves on Cloudflare as it does under workerd here.** Already wrong twice: queue names carry a prefix there, so queued work was dropped, and CI's runner had no secret. Both are fixed on main and not yet proven live.
 - **Our docs describe what people need,** so a promise the system doesn't keep is a gap, unless it was dropped on purpose or nobody can name who'd use it.
 - **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost from the platform's own server.
-- **Nobody relies on required reviews yet.** Today an agent's approval counts on a pull request by the agent that made it, and docs/using/access.md says so once /48 lands.
+- **Nobody relies on required reviews yet.** Today two agents of the same maker can approve each other's pull requests, and docs/using/access.md says so. plat-mainfix/50 changes it.
 
 Timings taken from the record's server between December 14 and 1:09 PM on the 15th say nothing about our code: macOS was throttling it.
 
