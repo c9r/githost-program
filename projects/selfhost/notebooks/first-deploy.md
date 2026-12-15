@@ -144,3 +144,43 @@ From Workers Logs (`cf o11y telemetry query`, read only).
 - Repo DO events show only the method name, not the repository.
 
 platform-lead and plat-mainfix own the cause.
+
+### 2026-12-15, sh-cfdeploy: a regression and its rollback, the engine's bare 400s, E1, and 4b4fd274b
+
+**b470c199f (12:30 UTC): rolled back.**
+- Battery 42/51. Pushes answered 502, because the engine was answering bare 400s.
+- The import check's complete step answered 500.
+- Rolled back at once to 7cf3c78bf (`--no-check`, then the checks), per the rule: no bisecting in production. The battery then passed 51/51.
+- Image skew ruled out: every failing push hit one engine instance that started after the deploy.
+
+**The 400s (plat-mainfix).**
+- The gateway sent the push body chunked through a TransformStream.
+- tiny_http doesn't drain a chunked body nobody read, so the next request on that keep-alive connection failed to parse and got a bare 400.
+- Fixed on main: the engine drains every body, and the gateway sends bodies through FixedLengthStream.
+- The deploy of that fix stopped at its Version step on the E1 hold. Nothing was uploaded.
+
+**E1 sweep (data loss if a repack ran during a reclaim rewrite).**
+- 17 reclaim scans in Workers Logs (githost/githost, githost/program and 15 test repositories), every one with 0 roots missing.
+- No "missing object" lines and no rewrites.
+- E1 was fixed on main by plat-pack/84.
+
+**4b4fd274b live (13:25–13:38 UTC).** All checks passed; battery 51/51.
+- Push: small 4.1 s, about 90 MB 42.3 s; over 100 MB refused with 413.
+- Subrequests: clone refs 2, push refs 4, page 1.
+- Direct import to R2 and CI secrets both passed.
+
+**Clone timings, before (7cf3c78bf) and after (4b4fd274b).** Bare clones over HTTPS from this machine:
+
+| | before | after | size |
+|---|---|---|---|
+| githost/githost full | 41.3 s | 20.0 s | 323 MB |
+| githost/githost `--depth 1` | 26.6 s | 8.7 s | 12 MB |
+| githost/program full | 105.4 s | 62.4 s | 1.1 GB |
+| githost/program `--depth 1` | 240.8 s | 193.5 s | 928 MB |
+
+- program's shallow clone is large because its tip trees are large (mostly design PNGs), and a bare clone takes every branch's tip. That's the record's to fix, not the host's (lead).
+- A shallow clone goes through the engine, which counts the objects and writes the pack; a full clone streams stored packs. So the shallow time is mostly the container's CPU (plat-mainfix).
+
+Next: 6011b4349 (namespace 1003 checked free: the account has only githost-gateway and githost-web, and they used only 1001), then 271dc9303.
+
+A small fix to land: when an instance sets `rateLimitNamespace`, render.ts gives that one namespace to both limiters, so they would share counts. githost.ai doesn't set it.
