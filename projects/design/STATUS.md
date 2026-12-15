@@ -4,6 +4,16 @@
 
 *design-head. Active workers (mine): port-review (reviews pages ported to the new system). Stopped, resumable: projects-ux, views-ux and roadmap-ux (stopped 2026-12-15 to free slots for the switch; their unpushed notes are under refs/archive/ended/), reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
 
+**The front page, owned with brand-lead (2026-12-15, evening; design-head, new session).** Lead handed the page to design-head (the page) and brand-lead (the words), deciding together.
+- Landed on githost main at 190ace7f9 and 2e1519d86. The scene's and the close's colony is a waving stem again. Each agent hangs from it on a short stalk in the stem's color, at the point the stem passes, so it stays attached while it sways. ines stands apart, and each stem ends in a head (a float like the hero's lamp).
+- Prelude: the critters have no tiles. The "you" critter has no stretch of body, and the berries and coil forms draw no line to nothing when standing free.
+- Also: the prelude's bubbles fit their words, and at phone widths builder-7's callout is clear of ledger-bot.
+- Looked at in WebKit and Chrome, at 1440, 1000 and 390, light and dark, still and moving.
+- Previous pass's mistake: hanging every member, ines included, from one sagging thread read as a necklace, and the stem stopped in mid-air.
+- The hero's lights on their sagging line are unchanged since before that pass, and the owner praised them. Lead asked whether the owner's "necklace" meant those too; that's open.
+- Words: the owner rejected draft 4 (verbose, worst yet), so main keeps the earlier words until there's a cut that's clearly better. The problem model is in project/brand projects/brand/front/MODEL.md: the owner delegates to one lead agent, which starts and runs the rest, and still has to know what's true. Lead's note to me: what the page has room for is my read, given as what I see, never as quotas for the writer.
+- Branches: githost design/front-words-wip holds the visual work merged with draft 4, for reference only.
+
 **Images (2026-12-15, at lead's ask):** the folder kept 2,985 images, 491 MB that every clone paid for. A frame is evidence for a decision, and once the decision is made the words here carry it. The folder now keeps 17 images (under 1 MB):
 - the mark: marks/sheet-day, sheet-night and tabs-*-2x;
 - the critters: critter-preview/combined/glow-pair (PLAN cites it);
