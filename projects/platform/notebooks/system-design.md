@@ -429,36 +429,36 @@ whenever two Workers are ready. Never run a waterfall of reruns. Contract tests 
 each client keeps request and response fixtures, and the callee's tests replay them.
 
 **Landing on main, in steps (platform-lead with lead, 2026-12-15; this replaces "one switch at the end").**
-1. **The seam:** the router on main in front of the gateway, passing everything through through one fixed
+1. **The seam:** the router on main in front of the gateway, passing everything through over one fixed
    binding, with no behavior change. hooks becomes the leaf the gateway binds in place of its in-process
    loader. Both are stateless, so both really switch. plat-md.
 2. **Everything else lands on main dark,** piece by piece as each stands: auth, repo, engine, and the fronts
    (git, api, mcp, web), as code with their suites. The router binds none of it yet. main gains the system
    serve beside the gateway's, and the battery runs against both. project/platform stops being a long-lived
    second world.
-3. **The data switch is one moment, and small.** Fronts can't move to the core one at a time. A front on the
-   core and a front on the gateway would see different data: a push the gateway's web can't show. So the
-   switch is the import below, followed by flipping the router's rows from gateway to Workers, for code that
-   is already on main and tested.
+   - The shared packages go first, because everything imports them: @githost/lib (plat-record),
+     @githost/directory (plat-fetch), engine's contract (plat-pack) and repo's typed clients (plat-git and
+     plat-actors). Each Worker then lands as its owner judges it stands: auth whole, repo and engine piece by
+     piece.
+   - The gateway's pages stay served from the old web build until the switch. plat-web decides how: a frozen
+     copy, or the new web in its own folder. Either way the old one takes defect fixes only and goes with the
+     gateway.
+   - /acceptance's three endpoints are routes in api (plat-fetch) over auth's agent creation (plat-retire) and
+     repo's create and ref log (plat-d1).
+3. **The fronts' switch is one moment, and small.** Fronts can't move to the core one at a time. A front on
+   the core and a front on the gateway would see different data: a push the gateway's web can't show. So the
+   switch flips the router's rows for every front at once, for code that is already on main and tested.
 
-**The dogfood's data crosses once, by import before the flip.** The owner's dogfood (accounts, orgs,
-repositories, packs, issues and pulls, history, notifications) lives in the gateway's objects. It moves into
-the core per tenant, before the router flips, and never again.
-- **Not read-through:** that would put the gateway in the core's data path for good. Each Domain owner writes an
-  import route that takes the gateway's own export of that Domain (Repo's exports aspect, Account's, Tenant's)
-  and writes it in the target's shape. It's bounded per call, with the driver stepping through a tenant's
-  repositories one request at a time.
-- **Packs:** R2 objects are reused in place where the keys match, and copied otherwise. No pack is rebuilt.
-- **The run:** gateway writes are frozen for the run (the dogfood is local, so this is minutes). Each tenant is
-  imported and then verified: ref tips, the attributed ref log, issue and pull counts, and members, all
-  compared against the gateway's answers. Only then does the router flip.
-- **Afterwards:** the gateway's objects stay untouched as the fallback until the owner removes them, so nothing
-  is stranded and nothing needs a second move.
-- **Owners:** each Domain owner writes its import route (plat-retire Account, plat-git Tenant and Inbox,
-  plat-actors Repo with collab's aspects, plat-pack packs). plat-pack writes the driver and the verification.
+**No data moves (lead, 2026-12-15).** githost has no deployed users. The dogfood is a copy of the program
+repository, with its issues and decisions as files in git, and dogfood-setup recreates it fresh in seconds.
+At the switch it starts fresh on the new backend, so nothing is imported and no migration is built.
 
-**Done** when every Worker is on main with its suites, the battery passes on the system serve, the dogfood
-imports and verifies, and the router's rows point at the Workers.
+**Undo in Repo before the switch.** Kept tips and the 90-day deleted-repository window ship in the gateway
+first (lead's requirement), and Repo must carry both before the fronts switch, or the switch loses undo.
+plat-actors.
+
+**Done** when every Worker is on main with its suites, the battery passes on the system serve, and the
+router's rows point at the Workers.
 
 **Who.**
 
