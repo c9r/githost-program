@@ -246,3 +246,31 @@ zsh note for whoever scripts this: `"$c:refs/..."` applies zsh's `:r` modifier. 
 - A clone during sustained bursts once got a bare HTTP 500, which Workers Logs doesn't show. Sent to plat-fetch.
 
 **A mistake of mine, for whoever reuses these helpers.** `rm -rf c*` in $TMPDIR, meant for clone folders, deleted my `cf.sh` wrapper. I rebuilt it: it runs the workspace's cf on the `githost` profile and holds no credential. Name scratch folders so a glob can't reach anything else.
+
+### 2026-12-15, sh-cfdeploy: where githost.ai stands at the freeze
+
+githost main and v0.10.x are frozen (lead, through selfhost-lead). Nothing more is deployed to githost.ai from main unless it stops serving, and then only after telling selfhost-lead first.
+
+**Running:** 08ea097df, deployed 15:22–15:39 UTC.
+- Tag `deployed/githost.ai/20261215-1525-08ea097df`.
+- The deploy record in githost-packs names this commit.
+
+**Last checks:**
+- Every check passed; battery 51/51.
+- Contract held both ways with f8a93232a.
+- Push: small 2.5 s, about 90 MB 43.0 s; over 100 MB refused with 413.
+- Subrequests: clone refs 2, push refs 4, page 1.
+- Direct import to R2 and CI secrets pass. R2 lifecycle rules are in place.
+
+**Rollback:**
+- The last known-good older deploy is 7cf3c78bf. `--no-contract` skips the check for a rollback that can't wait. A checkout older than the contract check (7cf3c78bf is one) skips it on its own.
+- Every deploy since 7a03fb0ef is tagged, so the history is `git ls-remote origin 'refs/tags/deployed/githost.ai/*'`.
+
+**Open, not deployed:**
+1. Pushes wait 15–65 s on a freshly started engine for githost/githost and githost/program, before the engine reads or answers. Traces are with plat-mainfix. The proposed gateway fix, answering a push that changes no refs without calling the engine, covers only the empty pushes.
+2. plat-fetch's 503 with Retry-After for an engine failure on upload-pack (a bare 500 was seen once under an anonymous burst, not reproduced). Held by the freeze.
+3. Anonymous git's limits count loosely under a sudden burst: 65 of 900 refused against a limit of 100 per 10 s. The refusal reaches git as a `remote:` line.
+
+**Credentials:** all in `~/.config/githost/secrets` (the gateway's env file, the R2 S3 token's id and hash, and deploy outputs). None is in any agent folder, log or commit.
+
+**Next for selfhost:** getting `pnpm selfhost` ready to deploy the system that replaces main, on switch day. Waiting for platform-lead's answer on where it lives and how settled its deploy configuration is.
