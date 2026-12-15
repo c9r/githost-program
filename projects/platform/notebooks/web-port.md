@@ -104,6 +104,10 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   untouched (plat-pack), so workerd pipes it; streamFrom only for peeked text and stand-ins.
 - plat-web/15 (22f089dfe, proposed, on 14): identify() over @githost/auth/credential-client; web's
   auth-client, auth-contract and domain modules gone; cloudflare:workers from lib's runtime-modules.
+- plat-web/17 (20f9f3026, accepted, merges after plat-d1's git-1, in place of 16): withGrant
+  (src/lib/grant.ts): grant-pending, lib's 503 or a code read's Refused, waits Retry-After (max 5 s)
+  and retries with the same seal, at most twice; grant-stale re-verifies once. At most 4 calls and 1
+  verify.
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
@@ -221,3 +225,12 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
 - 2026-12-15: pieces 14 and 15. A CodeBytes that's the runtime's ReadableStream (a type guard, no
   cast) goes straight into Response. Web now calls auth only through auth's own clients. Left:
   test/mock/cloudflare-workers.d.ts (the api.ts mock), which goes with the gateway transport.
+- 2026-12-15: grant refusals (platform-lead, after crossed messages): grant-pending is in repo's
+  Refused (200, retryAfter) on RepoService, and lib's 503 HttpError elsewhere; web treats both
+  alike. Surveys of what pages read, sent on: issue, pull and triage pages to collab-port (the
+  timeline is a window: head, middle slice by offset, tail, total; counts in the list answer; the
+  open-pull count on every repo header). User, org and repo pages vs rest-1 to plat-fetch:
+  repoListShape lacks description and times, getRepo lacks grants, protected, plan_warnings and
+  record, base role, team member counts, userOrgs role, agent tree, totals. Cursor-only paging
+  replaces numbered pages on org lists, which design-head has been asked about before anything
+  moves. Web's own to-dos: the renamed repo 301 on every repo page; role_name to web's role words.
