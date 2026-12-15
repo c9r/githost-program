@@ -8,6 +8,8 @@ end say what changes. Built on the owner's layout (program main `notes/worker-la
 platform-lead's draft in `carrier.md` "The Worker layout", and the backend skills (backend-domain,
 -actor, -routing, -client, -service and -queue, read in full for this). Open questions are at the end.*
 
+*Revised after platform-lead's answers and system-design.md (580f7d11), which wins where they differ. The DAG is final: router → {web, git}; {web, api, mcp, git} → {auth, repo}; auth → repo; repo → engine. So git and the other surfaces reach the engine only through repo, and engine calls nothing in the platform.*
+
 ## The Workers, and why
 
 | Worker | Defines | Holds | Why here |
@@ -17,7 +19,7 @@ platform-lead's draft in `carrier.md` "The Worker layout", and the backend skill
 | **engine** | `EngineDomain` (DO plus Container), `EngineService` (WorkerEntrypoint), `EngineEgress` (WorkerEntrypoint) | the `packs` R2 binding; `ENGINE_SIGNING_KEY` (Ed25519) for its job reports | Lead's item 2: the engine, its Container, egress and the `/internal` handlers in one Worker. Every byte of a pack is read and written here and nowhere else, so R2's `packs/` has one writer. Untrusted packs are parsed in the Container, which holds no secret. Container image deploys don't redeploy repo. |
 
 Bindings, a DAG:
-- git → repo (RepoDomain, cross-script) and engine (EngineDomain, EngineService);
+- git, api, mcp and web → repo (RepoDomain, cross-script, and RepoService), never engine;
 - repo → engine (EngineDomain, EngineService), and auth through plat-record's interface;
 - engine binds nothing of ours. It reports finished jobs on the Workers Queue `githost-pack-jobs`, which repo consumes. A queue producer is no service binding, so the DAG holds and deploys still go in order.
 
@@ -28,7 +30,7 @@ up to 8 stored packs and computes a SHA-1 trailer over every byte (`PackConcat`,
   that parses the most untrusted input.
 
 In EngineService it's a stateless isolate per request, beside the only binding that reads packs, and
-git reaches it with a grant naming exactly the keys it may read.
+git reaches it through RepoService's service-scope routes (below), which pass the stream through, with a grant naming exactly the keys it may read. A service binding is no network hop, so the extra Worker costs one subrequest and no copy.
 
 ## Authority: pack grants instead of derived HMAC keys
 
@@ -52,11 +54,14 @@ program's claims instead (carrier.md, "Signing and claims"):
   - EngineService verifies it on every stream, delete and list;
   - EngineEgress verifies it on every `/internal` call the Container makes. The Container sends back the
     grant it was handed, so the Container holds no secret of its own.
-- **Size:** `keys` binds against Cloudflare's 128 KB of request headers, about 2,300 packs, as today's
-  `x-githost-packs` does. Calls whose body is JSON carry the grant in the body.
+- **Size:** the grant travels in the body, never a header, so no repository meets the 128 KB header
+  limit (platform-lead: the ~2,300-pack cap goes). JSON calls carry it as a field. Calls whose body is a
+  git request (receive-pack, upload-pack) send a framed body: a length-prefixed JSON envelope holding
+  the grant, then the client's bytes untouched. The engine reads the envelope first, as it already skips
+  the command list (`x-githost-skip`).
 
-The image proxy's signing key leaves the Container: the engine's Markdown renderer emits unsigned image
-markers, and the Worker that serves rendered Markdown signs them (open question 3).
+The image proxy's signing key leaves the Container. The engine's Markdown renderer emits unsigned image
+markers, and web, which holds the key (platform-lead), signs them as it serves the page.
 
 ## The pack aspect of RepoDomain
 
@@ -88,6 +93,17 @@ invocation makes.
 Typed client (`packs-client.ts`): `refs`, `fetchPlan`, `receive`, `grant`, `importStart`,
 `importComplete`, `jobReport`. Callers are git (the first three), api and mcp (`grant`, imports), web
 (`grant`), and repo's own queue consumer (`jobReport`).
+
+### RepoService routes (repo Worker, service scope: stateless pass-through to engine)
+
+| Route | Purpose | Accepts | Calls |
+|---|---|---|---|
+| `POST /packs/stream` `{grant}` | A streamed clone or fetch: EngineService `concat`, streamed back untouched | a `fetch` grant, used by git | 1 |
+| `POST /packs/upload-pack` (framed body) | An engine fetch: EngineDomain upload-pack | a `fetch` grant, used by git | 1 |
+| `GET /packs/tmp/:key` | The engine-built pack, then its delete (in EngineService) | a `fetch` grant, used by git | 1 |
+| `POST /code/:action` `{grant, …}` | Code reads: EngineDomain `code` | a `code` grant, used by api, mcp, web | 1 |
+
+These check the grant themselves (issuer repo, purpose, expiry) before passing it on, so a surface can't use RepoService to reach the engine without one.
 
 ### Messages (actor queue, prefix `packs/`)
 
@@ -170,13 +186,13 @@ refuses, and its output goes to garbage; the delete's own drain removes the rest
 
 | Route | Purpose | Accepts | Calls |
 |---|---|---|---|
-| `POST /packs/concat` `{grant}` | Stream the grant's keys back to back as one pack (header, entries, SHA-1 trailer), with no inflation and constant memory | a `fetch` grant (issued by repo, used by git) | ≤ 8 R2 `get` |
+| `POST /packs/concat` `{grant}` | Stream the grant's keys back to back as one pack (header, entries, SHA-1 trailer), with no inflation and constant memory | a `fetch` grant (issued by repo, passed on by RepoService) | ≤ 8 R2 `get` |
 | `GET /packs/tmp/:key` | Stream an engine-built fetch pack, then delete it (also on cancel) | a `fetch` grant naming the key's prefix | 2 |
 | `POST /packs/delete` `{keys ≤ 1000}` | Collect | repo, for the repository named, keys under its prefix only | 1 |
 | `POST /packs/list` `{cursor}` | One page of the orphan sweep | repo | 1 |
 | `POST /imports`, `PUT /imports/:id/:n`, `POST /imports/:id/complete`, `DELETE /imports/:id` | An import's multipart upload, one part (≤ 64 MiB) per request | a `push` grant | 1 each |
 
-Typed client: `concat`, `tmp`, `deleteKeys`, `list`, and the import calls. Callers are git
+Typed client: `concat`, `tmp`, `deleteKeys`, `list`, and the import calls. Callers are RepoService
 (`concat`, `tmp`), the Repo DO (`deleteKeys`, `list`, `importStart`) and api (parts).
 
 ## EngineDomain (DO plus Container), one per repository storage key
@@ -225,12 +241,14 @@ It's lead's item 3, second half, and the shape is open question 4.
 Subrequests are per invocation. Cold engine refills come on top.
 
 - **Clone, streamed** (no overlap, ≤ 8 packs):
-  - git: auth 1 + `fetch` 1 + EngineService `concat` 1 = 3;
+  - git: auth 1 + `fetch` 1 + RepoService `stream` 1 = 3;
+  - RepoService: EngineService `concat` 1;
   - EngineService: ≤ 8 R2 gets.
   - Today: Account 1 + Repo 2 + up to 8 R2 gets, all in one Worker invocation.
 - **Fetch, incremental streamed:** as a clone, with the plan from cuts (`planStream`).
 - **Fetch through the engine:**
-  - git: auth 1 + `fetch` 1 + EngineDomain 1 + `tmp` 1 = 4;
+  - git: auth 1 + `fetch` 1 + RepoService `upload-pack` 1 + `tmp` 1 = 4;
+  - RepoService: 1 each (EngineDomain; EngineService `tmp`);
   - EngineService: 2;
   - the Container's egress: one put, or the parts of a multipart upload, each its own invocation.
 - **Push:**
@@ -240,7 +258,7 @@ Subrequests are per invocation. Cold engine refills come on top.
 
   The ref CAS and the pack row happen in the same Repo DO invocation as the engine call, so a push makes
   one Repo request where today it makes two (authorize, then commit).
-- **Code read** (page or API): the surface asks for `grant` (1), then calls EngineDomain (1). Some
+- **Code read** (page or API): the surface asks for `grant` (1), then calls RepoService `code` (1), which calls EngineDomain (1). Some
   surfaces get the grant from an authorize call they already make, as today's `also` does. The
   Cache API in front for anonymous reads of fixed ids stays, keyed as today, in the surface that
   answers.
@@ -309,7 +327,17 @@ refills dominated, and those are whole packs, over KV's value size anyway.
   swap message.
 - The Registry flush in the repack alarm (the Registry goes; plat-fetch's D1 directory).
 
-## Open questions (for platform-lead)
+## Answered (platform-lead, 2026-12-14)
+
+1. Pack-job reports go by Workers Queue (`githost-pack-jobs`): yes.
+2. The push body through the Repo DO: measure a slow client on the new serve before committing to it.
+   Until that's measured, `/git/receive` is the design and today's two calls are the fallback.
+3. web holds the image-proxy key and signs.
+4. The local engine stand-in: fine as a serve-only configuration mode of the engine Worker, as long
+   as it's configuration and not a code switch.
+5. No pack cap from a header: grants travel in the body (framed for git bodies). Done above.
+
+*The original questions, kept for the record:*
 
 1. **Job reports by Workers Queue.** It keeps the DAG (engine never binds repo), but adds a queue and a
    consumer to a path that today is one awaited call. The alternative is the Repo DO polling job state
