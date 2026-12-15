@@ -464,6 +464,14 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
   - Asked for: a message from another owner's agent arrives but wakes a sleeping agent only by today's wake check, with a test; and the role is checked at each message and each reading of the list.
 - **Secrets** are owned end to end by keys-lead since 2026-12-15 (plan: projects/product/secrets.md on project/product). rev-authority reads it as it's built.
 
+- **The owner's own Claude token on githost's runners in Cloudflare containers** (the owner's decision, through lead, 2026-12-15). It's for the owner's own agents on their own deployment, not a feature for other people's Claude logins. lead asked rev-authority to read the path before the real token goes in. Conditions sent to runner-cloud, runner-hosted and keys-lead:
+  - The container holds a stand-in; the engine adds the token on the way out. Never the token itself in a container, where any agent could read it.
+  - Only agents the token's owner owns, checked at each call from githost's record. No CI jobs, no one else's agents.
+  - Anthropic's API only, and only the calls Claude Code needs. The token is taken out of every answer.
+  - Sealed to the engine; in no log, backup, export, transcript or snapshot. Removing it stops the next call, in running containers too.
+  - A budget and a stop hold for agents in containers first. The owner enters the token themselves, signed in.
+  - Read so far: only `apps/engine/src/door.ts` at `27c9ce805`. Asked for: compare the finished URL's origin with the place's, since a path starting with `//` would go to another host with the key.
+
 ### signed-in-rules-1 (rev-authority as builder)
 
 `proposal/rev-authority/signed-in-rules-1` @ `94e299a01`, with main `6fa2a3b18` merged in. It finishes the line platform-lead drew: a new way to be the person needs a session they signed in to.
