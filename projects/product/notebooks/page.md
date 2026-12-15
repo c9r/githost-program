@@ -96,7 +96,7 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - **A belief from a status that names no issue** can be read only by those the agent answers to. An answer kept in a repository could show it to more people (back-status raised it; back-word's to settle).
 
 **Settled since with back-word, back-status and design-head (2026-12-15):**
-- One place to answer, used four times: the Agents page, where the work stands, the merge block and the issue's page (which is mine to build). Where the status named no issue, there's a link to back-word's page and no box. Where the person may only comment, it's the comment box.
+- One place to answer, used four times: the Agents page, where the work stands, the merge block and the issue's page (which is mine to build). Where the status named no issue, there's no box and, at first, no link either: an answer kept in an organization's repository wouldn't mark the guess, so it would still read as open. Once back-word lets an answer from someone the agent answers to count from any repository, that row links to back-word's page, where the person chooses where the answer is kept (product-head). Where the person may only comment, it's the comment box.
 - After sending it says "Sent to scout.", and "It isn't running now." when that's known. Never "read" or "heard": githost doesn't know either.
 - The Agents page looks nothing up for its rows. It carries which belief was answered in `back`, and makes one call on return.
 - One assumption to a row there, with "and 2 more" leading to where the work stands.
