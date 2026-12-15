@@ -1,0 +1,42 @@
+# web-collab: web's collaboration pages onto repo's clients
+
+web-collab, from 2026-12-14. Scope: issues, issues/new, issues/[n], issues/[...path]; pulls,
+pull/[n], pull/[n]/commits, pull/[n]/files; decisions/[...path]; projects, projects/[...path] and its
+board; queue/[...branch]; watch. plat-web reviews the code, design's port-review checks sameness,
+platform-lead merges.
+
+## Shape (follows plat-web's /26–/31; plat-web approved the mapping layer)
+
+- `apps/web/src/lib/repo/collab.ts` holds the pieces every collab page uses:
+  - `onRepo(s, what, call)` makes one repo call, with the viewer's seal through `withSeal` and one budget spend.
+  - `people(s, ids)` names everyone on the page in one `namedByIds` batch. An owned agent becomes a Bot `owner/name` with `agent_owner`.
+  - `accountIds(s, logins)` turns the filters' logins (accounts and agents) into ids in one batch.
+  - `pullOf`, `subjectOf`, `labelOf` and `milestoneOf` map repo's values onto web's existing page types, so the markup stays still and port-review sees a diff of data. Moving pages onto repo's own types is a refactor for after the switch (plat-web).
+- Lists page by repo's keyset cursor (`?cursor=`) in Pagination's cursor mode, with Newest and Older. "Newer" is gone: I asked collab-port for a `before` cursor and `prev`, and told port-review the drop is deliberate. Neither old list showed a page count, and both states' counts come from the list's own `counts`.
+- The stand-in (test/mock/repo.ts) answers /pulls, /issues, /labels and /milestones for atlas (r7). empty-repo (r8) has an empty view and empty lists, and the object reads its name from `ctx.id.name`. The directory seeds ada's agent builder-1 (id 2^40+1).
+
+## Ported
+
+| page | subrequests | proposal |
+| --- | --- | --- |
+| pulls | 4 | web-collab/1 (9ce61ba7a, plat-web approved) |
+| issues | ≤7 | web-collab/1 |
+
+## Gaps added (CEILING raised; asked of platform-lead 2026-12-14)
+
+| gap | why | owner |
+| --- | --- | --- |
+| pull-revision | Pulls.Stored has no head-push count | collab-port |
+| pull-queue | GET /pulls items carry no queue entry | collab-port |
+| recent-pushes | GET /log serves newest first, but refs-client has only logAfter | plat-actors |
+| issue-files | the record's reads are in proposal (collab-port/9–11) | collab-port |
+| assignable | a repo's collaborators (Tenant), then directory assignable() | plat-git |
+
+The pulls' head checks reuse `commit-checks`. Once recent-pushes closes, the pulls page grows to
+about 8 subrequests (readRefs 2, plus open heads 1).
+
+## Next
+
+pull/[n] (readPullPage + merge client), commits, files (code client), issues/[n] (readIssuePage),
+issues/new; then decisions, queue (merge-queue client), watch; projects and board wait on the
+record aspect (collab-port/11), so they may go in with gaps.
