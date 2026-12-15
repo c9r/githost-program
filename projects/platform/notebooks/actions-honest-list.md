@@ -29,8 +29,8 @@ benchmark of any of them.
 | # | What | GitHub and the others | Ours | Who |
 |---|---|---|---|---|
 | 1 | One job can't reach another's secrets | A machine per job | Jobs of one push share a container | plat-actors, started ([what-runs.md](what-runs.md)) |
-| 2 | Ordinary workflows run | Thousands of actions | Only checkout, artifacts and cache on main. Any github.com action in plat-md's runner-actions-1, not merged. No `sudo`, `services`, `container` or reusable workflows | plat-md |
-| 3 | Tools already there | Common languages installed | Not in the image. setup-node took about 50 s here (plat-md) | plat-md, after 1 |
+| 2 | Ordinary workflows run | Thousands of actions | Only checkout, artifacts and cache on main. Any github.com action in plat-md's runner-actions-2, passed by rev-authority, not merged. `sudo` and `services` come after 1. No `container`; reusable workflows aren't started | plat-md |
+| 3 | Tools already there | Common languages installed | Node 24 and Python 3.12 in runner-actions-2's image, not merged. The versions setup-node and setup-python pick still download each time: about 50 s for setup-node here (plat-md) | plat-md, after 1 |
 | 4 | Speed, start to finish | Competitors sell it; GitHub's standard machine has more cores (2 to 4, from memory) | **1 vCPU and 6 GB, shared by every job of a push,** with no choice of size. A three-job push took about 10 s to start (plat-actors). Never timed against GitHub on the same workflow | plat-md measures |
 | 5 | A push that runs nothing | Starts nothing | Starts a container. Fixed in no-runner-1, not merged | plat-actors |
 | 6 | Events | About 30 | push, pull_request, merge_group, workflow_dispatch. `schedule`, `issues`, `issue_comment` written, not merged. **The rest are accepted and never fire, and nothing tells the person** | plat-webhooks |
