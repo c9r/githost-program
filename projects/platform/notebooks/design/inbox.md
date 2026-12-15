@@ -133,3 +133,17 @@ and the issuers' public keys, which are plain vars.
 2. **mcp forwarding a WebSocket upgrade** to a cross-script DO. Check that the front's invocation
    ends at the 101 and isn't billed for the socket's life. I believe it isn't, but it should be
    checked on the first deploy.
+
+## Who's asking (plat-md, 2026-12-15)
+
+From notify's who-reaches-an-agent.md (project/notify), decided with lead and runner-lead:
+- A delivery line carries the asker's `relation` to the agent (`person`, `tree`, `teammate`,
+  `reader`) and their repository `role`; the wake message carries `writers`.
+- Settle still makes one Tenant call: `readersOf`, extended to return each actor's role on each
+  repository. teammate means the actor and the agent can both write there.
+- `person` comes from the directory read (the agent's owner), with no call.
+- `tree`: repo can't ask the Account. Recommended (to notify-lead, pending their answer): the
+  Account pushes its agent's upward chain (bounded by depth) to the agent's Inbox by queue when it
+  changes, and the Inbox marks lines from it `tree`. Peers and reports are then teammate or reader
+  on the line (they hold to the turn's end) but still wake through the consumer's own tree check.
+- The code is plat-git's (the Inbox body and the Tenant port).
