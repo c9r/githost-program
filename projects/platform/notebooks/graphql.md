@@ -278,6 +278,5 @@ On githost `proposal/plat-gql/reviews-1`, after the rewrite. Each item was compa
 - The issues check's "Only people with write access can set labels" was main's imprecise wording. Main's rule is triage, as is the system's, and the system says triage.
 
 **Open at the time of writing:**
-- The merge queue's landing: #1 never merges after its group's `ci` passes.
 - The front page's blocked list.
 - "checks pass" in Signals.
