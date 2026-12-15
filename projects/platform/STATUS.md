@@ -6,6 +6,17 @@ where to read more. The history before today is in `notebooks/status-history.md`
 ## Where it stands
 
 Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (raised on
+
+**Now (2026-12-14, evening): the port to the target system.** githost's target is designed whole in
+`notebooks/system-design.md`: eight Workers (router, web, api, mcp, git, auth, repo, engine), the DAG router →
+{web, git}; fronts → {auth, repo}; auth → repo; repo → engine, Domains placed by Worker, storage, and the port's
+rules. Each Worker is ported from the gateway in parallel by one owner onto githost's `project/platform`
+branch, and the result replaces the gateway in one switch when unit, the battery and acceptance:serve pass.
+plat-record's shared library and Ed25519 claims land first; every Worker codes against repo's and auth's
+contracts. Owners: library and mcp plat-record; auth plat-retire; repo plat-git (Tenant, Inbox, RunnerQueue)
+and plat-actors (Repo); engine and the serve plat-pack; git and keys plat-d1; api plat-fetch; router and
+configs plat-md; web plat-web, with design-head reviewing pages. The gateway takes defect fixes only. The
+sections below describe the work before the port and are kept for the record.
 2026-12-14): githost's foundation holds up as githost.ai opens to strangers and grows to several
 million users. Nothing in the architecture caps how far it scales: no singleton, and no single object
 or database that every tenant's traffic funnels through at a rate that grows with use. Limits lifted
