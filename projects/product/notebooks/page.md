@@ -83,6 +83,18 @@ A revoked agent can't be working, whatever it last said, so it isn't counted or 
 
 Two people new to githost expected "a row for each agent: its task, its state, and what it's waiting on". That's a different question from how the work stands, so it's the Agents page and not this one. Expected cost: 10 or 11 subrequests (read from the code, not measured), 6 today. "Everyone else" stays in name order until back-status orders `latest` by newest word.
 
+**Built on githost's `proposal/back-page/3`, not yet seen in a browser (2026-12-15).** What I decided there:
+- A site administrator lands on their own agents. Everyone on the instance is at "Everyone here". Whoever runs their own githost is its administrator, and would otherwise never see this page as it's meant.
+- A session's state shows only when every one of the owner's own agents' states is known. On some rows alone, the others read as not running (design-head). Other people's agents never carry one.
+
+## Answering beside an assumption, after that
+
+*Agreed with product-head and back-word, 2026-12-15. Not built.* Wherever an assumption is shown, the person can write one sentence there. back-word keeps it and tells the agent; the box, and what's seen afterwards, is mine.
+- **The form** posts to `assumptionPath(repo, ref)` with `said` and `back`. It works without JavaScript. A belief is `owner/agent#status.position`, counted from 1.
+- **An agent often drops a guess from its last status when it finishes** (two of three in back-status's trial). Where the work stands reads only each agent's newest status, so an unanswered guess would disappear from it. Read the repository's recent statuses (`of: all`, one call) and keep the beliefs nobody has answered. The merge block already reads earlier ones.
+- **`about` is one call for each repository,** so the Agents page can't look answers up for every row. Open with back-word.
+- **A belief from a status that names no issue** can be read only by those the agent answers to. An answer kept in a repository could show it to more people (back-status raised it; back-word's to settle).
+
 ## First look (2026-12-15)
 
 Screenshots are in [page/](page/): `none` is the demo seed as it is, with no statuses. `many` is 30 **invented** statuses, fed from a local file that isn't in the code. `noboard` is a repository with no ranked cards. They were taken just before the headings became "What comes first" and "Under way".
