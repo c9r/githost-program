@@ -198,3 +198,7 @@ unfilled the consumer skipped non-tree authors, so the promised wake never happe
   agreed default.
 - Until runner's check lands, the consumer trusts `writers`, so a writer's "now" could wake an
   agent that only reads there. runner-lead was told.
+- runner's repository check landed at c50a0f034: three calls (the agent's account and
+  authorizeAs), and the wake batch drops to 2. With collab's 8fcf62045, notify's efcf2e115 and
+  runner's b0d200ff2, the teammate wake works end to end on main. Only "Woken by…" in the
+  session's acts waits for runner's session aspect.
