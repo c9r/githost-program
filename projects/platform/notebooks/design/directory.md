@@ -47,8 +47,9 @@ boundary**, and the design splits databases where the writers' trust differs:
 **The shared directory holds no authority.** Every column is a name, an id, a placement, a
 redirect or a display copy. Nothing authorizes from it:
 - access is checked at the Domains, from claims and their own rows;
-- `site_admin` leaves `directory.accounts` for `signin.admins`, and the seal carries it as a claim
-  (plat-d1's carrier change);
+- `site_admin` leaves `directory.accounts`. Its authority is the Account row's `siteAdmin`, the only
+  thing verify mints the seal's claim from, with no subrequest. `signin.admins` is an index ("who are
+  the admins", and the first-admin claim's lock), written after the row (plat-retire, 2026-12-14);
 - `revoked` stays a listing copy, and revocation's truth is the agent's own DO.
 
 So a front that wrote the directory through a bug could misname or hide things, but couldn't
@@ -80,7 +81,7 @@ the directory is split by key later"):
 | `identities` (provider, issuer, subject PK; account_id, email, created_at, last_used_at) | auth's sign-in aspect (`signin-d1`) |
 | `invites` (email PK, invited_by, created_at, used_by, used_at) | the same |
 | `settings` (key PK, value) | the same, for administrators only |
-| `admins` (account_id PK, at) | the same: the claim, an administrator's grant, and restore |
+| `admins` (account_id PK, at) | the same. It's an index, not authority: grant and revoke write the Account row first, then this as a must-not-be-lost step. The first claim is a conditional insert here while it's empty, then the row is set, and a retry sets it again |
 
 Identities move from login to `account_id`. A rename then touches nothing here.
 
@@ -120,7 +121,7 @@ owner's DO. Agents own no repositories, so `repos.owner_id` always names an `acc
   test fails when a static top-level segment isn't reserved. One list (`names.ts`), checked by
   auth's create and by the `agents` aspect.
 - **Ids are permanent and never reused** (AUTOINCREMENT, `sqlite_sequence`). A Repo DO is
-  `r:<id>` and an Account DO is `a:<id>`. No name is part of any storage key.
+  named `r<id>` and an Account DO `a<id>` (lib's OBJECT_NAME, `[airt]<digits>`). No name is part of any storage key.
 - **Retiring frees a login:** `login_lc` becomes `<login>#<id>`, in auth's retire, so the name can
   be claimed again. A redirect row keeps an old name from being claimed while it still redirects.
 - **Renames (when they ship)** are one batch at the name's writer, plus one event:
