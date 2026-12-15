@@ -217,3 +217,10 @@ main is either the stand-in (`run`, as before) or, for Projects and the demo sto
   - Convert to issue never renders, on either side. withConvert matches a literal checkbox string and returns the
     HTML untouched when it doesn't match. Not a port regression, but the feature is unreachable.
 - compare.ts takes a "hover" step.
+- Date hovers (stand-in, main 020e5df60; compare.ts TITLES=1 logs each side's time text and title): commits, pulls,
+  issues, releases and /agents hover the full date as old main does. Sent to platform-lead: blame's chunk date isn't
+  a <time> (no hover), and blame's header lost "· Markdown".
+- With this, the SWITCH reminder rows are walked: agents at 390 and capitalized states; signed-out pages, 404 sign-in
+  and the chip gap; PageHeader on a phone; agents, tokens and a revoked agent; ref picker and branch lists; releases;
+  mutes; silent cuts; dates and push lines; and a7bf6a54b, abbab4b5b and b57174f48 (tests only). Open: the fixes
+  above, /join, and projects-ux's two issue-page items, all after the rewrite.

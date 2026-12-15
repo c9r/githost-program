@@ -170,6 +170,11 @@ async function shoot(b: Browser, engine: string, s: Side, r: Route, v: (typeof V
       else if ("text" in st) await page.locator(st.text[0]).first().evaluate((e, t) => { e.textContent = t; }, st.text[1]);
       else await page.waitForTimeout(st.wait);
     }
+    // TITLES=1: log the page's first times as shown and as hovered (a native title never reaches a frame).
+    if (process.env.TITLES === "1") {
+      const ts = await page.evaluate(() => [...document.querySelectorAll("time")].slice(0, 6).map((t) => `${(t.textContent ?? "").trim()} ⟶ ${t.getAttribute("title") ?? "(no title)"}`));
+      console.log(`${r.id} ${s} ${v.name} times:\n  ${ts.join("\n  ")}`);
+    }
     await settle(page);
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     let png: Buffer;
