@@ -268,3 +268,8 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
     - from a site administrator's token: another administrator, invitations and the join policy, and an identity restored from a backup.
   - Githost has no recovery email or similar setting that I found.
   - **Gap:** landing 1 lists only the agents a token made. Runners have the same need, since they hold credentials.
+- **Decided (platform-lead, 2026-12-15): where the line is.** A new way to be the person needs a session they signed in to. A separate, named thing is allowed, recorded and removable.
+  - rev-authority builds on landing 1's seal field: app approval, unlinking, an administrator's sign-in link (plat-web makes its form), and the token that registered a runner, listed with that token's agents when it's revoked.
+  - link-signed-in-1 passed plat-web's review (read, tests not rerun) and goes in platform-lead's next batch.
+  - **"If a token leaks"** in docs/using/access.md, in the order to check things: proposal/rev-authority/token-leaks-1. Waiting to merge. Landing 1 should add that a fine-grained token with "agents: write" needs the agents step too.
+- **port-backup-auth/agents-make-agents-1: first branch up, not ready to merge.** It says points 1, 2, 3, 5 and 6 of the read-ahead are done in auth; narrowing that reaches made agents, REST, docs and parity are still to come. Not read yet.
