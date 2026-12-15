@@ -29,11 +29,17 @@ can't start a branch that way (plat-fetch is building all of them).
    (plat-mainfix/51, being read).
 6. **The next large deploy,** on `wip/platform-lead/next-3`.
 
-**Live before strangers are invited:** both of number 4's holes; a deleted or edited comment's words leaving the
-feed (plat-d1); issue search and the Inbox keeping to what a token or grant may read (plat-record,
-plat-git); a job kept
-from its repository's other secrets (plat-md); a cap on CI across one account (part of number 2; per
-repository it's 20 runs at once).
+**Live before strangers are invited:**
+- number 2, with a cap on CI across one account (per repository it's 20 runs at once), and number 4's holes;
+- a deleted or edited comment's words leaving the feed (plat-d1; in the large deploy);
+- issue search and the Inbox keeping to what a token or grant may read (plat-record, plat-git; reviewed,
+  their checks on the running system are queued);
+- webhooks, outside images and OAuth clients' documents going out by the public internet. Without that they
+  may reach other sites on the operator's own domain past Cloudflare's protection (plat-webhooks; read
+  from the code and Cloudflare's docs, not tried).
+
+**Being looked into:** a first push to a new repository refused with "missing object", seen once
+(projects-ux saw it, plat-pack has it).
 
 **Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue
 kept as a file (projects-ux, plat-record); required reviews counting an agent by the nearest agent above
