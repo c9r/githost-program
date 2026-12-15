@@ -256,7 +256,7 @@ export async function enroll(
     // Kept only if it is this agent's own token: any other that works (the admin's, another
     // agent's) must never be written into this agent's folder.
     const me = kept !== undefined ? await api<Me>("GET", "/api/me", undefined, { ok: [200, 401], auth: `Bearer ${kept}` }) : undefined;
-    const works = me !== undefined && me.status === 200 && me.json.login === name && me.json.kind === "agent";
+    const works = me !== undefined && me.status === 200 && (me.json.login === name || me.json.login === `${ORG}/${name}`) && me.json.kind === "agent";
     if (kept !== undefined && works) {
       token = kept;
       say(`${name}: exists, its token works`);

@@ -81,7 +81,8 @@ grep -q "building githost" "$T/to.log" && ok "rebuilt for the new release" || ba
 [ "$(adm "$U/api/v3/repos/githost/program/branches/main" | J commit.sha)" = "$MAIN" ] && ok "main unchanged" || bad "main moved"
 [ "$(adm "$U/api/v3/repos/githost/program/branches/w1%2Fbefore" | J commit.sha)" = "$W1_SHA" ] && ok "w1's branch survived" || bad "w1 branch"
 [ "$(adm "$U/api/v3/repos/githost/program/pulls/$PR" | J state)" = open ] && ok "w1's PR #$PR still open" || bad "PR state"
-[ "$(as "$W1_TOK" "$U/api/me" | J login)" = w1 ] && ok "w1's token still works" || bad "w1 token"
+W1_ME=$(as "$W1_TOK" -w '\nHTTP %{http_code}' "$U/api/me")
+case "$(printf '%s' "$W1_ME" | sed '$d' | J login)" in w1|githost/w1) true;; *) false;; esac && ok "w1's token still works" || { bad "w1 token"; printf '%s\n' "$W1_ME" | head -c 600; echo; }
 cd "$A/w1/program/rec" && echo after >> W1.md && git -c user.name=w1 -c user.email=w1@agents.invalid commit -qam "w1: after" \
   && git -c "$W1C" push -q origin w1/before 2>>"$T/git.log" && ok "w1 pushes after the upgrade" || bad "w1 push after"; cd "$T"
 [ "$(as "$LEAD_TOK" "$U/api/me" | J login)" = lead ] && ok "lead's token still works" || bad "lead token"
