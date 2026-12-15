@@ -133,3 +133,26 @@ plat-d1 will likely build it, since it rides on the imports multipart path they 
   - Drop every other table. Apply the export's migrations, insert the rows by column name, then apply the newer migrations.
   - Fix up the rest: pack keys under the target's key; the AUTOINCREMENT counters; event seqs past the target's own; the items listed above.
   - The bytes are reserved at the payer before anything goes live, as an import's finish reserves them. That's one Tenant call, before the transaction.
+
+**2026-12-15: restore (B-6..B-10)** is proposed as `proposal/plat-d1/restore-1`. platform-lead read the restore answers above and agreed. Where the build departs from the plan, it says so here, with the reason.
+- **The commit replaces the tables in place; it doesn't drop and rebuild the schema.** This departs from the plan above. The Repo object holds things a rebuild would have to step around: the actor queue, the replication outbox and its cursors, `stored`, and the repository's identity. Each is one more place where a rebuild could lose work in flight. So the commit empties each exported table and inserts the staged rows by column name. A column this schema lacks is dropped; one the export lacks takes its default.
+  - What that costs: an export from an older githost can't run the data migrations it predates. So a restore refuses an export that predates a migration rewriting rows (SQL with UPDATE, INSERT, DELETE or REPLACE, or a `run` backfill) in an aspect it has. It also refuses one with migrations this githost doesn't know. Both are 409. Schema-only gaps restore.
+- **The repository's row keeps its identity** (id, owner, tenant, name, visibility, state) and takes the export's description, homepage, default branch, settings and created_at. The commit then records `repo.edited`, so the directory and the Tenant take the restored facts.
+- **`repo_events`: the export's rows replace the target's own `repo.created`.** Only the web activity feed reads them by seq. The Tenant, inboxes and notifications are fed by the replication outbox when an event is recorded, so restored rows aren't delivered again. The counters in `sqlite_sequence` only climb, so the next event numbers past both.
+- **Ids** (restore-remap.ts):
+  - An account id maps through `people`: logins are resolved here in one directory batch (a new `DirectoryPort.ids`). A login this instance doesn't have becomes the ghost (0): the rows still say someone acted, and no one here is credited with it.
+  - The exported repository's id becomes the target's. Any other repository becomes null, a fork's head among them, because the restore stands alone.
+  - Team ids are dropped (team review requests, `teams` and `bypassTeams`). A team's id there is another team here, and a wrong one in a bypass list grants. backup.ts's regrant brings teams back by slug once the accounts half (B-11..B-30) lands.
+  - JSON that embeds ids is rewritten by its column's declared shape and never guessed. An id left as it was would name whoever holds that id here.
+- **Work in flight on the source doesn't run here.**
+  - Queued and running CI runs and jobs end cancelled: their runners belong to the source.
+  - Release assets still `uploading` are dropped: their bytes never arrived.
+  - `auto_merge` is dropped, not kept disabled as the plan said. An automatic merge shouldn't fire without its enabler having asked here, and dropping it needs no timeline entry naming someone who may be the ghost.
+- **Bytes:** every object the restore stores counts toward one reservation, taken at the payer before the commit and settled inside it.
+- **Objects:**
+  - A whole object goes through RepoService: Domain key, R2 put, Domain records its size; four subrequests.
+  - A part is three subrequests. An upload is the restore's own: the Domain makes a handle for it, keeps R2's id behind it, and answers 404 for any other handle.
+- **The Domain's segment is `/export-restore`.** `/restore` is already a deleted repository's undelete.
+- **Left for later:**
+  - Objects stored by a restore that is abandoned or expires stay in R2 until the repository's own are purged.
+  - The sweeps' marks, kept-tip expiry, the log prune and the record pass aren't re-armed by the commit; collection is. Each re-arms on its next cause.
