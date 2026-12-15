@@ -348,3 +348,10 @@ Later still (rev-engine):
     proposal/plat-pack/97, ea1435eac, which was never merged; plat-pack is rebasing it.
   - E-59: the diff caps; plat-mainfix.
   - E-61/62: a missing `used` or `duplicates` fails open.
+- **E-48 and E-61/62 re-sent.** plat-pack re-sent both on 7149df37f. I read both, ran nothing,
+  and found them correct.
+  - /112 (E-48): a refused start is a 503 with Retry-After 5, and the next call retries the start.
+  - /113 (E-61/62): a missing `duplicates` counts as 1, and a missing `used` falls back to the
+    listed packs, as in main's git.ts:690 and :768.
+
+  The rows move when these merge. rev-git and plat-git approved /109.
