@@ -271,3 +271,4 @@ Branch `proposal/sh-cfdeploy/1` in githost, on `proposal/sh-deps/cf`. `pnpm self
   - per-instance rate limiter ids (plat-md auth-routes-1: "" in production);
   - auth's apex routes and router `www`;
   - set-production-secrets.ts.
+- For the split's keys, use plat-record's `scripts/claims-keys.ts` (`claimsKeys()`, `workerClaimsConfig(keys, role)`; githost proposal/plat-record/lib-2 d26b3fc63, pending merge) in place of the Ed25519 half of scripts/selfhost/keys.ts, so serve and selfhost make the same rings and public-key vars. keys.ts keeps the symmetric rings, VAPID and rotation.
