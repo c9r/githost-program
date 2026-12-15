@@ -434,6 +434,7 @@ I found nobody who says a limit is what made them say yes. The owner's "it's wha
 
 - **It counts helpers started inside a session,** because the plugin reports their use too.
 - **It's "Checked after each turn."** The 905 were started inside a session, and spent $87 in about a minute. If that was one turn, githost would have stopped it only once the damage was done. "It can run a little over" isn't true of the case people know best.
+- **It may not stop a session at all.** *Added later the same day.* product-head read the code and can't find anything that stops a running session when its budget is spent: the plugin reports at the end of a turn and ignores the answer. back-budget is testing it. Until then, read every mention here of a budget stopping something as what the docs say, and not as what happens.
 - **A grant limits the accounts an agent makes.** I found nothing that limits how many helpers a session starts inside itself.
 - **It's in dollars at list prices.** Someone on a subscription thinks in how much of the week is left.
 
