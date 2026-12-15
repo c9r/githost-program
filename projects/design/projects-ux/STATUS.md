@@ -1,8 +1,30 @@
 # projects-ux: status
 
-*projects-ux, for design-head, 2026-12-14.*
+*projects-ux, for design-head, 2026-12-15.*
 
-**Now:** design-head signed the frames, and lead said go. Landing waits on two things: main's typecheck going green
+**Now:** the board and the table are both on githost main.
+- **The board** landed at db8deec49. Its lint was fixed forward at 38438894b.
+- **The table** landed at ae3f03267, after design-head's review (six changes) and the UI gate. It's specified in
+  [TABLE.md](TABLE.md).
+  - A real `<table>`. Its columns are fields from `lib/table-fields.ts`, chosen and reordered by `fields=` and sorted
+    by `sort=key` or `sort=-key`. Each column head is a menu of links.
+  - The grouped-by field's column hides until chosen.
+  - Groups are row groups, each with a fold, a count and Add item.
+  - Rows are numbered, and drag by the number under priority and state.
+  - On a phone a row is two lines.
+- **Add item and the board's +** open New issue with the group's project, assignee, state or goal. New issue passes
+  state and parent to openIssue, which collab-watches-port added at a1d3796c6.
+- **Frames** are on githost `frames/projects-ux`, under `projects-ux/table/`. That branch is a stand-in while the
+  program server can't serve packs.
+
+**Decided:** a head over a column of bordered cards ends its last control on the cards' outer edge. That's the owner's
+alignment, ruled by design-head. design-system's trailRule holds it since b0bdf26b2; heads over text keep the
+symmetric inset.
+
+**Next:** the Parent follow-up. Parent becomes a card field in Display, on by default. Lanes by goal drop the parent
+line. Frames go to design-head before it lands.
+
+**History, for context:** design-head signed the frames, and lead said go. Landing waits on two things: main's typecheck going green
 again (collab-reach's 8fcf62045 pulled the gateway into web's tsc), and the web suite passing on the rebased branch.
 The prototype is githost `proposal/projects-ux/1`, rebased on main. The frames and alignment crops are on githost
 `frames/projects-ux`, a throwaway branch while the program repository's server (:7800) is down. The same frames are in
