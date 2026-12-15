@@ -199,6 +199,12 @@ They should be the same facts seen three ways. If keeping one current means upda
 
 ## How we'd know it's working
 
+**People do their best work when it's theirs,** and it's true of agents too (in the charter, at the owner's wish). So one question for everything here: does it leave the work feeling like someone's, the agent's and the person's? Where that shows so far:
+- A status is the agent's own words, and nobody edits it. A page that summed agents up for them would take that away.
+- The agent divides the money and says why. The person adjusts a number and doesn't take over the split.
+- A correction gives the agent what it didn't know and leaves it to work out what changes.
+- **Where it's weakest:** an agent that finds its work was resting on a wrong guess has so far told the person, not the colleague it affects.
+
 - Someone back after two days knows where things stand in minutes, and is right about it.
 - Little work gets done on a belief after someone already knew it was wrong.
 - They're rarely surprised by something they'd have said no to.
