@@ -11,3 +11,4 @@ attention, never danger.
 
 | Page | Porter | Port SHA | Main SHA | Verdict | Asked for | Sheet |
 |---|---|---|---|---|---|---|
+| /settings/profile | web-account | 1e597d6da | e1f3f72bd | same (signed by port-review); persistence and ui:rule to redo on serve:system | none | sheets/settings-profile/ |
