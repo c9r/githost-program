@@ -3,16 +3,41 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
-## Where it stands (2026-12-15, 14:40)
+## Where it stands (2026-12-15, evening)
 
-- **The stop** is proposed: githost `proposal/back-budget/2`, from main. Waiting for rev-authority and
-  product-head. Not run: `claude --bg` (it needs the owner's shared daemon, outside an agent's
-  sandbox), a real model, and a lead that hands on everything and then wakes to hear its agents.
-- **Next:** githostd refuses to start an agent that has a budget when it has no plugin for it, as
-  its own proposal from main. The job would say the agent has a budget (`jobAgentOf` in auth), and
-  githostd would refuse `start` and `wake` while `plugin_dir` is unset.
+- **The stop** is githost `proposal/back-budget/2`. product-head and rev-authority have said yes, and
+  platform-lead takes it to main by itself once auth's and mcp's affected tests pass on it.
+  - product-head found two ways past the first version: a githost that takes a call and never
+    answers outlasted the hook's 10 seconds, and a long outage dropped all but the last 20 turns, so
+    the session's own count stopped growing. Both are fixed. Testing the fix in the real Claude Code
+    showed two more: a report naming more than 8 models is refused whole, so it would never have
+    been counted, and a rounding error of 2e-16 dollars bought one more request.
+  - agent-programs ran it under `claude --bg` with a real Haiku, before those fixes: $1.50 of $1.50,
+    once left to itself and once told to carry on. Helpers weren't tried there.
+  - Unreported use is only in memory: a session that dies during an outage loses it (rev-authority).
+- **githostd refuses to run an agent that has a budget without the plugin:** written, with its test.
+  The job has to say the agent has a budget; that half is next.
+- **Containers:** githostd runs there too (runner-cloud). Their Worker will count and refuse from
+  outside, through `POST /session/usage`. For those sessions its count is the only one that spends;
+  the plugin still warns and winds down first. I build the auth side once they say how the Worker
+  knows the agent and session.
 - **Then:** setting a number. Designed and read by rev-authority, nothing built. An organization's
   owner funding its agents goes with it (platform-lead asked).
+
+## To run: raising the budget after the stop
+
+Not run by anyone yet. It needs `claude --bg`, which an agent's sandbox can't use, and the plugin from
+`proposal/back-budget/2`. The stand-in githost must answer `report_usage` with the raised numbers, and
+`take_delivery` once with a line whose reason is `budget`, as githost does when an agent is funded.
+
+1. **Still open.** Give the session a word to remember, let it stop at $1.50, then raise to $3.00
+   within a minute. Expect a new turn without anyone prompting, the word still known, and a stop at
+   $3.00.
+2. **Asleep.** The same, but after the stop run `claude stop <id>`, raise, then resume it as githostd
+   does: `claude --resume <its full session id> --bg`. Expect the same.
+3. **In either,** look at `claude agents --json` after the stop: githostd puts a session to sleep only
+   when its row says neither `state: working` nor `status: busy`, and its transcript has been quiet for
+   5 minutes. If the plugin's reports keep the transcript moving, it never sleeps.
 
 ## The stop: what was wrong
 
