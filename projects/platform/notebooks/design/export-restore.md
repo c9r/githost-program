@@ -1,0 +1,95 @@
+# A repository's export and restore on the system (plat-record, 2026-12-15)
+
+*A proposal for platform-lead. Who builds it is decided after this design. The parity rows it closes are B-1..B-10 in githost's tests/parity/backup.ts, and it unblocks `scripts/backup.ts export` and `restore` on a system instance.*
+
+## What it's for
+
+`scripts/backup.ts` copies one repository off an instance and onto another: every table, every pack and every object. It's how an operator keeps a backup that outlives Cloudflare's 30 days of point-in-time history, and how a repository moves between instances. Main serves it from its Repo Durable Object (apps/gateway/src/repo/export-routes.ts and export.ts):
+- a manifest: format, migrations, tables with their columns and row counts, packs, R2 prefixes;
+- paged table reads, an R2 listing by prefix, and object downloads;
+- a staged restore: the manifest, then objects (whole or in parts), then table pages, then a commit.
+
+The system has none of it (B-1..B-10 missing).
+
+## Where a repository's state lives on the system
+
+There are six stores, not main's one object. I mapped them from the tree:
+
+| Store | What it holds for one repository | Exported? |
+|---|---|---|
+| RepoDomain `r<id>` SQL | ~100 tables over 22 aspects: refs and ref log, kept tips, issues, pulls, merge, record, decisions, CI, releases, packs index, protection, watches, imports, forks, search | Yes, every table not excluded below, with its reason |
+| R2 `githost-packs` | `packs/r<id>/<id>.pack` (and `.roots`), `ci/r<id>/logs/…`, `releases/<id>/<asset>`, `search/r<id>/…` | Packs, CI logs and release assets; search segments are rebuilt |
+| TenantDomain (the owner's) | `access`, `team_grants`, `invitations`, `repos` directory row, `usage_repos`, `reservations`, reviews, views | Grants only, through routes that already exist or are planned (E-9 grants restore, B-13 team grants); the rest is rebuilt |
+| NetworkDomain `n<root>` | a fork network's pack borrows | No: a restore is a standalone repository, as main's was |
+| Directory D1 | `repos`, `repo_redirects`, `repo_tenants`; facts' `repo_facts`, `repo_recency` | No: the restore's create makes the target's own rows |
+| EngineDomain | uploads in flight, size cache | No: transient |
+
+So the export is RepoDomain's tables plus R2's objects, as main's was. The Tenant's grants travel through the accounts half of backup.ts, by login, as they do from main.
+
+## The design
+
+**1. RepoDomain serves it, as an `export` aspect** (apps/repo/src/export: export-sql, export-ops, export-http). api routes `/api/repos/:owner%2Fname/export/*` and `/restore/*`, keeping main's paths so backup.ts changes as little as possible. They are authorized as `members:admin` on the repository through can() (B-1). Every request is one page, so the subrequests are fixed:
+- a table page is one SQL read;
+- an object list is one R2 `list` of at most 1000;
+- an object is one R2 `get`, streamed through;
+- a restore object is one `put`, or one part of a multipart upload.
+
+The commit is a saga on the object's actor queue, one table page per alarm pass, as imports and the deletion saga already run.
+
+**2. A consistent snapshot: freeze writes for the export's life.** Main took its snapshot inside one object. The system's tables are read over many requests, so either rows are copied or writes wait. My recommendation is to freeze:
+- `POST …/export` marks the repository `exporting` until a deadline (an hour, extended by each page read, ended by `DELETE …/export/:id`);
+- writes answer 503 with Retry-After while it's set: pushes, issues, pulls and settings;
+- reads, fetches and clones carry on;
+- packs are immutable, and the export pins the packs it lists against reclaim, as main pinned them.
+
+The cost is a repository that can't take writes during its own backup. For the sizes we expect that's minutes, and an operator chooses when to run it. The alternative is copying every table into `export_*` shadow tables in actor steps: no freeze, but twice the storage and a copy that can lag writes. If measurements show the freeze hurts, that's the step up. I'd build the freeze first.
+
+**3. Tables: every table is classified, and a test holds it.** Main kept a `NOT_EXPORTED` list with a reason per table. The system's equivalent is a table→reason map beside the migrations, and a test that every table the RepoDomain migrations create is either exported or listed. A new table can't be silently left out, or silently exported.
+- Not exported:
+  - derived: `code_index`, search segments, `ref_facts`, `pull_session_counts`;
+  - in flight: `pack_jobs`, `pack_work`, `receives`, the imports tables, queue tables, `repo_transfer`, `repo_restore`;
+  - the fork ledger: `fork_network`, `forks`, `fork_outgoing`;
+  - replication cursors.
+- `pack_live` and `pack_garbage` are rebuilt from the packs that are restored.
+
+**4. Ids are this instance's: carry logins, and remap on restore.** This is the part main didn't need in the same form, and the main design risk.
+- Account and agent ids appear in dozens of columns: author_id, agent_id, reviewer_id, owner ids and more.
+- backup.ts restores accounts first, and the target instance gives them new ids.
+- So the manifest carries a `people` table: every account and agent id the exported rows name, with its login, or `owner/name` for an agent.
+- Each exported table declares which columns hold account ids, repository ids or network ids. That declaration lives in the same classification map, and the test checks it against the migrations' column names.
+- On commit, each staged page is rewritten: logins resolve to the target's ids in one directory batch per page, which stays bounded because a page names at most a page of ids.
+- A login the target doesn't have maps to the ghost account, so history keeps its rows without inventing people.
+- The repository's own id, tenant id and network ids are the target's.
+
+**5. Objects: packs, CI logs and release assets.**
+- The manifest lists packs as `packs/{key}/<id>.pack` and the prefixes `ci/{key}/logs/` and `releases/{id}/`, with `{key}` and `{id}` stood in for the source's. B-5's check holds: no path outside them.
+- A fork's borrowed packs are exported where they lie, under the owner's key, and restored as the fork's own.
+- On restore, objects go through the engine's existing multipart upload path, the one imports use. The commit reserves their bytes at the payer before anything is live, as an import's finish does, so a restore can't take a payer past its plan.
+
+**6. Restore into an empty repository only.**
+- backup.ts creates it with the system's create route (B-12 notes it can call `/api/v3/user/repos` or `/api/v3/orgs/:org/repos`).
+- `POST …/restore {manifest}` checks, in order:
+  - the format;
+  - every aspect's migration version against the target's, refusing a newer export;
+  - that the repository has no refs, no issues and no pulls.
+- Pages stage into `restore_<table>` tables.
+- The commit saga then remaps ids, moves staged rows into the live tables, rebuilds the pack index state and search, writes the visibility and default branch through the usual facts so the Tenant and directory agree, and appends one `repo.restored` event.
+
+**7. Format.** The system's export is format 2. If the switch moves main's repositories onto the system with backup.ts, restore must also read main's format 1, mapping main's tables onto the system's. See open question 1.
+
+## Open questions for platform-lead
+
+1. **Does the switch move data with backup.ts?** If so, a format-1 adapter (main's tables onto the system's) is part of this work and the larger part of it. If the switch moves data some other way, format 2 is enough.
+2. **Freeze or shadow copy (point 2).** I recommend the freeze. It's simpler and consistent, and it's the operator's choice when to run it.
+3. **Paths.** Keep main's `/api/repos/:r/export|restore` so backup.ts barely changes (my recommendation), or move under `/api/v3/repos/:owner/:repo/…` and change backup.ts.
+
+## Size
+
+- **Format 2:**
+  - the export aspect with its classification map and test;
+  - the freeze;
+  - the restore staging and commit saga;
+  - api's routes;
+  - backup.ts's calls moved to the system's create, members and teams routes (B-11, B-12, B-27, B-28).
+  - About two to three pieces of a worker's time, landing in that order: export (B-1..B-5), then restore (B-6..B-10), then backup.ts end to end against `serve:system`.
+- **The format-1 adapter, if needed:** another piece, about as large as restore.
