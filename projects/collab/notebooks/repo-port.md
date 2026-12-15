@@ -218,4 +218,29 @@ Settled with platform-lead, 2026-12-14:
   - The engine fails two ways: a refusal is a value to record and show, and a transient failure is a throw the queue retries.
   - While the engine stub is in place, merge/compute's retries record nothing. No pull reads as mergeable or has resolved owners, and the UI shows "checking…" or "pending".
   - If a CODEOWNERS file names more than 100 distinct team slugs, don't resolve them in chunks. Mark the rules "code owners can't be resolved" and fail closed.
+- **Stage 4, the merge queue: design (collab-port, 2026-12-14).** It's ported from the gateway's pulls/queue.ts. The behavior summary I'm working from: one table, cumulative groups built one at a time, ALLGREEN only, landing one entry at a time with a CAS on the base.
+  - **Tables:**
+    - `queue_entries`: pull, base, seq, head, state (queued, building, awaiting_checks, mergeable, failed, locked), enqueuer id and owner id, admin, jump, enqueued_at, gen, attempts, group_base, group_head, group_ref, checks_at, step_at.
+    - a per-base mark for queue/tick.
+    - `queue_versions` is not needed: an entry's history is the pull's timeline (added_to_merge_queue, removed_from_merge_queue), as in the gateway.
+  - **Driver:** `schedule(base)` is sync and idempotent, as the gateway's.
+    - Every async step carries `gen` and is ignored on a mismatch.
+    - Removal codes are GitHub's: MANUAL, MERGE_CONFLICT, CI_FAILURE, CI_TIMEOUT, ALREADY_MERGED, QUEUE_CLEARED, BRANCH_PROTECTIONS, UNKNOWN_REMOVAL_REASON.
+    - Only a bypasser jumps: an admin when the rule doesn't enforce admins, a listed account, or a listed team (from can()'s bypass).
+  - **Messages and their costs:**
+    - `queue/build {number, gen}`: the engine merge of the head onto group_base as a new commit with its pack, plus the push hooks as the enqueuer (non-admin, so `.githost/` is refused). This is MergePath's, with plat-actors. About 3.
+    - `queue/land {number, gen}`: the enqueuer's can() pulls:merge (1), the changed paths only when path-limited (1), then one transaction: CAS the base from group_base to group_head, recordMerged, drop the entry, schedule. About 2–3.
+    - `queue/tick {base}`: local only, coalesced by its mark, scheduled at the next deadline (check timeout, step stall at 10 min, minWait).
+  - **Fixes over the gateway:**
+    - Every path that changes state re-arms the next deadline through the actor queue's scheduled tick. The gateway forgot to re-arm after land, dequeue, settle, baseMoved and a rule change.
+    - A tick removes a bounded page of failed or timed-out entries and reschedules, rather than a loop of up to 100.
+    - Invalidation is a single UPDATE plus a bounded page of group-ref deletes. The rest is deferred to the tick, so a step never grows with the queue.
+  - **Seams to settle with plat-actors:**
+    - build and land through MergePath;
+    - group refs (`refs/heads/gh-readonly-queue/<branch>/pr-<n>-<sha>`) written through a sync refs op that I call inside my transaction;
+    - `CiSql.checkStates` at the group head, and ci calling MergeOps.checksChanged, which also settles queue entries;
+    - their ref-apply path calling MergeOps.baseMoved for a branch that isn't a queue ref;
+    - a protection-rule change calling QueueOps.ruleChanged(base);
+    - a restore calling QueueOps.restored.
+  - **Routes:** PUT and DELETE /pulls/:n/queue (expected_head_sha, jump) and GET /merge-queue?branch=. Pulls.Val's `queue` gets filled. Auto-merge enters the queue as its enabler when the base has a queue.
 - **Stage 4, the queue** (about $20): entries, groups, builds, landing, jump and stall.
