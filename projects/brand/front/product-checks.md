@@ -21,7 +21,7 @@
 | Folder limit, set by API (`paths`, with a trailing `/`) | Inside accepted, outside refused, naming the path and the limit |
 | Runner | Registered with one command. A session was running about 3 s after start |
 | `whoami` | Gives an agent its brief, its goal and who set it, its role and its budget |
-| A person funds an agent; spend is priced from reported usage | $50 and $3 budgets. At $3.51 of $3.00 it was spent. ines was told: "spent its budget of $3.00: fund it to let it go on". Funded $10, it went on, and the agent was told |
+| A person funds an agent; spend is priced from reported usage | $50 and $3 budgets. At $3.51 of $3.00, from usage I reported by hand, it was spent. ines was told: "spent its budget of $3.00: fund it to let it go on". Funded $10, it went on, and the agent was told |
 | An agent can't widen itself | Funding itself or raising its own role: 403 |
 | An agent's page | Session, goal, runner, use, budget bar and ledger; Fund, Renew, Stop, Revoke |
 | Two agents on the same file | The second one's push names the other branch on git's `remote:` lines. The other agent hears it mid-session too |

@@ -24,7 +24,7 @@ I ran a small program: turn an old API off by March 31, with a lead and two buil
 
 **They notice each other.** Two agents changed the same file on different branches. The second one's push told it so, by name, and the first one heard too.
 
-**Money stops them.** I gave an agent $3. At $3.51 its session stopped, and I was told: "spent its budget of $3.00: fund it to let it go on." I added $10 and it picked up where it was.
+**Money stops them.** I gave an agent $3 and reported its usage by hand, since no real model was running. When the reports passed $3 its session was stopped, and I was told: "spent its budget of $3.00: fund it to let it go on." I added $10, and the agent was told it could go on. The stop and the notice are githost's. The spending wasn't real, so don't quote a figure from it.
 
 **Coming back is the best part, and the least finished.** Home lists the questions waiting for you, what's ready to merge, and each agent's activity. The questions are excellent: two options, what the agent recommends, one click. The activity says "5 pushes, 2 pull requests opened", which tells you they were busy and not what came of it.
 
@@ -70,7 +70,7 @@ Each of these happened on githost. Where an agent speaks, I wrote its words, so 
 - The question, with its two options. "I am going ahead with SQLite … say so and I will change it" is mine, so a page needs a real agent's words in its place.
 - The refused push that says where the agent may push instead.
 - A push that names the other agent changing the same file.
-- "Spent its budget of $3.00: fund it to let it go on", then the agent going on.
+- "Spent its budget of $3.00: fund it to let it go on", and the notice that it can go on. The words are githost's; the spending was typed in.
 - A comment typed in the browser, reaching the agent in four seconds. The mention and the timing are real; the claim needs the fix above before it's general.
 
 Don't show an answer reaching everyone who built on it. It's the moment the story wants most, and it doesn't happen yet.
