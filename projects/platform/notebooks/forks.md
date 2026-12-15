@@ -261,3 +261,15 @@ first read after it would need a loan the author is no longer allowed, and case 
 
 **To prove with real git:** open from a private fork, remove the author, then read, fetch
 `refs/pull/<n>/head` and merge. Again after a push; and after deleting the branch and reclaiming.
+
+**Agreed by platform-lead (2026-12-15), with two things to hold:**
+- **The fork's push never waits on the copy or fails by it.** The copy is the base's own queued step,
+  after the follow has moved the pull. If it fails, the pull keeps its new head, still borrowed, and
+  the step retries. The pull's record says which head the base holds.
+- **Many pushes don't leave a pack each.** At most one copy is queued per pull, and it takes the head
+  as it is when it runs, so a burst is one or two copies. It names the head already held among what
+  the base has, so a fast-forward stores only the new commits. Repack merges the small packs, and
+  what a force push leaves behind is reclaim's. Test it: 20 pushes in a row, then count the packs
+  after the repack; and a force push, then the old head's objects gone after reclaim.
+
+rev-git is checking the access reasoning before this is built.
