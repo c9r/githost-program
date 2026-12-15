@@ -105,3 +105,24 @@ Superseded by this: the GHCR and staging notes above. Production githost.ai is d
 | df60b9a4f, warm | 1.6 s, 3.7 s | 47.9 s, 45.7 s |
 
 These were a cold start after the deploy, not a regression. The 90 MB time includes this machine's upload while it's under load, so it varies by about ±10 s.
+
+### 2026-12-15, sh-cfdeploy: CI_SECRETS_KEYS and R2 S3 credentials on githost.ai
+
+**CI_SECRETS_KEYS** (plat-d1, 86894590a):
+- The deploy of 93c523975 generated the key.
+- A new check, "CI secrets kept", stores one secret on the check's repo and reads it back (public-key, PUT, GET). Without the key, the gateway answers 503 there.
+- An acceptance repo's v3 API name is `acceptance/<name>`.
+- Whether a secret stored before the key still opens inside a run is unverified. A workflow committed through the contents API never produced a run in 10 minutes. The cause wasn't pinned down: contents-API commits not starting runs, acceptance repos, or no runner. plat-d1 says apps/gateway/test/ci.test.ts covers that path.
+
+**R2 S3 credentials** (7cf3c78bf, b674dd425): for imports whose parts go straight to R2 by presigned URL.
+- Can `pnpm selfhost` make the token itself? `cf auth whoami --json` on the owner's `githost` profile lists `account_api_tokens:create` (the same scope made githost-ci-images). So yes, and no dashboard step is needed.
+- The token is `<p>-packs-s3`, with one policy: "Workers R2 Storage Bucket Item Write" (2efd5506…) on `com.cloudflare.edge.r2.bucket.<account>_default_<p>-packs`.
+- Secrets: R2_ACCESS_KEY_ID is the token's id, and R2_SECRET_ACCESS_KEY is the SHA-256 of its value. The value is parsed in process and never echoed, even in an error.
+- The token is made only when the gateway lacks the secrets. A run that stopped before its deploy reuses the token it made. `--rotate R2_ACCESS_KEY_ID` makes a new token and deletes the old one after the deploy (`tokens delete` needs `--force`).
+- Vars: R2_S3_ENDPOINT and R2_BUCKET.
+- CORS was considered and dropped (plat-d1): imports never come from a browser.
+- Deployed at 7cf3c78bf: the token was created, and every other check passed (battery 51/51).
+- The import check (POST imports gives direct:true; GET parts/1 gives a URL; PUT; complete) reaches the URL. My sandbox then refuses `<account>.r2.cloudflarestorage.com`, so R2 accepting the PUT is unverified until that host is allowed or someone outside the sandbox runs the check.
+- An acceptance repo's internal API path is `/api/repos/<name>`, with no `acceptance/` prefix.
+
+The selfhost suite's first-run expectations had been missing CI_SECRETS_KEYS since 86894590a. Fixed with the token work.
