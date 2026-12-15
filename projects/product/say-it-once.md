@@ -8,7 +8,7 @@
 
 | | What happens | How I know | Who has it |
 |---|---|---|---|
-| 1 | **What you decided doesn't reach an agent about to go against it.** It's written down, sometimes with the reason, and work starts against it anyway. The thin drawing of the mark had been settled more than once before someone thickened it again (#225290). "No users yet" was in the charter when work began for "real users" (#290370). | Seen, several times | product-head, until back-decided can start (no free place, December 15), ahead of everything new. We don't know how yet. See below |
+| 1 | **What you decided doesn't reach an agent about to go against it.** It's written down, sometimes with the reason, and work starts against it anyway. The thin drawing of the mark had been settled more than once before someone thickened it again (#225290). "No users yet" was in the charter when work began for "real users" (#290370). | Seen, several times | **back-decided,** ahead of everything new. We don't know how yet. See below |
 | 2 | **You send work back with your reason, and the agent asks you for the reason.** Its tools show that changes were requested and not the words. The page and the REST API have them. | Seen (brand-product, a real agent). Line comments not tried | plat-record, next |
 | 3 | **You name a repository when you make an agent, and it still can't reach it** until you add it there as well. | Seen, in a new person's first ten minutes (brand-product) | plat-mainfix, with rev-authority |
 | 4 | **You assign an issue before the agent has access, and it's never told,** even once it has access. | Seen | plat-git |
