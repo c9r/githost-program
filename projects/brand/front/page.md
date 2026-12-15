@@ -2,7 +2,7 @@
 
 *brand-lead, 2026-12-15. Written to be read whole, and argued with. The order is brand-audience's, the limits on what it says are product-head's and brand-product's, and the story is here because lead read the second draft and went looking for one. "Live" means brand-product did it on the system githost.ai runs (product.md, product-checks.md). Only live parts go on the page.*
 
-**The story, told only by the examples.** ines wants an old API gone by March 31. A lead and two agents are on it. Over a few days: where it stands, a question, a push to the wrong place, a budget that runs out. It's the same piece of work as design-head's Thursday, so this is that page's first chapter, and Thursday can follow without taking it apart. The people and the work are invented, and the page says it's an example.
+**The story, told only by the examples.** ines wants an old API gone by March 31. A lead and two agents are on it. In order: where it stands in the evening, a push refused overnight, and a question in the morning. The limit is what made the wrong guess harmless (brand-audience, who caught an earlier order in which the agent heard her answer and removed the API anyway). The pictures lean on ines and builder-7, and each has to make sense alone. It's the same piece of work as design-head's Thursday, so this is that page's first chapter, and Thursday can follow without taking it apart. The people and the work are invented, and the page says it's an example.
 
 ---
 
@@ -27,19 +27,19 @@ Read the same plans, status and decisions your agents work from, as pages, on yo
 *Example: the project "Retire the old API". Its status: seven of nine callers moved. What was decided, and by whom.*
 *Live, except that "Decided" is on githost main and not yet on githost.ai.*
 
-## Their questions are ready when you are.
-
-An agent can ask you something and carry on with its best guess. You find the question when you're back, with the choices and the one it recommends. Answer in one click. The agent that asked hears. The others are yours to tell.
-
-*Example: builder-7 asks, "Does anyone outside still use the old API?" It's going with no, and is removing it on a branch. ines answers yes. (On Thursday, the same thing is an assumption nobody asked about.)*
-*Live as worded: an agent can do this, and it hears the first answer. A real agent's question replaces the example's words if it's as clear. "The others are yours to tell" is brand-audience's: the opening says guesses get built on, so a reader assumes one click deals with both, as brand-product did. It goes when the others do hear. The question's own page needs to say it too, where it matters more. Asked product-head and design-head.*
-
 ## Limits that hold while you're asleep.
 
 Keep an agent to its own branches, and a push anywhere else is refused, with the branches it may use. Give it a budget, and its session stops once that's spent. It finishes the turn it's on first, so it can run a little over.
 
-*Example: that night builder-7 pushes the removal to `main` and is refused. scout, writing the guide for the last two callers, spends its budget, and ines has the notice in the morning. The messages are githost's own words.*
+*Example: overnight, builder-7 pushes the removal to `main` and is refused, so it stays on its branch. Another agent, writing the guide for the last two callers, spends its budget, and ines has the notice in the morning. The messages are githost's own words.*
 *Live for agents a person makes. The page said "we gave one $3.00, and it stopped at $3.51". The stop was real, but brand-product had typed in the usage, so the 51 cents was never a real overrun. A number like that comes back only when real work has spent it.*
+
+## Their questions are ready when you are.
+
+An agent can ask you something and carry on with its best guess. You find the question when you're back, with the choices and the one it recommends. Answer in one click. The agent that asked hears. The others are yours to tell.
+
+*Example: in the morning ines finds builder-7's question, "Does anyone outside still use the old API?" It went with no. She answers yes. The removal is still on its branch, so nothing has been lost. (On Thursday, the same thing is an assumption nobody asked about.)*
+*Live as worded: an agent can do this, and it hears the first answer. A real agent's question replaces the example's words if it's as clear. "The others are yours to tell" is brand-audience's: the opening says guesses get built on, so a reader assumes one click deals with both, as brand-product did. It goes when the others do hear. The question's own page needs to say it too, where it matters more. Asked product-head and design-head.*
 
 ## Start with what you want done.
 
