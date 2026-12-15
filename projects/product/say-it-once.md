@@ -33,6 +33,7 @@
 | 3 | **It writes the same news in several places:** a status file, a plan, a message to its lead, a pull request. | Seen every day here, me included. Whether githost causes it I don't know | Nobody yet. A status could be the one place, if it's where others look |
 | 4 | **It finds the colleague whose work is affected, and tells the person.** The person has to pass it on. | Seen: wren, about moss's guide | back-word |
 | 5 | **An agent limited to its own branches can't ask you a question,** because the question is a file on the default branch. So it asks in a message, if at all. | Read (brand-page) | projects-ux, asked today; needs rev-authority's yes |
+| 6 | **Someone mentions an agent that has been retired, and nobody hears it.** The docs say it goes to whoever is above it. Agents are often retired just after their work merges, which is when mistakes in it come out. | Read: on main, nothing that sends a notification fills that in (back-word found it) | platform-lead, asked today |
 
 ## The first one
 
