@@ -101,8 +101,9 @@ async function children(file: unknown): Promise<void> {
   await setWider(String(agent), mine, login, wide);
   await setWider(c, child.token, child.login, wide);
 
-  const branch = JSON.parse((await rest(owner, "GET", `/repos/${record}/git/ref/heads/main`)).text) as { object: { sha: string } };
-  await rest(owner, "POST", `/repos/${record}/git/refs`, { ref: `refs/heads/${name}`, sha: branch.object.sha });
+  // A branch of its own for the child's writes, made by the owner's commit: no route makes a bare ref.
+  const made = await mcpCall(`${base}/mcp`, owner, "commit_files", { repo: record, branch: name, from: "main", message: "a branch for record-limits.ts", edits: [{ path: `projects/selfhost/${name}`, content: "x\n" }] });
+  if (made.isError) throw new Error(`making the branch ${name}: ${JSON.stringify(made.value).slice(0, 300)}`);
   let n = 0;
   const token = child.token;
   const write = (): Promise<{ status: number; text: string }> => rest(token, "PUT", `/repos/${record}/contents/projects/selfhost/${name}-${String(n++)}`, { ...(file as object), branch: name });

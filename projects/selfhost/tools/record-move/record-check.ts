@@ -6,7 +6,8 @@
 // token) and nothing else:
 //   1. a fresh clone of the record (GITHOST_URL/<RECORD_REPO>.git, default githost/program), its
 //      credential through the folder's gitconfig (an include, never argv or the environment), and
-//      `git fsck --full --strict`; with --shallow, main's newest commit alone, for a busy machine;
+//      `git fsck --full --strict`; with --shallow, without old file contents, for a busy machine (not --depth 1: githost
+//      refuses a push from a truly shallow clone);
 //   2. with --push: a commit on a branch of its own, record-check/<time>, pushed, fetched back
 //      fresh into a second clone and compared, then the branch deleted;
 //   3. MCP as the plugin and the agent make it, at GITHOST_MCP_URL: whoami (must name the agent),
@@ -59,7 +60,7 @@ async function step(what: string, f: () => Promise<string> | string): Promise<vo
   }
 }
 
-const depth = flags.includes("--shallow") ? ["--depth", "1"] : [];
+const depth = flags.includes("--shallow") ? ["--filter=blob:none"] : [];
 const a = join(work, "a");
 const b = join(work, "b");
 await step(`clone ${url} as ${login}`, () => {
