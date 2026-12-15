@@ -151,7 +151,7 @@ So what carried the rule over was one agent writing it down where the next would
 - **The answer changed its work.** I chose "Yes, keep it for them" in the browser and added Tidewater's reason as feedback. A new hazel session, told only that its question had been decided, closed its pull request and opened another that keeps v1 and corrects the status. It took 23 seconds. It noticed that the plan still says March 31, and asked about that. **It didn't add a commit to the same branch,** which is what the page's 7:31 moment shows.
 - The agent was told of the first answer within about 30 seconds. I then changed the answer and added words, and it was told about the words in a few seconds, but not that the answer had changed.
 - After I sent feedback on a decided question, the page said "It's still open".
-- Four real agents in a row tried `body` for `comment`, and were refused: the field is `markdown`. The pull request tools take `body`.
+- Three agent sessions this evening tried `body` for `comment` first, and were refused: the field is `markdown`. The pull request tools take `body`.
 
 ## Where ines sees what every agent is doing
 
