@@ -6,7 +6,9 @@
 
 - **Live on githost.ai:** a small true repair (fe14cec2e). The hero is "Keep your agents on the same page."; the claim that agents run agents is gone, because they can't on githost.ai yet. The owner called the hero and the line under it excellent; the rest of the page is still to be worked out.
 - **Live on githost.ai, with the whole of fe14cec2e under it:** front.astro from 32d0a46cc. The page said "Decide once, and every agent hears it" and that a comment reaches the agent mid-task. Neither holds today, so both are gone.
-- **The page we're building:** front/target.md. It ships when an agent can make an agent inside its own grant on githost.ai. brand-page is designing and building it.
+- **Also live:** the "tests pass" section is gone (8e9b3b398).
+- **Broken on phones until sh-cfdeploy's fix is live:** 0b9d673c8 put the rules that stack the sections under reduced motion. brand-lead had called the live page right on a phone from captures taken with reduced motion on. Captures now run with motion on.
+- **The page we're building:** front/target.md. It ships when an agent can make an agent inside its own grant on githost.ai, and work. Budgets join it once one has been seen to stop a session; today none does. Assumptions join once they show before a merge. brand-page is designing and building it.
 - **The idea being argued:** front/idea.md.
 - **Parked:** githost branch brand/front-6, a rewording of the same thin content. It isn't for landing.
 - **Record:** the old briefs, message tests, insights, themes and drafts are deleted. They read as settled and kept teaching writers ideas the owner had turned down.
