@@ -63,6 +63,11 @@ account (500 in 10 s per credential). After that change: no 429s.
 `.githost.next/git-credentials`. After the swap that path didn't exist, and the push asked for a
 password. The gitconfig now names the final `.githost`.
 
+**The owner's token wasn't rehearsed as the owner makes it.** serve-claimed.ts takes a full-access
+token from `POST /api/v3/admin/users/<login>/authorizations`, not from Settings → Tokens. So the
+rehearsal passed while the real move would have got 403 for every agent (selfhost-lead found it).
+The enrollment is still to be rehearsed with the credential the harness will really hold.
+
 **Not rehearsed here:** stopping agents, the dogfood's `service stop` (an existing tool the owner's
 side has run before), the harness's restart, and anything on githost.ai itself, which is
 sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harness.
@@ -72,14 +77,20 @@ sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harne
 Fill in:
 - `AGENTS`: the run's agents folder.
 - `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
-- `T`: the full program commit of these tools: `58da4b3a9e053e3e4c3e4ba7af37559d885c5dcc` (project/selfhost, on the rewritten history; it sends the credential with every request).
+- `T`: the full program commit of these tools: `e323ab20dacc1c32f0e63643806fdb7b3982761c` (project/selfhost). It will move once more, when the enrollment credential is settled.
 - `DEPLOY`: the githost main commit githost.ai runs.
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
 
 Before you start, the following must hold. This part is sh-cfdeploy's and the owner's.
 - githost.ai serves the system at `DEPLOY`.
-- The owner has claimed it, and `OWNER_TOKEN` is in `githost.ai-owner.env`.
+- The owner has claimed it.
+- **Step 2 waits for the enrollment credential.** Its shape is being settled with platform-lead: the
+  harness enrolls every new agent at its start, so this credential stays on disk for as long as the
+  program runs, and it should be able to do that and little else. Settings → Tokens as it was on
+  2026-12-15 makes none that works: githost answers its fine-grained tokens 403 for making, revoking
+  or restoring an org's agents. `record-enroll.ts` checks the credential first and stops, with
+  nothing changed, if it won't do (tried with a fine-grained token, a dead one and a non-owner's).
 - The history rewrite is finished.
 - `githost-ai-sync.ts setup` has run, and the first `pass program` from the rewritten master is done. That first pass is the long one: 702 s locally.
 
