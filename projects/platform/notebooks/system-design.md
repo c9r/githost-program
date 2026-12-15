@@ -250,8 +250,8 @@ api maps the Domain's values to v3 JSON and Link headers. Nothing of v3 is in th
 | mcp | SessionDomain (≤); auth `/credentials/verify` for the OAuth bearer (≤); D1 resolve; the tool's declared Domain calls | ≤ 2 + 1 + the tool's bound (each tool declares one, ≤ 4 today) | S(mcp, purpose of the tool) on seal |
 | each Domain | as for the API | its route's bound | |
 
-mcp calls the Domains' typed clients, never api's routes (inventory-shapes.md #4). Its 54 tools'
-in-process calls to `/api/v3` and `/api` become client calls, each counted.
+mcp calls the Domains' typed clients, never api's routes (inventory-shapes.md #4). Its in-process
+calls to `/api/v3` (26 tools) and web's `/api` (28 tools) become client calls, each counted.
 
 ### A page (`/o/r/pull/12` on githost.ai)
 
