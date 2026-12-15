@@ -10,6 +10,7 @@ About the problem, in their words or as lead passed them on:
 - Everything the owner wants to tell an agent in this program passes through the lead and gets lost in translation. On githost they can talk to the lead to steer the whole, or go straight to an issue to steer one project or agent.
 - Catching up today means reading long histories. A human team goes over status and looks deeper only where something needs it. In githost they see status and activity, and can open the session where a decision was made.
 - They have never relayed messages between their agents.
+- Part of what githost solves is being able to manage agents without having to micromanage them. They added that we shouldn't over-rotate on any one idea too early, so it's one more thing in the mix (2026-12-15, via lead).
 
 About the page: it's beautiful, and there's a narrative under it that a visitor doesn't receive (#373623). It leaves out main features, governance and budgeting among them (#379057). The language is weak (#378618).
 
