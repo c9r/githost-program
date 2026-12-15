@@ -15,6 +15,7 @@
 // last line is the record's path. Exit status: 0 iff every suite passed.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -72,17 +73,46 @@ const git = (cwd: string, ...a: string[]): string =>
 const load = (): number =>
   Number(execFileSync("sysctl", ["-n", "vm.loadavg"], { encoding: "utf8" }).split(" ")[1]);
 
+/** An unfinished run, saved as each suite ends: the next start finishes it. */
+interface Progress {
+  sha: string;
+  started: string;
+  gateBase: string;
+  steps: Suite[];
+}
+const PROGRESS = join(tmpdir(), "gate-main-progress.json");
+const resumed: Progress | undefined =
+  shaArg === undefined && existsSync(PROGRESS)
+    ? (JSON.parse(readFileSync(PROGRESS, "utf8")) as Progress)
+    : undefined;
+
+/** A suite's result; a failed one keeps its FAIL lines and its log's last lines. */
+function suiteResult(name: string, ok: boolean, secs: number, log: string | undefined): Suite {
+  if (ok) return { name, ok, secs };
+  if (log === undefined || !existsSync(log)) return { name, ok, secs, lines: [String(log)] };
+  const all = readFileSync(log, "utf8").split("\n");
+  const fails = all.filter((x) => /^\s*(FAIL|not ok|✖)\b|\bFAIL\b/.test(x)).slice(0, 40);
+  return {
+    name,
+    ok,
+    secs,
+    lines: [...fails, "----", ...all.slice(-60)].map((x) => x.slice(0, 400)),
+  };
+}
+
 git(githost, "fetch", "-q", "origin");
-const sha = git(githost, "rev-parse", shaArg ?? "origin/main");
+const sha = git(githost, "rev-parse", resumed?.sha ?? shaArg ?? "origin/main");
 git(githost, "checkout", "-q", "--detach", sha);
 const subject = git(githost, "log", "-1", "--format=%s", sha);
-const started = new Date();
+const started = resumed !== undefined ? new Date(resumed.started) : new Date();
 const load0 = load();
-const t0 = performance.now();
 const say = (s: string) => console.log(`[gate-main] ${s}`);
-say(`${sha.slice(0, 12)} ${subject}`);
+say(
+  `${sha.slice(0, 12)} ${subject}${resumed !== undefined ? ` (finishing an interrupted run: ${resumed.steps.map((x) => x.name).join(", ")} done)` : ""}`,
+);
 
-const steps: Suite[] = [];
+const steps: Suite[] =
+  resumed?.steps.filter((x) => x.name !== "install" && x.name !== "build") ?? [];
 // The install, as CI's: offline, from the lockfile.
 {
   const ti = performance.now();
@@ -100,7 +130,7 @@ const steps: Suite[] = [];
     const err = e as { stdout?: string; stderr?: string };
     lines = `${err.stdout ?? ""}\n${err.stderr ?? ""}`.split("\n").slice(-40);
   }
-  steps.push({
+  steps.unshift({
     name: "install",
     ok,
     secs: Math.round((performance.now() - ti) / 1000),
@@ -108,7 +138,9 @@ const steps: Suite[] = [];
   });
 }
 
-// The gate, every suite, one at a time. Its stdout is kept whole to read the summary from.
+// The gate, every suite, one at a time. Each suite's result is saved as it ends (PROGRESS), so a
+// run the platform stops (a restart ends running commands) is finished by the next start, which
+// runs only the suites still to go, on the same commit, rather than starting over.
 // GATE_BASE is the last recorded run's commit: gate.ts turns its browser passes (web, signin,
 // apps/web's axe) on when pages changed since then. With no record yet, the last 20 commits.
 mkdirSync(runsDir, { recursive: true });
@@ -116,38 +148,59 @@ const previous = readdirSync(runsDir)
   .filter((f) => f.endsWith(".json"))
   .sort()
   .map((f) => JSON.parse(readFileSync(join(runsDir, f), "utf8")) as Run);
-const gateBase = previous.at(-1)?.sha ?? git(githost, "rev-parse", `${sha}~20`);
+const gateBase =
+  resumed?.gateBase ?? previous.at(-1)?.sha ?? git(githost, "rev-parse", `${sha}~20`);
+const saveProgress = () =>
+  writeFileSync(
+    PROGRESS,
+    JSON.stringify({ sha, started: started.toISOString(), gateBase, steps } satisfies Progress),
+  );
+saveProgress();
+const all = execFileSync(process.execPath, ["scripts/gate.ts", "--list"], {
+  cwd: githost,
+  encoding: "utf8",
+})
+  .split("\n")
+  .map((l) => l.split("\t")[0] ?? "")
+  .filter((n) => n !== "");
+const todo = all.filter((n) => !steps.some((s) => s.name === n));
 let out = "";
-if (steps[0]?.ok === true) {
+if (steps[0]?.ok === true && todo.length > 0) {
+  const logs = new Map<string, string>();
   out = await new Promise<string>((done) => {
     let buf = "";
-    const c = spawn(process.execPath, ["scripts/gate.ts", "--all"], {
-      cwd: githost,
-      env: { ...process.env, GATE_JOBS: "1", GATE_BASE: gateBase },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    const c = spawn(
+      process.execPath,
+      ["scripts/gate.ts", ...(todo.length === all.length ? ["--all"] : ["--only", todo.join(",")])],
+      {
+        cwd: githost,
+        env: { ...process.env, GATE_JOBS: "1", GATE_BASE: gateBase },
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    );
+    let partial = "";
     c.stdout.on("data", (d: Buffer) => {
       buf += d.toString();
       process.stdout.write(d);
+      const lines = (partial + d.toString()).split("\n");
+      partial = lines.pop() ?? "";
+      for (const l of lines) {
+        const st = /\] (\S+) started \(log (\S+)\)$/.exec(l);
+        if (st !== null) logs.set(st[1] ?? "", st[2] ?? "");
+        const end = /\] (\S+) (passed|FAILED.*) in (\d+)s$/.exec(l);
+        const name = end?.[1];
+        if (end === null || name === undefined || name === "build") continue;
+        steps.push(suiteResult(name, end[2] === "passed", Number(end[3]), logs.get(name)));
+        saveProgress();
+      }
     });
     c.stderr.on("data", (d: Buffer) => (buf += d.toString()));
     c.on("close", () => done(buf));
   });
-  // The summary: `name result time log`, after the blank line that starts it.
-  const rows = out.split("\nsuite     result  time   log\n")[1] ?? "";
-  for (const l of rows.split("\n")) {
-    const m = /^(\S+)\s+(pass|FAIL)\s+(\d+)s\s+(.*)$/.exec(l);
-    if (m === null) continue;
-    const [, name = "", result, s = "0", log = ""] = m;
-    const suite: Suite = { name, ok: result === "pass", secs: Number(s) };
-    if (!suite.ok && existsSync(log)) {
-      const all = readFileSync(log, "utf8").split("\n");
-      const fails = all.filter((x) => /^\s*(FAIL|not ok|✖)\b|\bFAIL\b/.test(x)).slice(0, 40);
-      suite.lines = [...fails, "----", ...all.slice(-60)].map((x) => x.slice(0, 400));
-    } else if (!suite.ok) suite.lines = [log];
-    steps.push(suite);
-  }
-  if (steps.length === 1)
+  const build = /build (done|FAILED) in (\d+)s/.exec(out);
+  if (build !== null)
+    steps.push({ name: "build", ok: build[1] === "done", secs: Number(build[2]) });
+  if (!steps.some((s) => todo.includes(s.name)))
     steps.push({ name: "gate", ok: false, secs: 0, lines: out.split("\n").slice(-60) });
 }
 const ok = steps.every((s) => s.ok);
@@ -177,7 +230,7 @@ const run: Run = {
   subject,
   started: started.toISOString(),
   ended: ended.toISOString(),
-  secs: Math.round((performance.now() - t0) / 1000),
+  secs: Math.round((ended.getTime() - started.getTime()) / 1000),
   ok,
   steps,
   green,
@@ -189,6 +242,7 @@ const file = join(runsDir, `${stamp}-${sha.slice(0, 12)}.json`);
 writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
 
 // gate.ts keeps a run's logs (a day) in $TMPDIR/githost-gate-*; what's needed is in the record now.
+rmSync(PROGRESS, { force: true });
 const runDir = /run dir (\S+)/.exec(out)?.[1];
 if (runDir !== undefined) rmSync(runDir, { recursive: true, force: true });
 
