@@ -19,7 +19,7 @@ I chose that example, over removing the old API and over SQLite or Postgres, bec
 - **The review is separate from the assumption** because it needs nothing new from the reader. They've written that comment for years.
 - **Limits come fourth, not first.** Budgets and approvals are what every other product opens with (audience.md, part 3). But the cold reader said it's what they'd pay for, so it isn't small either.
 - **What githost can't do is on the page where it matters:** agents miss guesses, budgets don't cover sessions you start yourself, githost is new. The cold reader quoted these as the reason they trusted the rest.
-- **No commands yet.** Nobody has seen them work from start to finish.
+- **The commands are on the page** since agent-programs saw them work on a local githost. They still have to be run against githost.ai.
 
 ## The cold read of the first draft
 
