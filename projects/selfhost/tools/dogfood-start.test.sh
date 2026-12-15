@@ -32,6 +32,10 @@ git clone -q --bare "$REC7711" "$T/record.git" || { echo "can't copy the record 
 AUTH=$(git config --get "http.http://127.0.0.1:7711/git/.extraheader")
 # From here on, nothing of this session's git configuration: the owner's terminal has none.
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+# GitHub sign-in on, with a made-up Dev app (nothing here talks to GitHub): the owner has no linked
+# identity, so start issues a one-time sign-in link. DOGFOOD_NO_OPEN: no browser from a test.
+mkdir -p "$T/secrets"; printf 'GITHUB_CLIENT_ID=test-id\nGITHUB_CLIENT_SECRET=test-secret\n' > "$T/secrets/githost-auth.dev.env"
+export DOGFOOD_SECRETS_DIR=$T/secrets DOGFOOD_NO_OPEN=1
 
 sh "$TOOLS/dogfood.sh" start "$R" "$TAG" "$SHA" --owner ownr >"$T/refuse.log" 2>&1 && bad "a ROOT in the agents' area was accepted" || { grep -q "refusing ROOT" "$T/refuse.log" && ok "refuses a ROOT inside the agents' area" || { bad "refusal"; cat "$T/refuse.log"; }; }
 export DOGFOOD_ALLOW_AGENT_ROOT=1
@@ -63,7 +67,15 @@ ctrl_c() { # LOG: SIGINT the group; nothing may remain
 }
 
 run "$T/first.log" "$TOOLS/dogfood.sh" start "$R" "$TAG" "$SHA" --owner ownr --record "$T/record.git" --checkout "$T/Code/githost" && ok "first start: built, served, record made, ready" || { bad "first start"; tail -30 "$T/first.log"; exit 1; }
-grep -q "sign in as ownr" "$T/first.log" && ok "ready line names the URL and the token" || bad "ready line"
+grep -q "sign in as ownr with the sign-in link" "$T/first.log" && ok "ready line names the URL and the sign-in link" || bad "ready line: $(grep 'dogfood: ready' "$T/first.log")"
+# The link: only in ROOT/secrets/signin.html (0600), never in a log; following it names the owner.
+L=$(sed -n 's/.*url=\([^"]*\)".*/\1/p' "$R/secrets/signin.html" 2>/dev/null | sed 's/&amp;/\&/g')
+case "$L" in *"/signin/link?code="*) ok "start issued a sign-in link, in ROOT/secrets/signin.html" ;; *) bad "no sign-in link in $R/secrets/signin.html"; grep -i "link" "$T/first.log" ;; esac
+[ "$(stat -f %Lp "$R/secrets/signin.html" 2>/dev/null)" = 600 ] && ok "signin.html is the owner's alone (0600)" || bad "signin.html mode: $(stat -f %Lp "$R/secrets/signin.html" 2>/dev/null)"
+C=${L##*code=}
+[ -n "$C" ] && ! grep -rqF "$C" "$T"/*.log && ok "the link's code appears in no log" || bad "the link's code is in a log (or empty)"
+H=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://127.0.0.1:$PORT/signin/link?code=$C")
+case "$H" in "303 "*"/signin/link?for=ownr") ok "following the link: the page to sign in as ownr" ;; *) bad "following the link: $H" ;; esac
 v=$(curl -s -H "authorization: Bearer $(cat "$R/secrets/acceptance-token")" "http://127.0.0.1:$PORT/api/v3/repos/githost/program" | node "$TOOLS/json-field.ts" private)
 [ "$v" = true ] && ok "githost/program is private" || bad "private: $v"
 until [ -f "$R/logs/mirror.last" ]; do sleep 2; done; ok "the mirror ran its first pass"
