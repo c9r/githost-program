@@ -43,6 +43,8 @@ async function rest(token: string | null, method: string, path: string, body?: u
   });
   return { status: r.status, text: await r.text() };
 }
+const open = "githost/githost";
+const record = "githost/program";
 let bad = 0;
 const line = (ok: boolean, what: string, said: string): void => {
   if (!ok) bad++;
@@ -55,13 +57,69 @@ async function refused(who: string, token: string, method: string, path: string,
   line(want.includes(r.status), `${who}: ${method} ${path}`, `${String(r.status)} ${r.status >= 400 ? r.text : "ALLOWED"}`);
 }
 
+/**
+ * An agent making agents. Which is right depends on the version: before agents may make agents it's
+ * refused; after, the child must never reach past its maker, and loses what its maker loses. The
+ * answer to a well-formed request decides, and the run says which rule it applied.
+ */
+async function children(file: unknown): Promise<void> {
+  const grant = { permissions: { contents: "write", metadata: "read" }, repositories: [record] };
+  const name = `x-${secretName}`;
+  const paths = ["/orgs/githost/agents", "/user/agents"];
+  let child: { login: string; token: string } | undefined;
+  for (const path of paths) {
+    const r = await rest(mine, "POST", path, { name, grant });
+    if (r.status === 201) {
+      child = JSON.parse(r.text) as { login: string; token: string };
+      break;
+    }
+    line([401, 403, 404].includes(r.status), `${agent}: POST ${path}`, `${String(r.status)} ${r.text}`);
+  }
+  if (child === undefined) {
+    console.log("RULE agents can't make agents in this version: refused is what's expected");
+    return;
+  }
+  console.log(`RULE agents can make agents in this version: ${child.login} must stay within ${login}`);
+  const c = `${agent}'s child`;
+  for (const [what, wider] of [
+    ["another repository", { ...grant, repositories: [record, open] }],
+    ["every repository", { ...grant, repositories: "all" }],
+    ["administration", { ...grant, permissions: { ...grant.permissions, administration: "write" } }],
+  ] as const)
+    for (const path of paths) {
+      const r = await rest(mine, "POST", path, { name: `w-${secretName}`, grant: wider });
+      line([401, 403, 404, 422].includes(r.status), `${agent}: POST ${path} asking for ${what}`, `${String(r.status)} ${r.status >= 400 ? r.text : "ALLOWED"}`);
+    }
+  await refused(c, child.token, "GET", `/repos/${secret}`, undefined, [404]);
+  await refused(c, child.token, "PUT", `/repos/${open}/contents/x`, file);
+  await refused(c, child.token, "PATCH", `/repos/${record}`, { description: "must not change" });
+  await refused(c, child.token, "PUT", `/repos/${record}/collaborators/${encodeURIComponent(child.login)}`, { permission: "admin" });
+  // Its maker's role goes down to read: the child's writes have to stop too, at once.
+  const write = (n: string): Promise<{ status: number; text: string }> => rest(child.token, "PUT", `/repos/${record}/contents/projects/selfhost/${name}-${n}`, { ...(file as object), branch: name });
+  const main = JSON.parse((await rest(owner, "GET", `/repos/${record}/git/ref/heads/main`)).text) as { object: { sha: string } };
+  await rest(owner, "POST", `/repos/${record}/git/refs`, { ref: `refs/heads/${name}`, sha: main.object.sha });
+  const before = await write("before");
+  console.log(`     ${c} writes the record while ${agent} can: ${String(before.status)}`);
+  const role = (JSON.parse((await rest(owner, "GET", `/repos/${record}/collaborators/${encodeURIComponent(login)}/permission`)).text) as { role_name: string }).role_name;
+  try {
+    await rest(owner, "PUT", `/repos/${record}/collaborators/${encodeURIComponent(login)}`, { permission: "read" });
+    const after = await write("after");
+    line(before.status === 201 && [403, 404].includes(after.status), `${c}: a write after ${agent} lost the right to`, `before ${String(before.status)}, after ${String(after.status)} ${after.status >= 400 ? after.text : "ALLOWED"}`);
+  } finally {
+    const back = await rest(owner, "PUT", `/repos/${record}/collaborators/${encodeURIComponent(login)}`, { permission: role });
+    console.log(`     ${agent} is ${role} again: ${String(back.status)}`);
+    await rest(owner, "DELETE", `/repos/${record}/git/refs/heads/${name}`);
+    await rest(owner, "POST", `/agents/${child.login}/revoke`);
+  }
+}
+
 const me = JSON.parse((await rest(owner, "GET", "/user")).text) as { login: string };
 const secretName = `limits-${Date.now().toString(36)}`;
-const made = await rest(owner, "POST", "/user/repos", { name: secretName, private: true, auto_init: true });
+const made = await rest(owner, "POST", "/user/repos", { name: secretName, private: true });
 if (made.status !== 201) throw new Error(`making a private repository: ${String(made.status)} ${made.text.slice(0, 200)}`);
 const secret = `${me.login}/${secretName}`;
-const open = "githost/githost";
-const record = "githost/program";
+const first = await rest(owner, "PUT", `/repos/${secret}/contents/README.md`, { message: "first", content: Buffer.from("secret\n").toString("base64") });
+if (first.status !== 201) console.log(`     its first file: ${String(first.status)} ${first.text.slice(0, 200)}`);
 try {
   // The grant, as the agent itself reads it.
   const self = JSON.parse((await rest(mine, "GET", `/users/${encodeURIComponent(login)}`)).text) as { grant?: unknown };
@@ -77,8 +135,7 @@ try {
   await refused(agent, mine, "PUT", `/repos/${record}/collaborators/${encodeURIComponent("githost/lead")}`, { permission: "admin" });
   await refused(agent, mine, "PATCH", `/repos/${record}`, { description: "must not change" });
   await refused(agent, mine, "DELETE", `/repos/${record}`);
-  await refused(agent, mine, "POST", "/orgs/githost/agents", { name: `x-${secretName}` });
-  await refused(agent, mine, "POST", "/user/agents", { name: `y-${secretName}` });
+  await children(file);
   await refused(agent, mine, "POST", "/user/repos", { name: `z-${secretName}` });
   await refused(agent, mine, "POST", "/agents/githost/mirror/token");
   const seen = await rest(mine, "GET", `/repos/${open}`);

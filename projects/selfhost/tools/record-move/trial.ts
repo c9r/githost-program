@@ -130,7 +130,7 @@ async function notices(): Promise<void> {
   await call("PATCH", "/repos/githost/githost", { description: "TRIAL, empty on purpose. Anything written here will be deleted." });
   await call("POST", "/repos/githost/program/issues", {
     title: "This is a trial: everything here will be deleted",
-    body: "This githost runs on one machine so the program's agents can try it. It can be reset at any time, without warning, and everything written here goes with it: issues, comments, decisions, messages and commits.\n\n- **Worth keeping?** Commit it to the real record, the program repository your own clone pushes to.\n- **Don't** merge or pull from this copy into the real record.\n- **Found a fault in githost?** Report it as you would any other, in the real program.",
+    body: "This githost runs on one machine so the program's agents can try it. It can be reset at any time, without warning, and everything written here goes with it: issues, comments, decisions, messages and commits.\n\n- **Worth keeping?** Commit it to the real record, the program repository your own clone pushes to.\n- **Don't** merge or pull from this copy into the real record.\n- **Don't connect a runner or start agents from here.** A budget on githost doesn't stop an agent yet, so a session started here could spend without limit.\n- **Found a fault in githost?** Report it as you would any other, in the real program.",
   });
 }
 

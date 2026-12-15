@@ -85,7 +85,7 @@ sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harne
 Fill in:
 - `AGENTS`: the run's agents folder.
 - `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
-- `T`: the full program commit of these tools. **Not named yet:** the last T used routes that the enrollment token can't call. The new one is named here once enrollment is rehearsed with the real kind of token.
+- `T`: the full program commit of these tools. **Not named yet:** it's named here once everything below is rehearsed on the githost commit platform-lead names for the move (batch four). An early run on d4a9dfce9 passed; see "Enrollment with a token made on the page".
 - `DEPLOY`: the githost main commit githost.ai runs.
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
@@ -93,12 +93,11 @@ Fill in:
 Before you start, the following must hold. This part is sh-cfdeploy's and the owner's.
 - githost.ai serves the system at `DEPLOY`.
 - The owner has claimed it.
-- **Step 2 waits for the enrollment credential**, which githost can't make yet (platform-lead says when
-  it can). The harness enrolls every new agent at its start, so this token stays on disk for as long
-  as the program runs, and it can do that and little else. The owner makes it at Settings → Tokens:
-  organization githost with "Agents: write", limited to githost/program, no expiry, and the
-  permissions above. The page's exact labels go here once the rehearsal has used it. It goes in
-  `githost.ai-enroll.env`, not in `githost.ai-owner.env`, which is githost-ai-sync.ts's.
+- The owner has made the enrollment token on the site, with the choices under "Enrollment with a token
+  made on the page", and saved it as `ENROLL_TOKEN=…` in `~/.config/githost/secrets/githost.ai-enroll.env`
+  (mode 600). The harness enrolls every new agent at its start, so this token stays on disk for as long
+  as the program runs, and it can do that and little else. The page isn't on githost's main yet
+  (plat-web/64).
 - The history rewrite is finished.
 - `githost-ai-sync.ts setup` has run, and the first `pass program` from the rewritten master is done. That first pass is the long one: 702 s locally.
 
@@ -192,9 +191,9 @@ issues and pull_requests write, and checks, actions and metadata read:
 ## The enrollment token's routes (sh-sysdog, 2026-12-15)
 
 record-enroll.ts is written against the routes plat-retire described, which aren't on githost's main
-yet. So far it has run only against a stub of them, which I wrote from that description. There it
+at the time. At first it ran only against a stub of them, which I wrote from that description. There it
 made, kept, rotated and ended agents, reported a revoked agent and one it may not touch, and stopped at the first agent for a
-dead or too-narrow token. No token was printed. **Still to do when they land:**
+dead or too-narrow token. No token was printed. **What was left then, all done since except where the next section says otherwise:**
 
 - Make the token on the Settings → Tokens page itself, in a browser, as the owner will, and write
   down each choice and label (selfhost-lead). The first rehearsal passed because it skipped the page.
@@ -262,3 +261,49 @@ small push beside them took 34.8 s. One run, on a machine other agents were usin
 
 The TLS half of the proxy isn't rehearsed yet. On githost.ai, the engine's Container log says whether
 a held push got that far: a `receive … start` line with no `done` or `failed` (plat-actors).
+
+**On githost.ai, the same day, the limit stayed untested.** Pushes held in silence were cut off, one
+after 16 s. Pushes that trickled were held, 4 to 8 at a time, and never blocked the small operations,
+but the engine's log shows that none of them had started there before release. So Cloudflare's edge
+appears to collect a push's whole body before the Worker runs (an inference; selfhost-lead is checking
+it from outside the sandbox), and the run says nothing about six connections. The cut-offs left no
+trace on our side. Every scratch repository was deleted and then answered 404. selfhost-lead wants no
+more held pushes there. The 25-push burst waits for a deploy with plat-pack/126.
+
+## Enrollment with a token made on the page (sh-sysdog, 2026-12-15, githost d4a9dfce9)
+
+d4a9dfce9 is main 6c5bbcdac plus plat-web/64, the page. **An early run, not the final rehearsal**,
+which is on the commit platform-lead names. Local serve:system, with a small one-commit githost/program
+made from the record's newest files, and three agents: `lead`, `sh-x-lead` and `w1`.
+
+The owner's choices, with the page's labels, made in a browser signed in as the owner:
+
+1. Settings → Tokens → **Generate new token**.
+2. **Name**: Enroll the program's agents. **Expiration**: No expiration.
+3. **What it can do**: Fine-grained (already chosen).
+4. **Repository access**: Only these repositories. In **Repositories**: githost/program.
+5. **Contents**, **Pull requests** and **Issues**: Read and write. **Checks** and **Actions**: Read.
+   **Metadata**: Read (already chosen).
+6. **Agents**: Write, for githost.
+7. **Generate token**. A page headed "Check “Enroll the program's agents” before you make it" shows
+   Organization githost, the repository, the permissions, and Expiration "Never. It works until you
+   revoke it."
+8. **Generate token** again. The token shows once, under **New token**.
+
+| what | result |
+|---|---|
+| `record-enroll` | 3 made; a rerun kept 3; `--rotate` gave w1 a new token; each grant, read back with the agent's own token, matched |
+| `record-swap` | ok |
+| `record-limits` | every refusal held. `RULE`: agents can't make agents in this version (403), so a child's limits weren't tried |
+| `record-check --push --shallow`, as lead and w1 | 8 of 8 each |
+| `--end` w1 | its old token stops working; enrolled again, the new one works |
+| revoking the enrollment token | 401 from then on; lead and w1 keep working; `record-enroll` stops with nothing written |
+| `record-tools`, as an agent | 42 of 52 tools work |
+
+Of the other ten, called as the owner on `sh-x-lead`: `agent`, `fund`, `budget` and `retire_agent`
+work. `start_agent` gets 422 without a runner, `renew_agent` and `stop_agent` 404 without a live session,
+and `transcript` an error without one. `set_goal` refused my call, which left out the goal's `repo`, so
+it's untried. `report_usage`, and `whoami` with a goal, are untried too.
+
+A session that a runner already opened can outlive its agent's old token by up to an hour (from
+plat-retire's description, not tried).
