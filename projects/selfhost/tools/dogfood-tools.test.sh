@@ -72,13 +72,37 @@ printf '# fetched\n' >> "$P/projects/selfhost/tools/dogfood-mint.ts"
 git -C "$P" -c user.name=t -c user.email=t@t commit -q -am "dogfood-mint: fetched"; C6=$(git -C "$P" rev-parse HEAD)
 sh "$R/tools/dogfood.sh" tools "$C6" > "$T/t3.log" 2>&1 && [ "$(cat "$R/tools.sha")" = "$C6" ] && ok "takes a commit only the local-path origin has" || { bad "tools from origin"; cat "$T/t3.log"; }
 
-# The git headers: the mirror's, then the record's, numbered after any entries already set.
-printf 'Bearer fake\n' > "$T/record-auth-root-secrets"; mkdir -p "$T/ra/secrets"; mv "$T/record-auth-root-secrets" "$T/ra/secrets/record-auth"
-eval "$(sed -n '/^git_header()/,/^}/p; /^record_auth()/,/^}/p' "$HERE/dogfood.sh")"
-H=$( GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.x GIT_CONFIG_VALUE_0=y; export GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-  git_header "http://127.0.0.1:7899/" "Authorization: Basic m"; record_auth "$T/ra" "https://record.invalid/p.git"
-  record_auth "$T/ra" "$P"; echo "$GIT_CONFIG_COUNT"; git config --list | grep -E 'extraheader|core\.x' )
-[ "$(echo "$H" | head -1)" = 3 ] && echo "$H" | grep -q '^core.x=y' && echo "$H" | grep -qi '^http.http://127.0.0.1:7899/.extraheader=Authorization: Basic m$' \
-  && echo "$H" | grep -qi '^http.https://record.invalid/p.git.extraheader=Authorization: Bearer fake$' && ok "headers append after existing entries; a path origin adds none" || { bad "headers"; echo "$H"; }
+# Setup's first import (dogfood-lib's mirrorAuth and importRecord): the mirror token and the
+# record's credential go into ROOT/mirror.git's config, under mirror_auth's keys, and no git child
+# sees a credential or a GIT_CONFIG_* entry in its argv or environment. A wrapper on PATH logs each.
+S=$T/setup; mkdir -p "$S/root/secrets" "$S/bin"; printf 'Bearer fakerecordcred\n' > "$S/root/secrets/record-auth"
+REAL_GIT=$(command -v git); MT=fakemirrortok; MB=$(printf 'mirror:%s' "$MT" | base64 | tr -d '\n')
+cat > "$S/bin/git" <<W
+#!/bin/sh
+{ echo "argv: \$*"; env | grep -E '^GIT_CONFIG_(COUNT|KEY_|VALUE_|PARAMETERS)|fakerecordcred|$MT|$MB' | sed 's/^/env: /'; } >> "$S/git.log"
+exec "$REAL_GIT" "\$@"
+W
+chmod +x "$S/bin/git"; git init -q --bare "$S/target.git"
+cat > "$S/run.ts" <<W
+import { importRecord, mirrorAuth } from "$HERE/dogfood-lib.ts";
+// The record's credential is for an http origin; the import itself reads a local one.
+mirrorAuth("$S/root", "http://127.0.0.1:7899", "$MT", "https://record.invalid/p.git");
+const m = mirrorAuth("$S/root", "http://127.0.0.1:7899", "$MT", "https://record.invalid/p.git");
+console.log(importRecord(m, "$P", "$S/target.git"));
+W
+( export PATH="$S/bin:$PATH" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.x GIT_CONFIG_VALUE_0=y; node "$S/run.ts" ) > "$S/run.log" 2>&1 && ok "setup's import runs" || { bad "setup's import"; cat "$S/run.log"; }
+[ "$(git -C "$S/target.git" rev-parse main 2>/dev/null)" = "$(git -C "$P" rev-parse main)" ] && ok "the import reaches the instance's repository" || bad "import target"
+grep -q '^argv: ' "$S/git.log" && ok "the wrapper saw setup's git commands" || bad "wrapper saw nothing"
+grep -E "^env: |fakerecordcred|$MT|$MB" "$S/git.log" && bad "a credential or GIT_CONFIG_* reached a git child" || ok "no credential or GIT_CONFIG_* in any git child's argv or environment"
+[ "$(git -C "$S/root/mirror.git" config --get-all http.http://127.0.0.1:7899/.extraHeader)" = "Authorization: Basic $MB" ] && ok "the mirror token is in mirror.git's config, once, under mirror_auth's key" || bad "mirror token config"
+[ "$(git -C "$S/root/mirror.git" config --get-all http.https://record.invalid/p.git.extraHeader)" = "Authorization: Bearer fakerecordcred" ] && ok "the record's credential is in mirror.git's config, once" || bad "record credential config"
+
+# dogfood.sh's mirror_auth writes the same keys.
+eval "$(sed -n '/^mirror_auth()/,/^}/p' "$HERE/dogfood.sh")"
+mkdir -p "$S/sh/secrets"; printf '%s\n' "$MT" > "$S/sh/secrets/mirror-token"; cp "$S/root/secrets/record-auth" "$S/sh/secrets/"
+( PORT=7899 mirror_auth "$S/sh" "https://record.invalid/p.git" )
+[ "$(git -C "$S/sh/mirror.git" config --get-all http.http://127.0.0.1:7899/.extraHeader)" = "Authorization: Basic $MB" ] \
+  && [ "$(git -C "$S/sh/mirror.git" config --get-all http.https://record.invalid/p.git.extraHeader)" = "Authorization: Bearer fakerecordcred" ] \
+  && ok "mirror_auth and setup keep the same keys and values" || bad "mirror_auth keys differ from setup's"
 echo "failures: $FAILS"
 [ "$FAILS" = 0 ]

@@ -20,10 +20,9 @@
 //      --maintainers and --agents, their tokens in their own folders (which needs this to run
 //      outside the agent sandbox). Workers after that: lead's dogfood-mint.ts, from its sandbox.
 // Node built-ins only. selfhost (sh-dogfood; reworked by selfhost-lead for the record), 2026-12-12.
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ORG, REPO, enroll, errorMessage, instance, nonEmpty, say, setEnv } from "./dogfood-lib.ts";
+import { ORG, REPO, enroll, errorMessage, importRecord, instance, mirrorAuth, nonEmpty, say, setEnv } from "./dogfood-lib.ts";
 import type { Account, Me } from "./dogfood-lib.ts";
 
 const args = process.argv.slice(2);
@@ -121,28 +120,14 @@ try {
   const hasMain = JSON.stringify(refs).includes("refs/heads/main");
   if (!hasMain) {
     const origin = nonEmpty(process.env.DOGFOOD_RECORD_ORIGIN) ?? nonEmpty(env.RECORD_ORIGIN) ?? "http://127.0.0.1:7711/git/program.git";
-    // A credential for an http(s) origin, from ROOT/secrets/record-auth, given to git in its
-    // environment (never argv), as dogfood.sh's mirror does.
-    const authFile = join(I.root, "secrets/record-auth");
-    let gitEnv: NodeJS.ProcessEnv = process.env;
-    if (/^https?:/.test(origin) && existsSync(authFile)) {
-      const a = (readFileSync(authFile, "utf8").split("\n")[0] ?? "").trim();
-      gitEnv = { ...process.env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `http.${origin}.extraHeader`, GIT_CONFIG_VALUE_0: a.startsWith("Authorization:") ? a : `Authorization: ${a}` };
-    }
-    const tmp = mkdtempSync(join(I.root, "import-"));
-    try {
-      const t0 = Date.now();
-      execFileSync("git", ["clone", "-q", "--bare", origin, tmp], { stdio: "inherit", env: gitEnv });
-      // As the mirror, like every later pass: no branch should say a person pushed it. Its token
-      // goes to git in the environment, never argv.
-      const u = new URL(repo.json.url);
-      const pushEnv = { ...process.env, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `http.${u.origin}/.extraHeader`, GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`mirror:${mirrorToken}`).toString("base64")}` };
-      execFileSync("git", ["-C", tmp, "push", "-q", u.toString(), "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env: pushEnv });
-      const n = execFileSync("git", ["-C", tmp, "for-each-ref", "--format=x"], { encoding: "utf8" }).split("\n").filter((l) => l !== "").length;
-      say(`${REPO}: imported ${n} branches and tags from ${origin} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
-    }
+    // The credentials (the mirror token, and the record's from ROOT/secrets/record-auth) go into
+    // ROOT/mirror.git's own config, as dogfood.sh's mirror_auth keeps them; git reads them from
+    // there, never from its environment or argv. As the mirror, like every later pass: no branch
+    // should say a person pushed it.
+    const u = new URL(repo.json.url);
+    const t0 = Date.now();
+    const n = importRecord(mirrorAuth(I.root, u.origin, mirrorToken, origin), origin, u.toString());
+    say(`${REPO}: imported ${n} branches and tags from ${origin} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   } else say(`${REPO}: has main already; not importing`);
 
   // 6. Enrollment, only when asked (--enroll): the owner's view needs none, and agents keep

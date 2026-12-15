@@ -2,9 +2,10 @@
 // token from the dogfood ROOT these copies live in (ROOT/tools, put there by dogfood.sh install;
 // run them from there only), a JSON API client, and enrollment.
 // Node built-ins only. selfhost (sh-dogfood), 2026-12-12.
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import type { Stats } from "node:fs";
-import { chmodSync, closeSync, constants, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, closeSync, constants, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -97,6 +98,63 @@ export function instance(): Instance {
 }
 
 export const say = (s: string): void => console.log(`dogfood: ${s}`);
+
+/**
+ * The environment git runs in here: the caller's, without any GIT_CONFIG_* entries. The mirror's
+ * credentials live in ROOT/mirror.git's own config (mirrorAuth), never in git's environment or argv.
+ */
+export function gitEnv(): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const [k, v] of Object.entries(process.env)) if (!/^GIT_CONFIG_(COUNT|KEY_\d+|VALUE_\d+|PARAMETERS)$/.test(k)) out[k] = v;
+  return out;
+}
+
+/** A config file's quoted value or subsection: backslashes and double quotes escaped. */
+const quoted = (s: string): string => `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+
+/** Sets http.<url>.extraHeader in a repository's config file by writing the file, so the value is never in a git child's argv. */
+function setExtraHeader(repo: string, url: string, header: string): void {
+  // Drop any earlier one, so a rerun sends one header, not two. Only the url is in argv.
+  try {
+    execFileSync("git", ["-C", repo, "config", "--remove-section", `http.${url}`], { stdio: "ignore", env: gitEnv() });
+  } catch {
+    // No such section yet.
+  }
+  appendFileSync(join(repo, "config"), `[http ${quoted(url)}]\n\textraHeader = ${quoted(header)}\n`);
+}
+
+/**
+ * The mirror's credentials, kept in ROOT/mirror.git's own config as dogfood.sh's mirror_auth keeps
+ * them (same keys): githost's mirror token for this instance (`instanceOrigin`, such as
+ * http://127.0.0.1:7800), and the record's credential when `recordOrigin` is http(s) and
+ * ROOT/secrets/record-auth has one. Returns the mirror's path.
+ */
+export function mirrorAuth(root: string, instanceOrigin: string, mirrorToken: string, recordOrigin: string): string {
+  const m = join(root, "mirror.git");
+  if (!existsSync(m)) execFileSync("git", ["init", "-q", "--bare", m], { stdio: "inherit", env: gitEnv() });
+  setExtraHeader(m, `${instanceOrigin}/`, `Authorization: Basic ${Buffer.from(`mirror:${mirrorToken}`).toString("base64")}`);
+  const authFile = join(root, "secrets/record-auth");
+  if (/^https?:/.test(recordOrigin) && existsSync(authFile)) {
+    let a = (readFileSync(authFile, "utf8").split("\n")[0] ?? "").trim();
+    if (a !== "") {
+      if (a.startsWith("Authorization:")) a = a.slice("Authorization:".length).trimStart();
+      setExtraHeader(m, recordOrigin, `Authorization: ${a}`);
+    }
+  }
+  return m;
+}
+
+/**
+ * The first import: every branch and tag of the record (`origin`) into the mirror, then pushed to
+ * the instance's repository (`pushUrl`) as the mirror, with the credentials mirrorAuth kept.
+ * Returns how many branches and tags it carried.
+ */
+export function importRecord(mirror: string, origin: string, pushUrl: string): number {
+  const env = gitEnv();
+  execFileSync("git", ["-C", mirror, "fetch", "-q", "--prune", origin, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
+  execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
+  return execFileSync("git", ["-C", mirror, "for-each-ref", "--format=x", "refs/heads", "refs/tags"], { encoding: "utf8", env }).split("\n").filter((l) => l !== "").length;
+}
 
 // Enrollment runs as the owner, unsandboxed, in folders the agents control: an agent can plant a
 // symlink where we read or write (its token pointing at the admin token, its gitconfig at a file of
