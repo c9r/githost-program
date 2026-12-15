@@ -72,8 +72,12 @@ acceptance interface doesn't change.*
   and api shapes them.
 - **auth/can.ts, authorize.ts and actions.ts (2,700 lines):** access moves to the Domains, which check
   claims themselves (carrier.md). What api keeps is choosing GitHub's answer, 404 or 403, from the
-  Domain's error type. *To settle with plat-actors and plat-git: does each Domain answer "not found"
-  for an unreadable repository, so api never decides visibility?*
+  Domain's error type. **Settled with plat-actors (2026-12-14):** every Repo route answers 404 `not-found` for an
+  unreadable repository, exactly as for a missing one, so api never decides visibility. A reader who
+  can't write gets 403 `forbidden` with `need`. The other types are `validation` 422 (`errors:
+  [{field, code}]`), `conflict` 409, `over-limit` 403 from a Tenant reservation, and `contract` 400.
+  The union is in apps/repo/src/repo/repo.ts. api's one table maps these to GitHub's bodies, and
+  rate limits are api's own, at the front.
 
 ## Order
 
