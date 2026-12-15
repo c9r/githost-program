@@ -366,4 +366,7 @@ Waiting on projects-ux's board to land, then built on their column component.
 - Menu: Set limit, Edit details (name, color, description) and Delete each write schema.yaml in
   one commit, only for those who may push to it (the Add column and Rename path).
 - Hide is the view's concern, not the schema's: a URL parameter now, then a saved view's fields in
-  views.yaml (views-ux). (design-head and lead, 2026-12-14.)
+  views.yaml (views-ux). (design-head and lead, 2026-12-14.) The key: `hide=done,review` in the
+  URL (state values, comma-separated), `hide: [done, review]` in views.yaml. Hiding only changes
+  the URL, so the view shows its unsaved dot and the person saves it if they mean to; anyone can
+  hide, not just writers (views-ux, DIRECTION.md §1).
