@@ -410,3 +410,38 @@ file diff, used by compare, commit and pull files:
   hooks/pushed is 0 ahead, 448 behind, no files, yet 10 s in production: time gateway against
   engine, and the engine's object reads against its walk (work/cmp.sh); pack access goes to
   plat-pack through platform-lead.
+
+## The diff budget, built (pr-type, 2026-12-15)
+
+One `Budget` in the engine (`crates/engine/src/api.rs`, `budgeted` and `tree_changes`) serves compare,
+a commit and a pull request's files. Every listed file keeps its header and counts. Patches come
+inline for about the first 50 files, 3,000 changed lines or 2 MiB per response. A file past 500
+changed lines, or with a side past 4 MiB (sized from the object header, never loaded), is `"large"`.
+Binary files are `"binary"`, lockfiles are `"generated"`, and anything past the budget is `"budget"`.
+A response reads at most 64 MiB of blobs; past that the counts are null. Only inline files are
+highlighted, so highlighting spends from the same budget, and a test counts them at the cap. The
+list stops at 3,000 changes (`totalFilesCapped`). Compare `path=` returns one file under
+`Budget::one()`, where lockfiles come too. The raw `.diff` sizes sides from their headers and stops
+listing at the file cap.
+
+Measured locally on githost's own history, land-storage...hooks/pushed (1,319 commits, 1,397 files):
+- The page went from 11.3 s to first byte and 29 MB to 0.57 s and 3 MB.
+- The API with hl went from 5–10.8 s to 2.2 s cold and 0.28 s warm.
+- 50 of 300 files are inline.
+
+The web side:
+- Diff says why each file is left out: "Large diff not shown · N lines changed · Load diff".
+- "Load diff" is a plain link to compare's `?file=path`. Commit and PR Files link there too
+  (parent...commit, base...head).
+- `?commits=N` pages the commits.
+- The file tree's sums say "in the 300 listed".
+- Past the walk caps, the page says "This comparison is too large to show here." with
+  `git diff base...head` in CloneUrl.
+
+Frames: `frames/compare-budget/`.
+
+Not yet:
+- The `Later` placeholder and stream. With the budget the worst case is 0.6 s, so streaming is now
+  for the cold engine, not the steady state.
+- Load diff in place with script.
+- Page 2's 250 commit rows weigh 1.8 MB: CommitTable is about 7 KB a row. Worth a look.
