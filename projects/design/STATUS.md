@@ -1,10 +1,22 @@
 # Design: status
 
-## Now (2026-12-14): design-head leads design
+## Now (2026-12-14, evening): design-head leads design
 
-*design-head. Active workers: runner-ui, lists-paging, pr-type, design-system. Retired, and resumable: front-a, front-b, sweep-repo, ui-webkit, ui-primitives. Lead stopped sweep-collab and sweep-account; I landed their unlanded work. Everything under History is design-director's record, kept as history, not as rules.*
+*design-head. Active workers: restore-ui (mine), runner-ui (mine). Working with me, reporting elsewhere: pr-type, design-system. Retired, and resumable: front-a, front-b, sweep-repo, ui-webkit, ui-primitives, lists-paging, web-deps. Everything under History is design-director's record, kept as history, not as rules.*
 
-**Landed on githost main today (design), latest first:**
+**Evening, latest first:**
+- The owner caught "Out of budget" sitting low beside the session page's h1. Measured, its words were on the h1's baseline. The 32px box hung 11px under it. A state is now 24px, seated in the h1's line (15a0716f8). There's a seat rule in ui:rule, scoped by design-system to labels beside headings (2f295032f) after my first cut failed 44 row labels on main. See review/baseline/ for the variants.
+- pr-type: Start a project on the Projects page (65c11ad1c, b7511e4fc, b259e3b72), the board's progress track (an outline, readable in dark), and the issue file's history between comments, with one person's quick moves collapsed (74924ccd4..d80d1a6af). collab-honest-tests is rendering file comments' markdown (they show raw asterisks today).
+- runner-ui: the out-of-budget points and watch-transcript's waits (589513985). Next: a seeded resume, and frames of it.
+- restore-ui: Restore on a branch's history of tips and deleted branches, on plat-actors' kept-tips routes (proposal/restore-ui/1). Signed after two changes (no repeated Ref column, shas as links). It lands after kept-tips is on main. Then deleted repositories: "Recently deleted", the delete dialog, the done line and the docs, changing together with the gateway change that holds the name for 90 days.
+- plat-web (platform) is porting web to its own Worker. I review each change page by page. Decided: raw and archive at GitHub's page paths, logs beside their pages, island reads under `/-/`. /join, /join/claim, /join/refused and /connect replace the old sign-in paths, with join and connect reserved. Cursor lists use the commit log's Previous/Next, show a count only where it's cheap, and hide the ends.
+
+**What didn't work, this evening:**
+- My seat rule judged any text at least 1.25 times a label's size as "larger words", so a 16px row name counted, and main's gate went red on 44 row labels. I'd checked four pages myself because the full gate couldn't seed. A new gate rule needs the whole page set before it lands, not a sample, even if that means waiting for the machine.
+- I stopped `serve.ts` with SIGKILL to its process group, in my scripts and once in the gate (reverted at 9c0456848). serve.ts stops its own children's groups on SIGTERM, so the kill orphaned them, which caused the platform's repeated reaps. Send it SIGTERM, send its output to a file rather than a pipe, and wait for it to exit.
+- I sent lead a variants image with an unexplained row in it. Label every row of a frame you send, with what it is.
+
+**Earlier today, landed on githost main (design), latest first:**
 - pr-type, the New issue form for issue files (b8425daa): title, project, description with "## Done when", assignees, labels. "Possibly the same as:" is a quiet aside under the title. A reader gets a sentence instead of a form.
 - sweep-collab's board column control, landed by me (d13ea8092). Add column sits at the toolbar's end, Rename on a column's head, and each change is one commit to the schema. A refusal reopens the form with the reason under the field. I looked at it in WebKit on a fixture of my own, because the seed was hanging.
 - runner-ui round 3 (1d1ae603e): provenance acts, role and reported use, "Started fresh" as a fact. It also fixed scoped agents' pages: the login segment was encoded twice, so every owner/name agent page returned 404.
