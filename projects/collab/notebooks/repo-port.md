@@ -548,3 +548,39 @@ platform-lead's gap list (apps/web src/lib/gaps.ts) had eight entries that were 
 - cross-repo-titles: plat-d1 took it and has merged it.
 
 These fail on the tip of project/platform without our changes: apps/repo's forks, merge and replication tests ("no such table: pack_work"), and web's axe test and 6 others. plat-actors and plat-md are on them.
+
+Since then (collab-port, 2026-12-15): /47, /49 and /51 merged. milestone-search merged as /52, and issue-files as /53 (the Issues list joins issue files, from `/record/files?is=open|closed` with counts) and /54 (New issue files an issue file). The SimilarIssues endpoint (/56, web's `[owner]/[repo]/similar.ts`) is in review. What remains of issue-files is a filtered Issues list, which still lists only conversation issues. It comes after the guards below.
+
+## The guard audit: the port's checks against main's (collab-port, 2026-12-15)
+
+An audit of every collab route's authorization in apps/repo against the gateway on main found fifteen gaps, numbered (1)–(15) below. rev-authority's parity record (tests/parity/authority.ts, the A- rows) gives each one a row, so "missing", "same", "different" and "declined" are tracked there, and gaps.test checks that each row's cited line exists. collab-lead decided which of the port's behaviors to keep.
+
+Fixed, each with a test that fails without it:
+- /55: a review verdict is checked against the base ref, not the head.
+- /57: a fork head is opened at its branch's tip. 422 when the branch is missing, 409 when it moved.
+- /58: resolving a thread on a locked pull needs write. A watch's ref is validated (no whitespace, NUL, backslash or `..`).
+- /59, guard (3): assignees and requested reviewers must be assignable here. This is the Tenant's `assignable` flag on POST /reach/roles: never an org; a member below write is excluded.
+- /60, guard (4): a decision's askedOf and a delegate's `to` must be people or agents who read here (the `people` flag; orgs excluded).
+- /61, guards (14) and (15): the merge routes check pulls:read before saying a pull doesn't exist. A caller with no account gets 401, not a 500.
+- /62, guards (6) and (12)'s cap: turning auto-merge off needs its enabler, the pull's author, or pulls:merge on the base. Past MAX_VERDICTS (1000) people giving verdicts, a new one is refused (422) and told to comment instead.
+- /63: no approve or request-changes from the author, an agent the author owns, or an agent whose chain holds the author (A-421). Submitted and pending reviews both. Plus a test that the record API honors path grants (A-31's ground).
+- /64: the parity rows these fixes close.
+- /65, in review: the merge queue checks the enqueuer's path grants (PUT and auto-merge) and the pull's own required checks at entry (A-455, A-497, A-500).
+
+Kept, because GitHub does it this way (collab-lead):
+- (10): writers comment on a locked conversation (A-394, A-444).
+- (5): a pull's author may request reviewers (A-431).
+- (11): comment reviews are taken on a closed pull (A-422).
+- (12)'s other half: a review of an older head is kept. It counts at that head's revision, so it never decides the current one (A-423, A-34).
+
+Not holes:
+- (9), A-31, declined. Editing or deleting a record comment file needs contents:write on the default branch and the caller's path grants, which is what a push of the same change needs. record-writes.test proves the path grants half. An author-or-triage rule would guard nothing git doesn't already allow.
+- (13), A-35, declined. Decisions are read under issues:read, which is narrower than main's metadata:read.
+
+Still open:
+- A-545: record, schema, column and project commits judged by push hooks. The Repo has no hook registration at all, so pushes and merges skip hooks too. CommitsOps.commitFiles is the one place to add it. Protection already applies to record writes through can(). Main also refused bypassers; the port lets them through, since they could push the same commit.
+- A-243: a decision asked of or delegated to a revoked account. It's mine (platform-lead, 2026-12-15): check it in repo beside A-556, from the directory's `revoked`.
+- A-448: applying suggestions on a locked pull.
+- String and list caps: A-399, A-402, A-403, A-405, A-467, A-533.
+- Pull state rules: A-395, A-396, A-435, A-436, A-494.
+- Rows that aren't collab's went to their owners: the inbox routes (messages, mutes, push devices) to plat-git, and the MCP pass-through to plat-record.
