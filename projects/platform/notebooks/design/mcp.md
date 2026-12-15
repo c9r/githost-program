@@ -1,0 +1,150 @@
+# mcp: the MCP Worker (plat-record, 2026-12-14, draft for the port)
+
+*The target for `apps/mcp`, per system-design.md (which wins). It's written from an inventory of today's
+`apps/gateway/src/mcp` (mcp.ts, tools.ts, supervise.ts, views/) and of the clients on githost
+project/platform at f081c19b.*
+
+## What it is
+
+A thin public front. It speaks MCP's Streamable HTTP on its own host and maps each tool onto repo's and
+auth's typed clients. It never calls api's routes and never builds GitHub v3 shapes. Today every tool
+builds an `/api` or `/api/v3` Request and runs it in-process through the gateway's router, then reshapes
+REST JSON. All of that goes.
+
+- **Defines** `SessionDomain`, one object per MCP session.
+- **Holds** `SERVICE_KEYS` (mcp) and `IMAGE_PROXY_KEYS`.
+- **Binds** auth (AuthService, AccountDomain), repo (RepoService, Repo, Tenant and Inbox Domains), D1
+  `directory` and `facts` (read only), and the rate limiters. This is `config/workers.ts`, unchanged.
+
+## Routes (public, on the MCP host)
+
+| Route | Purpose | Subrequests |
+|---|---|---|
+| `POST /mcp` | JSON-RPC: `initialize`, `server/discover`, `ping`, `tools/list`, `tools/call`, `resources/list`, `resources/read`. Plain JSON responses, no SSE. Protocol 2026-07-28 with its headers (`MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`), and the three 2025 versions via `initialize` | ≤ 2 + 1 + the tool's bound |
+| `GET`/`DELETE /mcp` | 405, `Allow: POST` | 0 |
+| `GET /.well-known/oauth-protected-resource[/mcp]` | the resource metadata naming auth's authorization server. Served by mcp on its own host (system-design) | 0 |
+
+The transport's refusals carry over as they are: batches, content types other than JSON, bodies over
+4 MiB, and Origin and Host checks against DNS rebinding.
+
+## Authentication, once per request
+
+1. **Shed first.** Every request without a verified credential counts against the per-IP anonymous
+   limiter. A credential earns its own bucket only once it verifies, and a refused credential is charged
+   to the IP (platform-lead's rule, so random credentials never escape shedding).
+2. **No Authorization header:** 401 with
+   `WWW-Authenticate: Bearer realm="githost", resource_metadata="<origin>/.well-known/oauth-protected-resource/mcp", scope="mcp"`.
+   Cookies are ignored.
+3. **A bearer credential** (connector OAuth token, PAT or agent token): look in lib's seal cache, keyed by
+   sha256 of the credential. On a miss, auth verifies it: AuthService `POST /credentials/verify`, purpose
+   `verify`, `aud` the Workers this request will call. As of f081c19b, auth's table has Account `/verify`
+   instead; whichever auth settles on is the client mcp calls.
+4. **A connector token is valid only at mcp.** Today an AsyncLocalStorage marker holds this. In the
+   target, auth's seal names the connector's resource, and mcp refuses a connector seal whose resource
+   isn't mcp's. Which seal field carries the resource is auth's to settle with plat-retire.
+5. **Every Domain call** carries `S(mcp, <tool's purpose>)` `on` the seal, signed with mcp's
+   SERVICE_KEYS. On `grant-stale`, mcp forgets the cached seal and re-verifies once, never more
+   (architect's third check, tested).
+
+## SessionDomain
+
+It replaces today's sealed `Mcp-Session-Id`, which used the gateway's AUTH_SECRET.
+- **Keyed by** a random session id from `initialize`, returned in `Mcp-Session-Id`.
+- **Holds** `{principalId, kind, client name, drawsViews, created, lastSeen}`, plus the bindings the views
+  use, which today are separate AUTH_SECRET seals (`view-decide`, 15 minutes; `view-mark-seen`). A view's
+  binding becomes a row in the session, so mcp needs no symmetric key of its own.
+- **A request** with a session id reads it: one call, counted in the "2". A session never authenticates.
+  Every request still presents its bearer credential, and the session's principal must equal the seal's
+  subject, or the request gets 404 for the session.
+- **Its own alarm** expires idle sessions after 30 days. Today's tokens last 30 days, and agents get no
+  session, as today.
+
+## Tools: what each maps onto
+
+Each tool declares its purpose and its bound: the number of client calls mcp makes, at most 4 (system-
+design). What a Domain spends inside its own invocation is counted in that Domain's route bound, not in
+mcp's.
+
+| Group | Tools | Onto | Exists at f081c19b? |
+|---|---|---|---|
+| Code reads | read_file, list_tree, log, compare, connector `record` | RepoDomain `/code/*` (blob, tree, history, compare) | **no:** RepoDomain has no code, collab or record routes, and there's no Repo client |
+| Record | record, program_status, project, board, schema, decision | RepoDomain record routes | **no** |
+| File commits | commit_files, ask_decision, decide, record_reported_decision, view_decide | RepoDomain `commitFiles` (expected head, trailers, front-matter edits) | **no** |
+| Pulls | pull_request, pull_files, open/update/review/merge_pull_request, cancel_merge | RepoDomain pulls routes; pull_request also Inbox `markSubjectsRead` | Inbox yes; Repo **no** |
+| Issues | issues, issue, open_issue, comment, edit/delete_comment, promote | RepoDomain conversations routes; issue also Inbox | Inbox yes; Repo **no** |
+| Overlaps, watches | overlaps, watch, unwatch, watches | RepoDomain overlaps and watches; Inbox `putWatch`/`deleteWatch`/`watches` | Inbox yes; Repo **no** |
+| Code search | search | RepoService `/code/search` through the engine | **no** (reads `search` is repository search) |
+| Inbox | notifications, read_notification, ack_delivery, send | Inbox `threads`, `markThreadRead`, `ack`, `message`. send also needs recipients resolved by login: D1 `directory` read | yes |
+| Inbox long-poll | take_delivery | today's long-poll. The target has `GET /channel`, a WebSocket | **gap:** no request-response take. Either Inbox keeps a bounded `take` route, or the tool goes (agents use the channel) |
+| Repositories | repos | reads `repos` | yes |
+| Sessions, budget | session, whoami, report_usage | auth Account `/session`, `/session/list`, `/session/usage`, `/budget`; profile | routes yes; **no client** mcp can use (web's covers 4) |
+| Supervisor | start_agent, agents, agent, stop/renew_agent, set_goal, budget, fund, retire_agent, transcript | auth Account `/agents`, `/session*`, `/budget*`, `/retire`, `/transcripts/:session` | routes yes; **no client** |
+| Connector views | show_decision, show_for_you, show_project, view_decide, view_mark_seen | Repo record reads; Inbox `decisions` and `mark`; reads `reviews` | partly |
+
+**Tools over the bound today, and how each fits:**
+- **show_for_you (20):** Inbox `decisions` + reads `reviews` + Inbox `threads` = 3. It no longer prefetches
+  up to 3 decision bodies. The view fetches one when it's opened, through `show_decision`.
+- **show_project (16):** a Repo composite record read (project, plan, board) + Inbox `mark` = 2. That
+  needs a Repo `GET /record/project-view` returning project, plan and board in one answer. This is a page
+  read of the same kind as the Overview, which comes to me after lib.
+- **decide (12) and view_decide (9):** a Repo `POST /record/decide` that reads the decision, checks
+  `can_decide` from its own rows, and commits with its trailers. One call, and the Domain owns the
+  authority it checks today through a payload field.
+- **send (15):** D1 resolve of up to 5 logins, then Inbox `message` once per recipient. That's up to 6
+  calls, so either the cap drops to 3 recipients or Inbox takes a batch `POST /messages` to many. I'd ask
+  for the batch.
+- **start_agent (19) and renew_agent (14):** a single auth Account `POST /agents` that creates the agent
+  and starts its session. Account already owns both, and auth → repo carries the Tenant side.
+- **whoami (13):** auth profile + session + budget, as one Account read `GET /whoami`, plus the goal's
+  conversation (Repo) = 2.
+- **transcript (12):** Account `/session/list` + `/transcripts/:session` = 2.
+- **merge_pull_request (12), open_pull_request (10) and pull_request (9):** one Repo route each, plus Inbox
+  for pull_request = ≤ 2. Their cost moves into Repo's own bounds.
+
+**Dropped:**
+- the `NOTHING` step (`GET /v3/rate_limit`), which existed only to keep route counts fixed;
+- authority read from an inner route's 401 or from a payload's `viewer.can_*`. The Domain refuses.
+
+## Views (MCP Apps)
+
+The three `ui://githost/{decision,for-you,project}` resources move as they are. That covers the esbuild
+bundle, the bridge, CSP `connectDomains: []`, `text/html;profile=mcp-app`, and resources only for
+connector clients that draw views. The build step moves into apps/mcp.
+
+## Rendering
+
+Tools return Markdown and data, not HTML, so mcp signs no image markers today. `IMAGE_PROXY_KEYS` stays
+declared, for when a tool returns rendered HTML, which views may.
+
+## Tests
+
+- **Unit, in workerd:** the transport (versions, headers, refusals), the 401 and metadata, connector-only
+  at mcp, the shed with a random credential, the grant-stale re-verify happening once, SessionDomain
+  (create, read, principal mismatch, expiry), and the tool table (every tool declares a purpose and a
+  bound ≤ 4).
+- **Contract:** each client mcp uses replays the callee's fixtures (repo's and auth's).
+- **Assembly on the one-Miniflare serve:** tests/api/mcp.ts and oauth.ts's MCP checks, ported to call mcp's
+  host.
+
+## Asks
+
+- **plat-actors and plat-git (repo):**
+  - the Repo routes and client for code reads, record, file commits, pulls, conversations, overlaps and
+    watches;
+  - `GET /record/project-view` and `POST /record/decide`;
+  - `/code/search` through the engine;
+  - Inbox: a batch `POST /messages`, and a decision on `take`.
+- **plat-retire (auth):**
+  - a typed client mcp can import, for credentials verify, profile, sessions, usage, budget, fund, agents,
+    retire and transcripts;
+  - `POST /agents` creating and starting in one call;
+  - `GET /whoami`;
+  - how a connector seal names its resource;
+  - settle `/credentials/verify` against Account `/verify`.
+
+## Order
+
+1. **Now:** the shell. Transport, auth, the shed, SessionDomain, metadata, views, tools/list, and the
+   tools whose clients exist: repos, notifications, read_notification, ack_delivery, watches, send.
+2. As repo's and auth's routes land, the rest of the tools, group by group, each with its contract replay.
+3. Assembly on the serve once repo and auth are up.
