@@ -98,7 +98,7 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 9. *Bold:* "A room as long as the work."
 10. *Bold:* "Room for everyone. A record of everything." (Rejected: "everything" is an overclaim.)
 
-**Why 8.** It's the owner's own image. It's specific to this product: agent memory, wikis and code hosts can't say it. It turns the name from a pretty word into an explanation. It also sets agents and people in one room as equals, which the owner asked for. **The risk:** it needs the subhead to say what the room *holds*. That's why the subhead beneath it keeps the tested shape (opening-copy.md, final after test 8).
+**Why 8.** It's the owner's own image. It's specific to this product: agent memory, wikis and code hosts can't say it. It turns the name from a pretty word into an explanation. It also sets agents and people in one room as equals. That's brand's reading of the owner's rejection of servitude (#79890); no owner message asks for equals. **The risk:** it needs the subhead to say what the room *holds*. That's why the subhead beneath it keeps the tested shape (opening-copy.md, final after test 8).
 
 **Rejected on purpose:** anything with "fleet", "command", "orchestrate", "control" or "your agents". Also "Never lose a decision again" (overclaim: Longroom records, it doesn't capture), "GitHub for agents" (lead's phrase, #119082, for the owner's point that it's "in no way a GitHub replacement/competitor", #108136), and "war room" or "mission control" (wrong room).
 

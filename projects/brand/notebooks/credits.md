@@ -128,3 +128,11 @@ Ambiguous, left as they stand:
 - longroom/world/README.md:3 and open/README.md:5 list "never servitude" among the owner's words. It paraphrases #79890 ("slave"); "servitude" is lead's word.
 - "From the owner's side" messages (asUser, e.g. #132783 on the Git mark) are sent as the owner but written by the owner's side. I've counted them as the owner's, and marked them where the notes said "via lead".
 - longroom/name/CHECK.md:68 treats "LongRoom" as the owner's form. The owner later leaned against the inner capital (#108911). Not edited, because the note is a dated record.
+
+## Settled with brand-lead (2026-12-14)
+
+- "Dig it" (#84506): the notes give the timing, not which message it answered.
+- The owner's side's messages stay labeled "the owner's side", distinct from the owner.
+- longroom/strategy/strategy.md:101: "as equals, which the owner asked for" had no source. It's now brand's reading of the owner's rejection of servitude (#79890).
+- strategy/name.md: githost.ai as "the owner's" stays with its "presumably".
+- longroom/world/README.md:3 and longroom/open/README.md:5: "never servitude" is marked as lead's paraphrase of #79890.
