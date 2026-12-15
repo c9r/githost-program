@@ -92,8 +92,60 @@ Cost: one outbox row per agent event outside its home, delivered ≤100 a messag
 
 Proposed as `proposal/plat-git/agent-feed-1`.
 
+## Second round (plat-git, 2026-12-15)
+
+### Agent pages trust the home's record of the chain, not the caller's
+
+agent-readers-1 aligned the readers of /views/repos and /views/activity with auth's requireReader:
+the agent, anyone in its chain, and the Tenant's owners (org owners stay in, since they own the
+agent's home). It took the chain from the caller, and plat-web caught that this lets any bound
+caller name a chain. agent-chain-1 closes the hole:
+- **Choice: the home derives the chain from its own record.** A sealed claim covers the reader's
+  own chain, but the check needs the target agent's chain, which would mean a new auth-minted
+  assertion on every call. The account stream already carries every other agent fact home.
+- **auth** records `account/chain` at creation (after the grant) and in /tree/rechain (with a
+  queued delivery).
+- **The home** keeps it on the directory's account row (`chain`, directory 0006).
+- **Neither route takes `chain` any more.** No chain kept, or one that arrived unreadable (past
+  MAX_CHAIN), means only the agent and the owners read, and nothing is capped.
+
+### Activity by kind, and the agents page's counts
+
+- **agent-kinds-1:** `kinds` on /views/activity. Each kind reads its own range of
+  actor_feed (account, kind, at, tenant, seq) and the newest across them make the page, so a rare
+  kind never scans the rest.
+- **agent-summary-1:** /feed/agents counts from actor_feed (any Tenant, 90 days) and received_grants,
+  rather than the home's feed alone.
+
+### The Users list (viewer-people-2)
+
+- **GET /reach/users** replaces /reach/grantees. Candidates come from `logins`, which reach 0009
+  extends with the Tenant's own person and agents (triggers on the directory's accounts). The
+  login fill skips those rows, because the directory's lookup by id leaves owned agents out and
+  would blank their logins.
+- **Each row:** standing (person, agent, owner, member, or none), `all` (the role that standing
+  gives everywhere), and up to 5 repositories a direct or team grant raises above it. Each source
+  is read LIMIT 6 over its own index; direct grants are ordered by an expression index on the
+  role's rank.
+- **Non-owners** see only repositories they can see. The viewer's lowestRank goes into the query
+  itself, so a hidden repository never fills a slot.
+- **Site administrators:** a directory column written last by auth's putSiteAdmin (PUT /site-admin's
+  bound 2 → 3, reviewed by plat-retire), and `siteAdminsBetween` for the front's naming batch.
+- **Left out, by design-head:** owners of repositories the viewer reads elsewhere.
+
+### Invitations and purges reach the right homes (invite-home-1)
+
+- POST /reach/invitations reads an unknown foreign agent's home first, as a grant does.
+- repoGone re-sends each grantee's standing after the repository's rows go, so a purged
+  repository's last grant unsources its holder at their home.
+
 ## Not done
 
 - **No backfill.** There are no deployed users, and serves start fresh.
 - **A deeper creator chain:** (b)'s roles and the people list's `limited_by` rank only the agent's
   owner. GET /reach/role still applies every link.
+- **person-repos:** designed and sent to platform-lead. received_grants already holds people's
+  direct grants elsewhere. Repositories through org membership would need a fan-out, so they're
+  left to the org's page. The viewer filter can't be applied to grants at other Tenants from the
+  home: the proposal shows those only to the person and their agents, with visibility carried in
+  `granted` as a possible follow-up.
