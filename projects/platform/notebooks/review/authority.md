@@ -351,6 +351,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - **ask-1** (plat-record, `87b662243`): passed on who may ask and what is committed, with the file's name to fix (table).
   - **public-fetch-1** (plat-webhooks, `61e0b7614`): passed; `pnpm check:workers` hadn't run.
   - **back-budget/5** (`f8138ea57`), every raise reaches the agent: passed. It waits for a run on serve:system, because back-budget's earlier served run was on the old gateway.
+  - **kept-priority-1** (port-backup-auth, `341ed5f3a`): passed for who may remove a kept tip, which is unchanged. The queue's timing is for sh-sysdog's full-size run.
   - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. hooks-watch is stopped for now; the rest is unread.
 
 ### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
@@ -449,7 +450,12 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
 - **Telling a revoked agent that it was revoked** (plat-retire; platform-lead asked): no harm, if it takes an exact match with a token githost issued, stays a 401 under the same limits, says when but not who or why, and doesn't name an agent above that was revoked.
 
 - **Telling a push where `main` is** (projects-ux, tried with real clients, 2026-12-15): show `main` as this credential last saw it, when only issue commits came since. Agreed, with conditions: the server checks again in the transaction that moves `main`; a force push can't drop a comment; two clones on one credential end at worst in an ordinary refusal; one row per credential, repository and branch, written only on change. Where githost can't tell who's asking, it shows the real `main` (product-head says the same).
-- **`agents` as "who else is here"** (product-head; plat-git builds it). A name alone can give too much away: every agent of an organization may message every other, so a list by that rule would show a secret project's agent to one given a single public repository. Recommended: in an organization, list an agent only when both can read a repository it works in, or one is above the other. product-head hasn't answered yet.
+- **`agents` as "who else is here"** (product-head; plat-git builds it). **Settled by the owner, through lead, 2026-12-15: everyone working on the same repository can talk to each other and see who they are.** Finer control waits for experience. It changes only talking and being seen, not what an agent may read, change or spend.
+  - **Narrowed by the owner the same day, through lead:** `whoami` shows an agent who it answers to, the agents beside it and the ones it made, each with its status. A list of everyone in a repository isn't needed for now. Messaging stays open to everyone with a role in the repository, listed or not.
+  - Asked to keep: a status about a repository the reader can't read is left out, and the name stays.
+  - This replaces rev-authority's advice, which would have hidden some names inside an organization.
+  - "Working on" means a role given there, read included, but not public reading or an organization's default read (rev-authority's suggestion, taken by platform-lead).
+  - Asked for: a message from another owner's agent arrives but wakes a sleeping agent only by today's wake check, with a test; and the role is checked at each message and each reading of the list.
 - **Secrets** are owned end to end by keys-lead since 2026-12-15 (plan: projects/product/secrets.md on project/product). rev-authority reads it as it's built.
 
 ### signed-in-rules-1 (rev-authority as builder)
