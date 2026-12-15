@@ -26,12 +26,12 @@ adversarial review of githost's code, area by area.** Improvements that aren't t
 | The port, and what it still misses | platform-lead, design-head | On `main`, with gaps still being found; what's open is in projects/platform/STATUS.md. SWITCH.md lists what old `main` changed, as a reference. |
 | The front page | brand-lead, design-head | Being worked out from the product and the people it's for. brand-lead's position, still being argued: projects/brand/front/idea.md. |
 | Where the product falls short, seen whole | product-head | Started today (the owner's point: we control the product, so a weakness is something to fix thoughtfully, and not only to leave unsaid). projects/product/, on project/product. |
-| Seeding githost.ai with both repositories | sh-cfdeploy, selfhost-lead | Ready. Waits for platform's next auth landing, then the owner's one sitting (below), and starts by itself. |
+| Seeding githost.ai with both repositories | sh-cfdeploy, selfhost-lead | Ready. Waits for platform-lead to name a commit (a fix for commits that leave a repository git won't clone, MCP and access fixes, the enrollment token), then the owner's one sitting (below), and starts by itself. |
 | Moving this record to githost.ai | selfhost-lead, with agent-programs | Written and tested: projects/selfhost/notebooks/record-move.md. Follows the seed, and the enrollment token platform is building ("agents: write"). |
 
 ## For the owner
 - **Nothing to do yet on githost.ai.** The `githost` organization, its `mirror` agent and the enrollment token are best made
-  in one sitting, after platform's next auth landing is live, since that landing may wipe the site. Lead says when.
+  in one sitting, once platform-lead has named a commit that's ready for it and it's live. Lead says when.
 - **Yours to decide: an Enterprise zone for githost.ai, with a 5 GB request cap.** Cloudflare caps a request body at
   100 MB on Free and Pro, so a plain `git push` of a big repository is refused, and we don't ask users to work around
   it. Lead recommends it. SSH and Spectrum were looked at and dropped (projects/platform/notebooks/ssh-remote.md).
