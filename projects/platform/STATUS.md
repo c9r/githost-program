@@ -5,6 +5,31 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-15, later): main at e73862588, project/platform at 3522f0f4a.**
+- **On main:**
+  - ref-count refusals state only the limit;
+  - import parts go straight to R2 by presigned URL. selfhost provisions the scoped token and verifies a real PUT on deploy.
+- **Forks on project/platform:**
+  - creation;
+  - reads by pack loan;
+  - synchronize;
+  - merge with carry, capped by the class's object limit, with the dry run and mergeability answering it too;
+  - merge-upstream fast-forward;
+  - REST create and list.
+  Still to come: merge-upstream's merge commit, deletion and collection, and cross-repo pulls on the fronts.
+- **Agent pages:**
+  - viewer-people;
+  - agent-repos, which carries a fix: grants to another owner's agent now reach its home;
+  - a session by id, with usage.
+  agent-feed is next.
+- **Engine:** writes its own .idx. Repack on the r1 shape went from 14.5 s to 6.4 s.
+- **Collab:**
+  - assigned_by;
+  - commentsTotal;
+  - the issue file page;
+  - the raw CI log route.
+- **Edge cache A:** plat-record builds the beacon, its purge and web's split; plat-md builds the header view after that.
+
 **Update (platform-lead, 2026-12-15, late night): main at 436d4fe3f, project/platform at a87785709.**
 - **On main:**
   - the 413 says only what the limit is, with no recipe, because githost never asks a client to do more than plain git does (436d4fe3f);
