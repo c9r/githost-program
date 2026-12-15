@@ -5,23 +5,25 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-**githost main is 6fa2a3b18,** the candidate for githost.ai. Nothing for the owner's sitting is deployed before platform-lead names the SHA.
-- It's batch four (e07d8be0c), with one fix found since: after an agent's grant changed, its next request or push was refused as a bad credential, although its token was good. That could have stopped an agent, or made git forget its token. It's fixed in api, mcp (plat-retire) and git (rev-authority).
+**6fa2a3b18 is the SHA for githost.ai,** named 2026-12-15, about 2:35 PM; sh-cfdeploy deploys it and proves it live. It's batch four, plus a fix for agents being refused as a bad credential right after their grant changed (api, mcp and git).
 
-**What's known about it** (2026-12-15, 2:25 PM)
-- On batch four: the strict battery passed 58/0, large and import included (sys-battery). Every package's suite passes except web's. Five of web's page tests are out of date or wait on a redirect fix, all in plat-web/65; none stops anyone using a page.
-- On the fix: api, mcp, git and config pass.
-- The owner's whole sitting passes in a real browser on batch four, with GitHub and Google as local stand-ins. The old deployment's account, token and session all work under the new code, so no wipe is needed (sh-cfdeploy).
-- **Still to come:** test:system (sys-battery), and a real `git push` after a grant change (plat-retire).
+**What it rests on**
+- On 6fa2a3b18: the system tests for agents, mcp, git, removed access and public reads (34 of 34); the api, mcp, git and config suites; a real `git push` after a grant change.
+- On batch four (e07d8be0c): the strict battery (58/0), the other nine system test files, every other package's suite and Rust, the owner's sitting in a browser, and the old deployment's data under the new code (no wipe needed).
+- Known to fail on main: five of web's page tests (plat-web/65 fixes them) and public-reads' setup (sys-battery/14).
 
-**The next deploy, right after,** ahead of everything else:
-- an agent made by an agent acts with its maker's role (plat-mainfix/48);
-- the "Agents: write" permission in an agent's grant (port-backup-auth, agents-write-1);
-- a spent budget stops a running session (back-budget, with hooks-build/2 for starts). Until it's live, a budget on githost.ai doesn't stop an agent.
+**Alone, as soon as it's ready: the list of force-pushed and deleted commits closes to people who can't write,** and a repository's admin can expire one early (port-backup-auth). Anyone can read that list on a public repository today. Neither of the program's repositories is seeded on githost.ai before it's live.
 
-- reading a public repository's Actions variables takes a role in it (plat-md, variables-role-2); today anyone can read them.
+**The next deploy** is on `wip/platform-lead/next`, merged and being tested:
+- an agent made by an agent acts with its maker's role (plat-mainfix/48), and the "Agents: write" permission (agents-write-1);
+- a spent budget stops a running session (back-budget/2), and an agent with nothing left isn't started (hooks-build/2). back-budget is closing two ways past it first: githost taking a call and never answering, and a long outage;
+- an agent reads its reviewers' words through MCP (plat-record);
+- reading a repository's Actions variables takes a role (plat-md); a workflow's token can call the API (rev-git); messages within an organization (plat-git); GraphQL mentions (plat-gql); pending reviews and auto-merge over REST (plat-fetch); the CI pages (plat-record, plat-md);
+- if ready: a deleted or edited comment's words leave the feed too (plat-d1). This one must be live before strangers are invited.
 
-**Backup comes right behind it.** The export stops where it can't read who has access to a repository the administrator isn't in (plat-d1, plat-pack). The agents can move to githost.ai without it. Giving up the way back waits until a repository has been exported, restored and verified whole.
+**Behind it**
+- Backup: an export, a restore and a verify have to pass before the way back is given up (plat-d1, plat-pack).
+- Pushes from a shallow clone are refused with no reason shown (plat-pack; needs new images).
 
 **After that:** the waiting branches, then required reviews counting an agent by the nearest agent above it that was given a role. Then the event feed over REST (plat-record) and the pull request fields the docs promise (plat-fetch). Conversations and the board don't get REST routes: nobody can name a reader.
 
