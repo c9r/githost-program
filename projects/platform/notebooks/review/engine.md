@@ -44,6 +44,13 @@ scans fail with "missing object below root".
 
 Sent to plat-pack, with platform-lead copied. Outcome: pending.
 
+**On main, which githost.ai runs** (main @9851ce47b, apps/gateway/src/repo.ts): the same loss, with
+a wider window. The alarm runs `repack()` before `reclaim()` (:2370), and `repack()` (:3181) never
+checks `reclaim_job`. So a repack runs while a rewrite job is under way on the engine (minutes,
+polled every 30 s), and `rewriteStep`'s swap checks only that pick is still listed and no root
+moved. Sent to platform-lead, plat-pack and plat-mainfix, with a stopgap: no repack while
+`reclaim_job` is set.
+
 ### E2: on a large repository, a pack job that runs long never lands (medium; plat-pack)
 
 EngineDomain holds a job only through `ctx.waitUntil(runJob)` (engine-domain.ts:727), after
