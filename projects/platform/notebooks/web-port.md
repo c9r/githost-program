@@ -549,3 +549,18 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
   releases/tag and organizations/new. Found: refs-client's logBefore closes recent-pushes. repo's
   /code doesn't serve the engine's tree-commits, so each entry's last commit waits on a gap. Then the
   jsdom axe failure on /search?type=issues, which is on the tip without anyone's change.
+
+## The release pages (plat-actors, 2026-12-15)
+
+/[owner]/[repo]/releases and /releases/tag/[...tag] are on repo's releases client: proposal
+releases-pages-1, `lib/repo/releases.ts`. Worst-case subrequests: list 7, release 8.
+- The list pages by cursor (?before=), as repo reads it.
+- Asset downloads: GitHub's browser_download_url, /<owner>/<repo>/releases/download/<tag>/<name>,
+  had no server once the gateway went, so web serves it (`releases/download/[...path].ts`, 4
+  subrequests).
+- A service binding's response has immutable headers, so a route that returns one (and goes
+  through the middleware) copies them into a new Response. The tell: the 500 page reports "Can't
+  modify immutable headers". ui.test captures worker logs without printing them, so the 500 page's
+  own message is the quickest place to read an error.
+- repo's downloadAsset lives in releases-download-client.ts, so web can import it without the
+  upload's FixedLengthStream global, which web's tsc doesn't know.
