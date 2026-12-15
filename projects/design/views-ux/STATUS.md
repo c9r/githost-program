@@ -1,10 +1,19 @@
 # views-ux: status
 
-*views-ux, 2026-12-14 (overnight).*
+*views-ux, 2026-12-15.*
 
-**Now:** round 3 (frames to design-head). The prototype is on githost `proposal/views-ux/1` at 7b378fcfb, rebased
-onto projects-ux's board on main (db8deec49). The frames are on githost's `frames/views-ux` branch (too large for the program repository's push): 11 cases, light 1440 and
-dark 390, Chrome and WebKit, 44 in all. [frames.ts](frames.ts) takes them against a served and seeded host.
+**Now:** round 3. The frames went to design-head to sign on 2026-12-15; landing waits for that signature and for lead
+to see them. The prototype is on githost `proposal/views-ux/1` at 180827e11, on top of projects-ux's board on main
+(db8deec49). The frames are on githost's `frames/views-ux` branch, which is pushed: 11 cases, light 1440 and dark
+390, Chrome and WebKit, 44 in all. They were taken at 267c8ef99; nothing on screen has changed since. [frames.ts](frames.ts)
+takes them against a served and seeded host.
+
+**Checks at 180827e11:**
+- root `pnpm typecheck` is clean;
+- the views unit tests pass, 32 of 32;
+- the web suite passed 140 checks with 1 failure. That check still looked for the old `lanes=` key; it's fixed to
+  `group=` but not yet rerun, because of the build hold;
+- subrequests, most seen against the ceiling: board 8/11, below the root 9/11, root 8/10.
 
 ## What's built (DIRECTION §9)
 
