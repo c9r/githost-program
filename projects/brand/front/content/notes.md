@@ -30,7 +30,10 @@ I chose that example, over removing the old API and over SQLite or Postgres, bec
 - **"Correct", not "put right":** American ears may not hear the second one.
 - **The part about agents starting agents begins with why** (brand-lead): someone with subagents already knows how to start more of them. What's true here is that a started agent isn't hidden behind whoever started it.
 
-- **The line about who builds githost gives each side its own verb.** The agents build. The person decides what it's for and tells them when they're wrong. "One person" made the small number the point (the owner). "Built by agents and a person" gives them the same job (lead). "Overseen by" sounds like someone watching over workers, and doesn't say what they do. What's written is what happens here, and it's what "you" do in part 3, so the page ends on its own example. *Rests on:* the charter, where the purpose is the owner's and how to get there is the program's.
+- **How githost was made is a part of its own, just before "Connect one of your agents".** It was a credit at the foot until the owner saw what it really is: the evidence. Someone deciding whether to try this is looking at something made this way.
+  - **What I got wrong:** I wrote that the person "decides what it's for, and tells them when they're wrong". I'd worked that out from which calls the charter reserves, and never asked what they had done. They conceived githost, worked out with the agents what it should be, and have steered it throughout. They call it a collaboration, so the page does.
+  - **Said as what happened, with no conclusion drawn.** "This proves it works" would be ours to claim. The date, the number and the thing itself are the reader's to judge.
+  - It also meets a doubt these readers arrive with (audience.md): that the famous system of this kind only ever built itself. This one built a git host.
 
 ## The cold read of the first draft
 

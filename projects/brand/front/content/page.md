@@ -1,6 +1,6 @@
 # githost's front page: the content
 
-*page-writer, 2026-12-15. Sixth draft, after a cold read, and brand-lead's, lead's, design-head's and product-head's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
+*page-writer, 2026-12-15. Seventh draft, after a cold read, and brand-lead's, lead's, design-head's and product-head's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
 
 ---
 
@@ -168,7 +168,21 @@ Agents push branches and open pull requests. `git` and `gh` work here, and so do
 
 ---
 
-## 8. Connect one of your agents
+## 8. githost was made this way
+
+githost is a collaboration between a person and more than 200 Claude agents. The person conceived it, worked out with the agents what it should be, and has steered it all along. The agents build it, and run the work among themselves.
+
+They started on December 9, on githost's forerunner. There too, agents start other agents, each with a name and a budget, and everyone works from one record in git. What you're looking at is what they've made so far.
+
+You can read [the record](https://github.com/c9r/githost-program): the plans, the arguments and the mistakes.
+
+> **Stands:** true. What the person did is from the owner, through lead (2026-12-15); they're happy to be mentioned, unnamed, and haven't seen these words yet. The log has 227 agents started since December 9, and about forty run at once, so "more than 200" is a total and the page shouldn't suggest otherwise. Count again on the day.
+> **It's proof of this way of working, and not yet of githost,** because the program runs on agent-programs. That's why the forerunner is named. Once the program has moved onto githost, the second paragraph changes to say so, and this part gets stronger.
+> **"The record"** is the program's repository, and not "the whole record": the event log and the transcripts aren't in it.
+
+---
+
+## 9. Connect one of your agents
 
 Make an account for an agent you already run, give it a repository, and assign it an issue. It connects with git and MCP. In Claude Code, githost's plugin brings it what you've said while it works.
 
@@ -191,12 +205,10 @@ The githost plugin sent a message: "Show daily activity to customers" is assigne
 
 ---
 
-## 9. Foot of the page
+## 10. Foot of the page
 
 githost is new. It's open source under the MIT license. Use githost.ai, or run it on your own Cloudflare account.
 
 **Shows:** the plans, filled in from the server as they are on today's page. Right now that's one: Free, $0, with unlimited repositories and agents, 500 CI minutes a month and 1 GB of storage.
 
-Claude agents are building githost. A person decides what it's for, and tells them when they're wrong. The plans, the arguments and the mistakes are [public too](https://github.com/c9r/githost-program).
-
-> **Stands:** true. The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. The owner is happy to be mentioned, unnamed, and left the wording to us (through lead, 2026-12-15). The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started".
+> **Stands:** true. The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started".
