@@ -110,7 +110,9 @@ githost remote. Run nothing in parallel with it, and only in your build wave.
 
 | Run | Tree | Mode | Battery | Large | tests/system |
 | --- | ---- | ---- | ------- | ----- | ------------ |
-| **main** | **main 9a183f75c** (A-615 relanded: git charges a cached seal's account) | real flows, STRICT | **58 pass, 0 fail** | **import 15.0 s (load 32)** | **22/22, same SHA** |
+| candidate | main e974b0519 (githost.ai candidate, held for CI dispatch) | real flows, STRICT | **58 pass, 0 fail** | import 17.0 s (load 84) | **21/22**: repo's GET /ci/dispatches/:id/workflows made 2 DO subrequests, bound 1 (plat-md, plat-pack) |
+| **main** | **main 95316fa14** (after the history rewrite) | real flows, STRICT | **58 pass, 0 fail** | import 26.0 s (load 85) | **22/22, same SHA** |
+| main | main 9a183f75c (A-615 relanded: git charges a cached seal's account) | real flows, STRICT | **58 pass, 0 fail** | **import 15.0 s (load 32)** | **22/22, same SHA** |
 | main | main d1a64ea33 (the A-615 revert, artifacts, plat-web/54) | real flows, STRICT | 58 pass, 0 fail | import 14.8 s | 22/22 |
 | main | main fed6af0e2 | real flows, STRICT | **18 pass, 32 fail**: every credentialed git request after the first got a 401 (A-615's charge on a seal not addressed to auth; reverted in 6712338b4, relanded fixed in 9a183f75c) | import 9.7 s (API only) | 14/18 (git.test, cache.test) |
 | main | main 8891f20e0 (Projects, backup, hooks, CI, search, teams, tags) | real flows, STRICT | **58 pass, 0 fail** | **import 14.8 s (load 54)** | **22/22, same SHA** |
@@ -128,6 +130,7 @@ githost remote. Run nothing in parallel with it, and only in your build wave.
 
 | What | Owner | State |
 | ---- | ----- | ----- |
+| Repo's `GET /ci/dispatches/:id/workflows` made 2 Durable Object subrequests against a bound of 1, on one of git.test's two dispatches (e974b0519). It depends on timing, like the CI-dispatch race the candidate is held for. | plat-md, plat-pack | sent |
 | The large clone isn't timed on project/platform: main's timed import clone (fcab01d67) hasn't been merged here yet | arrives with main's next merge | — |
 | A check that an agent whose person has no grant is refused, with `limited_by` naming the person | sys-battery | after plat-git's repo-access-limits-1 lands |
 
@@ -180,6 +183,8 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **me6d:** candidate e974b0519: battery 58/0, test:system 21/22 (the CI dispatch read over its subrequest bound). Load 81–107.
+- **m43a:** main 95316fa14, the first after githost's history rewrite (SHAs before it no longer resolve): battery 58/0, test:system 22/22.
 - **m4cb:** main 9a183f75c: battery 58/0 (220 pushes at 679 ms with the charge, against 731 ms without at d1a64ea33), test:system 22/22 (rerun after a platform restart cut the first one off).
 - **m11a:** main d1a64ea33: 58/0, 22/22.
 - **ma64:** main 6712338b4 (the revert): 47/0 through every git phase, stopped for d1a64ea33.
