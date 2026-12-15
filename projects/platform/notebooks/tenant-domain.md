@@ -380,3 +380,20 @@ All of these are merged on githost `project/platform` except the last, which is 
     - `PUT /chain` from auth;
     - `relation` and `role` on lines;
     - `writers` on the wake.
+
+## Who's asking, fronts on the Inbox, acceptance's grants (plat-git, 2026-12-15)
+
+- **Who's asking (Inbox half), merged.**
+  - An agent's Inbox keeps its upward chain (`PUT /chain`, auth `chain`, newest version wins, at most 16 ids). A person's Inbox has none.
+  - Settle makes one `POST /reach/roles` a turn, at the Tenant of the earliest due slot that needs it. A slot needs it if its repository isn't public, or if it's an agent's line with an actor. The call covers that Tenant's slots up to 20 repos and 64 accounts. The rest wait for the successor, which is due at once; they are never labeled from a guess.
+  - Lines carry `relation` (person, tree, teammate, reader) and `role` (threads 0002). Teammate means both the actor and the agent write the repository. A line with neither a repository nor a place in the chain has no relation.
+  - The wake names `writers`, at most 20.
+- **Fronts on the Inbox (proposed).**
+  - Every principal route also accepts service(FRONTS, "inbox").
+  - The Domain reads a service claim's `on` seal as the principal. Before this, a front's claim would have skipped the own-Inbox check, and mcp's tools got 401.
+  - A front's claim with no seal gets 401.
+- **Acceptance's grants (proposed).** `POST /reach/access/:repoId` takes at most 100 write or read grants from api `acceptance`.
+  - The grants are direct and take effect at once, in one transaction, without invitations.
+  - The repository needn't be listed yet.
+  - It's only for accounts whose home is that Tenant (org 1's agents).
+- **Open.** A deleted Tenant or Inbox answers a plain 404, the same as one not built yet. Replication therefore waits a day of retries before dropping a stream to it. A tombstone answering 410 would remove that wait.
