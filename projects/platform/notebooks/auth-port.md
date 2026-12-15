@@ -295,3 +295,37 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
 - **Next:**
   - remove /acceptance and the holder once sys-battery's battery runs on real flows;
   - assembly on the one-Miniflare serve when platform-lead allows it.
+
+## 2026-12-15, authority round (plat-retire)
+
+rev-authority's review found the authority gaps below; each fix landed through platform-lead.
+- **A1 and A3 (auth-authority-1, merged e0a1c564e):**
+  - A fine-grained token makes, rotates and revokes no credential, and creates and restores no agent (`AccountOps.requireFullCredential`).
+  - Restore no longer admits the chain.
+- **A2 and A1b (auth-authority-2 and -3, with A4; merged 532082056):**
+  - A person (or a connector acting for one) in an org agent's chain counts only while still a member of the org. `isChainMember` asks the Tenant (1); an agent in the chain is trusted. Bounds +1 on the session, transcript, budget, retire and tree routes.
+  - Runner owner roles, mayRun, revoke, retire and fund take a full credential, and a site administrator's fine-grained token carries no administrator power.
+- **A4 (grant-version-1):**
+  - `requireFreshSeal` refuses an agent's seal at its own Account when the grant version moved: older gives 401 grant-stale, newer gives 503 grant-pending.
+  - A seal presented at another Account isn't compared; the reason is in the comment.
+- **Main, the gateway:**
+  - main-chain-authority-1 (merged 696459a71) and -2 (merged d9bd88c9f): the same chain membership rule, admin-rank revokes (revoked_by_admin, 403 outranked), and the chain matched by id.
+- **A2b (auth-member-left-1, merged 10a402b22): removing a member from an org ends the tokens they made for its agents.**
+  - The Tenant queues `reach/member-left`, which sends githost-member-left (repo → auth).
+  - The org's Account keeps a MemberLeft row and walks OwnedAgent 8 at a time. Each agent's POST /tokens/made-by revokes Token.madeBy = member and ends the sessions those tokens opened.
+  - madeBy is whoever minted the token: the creator, for a first token issued for them; the restorer, for a restore's.
+  - Tokens from before the column have madeBy null and aren't swept.
+- **Parity rows (tests/parity/authority.ts; auth-parity-1, sent to platform-lead):**
+  - Every one of main's checks in auth is now same, different or declined, each with its reason. Only adopt is still missing (A-157 in part, A-181, A-182, A-633).
+  - Owners make their agents fine-grained tokens only.
+  - Token and grant limits are main's, measured in bytes, and match what the seal carries.
+  - A seal expires no later than its token.
+  - An administrator's revoke rank is kept in TreeState.revokedByAdmin and passed down the cascade ("cascade-admin").
+  - An agent can't take a team's name (the Tenant's teams/which) or a retired agent's name (retired names are kept, which reverses what agents migration 0004 said).
+  - **A revoked or retired agent's home is told an empty grant (`homeGrant`),** so what repo judges without a seal (an auto-merge's enabler) refuses it within the reach cache's minute.
+  - Declined, with reasons in the rows: backup restore, the synchronous first 8 of a cascade, transcript opt-out (flagged to platform-lead), role reads, and the creator-left stop.
+- **A-243 (decisions asked of a revoked account):** D1 accounts already carries `revoked`, written by the tree saga, so the Tenant doesn't need to learn it. The front that resolves the name should refuse a revoked account. Handed to its owners.
+- **Lesson:** a change that moves code moves every parity row citing those lines, and gaps.test only checks that the line exists. Re-anchor a row by its line's text at the base, not by line number, and check that the nearest identical line is in the same function. In this round, a common line matched the wrong function three times.
+- **Next:**
+  - adopt (PUT /creator, the tree/reparent saga), if platform-lead agrees;
+  - then the search facts writer.
