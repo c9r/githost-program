@@ -174,7 +174,9 @@ One header carries everything a callee checks:
   roles, visibility and repository policy are read from the Tenant's and the Repo's own rows on every
   call. So removing a person from an org or a repository takes effect on the next request, whatever
   seal they hold. A seal carries only the principal's id and kind, the credential's scopes (a token's
-  own ceiling, which can only narrow what the rows allow) and site-admin. Putting membership, roles or
+  own ceiling, which can only narrow what the rows allow). Site-admin is authority too, so it leaves
+  the seal: the few admin routes ask auth (`signin.admins`) on each call, which costs one call on
+  rare routes. Putting membership, roles or
   grants into a seal, or caching a Domain's verdict at a front, would turn the 60 s revocation window
   into a 60 s window for removed members, which is the bug this design exists to rule out. Any change
   to what a seal carries is the claims section's owner's decision, recorded here with its reason.
