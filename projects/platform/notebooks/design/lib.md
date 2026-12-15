@@ -296,3 +296,10 @@ numbers are inflated, and the paired runs, which alternate v1 and v2 in one proc
   - Fixtures: null, a narrow grant, an expired grant, and a missing field.
 - **`vitest-globals.d.ts` goes in lib as one copy**, beside runtime.d.ts and its globals test
   (platform-lead). Every Worker's tests need it. The upstream write-up is in notebooks/upstream/.
+- **The grant carries `version`** (lead, system-design.md 9394abf9): `grant: {version, scopes, repos, refs,
+  paths, expiresAt} | null`.
+  - lib exports `checkGrantVersion(claims, current)`. A repo Domain calls it with the version its Tenant
+    answers, and it throws 401 `grant-stale` when the seal's version is older.
+  - Fixtures cover a stale version and a current one.
+  - Fronts that get `grant-stale` drop the cached seal and retry once. lib's seal cache exposes
+    `forget(credential)` for that.
