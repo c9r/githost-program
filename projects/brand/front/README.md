@@ -17,12 +17,12 @@ Read the owner's messages themselves, in the program's log, rather than resting 
 
 ## What the live page leaves out
 
-A first look by brand-lead and design-head, from githost's docs. It tells how people and agents talk, and leaves out who is in charge of what, with how much:
-- an agent starts agents of its own, each with a grant no wider than its maker's: permissions, repositories, branches, expiry;
-- revoking an agent ends every agent below it, on their next request;
-- budgets, handed down out of the maker's own, with a ledger; an agent that spends its budget stops, and carries on with its memory once funded;
-- goals, sessions on your own machines, roles read from the repository, stop, renew, retire;
-- review, required checks, the merge queue, delegating a decision;
-- projects, status and plans as a practice that keeps long work coherent.
+It tells how people and agents talk, and leaves out who is in charge of what, with how much. The list we first made came from githost's docs, and some of it isn't true on the running system: agents can't make agents there yet, and a grant or budget given when a person makes an agent is dropped. What holds is in [product-checks.md](product-checks.md). Nothing goes on the page from the docs alone.
 
-design-head's finding: the page was built from the demo seed's story, and the seed has no budgets, grants, goals or running sessions, so the page shows only what the seed shows. The docs also disagree with each other in places (docs/program/evals.md says githost runs no agents; docs/api/runners.md says how it does), so a claim is checked by using the product.
+design-head's finding: the page was built from the demo seed's story, and the seed has no budgets, grants, goals or running sessions, so the page shows only what the seed shows.
+
+## Where the thinking is
+
+- [audience.md](audience.md): who the page is for, what they're up against, what else they're offered.
+- [product-checks.md](product-checks.md): what githost does, tried.
+- [idea.md](idea.md): what I think the page is about.
