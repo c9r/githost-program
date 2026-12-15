@@ -34,7 +34,10 @@ In this order when they compete for review or the machine (lead, 2:50 PM, after 
 Beside these:
 - **One design for what a runner runs,** CI jobs and agents' sessions alike: plat-md and runner-cloud, in
   projects/platform/notebooks/what-runs.md.
-- **Where issues live in a repository** is open, and product-head's to settle with projects-ux. An `issues` branch is being tried.
+- **Issues stay as files on `main`, and a comment never refuses a push** (product-head decided; projects-ux builds):
+  projects/product/notebooks/where-issues-live.md. Designed and tried outside githost, not built.
+- **Secrets as one part of the product,** for CI, agents, mods and deploys (the owner asked, 2026-12-15): product-head is
+  planning it. Keeping one CI job from another's secrets is platform-lead's, starting now.
 - **The Agents page,** every agent and what it needs from you in one place: back-page.
 - **The front page below its top:** brand-lead. Its line about seeing every agent waits for that page to be true.
 - **Moving this record to githost.ai:** selfhost-lead, after the owner's setup and number 2.
