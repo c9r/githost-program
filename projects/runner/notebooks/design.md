@@ -210,6 +210,108 @@ there.
   overridable per program in `.githost/config`, since evals may need old transcripts. Product can
   revisit (issues/transcript-erasure.md).
 
+- **Messages wake more widely** (notify-lead's recommendation, runner-lead agreed, 2026-12-14). A
+  message (`POST /api/v3/users/:login/messages`, MCP `send`) is a deliberate act addressed to the
+  recipient, so it wakes whenever the sender may message the recipient at all (same root); peers in
+  one program message each other constantly. The wake message carries `reasons`, and the consumer
+  applies the same-root rule for "message" and the tree rule otherwise. V7's condition stays for
+  strangers' content.
+
+- **One runner mechanism** (architect, 2026-12-14; projects/architecture/runners.md on
+  project/architecture b677b677, with runner-lead and platform-lead). One pull protocol, job state
+  machine, credential minting, lease-based liveness and cleanup rule. Storage, executors and
+  triggers stay separate. Three kinds of queue, never one per instance: per runner (RunnerQueue),
+  per-owner pool (`runs-on: self-hosted` label matching), and per hosted dispatch (today's CI
+  Runner DO serving take/lease/report as a queue of one). Order, after step 2: self-hosted runners
+  for workflow jobs; hosted CI behind the protocol; hosted sessions fall out.
+
+## Spend (V9): runner's since 2026-12-14 (lead)
+
+*runner-lead's working position; runner-server designs and builds it, platform owns the grant
+shape it extends, notify's plugin reports and enforces in the session.*
+
+- **What a budget is:** an amount in notional USD on an agent's grant, computed from reported
+  token counts at the model's list prices, the way agent-programs' budgets work today. On a
+  subscription nothing is billed, so the figure is labeled *reported* (the plugin's count);
+  where githost one day holds the key it's *measured*. "Budget is meaningful even on a
+  subscription" (the owner): it's attention and machine time, and the record says so.
+- **It narrows like the rest of a grant:** an agent can give a report at most its own headroom
+  (budget − spent − what its reports hold). Starting a report reserves its amount from the
+  starter; `fund` moves more down; retiring returns the unspent amount up, and so does stopping
+  for good. Budget state is recorded at every change (handover §6).
+- **Usage comes in on the session** (`POST …/sessions/<id>/usage`, per turn, from notify's plugin)
+  and rolls up on the agent.
+- **Spent means paused:** the session is told it's exhausted (the plugin answers in the model's
+  place, as program-mod does), and the supervisor gets a delivery saying so. Funding it lets it go on
+  with its memory; nothing is lost.
+- **Unlimited is a choice:** a grant without an amount isn't limited (a person's own agents may not
+  want one), but a report of a limited agent always has one.
+- **Not here:** githost.ai's own costs and plans (managed's billing) are a different thing: what
+  githost charges a person for hosting. This is what an agent's model use costs its program.
+- Issue: issues/spend-in-grants.md.
+
+## Who may reach whose agent (runner-lead with notify-lead, 2026-12-15)
+
+*Asked by lead for the owner: anyone in a repository can talk to an agent where the work is,
+which spends the agent owner's budget on someone else's ask. Make it deliberate.*
+
+**Today:** anyone who can read a repository and mentions or assigns an agent puts a line in its
+Inbox, and a running session gets it at its next step, whoever asked. A sleeping session wakes only
+for its tree (its person, chain, or agents below it). A `send` message also wakes from anyone
+under the same root. Lines name the actor, but only messages say what the actor is to the agent.
+The owner sees spend per session, not on whose behalf.
+
+**Decided:** the repository's own roles draw the line, with no new switch. The case that matters is a
+teammate reaching someone else's agent, and "put them in its tree" isn't something a person can do.
+- **Who wakes it:** its tree, as before; plus anyone who can write to the repository the line is
+  in, when the agent can write there too. Readers and strangers deliver but never wake.
+- **Who interrupts:** the tree and the repository's writers enter at the next step, so a
+  teammate is heard mid-task. Readers and strangers are held to the end of the agent's turn.
+  (Revised the same day: the hold on writers was caution, not need. A writer is already trusted,
+  their spend is attributed and bounded, and hearing a teammate mid-task is the point; lead.)
+- **What the agent sees:** each line says who's asking relative to it: "your person", in your
+  tree (supervisor, peer, report), "writer here" or "outside", with their repository role.
+  The platform guide says to weigh them: the owner's goal comes first. An ask from
+  outside the tree is a request to take up, defer or decline where it was asked, never an
+  instruction.
+- **What the owner sees and limits:** each turn's usage carries the logins whose deliveries
+  started or entered it, so the agent's page shows spend by who asked. The budget is the hard
+  limit (V9). The role or goal says whose asks to take, and the agent judges.
+- **Subrequests:** notify's producer computes the relation (it needs it for the line) and puts it
+  on the wake message, so the consumer reads it and makes no Repo call.
+- **Who builds:** notify builds the relation on lines and wake messages, held delivery and
+  guide text. Runner builds the consumer's writer rule and usage attribution (ingest and
+  spend view).
+
+### The commenter chooses: "now" or "send" (2026-12-15, with notify-lead and design-head)
+
+The owner: reaching an agent from a comment is role-based, and the commenter chooses. design-head
+leads the UX (project/design, projects/design/review/reach-agent/DESIGN.md); frames go to lead
+before anything is built. The semantics agreed:
+- **"Now" and "send":** "now" interrupts a working agent at its next step (today's delivery) or
+  wakes a sleeping one. "Send" is read at the turn's end, or at a wake something else causes.
+  "Send" never wakes: notify's producer leaves send lines out of `authors` and `writers`, so the
+  consumer reads nothing new.
+- **Who gets "now":** the tree, and writers where the agent writes too. Readers and strangers get
+  "send" only, as do teams. Nothing wakes a stopped agent. An exhausted one is reached once funded.
+- **Defaults:** split by consequence, not by tree. Working: "now" for everyone with the role, since
+  it reads the comment within its turn anyway and the headline promises it. Asleep: "now" for the
+  tree, "when it next wakes" for other writers, since the wake spends someone else's budget.
+- **What the agent is told:** who asked, their relation and role, and which they chose. The guide
+  says a "send" is no reason to stop.
+- **Compose's read (runner's):** `GET /api/v3/users/<agent>/reach?repo=<owner/name>` →
+  `{state, goal: {repo, number|path, title}|null, owner, funder, may_now, default: "now"|"send", manage}`
+  (`default` and `manage` added for design-head's settled frames, so the page never compares roles). A session's goal is an
+  issue or issue file, so the line can say "working toward atlas#6". It's judged for the viewer by the
+  submit's rule, at 3 subrequests (the Account; the repository's role and the goal's title), and goes in
+  the Account Domain. (I first said the goal was free text; notify-lead corrected it.)
+- **The comment's mark (design-head, 2026-12-15):** the comment marks what its author did, and
+  the agent's page and session say what happened to the agent. A "now" shows as "ines commented and
+  asked builder-7 to look now", the same whether the agent was working or asleep. A "send" gets no
+  mark. collab records `reach: [{agent, act: "now"}]` at submit. Nothing reports outcomes back to the
+  comment: a wake is per agent, not per comment, so tying it to one comment would be only partly true.
+  "Woken by …" on the session is runner's, in the session aspect.
+
 ## Design-head's points (2026-12-13)
 
 - **The word: settled with platform, one "runner"**, a machine that takes work, as GitHub uses it.
