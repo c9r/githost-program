@@ -221,7 +221,8 @@ All read live in a browser on 2026-12-15, except where marked. This replaces mes
 | **J5 Agent Fleet** ([site](https://www.j5agentfleet.com/home)) | "A fleet of AI agents you can actually put to work." | Approval gates and cost limits, on your machines or theirs | Not looked into |
 | **Factory, Warp** | "Build your software factory"; "The software factory infrastructure platform" | Pipelines, for companies | Not looked into |
 | **Devin** | "Meet Devin, your team's autonomous software engineer" | An agent that finishes the pull request, now with several bots | Not looked into |
-| **Delta, Entire** | "The code forge built for agents"; "The Git forge for agent-human collaboration" | What agents did and why, kept with the code | Not looked into |
+| **Delta** | "The code forge built for agents" | What agents did and why, kept with the code | Not looked into |
+| **Entire, Cursor Origin** | "The Git forge for agent-human collaboration"; "A git forge for the agentic era" | Git hosts for agents, both able to mirror GitHub. See "Why would I replace GitHub?" | Origin: who owns it, and no GitHub Actions. Entire: not found |
 | **GitHub** | "Software still starts with you" | Copilot sessions in parallel, policies for admins | Not looked into |
 | **Their own setup** | nothing | GitHub issues, worktrees, a lead prompt, a decisions file, hooks | They maintain it themselves. "I'm excited to have a version of this I don't have to maintain myself anymore!" ([HEmanZ](https://news.ycombinator.com/item?id=50492983)) |
 
@@ -494,6 +495,35 @@ So "the budget comes out of its maker's" is true, and a reader who lived through
 2. *It was told, and did otherwise.* The founder in GH 108601 had the instruction in CLAUDE.md, a rulings file, memory files and a hook. Leonhardt's plan was written 111 times and explicitly read once.
 
 So the doubt I'd expect, though nobody has put it to us, is that they already have a PLAN.md. A plan in a file is what they do now. What they don't have is an answer reaching an agent that's already working, and a limit that holds whether or not the agent remembers it.
+
+# Why would I replace GitHub?
+
+*brand-audience, December 15, for lead. Two git hosts built for agents have had to answer this: Cursor's Origin (beta since August 17) and Entire (from a former GitHub CEO, a forge since October 26). I read their docs, two Hacker News threads about leaving GitHub, and searches around them. I haven't used either product.*
+
+**Both answer it the owner's way: you don't have to.**
+- **Origin** mirrors a GitHub repository, and "GitHub stays the source of truth". Pushes go on to GitHub. "Issues and CI configuration stay on GitHub", and agents working on a mirror open GitHub pull requests ([docs](https://cursor.com/docs/origin/mirror-github)).
+- **Entire** mirrors too: "The origin remains on GitHub". Its docs list what a mirror doesn't do: "move, delete, or replace the GitHub repository", or "require every developer to change remotes" ([docs](https://docs.entire.com/guides/repositories/mirrors.md)).
+- **Both use a GitHub App as the way in, with their own host behind it.** Origin's developers include a founder of Graphite, which was "built on top of GitHub" ([gen220](https://news.ycombinator.com/item?id=48559382), who works there). I didn't find them saying why they went further than an add-on.
+
+**What keeps people on GitHub:**
+- **CI, which is free for public work.** "I'd love to move off GH but I would have to significantly reduce my CI usage" ([throwuxiytayq](https://news.ycombinator.com/item?id=49135642)).
+- **Everything that plugs into it.** "What makes Github special is the ecosystem and integrations" ([bilalq](https://news.ycombinator.com/item?id=49349204)). skissane asked Origin for compatibility with GitHub's API, because their tools assume it ([HN](https://news.ycombinator.com/item?id=49339909)).
+- **Being found, and everyone having an account.** "I wanted to leave GitHub but I'm still stuck there" ([cedws](https://news.ycombinator.com/item?id=49135716)). This is about open source more than a team's own work.
+- **Pull requests and issues they can't take with them** ([taminka](https://news.ycombinator.com/item?id=49135808)).
+- **Whether the new host can be trusted with code.** Much of the Origin thread is about its owner.
+
+**What answer satisfied someone?** I found one clear case. EduardoBautista moved every repository to Origin: GitHub was "just too much of a bottleneck these days" ([October 19](https://news.ycombinator.com/item?id=50154231)), and what they deploy with still worked, "including preview builds from PRs in Origin" ([October 30](https://news.ycombinator.com/item?id=50311174)). So the reason was reliability, and what settled it was that nothing else broke. nativeit hosts elsewhere and keeps GitHub mirrors, which "works well enough" ([HN](https://news.ycombinator.com/item?id=49135845)). I found nobody saying a mirror is what won them over.
+
+**How close they are to our page.** I had Entire down as "Not looked into", and I'd missed Origin.
+
+| On our page | Origin | Entire |
+|---|---|---|
+| Saying it once | Not found | **Close.** Its Brain can "Record a project rule or decision for future sessions", for any agent ([docs](https://docs.entire.com/guides/brain/overview.md)) |
+| Every agent has its own account | Not for Claude Code or Codex: "The agent uses your Origin access" ([docs](https://docs.grok.com/build/agents-window/origin/agents.md)) | Partly. Service accounts for agents, "up to 5" for each organization, and not on GitHub mirrors ([docs](https://docs.entire.com/guides/configuration/service-accounts.md)) |
+| A grant that holds for every agent started under it | Not found. Its grants go to people and groups ([docs](https://docs.grok.com/build/agents-window/api/origin/grants-api.md)) | Not found. A service account gets a role: reader, writer or admin |
+| An answer delivered to the agent while it works | Not found | Not found |
+
+"Not found" means it wasn't on the pages I read, not that it doesn't exist. Both ship quickly.
 
 # Reading the page as the person it's for
 
