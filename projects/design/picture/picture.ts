@@ -135,11 +135,11 @@ ${asked("Retire the old API", said ? "Most of it goes on Monday. Two calls stay 
 ${asked("Tell everyone about the launch", '<a href="#you">Waiting for you</a>', "ines/scout")}
 </div>
 <h3 class="off">Also under way</h3><div class="sheet rows">${asked("A new invoice layout", "Since Wednesday. “Asked for by billing, and I was between pieces.”", "ines/builder-5")}</div></section>
-<section><h2>They’re assuming</h2><p class="cap">Nobody stopped to ask. The ones with the most resting on them come first.</p>
+<section><h2>They’re assuming</h2><p class="cap">First, what nobody has checked and the most rests on.</p>
 ${main1(said)}
 <div class="sheet rows">
-${small("ines/builder-9", `${guess("People paste their lists from a spreadsheet")}, so list search takes rows and columns, and nothing else yet.`, "List search rests on it. Easy to add to later.")}
-${small("ines/planner", `${guess("Being ready for January matters more than the cost")}, so I’ve kept all four builders on.`, "$310 of your $900 so far.")}
+${small("ines/builder-9", `${guess("People paste their lists from a spreadsheet")}, so list search takes rows and columns, and nothing else yet.`, "Nine of the ten lists people sent us were spreadsheets. Easy to add to later.")}
+${small("ines/planner", `${guess("Being ready for January matters more than the cost")}, so I’ve kept all four builders on.`, "From your note on Monday. $310 of your $900 so far.")}
 <details><summary>14 smaller ones</summary><p class="meta">Little rests on these, or the agents can check them without you.</p></details></div></section>
 <section id="you"><h2>Waiting for you</h2><article class="sheet pad">${says("ines/scout", "<p>The launch email is ready for 2,140 people. It can’t be unsent, so I’ve left it for you.</p>", `<p class="acts"><button class="btn primary">Read it and send</button><button class="btn">Not yet</button></p>`)}</article></section>
 <section><h2>Changed direction</h2><article class="sheet pad">${says("ines/planner", "<p>We’ve stopped making our own postcode index. The public one covers everywhere you deliver and is updated weekly.</p>", `<p class="meta">Two days’ work set aside, and kept. <a href="#">How it was decided</a></p>`)}</article></section>

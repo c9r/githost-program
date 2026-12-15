@@ -11,7 +11,7 @@ Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put 
 - **It's stated, never asked.** brand-audience found that people resent an agent that asks and then goes ahead. So there's no question on the card, and whether a plain statement lands better is still a guess.
 - **The answer is a sentence too.** There is no approve or reject. You say what you know, and each agent resting on it says what it's changing.
 - **Thursday starts with what you asked for, in your order, and how it stands** (brand-lead's, from product-head's reading of December 14). A wrong shape shows in seconds, before anyone has to pick the right line for you. Then what they're assuming.
-- **The assumptions are ordered by what rests on each one,** not how unsure the agent was. A wrong assumption often feels like knowledge to the one making it, so its own doubt is a poor guide. What rests on it can be seen from the work.
+- **The assumptions are ordered by how little they've been checked and how much rests on them.** Both can be seen from the work. How sure the agent felt is left out, because a wrong assumption often feels like knowledge to the one making it.
 - **How it knows decides who may settle it,** as brand-lead put it: anyone with something to show, nobody with only a belief.
 - **What's finished comes last.** The list at the top already said it. What your words can still change comes first.
 - **Priority is the order of the list.** Agents finish the piece they're on and take up the top card next. One that starts something lower says why. One with nothing to say is quiet.
