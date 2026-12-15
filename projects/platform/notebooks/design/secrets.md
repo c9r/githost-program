@@ -174,9 +174,7 @@ These were open in the first draft, and the system design answers them:
   revoked between send and handling is in force. plat-git owns RunnerQueue's and Inbox's producers, and
   plat-retire owns auth's consumer.
 
-## Still open
-
-1. **The image-proxy expiry, 7 days:** it needs no re-render, because web signs as it serves. plat-pack
+- **The image-proxy expiry, 7 days:** it needs no re-render, because web signs as it serves. plat-pack
    confirmed it: the engine renderer emits upstream URLs, and KV `rendered` caches HTML without MACs.
    plat-pack is also dropping ENGINE_SIGNING_KEY from repo-packs.md: pack-job reports name the job_id,
-   and repo rechecks it against its pack_jobs row. plat-md hasn't answered yet.
+   and repo rechecks it against its pack_jobs row. plat-md agreed for the config side, and the root check will test each queue's producers.
