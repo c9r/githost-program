@@ -1,0 +1,44 @@
+# githost's mark as a creature: first sheet
+
+*mark-creature, 2026-12-14. Brief from brand-lead: the G critter reads as Google's G at first glance, and worst of all on Google's own consent screen. A G mark beside "GitHost" also doubles the letter. The wordmark already says the name, so the mark can be a creature rather than a letter. This sheet has four readings, so we choose between ideas rather than variations.*
+
+## The boards
+
+Every board says inside it what it shows: version (creature v1), mode and scale.
+- `1a-pair-1024.webp`, `1b-knot-1024.webp`, `1c-cluster-1024.webp`, `1d-sailor-1024.webp`: each reading at 1024 on the app-icon tile, by day and by night.
+- `2-beside-critters-512.webp`: the four readings on the critters' round, beside ines, builder-7, ada, review-2 and mo (`individual()`), all at 512, with day above and night below.
+- `3-lockup-githost-GitHost-2x.webp`: the header lockup as githost and as GitHost, day and night. It's shown at a 46px ascender and at the header's 20px, at 2x, with today's G critter lockup in the first row.
+- `4-tabs-16-at-2x.webp` and `4-tabs-16-at-1x-enlarged-3x.webp`: the favicon at 16 CSS px in Chrome-like tab strips, light and dark, beside Google's own tab. One is shot at 2x (a 32px icon); the other at true 1x, enlarged 3× and pixelated.
+- `5-google-consent-mock.webp`: a mock of Google's "Sign in with Google" account chooser for each mark, with today's G first. The logo is shown both as the night app icon on its tile and as the day drawing on transparent. At the bottom, Google's G and ours side by side at 48 and 120.
+
+## How they're drawn
+
+`creature.ts` draws them as `creature(reading, mode, size, { ground | free })`, in `individual()`'s own hand with the kit's exact materials (`longroom/room/kit/colony.ts`). Each has the same 1.3-unit glass line with a faint fill, an **inner line** inside every glass body (the glass's depth), the highlight, and the same `light()`: a bloom, a core and a cream heart, multiplied by day. Warm is a person and cool is an agent. **The thin drawing at every size:** there are no floors and no thickening. The free drawing (lockup, favicon) uses gradients rather than blur, as the G critter's does, and enlarges its lights 1.3× at 64px and under, as the critters' small rule does.
+
+Each reading keeps the colony's stem where it hangs from one. In the lockup and the favicon the stem is dropped, as the G critter's lockup drops it.
+
+**The lockup rule is a creature's, not a letter's.** The G overshot the baseline and the ascender as the font's o does. A creature isn't standing on the line. It hangs beside the word with its ink 1.3× the ascender, centered on the ascender's middle, with a gap of 0.34 of the ascender. It's a first guess, made by eye. `inplace.ts` builds it from the kit's `wordmark()`, so GitHost is the same drawing as githost.
+
+Rebuild: `node sheet.ts <dir>`, then `NM=<node_modules with opentype.js, @fontsource/host-grotesk, @fontsource/roboto, @fontsource/red-hat-text> node inplace.ts <dir>`, then capture with `projects/brand/tools/shot.ts` (1x) or `shot-zoom.ts` (true 2x: the screencast frame ignores deviceScaleFactor).
+
+## The four readings, and my read of each
+
+**A · the pair.** A diphyid: two swimming bells, the second nestled into the mouth of the first, one body. The person's light is in the leading bell and the agent's in the one behind, and the stem trails out with two small buds. It has the most motion and the most of the critters' grace: faceted glass, inner lines, a sense of going somewhere together. The story is githost's own: two kinds, one body, moving as one. It has a strong diagonal silhouette at every size. **The risk is a rocket.** A pointed nose with a trail behind it reads as 🚀 at 16 and in the consent mock. At 1024 it reads as the creature, but large isn't where people meet a mark first. It's fixable without changing the idea: swim it more level or downward, blunt the leading apex the way real nectophores are rounded, and let the stem hang and curl with its buds rather than trail straight back like exhaust.
+
+**B · the knot.** A cormidium, the colony's repeating unit: a glass bract leaning over a round flask (a person), a palpon (an agent) and a fishing tentacle. It's the truest to the biology, "many kinds in one body". It's also the busiest, and at a glance it reads as leaves or a bunch of bananas. At 16 it's a blob. I'd drop it, or keep only its palpon, whose drawing is good, for another reading.
+
+**C · the cluster.** Three glass bulbs grown together on one drop from the stem. The largest holds a person's light, one an agent's, and the third, the newest, is still dark: room for whoever comes next. **It has the best silhouette of the four at every size.** It's round and compact, it holds in the header and the tab, and it's unmistakably not a G. It's the simplest, and it's calm. The risks: bubbles, a molecule or cherries (cherries mostly when the stem rose straight up, so it now hangs from the colony's pass-through stem). It's also the closest to the berries critter, so as a mark it stands apart from the avatars less than the others do. It has less intrigue than A.
+
+**D · the sailor.** A raft colony: a glass float of concentric rings with a sail set across it, and its people and agents in the fringe below. Large, it's the most intriguing and the least like anything else. In a header or a tab it reads as a witch's hat, a UFO or a shark fin, and the fringe goes busy. It's also, strictly, not a siphonophore but its cousin (Velella), which the owner may or may not mind. I'd drop it.
+
+**Dropped on the way:** a physophore crown (a float, two pairs of bells, and a ring of palpons). However I splayed the palpons, it read as a person in a dress, a meditating figure or a palm tree. A body with limbs below a head is a figure.
+
+**The test this mark exists to pass:** in `5-google-consent-mock.webp` all four stand apart from Google's G, and today's G critter is the one that echoes it. At 16 in a tab, none of them reads as a letter.
+
+**At true 1x on a light tab bar** every reading is as pale as the G critter was (`4-tabs-16-at-1x-enlarged-3x.webp`). That's the thin drawing, and the record says not to thicken it. A compact silhouette (C), or a strong one (A), is what holds it there.
+
+## Recommendation
+
+**A, the pair, refined**, with C as the fallback. A has the beauty, etherealness and intrigue the owner asks of a mark, and its idea is githost's own: a person and an agent, one body, swimming together. Its one problem, the rocket, comes from posture and from the straight trail, not from the idea, and the next round can fix both. If refining it doesn't lose the rocket at 16 and 32, C is the safe choice: the clearest at every size, and calm, though less alive. Before deciding I'd show the owner A and C large, side by side.
+
+What's open: the lockup's creature rule (1.3× the ascender, centered) is a first guess, and the Google logo in the kit is today's transparent night drawing. On a white consent screen, the day drawing or the night tile reads better for every reading here.
