@@ -37,6 +37,20 @@ Ranked by harm. Each one was sent to its owner, who decides the fix. Line number
 | T5 | high | plat-git | The same routes (team grants, access, invitations) ignore the agent's grant and the token's repos and scopes. A read-only, single-repo token or an expired-grant agent invites anyone as admin on any repository its holder administers, through REST `PUT /repos/O/B/collaborators/x` (`packages/rest/src/collaborators.ts:72`). | sent |
 | C1 | latent | plat-actors | Job claims (GITHUB_TOKEN) are never checked for liveness: `can.ts:185` gives write whenever `repoId` matches, though `mint.ts:116` says routes check the attempt is current and not completed. A token outlives its job by up to 24 h once a front opens job seals itself (none does yet). | sent |
 
+## Production (`main`, `4b4fd274b`)
+
+Each finding was checked against the gateway that githost.ai runs now.
+- **Present on main:**
+  - **A2.** `apps/gateway/src/accounts/account.ts:4066` mayRun trusts any chain login. Retire (`:2120`) and fund (`:4980`) accept the chain, and `api/tokens.ts:165` lets a chain id mint the agent's tokens. The V2-2 "stopped" flag is set asynchronously, only on direct children (`account.ts:2030`), and blocks only startSession.
+  - **Smaller:** an owner can undo a site administrator's revocation (`account.ts:1810` records no revoker; `api/agents.ts:731`).
+  - Both reported to platform-lead for a production owner.
+- **Absent on main:** A1, A3's chain variant, T1, T2 (main lists only collaborators), T4/T5, W1 (main has no rename), W2, C1.
+- **Regressions:** main already guarded several of these, and the port lost them:
+  - `fullCredential`/`fineGrainedWrite` (`api/agents.ts:146`, `auth/can.ts:511`);
+  - collaborator writes through `can()` with chain, grant and token caps (`v3-repos.ts:942`);
+  - a job token's liveness (`ci/store.ts:3459`).
+  - Lesson for the port: check what the matching main code guarded.
+
 ## Found sound
 
 - **Seal verification** (`claims.ts:1114-1170`): it verifies over `"v2." + payload` exactly as received and parses fields only after the signature passes. The ring comes from the claim kind (`KIND_KEYS`), so a service key never verifies a principal seal or the reverse. There is no default-kid fallback, and private JWKs are refused in public vars. `exp` has 5 s of skew and is capped at each kind's lifetime. `aud` must include the receiving Worker. A nested `on` is fully re-verified with its own kind, `aud` and `exp`. A service claim carries exactly one of `on`, `anonymous` or `for`, and `for` is accepted only from named issuers and purposes. `anonymous` is never taken as signed in.
