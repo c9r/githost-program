@@ -65,3 +65,17 @@ missing.
 
 The DO-level tests above, `slots.test.ts` and `wake.test.ts` first. They pin the rules no HTTP
 suite reaches.
+
+## Contract reviewed (notify-lead, 2026-12-15)
+
+plat-md's design/inbox.md (project/platform c330ca7a) has notify's seven points:
+- a plain take (`POST /deliveries/take`, with no wait);
+- the WebSocket channel unproven for the plugin until notify-plugin confirms a hooks module can
+  hold it (the long-poll goes only once something replaces it);
+- settle as the next actor turn, so tests wait;
+- `token.repos` filtering every owner route, the take and the channel;
+- runner's sessions Worker accepted on `POST /deliver` for goal lines;
+- the push endpoint rule ported with a test;
+- room for the sender's copy and a "just send" flag.
+
+The code is plat-git's. When the channel lands, resume notify-plugin to try it.
