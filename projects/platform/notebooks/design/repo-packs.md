@@ -104,7 +104,7 @@ invocation makes.
 | `POST /git/fetch` `{wants, haves, shallow, deepen, filter, tags, protocol}` | Authorize and plan: stream (keys that concatenate to the answer) or engine. Returns the plan with a `fetch` grant, or git's own `ERR` text when refused. | RepoService's `/git/fetch`, for git's principal (read) | 0 |
 | `POST /git/receive` (streamed body) | Authorize, forward the body to EngineDomain receive-pack, check ref names and kinds, then CAS and insert the pack in one `transactionSync`. Returns report-status data. | git, for a principal (write; path grants) | ≤ 3: engine 1, Account admission 1 with plans, the Loader for push hooks (plat-md's count) |
 | `POST /packs/grant` `{purpose, read?}` | A `code` grant for engine code reads (tree, blob, blame, diff, archive, search). | api, mcp, web, ci, for a principal (read) | 0 |
-| `POST /packs/imports` and `…/:id/complete` | Start an import upload (EngineService) and finish it: the engine import, then CAS. | api, for a principal (write) | 1; ≤ 3 |
+| `POST /imports/start`, `…/:id/url`, `…/:id/part`, `…/:id/finish`, `…/:id/commit` | An import: the multipart upload created and owned here (aborted at a day by `imports/expire`), a part's presigned URL or where RepoService puts it, then finish (R2 complete, reserve, receive and grant) and commit (each update checked as a push's, then the receive's commit, all or nothing). See "Imports: as built" below. | S(api, imports) on a principal (write) | 2; 1; 1; 3; 1 |
 | `POST /packs/jobs/:job_id` `{result}` | A Container job's report, delivered by repo's `githost-pack-jobs` consumer. It records the result in the job row and enqueues `packs/swap`. | repo's own queue consumer (the binding authenticates it); the `job_id` rechecked against `pack_jobs` | 0 |
 
 Typed client (`packs-client.ts`): `refs`, `fetchPlan`, `receive`, `grant`, `importStart`,
@@ -222,7 +222,6 @@ refuses, and its output goes to garbage; the delete's own drain removes the rest
 | `GET /packs/tmp/:key` | Stream an engine-built fetch pack, then delete it (also on cancel) | a `fetch` grant naming the key's prefix | 2 |
 | `POST /packs/delete` `{keys ≤ 1000}` | Collect | repo, for the repository named, keys under its prefix only | 1 |
 | `POST /packs/list` `{cursor}` | One page of the orphan sweep | repo | 1 |
-| `POST /imports`, `PUT /imports/:id/:n`, `POST /imports/:id/complete`, `DELETE /imports/:id` | An import's multipart upload, one part (≤ 64 MiB) per request | a `push` grant | 1 each |
 
 Typed client: `concat`, `tmp`, `deleteKeys`, `list`, and the import calls. Callers are RepoService
 (`concat`, `tmp`), the Repo DO (`deleteKeys`, `list`, `importStart`) and api (parts).
@@ -341,7 +340,7 @@ refills dominated, and those are whole packs, over KV's value size anyway.
 |---|---|
 | `git.ts`, `fetch/`'s protocol half, `wire` wasm framing | git |
 | `fetch/plan.ts`'s planning, `packstore.ts` (`repackPlan`, `reclaimPick`), the repack/reclaim/collect/sweep code in `repo.ts` | repo's pack aspect, rebuilt as the messages and sagas above |
-| `PackConcat` streaming, R2 reads and deletes, `imports.ts`' upload half | EngineService |
+| `PackConcat` streaming, R2 reads and deletes | EngineService; `imports.ts`' upload half went to RepoService and RepoDomain (below) |
 | `container.ts`, `engine-size.ts`, the Engine DO | EngineDomain |
 | `internal.ts`, `EngineEgress` | EngineEgress, with grant checks in place of HMAC |
 | `crates/engine` | unchanged, plus: jobs that report to `jobs.internal`, grant passthrough on egress, forget-on-call with tombstones, unsigned image markers |
@@ -388,3 +387,20 @@ refills dominated, and those are whole packs, over KV's value size anyway.
 5. **Grant size:** `keys` in a header binds at about 2,300 packs (128 KB), as today. Fine for the
    classes we size, but say so if you'd rather the grant name a list version, and the engine fetch the
    list itself.
+
+## Imports: as built (plat-d1, 2026-12-15)
+
+This design put an import's upload in EngineService (`POST /imports`, `PUT /imports/:id/:n`, …), with api sending the parts there. As built, **RepoService and RepoDomain hold the upload**, and EngineService has no import calls. The reason is the worker graph: api binds auth, repo and web, not engine (config/workers.ts), so api can't reach EngineService. The parts would have had to pass through RepoService anyway. Going through RepoService and RepoDomain also lets the repository own the upload the way main's gateway does (the multipart-owner model, main 99014b98e), with its own expiry, and lets complete reuse a push's commit transaction.
+
+- **api:** `/api/repos/:owner/:repo/imports/…`, and the flat `/api/repos/:repo/imports/…` for acceptance repositories. Each route is the caller plus one RepoService call on S(api, imports) acting on the caller's seal.
+- **RepoService** `/imports/:owner/:name/…`:
+  - start (2 subrequests);
+  - a part's presigned URL (2);
+  - a part piped to R2 through a FixedLengthStream (3);
+  - complete (5): RepoDomain finish, then EngineDomain `/import`, then RepoDomain commit, then the uploaded object deleted.
+- **RepoDomain** owns the upload: an `imports` table, plus an `imports/expire` message at a day that aborts the upload if it's still open.
+  - commit checks each update as a push's start does: it calls `refCheck` and refuses `refs/for/*` and duplicates.
+  - It then calls `applyReceive`, the push commit split from git's claim check, in one transaction, all or nothing.
+- **EngineDomain** `/import` takes a push grant that writes the repository. Both the pack key and the uploaded object must be under the repository's prefix. It forwards to the Container's native `/import`, which reads the object through EngineEgress `GET /internal/imports`.
+- **Direct parts:** presigning lives in `@githost/lib/presign`, shared with the gateway. Repo signs with `R2_S3_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` when they're set. Locally they aren't set, so parts come through RepoService.
+
