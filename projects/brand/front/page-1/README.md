@@ -1,33 +1,32 @@
 # The front page as built: what was decided, and why
 
-*brand-page, 2026-12-15, third round: the new first screen. githost branch `proposal/brand-page/1`; the page is `apps/web/src/pages/-/front.astro`, with one helper in `lib/front-colony.ts`. The pictures are of that branch, in Chrome, with motion on: [desk](page-1440.png), [tablet](page-820.png), [phone](page-390.png). The first screen alone, as a visitor gets it: [desk](first-screen-1440x900.png), [phone](first-screen-390x660.png). [The link preview](social-card.png). Words: [target.md](../target.md).*
+*brand-page, 2026-12-15, fourth round: the settled words and order. githost branch `proposal/brand-page/1`; the page is `apps/web/src/pages/-/front.astro`, with one helper in `lib/front-colony.ts`. Pictures, in Chrome with motion on: the whole page at [desk](page-1440.png), [tablet](page-820.png) and [phone](page-390.png); the first screen alone at [desk](first-screen-1440x900.png) and [phone](first-screen-390x660.png); [the link preview](social-card.png). Words: [target.md](../target.md).*
 
-**Order:** hero, the opening, the plan, the team, the night, how to start, plans (only where an instance sets them), the close.
+**Order:** the first screen, the plan, the night, the team, how to start, plans (only where an instance sets them), the close.
 
-- **The first screen is design-head's setting:** one headline, the second line close under it at about two fifths of its size (nearer half on a phone), medium weight and full ink, then one sentence, the buttons, and the line that says what githost is, in full ink too. On a 390 by 660 phone the button ends at 380. The second line may change once more: it's `HERO.line` in front.astro, `second` in brand/mark/social.ts (then `pnpm brand`), and README.md.
-- **The front page had no link-preview tags,** so a shared link to it never showed the card. It has them now.
 - **One page for everyone, in daylight.** Night and day are both inside it, so there's no separate dark version.
-- **The night is the page's one big gesture.** Dusk, night and dawn are the ground itself, and one thread runs down it with whoever acts sitting on it. No words stand on the dusk or the dawn, so contrast holds. It takes other moments without a new layout.
-- **The opening is four lines with the weight in two places:** "External callers were not checked.", said once and then gone, and the customer's line, the largest. The heading is one line in the file (`#why-title`), to swap for the new reader.
-- **Pictures are the product's own shapes:** STATUS.md as written beside the page it becomes, the commit one line names, the decision page after a click.
-- **The story is invented and says so once,** under the opening: "An example, as are ines and the agents below."
-- **The cast is ines, lead, builder-7, docs and linkcheck.** A creature's form comes from its name, and these five look different from each other. docs stands where target.md says scout.
-- **builder-7 has no branch limit; docs has one.** A question is written to the default branch, so an agent limited to its own branches couldn't ask. builder-7 works on a branch by choice. `contents: write` is enough to ask and to push.
-- **No budget yet.** It was built, with bars showing each share of its maker's, and is in the branch's history.
-- **No motion below the hero,** except a slow sway at the close, and only where the pause button is shown.
+- **The first screen** is one headline, one paragraph at one size (its first sentence in medium weight and full ink), the buttons, and the line that says what githost is. On a 390 by 660 phone the button ends at about 372.
+- **The night is the page's one big gesture,** in the middle with daylight on both sides. One thread runs down it with whoever acts sitting on it. It ends with the answer acted on: one new commit leading the same branch's list.
+- **The story is invented and says so once,** by the plan's picture.
+- **The cast is ines, planner, builder-7, scout and linkcheck,** and the agents are acme's. An organization's agent is named `acme/planner`, and a creature's form comes from that whole name. They also look more different from each other than they did as ines's own.
+- **The call and the refusal are githost's own output** ([team.md](../team.md)), run locally with `acmeco` where the page says `acme`. The answer is cut to login, creator and token. The refusal's words were printed for another agent in the same run (brook), asking for the same thing.
+- **Each grant repeats its maker's end date and branches,** because githost refuses one that leaves them out.
+- **builder-7 has no branch limit.** A question is written to the default branch, so an agent limited to its own branches couldn't ask.
+- **The front page had no link-preview tags,** so a shared link to it never showed the card. It has them now.
+- **No motion below the first screen,** except a slow sway at the close, and only where the pause button is shown.
+- **Taken off, and in the branch's history:** the budget's bars, our own December 14 log, and the four-line opening about the old API.
 
 ## Checked
 
-Chrome at 1440, 820 and 390, looked at whole, and the first screen and the team at 360. WebKit at 1440, 820 and 393 on the round before this one; this round only its first screen and the team were captured there. Web typecheck, oxlint and the brand file tests pass.
+Looked at whole in Chrome and WebKit at 1440, 820 and 390. builder-7 was then drawn larger on the thread, and that was seen in Chrome only. Web typecheck, oxlint and the brand file tests pass. The struck-out gray text is 4.7 to 1 on the page's ground, by calculation; axe hasn't run.
 
-## Not checked, and it matters
+## Not done, and it matters
 
-- **The call and its refusal aren't real output.** The shape and "is outside the creator's grant" are from the gateway's code (`apps/gateway/src/accounts/grant.ts`). The new system words the refusal differently (`excessOf` in apps/auth). Real output from githost.ai replaces both.
-- **The start section isn't the real commands yet.** It shows the two files and a paragraph until brand-product has run the shortest start.
-- **The team's words aren't true on githost.ai yet:** see target.md's table.
+- **The start section isn't the real commands yet.** It waits for brand-product's script: about four steps, with the issue file as the picture.
+- **Some words aren't true on githost.ai yet:** starting agents as a permission of its own, and a planner that can bring its agents in without being an administrator. See target.md and team.md.
+- **The night's last step** hasn't been seen with a real session: an answer heard, and the work changed by it.
+- **No full serve, UI gate, web tests or axe.** One serve near the end, to spare the machine. The first UI gate try was stopped because the page had changed; before that it reported `BoardRoadmap.astro:531` (`.rm-peek`) for its baseline in Safari, which is on main and isn't this page's.
 - It's assumed that a commit ID in STATUS.md becomes a link. The engine's Markdown does it; I haven't seen it on a served page.
-- Rendered from the real source in a small Astro build of this one page. No full serve, UI gate or axe run yet.
-- `main` has moved since the branch last merged it.
 
 ## Looking at it quickly
 
