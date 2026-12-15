@@ -95,6 +95,13 @@ construction guard (6f9e7e9c9). Restoring a deleted repository ships with the sw
 **Owned outside platform:** auth's session, budget and usage aspects are runner-server's (runner-lead's), and
 plat-retire reviews them.
 
+**Later (githost project/platform e84a1fa13):** `pnpm serve:system` runs the whole target (every Worker plus the
+native engine) on one port (plat-md). web binds auth and repo only, with 78 pending pages held to shrink
+(plat-web). repo calls the real engine (plat-d1). The Tenant serves the feed and reviews, and a scanned-out page
+keeps its cursor (plat-git). auth has runners, budget and usage (runner-server, reviewed by plat-retire). On
+main: tree-commits (22e8568fa, plat-pack). Read owners: CI is plat-actors'; decisions, the record and projects
+are collab-port's.
+
 **In flight:** kept tips (gating on main), then a deleted repository's owner restore on main, which ships
 the undo line; RepoService /git/* assembly (plat-d1); the engine port; collab's issue and pull handlers
 (collab-port); the directory agents index (plat-fetch); markdown composition (plat-web); mcp (plat-record);
