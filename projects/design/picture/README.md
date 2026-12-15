@@ -10,6 +10,8 @@ Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put 
 - **An assumption is one sentence with three parts:** what's assumed, what's being done because of it, and how the agent knows. "I looked through our own code" is what shows the hole.
 - **After a correction you see who has heard and who hasn't answered,** including someone nobody handed the work to. In brand-product's trial (project/brand, front/product-checks.md) an agent had built on the guess by reading the merged code. It wasn't told, its pull request still said ready to merge, and the person believed it was done. How githost would know that agent rests on it is open.
 - **Affected work that nobody holds is offered to be taken up,** since no one is there to answer, and the page would look finished without it. Those who aren't affected are one folded line.
+- **The stretch of time is the heading.** It starts from when you were last caught up, and you say when that is, with one button at the end. A glance or a reload changes nothing. Tapping the heading offers a few moments githost already knows: when you last looked, when you put Kyoto first, when it all started. There's no calendar.
+- **Most of the page doesn't depend on it** (product-head's point). What you put first, what they're assuming and what's ready for you stay until they're settled. Only "Changed direction" and "Finished" are about a stretch of time, so a wrong start can hide something finished and never a wrong assumption.
 - **"Ready for you", not "Waiting for you"** (the owner). Waiting says an agent is stuck and it's your fault. Ready says the work is done and it's yours when you want it.
 - **It's stated, never asked.** brand-audience found that people resent an agent that asks and then goes ahead. So there's no question on the card, and whether a plain statement lands better is still a guess.
 - **The answer is a sentence too.** There is no approve or reject. You say what you know, and each agent resting on it says what it's changing.
@@ -36,6 +38,17 @@ Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put 
 ## Could today's roadmap have shown the three-day estimate on the night of December 14?
 
 Read in the code, not run against that night: no. Its smallest step is a whole day and its closest zoom is a month, so three hours and one day look the same. It draws issues that have dates; an issue without any is in a folded "Not scheduled" list, and work with no issue isn't there at all. It also shows no past durations. The work nobody planned is what mattered that night, and it would have been missing.
+
+## What Thursday has to be told (lead's question, for the status tool)
+
+Everything else on the page can be worked out from who, when, what was put first, issues, branches and merges. These can't:
+
+1. **The sentence:** what the agent is doing, and what came of it. Activity gives "5 pushes", which isn't what came of it.
+2. **Which words are the assumption.** Without that nothing can be underlined, ordered or corrected in place.
+3. **How it knows, with the assumption.** "I looked through our own code" is the line everyone stopped on, and the order depends on it.
+4. **Which issue, only when it isn't obvious.** With it, work sits under what you put first. Without it, it's "Also under way", which is honest.
+
+So: a sentence always, an issue when there is one, and an assumption with how it knows when there is one. What rests on it isn't a field. The agent looks for that when it's corrected, and the page says "as far as builder-7 knows".
 
 ## The front page's "Go away. They'll keep going."
 

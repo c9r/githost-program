@@ -126,7 +126,8 @@ ${said ? `<p class="kept">Kept with the old API. Whoever works on it next will s
 const small = (l: string, words: string, rest: string) => `<article class="row">${says(l, `<p>${words}</p>`, `<p class="meta">${rest}</p>`)}<button class="btn quiet">Correct this</button></article>`;
 const asked = (what: string, stands: string, who: string) => `<div class="asked"><p class="rest-t">${what}</p><p class="rest-s">${stands}</p><span class="on">${mark(who, 24)}<span>${short(who)}</span></span></div>`;
 const catchUp = (said: boolean) => `
-<header class="top"><h1>Since Tuesday evening</h1>
+<header class="top"><details class="since-m"><summary><h1>Since Tuesday evening</h1></summary><ul>
+<li aria-current="true"><b>You were last caught up</b><span>Tuesday evening</span></li><li><b>You last looked</b><span>This morning, 8:10</span></li><li><b>You put Kyoto first</b><span>Tuesday, 3 PM</span></li><li><b>This all started</b><span>Monday</span></li></ul></details>
 <p class="lede">You put Kyoto first, and it’s done. One agent has taken up something that isn’t on your list.</p></header>
 <section><h2>What you asked for</h2><div class="sheet rows">
 ${asked("Pins land a street off in Kyoto", "Done on Wednesday", "ines/builder-4")}
@@ -146,7 +147,8 @@ ${small("ines/planner", `${guess("Being ready for January matters more than the 
 <section><h2>Changed direction</h2><article class="sheet pad">${says("ines/planner", "<p>We’ve stopped making our own postcode index. The public one covers everywhere you deliver and is updated weekly.</p>", `<p class="meta">Two days’ work set aside, and kept. <a href="#">How it was decided</a></p>`)}</article></section>
 <section><h2>Finished</h2><div class="sheet rows">
 <article class="row">${says("ines/builder-4", "<p>Kyoto’s pins land on the right door. I checked all 412 addresses from the customer’s list.</p>", `<p class="meta"><a href="#">See the map</a></p>`)}</article>
-<article class="row">${says("ines/builder-9", "<p>You can search a thousand addresses at once. It takes about nine seconds.</p>", `<p class="meta"><a href="#">Try it</a></p>`)}</article></div></section>`;
+<article class="row">${says("ines/builder-9", "<p>You can search a thousand addresses at once. It takes about nine seconds.</p>", `<p class="meta"><a href="#">Try it</a></p>`)}</article></div></section>
+<section class="end"><p>That’s everything since Tuesday evening. What isn’t settled stays here either way.</p><button class="btn">I’m caught up</button></section>`;
 page("thursday", "Since Tuesday evening", catchUp(false), `document.querySelector("#tell").addEventListener("submit",(e)=>{e.preventDefault();location.href="later.html#one"})`);
 page("later", "A minute later", catchUp(true));
 

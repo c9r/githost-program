@@ -683,6 +683,17 @@ summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
 .pick small{display:block;font-weight:400;font-size:var(--text-meta);color:var(--fg-muted)}
 .pick .on-it{border:2px solid var(--fg-success)}
 @media (max-width:55rem){.away{grid-template-columns:1fr}}
+
+/* The stretch of time is the heading itself, and opens to a few moments. No calendar. */
+.since-m{position:relative}
+.since-m summary{display:flex;align-items:center;gap:.625rem;list-style:none;font-weight:inherit}
+.since-m summary::-webkit-details-marker{display:none}
+.since-m summary::after{content:"";width:.55rem;height:.55rem;border:solid var(--fg-muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-.15rem,-.15rem)}
+.since-m ul{position:absolute;z-index:2;top:calc(100% + .5rem);left:0;width:min(24rem,100%);margin:0;padding:.375rem;list-style:none;background:var(--bg-overlay);border-radius:var(--radius-container);box-shadow:var(--shadow-overlay)}
+.since-m li{display:flex;justify-content:space-between;gap:1rem;padding:.625rem .75rem;border-radius:8px;font-size:var(--text-sm)}
+.since-m li b{font-weight:500}.since-m li span{color:var(--fg-muted)}
+.since-m li[aria-current]{background:var(--bg-selected)}
+.end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.5rem;border-top:1px solid var(--border-default);font-size:var(--text-sm);color:var(--fg-muted)}
 </style>
 <nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html" aria-current="page">Three weeks on</a></li></ul></nav>
 <main>
