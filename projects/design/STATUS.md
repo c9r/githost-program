@@ -11,6 +11,24 @@
 - Words: the check is `link-check`, the claim "All green on my machine." The close is "Be the lead. Let the repository be the go-between." (candidates sent to lead).
 - The lesson: look at a page whole, as a first-time visitor, at every width and in motion, before calling it done. Frames are review/front-pass/ (after the freeze).
 
+**Projects is whole (2026-12-15):** board, table, saved views and roadmap, plus lanes by goal, on githost main (68c4d51e2, then the roadmap's words at 4c2017e07). The set lead showed the owner is review/projects-four/. Lead's two catches on the roadmap are fixed: a bar ending after its goal says "ends after its goal" ("past due" only for overdue), and every bar holds its own title. Next on main: the board's head moves under the project picker (description, then the status line), with the count beside the results (projects-ux).
+
+**Dates on code pages (decided 2026-12-15, at the owner's catch):**
+- A date that answers "when did this change" is the commit's committer date: in file rows, a folder's latest, history and its day groups, blame and the file page. Never the push time.
+- "Latest" is the first commit in history order. The old pick, the newest push time among equal times, is why a history pushed at once read "today" everywhere.
+- Committer, not author, because history lists run in history order and committer dates follow it. My first reason, that rewrites reset committer dates, was wrong, as lead showed: this morning's rewrite kept them.
+- Rows read "Rhea Moon · 21 d ago · pushed by builder-1", the date beside the author. The commit page splits "As the commit claims" (authored, committed when it differs) from "As the host recorded" (pushed by, verified).
+- No "to <branch>" until pushes record which ref carried each commit (gap commit-push-ref, plat-actors).
+- Hovers read "Dec 3, 2026, 14:03 UTC" everywhere.
+- On main: 7993e13d5 (pr-type) and plat-web's relative() and blame. On the port: plat-web/34–39.
+
+**Port calls (2026-12-15, later):**
+- Held until their gaps close: /repos (row-facts-1, open pull requests per row) and /agents (viewer-people; the page can't switch in halves).
+- Lifted: the run and job pages (re-run, cancel and logs are in).
+- Accepted for now: the Actions list without an Actor filter (ci-run-actor); a base-role member reads "Writes every repository in acme"; the agent's Credentials card gets "Manage tokens…" plus a one-click "Revoke builder-1…" as the emergency stop.
+- Restore pages are signed: a "Deleted repositories" list, rows saying when each is restorable until, and a neutral Confirm.
+- The diff budget is on main (65fe8252a): compare on a 1,397-file branch went from 11.3 s and 29 MB to 0.57 s and 3 MB.
+
 **Signed after the build hold (2026-12-15, morning):**
 - Goal lanes (projects-ux; githost main 5e9342fde): a goal heads its lane; a sub-goal is a card in its parent's lane and a lane of its own; one Next per column. In the table an empty group's one row is "+ Add item" ("None" only to someone who can't add). Board columns narrow to 14rem so five fit at 1440; the clipped end fades only while there's more.
 - Saved views (views-ux): signed with four changes, all made (Save and Discard on the tab row so the toolbar never moves; refused writes lead with "Not saved." and the like; one's own save folds "catching up" into the flash; the invalid-query empty state quotes what applied and "Did you mean" is a link). It lands after its four frames are taken again.
