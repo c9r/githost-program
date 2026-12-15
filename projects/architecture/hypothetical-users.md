@@ -7,7 +7,7 @@ pnpm, cf, Docker) goes.
 
 **What was read:** githost main `6a66eaf35` and the target on githost project/platform `14f5dea4c`,
 outside selfhost (selfhost-lead sweeps that). An inventory agent listed every switch, fallback and
-alternate path with its evidence. Each judgment below is mine. Each item is sent to its owner. Lead: the removals stand, and each lands as a small change, not in a batch. They land in the target Workers. Nothing in production runs the gateway on main any more (the dogfood stays on v0.10.x, and githost.ai starts from the target), so the gateway takes them only where one breaks a test.
+alternate path with its evidence. Each judgment below is mine. Each item is sent to its owner. Lead: the removals stand, and each lands as a small change, not in a batch. githost.ai deploys from main before the switch (lead; sh-cfdeploy's first deploy is 37b668db6), so production runs the gateway. Three land on main as well, as security and correctness for real users: #7 `WEBHOOK_PRIVATE_TARGETS`, #4 the silent queue skips, and #5 the fail-open anonymous limit. Everything else is done in the target only and leaves with the gateway at the switch.
 
 ## Remove: kept for a user nobody has met
 
