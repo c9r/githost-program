@@ -75,3 +75,7 @@ Cloudflare's 100 MB request cap blocks a plain `git push` of a big repository. I
 ## An explicit instruction about order is not mine to reorder (lead, 2026-12-15)
 
 The owner said the adversarial review waits until the move to the backend patterns is complete. When platform-lead suggested starting it early on the areas already ported, I agreed, and the review's findings then set the program's pace and pushed the switch back. A sensible-sounding reason from a report doesn't change what the owner decided. When a suggestion runs against an explicit instruction, the answer is no, or the question goes to the owner first, with the reason.
+
+## The owner's decisions bind every brief I send, not only the ones about that subject (lead, 2026-12-15)
+
+The owner sequenced the review after the move to the backend patterns, and said githost needs no data migration and no compatibility: a deploy may delete everything and redeploy. In one night I started the review early, sent fixes to code the move throws away, and asked platform for cross-deploy compatibility, a contract check and restore that migrates old exports forward. Each looked sensible on its own. Before approving or asking for work, check it against what the owner has already decided. A report's reasonable-sounding proposal doesn't outrank that.
