@@ -283,3 +283,12 @@ Reviews:
 - /91 (kept/expire, repo half) is correct. One nit sent: a malformed body expires everything,
   where main answered 400.
 - /89 (main) and /90 (E2 (1)) are correct.
+
+Later the same day:
+- **Parity record.** Rebased onto plat-record's admin-routes-1 (71852de4a) and resent as
+  af126d520. Their rows E-6/7/8/27 (different) are kept, and E-8 moved to the token refusal. The
+  unported admin rows are owned by plat-record, per platform-lead.
+- **E6.** platform-lead gave the port of main's engine fixes (E-55..E-60) to plat-mainfix.
+- **E5.** Fixed on proposal/plat-pack/93 (01c9c0434), which I reviewed and found correct; it's
+  pending merge. A receive records the packs listed when it opened and passes them as `known`.
+- **/92.** Reviewed and correct: the held restart's deadline now stops whatever is running.
