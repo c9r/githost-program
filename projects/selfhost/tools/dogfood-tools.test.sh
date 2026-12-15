@@ -112,9 +112,9 @@ grep -q '^argv: ' "$S/git.log" && ! grep -E "^env: |fakerecordcred|$MT|$MB" "$S/
 A=$T/agents/w1; mkdir -p "$A/.githost"; git clone -q "$P" "$A/program"
 printf '[credential "http://127.0.0.1:7899"]\n\thelper = store --file=%s\n\tusername = w1\n' "$A/.githost/git-credentials" > "$A/.githost/gitconfig"
 (cd "$A/program/projects" && DOGFOOD_URL=http://127.0.0.1:7899 DOGFOOD_PROGRAM_URL="$P" sh "$HERE/dogfood-repoint.sh") > "$T/rp.log" 2>&1 \
-  && [ "$(git -C "$A/program" remote get-url origin)" = "$P" ] && [ "$(git -C "$A/program" config --get include.path)" = "$(cd "$A" && pwd -P)/.githost/gitconfig" ] \
+  && [ "$(git -C "$A/program" remote get-url origin)" = "$P" ] && [ "$(git -C "$A/program" config --local --get include.path)" = "$(cd "$A" && pwd -P)/.githost/gitconfig" ] \
   && [ "$(git -C "$A/program" config --get credential.http://127.0.0.1:7899.username)" = w1 ] && ok "repoint: origin set, credentials included, master readable" || { bad "repoint"; cat "$T/rp.log"; }
-(cd "$A/program" && DOGFOOD_URL=http://127.0.0.1:7899 DOGFOOD_PROGRAM_URL="$P" sh "$HERE/dogfood-repoint.sh") > /dev/null 2>&1 && [ "$(git -C "$A/program" config --get-all include.path | wc -l | tr -d ' ')" = 1 ] && ok "repoint twice: one include" || bad "repoint rerun"
+(cd "$A/program" && DOGFOOD_URL=http://127.0.0.1:7899 DOGFOOD_PROGRAM_URL="$P" sh "$HERE/dogfood-repoint.sh") > /dev/null 2>&1 && [ "$(git -C "$A/program" config --local --get-all include.path | wc -l | tr -d ' ')" = 1 ] && ok "repoint twice: one include" || bad "repoint rerun"
 mkdir -p "$T/agents/w2"; git clone -q "$P" "$T/agents/w2/program"
 (cd "$T/agents/w2/program" && sh "$HERE/dogfood-repoint.sh") > "$T/rp2.log" 2>&1 && bad "repoint without enrollment" || { grep -q "no .*gitconfig yet" "$T/rp2.log" && ok "repoint before enrollment says to wait" || { bad "unenrolled message"; cat "$T/rp2.log"; }; }
 echo "failures: $FAILS"

@@ -279,3 +279,13 @@ Lead's call: move now, without waiting for the storage crossing. platform-lead s
 - **Agents repoint themselves:** `sh projects/selfhost/tools/dogfood-repoint.sh` in their own clone. It includes `.githost/gitconfig` in the clone's config, sets origin to githost, and checks that it can read the master.
 
 Tests: dogfood-carry.test.sh 10/10 (two local repositories, no build); dogfood-tools.test.sh with the repoint checks. dogfood-cutover.test.sh now covers enroll --all, a push to 7711 after the flip being carried, and the agent repointing and pushing as itself.
+
+## The push 500s: an export left open (selfhost-lead, 2026-12-15)
+
+After the cutover, every push to the dogfood failed with HTTP 500 in receivePack: "UNIQUE constraint failed: _x_o_meta._rowid_". The cause was an export snapshot of githost/program left open, most likely by the first scheduled backup, which starts once the dogfood is the master. platform-lead and plat-d1 found the mechanism. The snapshot's BEFORE INSERT and BEFORE UPDATE triggers both copy the row into the shadow table, and the outer upsert's conflict policy overrides the triggers' OR IGNORE, so the second change to a one-row table fails. The backup client drops its export in a `finally`, so only a backup process that died partway leaves one open; the alarm drops it a day later.
+- **Mitigation, no release:** BACKUP_HOURS=0, then the owner starts an export and DELETEs it, since a start drops any open snapshot first. That takes the repository's admin role, so I couldn't do it from my sandbox (I'm maintain).
+- **Fix:** plat-d1 made the shadow save skip rows already saved and has the schema step reinstall an open snapshot's triggers, on main and hotfix/v0.9.1.
+- **Tools:** a failed scheduled backup now waits an hour before it's tried again (logs/backup.tried), where before it was retried every minute and opened a snapshot each time.
+- My reproduction on a fresh v0.8.0 with the program repository's 27 branches didn't fail. It couldn't have: it ran no backup.
+
+The 777 MB trace store was Miniflare's local observability, which wrangler dev turns on by default (X_LOCAL_OBSERVABILITY). The serve now sets it to false and deletes state/wrangler/v3/observability at each start; it holds no githost data. The one-Miniflare serve from the cf move doesn't turn it on.

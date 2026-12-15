@@ -377,6 +377,9 @@ start)
     # register http://localhost:7800/signin/{github,google}/callback: localhost rather than
     # 127.0.0.1, which Google may refuse. dogfood.env can set PUBLIC_ORIGIN for another port.
     PUBLIC_ORIGIN=${PUBLIC_ORIGIN:-http://localhost:$PORT}
+    # wrangler dev keeps every request's trace in a local store (X_LOCAL_OBSERVABILITY, on by
+    # default) that only grows: off here, and the old one goes at each start. It holds no githost data.
+    X_LOCAL_OBSERVABILITY=false; export X_LOCAL_OBSERVABILITY; rm -rf "$R/state/wrangler/v3/observability"
     export PORT PUBLIC_ORIGIN GITHOST_STATE_DIR="$R/state"
     ACCEPTANCE_TOKEN="$(cat "$R/secrets/acceptance-token")"; AUTH_SECRET="$(cat "$R/secrets/auth-secret")"
     export ACCEPTANCE_TOKEN AUTH_SECRET
@@ -423,8 +426,12 @@ start)
     [ "${MIRROR:-in}" = out ] && { node "$R/tools/dogfood-enroll.ts" --all --new-only || true; }
     # Backups on a schedule: every BACKUP_HOURS (dogfood.env; 24 while this is the master, else off).
     . "$R/dogfood.env"; H=${BACKUP_HOURS:-}; [ -n "$H" ] || { [ "${MIRROR:-in}" = out ] && H=24 || H=0; }
-    if [ "$H" -gt 0 ] && [ -z "$(find "$R/backups/latest/" -maxdepth 0 -mmin -$((H * 60)) 2>/dev/null)" ]; then
-      sh "$R/tools/dogfood.sh" backup || say "the scheduled backup failed (above); it's tried again in a minute"
+    # A failed one waits an hour before the next try (logs/backup.tried), never a retry every minute:
+    # each try opens an export snapshot on every repository, and a busy master is the worst time.
+    if [ "$H" -gt 0 ] && [ -z "$(find "$R/backups/latest/" -maxdepth 0 -mmin -$((H * 60)) 2>/dev/null)" ] \
+      && [ -z "$(find "$R/logs/backup.tried" -maxdepth 0 -mmin -60 2>/dev/null)" ]; then
+      touch "$R/logs/backup.tried"
+      sh "$R/tools/dogfood.sh" backup || say "the scheduled backup failed (above); it's tried again in an hour"
     fi
     sleep 60 & LOOP=$!; wait "$LOOP" || true; LOOP=
   done
