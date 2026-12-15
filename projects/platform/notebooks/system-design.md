@@ -15,7 +15,7 @@ gateway in parallel, and switched in one go when unit, the battery and acceptanc
 | **web** | pages (the sign-in page `/signin`, privacy and terms included), `/-/img/` | nothing | its service key; the image-proxy MAC key | auth, repo (services and DOs); D1 `directory` and `facts` (read); KV `assets`; the rate limiter |
 | **api** | REST (`/api/v3`, `/api/graphql`, `/api/*`) and `/acceptance/*` | nothing | its service key; the acceptance token | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **mcp** | the MCP endpoint | `SessionDomain` (MCP sessions) | its service key | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
-| **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | auth (`/credentials/verify` only), repo |
+| **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | auth (`/service/credentials/verify` only), repo |
 | **auth** | its credential paths on the apex, by Cloudflare route: `/signin/*`, `/oauth/*`, `/billing/*`, `/.well-known/oauth-authorization-server*` (VizMode's way; below) | `AccountDomain` | the principal private key, its service key, sign-in client secrets, token and session hashes, OAuth server keys, Stripe | repo; D1 `signin`, D1 `directory` (accounts' writer); R2 `transcripts`; its queues |
 | **repo** | none | `RepoDomain`, `TenantDomain`, `InboxDomain`, `RunnerQueueDomain` | its service key; the data ring (CI secrets, webhook secrets); VAPID | engine, hooks; D1 `directory` (repos' writer), D1 `facts` (writer, from Tenant's alarm); R2 (CI logs, artifacts, release assets, which it streams in through RepoService after a Repo grant); KV `rendered`; its queues |
 | **engine** | none | `EngineDomain`, `RunnerDomain`, their Containers and egress | its service key | R2 (packs, archives) |
@@ -135,7 +135,8 @@ the DAG.
 | From → to | Carrier | What crosses | The callee accepts |
 |---|---|---|---|
 | router → web, git | call (service) | the public request, unchanged | nothing to check: router holds no key and adds nothing; web and git authenticate the request themselves |
-| web, api, mcp, git → auth | call (AuthService) | `POST /credentials/verify` (a token, Basic or OAuth bearer, giving a principal seal), `POST /sessions/resolve` (an opaque cookie, giving a seal), `/sessions/end`, and the service routes for sign-in settings, invites and identities | a service claim from that front, with purpose `verify`, `session`, `admin` or `identities`. For `verify` and `resolve`, the credential is the authority |
+| web, api, mcp, git → auth | call (AuthService) | `POST /service/credentials/verify` `{credential, aud, rid, meter}`: any raw credential (a Basic password, a bearer, a session cookie's token) to a principal seal, plus `viewer` for a session. auth routes by the token's account tail, 1 subrequest. Refusals: 401 `bad_credentials` for all, 401 `grant-expired`, 429 when the meter refuses. Also the `/service/` routes for sign-in settings, invites and identities | a service claim from that front, with purpose `verify`, `admin` or `identities`. For `verify`, the credential is the authority |
+| web → AccountDomain | call (DO) | sign-out: `DELETE /sessions/current` with the raw session token | the session token itself |
 | web, api, mcp → AccountDomain | call (DO) | profile, tokens, sessions list, billing, agents | a service claim from that front, `on` a principal seal whose subject may act on this Account |
 | git → RepoService | call (service) | `/git/refs`, `/git/fetch` (streams the answer back), `/git/receive` (streams the pack in, returns report-status) | a service claim from git only, `on` a seal or `anonymous`. RepoService resolves `owner/repo` in D1 (directory.md) |
 | api, web, mcp → RepoDomain, TenantDomain, InboxDomain | call (DO), after their own D1 resolve | reads and writes; code reads through `/code/*`, which repo answers through the engine | a service claim from that front, `on` a seal or `anonymous`. Each Domain checks the seal's authority from its own rows |
@@ -302,7 +303,7 @@ auth's principal seal. S(x, p) is a service claim from Worker x with purpose p.*
 | Request | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|---|
 | `GET /o/r.git/info/refs?service=git-upload-pack` | router | git | 1 | none |
-| | git | auth `/credentials/verify` (≤, isolate cache), RepoService `/git/refs` | ≤ 2 | S(git, verify); S(git, fetch) on seal |
+| | git | auth `/service/credentials/verify` (≤, isolate cache), RepoService `/git/refs` | ≤ 2 | S(git, verify); S(git, fetch) on seal |
 | | RepoService | D1 resolve, RepoDomain `/git/refs` | 2 | same claim, passed on |
 | `POST git-upload-pack` (ls-refs) | same shape | | git ≤ 2, repo 2 | |
 | `POST git-upload-pack` (fetch) | git | auth (cached), RepoService `/git/fetch` | ≤ 2 | S(git, fetch) on seal |
@@ -343,7 +344,7 @@ queue, each in its own consumer invocation with a bounded count.
 
 | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|
-| api | rate limiter; auth `/credentials/verify` (≤); D1 resolve; RepoDomain `/pulls/12` | ≤ 4 | S(api, read) on seal |
+| api | rate limiter; auth `/service/credentials/verify` (≤); D1 resolve; RepoDomain `/pulls/12` | ≤ 4 | S(api, read) on seal |
 | RepoDomain | KV `rendered`, one bulk get of the body's content-hash keys; on a miss, an engine render and a KV put | ≤ 3 | pack grant (code) for the render |
 
 api maps the Domain's values to v3 JSON and Link headers. Nothing of v3 is in the Domain
@@ -353,7 +354,7 @@ api maps the Domain's values to v3 JSON and Link headers. Nothing of v3 is in th
 
 | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|
-| mcp | SessionDomain (≤); auth `/credentials/verify` for the OAuth bearer (≤); D1 resolve; the tool's declared Domain calls | ≤ 2 + 1 + the tool's bound (each tool declares one, ≤ 4 today) | S(mcp, purpose of the tool) on seal |
+| mcp | SessionDomain (≤); auth `/service/credentials/verify` for the OAuth bearer (≤); D1 resolve; the tool's declared Domain calls | ≤ 2 + 1 + the tool's bound (each tool declares one, ≤ 4 today) | S(mcp, purpose of the tool) on seal |
 | each Domain | as for the API | its route's bound | |
 
 mcp calls the Domains' typed clients, never api's routes (inventory-shapes.md #4). Its in-process
@@ -364,7 +365,7 @@ calls to `/api/v3` (26 tools) and web's `/api` (28 tools) become client calls, e
 | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|
 | router | web | 1 | none |
-| web | rate limiter; for a stranger, the Cache API (a hit ends here); auth `/sessions/resolve` for the cookie (≤); D1 resolve; one composite read per Domain on the page (RepoDomain for the pull, InboxDomain for the header count) | ≤ 6 | S(web, read) on seal, or `anonymous` |
+| web | rate limiter; for a stranger, the Cache API (a hit ends here); auth `/service/credentials/verify` for the cookie's token (≤); D1 resolve; one composite read per Domain on the page (RepoDomain for the pull, InboxDomain for the header count) | ≤ 6 | S(web, read) on seal, or `anonymous` |
 | each Domain | its read route's bound | fixed | |
 
 Images on the page are their own requests (avatars, critter art, proxied images):
@@ -392,7 +393,7 @@ Domain the page shows", is declared per page, like a route's bound.
   deploy, and so does an instance with no provider complete. auth treats a provider without its pair
   as off (its /signin paths answer 404, and /signin/info doesn't list it). The `AUTH_…_CLIENT_ID` var goes from
   githost.config.jsonc, the render step and docs/selfhost/signin.md.
-- **The session cookie is opaque.** It's `gs_<accountId>_<secret>`, so `/sessions/resolve` goes
+- **The session cookie is opaque.** It's `gs_<accountId>_<secret>`, so verify goes
   straight to one Account, which compares the hash. No front ever holds anything that can make a seal.
 
 ## The port
