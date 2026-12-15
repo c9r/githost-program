@@ -76,7 +76,11 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 **Landing (the owner, 2026-12-15):** land once the checks that can catch a real break in your
 change pass: types, lint, and the change's own tests. Don't sit idle on long suites. Work on
 while they run, and if one fails after landing, fix it forward on main promptly: main may be red
-briefly, never left red.
+briefly, never left red. Since later on 2026-12-15, nobody runs the full gate before landing. Run
+the suites relevant to your change and land. Selfhost runs the full suites on main in the
+background and sends any failure to the lead whose area it hit, so for notify that's
+notify-lead, who fixes it forward or passes it to the worker who knows the code. This gets
+stricter closer to release.
 
 **Before any serve (lead, 2026-12-14):** pull githost main (the port-leak fix, 545e0a0a), run
 `pnpm install --frozen-lockfile` at its root, and check that
