@@ -83,23 +83,25 @@
 
 **Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
 product-head, 2026-12-15).
-1. **Step 2 is built:** `proposal/projects-ux/issue-files-2` (f14ffe849). rev-authority passed it at a6fe2d1c3; the one
-   commit since brings the routes' declared subrequests under the limit of 16.
-   - What it does: every way of opening an issue writes a file where the repository has a `.githost/` directory, and
-     githost commits for someone with a role who can't push. A repository without `.githost/` keeps numbered issues,
-     even with an `issues/` folder of its own. A locked branch takes nothing. The words in an issue's title close
-     nothing.
-   - Left: full typecheck and system tests (queued). Nobody has seen it in a browser; design-head wants a person
-     answering on a phone. It goes to main with or after hooks-build's issue-file events.
-2. **Putting a card first on a project's own branch.** Today a card moves only if its file was read from `main`
-   (`movable`, record-board.ts), and nothing says so. plat-record has the write (`issue-branch-1`) and is merging it onto
-   issue-files-2. Mine: the reason on the card, and a card that stays put when its branch is gone or locked.
-3. **Issues stay on `main`, and a comment never refuses a push** (product-head decided; projects/product/notebooks/
+1. **The four issue branches are one tip:** `proposal/projects-ux/board-branch-1` (34ee57354), with issue-files-2,
+   plat-record's ask-1 and issue-branch-2, the one-rank board, and main. They land together. rev-authority has passed the
+   first three, apart from issue-files-2's last commit (a front matter value stays on one line), and is asked to read that
+   and the board's moves.
+   - **Issues:** every way of opening an issue writes a file where the repository has a `.githost/` directory, and
+     githost commits for someone with a role who can't push. A repository without `.githost/` keeps numbered issues. A
+     locked branch takes nothing. The words in an issue's title close nothing.
+   - **Board:** anyone with triage moves cards, on a project's own branch too. githost commits it where they can't push,
+     and a move changes only column, order, dates and assignees. A card that can't move says why: on the card, in the
+     Table's number column, or once above the board when one reason holds them all.
+   - Left: the suites (running on GitHub's machines), the mcp and agents system tests (in line here), and the demo.
+     Nobody has seen any of this in a browser. design-head wants a board locked whole, one where only some cards are, and
+     a person who can't push answering on a phone.
+2. **Issues stay on `main`, and a comment never refuses a push** (product-head decided; projects/product/notebooks/
    where-issues-live.md on project/product). What a push is told, tried with real clients, is in `joining/README.md`.
    Still to write: your commit is the one that counts, how the push is recorded, linear history, force pushes, "Fixes #n".
-4. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
+3. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
    wrote it. Find out early whether the index can remember versions by content without growing with every merge.
-5. An issue assigned to an agent that has never run says so, and whoever assigned it can start it.
+4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it.
 
 Others have: questions from a limited agent, and the author line in a comment's file, plat-record; a changed answer,
 back-word. Still mine: a pusher's own comments count as issue events, landing with hooks-build's.

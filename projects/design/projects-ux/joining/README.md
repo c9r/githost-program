@@ -40,12 +40,27 @@ The one refusal left is when you already have the comment and haven't merged it,
 git suggests, settles it.
 
 **What B needs that A doesn't:** githost has to remember, for each credential and repository, the
-`main` it last showed. Losing that memory costs little: it falls back to A.
+`main` it last showed. It only chooses what to tell the push, and never decides whether the push is
+allowed. Where githost isn't sure (no record, a fetch without signing in, a first push), it shows the
+real `main`, so the worst is today's refusal. (Decided with product-head and rev-authority. My first
+draft fell back to A, which would have brought back A's failures for shallow clones and jj.)
 
-**Where B is weakest, and not tried:**
-- **A public repository.** git fetches without signing in, so githost doesn't know who saw what, and
-  falls back to A, with A's failures for shallow clones and jj. This needs an answer before building.
-- **One credential in two clones.** The one that fetched less recently can be refused, as today.
+**rev-authority's conditions for building it:**
+- The branch is read again inside the transaction. Only issue commits may have come since, judged by
+  what they change and not only by their mark. Path limits, checks and hooks judge the joined result.
+- A force push can't drop a comment, with its own test in githost.
+- One credential on several machines ends at worst in an ordinary refusal that a pull fixes.
+- One row per credential, repository and branch, written only when it changes, and removed with the
+  credential.
+- The push's answer says that githost joined it, and to which commit.
+
+**Where B is weakest:**
+- **A public repository.** git fetches without signing in, so githost doesn't know who saw what, and a
+  comment can still refuse a push there. git's `http.proactiveAuth` makes it sign in from the start, and
+  githostd and the clone command could set it. It's in git 2.50's manual. Not tried, and I haven't
+  checked which version brought it.
+- **One credential in two clones.** Tried: the clone that fetched less recently can be refused with
+  "fetch first". A pull and a push then work, and nothing is lost.
 
 **`option new-oid`** (platform-lead's idea: the server says where the branch ended up). With git
 2.50.1 it makes things worse: git tries to point `origin/main` at a commit it doesn't have, prints an
