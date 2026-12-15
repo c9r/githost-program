@@ -23,21 +23,49 @@ large phase takes the program-wide lock `refs/locks/battery-large` on the githos
 
 | Run | Tree | Battery | Large | tests/system |
 | --- | ---- | ------- | ----- | ------------ |
-| r4 | tip a05884e42 + proposal/plat-d1/battery-git-1 (1835a0723) | running | running | not yet |
+| next | tip a01d4fd96, which carries every fix below | pending | cache generating | not yet |
+| r4 | tip a05884e42 + proposal/plat-d1/battery-git-1 (1835a0723) | 41 pass, 0 fail before a restart cut it off | not reached | not yet |
 
 ### Open failures
 
-| Failure | Owner | State |
-| ------- | ----- | ----- |
-| `remote: rate limit exceeded` (HTTP 429) on the first credentialed clone in the "duplicates" and "many pushes" phases | plat-d1 (apps/git) | Fix on proposal/plat-d1/battery-git-1, being run (r4) |
+None known. The large phase and tests/system have not run on the system yet.
 
 ### Fixed
+
+- **429 `remote: rate limit exceeded`** on the first credentialed clone in the "duplicates" and
+  "many pushes" phases (apps/git). Probes and unverified credentials shared the per-IP anonymous
+  bucket. Fixed on the tip: plat-md's fix and plat-d1's 401 challenge, via no-router-5 (3dac8f240).
+  plat-d1's check: 80/80 sequential pushes over 114 s, with 80 log entries.
 
 - **"no RepoService in ctx.exports"**: every POST /acceptance/repos answered 503 (RepoService's
   selfOf). Fixed by plat-git, merged into project/platform as "Merge plat-git/reads-events-1".
 - **The writer was refused**: plat-retire, merged at df6d328b6.
 
+## Platform restarts cut long runs
+
+r3, r4 and r5, and a generation-only run, were each killed by a platform restart, most of them
+while the large repository's one-time generation was running. A restart also wipes `$TMPDIR`, and
+the default `BATTERY_CACHE` with it. So generate into the program's shared `cache/battery-cache`
+(set `BATTERY_CACHE`), where a finished generation survives and every agent can reuse it. The
+generator is `largeRepo()` in tests/battery/run.ts. To run it alone, call it in place of `main()`,
+from a file next to run.ts, since run.ts imports `../port.ts`.
+
+## Blocker: platform restarts
+
+Every run long enough to reach the large phase has been killed by a platform restart: r3, r4 and
+r5, and then the large repository's one-time generation run on its own. A restart also wipes
+`$TMPDIR`, which takes the default `BATTERY_CACHE` with it. So the large repository has never been
+generated here, and nothing has been timed. Set `BATTERY_CACHE` to the program's shared
+`cache/battery-cache`, so the first generation that completes survives for everyone.
+
 ## Runs (newest first)
+
+- **r5**: a05884e42 + battery-git-1 with the shared cache. Killed by a restart before serve was
+  ready. A generation-only run after it was killed too.
+
+- **r5**: a05884e42 + battery-git-1, with the shared cache. A restart killed it before serve was
+  ready.
+- **r4**: a05884e42 + battery-git-1: 41 pass, 0 fail, then a restart killed it mid-run.
 
 - **r3**: df6d328b6 + plat-git's reads-events-1. Small phases as in r2. The large phase was cut off
   by a platform restart while it generated the cached repository; no timings.
