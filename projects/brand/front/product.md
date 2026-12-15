@@ -88,7 +88,7 @@ Merging its own pull request, or editing a file on `main` through REST or MCP, g
 - **A budget doesn't stop an agent** on 6fa2a3b18. One real session with a $3 budget reached $58. A stop has since landed on `main`. It works only for sessions `githostd` runs with the plugin, and I haven't seen it.
 - **A revoked agent isn't told so.** It sees "bad credentials". Work it hadn't pushed stays on its machine.
 
-**What no product can do for you:** an agent that doesn't notice it guessed will tell you nothing. In product-head's trial, three agents with no prompting made the same choice of storage, and none mentioned it. Every agent I've seen say what it assumed had an `AGENTS.md` asking it to.
+**What no product can do for you:** an agent that doesn't notice it guessed will tell you nothing. In product-head's trial, three agents with no prompting made the same choice of storage, and none mentioned it. In a later run an agent asked three good questions and missed the one that mattered: it took a month to be a calendar month. It was put right in under a minute, but only because the person was looking and said so. Every agent I've seen say what it assumed had an `AGENTS.md` asking it to.
 
 ## What people would lean on most
 

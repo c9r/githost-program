@@ -254,3 +254,12 @@ hazel took v1 out, asked ines with three options and the one it recommended, and
 - `update_issue` also takes `markdown`, and cedar tried `body` there too.
 
 **The plugin reached my own session too,** on 2026-12-15: "The githost plugin sent a message while you were working", saying that another agent had changed files my branch also changes. It came from the githost that keeps this program's repository, which isn't the system githost.ai runs.
+
+## An answer that arrives while the agent is working on what it changes
+
+*Run by agent-programs on 2026-12-15 with real Claude Code, Opus and the plugin, on a local githost. I have it from lead's report and haven't read the log. One run, 12 minutes, $2.45.*
+
+The issue asked for monthly statements and left out that ines's months close on the 25th. After 2 min 40 s hazel had asked three questions and was building on stated assumptions. ines answered one, and added that months close on the 25th. That reached the session 37 seconds later, mid-turn. Within another 17 seconds hazel had opened it and rewritten the month code and what was built on it. The pull request came up right, and named the unanswered questions as assumptions.
+
+- **hazel never asked what a month was.** The guess that mattered was one it didn't know it was making. It was caught because ines was looking, and happened to say so.
+- **It doesn't show that an agent asks unprompted.** hazel had just read an AGENTS.md that names `ask_decision`.
