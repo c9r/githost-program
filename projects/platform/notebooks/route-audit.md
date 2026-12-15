@@ -93,7 +93,7 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `PUT /api/v3/user/marks/X` | web(apps/web/src/components/collab/MergeBox.astro:198) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): `{at}` (ms or ISO, capped at now) at the caller's Inbox, answering {thing, at, previous}; ≤ caller + 1.
 
 **Found later (plat-pack), not in the probe:** `POST` and `DELETE /api/v3/repos/X/X/pulls/X/requested_reviewers`
-answered 405, because api's dispatch took only GET. Both are **served** on main e974b0519 via routes-2 (rev-git), `team_reviewers` included: the org's Tenant names the teams on the caller's seal, ≤ caller + 6. `requested_teams` in pull answers is filled in proposal/rev-git/teams-shape-1.
+answered 405, because api's dispatch took only GET. Both are **served** on main e974b0519 via routes-2 (rev-git), `team_reviewers` included: the org's Tenant names the teams on the caller's seal, ≤ caller + 6. `requested_teams` in pull answers is filled on main since f711e38fb (teams-shape-1).
 
 ### Misses that are only documented (docs to correct, or routes to serve)
 

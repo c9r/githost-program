@@ -383,7 +383,7 @@ On main e974b0519:
     for an owned agent, under its owner's.
 
 Proposed:
-- **teams-shape-1:** pull answers' `requested_teams` was always `[]`.
+- **teams-shape-1** (since merged to main, f711e38fb): pull answers' `requested_teams` was always `[]`.
   - teams/which now takes ids and answers names.
   - rest seenOf names the page's requested teams (≤100) in one Tenant call on the caller's seal,
     which is +1 on each pull answer's bound.
@@ -404,7 +404,8 @@ its stored credential only after a 401, so a push starts with an anonymous probe
 repository's fetches and ls-remotes arrive anonymous. In selfhost's load.ts, 25 agents behind one
 address got 8–25 429s per kind.
 
-**Proposed in git-admission-1:**
+**git-admission-1** (merged to main, 3a0e18c00; the docs' `include.path --add` is there too, from
+sh-sysdog's 796b7ef68, so the branch's later commit 52935f92c isn't needed):
 - A receive-pack request with no Authorization header is challenged before any limiter is charged.
 - The anonymous buckets go to 300 starts and 900 POSTs per 10 s, sized for a NAT of real people.
 - docs/start/agent.md pre-sends the credential from a 0600 include file. Neither the token nor the
