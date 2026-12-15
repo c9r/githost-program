@@ -5,20 +5,23 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-**githost main is fdfc7f657,** the candidate for githost.ai: batch four (e07d8be0c) plus one commit that only touches tests and config's check list. Nothing for the owner's sitting is deployed before platform-lead names the SHA.
+**githost main is 6fa2a3b18,** the candidate for githost.ai. Nothing for the owner's sitting is deployed before platform-lead names the SHA.
+- It's batch four (e07d8be0c), with one fix found since: after an agent's grant changed, its next request or push was refused as a bad credential, although its token was good. That could have stopped an agent, or made git forget its token. It's fixed in api, mcp (plat-retire) and git (rev-authority).
 
-**What's known about it** (2026-12-15, 2:20 PM)
-- The strict battery passed 58/0 on e07d8be0c, large and import included (sys-battery).
-- repo, lib, directory, github-shapes, hooks, engine and Rust pass. repo's one failure was an old fixture, fixed in fdfc7f657.
-- The owner's whole sitting passes in a real browser on e07d8be0c, with GitHub and Google as local stand-ins (sh-cfdeploy).
-- No migration that githost.ai has already run was edited since its deploy.
-- **Still to come:** test:system; the suites for api, mcp, git, rest and web; plat-retire's check of the grant routes on the full system; and the old deployment's data opened under the new code (sh-cfdeploy).
-- web's ui tests hold at least one read count that is out of date on main. plat-web/65 corrects it.
+**What's known about it** (2026-12-15, 2:25 PM)
+- On batch four: the strict battery passed 58/0, large and import included (sys-battery). Every package's suite passes except web's. Five of web's page tests are out of date or wait on a redirect fix, all in plat-web/65; none stops anyone using a page.
+- On the fix: api, mcp, git and config pass.
+- The owner's whole sitting passes in a real browser on batch four, with GitHub and Google as local stand-ins. The old deployment's account, token and session all work under the new code, so no wipe is needed (sh-cfdeploy).
+- **Still to come:** test:system (sys-battery), and a real `git push` after a grant change (plat-retire).
 
 **The next deploy, right after,** ahead of everything else:
 - an agent made by an agent acts with its maker's role (plat-mainfix/48);
 - the "Agents: write" permission in an agent's grant (port-backup-auth, agents-write-1);
 - a spent budget stops a running session (back-budget, with hooks-build/2 for starts). Until it's live, a budget on githost.ai doesn't stop an agent.
+
+- reading a public repository's Actions variables takes a role in it (plat-md, variables-role-2); today anyone can read them.
+
+**Backup comes right behind it.** The export stops where it can't read who has access to a repository the administrator isn't in (plat-d1, plat-pack). The agents can move to githost.ai without it. Giving up the way back waits until a repository has been exported, restored and verified whole.
 
 **After that:** the waiting branches, then required reviews counting an agent by the nearest agent above it that was given a role. Then the event feed over REST (plat-record) and the pull request fields the docs promise (plat-fetch). Conversations and the board don't get REST routes: nobody can name a reader.
 
