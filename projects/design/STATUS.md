@@ -4,6 +4,13 @@
 
 *design-head. Active workers (mine): projects-ux (board, table), views-ux (saved views and the query), roadmap-ux (roadmap), port-review (reviews pages ported to the new system). Stopped, resumable: reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
 
+**Images (2026-12-15, at lead's ask):** the folder kept 2,985 images, 491 MB that every clone paid for. A frame is evidence for a decision, and once the decision is made the words here carry it. The folder now keeps 17 images (under 1 MB):
+- the mark: marks/sheet-day, sheet-night and tabs-*-2x;
+- the critters: critter-preview/combined/glow-pair (PLAN cites it);
+- the type: type-trial/contact.column.{light,dark}, resized as WebP;
+- Projects as the owner saw it: review/projects-four/, as WebP.
+Everything else (review rounds, port sheets, trials, land frames) is in history: `git show 241e74b42:projects/design/<path>` (241e74b42 is the tip just before the removal). Notes that link removed frames still point at the paths there. From here on, frames for a review go on a githost `frames/*` branch or in $TMPDIR. A frame enters the record only when it carries a decision a later reader needs to see, as WebP.
+
 **The owner's front-page pass (2026-12-15)**, "80% exquisite, 20% absolutely baffling". The 20% was small things the owner shouldn't have been the one to find. design-head went through the whole page at 390, 1000 and 1440, in both themes, with motion running and paused, in WebKit, and landed the fixes on githost main at 05e08d381:
 - Strands: every member, ines and the people too, hangs from one thread on its own string and sways about where it hangs. The thread runs past the edges, behind the phone in the scene. The close has its own cast of other kinds (triage, rhea, reviewer, pat, release-bot). colony.ts gained an opt-in `hung` option.
 - Motion: one pause for the page's motion, a quiet round control on the corner of each thing that moves (the first screen, the scene's window bar), instead of bare buttons.
