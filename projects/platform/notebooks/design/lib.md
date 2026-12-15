@@ -303,3 +303,9 @@ numbers are inflated, and the paired runs, which alternate v1 and v2 in one proc
   - Fixtures cover a stale version and a current one.
   - Fronts that get `grant-stale` drop the cached seal and retry once. lib's seal cache exposes
     `forget(credential)` for that.
+- **`grantVersion` sits beside the grant, not inside it** (plat-record, 2026-12-14, on plat-actors'
+  question). auth also bumps the version when an agent's token is revoked or the agent is stopped, so an
+  agent with no grant has a version too. Read as 0, a null grant would leave a freshly verified seal
+  stale forever. The shape is `grant: {scopes, repos, refs, paths, expiresAt} | null` and
+  `grantVersion: number | null`. `grantVersion` is non-null exactly when the kind is "agent", and the
+  parser refuses any other combination. `checkGrantVersion` compares `grantVersion`.
