@@ -479,6 +479,22 @@ So "the budget comes out of its maker's" is true, and a reader who lived through
 
 **A habit worth copying.** Six of the 13 say near the top, in one plain sentence, what the thing is: Ghostty, SQLite, Netrinos, Paperclip, Herdr and OpenLogi. "Ghostty is a fast, feature-rich, and cross-platform terminal emulator" is typical. It isn't a rule: [Pi](https://pi.dev) says "There are many agent harnesses but this one is yours", and little else.
 
+# Do people say they have to repeat themselves?
+
+*brand-audience, December 15, after the owner chose "Saying it once should be enough." Nine Hacker News searches since March, plus what's above. Most of these people are working with one agent at a time.*
+
+**Yes, in those words.**
+- chatmasta, a product manager: "I’m repeating context between sessions, copying .md files around", and "My only priority right now is to eliminate this repetition" ([HN, March 27](https://news.ycombinator.com/item?id=47549345)).
+- BYK: "I hate repeating myself". Their agent would "forget every important thing we covered" whenever it compacted, so they built a tool ([HN, June 26](https://news.ycombinator.com/item?id=48691731)).
+
+**Many have already answered it with files, and for some that's enough.** majormajor keeps short files to start sessions from: "nice to avoid repeating myself" ([HN, June 21](https://news.ycombinator.com/item?id=48623759)). frumiousirc builds AGENTS.md from stored pieces ([HN, September 7](https://news.ycombinator.com/item?id=49596529)). thebrubaker relies on Claude's memory: "I don't end up repeating myself" ([HN, November 19](https://news.ycombinator.com/item?id=50565534)).
+
+**There are two complaints here, and files answer only the first.**
+1. *The next session never heard it.* A file it reads at the start fixes that.
+2. *It was told, and did otherwise.* The founder in GH 108601 had the instruction in CLAUDE.md, a rulings file, memory files and a hook. Leonhardt's plan was written 111 times and explicitly read once.
+
+So the doubt to expect is: "I already have a PLAN.md." A plan in a file is what they do now. What they don't have is an answer reaching an agent that's already working, and a limit that holds whether or not the agent remembers it.
+
 # Reading the page as the person it's for
 
 *brand-audience, 2026-12-15. What I learned reading three drafts of page.md and target.md as Leonhardt and as the founder in GH 108601. I was imagining them from what they wrote. No real one has read it.*
