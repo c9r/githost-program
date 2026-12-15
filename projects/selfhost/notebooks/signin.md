@@ -94,11 +94,20 @@ the refusal.
     usable, so the person can try another provider; a full identity list likewise;
   - used on an administrator's account, it claims an unclaimed instance (the dogfood owner case:
     nobody else should be able to claim it afterwards).
-- **A signed-in person continuing with an unknown identity links it** (intent `signin` with a
-  session cookie). That's the owner's second failure: token sign-in, then GitHub, then refused.
-  It was the root cause, not a stale page; the refused page also now redirects anyone signed in
-  to `/`, so Back can't show a stale refusal. Both are checked in Chromium and WebKit
-  (`ownerPath` in tests/signin/run.ts: refused → Back → token → GitHub → Back ×4 → GitHub again).
+- **No sign-in while signed in, and no silent linking** (the owner overruled my first fix,
+  2026-12-14: "You definitely shouldn't silently automatically link accounts. You should not be
+  able to login again while logged-in. Account linking needs to be an explicit action from the
+  appropriate place in Settings."). My first version linked a new identity to whoever was signed
+  in when they pressed Continue with GitHub; that's gone. Now:
+  - a start (signin, account or claim intent) from a signed-in browser redirects to `/signin`
+    without touching the provider;
+  - a callback for any intent but `link` that reaches a signed-in browser changes nothing
+    (redirects to `/signin`; a sign-in link stays unused), and `/signin/join` likewise;
+  - `/signin` signed in says "You're already signed in", as whom, with Continue, Sign-in methods
+    (Settings, intent `link`, the only linking path) and Sign out; no form;
+  - `/signin/link` signed in says to sign out first;
+  - the refused page still redirects anyone signed in to `/`, so Back can't show a stale refusal.
+  The cost: one session check (start, callback, join) only when a session cookie is present.
 - **error=state.** Two causes. (1) The dogfood serves PUBLIC_ORIGIN=http://localhost:7800; a tab at
   127.0.0.1:7800 starts the flow there, the provider returns to localhost, and the state cookie
   isn't there. Now a start whose browser Origin isn't PUBLIC_ORIGIN is sent to PUBLIC_ORIGIN's
