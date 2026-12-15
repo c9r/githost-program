@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // githost-ai-sync.ts setup | pass [githost|program ...]
 //
-// Seeds githost.ai's githost/githost (public) and githost/program (private), once, in steps that fit under the
+// Seeds githost.ai's public githost/githost and githost/program, once, in steps that fit under the
 // edge's 100 MB request cap; the owner's own loop keeps them current after that (lead, 2026-12-15).
 // githost/program is the record's next home, so it's seeded from the record's master, the dogfood's
-// githost/program (read only), commit for commit: every agent's clone moves to it. It's private
-// until lead decides otherwise (2026-12-15): the published copy on GitHub is what the public sees.
+// githost/program (read only), commit for commit: every agent's clone moves to it. Both are public,
+// on GitHub and on githost.ai (the owner's decision, 2026-12-15); a machine path or personal detail
+// found in either history is rewritten out, never hidden by making the repository private.
 //   setup  On the system, as the owner: OWNER_TOKEN in githost.ai-owner.env (secrets folder), a
 //          token the owner makes at <host>/settings/tokens after claiming the instance. The API is
-//          api.<host>. Org `githost` with the owner as its first owner, githost/githost public and
-//          githost/program private, and the org's agent `mirror` with admin on just those two (a
+//          api.<host>. Org `githost` with the owner as its first owner, githost/githost and
+//          githost/program public, and the org's agent `mirror` with admin on just those two (a
 //          mirror carries what its source has, the hooks in .githost/ included, and only an admin
 //          may change those; the system has no team routes, so a grant to the agent stands where the
 //          team did). Its token goes to the secrets folder as githost.ai-mirror.gitconfig, an
@@ -35,7 +36,7 @@ const HEADER_FILE = join(SECRETS, "githost.ai-mirror.gitconfig");
 const REPOS: { name: string; source: string; private: boolean }[] = [
   { name: "githost", source: process.env.SYNC_GITHOST_SOURCE ?? "http://127.0.0.1:7711/git/githost.git", private: false },
   // The record's master, never anything rewritten from it, so the move keeps every commit.
-  { name: "program", source: process.env.SYNC_PROGRAM_SOURCE ?? "http://127.0.0.1:7800/githost/program.git", private: true },
+  { name: "program", source: process.env.SYNC_PROGRAM_SOURCE ?? "http://127.0.0.1:7800/githost/program.git", private: false },
 ];
 
 const envValue = (file: string, key: string): string | undefined => {
@@ -65,7 +66,7 @@ async function api<T>(method: string, path: string, body?: unknown, ok: number[]
 
 /**
  * On the system (program system-design.md): everything as the owner, whose token makes the org
- * theirs. The org githost, its public githost and private program, and its agent `mirror` with admin on
+ * theirs. The org githost, its public githost and program, and its agent `mirror` with admin on
  * both: the system has no team routes, so a grant to the agent stands where the team `mirror` did.
  */
 async function setup(): Promise<void> {
