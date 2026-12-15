@@ -91,17 +91,18 @@ issue is in a file.
    - From the code: a file sends no `issues.opened` event, so a webhook for one hears only a push. The browser's New
      issue offers a file in nearly any repository; product-head is asked whether it should follow the rule.
    - plat-gql: an issue file that's only on a project's branch probably can't be changed by number. Being tested.
-2. **githost commits for an agent that has a role but can't push there.** Not started. rev-authority's conditions:
-   - It needs a role somebody gave it and issues: write; public read isn't enough. It's judged as an issues action.
-   - Labels, assignees, state, order and milestone still need the role they need on a numbered issue.
-   - It sends text only. githost picks the folder and file name and writes the front matter. Never outside the folder,
-     through a link, or over a file.
-   - **Its text can't pass for someone else's comment.** Test exactly that.
-   - It edits or deletes only its own comments.
-   - A protected branch allows these commits only, and the place that turns on issue files says so.
-   - It counts as an issue event, not a push: no push workflows, no hooks that run on a landing.
-   - The docs and the tool say that a deleted comment stays in git history.
-   - rev-authority reads the branch before it lands.
+2. **githost commits for someone who has a role but can't push there.** Built: githost
+   `proposal/projects-ux/issue-files-2` (13095693b), on step 1 and `commit-mark-1`. rev-authority is reading it. Left:
+   typecheck, system tests, a look in a browser.
+   - `writerOf` in record-numbers.ts decides who may: a role somebody gave them, with no more than on a numbered issue.
+     Whose a comment is comes from who githost saw commit it, never the commit's author line.
+   - A comment that opens with `---` is written with `***`, so it can't carry front matter. The commit builder already
+     refused a link or a file in the folder's place, and base null never writes over a file.
+   - `commit-mark-1` (f945e4987) is for hooks-build, who raises the issue-file events: each `commit_pushes` row keeps
+     `as` ("issue"), `hook` and the role. A marked commit starts no push workflow and no `pushed` hook.
+   - Asked of rev-authority: a first line naming the author inside each comment file (design-head's idea), and whether
+     a pusher's own comments count as issue events too. product-head says yes to the second, landing with the events.
+   - Step 1 reaches main only with the issue-file events, so webhooks don't go quiet.
 3. **Strangers' issues stay numbered.**
 
 **Then, on the same path: questions from an agent limited to its own branches.** Same conditions, and (rev-authority):
@@ -114,6 +115,18 @@ issue is in a file.
 **Then: an issue assigned to an agent that has never run** (product-head). Today nothing happens and the page says
 nothing. Whoever assigned it should see that it hasn't started, and start it or see who can. First find out whether the
 web can start an agent, and what it needs without a runner.
+
+**After steps 1 and 2: a write-up on where issue files live** (product-head, 2026-12-15). Files by default is the
+direction, and it waits for this. On the default branch, every comment moves the branch people push code to: their push
+is refused, a pull request that must be up to date falls behind (read in merge-gate.ts, not run), and the tip has no
+checks of its own. In the program repository 586 of a week's 6,021 commits touched issue files, with one comment file
+among them. It has to answer:
+- Where do issues and comments live so a comment never moves that branch? The owner expects many people to keep the
+  program and its code in one repository, so "is it a program's?" can't decide it.
+- How does an agent that clones it and knows nothing find them? Try it with a fresh agent.
+- What happens to a project's plan and status, which people want beside the code?
+- Start from why `refs/conversations`, decided on 2026-12-12, became plain files the same day:
+  projects/product/notebooks/convergence-2026-12-12.md.
 
 **The tests that say the issues piece is done:** an agent opens an issue, ines approves something on it, and a new agent
 that wasn't told uses the approval; a person answers on a phone and sees no sign of two kinds; the approval is on an
