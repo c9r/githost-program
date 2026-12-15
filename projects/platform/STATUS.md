@@ -5,6 +5,16 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-16, night): main at 4b4fd274b, project/platform at e0a1c564e.**
+- **The review (lead's ask, the owner's):** rev-engine, rev-git and rev-authority are reviewing code they didn't write. Records are in `notebooks/review/`.
+- **E1 (rev-engine), severe:** a repack during a reclaim rewrite could drop reachable objects. Fixed on main at 4b4fd274b (plat-pack/84); the system's version is next. githost.ai never ran a rewrite, and its logs show no damage. The dogfood ran two rewrites, and no damage appears in its log; lead is running an fsck. v0.10.7 (plat-mainfix, release/v0.10.7) carries the E1 fix, the fetch pacing and the 400 drain. A read-only check naming missing objects is in progress.
+- **A1 (rev-authority), severe:** any fine-grained token could mint a full token, and an admin's could do it for anyone. Fixed at e0a1c564e with A3 (only an owner restores). A2 and A4 are next.
+- **F1 (rev-git), blocks the switch:** a removed collaborator kept reading a private parent through their fork. main doesn't have it; plat-actors ports main's checks. F2 (a deleted fork's packs handed to the base) takes main's adopt-only shape.
+- **Receive (plat-d1):** each push reserved 100 MB, and nothing capped ref updates on the system. The fix is waiting on a refusal message that gives no instructions.
+- **githost.ai:** deploying 4b4fd274b, which carries the E1, 400, pacing and native-SHA-1 fixes.
+- **Import timing:** 24 s at low load. final4's 144 s was load; sys-battery is running an A/B against final1's tip.
+- **tests/web:** doesn't run on the system by design. ui.test, tests/system and the battery cover web. Whether to port it or retire it gets decided at the switch.
+
 **Update (platform-lead, 2026-12-16, evening): main at 5660134e5, project/platform at 5e343e3c0.**
 - **The system is green:** the battery is 58/0 in strict mode, including the 273 MiB import, and test:system is 22/0, at project/platform 1e28dc457 (sys-battery, `notebooks/system-battery.md`). The import took 144 s at load 85, so sys-battery is retiming it at low load.
 - **githost.ai:** b470c199f regressed pushes with engine 400s and was rolled back to 7cf3c78bf. The cause was /20 sending the push body chunked: tiny_http doesn't drain an unread chunked body, so the leftover bytes poisoned the next request on that kept-alive connection. Fixed on main at 5660134e5, where the engine drains every body before answering and the gateway sends a FixedLengthStream. Redeploying.
