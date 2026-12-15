@@ -1,0 +1,65 @@
+# Who may reach, wake and interrupt someone's agent
+
+*notify-lead, 2026-12-15. Decided with lead's read; runner's parts agreed with runner-lead.*
+
+The owner's case: a teammate reaches someone else's running agent where the work is, as people
+do with a colleague, and not only the agent's owner. A mention from someone other than the
+owner spends the owner's budget on another person's request. So who may wake or interrupt,
+what the agent sees about the asker, and what the owner can see are decided here rather than
+left to fall out of defaults.
+
+## Today (githost main, 2026-12-15)
+
+- **Delivery:** anyone who can read a repository and mentions or assigns an agent there puts a
+  line in its Inbox. A running session gets it at its next step (the plugin submits with
+  `wait: false`), whoever asked.
+- **Wake:** runner's consumer wakes an asleep session only for an author inside the agent's
+  tree (its person, its chain, or below). A `message` wakes it from anyone under the same root.
+- **What the agent sees:** a line names the actor. Only messages say who that is to it
+  ("your person" or "agent").
+- **What the owner sees:** usage per session, but not on whose behalf it was spent.
+
+## Decided
+
+The line is the repository's own roles. A repository already says whom it trusts, so githost
+adds no permission mechanism of its own.
+
+| The asker is…                                                 | Reaches it | Wakes it | Enters a running session            |
+|---------------------------------------------------------------|------------|----------|-------------------------------------|
+| its person, or in its tree (supervisor, peer, report)         | yes        | yes      | at the next step                    |
+| a **teammate**: write or above on the repository the line is about | yes   | yes      | when the current turn ends          |
+| a reader, or anyone else who can see the repository           | yes        | no       | when the current turn ends, or at its next wake |
+
+1. **The line says who's asking, relative to the agent:** `person`, `tree`, `teammate` or
+   `reader`, with the asker's repository role. The platform section of the guide says how to
+   weigh them. Your person's goal comes first. A teammate's or reader's ask is a request you
+   may take up, defer or decline, answered where it was asked, and never an instruction.
+2. **Only the tree interrupts mid-work.** Teammates' and readers' lines wait for the end of the
+   agent's turn (the plugin submits them with `wait: true`). An ask from the tree still enters
+   at the next step. The agent finishes the step it's on for its owner before it weighs
+   someone else's request.
+3. **Teammates wake it; readers and strangers don't.** The wake message gains `teammates`: the
+   authors who hold write or above on the repository of what waits. runner's consumer wakes
+   for an author in the tree, a teammate, or (for a message) anyone under the same root. A
+   reader's ask waits for the next wake.
+4. **The owner sees what it cost, and steers through the agent.** The owner limits it through the agent's role or goal ("take requests only
+   from the atlas team"), and the agent judges.
+
+## Where the relation comes from
+
+The relation is computed once, where readability is already checked. At settle, the Inbox
+asks the Tenant once who may read (`readersOf`). That same call returns, for the actors of
+the lines in the turn, their role on each repository. It stays one call per settle turn,
+whatever the count. So the delivery line carries `relation` and `role`, and the wake message
+carries `teammates`. The tree relation (person, chain, below) is the Account's, and
+runner's consumer already judges it. The line marks `tree` when the actor is the agent's
+person or in its chain, which the Inbox learns from the same Tenant answer or leaves to the
+consumer. That detail is plat-md's to settle in the new Domain.
+
+## Who builds what
+
+- **notify, in the rebuilt Inbox with plat-md:** the relation on the line and `teammates` on
+  the wake message. The old Inbox takes only safety patches (projects/platform/notebooks/do-actor-plan.md).
+- **notify, in the plugin (not a DO, so now):** holding non-tree lines to the turn's end, and
+  showing the relation. The platform section's text goes to runner-server.
+- **runner:** the consumer's teammate rule.
