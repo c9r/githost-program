@@ -1,5 +1,24 @@
 # Front page, draft A: the product is the hero
 
+## Round 9, every critter hangs from the shared thread (front-a, 2026-12-15): `d8/`, githost `proposal/front-a/6`
+
+**The owner's note (#269948):** the critters were "randomly plopped on top of the colony thread with their own truncated threads leading to nowhere". The kit drew each individual sitting at a point on the spine. Its one or two beaded tentacles started there and dangled down to nothing.
+
+**The fix: `Body.hang` in the kit,** asked for only by the hero (main and far colonies).
+- Each individual hangs on a tether from a knot on the shared thread, with its flask and light at the tether's end.
+- The knot is a point on the swimming spine each frame, so the tether is attached at every moment by construction.
+- The tether swings ±0.16 rad, slowly. Every second tether is longer, so neighbors' lights don't meet.
+- Bracts and the dangling tentacles are gone in hang mode.
+- Hanging draws from its own random stream. Avatars and every other caller of colony() are unchanged, byte for byte.
+
+**Checked.**
+- Chrome and WebKit, light and dark, at 1440, 2000 and 390, 3 moments 1.5 s apart (sheets in `d8/`). Two 12-frame sequences, 250 ms apart, of the hanging lights at 1440: `seq-chromium-dark-1440.png` and `seq-webkit-light-1440.png`.
+- The headline is clear in every frame, and the far colony at 2000 stays right of the line's end.
+- Frame rate, rAF over 240 frames at 1440: Chrome p50 16.7 ms, p99 16.8 ms; WebKit p50 17 ms, p99 19–23 ms.
+- Reduced motion draws the same kit still, so it hangs too.
+- fmt, lint and typecheck pass.
+- Serving: `node scripts/serve.ts` in the background of one script, stopped with SIGTERM and `wait` (it exits 143).
+
 ## Round 8, the headline clear of every light (front-a, 2026-12-14): `d7/`, githost main 1a06a87a
 
 **The problem.** With the headline "Be your agents' lead, not their go-between.", the near colony's head lamp drifted into the word space after "agents'" at 1440 light, and its glow swallowed the apostrophe.
