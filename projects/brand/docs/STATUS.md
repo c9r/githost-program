@@ -20,7 +20,6 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 - **The event feed.** notifications.md, evals.md and api/events.md describe `GET /api/events`, which apps/api doesn't serve. plat-record's event-feed-1 brings it back. If it doesn't land, those parts must go.
 - **The connected chat.** connect.md and part of api/mcp.md wait on rev-engine's chat-reads-1. rev-engine is editing those pages.
 - **Routes in the API pages.** rev-engine's docs-routes-1 corrects many.
-- **ARCHITECTURE.md** describes the old gateway. rev-engine's fresh one is proposal/rev-engine/architecture-2, waiting for platform-lead.
 - **selfhost/deploy.md** describes the old system, under a note saying so. signin.md, push.md and backup.md carry notes too.
 
 ## Changes on their way that these pages must follow
