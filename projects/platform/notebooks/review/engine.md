@@ -307,3 +307,14 @@ Later the same day:
   - /94: api's POST /api/admin/repos/:r/kept/expire. E-19 and E-20 become "different" on merge,
     because the system's administrator rule is stronger than main's.
   - /95: E5, rebased as packs migration 0006.
+- **Merged on project/platform:** E3 (/87), E4 (/88), E2 (1) (/90, /92), E5 (/95), and kept/expire
+  (/91, /94). E3, E4 and E5 are closed. Parity rows moved on proposal/rev-engine/parity-2
+  (2c5c14c67, anchored): E-19 different, E-20 same, E-63 same.
+- **E2 (2)** was resent as proposal/plat-pack/99 (6a9367cbe), superseding /96. I reviewed it with
+  both of my follow-ups in:
+  - a collect answers the same each time, until pruned;
+  - a report is sent before its record is deleted.
+
+  E2 closes when it merges, and E-71 moves then.
+- **parity-4 anchors.** The backfill had anchored E-64/65/66/77/79/88 to drifted neighbor lines.
+  rev-authority fixed them before the merge (a5faa48cd).
