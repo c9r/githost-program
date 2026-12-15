@@ -166,3 +166,22 @@ main is either the stand-in (`run`, as before) or, for Projects and the demo sto
   3. A revoked token reads its expiry, not "Revoked 7 d ago".
   4. builder-1 "joined Jan 1" on /agents (a zero time?) where its profile says Nov 3.
   5. Issue timeline "ada assigned ada/builder-1" (old: "builder-1").
+  These five are with plat-web (platform-lead, via design-head). Check each against old main as it lands.
+- Blocker cleared: plat-fetch's first-owner-1 (an org's founder unknown to /user/orgs; a new repo's 404 on read-back)
+  plus seed-link-1 let `pnpm demo:system` seed to the end; on main from fed6af0e2.
+- Projects on projects-ux's miniseed (main e8009acc9, then 8891f20e0; ines/orbit against old main's acceptance/orbit),
+  both engines, light 1440 and dark 390. Same as old main apart from data:
+  - board and lanes; the views tabs; the dirty dot with Discard and Save at the tab row's end, with nothing in the
+    toolbar moving; typo query (Ignoring, Did you mean, Nothing matches); suggestions as you type;
+  - the project page; the phone Filter menu; the reader (views-ux's pat) gets Copy link with no Save, no + and no
+    Add column; ines/plain's built-in Board; the roadmap's zooms, popover and keyboard (the readout covers the row
+    above while lifted, as on old main).
+  - Fell short: at 390 the layout switch dropped to its own row as words, because main's SubNav lost old main's
+    `<span class="subnav-label">` (cf4fff255), which ProjectsPage's phone rule hides. Fixed by projects-ux in 73370bf0d.
+  - Not a defect: miniseed's Blocked reads "A state only some projects use". Its root has no blocked state, and the
+    rule is the same one that marks old main's Waiting.
+  - The project page's path is /<owner>/<repo>/projects/projects/geocoding on both sides. Whether it should read
+    /projects/geocoding is noted for after the deploy.
+- Tooling: compare.ts routes take portPath and portAs (the sides' fixtures differ), "oidc:<user>" sign-in through the
+  system's mock IdP, "views" (only some viewports), and steps "type" (key by key) and "press" (focus, then keys).
+  serve-pair stops the side that started when the other fails to start: it used to leave that side running.

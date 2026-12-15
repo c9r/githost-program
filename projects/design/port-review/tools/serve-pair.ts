@@ -106,12 +106,15 @@ const onSignal = () => void Promise.all([stop(main), stop(port)]).then(() => pro
 process.on("SIGTERM", onSignal);
 process.on("SIGINT", onSignal);
 try {
-  [main, port] = await Promise.all([
-    opt("--main") === undefined ? Promise.resolve(undefined) : start("main", MAIN, "scripts/serve.ts"),
-    opts.includes("--demo-system")
+  // Each side is kept as soon as it's up, so a failed start of one still stops the other in finally.
+  const started = await Promise.allSettled([
+    opt("--main") === undefined ? Promise.resolve(undefined) : start("main", MAIN, "scripts/serve.ts").then((s) => (main = s)),
+    (opts.includes("--demo-system")
       ? start("port", PORT, "scripts/demo-system.ts", [join(OUT, "port", "seed")])
-      : start("port", PORT, opts.includes("--stand-in") ? "apps/web/test/review-serve.ts" : "scripts/serve-system.ts"),
+      : start("port", PORT, opts.includes("--stand-in") ? "apps/web/test/review-serve.ts" : "scripts/serve-system.ts")).then((s) => (port = s)),
   ]);
+  for (const r of started) if (r.status === "rejected") throw r.reason;
+  if (port === undefined) throw new Error("port didn't start");
   const seeds: Record<string, string> = {};
   for (const s of [main, port]) {
     if (s === undefined) continue;

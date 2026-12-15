@@ -10,7 +10,7 @@
 // Both engines go through tests/ui/capture.ts: Chrome as screencast frames (never screenshots), WebKit
 // as its offscreen screenshot (no display wake lock there). Times are masked on both sides: the port's dev clock differs.
 // Out: <out>/<id>/<engine>-<view>-{main,port,diff}.png, <out>/<id>/<engine>-sheet.png, <out>/report.json.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -43,14 +43,16 @@ async function clickOrPress(page: { locator(s: string): { first(): { click(o: { 
 }
 
 /** A step after the page loads: fill a field, click (and wait for the navigation it starts), go to a path, or wait. */
-type Step = { fill: [string, string] } | { click: string } | { wait: number } | { goto: string } | { text: [string, string] };
+type Step = { fill: [string, string] } | { click: string } | { wait: number } | { goto: string } | { text: [string, string] } | { type: [string, string] } | { press: [string, ...string[]] };
 // stepsOn: "port" runs the steps on the port only; main just loads the path (a form main can't submit alike).
-interface Route { id: string; path: string; as?: string; status?: number; steps?: Step[]; stepsOn?: "port" }
+// portPath/portAs: where the two sides' fixtures differ (old main's acceptance/orbit against a fixture's ines/orbit).
+// views: shoot only these viewports (a phone-only menu has nothing to open at 1440).
+interface Route { id: string; path: string; portPath?: string; views?: string[]; as?: string; portAs?: string; status?: number; steps?: Step[]; stepsOn?: "port" }
 const routes = (JSON.parse(readFileSync(opt("--routes")!, "utf8")) as Route[]).filter(
   (r) => only === undefined || only.includes(r.id));
 const side = {
   main: { base: process.env.MAIN_BASE!, seed: JSON.parse(readFileSync(process.env.MAIN_SEED!, "utf8")) },
-  port: { base: process.env.PORT_BASE!, seed: process.env.PORT_SEED ? JSON.parse(readFileSync(process.env.PORT_SEED, "utf8")) : {} },
+  port: { base: process.env.PORT_BASE!, seed: process.env.PORT_SEED && existsSync(process.env.PORT_SEED) ? JSON.parse(readFileSync(process.env.PORT_SEED, "utf8")) : {} },
 } as const;
 type Side = keyof typeof side;
 const VIEWS = [
@@ -84,6 +86,8 @@ async function session(s: Side, as: string): Promise<string | undefined> {
   let v: string | undefined;
   // "cookie:<value>" sets that session cookie as is: a stand-in's fixed session (e.g. its AGENT_SESSION) that no sign-in mints.
   if (as.startsWith("cookie:")) v = as.slice("cookie:".length);
+  // "oidc:<user>" signs in through the system's mock IdP (tests/signin): /signin/oidc, the IdP as that user, its callback.
+  else if (as.startsWith("oidc:")) v = await oidc(side[s].base, as.slice("oidc:".length));
   else if (as !== "anon") {
     const seed = side[s].seed as { human?: string; token?: string; agents?: { name: string; token: string }[]; sessions?: Record<string, string> };
     if (seed.sessions?.[as === "human" ? seed.human ?? "" : as] !== undefined) {
@@ -112,6 +116,22 @@ async function session(s: Side, as: string): Promise<string | undefined> {
   return v;
 }
 
+async function oidc(base: string, user: string): Promise<string> {
+  const jar: string[] = [];
+  const keep = (r: Response) => { for (const c of r.headers.getSetCookie()) jar.push(c.split(";")[0]!); };
+  const start = await fetch(base + "/signin/oidc", {
+    method: "POST", redirect: "manual",
+    headers: { origin: base, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ intent: "signin" }),
+  });
+  keep(start);
+  const idp = await fetch(new URL(start.headers.get("location")! + "&mock_user=" + encodeURIComponent(user), base), { redirect: "manual" });
+  const cb = await fetch(new URL(idp.headers.get("location")!, base), { redirect: "manual", headers: { cookie: jar.join("; ") } });
+  const v = /githost_session=([^;]+)/.exec(cb.headers.getSetCookie().join("\n"))?.[1];
+  if (v === undefined) throw new Error(`oidc ${user}: /signin/oidc ${start.status}, IdP ${idp.status}, callback ${cb.status} set no session`);
+  return v;
+}
+
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0, undefined, { timeout: 20_000 }).catch(() => {});
@@ -129,10 +149,10 @@ async function settle(page: Page) {
 async function shoot(b: Browser, engine: string, s: Side, r: Route, v: (typeof VIEWS)[number]) {
   const ctx = await b.newContext({ viewport: { width: v.width, height: v.height }, colorScheme: v.scheme, reducedMotion: "reduce" });
   try {
-    const sess = await session(s, r.as ?? "human");
+    const sess = await session(s, (s === "port" ? r.portAs : undefined) ?? r.as ?? "human");
     if (sess) await ctx.addCookies([{ name: "githost_session", value: sess, url: side[s].base }]);
     const page = await ctx.newPage();
-    const url = side[s].base + fill(r.path, side[s].seed);
+    const url = side[s].base + fill((s === "port" ? r.portPath : undefined) ?? r.path, side[s].seed);
     let res = await page.goto(url, { waitUntil: "load" });
     for (const st of r.stepsOn === "port" && s === "main" ? [] : r.steps ?? []) {
       if ("fill" in st) await page.fill(st.fill[0], st.fill[1]);
@@ -141,6 +161,10 @@ async function shoot(b: Browser, engine: string, s: Side, r: Route, v: (typeof V
         if (nav) res = nav;
       } else if ("goto" in st) res = await page.goto(side[s].base + fill(st.goto, side[s].seed), { waitUntil: "load" });
       // text: replace an element's text, for checking how a long value wraps where the stand-in has a short one.
+      // type: key by key, as a person types, for what answers each keystroke (suggestions).
+      else if ("type" in st) { await page.locator(st.type[0]).first().click(); await page.keyboard.press("ControlOrMeta+A"); await page.keyboard.press("Backspace"); await page.locator(st.type[0]).first().pressSequentially(st.type[1], { delay: 60 }); }
+      // press: focus an element, then press keys in turn (a keyboard path: Space, ArrowRight).
+      else if ("press" in st) { await page.locator(st.press[0]).first().focus(); for (const k of st.press.slice(1)) { await page.keyboard.press(k); await page.waitForTimeout(120); } }
       else if ("text" in st) await page.locator(st.text[0]).first().evaluate((e, t) => { e.textContent = t; }, st.text[1]);
       else await page.waitForTimeout(st.wait);
     }
@@ -229,7 +253,7 @@ for (const [engine, connect] of engines) {
       const dir = join(OUT, r.id);
       mkdirSync(dir, { recursive: true });
       const sheetRows: Png[] = [];
-      for (const v of VIEWS) {
+      for (const v of VIEWS.filter((v) => r.views === undefined || r.views.includes(v.name))) {
         const got = { main: await shoot(b, engine, "main", r, v), port: await shoot(b, engine, "port", r, v) };
         const a = read(got.main.png), p = read(got.port.png);
         const w = Math.max(a.width, p.width), h = Math.max(a.height, p.height);
