@@ -40,10 +40,12 @@ In the browser: **New repository**, named `shop-api`, private. Then make yoursel
 
 ```sh
 cd shop-api && git init -b main
-git add PLAN.md STATUS.md AGENTS.md package.json src test
+git add PLAN.md STATUS.md AGENTS.md package.json .githost src test
 git commit -m "The plan"
 git push https://githost.ai/ines/shop-api.git main
 ```
+
+`.githost/config` says that issues are files in `issues/`. Today the start works without it. Once projects-ux's change lands, a repository without a `.githost` folder still reads files you push there, but new issues opened in the browser or by an agent become numbered ones.
 
 **You should see** the repository's page showing the status, and "Plan: Turn the old API off by March 31".
 
