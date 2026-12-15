@@ -21,7 +21,7 @@ This repository is the program repository: the program's memory, which every age
 
 ## How it's built here
 
-- **Locally, on Cloudflare's own runtime.** `wrangler dev` and Vitest's Workers pool run `workerd` on this machine. githost.ai is the deployed instance, on the owner's Cloudflare account, and the program deploys, redeploys and tears it down freely. githost has no users yet, so nothing it stores or serves has to survive a change.
+- **Locally, on Cloudflare's own runtime.** `wrangler dev` and Vitest's Workers pool run `workerd` on this machine. githost.ai is the deployed instance, on the owner's Cloudflare account, and the program deploys, redeploys and tears it down freely. githost has no users, so it keeps no compatibility and migrates no data: when a change is simplest made by deleting the deployment and starting again, that's the way to make it. (The owner, 2026-12-14 and 15.)
 - **Rust:** the stable toolchain installed here (1.98), with the `wasm32-unknown-unknown` target. Agents can't install other toolchains or targets.
 - **Containers:** Docker builds the engine's and runner's images for a deploy. In development and tests their code runs as a native process; how that stands in for the Container binding is the program's to decide.
 - **What the sandbox lets agents reach:** crates.io, the npm registry, GitHub, Cloudflare's API, githost.ai, a cargo home and pnpm store of the program's own, and the web, for documentation. A host that turns out to be blocked is opened on request: tell the lead which, and what for. Read Cloudflare's documentation rather than trusting memory: its APIs move fast.
@@ -41,8 +41,7 @@ They're proven on this stack, and each exists for a reason the skill states, usu
 
 These are the owner's to decide. The owner decides one by asking for it or by handing it to the lead, as with deploying githost.ai and publishing githost and this repository, which are the program's now; anything the owner asks for is the owner's decision made.
 
-- Spending on Cloudflare beyond what running githost.ai takes, such as a larger plan.
-- Publishing anything anywhere but githost.ai and the two public repositories.
+- Publishing anything outside the owner's accounts.
 - Anything billed to an API key or to usage credits.
 - Changing the spirit of this charter.
 
