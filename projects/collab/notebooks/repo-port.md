@@ -58,7 +58,17 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
   - feedback needs a note;
   - restoring a version puts back only the decision, not the review or auto-merge it caused.
   - **Open:** run approvals need ci to call askRunApproval and approveRun (plat-actors). A run_approval's events don't notify yet, because notify needs an issue row.
-- **record and projects:** plan its shape and cost to collab-lead before writing code. **watches:** tell collab-lead before starting.
+- **Second review round, and merge-path-1 (collab-port, 2026-12-15):** /6, /7 and /8 are each merged into the one below, with /6 merged with project/platform after merge-path-1. Landing order is /6, then /7, then /8.
+  - **/6:** merge/auto merges through MergePath as its enabler (canFor). On a base with a queue, it enters the pull as that enabler instead. merge/compute re-steps a queue landing waiting on owners. plat-actors' point 5 is fixed: the tick's stall loop re-reads each entry, because a removal resets the ones behind it. The test fails without the fix. Full suite: 610 passed.
+  - **/7:** plat-actors' points 1 to 4 are fixed:
+    - merge/auto clears its attempt when the decision stops holding;
+    - approving a merge decision asks for pulls:merge on the base;
+    - a decision can't be handed to the author;
+    - a review's holder and delegate are told once, by the review request;
+    - also, plat-md's cap: toldOf reads at most 20 tells.
+    Full suite: 622 passed.
+  - **/8:** triage and branch reads. plat-actors found nothing to fix.
+- **record and projects:** planned below ("Record and projects: plan"), waiting on collab-lead's funding. **watches:** tell collab-lead before starting.
 - **web's reads from collab (plat-web, 2026-12-15), in the pull page's order:**
   - decisionsOn and answer: done in /7.
   - pullFiles and pullCommits, which need the engine.
@@ -294,3 +304,50 @@ Settled with platform-lead, 2026-12-14:
   - **Routes:** GET /decisions (state, for, kind, subject, page), GET /decisions/:id (each with the caller's `viewer`: approve, feedback, delegate with suggestions, take_back), POST /decisions (ask: kind ask or merge), POST /decisions/:id (an act). Suggestions take no subrequest: the asker and the pull's requested reviewers.
   - **Bounds:** 50 open per subject, a note of at most 2,000 characters, 3 hops, and pages of at most 100.
   - **Cost:** about $20.
+
+## Record and projects: plan (collab-port, 2026-12-15)
+
+This plan is from a map of the old gateway: `repo/record.ts` is 4.2k lines, and `conversations/` and `record-notify`/`record-feed` add about 9.9k lines of TS in all. The engine's `record` action (crates/engine/src/record.rs) already exists and is in the engine contract's actions, so the Rust side is reused as it is. The feature reads Markdown in git by convention: projects (a directory with STATUS.md or PLAN.md), issue files, comment files, decision files and a board. Its SQL is a derived index, rebuildable from git, plus three tables of state: history, file numbers and comment ids.
+
+**Shape.** One aspect, `record`, owns all the tables below. "Projects" is its view of record_projects, not a separate aspect: the old code has no projects state of its own.
+- Index (derived):
+  - record_summary, record_projects, record_activity;
+  - record_issues (issue, comment and decision files in one table, keyed by path), with record_issues_next for paged rebuilds;
+  - schema keys and values, renames.
+- State, kept and exported:
+  - record_history (50 per subject);
+  - file_numbers, which share the issues sequence through IssuesSql;
+  - file_comment_ids.
+- No Versions table. The files are versioned by git, and a restore is a commit. History is already the record's own past.
+- **"edited" as a sha (collab-lead's requirement):** each row stores `added_sha` and `changed_sha`, and a file is edited when they differ. This replaces b2ab23af4's time+1. There's a same-second test: an add and an edit in the same second read as edited, and a touch that leaves the content unchanged doesn't.
+- **Accounts, not logins:** the engine gives author emails. A compute resolves them with one directory call into account ids, which the rows store. The old code used D1 logins.
+
+**How it stays current.** `record/compute` is an actor message, coalesced 1.5 s after a ref update (RefsOps.apply → RecordOps.refsMoved). Each run makes one engine call (`record`, with the index's last tips for a diff, or a cursor for a rebuild page) and at most one directory call. That's cost 2, fixed. A rebuild is paged, one message per page.
+
+**Notify and feed.**
+- record-notify's reasons (assign, mention, state_change, goal_closed, next) go through notify's `tell` and the outbox, inside the compute's transaction.
+- The decision-file feed to Inboxes sends one page per actor turn (one batch).
+- A rebuild tells no one.
+
+**Stages, each its own proposal:**
+1. **R1, index and reads (about $30).** Migrations, -sql, the compute actor, the paged rebuild, the sha-based edited, and history. Read routes and client:
+   - GET /record and /projects (?path, ?under);
+   - GET /board (?project, ?due);
+   - GET /issues/schema and /issues/counts;
+   - GET /conversations (files and DB issues in one model), ?similar, and GET /conversations/:subject;
+   - GET /decisions/files/:path.
+   These are plat-web's record reads. They need nothing from anyone else: the engine port and directory exist.
+2. **R2, notify and feed (about $12).** record-notify via `tell`, and decision-file feed rows with their send. plat-md reviews the notify half.
+3. **R3, writes (about $25).** Waits on plat-actors' POST /commits (commitFiles), which isn't in project/platform yet. Covers:
+   - POST /projects and /conversations (one file or a batch);
+   - entries create, edit and delete;
+   - PATCH a conversation (front matter in place, with CAS on the blob);
+   - promote;
+   - board columns;
+   - closes #n on push and merge;
+   - read-your-writes (noteCommitted).
+   Each write is one commit with a fixed number of tries, through commitFiles.
+
+**Dropping:** the legacy `/record/*` aliases (slated for removal in v0.9.0) and `viewing` presence (the Inbox's).
+
+**Total about $65–70**, against my $69 headroom, with watches (about $10) still after it. My recommendation is to fund R1 and R2 now, and R3 when POST /commits lands, since it can't start before that.
