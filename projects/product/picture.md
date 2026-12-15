@@ -42,9 +42,10 @@ Two things keep that honest. Everything settled below you stays visible, with th
 
 You can always just talk to your agents. But a conversation belongs to whoever was in it. Structure gives words a place, an order and a link, so someone who wasn't there can find them, weigh them and change them. That's the test for each piece of it: **does it help someone who wasn't in the conversation?** (the owner and lead)
 
-**Whoever hears you puts it where it belongs, and tells you in the same conversation.** "I've put Thursday's opening at the top of the board, and I'm taking it to mean the gateway's safety comes before the moves." You correct it by answering. You never have to go and file anything. Three things make that safe:
+**Whoever hears you puts it where it belongs, and tells you in the same conversation.** "I've put Thursday's opening at the top of the board, and I'm taking it to mean the gateway's safety comes before the moves." You correct it by answering. You never have to go and file anything. Four things make that work:
 - **Your words and the agent's reading are kept apart.** Yours are quoted and dated. What it took them to mean is marked as its assumption. In this program, agents' readings have gone out as the owner's own words more than once.
-- **Only what changes someone else's work gets filed.** The rest stays talk.
+- **Only what changes someone else's work gets filed.** Most of what people say to an agent is thinking aloud, and a board full of musings looks like direction (brand-lead). When it isn't clear which it was, the agent changes nothing and says so.
+- **Nobody has to agree to it.** "Shall I file this?" after every remark is approving everything again. It needs an answer only when it's wrong (brand-lead).
 - **It can be undone,** like anything else in git.
 
 ## Three ways to look at one thing
