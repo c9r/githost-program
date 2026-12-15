@@ -23,10 +23,12 @@ It's what people will trust most, so it says only what agents said. There are fo
 |---|---|
 | Their newest status names the first card | "Three of eight agents are on it." |
 | It names another card | Said only in the list below. "Two are on other cards." if it fits |
-| It names no card | "One didn't say which card." Never counted as elsewhere |
-| No status, or an old one | "Two haven't said." Never counted as drift, and never as fine |
+| It names no card | "One hasn't said which card it's on." Never counted as elsewhere |
+| No status, or an old one | "Two were last heard from before that." Never counted as drift, and never as fine |
 
-For example: **"You put the move first, on Tuesday. Three of eight agents say they're on it, and two are on other cards. One didn't name a card, and two haven't said anything since."** "Say" is there on purpose. A group with nobody in it is left out. "Since" is counted from when the card was put first, so nobody has to guess how long is too long.
+For example: **"You put the move first, on Tuesday. Three of eight agents are on it, and two are on other cards. One hasn't said which card it's on, and two were last heard from before that."** A group with nobody in it is left out. The last group is counted from when the card was put first, so nobody has to guess how long is too long.
+
+**The tone is trust, shown and never stated** (the owner, via product-head). Agents are colleagues who are sometimes missing a fact. So it's "are on it" and not "say they're on it", which read as doubt; each row quotes the status, so where it comes from is plain. An agent not heard from has no warning color, and isn't called silent, inactive or stale. Other work says what it is, not that it's off the list.
 
 "You put X first" only when the card's history shows that person did it. Otherwise it names who did, or says "First on the board is X" (back-page). Rank is one order across every open column (product-head and design-head agreed; projects-ux is making the board's moves keep to it).
 

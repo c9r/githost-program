@@ -128,7 +128,7 @@ const asked = (what: string, stands: string, who: string) => `<div class="asked"
 const catchUp = (said: boolean) => `
 <header class="top"><details class="since-m"><summary><h1>Since Tuesday evening</h1></summary><ul>
 <li aria-current="true"><b>You were last caught up</b><span>Tuesday evening</span></li><li><b>You last looked</b><span>This morning, 8:10</span></li><li><b>You put Kyoto first</b><span>Tuesday, 3 PM</span></li><li><b>This all started</b><span>Monday</span></li></ul></details>
-<p class="lede">You put Kyoto first, and it’s done. One agent has taken up something that isn’t on your list.</p></header>
+<p class="lede">You put Kyoto first, and it’s done. The rest is under way, and there’s a new invoice layout as well.</p></header>
 <section><h2>What you asked for</h2><div class="sheet rows">
 ${asked("Pins land a street off in Kyoto", "Done on Wednesday", "ines/builder-4")}
 ${asked("Search a whole list of addresses at once", "Live", "ines/builder-9")}
