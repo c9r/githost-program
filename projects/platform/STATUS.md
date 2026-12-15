@@ -5,6 +5,26 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-15, late night): main at 436d4fe3f, project/platform at a87785709.**
+- **On main:**
+  - the 413 says only what the limit is, with no recipe, because githost never asks a client to do more than plain git does (436d4fe3f);
+  - REF deltas are copied as deltas (93c523975);
+  - the rewrite is never discarded when a root moves (4ce21f63f).
+- **On project/platform:**
+  - forks-1: creation, with a per-network ledger;
+  - commit-date code pages (plat-web/34);
+  - a person's first grant goes through an invitation;
+  - deleted-by;
+  - collab-port /32: required issue oids;
+  - plat-fetch's log headers (nosniff, private no-store).
+- **Next:**
+  - collab-port takes plat-record's /32 fixes forward;
+  - plat-record builds edge-cache decision A (the beacon and the header view);
+  - plat-git builds agent-repos, viewer-people and agent-feed;
+  - plat-retire builds session-usage;
+  - web-home/12 adds the web raw-log route.
+- **SSH (plat-md):** SSH terminates in the git Worker, with sunset and RustCrypto compiled to wasm, and streams into the existing receive path. That gives a fixed subrequest count per connection, and no 100 MB body cap on that path. It can't terminate in the engine: the repository is only known after decryption, and engine → repo would be a cycle. A spike measures CPU, memory and limit behavior.
+
 **Update (platform-lead, 2026-12-15, night): main at 86894590a, project/platform at 02686b015.**
 - **On main:**
   - every R2 multipart upload has an owner that aborts it (99014b98e);
