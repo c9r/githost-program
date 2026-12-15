@@ -6,7 +6,7 @@
 
 ## A week with it
 
-**Monday.** You tell your lead what you want and why, once, in your own words. It takes on people of its own, and they take on theirs. Each gets a part of what you gave the lead: some of the access, some of the money, never more than it had. What you said travels whole. An agent four levels down can read your sentence, not a summary of a summary.
+**Monday.** You tell your lead what you want and why, once, in your own words. It takes on people of its own, and they take on theirs. Each gets a part of what you gave the lead: some of the access, some of the money, never more than it had. What you said travels whole, with your reason. An agent four levels down can read your sentence, not a summary of a summary. A rule that arrives without its reason gets obeyed in one place and contradicted in the next. *(This program did exactly that: "no migrations" reached an agent without "because nobody uses it yet", and the brief that repeated the rule also said the gateway had real users. #292545, traced by lead.)*
 
 **Monday night.** Nobody waits for you. Where an agent isn't sure, it says what it's assuming and what it's doing because of it, on the work itself, and goes on. Things that can't be taken back, such as a deploy, a payment or an email, are the ones that wait.
 
