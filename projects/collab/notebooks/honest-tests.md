@@ -13,13 +13,13 @@ fix needs schema in an old DO class, write up here what it needs.
 | 1b | Same gap for org-member removal | **Landed** 8ff381d26; its test 12da9b7e1 |
 | 1c | Removal reaches the owner's tenant in the request, whoever's home | **Landed** 4e6543140; four ceilings +1 |
 | 2 | waitingOn turn order by ms `at` | **Landed** b55278690, 7aff813cc |
-| 3 | Revoked user's pull still syncs | Branch `…/3`, on top of `…/1`; gate pending |
+| 3 | Revoked user's pull still syncs | **Landed** 961b54334 (walt's fork taken before V's first commit, so his pull has commits to open with) |
 | 4 | Merge PUT retried to 200 | Needs a run to see the refusal it absorbs |
 | 5 | Close redirect from the pending index | Needs a run (githost already indexes its own commits in the writing call, noteCommitted) |
 | — | Issue file comments as HTML (collab-lead's ask) | **Landed** 1803bbba5 |
 | — | Lost @org/team mention (issues/team-mention-wrong-thread.md) | Hypothesis recorded; repro next |
-| 6 | "edited" needs a second to pass | Branch `…/6`; gate pending |
-| 7 | Spoofed check report, absence by sleep (+ queue, protection, conversation) | Branch `…/7`; gate pending |
+| 6 | "edited" needs a second to pass | **Landed** b2ab23af4 (left tests/web/run.ts unformatted; main's 5fc6bdcf9 formatted it, and I now run oxfmt --check before every push) |
+| 7 | Spoofed check report, absence by sleep (+ queue, protection, conversation) | **Landed** f62188e5a |
 
 ## 1. A removed collaborator still sees a private repository's decision titles
 
