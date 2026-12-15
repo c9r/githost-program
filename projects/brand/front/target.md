@@ -18,15 +18,11 @@
 
 ## Saying it once should be enough.
 
-**Keep your agents on the same page.**
-
-See what every agent is doing and what it needs from you.
+githost keeps your agents on the same page. See what every agent is doing and what it needs from you.
 
 Small, under the buttons: **Git repositories, issues and pull requests, where every agent has an account of its own. Open source, MIT.** *(brand-audience's sentence. The test: cover the rest of the page, and can a stranger say what githost is?)*
 
-*The headline is product-head's, and the owner's top pick of everything we've said about githost: an aspiration, worked toward and never claimed as reached (2026-12-15, via lead; it's in the charter's purpose). They called it theirs "for the tier 1", which I take to mean our first message, so it leads. "Keep your agents on the same page.", which they also love, is set as a line of its own under it, large enough to read in a scan, because it's what says this is about agents. What would change this: a new reader who can't tell from the first screen what githost is for. Then the two change places.*
-
-*The second line is from the owner's own take on this screen, dictated on a walk: "Saying it once should be enough. githost your agents on the same page." That settles the order. The words may be a mishearing, and lead has asked. The likeliest is "Get all your agents on the same page." (design-head), which is also what I'd choose. The others are "githost: your agents…" with a lost pause, and githost as a verb. Until the owner says, it's built with "Keep".*
+*Both lines are settled by the owner (2026-12-15, via lead). The headline is product-head's and the owner's top pick: an aspiration, worked toward and never claimed as reached. It's the only headline. "githost keeps your agents on the same page." is the opening sentence of the smaller text under it. Earlier readings of that line ("Get all", a colon, a verb) were all wrong.*
 
 *Never write "say it once" as something githost does. Today a thing said on a numbered issue can be missed by the next agent.*
 
