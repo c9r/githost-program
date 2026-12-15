@@ -21,6 +21,17 @@
 alignment, ruled by design-head. design-system's trailRule holds it since b0bdf26b2; heads over text keep the
 symmetric inset.
 
+**Landed:** a project's head, at githost b314b480e (signed by design-head).
+- Right under the project picker and above the views, in every layout: what the project is (the issues folder's
+  README), then how it's going (the status line, with Status and plan; two lines at most on a phone). The count of
+  what's shown stays with the results, under the toolbar. The PageHeader's state chip stays by the title.
+- design-head's first review put them below the toolbar. That read as describing the view's results, and the filter
+  row split the project's name from what it is. Under the picker, they read as the project's.
+- `seed-demo` gives geocoding a README, so the demo shows a description by default.
+- Frames: githost `frames/projects-ux`, under `projects-ux/head/`.
+- The web check "a project's board" fails on main at a0df854b7: `/acceptance/brd/projects/launch` returns 404. It
+  fails the same way without this change. Reported to design-head.
+
 **Landed:** two fixes after the roadmap merge, at githost 68c4d51e2 (signed by design-head).
 - In lanes, Done takes a full column like the others. A 7.5rem rail had left the other four at about 266px and wrapped
   Done's + and … under its name. Five columns of 14rem now fit 1440 in every lane shape, and the cells line up.
