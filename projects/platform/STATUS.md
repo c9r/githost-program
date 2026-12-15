@@ -5,16 +5,15 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Where it stands
 
-**githost.ai runs 913a6edff, and CI runs there:** a push with three jobs finished in about 10 seconds.
-Also seen working: queued work, a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the
-official client. **Missing:** GitHub's `git/*` writes, such as `POST …/git/refs`, so a GitHub client
-can't start a branch that way (plat-fetch is building all of them).
+**CI runs on githost.ai, and its jobs have the internet,** as on GitHub. From inside a job, a package
+downloads from npm's registry, and none of our own addresses answer. Also seen working there: queued work,
+a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the official client. **Missing:** GitHub's
+`git/*` writes, such as `POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch is
+building all of them).
 
-**main is d4b677a66,** to be deployed in two steps:
-- ca8087ab6: a CI job has the internet, as on GitHub.
-- d4b677a66: the list of force-pushed and deleted commits is closed to people who can't write, and an admin
-  can remove one for good; and a spent budget stops a running session. Neither of the program's
-  repositories goes on githost.ai before the first is seen to work there.
+**d4b677a66 is being deployed now.** It closes the list of force-pushed and deleted commits to people who
+can't write, lets an admin remove one for good, and stops a running session when its budget is spent.
+Neither of the program's repositories goes on githost.ai before the first two are seen to work there.
 
 ## What comes next, in order
 
@@ -45,8 +44,11 @@ first pass stopped.
   one up to date with it (plat-gql).
 - Next for someone: commenting on a line from MCP (plat-record); moving a repository to another owner
   (plat-retire, a plan first).
-- Waiting on product-head's order: SSH and deploy keys, LFS, signed commits, organization-wide secrets and
-  webhooks, rulesets, discussions and the like.
+- Then, in product-head's order: LFS (plat-pack, a plan first), organization-wide secrets (in product-head's
+  secrets plan), signed commits, rulesets. Not planned: wikis, discussions, stars, topics and
+  organization-wide webhooks.
+- **SSH waits on Cloudflare:** a Worker can't take public connections other than HTTP yet. The way round it
+  needs an Enterprise plan, so it's the owner's decision (`notebooks/ssh-remote.md`).
 
 **Being looked into:** a first push to a new repository refused with "missing object", seen once
 (projects-ux saw it, plat-pack has it).
