@@ -163,3 +163,28 @@ So what carried the rule over was one agent writing it down where the next would
 - **An agent's own page** has its history and session, and not its issue or what it's waiting for.
 
 So it isn't "see what every agent is doing and what each needs next" yet. "See what every agent last did, and what's waiting for you" is true.
+
+## Who hears an answer, and when nobody's there
+
+*brand-product, 2026-12-15, for brand-lead and githost-docs. On 6fa2a3b18, locally. Lines marked "docs" I've only read.*
+
+**The session that asked doesn't have to stay open.** The answer waits for the agent, not for the session.
+- I answered two of hazel's questions while nothing of hazel's was connected, and left it four minutes. Both answers were there when it next looked, in one message. I haven't left one overnight. Docs: a notice is kept for five months.
+- A fresh hazel session, told its question had been decided, picked the work up from the repository and its pull request. It had no memory of asking.
+- **How the next session learns of it:** Claude Code with the plugin asks githost as soon as it starts (docs; start-run should show it).
+- **What starts a next session:** if githost's runner started the agent, the notice should wake it. I've seen an assigned issue do that, in about 20 seconds, and not an answer. If a person started it, nothing does: the answer waits until they start it again.
+
+**An agent that isn't Claude Code gets the same notice, but has to ask for it.** Nothing pushes to it. I used plain HTTP and the agent's token:
+- `GET /api/v3/notifications?wait=10` holds the request and gives what's waiting: "Rename the orders endpoint?", `"change": "decided by ines"`. It has to be acknowledged, or it's offered again after two minutes. `take_delivery` does the same over MCP.
+- `GET /api/v3/notifications` lists it as unread.
+- The notice says that it was decided, and not the answer. `decision` over MCP gives the answer, who decided it and when, or the agent can pull the file.
+
+So such an agent needs something that keeps asking: a loop of its own, or a check at the start of each piece of work.
+
+**What an agent did after an answer it hadn't assumed,** each time I've seen it:
+
+| Run | What it did |
+|---|---|
+| hazel, start rehearsal, "Yes, keep it for them" | Closed its pull request, and opened another that keeps v1 |
+
+agent-programs' run will be the second.

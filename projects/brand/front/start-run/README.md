@@ -30,7 +30,7 @@ In the steps below, change two addresses, and leave every name as it is:
 | `https://githost.ai` | `http://127.0.0.1:8787` |
 | `https://mcp.githost.ai/mcp` | `http://127.0.0.1:8787/mcp` |
 
-The plugin still comes from GitHub, as a stranger's would. I served my own rehearsal another way, with `serve:system` and an older example, so this exact command is from reading its script. If it fails, send me what it prints.
+The plugin still comes from GitHub, as a stranger's would. I ran that command at 6fa2a3b18: it was ready in about two minutes, and then its home page, sign-in page and MCP address answered. I did not go through the steps on that copy; my rehearsal was on another one.
 
 **Give Claude Code a settings folder of its own** for the local run, if it can stay signed in that way. Otherwise `githost` and the plugin are added to your usual one, and "Afterwards" says how to take them out.
 
