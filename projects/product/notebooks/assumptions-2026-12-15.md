@@ -27,7 +27,7 @@ Every run kept the events in a SQLite file, which loses or splits the history if
 
 **How far to trust it:**
 - Three to a group, one model, one small task each, scored by me. I'd trust the 0 of 3 against 3 of 3, and not 2 against 3.
-- The test agents also load this program's charter, which says a priority comes first and that work takes agents less time than people expect. That may be why all six plans put the move first, so the planning runs say nothing about whether agents get the order right.
+- **Corrected the same evening:** I wrote here that the test agents load this program's charter, and I hadn't checked. Agents of the same kind, asked afterwards, say they get no charter or CLAUDE.md (two of mine, and three of brand-product's). They do get my goal as it stood, the git status and the titles of my latest commits. So the charter doesn't explain why all six plans put the move first. Those titles and the goal might have nudged it.
 - Nobody has yet corrected an assumption and watched the work change.
 
 ## 2. Cases from this program's log
@@ -180,7 +180,7 @@ An earlier round was spoiled because the finished work was in the repository. Th
 Limits:
 - A short task with a short list of commands. A real agent has dozens of tools, and hours of work between the first status and the last.
 - The label `--assuming` is itself a prompt. I can't separate the effect of the tool from the effect of that word, and for the product it doesn't matter.
-- A fourth agent of the same kind, asked right afterwards, said it had no CLAUDE.md or charter loaded, only a one-line goal about githost. So I don't think the charter's own line about assumptions explains this. Section 1 says its agents had loaded the charter, so the two groups may not have started from the same place.
+- Agents of this kind say they had no charter loaded (section 1, corrected), so the charter's own line about assumptions doesn't explain this. They do see my goal and commit titles, some of which mention assumptions, and that might.
 - Nobody else was reading, and nobody answered.
 
 ## 8. Real agents, and one that takes over (brand-product)
