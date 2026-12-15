@@ -51,3 +51,13 @@ So on casing, any creature frees the capital, and the choice between githost and
 **A, the pair, refined**, with C as the fallback. A has the beauty, etherealness and intrigue the owner asks of a mark, and its idea is githost's own: a person and an agent, one body, swimming together. Its one problem, the rocket, comes from posture and from the straight trail, not from the idea, and the next round can fix both. If refining it doesn't lose the rocket at 16 and 32, C is the safe choice: the clearest at every size, and calm, though less alive. Before deciding I'd show the owner A and C large, side by side.
 
 What's open: the lockup's creature rule (1.3× the ascender, centered) is a first guess, and the Google logo in the kit is today's transparent night drawing. On a white consent screen, the day drawing or the night tile reads better for every reading here.
+
+## Round 2 (creature v2): A refined, C regrown, a lowercase g
+
+*mark-creature, 2026-12-14, after brand-lead's notes on round 1. The direction moved on before this was presented: first to the colony itself (the owner, "What represents the colony itself?"), then to the G critter made unmistakable from Google's. It's kept as the comparison.*
+
+Boards: `v2-1-survivors-1024.webp` (side by side at 1024, day and night), `v2-2-beside-critters-512.webp` (beside review-2's berries, ines and builder-7), `v2-3-lockup-githost-GitHost-2x.webp`, `v2-4-tabs-16-and-32-at-2x.webp` and `…-1x-enlarged-3x.webp`, and `v2-5-google-consent-night-tile.webp`. Build with `ROUND=2 node sheet.ts` and `ROUND=2 NM=… node inplace.ts`.
+
+- **A2, the pair refined** (it swims level, its crowns are rounded, and the stem hangs and curls with its buds): the rocket is gone at the header's 20px. In its place the first read is two fish, or two slippers, swimming into the word, and with the lights near the crowns they had eyes. With the lights moved back toward the mouths that's better, but it's still the fussiest lockup, and it lost the diagonal energy that made A worth trying. **Drop it.**
+- **C2, the bud:** one glass body that has budded (a metaball outline, so the glass has grown rather than overlapped). The mother holds a person's light, a bud an agent's, and the newest bud is still dark, with only its seed. The drop from the stem curls on its way down, and a fishing tentacle trails from the agent's bud. It reads apart from the berries critter: one living thing with necks and walls, not circles on a thread. It holds in the header and the tab. It's the survivor.
+- **G, the lowercase g** (a glass bowl on the g's own stem, whose descender is the tentacle): it reads as a g, and beside the word that's the problem. "g githost" doubles, as brand-lead suspected. **Drop it.**

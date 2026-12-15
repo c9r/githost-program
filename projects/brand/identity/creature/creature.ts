@@ -10,7 +10,9 @@
 import { CREATURE, squircle, type Mode, type Pt } from "../../longroom/room/kit/colony.ts";
 
 export const READINGS = ["pair", "knot", "cluster", "sailor"] as const;
-export type Reading = (typeof READINGS)[number];
+/** Round 2: A refined, C regrown as one budding body, and a lowercase g. */
+export const READINGS2 = ["pair2", "bud", "g"] as const;
+export type Reading = (typeof READINGS)[number] | (typeof READINGS2)[number];
 
 const f = (n: number) => n.toFixed(2);
 type Ctx = {
@@ -83,11 +85,12 @@ function cubic(p0: Pt, p1: Pt, p2: Pt, p3: Pt, n = 24): Pt[] {
 /** A swimming bell (nectophore), apex up in its own frame: a faceted glass bell, not a dome. It's asymmetric, its
  * ridge off center, with its mouth (the ostium) open below. Returns the outline, the inner line, the ridge, and the
  * highlight, in the placed frame. */
-function nectophore(o: Pt, deg: number, w: number, L: number, lean = 0.3) {
+function nectophore(o: Pt, deg: number, w: number, L: number, lean = 0.3, round = 0) {
   const T = (p: Pt) => at(o, deg, p);
   const apex: Pt = [w * lean, -L];
-  const left = cubic([-w, 0], [-w * 1.02, -L * 0.5], [apex[0] - w * 0.55, -L * 0.92], apex);
-  const right = cubic(apex, [apex[0] + w * 0.5, -L * 0.88], [w * 1.05, -L * 0.42], [w, 0]);
+  // round > 0 blunts the apex: the two sides meet level, as a real nectophore's rounded crown does
+  const left = cubic([-w, 0], [-w * 1.02, -L * 0.5], round > 0 ? [apex[0] - w * round, -L] : [apex[0] - w * 0.55, -L * 0.92], apex);
+  const right = cubic(apex, round > 0 ? [apex[0] + w * round, -L] : [apex[0] + w * 0.5, -L * 0.88], [w * 1.05, -L * 0.42], [w, 0]);
   const mouth = cubic([w, 0], [w * 0.45, -w * 0.32], [-w * 0.45, -w * 0.32], [-w, 0], 12);
   const outline = P([...left, ...right.slice(1), ...mouth.slice(1)].map(T)) + "Z";
   const innerL = cubic([-w * 0.62, -w * 0.25], [-w * 0.64, -L * 0.45], [apex[0] - w * 0.4, -L * 0.74], [apex[0] - w * 0.05, -L * 0.78]);
@@ -95,7 +98,7 @@ function nectophore(o: Pt, deg: number, w: number, L: number, lean = 0.3) {
   const inner = P([...innerL, ...innerR.slice(1)].map(T));
   const ridge = P(cubic(apex, [apex[0] - w * 0.05, -L * 0.6], [w * 0.1, -L * 0.3], [w * 0.05, -w * 0.3], 16).map(T));
   const hi = P(cubic([-w * 0.85, -L * 0.35], [-w * 0.8, -L * 0.6], [apex[0] - w * 0.5, -L * 0.84], [apex[0] - w * 0.18, -L * 0.93], 16).map(T));
-  return { outline, inner, ridge, hi, mouth: T([0, -w * 0.15]), mid: T([w * 0.05, -L * 0.45]) };
+  return { outline, inner, ridge, hi, mouth: T([0, -w * 0.15]), mid: T([w * 0.05, -L * 0.45]), low: T([w * 0.05, -L * 0.2]) };
 }
 
 /** A flask (gastrozooid) or palpon: a glass body swelling low, hanging from its top. */
@@ -287,13 +290,234 @@ function sailor(c: Ctx) {
   return s;
 }
 
-const DRAW: Record<Reading, (c: Ctx) => string> = { pair, knot, cluster, sailor };
+// ——— round 2 ———
+
+/** A, refined: the pair swims level and a little down, its crowns rounded as real nectophores' are. The stem doesn't
+ * trail straight back like exhaust: it leaves the back bell, hangs, and curls under, carrying its buds. */
+function pair2(c: Ctx) {
+  const m = mat(c);
+  const deg = 102;
+  const d: Pt = [Math.sin((deg * Math.PI) / 180), -Math.cos((deg * Math.PI) / 180)];
+  const fo: Pt = [9, -12];
+  const Lb = 27;
+  const bo: Pt = [fo[0] - d[0] * (Lb - 5), fo[1] - d[1] * (Lb - 5)];
+  const A = nectophore(fo, deg, 13.5, 36, 0.12, 0.42);
+  const B = nectophore(bo, deg, 11, Lb, 0.1, 0.42);
+  let s = "";
+  // the stem: out of the back bell's mouth, down, and curling under, as a colony's stem hangs when it rests
+  const st = [
+    ...cubic([bo[0] + 2, bo[1]], [bo[0] - 10, bo[1] + 1], [-27, 2], [-23, 13], 20),
+    ...cubic([-23, 13], [-19, 25], [-3, 27], [-2, 17], 20).slice(1),
+    ...cubic([-2, 17], [-1.5, 11], [-8, 10], [-9.5, 14.5], 12).slice(1),
+  ];
+  s += m.stem(P(st), 1.4);
+  // its buds hang from it on short drops: small glass flasks, a person's and an agent's
+  for (const [i, k, deg2] of [[16, "w", 8], [27, "k", -12]] as const) {
+    const p = st[i]!;
+    const b = flask([p[0], p[1] + 0.6], deg2, 3.8, 9.5, 0.3);
+    s += m.glass(b.outline);
+    s += m.light(b.belly[0], b.belly[1], 1.5, k);
+  }
+  s += m.glass(B.outline) + m.inner(B.inner);
+  s += m.glass(A.outline) + m.inner(A.inner) + m.hi(A.hi);
+  // the lights sit back toward each mouth, low in the bell: near the crown a light reads as an eye (as it did on the G)
+  s += m.light(A.low[0], A.low[1] + 2, 4.8, "w");
+  s += m.light(B.low[0], B.low[1] + 1.6, 3.4, "k");
+  return s;
+}
+
+/** The contour where a metaball field (Σ r²/d²) crosses 1: circles that have grown together, with necks where they
+ * meet, as one glass. Marching squares, its edges chained into closed loops. */
+function grown(balls: [number, number, number][], step = 0.5, box = 45): Pt[][] {
+  const n = Math.round((2 * box) / step);
+  const X = (i: number) => -box + i * step;
+  const v: number[][] = [];
+  for (let i = 0; i <= n; i++) {
+    const row: number[] = [];
+    for (let j = 0; j <= n; j++) {
+      const x = X(i),
+        y = X(j);
+      let fv = 0;
+      for (const [cx, cy, r] of balls) fv += ((r * r) / Math.max(1e-6, (x - cx) ** 2 + (y - cy) ** 2)) ** 2.4;
+      row.push(fv - 1);
+    }
+    v.push(row);
+  }
+  const pt = new Map<string, Pt>();
+  const adj = new Map<string, string[]>();
+  const edge = (i0: number, j0: number, i1: number, j1: number) => {
+    const k = `${i0},${j0},${i1},${j1}`;
+    if (!pt.has(k)) {
+      const a = v[i0]![j0]!,
+        b = v[i1]![j1]!,
+        t = a / (a - b);
+      pt.set(k, [X(i0) + (X(i1) - X(i0)) * t, X(j0) + (X(j1) - X(j0)) * t]);
+    }
+    return k;
+  };
+  const link = (a: string, b: string) => {
+    adj.set(a, [...(adj.get(a) ?? []), b]);
+    adj.set(b, [...(adj.get(b) ?? []), a]);
+  };
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const c4 = [v[i]![j]!, v[i + 1]![j]!, v[i + 1]![j + 1]!, v[i]![j + 1]!];
+      const E = [
+        () => edge(i, j, i + 1, j),
+        () => edge(i + 1, j, i + 1, j + 1),
+        () => edge(i, j + 1, i + 1, j + 1),
+        () => edge(i, j, i, j + 1),
+      ];
+      const crosses = [0, 1, 2, 3].filter((e) => {
+        const a = c4[e]!,
+          b = c4[(e + 1) % 4]!;
+        return a > 0 !== b > 0;
+      });
+      if (crosses.length === 2) link(E[crosses[0]!]!(), E[crosses[1]!]!());
+      else if (crosses.length === 4) {
+        link(E[0]!(), E[1]!());
+        link(E[2]!(), E[3]!());
+      }
+    }
+  const seen = new Set<string>(),
+    loops: Pt[][] = [];
+  for (const start of adj.keys()) {
+    if (seen.has(start)) continue;
+    const loop: Pt[] = [];
+    let prev = "",
+      cur = start;
+    while (!seen.has(cur)) {
+      seen.add(cur);
+      loop.push(pt.get(cur)!);
+      const nb = adj.get(cur)!.filter((x) => x !== prev);
+      prev = cur;
+      cur = nb[0] ?? start;
+    }
+    loops.push(loop.filter((_, i) => i % 2 === 0));
+  }
+  return loops;
+}
+
+/** C, regrown: one glass body that has budded. The mother holds a person's light; the bud grown from her holds an
+ * agent's; the newest bud is still dark, with only its seed. The drop from the stem curls as it comes down, and a
+ * fishing tentacle trails from the agent's bud. Not three circles but one creature, growing. */
+function bud(c: Ctx) {
+  const m = mat(c);
+  const balls: [number, number, number][] = [
+    [-2, -3, 15],
+    [14, 12.5, 9.5],
+    [-13, 16.5, 6],
+  ];
+  let s = "";
+  if (!c.free)
+    s += `<defs><linearGradient id="${c.id}g" gradientUnits="userSpaceOnUse" x1="-36" y1="0" x2="36" y2="0"><stop offset="0" stop-color="${m.stemC}" stop-opacity="0"/><stop offset=".3" stop-color="${m.stemC}" stop-opacity=".6"/><stop offset=".7" stop-color="${m.stemC}" stop-opacity=".6"/><stop offset="1" stop-color="${m.stemC}" stop-opacity="0"/></linearGradient></defs><path d="M-36,-34 Q-4,-24 36,-38" fill="none" stroke="url(#${c.id}g)" stroke-width="1.7" stroke-linecap="round"/>`;
+  // the drop: it leaves the stem and curls once on its way down to her crown
+  s += m.stem("M6,-30.5 C11,-27 9,-22.5 4.5,-23 C1,-23.5 1.5,-20 0,-18.6", 1.4);
+  // the fishing tentacle from the agent's bud, trailing and curling, a bead at its end
+  const tent = cubic([18, 21], [23, 28], [15, 32], [22, 38], 20);
+  s += m.tent(P(tent));
+  for (const loop of grown(balls)) s += m.glass(P(loop) + "Z");
+  // the walls where each bud grew from her: short bowed lines across each neck, the inner line of the glass
+  const wall = (a: number, b: number, bow: number) => {
+    const [x1, y1, r1] = balls[a]!,
+      [x2, y2, r2] = balls[b]!;
+    const dx = x2 - x1,
+      dy = y2 - y1,
+      dd = Math.hypot(dx, dy);
+    const t = (r1 * r1 - r2 * r2 + dd * dd) / (2 * dd);
+    const h = Math.sqrt(Math.max(0, r1 * r1 - t * t)) * 0.92;
+    const mx = x1 + (dx * t) / dd,
+      my = y1 + (dy * t) / dd,
+      nx = -dy / dd,
+      ny = dx / dd;
+    return m.inner(`M${f(mx + nx * h)},${f(my + ny * h)} Q${f(mx + (dx / dd) * bow)},${f(my + (dy / dd) * bow)} ${f(mx - nx * h)},${f(my - ny * h)}`);
+  };
+  s += wall(0, 1, 2.6) + wall(0, 2, 1.8);
+  // each chamber's inner line, low on its far side, and the highlight on her shoulder
+  const arc = (cx: number, cy: number, r: number, a0: number, a1: number) =>
+    P(Array.from({ length: 20 }, (_, i) => {
+      const a = a0 + ((a1 - a0) * i) / 19;
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] as Pt;
+    }));
+  s += m.inner(arc(-2, -3, 10.8, Math.PI * 0.62, Math.PI * 1.02));
+  s += m.inner(arc(14, 12.5, 6.8, Math.PI * 0.05, Math.PI * 0.55));
+  s += m.hi(arc(-2, -3, 11.6, Math.PI * 1.12, Math.PI * 1.42));
+  // the newest bud's seed: not lit yet, a fleck of glass
+  s += `<circle cx="-13.6" cy="17.4" r="1.5" fill="none" stroke="${m.line}" stroke-opacity=".5" stroke-width=".8"/>`;
+  s += m.light(-2.5, -2, 5.2, "w");
+  s += m.light(14.6, 13.5, 3.4, "k");
+  const end = tent[20]!;
+  s += m.light(end[0], end[1], 1.3, "k");
+  return s;
+}
+
+/** A lowercase g: a glass bowl holding a person's light and an agent's, hanging from the colony's stem by the g's own
+ * stem, which runs on down past the bowl as its tentacle and hooks under it, a bud at its tip: the descender. */
+function g(c: Ctx) {
+  const m = mat(c);
+  let s = "";
+  if (!c.free)
+    s += `<defs><linearGradient id="${c.id}g" gradientUnits="userSpaceOnUse" x1="-38" y1="0" x2="38" y2="0"><stop offset="0" stop-color="${m.stemC}" stop-opacity="0"/><stop offset=".3" stop-color="${m.stemC}" stop-opacity=".6"/><stop offset=".7" stop-color="${m.stemC}" stop-opacity=".6"/><stop offset="1" stop-color="${m.stemC}" stop-opacity="0"/></linearGradient></defs><path d="M-38,-36 Q0,-26 38,-36" fill="none" stroke="url(#${c.id}g)" stroke-width="1.7" stroke-linecap="round"/>`;
+  // the g's stem: the drop from the colony, straight down the bowl's right side, then the descender's hook
+  const st = [
+    ...cubic([14, -29], [14.2, -16], [14.3, -2], [14.2, 10], 16),
+    ...cubic([14.2, 10], [14, 28], [3, 33], [-8, 30], 20).slice(1),
+  ];
+  s += m.stem(P(st), 1.7);
+  // the bowl: glass, a little fuller below, its right side resting on the stem where it hangs
+  const bowl: Pt[] = [];
+  for (let i = 0; i <= 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    bowl.push([-1.6 + Math.cos(a) * 15.6, -7 + Math.sin(a) * (Math.sin(a) > 0 ? 15.4 : 14.2)]);
+  }
+  s += m.glass(P(bowl) + "Z");
+  s += m.inner(P(Array.from({ length: 24 }, (_, i) => {
+    const a = Math.PI * (0.18 + (i / 23) * 0.7);
+    return [-0.5 + Math.cos(a) * 12, -7 + Math.sin(a) * 11.6] as Pt;
+  })));
+  s += m.hi(P(Array.from({ length: 14 }, (_, i) => {
+    const a = Math.PI * (1.1 + (i / 13) * 0.34);
+    return [-0.5 + Math.cos(a) * 12.6, -7 + Math.sin(a) * 11.4] as Pt;
+  })));
+  s += m.light(-3, -9, 5, "w");
+  s += m.light(6.5, -1.5, 3.2, "k");
+  // the bud at the descender's tip
+  const tip = st[st.length - 1]!;
+  const b = flask([tip[0], tip[1]], 60, 3.6, 8.5, 0.3);
+  s += m.glass(b.outline);
+  s += m.light(b.belly[0], b.belly[1], 1.4, "k");
+  return s;
+}
+
+/** The ink's box, read from the drawing itself: every point of every path, and every circle drawn at its own size
+ * (a bloom, drawn larger and faded, is left out: the free box's pad holds it). */
+function inkOf(svg: string): [number, number, number, number] {
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1e9,
+    y1 = -1e9;
+  const add = (x: number, y: number, r = 0) => {
+    x0 = Math.min(x0, x - r);
+    y0 = Math.min(y0, y - r);
+    x1 = Math.max(x1, x + r);
+    y1 = Math.max(y1, y + r);
+  };
+  for (const m of svg.matchAll(/<path d="([^"]+)"/g))
+    for (const p of m[1]!.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)) add(+p[1]!, +p[2]!, 0.65);
+  for (const m of svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)" fill="(#[^"]+)"/g)) add(+m[1]!, +m[2]!, +m[3]!);
+  return [x0, y0, x1, y1];
+}
+
+const DRAW: Record<Reading, (c: Ctx) => string> = { pair, knot, cluster, sailor, pair2, bud, g };
 /** each reading's ink in its own frame (for the free drawing's trimmed box), padded for blooms by the caller */
 const INK: Record<Reading, [number, number, number, number]> = {
   pair: [-31, -40, 33, 40],
   knot: [-32, -36, 31, 35],
   cluster: [-26, -27, 29, 31],
   sailor: [-33, -39, 33, 32],
+  pair2: [-28, -22, 36, 30],
+  bud: [-19, -31, 24, 38],
+  g: [-17, -30, 18, 33],
 };
 
 export type Opts = {
@@ -316,7 +540,7 @@ export function creature(r: Reading, mode: Mode, size: number, o: Opts = {}) {
   const body = `<g transform="translate(50,50) scale(${K})">${DRAW[r](c)}</g>`;
   const a11y = o.label ? `role="img" aria-label="${o.label}"` : `aria-hidden="true"`;
   if (free) {
-    const [x0, y0, x1, y1] = INK[r];
+    const [x0, y0, x1, y1] = (READINGS as readonly string[]).includes(r) ? INK[r] : inkOf(DRAW[r]({ ...c, id: "ink" }));
     const pad = 3;
     const v = [50 + K * x0 - pad, 50 + K * y0 - pad, K * (x1 - x0) + 2 * pad, K * (y1 - y0) + 2 * pad];
     const g = (k: string, col: string) =>

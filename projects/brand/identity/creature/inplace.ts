@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { creature, READINGS, type Reading } from "./creature.ts";
-import { NAMES, VERSION, DATE } from "./sheet.ts";
+import { NAMES, VERSION, DATE, LIST, ROUND } from "./sheet.ts";
 import { wordmark } from "../../longroom/room/kit/wordmark.ts";
 import { lockup as gLockup, wordOf } from "../g-critter/lockup.ts";
 import { gCritter } from "../g-critter/g-critter.ts";
@@ -70,7 +70,7 @@ function sized(svg: string, ascPx: number) {
 const fonts = `<style>@font-face{font-family:Roboto;src:url(file://${NM}/@fontsource/roboto/files/roboto-latin-400-normal.woff2)}@font-face{font-family:Roboto;font-weight:500;src:url(file://${NM}/@fontsource/roboto/files/roboto-latin-500-normal.woff2)}@font-face{font-family:RHT;src:url(file://${NM}/@fontsource/red-hat-text/files/red-hat-text-latin-400-normal.woff2)}@font-face{font-family:RHT;font-weight:600;src:url(file://${NM}/@fontsource/red-hat-text/files/red-hat-text-latin-600-normal.woff2)}</style>`;
 const page = (title: string, body: string) =>
   `<!doctype html><meta charset="utf-8"><title>${title}</title>${fonts}<body style="margin:0;font:600 15px/1.3 system-ui,sans-serif;background:#dcdcdc"><div style="padding:14px 18px;color:#222">${title}</div>${body}</body>`;
-const MARKS: Mark[] = ["today", ...READINGS];
+const MARKS: Mark[] = ["today", ...LIST];
 
 // ——— 1. the header lockup ———
 {
@@ -119,8 +119,13 @@ function favicon(m: Mark, mode: Mode, px: number) {
   let b = `<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:10px 16px;padding:14px 18px;align-items:center">`;
   for (const m of MARKS)
     b += `<div style="font:600 13px system-ui;color:#333;width:220px">${short(m)}</div>${strip(m, "light")}${strip(m, "dark")}`;
+  b += `</div>`;
+  // at 32 CSS px: where a browser shows a site's icon larger (a new tab's shortcut tiles, a bookmark grid)
+  b += `<div style="padding:6px 18px;font:600 13px system-ui;color:#333">at 32 CSS px, as a new tab's shortcut tiles show it, beside Google's</div><div style="display:flex;gap:28px;padding:6px 18px 12px">`;
+  for (const m of MARKS)
+    b += `<div style="text-align:center"><div style="display:flex;gap:2px">${(["light", "dark"] as const).map((sc) => `<div style="background:${sc === "light" ? "#f1f3f4" : "#35363a"};padding:14px;border-radius:12px;display:flex;gap:12px">${GOOGLE_G(32)}${favicon(m, sc === "light" ? "day" : "night", 32)}</div>`).join("")}</div><div style="font:500 12px system-ui;color:#555;margin-top:4px">${short(m)}</div></div>`;
   b += `</div><div style="padding:6px 18px;font:500 12px system-ui;color:#555">light strips carry the day drawing, dark strips the night (favicon.svg follows prefers-color-scheme). Google's own tab beside ours.</div>`;
-  fs.writeFileSync(path.join(out, "tabs.html"), page(`${VERSION} · the favicon in a tab strip at 16 CSS px, light and dark, beside Google's tab · ${DATE}`, b));
+  fs.writeFileSync(path.join(out, "tabs.html"), page(`${VERSION} · the favicon in a tab strip at 16 CSS px${ROUND === 2 ? " and at 32" : ""}, light and dark, beside Google's · ${DATE}`, b));
 }
 
 // ——— 3. Google's OAuth consent screen, mocked ———
@@ -153,7 +158,7 @@ function logo(m: Mark, kind: "tile" | "drawing", px: number) {
     </div>
   </div>`;
   let b = "";
-  for (const kind of ["tile", "drawing"] as const) {
+  for (const kind of ROUND === 2 ? (["tile"] as const) : (["tile", "drawing"] as const)) {
     b += `<div style="padding:8px 18px 0;font:600 14px system-ui;color:#333">${kind === "tile" ? "logo uploaded as the night app icon (opaque tile), shown at 48 CSS px" : "logo uploaded as the day drawing on transparent, shown at 40 in Google's frame"}</div><div style="display:flex;flex-wrap:wrap;gap:20px;padding:12px 18px 18px">`;
     for (const m of MARKS) b += `<div><div style="font:500 12px system-ui;color:#555;margin-bottom:6px">${short(m)}</div>${card(m, kind, m === "today" ? "githost" : "GitHost")}</div>`;
     b += `</div>`;
