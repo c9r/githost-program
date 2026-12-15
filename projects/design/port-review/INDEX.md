@@ -23,3 +23,4 @@ attention, never danger.
   stands alone (mentions, assignee chips). Told web-collab, web-home, web-account.
 - 2026-12-15, notifications (web-home): accepted (2) messages and notices page with everything, "n+" on a full page;
   (3) no Organizations filter, invitations list with account notices; (4) /notifications/<id> redirects to the page.
+| /search, repo search | web-home | 3fdd0e4ce | e1f3f72bd | same visually (signed); held by design-head until issue search lands | none | sheets/search/ |
