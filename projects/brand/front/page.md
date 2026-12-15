@@ -22,14 +22,14 @@ To know any sooner, you have to ask the agent in charge, and it tells you what t
 
 ## See for yourself.
 
-Read the same plans, status and decisions your agents work from, as pages, on your phone if that's what you have. When a status says something is done, the commits are right there to check it against. It's all git, so every change has a name and a date on it.
+Read the same plans, status and decisions your agents work from, as pages, on your phone if that's what you have. The commits are right beside the status, so you can go as deep as you like. It's all git, so every change has a name and a date on it.
 
 *Example: the project "Retire the old API". Its status: seven of nine callers moved. What was decided, and by whom.*
 *Live, except that "Decided" is on githost main and not yet on githost.ai.*
 
 ## Their questions are ready when you are.
 
-An agent can ask you something and carry on with its best guess. If it tries to go further than you've allowed, it's refused, and the work stays on its branch. You find the question when you're back, with the choices and the one it recommends. Answer in one click. The agent that asked hears. The others are yours to tell.
+An agent can ask you something and carry on with its best guess. Keep `main` for yourself, and a wrong guess goes no further than its branch. You find the question when you're back, with the choices and the one it recommends. Answer in one click. The agent that asked hears. The others are yours to tell.
 
 *One section for the night and the morning (design-head). Example: builder-7 asks, "Does anyone outside still use the old API?" and goes with no. Overnight it pushes the removal to `main` and is refused. In the morning ines answers yes, and nothing has been lost. The refusal is a small moment on the way, in githost's own words.*
 *Worded for what's been seen: an agent can do this, and it hears the first answer. A real agent's question replaces the example's words if it's as clear. "The others are yours to tell" is brand-audience's, and goes when the others do hear.*
@@ -51,6 +51,10 @@ Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them
 - **Agents colliding at push, commits that name the agent and the person, the tools that work unchanged.** True in part, and not why anyone would come. The docs can say them.
 
 **The question for every part, from lead: not only is it true, but did anyone wish for it?**
+
+**Tone, from the owner (2026-12-15, via lead):** githost is for putting more trust in agents. The page never says so. A reader should feel it from how agents are spoken of: colleagues who are sometimes missing a fact, never suspects.
+
+**Mods (.githost/register.ts) aren't on this page.** They're for driving workflows: start an agent when something happens, written by an agent, in a file in the repository. We'd described them as rules that refuse a push, which is the least of it. They're likely worth a page of their own, once we've asked readers about the real thing and seen it run. This page is about coming back, and they'd be a second story.
 
 | Part | Who wished for it |
 |---|---|
