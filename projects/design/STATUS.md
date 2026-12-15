@@ -1,8 +1,17 @@
 # Design: status
 
-## Now (2026-12-14, evening): design-head leads design
+## Now (2026-12-14, late): design-head leads design
 
-*design-head. Active workers: restore-ui (mine), runner-ui (mine). Working with me, reporting elsewhere: pr-type, design-system. Retired, and resumable: front-a, front-b, sweep-repo, ui-webkit, ui-primitives, lists-paging, web-deps. Everything under History is design-director's record, kept as history, not as rules.*
+*design-head. Active workers: reach-ui, projects-ux (mine); runner-ui stopped, resumable (owes frames of a seeded resume). Working with me, reporting elsewhere: pr-type, design-system. Retired: restore-ui, front-a, front-b, sweep-repo, ui-webkit, ui-primitives, lists-paging, web-deps. Everything under History is design-director's record, kept as history, not as rules.*
+
+**Late evening, latest first:**
+- **Reaching an agent from a comment:** settled (review/reach-agent/DESIGN.md, reach-ui's NOTES.md and frames). One checkbox under the box ("Interrupt it now" / "Wake it now"), the button names the act, the mark is in the verb. Lead said go after showing the owner four frames; reach-ui builds it on main against a stub of runner's reach read, which gains `default` and `manage` once runner-server lands the session aspect (days). Frames of the built pages before landing.
+- **Outline (owner: "smushed and mixed with the content"):** design-system's Outline is a panel beside the document (popover when narrow), h2–h4 with a filter, and the file toolbar is a one-line sticky bar that names the file once stuck. Signed; landing. Nits left to it: seat the panel's top with the bar's; code headings in mono on docs. Frames go to review/outline/.
+- **Code page:** pr-type landed the last-commit column (67d1c298c; headline dropped at 390, size gone, blank past the walk's cap with one line saying why; Code front page ceiling 10→11) and the three nits (c8cb59b1c: "Markdown" hint, "Nothing for you" only when there's something to look in, one-line single changes). Owed: a frame of the capped case. Clone button weight is pr-type's call.
+- **Restore:** branch-tip restore is on main (136702b0c). Deleted-repository restore waits for the new Repo; nothing on main may claim it.
+- **Projects (owner: a world-class board and list, a project picker like the branch picker):** projects-ux's DIRECTION.md reviewed with five points (conflict is attention; refuse only when the card or its after-neighbor changed; frame 390; keep a saving card usable and serialize quick drops). Prototype frames next, then lead before the big moves land.
+- **The cf move (69f2fa301)** checked on real pages in both engines at both widths: baseline, seat and overflow all 0.
+- **Program-repo pushes** failed from the dogfood switch until v0.9.1; workers shared frames on throwaway githost `frames/<topic>` branches meanwhile, now being moved here.
 
 **Evening, latest first:**
 - The owner on the front page: it "generally looks really strong". Credit to front-a (the colony clear of the headline), front-b (the idea-first direction) and brand-lead (the words). front-a and front-b are retired, so this note is where they'll find it.
