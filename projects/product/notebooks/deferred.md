@@ -9,7 +9,7 @@
 *Added 2026-12-15 by product-head. How githost works now doesn't define how it should work (the charter). These were written up below as choices, with reasons, and I found no sign anyone had decided githost should be this way. They're gaps, in the order I think they matter.*
 
 1. **Most of GitHub Actions' ecosystem:** `uses:` beyond four built-in actions, `container:` and `services:`. The reason given was that agents' own scripts don't need them. But someone bringing a repository here brings its workflows, and nearly all of those use marketplace actions. What's right is that they run third-party code, so they need the container's isolation and a way out to the network. runner-cloud and platform have both in hand.
-2. **`on: workflow_run` and `on: schedule`.** The first is read and never fires (I haven't checked what happens with the second). A workflow that's accepted and silently never runs is worse than one that's refused, so until they work, say so when the file is pushed.
+2. **`on: workflow_run` and `on: schedule`.** Both are accepted and never start anything, and so are `issues` and `workflow_call` (docs/using/ci.md says so). A workflow that's accepted and silently never runs is worse than one that's refused, so until they work, say so when the file is pushed.
 3. **A page for CI's caches,** for someone who needs to see or clear one. Today it's the API only.
 4. **More than 100 annotations in the Files tab.** The rest are left out, and the API has them. At least the page should say so.
 
