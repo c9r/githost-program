@@ -1,0 +1,99 @@
+# Review: git over HTTP, imports, forks
+
+Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `project/platform` at
+5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
+finding goes to its owner, who decides the fix; the outcome is recorded here.
+
+## What was read
+
+**git Worker** (`apps/git/src`): `index.ts`, `routes.ts`, `env.ts`, `deps.ts`, `serve.ts`,
+`protocol.ts`. Read in full.
+
+**Receive path**:
+- `apps/repo/src/git/`: `git-service.ts` (RepoService's `/git/refs`, `/git/fetch`,
+  `/git/receive`), `git-receive.ts` (start and commit), `git-push-checks.ts`, and the refs
+  handler in `git-routes.ts`.
+- `packs/frame.ts`, `packs/packs-client.ts`, `packs/packs-actor.ts` (receive expiry), `refs/refs-ops.ts`
+  (apply), `events/record.ts`.
+- In `repo/can.ts`: the reach and home-grant calls, to count subrequests.
+- `tenant/usage/usage-ops.ts` (reserve), and the engine's tip and connectivity checks in
+  `crates/engine/src/main.rs` (receive, around line 1560).
+- The shed: `lib/shed.ts`, `lib/client-ip.ts`, and the limiters in `config/resources.ts`.
+
+**Imports and forks**: being read now. They'll be recorded below as they're done.
+
+## Findings
+
+Ranked by harm. Each entry gives its owner and the outcome.
+
+### 1. HIGH: every push reserves 100 MB of storage quota (owner: plat-d1)
+
+- **Where:** `apps/repo/src/git/git-service.ts:186` and `:229-231`.
+- **Cause:** postReceive reads `Content-Length` off RepoService's own request. That request is the git
+  Worker's framed body: an IdentityTransformStream (packs-client.ts `frame()`), which carries no
+  length. So the reservation is always MAX_PUSH_BYTES. The client's real length is seen only at
+  `apps/git/src/serve.ts:295`.
+- **Failure:** take a Free account (1 GB, refused past 1.1 GB) with 1.01 GB stored. Pushing a
+  1 KB commit is refused with "would add 100 MB". Each push holds its 100 MB until commit, or for up
+  to 10 minutes if it dies. So at 500 MB used, only about 6 concurrent pushes are admitted, and the
+  rest get a 403.
+- **Outcome:** sent 2026-12-15; awaiting plat-d1.
+
+### 2. MEDIUM-HIGH: a shed anonymous clone of a public repo gets a 401 (owner: plat-d1; plat-retire passed it on, since plat-d1 wrote those lines)
+
+- **Where:** `apps/git/src/serve.ts:367-370`.
+- **Cause:** the AnonLimiter allows 60 requests a minute per IP. A v2 fetch is 3 requests, so an
+  address gets about 20 anonymous fetches a minute.
+- **Failure:** a NAT'd CI fleet, a university, or a package manager resolving git dependencies goes
+  past that. git then prints "Authentication failed", or "could not read Username", for a public
+  repository. The 401 is deliberate, so that credentialed git answers the challenge. Anonymous
+  readers are the ones misled, and nothing tells them to wait.
+- **Outcome:** sent to plat-retire 2026-12-15, who passed it to plat-d1 and favors option (b); awaiting plat-d1.
+
+### 3. MEDIUM: pushes of about 8.5k–10k refs get a 500 (owner: plat-d1)
+
+- **Where:** git caps the command list at 1 MiB of pkt-lines (`apps/git/src/protocol.ts:65`).
+  repo caps the JSON head it receives at 1 MiB too (`apps/repo/src/packs/frame.ts:11`).
+- **Cause:** JSON is about 20% larger than pkt-lines for the same commands.
+- **Failure:** a command list that passes git's cap fails repo's. repo answers 400 contract, which
+  git rethrows, and the client sees HTTP 500. `git push --tags` or `--mirror` on a tag-heavy project
+  reaches this.
+- **Outcome:** sent 2026-12-15; awaiting plat-d1.
+
+### 4. MEDIUM-LOW: a slow push can never succeed, and is told to push again (owner: plat-d1)
+
+- **Where:** `git-receive.ts:171` and `:269-274`; the window is REQUEST_GRANT_MS = 10 min.
+- **Cause:** the 10 minutes include the client's upload, because the pack streams through the engine.
+- **Failure:** a 100 MB push below about 1.4 Mbit/s always expires. The client is told "push
+  again", which fails the same way.
+- **Outcome:** sent 2026-12-15; awaiting plat-d1.
+
+### Noted, low (not sent yet)
+
+- `apps/git/src/serve.ts` `Replay` (around line 590): `stream()` copies `sent` when the retry starts.
+  The first stream's pull may still be in flight then. If so, that chunk is enqueued into the dead
+  first request and is missing from the replay. The pack's checksum would catch it, so the result is
+  a failed push ("unpacker error"), not corruption. It only happens on grant-stale, before repo reads
+  past the head. Unconfirmed: it depends on whether workerd stops pulling a service-binding request
+  body once the callee has answered.
+
+## Found sound
+
+- **Subrequest bounds on git's three routes:** at most 6, with nothing that grows. The Tenant's role
+  is asked once per push however many refs there are (`roleOnce`). A ref-qualified write never takes
+  can()'s `homeGrantOf` path. RefsOps.apply, events and provenance are local SQL with queued
+  delivery.
+- **Push connectivity:** the engine checks each tip (and each tag target) and every object the pack
+  references. It requires each to be in the new pack or a listed pack, so a ref can't name an object
+  the repository doesn't hold. Creating a branch at an existing commit works, because tips are looked
+  up in the live packs as well.
+- **Commit after expiry:** refused, with the pack sent to garbage and the reservation released, in
+  one transaction with the take. The expiry and the commit can't both apply.
+- **Refusals:** a signed-out caller sees a private or missing repository as a 401 challenge, and
+  never learns whether it exists. A signed-in one gets a 404.
+- **Receive-pack's advertisement** requires `contents:write`.
+- **Memory:** the receive pack is streamed, never buffered. upload-pack's request is bounded to
+  16 MiB after gunzip. The push body is counted before gunzip and refused past 100 MB with a 413
+  whose text git prints.
+- **Ref names** are checked by git before repo sees them; duplicate refs and `refs/for/*` are
+  refused per ref.
