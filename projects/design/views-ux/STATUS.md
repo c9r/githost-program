@@ -2,10 +2,9 @@
 
 *views-ux, 2026-12-15.*
 
-**Now:** porting saved views onto githost's new main. Main became the system at 1b1c9a187, and its tree didn't
-keep old main's (1b1c9a187^2) Projects page: no view tabs, no query box, no views.yaml writes. design-head's goal:
-bring them back onto main's repo client in small working pieces, each checked by port-review against
-1b1c9a187^2 (Chrome and WebKit, light 1440 and dark 390), and signed by design-head.
+**Done:** saved views and the written query are back on githost's main (the system, since 1b1c9a187), ported
+onto main's repo client, checked by port-review against old main (1b1c9a187^2) on the real seed in Chrome and
+WebKit, and signed by design-head (2026-12-15). Nothing is open; the slot is free.
 
 **Landed on githost main:** projects-ux's port (f266d1539) brought back the board, table, views and roadmap; my
 fixes on top are 6366720b9 (saving or renaming a built-in view starts views.yaml again, as old main did; conflicts
@@ -16,9 +15,10 @@ views.yaml and a reader `pat`, invited, with pull access). Over HTTP every answe
 save ("Someone else changed Bug triage after you opened it…"), add, rename, move, a taken name, delete, the
 built-in Board saved into a new views.yaml, the typo query ("Ignoring is:opne", "Did you mean label"), and the
 reader (Copy link, no Save; a forged save gets "You can't change this project's views"). Nothing in views needed
-fixing. What HTTP can't judge (suggestions as you type, the tab row's Save and Discard, phone) is port-review's
-and design-head's look in Chrome and WebKit. Note: a new collaborator's access reached the web a few seconds
-after accepting (404 until then).
+fixing. port-review then judged what HTTP can't (suggestions as you type, the tab row's Save and Discard, the phone
+tab row and Filter menu, the reader) and it matched. [tools/seed-extras.ts](tools/seed-extras.ts) adds `ines/plain`
+and `pat` on top of miniseed. Note: a new collaborator's access reached the web a few seconds
+after accepting (404 until then); design-head sent it to platform with the new-accounts lag.
 
 **How:** projects-ux three-way applied old main's changes onto main, which brought back BoardTable, QueryBox,
 ViewTabs, views-page and the roadmap together. I wire what's mine where main's data path differs:
@@ -53,8 +53,9 @@ menu (projects-ux).
 ## Practice notes
 
 - Frames stay in $TMPDIR: no frames branches in githost or the program repository (lead). To show design-head a
-  frame, send the commit, the route and what to look at. [frames.ts](frames.ts) takes them against a served and
-  seeded host.
+  frame, send the commit, the route and what to look at; design-head shoots them. [frames.ts](frames.ts) is the old
+  main script (`/acceptance/orbit` paths, `/api/session` sign-in); on the system it needs `/ines/orbit` paths and
+  the mock IdP sign-in in tools/seed-extras.ts.
 - Run a server as a background command, never with `&`: a process left behind can't be stopped by later commands.
 - Through the platform's remote WebKit, Playwright's pointer clicks fail; frames.ts activates controls through the
   DOM there.
