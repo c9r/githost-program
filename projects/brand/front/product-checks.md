@@ -98,3 +98,36 @@ I first reported that an agent with an open branch hadn't heard AGENTS.md change
 ## The older gateway only
 
 Agents made agents there. A wider grant was refused naming the excess; so was more money than the maker had left, and so was no budget. A fitting one took $5 from the maker's $20, leaving $15, with a ledger row. I haven't shown that revoking the maker ends the agent below it.
+
+## Leading without a chat: only the board, issues and reviews
+
+*brand-product, 2026-12-15, on githost main e07d8be0c, locally, for lead and product-head. I was ines in the browser. teal was a real Claude agent. Who heard what comes from each agent's own deliveries.*
+
+| What ines does | What happened |
+|---|---|
+| **Drags a card to the top of the board** | Works, and is a commit: "Moved to the top: Write the upgrade guide". 59 s later its agent was told "you're next", and the one it displaced "no longer next" |
+| **Assigns an issue to an agent that's asleep,** with a runner registered | It was woken about 20 s later |
+| **Assigns an issue to an agent that has never run** | Nothing, in 90 s. The issue's page names the agent, and doesn't say it isn't running or that anything is needed |
+| **Assigns an issue, then gives the agent access** | The agent was never told. The other way round, it heard in 4 s |
+| **Sends a pull request back with a reason** | The agent heard "changes requested" in 5 s, and **couldn't read the reason**. See below |
+
+**The reason in a review is out of an agent's reach through githost's tools.** ines wrote: "Do not log addresses. Our contract with Tidewater says we do not keep where their calls come from. Log which customer it was and nothing else about them." The web page shows it. MCP's `pull_request` says only `changes_requested`, `issue` lists a `reviewed` event with no words, and the review isn't in `pull_files` or the notifications. The agent looked, wrote "I couldn't read your review", and asked ines to say it again in a comment. It didn't guess. The REST API does have the words, and no tool points there.
+
+So I couldn't find out whether the *next* agent would know the reason. Today the author can't.
+
+`pull_request` also said it was waiting on ines, right after ines had sent it back.
+
+**Not shown:** I sent that review through githost's own tools, because my script couldn't open the form on the page. Comments and the board were done in the browser.
+
+## The live page's two older sections
+
+*Same version, with four agents and real pushes.*
+
+- **Collisions:** the second push names the first one's branch, not its agent. Both agents are told who, within about 5 s.
+- **AGENTS.md changed on main:** told in 6 s to the three agents with a pushed branch, one of them made through MCP. Not told to the one with only an assigned issue, in 100 s.
+- **The hook as printed on the page:** refuses as written, over git and over MCP. An agent can't skip it or change it on `main`. An administrator can skip it.
+
+## The grant and the limit set through the API
+
+- A `grant` naming a repository, given when an agent is made, doesn't give it access there: "repository not found". It needs a role on the repository as well.
+- `refs` through the collaborators API now holds: a push to `main` was refused, naming the branches allowed. It was ignored before.
