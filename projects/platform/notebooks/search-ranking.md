@@ -52,10 +52,15 @@ index over every store would give.
      (DIRECTORY_WALK, main's bound per query), the top K by local `bm25`, with their text. K is
      the page's end (offset + limit), at most 1,000 (GitHub's cap). `walked = W` marks the answer
      incomplete, as main did;
-   - each candidate's term frequencies per column, from an `fts5vocab` table of type `instance`
-     restricted to the terms and the K candidates (indexed by term), and its column lengths,
-     which the writer stores in `repo_facts` (name_len, desc_len);
-   - its count of matches, capped at 1,001.
+   - its count of matches, capped at 1,001;
+   - the same narrowing as `/reads/search` (owner, pushed range, `in:`), taken from
+     search-ranking-1's directory-narrow.ts wire form, so both sides filter alike.
+
+   The leaf doesn't compute term frequencies. The root tokenizes every candidate's text, public
+   and private, to get tf and column lengths (plat-fetch's suggestion, which drops the
+   per-candidate `fts5vocab instance` query). That means the root's tokenizer must match the
+   stores' FTS5 tokenizer exactly: the migration pins `unicode61 remove_diacritics 2`, and a test
+   compares the root's tokens against FTS5's own for a fixed set of names.
 2. **The tree.** The root calls at most B = 8 children through a service binding. A child that
    covers more than 8 stores splits again. Each invocation makes at most 8 subrequests, and
    depth is ⌈log₈ F⌉. A child passes its stores' stats up summed, and its candidates unscored
@@ -66,10 +71,15 @@ index over every store would give.
    frequencies, then takes the page. It's the same formula FTS5 runs, fed the statistics of one
    index over everything.
 4. **What the searcher reads that isn't public** comes from the merged reads that exist now
-   (`/reads/search` over the viewer's home and sources, bounded at 4). Those rows come back with
-   their text and are scored at the root with the same global statistics: a private repository's
-   terms count against the public corpus, which is the only one large enough to give stable IDF.
-   A repository found in both is taken once, by id.
+   (`/reads/sources` over the viewer's home and up to 16 sources, MAX_SOURCES, in children of
+   at most 4, the rest reported `omitted`). Those rows come back with their text and are scored
+   at the root with the same global statistics. Private rows never add to df: the public corpus
+   is the only one large enough to give stable IDF, and counting private rows would leak a
+   little of what they contain. That side pages by tier order and by cursor, not by bm25 or
+   offset, so the root asks for one page of up to 100, rescores it, and sets
+   `incomplete_results` when a cursor comes back. Readers rarely have more private matches than
+   that. Public repositories in the reader's own Tenants come back on both sides, so rows are
+   taken once, by id.
 5. **Exact name first**, as GitHub and today's tier do: a repository whose name equals the query
    ranks above every BM25 score. The other tiers give way to BM25.
 6. **`sort=updated`:** each leaf returns the newest K matches by `pushed_at`, among the newest W
@@ -80,10 +90,16 @@ index over every store would give.
 
 | Invocation | Subrequests | Grows with |
 |---|---|---|
-| web's search page (or api's `/search/repositories`) | 2: the facts tree's root, and `/reads/search` | nothing |
+| web's search page (or api's `/search/repositories`) | 1: `/reads/search` | nothing |
+| `/reads/search` with `rank=bm25` | 2: the facts tree's root, and `/reads/sources` | nothing |
 | a tree node | ≤ 8 children, or ≤ 8 fact stores at a leaf node | nothing; depth grows as log₈ F |
-| a leaf store | 1 D1 batch, about 5 statements | nothing; W bounds the rows read |
-| `/reads/search` | 4, as now | nothing |
+| a leaf store | 1 D1 batch, about 4 statements | nothing; W bounds the rows read |
+| `/reads/sources` | ≤ 4 children, as now | nothing |
+
+**Where it lives** (settled with plat-fetch): in repo's service scope. repo already declares the
+`facts` D1 binding (apps/repo/resources.ts) and is its only writer, while GitHub's shapes stay in
+web and api. `/reads/search` is the entry point. It takes `rank=bm25` at first, so the tier
+order stays the fallback until the stores are backfilled, and becomes the default after that.
 
 Rows moved per query: at most K ≤ 1,000 candidates from each store reach its parent, trimmed
 back to K at each node, so a node handles at most 8 × 1,000 rows of short text (a few hundred
@@ -120,13 +136,13 @@ round. At F = 1 there's no approximation at all.
 
 ## Open points
 
-- **For plat-fetch:**
-  - whether `/reads/search` should hand its rows' text back for rescoring, or return its own
-    term statistics (it reads Tenants' directories, not fact stores);
-  - and whether the facts tree belongs in repo's service scope beside the merged reads (my
-    guess) or in api.
+- **Why nothing writes the stores** (plat-fetch): facts.ts landed with the directory write
+  modules for the port. The gateway's Tenant had its own path (`fillFacts`, tenant migration
+  0005-facts), and the ported Tenant in apps/repo never got that aspect. Nothing known blocks it.
 - **Who wires the writer:** the Tenant's alarm in apps/repo (plat-git's area). I can write it,
   with plat-git reviewing.
+- **search-ranking-1** (plat-fetch's qualifiers and capped count) is a proposal, not yet merged.
+  This builds on it.
 - **`fts5vocab` on D1:** it's a standard FTS5 module. I'll confirm D1 allows creating it before
   relying on it. If it doesn't, the writer keeps per-term document counts in a table of its own,
   which costs more writes.
@@ -134,7 +150,7 @@ round. At F = 1 there's no approximation at all.
 ## Building it, in order, after platform-lead's go
 
 1. The writer: the Tenant's alarm writes its facts to `factStore(tenant)`, with `fts_stats` and
-   the column lengths, and the rebuild.
+   the pinned tokenizer, and the rebuild.
 2. The leaf query and the tree in repo's service scope, with the global rescoring and its tests
    (a two-store world where local and global IDF disagree).
 3. web and rest read it; the gap closes.
