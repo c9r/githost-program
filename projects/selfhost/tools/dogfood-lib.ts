@@ -100,13 +100,13 @@ export function instance(): Instance {
 export const say = (s: string): void => console.log(`dogfood: ${s}`);
 
 /**
- * The environment git runs in here: the caller's, without any GIT_CONFIG_* entries. The mirror's
- * credentials live in ROOT/mirror.git's own config (mirrorAuth), never in git's environment or argv.
+ * The environment git runs in here: the caller's, unchanged. These tools put no credential in it:
+ * the mirror's live in ROOT/mirror.git's own config (mirrorAuth), never in git's environment or
+ * argv. What the caller's GIT_CONFIG_* carries is the caller's own, such as a sandbox's proxy
+ * login, which git needs to reach anything outside, so it is passed through rather than stripped.
  */
 export function gitEnv(): NodeJS.ProcessEnv {
-  const out: NodeJS.ProcessEnv = {};
-  for (const [k, v] of Object.entries(process.env)) if (!/^GIT_CONFIG_(COUNT|KEY_\d+|VALUE_\d+|PARAMETERS)$/.test(k)) out[k] = v;
-  return out;
+  return { ...process.env };
 }
 
 /** A config file's quoted value or subsection: backslashes and double quotes escaped. */
@@ -151,41 +151,66 @@ export function mirrorAuth(root: string, instanceOrigin: string, mirrorToken: st
  */
 export function importRecord(mirror: string, origin: string, pushUrl: string): number {
   const env = gitEnv();
-  const git = (...a: string[]): string => execFileSync("git", ["-C", mirror, ...a], { encoding: "utf8", env, maxBuffer: 1 << 28 }).trim();
   execFileSync("git", ["-C", mirror, "fetch", "-q", "--prune", origin, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
-  // In steps no larger than DOGFOOD_PUSH_MAX_MB (64) of new objects, so no single push meets the
-  // edge's request-body cap (100 MB on Free and Pro zones): the program's record is over a
-  // gigabyte, mostly design screenshots. Each branch climbs its first-parent history, pushing the
-  // furthest commit whose new objects fit; refs/imported/ remembers what the instance already has.
+  stepPush(mirror, pushUrl);
+  execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
+  dropSteps(mirror, pushUrl);
+  return execFileSync("git", ["-C", mirror, "for-each-ref", "--format=x", "refs/heads", "refs/tags"], { encoding: "utf8", env }).split("\n").filter((l) => l !== "").length;
+}
+
+/**
+ * Pushes every branch of the bare repository `mirror` to pushUrl in steps no larger than
+ * DOGFOOD_PUSH_MAX_MB (64) of new objects, so no single push meets the edge's request-body cap
+ * (100 MB on Free and Pro zones): the program's record is over a gigabyte, mostly design
+ * screenshots, and one merge can bring in 200 MB through its second parent. Each branch's history
+ * is climbed in topological order (every commit after its parents), pushing the furthest commit
+ * whose new objects fit to a step ref of its own, refs/heads/import/<n>, so the instance keeps
+ * advertising each step and the next push sends only what's new. What the instance already has is
+ * refs/imported/ (this import's steps) and refs/synced/ (what a sync pass last pushed), both in
+ * `mirror`; a run after an interruption carries on from them. The caller pushes the real refs
+ * afterwards, then dropSteps.
+ */
+export function stepPush(mirror: string, pushUrl: string): void {
+  const env = gitEnv();
+  const git = (...a: string[]): string => execFileSync("git", ["-C", mirror, ...a], { encoding: "utf8", env, maxBuffer: 1 << 28 }).trim();
   const maxBytes = Number(process.env.DOGFOOD_PUSH_MAX_MB ?? "64") * 1024 * 1024;
-  const imported = (): string[] => git("for-each-ref", "--format=%(refname)", "refs/imported").split("\n").filter((l) => l !== "");
-  const newBytes = (c: string): number => {
-    const have = imported();
-    return Number(git("rev-list", "--objects", "--disk-usage", c, ...(have.length > 0 ? ["--not", ...have] : [])));
+  const not = (): string[] => {
+    const have = git("for-each-ref", "--format=%(refname)", "refs/imported", "refs/synced").split("\n").filter((l) => l !== "");
+    return have.length > 0 ? ["--not", ...have] : [];
   };
+  const newBytes = (c: string): number => Number(git("rev-list", "--objects", "--disk-usage", c, ...not()));
   const branches = git("for-each-ref", "--format=%(refname:short)", "refs/heads").split("\n").filter((l) => l !== "");
   branches.sort((a, b) => (a === "main" ? -1 : b === "main" ? 1 : a.localeCompare(b)));
+  let n = git("for-each-ref", "--format=x", "refs/imported").split("\n").filter((l) => l !== "").length;
   for (const b of branches) {
-    const have = imported();
-    const todo = git("rev-list", "--first-parent", "--reverse", `refs/heads/${b}`, ...(have.length > 0 ? ["--not", ...have] : [])).split("\n").filter((l) => l !== "");
-    let pos = -1;
+    const left = (): string[] => git("rev-list", "--topo-order", "--reverse", `refs/heads/${b}`, ...not()).split("\n").filter((l) => l !== "");
+    let todo = left();
+    if (todo.length > 0 && newBytes(`refs/heads/${b}`) <= maxBytes) continue; // fits whole: the caller's push takes it
     let step = 64;
-    while (pos < todo.length - 1) {
-      const at = Math.min(pos + step, todo.length - 1);
-      if (step > 1 && newBytes(todo[at]) > maxBytes) {
+    while (todo.length > 0) {
+      const at = Math.min(step, todo.length) - 1;
+      const size = newBytes(todo[at]);
+      if (size > maxBytes && step > 1) {
         step = Math.max(1, Math.floor(step / 2));
         continue;
       }
-      // One commit alone over the cap is pushed anyway, and the edge's refusal says so plainly.
-      execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, `${todo[at]}:refs/heads/${b}`], { stdio: "inherit", env });
-      git("update-ref", `refs/imported/${b.replace(/\//g, "--")}`, todo[at]);
-      pos = at;
+      if (size > maxBytes) throw new Error(`commit ${todo[at]} alone brings ${(size / 1048576).toFixed(0)} MB of new objects, over the ${maxBytes / 1048576} MB a push may carry`);
+      n += 1;
+      execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, `${todo[at]}:refs/heads/import/${n}`], { stdio: "inherit", env });
+      git("update-ref", `refs/imported/${n}`, todo[at]);
+      todo = left();
       step = Math.min(step * 2, 1024);
     }
   }
-  execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
-  for (const r of imported()) git("update-ref", "-d", r);
-  return execFileSync("git", ["-C", mirror, "for-each-ref", "--format=x", "refs/heads", "refs/tags"], { encoding: "utf8", env }).split("\n").filter((l) => l !== "").length;
+}
+
+/** Deletes stepPush's step refs on the instance and forgets them here. */
+export function dropSteps(mirror: string, pushUrl: string): void {
+  const env = gitEnv();
+  const refs = execFileSync("git", ["-C", mirror, "for-each-ref", "--format=%(refname)", "refs/imported"], { encoding: "utf8", env }).split("\n").filter((l) => l !== "");
+  if (refs.length === 0) return;
+  execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, ...refs.map((r) => `:refs/heads/import/${r.slice("refs/imported/".length)}`)], { stdio: "inherit", env });
+  for (const r of refs) execFileSync("git", ["-C", mirror, "update-ref", "-d", r], { env });
 }
 
 // Enrollment runs as the owner, unsandboxed, in folders the agents control: an agent can plant a
