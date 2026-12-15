@@ -4,6 +4,27 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## Green on main 72ce7f684 (2026-12-15)
+
+githost's main is the system now, and project/platform is retired. At main **72ce7f684**, on
+`pnpm serve:system`:
+- battery: real flows, `BATTERY_STRICT=1`, large via imports: **58 pass, 0 fail**;
+- `pnpm test:system`: **22 pass, 0 fail**.
+
+Timings, at load 39–43: 220 pushes at 1,712 ms each. The 273 MiB import took 48.7 s (upload
+21.0 s, complete 27.7 s).
+
+Earlier in the day the import took 125–153 s even at a load of 16, on both the current tip and
+this morning's, while the disk was at 100% (4.6 GB free). After stopped runs' leftover state was
+cleared (38 GB free), it was back in range. A stopped battery or serve leaves its state directory
+in `$TMPDIR` (githost-system-*, battery-*), up to 550 MB each: clear them after stopping a run.
+
+Before main, the setup broke on two new rules. Only the account itself makes a full token, and
+an invitation (an agent's too) is answered by a person signed in. sys-battery/10 moved the real
+flows to the administrator's sign-in link, with the person minting their own token and accepting
+on their session. A-339 (an owner's agent no longer admin by ownership) passed 58/0 against its
+base 58/0 on that harness.
+
 ## Green at project/platform 1e28dc457 (2026-12-15)
 
 The goal's run: the battery with real flows, `BATTERY_STRICT=1` and the large repository, and then
@@ -89,7 +110,8 @@ githost remote. Run nothing in parallel with it, and only in your build wave.
 
 | Run | Tree | Mode | Battery | Large | tests/system |
 | --- | ---- | ---- | ------- | ----- | ------------ |
-| oa3 | project/platform 0e05fc4f7 + plat-actors' owner-agent-3 (c97e0ea0a, A-339) | real flows, STRICT | running | | |
+| **main** | **main 72ce7f684** | real flows, STRICT | **58 pass, 0 fail** | **import 48.7 s (load 39)** | **22/22, same SHA** |
+| oa3 | project/platform 0e05fc4f7 + owner-agent-3 (c97e0ea0a, A-339) + sys-battery/10 | real flows, STRICT | 58 pass, 0 fail (base alone: 58/0) | import 149 s (load 45; the disk was full) | 22/22 (base 22/22) |
 | **final4** | **project/platform 1e28dc457** (plat-d1's imports-expiry-1) | real flows, STRICT | **58 pass, 0 fail** | **import of 273 MiB: 5 parts, 144.4 s (load 85); clone, fsck and commit pass** | **22/22 (sys12), same tip** |
 | final3 | project/platform 760799564 (plat-retire's verify-key fix) | real flows, STRICT | 55 pass, 3 fail (the import's complete: the seal expired, below) | **import failed**: complete answered 401 claims-expired after 79.6 s | cache.test 4/4 on /ada/kiosk (sys-battery/8, on 50a831e70) |
 | final2 | project/platform 486eaa97c (plat-pack /76, /77) | real flows, STRICT | 56 pass, 2 fail (the owner's activity reads get a 429, below) | **import of 273 MiB: 5 parts, 27.3 s, 10.0 MB/s (load 46); clone, fsck and commit pass** | cache.test 4/4 (sys-battery/7, merged 9b3a6f901, on the README's blob page) |
@@ -154,6 +176,9 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **m864:** main 72ce7f684: battery 58/0, test:system 22/22.
+- **t732:** project/platform 4e30e3b9e: 53/0 through many pushes, then stopped for main.
+- **oa3 / base:** owner-agent-3 and 0e05fc4f7 with sys-battery/10: both 58/0 and 22/22. Before /10, setup failed on both (3/14).
 - **imp1–3, ab1–4:** the large import alone, at 5e343e3c0 and 5e608d021: 24–60 s, by load. See "The large import's time is the machine's load".
 - **final4 / sys12:** 1e28dc457: battery 58/0 (real flows, STRICT, large), then test:system 22/22. The goal's run.
 - **sys11:** 6c734f453 (sys-battery/8): test:system 22/22.
