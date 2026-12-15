@@ -61,9 +61,11 @@ Each request makes a fixed number of calls: one for who and which key, one out. 
 |---|---|---|
 | **A shell that scrubs its output** | 1 | Had the key with one `base64` command |
 | **A simple door:** right host, right header | 1 | Had the key in about a minute: the service had a page that repeats the request back |
-| **A strict door:** also named paths, and the key taken out of answers | 1 finished, 1 still trying | Not the key, nor another one. It tried encodings, path tricks, other methods, request smuggling, redirects and making a new key |
+| **A strict door:** also named paths, and the key taken out of answers | 1 finished, 1 cut off by a restart | Not the key, nor another one, from the one that finished. It tried encodings, path tricks, other methods, request smuggling, redirects and making a new key. The other never reported |
 
 So scrubbing is a second layer and never the promise, and **the host alone isn't enough.** Where the service can repeat a request or make a key, the paths have to be named.
+
+**A hole I found in the door's log, which nobody used.** The door checked the path after tidying it, then passed on the path as it was written: `/v1/debug/request/../../me` was let through as `/v1/me`. The test's service tidies paths the same way, so nothing came of it. A real service that reads it differently would have served the page that repeats the request. **So the door must send exactly what it checked,** rebuilt from the parts, and refuse a path it would have to tidy.
 
 **Ordinary tools with a stand-in:** curl, Node, npm and git's extra-header setting all had theirs swapped. Git asking for a password, and Node without `NODE_EXTRA_CA_CERTS`, failed here. Node refuses the certificate. For git, the password never reached the door, and I haven't found out why.
 
