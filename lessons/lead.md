@@ -108,4 +108,12 @@ The same day, mods turned out to need an admin's permission, when their whole po
 
 - **What our program needs first isn't what the product is.** Say which one an order is for.
 - **A question that's reserved to the owner has to reach the owner.** Written in a notebook as the reason something waits, it's a decision nobody made.
-- **Hold what's built against what the owner said, in their words,** and not against our last summary of it. Each step here was reasonable from the one before.
+- **Ask whether it serves what githost is for,** and not only whether it matches the plan. Each step here was reasonable from the one before.
+
+## I turned the owner's old messages into law (lead, 2026-12-15)
+
+Having lost the owner's intent in summaries, I went to the other extreme the same hour. I had the log searched for their words, took a message from December 12 in which they were thinking aloud and asking what the lead thought, and sent it to a team as what had been settled. Much had been said and learned since, and some of it pointed the other way.
+
+- **A quote isn't an intent.** Someone thinking aloud over five days says many things, tries them, and moves on. What they want is in the whole of it and where it has got to, which takes understanding and not a search.
+- **The log says what happened.** It's good for finding how something went wrong. It doesn't decide what to build.
+- **The people who own an area still decide,** from its purpose. An old message is at most a reason to think again.
