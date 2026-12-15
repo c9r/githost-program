@@ -4,10 +4,11 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
-## Latest: green on main 763ed93d6 (2026-12-15)
+## Latest: green on main 565aadba9 (2026-12-15)
 
 The full strict battery passed **58/0** and `pnpm test:system` **22/22**. The run log below has
-the timings, and every other tip's result.
+the timings, and every other tip's result. Main's history was then rewritten: be37d09c4 replaces
+565aadba9, and differs from it only in `README.md` and web's `front.astro`. Nothing ran on it.
 
 ## Green on main 72ce7f684 (2026-12-15)
 
@@ -186,6 +187,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main 565aadba9** (2026-12-15): battery 58/0, large and import included; test:system 22/22 in two parts. A platform restart cut the suite off after cache, git and mcp passed (15/15); serve and start ran again on the same SHA (7/7). Import of 273 MB 74.0 s (upload 31.3 s, complete 42.7 s) at load 197; load and code not separated.
 - **main 763ed93d6** (2026-12-15): battery 58/0, large and import included; test:system 22/22. Import of 273 MB 43.9 s (upload 26.3 s, complete 17.7 s) at load 109. The CI-read waiver applied once.
 - **defaults:** sys-battery/13 on main af65643e2, `--serve` with large skipped: 53/0.
 - **waiver:** sys-battery/12, git.test three times: 6/6 each, the waiver applied in two. mcp.test 5/5.

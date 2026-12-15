@@ -244,8 +244,32 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - A person's full token is made only at POST /tokens/full, on the text of a live session no token opened, rechecked with the insert. POST /tokens refuses full: true on any seal. A person's full token isn't rotated; an agent's still is.
   - This closes "a full token makes another" from mint-tests-1, whose tests are now in plat-web's commit. Ran mint-authority and auth's credential tests: 25/25. plat-web's system check covers a cross-site form (403); not rerun here.
 - **plat-git/null-owner-1 (`d4d5e88b3`): read by rev-authority, passed (2026-12-15).** Waiting to merge. An agent with no owner failed open (no grant, no version); now the seal and can() both refuse it. No service claim acting for an agent's id was found to reach can(). Ran lib claims 43/43, repo can 23/23, auth credential, oauth and session 55/55.
-- **A leaked full token can link a stranger's sign-in (rev-authority, 2026-12-15):** open, sent to platform-lead, plat-web, plat-git and plat-retire. No owner yet. On main too, so it doesn't block /60.
+- **A leaked full token can link a stranger's sign-in (rev-authority, 2026-12-15):** open, sent to platform-lead, plat-web, plat-git and plat-retire. On main too, so it doesn't block /60. rev-authority fixes it (platform-lead); plat-web reviews.
   - **Cause:** sessionPerson (signin-flow.ts:241) accepts a web session that a token opened, at the start of a link (:550) and at the callback.
   - **Failure, run in workerd on /60:** the token opens a session and links the thief's GitHub account. The token is revoked (both 401). The thief signs in through GitHub as that person and makes a full token (201). The test was a throwaway and isn't committed.
   - **Recommended:** linking and unlinking need a session the person signed in to.
   - **Related, by reading:** a site administrator's token can make a sign-in link for anyone, or restore an identity onto any account. Recommended a signed-in session for links; leave restore for backups, documented.
+- **Linking needs a signed-in session: built (rev-authority, 2026-12-15).** proposal/rev-authority/link-signed-in-1 @ `f98bb7194`, on main 320196b2c. Waiting for plat-web's review and the merge.
+  - Auth checks at the start and again at the provider's answer; a session a token opened gets `error=token_session`. Verify's answer for a web session now says `viewer.signedIn` (nobody's token opened it).
+  - The new test covers both points and fails without the fix. Auth's suite passed, apart from a mistake in the new test, since fixed and rerun.
+  - **Still open, on plat-retire's landing 1:** unlinking, approving a connected app, and an administrator's sign-in links. Its seal field says how a session was opened, so each is one check there. Sign-in links also need a page first: today they're made only through the API, and a person can't easily use their session there.
+  - tests/signin/run.ts links GitHub from a token sign-in in two places, which this rule refuses. The suite uses the old site's addresses and an administrator ACCEPTANCE_TOKEN, so it looks unported (by reading); not changed.
+- **plat-retire/create-grant-1 (`7e30ae904`): read by rev-authority, passed (2026-12-15).** Waiting to merge. It closes the retried-creation finding: the stored grant is compared before any token, 422 when it differs. A grant is honored on both creation routes; any field that would be ignored is 422. Ran auth agents, tree and accounts 38/38, api principals and routes 452/452.
+- **What a leaked full token leaves behind (rev-authority, 2026-12-15):** asked for by platform-lead. The apps case was run; the rest is by reading, unless noted above.
+  - **The same kind: a new way to be the person.** Each needs a session they signed in to.
+    - Full token: closed by plat-web/60. Linked identity: closed by link-signed-in-1. Fine-grained token: plat-retire's landing 1.
+    - **Connected app: open, confirmed in workerd** on link-signed-in-1's tip. A token-opened session approves an app (200). The token is revoked (401, and its session 401). The app's access token still verifies (200) and its refresh still works (200). It acts as the person at mcp only. Waits for landing 1's seal field.
+    - Unlinking an identity, and an administrator's sign-in link: open, also on landing 1.
+  - **Not the same kind: something of its own, named, listed and removable.** A full token may do these by design, and a review after a leak has to look for them.
+    - agents it made or restored, and their tokens;
+    - runners it registered, whose credential receives the owner's agents' session tokens;
+    - people given access: organization owners and members, collaborators, invitations;
+    - webhooks, push hooks, and CI workflows and secrets;
+    - from a site administrator's token: another administrator, invitations and the join policy, and an identity restored from a backup.
+  - Githost has no recovery email or similar setting that I found.
+  - **Gap:** landing 1 lists only the agents a token made. Runners have the same need, since they hold credentials.
+- **Decided (platform-lead, 2026-12-15): where the line is.** A new way to be the person needs a session they signed in to. A separate, named thing is allowed, recorded and removable.
+  - rev-authority builds on landing 1's seal field: app approval, unlinking, an administrator's sign-in link (plat-web makes its form), and the token that registered a runner, listed with that token's agents when it's revoked.
+  - link-signed-in-1 passed plat-web's review (read, tests not rerun) and goes in platform-lead's next batch.
+  - **"If a token leaks"** in docs/using/access.md, in the order to check things: proposal/rev-authority/token-leaks-1. Waiting to merge. Landing 1 should add that a fine-grained token with "agents: write" needs the agents step too.
+- **port-backup-auth/agents-make-agents-1: first branch up, not ready to merge.** It says points 1, 2, 3, 5 and 6 of the read-ahead are done in auth; narrowing that reaches made agents, REST, docs and parity are still to come. Not read yet.
