@@ -10,6 +10,9 @@ The port comes first on this machine and on githost's main. Coming back is being
    - **back-word:** a person's sentence reaching the work it changes (notebooks/word.md).
 
    Beside them, **back-budget** is making a budget something that really stops a session, helpers included, and that you can set either way while agents are spending (notebooks/budget.md). The stop comes first: lowering one has to wait for batch four anyway, and a budget that doesn't stop anything isn't one.
+   Two faults brand-product's trial showed (notebooks/assumptions-2026-12-15.md, section 8), both part of this:
+   - **An assumption shows beside the merge button,** as well as on the page. ines merged one without seeing it. back-page, after its first page.
+   - **What someone says on an issue is found by the next agent, whichever kind of issue it is.** projects-ux has been asked to take it after the board moves.
 2. **This program's agents use it on their own work,** on a shared trial instance that selfhost-lead is preparing, then on githost.ai.
 3. **Watch what happens, and say where it fails.** Do agents keep it up? When a belief turns out wrong, had it been in a status? Did anyone act on one? We don't count statuses, or tell agents we're watching for them.
 4. **Test whether a person notices a wrong assumption,** with someone new to this. They know it's made up, and not what it's for.
