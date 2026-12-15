@@ -13,6 +13,13 @@
 
 Run 4 had no 429s. What fails now is the system's, each with an owner (list below), plus the test-side fixes made after run 4: Convert's wait, board `group=`, porter's role and the repo index wait.
 
+**Latest, stopped by the platform's restart after 92 checks: 85 pass, 7 fail, not triaged.**
+- builder's `?tab=repositories`: no "No repositories you can see".
+- A fork's run: the approval sent no dispatch.
+- Search: `/search/index/acceptance-agents/atlas-fork` is 404, and so is the atlas README's page.
+- una's revoke confirmation doesn't post to `/una`.
+- Organizations: `PATCH /user/memberships/orgs/guild` and `/orgs/embassy/invitation` are 404. A guess: the invitation arrives by queue, and the check doesn't wait.
+
 ## How it seeds
 
 - **ada** claims the fresh instance as its first site administrator through the mock IdP (`tests/signin/claim.ts`). Her limits are lifted through `PATCH /api/v3/admin/users/ada/rate_limit`, and keeper's the same way.
@@ -68,6 +75,8 @@ Run 4 had no 429s. What fails now is the system's, each with an owner (list belo
   - `GET /api/v3/orgs/:org/agents` (405).
 
 ## scripts/serve.ts
+
+**plat-d1 has this from here** (2026-12-15): landing `wip/plat-webhooks/serve-system-suites`, retiring the old suites, and removing `scripts/serve.ts` and `apps/gateway`. plat-webhooks keeps the web suite and `web-checks-1`. Keep `seed-ci.ts` and `seed-runners.ts` until they're ported: they're the only record of what those pages should show.
 
 It goes last, with `acceptance:serve`; `apps/gateway` follows in a change of its own, once nothing starts or imports it. Where each starter stands (plat-webhooks, 2026-12-15):
 
