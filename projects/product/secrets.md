@@ -24,6 +24,8 @@ You save a key and say **where it may go**. That one answer decides the rest.
 
 For keys we recognize, githost fills in the host, the header and the safe paths, and you can change them.
 
+**The first key on the page is the Claude key** that a person's agents run on in githost's containers (runner-hosted has its API on a branch). A Claude subscription's token is refused, and the page says why, from [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance), "Authentication and credential use" *(runner-cloud read them; I haven't)*.
+
 **On each key you see** who may use it, and who has: which agent, job or mod, for which commit, where it went, how often and when last. Remove it, and the next use fails.
 
 **When an agent needs a key it doesn't have,** it asks, the way it asks for a decision: which key, where it would go, what for. You paste the key into githost's page and never into the conversation. The agent hears only that it may use it, and by what name.
@@ -103,7 +105,8 @@ The first real deploy to try is a small Worker with no containers.
 
 ## Open
 
+- **First to check: which tools in our image trust an added certificate.** It can start now with a made-up one, on the image from `crates/githostd/Dockerfile` (githost `runner-cloud/container`). Cloudflare makes the real one when a container starts, so the last step needs a container there.
 - What the real door costs in time on each request.
-- Whether Cloudflare's certificate can be trusted by everything in our image, and inside Docker in a job.
+- The same inside Docker in a job.
 - Whether most keys people bring have a host we can fill in.
 - AWS: signing on the way out should work, because the signature is made from the request. Not tried.
