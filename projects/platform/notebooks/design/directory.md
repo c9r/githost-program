@@ -100,6 +100,23 @@ block in `id_blocks`. The DO records the block before it hands out any id from i
 wastes a block and never reuses one. id → owner is `id_blocks` by `(id − 2^40) >> 10`, then the
 owner's DO. Agents own no repositories, so `repos.owner_id` always names an `accounts` row.
 
+**Agents' names: a display index** (platform-lead's decision, 2026-12-15; this reverses the
+paragraph above for names only). A front names the people on a page by id: a notification's
+actor, a mention, a commit's author. Without an index, a page naming the agents of N owners costs N
+calls to their owners' objects, a fan-out with no fixed bound, so rest showed such an actor as
+null. So the directory keeps `agents (id PK, owner_id, name, name_lc, retired_at)`
+(migrations/directory/0002-agents.sql):
+- **Derived, never authority.** The owner's object holds its agents and decides their names; this
+  is a copy for display. So the index has no uniqueness constraint: a copy must never refuse what
+  the authority accepted.
+- **One writer:** auth, through `@githost/directory/accounts`' `putAgent` (an upsert, safe to
+  repeat) and `retireAgent`, in the same flow as the owner's object: at create (after the agent's
+  construction, before its row is marked made, so a retry rewrites it), rename and retire.
+- **Retired agents keep their row,** so history still names them.
+- **Reads:** `namedByIds` in `@githost/directory/read` splits a page's ids by `isAgentId` and reads
+  accounts and agents in one batch: one subrequest, at most 100 of each. Resolving a name to an
+  agent (`owner/name` → id) still goes to the owner's object, which is the authority.
+
 **Dropped from today's schema:**
 - `repos.owner`, `repos.full_name_lc` and `repos.handle`: the Repo DO is named by id, and the
   owner's login is joined from `accounts`, so an owner rename is one row and no repository row
@@ -143,7 +160,7 @@ per table:
 | Module | Functions | Imported by |
 |---|---|---|
 | `@githost/directory/read` | `accountByLogin`, `accountsByIds`, `accountsByLogins` (≤ 100, old logins followed), `repoByName` (redirects included), `reposByIds`, `ownerRepos`, `tenantsOf`, `ownersOfAgents` (id_blocks), `accountsPage`; facts' `searchRepos` and `recentRepos` still to come | auth, repo, api, web, mcp |
-| `@githost/directory/accounts` | `createAccount` (with tenant), `renameAccount`, `setRevoked`, `setCreator`, `setRetired`, `takeIdBlock`, `exportAccounts` | auth only |
+| `@githost/directory/accounts` | `createAccount` (with tenant), `renameAccount`, `setRevoked`, `setCreator`, `setRetired`, `takeIdBlock`, `exportAccounts`, `putAgent`, `retireAgent` | auth only |
 | `@githost/directory/repos` | `claimRepo` (plan limit as a conditional insert), `settleRepo`, `markDeleting`, `unmarkDeleting`, `releaseRepo`, `moveRepo` (leaves a redirect), `renameRepo`, `unsettledRepos`, `finishRepos`, `sweep` | repo only |
 | `@githost/directory/facts` | `indexFacts`, `forgetFacts`, `setReach` | repo writes; api, web and mcp read |
 | `signin/signin-d1` | `resolve`, `join`, `link`, `unlink`, `invite`, `uninvite`, `setPolicy`, `setName`, `admins`, `setAdmin` | auth only |
