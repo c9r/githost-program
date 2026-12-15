@@ -15,7 +15,7 @@ Putting an agent in charge of the others gives a person their attention back. It
 | | What it answers (audience.md) | The moment that proves it | True today? |
 |---|---|---|---|
 | **1. See the work itself, not the lead's account of it** | Untrue reports coming up; "which agent is stuck?" | Home after a day away: what each agent did, what's ready to merge, what's waiting for you. Then one agent's page: goal, session, spend | Yes |
-| **2. Speak to whoever is doing it** | Intent lost on the way down; approvals that don't reach the worker | A comment on an issue that mentions an agent reached it mid-session in 4 seconds, and is kept as a commit by the person who wrote it | Yes, with a mention. Without one, not settled |
+| **2. Speak to whoever is doing it** | Intent lost on the way down; approvals that don't reach the worker | A comment on an issue that mentions an agent reached it mid-session in 4 seconds, and is kept as a commit by the person who wrote it | Only the first time. After that, comments are silent until a bug is fixed, and a decision reaches only the agent that asked (brand-product, 2026-12-15) |
 | **3. Set limits that hold while you're away** | Authority leaking; spend that stops everything | A push outside an agent's branches is refused, and the refusal says what it may do. An agent that spends its budget stops, tells you, and goes on when you fund it | Yes for agents a person makes. A budget can overshoot by a turn, and a spent agent can still push |
 | **4. It outlasts any one session** | Decisions lost when a session is replaced; weeks and months | A new session picks up from the repository's status, plans and decisions | The files and Renew exist. That an agent then works from them is not shown |
 
@@ -36,6 +36,12 @@ I think that's the better idea. It lets someone leave, and waiting for approval 
 
 Git gives us much of the last one: the work is on a branch, with its history. The others are githost's to do. From the docs only: a decision file can carry the asker's recommendation and stay open while work goes on. Nothing I found says the agent has gone ahead on it, or links the work that rests on it. brand-product is trying it.
 
+**Assumptions, more than decisions.** The owner's direction (2026-12-15, via lead): agents should state what they're assuming, because where they go wrong it's usually a sound decision resting on a wrong assumption. I think this is the best version of the idea so far. A person can't review every decision, but they can often see that an assumption is false, because it's about something they know and the agent doesn't. Correcting it takes a sentence.
+
+The owner's example is this program: their main ask was put off overnight on the belief that it would take days, and it took hours. I searched the log for it, and didn't read all of it. The belief was in front of them: "roughly two to three days of program time", at "low confidence", in the middle of a long message (#291085). I found nothing that night saying what was being done because of it. Asked the next day why it happened, the lead said it had let incoming messages set the agenda (#360017), and didn't mention the estimate. If that holds:
+- **Stating an assumption isn't enough.** It has to say what rests on it: "I'm assuming this takes three days, so I'm putting people on the old code meanwhile." The second half is what makes someone say no.
+- **The agent may not know it's assuming.** So this can't depend only on agents noticing. product-head is testing that with real agents.
+
 Where it could fail: days of work on a wrong guess may not be cheap to undo; an agent may not know it guessed; and a deploy, money or an email can't be taken back, so those still need permission.
 
 ## What a page can show
@@ -47,7 +53,7 @@ design-head visited the seeded demo as a person coming back (2026-12-15). What w
 - Idea 3: one clear picture, once an agent's page shows its limits beside its spend. It doesn't yet.
 - Idea 4: invisible in a screenshot, unless we follow one decision: asked, answered, then used weeks later by an agent that wasn't there.
 
-**A thought, not settled:** that may be the shape of the whole page, and the owner thinks a narrative running through it, even only in the examples, could really help. Follow one choice. An agent makes its best guess, says so, and carries on. The person comes back the next day and wants it the other way. The agents building on it hear, and the work changes. Weeks later, an agent that wasn't there relies on the answer. The ideas would then be moments in one story rather than four features. It depends on each step really happening in the product.
+**A thought, not settled:** that may be the shape of the whole page, and the owner thinks a narrative running through it, even only in the examples, could really help. Follow one assumption. An agent says what it's assuming and what it's doing because of it, and carries on. The person comes back the next day, knows it's wrong, and says so in a sentence. The agents building on it hear, and the work changes. Weeks later, an agent that wasn't there relies on the answer. The ideas would then be moments in one story rather than four features. It depends on each step really happening in the product.
 
 ## What we can't promise
 
