@@ -442,6 +442,26 @@ So "the budget comes out of its maker's" is true, and a reader who lived through
 
 **How far to trust this.** Single accounts, mostly Claude Code and mostly Hacker News and GitHub, where people complain. People who never considered it say nothing anywhere, and I can't find them this way.
 
+# Could someone lead agents well without chatting to them?
+
+*brand-audience, December 15. A short look, not a finding to build on. Nobody has decided this is our audience or our message. The question: are there strong engineers whom chat and prompting don't suit, but who would lead agents well through issues, an order of work and reviews?*
+
+**I found people who want chat out of the way. I found nobody who says issues and reviews are what would suit them instead, and some who dislike the reviewing just as much.** I searched Hacker News since March with 12 queries, ran one web search, and read three pages. People who have stayed away from agents write about them less, so finding few says little.
+
+**Chat is the wrong shape for some.**
+- visarga wants work kept in files: "in chat mode everything flows like water under the bridge" ([HN, July 31](https://news.ycombinator.com/item?id=49120198)). That's the nearest to githost's own idea.
+- kasey_junk trusts only what can be checked: "I very rarely even use a “chat” interface anymore" ([HN, August 18](https://news.ycombinator.com/item?id=49344175)).
+- tananan dreams of a way of working that "never (or in majority of the cases) results in chatting with an agent or checking its traces" ([HN, August 21](https://news.ycombinator.com/item?id=49386789)). They'd still write prompts, and mark up a picture of the change.
+
+**What cuts against it.**
+- kelnos loves the craft, and reviewing doesn't replace it. Of work that is "just prompting an LLM to write code, and then reviewing it": "That doesn't sound fulfilling at all" ([HN, May 4](https://news.ycombinator.com/item?id=48003516)). For them, taking the chat away wouldn't help.
+- jmkni has the issue, bot, review, ship loop in mind and says it "might work for hobby projects"; for anything near users, "I would rather pair with the harness" ([HN, November 30](https://news.ycombinator.com/item?id=50698906)).
+- Review is already where senior engineers are overloaded. One forum post says theirs went from about 25% of their time on review to about 45%, and "are burning out from constant review load" ([10x.pub, March 18](https://tianpan.co/forum/t/code-review-is-now-the-bottleneck-ai-writes-fast-humans-cant-review-fast-enough/2819); one unnamed company, and I can't check the numbers).
+
+**One seller makes the argument for it.** Moqa Studio says delegation rewards "decomposing problems, writing unambiguous specifications, reviewing against invariants", and that seniors who make the shift "stop treating the agent as a chat partner and start treating it as a delegate" ([May 24](https://moqa.studio/stories/senior-engineers-and-agents)). It sells that training, and gives no figures.
+
+**What I'd take from it.** Leading without chat is worth making possible, and trying. I wouldn't promise it on the page yet. If review is how these people lead, then how much there is to review, and how quickly they can see what matters in it, decides whether it's better than chat or only a different chore. My guess is that what suits them is settling the plan and the order, with review kept for what needs their judgment; nobody I read has said so.
+
 # Reading the page as the person it's for
 
 *brand-audience, 2026-12-15. What I learned reading three drafts of page.md and target.md as Leonhardt and as the founder in GH 108601. I was imagining them from what they wrote. No real one has read it.*
