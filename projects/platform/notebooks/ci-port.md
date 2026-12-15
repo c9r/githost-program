@@ -57,3 +57,90 @@ which calls MergeOps.checksChanged.
 5. Artifacts and caches, then variables and secrets.
 
 The live tail is the runner's, so its shape waits on plat-pack's Runner.
+
+## Dispatch, the runner's first routes, and registration (2026-12-15, plat-actors)
+
+**ci-dispatch-1 (merged).**
+- Migration ci 3 adds `ci_dispatches` and a one-row `ci_dispatch_armed` mark.
+- The event recorder (events/record.ts) hands every event to `CiDispatchOps.record`. It runs in the event's own transaction, so triggering can't be missed by one write path: pushes, API commits, merges and restores all record `refs.pushed`.
+- A push of a branch or tag becomes a pending dispatch, keyed by the event (`e<seq>`), so recording an event twice makes one dispatch.
+- Not triggered: deletions, the merge queue's refs, and work done for no one.
+- `ci/dispatch` (cost 9 of Repo's 12):
+  - reads the logins once, then takes at most 4 due dispatches;
+  - for each, Tenant `/usage/ci/admit`; over the limit means `refused`, with the Tenant's sentence;
+  - then `RunnerDomain.getByName(dispatchId)` POST /dispatch `{dispatch, token}`, the contract agreed with plat-pack. The runner checks its own name against the id.
+  - 202 or 409 means taken. Anything else retries at 15 s, doubling to 5 min, and fails after 6 h.
+  - While the engine's Runner is a stub (503), dispatches stay pending with that bounded backoff. plat-pack and I chose to keep sending rather than hold them back, so nothing needs switching on.
+- A step's cost now uses most of an alarm's budget, so a settle can wait for the next alarm. Tests that drain the queue run alarms until nothing is due (git-receive.test's `drain`).
+
+**kept-client (merged).** RefsClient.listKept, listDeleted and restoreKept. A restore now records `refs.pushed` (`forced`, `restored: <seq>`). Archive names in api are `refs/archive/<ref>/<ts>Z-<seq>`, platform-lead's call: unique, and they map straight to the seq.
+
+**ci-dispatch-2 (proposed).**
+- **Pull triggers.** `pull_request` dispatches for pulls.opened, reopened and synchronized (actions opened, reopened, synchronize). They're read from the pull row in the event's transaction. `ref` is `refs/pull/<n>/head` and `pr` carries the base and head branches, the base sha and the title.
+- **Forks wait.** A fork's head makes no dispatch until the fork slice: no secrets, and approval through APPROVAL_JOB.
+- **Dispatch claims** `{kind: "dispatch", repoId, dispatch}` (plat-record's lib kind) are minted by the Runner port, for api and repo, good for 6 h, and travel in the /dispatch body.
+- **`GET /ci/dispatches/:id/workflows`** (1 subrequest) answers the engine's `workflows` at the dispatch row's sha, never the request's. It takes only that dispatch's claims (requireDispatchFor), directly or from api as S(api, "ci.runner") `on` them, and answers 404 unless the dispatch is sent.
+- **`POST /ci/dispatches/:id/runs`** (0 subrequests) registers one workflow's run.
+  - Body: `{workflowPath, workflowName, jobs: [{key, name, needs}], title?}`, with 1 to 256 jobs. Keys are unique, and `needs` name other jobs.
+  - It makes the workflow, the run (queued, with the dispatch's actor; migration ci 4 adds `actor_owner_id` to dispatches) and the jobs (queued, attempt 1) in one transaction.
+  - `ci_registrations (dispatch_id, workflow_path)` makes a retry answer the same run with 200.
+- **api's public paths** (plat-fetch): `/internal/ci/dispatches/:id/workflows` and `…/runs`.
+- **Why the path names the dispatch, not `?sha=`** as design/repo.md had it: the claim names a dispatch, and the sha must come from its row, or a dispatch claim could read workflows at any commit (plat-record).
+
+**Not yet:**
+- the in-flight cap (`CI_MAX_INFLIGHT_DISPATCHES`), which needs runs linked to dispatches;
+- placeholder runs;
+- runs events for web (`ci_runs` changes into the feed);
+- approval and forks, rerun, cancel;
+- job tokens when a job starts;
+- the runner's report, logs, artifacts and caches.
+
+The acceptance-log loss (sys-battery r6) is still open. I read every ok path, and the ref and its log row move in one transaction. r7's diagnostic showed every accepted update had its row. platform-lead holds it open until the rerun after plat-pack's repack-during-push fix.
+
+## Job reports and the read-bounds round (2026-12-15, plat-actors)
+
+**ci-jobs-1 (merged).** The runner reports each job at `POST /ci/dispatches/:id/jobs/:jobId`, on its dispatch's claims, with no subrequest:
+- The report sets the job's status, conclusion and steps, rolls the run up from its jobs, and records jobs.*, checks.completed, runs.* and suites.completed, in one transaction.
+- The rollup takes the worst conclusion first: action_required, failure, timed_out, then cancelled. A run whose jobs were all skipped is skipped; otherwise success.
+- A job reported running gets its own job claims (mint.ts `mintJobClaims`, aud api and repo). Their permissions are the ones registered, capped by lib's capPerms (ci migration 5), defaulting to contents and metadata read.
+- A cancelled run, or a superseded attempt, answers `{cancel: true}`, and nothing such a job reports lands.
+- This follows the gateway's `jobUpdate`, minus annotations and log carry-over, which come with logs.
+
+**Read bounds** (plat-limits2's audit, items 8 and 10 to 13):
+- **Reviewers:** a pull may request at most 100. The reviews gate reads at most 1000 verdicts, and past that it blocks rather than weigh only some: a cut list could drop the review that requested changes.
+- **Refs:** an abbreviated id resolves with two seeks of `refs_target` (refs migration 5). Branches and tags send the engine at most 5000 tips, and answer `truncated` with the true total past that.
+- **POST /commits:** past 20000 directory entries it refuses with a 422.
+- **Reactions:** paged in the order left, through `reactions_at` (issues migration 3).
+- **Combined status:** gains `totalCount`.
+- **Engine client:** a code action's JSON answer is read up to 16 MiB.
+- **Merge checks:** keep the first 100 conflicting paths per method, with `conflictCount`. That's the `pull-conflict-files` gap.
+- **Threads (read-bounds-2):** each review comment records its thread's root (pulls migration 4), so a thread is one index range. Each thread carries `more`, and a page of threads ends at a 4 MiB budget.
+- **Still open:** the pull page's issue timeline window.
+
+**Found on the way:**
+- EngineDomain sends every code action to code::handle, which had no arm for dirs, mergeability or tags. Those 404'd on the real engine, which fake-engine suites can't see. plat-pack added the arms and a contract test over the CodeAction union.
+- PR merges also go through /code, with a push grant. plat-pack is adding the merge arm behind a write-scoped grant check.
+
+**pull-overlaps:** no second index. collab-watches-port's overlap-1 already keeps changed paths per open branch and pull head. `GET /overlaps?pull=` is the read, and `more` was added to Overlap.Groups.
+
+**How runs are done now** (platform-lead, after the machine's load hold): run only the one or two test files a change can break, one worker; typecheck and lint only the touched packages. Selfhost runs the full suites on main after a landing.
+
+## Run control and job logs (2026-12-15, plat-actors)
+
+**ci-control-1 (merged):** re-run, re-run failed jobs, re-run one job, and cancel.
+- A re-run is a new dispatch carrying `rerun_of` (ci migration 6), which repeats the run's first dispatch's body. The runner registers it, and registerRerun starts the next attempt.
+- The selected jobs, plus everything that needs them, run again. Every other job copies its last conclusion.
+- Cancel marks the run, cancels a re-run still waiting, and tells runners `{cancel: true}` on their next report.
+- Approve waits for the fork slice (gap `ci-approve`, mine).
+
+**ci-logs-1 (proposed, githost proposal/plat-actors/ci-logs-1):** a job's log is stored whole, then read a range at a time.
+- **Where:** the engine's bucket, at `ci/<repo>/logs/<job id>`. That's outside `packs/`, so collection, which lists and deletes only `packs/<repo>/`, can never take one.
+- **Grant:** a new pack-grant purpose, `log`. Its scope's `keys` is exactly that one key, bound by the digest, so the claim's shape didn't change. A put also needs `write` to be the grant's own repo.
+- **Engine:** EngineService `/logs/put` (framed, ≤ 64 MiB) and `/logs/range` (≤ 1 MiB, with the size in a header). One R2 call each.
+- **Repo:** the runner asks for the upload grant (dispatch claims), uploads through api's passthrough (plat-fetch's), then reports `log/stored {bytes}`. ci_checks gains log_bytes and log_at (migration 7).
+- **Expiry:** a job's `log` is `stored` until 90 days on, then `expired`. Deleting the bytes needs an R2 lifecycle rule on `ci/`. That's bucket config, so it's a deploy-time decision.
+- **Reads:** `GET /ci/jobs/:id/log?from=` makes one engine range and answers `{text, from, next, size}`.
+  - The text is cut before a character the range ends inside, and `next` starts there, so a long log reads in pieces.
+  - A read at the end costs no engine call.
+- **Not done:** live logs while a job runs (parts), and the run's ZIP.
+- **Why the engine's log test is a node unit test:** engine-domain.test needs the cargo-built engine. `storeLog` takes its sized stream from the caller, so node can test it without workerd's FixedLengthStream.
