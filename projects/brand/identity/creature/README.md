@@ -61,3 +61,32 @@ Boards: `v2-1-survivors-1024.webp` (side by side at 1024, day and night), `v2-2-
 - **A2, the pair refined** (it swims level, its crowns are rounded, and the stem hangs and curls with its buds): the rocket is gone at the header's 20px. In its place the first read is two fish, or two slippers, swimming into the word, and with the lights near the crowns they had eyes. With the lights moved back toward the mouths that's better, but it's still the fussiest lockup, and it lost the diagonal energy that made A worth trying. **Drop it.**
 - **C2, the bud:** one glass body that has budded (a metaball outline, so the glass has grown rather than overlapped). The mother holds a person's light, a bud an agent's, and the newest bud is still dark, with only its seed. The drop from the stem curls on its way down, and a fishing tentacle trails from the agent's bud. It reads apart from the berries critter: one living thing with necks and walls, not circles on a thread. It holds in the header and the tab. It's the survivor.
 - **G, the lowercase g** (a glass bowl on the g's own stem, whose descender is the tentacle): it reads as a g, and beside the word that's the problem. "g githost" doubles, as brand-lead suspected. **Drop it.**
+
+## The G critter, told apart from Google's G (g-apart v1)
+
+*mark-creature, 2026-12-14. The owner: "The g-critter is still the strongest. It's the f-ing Google G that is so ubiquitous that is the problem." So the work is the G critter kept, with its thin glass, inner line, the person's light and the agent's in one body, and its critter character, and made unmistakable from Google's G at a glance. No line is thickened anywhere.*
+
+`g-apart.ts` draws each move from githost's master (`brand/mark/g-critter.ts` at main 2021e70b3: the same centerline, half-width profile, glass, inner line, highlight and lights), changing only what the move names. `g-sheet.ts` builds the boards. githost is unchanged.
+
+**Why it reads as Google's G** (from round 1's mock and brand-lead's look): it's nearly a perfect circle, upright, with a flat bar running into the center, and its warm light sits left and its cool one low, about where Google's yellow-red and blue are. Each move breaks one of those:
+1. **hang (posture):** the same drawing, turned 27° on its hanging point, so it hangs from its stem as any hanging thing does, its weight low. The lights fall lower in the bowl with it.
+2. **tall (construction):** an upright egg, narrow at the crown and full low, as the critters' flask is (the centerline is 0.78 as wide).
+3. **spur (how the bar ends):** no bar into the center. The tail rises up the right side and turns in briefly as a spur, and a fishing tentacle drops from the belly with an agent's bead.
+4. **lights (color):** the master's shape, with the cool light high on the left and the warm one low by the bar.
+5. **hang + spur** together.
+
+Boards:
+- `g1-moves-512.webp`: every move at 512 on the tile, day and night.
+- `g2-beside-google-16-48-120.webp`: each beside Google's G at 16, 48 and 120 CSS px, as the day drawing on white, the night drawing on dark, and the night tile on white.
+- `g2b-…-1x-enlarged-4x.webp`: 16 and 48 at true 1x, enlarged.
+- `g3-consent-night-tile.webp`: the account chooser with our logo as the night tile, as the kit now uploads it.
+- `g4-lockup-githost-2x.webp`: lowercase githost, day and night, at a 46px ascender and the header's 20px. It follows the master's lockup rule: the G's body overshoots the baseline and the ascender like the o, and a tentacle hangs below the line like a descender.
+
+**My read:**
+- **On the night tile** (the consent screen, the app icon) every version, today's included, is already far from Google's G: a dark tile with a glass creature in it against four flat colors on white. The confusion lives in the **free drawing on white**: the favicon, the lockup, and anywhere the G sits small beside Google's.
+- **1, hang, separates it the most for the least change.** Google's G is never tilted; a hung G is a creature, not a logotype. At 48 and 120 it reads as something hanging on the stem, and it's still a G to anyone who looks. Nothing in the drawing changes, only how it hangs, so everything the owner likes is kept exactly. In the lockup it reads as a G leaning into the word, a little like an italic; at 20px that lean is what tells it apart.
+- **3, spur, and 5, hang + spur,** separate it further: with no bar into the center there's nothing of Google's construction left, and the dropped tentacle is pure critter. But at 16 and 20 the G drifts toward a C with a curl, and 5 toward a seahorse. They cost the letter the owner chose.
+- **2, tall,** helps a little. It's still upright with a bar, and at 16 it reads as the same G, narrower.
+- **4, lights,** alone doesn't help: the shape is what's recognized, not the colors. Moving the cool light up the left side also crowds the head, where a light reads as an eye.
+
+**Recommendation: 1, hang.** If the owner wants more separation than hang gives, the next step I'd test is hang with the spur only half as short, which keeps a trace of the bar, so the G stays a G. Then land it through githost's master and `pnpm brand`.
