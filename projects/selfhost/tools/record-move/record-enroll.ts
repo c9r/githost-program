@@ -44,7 +44,7 @@ const say = (s: string): void => console.log(`enroll: ${s}`);
 function ownerToken(): string {
   const line = existsSync(OWNER_FILE) ? readFileSync(OWNER_FILE, "utf8").split("\n").find((l) => l.startsWith("OWNER_TOKEN=")) : undefined;
   const t = line?.slice("OWNER_TOKEN=".length).trim() ?? "";
-  if (t === "") throw new Error(`no OWNER_TOKEN in ${OWNER_FILE}: the owner makes a token at ${HOST}/settings/tokens and keeps it there`);
+  if (t === "") throw new Error(`no OWNER_TOKEN in ${OWNER_FILE}: the credential that makes ${ORG}'s agents goes there`);
   return t;
 }
 
@@ -63,6 +63,25 @@ async function api<T>(method: string, path: string, body?: unknown, ok: number[]
   const quiet = /\/agents$|\/restore$/.test(path);
   if (!ok.includes(r.status)) throw new Error(`${method} ${path} → ${String(r.status)} ${quiet ? "" : text.slice(0, 300)}`);
   return { status: r.status, json: (text !== "" ? JSON.parse(text) : undefined) as T };
+}
+
+/**
+ * Refuses, before anything is changed, an OWNER_TOKEN that can't enroll. Today githost lets only an
+ * org owner's full-access token make, revoke and restore the org's agents, and answers a
+ * fine-grained one 403. A narrower enrollment credential is being settled (2026-12-15): this check
+ * changes with it. Reads only: who the token is, its account's own token list (which githost
+ * refuses to a fine-grained token), and its role in the org.
+ */
+async function checkOwner(): Promise<void> {
+  const need = `It comes from OWNER_TOKEN in ${OWNER_FILE}, and githost lets only an owner of ${ORG}, with a full-access token, make its agents. Nothing was changed.`;
+  const me = await api<{ login?: string; type?: string }>("GET", "/api/v3/user", undefined, [200, 401, 403]);
+  if (me.status !== 200 || me.json.login === undefined) throw new Error(`OWNER_TOKEN doesn't work on ${API} (${String(me.status)}): wrong, expired or revoked. ${need}`);
+  const { login } = me.json;
+  const list = await api("GET", "/api/v3/user/tokens", undefined, [200, 401, 403]);
+  if (list.status !== 200) throw new Error(`OWNER_TOKEN is ${login}'s, but not a full-access token (${String(list.status)} listing its own tokens): a fine-grained token can't make agents. ${need}`);
+  const role = await api<{ role?: string; state?: string }>("GET", `/api/v3/orgs/${ORG}/memberships/${encodeURIComponent(login)}`, undefined, [200, 403, 404]);
+  if (role.status !== 200 || role.json.role !== "admin") throw new Error(`OWNER_TOKEN is ${login}'s, who isn't an owner of ${ORG} (${role.status === 200 ? (role.json.role ?? "no role") : String(role.status)}). ${need}`);
+  say(`as ${login}, an owner of ${ORG}, with a full-access token`);
 }
 
 /** Who `token` is, by MCP whoami (the system has no GET /api/v3/user), or undefined if it doesn't work. */
@@ -148,6 +167,12 @@ const all = flags.has("--all")
       .map((d) => d.name)
       .sort()
   : names;
+try {
+  await checkOwner();
+} catch (e) {
+  console.error(`enroll: ${errorMessage(e)}`);
+  process.exit(1);
+}
 let failed = 0;
 const counts = { kept: 0, made: 0, new: 0, skipped: 0 };
 for (const n of all) {

@@ -3,8 +3,11 @@
 //
 // The rehearsal's stand-in for githost.ai: the checkout's `pnpm serve:system` on 127.0.0.1:$PORT
 // (default 7811), with tests/signin's mock IdP as its sign-in provider and a fresh claim code, then
-// claimed by OWNER_LOGIN (default `owner`) as the owner claims githost.ai, and a full token made
-// from that session, as the owner makes one at /settings/tokens. The token is written as
+// claimed by OWNER_LOGIN (default `owner`) as the owner claims githost.ai. Then a full-access token
+// is made from that session through POST /api/v3/admin/users/<login>/authorizations. That is NOT
+// how the owner gets one on githost.ai: <host>/settings/tokens made only fine-grained tokens when
+// this was written (2026-12-15), and those can't make agents. So a rehearsal from here doesn't show
+// that the owner can make the token record-enroll.ts needs. The token is written as
 // OWNER_TOKEN to SECRETS_DIR/githost.ai-owner.env (mode 600), the file githost-ai-sync.ts and
 // record-enroll.ts read. Serves until TERM or Ctrl-C, then stops serve and the IdP. STATE_DIR is
 // kept: a second run on it serves the same instance (and doesn't claim again).
