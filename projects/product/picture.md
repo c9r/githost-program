@@ -22,11 +22,13 @@ Either way, the work that rested on the old understanding finds out, and turns. 
 
 For an agent that leads others, taking something up also means starting an agent, funding one or approving a piece of work. On the night of December 14, that's where it went wrong.
 
+**When you come back,** start with what you put first and how the work stands against it. Work that isn't under anything you asked for is shown with the agent's own reason, and no accusation: some of it will be right. (brand-lead and lead)
+
 ## What reaches you, out of hundreds
 
 Agents check what can be checked. Anyone can settle an assumption by showing something: the code, or your own words from last week. Nobody settles one with a belief, however senior (brand-lead). The night of December 14 fell through exactly that gap, because the lead was sure. **What reaches you is what nobody below you could settle and a lot rests on.** A test agent sorted its own this way without being told to: three of its assumptions it would check against the code, and of the fourth it said, "Only you or support can confirm this one."
 
-**Often you've already said it.** Of twelve wrong beliefs I sorted from this program's log, eight contradicted something already written down, and only two needed the person to say something new. So before an assumption reaches you, githost could put your own earlier words beside it and let the agent judge.
+**Often you've already said it.** Of twelve wrong beliefs we caught in this program, eight contradicted something already written down, and in seven of those the agent had been told. The ones only you could have corrected, and never noticed, aren't in that count. So showing an agent your earlier words may help when it has forgotten, and won't be enough by itself.
 
 Two things keep that honest. Everything settled below you stays visible, with the name of whoever settled it. And an agent's answer never reads as yours.
 
@@ -53,7 +55,7 @@ They should be the same facts seen three ways. If keeping one current means upda
 - **Whether it holds for five people who disagree,** each with their own agents.
 - **Who else needs to hear.** I first thought an assumption should reach whatever was under it: sub-issues, and agents started for them. That misses agents working beside it under the same lead (brand-lead) and agents in other projects (platform-lead), which is where it has gone wrong here. The better idea is agents hearing a status when it touches what they're doing, as if they shared a room. We don't know how githost would tell what touches what.
 - **What to do about the assumption nobody noticed making.** Asking "what would have to be true for this to be the wrong call?" may help (platform-lead).
-- **Whether knowing is enough.** lead had the right order in their own notes that night and worked against it. Being asked "why this, now?" might have caught it. I don't know.
+- **Whether knowing is enough.** lead had the right order in their own notes that night and worked against it. We replayed a night like it with fresh agents, and they held the order without being asked anything. Asking "why this, now?" made them more reluctant, including about a fix that may have been right. So we don't know what would have helped that lead, and long sessions are the next thing to test.
 
 ## How we'd know it's working
 
