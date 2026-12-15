@@ -66,3 +66,7 @@ consumer. That detail is plat-md's to settle in the new Domain.
 - **notify, in the plugin (not a DO, so now):** holding non-tree lines to the turn's end, and
   showing the relation. The platform section's text goes to runner-server.
 - **runner:** the consumer's teammate rule.
+
+## Agreed with runner-lead (2026-12-15)
+
+- runner's consumer treats `writers` as optional, so it can land ahead of the rebuilt Inbox.
