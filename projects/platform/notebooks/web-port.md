@@ -135,11 +135,45 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   serve:system has no D1 migrations (plat-md is fixing that). design-head signed the sign-in area
   and /connect on it (Chrome and WebKit, 1440 light and 390 dark), with two changes made in /25.
 - plat-web/24 (merged): Settings → Connections over /service/connections ("connections" claim).
-- plat-web/25 (c1fcfc769, proposed): Settings → Sign-in methods (/service/signin/identities) and
+- plat-web/25 (merged): Settings → Sign-in methods (/service/signin/identities) and
   Instance sign-in (/service/signin/*, "admin" claim; invites named via locals.services.directory()).
   design-head's changes: no Sign in or Get started in the header across /join…, and "Go to Home".
-- Next: code pages on plat-pack/30's RepoService /code (full ref names; blob by ref and path;
-  highlight without `path`; archive 501 until plat-pack's follow-up; pushedBy null).
+- plat-web/26 (merged): `@githost/repo/repo-client` get (GET / → Repo.View). plat-actors owns it.
+- plat-web/27 (proposed, 2026-12-14): the code pages on /code. commits, commit/[oid], blob, blame,
+  branches and tags are served; PENDING is down to 62. What's new:
+  - `lib/repo/read.ts`: readRepo costs 2 subrequests (the directory, then the view) and gives the
+    gateway's RepoDetail with the default branch as a full ref. readRefs costs 2 (100 branches and
+    100 tags).
+  - `lib/repo/page.ts` repoPage: an old name redirects 301, and not-found goes through load().
+  - `services.code()`: codeReads with the "code" claim. Its join is commitPeople. Every /code call
+    is counted in the budget.
+  - load() now reads lib's HttpError the same way as ApiError.
+  - Raw and archive moved to `/<o>/<r>/raw?ref=&path=` and `/<o>/<r>/archive/<ref>.<zip|tar.gz>`.
+    On those paths the middleware neither drops the session cookie nor sets the bookmark cookie.
+  - ui.test runs the repo stand-in (test/mock/repo.ts and repo-worker.ts). It applies the
+    directory migrations to web's local D1 and seeds acceptance/atlas (id 7).
+  - Still to do: tree, the repo home (CodeHome needs log, pulls and propose) and compare (needs
+    createPull and pulls from collab). GrantStale from /code is a 500 until the fresh-seal retry is
+    wired.
+
+## GAPS (platform-lead, 2026-12-14)
+
+Ported pages are served now. A join that no client answers yet is rendered absent through
+`gap(id, absent)` in apps/web/src/lib/gaps.ts. test/gaps.test.ts checks three things: every use is
+listed, every entry is used, and the table stays within a CEILING that only shrinks. GAPS and
+PENDING must both be empty before the switch. A page goes to design-head once its gaps close.
+Gaps as of /27, with the owner of each:
+
+| gap | shown meanwhile | owner |
+| --- | --- | --- |
+| repo-inside | role label for a public repo's readers | plat-actors (Repo.View direct-grant flag) |
+| repo-record | no Record tab | plat-actors |
+| plan-warnings | no over-plan line | plat-actors |
+| commit-checks | no checks on commits | plat-actors (CI) |
+| commit-pulls | no "Merged in #n" | collab-port |
+| watches | Watch never shows "watching" | plat-git |
+| branch-pulls | no pull column on Branches | collab-port (/pulls/heads, short names) |
+| tag-releases | no release labels on Tags | plat-actors |
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
