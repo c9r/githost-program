@@ -5,7 +5,7 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
 ## Where each aspect stands (collab-port keeps this current)
 
 - **issues:** types, migration, -sql.ts, -ops.ts and tests proposed on githost `proposal/collab-port/1` (2026-12-14), for plat-actors' review. Routes, messages and client wait on the shell.
-- **issues and pulls, stage 2 (in progress):** githost `proposal/collab-port/2`, stacked on /1, has `actingOf` (repo/acting.ts), the route tables (issues-routes.ts, pulls-routes.ts) with contract fixtures, and issues/sweep and pulls/sweep. The table is with plat-actors for review before the handlers. The page reads are being shaped with plat-web.
+- **issues and pulls, stage 2 (in progress):** githost `proposal/collab-port/2` is now stacked on plat-actors' `proposal/plat-actors/stored-1`, which merges first. It has `actingOf`, the route tables (approved by plat-actors), issues/sweep and pulls/sweep, the page reads (`readIssuePage` and `readPullPage`), list counts, digit-only route params and the stored-bytes wiring. Full apps/repo suite: 335 passed, 1 skipped. Still to do: the handlers, the body parsing, `issues-client.ts` and `pulls-client.ts`, and plat-web's confirmation of the shapes.
 - **pulls:** the same, in the same proposal. The merge gate, auto-merge and the queue are the merge aspect's (next stage); `recordMerged` is pulls' half of a merge.
 - **merge, queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
 
@@ -153,10 +153,14 @@ Settled with platform-lead, 2026-12-14:
 - **One gate, settled with plat-actors:** can() at the route checks the token action. The op decides per-field rules from `Acting`, which only `actingOf(access, canAnswer)` builds. That is also where author_association is computed: owner; collaborator (above read, or any role on a private repository); contributor (a merged pull here); first-time (a pull here, none merged); none. Org membership isn't in can()'s answer yet, so members read as collaborators.
 - **Routes are bounded at 1:** can() once, then one transaction. People (assignees, mentions) arrive as account ids that the front resolved in its one directory read. Branches arrive as oids, and the front resolves a fork's head on its own route.
 - **Retention runs through the actor queue,** as `issues/sweep` and `pulls/sweep`. Each aspect has a one-row mark (migration 0002), and `keep()` arms it, enqueuing only when the mark goes from unset to set. Each step purges a bounded page and reschedules itself or clears the mark. The messages are must-not-be-lost, because the mark blocks re-enqueue.
-- **Version bytes:** plat-actors adds a stored-bytes counter to the shell, and `keep()` and `sweep()` will call it in the same transaction. Until then, `sweep()` returns the bytes it freed.
+- **Version bytes:** `keep()` calls `StoredSql.addStoredBytes(+bytes)` and each sweep step calls `addStoredBytes(-freed)`, each in its op's own transaction. This uses plat-actors' stored aspect, which settles the total with the payer's Tenant.
+- **The timeline is one ordered union** of live comments and events (by at, kind, id). A submitted review is a `reviewed` event naming it, so an offset into the timeline is stable and the window (head 20, a middle slice of 50 from `timeline_from`, tail 20) is three LIMIT/OFFSET reads. The pull page reads the reviews its window names by id.
+- **The viewer's allowances** (can.comment, edit, close, triage, lock, react, plus the pull page's review, approve, dismiss and resolve) state the ops' rules ahead of time, with a reason and a hint. If a rule changes in an op, change it in `viewerOf` or `pullAllowances` too.
+- **Digit-only route params** (`:number(\d+)` in route-guard.ts), at plat-actors' request: a literal beside a parameter can't fall into it whatever the method. contract.test now runs the Domain's matcher over every fixture.
+- **Left to others:** PUT merge and update-branch belong to plat-actors (the ref-update path); files and commits belong to plat-pack's code aspect. There's a TODO in pulls-routes.ts. `IssuesSql.countOpenPulls` is offered for the repo header's count.
 - **touchIssuesWith** (bumping every issue a deleted label is on) is unbounded local SQL. That's a deliberate choice, with its reasoning in the code; it would move to a paged message if a label ever carries enough issues to stall the object.
 
 ## Next (stage 2, proposed)
 
-- Routes, messages and the typed client for issues and pulls, once plat-actors settles routes. Each page read is shaped with plat-web: issue, pull and triage lists, each one read.
+- Handlers and the typed client for issues and pulls, on the approved tables. Then merge /2 after stored-1.
 - The merge aspect: the gate (protection, code owners, required checks), mergeability kept current, merge, auto-merge, and the merge queue.
