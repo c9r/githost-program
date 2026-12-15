@@ -6,15 +6,17 @@ onto auth's, Tenant's and Repo's typed clients, each call with the viewer's seal
 platform-lead merges. The pattern and the call map are in web-port.md; this notebook keeps what is
 particular to these pages.
 
-## Status (web-account, 2026-12-15)
+## Status (web-account, 2026-12-15, after /13)
 
 | Pages | State |
 | --- | --- |
 | /settings/profile, /orgs, org people and teams, runners | merged (/1–/3) |
 | settings/agents, org agents, watching, tokens, notifications, billing, org settings and invitation, /new | merged (/5–/7) |
 | /repos; the repository's people, invitations, settings (General, Access, Branches, branch rule); /settings/repositories and the org's (restore) | merged (/8, 02686b015) |
-| /8's follow-ups: tab pull request count, expired invitations, /repos cursor pager and empty page, Access limitedBy (gap repo-access-limits closed), gap watch-purge | /9, with plat-web and port-review |
-| /agents, /agents/[...name], /agents/[...name]/sessions/[id] | next |
+| /8's follow-ups (tab counts, expired invitations, /repos pager, Access limitedBy) | merged (/9) |
+| /agents (Users and agents), /agents/[...name]/sessions/[id] and its tails | merged (/10, /11) |
+| /agents' Users list fixed forward (plat-web's /11 review: the 100-id batch, the refused cursor, admins merged and cut, admin-principals) | merged (/13) |
+| /agents/[...name] (agent and person profile), /-/profile/[...name] | /12 at 7e77e9fd9, with plat-web and port-review |
 | /organizations/new | after auth's POST /service/accounts |
 
 Open gaps of mine and what closes them:
@@ -22,6 +24,11 @@ Open gaps of mine and what closes them:
 - token-repo-check: token-repo-check-1 (ReadsClient.readable).
 - watch-purge: collab-watches-port.
 - repo-people: maintainers can't see a repository's teams (Tenant).
+- agent-repos: an agent's repositories are read only by it, its chain and its home's owners
+  (requireAgentReader); /agents' rows and outsiders' view of an agent's page wait (plat-git).
+- person-repos: a person's grants at other Tenants, for anyone but them (plat-git).
+- admin-principals: a site administrator's whole-directory /agents with counts (plat-git).
+- agent-activity (settings/agents rows): agent-summary-1's /feed/agents may close it; not yet read.
 
 Open questions:
 - The Access grant follows the posted action (invite a person, grant an agent, or change a
@@ -60,6 +67,23 @@ Open questions:
 - Org lists page by cursor (design-head, web-port.md 2026-12-15): Previous/Next, the count only
   where rest gives one cheaply.
 - The profile's login is the Account's own (plat-web): `me` is identify's display hint.
+
+- A session page (/11): `current` is live and not renewed by another; a renewed session that's
+  still stopping isn't the agent's, so its budget isn't shown there. Transcript chunks are cut at
+  the last newline, `next` moved back by the dropped bytes. The tail polls /-/read/transcript and
+  /-/read/session, backing off and pausing after six failures, and stops on 401 and 404.
+- An agent's activity is its home's (Tenant.agentActivity, kinds the page shows; the home derives
+  the chain), re-checked with POST /reads/readable. Where the home refuses the viewer (outside
+  the chain), the merged reads with actorId stand in: the viewer's repositories only.
+- /agents' Users list is the Tenant's /reach/users plus the site administrators in the same login
+  range, merged and cut at the page, next after the last row shown (main's principalsShown). The
+  viewer's own row stays (design-head). "Writes every repository in acme · admin on orbit"
+  (design-head). One directory batch names people, admins and at most 100 repositories.
+- An agent's Credentials card (design-head, /12): live tokens with their expiry (attention in the
+  last two weeks), Manage tokens in Settings (per token), and Revoke <name>... behind a Confirm;
+  rotate-all is gone, as auth has none. It shows to whoever auth lets list the tokens.
+- A served page never calls the gateway (the middleware), so a page can't be split between web
+  and the gateway: a page waits whole, or ports whole with gaps.
 
 ## States to seed (for the real serve, replacing the mocks)
 
