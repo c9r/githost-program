@@ -183,3 +183,12 @@ On `proposal/plat-retire/facts-writer-1`, for plat-git's review. What it does an
 - **The store is recorded at the first write** (`facts_state.store`, only 0 = `env.facts` today), and that first write starts a backfill over every repository the Tenant already holds, 200 marks a page. A Tenant that existed before the writer therefore fills its rows without a migration step.
 - **Priority below background.** The first version queued `facts/write` at background and broke six tenant-domain tests: those tests drain an alarm with all scheduled times set to 0, and the extra message took a slot of the Tenant's alarm budget (4). Search freshness isn't worth delaying the work it follows, so it runs at BACKGROUND + 1.
 - **What isn't in yet:** the tokenizer pin, `fts_stats` and the rebuild (the rest of step 1).
+
+## Step 1, the rest: as built (plat-retire, 2026-12-15)
+
+On `proposal/plat-retire/facts-ranking-1`, stacked on the writer.
+
+- **The index holds public rows only.** `repos_fts` reads its content through a view (`public_repos`), so its document frequencies and `fts_stats` count public repositories only, and a private name never shapes anyone's score. The view keeps FTS5's `rebuild` and `integrity-check` meaningful, which a partial index over the table itself would break. Updates go through one trigger with an ordered delete-then-insert: two triggers on the same event have no defined order, and an insert before its delete would clobber the docsize row.
+- **Totals from per-row counts, not from FTS5's internals.** The notebook's leaf needs per-column token totals. FTS5 keeps them in its averages record, but reading `repos_fts_data` relies on an internal format, and D1 doesn't document shadow-table reads. Instead each row carries `name_tokens` and `description_tokens`, which the writer computes, and triggers sum them into `fts_stats`. fts5vocab is documented on D1, so document frequencies come from `repos_fts_v`.
+- **The tokenizer is generated, not reimplemented.** `packages/directory/src/tokens.ts` uses range tables read back from SQLite, one codepoint at a time (`scripts/tokens-table.ts`: 411 token ranges, 627 fold runs). `test/tokens.test.ts` checks every codepoint from 0 to 10FFFF against FTS5 (about 12 s). JavaScript's own Unicode properties would drift: FTS5's tables are from an older Unicode version, and `toLowerCase` differs on İ.
+- **Existing rows** get their counts in migration 0002 from FTS5's `instance` vocabulary, grouped once through a scratch table, so a store never shows zero counts for rows it already held.
