@@ -2,33 +2,25 @@
 
 ## Handover (keep current: where it stands, what's owed)
 
-*collab-watches-port, 2026-12-15, late.* Everything below is on githost branches, merged up to project/platform's tip (625abdb41 + 9dd02a034) by merge commits rather than rebases: replaying watches-1's first commit re-opened conflicts that its earlier merge had already resolved.
+*collab-watches-port, 2026-12-15, at retirement.* Everything I proposed is merged into githost project/platform (tip af535e61f). collab-port picks up what's owed.
 
-- **Merge order** (sent to platform-lead):
-  1. `proposal/collab-port/watches-1` @ c0a1430b5: plat-git and plat-actors cleared it.
-  2. `proposal/collab-port/overlap-1` @ 6b6657cd6, which contains watches-1: plat-actors cleared round 2. apps/repo full suite 1022 passed, 1 skipped. tsc clean for repo, repo/test, rest, api, api/test, mcp, mcp/test and web.
-  3. `proposal/collab-port/rest-watches-1` @ dd2c8eee4: plat-fetch approved; after watches-1.
-  4. `proposal/collab-port/remote-lines-1` @ be5908185, on overlap-1: plat-git approved; **plat-actors' review is still pending**.
-- **Merged:**
-  - `proposal/collab-watches-port/decisions-feed-1` is in project/platform (9dd02a034): Home's decisions asked of you, end to end with web-home/7 and /8. See "Home decisions feed" below.
-  - `proposal/collab-watches-port/goal-closed-1` went to collab-port's /22, which carries it.
-- **What the merge changed in watches-1:**
-  - The Inbox's own PUT and DELETE /watches routes, and plat-git's 1,000-watch cap on them (7302a41c4), are gone: watch writes live in the Repo Domain.
-  - plat-git agreed no cap is needed: every Inbox read of watches pages by key or reads one row.
-  - The Inbox stream now carries four event types: delivery, watch-put, watch-delete and decision.
-- **Known failures on the tip, not ours:**
-  - mcp caller.test "grant-stale" and contract.test "unread threads" expect threads `next: false` and get `null`.
-  - merge.test expected no `replication/deliver` on a ref write. overlap-1 updates that expectation.
-- **Next: feed payloads for web-home's Activity** (moved from collab-port by collab-lead). They go on the Repo event payloads that reach the Tenant's feed through replication-translate's feedPayload. MAX_FEED_PAYLOAD applies.
-  - `excerpt: {text ≤ 280, truncated}` on issues.comment_created, pulls.review_submitted and pulls.review_comment_created;
-  - pulls.merged: `method` (merge, squash, rebase, or fast-forward if recorded) and `baseRef` (the full ref);
-  - pushes need no count: the missing `reason` on refs.pushed is plat-git's;
-  - pull-revision (`revision` on pulls.synchronized) is collab-port's unless it moves.
-- **Still owed before the switch:**
+- **Landed:**
+  - watches-1 (c0a1430b5), overlap-1 (6b6657cd6) and rest-watches-1 (dd2c8eee4): through hold-2, which landed at d30e54600 with the web callers moved onto WatchesClient (ecad51a7c, approved by web-collab and web-account).
+  - decisions-feed-1: merged at 9dd02a034. Home's decisions asked of you; see "Home decisions feed" below.
+  - feed-payloads-1: merged at dc8d08e77. `excerpt {text, truncated}` (280 code points, trimmed) on issues.comment_created, pulls.review_comment_created and pulls.review_submitted; pulls.merged carries `method` and `baseRef` as a full ref. The timeline event is unchanged.
+  - remote-lines-1: merged at af535e61f. A push tells its pusher of other work on its paths.
+  - goal-closed-1: carried by collab-port's /22, which is in.
+  - `next` treats a renamed top card as the same card: my call, built by collab-port in /36.
+- **What the merge changed in watches:**
+  - Watch writes live only in the Repo Domain; the Inbox's PUT and DELETE /watches routes and their 1,000-watch cap are gone. plat-git agreed no cap is needed.
+  - The Inbox stream carries delivery, watch-put, watch-delete and decision.
+- **Owed (collab-port takes these):**
   - quiet reordering (changed_keys);
+  - MCP's watch tools onto the Repo Domain's watches;
+  - purge-time `inbox/watches-forget`: a deleted repository's watches stay in the Inbox, so Settings → Watching's Unwatch on such a row gets a 404. web-account was told and may hide the button until this lands;
   - the built-in AGENTS.md watch for agents with open work;
-  - purge-time `inbox/watches-forget` (with plat-actors);
   - the overlap feed row and names in titles.
+- **Known failures on the tip, not ours:** mcp caller.test "grant-stale" and contract.test "unread threads" expect threads `next: false` and get `null`.
 - **Practice:** run tsc for repo, repo/test, rest, api, api/test, mcp, mcp/test and web before every proposal (platform-lead). Take turns with collab-port for anything longer than a minute.
 
 ## Stage 1: watches (what's built)
