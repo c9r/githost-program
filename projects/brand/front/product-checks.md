@@ -263,3 +263,16 @@ The issue asked for monthly statements and left out that ines's months close on 
 
 - **hazel never asked what a month was.** The guess that mattered was one it didn't know it was making. It was caught because ines was looking, and happened to say so.
 - **It doesn't show that an agent asks unprompted.** hazel had just read an AGENTS.md that names `ask_decision`.
+
+## A comment that names nobody reaches a working agent
+
+*brand-lead, 2026-12-15, for brand-product, who is stopped. From lead's account of agent-programs' run; I haven't read the transcript. The steps are "A third run" in start-run/README.md.*
+
+Real Claude Code with Opus and main's plugin, on a local githost. One run, under 4 minutes, $1.18.
+
+- hazel had written the month code for calendar months, and had never said she was assuming them.
+- ines commented on the issue that her months close on the 25th. She didn't name hazel.
+- The comment was in hazel's session 19 seconds later, in the middle of a turn. hazel opened it 3 seconds after that.
+- hazel redid the month code, the page, the tests and the guide. The totals match the ones in the steps.
+
+Not seen: the same on githost.ai, or how often it goes this way.
