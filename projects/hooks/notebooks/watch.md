@@ -10,7 +10,7 @@ The code, docs and tests are written and pushed on `githost`'s `proposal/hooks-w
 - **Not run:** type check, lint, format, and every other test, including all the Worker tests for this feature. `node_modules` was never installed.
 - **What was running at the restart:** only `pnpm install`, waiting for a machine turn. It never started, so no result was lost.
 - **Next:** install through `turn.ts`; type check, lint, format; the new and changed test files; the full suites; then review by hooks-lead, and the wake rule by rev-authority.
-- **Based on** plat-git's `proposal/plat-git/inbox-scope-2`, which plat-git asked not to land until its system test result arrives. hooks-build's `/3` edits many of the same Inbox files, so expect a merge.
+- **Based on** plat-git's `proposal/plat-git/inbox-scope-3` (it replaced `-2`), which waits for its system test. Merging `proposal/plat-git/retired-1` as well conflicts in one file, `plugins/githost/hooks/register.ts`. hooks-build's `/3` edits many of the same Inbox files, so expect a merge.
 
 ## What it is
 
