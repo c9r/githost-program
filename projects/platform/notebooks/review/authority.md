@@ -1,0 +1,233 @@
+# Review: authority and isolation
+
+rev-authority, 2026-12-15. An adversarial review, before githost.ai switches to `project/platform`, by a reviewer who didn't write the code. Read against githost `project/platform` at `5e343e3c0`.
+
+Scope: `apps/auth` (accounts, credentials, sessions, agents and their creator chain, revocation, site administrators); service claims and the Ed25519 seal (`packages/lib/src/claims*.ts` and each Worker's route guards); the Tenant Domain (`apps/repo/src/tenant/`); the directory (`packages/directory`); `can()` and Repo.View in repo.
+
+## Status
+
+In progress. Auth, claims and directory read; findings sent to plat-retire and plat-git. Tenant findings sent to plat-git, web ones to plat-web and plat-fetch, C1 to plat-actors. A1 and A3 fixed and re-read. Now checking whether `main` (production) has the same leaks.
+
+## What was read
+
+How the reading was done: four parallel read-only passes, one per sub-area, each told what harm to hunt for. Every finding below was then checked by rev-authority against the code before it was sent.
+
+- **Claims and the seal:** `packages/lib/src/claims.ts`, `claims-sign.ts`, `claims-cache.ts`; the route guards in auth (`route-guard.ts`, `routes.ts`), repo, api, mcp and engine; auth's `index.ts` split between service and public routes.
+- **auth:** `account/`, `credential/`, `session/`, `agents/`, `tree/`, `signin/` (OIDC), `oauth/` and `connector/`, `runner/`, `budget/`, `transcript/`, `billing/`, `service/`.
+- **The directory:** `packages/directory/src/*` and its migrations; its callers in `apps/repo/src/tenant/directory/`, `apps/web/src/lib/repo`, `apps/web/src/lib/search`, `packages/rest`.
+- **The Tenant and `can()`:** `apps/repo/src/tenant/` (reach, directory, routes, auth) and `apps/repo/src/repo/can.ts`, `mint.ts`.
+
+## Findings
+
+Ranked by harm. Each one was sent to its owner, who decides the fix. Line numbers are at `5e343e3c0`.
+
+| # | Harm | Owner | Finding | Outcome |
+|---|---|---|---|---|
+| A1 | severe | plat-retire | Any fine-grained token mints its owner a full token with a year's expiry (`credential-domain.ts:145` postTokens never checks `principal.token`). The path is api `POST /api/v3/admin/users/<self>/authorizations`. A site administrator's narrow token does it for any user, i.e. impersonation. The minted token has `openedBy: null`, so revoking the leaked token doesn't end it. Delete and rotate tokens, agent creation (`agents-ops.ts:331`) and `account-service.ts:44` creatorOf (orgs, and users for an administrator) have the same gap. `putSiteAdmin` and `requireBiller` already refuse `token !== null`. | **fixed** in `e0a1c564e` (merge of plat-retire's auth-authority-1): `requireFullCredential` on create, delete and rotate tokens, requireCreator, restore and creatorOf. Re-read by rev-authority. Residue A1b sent. |
+| A1b | high | plat-retire | Residue of A1: a fine-grained token still registers a runner (`runner-ops.ts:117` requireRunnerRole checks no token) and starts an agent's session (`session-ops.ts:307` requireMayRun), so it can get the agent's `a` session token: the agent's standing, wider than the token's. Added from plat-git's audit: requireRevoker and requireRetirer (`tree-ops.ts:89,226`) take a fine-grained token, so a leaked read-only token retires every agent. | **fixed** on proposal/plat-retire/auth-authority-3 (`3e32ad210`, on auth-authority-2), awaiting merge: `requireFullCredential` on runner register, capacity and remove, requireMayRun, revoke (except auth's own cascade), retire and fund; `isSiteAdmin` is false for any fine-grained token. Re-read by rev-authority. |
+| A2 | high | plat-retire | A person removed from an org keeps authority over the org agents they created. `chain.includes(principal.id)` is never checked against membership: `session-ops.ts:316,327`, `transcript-ops.ts:236`, `budget-ops.ts:353`, `tree-ops.ts:165`. They keep reading transcripts (the org's private content), starting sessions billed to the org, funding, and retiring or restoring. `agents-ops.ts:636` hard-codes `creatorLeft: false`. | **Fixed** on proposal/plat-retire/auth-authority-2 (`0d612d5a5`), awaiting merge. `isChainMember` asks the Tenant for membership at call time on every chain check, grandchildren included; only kind `agent` skips the check (the connector bypass rev-authority sent back is closed). Production (`main`): **fixed**, merged to main in `696459a71` (plat-retire's main-chain-authority-1). `Account.inChain` checks every link, an org agent's person links by the org's membership at call time, keyed by link type, so connectors and tokens get no bypass; `api/tokens.ts` likewise. Admin revokes are recorded (`revoked_by_admin`) and only an administrator restores them. Re-read by rev-authority. Minor notes, both fixed on proposal/plat-retire/main-chain-authority-2 (`1ede89915`): the chain is decided before the agent is read, so a revoke during the ownerView call is seen; `mayRun` matches the chain by id; and a fine-grained token's subject is never siteAdmin. Residue A2b below. |
+| T1 | high | plat-git | A repository list's cursor leaks a private repository's id and name. `directory-ops.ts:155-183` builds `next` from the last row *scanned* (SQL doesn't filter rank); at MAX_SCAN on an org with 2000 or more private repositories, a signed-out `GET /orgs/:org/repos` gets `name.asc.<id>.<private-name>`, base64'd only. | **fixed** on proposal/plat-git/authority-2 (`efe57c32b`), awaiting merge: a cursor that stops on a hidden row is sealed (AES-GCM, key from DATA_KEYS by HKDF), bound to Tenant, owner, sort, direction and reader, padded to 192 bytes; the merged c1 carries it sealed. Re-read by rev-authority. |
+| W1 | high | plat-web | An old name of a private repository 301s a stranger to its new name and owner. `apps/web/src/lib/repo/read.ts:146` returns `moved` before asking Repo; REST (`packages/rest/src/repos.ts:44-65`) already waits for Repo for exactly this reason. | **fixed**, merged at `abd2bf107` (plat-web): Repo answers before the redirect, so a refused reader gets 404 with no Location. Re-read by rev-authority; a ui test fails without it. |
+| W2 | medium | plat-fetch | Issue search is a yes/no oracle on private repository names. `apps/web/src/lib/search/read.ts:270` lists `repo:x` as unknown only when the directory lacks it; the page says "nothing here goes by that name", and a private one gets an empty result instead. | **fixed** on proposal/plat-fetch/repo-oracle-1 (`cce8219fa`), awaiting merge: a signed-in viewer's `repo:` goes through the readable read, which answers hidden as missing, and a stranger is told about neither. Re-read by rev-authority; a ui test fails without it. |
+| A2b | medium | plat-retire | Agent tokens a removed member opened (minted, or received through a session pick) stay live after removal; holding org agent A's token, they act as A, and A still counts in B's chain. | **fixed** on proposal/plat-retire/auth-member-left-1 (`9c31138f0`), awaiting merge: a member's removal queues githost-member-left; the org's Account walks its agents 8 at a time and revokes the personal tokens the member made (new `Token.madeBy`, set on a first token too), ending their sessions and bumping the grant version. Re-read by rev-authority. Minor notes sent: restore's token and tokens minted before `madeBy`. |
+| A3 | medium | plat-retire | A chain member can undo an owner's or administrator's revoke and receive the agent's new token: `tree-ops.ts:163` requireRestorer admits chain members, while requireRevoker doesn't. | **fixed** in `e0a1c564e`: the restorer is now the revoker (person owner, org owner, site administrator), with a full credential. |
+| T2 | medium | plat-git | `GET /reach/assignable` (`reach-ops.ts:1027`) lists an org's members to any signed-in stranger on a public repository, against `packages/rest/src/orgs.ts:118` "no membership is public here". Matches GitHub; this is a call on intent. | **fixed** on proposal/plat-git/authority-1 (`e53ad24b1`), awaiting merge: a reader outside the org gets an empty list unless at triage or above. |
+| A4 | low-medium | plat-retire | auth never checks `grantVersion`, so an agent's narrowed or revoked seal keeps working at its own Account for up to the 50 s front cache. | **fixed** on proposal/plat-retire/auth-grant-version-1 (`22b3eb94b`, stacked on auth-authority-3), awaiting merge: `requireFreshSeal` at the Account's entry checks an agent's own seal against its grant version (401 `grant-stale`), from the object's own row. Left by agreement: an agent's stale seal at another Account (a parent at its child's), since a grant narrows repository reach, not control of its own children, and a revoke cascades. Re-read by rev-authority. |
+| T3 | low, latent | plat-git | `POST /directory/accounts/which` (`tenant-routes.ts:93`) accepts any principal, so an org's Tenant would answer private membership; no front calls it yet. | **fixed** on proposal/plat-git/authority-1 (`e53ad24b1`), awaiting merge: accepts repo's own service call only. |
+| T4 | high | plat-git | The Tenant doesn't cap an agent by its chain. `tenant-auth.ts:101` requireRepoRole ranks only `p.id`, and `reach-sql.ts:89` ranks any org agent at 5 on every org repository. A demoted or removed owner's agent grants its creator admin (`PUT /reach/access`, or an invitation); an agent given admin invites its person as admin. | **fixed** on proposal/plat-git/authority-1 (`e53ad24b1`), awaiting merge: requireRepoRole ranks the lowest over `[p.id, ...p.chain]`. Re-read by rev-authority. |
+| T5 | high | plat-git | The same routes (team grants, access, invitations) ignore the agent's grant and the token's repos and scopes. A read-only, single-repo token or an expired-grant agent invites anyone as admin on any repository its holder administers, through REST `PUT /repos/O/B/collaborators/x` (`packages/rest/src/collaborators.ts:72`). | **fixed** on proposal/plat-git/authority-1 (`e53ad24b1`), awaiting merge: `requireWithin` needs the repository in the token's and grant's repos ("all" org-wide), a live grant (401 otherwise), and `administration` at the level in both scopes; owners' org-wide routes too. `GET /feed/head` now needs the caller inside (it answered any Tenant's seq to anyone). Re-read by rev-authority. |
+| C1 | latent | plat-actors | Job claims (GITHUB_TOKEN) are never checked for liveness: `can.ts:185` gives write whenever `repoId` matches, though `mint.ts:116` says routes check the attempt is current and not completed. A token outlives its job by up to 24 h once a front opens job seals itself (none does yet). | **fixed** on proposal/plat-actors/job-live-1 (`68c4ddf58`), awaiting merge: can() gives a job's claims write only while `CiRunsSql.jobLive` holds (current attempt, neither job nor run completed), main's rule ported, one indexed read. Re-read by rev-authority. |
+
+### Found by owners auditing their own port against main
+
+plat-git, prompted by the regressions above, found more guards the Tenant port dropped. These are its own findings. They are **fixed** on proposal/plat-git/authority-3 (`0bac2e722`), awaiting merge, and re-read by rev-authority. (a) now takes a person's own credential; (b) applies main's rule (owner or repository owner, else 422 invite-them); (c) uses `rankWithin` (least over the chain, 0 outside token and grant repos); (d) answers `base: null` to outsiders; (e) is narrowed by token and grant; (h) refuses public and internal for acceptance repositories. (f) is declined in part with a written reason (design/tenant.md: GitHub's behavior): people's direct grants stay direct, and team self-removal stays.
+- (a) Accepting or declining an invitation has no full-credential check, so a narrowed token, or an agent itself, can accept, even at owner role.
+- (b) A repository admin grants directly to another person's agent without an invitation.
+- (c) The collaborator list, the invitation list, `POST /reach/roles` and assignable rank `p.id` only.
+- (d) `GET /` shows an org's base role to non-members.
+- (e) `/views/repos` doesn't narrow by token or grant.
+- (f) A member leaves a team without an owner, and a direct grant raises a role without an invitation.
+- (h) Acceptance repositories must stay private (repo-ops `editRepo`); routed by platform-lead.
+
+## Production (`main`, `4b4fd274b`)
+
+Each finding was checked against the gateway that githost.ai runs now.
+- **Present on main:**
+  - **A2.** `apps/gateway/src/accounts/account.ts:4066` mayRun trusts any chain login. Retire (`:2120`) and fund (`:4980`) accept the chain, and `api/tokens.ts:165` lets a chain id mint the agent's tokens. The V2-2 "stopped" flag is set asynchronously, only on direct children (`account.ts:2030`), and blocks only startSession.
+  - **Smaller:** an owner can undo a site administrator's revocation (`account.ts:1810` records no revoker; `api/agents.ts:731`).
+  - Both reported to platform-lead for a production owner.
+- **Absent on main:** A1, A3's chain variant, T1, T2 (main lists only collaborators), T4/T5, W1 (main has no rename), W2, C1.
+- **Regressions:** main already guarded several of these, and the port lost them:
+  - `fullCredential`/`fineGrainedWrite` (`api/agents.ts:146`, `auth/can.ts:511`);
+  - collaborator writes through `can()` with chain, grant and token caps (`v3-repos.ts:942`);
+  - a job token's liveness (`ci/store.ts:3459`).
+  - Lesson for the port: check what the matching main code guarded.
+
+## Found sound
+
+- **Seal verification** (`claims.ts:1114-1170`): it verifies over `"v2." + payload` exactly as received and parses fields only after the signature passes. The ring comes from the claim kind (`KIND_KEYS`), so a service key never verifies a principal seal or the reverse. There is no default-kid fallback, and private JWKs are refused in public vars. `exp` has 5 s of skew and is capped at each kind's lifetime. `aud` must include the receiving Worker. A nested `on` is fully re-verified with its own kind, `aud` and `exp`. A service claim carries exactly one of `on`, `anonymous` or `for`, and `for` is accepted only from named issuers and purposes. `anonymous` is never taken as signed in.
+- **Exposure:** `workersDev` and `previewUrls` are off, so repo, engine, hooks and git have no public hostname.
+- **Credentials:** stored as SHA-256 hashes and looked up by hash. The token's account tail must match its object. Revoke and retire end PATs, web sessions and connector grants in one transaction and bump the grant version.
+- **Sign-in:** state, PKCE and nonce are checked, as are the ID token's iss, aud, azp and exp. Only verified emails count, and an account is never linked by email. The admin claim code is compared in constant time.
+- **The OAuth connector:** codes are single-use, `redirect_uri` is matched exactly, PKCE is S256, and refresh rotation has reuse detection.
+- **Site administrator** status is read from the caller's own Account row, never from claims or email.
+- **Agent creation:** the chain is set by the server, a grant only narrows (`excessOf`), and cascade revoke is checked one level at a time.
+- **The directory's SQL:** every value is bound, LIKE is escaped, every lookup is capped, and every read filters `state = 'ready'`. Tenant search puts visibility and the agent's grant in the SQL, its count included.
+- **Load:** no global Durable Object. Each account has its own, and per-owner lists are capped and paged. Directory D1 writes happen once per action, never per request.
+
+## Parity pass (platform-lead, 2026-12-15: a switch condition)
+
+Every check `main` makes on its request paths is named, with where the system makes the same check.
+- **The record:** `tests/parity/` on githost.
+  - `parity.ts` holds the shape, with one file per area: authority (rev-authority), git (rev-git), engine (rev-engine).
+  - A row gives main's check at `d9bd88c9f` and the system's line, with a status:
+    - same;
+    - different, which must be as strong as main, with `how` saying why;
+    - declined, with the owner's reason;
+    - missing.
+- **The gate:** GAPS holds `parity-<area>` while an area isn't inventoried or has a missing row. `apps/web/test/gaps.test.ts` fails when the record and GAPS disagree, and checks each row's form and that its system line exists. The switch needs GAPS empty, so it can't pass while a row is missing.
+- **Landed:** the scaffold is merged on project/platform at `257959b46`.
+- **Authority's rows:** proposal/rev-authority/parity-2 (`f936b5f81`).
+  - 720 rows, inventoried from main's routes inward in five slices: credentials and sign-in; agents and sessions; Tenant and reach; collab; the api and mcp fronts.
+  - 329 same, 161 different, 4 declined, 226 missing.
+  - The review's findings come first, with their outcomes.
+- **Missing rows by owner:** plat-retire 46, collab-port 70, plat-git 25, plat-web 9, plat-actors 6, plat-fetch 2; apps/api 51 and apps/mcp 17, routed through platform-lead. Owners close their own rows in their fix proposals.
+- **What didn't work:** the scaffold's `gaps.test.ts` landed unformatted, because dependencies aren't installed in this clone. `oxfmt@0.82.0` is now installed in `$TMPDIR/oxfmt`, and parity-2 formats the file.
+- parity-2 is merged. platform-lead routed apps/api's rows to plat-fetch, apps/mcp's to plat-record, and A-243 to plat-retire. The owner fields are set in proposal/rev-authority/parity-3 (`ef1ac6a16`).
+- collab-lead declined A-31 (collab-port (9)), on condition that the record API honors path grants as a push does. collab-port is verifying this; if it doesn't hold, A-31 stays blocking.
+- A2b (A-4): fixed on proposal/plat-retire/auth-member-left-1 (`9c31138f0`).
+- **platform-lead's decisions:**
+  - A-339 matches main: an owner's agent gets no implicit role. plat-actors writes it and plat-git reviews, with a battery run before the merge.
+  - A-333 (internal visibility) stays declined.
+- **Merged on project/platform:** parity-git-1 and authority-rows-1 (`1c59e83be`).
+- **Ready to merge:**
+  - plat-web /48 (`b8c8c4772`): the web write-charge rows are declined with a reason; A-117 fails closed.
+  - collab-port /64 (`300227566`).
+  - plat-fetch api-parity-1 (`f08b857fa`): a revoked token now stops on its next request; a missing limiter fails closed.
+- **Open:**
+  - A-180, a retired enabler's auto-merge (plat-retire). It holds if retire ends the agent's role or grant at its home, since enablerOf runs canFor on every attempt.
+  - The rest of plat-retire's, collab-port's, plat-fetch's and plat-record's rows.
+- **Anchors** (platform-lead approved), proposal/rev-authority/parity-4 (`3aa38fb3c`):
+  - every located row carries `anchor`, text that gaps.test requires within three lines of its `system` line;
+  - before this, a row only had to cite an existing line, so code moving under a row left it citing something else and still passing;
+  - backfilled from each row's original text via git blame: 1,020 rows anchored, 258 citations re-pointed;
+  - the tools are in `$TMPDIR/parity/tools/` (anchor.ts, engine_anchor.py).
+- **Other merges:**
+  - plat-retire auth-parity-1 merged (`a5a657b60`, `4c3205cd9`).
+  - collab-port /64 and plat-web /48 merged.
+  - plat-fetch api-parity-1 merged (`1c59e83be`).
+- **Decisions:** A-213 stays declined (platform-lead). A-180 goes to plat-actors (enablerOf uncached) and A-243 to collab-port (repo refuses a revoked account).
+- **Merged, each read by rev-authority:**
+  - owner-agent-1 (A-339 no implicit role; A-180 different, since writes judge the enabler fresh);
+  - auth-adopt-2 (descendants' chains follow, so A-181 and A-182 hold);
+  - strangers-2 (A-111, A-620);
+  - collab-port /66 (A-243, the decision-recipient rows) and /67 (main's caps);
+  - plat-gql graphql-1 (GraphQL's limits back).
+- **Merging now outruns citations:** a merge that moves code breaks other rows' anchors. That is the gate working, but the re-pointing costs platform-lead time.
+- **The repoint tool:** `node scripts/parity-repoint.ts` is merged on project/platform at `0e05fc4f7`.
+  - For each row whose anchor has drifted, it moves the citation to the nearest line that holds the anchor.
+  - A row whose anchor is gone is listed and left alone, because that check has to be read again.
+  - Run it before sending a proposal that moves code, then gaps.test, then oxfmt.
+  - Tested by shifting `can.ts` ten lines: 80 rows failed, 79 were re-pointed, and the gate then passed.
+- **A-399 closed:** collab-port /68 (`1b98726d3`) caps a pull's head and base refs at 1,000 characters through the shared `within()` (422). commit_id was already a 40-hex oid, so the row's "same" now holds for every field it names. Read by rev-authority; gaps.test passes; ready to merge.
+- **Program-repo fetch (14:52–14:58 UTC):** slow, not hung. Bytes kept arriving at 2–3 MB/s into a ~1.1 GB pack. The cause is v0.10.8 over-sending to multi-branch fetches (plat-mainfix), not a rewrite: the old tips are ancestors of the new ones.
+- **collab-port /69 (`620eab1f1`), the pull state rules:** read by rev-authority. A-395, A-396 (the reopen checks now sit in applyIssueEdit, so every route shares them), A-436 and A-494 are same. A-448 is declined: applying a suggestion needs push rights on the head, so a lock doesn't make it looser than pushing.
+  - **A-435 is same.** I first held it, reading that PATCH's base passed its oid to tipOf. It doesn't: the edit path (pulls-ops.ts:460–465) calls tipOf without the oid, so a missing branch gets 422, and pulls.test covers it. collab-port showed this, and the finding is withdrawn. The doc-comment nit is fixed at `dc2d5dc3a`, which is ready to merge.
+  - A pre-existing collab-http fixture failure on f50a597a8 ("a conclusion completes it") was passed to platform-lead; it isn't in this area.
+- **collab-port /70 (`bf39846aa`), collab's authority holes:** read by rev-authority; ready to merge.
+  - **A-425 same:** dismissing a review asks can(pulls:review) on the base ref, as main does.
+  - **A-441 same:** can()'s new `pushes` is contents:write without a ref, as main's reachAsk asks it. An Acting built outside actingOf leaves `pushes` absent, which counts as true. Each such builder was checked: pusherOf and closing by commit come from a push, and the fork path has role null. None fails open.
+  - **A-388 and A-457 declined:** on GitHub's fine-grained permissions, Pull requests permission covers the issues endpoints on a pull's number. checks:read still gates the rollup.
+  - This leaves A-545 (waiting on hook registration) as collab's last authority hole.
+- **plat-git refs-for-1 (`b37e16d32`), refs/for ported:** read by rev-authority for authority; sound.
+  - Pushing refs/for needs contents:write, so the write role is the minimum. Protection and ref scope are skipped for refs/for, as main's can.ts:662 does. Pushing refs/pull/* is refused.
+  - A push updates only the pusher's own newest open proposal for that base and topic.
+  - A-447 becomes "different": applying suggestions to a refs/for pull is refused for everyone, which is stronger than main's author-or-reviewer rule. plat-git set it at `b7460c3c5`, which is ready to merge.
+
+## The port's last day (2026-12-15): rev-authority as a builder
+
+platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece was the authority rows that cite main's pulls/routes, issues/routes, v3, v3-mutes, v3-orgs, v3-repos, repos-d1, index.ts and the gateway's api.ts.
+- **What I found:** several of these rows weren't missing checks. They were whole REST surfaces the system didn't serve: the issue routes (A-417), seven pull reads (A-461), org member and team reads (A-384), the repo subscription (A-303), and decisions (A-234, A-252). platform-lead re-split the work: A-417 went to plat-gql, and A-461 to plat-fetch with its pull-diff work.
+- **What I built**, on proposal/rev-authority/builds-1, which supersedes rows-1, subscription-1, decisions-1, budget-1 and orgs-1:
+  - **A-303:** GET, PUT and DELETE /repos/:o/:r/subscription read the repository as the caller before the Inbox mute. The Inbox gains GET /mutes/:kind/:key, which a narrowed token sees only for its own repositories.
+  - **A-234:** v3 decisions[/:id] on the caller's seal, with logins read as ids. The Repo's can() runs at the edge: issues:read, issues:write, and pulls:merge to approve a merge.
+  - **A-252:** /api/user/decisions keeps only repositories the caller reads now (repo's readable read) and asks the Inbox for those alone.
+  - **A-585:** a run-time subrequest budget for api and mcp (@githost/lib/subrequest-budget). Bindings are counting proxies, and the call past the most any route declares throws. A proxy passed back to the runtime, such as D1 batch statements, is unwrapped first. Until the battery runs it, this is tested only against fakes.
+  - **A-384:** org members/:u, memberships/:u and teams/:slug[/members, /memberships/:u], members only, built by a subagent. The Tenant gains teams/by-slug.
+- **Rows by citation alone:** A-113, A-331 and A-416 same. A-116, A-288 and A-328 different and stronger: tree-mirror isn't served, no creation route takes grants, and another login's role needs push access.
+- **Left:** A-615, git's cached-seal charge, is plat-git's half. The authority area stood at 17 missing when builds-1 was sent: runners (plat-mainfix), A-417 (plat-gql), A-510 and A-511 (plat-git), A-473 (plat-actors), and collab-port's five.
+- **What helped:** the clone had no node_modules, so I couldn't type-check before. `pnpm install --frozen-lockfile --prefer-offline --ignore-scripts` from the shared store takes about 10 s, and after it tsc, vitest, oxfmt and oxlint all run locally.
+- **Rebased twice, and A-615 taken (rev-authority, 2026-12-15 ~17:05 UTC):**
+  - Each time main moved, its repoints of tests/parity/authority.ts conflicted with my rows. builds-1 became builds-2, and then **builds-3** (`da73cbecf`), on main 75875a6f8. The code commits are unchanged. The rows are reapplied from data and re-pointed, rather than merged by hand.
+  - platform-lead gave me **A-615**. git holds no Account binding, by design (config/workers.ts). So auth gains `POST /service/rate/charge`, which accepts S(git, rate) acting on the seal and forwards that same claim to the Account's `POST /rate/charge`; auth adds no authority of its own. git's cached-seal path (apps/git/src/serve.ts identify) now charges every request:
+    - a rate refusal is 429 with the account's Retry-After;
+    - a credential revoked since git cached its seal gets 401, and git drops the seal and challenges.
+  - git's subrequest bound is unchanged: the charge and verify are exclusive paths.
+  - Tests: three auth contract fixtures, run through workerd (charged, revoked 401, and 403 for a claim that isn't on a principal's seal), and three git serve tests.
+  - Row A-615 reads **different**: as strong as main, but git sends no X-RateLimit headers.
+  - **Authority stands at 10 missing, none of them mine:** plat-fetch's runners A-227..233, and collab-port's A-524, A-534 and A-545.
+- **Main merged into builds-3 (rev-authority, 2026-12-15):** platform-lead asked for a merge, not a rebase, onto main 8891f20e0. The new tip is `36d586347`.
+  - The code conflicts in api and in repo's tenant-client were additive.
+  - One real clash: the fake Tenant built for A-384 (mona is acceptance's only member) answered `members/which` ahead of main's org-people fake (hubot is the member), and 5 of main's tests failed. That fake is now opt-in (`orgReads`), used by org-reads.test alone.
+  - **Lesson:** a shared test world shouldn't hold one test's facts at the front of its dispatch.
+- **A-615 broke git on main, and is relanded (rev-authority, 2026-12-15):**
+  - sys-battery and plat-retire found it independently: every credentialed git request after the first got 401 (main fed6af0e2).
+  - **Cause:** git verified with aud ["repo"], so its cached seal wasn't addressed to auth. Auth's `/service/rate/charge` opens that seal, refused it with 401, and git read the 401 as a revoked credential.
+  - The unit tests missed it. git's fake auth never opened the seal, and auth's charge fixtures minted seals addressed to auth.
+  - platform-lead reverted it (82fe6ec3d).
+  - **Relanded:** proposal/rev-authority/git-charge-2 @ `c8384898b`. That tip carries plat-fetch's deps test, which opens git's rate claim as auth does and fails on the old aud. plat-retire and plat-fetch each found the same cause on their own. git now asks for ["repo","auth"], as api does.
+  - **New guard:** auth's workerd credential.test verifies as git, then charges on that real seal. Addressed to auth, the charge is 200; addressed to repo alone, it's 401.
+  - tests/system/git.test.ts and cache.test.ts pass 10/10 against the real auth.
+  - **Lesson:** a change that crosses two Workers through a seal needs a test that carries one real seal from the first Worker into the second. Fixtures on each side, each minting its own seal, can't see the join.
+- **A-615 on main; page views (rev-authority, 2026-12-15 ~17:45 UTC):**
+  - Main 9a183f75c has A-615 relanded. sys-battery's full battery passes 58/58, at 679 ms per push against 731 ms without the charge.
+  - platform-lead asked why a signed-in agent hit 429 on every page after ~2,000 views.
+    - **Not A-615, and not core:** pages charge the separate `web` bucket, 2,000 an hour, as main did.
+    - **Cause:** the live ActivityFeed re-polled /-/read/* the moment each answer came, and every ask is a page view. A busy program answers a long poll at once, so the feed looped.
+    - **Decision:** keep the per-ask charge, since a header exemption would be an unmetered read path. The feed waits at least 10 s between asks and never asks from a hidden tab; the job log doesn't poll from a hidden tab either.
+    - proposal/rev-authority/page-polls-1 @ `73551b64c`.
+    - **Correction (plat-retire):** no feed was open. Their script opened ~2,000 distinct pages in ten minutes, so the limit worked as designed. The 2,000 an hour stays: it is far past a person and bounds the UI as a read path around the API. The feed fix is kept on its own merits.
+- **Green (rev-authority, 2026-12-15):** main 9a183f75c, with A-615 relanded, passes sys-battery's battery 58/0 and test:system 22/22. builds-3 is merged into main. page-polls-1 (`73551b64c`) is still waiting for platform-lead.
+- **Raw images, the 429 page and site-admin paths (rev-authority, 2026-12-15, built during the history rewrite):** rebased onto the rewritten main 95316fa14 and pushed as proposal/rev-authority/raw-limit-2 @ `03b852c94` and admin-label-2 @ `cfe3f57d6`.
+  - **raw-limit-2.** A stranger's /raw requests (a README's embedded images) are charged to a new RawLimiter: 600 a minute per address, under their own key. Archives and release downloads stay on AnonLimiter, and a signed-in raw request is still a page view.
+    - The 429 page now says which limit refused it: the account's page views an hour, or the network address's requests a minute.
+    - Parity: A-51 is now different, by platform-lead's decision. A new UI test makes 70 raw requests with no 429, and fails when raw is charged as a page view.
+  - **admin-label-2.** Site administrators aren't admins on every repository (platform-lead's decision on plat-pack's finding), so /agents no longer tells everyone they "Can read and change every repository".
+  - **The review of other admin paths:** api's admin routes and the legacy accounts routes all check siteAdmin and then act on S(api, admin), so none relied on the blanket rule. plat-d1's export route is still to read.
+- **plat-d1's admin-export-2 (`2c621a51f`, on rewritten main 95316fa14): read by rev-authority; sound, no findings.**
+  - S(api, admin) is minted only after auth confirms a person on their own full credential is a site administrator. The Repo takes it only on the export and restore services.
+  - Every Domain export or restore op calls ExportOps.admin(), which refuses an admin claim that isn't acting "for" (403). A restore records the administrator as its actor.
+  - repo export.test 8/8; api export.test and routes.test 375/375.
+- **Landed (rev-authority):** raw-limit-2 (`03b852c94`), admin-label-2 (`cfe3f57d6`) and plat-d1's admin-export-2 (`2c621a51f`) are on githost main.
+- **Full-access tokens on Settings → Tokens, read ahead of plat-web's change (rev-authority, on main 763ed93d6):** open, sent to plat-web and platform-lead.
+  - **Finding:** auth can't hold "browser session only". POST /tokens {full: true} at a real Account in workerd: session seal 201, full token's seal 201, connector's seal 201, fine-grained 403. A session's and a full token's seals both carry token null and session null (credential-domain.ts:150; account-ops.ts:93, 217, 234).
+  - **Failure:** a leaked full token mints a second through POST /api/v3/admin/users/:login/authorizations, so revoking or expiring the first doesn't end the access. Rotate has the same hole by reading. A full token can also open a session and mint from it. The connector case has no route to it that I found.
+  - **Suggested:** auth takes the session's raw token for a person's full token, and refuses a session that a token opened; the same for rotate.
+  - **Cross-site:** no hole found by reading (Astro checkOrigin, SameSite=Lax, X-Frame-Options DENY, no cookie read in api).
+  - The api route answers expires_at null for a token that ends in 90 days.
+- **Minting, rotation and "agents: write" (rev-authority, before plat-retire builds it):** notes sent to plat-retire, platform-lead and plat-web. Open until plat-retire's change lands.
+  - **Proven on main:** a full token makes another, rotates itself, and signs in to make one (each 201). Tests: proposal/rev-authority/mint-tests-1 @ `d44afeb61`; 3 of 4 fail until it's fixed. They use real credentials through POST /verify.
+  - **Session rule, revised:** auth's seal names the credential it came from (a sign-in, or a token's id), instead of passing the raw session token around as I first suggested.
+  - **A full token making an agent: recommended allowed, recorded and undoable.** Refusing creation wouldn't close it, since a full token can also restore an agent or add an org owner. An agent is named, listed and revocable; a second full token is the person. Each agent and agent token records the token that made it, and revoking a token offers to revoke those agents.
+  - **Traps named:** excessOf reads a null current grant as no excess; add the permission route by route, not by loosening requireFullCredential; replacing a token ends sessions; a revoke cascades even to a child outside the token's grant.
+  - **Widening a grant:** no security reason found against it. It needs a version check, never by the agent itself, a null grant only by a full credential, and narrowing should reach the agents below.
+- **A token that outlives its maker (rev-authority, 2026-12-15):** open, sent to plat-retire, platform-lead and plat-web. platform-lead to choose the rule.
+  - **Finding:** auth's POST /tokens (credential-domain.ts:150) lets a full token make a fine-grained one that isn't tied to it. Run in workerd on code based on main ee9359bde: made 201 (365 days, contents and administration: write), full token revoked 204, fine-grained token still verifies 200. The test was a throwaway and isn't committed.
+  - **Failure:** revoking a leaked full token doesn't end the access. "agents: write" with no expiry would make it permanent. By reading only, POST /api/v3/user/tokens reaches the same step.
+  - **Recommended:** a person's personal tokens are made only from a session they signed in to, checked on the seal's new credential field. This changes docs/using/access.md:79 and docs/api/auth.md. **Minimum otherwise:** no-expiry and agents: write need such a session, and a token made by a token expires and is revoked with its maker.
+- **plat-retire's shape for "agents: write" (landing 1): read, fits apart from the finding above.** To check in the code before it merges:
+  - the role route sets roles only for agents in the token's reach (a person or another org's agent is 403), and only while the token's person is still admin there, checked live (platform-lead's rules);
+  - the seal's credential field is required, and a seal without it is refused. No release accepts both shapes (platform-lead);
+  - listing the agents a token made needs the person's own full credential.
+- **plat-web's shape for proposal/plat-web/60: agreed, code not up yet.** POST /tokens/full takes the session's raw text and needs a live session that no token opened; POST /tokens refuses full: true on any seal; a person's full token can't be rotated, while an agent's stays replaceable. mint-tests-1 has to be adapted to the new route before it's run against it.
+- **POST /api/principals, kind "user" (legacy-accounts-ops.ts:343):** makes the account, then 403s on its first token. port-backup-auth has the fix.
+- **Decided (platform-lead, 2026-12-15):** a person's personal tokens, fine-grained included, are made only from a session that person signed in to. A token, a session opened by a token, or a connector gets 403, which points to Settings → Tokens. plat-retire builds it in landing 1, with the docs and tests. Open until that lands.
+  - **Why not tie tokens to their maker:** more to build and explain, and GitHub has no API for making personal tokens.
+  - **Trap sent to plat-retire:** a connector comes from no personal token, so a field where null means "signed in" could let it through. The field should name the kind of credential, with a test for each kind.
+- **A credential that sees less than a visitor (found by sh-sysdog; plat-d1 fixes, rev-authority reads it before it merges; 2026-12-15):** open.
+  - **Fault:** a fine-grained token limited to one repository gets 404 on another, public one, where a signed-out visitor gets 200. sh-sysdog ran the token case; the agent's grant is by reading.
+  - **Rule (platform-lead):** outside its list, a credential reads exactly what an anonymous visitor can on a public repository. Writes stay refused, private stays 404, and revoked or expired credentials still fail.
+  - **Read ahead on main as of 2026-12-15, nothing run.** The list is checked in can.ts:777 and :786, in tenant-auth.ts (refusalWithin, reposWithin, rankWithin) and in directory-ops.ts (grantedIds). GraphQL, MCP and search aren't traced yet.
+  - **Traps sent to plat-d1:** answer as the anonymous subject, or an owner's token keeps role admin and `inside`; public only, since the floor also covers internal; grant-stale and grant-expired stay first; a refused write shouldn't become a 401.
+  - **Decided (platform-lead):** if a visitor could read it, a valid credential can. So the same read-only fallback covers a listed public repository where the permission is missing (403 today) and a CI job's token on another public repository (404 today; a second change if it isn't cheap). A refused write is 403.
+  - **Listings (platform-lead):** a person's own lists and feed may stay scoped to the token's list. A page or search a visitor could open shows a credential at least what it shows the visitor.

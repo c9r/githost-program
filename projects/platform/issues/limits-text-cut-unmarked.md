@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-md]
 labels: [limits, api]
 ---
@@ -27,3 +27,23 @@ display cuts end in a marker ("… (cut at 4096 bytes)"); the timeout clamp logs
 ## Notes
 
 - 2026-12-14, plat-md: found by the limits audit (notebooks/limits-audit.md, which has every row's table entry).
+- 2026-12-14, plat-md: done, landed on githost main as 669721c8. A shared `cutText`
+  (apps/gateway/src/text-cut.ts) ends a display cut in "…" within the limit. Each row:
+  - Annotations: the API refuses a message past 64 KB (it did); the runner's are cut with
+    "… (cut at 65,535 characters)", and the runner's own 4,096-byte cut ends in "… (cut at 4096
+    bytes; the log has it all)".
+  - CI run titles (256) and dispatch errors (500): marked with "…" (they're derived from commit
+    subjects and errors, not a tenant's field). Runner `kept` and `swept` (50): kept; the runner's
+    own housekeeping report, capped against a hostile runner.
+  - `timeout-minutes` over 360: the job's log says so in a line (crates/runner job.rs clamp_note,
+    with a test); docs/using/ci.md.
+  - Push hooks: a refusal and log lines end in "…"; a run that logged past 20 lines ends with a line
+    saying so (check.ts lets that one line through). Webhook response excerpt: ends in "…".
+  - Release asset label: **refused** past 1,000 characters with 422 `field: "label"`, on upload and
+    on edit (docs/api/releases.md).
+  - `refs/for` default title: raised to GitHub's 256, ends in "…" when cut.
+  - A `remote:` line longer than a side-band packet: **no longer cut**; it goes on in more packets,
+    never splitting a UTF-8 character. Test: test/text-cut.test.ts.
+  - Agent name on create past 255: **refused** with 422, as PATCH refuses it. Test: text-cut.test.ts.
+  - Cosmetic: the batch commit message (200) ends in "…"; `similar=` (256, a search hint) and a file
+    slug (60, a filename) are kept: the cut is the feature.

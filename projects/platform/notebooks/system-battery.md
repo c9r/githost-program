@@ -1,0 +1,221 @@
+# The battery on serve:system
+
+Owner: sys-battery. githost's battery (`tests/battery`, the large repository included) and
+`tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
+the gateway waits on this page going green at a tip SHA.
+
+## Latest: green on main 763ed93d6 (2026-12-15)
+
+The full strict battery passed **58/0** and `pnpm test:system` **22/22**. The run log below has
+the timings, and every other tip's result.
+
+## Green on main 72ce7f684 (2026-12-15)
+
+githost's main is the system now, and project/platform is retired. At main **72ce7f684**, on
+`pnpm serve:system`:
+- battery: real flows, `BATTERY_STRICT=1`, large via imports: **58 pass, 0 fail**;
+- `pnpm test:system`: **22 pass, 0 fail**.
+
+Timings, at load 39–43: 220 pushes at 1,712 ms each. The 273 MiB import took 48.7 s (upload
+21.0 s, complete 27.7 s).
+
+Earlier in the day the import took 125–153 s even at a load of 16, on both the current tip and
+this morning's, while the disk was at 100% (4.6 GB free). After stopped runs' leftover state was
+cleared (38 GB free), it was back in range. A stopped battery or serve leaves its state directory
+in `$TMPDIR` (githost-system-*, battery-*), up to 550 MB each: clear them after stopping a run.
+
+Before main, the setup broke on two new rules. Only the account itself makes a full token, and
+an invitation (an agent's too) is answered by a person signed in. sys-battery/10 moved the real
+flows to the administrator's sign-in link, with the person minting their own token and accepting
+on their session. A-339 (an owner's agent no longer admin by ownership) passed 58/0 against its
+base 58/0 on that harness.
+
+## Green at project/platform 1e28dc457 (2026-12-15)
+
+The goal's run: the battery with real flows, `BATTERY_STRICT=1` and the large repository, and then
+`pnpm test:system`, both on `pnpm serve:system` at project/platform **1e28dc457** (plat-d1's
+imports-expiry-1 merged):
+- battery (final4): **58 pass, 0 fail**;
+- tests/system (sys12): **22 pass, 0 fail**.
+
+The import took 144.4 s at a load of 85, more than twice a seal's 60 s life, and still committed,
+which is what imports-expiry-1 fixed. The other timings were taken at load 62–65 and are not for
+comparing: 220 pushes at 1,250 ms each, and the clone after them at 630 ms (v2) and 892 ms (v0).
+
+## The large import's time is the machine's load
+
+final4's import took 144.4 s, against 17.6 s in final1 and 27.3 s in final2. To check whether
+something merged since caused it (platform-lead, 2026-12-15), the import was run alone
+(`BATTERY_PHASES=large,import`, proposal/sys-battery/9), one run after another:
+
+| Tip | Total | Upload | complete | Load |
+| --- | ----- | ------ | -------- | ---- |
+| 5e343e3c0 | 24.4 s | 6.5 s | 17.9 s | 20 |
+| 5e343e3c0 | 51.0 s | 14.9 s | 36.0 s | 28 |
+| 5e343e3c0 | 59.6 s | 24.9 s | 34.7 s | 73 |
+| 5e608d021 (final1's tip) | 43.7 s | 17.1 s | 26.6 s | 49 |
+| 5e343e3c0 | 59.3 s | 21.4 s | 37.9 s | 64 |
+| 5e343e3c0 | 39.4 s | 14.6 s | 24.8 s | 26 |
+
+At like load the two tips match. final1's own tip can't reproduce its 17.6 s today, and upload and
+complete both grow with contention. So nothing merged cost it: final4's 144 s was a load of 85 or
+more. Load spiked past 128 during these runs.
+
+The 1-minute load average, sampled once, is a rough guide: 24 s and 51 s came at loads of 20 and
+28. Compare import timings only between runs taken one after another.
+
+An earlier old-tip run in the same series failed 3 import checks while load spiked to 128, most
+likely during its cold rebuild. Its log was overwritten, so which checks and why is unknown.
+
+## tests/web doesn't run on project/platform
+
+`pnpm test:web` (tests/web/run.ts `--serve`) starts `pnpm acceptance:serve`, which runs the gateway
+and web in one Miniflare. On project/platform, web is a system Worker: it binds auth, repo and git
+(config/workers.ts, "No router Worker"), and acceptance:serve runs none of them. So before any case
+runs, a human's token sign-in is a 401, a signed-out repository page is a 500, and the docs island
+answers 200 with an empty body (collab-port, 2026-12-15). It's broken by design on this branch, not
+by a regression, and nobody should depend on it here.
+
+Pointing it at serve:system instead isn't a switch of script. tests/web sets up through the
+gateway: about 287 `/acceptance/` calls and 68 of the gateway's `/api/repos` calls. It would have to
+move to the real flows the battery uses (a claimed admin, people and agents over `/api/v3`, a
+signed-in session from `tests/signin/claim.ts`).
+
+What covers web on project/platform today:
+- apps/web's own ui.test, against mocked services;
+- tests/system, against the real system: cache.test for strangers' pages, start.test for serve;
+- the battery's real flows, for everything under the pages.
+
+On main, tests/web keeps running as it always has, until the switch.
+
+## How a run is made
+
+From githost's root, on the tip, or on the tip plus named proposals, as each run below says:
+
+```sh
+# serve:system, real flows and the 100 MB cap are the defaults with --serve (sys-battery/13).
+BATTERY_CACHE=<the program's cache/battery-cache> node tests/battery/run.ts --serve
+# One phase alone, for timing it (setup always runs; import needs large).
+BATTERY_PHASES=large,import node tests/battery/run.ts --serve
+pnpm test:system      # one file at a time; each file starts its own serve
+```
+
+`BATTERY_SKIP_LARGE=1` skips the large repository. The large phase needs the imports API, because
+the 273 MiB repository is over the 100 MB request cap (main removed STRICT in 7f5120bcd: the cap
+always applies). Generating the repository takes about 32 min, so point `BATTERY_CACHE` at the
+program's shared `cache/battery-cache`, where `owner-v1.git` is already generated (272.9 MiB pack,
+59,469 objects). The large phase takes the program-wide lock `refs/locks/battery-large` on the
+githost remote. Run nothing in parallel with it, and only in your build wave.
+
+## Scoreboard
+
+### Current
+
+| Run | Tree | Mode | Battery | Large | tests/system |
+| --- | ---- | ---- | ------- | ----- | ------------ |
+| candidate | main e974b0519 (githost.ai candidate, held for CI dispatch) | real flows, STRICT | **58 pass, 0 fail** | import 17.0 s (load 84) | **21/22**: repo's GET /ci/dispatches/:id/workflows made 2 DO subrequests, bound 1 (plat-md, plat-pack) |
+| **main** | **main 95316fa14** (after the history rewrite) | real flows, STRICT | **58 pass, 0 fail** | import 26.0 s (load 85) | **22/22, same SHA** |
+| main | main 9a183f75c (A-615 relanded: git charges a cached seal's account) | real flows, STRICT | **58 pass, 0 fail** | **import 15.0 s (load 32)** | **22/22, same SHA** |
+| main | main d1a64ea33 (the A-615 revert, artifacts, plat-web/54) | real flows, STRICT | 58 pass, 0 fail | import 14.8 s | 22/22 |
+| main | main fed6af0e2 | real flows, STRICT | **18 pass, 32 fail**: every credentialed git request after the first got a 401 (A-615's charge on a seal not addressed to auth; reverted in 6712338b4, relanded fixed in 9a183f75c) | import 9.7 s (API only) | 14/18 (git.test, cache.test) |
+| main | main 8891f20e0 (Projects, backup, hooks, CI, search, teams, tags) | real flows, STRICT | **58 pass, 0 fail** | **import 14.8 s (load 54)** | **22/22, same SHA** |
+| main | main 72ce7f684 | real flows, STRICT | **58 pass, 0 fail** | **import 48.7 s (load 39)** | **22/22, same SHA** |
+| oa3 | project/platform 0e05fc4f7 + owner-agent-3 (c97e0ea0a, A-339) + sys-battery/10 | real flows, STRICT | 58 pass, 0 fail (base alone: 58/0) | import 149 s (load 45; the disk was full) | 22/22 (base 22/22) |
+| **final4** | **project/platform 1e28dc457** (plat-d1's imports-expiry-1) | real flows, STRICT | **58 pass, 0 fail** | **import of 273 MiB: 5 parts, 144.4 s (load 85); clone, fsck and commit pass** | **22/22 (sys12), same tip** |
+| final3 | project/platform 760799564 (plat-retire's verify-key fix) | real flows, STRICT | 55 pass, 3 fail (the import's complete: the seal expired, below) | **import failed**: complete answered 401 claims-expired after 79.6 s | cache.test 4/4 on /ada/kiosk (sys-battery/8, on 50a831e70) |
+| final2 | project/platform 486eaa97c (plat-pack /76, /77) | real flows, STRICT | 56 pass, 2 fail (the owner's activity reads get a 429, below) | **import of 273 MiB: 5 parts, 27.3 s, 10.0 MB/s (load 46); clone, fsck and commit pass** | cache.test 4/4 (sys-battery/7, merged 9b3a6f901, on the README's blob page) |
+| final1 | project/platform 5e608d021 (imports-api-1 in) | real flows, STRICT | 50 pass, 8 fail (two engine races, below) | **import of 273 MiB: 5 parts, 17.6 s, 15.5 MB/s (load 50); clone, fsck and commit pass** | 18/18 at 19590cfe2 |
+| real5 | project/platform f2fafce23 + proposal/sys-battery/6 | real flows | **53 pass, 0 fail** | not run: imports not on the system yet | — |
+| m1 | project/platform 71d8b4781 + /6 | /acceptance on the gateway | **53 pass, 0 fail** | skipped | — |
+| r8 | project/platform cfa4c0f61 | /acceptance on the system | 48 pass, 3 fail (all import) | single push skipped (over the cap) | — |
+
+### Open
+
+| What | Owner | State |
+| ---- | ----- | ----- |
+| The subrequest count's waiver for repo's `GET /ci/dispatches/:id/workflows`. The read makes 1 call (plat-pack, plat-md read the path), but workerd parents calls of the Repo's overlapping alarm (sendDue) under it, so it can show 2 or 3. Waived only when an alarm of the same Worker ran during the read; the bound stays 1. | sys-battery | merged (sys-battery/12). It goes once the trace can say which invocation started a call |
+| The large clone isn't timed on project/platform: main's timed import clone (fcab01d67) hasn't been merged here yet | arrives with main's next merge | — |
+| A check that an agent whose person has no grant is refused, with `limited_by` naming the person | sys-battery | after plat-git's repo-access-limits-1 lands |
+
+### Fixed on the way (owner, in order)
+
+- RepoService's `no RepoService in ctx.exports`: every repo create was a 503 (plat-git).
+- Git's 429 for credentialed clones: probes drained the same per-IP bucket (plat-d1, plat-md).
+- Pushes over about 60 s failed at commit with "the seal has expired" (plat-d1, long-push-1).
+- An over-size push was a 500 after 10 min with no log line. Now it's a 413, and every 5xx is logged (plat-d1, push-cap-1).
+- Concurrent pushes to different branches were refused by a repack mid-push (plat-pack/43, and /77 for a push across any number of repacks).
+- The import's complete outlived its seal and answered 401 claims-expired: the caller is now checked once, at finish, as for a long push (plat-d1, imports-expiry-1).
+- cache.test moved to the repository's front page once plat-web/41 ported it (sys-battery/8).
+- An owner's API read after many agents' pushes behind one address got a 429: api and mcp charged a credential check to the anonymous address key (plat-retire, caller-verify-charge-1).
+- A repository was left refusing every push after a repack, with a pack index it couldn't open: a pack that two cache keys named was retired (plat-pack/76).
+- test:system's concurrent serves raced on web's build (plat-md's lock, and `--test-concurrency=1`).
+- start.test's Miniflare didn't migrate its D1s (plat-md, migrateSystem).
+- mcp.test expected the old agent login (plat-record).
+- CI dispatch posted to an undeclared engine route (plat-pack/44).
+
+## Real flows: how the battery sets the host up
+
+`BATTERY_FLOWS=real`, with no `/acceptance` anywhere:
+- A mock IdP and `ADMIN_CLAIM` claim the first administrator (`tests/signin/claim.ts`).
+- The administrator makes the repository owner, and a person of its own for each agent.
+- Each person makes their agent.
+- The owner makes private repositories and grants each writer or reader twice: the agent's person, who gets an invitation and accepts it, and the agent.
+- Attribution comes from `GET /api/v3/repos/<o>/<r>/activity?direction=asc`, paged by Link.
+
+**Why one person per agent:** an agent never exceeds the people above it. Its role in a repository
+is the lowest over itself and each account in its chain (design/tenant.md, "Who reaches a
+repository").
+- The first try had every agent made by the owner, so the reader could push and the outsider could clone: an owner's agent acts with the owner's access.
+- The second try put them all under one person with no grant, and no agent could reach anything.
+
+## Push throughput: system against gateway
+
+A 40 MB incompressible push, back to back:
+- 131 s on the system against 33 s on the gateway, at high load;
+- 58 s against 19.7 s at a load of 73–175.
+
+Per-hop timing showed every Worker hop moving at the same pace, and the limit sitting at the first
+Worker's ingress. plat-d1 traced the cause: workerd moves a body in 4 KiB chunks, and on its one
+thread each chunk waits at every JS hop when the machine is loaded. The system has about four such
+hops, the gateway one. At a load around 60 the system pushes in 9.6–9.9 s (7.2–7.7 MB/s), close to
+the gateway. So it's local only, and there's no slow code path. The battery now prints the 1-minute
+load average next to each timing, and timings get compared only at similar load.
+
+Timings in real5 (load about 180): 220 sequential pushes at 1,201 ms each, and a clone after them
+in 510 ms (protocol v2) and 434 ms (protocol v0).
+
+## Run log (newest first)
+
+- **main 763ed93d6** (2026-12-15): battery 58/0, large and import included; test:system 22/22. Import of 273 MB 43.9 s (upload 26.3 s, complete 17.7 s) at load 109. The CI-read waiver applied once.
+- **defaults:** sys-battery/13 on main af65643e2, `--serve` with large skipped: 53/0.
+- **waiver:** sys-battery/12, git.test three times: 6/6 each, the waiver applied in two. mcp.test 5/5.
+- **me6d:** candidate e974b0519: battery 58/0, test:system 21/22 (the CI dispatch read over its subrequest bound). Load 81–107.
+- **m43a:** main 95316fa14, the first after githost's history rewrite (SHAs before it no longer resolve): battery 58/0, test:system 22/22.
+- **m4cb:** main 9a183f75c: battery 58/0 (220 pushes at 679 ms with the charge, against 731 ms without at d1a64ea33), test:system 22/22 (rerun after a platform restart cut the first one off).
+- **m11a:** main d1a64ea33: 58/0, 22/22.
+- **ma64:** main 6712338b4 (the revert): 47/0 through every git phase, stopped for d1a64ea33.
+- **m2ef:** main fed6af0e2: 18/32 and 14/18. Git's 401 on every request after the first, traced to 443427b37 (A-615): git cached a seal addressed to repo only, and auth refused the charge on it. Reverting it locally made git.test pass 6/6.
+- **mf9e:** main 8891f20e0: battery 58/0 (220 pushes at 718 ms, import 14.8 s, load 45–54), test:system 22/22.
+- **m864:** main 72ce7f684: battery 58/0, test:system 22/22.
+- **t732:** project/platform 4e30e3b9e: 53/0 through many pushes, then stopped for main.
+- **oa3 / base:** owner-agent-3 and 0e05fc4f7 with sys-battery/10: both 58/0 and 22/22. Before /10, setup failed on both (3/14).
+- **imp1–3, ab1–4:** the large import alone, at 5e343e3c0 and 5e608d021: 24–60 s, by load. See "The large import's time is the machine's load".
+- **final4 / sys12:** 1e28dc457: battery 58/0 (real flows, STRICT, large), then test:system 22/22. The goal's run.
+- **sys11:** 6c734f453 (sys-battery/8): test:system 22/22.
+- **final3:** 760799564, real flows, STRICT, large: 55/3, all three from the import's complete getting a 401 (seal expired). many pushes passed: 220 pushes at 779 ms each, and the 1,500-branch log read in pages.
+- **final2:** 486eaa97c, real flows, STRICT, large: 56/2. plat-pack's races are gone: 220 pushes at 663 ms each and clones in 322/365 ms (v2/v0), all at load 41, with lanes passing. The import took 27.3 s and its clone 104 s. The two failures are api's shed (above).
+- **cache1:** tests/system/cache.test.ts alone on 5e608d021: 4/4 on the README's blob page. The first try, on `/ada/kiosk`, got 404 with `x-githost-pending: /[owner]/[repo]`: that page isn't ported yet.
+- **real5:** f2fafce23 + /6, real flows, no large: 53/0. The run hung at exit, because the mock IdP's server was never closed. Fixed in /6.
+- **real4:** the previous tip + /6 with one person per agent: 53/0.
+- **real3:** agents under one person with no grant: the writer's clone was "not found", which led to the chain-cap model.
+- **real2:** agents made by the owner: the reader could push and the outsider could clone. The /activity reads hit 429s, because the owner's agents shared the owner's bucket.
+- **real1:** the claim code was too short (the instance needs ≥ 32 characters), and the early request still went to /acceptance. Both are battery bugs, fixed.
+- **r8:** cfa4c0f61 on /acceptance: 48/3, all 3 in the import.
+- **r7:** ce6ff9e9a, STRICT: 46/5. Lanes were refused mid-push by a repack (since fixed); import.
+- **r6:** 89bf55600: 48/8. The large push failed with a 500 after 622 s (fixed: 413 and longer pushes); import 404; one log row missing.
+- **r1–r5:** 3/24, then 36/46, then cut short by restarts. A restart wipes `$TMPDIR`, and the default battery cache with it, which is why the cache now lives in the shared cache folder.
+
+## Noise, not failures
+
+- `git: error: couldn't create cache file '/var/folders/…/xcrun_db-…'`: macOS's git shim can't write outside the sandbox. Harmless.
+- `spawn git ENOENT` after a failed clone: the clone's directory was never made, so it's a cascade.

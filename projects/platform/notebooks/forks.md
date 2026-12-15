@@ -1,0 +1,231 @@
+# Forks: the port's design (plat-actors, 2026-12-15)
+
+platform-lead gave me the forks port on 2026-12-15:
+- creation, the network, borrowed packs;
+- fork reads by the head-grant design;
+- the pull page's diff and files.
+
+It blocks the switch. This is the design, written before building. It ports the gateway's `forks/` and `pulls/forks.ts` behavior, which is summarized below with file references into `apps/gateway/src`.
+
+## What the gateway does
+
+**Creation.** `POST /repos/:o/:r/forks` takes `{organization?, name?, default_branch_only?}` and costs ≤ 11 subrequests (`forks/routes.ts:92-202`).
+- **Who may fork:** forking needs read on the parent. The target is the caller's own namespace, or an org they own.
+- **Name:** the parent's name, or `<repo>-<login>` when forking into the same owner. A taken name is a 422.
+- **Visibility:** the owner's policy, default private. It doesn't follow the parent's.
+- **The parent's `forkSnapshot`, in one transaction:**
+  - gives the parent a network id on first use;
+  - records the fork in its `forks` table;
+  - emits `fork`;
+  - returns its refs (heads and tags, or HEAD only) and its live pack list.
+- **Then** the ledger borrows the packs, and the new repo's `initFork` copies the pack rows and refs and schedules a repack.
+
+**Objects.** Nothing is copied in R2.
+- A fork's `packs` table lists the parent's keys.
+- A ledger, a DO per network (`@network/<uuid>`), holds `(key, holder)` rows.
+- A fork's own pushes write under its own prefix.
+- Collection hands due keys to the ledger. The ledger deletes from R2 only keys no one else holds, ≤ 1000 a call.
+- Deleting a parent releases its holdings through the ledger, so forks keep the packs they borrowed.
+
+**Listing.** `GET /repos/:o/:r/forks` reads the parent's direct forks only: newest first, `per_page` ≤ 100, paged by offset. No call walks the network.
+
+**Cross-repository pulls.**
+- **Opening** (≤ 9 calls): the fork's branch objects are adopted into the base, as a pack the engine writes under the base's prefix. A fork in another network is a 422.
+- **The fork's push:** it carries ≤ 100 linked pulls. A consumer syncs 3 per invocation and re-queues the rest, adopting again each time.
+- So every read of the pull (diff, files, mergeability, merge, `refs/pull/<n>/head`) ran on the base alone.
+- `maintainer_can_modify` is always false. Suggestions on a fork head are refused.
+
+## What githost does instead, and why
+
+**No adopting into the base on every push** (platform-lead's call). Copying doubles storage and needs its own collection. The pull already exposes its head commits to the base's readers, as GitHub's `refs/pull/<n>/head` does. So the base reads the head where it lives.
+
+**Fork reads: the base borrows the head's packs for one call.** The engine serves from a grant's `keys` (the live pack list), not from its read prefixes. So naming the head's prefix isn't enough: the base has to know the head's keys.
+1. The base Repo DO asks the head's Repo DO, `POST /packs/lend` under `S(repo, "packs.lend")`, with `{baseRepoId, pull}`. That's 1 subrequest.
+   - The head checks that the base is in its network: the same network id, kept by both.
+   - It answers its live keys and read prefixes. That's bounded by its pack count, which repack keeps small.
+2. The base mints its own code grant. Its scope is the union: its own keys and prefixes, then the head's.
+3. The base calls its own EngineDomain, as today.
+
+This gives diff, files and mergeability one more subrequest than a same-repository pull, and only for a cross-repository head. The pull page's code reads take the same path: `codeGrant` grows a `pull` argument.
+
+**Merge** is the one place objects must land in the base: after it, the base's history references the head's commits.
+- The engine's merge under the union grant writes a pack under the base's prefix.
+- That pack must also carry the head's objects the base doesn't have: those reachable from the head and not from the base.
+- That's an engine change, so it needs plat-pack. The work is bounded by the pull's own objects.
+- Until it lands, merging a cross-repository pull is a 422 with that sentence.
+
+**Synchronize.** The head repository's push already runs `MergeQueueOps.pushedHead` for its own open pulls.
+- A fork's push reads its `outgoing_pulls` rows for the pushed branch, ≤ 100 (MAX_TRACKING).
+- It queues a must-not-be-lost `pulls/sync-outgoing` message that tells each base, ≤ 3 per step. That's one call each, under `S(repo, "pulls.synchronized")`, and the rest go to the next step.
+- Each base runs headMoved, the outdate step and the dispatch for that pull.
+- No objects move.
+
+**The ledger** stays as the gateway's: a Network DO per network id, holding pack holders. Its load per invocation is bounded:
+- a borrow is ≤ the parent's live pack count;
+- a release is ≤ 1000 keys;
+- nothing walks the network.
+
+It's written at fork creation, at collection of borrowed keys, and at deletion, never on a push.
+
+plat-limits2's choke-points row 10, "fork-network ledger", sent to me on 2026-12-15 because the table isn't pushed yet:
+- The ledger is shared across owners and tenants. Its load grows with forks × repacks in one network: background work, and only that network's own.
+- Verdict: fine for now.
+- What the port keeps from it:
+  - **Off the read and push paths.** Fork reads borrow the head's key list from the head's Repo DO (`packs/lend`), never from the ledger.
+  - **One bounded call per batch.** A fork's collection sends its due keys in one release of ≤ 1000, never a call per pack.
+  - **Room to shard by pack key later.** Every ledger call names its keys, and none asks "every pack of the network". So `pack_holders` can split across objects by a hash of the key without changing a caller.
+
+If a big network makes it hot, the first fix is batching releases per holder with a delay, then sharding.
+
+**Refs at creation.** The gateway copied every head and tag in one call, which grows with the parent's ref count. Here:
+- the snapshot carries HEAD, the default branch, and the first 1000 refs;
+- a `forks/copy-refs` message on the new repo's queue pages the rest from the parent, 1000 a step, one call each.
+
+`default_branch_only` copies one.
+
+**Listing** reads the parent's `forks` rows by keyset (created_at, repo id), never by offset.
+
+**Deletion.**
+- A deleted fork's pulls on its base are marked `headGone` (`markHeadGone` exists). That runs by the same outgoing rows, ≤ 5 a step, then queued.
+- A deleted parent's borrowed packs go through the ledger. That's the purge saga's note in `packs-actor.ts`.
+
+**Visibility** (plat-actors, 2026-12-15, answering platform-lead: can a private fork open a pull into a public base?). Not any more.
+- **The problem:** a loan shows the borrower's readers every object in the lender's packs, not only the head's commits. That includes other branches' objects, readable by id. With an owner-chosen visibility (the gateway's rule, and the port's first cut, default private), a private fork's pull into a public base made the fork's packs readable at the base. And REST already said a fork "keeps its parent's visibility", while the service made it private.
+- **The rule, as on GitHub:** a fork has its parent's visibility. `POST /forks` takes none; the parent's snapshot answers its own. A fork's visibility can't be edited (422), since a fork shows its parent's borrowed packs to whoever reads it.
+- **The backstop, at the one place objects cross:** `forks/lend` takes the borrower's visibility. It refuses (422) a borrower more widely read than the lender (private < internal < public). A parent's visibility can still change after its forks are made, so the rule alone doesn't hold forever:
+  - a private root made public, with an open pull from its private fork: the pull's reads refuse;
+  - a public root made private: its public fork can't merge-upstream from it.
+  GitHub splits the network in those cases. Here, the network stays, and the loans that would widen readers are refused.
+- **Still open:** a fork made before the change keeps whatever visibility it was made with. There are no deployed forks, so there's nothing to migrate.
+
+## Order of work
+
+1. `forks.md` (this) reviewed by platform-lead.
+2. **Creation:**
+   - RepoService `POST /forks`;
+   - parent snapshot, network id and `forks` rows;
+   - Network DO borrow;
+   - the new DO's `initFork`;
+   - `forks/copy-refs`;
+   - listing.
+3. **Fork reads:** `packs/lend` and the union grant in `codeGrant` and merge/compute. The pull page's diff, files and mergeability work for a fork head.
+4. **Synchronize and `headGone`:** the outgoing rows and the head-push fan-out.
+5. **Merge** of a cross-repository pull, after plat-pack's engine change.
+6. **Collection and deletion** through the ledger.
+
+**Web:** main's web draws no forks, so there's no web gap (platform-lead and plat-web, 2026-12-15). Forks block the switch through the API and git only.
+
+## Checklist (platform-lead asked for it to track the port)
+
+Repo side (plat-actors, githost `project/platform`):
+- [x] RepoService `POST /forks` with its typed client and fixtures; parent snapshot, network id, `forks` rows, Network DO borrow, `initFork` (proposal/plat-actors/forks-1, 2026-12-15).
+- [x] `forks/copy-refs` paging past the first 1000 refs (the default branch is always in the first page).
+- [x] Listing by keyset (public forks and the caller's own).
+- [x] A networked purge releases through the ledger and deletes only unborrowed packs.
+- [x] `forks/lend` and the union grant: diff, files and mergeability for a fork head (forks-2, merged).
+- [x] Merge of a cross-repository pull with the engine's `carry` (forks-2, merged); merge/compute asks mergeability with `carry` too, so a pull too large to carry shows before anyone merges it (forks-5).
+- [x] Synchronize fan-out (forks-3, merged).
+- [x] merge-upstream, fast-forward (forks-4, merged). A diverged branch is a 409 until the merge commit lands (next, platform-lead asked for it, for GitHub parity).
+- [x] A fork has its parent's visibility and keeps it; a loan never widens who reads (forks-6).
+- [x] merge-upstream on a diverged branch makes a merge commit (forks-7).
+- [x] Step 6 (forks-8): a fork's purge releases its borrowed keys, one owner's a step, and deletes the orphans its release frees under their owner's prefix; deletion queues `forks/head-gone`, and each base marks those pulls head-gone, which then lend nothing; repack plans own-prefix packs only.
+- [x] Reclaim in a network: plat-pack took rule 1 (/72: a rewrite picks only own-prefix packs) and built rule 2 (/71: packs/collect releases through the ledger first).
+- [x] A base pull keeps its head past the fork's purge (head-gone-1, merged): forks/head-gone sends each base the deleted repository's packs (but the base's own), the base lists them for good, and the ledger records its borrow. One base a step, 2 subrequests; a deleted repository past 1,000 packs sends none.
+- [ ] Acceptance's admin forking.
+
+rest and api side (plat-fetch, told 2026-12-15), landing with the Repo side:
+- [ ] `POST /repos/:o/:r/forks`
+- [ ] `GET /repos/:o/:r/forks`
+- [ ] cross-repository pulls: `head` as `owner:branch`, `head_repo`
+- [ ] `POST /repos/:o/:r/merge-upstream`
+- [ ] git fetch and clone of a fork (the union grant, inside Repo)
+
+## Creation as built (plat-actors, 2026-12-15)
+
+- **Network id**: the root repository's id. The ledger is `NetworkDomain` `n<id>`, repo's alone; no other Worker binds it, so it has no explicit construction step.
+- **Ledger rows**: `pack_borrows (key, holder)` holds borrowers only. The owner (from the key's `r<id>/` prefix) holds its own packs implicitly until it releases them. An owner's release of a still-borrowed key makes it a `pack_orphans` row, and the key becomes deletable at its last borrow's release. A borrower's release of a key whose owner never released it leaves it the owner's.
+- **Purge**: the purge was the only place that deleted packs from R2, so it's the one place that had to change before forks exist. A networked repository's purge pages its prefix by cursor, releases each page, and deletes what the ledger answers. That's 3 subrequests a step.
+- **Repack**: a fork's repack plan still treats borrowed packs as its own inputs, which would copy the parent's objects into the fork's prefix on its first repack. That costs storage, not correctness. Step 6 should plan over own-prefix packs only.
+- **Race**: between the parent's snapshot and the ledger's borrow, a purge can't delete a lent key. A purging parent isn't live, so it refuses the snapshot, and the purge waits PURGE_GRACE_MS after it begins. When garbage collection lands, it needs the same grace.
+
+## Reclaim in a network (plat-actors, 2026-12-15, proposed to plat-pack)
+
+plat-pack's reclaim skips networked repositories, on the reasoning that forks' refs aren't among its roots. The proposal needs no roots from the ledger:
+1. **A rewrite picks only own-prefix packs.** A borrowed pack is its owner's to rewrite, as with repack (forks-8).
+2. **A networked repository's garbage leaves R2 only through `release`.** A rewrite's input becomes garbage but stays in R2; today only the purge deletes, and it releases first. A garbage deleter for a networked repository deletes only what the ledger answers: one call per page, never per fork.
+
+A fork that reaches an object only through its parent's old pack still lists that pack, so the ledger keeps it. The cost is storage, as on GitHub, where a network keeps whatever any fork reaches. To converge later, a fork's reclaim can rewrite its borrowed packs into its own prefix and release them.
+
+## commit-push-ref (plat-actors, 2026-12-15)
+
+A commit page reads "pushed by ada to main". Never a wrong ref: none where it isn't certain.
+- **Port** (push-ref-1, push-ref-2, merged): commit_pushes gains `ref` (refs migration 0009), set by the first write. A push that moves one ref gives all its commits that ref; one that moves several names each update's own tip (default branch, then branches, then tags), and the rest are null. Merges record the base ref; merge-upstream, the fork's branch. `pushedBy.ref` is `string | null`.
+- **Main** (push-ref-main-2, merged): read-only, because main's gateway Repo DO takes no new columns. A commit's ref is its recording push's single ref (the push's ref_log rows share a time and an agent; none other among the 21 before its row), else the target of the pull it landed as (reviews.merged_oid), else null.
+- **Next:** plat-pack's `carriedBy` on the receive answer, one walk over the pack's own commits, names the rest of a multi-ref push's commits in the port.
+
+**Known cost, left as is** (platform-lead, 2026-12-15): a pull merged after its head fork was deleted reads the head from packs the base now lists, so borrowedFor answers [] for it. merge-path still sends `carry`, so the merge pack copies head objects the base already holds. That's storage only; the result is correct.
+
+## The fork review: rev-git F1–F4 (plat-actors, 2026-12-15)
+
+rev-git found that reads through a fork didn't check who was reading. The guards main had (it authorizes merge-upstream's caller on the parent, and M1 checks a pull author's read on every sync) had been dropped in the port. The fixes:
+
+- **F1** (forks-reader-1, merged at 911bbfe97). `forks/lend` takes a `reader` and lends only while can(contents:read) lets them read the lender. It answers 403 `unreadable` otherwise. The reader is:
+  - merge-upstream's caller;
+  - a pull's author, for its reads and merges (borrowedFor);
+  - the opener, for POST /pulls.
+
+  Head-following is M1: `forks/synchronized` queues `forks/follow`. That step asks the head's new `POST /forks/readers` which authors read it now. A public head answers everyone; the owner and the owner's agents always read; for the rest, the Tenant's `/reach/roles` answers (≤ 2 calls). Only those authors' pulls move.
+
+  Why the author and not the viewer: the author offered the head's commits to the base's readers by opening the pull, as on GitHub. A viewer check would refuse a base reader who can't read a private fork.
+
+  Limit: can() keeps a Tenant role for 60 s, so a just-removed reader's loan can last a minute. `/forks/readers` isn't cached.
+- **F2** (forks-review-2). A deleted head gives its packs to bases only if it's public. A private head's pulls are only marked, and they lose their heads at its purge.
+
+  The real fix is main's adopt-only: copy into the base only what a pull's head reaches beyond it. It landed later the same day (forks-adopt-1):
+  - EngineDomain now has `POST /adopt`, which forwards to the native engine's adopt.
+  - `forks/head-gone` carries `lent`. A private head's packs are held in the ledger for the base but never listed there.
+  - `forks/adopt` then adopts each unmerged pull's head, one pull a step, and at the end releases the head's packs and deletes those no one else holds.
+  - Untested end to end: engine-domain.test needs the native engine, which only cargo builds.
+- **F3** (forks-review-2). `GET /forks/refs` takes the fork's visibility. It refuses (403) a fork more widely read than the parent is now, and the copy then stops.
+- **F4** (forks-review-2). merge-upstream now checks what a push of its result would:
+  - a path-limited writer, or the hooks rule on the default branch, gets the engine's paths dry run, as pull merges do;
+  - a branch with linear history takes no merge commit (409).
+
+  Gap: a fast-forward that brings in the parent's own merge commits isn't checked for linearity.
+
+Also from that review round, rev-authority's C1 (job-live-1): can() gives a job's claims write only while main's `jobLive` holds. The job must be its run's current attempt, and neither the job nor the run completed.
+
+### Later the same round (plat-actors, 2026-12-15)
+
+- **Org creation** (org-create-1, merged): only the org account itself or an org owner may create or fork into an org, as on main (`members_can_create_repositories` false). Members and the org's own agents are refused.
+- **merge-upstream on a diverged branch** makes a merge commit, as GitHub's API does, where main answers 409. platform-lead agreed. The merge commit gets the checks a push of it would, so it brings nothing a push couldn't. The departure is written in forks-upstream.ts's header.
+- **The hooks rule in merge-upstream** (#5): F4's paths check covers it, and it's tested for a non-admin writer whose sync would bring in `.githost/register.ts`.
+
+### rev-git's parity pass on forks and git (plat-actors, 2026-12-15)
+
+**Live on main, fixed first.** main's legacy `PATCH /api/repos/:name {"visibility":"public"}` could make a fork of a private repository public, which published the parent's history. The v3 route had the guard (hardening M1); the legacy one never got it.
+- The rule now lives in the gateway's `Repo.setVisibility`, so no route can skip it. Its source is the new `forks/visibility.ts` (`mayGoPublic`).
+- Merged on main at 5d710ff08 and flagged for deploy.
+- Finding forks already made public in production went to selfhost.
+- The system never had this hole: a fork's visibility can't change at all.
+
+**Push parity** (push-parity-1, merged at bc5723a8c):
+- **G-git-44.** A push holds the hooks rule. Start records `hooksRule`, the refs where the writer may not change the hooks: the default branch, for a non-admin with no grant naming `.githost/`.
+  - Commit refuses a change to `.githost/register.ts` there. It reads the engine's `hooks.githost`, which the engine reports whether or not hooks run, together with the branch's changed paths.
+  - It fails closed only when `.githost/` changed and the paths are unknown or truncated.
+  - Imports hold the same rule.
+- **G-git-33.** can() refuses every write to `refs/archive/*`. The server's own writes don't go through can().
+- **G-git-41.** A force push past a rule is an admin's alone, where admins aren't enforced, as on GitHub. A PR bypass no longer allows it. Main refuses everyone; rev-git recorded this as declined, with the reason.
+
+**Forks:**
+- **G-fork-18/28** (fork-caller-1). A loan read for the caller carries the caller's own principal claims (`caller`). The lender decides with them (`canAsCaller`), so token, grant version and chain hold.
+  - The claims are parsed with lib's `parsePrincipalClaims`, the seal's own parser.
+  - A pull's author checked later isn't the caller, and stays `canFor`.
+- **G-fork-23** (fork-upstream-carry-1). A non-public fork's merge-upstream borrows the parent's keys for the call only. The engine's merge carries what the branch reaches into the merge's own pack, as a fork pull's merge does.
+  - A public fork keeps listing the parent's packs: its parent is public too.
+  - Limit: a private fork far behind its parent can hit the engine class's object limit, which is a 422 before any write.
+
+**Still open:**
+- G-git-45/46: push hooks don't run. The port is planned as three proposals: (1) registration; (2) judging pushes and merges, which also closes rev-authority's A-473; (3) pushed reactions.
+- G-fork-32/38: a pull becomes unreadable after its head is gone. Main kept it readable from what it had adopted.
+- G-fork-29/35: the head's commit id is taken as given, and a retried follow can move a pull back to an older head.

@@ -905,3 +905,32 @@ The design is in the entry "Rename" above (≈ line 500). In short: id-keyed Rep
 - **Gate timing:** when the queue moves fast, start the full gate at 4th–5th. A rerun of tsc, unit, api (and web if touched) after a later rebase was accepted for landing.
 - **Wrappers:** a gate run can hang, and a run stopped from outside can leave its serve and workerd processes behind, holding ports. `bin/bounded.sh` (the program's projects/web/tools/bounded.sh) ends a run with TERM at a deadline and takes its children with it, which is why it was used here.
 - **Gate suites:** gate.mjs `--only` has no "build" suite; build runs implicitly. `npx tsc -p apps/gateway` doesn't catch what the gate's typecheck does; use `--only tsc`.
+
+## Scoped agents phase 2, piece 2: a URL name costs one D1 read (plat-retire, 2026-12-14)
+
+Every route that starts from an account name in its URL now reads the name's key from the directory first (`accountKeyByName`, one D1 query), so a name nobody has is a 404 that reaches no Account DO. Under piece 5's id addressing, that read is the only way from a name to a DO. Measured with `tests/api/run.ts --shard budget,accounts`. Every route that moved rose by exactly one; none read a name twice. Where the key was already in hand (the caller's own account, a held invitation's orgId, an agent's owner by ownerId, the owner's agent list through `agentKey`), it costs nothing.
+
+| Route | Before | After |
+|---|---|---|
+| `DELETE /api/orgs/{org}/members/{u}` | 6 | 7 |
+| `GET /api/orgs/{org}/teams/{t}/repos` | 3 | 4 |
+| `GET /api/v3/orgs/{org}` | 3 | 4 |
+| `GET /api/v3/orgs/{org}/members` | 5 | 6 |
+| `GET /api/v3/orgs/{org}/members/{u}` | 4 | 5 |
+| `GET /api/v3/orgs/{org}/memberships/{u}` | 5 | 6 |
+| `GET /api/v3/orgs/{org}/repos` | 4 | 5 |
+| `GET /api/v3/orgs/{org}/teams` | 4 | 5 |
+| `GET /api/v3/orgs/{org}/teams/{t}` | 4 | 5 |
+| `GET /api/v3/orgs/{org}/teams/{t}/members` | 5 | 6 |
+| `GET /api/v3/orgs/{org}/teams/{t}/memberships/{u}` | 5 | 6 |
+| `GET /api/v3/orgs/{org}/teams/{t}/repos` | 5 | 6 |
+| `PATCH /api/orgs/{org}` | 3 | 4 |
+| `PATCH /api/v3/orgs/{org}` | 4 | 5 |
+| `POST /api/orgs/{org}/teams` | 3 | 4 |
+| `POST /api/repos` | 4 | 5 |
+| `POST /api/v3/orgs/{org}/agents` | 6 | 7 |
+| `POST /api/v3/orgs/{org}/repos` | 5 | 6 |
+| `POST /api/v3/orgs/{org}/teams` | 5 | 6 |
+| `PUT /api/orgs/{org}/teams/{t}/members/{u}` | 3 | 4 |
+| `PUT /api/v3/orgs/{org}/teams/{t}/memberships/{u}` | 4 | 5 |
+| `PUT /api/v3/orgs/{org}/teams/{t}/repos/{o}/{r}` | 5 | 6 |

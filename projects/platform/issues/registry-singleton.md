@@ -1,0 +1,20 @@
+---
+state: doing
+assignees: [plat-fetch]
+labels: [scale, isolation, directory]
+---
+
+# The Registry is one Durable Object every tenant writes through
+
+The Registry (`idFromName("registry")`, src/registry.ts) is the single writer of every name and id, and of the D1 directory it mirrors. Its SQLite is the directory's source of truth. Every tenant's writes pass through it:
+
+- On the event path: the index consumer calls `indexFacts` once per batch carrying state changes (events/queue.ts:374), for public repositories' search facts, visibility and recency. Tenant alarms call `setReach` and `forgetFacts`. At a shard's arithmetic (about 800 index batches/s), one DO at roughly 1,000 req/s saturates at about one shard, so the Registry caps the event sharding of 47651106.
+- On request paths: `createAccountWithOwner`, `createRepo`, `deleteRepo`, revocation, retirement and sign-in writes. These are low-rate, but one slow alarm or hung await stalls every tenant's creates.
+
+It goes before githost.ai opens (lead, 2026-12-14). The directory's source of truth can't move once real tenants are in it without migrating them.
+
+Direction (revised 2026-12-14, from lead; the design is the worker's): the simplest thing first. D1 is the directory's source of truth, and each entity (an account's DO, a repository's) writes its own row directly. UNIQUE(login_lc) and UNIQUE(owner_id, name) make the insert the arbiter of uniqueness, and a conflict comes back as the caller's error. Ids come from the insert (RETURNING id). No claim DO, outbox or allocator. A dedicated writer earns its place only for a named case a single D1 statement or transaction can't settle, for example: a rename moving two rows atomically; a DO created after its row (and the failure between); D1's own write rate (about 1,000 q/s for the whole service) on the event-rate facts path, which still wants batching and a coarse recency; or an invariant spanning databases. Design for those alone. (platform-lead's first direction, per-name claim DOs and a separate id allocator, was more machinery than the problem needs.)
+
+Constraint from lead: the dogfood's record moves once, at scoped-agents phase 2's cutover. If this changes anything the dogfood stores about names or ids, it folds into that same cutover (with plat-retire's runbook), not a second one. If it can't, say so to platform-lead early.
+
+Done when: no write path any tenant reaches goes through a singleton DO; name uniqueness holds under concurrent creates (tested); the subrequest audits and ARCHITECTURE.md's directory and Load sections say how it works; the dogfood's directory moves in phase 2's cutover. Design first, read by plat-retire and plat-d1, then landings.

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-md]
 labels: [limits, events]
 ---
@@ -35,3 +35,37 @@ write that would name too many refuses with a reason. A test past each cap.
 ## Notes
 
 - 2026-12-14, plat-md: found by the limits audit (notebooks/limits-audit.md, which has every row's table entry).
+- 2026-12-14, plat-md: done, landed on githost main as 669721c8. Each row:
+  - Account notices (notify.ts, 100 owners): **pages.** `accountNotice` sends NOTICE_RECIPIENTS now
+    and keeps the rest in `notice_pages` (event, title, url, `after`), a paged Account alarm work,
+    one sendBatch a turn. Test: test/fanout-caps.test.ts, an org notice to 250 owners reaches all.
+  - record-notify (50 issues, 20 columns): **raised past reach.** NOTIFY_ISSUES = DIFF_FILES = 500
+    (the engine's diff never names more files than that; record/issues.rs MAX_FILES says so), and
+    NOTIFY_COLUMNS = 2 × that. All local SQL. A rebuild past 500 files tells no one: that belongs to
+    record-caps. Test: record-notify.test.ts, 120 new issues all told.
+  - record-feed `for:` (20): **raised and kept with why.** FOR_LOGINS 100 (≤ 50,000 local rows a
+    pass); past 100 a decision is for a crowd, and the card shows CARD_FOR 20 names (100 would pass
+    the 128 KB message limit). Documented in docs/api/record.md.
+  - Overlap (5 branches, 10 agents): **raised and says.** EVENT_REFS 50 branches an event names; the
+    rest are on `remote:` and GET …/overlaps (which says `x-githost-truncated`). Agents told: no
+    longer sliced. Test: 12 branches and 16 agents in fanout-caps.
+  - Provenance (20 agents of 200 rows; 100 head pulls): **says, and uncapped.** `agents_truncated`
+    when there are more (a scan past PULL_AGENTS_SCAN says so too); head pulls' LIMIT 100 removed
+    (local SQL, bounded by open pulls).
+  - Involvement (50 each): **raised and trimmed per recipient.** PEOPLE_MAX 200 a list (≈ 25 KB of
+    envelope); `involvedFor` gives each recipient their own facts, so everyone involved is told.
+    docs/api/code.md says the rest.
+  - Wake authors (4): **raised, kept past that with why.** WAKE_AUTHORS 100 (≤ 4 KB of logins,
+    judged in local SQL with at most one profile read); a hundred different people at once waiting
+    on one agent is past any tree's. Test: wake.test.ts keeps 5.
+  - `roles()` (64 logins): **raised past reach.** ROLES_MAX 800 = a collaborators page of 100 ×
+    MAX_CHAIN 8. Test: roles of 100 logins.
+  - Session attach (100 open pulls): **uncapped** (local SQL).
+  - Fork pulls (3): **pages.** The push event lists up to FORK_PULLS_LISTED 100 (8 KB); each
+    invocation syncs FORK_PULLS_FOLLOWED 3 and sends the rest on as one `collab.fork_sync` (+1:
+    push and collab.fork_sync ceilings 12 → 13, ARCHITECTURE.md and tests/api/audit.ts). Past 100,
+    the next push names them. Test: queue-caps.test.ts, 8 pulls synced over 3 invocations.
+  - Merge queue (20 bases, 5 entries): **uncapped** (local SQL): every queue's timeouts fire. Test:
+    25 queued bases in fanout-caps.
+  - Hand-off with 10 assignees: **says.** handBack reports `full`, and the retirement notice says
+    "N items already had 10 assignees, so you weren't added". Test: retire.test.ts.

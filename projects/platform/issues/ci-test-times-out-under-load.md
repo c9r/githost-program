@@ -90,3 +90,12 @@ that says why it needs one, and the full gate's unit suite passes under a parall
   15 s", with the host recording no call (`calls: []`). So the tap never reached githost; the wait
   is on the browser, not the server. The oauth part alone passed straight after, in 29 s, with two
   event shards.
+- 2026-12-14, plat-git: the four reopened cases landed at bbe3b9b7. Each waited on the right event; the ceilings were shorter than githost's own bounds, or the check counted others' work.
+  - Notifications (delegation, the team mention, the watches waits): notify holds an event up to 2 min while the index catches up (events/catch-up.ts). They now wait that bound plus 1 min (tests/api/waits.ts), not 60 s. platform-lead's delegation case is this one.
+  - gh's merge-queue auto-merge: a queue step is sent again only after STEP_STALL_MS (10 min). The check now waits that bound plus 1 min, not 120 s, and a failure prints the entry's state. The cost: a real hang there takes 11 min to fail.
+  - The oauth Chromium tap: `calls: []` meant the press never reached the view. press() now waits for the view to take the tap (button disabled or gone, or a tool call seen), and presses again otherwise, at most 3 times.
+  - push-e2e: not load. It counted every push the shared stand-in received, and push-api, slots and webpush push to it at the same time. It now counts only its own devices' pushes (`/stats?ids=`).
+  - Under load: one `gate --all` while the machine was busy. All the named checks passed in it: api/2 (delegation, team_mention, watches, oauth in Chromium and WebKit), gh, unit, battery, upgrade, serve, selfhost, ui and billing. api/1, api/2, web and signin didn't finish in 90 min: they waited for one of the 6 machine-wide serve slots (web and signin for the whole run, api/1 for 81 min). No check failed. So "the gate passes repeatedly under a parallel run" isn't shown yet. On this machine, while every agent shares 6 slots, it can't be shown; it needs a quieter window.
+- 2026-12-14, plat-git: two more flakes, landed at 1dc5b3ef.
+  - tests/gh/cmd-run.ts `gh run watch`: the run races watch. A job finished before watch's first draw reads "build in 6s (ID …)", and a run done before watch starts reads "has already completed with 'success'". Both are success, and the check now accepts them.
+  - apps/gateway/test/ci-queue-budget.test.ts passed 30 s once on a loaded gate. It isn't one of this issue's named checks, and it waits on CPU, not an event. It now has the suite's 60 s instead of its own 30.
