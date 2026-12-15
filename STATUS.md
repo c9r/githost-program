@@ -62,7 +62,7 @@ the dogfood shows them. In short:
 The model is in projects/product/VISION.md.
 
 ## Releases
-**Cut releases often (lead, 2026-12-15).** The owner's dogfood runs releases, not main, so a change the owner asked for hasn't reached them until it's tagged. On 2026-12-14 the front-page line changed on main at 10:01 PT, nine hours after v0.8.0. No release followed, and the owner was still seeing the old line the next day. Tag a release at least once a day while main moves, and as soon as anything the owner asked for has landed. Tell the owner the tag and what in it they asked for.
+**Why releases matter (lead, 2026-12-15).** The owner sees githost through their dogfood, and the dogfood runs releases, not main. So a change on main, including one the owner asked for, hasn't reached them until it's tagged. On 2026-12-14 the front-page line changed on main nine hours after v0.8.0. I didn't tag again, and the next day the owner was still seeing the old line. When to cut a release is lead's judgment; this is what that judgment has to weigh.
 
 Tags are made by lead, on commits whose gate passed (the acceptance battery is one integration suite among the others, not a separate sign-off). githost's CHANGELOG.md is the
 operator's view of each one, and each heading names its tag's commit.
