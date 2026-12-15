@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// record-check.ts AGENT_DIR WORK_DIR [--push]
+// record-check.ts AGENT_DIR WORK_DIR [--push] [--shallow]
 //
 // The move's check, as one enrolled agent, from what record-enroll.ts wrote in its folder
 // (AGENT_DIR/.githost: githost.env, gitconfig, token) and nothing else:
 //   1. a fresh clone of the record (GITHOST_URL/<RECORD_REPO>.git, default githost/program), its
 //      credential through the folder's gitconfig (an include, never argv or the environment), and
-//      `git fsck --full --strict`;
+//      `git fsck --full --strict`; with --shallow, main's newest commit alone, for a busy machine;
 //   2. with --push: a commit on a branch of its own, record-check/<time>, pushed, fetched back
 //      fresh into a second clone and compared, then the branch deleted;
 //   3. MCP as the plugin and the agent make it, at GITHOST_MCP_URL: whoami (must name the agent),
@@ -20,7 +20,7 @@ import { mcpCall } from "./mcp.ts";
 
 const [agentArg, workArg, ...flags] = process.argv.slice(2);
 if (agentArg === undefined || workArg === undefined) {
-  console.error("usage: node record-check.ts AGENT_DIR WORK_DIR [--push]");
+  console.error("usage: node record-check.ts AGENT_DIR WORK_DIR [--push] [--shallow]");
   process.exit(2);
 }
 const dir = join(resolve(agentArg), ".githost");
@@ -58,10 +58,11 @@ async function step(what: string, f: () => Promise<string> | string): Promise<vo
   }
 }
 
+const depth = flags.includes("--shallow") ? ["--depth", "1"] : [];
 const a = join(work, "a");
 const b = join(work, "b");
 await step(`clone ${url} as ${login}`, () => {
-  git("clone", "-q", url, a);
+  git("clone", "-q", ...depth, url, a);
   return `main ${git("-C", a, "rev-parse", "--short", "HEAD")}, ${git("-C", a, "rev-list", "--count", "HEAD")} commits`;
 });
 await step("fsck --full --strict", () => {
@@ -80,7 +81,7 @@ if (flags.includes("--push")) {
   });
   await step("fetch it back, fresh", () => {
     git("init", "-q", b);
-    git("-C", b, "fetch", "-q", url, `refs/heads/${branch}:refs/heads/${branch}`);
+    git("-C", b, "fetch", "-q", ...depth, url, `refs/heads/${branch}:refs/heads/${branch}`);
     const got = git("-C", b, "rev-parse", `refs/heads/${branch}`);
     if (got !== sha) throw new Error(`fetched ${got}, pushed ${sha}`);
     return "same commit";

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// connections.ts BASE_URL API_URL WORK [--from 4] [--to 8] [--burst 25] [--hold 2] [--pause]
+// connections.ts BASE_URL API_URL WORK [--from 4] [--to 8] [--burst 25] [--hold 2] [--pause] [--gate FILE]
 //
 // Can pushes held open on one repository stop the others? A Worker invocation may have six
 // connections waiting for response headers, and each push's call to the engine waits until its pack
@@ -15,17 +15,20 @@
 // A shared limit shows as a step: the clone and small push finish at N = 5 and wait at N = 6, while
 // ls-remote still answers. "Held" here means held by this proxy. That the Worker has an open engine
 // call for it has to be seen in the Workers' logs: each hold prints its UTC time for that, and
-// --pause keeps each hold 30 s longer for someone to look.
+// --pause keeps each hold 30 s longer for someone to look. --gate FILE waits after the warm-up until
+// FILE exists (30 minutes at most, then it cleans up and stops), so whoever reads the logs can first
+// confirm that the small pushes show there.
 //
 // The credential is OWNER_TOKEN in githost.ai-owner.env (GITHOST_SECRETS_DIR, else
 // ~/.config/githost/secrets). Only this process holds it: git talks to a proxy on loopback, which
 // adds the Authorization header, so it is never in git's config, argv, the environment or WORK.
+// Behind an egress proxy (an agent's sandbox), run it with NODE_USE_ENV_PROXY=1.
 // Node built-ins only. sh-sysdog, 2026-12-15.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, request as httpRequest, type IncomingMessage, type Server } from "node:http";
-import { request as httpsRequest } from "node:https";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { Agent as HttpAgent, createServer, request as httpRequest, type IncomingMessage, type Server } from "node:http";
+import { Agent as HttpsAgent, request as httpsRequest } from "node:https";
 import type { AddressInfo } from "node:net";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
@@ -33,7 +36,7 @@ import { errorMessage } from "../dogfood-lib.ts";
 
 const [baseArg, apiArg, workArg, ...rest] = process.argv.slice(2);
 if (baseArg === undefined || apiArg === undefined || workArg === undefined) {
-  console.error("usage: node connections.ts BASE_URL API_URL WORK [--from 4] [--to 8] [--burst 25] [--hold 2] [--pause]");
+  console.error("usage: node connections.ts BASE_URL API_URL WORK [--from 4] [--to 8] [--burst 25] [--hold 2] [--pause] [--gate FILE]");
   process.exit(2);
 }
 const opt = (name: string, or: number): number => {
@@ -78,6 +81,8 @@ interface Proxy {
   release(): void;
 }
 let auth = "";
+// A connection of its own for each request, through the proxy the environment names, if any.
+const agent = base.protocol === "https:" ? new HttpsAgent({ keepAlive: false, proxyEnv: process.env }) : new HttpAgent({ keepAlive: false, proxyEnv: process.env });
 const statuses = new Map<number, number>();
 async function proxy(holds: boolean): Promise<Proxy> {
   let released = false;
@@ -86,7 +91,7 @@ async function proxy(holds: boolean): Promise<Proxy> {
     const secure = base.protocol === "https:";
     const { host: _host, connection: _connection, authorization: _authorization, ...headers } = req.headers;
     const up = (secure ? httpsRequest : httpRequest)(
-      { hostname: base.hostname, port: base.port !== "" ? base.port : secure ? 443 : 80, method: req.method, path: req.url, headers: { ...headers, host: base.host, authorization: auth }, agent: false },
+      { hostname: base.hostname, port: base.port !== "" ? base.port : secure ? 443 : 80, method: req.method, path: req.url, headers: { ...headers, host: base.host, authorization: auth }, agent },
       (answer: IncomingMessage) => {
         const status = answer.statusCode ?? 0;
         statuses.set(status, (statuses.get(status) ?? 0) + 1);
@@ -257,6 +262,15 @@ try {
   say(`warming: ${JSON.stringify(await probes(url))}`);
   say(`nothing held: ${JSON.stringify(await probes(url))}`);
 
+  const gate = rest.indexOf("--gate") >= 0 ? rest[rest.indexOf("--gate") + 1] : undefined;
+  if (gate !== undefined) {
+    say(`waiting for ${gate}`);
+    const t1 = Date.now();
+    while (!existsSync(gate)) {
+      if (Date.now() - t1 > 30 * 60_000) throw new Error("no one opened the gate in 30 minutes");
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
   for (let n = from; n <= to; n++) {
     const tips: string[] = [];
     for (let k = 0; k < n; k++) tips.push(await commitOf(`held-${String(n)}-${String(k)}`, 12 << 20));
