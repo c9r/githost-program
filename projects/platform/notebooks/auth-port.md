@@ -121,3 +121,13 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - POST /tree/children, PUT /creator and agent-made children;
   - organization owners creating agents.
 - Next candidates: sign-in (D1 signin plus the directory's createAccount), sessions, budget, plan and billing, the connector and OAuth, the queue consumers (account-inbound), and assembly on the serve.
+- 2026-12-14 (plat-retire): auth-docs-1 and the chain through auth-tree-1 are merged (project/platform 7b24bdb46).
+- `auth-signin-1` (2020219e4): sign-in's service routes.
+  - D1 `signin` schema (migrations/d1-signin): identities by (provider, issuer, subject), settings, invites, admins, and `refusals` for batch preconditions.
+  - signin-d1 queries with refusals: admission at 10 identities, stale unlink, claimed.
+  - signin-ops rules: admission, policy, name, invites, and unlinking never the last *working* identity. An identity at a provider that's off doesn't count.
+  - signin-service, the /service/signin/* handlers. An administrator's route signs `site-admin` for the person and asks their Account (GET /site-admin): 2 subrequests.
+  - Default `verifiedEmail` false and join `invite`, as the gateway has them.
+  - Test world: it applies the signin schema and empties it per test, and GitHub is the provider on.
+  - info's fixture waits on plans.
+- Next: the public flow: POST /signin/:provider, the callback, join (directory createAccount), claim, out. Seal and OIDC code from the gateway.
