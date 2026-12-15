@@ -7,8 +7,12 @@
 - **Live on githost.ai:** a small true repair (fe14cec2e). The hero is "Keep your agents on the same page."; the claim that agents run agents is gone, because they can't on githost.ai yet. The owner called the hero and the line under it excellent; the rest of the page is still to be worked out.
 - **Live on githost.ai, with the whole of fe14cec2e under it:** front.astro from 32d0a46cc. The page said "Decide once, and every agent hears it" and that a comment reaches the agent mid-task. Neither holds today, so both are gone.
 - **Also live:** the "tests pass" section is gone (8e9b3b398).
-- **Broken on phones until sh-cfdeploy's fix is live:** 0b9d673c8 put the rules that stack the sections under reduced motion. brand-lead had called the live page right on a phone from captures taken with reduced motion on. Captures now run with motion on.
-- **The page we're building:** front/target.md. It ships when an agent can make an agent inside its own grant on githost.ai, and work. Budgets join it once one has been seen to stop a session; today none does. Assumptions join once they show before a merge. brand-page is designing and building it.
+- **Live since:** the phone layout is fixed (2e68ec1e6), and the GitHub CLI is off the page until sh-cfdeploy has run `gh` against githost.ai (ddd8effb0). Captures now run with motion on.
+- **On main, deploy asked for:** 34324da81. The collision and hook sections print what githost prints today (brand-product checked them with real pushes).
+- **The page we're building:** front/target.md has the words; front/page-1/ is brand-page's first version, whose look the owner likes. The words changed after it: developer marketing, specific and without claims, and an opening about the reader. It ships after the deploy that follows batch four, when a person can decide which agents start others and an agent made by an agent works with its maker's role.
+- **Joining it later, each once seen on githost.ai:** budgets, when one stops a session; assumptions, when they show before a merge; workflows.
+- **Before it lands:** real output for the agent call and its refusal, the start commands as brand-product ran them, a full serve looked at in Chrome and WebKit, and someone new reading it cold. Ask them what happened in the opening's four lines, and try both headings.
+- **Kept for later:** a blog post about the night of December 14 (front/blog-december-14.md).
 - **The idea being argued:** front/idea.md.
 - **Parked:** githost branch brand/front-6, a rewording of the same thin content. It isn't for landing.
 - **Record:** the old briefs, message tests, insights, themes and drafts are deleted. They read as settled and kept teaching writers ideas the owner had turned down.
