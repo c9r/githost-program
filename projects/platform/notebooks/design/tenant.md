@@ -57,6 +57,25 @@ Only the owning aspect writes its tables. Others read through its `-sql.ts` read
 - Accepting an invitation checks the principal against `inviteeId`, deletes the invitation, and writes
   the membership or grant, all in one transaction.
 
+## Who reaches a repository
+
+plat-git, 2026-12-15.
+- **An agent acts on a repository with at most the lowest role held by itself and each account in
+  its chain, up to its person.** `GET /reach/role` takes the agent's `chain` and ranks every link, as
+  main's `chainCap` did. A grant to an agent whose person holds less doesn't lift it. Where the agent
+  can't read at all, git answers "not found", as it does to anyone. The people list shows the cap as
+  `limitedBy` (rest's `limited_by`): the agent's owner and the owner's role, when that ranks below
+  the agent's. It ranks the owner only. Deeper links of a creator chain are in auth's tree, which
+  repo doesn't read, so `GET /reach/role` still applies them but the list doesn't show them.
+- **A person gains access to a repository only by accepting an invitation,** as on GitHub.
+  `PUT /reach/access` refuses a first direct grant to a person outside the owning org (422
+  `invite-them`). Changing their existing grant, granting an org member, and granting an agent (which
+  accepts nothing) stay direct, as do the acceptance battery's bulk grants. A repository invitation
+  carries the grant's `refs` and `paths`, and the grant takes them on when it's accepted.
+- **A grant to an agent whose person lacks access is neither refused nor warned about.** The
+  person's role can change at any time after the grant, so a check at grant time would go stale. The
+  people list's `limitedBy` shows the cap as it stands.
+
 ## Routes
 
 The edge reads the claims once, before the gate, and checks `aud` (`tenant`, this tenant's id). After
@@ -89,7 +108,7 @@ Every route below makes **0 subrequests** unless the table says otherwise. They'
 | `PUT`/`DELETE /reach/members/:accountId` | reach | Add, change or remove a member | the principal, an org owner by the rule | Removal or demotion: 1 (clears the member's `sources` row at their home, synchronously). Otherwise 0 |
 | `PUT /reach/base` | reach | The org's base role | an org owner | 0 (epoch bump) |
 | `PUT`/`DELETE /reach/teams/:teamId`, `…/members/:accountId`, `…/grants/:repoId` | reach | Teams, their members, their grants | an org owner | Removal from a team: 1 (home's `sources`). Otherwise 0 |
-| `PUT`/`DELETE /reach/access/:repoId/:accountId` | reach | Direct grants | a repository admin by the rule | 0. A non-member's grant becomes a `views/deliver` item |
+| `PUT`/`DELETE /reach/access/:repoId/:accountId` | reach | Direct grants: an agent, an org member, or a change to a person's grant. A person new to the repository is invited instead (422 `invite-them`) | a repository admin by the rule | 0. A non-member's grant becomes a `views/deliver` item |
 | `POST /reach/invitations`, `DELETE /reach/invitations/:id` | reach | Invite, revoke | an org owner, or a repository admin for a repository invitation | 0, plus an item to the invitee's home |
 | `POST /reach/invitations/:id/accept` | reach | Accept, in one transaction | the invitee's own principal | 0 |
 | `GET /reach/people?repoId=`, `/reach/roles`, `/reach/principals` | reach | Who has what | the reader (an admin sees all) | 0 |
