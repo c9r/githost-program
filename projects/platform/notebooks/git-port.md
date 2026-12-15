@@ -241,3 +241,29 @@ repo-git-2 landed in project/platform. Two proposals now stand on 66c415992, ind
   EngineEgress socket (Project.sockets, engineEnv), and D1 migrations applied (migrateSystem). repo's
   directory and facts migrationsDir pointed at folders that don't exist. **Lesson:** a test that drives
   Miniflare must not block the event loop (execFileSync git hung it). Use async git.
+
+### The split system's git half, end to end (plat-d1, 2026-12-15)
+
+What stood between serve:system and the battery's git cases, in the order it showed. All of it is now on project/platform.
+- **Push hang** (rest-of-1, found by plat-md). repo's `restOf` handed on an IdentityTransformStream fed by an unawaited
+  `pipeTo`. Sent on as EngineDomain's request body, workerd delivered none of it and never ended it, so the native
+  engine read its head and waited forever. Piping through a JS `TransformStream` delivers it. **Lesson:** never hand a
+  native stream fed by an unawaited pipe to another fetch as its body. No vitest suite crosses a Domain fetch to a real
+  socket, which is why tests/system exists.
+- **Raw PACK on fetch, shallow and filter** (ed44796f5). The native engine names the side-band by its payload size
+  (65515 or 995), and the new engine client read it as 0/1/2. So 65515 became 0, and engine-built packs went to git
+  unframed ("bad line length character: PACK").
+- **429 for authenticated git.** git probes anonymously before every command, and sends credentials only when
+  challenged. On one battery run the serve saw 67 probes against 109 credentialed requests, all from one address.
+  - Probes drained AnonLimiter's 60 a minute, and then a credential's pre-verify charge, or the re-verify when its
+    seal expired, got 429.
+  - Two fixes. A shed anonymous probe answers a 401 challenge (4fab3a0bb). A credential's verify is charged under
+    its own key (plat-md's no-router-5; my identical 1835a0723 was dropped).
+  - Scaled-down "many pushes": 80/80 sequential pushes in 114 s, log 80.
+- **Writer refused / outsider admitted:** the acceptance agents' holder and org ownership, plat-retire's
+  (auth-acceptance-holder-1, auth-holder-owner-1).
+- **tests/system/git.test.ts** (b5eb50ecf) starts serve:system itself, so it survives the router fold. It makes agents
+  and a repo through /acceptance, then clones, pushes, clones, fetches, reads the log, and checks the reader's push,
+  a wrong token and the outsider are refused: 5/5.
+- **Not yet seen:** one uninterrupted full battery run. Platform restarts cut four runs, each in "many pushes".
+  Every other phase passed. sys-battery's run on the tip settles it.
