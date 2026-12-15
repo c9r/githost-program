@@ -1,5 +1,7 @@
 # githost's G as a critter
 
+> **The drawing lives in githost now** (brand-kit, 2026-12-14): `brand/mark/g-critter.ts`, with the lockup, the favicon, the social card and every icon drawn by `pnpm brand` (githost `brand/render.ts`; see `brand/kit/README.md` there). `assets.ts`, `lockups.ts` and `social.ts` are gone from here, so nothing outside githost writes its icons. `g-critter.ts`, `lockup.ts`, `sheet.ts` and `present.ts` stay as the record of the review boards below; they're frozen, and githost's copy is the master. To draw a new board, import from githost's `brand/mark/`.
+
 *g-critter, 2026-12-13.*
 
 **The ask:** make githost's G one of the critters, in their style. It should be a single individual of the colony whose glass body is the G. It isn't a letter filled with critter material, and it isn't the colony curled into a G (identity/mark/, rounds 2–6).
