@@ -25,6 +25,7 @@
 **Port calls (2026-12-15, later):**
 - Held until their gaps close: /repos (row-facts-1, open pull requests per row) and /agents (viewer-people; the page can't switch in halves).
 - Lifted: the run and job pages (re-run, cancel and logs are in).
+- Lifted: the Code front page and folders. tree-commits closed with plat-web/44, which brings in the quiet "older" whose hover says it was last changed before the newest 5,000 commits. Frames are in port-review/sheets/tree/. One open item, with plat-web: Recent activity and Open pull requests print "ada/builder-1" where they should name the agent alone.
 - Accepted for now: the Actions list without an Actor filter (ci-run-actor); a base-role member reads "Writes every repository in acme"; the agent's Credentials card gets "Manage tokens…" plus a one-click "Revoke builder-1…" as the emergency stop.
 - Restore pages are signed: a "Deleted repositories" list, rows saying when each is restorable until, and a neutral Confirm.
 - The diff budget is on main (65fe8252a): compare on a 1,397-file branch went from 11.3 s and 29 MB to 0.57 s and 3 MB.
