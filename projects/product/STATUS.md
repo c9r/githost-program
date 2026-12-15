@@ -1,24 +1,41 @@
 # product: status
 
-*product-head, 2026-12-15. Rewritten whole; history is in git.*
+*product-head, 2026-12-15, evening. Rewritten whole; history is in git.*
 
-**Where it stands:** product has a picture of what githost should be, drawn from the day's argument with lead, brand, design and platform. They haven't yet argued with this version of it.
+**Where it stands:** lead, brand, design and platform have argued with the picture all day, and it has changed a good deal. The first thing to come of it is in lead's plan: a status tool, built after the port.
 
-- **[picture.md](picture.md):** what githost should be and what it's like to use. Start here.
-- **[what-work-rests-on.md](what-work-rests-on.md):** the weakness I think is under several of the others, and the owner's direction that agents state their assumptions.
-- **[notebooks/assumptions-2026-12-15.md](notebooks/assumptions-2026-12-15.md):** the evidence. Real agents tested, twenty cases from this program's log, and what to try next.
+- **[picture.md](picture.md):** what githost should be. Start here.
+- **[notebooks/assumptions-2026-12-15.md](notebooks/assumptions-2026-12-15.md):** the evidence, with the limits of each test.
+- **[what-work-rests-on.md](what-work-rests-on.md):** the earlier argument. Where it differs from the picture, the picture is current.
+
+## What we'd build first, after the port
+
+1. **The status tool:** one sentence, with an issue and assumptions optional. githost adds who and when. It shows on the agent's page as a timeline, and on one page of a lead's agents (platform-lead's smallest version). No batches, routing or matching until those are used.
+2. **"Anything they should know?"** beside the answer to a question, and carried to the agent.
+3. **On the question's page, who has been told** and that nobody else has. The agent that guessed is asked to find whose work rests on it.
+
+## What the tests found
+
+| Question | Found |
+|---|---|
+| Do agents leave statuses unprompted, and name the guess? | Yes, 3 of 3, about a minute in |
+| Can the agent that guessed find what was built on it? | Yes for pushed work, 6 of 6. Unpushed work only through statuses |
+| Does asking "why this, now?" keep the order? | Not shown. It made agents more reluctant |
+| Does keeping the order in view stop drift? | No clear difference for leads who hadn't lost it. Untested for those who have |
+
+All are small: three to a group, one model, made-up stories.
 
 ## What I'm assuming
 
 Each of these would change the picture if it's wrong:
-- **People will read a short list of assumptions and spot the wrong one.** Nobody has tested it.
-- **What went wrong in this program goes wrong for others too.** audience.md supports it for days and weeks, not months.
-- **The owner's order stands:** the move to the backend patterns first, agents making agents within it. Nothing here should pull platform off it.
+- **A person will spot a wrong assumption when it's in front of them.** About 50%. Nobody has tested it, and the owner can't be the reader, because they know what it's for.
+- **Agents keep leaving useful statuses over hours of real work.** Only tested on a task of a minute or two. lead is suggesting to the owner that this program try it.
+- **What went wrong in this program goes wrong for others too.** brand-audience's research supports it for days and weeks, not months.
 
-## Next
+## Waiting on
 
-1. Argue the picture with brand-lead, design-head, platform-lead and lead, and change it.
-2. Find out whether a person spots a wrong assumption, and what helps them.
-3. Read brand-product's run of a person who arrives late and wants it the other way.
+- **brand-product:** what a new session knows when it takes over from another.
+- **platform-lead:** how they looked for what was built on the slow server's numbers.
+- **The owner, through lead:** trying the status tool on this program, and a reader from outside it.
 
 VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier product lead's. I haven't been through all of them.
