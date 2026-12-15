@@ -100,22 +100,21 @@ Public keys are plain vars.
    dev), or the router in front. This is sh-deps' serve script's call, but the configs have to
    allow it.
 
-## Status (plat-md, 2026-12-14, evening)
+## Status (plat-md, 2026-12-14, late)
 
 Merged into githost project/platform:
 - split-2 (54469302): the Workers as data, a config per Worker, `pnpm check:workers`;
 - router-1 (215d5dc4): the router, with the credential shed split from the anonymous one;
-- hooks-1 (198606c4): the hooks leaf and its three JSON routes, with no claims (agreed).
-
-Proposed: auth-routes-1 (c5472019), which carries system-1 and these:
-- scripts/system.ts and config/keys.ts, so serve starts every Worker, each holding exactly what it
-  declares;
-- auth's apex routes, taken from its PUBLIC_PATTERNS, with the router's local table built from the
-  same list;
-- required secrets (the OAuth clients);
-- limiter namespaces taken from the instance;
-- a local origin of http://localhost:7800;
-- www → apex in the router.
+- hooks-1 (198606c4): the hooks leaf and its three JSON routes, with no claims (agreed);
+- auth-routes-1 (39a7cb40), carrying system-1: scripts/system.ts and config/keys.ts (serve starts
+  every Worker, each holding exactly what it declares), auth's apex routes from its
+  PUBLIC_PATTERNS, limiter namespaces from the instance, local origin http://localhost:7800,
+  www → apex in the router;
+- limits-1 (6536d8dc): sign-in's secrets as a `choice` of pairs built from auth's
+  PROVIDER_SECRETS (at least one complete, none half set; `secretProblems()` in
+  config/resources.ts is what selfhost calls), and `limits.subrequests` per Worker: router 2,
+  hooks 1, auth from its route table. The rest are on the platform default, listed in
+  config/workers.ts.
 
 Decided on the way:
 - A credential is shed once, by the public Worker it arrives at. Unverified credentials are also
@@ -127,5 +126,6 @@ Decided on the way:
 
 Still to do:
 - serve.ts calls system.ts at the cutover (plat-pack's part);
-- per-Worker `limits.subrequests` from each Worker's route table (auth exports maxSubrequests());
+- as each port's route table lands, derive that Worker's `limits.subrequests` from its maximum
+  bound and drop it from the default list (platform-lead: every port owner);
 - per-Worker parity against each port's own Env.
