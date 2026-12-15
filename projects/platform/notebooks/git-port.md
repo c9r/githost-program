@@ -219,3 +219,6 @@ repo-git-2 landed in project/platform. Two proposals now stand on 66c415992, ind
   `acceptance` claim under any owner. Orgs (admin of the org) come with org creation.
 - **Test lesson:** the directory's write guard counts `d1_migrations`. apps/repo's test/directory.ts now
   records them as wrangler does. Before that, every write in a test was refused as "upgrading".
+- **When refs/for/* moves a pull's head** (not built yet): call `MergeQueueOps.headMoved(access,
+  Path.domainPath, by, move, now)` from apps/repo src/merge-queue/merge-queue-ops.ts. It calls
+  `MergeOps.headMoved` itself and takes the pull out of the merge queue (collab-port, proposal/collab-port/6).
