@@ -120,7 +120,11 @@ async function enroll(agentsDir: string, name: string, { rotate, newOnly, into }
   writeSecret(
     dir,
     "gitconfig",
-    `# git config --global include.path ${join(final, "gitconfig")}\n[credential "${HOST}"]\n\thelper = store --file=${join(final, "git-credentials")}\n\tusername = ${login}\n`,
+    `# git config --global include.path ${join(final, "gitconfig")}\n[credential "${HOST}"]\n\thelper = store --file=${join(final, "git-credentials")}\n\tusername = ${login}\n` +
+      // Sent with every request, not only after a 401: the record is public, so git would otherwise
+      // fetch anonymously and probe each push anonymously, and anonymous git is limited per address
+      // (100 conversations in 10 s), which every agent on the owner's machine shares.
+      `[http "${HOST}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`${login}:${token}`).toString("base64")}\n`,
   );
   writeSecret(dir, "githost.env", `GITHOST_URL=${HOST}\nGITHOST_API_URL=${API}\nGITHOST_MCP_URL=${MCP}\nGITHOST_LOGIN=${login}\n`);
   say(`${login}: ${how === "kept" ? "exists, its token works" : how === "made" ? "made" : "exists, new token"}; ${permissionOf(name)} on ${RECORD}`);

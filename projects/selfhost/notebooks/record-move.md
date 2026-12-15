@@ -50,6 +50,15 @@ The stand-in agent folders, with their tokens, were in a rehearsal folder under
 | a clone repointed (`remote set-url`) and fetched with the folder's gitconfig | ok |
 | plugin: `git archive <sha> plugins/githost/.claude-plugin plugins/githost/hooks` | the same files as main's |
 
+**Credentials up front (added after the load measurement).** The record is public, so git fetches
+it anonymously and probes every push anonymously before it sends the credential from the
+store. Anonymous git is limited per address: 100 conversations in 10 s (`apps/git/src/serve.ts`
+`admit`, `config/resources.ts` gitStartLimiter). On githost.ai every agent comes from the owner's
+one address. With 25 agents at once, a third to all of a round's ls-remotes, pushes and fetches got
+429, and so did an anonymous clone afterwards. The enrolled gitconfig therefore also sends
+`Authorization: Basic …` with every request (`http.<host>/.extraHeader`), which is charged per
+account (500 in 10 s per credential). After that change: no 429s.
+
 **What didn't work at first:** the gitconfig written into `.githost.next` named
 `.githost.next/git-credentials`. After the swap that path didn't exist, and the push asked for a
 password. The gitconfig now names the final `.githost`.
