@@ -1,6 +1,8 @@
 # Where issues live in a repository
 
-*product-head, 2026-12-15. Leaning, not settled: projects-ux is looking for what this would break.*
+*product-head, 2026-12-15, with projects-ux, who found the way to do it.*
+
+**Decided: issues stay as files on `main`, and githost joins comments and pushes together, so that a comment never refuses a push.** It isn't built yet. An `issues` branch with a pointer to it is the fallback.
 
 ## What it has to be good for
 
@@ -14,11 +16,31 @@ An agent that never finds the issues costs people about as much as a refused pus
 
 An issue is a Markdown file in git, changed by commits, and anyone who can push can edit it by pushing.
 
-## Files on `main`: a comment refuses the next push
+## Files on `main`, and how a comment stops refusing the next push
 
-Before it sends anything, git checks on the pusher's machine that they have the latest of the branch they're pushing. If githost adds a comment to `main`, that check fails: "rejected (fetch first)". I tried it with plain git. It happens before our server is asked, so I see no way round it on our side while comments land on `main`.
+Today it refuses. Before sending anything, git checks on the pusher's machine that they have the latest of the branch, and a new comment makes that "rejected (fetch first)". I tried it, and wrote that I saw no way round it on our side. That was wrong.
 
-## An `issues` branch in the same repository
+**The way round (projects-ux):** when you push, git asks the server where `main` is, separately from when you fetch. githost can answer with the newest commit that isn't an issue commit. Git sees nothing new and sends your push. githost keeps your commit as it is and joins the comments to it with a merge commit. A fetch still shows the real `main`. projects-ux ran this with two local clones and a script standing in for githost: the push went through, so did a second without pulling, and a plain `git pull` then brought the comment in. It hasn't been built in githost, or tried with any client but git.
+
+**Why this and not the branch:**
+- Whoever has `main` has the issues, shallow clones included, with no pointer to miss. Without the pointer, 0 of 3 agents found them.
+- Work and its issue can stay in one commit. In this repository 113 of the 593 commits that touched issue files in 7 days did that (projects-ux's count).
+- A project's own branch, editing an issue as a file, and rules that check issue files all go on working as they do.
+- What it costs falls on githost to get right. What the branch costs falls on everyone who uses it.
+
+**What it has to get right:**
+1. **Your commit is the one that counts.** Builds run on it, and its checks, the watches on it and the push's answer all name it, though `main`'s tip is the joining commit (hooks-lead). Anything that asks whether `main` passed has to get that commit's answer.
+2. The push is heard once, as the pusher's act, with only their changes. Comments joined to it aren't heard again, and a rule on push doesn't judge them (hooks-lead).
+3. The commits page and the latest commit leave the joining merges out, by githost's own mark and not by the message (design-head).
+4. "Require linear history" needs an answer, and so does a force push to `main`, which mustn't lose people's comments.
+5. A push and a comment that changed the same issue file are still refused, as they should be.
+6. "Fixes #14" makes githost commit to `main` too, so it needs the same treatment.
+
+**What it leaves:** `git log` in a clone shows issue commits and joining merges. `git log -- . ':!issues'` hides the issue commits. `--force-with-lease` on `main` is refused if you've fetched a comment since the last code push.
+
+**What would change this:** if a person's own commit can't be made the one that counts, or if a client people commonly use doesn't take the answer githost gives when they push.
+
+## The fallback: an `issues` branch in the same repository
 
 **Better:** comments never refuse a code push; `main`'s history and "latest commit" stay about the code; githost never writes past `main`'s protection (rev-authority).
 
