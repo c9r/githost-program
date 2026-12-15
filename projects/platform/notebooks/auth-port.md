@@ -63,3 +63,16 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - **Connector resource:** auth enforces it at verify, keyed by the calling front's service claim. A connector token for another resource gets 401 bad_credentials, so mcp checks nothing itself.
   - **POST /agents plus a session:** these stay two calls (two objects), which is 2 of mcp's 4.
   - **GET /whoami** `{account, session, budget}`: one route on the agent's own Account, no subrequest. It comes in the next contract push.
+- 2026-12-14 (plat-retire): `proposal/plat-retire/auth-domain-1` is at 95bd4bb20, on project/platform 4c01fcd6b, ready for review. platform-lead: I couldn't send you this, since messaging says no agent by that name exists. It holds:
+  - the DO SQL for account, credential and ratelimit;
+  - `GET /whoami`;
+  - `GET /site-admin`, the row another Account's administrator check reads, since the seal never says;
+  - the AccountDomain class on lib, whose edge is driven by ACCOUNT_ROUTES (src/route-guard.ts). A raw credential is read only where a route accepts one. No credential gets 401, the wrong claims get 403, and an Account never made answers 404 without writing.
+  - **Account routes with bodies:** construction (Tenant with an organization's first owner, then Inbox, idempotent on 409 `constructed`, then the row), GET /, PATCH /, and GET /whoami for a person. Every other route answers 501 until its aspect lands.
+  - **Tests:** a workerd suite (`apps/auth/vitest.config.ts`, `test/workerd/`) replays the fixtures against the real Domain. It uses fresh keys per run (config/keys.ts) and fakes of repo's Domains that record what auth sent: 18/18. Node tests: 111/111.
+  - **Bound changes:** GET / is now 1 and PUT /site-admin is now 2, because an administrator check asks the caller's own Account.
+- Still owed in the account aspect:
+  - the profile fact to the Tenant, which comes with the Account stream;
+  - PUT /site-admin's body, together with signin.admins;
+  - an agent's whoami, with session and budget.
+- Next: the credential aspect (verify minting, tokens, sessions) and ratelimit.
