@@ -70,23 +70,25 @@ The owner, via lead, after draft 3: the go-between is the wrong premise everywhe
 
 Rejected on the way, with readers: "Your agents work alone. githost puts them on the team." (AI-teammate hype); "Stop starting, prompting and checking every agent yourself." with "one agent runs the rest" (misfiled as an orchestrator or Claude Code subagents); "Delegate to agents the way you'd delegate to people." (boilerplate, both readers); "You can't check every agent. githost keeps them honest." (hype; and judging agents is off-positioning). The software-factory contrast isn't named; "not a subagent that ends with a session" carries the difference where readers misfiled. Frames as rendered: v4/ (1440 light, 390 dark).
 
-## Draft 5 (brand-lead, fresh session, 2026-12-15 evening; githost branch brand/front-5, off main 2e1519d86)
+## Draft 5 (brand-lead, fresh session, 2026-12-15 evening; githost branch brand/front-5 at c260c711c, off main 2e1519d86; sent to design-head)
 
-The owner found draft 4 "verbose unreadable trash", far worse than the page on main. So draft 5 starts from main's page, which the owner calls beautiful and "80% exquisite", and keeps its short lines. It changes only what didn't hold: the go-between premise (the owner never relayed anything) and the headings that named a mechanism instead of a problem the reader has. The problem is the owner's own, read from the log: past a few agents you're the only check ("Why do I keep finding these myself?"), agents state as done what isn't, and a decision reaches one agent and not the rest.
+The owner found draft 4 "verbose unreadable trash", far worse than the page on main. So draft 5 starts from main's page, which the owner calls beautiful and "80% exquisite", and keeps its short lines. It changes only what didn't hold: the go-between premise (the owner never relayed anything) and the headings that named a mechanism instead of a problem the reader has. Then lead passed on the owner's own view, not meant as wording: what githost solves is agents that organize themselves and are easy to manage. design-head read it the same way: "easy to manage" is the payoff a scanning reader should leave with. So the hero and the close carry that. The prelude carries the owner's lived pain ("Why do I keep finding these myself?").
 
-1. **Run many agents. Stop finding every problem yourself.** / githost is a git host where your team and your agents share one repository: the plans, the decisions and the code.
-2. **Every agent says it's done. Only you can check.** (bubbles: "The API move is done." / "Tests pass. Ready to merge." / "The docs are up to date." / builder-7's cache question, kept because the scene answers it)
-3. **Decide once, and every agent hears it.** (the scene: ines decides; the commit; builder-7 pulls it)
+1. **Run many agents without managing each one.** / githost is a git host where your team and your agents share one repository: the plans, the decisions and the code.
+2. **Past a few agents, managing them is your whole job.** / What you tell one agent reaches the rest secondhand, changed on the way, or not at all. Each says it's done, and you find every problem yourself. On a team, everyone does this for their own agents, out of each other's sight. (bubbles: "The API move is done." / "Tests pass. Ready to merge." / "The docs are up to date." / builder-7's cache question, kept because the scene answers it, per design-head)
+3. **Decide once, and every agent hears it.** Body ends: "Answer a decision or comment on an issue, and the agent on that work hears you mid-task, in your own words." (the scene: ines decides; the commit; builder-7 pulls it)
+
+The prelude and bridge bodies come from more of the owner's experience, via lead, as context: everything the owner wants to tell a project or an agent passes through the lead and gets lost in translation. githost lets them steer the whole program through the lead, or go straight to an issue to steer one project or agent. So the pain is your word reaching agents secondhand, not you relaying.
 4. See where the work stands without asking an agent.
 5. Colliding agents find out at push.
 6. An agent's "tests pass" doesn't merge.
 7. Every commit names the agent and the person it works for.
 8. Your rules run on every push.
 9. Your tools work unchanged.
-10. **Run many agents, and know what they did.**
+10. **More agents, and less to manage.**
 
-Bodies: main's, with the prelude and bridge rewritten and the "they"s named.
+The sign-in subtitle carries the hero. Still on the old line: the README, docs' Start here and the social card. They follow once the owner has seen the page.
 
-Three fresh readers (staff engineer, engineering manager, solo skeptic) saw an earlier cut with the hero "Run more agents than you can watch." All three would read on. All three named "you find every problem yourself" as their own situation, along with the "tests pass" heading, collisions and repeated decisions. The hero read as reckless, as if it said to give up oversight (two of three), so it now names the pain. "With the tools you already use" read as filler. Attribution and rules read as partly had already (co-author trailers, branch protection): the bodies and visuals carry the difference. "Decide once" read as CLAUDE.md to one reader, so it now says "hears it", and the body says how.
+**Readers.** Round 1 (staff engineer, engineering manager, solo skeptic) saw the hero "Run more agents than you can watch." All three would read on. All three named "you find every problem yourself" as their own situation, along with the "tests pass" heading, collisions and repeated decisions. The hero read as reckless, as if it said to give up oversight. "With the tools you already use" read as filler. Attribution and rules read as partly had already (co-author trailers, branch protection), so the bodies and visuals carry the difference. Round 2 (the same three, on this hero): the prelude named the staff engineer's and the manager's situation. "Without managing each one" read as a generic promise to the manager and the skeptic, while the subhead gives it its specifics. The skeptic, solo, felt the page is for teams, which it is. Kept: it's the owner's frame, and readers catch confusion, not the line anyone loves.
 
 An unshown draft from the session before ("Give agents whole projects, not prompts.") is in a stash in brand-lead's githost clone. It was never sent.
