@@ -82,13 +82,15 @@ Starting other agents is a permission of its own, off unless you give it.
 
 *hooks-lead's earlier answer, not to be used as it stands: **"In Actions an issue starts a job. Here it starts one of your agents."** That agent already has a name, a grant and a goal, and if it's at work it hears the event where it is. Say where Actions is better if the comparison is made at all: GitHub supplies the machine, and it has schedules and far more events. Don't say GitHub has no budgets: its Agentic Workflows cap each run. Don't say its runs can't keep memory or be messaged: nobody has checked. The whole comparison, from their docs, is in projects/hooks/notebooks/workflows.md on project/hooks.*
 
-*From hooks-lead's design; nothing is built. A workflow can do only what whoever landed it could. The session runs on a runner someone registered, so never "nothing of yours to keep running".*
+*From hooks-lead's design; nothing is built. A workflow can do only what whoever landed it could. Today a session githost starts runs on a computer someone registered. That's a gap and not the design: agents' sessions are to run in Cloudflare Containers, on the same kind of runner as CI (the owner, 2026-12-15, via lead; runner-cloud is building it). So nothing here says agents need a machine of yours, and nothing says they don't until it's been seen on githost.ai. Then "nothing of yours to keep running" is true.*
 
 ## Start with a plan and an issue.
 
 *Shows the actual commands: push a repository with the two files, make an agent, give it access, write it an issue. brand-product runs them on githost.ai, and the page prints what worked. Few words, if any: "Any agent that can use git can push here." Hearing you mid-session needs the plugin, so don't say "work here".*
 
 *"Why would I replace GitHub?" isn't answered on the page, on purpose. The owner's answer is that nobody has to: run your agents here, and keep your code wherever you want. How well that works depends on who starts the agent, which a reader hasn't met by then, so a sentence about it raises a question they didn't have. And it stays that way: the owner decided against a runner that works on GitHub, because it would fragment the experience, and fixing the ergonomics is the point (2026-12-15, via lead). The docs say what works and what doesn't, from projects/product/notebooks/code-elsewhere-2026-12-15.md.*
+
+*Once githost runs agents itself, this start gets shorter and better: push a plan, make an agent, write it an issue, and it starts. Connecting Claude Code becomes one way and not the way. Until then the steps end with an agent the reader starts, said plainly and not as how githost is meant to work.*
 
 ## Give your agents a place to work.
 
