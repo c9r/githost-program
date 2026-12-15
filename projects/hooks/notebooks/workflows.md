@@ -33,8 +33,10 @@ gate mods exist to remove.** The test for each answer (lead): would somebody who
 3. **A push is judged by the copy already on the branch it goes to,** never by the one it brings. A rule on `main` holds for whatever lands on `main`.
 4. **It ends when the file does:** deleted from the branch, or the branch deleted. Merged, it's on `main`.
 5. **It does what whoever landed it may do, in the sandbox, within their grant and budget.** Items 3, 5 and 6 below keep their rules for who that is, for a
-   landing on any branch. The merged-in contributor's file keeps the lower of the two reaches.
-6. **Anyone who may push the branch can repair or remove its hooks.** A push that changes only `.githost/` isn't judged by them.
+   landing on any branch.
+6. **A mod's refusal holds for changes to its own file too,** so a rule can protect itself (rev-authority). An admin's push to a mod file always gets through, so nobody
+   is locked out. A hook that breaks, rather than refuses, shouldn't block a repair by any writer, if that's simple to tell apart (hooks-build decides). A mod on an
+   unprotected branch binds only people who leave it alone, and the docs say so.
 7. **An agent's own mod may start that agent again** (changes item 4; conditions from rev-authority): it has a budget with some left; nobody above it and no admin
    stopped it; never from its own act or its own mod's writes; one session at a time. "Do this when it happens, and leave" needs it.
 

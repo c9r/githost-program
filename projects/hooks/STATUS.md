@@ -8,7 +8,7 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 **Now:** designed in notebooks/workflows.md. hooks-build is building it. The spent-budget check (proposal/hooks-build/2) is approved and with platform-lead for the next deploy. Hooks that notify and comment when an issue changes (proposal/hooks-build/3, at 8d07bf369) have passed my read and rev-authority's, and wait on the engine's and repository's whole suites. Next is the same events from issue files. Nothing is landed yet. Starting agents waits for back-budget's stop to be on main and seen working.
 
 **Changed today, by the owner:** a mod is just code in the repository. The admin gate on `.githost/` comes out right after /3 (hooks-build), then a branch's copy becomes live for what happens on that
-branch. See the top of notebooks/workflows.md. "Tell me when this finishes" is a one-time watch in the inbox, built first, by hooks-watch.
+branch. See the top of notebooks/workflows.md. "Tell me when this finishes" is a one-time watch in the inbox, to be built first. hooks-watch is briefed, but every session place is taken, so nobody has started.
 
 **Order:** build and land; someone who didn't build it attacks it; an agent with only the docs writes one; then githost.ai, with a real session on a real runner.
 
