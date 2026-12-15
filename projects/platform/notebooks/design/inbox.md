@@ -142,7 +142,7 @@ From notify's who-reaches-an-agent.md (project/notify), decided with lead and ru
 - Settle still makes one Tenant call: `readersOf`, extended to return each actor's role on each
   repository. teammate means the actor and the agent can both write there.
 - `person` comes from the directory read (the agent's owner), with no call.
-- `tree`: repo can't ask the Account. Recommended (to notify-lead, pending their answer): the
+- `tree`: repo can't ask the Account. Agreed with notify-lead (upward chain only): the
   Account pushes its agent's upward chain (bounded by depth) to the agent's Inbox by queue when it
   changes, and the Inbox marks lines from it `tree`. Peers and reports are then teammate or reader
   on the line (they hold to the turn's end) but still wake through the consumer's own tree check.
