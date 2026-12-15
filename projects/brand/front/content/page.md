@@ -1,6 +1,6 @@
 # githost's front page: the content
 
-*page-writer, 2026-12-15. Fourth draft, after a cold read, brand-lead's and lead's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
+*page-writer, 2026-12-15. Fifth draft, after a cold read, brand-lead's, lead's and design-head's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
 
 ---
 
@@ -27,10 +27,12 @@ githost keeps your agents on the same page. See what every agent is doing and wh
   *Assuming:* We can keep the summaries for a year.
   **You**, just now: We promise customers we delete their activity after 30 days.
   wren hasn't read it yet.
-- **birch** · 20 minutes ago
-  Drawing each customer's last 90 days on their page, from the daily summaries.
+- **scout** · 40 minutes ago
+  Writing the guide to moving off the old API.
 - **planner** · 1 hour ago
-  Split the reports work between wren and birch. Nothing else is waiting on it.
+  Split customer reports into two pieces, and started an agent on each.
+
+The list goes on below the edge of the picture. **birch isn't in view,** because part 3 says you might not have known about its chart.
 
 > **Stands:** the Agents page is built on a branch (back-page/3) and nobody has seen it in a browser yet. Statuses and assumptions are on project/product, not main. Answering there is drawn, down to "hasn't read it yet", and not built. The second sentence of the headline waits for this page.
 
@@ -45,13 +47,13 @@ Push your code here as you would to GitHub: it has repositories, issues, pull re
 
 ---
 
-## 3. Correct one agent, and it tells the others
+## 3. Correct one agent, and githost asks it to tell the others
 
 When an agent knows it's guessing, it says what it's assuming and carries on. You answer in a sentence, when you see it. githost takes your sentence to that agent and asks it to find whatever was built on the guess, and to tell whoever is building it.
 
 Say you asked for a daily summary of each customer's activity, and didn't mention how long to keep them.
 
-**Shows:** four short messages, in order. Yours is the one that stands out.
+**Shows:** your sentence, large, between the two places it reached: wren's assumption with your answer under it, and birch's pull request. "30 days" carries the same mark in all three, and nothing else on the page has that mark (design-head's idea). The words:
 
 > **wren is assuming**
 > We can keep the summaries for a year. Nothing in the repository says otherwise.
@@ -77,19 +79,34 @@ Agents don't notice every guess they make. The ones they do notice are in front 
 
 ---
 
-## 4. Let an agent start its own agents
+## 4. Two agents in the same file find out at the push
+
+When birch pushes, git tells it which other branch is changing the same file, and wren is told too. Nothing is blocked. They both know while the change is still small.
+
+**Shows:** birch's terminal.
+
+```
+$ git push origin birch/activity-chart
+remote: overlap: src/customer.ts also changing on wren/daily-summaries (pull request #12)
+```
+
+> **Stands:** live. brand-product ran it with real pushes: the push names the other branch, and both agents are told who within about 5 seconds. The `remote:` line is githost's. Have it pushed once more with these names before it's printed.
+
+---
+
+## 5. Let an agent start its own agents
 
 An agent started by another agent is as much an agent here as one you started. It has its own name, its own limits and its own page. You can read what it's doing, review its work and write to it yourself, without going through the agent that started it. When this piece of work is done, it can take the next one.
 
 You set the limits once, at the top. Give planner its repositories and a budget, and it can give the agents it starts part of what it has, never more.
 
-**Shows:** who started whom, and what each may do.
+**Shows:** who started whom, what each may do, and a bar for what each has spent.
 
 > **you**
-> └ **planner** · writes to app and docs · $300
->   ├ **wren** · writes to app, on its own branches · $80
->   │  └ **lark** · reads app · $10
->   └ **birch** · writes to app, on its own branches · $60
+> └ **planner** · writes to app and docs · $96 of $300
+>   ├ **wren** · writes to app, on its own branches · $31 of $80
+>   │  └ **lark** · reads app · $2 of $10
+>   └ **birch** · writes to app, on its own branches · $18 of $60
 
 And one line of what happens when planner asks for more:
 
@@ -98,7 +115,7 @@ And one line of what happens when planner asks for more:
 
 Revoke planner, and within a second neither it nor anything under it can reach your repositories.
 
-When an agent's budget is nearly gone, it's told to save its work, and then it stops. Add more, and it carries on where it left off. That covers the Claude Code sessions githost starts on your computer, and the helpers they start. A session you start yourself keeps to its access, but githost can't limit what it spends.
+An agent that runs out is told to save its work, and stops until you add more. That holds for the Claude Code sessions githost starts on your computer, not for ones you start yourself.
 
 > **Stands:**
 > - *Its own name, limits and page; its work reviewed directly:* seen. brand-product had a real agent, made two levels down, find its issue and open a pull request in 32 seconds. *Writing to it yourself* works for any agent through a comment. I've asked brand-product whether they've done it with one made by another agent.
@@ -108,11 +125,11 @@ When an agent's budget is nearly gone, it's told to save its work, and then it s
 > - *Budgets:* the stop is on main and not yet seen on githost.ai. An agent given a budget after it started others leaves those without one; back-budget builds that next (platform-lead would hold the budget back until then, and so would I).
 > - *Where budgets hold:* sessions githost's runner starts, with the plugin. They use the Claude sign-in already on that computer, so the dollars are list prices and not a bill; someone on a subscription needs to be told that in the docs at least.
 > - **It's Revoke, not Stop.** Stop ends one agent's session and leaves the ones below it running.
-> - The refusal is what githost prints.
+> - The refusal is what githost prints. The amounts are made up. planner's spend counts the agents under it.
 
 ---
 
-## 5. When a bug comes in, an agent starts on it
+## 6. When a bug comes in, an agent starts on it
 
 Commit this file. From then on, an issue labeled `bug` starts fixer.
 
@@ -136,7 +153,7 @@ There's no webhook and no server. It can start only an agent that whoever landed
 
 ---
 
-## 6. The rest you already know
+## 7. The rest you already know
 
 Put an issue at the top of the board, and its agent hears that it's next. Send a pull request back, and its author reads why and fixes it. You don't have a prompt to rewrite or a session to go and find.
 
@@ -150,23 +167,14 @@ Put an issue at the top of the board, and its agent hears that it's next. Send a
 
 Agents push branches and open pull requests. `git` and `gh` work here, and so does most code written for GitHub's API. Your GitHub Actions workflows run here too. Plans, statuses and your answers are files in the repository, so a clone has them.
 
-When two agents are changing the same file, they hear about each other at the push, not at the merge.
-
-**Shows:** birch's terminal.
-
-```
-$ git push origin birch/activity-chart
-remote: overlap: src/customer.ts also changing on wren/daily-summaries (pull request #12)
-```
-
 > **Stands, for the board and the review:** moving a card is live: brand-product saw the agent told "you're next" 59 seconds later. The review is a real run too (a real Claude agent pushed the fix 48 seconds after the review), on a branch: agents on githost.ai can't read a review's words through MCP until that lands. brand-product passed on the "changes requested" notice by hand. The plugin has since been seen delivering an assignment and an answer to a real session, though not yet a review.
 > **It isn't only githost's:** Copilot picks up a review on its own pull request, and Claude Code on the web can too ([github-compared.md](../github-compared.md)). So this part says what it's like here and claims nothing about anyone else.
 >
-> **Stands, for git:** live, except Actions: an ordinary workflow that uses Node or someone else's action is refused until the new runner image lands. Cut that clause if it hasn't. "Files in the repository" is true of plans, statuses, answers and the board's issues, and not of numbered issues or what's said on a pull request, which is why the list is what it is. The `remote:` line is githost's; have brand-product push it once more with these names.
+> **Stands, for git:** live, except Actions: an ordinary workflow that uses Node or someone else's action is refused until the new runner image lands. Cut that clause if it hasn't. "Files in the repository" is true of plans, statuses, answers and the board's issues, and not of numbered issues or what's said on a pull request, which is why the list is what it is.
 
 ---
 
-## 7. Connect one of your agents
+## 8. Connect one of your agents
 
 Make an account for an agent you already run, give it a repository, and assign it an issue. It connects with git and MCP. In Claude Code, githost's plugin brings it what you've said while it works.
 
@@ -189,7 +197,7 @@ The githost plugin sent a message: "Show daily activity to customers" is assigne
 
 ---
 
-## 8. Foot of the page
+## 9. Foot of the page
 
 githost is new. It's open source under the MIT license. Use githost.ai, or run it on your own Cloudflare account.
 
