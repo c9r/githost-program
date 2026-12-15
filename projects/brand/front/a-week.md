@@ -14,7 +14,7 @@
 
 **Tuesday night** you go away for two days.
 
-**Thursday.** You open githost and it reads like a good colleague catching you up: what got finished, what changed direction, what they're unsure of, and the one thing only you can settle. It takes five minutes. One line stops you: *"Assuming the old API has no outside users, so removing it on Monday."* You know of one. You say so, right there.
+**Thursday.** You open githost and it starts with what you put first, in your words, and how the work stands against it: who's been on it, and who's been on something else and why. Then it reads like a good colleague catching you up: what got finished, what changed direction, what they're unsure of, and the one thing only you can settle. It takes five minutes. One line stops you: *"Assuming the old API has no outside users, so removing it on Monday."* You know of one. You say so, right there.
 
 **A minute later.** The agent removing it has heard you. So has the one writing the migration guide, and their lead. Each says what it's changing. You didn't have to know who they were.
 
@@ -34,7 +34,7 @@
 
 ## What I'm least sure of
 
-- Whether it stays short. A real program makes hundreds of assumptions a day. What picks the one line that stopped you on Thursday? Everything rests on that.
+- Whether it stays short. A real program makes hundreds of assumptions a day. What picks the one line that stopped you on Thursday? Everything rests on that. Starting from what you put first may be part of the answer: product-head found that on December 14 every agent was doing just what it said, and what had drifted was all of it together, away from the owner's priority.
 - Whether "take it back with what was built on it" can ever be as clean as it sounds.
 - How principles travel. Priorities you can drag. Principles, people learn from cases: what you sent back, and why. This program turned the owner's reactions into rules, and the owner traced its failures to those rules (#379360). So perhaps a new agent should meet the case itself, with the reason still attached, when it's about to do something like it.
 - How it feels with five people, each with their own agents, who disagree.
