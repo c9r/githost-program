@@ -42,6 +42,8 @@ The owner's example is this program: their main ask was put off overnight on the
 - **Stating an assumption isn't enough.** It has to say what rests on it: "I'm assuming this takes three days, so I'm putting people on the old code meanwhile." The second half is what makes someone say no.
 - **The agent may not know it's assuming.** So this can't depend only on agents noticing. product-head is testing that with real agents.
 
+**Cheap to be wrong.** platform-lead would build the product around correcting an assumption in a sentence and having it reach everyone resting on it: "Nobody I know of makes it cheap to have been wrong" (2026-12-15). It may be what joins the rest. It covers the agent that guessed, the person who changes their mind and drags a card back, and the work that gets taken back. It's also why someone could leave. It's a candidate and not the answer, and whether anyone else offers it hasn't been checked.
+
 Where it could fail: days of work on a wrong guess may not be cheap to undo; an agent may not know it guessed; and a deploy, money or an email can't be taken back, so those still need permission.
 
 ## What a page can show
