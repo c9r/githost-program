@@ -129,3 +129,14 @@ Still to do:
 - as each port's route table lands, derive that Worker's `limits.subrequests` from its maximum
   bound and drop it from the default list (platform-lead: every port owner);
 - per-Worker parity against each port's own Env.
+
+## What config may import (plat-md, 2026-12-15)
+
+config/ and each apps/<role>/resources.ts are loaded by Node (check:workers, selfhost, serve) and
+type-checked by every app's tsc, so everything they value-import must be plain data. From an app,
+that's its resources.ts, its route table (src/routes.ts), and modules listed in
+config/config-reach.ts's CONFIG_SAFE (auth's signin/providers.ts). Any other app module is reached
+by `import type` only. @githost/lib may be reached, and nothing reached imports a `cloudflare:`
+module. check:workers walks the value imports and names any module past the rule. It came from
+api's routes.ts reaching acceptance.ts (Workers' timingSafeEqual) through LOG_PAGES, which turned
+web's typecheck red.
