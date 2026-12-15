@@ -1,8 +1,25 @@
 # roadmap-ux: status
 
-*roadmap-ux, 2026-12-15 (updated after round 3).*
+*roadmap-ux, 2026-12-15 (updated after the port to the system).*
 
-**Now:** the roadmap is on githost `main`. design-head signed round 2 from frames/2/. It landed as merge
+**Now:** the roadmap is on the system's `main` (since 1b1c9a187). projects-ux ported Projects back
+(f266d1539..e8009acc9), with the roadmap files byte-identical to old main (1b1c9a187^2) and the dates write moved
+onto `code.blob` and `CommitsClient.commitFiles`. I walked it against old main in Chrome and WebKit (light 1440,
+dark 390), including the dates post and clear, and design-head signed it through b2241ff16. Two fixes followed on main:
+- ea5651d13: a lifted bar sits at z 2, under the sticky titles column (z 3) rather than over it, and its readout
+  starts where the bar comes out from under the column.
+- b2241ff16: a bar partly under the column gives its title the room its words and marks really leave it, not a
+  flat 52px less. A mark counts as 16px plus a 6px gap (12px for a second). "Write the launch note" no longer cuts.
+
+To serve main locally: `scripts/demo-system.ts`, with its seed script pointed at projects-ux's mini seed
+(projects/design/projects-ux/tools/miniseed.ts), and sign in through the mock IdP as ines. The old
+`scripts/serve.ts` 500s on main (the directory's migrations aren't applied), so the web suite's `--serve` can't
+check main yet. The roadmap check from old main's tests/web/run.ts waits for that.
+
+The frames named below (frames/1–3) were removed from projects/design to keep the record small. They're at
+241e74b42 in history.
+
+**Before the port:** the roadmap was on old githost `main`. design-head signed round 2 from frames/2/. It landed as merge
 661e46ede, followed by df60b9a4f, which fixes the web check's switch assertion for SubNav's label span.
 Lead read the four views and raised two points; both landed in 4c2017e07, signed by design-head (frames/3/):
 - A bar that ends after its goal says "ends after its goal", and its goal counts "1 ends after it". "past due" is
