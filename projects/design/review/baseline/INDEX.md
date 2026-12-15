@@ -34,3 +34,19 @@ the slash's descenders, where GitHub's "Public" sits the same way.
 The full `ui:rule` gate couldn't seed at a load of 160 to 220 (the seed's fetch timed out), so its
 whole page set hasn't run on this change yet. The pages above were checked by a script of my own
 that runs the same rule functions.
+
+## The variants (`variants.png`)
+
+WebKit, 2x, rendered from main 15a0716f8's CSS. Each row's inline style changes only what its label
+names. Measured against the h1 (Chrome / WebKit, px):
+
+| row | box | icon | words − h1 baseline | box top − h1 cap height | box bottom − baseline | icon bottom − baseline |
+|---|---|---|---|---|---|---|
+| Old | 32 (6px padding) | 16 | 0 / 0.2 | −4.2 / −3.8 | 11 / 11.4 | 3 / 3.4 |
+| B, landed | 24 (2px padding) | 16 | 0 / 0.2 | −0.2 / 0.2 | 7 / 7.4 | 3 / 3.4 |
+| C | 24 | 14 | 0 / 0.2 | −0.2 / 0.2 | 7 / 7.4 | 2 / 2.4 |
+| D | 26 (20px line-height) | 14 | 0 / 0.2 | −1.2 / −0.8 | 8 / 8.4 | 2 / 2.4 |
+
+What distinguishes them is the box (B, C and D fit the h1's line; Old hangs under it) and the icon
+(14px dips 1px less under the baseline, but an octicon is drawn on a 16px grid and loses its
+crispness at 14). I chose B: the box fits the line, and the icon stays crisp.
