@@ -229,10 +229,10 @@ export function dropSteps(mirror: string, pushUrl: string, env: NodeJS.ProcessEn
 // (rename replaces a link; it never follows one). A swap between our check and our write is still
 // possible for a determined agent, since we share a uid with it; the checks make it a race against
 // a short window instead of a plant.
-const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+export const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 
 /** <agents>/<name>/.githost, checked: made if missing; refused if anything on the way is a link. */
-function agentDir(agentsDir: string, name: string): string {
+export function agentDir(agentsDir: string, name: string): string {
   if (!LOGIN.test(name)) throw new Error(`${JSON.stringify(name)} isn't a plain login`);
   const base = realpathSync(agentsDir);
   const want = join(base, name, ".githost");
@@ -249,7 +249,7 @@ function agentDir(agentsDir: string, name: string): string {
 }
 
 /** A regular file's contents, or undefined (missing, a link, anything else): never follows a link. */
-function readPlain(path: string): string | undefined {
+export function readPlain(path: string): string | undefined {
   let fd: number;
   try {
     fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
@@ -264,7 +264,7 @@ function readPlain(path: string): string | undefined {
 }
 
 /** Write a fresh file (wx: never an existing one, never through a link), then rename it into place. */
-function writeSecret(dir: string, file: string, content: string): void {
+export function writeSecret(dir: string, file: string, content: string): void {
   const tmp = join(dir, `.${file}.${randomBytes(6).toString("hex")}`);
   writeFileSync(tmp, content, { mode: 0o600, flag: "wx" });
   try {
