@@ -136,3 +136,10 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   collab's (asked collab-lead); overview and code-home page reads are plat-record's. Ref log must answer
   every reader (repo home and pulls list show it): asked plat-actors. For the transport switch, a
   `grant-stale` answer from repo means web re-verifies once and no more, with a test (architect's check 3).
+- 2026-12-15: piece 5 (17a79f8ca): oxfmt on api.ts and signin.test.ts after the auth-routes-1 merge.
+  Run root `lint` and `fmt:check` before every proposal. auth's gaps are all closed by plat-retire's
+  auth-8: POST /restore; POST /session/wake; renew = POST /session {fresh:true}; stop and goal act on
+  the agent's one live session (no by-id form); POST /tokens/:id/rotate; GET /notices (paged history);
+  PublicView.ownerId and revokedAt (= stopped); plans and billing from /signin/info. login→accountId
+  is the D1 directory read (plat-fetch's module), and owner/name for agents is the directory, then
+  GET /agents/:name at the owner's Account. verify answers 401 `grant-expired`.
