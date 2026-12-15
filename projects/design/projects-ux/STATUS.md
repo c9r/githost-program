@@ -21,6 +21,16 @@
 alignment, ruled by design-head. design-system's trailRule holds it since b0bdf26b2; heads over text keep the
 symmetric inset.
 
+**Landed:** the phone toolbar, at githost cf4fff255 (signed by design-head).
+- On a phone, Mine, Assignee, Label and Project fold into one Filter menu that counts what's set. The row is Filter,
+  Display, Board | Table, New issue. To fit 358px, Board | Table shows icons only (names kept for screen readers) and
+  Filter and Display drop their carets. Below about 371px, New issue wraps rather than clips.
+- SubNav wraps each label in `.subnav-label` so a page can hide it visually.
+- Add column is an invisible button. Its box was flush, but its 8px padding held the label 9px in from the cards'
+  edge. It now bleeds by its padding, so the label ends where the cards do.
+- Measured at 1440: five columns of 237px in a 1232px row, no overflow, with or without lanes.
+- Frames: githost `frames/projects-ux`, under `projects-ux/filter/`.
+
 **Landed:** goal lanes and card fields, at githost 5e9342fde (signed by design-head).
 - The board's Display has Card fields: goal, project, due, progress, labels, assignees. All are on by default and
   hidden with `cardhide=`. pr-type's `hide=` already means hidden columns.
