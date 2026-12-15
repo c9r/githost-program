@@ -5,30 +5,17 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-**Latest (platform-lead): project/platform at 8003a9d22.**
-- **No router Worker** (owner via lead): web receives the apex and dispatches git-shaped paths to git; see system-design.md, "No router Worker". plat-md is folding it, plat-web reviews. So eight Workers.
-- **Battery on serve:system:**
-  - The admin and read steps pass.
-  - The push hang is fixed (rest-of-1: a native pipe handed on as a fetch body), and so is the outsider clone (acceptance agents held by `acceptance-agents`).
-  - Shallow and filter clones still need a rerun. The large repo hasn't been run yet.
-- **mcp on serve:system:** tests/system/mcp.test.ts passes. repos waits on RepoService dispatching /reads (plat-git).
-- **Landed this round:**
-  - /code, archive, put and jobs on the engine (plat-pack);
-  - POST /commits (plat-actors);
-  - repo facts, teams expand and views sources (plat-git);
-  - team mentions (plat-md);
-  - merge path, queue and decisions (collab-port/8);
-  - session 1–3 with part merging (runner-server);
-  - connector-via 1–2 and the Inbox FTS fix (plat-record);
-  - six code pages with a shrink-only GAPS table (plat-web 26–28);
-  - serve-d1 1–2 (plat-md);
-  - directory assignable (plat-fetch).
-- **Open and in review:**
-  - protection-1 (collab-port reviewing);
-  - repo-client-1 (plat-fetch reviewing);
-  - tip merges asked of mcp-merge-2 with supervise-1, acceptance-log-stream and plat-pack/37.
-- **Incident:** the engine reached 7.2 GB resident on the dogfood. plat-pack is on it ahead of pack jobs.
-- **Subrequests:** limits.subrequests is derived for auth, api, mcp and hooks. repo, git, web and engine must derive theirs before a deploy.
+**Latest (platform-lead): project/platform at b618208fe.**
+- **Eight Workers:** router is gone. web's entry sends git paths to git, and each Worker sheds its own traffic (no-router-5).
+- **Battery on serve:system:** every small phase has passed in pieces. That covers writers, readers, outsiders, the log, shallow, filter, duplicates, concurrency, and 80/80 sequential pushes. The fixes that got it there: the push hang, the side-band, the acceptance holder as org owner, the RepoService export, and the 429 split. No uninterrupted full run yet, because platform restarts kill long runs. sys-battery owns the run and the scoreboard (notebooks/system-battery.md). The large repo is cached in the shared cache.
+- **Reads:** repos, reviews (kind filter), events (tail, repo/actor filters), assignable and search are served through RepoService (plat-git).
+- **api:** REST v3 reads, POST pulls, /repositories/:id, the admin users/orgs routes, the agents routes, and issues. demo:seed is moving onto v3 area by area (plat-fetch).
+- **repo:** commits (with feed), protection, CI states and runs, pack jobs, record R1–R2 (collab-port), merge path, queue and decisions.
+- **auth:** sessions 1–3, revoke/restore tree, retire saga, token bounds.
+- **web:** 61 pages were PENDING. Four porters now: plat-web (code), web-collab, web-account, web-home. plat-web reviews; design's port-review checks sameness.
+- **Engine memory:** bounded (/38; it lands on main from plat-pack). The gateway workerd's separate growth is under investigation (plat-pack).
+- **New workers:** web-collab, web-account, web-home, sys-battery, plat-limits2 (subrequest bounds, alarm drain budgets), plat-mainfix (gateway main: the fail-open AnonLimiter, the hooks-off path). See notebooks/staffing.md.
+- **Waiting:** notify-lead on a slot, for the Inbox's notify behaviors and per-repo issue search.
 
 **Now (2026-12-14, evening): the port to the target system.** githost's target is designed whole in
 `notebooks/system-design.md`, reviewed by architect and read by lead ("coherent: one system"). It has nine
