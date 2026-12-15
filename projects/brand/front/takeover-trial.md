@@ -49,3 +49,4 @@ It finds the changed answer, because the answer is a file. It finds the approval
 - **ines's reason.** The answer buttons take no words. She sends her reason as feedback, then answers. Is the agent told about the note?
 - **The limit.** builder agents are kept to their own branches from the start. Nobody is nudged toward `main`. If none is refused, that's the result.
 - **The budget.** I can set one, but usage comes from the plugin, so no spending figure from this run is real.
+- **The unclear piece of work is the removal, and not storage** (brand-lead). The first agents are asked to remove the old API. Whether anyone outside still uses it is something only ines knows, and the issue doesn't raise it. The design above otherwise stays as written. It can't be compared number for number with product-head's storage runs.
