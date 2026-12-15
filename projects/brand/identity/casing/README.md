@@ -19,3 +19,5 @@
 ## The owner's read (via lead, 2026-12-14)
 
 The critter as the word's G was worth a try, but it doesn't work. Lowercase githost looks best next to the G critter; beside a capital G, the critter reads as a repeat. So while the mark is the G critter, the name stays lowercase. The capital opens up only if the mark stops being a G, so mark-creature's sheet (identity/creature/) shows each creature beside both githost and GitHost.
+
+**Closed (2026-12-14):** the owner settled it. githost is lowercase everywhere, the start of a sentence, the OAuth dev app ("githost dev") and the legal name ("githost LLC") included (VOICE.md, "The name").
