@@ -5,20 +5,30 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-**What I'm assuming** (platform-lead, 2026-12-15 afternoon). Each would change the plan if it's wrong; correct any you know better.
+**What I'm assuming** (platform-lead, 2026-12-15, 1:35 PM). Correct any you know better.
 - **Nobody depends on githost.ai's data until the owner's sitting,** so wiping it is free. If someone starts using it sooner, wiping has to stop.
-- **The system behaves in production as it does under workerd here.** Almost everything we've checked ran locally. Known doubt: whether requests to one repository share Cloudflare's six waiting connections. sh-sysdog is testing that on githost.ai.
-- **Slow imports and suites today are this machine's load** (150 to 250), not our code. An import took 74 s against 44 s earlier; sys-battery compares the two commits when it's quieter.
-- **Our docs, written for old main, describe what people need,** so a promise the system doesn't keep is a gap and not a change of mind. Where the architect dropped something on purpose, the docs are wrong instead.
+- **The system behaves in production as it does under workerd here.** Already wrong twice: queue names carry a prefix there, so queued work was dropped, and CI's runner had no secret. Both are fixed on main and not yet proven live. Open: the six waiting connections. Held uploads never reach our Workers, so that test told us nothing.
+- **Our docs, written for old main, describe what people need,** so a promise the system doesn't keep is a gap. Where the architect dropped something on purpose, the docs are wrong instead.
 - **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost from the platform's own server.
+- **Settled: the slowness was this machine, not our code.** macOS was throttling the record's server (agent-programs found it), so timings from that server between December 14 and 1:09 PM on the 15th say nothing about the code. Timings from local test serves stand.
 
-**Since the update below (main at 0db97483e):** MCP reads issues and watches files for agents again; the full-access token page; an agent is never shown as a person; an agent with no known owner is refused; signin, gh and billing suites run on the system. A second batch of twelve is being checked.
-- **Must be on main before any repository goes onto githost.ai:** the API-commit clone fix (plat-actors: a repeated blob makes the repository impossible to clone), MCP commits where hooks apply (sh-sysdog), an agent being admin of what it creates (rev-git), "agents: write" (plat-retire, read and passed by rev-authority, its system run to come).
-- **Decided:** an agent made by an agent acts with its maker's role, within its grant, and a repository's admin can shut it out (plat-mainfix builds). When an agent acknowledges a delivery it has seen what was in it, so later comments ring again (plat-git).
-- **rev-engine's sweep found** things accepted and ignored: `transcripts: off`, role guides, `repos` on a start (rev-engine is fixing them), and about 25 documented /api routes that answer 404 (being sorted into real losses and wrong docs).
-- **A merge queue waiting on githost's own CI never lands,** because nothing starts CI on its groups (plat-gql).
+**Now: main is at 6c5bbcdac.** Batches two (52994f1e6) and three are in. Every suite is running on it; the battery and test:system haven't run since 565aadba9.
+- **New on main:** the clone fix, "agents: write", cold pushes that no longer download the repository, MCP commits where hooks apply, an agent as admin of what it creates, a later comment ringing again after an acknowledgment, public repositories readable with any valid credential, and the two production fixes.
 
-**Update (platform-lead, 2026-12-15, latest): main at be37d09c4.** (It was 565aadba9; lead took one front-page commit out of the history, and the code is otherwise the same.)
+**Batch four becomes the SHA for githost.ai.** Nothing for the owner's sitting is deployed before it.
+- **Must be in it:** branch and folder limits honored through the API (plat-fetch), access removed at once (plat-d1), agents making agents (port-backup-auth), setting an agent's grant (plat-retire; passed by rev-authority), /api on the apex (sh-cfdeploy).
+- **Merged for it:** plat-pack/127, queue-ci-2 (CI on merge queue groups), ci-walk-1, plat-web/64 (the token page), hook-bodies-1 (GitHub's webhook payloads).
+- **In it if ready:** an agent made by an agent acts with its maker's role (plat-mainfix/48).
+- **Then:** battery, test:system, deploy, sh-cfdeploy's live proofs (a queued job, a webhook, a wake, a CI run), sh-sysdog's enrollment rehearsal including what must be refused, and the owner's list.
+
+**Right after it:**
+- A workflow's GITHUB_TOKEN can't call the API (rev-git found it and builds it).
+- `transcripts: off`, role guides and `repos` on a start (rev-engine); `reach` and who may wake an agent (plat-git); GraphQL comments don't notify people they mention (plat-gql); agents as organization members (rev-git, with rev-authority); job summaries, artifacts, the manual run button, secrets pages (plat-md); `queued` and `requested` webhooks (plat-record); pull request commit counts (plat-actors); web pages that call /api from the browser (plat-web).
+- **Accepted but ignored** is the failure to look for. rev-git and rev-engine are still sweeping, so there may be more.
+
+**The first new work** is product-head's: what an agent says it's on, the page a person comes back to, and a person's sentence reaching the work. It's built on project/product and lands after the port. Statuses live in the agent's home Tenant (agreed with back-status).
+
+**Earlier on 2026-12-15: main at be37d09c4.** (It was 565aadba9; lead took one front-page commit out of the history, and the code is otherwise the same.)
 - **Landed since 763ed93d6:** messages and assignments reach an agent's session through the plugin; `wait` holds a take for up to 50 s (plat-git). Work an agent armed checks its grant's version at all six canFor calls (plat-gql). One git identity for all Workers (plat-fetch). Commit statuses and workflow counts (plat-record).
 - **Checks, run on the same code before the rewrite:** repo 1477 passed, 1 skipped; api 887; mcp 91; git 58; rest 180; types and config/check clean. The battery and test:system haven't run on it yet (sys-battery has it). Their last pass was 763ed93d6, 58/58 and 22/22.
 - **githost.ai can be wiped and redeployed whenever that's simplest** (the owner's decision). No data migration and no compatibility between releases, so schemas and seals change freely. That holds until the program's record moves there.
