@@ -131,3 +131,13 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - Test world: it applies the signin schema and empties it per test, and GitHub is the provider on.
   - info's fixture waits on plans.
 - Next: the public flow: POST /signin/:provider, the callback, join (directory createAccount), claim, out. Seal and OIDC code from the gateway.
+- 2026-12-14 (plat-retire): auth-signin-1 and auth-agent-names are merged (project/platform ed3d63dc9). POST /agents now writes the directory's agents display index with putAgent; its bound is 5.
+- `auth-signin-2` (0ac94019f): the browser's sign-in on the apex.
+  - Dispatch: public.ts sheds by the row's `shed` (AnonLimiter by address; CredentialLimiter by session hash), then dispatches. Claim, OAuth and billing still answer 501.
+  - Seals: signin/seal.ts, `<kid>.<payload>.<mac>` under AUTH_SEAL_KEYS (`[{kid, key}]`, first key seals, all open). The payload carries `use` and `exp`.
+  - Providers: signin/oidc.ts is the gateway's GitHub/OIDC code, typed with no casts. signin/providers.ts resolves where each provider is; an OIDC provider without a trusted issuer is off.
+  - Flow: signin/signin-flow.ts has start (intents signin and link), callback, join and out. Web's pages are /join, /join/refused, /signin?error= and /settings/sign-in?linked= (sent to plat-web).
+  - Join order: directory claim, then identity and invite (one signin batch), then the account's POST /, then the session. The next attempt finishes a join that stopped after the identity: admit's batch now says whose the identity is. Known gap: a crash between the claim and the identity leaves the login claimed and unused (two D1s, no transaction).
+  - Bounds raised to the real calls: start 2, callback 6 (GitHub is 3 external calls; OIDC up to 4), join 5.
+  - Tests: a fake GitHub (test/fake-github.ts) in the pool's outboundService; a code `fixture:<id>:<login>:<email>` says who signs in. The pool has limiters.
+- Next: auth-signin-3, the first-administrator claim. It needs PUT /site-admin ported, writing signin.admins.
