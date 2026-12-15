@@ -33,17 +33,24 @@ message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes 
 and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b); the env leak, trust merge and plain push
 (5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36); wake retries and dead letters (c296f4a7e); a role recast within a second is said (83828bc8a); a teammate who writes there wakes the agent (079f9c4f4), only where the agent writes too (c50a0f034); the reach read (b0d200ff2).
 
-**runner-server, resumed 2026-12-15 night (runner-server writing, updated later that night).**
-- `proposal/runner-server/blockers` (60b42cd75, auth 353+): Inbox lines (4bc776ee0), same-owner wake
-  (a4942b0b2), usage and budget in SessionListed (93ae4bae1), "Woken by …" (60b42cd75). With
-  plat-retire for review. A helper is adding guide text and `transcripts:` retention through repo's
-  /code (platform-lead: S(auth, session) in CODE_READ, RepoService bound in auth).
-- `proposal/runner-server/reach-domain` (881f8a235): Account GET /session/reach, api's
-  `/api/v3/users/:agent/reach` (CALLER_CALLS + 5), Tenant role reads bounded by the seal
-  (plat-git's review), transcript/0002 folded into 0001. With plat-git again.
-- `proposal/runner-server/wake-repo` (a helper, in progress): the Domain's wake carries `repo`, and
-  auth's check trusts a writer only where the agent writes too (main's c50a0f034).
+**runner-server, 2026-12-16 (runner-server writing).**
+- **On main:** account-key's wake-consumer count fixed forward (89cbc49b5); `transcripts_days` read as
+  the string config.rs gives, so a repository's retention is honored at last (3a1954340).
+- **Merged into project/platform:** blockers (Inbox lines, same-owner wake, usage and budget in
+  SessionListed, "Woken by …"); reach-domain (Account GET /session/reach, api's
+  `/api/v3/users/:agent/reach`, transcript/0002 folded into 0001; f10a80457); reach-read (api reads
+  the directory through its read module, for check:workers); reach-seen (an agent viewer's roles in
+  api's reach read are capped by its chain, plat-git's nit).
+- `proposal/runner-server/wake-repo` (f2b9ce028): the Domain's wake carries `repo` and `writers`,
+  and auth trusts a writer only where the agent writes too (main's c50a0f034). Batch 2, so 10 of 16
+  subrequests. plat-retire approved the auth side; waiting on plat-git for the Inbox.
+- `proposal/runner-server/code-guide` (c836db220): repo's /code takes S(auth, session) on the agent's
+  own seal, `blobs` only; auth binds RepoService; role guides read from the program's tip (≤ 2 calls)
+  and transcripts' keepDays from the goal repository's config (1 call). POST /session 3 → 6, PUT
+  /session/role 2 → 4. Waiting on plat-actors (code, and acting on the seal rather than for the id)
+  and plat-md (the binding).
 - `proposal/runner-server/transcript-nits` (5b159c7e3): proposed.
+- Known red on project/platform, not ours: repo's git-receive "usage settles" test (plat-pack's).
 
 ## Who is on what
 

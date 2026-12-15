@@ -662,3 +662,24 @@ and stand. transcript/0002-merge folds into the Domain's 0001 with my next landi
 edit their 0001 .sql in place, since nothing is deployed. A persisted local Durable Object state
 (a serve state dir kept across runs) still has the old tables, so "no such column" there means
 the state is stale. Clear it; nothing migrates it.
+
+## How those settled (2026-12-16, runner-server)
+
+- **The viewer's grant, settled differently from the note above.** `rolesSeen` now takes an agent
+  viewer's role as the lowest over it and its chain (up to MAX_CHAIN), on the same rankOn scale
+  as GET /reach/role and can(). The grant stays out: it narrows refs and paths, never the role, and
+  reading it would cost a Tenant → Tenant call on a route that makes none. plat-git approved; merged.
+- **The wake batch is 2, not 3.** At worst the consumer makes 5 calls a message (check, Tenant role,
+  tree, check, enqueue). 3 × 5 = 15 of auth's 16 left no room, so the batch is 2 (10 of 16).
+  Wakes are few, and the queue runs more consumers if they back up.
+- **auth reads files on the agent's own seal, not for its id.** CODE_READ's auth `session` claim
+  must act *on* an agent's principal seal (CredentialOps.sealAgent: its owner, chain and grant
+  version), and only for `blobs`. That way repo's can() judges the read exactly as it would the
+  agent's own, so auth reads nothing the agent couldn't. Scoping it to "the goal's and the
+  program's repositories" would need auth's record, which repo can't see. The claims are
+  route-table data in code-table.ts, so config doesn't reach code.ts (check:workers).
+- **transcripts_days never worked on main.** config.rs gives every value as a string, and the
+  gateway only accepted a number, so every transcript was kept 90 days. The test planted a number,
+  which the parser never produces. Fixed on main (3a1954340) and in the Domain's port.
+- **Front imports of the directory:** a front reads it through `@githost/directory/read` only (it
+  re-exports `batch` and `Query`); `d1` is the writers' (auth and repo). check:workers enforces it.
