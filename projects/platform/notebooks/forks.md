@@ -303,3 +303,8 @@ a tip the fork itself answered while the author could read it, and the copy walk
 answer has `tooLarge: boolean`. Check `tooLarge` first: it comes with `objects: 0`, as "nothing new"
 does, and must not be recorded as held. The grant names the base's own live packs as well as `from`:
 the engine trusts a `have` only when those packs hold it, so a wrong one costs size, never objects.
+
+**platform-lead agrees with both (2026-12-15):** the visibility choice, and leaving a head past the limit
+borrowed. One addition: the pull request says when its head isn't copied, so its author knows the
+fork still has to stay. So the pull's record keeps why there's no copy (too large, or no room in the
+owner's plan), apart from "not copied yet", which needs no notice; REST, MCP and the page give it.
