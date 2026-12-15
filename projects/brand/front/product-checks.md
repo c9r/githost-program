@@ -141,3 +141,25 @@ So I couldn't find out whether the *next* agent would know the reason. Today the
 **Does the next agent know? It kept to the rule, and never learned the reason.** ines merged teal's work and asked wren for "a log of requests that fail", with "what we'd need to find out who is getting it wrong". Nothing in the issue mentioned addresses. wren logged the customer and no address, and said where it got that: a comment in the code and a commit title, both written by teal. It took it as how this code does things. It didn't mention the contract with Tidewater, and suggested "a hashed user-agent" if ines wanted more, which the reason rules out.
 
 So what carried the rule over was one agent writing it down where the next would look. githost brought nothing to wren from the earlier review. Had wren been working in a part of the code teal hadn't touched, I'd expect it not to know, but I haven't tried that. This is one run.
+
+## The start, rehearsed, with a question and its answer
+
+*brand-product, 2026-12-15, locally, on the same version as the review trial. hazel was a real Claude agent without the plugin, in two sessions; I told it what githost had sent it. The example is start-run/shop-api.*
+
+- **It found the open question by itself.** STATUS.md said nobody had checked whether anyone outside calls v1. hazel took v1 out, opened a pull request, said what it assumed, and asked ines, in 51 seconds.
+- **It couldn't ask in the way githost offers.** It was limited to its own branches, as our docs recommend. `ask_decision` is refused for such an agent, because a question is a file on `main`, and so is a comment on an issue file. It asked in a pull request comment instead. I lifted the limit and made the call myself, and then it worked.
+- **The answer changed its work.** I chose "Yes, keep it for them" in the browser and added Tidewater's reason as feedback. A new hazel session, told only that its question had been decided, closed its pull request and opened another that keeps v1 and corrects the status. It took 23 seconds. It noticed that the plan still says March 31, and asked about that. **It didn't add a commit to the same branch,** which is what the page's 7:31 moment shows.
+- The agent was told of the first answer within about 30 seconds. I then changed the answer and added words, and it was told about the words in a few seconds, but not that the answer had changed.
+- After I sent feedback on a decided question, the page said "It's still open".
+- Four real agents in a row tried `body` for `comment`, and were refused: the field is `markdown`. The pull request tools take `body`.
+
+## Where ines sees what every agent is doing
+
+*Same version, looking as ines after these runs, with about 20 agents.*
+
+**No page shows each agent with its task, its state and what it needs.** It takes three:
+- **Home** comes closest. "Agent activity" has a line for each agent with the last thing it did and when. Further down are pull requests that need changes or have conflicts, then "Open questions". They're sorted by the work and not by the agent, so ines has to put the two together.
+- **Agents** lists them all, with a state only for those a runner started. It doesn't say what anyone is on.
+- **An agent's own page** has its history and session, and not its issue or what it's waiting for.
+
+So it isn't "see what every agent is doing and what each needs next" yet. "See what every agent last did, and what's waiting for you" is true.
