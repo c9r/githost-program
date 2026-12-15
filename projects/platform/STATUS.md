@@ -27,7 +27,6 @@ plat-fetch; router, configs and hooks plat-md; web plat-web, with design-head. T
 only. The sections below are the work before the port, kept for the record.
 
 Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (raised on
-
 2026-12-14): githost's foundation holds up as githost.ai opens to strangers and grows to several
 million users. Nothing in the architecture caps how far it scales: no singleton, and no single object
 or database that every tenant's traffic funnels through at a rate that grows with use. Limits lifted
