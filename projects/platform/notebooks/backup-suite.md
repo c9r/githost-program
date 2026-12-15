@@ -36,6 +36,21 @@ plat-git marked parity A-339 "different" with the reason.
 The state files show every dispatch ending "sent" 20–220 ms after creation, but too late. The
 lead's direction: close the window by marking the dispatch handed over before the send.
 
+## Fixes up, and what's left to add (plat-d1, 2026-12-15)
+
+`proposal/plat-d1/backup-grants-1`, not tested or landed yet:
+- The export reads who has access itself (`…/export/:id/collaborators` and `…/teams`), through its own
+  door, so a site administrator with no role on the repository can finish one.
+- `POST /api/admin/repos` makes the repository a restore goes into, under any owner. The ordinary
+  creates refuse an administrator who doesn't own the organization, and anyone in another person's
+  namespace. Found by reading, before any restore had run.
+
+**To add once that and plat-mainfix/48 are both on main: agents shut out of a repository** (the
+Tenant's `shut_out`, reach migration 0013). A backup doesn't hold them, so a restore would let such an
+agent back in through its maker. Restore them after the grants, since giving an agent a role clears
+its shut-out, and one agent can have both (plat-mainfix). `made_agents` needs no backup if a restore
+delivers account/chain events, which nobody has checked; it only feeds lists.
+
 ## How the seed changed for the system, and why
 
 - **Admins.** Each instance's first administrator is claimed through the mock IdP with a
