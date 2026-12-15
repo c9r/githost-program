@@ -73,6 +73,12 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 
 ## Open work
 
+**No migrations (the owner, absolute, 2026-12-15):** githost.ai is deleted and redeployed from
+scratch at the switch to the new system, and nothing carries over. So the Inbox port moves
+behavior and tests, never slots, deliveries or subscriptions. notify writes no importer, backfill,
+upgrade-suite case or frozen-schema migration. dogfood stays on v0.10.x with no upgrade work. notify
+was spending on none of this when it came.
+
 **From the owner (via lead, 2026-12-15), for whoever resumes:** what the teams built is amazing,
 alongside the hard feedback, which stands. The owner singled out at-mentioning a running agent as a
 killer feature: notify-core's mention reason and wake, notify-plugin's delivery at the next step,
