@@ -123,7 +123,19 @@ to do. docs/using/troubleshooting.md carries the what-to-do (refusal-words-1 on 
 **Open.**
 - G-git-11 is resolved by git-job-seal-1. A job's token on the system is a repo-signed seal, not
   a ghs_ string. git forwards a seal whose kind reads as job to repo, which verifies it and holds
-  it to its live job. A push as a live job isn't yet tested end to end.
+  it to its live job. job-push-1 (merged) tests it through /git/receive: a write job pushes, a
+  read job is refused, and after a re-run the first attempt's seal finds a private repository
+  not found.
 - Push hooks aren't ported. Their `-o githost.hooks` validation and the admin-only guard on
   `.githost/register.ts` have to come with the port.
-- can.ts hasn't been diffed line by line against main.
+- can.ts against main's (plat-d1, 2026-12-15):
+  - Fixed (can-audit-1): main held every Bot to the ended-work rule, a job's token among them;
+    the port held agents only. Jobs are now refused on `refs/heads/ended/*`.
+  - Open, with platform-lead: the port gives an owner's agents admin on the owner's
+    repositories with no grant (can.ts `owned`, reach-sql.ts's owner term). Main doesn't: an
+    agent needs its own role. Recommended matching main.
+  - Kept as departures: a person's own grant naming `.githost/` gives the hooks even when
+    another source gives write (main ignored it then); a read may reuse a role up to 60 s old
+    (choke-points.md), the same window as G-git-13.
+  - Moved, not dropped: token, grant and account expiry go to auth verify; chain cap and
+    creator-left to the Tenant's role(); force-push protection into can().
