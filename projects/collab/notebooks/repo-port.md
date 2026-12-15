@@ -53,3 +53,14 @@ The port also keeps (2026-12-14, collab-lead):
 - An issue file's body and comment files notify each login and `@org/team` newly named there (`mention`, `team_mention`), with a database issue's parsing and team cap. An edit tells only whom it adds (issues/issue-file-mentions.md; tests/api/scoped-agents.ts holds it).
 - A removed collaborator or org member loses access when the removing request returns, not when a queued event arrives (notebooks/honest-tests.md #1; plat-git keeps it in TenantDomain).
 - A notification's wait is the record debounce plus alarm turns and one queue (issues/assign-notify-latency.md).
+
+## For the port worker: open gaps in our types (plat-actors, 2026-12-14)
+
+plat-fetch's github-shapes (githost `proposal/plat-fetch/github-shapes`) found gaps in issues.ts and pulls.ts; the list is in program design/api.md, "github-shapes: where it stands", on project/platform:
+- a pull's head names only a repoId;
+- `rebaseable`, `additions`, `deletions` and `changed_files` are missing;
+- `author_association` exists only on pulls;
+- the issue part has no `merged_at`;
+- issue events' data keys are unsettled.
+
+`Events.Type` is now a closed union (`proposal/plat-actors/ts-imports-2`): add each aspect's event types as it lands, with subject kinds `issue-comment` and `review-comment`.
