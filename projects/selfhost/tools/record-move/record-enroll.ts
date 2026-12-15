@@ -4,7 +4,7 @@
 //
 // Gives each live agent its identity on githost.ai's system, where the program's record lives
 // (lead, 2026-12-15): an agent of org `githost`, login `githost/<name>`, with a grant on the record
-// (RECORD_REPO, default githost/program): `lead` admin, any `*-lead` maintain, the rest write.
+// (RECORD_REPO, default githost/program): `lead` and any `*-lead` maintain, the rest write; admin is never given.
 // Its token goes where the harness has read it since the dogfood (dogfood-lib.ts enroll):
 // <AGENTS_DIR>/<name>/.githost/{token, git-credentials, gitconfig}, mode 600, and beside them
 // `githost.env` (no secret: the three addresses and the login, for the harness's MCP and plugin):
@@ -98,7 +98,7 @@ async function whoami(token: string): Promise<string | undefined> {
 }
 
 /** The grant each agent gets on the record. */
-const permissionOf = (name: string): string => (name === "lead" ? "admin" : name.endsWith("-lead") ? "maintain" : "write");
+const permissionOf = (name: string): string => (name === "lead" || name.endsWith("-lead") ? "maintain" : "write");
 
 async function enroll(agentsDir: string, name: string, { rotate, newOnly, into }: { rotate: boolean; newOnly: boolean; into: string }): Promise<"kept" | "made" | "new" | "skipped"> {
   const dir = agentDir(agentsDir, name, into);
