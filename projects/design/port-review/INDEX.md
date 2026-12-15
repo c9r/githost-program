@@ -199,3 +199,12 @@ main is either the stand-in (`run`, as before) or, for Projects and the demo sto
   old main had "builder-1" (design-head's call); a cross-reference reads "Someone mentioned this".
 - Tooling: serve-pair runs each side in its own process group and stops the whole group, then waits for it to empty, so a
   side whose leader exits by itself (demo-system when its seed fails) no longer leaves workerd and the engine running.
+- Walk 2 (stand-in, main d1a64ea33) signed by design-head: the ref picker, /repos, Home, a commit's lines, a pull's
+  commits, notifications, watching, and the signed-out 404 match old main or are the port's signed design. The front
+  page's open signup is on purpose. One gap went to platform-lead: /join signed out with nothing pending says "You
+  signed in with your provider". design-head: redirect to /signin and don't render the form.
+- projects-ux's fixes (ec28bf79e) re-walked on the real seed at main 020e5df60: one builder-7 lane, Blocked the root's
+  own column. Every view at 390 and table and roadmap at 1440 match old main. Left as a nit: a card's "Part of …" line
+  wraps one word later than on old main.
+- History rewrite pending (author addresses, names removed): every githost SHA above changes. Update this record's
+  SHAs from agent-programs' map when it comes, the switch section first.
