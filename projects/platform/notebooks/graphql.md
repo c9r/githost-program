@@ -295,4 +295,3 @@ On githost `proposal/plat-gql/reviews-1`, after the rewrite. Each item was compa
 
 **@mentions (githost `proposal/plat-gql/graphql-mentions-1`).** The Repo tells only the ids a write gives it, and GraphQL's writes gave none, createPullRequest apart (it goes through REST's code).
 - They resolve as REST's do: one more directory call, none when the text names no one.
-- `@owner/name` also told the owner, in REST and mcp too. `candidates` keeps the owner for linking; `told` is who a write tells.
