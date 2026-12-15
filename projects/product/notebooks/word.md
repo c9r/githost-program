@@ -87,3 +87,31 @@ So yes: in a repository too big to read whole, the notice alone got a real agent
 - wren's first task again, with the `status` tool there, and without being told ines can't answer.
 - An agent meeting the refusal above.
 - The same for correcting an assumption.
+
+## Correcting an assumption: what was decided, and why
+
+*back-word, 2026-12-15. Built on githost `proposal/back-word/1`. Tested in suites; not yet seen in a browser or tried with a real agent.*
+
+- **The sentence is its own small file in the project,** a decision file whose heading is the assumption as the agent wrote it. product-head first expected a comment on the issue, and agreed to the file. A belief then has one answer wherever it's shown, changing it reaches everyone who had the old one, and githost keeps who was told and what they said back. **The condition:** whoever reads the issue later, on its page or through the tools, finds the answer under the assumption.
+- **It needs write access.** Someone who can only comment uses the comment box.
+- **It's kept in the repository the status named,** or the page's own when it named none. Otherwise two pages could take two answers to one belief.
+- **A status that names no issue** can be read only by those its agent answers to, and the answer would quote it to everyone who reads the repository. The page says so first.
+- **If the status is removed later, the answer keeps its quote.** It's in git history too, and hiding it would suggest a secret was gone when it wasn't. back-status is having the removal name the files that still quote it.
+- **Nothing marks an answer as a correction or a confirmation.** It's one sentence, and the agent reads it.
+
+**Found on the way:**
+- **An answer to a retired agent read as "Told".** Agents are often retired once their work merges, so this is the usual case. The page now says it wasn't told. plat-git is building the route to whoever stands in for it, for everything sent to a retired agent.
+- **Work in another repository couldn't be named.** back-page says a board in one repository and code in another is the usual case. `tell_about_decision` now takes `in`. The comment left there links to the answer without its words, since others may read that repository. Naming only the agent still doesn't find its open pull requests elsewhere.
+- **`said` was missing from the export's tables,** so every export and restore failed on project/product. Fixed there.
+
+**Limits:**
+- After a restore on another githost, statuses get new numbers, so an answer stays readable but isn't shown beside its belief.
+- The Agents page can't show every answer, since that would take a call for each repository.
+
+**Whether a working agent hears the answer before it finishes hasn't been measured.** In part 2 I took the deliveries by hand and put them in each agent's first message. The front page's claim depends on this, so it comes first once there's a server.
+
+**Trials to run:**
+- A working agent, with githost's plugin, answered in the middle of a task: when it's sent, when it's seen, and whether the work changes.
+- Correcting an assumption that another agent's work rests on without mentioning it.
+- The same when the agent being corrected is already retired: does a person reading "wasn't told" know what to do next?
+- An answer changed afterwards, on a running system.
