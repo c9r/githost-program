@@ -5,7 +5,7 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
 ## Where each aspect stands (collab-port keeps this current)
 
 - **issues:** types, migration, -sql.ts, -ops.ts and tests proposed on githost `proposal/collab-port/1` (2026-12-14), for plat-actors' review. Routes, messages and client wait on the shell.
-- **issues and pulls, stage 2 (in progress):** githost `proposal/collab-port/2` is now stacked on plat-actors' `proposal/plat-actors/stored-1`, which merges first. It has `actingOf`, the route tables (approved by plat-actors), issues/sweep and pulls/sweep, the page reads (`readIssuePage` and `readPullPage`), list counts, digit-only route params and the stored-bytes wiring. Full apps/repo suite: 335 passed, 1 skipped. Still to do: the handlers, the body parsing, `issues-client.ts` and `pulls-client.ts`, and plat-web's confirmation of the shapes.
+- **issues and pulls, stage 2 (built, in review):** githost `proposal/collab-port/2` @ bb5372d01, stacked on `proposal/plat-actors/stored-1` (which merges first). It has types, storage, ops, route tables, handlers (`issues-http.ts`, `pulls-http.ts`, `*-parse.ts`), typed clients (`issues-client.ts`, `pulls-client.ts`), sweeps, stored bytes, the page reads, list counts, link-facts and digit-only route params. The fixtures replay against the clients and the Domain. Full apps/repo suite, run once: 364 passed, 1 skipped. plat-actors is reviewing the handlers.
 - **pulls:** the same, in the same proposal. The merge gate, auto-merge and the queue are the merge aspect's (next stage); `recordMerged` is pulls' half of a merge.
 - **merge, queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
 
@@ -157,10 +157,14 @@ Settled with platform-lead, 2026-12-14:
 - **The timeline is one ordered union** of live comments and events (by at, kind, id). A submitted review is a `reviewed` event naming it, so an offset into the timeline is stable and the window (head 20, a middle slice of 50 from `timeline_from`, tail 20) is three LIMIT/OFFSET reads. The pull page reads the reviews its window names by id.
 - **The viewer's allowances** (can.comment, edit, close, triage, lock, react, plus the pull page's review, approve, dismiss and resolve) state the ops' rules ahead of time, with a reason and a hint. If a rule changes in an op, change it in `viewerOf` or `pullAllowances` too.
 - **Digit-only route params** (`:number(\d+)` in route-guard.ts), at plat-actors' request: a literal beside a parameter can't fall into it whatever the method. contract.test now runs the Domain's matcher over every fixture.
+- **Handlers match their own table** (matchRoute over ISSUES_ROUTES or PULLS_ROUTES), as Tenant, Inbox and RunnerQueue do, inside the Domain's segment dispatch. The gate action follows the number: the pulls action applies when an issue route's number is a pull. Triage-only routes gate on `*:triage`, so a token-scope refusal names what's missing; the ops still enforce the per-field rules.
+- **Timeline events as web reads them** (plat-web, 2026-12-14): a cross-reference carries its `source`. A source in this repo is joined (draft filled by `PullsOps.readIssuePage`); one elsewhere is ids only. `handedFrom` covers retired agents' hand-backs; `auto_merge_refused`; `removed_from_merge_queue {code, detail}` with GitHub's codes.
+- **Markdown bodies stay raw** in collab's reads (platform-lead, 2026-12-14). rest composes body_html in 3 calls, and `GET /issues/link-facts` is collab's part (with no packs; the grant carries keys).
 - **Left to others:** PUT merge and update-branch belong to plat-actors (the ref-update path); files and commits belong to plat-pack's code aspect. There's a TODO in pulls-routes.ts. `IssuesSql.countOpenPulls` is offered for the repo header's count.
 - **touchIssuesWith** (bumping every issue a deleted label is on) is unbounded local SQL. That's a deliberate choice, with its reasoning in the code; it would move to a paged message if a label ever carries enough issues to stall the object.
 
 ## Next (stage 2, proposed)
 
-- Handlers and the typed client for issues and pulls, on the approved tables. Then merge /2 after stored-1.
+- Land /2 once plat-actors signs off on the handlers (after stored-1).
+- Hand-offs: plat-actors adds PUT merge and update-branch and takes over the `commits` segment (delegating GET /commits/:oid/pulls), and adds `openPulls` to GET / via IssuesSql.countOpenPulls. plat-pack's code aspect serves files and commits. rest (plat-web) composes body_html from link-facts, the directory and /code/markdown.
 - The merge aspect: the gate (protection, code owners, required checks), mergeability kept current, merge, auto-merge, and the merge queue.
