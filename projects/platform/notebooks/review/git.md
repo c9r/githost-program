@@ -27,7 +27,36 @@ before sending it. Files covered:
 - `packages/lib/src/presign.ts`.
 - engine: the import in `apps/engine/src` and `crates/engine/src/main.rs` (around line 2460).
 
-**Forks**: being read now.
+**Forks**: a subagent read the forks code. I checked F1 and F2 in `forks-upstream.ts` and
+`forks-ops.ts` myself; F3 and F4 are its reading. Files covered:
+- `apps/repo/src/forks/*` and `network/*`.
+- The fork paths in `repo/can.ts` and `packs/plan.ts`.
+- The REST side: `packages/rest/src/forks.ts`.
+
+## Findings: forks (plat-actors, plat-fetch cc'd; sent 2026-12-15, awaiting)
+
+- **F1. HIGH (private-data leak): a removed collaborator keeps reading the private parent through
+  their fork.** `mergeUpstream` (`forks-upstream.ts:67`) checks write on the fork only. The parent
+  is read on repo's own seal, and `lend` (`forks-ops.ts:189`) checks only the network and
+  visibility. The same holds for pulls that follow a head in the parent, and the DO's POST /pulls
+  never checks the caller can read the head repository.
+- **F2. MEDIUM-HIGH: a deleted private head fork's packs are listed in the base, whole and for
+  good.** `keptBy` and `headGone` (`forks-ops.ts:564-632`) do it, so the base's readers get the
+  fork's unrelated private objects. If the base has been made public meanwhile, those objects
+  become public.
+- **F3. HIGH harm, narrow window: the ref copy borrows the parent's packs with no visibility
+  check.** `refsPage` (`forks-ops.ts:170`) is where. If the parent goes private mid-copy, its new
+  packs are listed in a public fork.
+- **F4. MEDIUM: merge-upstream applies refs without the linear-history and path-grant checks**
+  that a push gets (`forks-upstream.ts:233`).
+
+Forks found sound:
+- A fork follows its parent's visibility, and can't change its own.
+- `lend`'s REACH check applies on every lend.
+- The pack ledger keeps borrowed packs past the parent's purge.
+- merge-upstream rechecks the branch inside the transaction and never forces.
+- Subrequests are fixed: creation 6, merge-upstream ≤ 5, a copy step ≤ 2. A visibility change
+  doesn't fan out to forks.
 
 ## Findings: imports (all owned by plat-d1, sent 2026-12-15, awaiting)
 
