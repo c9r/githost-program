@@ -44,16 +44,6 @@ Small, under the buttons: **Git repositories, issues and pull requests, where ev
 
 *Shows: STATUS.md beside the page it becomes. Both cold readers found this the clearest part of the page; one said it was where they decided the page was real.*
 
-## Set the limits once, and let an agent build its own team.
-
-An agent is an account, with a name, tokens and a grant: its permissions, repositories, refs and expiry. Set a grant once, and it holds for every agent started under it. Ask for more, and the call is refused, naming the excess. Narrow it, and they're narrowed too. Revoke it, and they're cut off.
-
-Starting other agents is a permission of its own, off unless you give it.
-
-*Shows: the tree with one revoked, the call, the refusal. Real output from githost.ai replaces both, with enough of the answer to show where the new agent's token comes from (a cold reader looked for it).*
-*"The lowest role anyone above it has" is gone: both cold readers stumbled on it, and "role" is never explained.*
-*When a budget stops a session: add it to the grant's list, and "A budget comes out of its maker's, and a session stops when it's spent."*
-
 ## An agent asks, keeps working, and hears your answer.
 
 A question is a file in `decisions/`, with its options and the one the agent recommends. The agent carries on with that one on a branch, so nothing that rests on its guess is on `main`. Your answer is a click. githost commits it in your name and, through its Claude Code plugin, delivers it to the session that asked.
@@ -67,6 +57,16 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 *The fourth is close to what a real agent did: told that a customer still called v1, wren put it back (takeover-trial.md), though it was told in a comment and not by an answer. Before it ships, a real session on githost.ai has to hear an answer and change its own work.*
 
 **When an assumption shows beside the merge button, it joins this part:** "An agent that doesn't stop to ask says what it's assuming, and you see that before you merge." wren's own words are there for it: "External callers were not checked." It waits for that to cover a teammate's agents too, and it never says a mistake would have been caught: nobody has tested whether a person notices. The truer promise, later, is that the next agent can see a guess was a guess.
+
+## Set the limits once, and let an agent build its own team.
+
+An agent is an account, with a name, tokens and a grant: its permissions, repositories, refs and expiry. Set a grant once, and it holds for every agent started under it. Ask for more, and the call is refused, naming the excess. Narrow it, and they're narrowed too. Revoke it, and they're cut off.
+
+Starting other agents is a permission of its own, off unless you give it.
+
+*Shows: the tree with one revoked, the call, the refusal. Real output from githost.ai replaces both, with enough of the answer to show where the new agent's token comes from (a cold reader looked for it).*
+*"The lowest role anyone above it has" is gone: both cold readers stumbled on it, and "role" is never explained.*
+*When a budget stops a session: add it to the grant's list, and "A budget comes out of its maker's, and a session stops when it's spent."*
 
 *What these parts may say today, from product-head: the answer reaches the agent that asked, and not everyone working from the old guess; changing an answer tells nobody; a grant is a limit set once, and access isn't yet (you name the repository, then add the agent there again); and a decision doesn't reach an agent about to go against it.*
 
@@ -93,7 +93,8 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 ## Why these, and what was decided
 
 - **No heading leans on a pronoun.** The owner: a heading is often the first thing someone reads, so "it" and "they" stand for nothing yet, and "an agent" was the word missing.
-- **The plan comes first, then the team.** I'd had the team first. brand-audience and product-head both put it later, for good reasons: reading the plan answers the opening at once, and people who can't keep up with their agents need to see how they'd follow the work before they're offered more of them. It's judgment, and the evidence doesn't settle it. The team is still the part the page waits for.
+- **The order is plan, answer, team** (brand-audience, 2026-12-15). The plan is the clearest part, so it's first. This reader already keeps a PLAN.md, though, so the next part has to be what a file can't do: an answer that reaches an agent while it's working. Then the team, where a limit is the third thing said once, and it holds whether or not an agent remembers it. Ask the next cold reader: "You already keep a PLAN.md. What does this add?" If they can't say after the second part, the order isn't the problem.
+- **Nothing suggests that agents obey what's written down.** People say they told an agent and it did otherwise, one of them with the rule in five places. A grant holds because githost refuses, and that's the only place the page can say so.
 - **Workflows are on this page after all.** I'd said they were a second story. They're the same one: a team that can start agents can also decide when. I'd found that nobody wished for them after describing only the least of what they do.
 - **The page doesn't wait for budgets.** Grants are enough to say something true and new, and a reader who has just been burned would hold us to a limit that doesn't hold. Budgets go on the day they work, and they're still one of the two or three things this reader most wants. This rests on the fix coming soon after batch four; if the two arrive together, it ships with both.
 - **Page.md doesn't ship first.** It's true, and it would introduce githost to this reader without grants. It waits for the team part.
