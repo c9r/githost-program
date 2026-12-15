@@ -302,7 +302,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | Webhooks skip the operator's own Cloudflare protections. `repo` sends them (webhooks-queue.ts:35) without `global_fetch_strictly_public`, and Cloudflare's docs say a request to the Worker's own zone then goes straight to its origin. A repository admin could reach another site on a self-hoster's domain and read the answer in the delivery log. By reading, not tried. | plat-webhooks | Open, sent 2026-12-15. To be fixed first, on main: the flag on repo, auth and web, and a check in config/check.ts (platform-lead). In web it's the image proxy, where anyone who can write a comment chooses the address. **Narrowed live** (sh-cfdeploy): a Worker's own custom domain is reached properly even without the flag. Another site with an ordinary server behind it is still untested, so the flag is a precaution. |
 | A published action can read every secret its job was sent, though its step passed none. `action()` in crates/runner/src/job/actions.rs evaluates an input's default in the calling step's scope, so `default: ${{ toJSON(secrets) }}` in an action.yml gets them. `pre-if` and `post-if` see them too. By reading. | plat-md, runner-actions-2 | **Fixed** at `7ec1bf3aa`, read and passed; not landed, its image test to run. |
 | Someone who can't push picks the name of a file githost commits to `main`: `decisions/CLAUDE.md` in ask-1, and `issues/claude.md` from an issue titled "Claude", which is CLAUDE.md on a Mac. Agents read those as instructions. By reading. | plat-record (shared fix), projects-ux | Open, sent 2026-12-15. platform-lead prefers a name githost always makes itself to a list of refused names. |
-| An agent's push to a pull request's branch in a fork counts as the agent's own, so another agent of the same person can approve it. Found by plat-mainfix, by reading. | plat-mainfix, after /50 | Open, and named in pull-requests.md. Doesn't hold /50. |
+| An agent's push to a pull request's branch in a fork counts as the agent's own, so another agent of the same person can approve it. Found by plat-mainfix, by reading. | plat-mainfix, /52 | **Fixed** at `4b9ac7d2f`, read and passed; not landed, repo's whole suite to run. Asked for a test that a sibling's approval is refused after a fork push. |
 | Moving a pull request to another base kept its approvals, so one given by somebody who may only approve into `dev` counted toward `main`. Found by plat-gql. | plat-gql, pull-base-fix-1 | **Fixed** at `4240b17aa`, read and passed; not landed, tests queued. |
 | A token or grant with issues but not pull requests can approve a pull request through its review decision: `POST /decisions/:id` asks only `issues:write` (decisions-http.ts). Found by plat-gql, confirmed by reading; on main. | plat-gql | Open, sent 2026-12-15. Asked for: the review routes' own permission, on the base. |
 | A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
@@ -360,6 +360,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - **pull-base-fix-1** (plat-gql, `4240b17aa`): the base-change fix passed, its tests queued. An approval survives a new base only if the new rule keeps approvals, its giver may approve there, and nothing unseen comes in. Small, sent: kept tips can be removed early, a rewritten new base isn't noticed, and `refs` should be required. It and plat-mainfix/50 both use pulls migration 0013.
   - **back-budget/7** (`24cf10f33`): passed. A refused wake no longer makes githost ask again at once, without end.
   - **team-ids-1** with main merged in (`346b60d9f`): the pass stands.
+  - **runner-job-1** (plat-md, `a4fa8d930`), the runner takes one job by itself: passed. Anything in the container can use the job's report credential, so plat-actors' side must hold it to that one job, trust nothing in a report beyond it, and end it with the last report. To read when it's up.
   - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. hooks-watch is stopped for now; the rest is unread.
 
 ### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
@@ -479,7 +480,8 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
   - a push to `ended/*` starts no workflow or mod. Nothing found in the code prevents it today, so a stopped agent could run a changed workflow with secrets. By reading, to be tested;
   - an organization owner's stop is undone only by an organization owner;
   - someone removed from the organization can neither stop nor start its agents;
-  - what it set going earlier (auto-merge, a queue place, CI runs) is turned off or refused, or the page says otherwise.
+  - what it set going earlier: auto-merge and its queue place are turned off, and its CI runs' tokens can't write to githost. The runs go on, and the page offers to cancel them (product-head).
+  product-head agreed to all of it. Until it's all in, the page doesn't say a stopped agent can't change anything.
 
 ### signed-in-rules-1 (rev-authority as builder)
 
