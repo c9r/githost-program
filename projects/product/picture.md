@@ -113,6 +113,10 @@ Progress beside it says what neither does alone: 80% spent and 20% done (lead). 
 
 **An assumption with a date on it says what happens if you aren't back.** "I'm removing it on Monday" is fine on a branch. If it can't be undone, it waits for someone allowed to do it, and the line says so. (brand-audience)
 
+**The correction carries your sentence to whoever is building on the guess.** In brand-product's trial an agent found the work that needed changing and told the person, not its author. The author then asked the person which was true, and they had already said. Finding isn't enough, and neither is hearing that something changed.
+
+**What you say should last wherever you say it.** An approval on a numbered issue was missed by both agents that took over, and one on an issue kept as a file was found by both. Nothing tells the person there's a difference. I don't have an answer to this yet.
+
 ## From conversation to structure
 
 You can always just talk to your agents. But a conversation belongs to whoever was in it. Structure gives words a place, an order and a link, so someone who wasn't there can find them, weigh them and change them. That's the test for each piece of it: **does it help someone who wasn't in the conversation?** (the owner and lead)

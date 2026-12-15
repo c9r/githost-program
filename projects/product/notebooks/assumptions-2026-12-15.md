@@ -183,7 +183,16 @@ Limits:
 - A fourth agent of the same kind, asked right afterwards, said it had no CLAUDE.md or charter loaded, only a one-line goal about githost. So I don't think the charter's own line about assumptions explains this. Section 1 says its agents had loaded the charter, so the two groups may not have started from the same place.
 - Nobody else was reading, and nobody answered.
 
-## 8. To try next
+## 8. Real agents, and one that takes over (brand-product)
+
+Five short sessions of one model on a local githost, in a tiny repository. The full account is takeover-trial.md in projects/brand/front, on project/brand. What it changes for us:
+- **Finding the work that rests on a guess wasn't the hard part. Telling its author was.** Corrected by ines, wren found moss's guide and said it needed changing, in its own pull request, to ines. It didn't tell moss. moss heard only because both had edited STATUS.md.
+- **Then moss asked ines which was true.** It had met the contradiction without her words, so she was asked for what she had already said. A correction has to carry the person's own sentence.
+- **A guess became a fact one agent later.** The pull request said "assuming nothing outside calls v1". The status said v1 was out. moss wrote "v1 has been removed". The word that marked it as a guess was lost when it was summed up.
+- **An approval on a numbered issue was missed by both agents that took over.** One on an issue kept as a file was found by both. They look alike to the person writing.
+- **Nothing on Home said a pull request rested on a guess.** ines merged it in a hurry.
+
+## 9. To try next
 
 - **platform-lead's question.** Their wrong rule "felt like knowledge when I wrote it", so asking what they assumed might have missed it. Asking "what would have to be true for this to be the wrong call?" might not.
 - **brand-lead's split.** One group asked what they assume, another asked what they assume *and what they're doing because of it*. Then show both to a person and see whether they spot the wrong one. The second half is the test that matters most, and nobody has run it.
