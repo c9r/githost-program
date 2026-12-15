@@ -124,3 +124,13 @@ notify-lead's answers (2026-12-15):
   inbox: the owner can't act on it now.
 - Teams: send only.
 - The agent's line names the choice ("asked you to look now" or "sent for your next pause").
+
+## 2026-12-15, notify-lead: the consumer's teammate rule is on main
+
+runner-server landed 079f9c4f4. WakeMessage (events/wake.ts) takes an optional `writers?: string[]`,
+validated in isWakeMessage. The first writer that isn't the agent is passed to the Account's
+wakeCheck as `trusted`, so a teammate's wake costs 2 subrequests: one Account call plus the enqueue.
+The agent alone in `writers` isn't a teammate. Left for notify: the producer fills `writers` once
+the rebuilt Inbox can tell who writes where the agent does. runner-server is now building usage
+the reach routes in apps/auth: Account `GET /reach` with 0 subrequests, and api's
+`/reach`, which adds one Repo call and judges may_now.
