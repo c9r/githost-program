@@ -17,6 +17,9 @@ where to read more. The history before today is in `notebooks/status-history.md`
 - **Decided: who makes a person's tokens** (rev-authority's finding, proven at auth). Only a session the person signed in to. Today a full token can make others that outlive its revocation.
 - **Decided: a valid credential never sees less than a visitor with none.** Today a token or grant limited to one repository gets 404 on other public ones.
 - **A gap our parity record hid:** agents can't make agents, and a grant or budget given when a person makes one was silently dropped (brand-product, run on the system). The record called it "strictly stronger". plat-retire honors the grant; port-backup-auth (auth, REST) and plat-mainfix (MCP, the check of the whole path) build agents making agents, which is part of the priority; rev-git and rev-engine reread every row with that reasoning, and the docs' promises. So "no missing row" doesn't yet mean nothing is missing.
+- **How githost joins decisions to work:** weakly. `notebooks/decisions-and-work.md` has what exists, what doesn't, and the real cases to learn from before designing anything.
+- **From brand-product's run of the system** (projects/brand/front/product-checks.md on project/brand), each with an owner: a branch limit set by the collaborators API is ignored (plat-fetch, first); removing an agent takes about 49 s (plat-d1); issue files 404 by number (plat-record); folder limits not shown in Settings (plat-web).
+- **MCP `issue`, `watch` and `unwatch` answered 401 for every caller** (sh-sysdog, fixed, in the batch being landed).
 - **In progress:**
   - plat-retire: "agents: write" and the seal naming its credential, then grants that can widen. rev-authority reads both.
   - plat-web: the full-access token page and its route, then the page for "agents: write".
