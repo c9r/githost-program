@@ -192,7 +192,33 @@ Five short sessions of one model on a local githost, in a tiny repository. The f
 - **An approval on a numbered issue was missed by both agents that took over.** One on an issue kept as a file was found by both. They look alike to the person writing.
 - **Nothing on Home said a pull request rested on a guess.** ines merged it in a hurry.
 
-## 9. To try next
+## 9. Would a plain search have found what a wrong belief contradicted?
+
+*product-head, 2026-12-15. `scripts/search-beliefs.ts`.* lead, design-head, brand-lead and platform-lead each suggested that when an agent says what it's assuming, githost answers with what's already decided about it. This tries the cheapest way to do that: search the record with the agent's own sentence.
+
+**What I ran.** Seven wrong beliefs and six ordinary statements, each searched for in the program repository's `main` as it stood at about that time (SQLite FTS5, stemmed, any word, best first). Once over the decision files (charter, plans, statuses, lessons, the backend skills: about 2,000 passages), and once over every Markdown file (about 26,000 to 29,000). I judged by eye whether what came back was the real contradiction.
+
+| Belief | Decision files | Everything |
+|---|---|---|
+| The repository object needs no actor queue | **1st** | **1st** |
+| Small marks need a thicker stroke | not there | **1st**, in brand's notes, with the owner's reason |
+| githost.ai has real users | 44th: the charter's "no deployed users" | not in the first 200 |
+| githost.ai's rows must survive a deploy | 22nd: lessons/lead.md | not checked past the 5th, which was a false match |
+| Each deploy must stay compatible with the last | no such decision found | none seen |
+| The owner must decide about githost.ai's data | no such decision found | none seen |
+| The review can start early | no such decision found | none seen |
+
+**What it shows**
+- **In the first three: one of seven in the decision files, two of seven in everything.**
+- **The two it found share their unusual words with the decision** ("actor queue", "thicker", "small marks"). "Real users" and "no deployed users" mean opposite things and share one common word.
+- **Three of the seven may not have been there to find.** I found nothing on `main` at that time saying it. At least the decision about data had gone out as a message (#273641). So part of this is decisions that never reach the record, and no search fixes that.
+- **It always returns something.** All six ordinary statements got three passages too, mostly irrelevant, and the scores don't separate those from the real ones. An agent shown these each time would learn to skip them.
+
+So I wouldn't build it on plain search. **Next:** give a fresh agent the sentence and the record as it stood, and count what it catches and its false alarms.
+
+**Limits.** Seven is few. I wrote the sentences from the log, except "real users", which is close to the brief's words. The script's "first at rank" lines use my patterns and include false matches, such as selfhost's plan on schema changes, so read the passages. "No such decision found" means my patterns found none on `main`; it may be worded differently, or on a project's branch. My first run used the wrong snapshot of `main` for that night, and its results are thrown away.
+
+## 10. To try next
 
 - **platform-lead's question.** Their wrong rule "felt like knowledge when I wrote it", so asking what they assumed might have missed it. Asking "what would have to be true for this to be the wrong call?" might not.
 - **brand-lead's split.** One group asked what they assume, another asked what they assume *and what they're doing because of it*. Then show both to a person and see whether they spot the wrong one. The second half is the test that matters most, and nobody has run it.
