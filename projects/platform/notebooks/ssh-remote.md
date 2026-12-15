@@ -14,12 +14,13 @@ now? SSH has no HTTP body cap, so it removes the 100 MB push limit. Sources were
   add-on that allows one SSH app per zone, and its origin can't be a Worker. The SSH server would
   be an always-on Container reached through Cloudflare Tunnel on a virtual network, which is a
   beta path. That's spending, so it's the owner's call.
-- **SSH over WebSocket works today at no cost,** but every client needs a ProxyCommand. It suits
-  agents more than people.
+- **SSH over WebSocket works today at no cost,** but every client needs a ProxyCommand. That
+  breaks the client principle, so it's out.
 - **Recommended:** one sans-IO SSH server crate in Rust that builds to wasm and native. Auth by
-  keys registered to people and agents. One connection per git command, piped to the engine.
-  Deploy it in the Container behind Spectrum if the owner buys Spectrum, and move the same crate
-  into a Worker's `connect()` when inbound TCP opens.
+  keys registered to people and agents. One connection per git command, piped by a Worker or
+  Durable Object's `connect()` straight into that repository's engine Container. That shape waits
+  on Cloudflare's inbound TCP. Spectrum isn't recommended: its single origin brings the 100 MiB
+  cap back (below).
 
 ## (a) `triggers.connect` and the `connect()` handler
 
@@ -93,6 +94,24 @@ now? SSH has no HTTP body cap, so it removes the 100 MB push limit. Sources were
 | Other | none | Tunnel and a virtual network (I believe free; to confirm) | none |
 | Client IP | yes | no (no Proxy Protocol on private origins) | yes (Worker) |
 | Unmodified git client | yes | yes | no (ProxyCommand) |
+
+## Why not Spectrum: the single-origin ceiling (lead, 2026-12-15)
+
+- Spectrum's virtual-network origin is a single private address. So every tenant's SSH would
+  funnel through one box, the Container behind `cloudflared`.
+- githost's engine is per repository: each repository's packs are handled by its own engine
+  Container. That one box would have to pipe each push onward to the right repository's engine.
+  The onward hop is the Container's outbound path, which caps a request at 100 MiB. So the cap
+  that SSH exists to remove comes back.
+- Running every repository's engine in that one box instead would undo the per-repository
+  design, and it would be one machine's capacity for all of SSH.
+- **So Spectrum isn't recommended.** The shape githost is ready for is inbound TCP to a Worker or
+  Durable Object, piped with `getTcpPort().connect()` into that repository's own engine Container.
+  It's one connection, and the pack goes straight to the engine that stores it. That waits on
+  Cloudflare opening inbound TCP, and the code can be ready before then.
+- **Client principle** (lead and the owner): githost never asks a client to do anything plain git
+  doesn't already do. `git push git@…` over SSH is plain git. A ProxyCommand or helper is not, so
+  (c) is out.
 
 ## Recommended design
 
