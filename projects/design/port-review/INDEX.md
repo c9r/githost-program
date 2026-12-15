@@ -132,3 +132,7 @@ attention, never danger.
 - 2026-12-15, plat-web/41, design-head: folder header open-pulls counter accepted; About "100+" accepted until ref-counts
   closes; tree-commits holds the Overview file list and /tree (last commit message and date per entry). Frame against
   main's file list since 7993e13d5 once it lands.
+- 2026-12-15, releases (plat-actors b7a177dc2), design-head: signed from sheets/releases/; fix after: no notes → no
+  empty band. Org description (web-account/15): in the identity card under the name, muted; out of the main column;
+  "Repositories" heading flush with the column; gap between "Private" and "Updated…"; full-width Description input.
+- Tooling note: a magenta strip under a frame is the capture padding a page shorter than the viewport, not the page.
