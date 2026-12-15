@@ -5,7 +5,7 @@
 **The front page is being worked out again from the product.** The owner, on the live page: it doesn't cover some of githost's main features, governance and budgeting among them, and it reads as if nobody researched what githost is and does (#379057). That's fair. Several rounds today reworded a page whose content nobody had checked against the product. So the order is: know the product, know the people it's for, decide what the page has to say, then write it, with design-head designing alongside. What we know and who is doing what: front/README.md.
 
 - **Live on githost.ai:** a small true repair (fe14cec2e). The hero is "Keep your agents on the same page."; the claim that agents run agents is gone, because they can't on githost.ai yet. The owner called the hero and the line under it excellent; the rest of the page is still to be worked out.
-- **On githost main, waiting for a deploy:** 32d0a46cc. The page said "Decide once, and every agent hears it" and that a comment reaches the agent mid-task. Neither holds today, so both are gone.
+- **Live on githost.ai, with the whole of fe14cec2e under it:** front.astro from 32d0a46cc. The page said "Decide once, and every agent hears it" and that a comment reaches the agent mid-task. Neither holds today, so both are gone.
 - **The idea being argued:** front/idea.md.
 - **Parked:** githost branch brand/front-6, a rewording of the same thin content. It isn't for landing.
 - **Record:** the old briefs, message tests, insights, themes and drafts are deleted. They read as settled and kept teaching writers ideas the owner had turned down.
