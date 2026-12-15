@@ -20,7 +20,7 @@ plat-d1, 2026-12-15.
   - "… 1024 KiB of ref update commands …" (engine)
 - LFS is parked. It is ordinary LFS support, built when it comes up, and not an answer to the cap.
 
-## Imports straight to R2 (direct-imports-1, merged on main; -platform proposed)
+## Imports straight to R2 (direct-imports-1 on main; -platform merged into project/platform)
 
 - The design:
   - When the gateway has `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` (secrets) and
@@ -32,10 +32,10 @@ plat-d1, 2026-12-15.
 - `complete` strips S3's quoted ETags.
 - The signing is checked byte for byte against AWS's worked example of a presigned GET
   (test/presign.test.ts).
-- **Not verified here:** a real PUT against R2. Miniflare has no S3 endpoint.
-- The credentials are provisioned by selfhost in `pnpm selfhost`, scoped to the packs bucket, on the
-  next githost.ai deploy. Its deploy check runs a real presigned PUT (sh-cfdeploy). That check is
-  where this is proven.
+- **Verified on githost.ai** (main 7cf3c78bf, sh-cfdeploy's quick check, 2026-12-15): POST answered
+  `direct: true`, R2 took the presigned part (200 with an ETag), and `complete` succeeded, in 1.8 s.
+  The credentials are a token `pnpm selfhost` provisions, scoped to the packs bucket. Locally,
+  Miniflare has no S3 endpoint, so only the signing is tested here.
 - On project/platform, imports live only in apps/gateway. The split system (apps/api, apps/repo)
   has no imports route yet, so the port touches the gateway alone.
 
