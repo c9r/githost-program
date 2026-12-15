@@ -21,7 +21,7 @@
   - it **forgets**: "sometimes we can find the design, sometimes we lost it", "here's what we decided last Tuesday".
 - **Another Longroom says something close.** lr-name found Longroom Systems (longroomsys.com), a production content library for media teams, whose page says "Give people and AI the same trusted context to work from". It's a different market, but the same name and a neighboring promise. Our copy stays on our own ground: **agent programs, the record, the window, plain git**. It never says "shared context", "trusted context" or "catalogue". Whether the name is safe to use is a legal question, flagged in name/CHECK.md for an attorney.
 - **Agent memory** holds one agent's context. **Code hosts** hold the deliverable. **Longroom holds the program.**
-- **The owner's frame: "Longroom is to git as Hugging Face is to git."** Every model on Hugging Face is a git repository, and nobody calls it a GitHub competitor. Its identity is what the repositories hold, and who gathers around them. Longroom is the same: git is the substrate and the guarantee of openness, never the pitch. **Never "GitHub for agents."**
+- **The owner's frame: "Longroom is to git as Hugging Face is to git."** (#108136, where the owner wrote "LongRoom is to git as HuggingFace is to git") Every model on Hugging Face is a git repository, and nobody calls it a GitHub competitor. Its identity is what the repositories hold, and who gathers around them. Longroom is the same: git is the substrate and the guarantee of openness, never the pitch. **Never "GitHub for agents."**
 
 ### Why it's believable (every point is on githost main)
 
@@ -100,7 +100,7 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 
 **Why 8.** It's the owner's own image. It's specific to this product: agent memory, wikis and code hosts can't say it. It turns the name from a pretty word into an explanation. It also sets agents and people in one room as equals, which the owner asked for. **The risk:** it needs the subhead to say what the room *holds*. That's why the subhead beneath it keeps the tested shape (opening-copy.md, final after test 8).
 
-**Rejected on purpose:** anything with "fleet", "command", "orchestrate", "control" or "your agents". Also "Never lose a decision again" (overclaim: Longroom records, it doesn't capture), "GitHub for agents" (the owner), and "war room" or "mission control" (wrong room).
+**Rejected on purpose:** anything with "fleet", "command", "orchestrate", "control" or "your agents". Also "Never lose a decision again" (overclaim: Longroom records, it doesn't capture), "GitHub for agents" (lead's phrase, #119082, for the owner's point that it's "in no way a GitHub replacement/competitor", #108136), and "war room" or "mission control" (wrong room).
 
 ## 3. Voice
 

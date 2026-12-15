@@ -78,3 +78,53 @@ Ambiguous:
 - "Dig it" (#84506) — recorded as approving F4 and the world board. It came 2 s after lead sent F4/the board (#118052) and ~90 s after lead's answer (#118050) to the owner's question about the stones' original thinking (#84429). Which it answers isn't settled by the log. Noted inline in judgment.md. STATUS.md and HANDOFF-front.md lean on the same "Dig it" as approval of the identity/front page — parent's scope.
 - "the owner's Lean" / "It's the owner's Lean with the grace back" — the owner never names the Lean; they saw a board with Lean, Pair, Step and said the stones were strongest (#83060). Lead later called it "the Lean you chose" (#117972). Left as is (brand's inference, already explained in the note just above it).
 - "The owner preferred the warm palette" rests on the owner's side relaying the owner verbatim (#58424, asUser). Treated as the owner's words.
+
+## identity/, front/, issues/, docs/, mark/ (brand-credit fork, 2026-12-14)
+
+Fixed (the credit was wrong or overstated):
+- front/BRIEF.md:19 — "The line (the owner's)": "Let your agents work together in git, instead of through you." — log: brand's and product's line (lead relays #169276, #169278); the owner approved it "good enough for now" (#169512) — fixed
+- front/BRIEF.md:7 — line and critters stay "because the owner chose them" — the owner approved the line (#169512) and likes the critters (#225036) — fixed
+- issues/readme-and-line.md:7,19 — "the line the owner chose", "(the owner, for now)" — same as above, #169512 — fixed
+- issues/readme-and-line.md:23 — quote "they look really good" — the owner wrote "It looks really good, at least." (#178526) — fixed to the exact words
+- identity/g-critter/g-critter.ts:30 — the favicon's small drawing is "the one small drawing the owner has liked" — the owner's "works surprisingly well at small sizes" (#225036) was about the critters; lead corrected this (#225886) — fixed
+- identity/g-critter/README.md:56 — "The owner, lead and brand-lead all saw ... without it the G went flat, a bent tube" — the owner noticed the line's absence and asked why (#226033); then said "It looks flat and bland without it." (#226036); "a bent tube" is lead's reading (#226089) — fixed (brand-credit added #226036)
+- identity/symbol/final/src/m1.ts:17–18 — "The owner chose the first Lean" / "Owner's Lean" — the owner chose the stones (#83060); that it was the first Lean they saw is lead's reading (#83046) — fixed
+- identity/symbol/final/src/f2c.ts:19 — the ink-tile icon is "the pairing the owner said 'looks great'" — the owner said "The brown dot on the black background looks great" (#83469), and also "The clay background looks fantastic for the icon" (#83556), which the board left out — fixed
+- identity/gesture/README.md:11 — "githost's spirit as the owner holds it, room to try things and a record to trust" — the wording is githost-product's (#80423) from brand's reading of the owner (BRIEF-2.md); the owner later found "Room to try. A record to trust" a line that "doesn't actually tell you anything" (#84589) — fixed
+- identity/mark/README.md:9 — "The owner liked the curl-G as a sketch" — the owner wrote "I like the curl-g" (#138783); "as a sketch" isn't the owner's framing — fixed
+- identity/world/refine/src/r4.ts:23 — "the surface the owner chose for long reading" — the owner preferred the warm palette (#58424); nothing on long reading — fixed
+- identity/symbol/README.md:30 — "the owner can't stand default-looking" — no such words; nearest is the owner on "bland and generic" (#58565) — fixed
+
+Ambiguous:
+- identity/symbol/refine/README.md:17 and src/board-r1.ts:18 — the owner's "less clay" — only in design-director's report of the owner's history (#76290); there's no owner message with those words (the design-era feedback may have been spoken or in a different phrasing). Reworded as reported by design-director.
+- issues/readme-grid-captions.md:9 — "The owner saw it on a phone" — the owner's note (#178583) was on an image of the captions; lead's set included a phone render (#178466), but which image is unclear. Cited, wording softened.
+- identity/mark/README.md:129 — "the owner's ask ... G made into one critter" — the owner's words are "a flat cartoon instead of a critter" (#199108) and "it's a colony, not a critter" (#201744); "one critter, the G itself" is lead's statement (#201839). The line already says "as lead and brand-lead have now stated it"; cites added.
+
+Holds (cites added): branch #84265, #83060; mark/README quotes #199354, #199108; favicon #194616, #194347, #138783; symbol/final #83060, #99089; export.ts #84173; f2b #83385; g-critter lockup #142481, #225134; g-critter.ts #225134, #225193; g-critter README #225134, #225481; front/BRIEF #195838, #72349; readme copy #178583; grid captions #180742; docs/PARTS #195650, #229957, #230146; docs/USERS #197014; mark/BRIEF #131120, #113323, #114503, #111302, #109207, #109308, #114948; mark/STATUS #137114, #137300, #138783, #139050. Unchanged and holding: mark/lr-room/README.md and src (#137114, #137300, #138783, #139050); naming/ (no credits beyond "the owner's call").
+
+STATUS.md:11 (handled in the top-level section): the owner did say "It looks flat and bland without it." (#226036), so "flat" is the owner's; it now cites that.
+
+## Older notes: longroom/, territories/, colony-name/ (brand-credit fork)
+
+Corrected:
+- longroom/STATUS.md:4: credited the owner with "within a designed vocabulary — as it should be. Excellent." The log shows "within a designed vocabulary" is lead's (#144381); the owner quoted it back and said "as it should be. Excellent." (#144446). Fixed.
+- longroom/STATUS.md:60: said "more directions at its level, not variants of it". The owner asked for "more variations that are as creative and beautiful" (#109996). Fixed, with "not variants" marked as our reading. "Back lr-room, leave it alone": the owner said "Let it explore on its own with minimal interference. The others are duds." (#110040); "no curation notes, fix lists or check-ins" was lead's spelling-out. Fixed.
+- longroom/room/README.md:98: credited the owner with noting that D6's daylight kept more of the glow. That note was brand's and lead's (#119279, #119283); the owner said "Light mode is too cartoonish now. The glow is important." (#119281). Fixed.
+- longroom/letter/README.md:9: the owner's word was "boring" (#109996); "well made, but legible at a glance and finished" is lead's reading. Fixed.
+- longroom/room/kit/README.md:73: the owner's "more depth to its spiral" and "flat, heavy and uniform" compared curl-g with gm (#139050), not with a small favicon drawing. Fixed to say so. Also cited #138783, #142481 and #112431.
+- longroom/strategy/strategy.md:103: credited "GitHub for agents" to the owner. The phrase is lead's (#119082); the owner said "in no way a GitHub replacement/competitor" (#108136). Fixed. Also :24, the Hugging Face frame, now cites #108136 and the owner's own spelling.
+- longroom/name/CHECK.md:91: quoted the owner as saying "never servitude, room, openness, trust." That isn't a quotation. "servitude" is lead's word (#117894) for the owner's reaction (#79890), and "openness" never appears in the owner's messages. Fixed.
+- colony-name/BRIEF.md:7: quoted an "intrigue and ethereal quality". Replaced with the owner's actual words (#109996, #111302).
+- colony-name/BRIEF.md:31 and SHORTLIST.md:25: the reasons githost works ("an empty word", "host is biological") were lead's (#119378); the owner said "githost.ai would work with the colony identity, lol" (#112562), and only later made the biological sense their own (#134489). Fixed.
+- colony-name/CHECK.md:53: counted the 2019 shutdown and the abandonment reasoning among "the owner's checks". The owner asked about it (#134450) and lead answered (#134465); the owner's own check was USPTO (#134466). Fixed.
+- territories/record/README.md:53: "less sand, less clay" holds in substance (#72394, via design-director #76290). "Square corners" and "Red Hat Text" as the owner's asks aren't in the owner's messages: their complaints were about bars on rounded boxes (#72346), and Red Hat Text was design's pick by trial. Fixed.
+- colony-name/SHORTLIST.md:39: the Git mark ruling came "from the owner's side" (#132783, #132807), not via lead. Relabeled.
+
+Holds (event numbers added where useful): PRESENTATION.md (pulls against the creature #111507/#112538; two moods #112431; "Many lights" #110674/#112512); longroom/STATUS.md:88 (#110674, #112512); SHORTLIST decisions (#114502, #114503, #134489, #134514, #134548, #134644); and, without edits, the colony "beautiful, artistic and intriguing" #109996, "brilliant" #110470, the L icon #109207, octocat/variety #109308, "hallucinated rules" #109365, "cutting edge AI, not a bank" #108714, Floating ink #111319, the cup #111460/#111061, intrigue/ethereal #111302, D6 #111091/#111120, cartoon out #111401, D9/D10 tile #111702/#111715, "looks great" #112410, the colony with githost #112619, D11 #113239/#113323, the bordered tile #114948, stalky strokes #112051, head crowding #110705, "without the dark background" #110746, D13 #131727, line weight #131792, the stones #83060/#84506/#84870, "no identity here" #79874, the window line #108063, the Hugging Face frame #108136, Trinity/long horizons #108031/#108059, USPTO for longroom #108318, longroom.ai #107996, the agency pass #108097, Velella #111202, gitrium #133855, "fleets of agents" #98784, "agentic development programs" #101064.
+
+Ambiguous, left as they stand:
+- longroom/strategy/strategy.md:101: "sets agents and people in one room as equals, which the owner asked for". No owner message found asking for "equals"; closest is #98784 (agents and the people who oversee them).
+- colony-name/BRIEF.md:22: "The owner's taste is beauty and craft, never generic": a fair summary, but not a quotation.
+- longroom/world/README.md:3 and open/README.md:5 list "never servitude" among the owner's words. It paraphrases #79890 ("slave"); "servitude" is lead's word.
+- "From the owner's side" messages (asUser, e.g. #132783 on the Git mark) are sent as the owner but written by the owner's side. I've counted them as the owner's, and marked them where the notes said "via lead".
+- longroom/name/CHECK.md:68 treats "LongRoom" as the owner's form. The owner later leaned against the inner capital (#108911). Not edited, because the note is a dated record.
