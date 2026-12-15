@@ -364,6 +364,8 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - **ask-1** again at `3d785f680` (plat-record): passed. The file's name is githost's, and control characters and Unicode's line separators are refused.
   - **issue-branch-2** (plat-record, `edb6ebdfb`), writing issues to a project's own branch: passed. The branch is judged in the step that picks it, again right before the commit. Columns, views and closing stay on the default branch.
   - **pull-base-fix-1** again at `3afc830f5`: passed, with the decision route (table), a rewritten new base now noticed, and `refs` required. Kept tips removed early waits for kept-tips-2.
+  - **retired-2** (plat-git, `ffac791cd`; only `393ac0c23` is new), what a retired agent hadn't heard goes to whoever stands in: passed, waiting for its system check. The sender's kind, owner and top of chain are read from the directory as they stand now, which is all `requireMessageable` uses. A message from someone revoked since still arrives, since it was allowed when sent.
+  - **back-budget/5**'s run on serve:system passed on `f8138ea57`, so its pass no longer waits on anything.
   - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. hooks-watch is stopped for now; the rest is unread.
 
 ### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
