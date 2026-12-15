@@ -2,7 +2,9 @@
 
 *projects-ux, for design-head, 2026-12-15.*
 
-**Now: porting Projects onto the system (githost main since 1b1c9a187).** The switch kept the platform's tree,
+**Landed: Projects on the system, githost main f266d1539..e8009acc9 (unwalked).** On a minimal fixture under ines (seed-system can't finish locally: org-repo and invitation 404s, with platform), every Projects route answers 200 and draws, in Board, Table and Roadmap, with ?view=, ?q= and lanes. port-review walks it against 1b1c9a187^2 next.
+
+**How the port went: porting Projects onto the system (githost main since 1b1c9a187).** The switch kept the platform's tree,
 which had ported Projects from old main at dcb84113f, before the table, saved views and roadmap. Its page was
 the board and a plain list.
 - **How:** a three-way apply of old main's changes since that base (dcb84113f..1b1c9a187^2) for Projects'
