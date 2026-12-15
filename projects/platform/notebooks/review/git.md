@@ -447,3 +447,38 @@ What went wrong on the way:
 Left out, and said in ci.md: merging with the token (GitHub allows it), since merge-path assumes an account in about eleven places. Changing workflow files with it should be refused: `issues/job-token-writes-workflows.md`. Approving a pull request your own job opened: rev-authority took that to plat-mainfix.
 
 Tests: before merging batch four, api 905/905, and 480 of 482 in the Repo files it touches. The two failures were main's own by my reading, and batch four changed both. Nothing has run since the merge but type checks.
+
+**Later the same day:** rev-authority read it and passed it. At 90df37026: api 914/914, 21 of repo's test files 497/497, gaps 3/3. platform-lead put it in the next deploy's batch. A job's pull request will count, for required reviews, as the run's `actor`, not its `triggeringActor`: a re-run changes only the second, so counting it would let someone free themselves to approve by having another person press re-run (plat-mainfix builds it).
+
+### The sweep of docs and parity rows, and who took what (rev-git, 2026-12-15)
+
+I read the docs' promises and every "different" or "declined" git row against the code. All of it by reading; nothing was run to find these.
+
+| # | Found | Who | Outcome |
+|---|---|---|---|
+| 1 | Docs name routes that aren't served; `/api/events` is one | rev-engine; plat-record builds the events | docs-routes-1 ready; events in progress |
+| 2 | An org's agent goes quiet when its creator leaves | plat-retire | with them |
+| 3 | An org's owner can't fund its agents (G-263) | back-budget | with them |
+| 4 | Creating a repository drops `homepage` and the settings | rev-git | built, missing-inputs-1 |
+| 5 | Releases ignore `make_latest` | rev-git | built, missing-inputs-1 |
+| 6 | Search drops a qualifier it doesn't know and answers the wider result | rev-git | built: 422, naming it |
+| 7 | A commit's files stop at 300 (G-452) | rev-git | built: pages to 3,000 |
+| 8 | Syncing a branch the fork lacks is a 404 (G-120) | rev-git | built: created at the parent's tip |
+| 9 | A release's target can't be a tag or an older commit (G-147) | rev-git | built |
+| 10 | Empty `restrictions`, as Terraform sends, are refused (G-478) | rev-git | built |
+| 11 | Issue search takes one `repo:`; the docs say five | rev-git | built: five |
+| 12 | The docs promise a storage warning on push | rev-engine | taken out of the docs |
+| G-132 | A fork's pull loses its head when its author loses access to the fork | plat-actors | adopt on push agreed; my review's points are in their plan |
+| G-284, G-365 | Read again | none | right as they are |
+
+missing-inputs-1 is 5cf97411c, on job-token-1. What each choice rests on:
+- **Issue search over five repositories** reads each one apart (its access, then its reviews), since a repository's reviews come from its own Tenant. At most 13 calls, 16 with the caller's. I preferred that to asking one merged read for a list of ids, which would miss a public repository the caller has no source for.
+- **A missing branch on a fork that isn't public** goes through the engine's `adopt`, not `merge`: there's nothing to merge, and `adopt` stores only what the branch reaches beyond the fork's default branch, so the parent's other objects stay unlisted (G-fork-23's rule).
+- **`latest_at`** is NULL (by publication), -1 (never) or the time it was made the latest. The order is the larger of it and `published_at`, so a later release takes over without anything being cleared.
+- **A commit as a release's target** is asked of the engine only after the caller may write, and only when no branch is at it.
+
+Not checked against GitHub itself: what it answers to a sync of a branch the fork lacks (its docs don't say).
+
+**Found after the list, sent to platform-lead, not yet anyone's:** nobody tells agents any more that AGENTS.md, CLAUDE.md or CODEOWNERS changed (docs/api/overlaps.md promises it; no parity row); v3.md's "every GET has an ETag"; billing.md's 6-hour reserve (1 hour in the code); troubleshooting.md quoting messages that aren't printed.
+
+Parity rows that were simply stale (the code had moved on): G-207, G-230, G-270, G-276, G-318, G-323, G-443, G-476. A row's reason goes out of date silently, because the check only holds its anchor, so a claim of "not yet" is worth reading again whenever its area lands something.

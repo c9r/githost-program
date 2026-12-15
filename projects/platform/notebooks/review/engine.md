@@ -434,8 +434,8 @@ and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's
 | What | Who notices | Where | How known | Owner |
 |---|---|---|---|---|
 | `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | ran | rev-engine: fixed, on main in e07d8be0c |
-| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: proposal/rev-engine/role-guides-2, waiting for its last test run |
-| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: proposal/rev-engine/start-repos-1, not run yet |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: in proposal/rev-engine/start-repos-3 with the row below; rev-git passed it by reading |
+| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: proposal/rev-engine/start-repos-3; rev-git passed it by reading |
 | `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
 | `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
 | An organization's owner can't message its agent (A-257) | organization owners | packages/directory/src/read.ts messageRoot | ran | plat-git |
@@ -470,6 +470,14 @@ where the sweep above ran it. "Nothing" means no REST route under any name.
 | Every account, for an administrator (`GET /api/admin/accounts`) | auth.md:63 | one account by name |
 | Blame, highlighted source, and the last commit of each entry in a folder | repositories.md:291, :381, :359 | the web's blame page; nothing found for the last commit of each entry |
 | Auto-merge, dismissing a review, applying suggestions, resolving threads, editing a review comment | pulls.md:414-614 | already with plat-fetch |
+
+Two found later: v3's pull request lacks `waiting_on`, `checks`, `code_owners`, `mergeability` and
+`viewer`, and v3 `activity` lacks on-behalf-of, the session and the archived tip.
+
+**Decided (platform-lead, 2026-12-15), all after the next deploy.** plat-record builds the event feed, with
+an agent's activity as a filter of it. plat-fetch builds the pull request fields, the activity fields, and
+the review and auto-merge routes. Conversations and the board aren't built over REST. The docs for the rest
+go, in proposal/rev-engine/docs-routes-1, which keeps the docs of what is being built.
 
 **Only the docs are wrong: another route does the same.** Issues and their comments, labels, milestones,
 assignees, reactions, pulls, reviews, collaborators, decisions, releases, provenance, tokens and repository
