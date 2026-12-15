@@ -300,7 +300,8 @@ before anything is built. The semantics agreed:
 - **What the agent is told:** who asked, their relation and role, and which they chose. The guide
   says a "send" is no reason to stop.
 - **Compose's read (runner's):** `GET /api/v3/users/<agent>/reach?repo=<owner/name>` →
-  `{state, goal: {repo, number|path, title}|null, owner, funder, may_now}`. A session's goal is an
+  `{state, goal: {repo, number|path, title}|null, owner, funder, may_now, default: "now"|"send", manage}`
+  (`default` and `manage` added for design-head's settled frames, so the page never compares roles). A session's goal is an
   issue or issue file, so the line can say "working toward atlas#6". It's judged for the viewer by the
   submit's rule, at 3 subrequests (the Account; the repository's role and the goal's title), and goes in
   the Account Domain. (I first said the goal was free text; notify-lead corrected it.)
