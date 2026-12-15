@@ -44,7 +44,7 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | status | route | caller (first hit) |
 |---|---|---|
 | 405 | `DELETE /api/v3/orgs/X/members/X` | web(apps/web/src/lib/orgs.ts:1) |
-| 404 | `DELETE /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) |
+| 404 | `DELETE /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
 | 404 | `DELETE /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) |
 | 404 | `DELETE /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) |
 | 404 | `DELETE /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) |
@@ -57,9 +57,9 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `GET /api/v3/repos/X/X/actions/runs/X` | web(apps/web/src/components/ChecksSummary.astro:15) |
 | 404 | `GET /api/v3/repos/X/X/actions/runs/X/jobs` | web(apps/web/src/components/states.ts:46) |
 | 404 | `GET /api/v3/repos/X/X/actions/workflows` | web(apps/web/src/lib/api.ts:1218) |
-| 404 | `GET /api/v3/repos/X/X/overlaps` | mcp(apps/mcp/src/tools/overlap-tool.ts:4) |
-| 404 | `GET /api/v3/repos/X/X/pulls/X/view` | web(apps/web/src/lib/collab.ts:139) |
-| 404 | `GET /api/v3/repos/X/X/watches` | web(apps/web/src/lib/account/watching.ts:3) |
+| 404 | `GET /api/v3/repos/X/X/overlaps` | mcp(apps/mcp/src/tools/overlap-tool.ts:4) | **Served** in proposal/rev-git/overlaps-1 (rev-git), main's shape, ≤ caller + 3. mcp's tool calls the Repo directly; the hit is its comment.
+| 404 | `GET /api/v3/repos/X/X/pulls/X/view` | web(apps/web/src/lib/collab.ts:139) | **Doc corrected** in proposal/rev-git/overlaps-1 (rev-git). Main's gateway route assembled REST bodies for its own GraphQL. Here GraphQL reads the Repo's view directly, and the web hit is only a comment. The view holds less than main's answer did (no review comments, check runs or judged required checks), so serving it would add Repo reads with no reader. docs/api/graphql.md now says what GraphQL reads.
+| 404 | `GET /api/v3/repos/X/X/watches` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2. GET …/watches/X too.
 | 404 | `GET /api/v3/search/index/X` | web(apps/web/src/lib/code/reads.ts:593) |
 | 405 | `GET /api/v3/user` | web(apps/web/src/components/AccountRepos.astro:19) |
 | 405 | `GET /api/v3/user/agents` | web(apps/web/src/lib/agents.ts:37) |
@@ -89,7 +89,7 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `PUT /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
 | 404 | `PUT /api/v3/notifications/threads/X/subscription` | web(apps/web/src/lib/api.ts:1591) |
 | 404 | `PUT /api/v3/repos/X/X/notifications` | web(apps/web/src/lib/api.ts:1549) |
-| 404 | `PUT /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) |
+| 404 | `PUT /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
 | 404 | `PUT /api/v3/user/marks/X` | web(apps/web/src/components/collab/MergeBox.astro:198) |
 
 ### Misses that are only documented (docs to correct, or routes to serve)

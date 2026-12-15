@@ -338,3 +338,31 @@ githost `main` replaced `project/platform`. What I built:
   the next rows' anchors and the gate caught it. The script now bounds each row by the next `id:`.
 - Proposals that each touch api's route table conflict with every other. Stacking my own into one
   branch saved the lead the resolution.
+
+## The web suite triage and the route audit (rev-git, 2026-12-15 evening)
+
+**A fork into the reader's own account answered "No such owner".** This was real, not test-side.
+- Cause: the system passed an owned agent's own id as the fork's owner. Owned agents live in the
+  `agents` table, so claimRepo found no account.
+- Main's rule (createUserRepo, users-and-agents-2026-12-13) is that an owned agent creates in its
+  owner's account. **fork-owner-1** applies it to forks: the viewer carries `ownerId`, and
+  `homeOf(viewer)` is the account both use. It is on main as of 020e5df60, per the lead.
+- Test-side, as I told plat-webhooks: the web suite's `critic/atlas-fork` and gh's
+  `acceptance-agents/pfern` land in the owner's account now, so they should read `full_name` from
+  the 202.
+
+**Route audit, my rows** (notebooks/route-audit.md is marked):
+- **watches-1:** GET, PUT and DELETE `/api/v3/repos/:o/:r/watches[/:id]`, fronting rest's existing
+  repoWatches, readRepoWatch, putRepoWatch and deleteRepoWatch (≤ caller + 2).
+  - 401 comes before any Domain call, and 422 for a watch without paths.
+- **overlaps-1**, stacked on watches-1 because both touch api's dispatch and route table:
+  - GET `/api/v3/repos/:o/:r/overlaps` in main's row shape, x-githost-truncated included. New rest
+    `listOverlaps`: the repository, the Repo's overlap index, then one names batch (≤ caller + 3).
+  - The mcp tool calls the Repo directly; the audit's hit was a comment in it.
+- **pulls/:n/view: doc corrected, not served.**
+  - On main, the gateway assembled REST bodies for its own GraphQL. Here GraphQL reads the Repo's
+    view directly, and the web "caller" was a comment.
+  - The Repo's view holds less than main's answer did (no review comments, check runs, statuses or
+    judged required checks). Serving main's shape would add Repo reads for a route with no reader.
+  - docs/api/graphql.md now says what GraphQL reads. This departs from the lead's "delete a doc
+    only where the route was never real", for the reason above.
