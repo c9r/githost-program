@@ -22,6 +22,7 @@ It's shaped like a CI job's run, so githost's own CI (gate.yml on a runner) can 
 | `sha`, `subject` | The main commit gated. |
 | `started`, `ended`, `secs` | Wall time. |
 | `ok` | Every step passed. |
+| `dropped[]` | `{name, why}`: gate.ts suites the run leaves out on purpose. Since 2026-12-15 that is upgrade: under the owner's rule there's no migration work, and githost.ai is redeployed from scratch. Run 4 (132c9f537) still ran it; its result is recorded and routed to nobody. |
 | `steps[]` | `{name, ok, secs, lines?}`: the install, then gate.ts's build and each suite in its order. A failed step keeps its FAIL lines and its log's last 60 lines. |
 | `green`, `suspects[]` | The last green run's commit, and the commits since it (`sha`, `author`, `subject`, `files`): the candidates for a failure. |
 | `load` | The machine's 1-minute load average at start and end. Times depend on it, so compare runs at similar load. |

@@ -49,6 +49,8 @@ export interface Run {
   ended: string;
   secs: number;
   ok: boolean;
+  /** gate.ts suites this run left out on purpose, and why. */
+  dropped?: { name: string; why: string }[] | undefined;
   /** The install, then gate.ts's own stages (build, then each suite), in its order. */
   steps: Suite[];
   /** The last green run's commit, if any, and the commits since it. */
@@ -162,13 +164,20 @@ const saveProgress = () =>
     JSON.stringify({ sha, started: started.toISOString(), gateBase, steps } satisfies Progress),
   );
 saveProgress();
-const all = execFileSync(process.execPath, ["scripts/gate.ts", "--list"], {
+// Suites gate-main leaves out, and why (each record says so in `dropped`).
+const DROPPED: Record<string, string> = {
+  upgrade:
+    "the owner's rule (2026-12-15): no migration or upgrade-path work; githost.ai is redeployed from scratch",
+};
+const listed = execFileSync(process.execPath, ["scripts/gate.ts", "--list"], {
   cwd: githost,
   encoding: "utf8",
 })
   .split("\n")
   .map((l) => l.split("\t")[0] ?? "")
   .filter((n) => n !== "");
+const all = listed.filter((n) => DROPPED[n] === undefined);
+const dropped = listed.filter((n) => DROPPED[n] !== undefined).map((name) => ({ name, why: DROPPED[name] ?? "" }));
 const todo = all.filter((n) => !steps.some((s) => s.name === n));
 let out = "";
 if (steps[0]?.ok === true && todo.length > 0) {
@@ -177,7 +186,7 @@ if (steps[0]?.ok === true && todo.length > 0) {
     let buf = "";
     const c = spawn(
       process.execPath,
-      ["scripts/gate.ts", ...(todo.length === all.length ? ["--all"] : ["--only", todo.join(",")])],
+      ["scripts/gate.ts", "--only", todo.join(",")],
       {
         cwd: githost,
         env: { ...process.env, GATE_JOBS: "1", GATE_BASE: gateBase },
@@ -231,7 +240,8 @@ const ended = new Date();
 const run: Run = {
   job: "gate",
   event: "main",
-  command: `pnpm install --frozen-lockfile --offline && GATE_JOBS=1 GATE_BASE=${gateBase} node scripts/gate.ts --all`,
+  command: `pnpm install --frozen-lockfile --offline && GATE_JOBS=1 GATE_BASE=${gateBase} node scripts/gate.ts --only ${all.join(",")}`,
+  dropped,
   sha,
   subject,
   started: started.toISOString(),
