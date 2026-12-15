@@ -263,3 +263,35 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
 - **Verified email (gateway main):** the behavior held on all four points. The GitHub refusal now says how to fix it on GitHub, with a unit test of GitHub's email handling (main-verified-email-1 10c9fbfd0) and the same message plus a flow test on the port (web-verified-email-1 9d59546c6). Main defaults the setting on when the operator opens sign-up (SIGNIN_JOIN=open) until an admin sets a policy; the port defaults off. That difference is flagged to platform-lead.
 - **Reviews:** approved runner-server/blockers (same-owner wake, session/line, usage and budget in the owner's list), with two nits.
 - **Next:** plan and billing; Cloudflare Email Sending for invitations and account mail (owner-enabled); usage and budget in listAgents once blockers lands.
+
+## 2026-12-15, later (plat-retire)
+
+- **Landed on githost project/platform this round:**
+  - plan, accounts and org tokens;
+  - billing, org profile, notices and their delivery to the owners' inboxes (in 74c8cef83);
+  - GET /session/:id, with usage and renewedBy (in 3522f0f4a);
+  - DELETE /credentials (486eaa97c).
+- **Plan:**
+  - PLANS is a JSON var, and "" turns plans off.
+  - A limit a plan leaves out reaches the Tenant as Number.MAX_SAFE_INTEGER; a plan limiting none of ci, storage or repos is `{unlimited: true}`.
+  - `PlanOps.assignPlan` is the one writer, which billing reuses.
+- **Billing:**
+  - Stripe through fetch.
+  - The webhook verifies the signature first, then finds the account by `githost_account_id` metadata or `client_reference_id`.
+  - The `billing/stripe` actor re-reads the subscription before it assigns a plan, so an event replayed out of order can't set a stale one.
+  - test/fake-stripe.ts lets a test set a subscription's status, which is how a lapse is tested.
+- **Notices:**
+  - They're stored at the payer's Account and delivered by the `notice/page` actor to the Inbox (subject AccountNotice, reason account).
+  - An org's owners are paged 8 at a time from the Tenant's GET /reach/members?role=owner, which accepts auth's `members` service claim.
+- **Sessions:**
+  - Each session, by id and in the list, carries `usage` (turns, activity, tokens by model) and `renewedBy` (the session that renewed it), for web-account's session page. Session migration 0002 indexes (accountId, renews).
+  - A fixture with status 404 leaves its target account unmade (replay.ts's makeWorld), so a "no such row" case at a live account belongs in the aspect's own test, not in a fixture.
+- **DELETE /credentials (admin-cut-off):**
+  - A site administrator, or the person themselves, ends every personal token, web session and connected app in one transaction. The account stays live and its owner can sign in again; a seal already minted lasts its minute. Bound 1.
+  - An agent target gets 422: an agent's tokens end one by one, because each end narrows its grant.
+  - A person's agents are left alone, since reaching them all would fan out. POST /revoke is the path that ends the account and every agent it made, and the profile says so.
+- **Site administrators in the directory (plat-git's viewer-people-2, reviewed):** putSiteAdmin writes the Account row, then signin.admins, then the directory's `site_admin` display copy, so PUT /site-admin's bound is 3. A repeat brings both copies in line.
+- **check:workers locally:** auth's checks pass. Ten fail for git, repo and engine because their wasm builds (apps/git/build, apps/repo/build) were cleaned from the clone; rebuilding needs cargo.
+- **Next:**
+  - remove /acceptance and the holder once sys-battery's battery runs on real flows;
+  - assembly on the one-Miniflare serve when platform-lead allows it.
