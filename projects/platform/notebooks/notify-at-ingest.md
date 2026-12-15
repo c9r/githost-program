@@ -93,3 +93,26 @@ row, and its assignees and reviewers, all read in the transaction. It follows th
   NotifyRecord.record beside replication, with the inbox outbox `ReplicationOps.inboxOutbox`, and
   each `inbox:<id>` becomes that principal's stream at the repository's generation. D is wired end
   to end in code. E, the proof at the serve, is next once the system serve runs Repo.
+
+## Team mentions (plat-md, 2026-12-14)
+
+- **The rule:** a write's `@org/team` mentions tell the team's members `team_mention`, but only
+  where nothing else tells them, and never the actor.
+- **The wire:** RepoService's POST /issues, POST /pulls and POST /issues/:n/comments take
+  `teams: [slug]`, which are slugs of the repository owner's org, at most 16 (more is 400). Repo
+  doesn't know its owner's login, so the caller finds the slugs: they're the slashed candidates
+  `@<owner>/<slug>` that rest's bodies already extract.
+- **Live, never a copy:** the handler expands the slugs after authorizing and before the
+  transaction, with one bounded `POST /reach/teams/expand` on the owner's Tenant (plat-git). The
+  Tenant reads team_members as they stand, so a member who joined a moment ago is told. That's
+  collab-lead's case, tested in collab-http. There's one subrequest per write however many teams
+  are named, and none when the text names none.
+- The event carries the members as `teamMentions`, for notify only. They aren't kept in
+  repo_events: notify records in the write's own transaction, and nothing replays notifications
+  from the log.
+- Edits notify no one under the rule, so they don't expand.
+- **Open:** the callers don't send `teams` yet:
+  - api, through rest's bodies (owner to be routed by platform-lead);
+  - mcp's collab-kit (plat-record);
+  - web (plat-web);
+  - record's issue files (collab-port, R2).
