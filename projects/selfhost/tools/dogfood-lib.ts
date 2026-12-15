@@ -151,8 +151,40 @@ export function mirrorAuth(root: string, instanceOrigin: string, mirrorToken: st
  */
 export function importRecord(mirror: string, origin: string, pushUrl: string): number {
   const env = gitEnv();
+  const git = (...a: string[]): string => execFileSync("git", ["-C", mirror, ...a], { encoding: "utf8", env, maxBuffer: 1 << 28 }).trim();
   execFileSync("git", ["-C", mirror, "fetch", "-q", "--prune", origin, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
+  // In steps no larger than DOGFOOD_PUSH_MAX_MB (64) of new objects, so no single push meets the
+  // edge's request-body cap (100 MB on Free and Pro zones): the program's record is over a
+  // gigabyte, mostly design screenshots. Each branch climbs its first-parent history, pushing the
+  // furthest commit whose new objects fit; refs/imported/ remembers what the instance already has.
+  const maxBytes = Number(process.env.DOGFOOD_PUSH_MAX_MB ?? "64") * 1024 * 1024;
+  const imported = (): string[] => git("for-each-ref", "--format=%(refname)", "refs/imported").split("\n").filter((l) => l !== "");
+  const newBytes = (c: string): number => {
+    const have = imported();
+    return Number(git("rev-list", "--objects", "--disk-usage", c, ...(have.length > 0 ? ["--not", ...have] : [])));
+  };
+  const branches = git("for-each-ref", "--format=%(refname:short)", "refs/heads").split("\n").filter((l) => l !== "");
+  branches.sort((a, b) => (a === "main" ? -1 : b === "main" ? 1 : a.localeCompare(b)));
+  for (const b of branches) {
+    const have = imported();
+    const todo = git("rev-list", "--first-parent", "--reverse", `refs/heads/${b}`, ...(have.length > 0 ? ["--not", ...have] : [])).split("\n").filter((l) => l !== "");
+    let pos = -1;
+    let step = 64;
+    while (pos < todo.length - 1) {
+      const at = Math.min(pos + step, todo.length - 1);
+      if (step > 1 && newBytes(todo[at]) > maxBytes) {
+        step = Math.max(1, Math.floor(step / 2));
+        continue;
+      }
+      // One commit alone over the cap is pushed anyway, and the edge's refusal says so plainly.
+      execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, `${todo[at]}:refs/heads/${b}`], { stdio: "inherit", env });
+      git("update-ref", `refs/imported/${b.replace(/\//g, "--")}`, todo[at]);
+      pos = at;
+      step = Math.min(step * 2, 1024);
+    }
+  }
   execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
+  for (const r of imported()) git("update-ref", "-d", r);
   return execFileSync("git", ["-C", mirror, "for-each-ref", "--format=x", "refs/heads", "refs/tags"], { encoding: "utf8", env }).split("\n").filter((l) => l !== "").length;
 }
 

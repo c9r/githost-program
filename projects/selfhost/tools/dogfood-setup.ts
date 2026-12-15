@@ -146,7 +146,9 @@ try {
   // Afterwards, `dogfood.sh mirror` keeps one side following the other (MIRROR in dogfood.env).
   const refs = (await api("GET", `/api/repos/${R}/refs`)).json;
   const hasMain = JSON.stringify(refs).includes("refs/heads/main");
-  if (!hasMain) {
+  // An import a restart cut short left refs/imported/ in ROOT/mirror.git: it carries on from there.
+  const unfinished = existsSync(join(I.root, "mirror.git")) && spawnSync("git", ["-C", join(I.root, "mirror.git"), "for-each-ref", "--count=1", "refs/imported"], { encoding: "utf8" }).stdout.trim() !== "";
+  if (!hasMain || unfinished) {
     const origin = nonEmpty(process.env.DOGFOOD_RECORD_ORIGIN) ?? nonEmpty(env.RECORD_ORIGIN) ?? "http://127.0.0.1:7711/git/program.git";
     // The credentials (the mirror token, and the record's from ROOT/secrets/record-auth) go into
     // ROOT/mirror.git's own config, as dogfood.sh's mirror_auth keeps them; git reads them from
