@@ -25,12 +25,12 @@ adversarial review of githost's code, area by area.** Improvements that aren't t
 |---|---|---|
 | The port, and what it still misses | platform-lead, design-head | On `main`, with gaps still being found; what's open is in projects/platform/STATUS.md. SWITCH.md lists what old `main` changed, as a reference. |
 | The front page | brand-lead, design-head | Being worked out again from the product: brand-product is learning githost by using it, brand-audience the people and the market. projects/brand/front/README.md. The live hero promises agents running agents, which githost.ai can't do yet. |
-| Seeding githost.ai with both repositories | sh-cfdeploy, selfhost-lead | Ready. Starts by itself once the `githost` organization and its mirror agent's token exist. |
+| Seeding githost.ai with both repositories | sh-cfdeploy, selfhost-lead | Ready. Waits for platform's next auth landing, then the owner's one sitting (below), and starts by itself. |
 | Moving this record to githost.ai | selfhost-lead, with agent-programs | Written and tested: projects/selfhost/notebooks/record-move.md. Follows the seed, and the enrollment token platform is building ("agents: write"). |
 
 ## For the owner
-- **Ready: the seed's two steps on githost.ai** (the owner has them in full): create the `githost` organization, then
-  its agent `mirror`, and save that agent's token.
+- **Nothing to do yet on githost.ai.** The `githost` organization, its `mirror` agent and the enrollment token are best made
+  in one sitting, after platform's next auth landing is live, since that landing may wipe the site. Lead says when.
 - **Yours to decide: an Enterprise zone for githost.ai, with a 5 GB request cap.** Cloudflare caps a request body at
   100 MB on Free and Pro, so a plain `git push` of a big repository is refused, and we don't ask users to work around
   it. Lead recommends it. SSH and Spectrum were looked at and dropped (projects/platform/notebooks/ssh-remote.md).
