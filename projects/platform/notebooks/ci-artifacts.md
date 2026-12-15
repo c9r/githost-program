@@ -1,7 +1,7 @@
 # CI artifacts and step summaries (plat-record, 2026-12-15)
 
-Rows: G-213, G-214, G-518..521 (main's `apps/gateway/src/ci/artifacts.ts`). Proposed as
-`artifacts-1`.
+Rows: G-213, G-214, G-518..521 (main's `apps/gateway/src/ci/artifacts.ts`). Merged to main with
+`artifacts-1` (main d1a64ea33). It closed the `parity-git` gap: no git row is missing.
 
 ## Shape
 
@@ -36,3 +36,16 @@ Rows: G-213, G-214, G-518..521 (main's `apps/gateway/src/ci/artifacts.ts`). Prop
 - The runner's own artifact list for download-artifact (main's `runs/<id>`, newest ready per
   name) and its ZIP-by-id aren't served under `/api/runner` yet.
 - Nothing reads a summary back yet (main's `summaryInfo` for the run page).
+
+## Lessons (plat-record)
+
+- **ci migration numbers must be contiguous.** `migrate.ts` refuses "version 17 where 15 was due".
+  When two branches each add a migration to the same aspect, the one that merges second
+  renumbers.
+- **`repo`'s service clients are imported by `web` as well.** A function added to
+  `ci-service-client.ts` must type its answer as `WorkersResponse`, like the file's others; a DOM
+  `Response` breaks web's tsc. The lead fixed this on merge. Run web's tsc whenever a change
+  touches a client web imports.
+- **Repoint only moves a row whose anchor is more than 3 lines away.** After a merge into a dense
+  handler like `ci-http.ts`, a row can sit within the window on a neighboring route's line. Check
+  that each row's line holds its own anchor; don't stop at "re-pointed 0".
