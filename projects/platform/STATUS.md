@@ -5,6 +5,43 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-16, late night): main at d9bd88c9f, project/platform at a75abb6f8.**
+- **The parity pass is a switch condition (lead's call).** The review found that the port had silently dropped checks main makes. So every authorization, limit and reserve check on main's request paths gets a row in `tests/parity/` on githost, saying where the system makes the same check.
+  - Shape: rev-authority's scaffold (257959b46) gives each reviewer one file: authority.ts, git.ts, engine.ts.
+  - Gate: gaps.test holds a parity-* gap per area until the area is inventoried and no row is missing.
+  - Rule: "different" means as strong as main by another route. A weaker check is missing, or declined with the owner's written reason.
+- **On main:**
+  - plat-pack/86, the read-only reachability check, for v0.10.8;
+  - plat-retire's A2: chain standing, and an admin's revoke outranks the owner's restore (two merges);
+  - the anonymous git limit (GitLimiter, ratelimit namespace 1003);
+  - the deploy contract check;
+  - import caps: 5,000 updates, 4 open, 2 MiB complete body.
+- **githost.ai:** 4b4fd274b is live, with the battery at 51/51. Full clones take about half the time they did. sh-cfdeploy is deploying 6011b4349 and then d9bd88c9f, with the same gate and rollback to 7cf3c78bf. The 928 MB shallow clone of program is the record's size; that's lead's, not a fetch bug.
+- **On project/platform, the dropped guards found by audit, now back:**
+  - T1: sealed cursors;
+  - E3: a push against rewritten packs is refused;
+  - E4: dropped search segments are forgotten;
+  - F2–F4;
+  - C1: job tokens live only while their job does;
+  - W2;
+  - A1b: narrowed tokens can't run, revoke, retire or fund;
+  - A4: grant version on the agent's own seal;
+  - authority-3: invitations need a person's own credential, lists rank within the token, acceptance repos stay private, team removal is owners-only;
+  - org create is owners-only;
+  - fork and repo create need an all-repositories token with administration;
+  - asset uploads take the plan's reserve;
+  - review verdicts check the base ref;
+  - imports I1–I5 and I7;
+  - check-or-status counts the better, as main.
+- **Open:**
+  - the per-request rate charge (plat-fetch);
+  - collab-port's guards (1), (3), (4), (7), (8) and smaller; /57 is being rebased;
+  - A2b, tokens a removed member opened (plat-retire);
+  - E2 and the kept-tips expiry stall (plat-pack);
+  - adopt for F2's private heads (plat-actors);
+  - I6 (plat-d1).
+- **The program repository** is on hold while the dogfood upgrades (503). This update is committed locally.
+
 **Update (platform-lead, 2026-12-16, night): main at 4b4fd274b, project/platform at e0a1c564e.**
 - **The review (lead's ask, the owner's):** rev-engine, rev-git and rev-authority are reviewing code they didn't write. Records are in `notebooks/review/`.
 - **E1 (rev-engine), severe:** a repack during a reclaim rewrite could drop reachable objects. Fixed on main at 4b4fd274b (plat-pack/84); the system's version is next. githost.ai never ran a rewrite, and its logs show no damage. The dogfood ran two rewrites, and no damage appears in its log; lead is running an fsck. v0.10.7 (plat-mainfix, release/v0.10.7) carries the E1 fix, the fetch pacing and the 400 drain. A read-only check naming missing objects is in progress.
@@ -402,17 +439,18 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-mainfix | /22 (native SHA-1 on the stream path, cpu_ms) | the deploy contract check; the dogfood's stream pacing |
-| plat-git | the empty-repo/issues 404; person-repos | admin-principals' count; agent-repos |
-| plat-actors | grants compose (main and system); rest fakes; logs.test casts | uploading-assets |
-| plat-md | commit-checks (the pull page); ci-log-download (on demand) | ci-live |
-| plat-pack | commit search | — |
-| plat-retire | search-ranking's design (a sharded relevance index) | — |
-| plat-fetch | — | — |
-| plat-d1 | — | — |
-| plat-web | /compare after the main→platform sync; reviews | — |
-| collab-port | pending-comments, pull-suggestions (in review) | pull-revision, milestone-search, issue-files |
-| sys-battery | the import retimed at low load | the battery and test:system at the switch's tip |
+| plat-mainfix | the dogfood's stream pacing | — |
+| plat-git | — | admin-principals' count; agent-repos |
+| plat-actors | adopt for F2's private heads | uploading-assets |
+| plat-md | ci-log-download | ci-live; commit-checks |
+| plat-pack | the kept-tips expiry stall; E2 | code-search commits |
+| plat-retire | A2b (a removed member's agent tokens) | search-ranking |
+| plat-fetch | the per-request rate charge, X-RateLimit, /rate_limit | — |
+| plat-d1 | I6 (protected-branch imports) | the guard audit |
+| plat-web | /compare after the main→platform sync | — |
+| collab-port | dropped guards (1), (7), (8), (3), (4) | issue-files' filtered list |
+| rev-authority, rev-git, rev-engine | the parity record (`tests/parity/`) | — |
+| sys-battery | — | the battery and test:system at the switch's tip |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
