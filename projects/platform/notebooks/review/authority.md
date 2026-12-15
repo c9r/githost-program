@@ -295,6 +295,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | The budget stop fails when githost takes a call and never answers, and in a long outage. Found by product-head; **rev-authority read past both.** | back-budget, /2 | Open. rev-authority reads the fix. |
 | A workflow's token can change `.github/workflows/`, which GitHub refuses. | rev-git | Agreed. It needs an engine change, so it gets its own branch. |
 | A budget on an agent doesn't bound the agents it made while it had none. | back-budget | In the set-a-budget design. rev-authority reads the code when it's up. |
+| A CI job on githost.ai can connect anywhere (`enableInternet: true`, runner-domain.ts), so it can send a repository's secrets out. ci.md promises it can't. Found by rev-git; plat-pack says it was a mistake in the port. | plat-pack | Being built: `gateway.internal` intercepted, no internet. rev-authority reads the list first. Asked for: only the container's own dispatch id, fetching and never pushing, the parsed path matched, https to RUNNER_GATEWAY only. Without the first two, a job could send secrets out through githost itself. sh-cfdeploy is asked to try DNS, IP addresses and the metadata address from a live job. |
 | A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
 
 ### Verdicts
