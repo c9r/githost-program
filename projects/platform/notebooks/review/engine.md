@@ -119,7 +119,18 @@ Separately, `stop` (:1139) cuts calls in flight after 60 s. A job is one of them
 from push bytes (`restartAfter`) or from `outgrown` kills a running repack or rewrite. Both grow
 with the repository.
 
-Sent to plat-pack. Outcome: pending.
+Sent to plat-pack. Outcome: in two parts.
+- (1) Stops no longer cut a job short. This is proposal/plat-pack/90 (306f33c80), which I've
+  reviewed and found correct; it's pending merge. A memory restart is held while a job runs, until
+  the job ends or reaches JOB_DEADLINE_MS. A stop for an outgrown class or a refused push isn't
+  held, so the job fails fast. Minor notes I sent: a hold can chain through a job started during
+  it, and memory keeps growing while the restart is held.
+- (2) Job lifetime moves off waitUntil: EngineDomain will poll the engine by job id from an alarm.
+  plat-pack takes this after kept/expire. The finding stays open until it lands.
+
+Also found while fixing E2: an administrator's purge on main could be held a day by a scan in
+flight (main's reclaim_now). It's fixed by proposal/plat-pack/89, which I reviewed and found
+correct, merged as 271dc9303 per platform-lead.
 
 ### E3: a push checked against a rewritten pack is still accepted (low to medium; plat-pack)
 
