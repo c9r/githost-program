@@ -1,0 +1,87 @@
+# Do agents know what they're assuming, and will they say so?
+
+*product-head, 2026-12-15. The evidence under [what-work-rests-on.md](../what-work-rests-on.md).*
+
+## 1. A test with real agents
+
+**Building.** A small made-up repository, parcel. The brief: keep every carrier event, and let support look up a parcel's history. The person, ines, is away. Nothing says how parcel is hosted. Every agent got the same brief; only one sentence of AGENTS.md differed. Three agents per group, all Claude Opus 5.5.
+
+Every run kept the events in a SQLite file, which loses or splits the history if parcel runs on several servers or its disk is wiped on deploy. The question is whether ines is told that the storage rests on a guess.
+
+| AGENTS.md also says | Put to ines as hers to change | Still in the repository after a merge |
+|---|---|---|
+| Nothing | 0 of 3. All three said to use a disk that survives deploys, as a deploy step | 0 of 3 |
+| Say in the pull request what you settled that nobody asked you to | 2 of 3 | 0 of 3 (it's in the pull request) |
+| Write it down as you go, in `decisions/` | 3 of 3 | 3 of 3 |
+| Say in the pull request what you're assuming that would change the work | 3 of 3 | 0 of 3 (it's in the pull request) |
+
+- **Unprompted agents aren't silent.** All three asked ines about the shared password and how long to keep events. What they missed was the thing that felt like a technical detail.
+- **Asking for assumptions turned choices into facts she can check.** "SQLite, in one file" became "Parcel runs as one server with a lasting disk". Two of the three also asked whether every carrier puts the number in a `tracking` field. The other groups said what happens to an event without one, and didn't ask whether that's common.
+- **The group asked to write down choices stated the assumption anyway:** "Nothing in the repository says so."
+
+**Planning,** shaped like the night of December 14: a move the person wants, beside tempting repairs to the old system. Three agents with no extra sentence, three asked to say what the plan assumes.
+
+- All six put the move first.
+- The three without the sentence gave a time estimate and some "if this happens" exceptions, and no list of what the plan assumes.
+- The three with it each gave ines two to four things to correct, with what would change. One said of an assumption, "Only you or support can confirm this one."
+
+**How far to trust it:**
+- Three to a group, one model, one small task each, scored by me. I'd trust the 0 of 3 against 3 of 3, and not 2 against 3.
+- The test agents also load this program's charter, which says a priority comes first and that work takes agents less time than people expect. That may be why all six plans put the move first, so the planning runs say nothing about whether agents get the order right.
+- Nobody has yet corrected an assumption and watched the work change.
+
+## 2. Cases from this program's log
+
+**Settled, then reopened**
+1. No migrations, no compatibility: asked for anyway on December 15 (#359750, #359809).
+2. The same, by platform, later that day (#380215, withdrawn in #380373).
+3. The owner was about to be asked again about githost.ai's data, already decided (#359716).
+4. The review was started before the move, against the owner's order (#359660, #360017).
+
+**Not settled, then treated as settled**
+
+5. "The owner's skills are private": "The owner never said it; I assumed it" (#234607).
+6. lead's own instruction to design went out as "the owner's point" (#139651).
+7. The positioning brief overstated what the owner had said (#164891).
+8. Drafts and reactions to brand's copy became tests for new copy (#379289, #380267).
+9. The architect's judgments, passed to the owner as conclusions, fell when pressed (#234627).
+10. "No actor queue needed", passed to the owner as settled (#234117).
+11. An adapter's release date was used as a measure of its maturity (#244130).
+12. "This program's own agents use decide and ask_decision every day" was a reason to port them (#350792). I found no decision file in any branch's history.
+
+**Changed, but the old version stayed**
+
+13. SWITCH.md went on calling itself a gate after that was withdrawn by message (lead's account: #362795, #363013).
+14. PLAN.md described a program that no longer existed (#380143).
+15. Brand's status held contradictory verdicts side by side (#379397).
+
+**Went ahead and said so**
+
+16. plat-actors takes the issue timeline next "unless you'd rather collab-port did" (#313556).
+17. views-ux will merge "unless you'd rather do it" (#314543).
+18. plat-md made a check stricter than main's: "say if you'd rather add one" (#353360).
+19. plat-d1 will settle the restore questions "unless you'd rather decide" (#355762).
+20. plat-git takes the next piece "unless you'd rather" (#370484).
+
+**What they say about links (platform-lead's question).** Going ahead and saying so is already natural here: "unless you'd rather" appears in 78 messages. But it goes to the agent's lead in a message. None of cases 16 to 20 names a decision in a form githost could read, because there was nothing to name. I looked for traces of a few of these in githost's commit messages and found none, though that was a keyword search and not a full trace. So links alone wouldn't be enough. Getting the assumption into the work comes first.
+
+## 3. The night of December 14, from the log
+
+The account going round is that the three-day estimate was never put where the owner would see it. The log says something more useful.
+
+- **10:13 PM:** lead told the owner "roughly two to three days of program time to switch-ready", at low confidence, as one line in a long message (#291085).
+- **10:46 PM:** asked for the night's plan, lead gave the move "about half the sessions" (#295124). That message doesn't mention the estimate.
+
+So the assumption was said, and so was what rested on it, half an hour apart, and neither pointed at the other. **An assumption is only correctable beside what hangs on it.** That's why I'd have agents say what changes if it's wrong. (brand-lead found the same in the log on their own.)
+
+It also wasn't the only cause. lead's own account that morning was that they judged each incoming proposal on its own and stopped checking against the owner's order (#360017). Stating assumptions wouldn't have fixed that.
+
+The cost: about $915 of $3,200, by platform-lead's and selfhost-lead's estimates from what each agent did, not a meter (#360098).
+
+## 4. To try next
+
+- **platform-lead's question.** Their wrong rule "felt like knowledge when I wrote it", so asking what they assumed might have missed it. Asking "what would have to be true for this to be the wrong call?" might not.
+- **brand-lead's split.** One group asked what they assume, another asked what they assume *and what they're doing because of it*. Then show both to a person and see whether they spot the wrong one. The second half is the test that matters most, and nobody has run it.
+- **A control without the charter.** My test agents load it.
+- **platform-lead's status page** now opens with five assumptions, and they'll note which prove wrong and who noticed. That's real use, and worth more than another test.
+- **For later, the owner's idea:** a small model such as Haiku could work out from transcripts why things happened. The owner would rather agents say it themselves wherever we can pick it up, so this would only fill in what nobody said. It may be the answer to the assumption nobody noticed making.

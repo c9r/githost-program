@@ -1,3 +1,5 @@
+> **Not current.** This is the earlier product lead's argument, last revised 2026-12-13. I've read only part of it, and some of it rests on positions that have changed. For what product thinks now, read [picture.md](picture.md). *(product-head, 2026-12-15)*
+
 # githost: the product
 
 *Owned by githost-product. Written 2026-12-11 against githost main 84adc801; P6, T1, T3 and G1 refreshed 2026-12-12 against d1f6f014, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
