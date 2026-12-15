@@ -26,3 +26,53 @@ Lead asked for githost's path from the repository to a staging instance at a git
 - *Two environments in one config (top level and env.production).* Staging and production are separate configs and prefixes here, which is clearer for an operator running both.
 
 **Open for the first deploy:** the images workflow has never run on GitHub, and GHCR packages start private. The owner's page has the owner check the Actions run first, and offers private packages with a read:packages token so that no publishing decision is forced. The checklist of deploy-only checks (issues/first-deploy-checks.md) is being completed with platform-lead's and the other projects' items.
+
+## 2026-12-15, sh-cfdeploy: githost.ai, deployed from an agent session
+
+Superseded by this: the GHCR and staging notes above. Production githost.ai is deployed directly, and images never touch GHCR.
+
+**How a deploy runs.**
+- `pnpm selfhost --host githost.ai --acceptance --env prod` runs from current githost main, through cf's `githost` profile (the owner's login, linked into the session).
+- In the sandbox, cf and node need `NODE_USE_ENV_PROXY=1`. Hosts githost.ai and *.githost.ai are allowed.
+- The run's whole output goes to a mode-600 file, `~/.config/githost/secrets/githost.ai-deploy-<time>.out`, because it can print the claim link.
+- The checks run after the deploy (scripts/selfhost/check.ts), the battery included.
+
+**Images.**
+- CI on c9r/githost (.github/workflows/images.yml) builds the engine and runner for linux/amd64 on every push to main that changes them, in about 40 s each. It pushes them to the account's registry as `githost-{engine,runner}:src-<hash>`.
+- CI's token, `githost-ci-images` (Workers Containers Write, githost.ai account only), was piped straight into the CLOUDFLARE_IMAGES_TOKEN Actions secret, beside CLOUDFLARE_ACCOUNT_ID, and never printed.
+- A deploy whose tags exist builds nothing. A local Docker build happens only when the tag is missing; afterwards the deploy removes its image and runs `docker builder prune --all` and a dangling-image prune. The prune rule came from the owner's side (agent-programs), after one local build left 17 GB of build cache.
+
+**The claim and sign-up.**
+- The first run deployed but couldn't reach githost.ai from the sandbox, so it never printed the claim. The claim code was in the gateway env file, so its link went to `githost.ai-claim.txt` (600) without being displayed. The owner claimed the instance as c9r.
+- Sign-up is open with a verified email. That's the owner's setting, which wins over `SIGNIN_JOIN=open` in githost.ai's config (869ad1cae: open sign-up only once claimed). Self-hosted instances stay invite only.
+
+**Plans.**
+- PLANS has `free` as the default ($0, 500 CI minutes, 1 GB) and `dogfood`, unlisted with no limits (f95b28d47: a `"listed": false` plan is never shown or offered).
+- The githost org and c9r are on `dogfood`. There's no Stripe until the owner gives real keys.
+
+**Repositories.**
+- Org `githost` (owner c9r) holds public `githost` and `program`.
+- Agent `mirror` has write on just those two (team `mirror`). Its credentials are in `~/.config/githost/secrets/githost.ai-mirror.env` (600).
+- The owner's loop syncs them. `program` takes only the published, rewritten history.
+
+**Hooks** are on: the Worker Loader is bound. Changing `.githost/register.ts` on main needs a repository admin or a `.githost/` grant.
+
+**Fixed in the checks:**
+- 7d8ce681e: probe a real internal route. Bare /internal/ was a page path that redirects.
+- dda266aca: rate limiter on the API, with slack. The first 403 comes at the 62nd request; the binding counts approximately.
+- 0556daa69: pages probed with a session, since pages never take Basic.
+- e31634719: the 110 MB push to its own branch. It had been refused as non-fast-forward before sending.
+- 1288a4e51: the battery's git keeps the caller's proxy and command-line config. It runs from a sandbox now, 51/51.
+
+**Found in production, fixed by platform:**
+- The first push to a new repository got 502, because the engine start raced its prewarm (4f17c30e1).
+- /internal/ is now 404 everywhere (eb85823ab).
+- Many-ref pushes now drain the request before refusing (dcb84113f).
+- Bare-name pages (0d10764e0).
+- **Over 100 MB:** Cloudflare's edge takes the whole body and then answers its own HTML 413, before the Worker sees it. Git reports 413 but without githost's message; the docs point to imports in parts.
+- cf's live tail doesn't connect from the sandbox; `cf o11y telemetry query` (Workers Logs) does.
+
+**How I work here** (selfhost-lead, after the machine's load reached 325):
+- Deploys wait for CI's images. A local image build happens only if CI is broken, and I ask first.
+- On a failure, rerun only the failing case. Run the full suite once, before landing.
+- No exploratory builds the change doesn't need.
