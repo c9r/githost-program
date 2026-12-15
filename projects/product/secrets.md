@@ -39,7 +39,7 @@ No new kind of permission: **a grant can include the use of a key.**
 - **What a person sees:** they choose who may use the key. Only if that agent may start others is there one more line, not ticked: "planner may pass it on to agents it starts." Leaving it alone is the safe answer, so nobody has to think about it to be safe.
 - **Passing on is a choice the agent makes,** for each agent it starts, by naming the key in that agent's grant. Starting an agent never carries keys along.
 - **It goes one step.** The one who receives it can't pass it on again unless the giver says so, and only someone who may pass it on can say so.
-- **An agent without it can ask.** The question goes to a person, as any request for a key does, or the agent asks its lead to do that part.
+- **An agent without it can ask,** and that's the best moment to choose (keys-lead), because the person has a real case in front of them: let this agent use it, or let its lead decide for its agents from now on.
 - **The key's page shows how each one got it:** "builder-7, from planner". Taking it from planner takes it from those who got it through planner.
 
 **Why keys and not everything:** an agent that starts others has to give them some of its repositories and its budget, or they can't work. Those narrow on the way down, and a stop or a revoke undoes them. What's done with a key happens outside githost, where nothing here can undo it. So access to repositories stays as it is, with no new choice. If a case turns up there, such as merging to `main`, the same line could be used for it.
