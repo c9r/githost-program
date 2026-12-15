@@ -591,3 +591,27 @@ platform-lead merges.
 - **session** (with transcript): in progress, stacked on runner. It also makes usage's session
   check real, and prunes usage rows with session retention.
 - **Wake consumer `writers`** landed on main (079f9c4f4): a teammate wakes, one Account call.
+
+### Cutover blockers for the session port (2026-12-15, runner-server; runner-lead's ruling)
+
+Everything main does today must still work when the Account switches to apps/auth. These are
+behaviors main has that the port (proposal/runner-server/session) doesn't have yet. Each must land
+before plat-retire's switch:
+1. **A role's guide text.** A role is recorded with empty text and commit, which breaks V11's
+   reload after compaction. It will be read through repo's codeClient (`POST /code/:action`,
+   plat-pack/30) under a claim purpose once that lands in project/platform.
+2. **Goal and role lines to the Inbox.** A goal set on a sleeping agent used to reach its Inbox
+   and could wake it. The plan: the agent's actor queue sends the line after the request, as
+   `session/listed` does, so the route's count doesn't change.
+3. **Transcript part merging.** Without it, a 30 s appender reaches the 20,000-part cap in about a
+   week. Past the cap an append is a clear refusal, never a loss. Merging is in progress, first
+   on the list.
+4. **Transcript retention from the goal repo's `transcripts:` config.** Today everything keeps
+   90 days.
+5. **Same-root wake trust for org-owned agents.** The port uses chain roots and owner membership
+   only.
+6. **The owner's list of agents.** SessionListed carries session state; usage (tokens, activity),
+   unheard and budget must join it, through the same queued push.
+
+Fixed: plat-retire's blocker, where a session's `a` token could mint a lasting personal token
+(44050d636, requireNotSession).
