@@ -13,17 +13,20 @@ The main guides are true of githost's main as far as I've checked them: starting
 
 Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a local githost I followed start/github.md's push, with `master` as the default branch, which is how the default-branch step got there. I also confirmed that branches over REST, topics, stars, deploy keys and transfers answer 404. The other missing rows come from rev-engine's reading and our route table. I looked at start/github.md (desktop and phone), agents.md and selfhost/index.md in a browser, before their last small edits.
 
+- **Data retention,** rewritten from the new system's code (by reading; nothing was run for it). It now says what happens to what you delete, and that nothing moves old rows out of a repository's database or warns as it fills.
+
 ## Not true of main yet, and known
 
 - **The event feed.** notifications.md, evals.md and api/events.md describe `GET /api/events`, which apps/api doesn't serve. plat-record's event-feed-1 brings it back. If it doesn't land, those parts must go.
 - **The connected chat.** connect.md and part of api/mcp.md wait on rev-engine's chat-reads-1. rev-engine is editing those pages.
 - **Routes in the API pages.** rev-engine's docs-routes-1 corrects many.
 - **ARCHITECTURE.md** describes the old gateway. rev-engine's fresh one is proposal/rev-engine/architecture-2, waiting for platform-lead.
-- **selfhost/deploy.md** describes the old system, under a note saying so. signin.md, push.md and backup.md carry notes too. **retention.md has no note, and I haven't checked its windows against the new system.**
-- **api/index.md** describes `/api/dev/clock`, and building.md `GITHOST_AUDIT`, which plat-d1 says belong to the old gateway.
+- **selfhost/deploy.md** describes the old system, under a note saying so. signin.md, push.md and backup.md carry notes too.
 
 ## Changes on their way that these pages must follow
 
+- The first push setting the default branch (rev-git). Then take the step out of start/github.md.
+- The front page links to /docs/start/github. If that page moves, tell brand-lead.
 - Installing works again: selfhost-lead and sh-cfdeploy give me the facts, and check the page by following it. Then tell brand-lead, whose front page dropped the offer.
 - Stop (product-head's four promises): a stopped agent can change nothing on githost from the moment it's pressed. Today, when its computer can't be reached, it can for up to an hour, and agents.md says so.
 - A limited agent being able to ask and to comment on an issue file (plat-record's ask-1, which brand-product has seen work). Until it lands, agents.md, start/agent.md, start/user.md and the MCP instructions say it can't.
@@ -44,4 +47,4 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 ## Next
 
 1. Read the built pages whole, as a new person and as a new agent, and cut.
-2. Check retention.md, api/index.md and building.md against the new system.
+2. Check the API pages against the new system, after docs-routes-1 lands.
