@@ -91,7 +91,13 @@ function suiteResult(name: string, ok: boolean, secs: number, log: string | unde
   if (ok) return { name, ok, secs };
   if (log === undefined || !existsSync(log)) return { name, ok, secs, lines: [String(log)] };
   const all = readFileSync(log, "utf8").split("\n");
-  const fails = all.filter((x) => /^\s*(FAIL|not ok|✖)\b|\bFAIL\b/.test(x)).slice(0, 40);
+  // Each FAIL line with the 8 lines after it, where tests print what they saw (at most 160).
+  const keep = new Set<number>();
+  all.forEach((x, i) => {
+    if (/^\s*(FAIL|not ok|✖)\b|\bFAIL\b/.test(x))
+      for (let j = i; j < Math.min(i + 9, all.length); j++) keep.add(j);
+  });
+  const fails = [...keep].slice(0, 160).map((i) => all[i] ?? "");
   return {
     name,
     ok,
@@ -243,8 +249,9 @@ writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
 
 // gate.ts keeps a run's logs (a day) in $TMPDIR/githost-gate-*; what's needed is in the record now.
 rmSync(PROGRESS, { force: true });
+// A green run's logs go; a failed run's stay for triage (gate.ts removes run dirs a day old).
 const runDir = /run dir (\S+)/.exec(out)?.[1];
-if (runDir !== undefined) rmSync(runDir, { recursive: true, force: true });
+if (runDir !== undefined && ok) rmSync(runDir, { recursive: true, force: true });
 
 const program = git(here, "rev-parse", "--show-toplevel");
 const rel = relative(program, file);
