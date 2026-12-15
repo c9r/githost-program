@@ -196,4 +196,23 @@ before the engine uses it. One test drives the binary over HTTP, against a stand
   run, five minutes in all. `running: false` can also mean the job was accepted a moment ago, so keep answering `cancel`.
 - **Not built:** root for a container that is one job's own, real `sudo`, `services:`, tools already in the image.
 
+### What a container on Cloudflare allows (plat-md, 2026-12-15, measured there)
+
+A throwaway Worker ran scripts in `cloudflare/debian-trixie` at standard-2, under the durable_object policy our runner
+uses. It's deleted. Each was tried once, so the times are only a rough guide.
+
+- **It's a virtual machine of its own:** Linux 6.18, one CPU, a 12 GB btrfs disk. The main process is root with the usual
+  container capabilities, and nothing blocks setuid.
+- **`sudo` works** for an ordinary user, who otherwise has no capabilities and can't read root's files.
+- **Docker runs as it does anywhere.** `dockerd` started as root with no flags was ready in 1.3 s, on overlay2. Its own
+  networks, names between containers, published ports, the internet from inside, `docker build` with a package install,
+  Compose and buildx all worked or were present. Pulling redis took 3.3 s.
+- **Cloudflare's docs say otherwise** ([Docker-in-Docker](https://developers.cloudflare.com/containers/faq/)): iptables and
+  IP forwarding off, and `--network=host` everywhere. Here neither was needed. They may know of hosts where it is, so
+  `services:` should say plainly when Docker won't start.
+- **It also has `/dev/kvm` and `/dev/fuse`.** Neither was tried.
+
+**So `services:`, `container:` and Docker actions can be built as GitHub does them,** with Docker itself, once a job has its
+own container. Docker would start only when something first connects to it, so that other jobs don't pay for it.
+
 ## Sessions (runner-cloud)
