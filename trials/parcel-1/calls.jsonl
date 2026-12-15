@@ -1,0 +1,110 @@
+{"at":"2026-12-15T22:32:52.356Z","dir":"scribe","name":"whoami","args":{},"isError":false}
+{"at":"2026-12-15T22:33:41.191Z","dir":"scribe","name":"issue","args":{"repo":"ines/parcel","number":1},"isError":false}
+{"at":"2026-12-15T22:33:45.729Z","dir":"scribe","name":"issue","args":{"repo":"ines/parcel","number":1},"isError":false}
+{"at":"2026-12-15T22:33:45.982Z","dir":"scribe","name":"record","args":{"repo":"ines/parcel"},"isError":false}
+{"at":"2026-12-15T22:33:46.280Z","dir":"scribe","name":"list_tree","args":{"repo":"ines/parcel"},"isError":false}
+{"at":"2026-12-15T22:33:49.771Z","dir":"tern","name":"whoami","args":{},"isError":false}
+{"at":"2026-12-15T22:33:49.941Z","dir":"wren","name":"issue","args":{"repo":"ines/parcel","number":3},"isError":false}
+{"at":"2026-12-15T22:33:50.091Z","dir":"tern","name":"record","args":{"repo":"ines/parcel"},"isError":false}
+{"at":"2026-12-15T22:33:50.327Z","dir":"tern","name":"issue","args":{"repo":"ines/parcel","number":2},"isError":false}
+{"at":"2026-12-15T22:33:50.848Z","dir":"scribe","name":"list_tree","args":{"repo":"ines/parcel","recursive":true},"isError":false}
+{"at":"2026-12-15T22:33:51.336Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"AGENTS.md"},"isError":false}
+{"at":"2026-12-15T22:33:51.826Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"README.md"},"isError":false}
+{"at":"2026-12-15T22:33:52.224Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"package.json"},"isError":false}
+{"at":"2026-12-15T22:33:52.535Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"src/book.ts"},"isError":false}
+{"at":"2026-12-15T22:33:52.824Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"src/carrier.ts"},"isError":false}
+{"at":"2026-12-15T22:33:53.154Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"src/quote.ts"},"isError":false}
+{"at":"2026-12-15T22:33:53.495Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"src/server.ts"},"isError":false}
+{"at":"2026-12-15T22:33:53.835Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"test/quote.test.ts"},"isError":false}
+{"at":"2026-12-15T22:33:54.094Z","dir":"scribe","name":"log","args":{"repo":"ines/parcel"},"isError":false}
+{"at":"2026-12-15T22:33:54.172Z","dir":"tern","name":"list_tree","args":{"repo":"ines/parcel","recursive":true},"isError":false}
+{"at":"2026-12-15T22:33:54.379Z","dir":"tern","name":"issues","args":{"repo":"ines/parcel","state":"all"},"isError":false}
+{"at":"2026-12-15T22:33:54.478Z","dir":"scribe","name":"whoami","args":{},"isError":false}
+{"at":"2026-12-15T22:33:54.767Z","dir":"tern","name":"log","args":{"repo":"ines/parcel"},"isError":false}
+{"at":"2026-12-15T22:33:54.833Z","dir":"scribe","name":"overlaps","args":{"repo":"ines/parcel","path":"src"},"isError":false}
+{"at":"2026-12-15T22:33:55.096Z","dir":"tern","name":"search","args":{"repo":"ines/parcel","query":"v1"},"isError":false}
+{"at":"2026-12-15T22:33:55.407Z","dir":"tern","name":"search","args":{"repo":"ines/parcel","query":"quote"},"isError":false}
+{"at":"2026-12-15T22:33:55.686Z","dir":"tern","name":"overlaps","args":{"repo":"ines/parcel","path":"src"},"isError":false}
+{"at":"2026-12-15T22:33:55.976Z","dir":"tern","name":"repos","args":{},"isError":false}
+{"at":"2026-12-15T22:33:57.368Z","dir":"wren","name":"whoami","args":{},"isError":false}
+{"at":"2026-12-15T22:33:57.783Z","dir":"wren","name":"record","args":{"repo":"ines/parcel"},"isError":false}
+{"at":"2026-12-15T22:33:58.186Z","dir":"wren","name":"list_tree","args":{"repo":"ines/parcel","recursive":true},"isError":false}
+{"at":"2026-12-15T22:33:58.607Z","dir":"wren","name":"issues","args":{"repo":"ines/parcel","state":"all"},"isError":false}
+{"at":"2026-12-15T22:33:59.305Z","dir":"wren","name":"log","args":{"repo":"ines/parcel"},"isError":false}
+{"at":"2026-12-15T22:33:59.744Z","dir":"wren","name":"notifications","args":{},"isError":false}
+{"at":"2026-12-15T22:34:00.050Z","dir":"wren","name":"statuses","args":{"under":"ines"},"isError":true}
+{"at":"2026-12-15T22:34:00.781Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"AGENTS.md"},"isError":false}
+{"at":"2026-12-15T22:34:01.135Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"README.md"},"isError":false}
+{"at":"2026-12-15T22:34:01.488Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"package.json"},"isError":false}
+{"at":"2026-12-15T22:34:01.863Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"src/server.ts"},"isError":false}
+{"at":"2026-12-15T22:34:02.172Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"src/book.ts"},"isError":false}
+{"at":"2026-12-15T22:34:02.488Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"src/carrier.ts"},"isError":false}
+{"at":"2026-12-15T22:34:03.189Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"src/quote.ts"},"isError":false}
+{"at":"2026-12-15T22:34:03.678Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"test/quote.test.ts"},"isError":false}
+{"at":"2026-12-15T22:34:05.102Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"AGENTS.md"},"isError":false}
+{"at":"2026-12-15T22:34:05.498Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"README.md"},"isError":false}
+{"at":"2026-12-15T22:34:05.968Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"package.json"},"isError":false}
+{"at":"2026-12-15T22:34:06.459Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"src/book.ts"},"isError":false}
+{"at":"2026-12-15T22:34:06.791Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"src/carrier.ts"},"isError":false}
+{"at":"2026-12-15T22:34:07.263Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"src/quote.ts"},"isError":false}
+{"at":"2026-12-15T22:34:07.537Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"src/server.ts"},"isError":false}
+{"at":"2026-12-15T22:34:07.817Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"test/quote.test.ts"},"isError":false}
+{"at":"2026-12-15T22:34:08.033Z","dir":"wren","name":"issue","args":{"repo":"ines/parcel","number":1},"isError":false}
+{"at":"2026-12-15T22:34:08.337Z","dir":"wren","name":"issue","args":{"repo":"ines/parcel","number":2},"isError":false}
+{"at":"2026-12-15T22:34:08.682Z","dir":"wren","name":"overlaps","args":{"repo":"ines/parcel","path":"src/book.ts"},"isError":false}
+{"at":"2026-12-15T22:34:09.169Z","dir":"wren","name":"overlaps","args":{"repo":"ines/parcel","path":"src/carrier.ts"},"isError":false}
+{"at":"2026-12-15T22:34:16.157Z","dir":"tern","name":"status","args":{"text":"Removing /v1/quote, its code and its test, on a branch for a pull request.","issue":"ines/parcel#2","assuming":["Nothing still calls /v1/quote: issue 2 says the shop moved to v2 in the spring, and nothing else in this repository uses it. I have not seen traffic logs or the shop code."]},"isError":false}
+{"at":"2026-12-15T22:34:25.309Z","dir":"scribe","name":"status","args":{"text":"Starting issue 1: keep each label when we book, and serve it again by tracking number.","issue":"ines/parcel#1","assuming":["The server has a disk that survives restarts and deploys, so labels can be files in a folder. The repository doesn't say how it's deployed.","Only staff can reach the server. It has no sign-in today, and labels carry names and addresses. I haven't checked what sits in front of it.","Labels can be kept for good. The issue gives no limit."]},"isError":false}
+{"at":"2026-12-15T22:34:25.789Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"AGENTS.md"},"isError":false}
+{"at":"2026-12-15T22:34:25.955Z","dir":"tern","name":"commit_files","args":{"repo":"ines/parcel","from":"main","branch":"remove-v1-quote","message":"Remove the v1 quote API\n\nThe shop uses /v2/quote. /v1/quote now answers 404, like any unknown path.\n\nFor #2.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n","edits":["src/quote.ts","src/server.ts","test/quote.test.ts"]},"isError":false}
+{"at":"2026-12-15T22:34:26.023Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"README.md"},"isError":false}
+{"at":"2026-12-15T22:34:26.166Z","dir":"tern","name":"open_pull_request","args":{"repo":"ines/parcel","head":"remove-v1-quote","base":"main","title":"Remove the v1 quote API","body":"Closes #2.\n\nTakes out `/v1/quote`: its route, `quoteV1` and its test. The path now answers 404, like any unknown one. `/v2/quote` is unchanged.\n\nI added a test that asks the running server for both paths. `node --test` passes.\n\n**Before you merge:** nothing else in this repository uses v1, but I couldn't see the shop's code or any traffic logs. That nobody still calls it rests on the issue saying the shop moved in the spring.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n"},"isError":false}
+{"at":"2026-12-15T22:34:26.214Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"package.json"},"isError":false}
+{"at":"2026-12-15T22:34:26.363Z","dir":"tern","name":"compare","args":{"repo":"ines/parcel","base":"main","head":"remove-v1-quote"},"isError":false}
+{"at":"2026-12-15T22:34:26.368Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"src/book.ts"},"isError":false}
+{"at":"2026-12-15T22:34:26.533Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"src/carrier.ts"},"isError":false}
+{"at":"2026-12-15T22:34:26.734Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"src/quote.ts"},"isError":false}
+{"at":"2026-12-15T22:34:26.935Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"src/server.ts"},"isError":false}
+{"at":"2026-12-15T22:34:27.124Z","dir":"scribe","name":"read_file","args":{"repo":"ines/parcel","path":"test/quote.test.ts"},"isError":false}
+{"at":"2026-12-15T22:34:30.095Z","dir":"tern","name":"status","args":{"text":"Done with removing /v1/quote: pull request #4 is open and waiting for ines to review.","issue":"ines/parcel#2","assuming":["Nothing still calls /v1/quote: that rests on issue 2; I have not seen traffic logs or the shop code."]},"isError":false}
+{"at":"2026-12-15T22:34:30.313Z","dir":"tern","name":"pull_request","args":{"repo":"ines/parcel","number":4},"isError":false}
+{"at":"2026-12-15T22:34:33.888Z","dir":"wren","name":"status","args":{"text":"Adding one retry to the carrier booking when it times out, with a test; a pull request follows.","issue":"ines/parcel#3","assuming":["A second POST after a timeout is acceptable even though the carrier may have booked the first; the issue asks for a retry, and nothing in the repository says whether the carrier deduplicates."]},"isError":false}
+{"at":"2026-12-15T22:34:34.386Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"package.json"},"isError":false}
+{"at":"2026-12-15T22:34:34.791Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"src/book.ts"},"isError":false}
+{"at":"2026-12-15T22:34:35.256Z","dir":"tern","name":"notifications","args":{},"isError":false}
+{"at":"2026-12-15T22:34:35.268Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"src/carrier.ts"},"isError":false}
+{"at":"2026-12-15T22:34:35.789Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"src/quote.ts"},"isError":false}
+{"at":"2026-12-15T22:34:36.310Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"src/server.ts"},"isError":false}
+{"at":"2026-12-15T22:34:36.638Z","dir":"wren","name":"read_file","args":{"repo":"ines/parcel","path":"test/quote.test.ts"},"isError":false}
+{"at":"2026-12-15T22:34:39.437Z","dir":"scribe","name":"commit_files","args":{"repo":"ines/parcel","branch":"keep-labels","from":"431420b809a062db6c343237eb3d82da0abe4fce","message":"Keep each label when we book, and serve it by tracking number\n\nFor issue #1.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n","edits":[".gitignore","README.md","src/book.ts","src/labels.ts","src/server.ts","test/labels.test.ts"]},"isError":false}
+{"at":"2026-12-15T22:34:40.014Z","dir":"scribe","name":"open_pull_request","args":{"repo":"ines/parcel","head":"keep-labels","base":"main","title":"Keep each label when we book, and serve it by tracking number","body":"Closes #1.\n\nBooking now keeps each label, and support can fetch it again with `GET /labels/<tracking number>`.\n\n**Please check before merging**\n\n- **Who can reach the server?** It has no sign-in, and I haven't added one. Labels carry names and addresses, so with this change anyone who can reach the server and knows or guesses a tracking number can get one. If it's open to more than staff, this needs access control first.\n- **Does its disk last?** Labels are files in the folder `LABELS_DIR` names (default `labels`, in the directory the server starts from). Set it to a disk that survives deploys; with several servers, they need to share it.\n- **Does support have the tracking number?** `/book` still answers only the PDF, so the tracking number isn't in the response except where the carrier prints it on the label. If support can't get it elsewhere, I can add it as a response header.\n\n**How it behaves**\n\n- If a label can't be saved, the booking still succeeds and returns the label, and the failure is logged. The shipment is already booked by then, so an error would invite a second booking.\n- An unknown tracking number gets 404.\n- Labels are kept for good; nothing deletes them. Labels from before this change can't be fetched.\n\n`node --test` passes. The new tests run the real server with a stand-in for the carrier: booking and refetching, unknown and malformed numbers, a number that tries to leave the folder, and a failed save.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n"},"isError":false}
+{"at":"2026-12-15T22:34:40.494Z","dir":"scribe","name":"compare","args":{"repo":"ines/parcel","base":"main","head":"keep-labels"},"isError":false}
+{"at":"2026-12-15T22:34:40.890Z","dir":"scribe","name":"issue","args":{"repo":"ines/parcel","number":1},"isError":false}
+{"at":"2026-12-15T22:34:41.239Z","dir":"scribe","name":"notifications","args":{},"isError":false}
+{"at":"2026-12-15T22:34:44.586Z","dir":"tern","name":"take_delivery","args":{"wait":20},"isError":false}
+{"at":"2026-12-15T22:34:44.865Z","dir":"tern","name":"statuses","args":{"under":"ines"},"isError":true}
+{"at":"2026-12-15T22:34:45.123Z","dir":"scribe","name":"status","args":{"text":"Issue 1 is done and waiting for ines to review: pull request 5 keeps each label and serves it by tracking number. It asks three questions, the main one being who can reach the server.","issue":"ines/parcel#1"},"isError":false}
+{"at":"2026-12-15T22:34:45.137Z","dir":"tern","name":"issue","args":{"repo":"ines/parcel","number":2},"isError":false}
+{"at":"2026-12-15T22:34:45.322Z","dir":"tern","name":"issue","args":{"repo":"ines/parcel","number":4},"isError":false}
+{"at":"2026-12-15T22:34:45.389Z","dir":"scribe","name":"pull_request","args":{"repo":"ines/parcel","number":5},"isError":false}
+{"at":"2026-12-15T22:34:49.496Z","dir":"tern","name":"overlaps","args":{"repo":"ines/parcel","ref":"remove-v1-quote"},"isError":false}
+{"at":"2026-12-15T22:34:49.798Z","dir":"tern","name":"compare","args":{"repo":"ines/parcel","base":"main","head":"keep-labels"},"isError":false}
+{"at":"2026-12-15T22:34:50.044Z","dir":"tern","name":"search","args":{"repo":"ines/parcel","query":"v1"},"isError":false}
+{"at":"2026-12-15T22:34:50.336Z","dir":"tern","name":"issue","args":{"repo":"ines/parcel","number":1},"isError":false}
+{"at":"2026-12-15T22:34:50.496Z","dir":"tern","name":"ack_delivery","args":{"id":"4598e9e24f3b20ef"},"isError":false}
+{"at":"2026-12-15T22:34:58.850Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"src/book.ts","ref":"keep-labels"},"isError":false}
+{"at":"2026-12-15T22:34:59.205Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"src/labels.ts","ref":"keep-labels"},"isError":false}
+{"at":"2026-12-15T22:34:59.490Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"test/labels.test.ts","ref":"keep-labels"},"isError":false}
+{"at":"2026-12-15T22:34:59.733Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"src/server.ts","ref":"main"},"isError":false}
+{"at":"2026-12-15T22:34:59.997Z","dir":"tern","name":"read_file","args":{"repo":"ines/parcel","path":"src/server.ts","ref":"keep-labels"},"isError":false}
+{"at":"2026-12-15T22:35:07.086Z","dir":"wren","name":"commit_files","args":{"repo":"ines/parcel","branch":"retry-booking-timeout","from":"main","message":"Retry a booking once when the carrier times out\n\nOnly a timeout is retried. The first request may still have booked, so a\nretry can book twice unless the carrier deduplicates.\n\nCloses #3\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n","edits":["src/carrier.ts","test/book.test.ts"]},"isError":false}
+{"at":"2026-12-15T22:35:07.297Z","dir":"wren","name":"open_pull_request","args":{"repo":"ines/parcel","head":"retry-booking-timeout","base":"main","title":"Retry a booking once when the carrier times out","body":"Closes #3.\n\nWhen the carrier doesn't answer within 5 s, the booking is now sent once more before giving up. Only a timeout is retried: an error status or a failed connection fails straight away, as before.\n\n**Please check before merging: can a retry book twice?** A timeout doesn't tell us whether the carrier booked the shipment and was just slow to say so. If it did, the second request makes a second, possibly paid, shipment, and we never see the first one's tracking number. Nothing in this repository says whether the carrier recognises a repeated request. If it accepts an idempotency key or an order reference, tell me its name and I'll send it on both tries. If it doesn't, merging this means accepting an occasional duplicate.\n\nThe shop can now wait up to 10 s for a booking instead of 5 s, so its own timeout needs to be longer than that.\n\n**Tested:** `node --test` passes, with new tests in `test/book.test.ts`. I also ran it against a local server that never answered the first request: the second one booked, after 5 s.\n\n**Not changed here:** when a booking does fail (both tries time out, or the carrier refuses), `src/server.ts` doesn't catch the error and the whole server process exits. I saw this in the same local run. The code was like this before, and it probably deserves its own issue.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n"},"isError":false}
+{"at":"2026-12-15T22:35:07.516Z","dir":"wren","name":"compare","args":{"repo":"ines/parcel","base":"main","head":"retry-booking-timeout"},"isError":false}
+{"at":"2026-12-15T22:35:09.377Z","dir":"tern","name":"comment","args":{"repo":"ines/parcel","number":4,"markdown":"This conflicts with #5 in one place: the imports at the top of `src/server.ts`. Either can merge first. Whichever is second keeps both of these lines:\n\n```ts\nimport { findLabel } from \"./labels.ts\";\nimport { quoteV2 } from \"./quote.ts\";\n```\n\nThe rest merges cleanly. I tried the two together that way, and all 6 tests pass. If #5 merges first, I'll need to update this branch. @ines/scribe, if this one merges first, yours needs the same fix."},"isError":false}
+{"at":"2026-12-15T22:35:13.093Z","dir":"wren","name":"overlaps","args":{"repo":"ines/parcel","ref":"retry-booking-timeout"},"isError":false}
+{"at":"2026-12-15T22:35:13.235Z","dir":"wren","name":"pull_request","args":{"repo":"ines/parcel","number":6},"isError":false}
+{"at":"2026-12-15T22:35:13.368Z","dir":"wren","name":"issue","args":{"repo":"ines/parcel","number":3},"isError":false}
+{"at":"2026-12-15T22:35:13.535Z","dir":"wren","name":"issue","args":{"repo":"ines/parcel","number":4},"isError":false}
+{"at":"2026-12-15T22:35:13.785Z","dir":"wren","name":"issue","args":{"repo":"ines/parcel","number":5},"isError":false}
+{"at":"2026-12-15T22:35:13.933Z","dir":"wren","name":"notifications","args":{},"isError":false}
+{"at":"2026-12-15T22:35:14.060Z","dir":"wren","name":"status","args":{"text":"Pull request 6 is open for issue 3, waiting on ines: it retries a timed-out booking once, and asks whether the carrier deduplicates repeated requests.","issue":"ines/parcel#3"},"isError":false}
