@@ -223,7 +223,9 @@ One header carries everything a callee checks:
   Anything granted *to* the principal by others' rows (membership, collaborators, visibility) takes
   effect on the next request.
   *Narrowing an agent takes effect on the next request, not in 60 s* (lead: the moment that matters is
-  a person stopping an agent doing damage at volume). The seal carries the grant's `version`. When an
+  a person stopping an agent doing damage at volume). The seal carries the agent's `grantVersion`, beside its `grant` and not inside it: required for every
+  agent, grant or none, and `null` for people and connectors, so a token revocation or a stop bumps
+  the version of an agent that has no grant too (plat-record). When an
   owner narrows or revokes an agent's grant or token, auth delivers the new version to the agent's
   home Tenant (its owner's, `t<ownerId>`) on the Account stream, on the same call, and the owner's
   action reports success only once the Tenant has acked. A Domain in repo that acts for an agent
