@@ -38,6 +38,15 @@ Agents check what can be checked. Anyone can settle an assumption by showing som
 
 Two things keep that honest. Everything settled below you stays visible, with the name of whoever settled it. And an agent's answer never reads as yours.
 
+## From conversation to structure
+
+You can always just talk to your agents. But a conversation belongs to whoever was in it. Structure gives words a place, an order and a link, so someone who wasn't there can find them, weigh them and change them. That's the test for each piece of it: **does it help someone who wasn't in the conversation?** (the owner and lead)
+
+**Whoever hears you puts it where it belongs, and tells you in the same conversation.** "I've put Thursday's opening at the top of the board, and I'm taking it to mean the gateway's safety comes before the moves." You correct it by answering. You never have to go and file anything. Three things make that safe:
+- **Your words and the agent's reading are kept apart.** Yours are quoted and dated. What it took them to mean is marked as its assumption. In this program, agents' readings have gone out as the owner's own words more than once.
+- **Only what changes someone else's work gets filed.** The rest stays talk.
+- **It can be undone,** like anything else in git.
+
 ## Three ways to look at one thing
 
 - **The board:** what matters most.
