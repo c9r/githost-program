@@ -13,6 +13,6 @@ attention, never danger.
 |---|---|---|---|---|---|---|
 | /settings/profile | web-account | 1e597d6da | e1f3f72bd | same (signed by port-review); persistence and ui:rule to redo on serve:system | none | sheets/settings-profile/ |
 | Branches | plat-web | project/platform 3dac8f240 | e1f3f72bd | regressions asked: repo header, Deleted branches | 3 fixes | sheets/branches/ |
-| /pulls, /issues, /issues/5 | web-collab | 4e955e7d5 | e1f3f72bd | regressions asked; agent naming to design-head | 3 fixes | sheets/collab/ |
+| /pulls, /issues, /issues/5 | web-collab | 4e04f0ec3 | e1f3f72bd | same (signed) after fixes; hint waits on the platform sync (main's c8cb59b1c); agent naming with design-head | done | sheets/collab/ |
 | /orgs, teams, runners (lists, pages, register) | web-account | d028c9ae4 | e1f3f72bd | same (signed); runner pages at 390 wait on the platform sync (main's 4dcf4caf9) | none | sheets/account-orgs-runners/ |
 | /orgs/acceptance/people | web-account | d028c9ae4 | e1f3f72bd | order by login coming in web-account/4 | sort | sheets/account-orgs-runners/ |

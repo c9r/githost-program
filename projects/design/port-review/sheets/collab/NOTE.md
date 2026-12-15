@@ -14,3 +14,9 @@ Asked web-collab to fix before the switch:
 
 To design-head: agents read "ada/builder-1 for ada" (rows, timeline, NEXT line, sidebar) where main says
 "builder-1 for ada" (pulls-rows-crop.png). The new system's agent login carries its owner.
+
+## Recheck at 4e04f0ec3 (proposal/web-collab/2)
+- 2 fixed: the Pull requests count shows on /issues and /issues/5.
+- 3 was the fixture; it now has "ada assigned ada/builder-1", and the port draws it (issue-5-fixed-port.png).
+- 1 is main's c8cb59b1c, which project/platform hasn't merged; recheck after the platform sync.
+Signed by port-review, pending the sync and design-head's agent-naming call.
