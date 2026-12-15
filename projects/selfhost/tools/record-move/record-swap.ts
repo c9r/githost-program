@@ -61,4 +61,5 @@ for (const d of readdirSync(agentsDir, { withFileTypes: true })) {
   }
 }
 console.log(`swap: ${String(swapped)} agents now on ${back ? "the dogfood (.githost.dogfood back in .githost)" : "githost.ai (.githost.next in .githost; the dogfood's kept in .githost.dogfood)"}${failed > 0 ? `; ${String(failed)} refused (above)` : ""}`);
-process.exit(failed === 0 ? 0 : 1);
+if (swapped + failed === 0) console.error(`swap: nothing to swap in ${agentsDir}: a wrong folder, or already done`);
+process.exit(failed === 0 && swapped > 0 ? 0 : 1);
