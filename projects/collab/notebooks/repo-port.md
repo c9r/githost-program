@@ -8,7 +8,21 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
 - **issues and pulls, stage 2 (approved):** githost `proposal/collab-port/2` @ 9ea57f2e2 was approved by plat-actors and handed to platform-lead to merge after `proposal/plat-actors/stored-1`. Review's one must-fix is done: a thing's history (GET …/versions) is readable only by whoever may change it (`mayReadHistory`, restoreVersion's rules), and anyone else gets 404. Full apps/repo suite: 367 passed, 1 skipped.
 - **pulls:** the same, in the same proposal. The merge gate, auto-merge and the queue are the merge aspect's (next stage); `recordMerged` is pulls' half of a merge.
 - **Stage 2 merged** into githost project/platform at ed3d63dc9 (platform-lead, 2026-12-14).
-- **merge (stage 3, in progress):** work in progress is pushed to githost `proposal/collab-port/3`. Done so far: types, the migration and -sql; a pure gate `evaluate` (merge-gate.ts, ported from the gateway's pulls/gate.ts); MergeOps (compute marks, auto-merge enable and disable, the attempt check, versions and sweep); `ports.engine` (engine-port.ts, a 503 until EngineDomainClient and grant minting exist); the mergeability and merge answer types in CodeActions; and pulls-sql reads for verdicts, the pusher and unresolved threads. Still to do: merge-actor.ts (merge/compute, merge/base, merge/auto at cost 2, merge/sweep), wiring the messages and migrations, the head-move hooks, the routes (GET merge box, PUT/DELETE auto-merge), the client and the tests.
+- **merge (stage 3, in review):** githost `proposal/collab-port/3` @ e8590216e is with plat-actors. The full apps/repo suite passes: 415 passed, 1 skipped.
+  - **What's in it:** types, migration and sql; a pure gate; MergeOps; and the actor:
+    - merge/compute, cost 3: the engine, one directory batch, Tenant teamIds;
+    - merge/base, paged 25 at a time;
+    - merge/auto, cost 2: gate only, then waits for MergePath;
+    - merge/sweep.
+  - **Routes:** GET /pulls/:n/merge, PUT and DELETE /pulls/:n/auto-merge, with a client and fixtures. GET /pulls/:n answers Pulls.Val. Closing a pull turns auto-merge off. ports.engine, tenant.teamIds and directory.codeOwners were added.
+  - **Waiting on others:**
+    - plat-actors' MergePath, for merge/auto to actually merge;
+    - the push path calling requestCompute and baseMoved;
+    - CiSql.checkStates, for required checks (an empty list until then);
+    - ProtectionOps.ruleFor;
+    - the real engine port (a 503 stub until then, so nothing reads as mergeable yet).
+  - **Not done yet:** caching resolved owners by (tip, CODEOWNERS blob), since they're resolved on every compute; and delegated approvals, which belong to decisions.
+- **POST /pulls by branch name:** githost `proposal/collab-port/4` @ 759c27d7a, approved and ready to merge. A branch of this repository needs no oid. A given oid that its branch has moved past is 409. This is for mcp's open_pull_request (plat-record).
 - **queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
 
 ## Destructive writes in the old aspects (collab-port, 2026-12-14)
