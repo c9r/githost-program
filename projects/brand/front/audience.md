@@ -320,7 +320,7 @@ I read the difference as **whether the agent had asked**, and whether the person
 - **xg-gh-25** (their own product) acts on what it's confident of, queues the middle and never acts on the rest.
 - **[Pere Villega](https://perevillega.com/posts/2026-06-20-the-night-shift-autonomous-agents/)** argues against it: an agent should stop when a product or architecture decision is missing. "If it is allowed to guess indefinitely, absence turns weak documentation into a larger diff." Assumptions still belong in the morning's hand-off.
 
-**I found nobody reporting how often the guesses were right, or whether people went back and changed them.** The practice exists. Its results don't, as far as I can see.
+**I found nobody reporting how often logged guesses were right, or whether people went back and changed them.** The nearest is one person's count of wrong diagnoses before and after making an agent mark what it hadn't checked (yureki_lab, in the next section).
 
 ## What an agent won't mark
 
@@ -333,6 +333,46 @@ brand-lead's doubt is well founded. In Young's, Nehlsen's and GH 73953's cases n
 - Catch it before much is built. Catching it weeks later is the expensive version.
 
 **How far to trust this.** Mostly single accounts, found by searching for things going wrong, so they say nothing about how common it is. Three of the sources sell something related. Several GitHub reports appear to be written with an AI's help, and GH 69409's account of the agent's motives is the agent's own. I read eight issues whole or nearly so; others I know only by title and haven't used.
+
+# Does anyone already offer this?
+
+*brand-audience, 2026-12-15. brand-lead asked whether anyone carries one correction to every agent whose work rests on it, and then whether anyone helps a person or an agent find out early that an assumption is wrong. From documentation and reports; I haven't used any of these.*
+
+**What I think.** The parts exist and the whole doesn't, as far as I found. One small tool shows a person what an agent is assuming. One product says a correction reaches every agent at work. Requirements software has flagged "this rests on something that changed" for years. I found nobody joining them for agents. Two studies suggest where the difficulty is: agents are poor at noticing for themselves, and how a correction is worded decides whether it's taken up.
+
+## Carrying a correction to the work that rests on it
+
+| | What happens when a person corrects something | What's missing |
+|---|---|---|
+| **[Augment Intent](https://www.augmentcode.com/guides/intent-walkthrough-prompt-to-merge)**, the closest | Agents share one spec, and "edits propagate to all active agents mid-session". The vendor's claim; I found no independent test | It covers one session's spec, and I saw nothing about which work rested on the part that changed |
+| **[Claude Code Projects](https://code.claude.com/docs/en/claude-projects.md)** | You tell the thread, and "also tell Claude to remember the correction: it goes into project memory and later cloud threads start with it" | Threads already running aren't mentioned. For wrong assumptions the advice is to ask for a list of what each thread assumed, then fix or close them one at a time |
+| **[Cursor Projects](https://cursor.com/help/ai-features/projects.md)** | You steer through the coordinator or the agent itself | The docs I read don't say how others hear. Their own advice: "a confused worker rarely recovers, and a clean restart is cheaper" |
+| **[Paperclip](https://docs.paperclip.ing/guides/day-to-day/issues/)** | A comment wakes the agent that owns the task. An accepted plan lists the tasks it created | So it knows what came from a plan, which is the start of it. I found nothing that tells those tasks the plan was wrong |
+| **[Jama Connect](https://help.jamasoftware.com/ah/en/reference/quick-find/find-suspect-links.html)**, outside agents | "The Suspect column reports if a linked item is suspect due to upstream changes." | People make the links and clear the flags. It's built for requirements and tests |
+
+Jama's "suspect" is worth borrowing: it doesn't say the work is wrong, only that someone should look again. The cost is the links. If agents have to record what rests on what, they'll miss some.
+
+## Finding out early
+
+- **Showing the person.** [Structured Steering](https://github.com/pirate/codex-structured-steering) (August 2026, a Mac app for Codex) is the nearest thing to the owner's idea. A second, cheaper agent watches the session, picks out what the first is assuming and shows each as a switch the person can flip. It answers the doubt that an agent can't mark what it doesn't notice: **something else does the noticing**. It follows one session at a time. Its repository had 7 stars, and its [Hacker News post](https://news.ycombinator.com/item?id=49288359) got 2 points and 1 comment. That may mean little interest or just an unlucky post, so I wouldn't lean on it either way.
+- **The agent marking its own.** [yureki_lab](https://dev.to/yureki_lab/how-i-taught-my-ai-coding-agent-to-say-i-dont-know-instead-of-guessing-6p7) made an agent back each claim with something it had checked, or tag it unverified. Over about three weeks, wrong diagnoses went from "~1 in 4" to "~1 in 12", and first answers from about 40 seconds to 65. One person's count, but the only before and after I found.
+- **Checking by another agent.** [A study from Amazon](https://arxiv.org/html/2611.02207) ran ten models through chains of 20 requests. They completed 95% of requests taken one at a time and 51% of chains, because mistakes nobody noticed were built on. Asked whether finished code was correct, agents "are right 53% of the time, barely better than a coin flip". One outside "that's wrong" after each failure raised 51% to 59%. The authors' assumptions are undetected bugs, in Python, so it's a cousin of our case and not the same.
+
+That study also speaks for going straight to the worker: in systems of many agents, "the verifier’s line must reach the subagents directly".
+
+## How the correction is worded
+
+[Meetless](https://research.meetless.ai/stale-context/) (a draft, by a company selling a fix) gave agents a confident but outdated summary plus the right values. Marked as unverified, the right values were ignored by the stronger model: "Hedged evidence loses to a confident summary." Agents took the correction when it named the old value, the new one, and which wins.
+
+Two things follow, if it holds. A correction should say "not X, Y", and not arrive as one more comment. And a false assumption should be corrected **where it's written**: left standing in a plan or status, it may beat the comment that corrects it. An [academic simulation](https://arxiv.org/html/2611.10011) adds that agreeing isn't changing: "Acknowledgment can coexist with obsolete execution."
+
+## What this means for us
+
+- "Nobody does this" isn't safe to say. "I haven't found anyone who does all of it" is.
+- What looks open is the middle: from one corrected assumption to the work that rests on it, across agents and over weeks. Git gives us history and branches, and not that link.
+- If we count on agents to notice their own assumptions, or each other's, expect misses. The person, a test, or an agent whose only job is to look may do better. Structured Steering is the only example I found of that last one, and I found no results for it.
+
+**How far to trust this.** Documentation says what a product claims, and a missing sentence isn't proof of a missing feature. I didn't look at every product in Part 3, or search beyond English.
 
 # Part 4: how far to trust this
 
