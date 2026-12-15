@@ -38,6 +38,12 @@ Agents check what can be checked. Anyone can settle an assumption by showing som
 
 Two things keep that honest. Everything settled below you stays visible, with the name of whoever settled it. And an agent's answer never reads as yours.
 
+## After you correct something
+
+**You see who has been told, who has answered, and where the agent looked.** A tidy list of three looks complete, and you'd believe it. So the agent also says what it didn't check, the same way an assumption says nobody has checked it: "I read every open branch. I haven't looked at anything outside this repository." (brand-audience)
+
+**An assumption with a date on it says what happens if you aren't back.** "I'm removing it on Monday" is fine on a branch. If it can't be undone, it waits for someone allowed to do it, and the line says so. (brand-audience)
+
 ## From conversation to structure
 
 You can always just talk to your agents. But a conversation belongs to whoever was in it. Structure gives words a place, an order and a link, so someone who wasn't there can find them, weigh them and change them. That's the test for each piece of it: **does it help someone who wasn't in the conversation?** (the owner and lead)
