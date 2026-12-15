@@ -68,3 +68,16 @@ fresh bucket each time and still cost an auth `/verify`. So:
 ## Left to settle
 
 Nothing open with auth or repo. The port starts when lib and packs-client.ts land.
+
+## grant-stale (system-design.md, architect's third check)
+
+repo refuses an agent's seal that carries an old grant version with `refused: "grant-stale"`, which is
+asked of plat-pack as a Refused variant. git retries once with a fresh seal, never more:
+- **refs and fetch:** git drops that credential's cached seal, verifies again, and repeats the call. git
+  holds the fetch request whole, so the repeat is exact.
+- **receive:** git keeps a replay buffer of what it sent, at most 1 MB beyond the command head. If the
+  bytes sent fit in it, git replays them, then streams the rest. Otherwise the client gets 401 with
+  WWW-Authenticate, and its next push gets a fresh seal. RepoService checks the version before it reads
+  the body.
+- A second grant-stale, or auth refusing the credential, gives the client 401 with no further call. There
+  is a test for a stopped agent.
