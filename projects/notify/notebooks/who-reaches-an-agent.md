@@ -164,3 +164,23 @@ gateway src/issues/reach.ts `judgeReach`: the first 5 mentions, and "now" only w
 can write. It's absent when nothing was chosen. Left for notify: the rebuilt Inbox reads it, so a
 send line isn't judged for a wake and is held to the turn's end. Noted edge: someone in the tree
 who only reads the repository has their "now" turned into "send" there.
+
+## 2026-12-15, notify-lead: "send" works on today's Inbox (githost main 180ce22f8)
+
+lead lifted the old-class freeze for this one column, so the owner's choice works on githost.ai
+before the switch. notify-core couldn't resume at the 30-session limit, so notify-lead built it.
+- **Slot:** `reach` (migrations/notify/0006-reach.sql), with no backfill. `foldReach`: "now" wins, then
+  no choice; "send" only when every line pending since the slot was last clear asked for it.
+  Pending means settling, or fired, undelivered and the thread unread. notify.ts's `add` drops the
+  reach when a second reason joins the line in the same event (assigned and mentioned).
+- **Wake:** `waiting()` leaves `reach = 'send'` slots out, so a send never spends the owner's budget
+  by itself.
+- **Line:** agents' delivery lines carry `reach`.
+- **Plugin:** a delivery made only of send lines is held, unacknowledged. turn.complete sets
+  `pause`. retry, or the next tick if retry found the courier mid-long-poll, puts it in then. It
+  never starts a turn of its own: an idle session holds it until some other turn ends. A
+  re-offer after the lease has the same id, so it's said once. A delivery with any "now" or
+  unchosen line goes in at once. Each line says "asked you to look now" or "sent for your next
+  pause".
+- **Checks:** gateway typecheck, root tsc, lint; wake.test.ts (3 new), plugin.test.ts (3 new).
+- **For plat-git's port:** the behavior and these tests move into the rebuilt Inbox.
