@@ -224,15 +224,15 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
 
 - **Starting agents waits to land on main** (product-head, lead), because githost.ai deploys from main. *(hooks-lead, December 15, after back-budget's
   first runs of the stop.)* It waits for:
-  - back-budget's stop on main: proposal/back-budget/2, in review. In the real Claude Code with a fake model, a workflow of 40 agents on $12
-    went from $143 to $10.00. Both earlier overruns are fixed (120 agents on $12 stop at $9 to $10).
+  - ~~back-budget's stop on main~~ Done: githost d4b677a66. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.00, and 40 helpers from $72 to $9.00. Nobody has seen a
+    runner's session stop on a served githost; back-budget is doing that run next.
   - ~~that stop run under `claude --bg`~~ Done once each way (agent-programs, real Claude Code and Haiku, plugin at 21db7f6a7): warned at $1.25 and
     stopped at $1.50 of $1.50, also when told to carry on. Not run: helpers under `--bg`, and raising the budget afterwards.
     The stopped session stays open. Reading githostd (main), it should put it to sleep after 5 quiet minutes like any idle one, which frees its
     place, and `githostd trust` at register and join covers "Workspace not trusted". Neither was seen with a spent session.
   - a session with no plugin refused at its start when the agent has a budget. Without the plugin nothing stops it, and githostd's
-    `plugin_dir` is unset by default. back-budget has it, straight after the stop, unless
-    someone already owns githostd (product-head). A plugin that dies partway comes later; until then the docs say it isn't covered.
+    `plugin_dir` is unset by default. Written by back-budget, about to go to review. A plugin that dies partway comes later; until then the docs say it isn't covered.
+  - two that were open and I haven't seen closed, asked back-budget: a budget covering agents made before it was set (rev-authority's condition for an agent starting itself), and a lead that handed on its whole budget.
   - The stop keeps an honest agent inside its budget. It doesn't hold one that sets out to get round it, and it's close, not exact.
 - Issue events with notify and comment can land before any of that, and so can the check on starting.
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
