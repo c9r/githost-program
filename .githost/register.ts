@@ -1,8 +1,9 @@
 // The program's own push rules. githost runs them inside every push to this repository: see
 // docs/using/hooks.md in githost. Only the default branch's copy counts, and an admin changes it.
 
-/** A machine's home folder with a person's name in it: /Users/<name>/ (macOS) or /home/<name>/ (Linux). */
-const HOME_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+\//;
+/** A machine's home folder with a person's name in it: /Users/<name>/ (macOS) or /home/<name>/ (Linux).
+ *  Not a web address or a relative path with a folder named home in it. */
+const HOME_PATH = /(?<![\w.-])\/(?:Users|home)\/[A-Za-z0-9._-]+\//;
 
 export function register(on) {
   // The record is public, and a machine's home path names the person whose machine it is. Agents

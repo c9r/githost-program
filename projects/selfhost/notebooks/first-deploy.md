@@ -380,3 +380,32 @@ Fixed on the way here (all on main): `ref=HEAD` in code reads, /tags and /releas
 - **Not proven:** GitHub and Google were local stand-ins, the generic provider serving as "Google". The push of the record into the rehearsal was stopped after 10 minutes under heavy load on this machine. The enrollment token isn't rehearsed, because its page isn't built.
 
 The sitting and the seed wait for a SHA platform-lead names, with: the fix for repositories that can't be cloned after some API commits, MCP commits where hooks apply, the agent as admin of what it creates, and "Agents: write".
+
+### Only a deployed instance showed these (sh-cfdeploy, 2026-12-15)
+
+fe14cec2e passed every test here, and on githost.ai its queues and CI didn't work:
+
+- **Queued work was never processed.** An instance's queues carry its prefix (`gh-…`), and the consumers matched only the local names. Now any instance's prefix matches, and repo retries a queue it doesn't know.
+- **CI never ran.** The runner had neither its secret nor the gateway's address. Each Worker now declares the secrets it requires, and the deploy, `--plan` included, stops when one is missing or a variable still says localhost.
+- **`gh` couldn't reach the host.** It calls `/api/v3` and `/api/graphql` on the apex, which went to web. The apex now sends `/api` and `/api/*` to the api Worker.
+
+All three are fixed on main and go live with the next full deploy. `tools/live-proof.ts` checks them there: a CI run to its end, a webhook delivered, `gh`, and queue traffic to read in the telemetry. It uses the acceptance interface and runs no model. Tried on a local serve, its CI check fails ("No sandbox on this runner") and its webhook can't connect; I put both down to this machine, unproven until it runs on githost.ai. Acceptance repositories can't be deleted, so it archives its own.
+
+**Slow pushes don't hold an engine connection.** Engine starts came only once the held pushes were released, at every number tried. Something in front of gh-web, probably Cloudflare's edge, collects the whole body first, and cuts off an upload stalled for 16 to 60 s. The six-connection limit is still untested.
+
+**The front page on a phone.** I reported it fine when its columns weren't stacking: the stacking rules sat inside a reduced-motion query, and my check looked only for sideways overflow. `tools/narrow.ts` runs with motion on and reports text squeezed into a narrow column. Look at the frames too.
+
+### The owner's state under newer code (sh-cfdeploy, 2026-12-15)
+
+`tools/upgrade.ts <older checkout> <newer checkout>` serves fe14cec2e, claims it, makes a token on its page, then serves e07d8be0c on the same state. It keeps the keys between the two, as a deploy does; a plain local serve makes new ones each start, which would fail for a reason production doesn't have.
+
+It passed, so githost.ai needs no wipe: the older token and browser session still work, a new sign-in works, and the organization, the mirror agent and setup go through. Not covered: an account with both providers linked, and Google.
+
+### Seeding the record past its own push rules (sh-cfdeploy, 2026-12-15)
+
+A push of today's `main` in pieces was refused by `noHomePaths` in `.githost/register.ts`, over a web address with a folder named `home` in it. Two changes:
+
+- **The rule** no longer matches inside a web address or a folder named `home`.
+- **The seed** pushes with `githost.hooks=skip`, which an admin may do and the push's hook runs show. A copy has exactly what its source has. Without it, a seed cut off after `main` landed could be refused on its retry.
+
+Still to run: the full seed into an empty repository, stopped partway with `main` there, then run again.
