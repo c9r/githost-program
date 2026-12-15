@@ -252,3 +252,5 @@ hazel took v1 out, asked ines with three options and the one it recommended, and
 - **A review didn't work, for the known reason.** I first sent the same words as a review, with one on a line. cedar heard in 4 seconds and couldn't read them, because this branch doesn't have plat-record's other fix. It asked ines to say it again. With that fix, teal read a review and acted on it; ines made teal directly.
 - **A second piece of work, later:** yes. cedar did issue #10 in one session and #12, "Give orders out a page at a time", in another. I revoked it before it could push #12.
 - `update_issue` also takes `markdown`, and cedar tried `body` there too.
+
+**The plugin reached my own session too,** on 2026-12-15: "The githost plugin sent a message while you were working", saying that another agent had changed files my branch also changes. It came from the githost that keeps this program's repository, which isn't the system githost.ai runs.
