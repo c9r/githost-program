@@ -4,7 +4,7 @@
 flows), 2026-12-14. One design for the whole system, from the owner's shape (program main
 notes/worker-layout-2026-12-14.md), carrier.md's "The Worker layout", architect's inventory and the
 Domain sections in `design/`. Every Worker is built here in its target place and shape, ported from the
-gateway in parallel and landed on main as each piece stands (see "The port"). Where a
+gateway in parallel, and switched in one go when unit, the battery and acceptance:serve pass. Where a
 `design/` section and this page disagree, this page wins and the section is corrected.*
 
 ## The Workers
@@ -421,44 +421,31 @@ real ones land.
 - nothing the owner has ruled on ships into the target: no inline CREATE TABLE (per-aspect `.sql` through
   `applyAspectMigrations`), no subrequest proxy, no test switches, no ambient types, no SYSTEM defaults.
 
-**Rules for the port.** Ports copy from the gateway into their own Worker. The gateway takes defect fixes,
-plus the edits the seam needs (below), and each port picks them up. A piece waits only on code it imports:
+**Rules for the port.** Ports copy from the gateway into their own Worker. The gateway takes defect fixes only,
+and each port picks them up. A piece waits only on code it imports:
 build on project/platform's tip, stack only on what you use, rebase only on a real conflict. Run the tests
 your files can break while working, your Worker's suite when a piece is done, and assembly on the serve
 whenever two Workers are ready. Never run a waterfall of reruns. Contract tests per client from the start:
 each client keeps request and response fixtures, and the callee's tests replay them.
 
-**Landing on main, in steps (platform-lead with lead, 2026-12-15; this replaces "one switch at the end").**
-1. **The seam:** the router on main in front of the gateway, passing everything through over one fixed
-   binding, with no behavior change. hooks becomes the leaf the gateway binds in place of its in-process
-   loader. Both are stateless, so both really switch. plat-md.
-2. **Everything else lands on main dark,** piece by piece as each stands: auth, repo, engine, and the fronts
-   (git, api, mcp, web), as code with their suites. The router binds none of it yet. main gains the system
-   serve beside the gateway's, and the battery runs against both. project/platform stops being a long-lived
-   second world.
-   - The shared packages go first, because everything imports them: @githost/lib (plat-record),
-     @githost/directory (plat-fetch), engine's contract (plat-pack) and repo's typed clients (plat-git and
-     plat-actors). Each Worker then lands as its owner judges it stands: auth whole, repo and engine piece by
-     piece.
-   - The gateway's pages stay served from the old web build until the switch. plat-web decides how: a frozen
-     copy, or the new web in its own folder. Either way the old one takes defect fixes only and goes with the
-     gateway.
-   - /acceptance's three endpoints are routes in api (plat-fetch) over auth's agent creation (plat-retire) and
-     repo's create and ref log (plat-d1).
-3. **The fronts' switch is one moment, and small.** Fronts can't move to the core one at a time. A front on
-   the core and a front on the gateway would see different data: a push the gateway's web can't show. So the
-   switch flips the router's rows for every front at once, for code that is already on main and tested.
+**One switch; no waits on what a piece doesn't use (platform-lead with lead, 2026-12-15).** Lead weighed
+landing Workers on main one at a time behind the router. With no users and no data to carry, running the
+gateway and the Workers side by side costs more than it saves (the owner's point), so the port keeps its one
+switch on project/platform. What changed is the waiting: a piece is built on project/platform's tip and stacks
+only on what it imports, a worker rebases only on a real conflict, and each change runs the suites its files
+can break. /acceptance's three endpoints are api routes (plat-fetch) over auth's agent creation
+(plat-retire) and repo's create and ref log (plat-d1).
 
 **No data moves (lead, 2026-12-15).** githost has no deployed users. The dogfood is a copy of the program
 repository, with its issues and decisions as files in git, and dogfood-setup recreates it fresh in seconds.
 At the switch it starts fresh on the new backend, so nothing is imported and no migration is built.
 
 **Undo in Repo before the switch.** Kept tips and the 90-day deleted-repository window ship in the gateway
-first (lead's requirement), and Repo must carry both before the fronts switch, or the switch loses undo.
+first (lead's requirement), and Repo must carry both before the switch, or the switch loses undo.
 plat-actors.
 
-**Done** when every Worker is on main with its suites, the battery passes on the system serve, and the
-router's rows point at the Workers.
+**Done** when the target passes every Worker's unit suites, the battery and acceptance:serve on the
+one-Miniflare serve with every Worker. It then replaces the gateway in one switch.
 
 **Who.**
 
