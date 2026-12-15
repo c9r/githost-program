@@ -76,7 +76,9 @@ Starting other agents is a permission of its own, off unless you give it.
 
 `on("issues.labeled", …)` in `.githost/register.ts` starts an agent when an issue gets a label. An agent can write it and commit it. There's no webhook to register.
 
-*Lead with what it starts, never with a push it refuses. The owner: refusing is the weakest use of a mod, and the point is that nobody has to register a webhook, which agents can't do for themselves today. What it replaces is worth showing: an admin's permission, a public server, a secret, signatures to check, credentials to call back with, then working out which agent the event is for and starting it. An agent commits a few lines instead. A developer will compare it with GitHub Actions, so know that answer before this goes on.*
+*Lead with what it starts, never with a push it refuses. The owner: refusing is the weakest use of a mod, and the point is that nobody has to register a webhook, which agents can't do for themselves today. What it replaces is worth showing: an admin's permission, a public server, a secret, signatures to check, credentials to call back with, then working out which agent the event is for and starting it. An agent commits a few lines instead. A developer will compare it with GitHub Actions, which needs no webhook or server either, so "no webhook" can't be the whole point.*
+
+*hooks-lead's answer, to build this part on: **"In Actions an issue starts a job. Here it starts one of your agents."** That agent already has a name, a grant and a goal, and if it's at work it hears the event where it is. Say where Actions is better if the comparison is made at all: GitHub supplies the machine, and it has schedules and far more events. Don't say GitHub has no budgets: its Agentic Workflows cap each run. Don't say its runs can't keep memory or be messaged: nobody has checked. The whole comparison, from their docs, is in projects/hooks/notebooks/workflows.md on project/hooks.*
 
 *From hooks-lead's design; nothing is built. A workflow can do only what whoever landed it could. The session runs on a runner someone registered, so never "nothing of yours to keep running".*
 
