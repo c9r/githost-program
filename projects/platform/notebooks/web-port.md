@@ -82,7 +82,31 @@ of what design-head reviews, except where a URL a browser follows has to move (b
 
 - plat-web/1 (6e0a52b6 merge): web imports nothing from the gateway's source.
 - plat-web/2 (1c8c06d4 merge): image proxy and marker signing in web; web's UI tests on one Miniflare.
-- plat-web/3 (8f637dcc8, proposed): auth client, identity and the cookie shed, not yet wired.
+- plat-web/3 (2bedcc7c merge): auth client, identity and the cookie shed, not yet wired.
+- plat-web/4 (50dde9afc, proposed): routes test takes RESERVED from @githost/auth/names (join,
+  connect checked); every code in auth's SIGNIN/JOIN/CLAIM_ERRORS has a sentence in lib/signin.ts,
+  held by test/signin.test.ts. Two new sentences (join `state`, claim `session`) sent to design-head.
+
+## Call map (2026-12-15, against project/platform 2bedcc7c and plat-git's reads)
+
+Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's routes. In short:
+- **Covered by contract:** most of auth (sign-in, sessions, identities, sign-in settings, invites,
+  OAuth request/consent, connections, tokens, agents, runners, budget, billing, plan usage), Tenant
+  reach (org members, teams, grants, access, invitations), Inbox threads, mutes, watches, devices.
+  Tenant, Inbox and RunnerQueue are contract only (their objects answer 503 today).
+- **Blocks almost everything:** resolution. Web has logins and owner/name; every object is
+  addressed by id. Need login→accountId, owner/name→repoId for signed-out viewers, repoId→full_name.
+  Asked plat-git whether the D1 directory read covers it.
+- **Missing, repo aspects (plat-actors):** RepoDomain's ASPECT_ROUTES is empty: collab, CI, protection,
+  releases, record/board/decisions; page reads for issue, pull, triage; merge queue.
+- **Missing, code reads (plat-pack):** refs, branches, tags, commits, tree, blob, readme, highlight,
+  compare, blame, commit pulls, commit files, raw, archive.
+- **Missing, Tenant/Inbox (plat-git):** front-callable repo create, team members, a repo's teams,
+  invitee's received invitations, code/commit search, user messages (Inbox /deliver takes repo|auth
+  only), repo log `before` (admin only).
+- **Missing, auth (plat-retire):** agent restore, a session by id (renew, wake, stop, goal), rotate and
+  end sessions, notices as a list, profile agent_owner/stopped.
+- Partial fields and paging per area sent to each owner (2026-12-15). Web adapts page→cursor itself.
 
 ## Open questions (sent 2026-12-14)
 
@@ -104,3 +128,6 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   installs; they now run the Build Output in one Miniflare (scripts/workers.ts). Next: the transport,
   area by area, against repo's contract (apps/repo/src/{repo,refs,ci,releases,webhooks,tenant,inbox})
   with fake Workers in web's tests.
+- 2026-12-15: piece 4 (reserved names and sign-in sentences from auth's own lists). Call map done and
+  gaps sent to owners (section above). plat-git's tenant/inbox/runner-queue clients and /reads routes
+  landed on project/platform; web codes against those next, behind resolution.
