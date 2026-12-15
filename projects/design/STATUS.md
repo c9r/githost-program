@@ -5,6 +5,9 @@
 *design-head. Where this and anything below disagree, this holds.*
 
 **First: the picture of githost as it should be,** in [picture/](picture/README.md). The owner wants the best product defined without regard to what's built today. product-head holds it, brand-lead wrote the week, I draw it. Six pages from one story: an estimate, what comes first, who's working on what, coming back, a minute after a correction, what a new agent starts with. Its README has what it proposes and what I don't know. What's true today limits only the live page.
+- The owner has seen Thursday and called it a compelling mockup, with one change, "Ready for you" instead of "Waiting for you". That's made there and in Home's empty text. Whether it's their week is still open.
+- The front page's "Go away. They'll keep going." is drawn beside it (picture/pages/front-go-away.html) and waits for words a real agent wrote.
+- For the agent's page, agreed by product-head and selfhost-lead, not started: at Revoke, the names of the agents it also stops; and which credentials act as it, who made each, and when each was last used.
 - The owner's directions behind it: agents state assumptions and their basis and carry on; people lead by what they put first; a plan's chart shows a wrong estimate; one broad status tool, where each status stays, so what follows it is read as work on it, and an assumption said in one goes on standing; and githost as a place where people and agents turn up in each other's work.
 
 **The front page.** The hero ("Keep your agents on the same page." and its line, fe14cec2e) is live, and the owner called it excellent. The rest is open and follows the picture as it becomes true. "Sign in" is an outlined button (45fef7012). 32d0a46cc corrects two claims brand-product found false.

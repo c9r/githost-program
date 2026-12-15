@@ -661,6 +661,28 @@ summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
 .off{margin-top:1.5rem;font-size:var(--text-md)}
 .off+*{margin-top:.75rem}
 .quiet-r{color:var(--fg-muted)}
+
+.rests li .btn{margin-left:auto;min-height:2.25rem}
+.none{flex:none;width:28px;height:28px;border-radius:28%;border:1.5px dashed var(--border-control)}
+.fine{margin-top:1rem}
+@media (max-width:33.99rem){.rests li.open{flex-wrap:wrap}.rests li.open>div{flex:1}.rests li .btn{margin-left:2.5rem}}
+/* The front page's section: text, then one line of time. */
+.away{max-width:76rem;margin:0 auto;padding:clamp(3rem,9vw,7rem) clamp(1.25rem,4vw,3rem);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,6vw,5rem);align-items:center}
+.away h2{font-size:clamp(2.25rem,5vw,3.5rem);letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+.away-t p{margin-top:1.25rem;font-size:1.125rem;line-height:1.6;color:var(--fg-muted);text-wrap:pretty}
+.away-a{list-style:none;margin:0;padding:0 0 0 1.75rem;display:grid;gap:2rem;position:relative}
+.away-a::before{content:"";position:absolute;left:5px;top:.75rem;bottom:.75rem;width:2px;background:var(--border-default)}
+.away-a>li{position:relative}
+.away-a>li::before{content:"";position:absolute;left:-1.75rem;top:.3rem;width:12px;height:12px;border-radius:50%;background:var(--fg-muted);box-shadow:0 0 0 4px var(--bg-page)}
+.when{font-size:var(--text-sm);font-weight:500;color:var(--fg-muted);line-height:1.4;margin-bottom:.625rem}
+.own{margin-top:.5rem;line-height:1.5;color:var(--fg-muted)}
+.did-it{font-size:var(--text-md)}
+.ask-t{font-size:var(--text-md)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:.625rem;margin-top:.875rem}
+.pick span{padding:.75rem .875rem;border:1px solid var(--border-default);border-radius:var(--radius-control);font-weight:500;font-size:var(--text-sm)}
+.pick small{display:block;font-weight:400;font-size:var(--text-meta);color:var(--fg-muted)}
+.pick .on-it{border:2px solid var(--fg-success)}
+@media (max-width:55rem){.away{grid-template-columns:1fr}}
 </style>
 <nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html" aria-current="page">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li></ul></nav>
 <main>

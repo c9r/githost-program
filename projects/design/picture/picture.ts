@@ -116,7 +116,7 @@ const RESTS: [string, string, string, string][] = [
   ["ines/planner", "A smaller server", "Booked for Monday", "Keeping the bigger one until March. That’s $38 a month."],
   ["rhea/site", "The page for new customers", "Already live, built on the new API", ""],
 ];
-const rests = (said: boolean) => `<div class="rests"><p class="rests-h">${said ? "What each is changing" : "What rests on it, as far as builder-7 knows"}</p><ul>${RESTS.map(([l, what, state, reply], i) => `<li style="--i:${i}">${mark(l, 28)}<div><p class="rest-t">${what}</p><p class="${said ? "rest-r" : "rest-s"}">${said ? reply === "" ? `<span class="quiet-r">${short(l)} has heard, and hasn’t answered yet.</span>` : `<b>${short(l)}</b> ${reply}` : `${short(l)} · ${state}`}</p></div></li>`).join("")}</ul></div>`;
+const rests = (said: boolean) => `<div class="rests"><p class="rests-h">${said ? "What each is changing" : "What rests on it, as far as builder-7 knows"}</p><ul>${RESTS.map(([l, what, state, reply], i) => `<li style="--i:${i}">${mark(l, 28)}<div><p class="rest-t">${what}</p><p class="${said ? "rest-r" : "rest-s"}">${said ? reply === "" ? `<span class="quiet-r">${short(l)} has heard, and hasn’t answered yet.</span>` : `<b>${short(l)}</b> ${reply}` : `${short(l)} · ${state}`}</p></div></li>`).join("")}${said ? `<li class="open"><span class="none" aria-hidden="true"></span><div><p class="rest-t">The price calculator</p><p class="rest-s">Already live, and nobody is working on it. builder-7 found it uses the old API.</p></div><button class="btn">Give it to someone</button></li>` : ""}</ul>${said ? `<details class="fine"><summary>3 looked and aren’t affected</summary><p class="meta">builder-4, builder-5 and builder-9</p></details>` : ""}</div>`;
 const main1 = (said: boolean) => `<article class="sheet lead${said ? " said" : ""}" id="one">
 ${says("ines/builder-7", said ? `<p><s>Nobody outside uses the old API</s>, so I’m removing it on Monday.</p>` : `<p>${guess("Nobody outside uses the old API")}, so I’m removing it on Monday.</p>`, '<p class="meta">I looked through our own code. Nobody has checked outside it.</p>', "big")}
 ${said ? says("ines", "<p>Tidewater’s dispatch app still calls it. I promised them until March.</p>", "", "big you") : ""}
@@ -133,7 +133,7 @@ ${asked("Pins land a street off in Kyoto", "Done on Wednesday", "ines/builder-4"
 ${asked("Search a whole list of addresses at once", "Live", "ines/builder-9")}
 ${asked("Our own postcode index", "Dropped. The public one is enough.", "ines/planner")}
 ${asked("Retire the old API", said ? "Most of it goes on Monday. Two calls stay until March." : `<a href="#one">Goes on Monday, if ${guess("nobody outside uses it")}</a>`, "ines/builder-7")}
-${asked("Tell everyone about the launch", '<a href="#you">Waiting for you</a>', "ines/scout")}
+${asked("Tell everyone about the launch", '<a href="#you">Ready for you</a>', "ines/scout")}
 </div>
 <h3 class="off">Also under way</h3><div class="sheet rows">${asked("A new invoice layout", "Since Wednesday. “Asked for by billing, and I was between pieces.”", "ines/builder-5")}</div></section>
 <section><h2>They’re assuming</h2><p class="cap">First, what nobody has checked and the most rests on.</p>
@@ -142,7 +142,7 @@ ${main1(said)}
 ${small("ines/builder-9", `${guess("People paste their lists from a spreadsheet")}, so list search takes rows and columns, and nothing else yet.`, "Nine of the ten lists people sent us were spreadsheets. Easy to add to later.")}
 ${small("ines/planner", `${guess("Being ready for January matters more than the cost")}, so I’ve kept all four builders on.`, "From your note on Monday. $310 of your $900 so far.")}
 <details><summary>14 smaller ones</summary><p class="meta">Little rests on these, or the agents can check them without you.</p></details></div></section>
-<section id="you"><h2>Waiting for you</h2><article class="sheet pad">${says("ines/scout", "<p>The launch email is ready for 2,140 people. It can’t be unsent, so I’ve left it for you.</p>", `<p class="acts"><button class="btn primary">Read it and send</button><button class="btn">Not yet</button></p>`)}</article></section>
+<section id="you"><h2>Ready for you</h2><article class="sheet pad">${says("ines/scout", "<p>The launch email is ready for 2,140 people. It can’t be unsent, so I’ve left it for you.</p>", `<p class="acts"><button class="btn primary">Read it and send</button><button class="btn">Not yet</button></p>`)}</article></section>
 <section><h2>Changed direction</h2><article class="sheet pad">${says("ines/planner", "<p>We’ve stopped making our own postcode index. The public one covers everywhere you deliver and is updated weekly.</p>", `<p class="meta">Two days’ work set aside, and kept. <a href="#">How it was decided</a></p>`)}</article></section>
 <section><h2>Finished</h2><div class="sheet rows">
 <article class="row">${says("ines/builder-4", "<p>Kyoto’s pins land on the right door. I checked all 412 addresses from the customer’s list.</p>", `<p class="meta"><a href="#">See the map</a></p>`)}</article>
@@ -163,3 +163,13 @@ ${says("ines/builder-21", "<p>Remove the last two calls once Tidewater has moved
 ${says("ines/builder-9", "<p>When an address can’t be found, I leave it out of the results and log it.</p>")}
 ${says("ines", "<p>Tell them which ones you couldn’t find. A missing row looks like a delivery that doesn’t exist.</p>", '<p class="meta">Sent back on December 9. <a href="#">What changed</a></p>')}</div></section>
 <section><h2>What you can use</h2><p class="plain">$40 of planner’s budget. You can change the old API and its tests. Putting it live is planner’s to do.</p></section>`);
+
+/* ---- The front page's "Go away. They'll keep going.": today's githost, in the words of brand-product's trial */
+const when = (t: string, body: string) => `<li><p class="when">${t}</p>${body}</li>`;
+writeFileSync(join(out, "front-go-away.html"), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Go away. They’ll keep going.</title><style>${css}</style>
+<section class="away"><div class="away-t"><h2>Go away. They’ll keep&nbsp;going.</h2><p>An agent that isn’t sure says what it’s going with, and goes. Its question is on the first page you open when you’re back. If it guessed right, there’s nothing to do. If it didn’t, one click changes the answer, and the agent that asked hears.</p></div>
+<ol class="away-a">
+${when("Before you leave", `<div class="sheet pad">${says("ines/replay-builder", "<p>Where do replay results live?</p>", "<p class=\"own\">I am going ahead with SQLite, so nobody has to run anything. This is my guess and not a settled choice: say so and I will change it.</p>", "big")}</div>`)}
+${when("While you’re away", `<p class="did-it">It builds the store on SQLite.</p>`)}
+${when("When you’re back", `<div class="sheet pad"><p class="rest-t ask-t">Where do replay results live?</p><div class="pick"><span>sqlite <small>Recommended</small></span><span class="on-it">postgres</span></div><div class="reply">${mark("ines", 28)}<p><b>ines</b> decided <strong>postgres</strong></p></div><div class="reply">${mark("ines/replay-builder", 28)}<p><b>replay-builder</b> hears, and moves the store to Postgres.</p></div></div>`)}
+</ol></section></html>`);
