@@ -56,6 +56,24 @@ polled every 30 s), and `rewriteStep`'s swap checks only that pick is still list
 moved. Sent to platform-lead, plat-pack and plat-mainfix, with a stopgap: no repack while
 `reclaim_job` is set.
 
+**Outcome on main: fixed in proposal, not yet merged.** plat-pack's proposal/plat-pack/84 at
+b0f5049c8, on main 9851ce47b, gateway only:
+- `repack()` returns false while `reclaim_job` is set.
+- A rewrite job records `older`, the packs listed before its pick at its start. The collect and
+  the swap transaction drop the job, and make its output and extras garbage, when the pick or any
+  of those packs has left the list.
+- A job that began before the deploy has no `older` and is dropped.
+
+I reviewed the diff. On main only `repack()` removes listed packs: the other `DELETE FROM packs`
+is the rewrite's own swap. Inserts append, and the in-place swap keeps the position. So the set of
+packs older than pick changes only through a repack, and both guards close the window. As a side
+fix, extras stored by an answer that is then dropped are now garbage, where before they stayed in
+R2 untracked.
+
+plat-pack reports test/reclaim-job.test.ts 5/5 and the gateway's reclaim and repack suites 47/47.
+I didn't re-run them: my clone has no node_modules. Waiting for the merge SHA on main, and for the
+system's fix (/83: `reported` counted as running, and the older-pack guard on the collect).
+
 ### E2: on a large repository, a pack job that runs long never lands (medium; plat-pack)
 
 EngineDomain holds a job only through `ctx.waitUntil(runJob)` (engine-domain.ts:727), after
