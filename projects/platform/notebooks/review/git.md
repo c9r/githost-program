@@ -471,7 +471,7 @@ I read the docs' promises and every "different" or "declined" git row against th
 | G-132 | A fork's pull loses its head when its author loses access to the fork | plat-actors | adopt on push agreed; my review's points are in their plan |
 | G-284, G-365 | Read again | none | right as they are |
 
-missing-inputs-1 is 5cf97411c, on job-token-1. What each choice rests on:
+missing-inputs-1 is 2dfe5d8d3, on job-token-1. What each choice rests on:
 - **Issue search over five repositories** reads each one apart (its access, then its reviews), since a repository's reviews come from its own Tenant. At most 13 calls, 16 with the caller's. I preferred that to asking one merged read for a list of ids, which would miss a public repository the caller has no source for.
 - **A missing branch on a fork that isn't public** goes through the engine's `adopt`, not `merge`: there's nothing to merge, and `adopt` stores only what the branch reaches beyond the fork's default branch, so the parent's other objects stay unlisted (G-fork-23's rule).
 - **`latest_at`** is NULL (by publication), -1 (never) or the time it was made the latest. The order is the larger of it and `published_at`, so a later release takes over without anything being cleared.
@@ -479,6 +479,13 @@ missing-inputs-1 is 5cf97411c, on job-token-1. What each choice rests on:
 
 Not checked against GitHub itself: what it answers to a sync of a branch the fork lacks (its docs don't say).
 
-**Found after the list, sent to platform-lead, not yet anyone's:** nobody tells agents any more that AGENTS.md, CLAUDE.md or CODEOWNERS changed (docs/api/overlaps.md promises it; no parity row); v3.md's "every GET has an ETag"; billing.md's 6-hour reserve (1 hour in the code); troubleshooting.md quoting messages that aren't printed.
+**Found after the list, all mine, on missing-inputs-1 too (rev-git, 2026-12-15):**
+
+- *AGENTS.md changed and nobody is told:* I reported this for every change, and that was wrong. I had searched for the old event's name; a push does tell agents (overlap-ops.ts `watchedPage`). The real gap was a **merged pull request**, which moves the default branch without a push and told nobody. Fixed: `OverlapOps.pullMerged`, called where a merge is recorded.
+- *A stale 304:* a conditional GET of an issue compared its `updated_at`, and of a repository its version, so after a label was renamed or the caller's role changed it answered 304 with the old answer. No other route had a tag, though v3.md says every one does, so each poll cost a request. Fixed: one weak tag over the finished body (`tagged` in rest-http.ts), which costs no subrequest and can't be stale.
+- *A push with a malformed Agent-Session trailer said nothing:* it now prints `provenance: sessions_ignored=<n>`.
+- *Docs quoting what isn't printed:* troubleshooting.md, overlaps.md, notifications.md and billing.md's upload holds now say what the code has.
+
+A name that's gone from the code isn't a behavior that's gone. Search for what it did as well as what it was called.
 
 Parity rows that were simply stale (the code had moved on): G-207, G-230, G-270, G-276, G-318, G-323, G-443, G-476. A row's reason goes out of date silently, because the check only holds its anchor, so a claim of "not yet" is worth reading again whenever its area lands something.
