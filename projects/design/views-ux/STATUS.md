@@ -1,45 +1,70 @@
 # views-ux: status
 
-*views-ux, 2026-12-14.*
+*views-ux, 2026-12-14 (overnight).*
 
-**Now:** round 2, the prototype, on githost `proposal/views-ux/1`. It's branched from `proposal/projects-ux/1`
-(not on main yet) and will rebase when that lands. Design-head signed DIRECTION as written, with one watch item: on a
-phone, if less than half the first screen is left for the work, fold the status line into the picker's row or put
-the filter row behind a button.
+**Now:** round 3 (frames to design-head). The prototype is on githost `proposal/views-ux/1` at 7b378fcfb, rebased
+onto projects-ux's board on main (db8deec49). The frames are on githost's `frames/views-ux` branch (too large for the program repository's push): 11 cases, light 1440 and
+dark 390, Chrome and WebKit, 44 in all. [frames.ts](frames.ts) takes them against a served and seeded host.
 
-**Done on the branch:**
-- `apps/gateway/src/repo/view-query.ts`: the parser. It's pure and has no imports, so web and the Repo board read can
-  share it, which is collab-lead's ask. It parses, matches, edits one qualifier for the shortcuts, and explains a typo.
-- `apps/web/test/view-query.test.ts`: 17 tests, all passing (`node --test` in apps/web).
+## What's built (DIRECTION §9)
 
-**Collab-lead agreed the grammar (§4):**
-- The parser stays pure. `@me` and `@today` stay tokens until the reader resolves them.
-- `during:` doubles as the board read's date window.
-- `-` and the comma are wanted in search for parity. Search's owner through the rewrite isn't named yet, so tell
-  them once they are.
+- **The query** (`apps/gateway/src/repo/view-query.ts`): parse, match, edit one qualifier, and explain a typo.
+  collab-port is moving it to `packages/lib/src/view-query.ts` (`@githost/lib/view-query`), which collab-lead wants
+  as the one copy. Whichever lands second follows the first, so no grammar changes go into the gateway copy.
+- **views.yaml** (`apps/gateway/src/repo/views-file.ts`):
+  - read loosely;
+  - each write changes one entry in place, keeping comments and unknown keys;
+  - a save checks the view as it was read: another view changed meanwhile merges, the same view changed is refused.
+  - It stays in gateway until Repo builds Save (collab-port).
+- **The page** (`lib/board-page.ts`, `lib/views-page.ts`):
+  - `view=<slug>` names the view, and `layout`, `group`, `sort` and `q` override it;
+  - the old keys still answer;
+  - the difference from the saved view is the tab's dot;
+  - writes go through one form action as `view-save`, `view-add`, `view-rename`, `view-move` and `view-delete`, each
+    one commit with `base` (null for a new file), and a 409 or refusal comes back in words.
+- **Tabs** (`components/record/ViewTabs.astro`): UnderlineNav's strip and overflow, with the current tab centered. The
+  ▾ view menu, New view, Rename, Duplicate and Delete are native popovers. A reader gets Copy link and "Back to … as
+  saved".
+- **Filter box** (`components/record/QueryBox.astro`): tinted qualifiers, the count, what's wrong under the field,
+  and key, then value, suggestions (ARIA combobox).
+- **Bar:** Discard and Save come right after the filter box, as on GitHub; on a phone they share its row.
+- **Seed:** orbit's `issues/views.yaml` has 8 views, and seed.json names orbit's reader (auditor).
+- **Tests:** 32 node tests across view-query, views-file and views-page.
 
-**Agreed with peers:**
-- **projects-ux and roadmap-ux** agree on the URL keys:
-  - `view` is a saved view's slug;
-  - `layout` is board, table or roadmap;
-  - `q` is the written query;
-  - `group` is one key with a default per layout;
-  - `sort`, `fields`, `hide` and `zoom` complete the set, and `at` is never saved.
-- **projects-ux's board lands first,** with today's keys. My change maps the old keys in `arrangementOf`.
-- **roadmap-ux asked for a date-range qualifier.** It's `during:a..b` in DIRECTION §4.
+## Measured
 
-**Open:**
-- **The query grammar** goes to collab-lead (DIRECTION §4). It follows search where they overlap.
-- **pr-type** needs the Hide key, `hide: [state values]` on a view.
+How much of the first screen the work gets (frames.ts prints it):
 
-**Next, in order, committing each:**
-1. lib/board-page.ts:
-   - `arrangementOf` reads `layout`, `group` and `q`, and maps the old keys;
-   - `passes` uses the matcher.
-2. lib/views.ts: read views.yaml (through `api.blob`, +1 subrequest), slugs, the current view, and whether it's
-   changed.
-3. The tab strip, the dot, Save and Discard.
-4. The view menu's commits, with `base` and the per-entry merge.
-5. The filter box: tint, count, suggestions, errors.
-6. A seed views.yaml.
-7. Frames.
+| Width | Board | Table |
+|---|---|---|
+| 1440 | 54% | 60% |
+| 390 | 50% | 56% |
+
+At 390 it was 42% before I removed the gap above the picker and the empty summary row, and moved Save beside the box.
+That meets design-head's half, so nothing is folded.
+
+## Not built yet, and why
+
+- **Propose on a protected branch.** Save posts to the default branch. The branch-and-pull-request path waits for
+  the second round.
+- **Drag to reorder tabs.** Move left and right are in the menu (one commit each), which also covers WCAG 2.5.7.
+- **Live filtering as you type** (the 300ms pause). Enter applies the query, as a GET. Suggestions are live.
+- **Unsaved changes kept per tab for the session** (sessionStorage). Back does it for now.
+- **The roadmap layout** opens as the board until roadmap-ux's layout lands. Saving keeps it a roadmap.
+- **Who changed the view, in the conflict message.** It needs the file's log, which is one more read.
+- **Subrequests:** the page reads views.yaml once, plus once more below the root when the project has no file of
+  its own. tests/web/budget.ts isn't updated yet: measure it, then raise the ceiling to 10 or 11.
+
+## WebKit note
+
+Through the platform's remote WebKit, Playwright's pointer clicks fail on every control on the page, including the
+existing picker and Display: html "intercepts pointer events", though WebKit's own elementFromPoint finds the
+control. frames.ts activates controls through the DOM there, which runs popovertarget and form submission as the
+browser does.
+
+## Next
+
+1. Design-head's review of the frames.
+2. budget.ts, the web suite (`WEB_ONLY=`), and root `pnpm typecheck`.
+3. Lead sees the frames.
+4. Land on main.
