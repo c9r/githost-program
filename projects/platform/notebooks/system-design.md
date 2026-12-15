@@ -4,7 +4,7 @@
 flows), 2026-12-14. One design for the whole system, from the owner's shape (program main
 notes/worker-layout-2026-12-14.md), carrier.md's "The Worker layout", architect's inventory and the
 Domain sections in `design/`. Every Worker is built here in its target place and shape, ported from the
-gateway in parallel, and switched in one go when unit, the battery and acceptance:serve pass. Where a
+gateway in parallel and landed on main as each piece stands (see "The port"). Where a
 `design/` section and this page disagree, this page wins and the section is corrected.*
 
 ## The Workers
@@ -421,14 +421,44 @@ real ones land.
 - nothing the owner has ruled on ships into the target: no inline CREATE TABLE (per-aspect `.sql` through
   `applyAspectMigrations`), no subrequest proxy, no test switches, no ambient types, no SYSTEM defaults.
 
-**Rules for the port.** Ports copy from the gateway into their own Worker and never edit the gateway.
-The gateway takes defect fixes only, and each port picks them up. Run the tests covering what you changed
-while working, your Worker's full suite once when a piece is done, and assembly on the serve whenever two
-Workers are ready, never a waterfall of reruns. Contract tests per client from the start: each client keeps
-request and response fixtures, and the callee's tests replay them.
+**Rules for the port.** Ports copy from the gateway into their own Worker. The gateway takes defect fixes,
+plus the edits the seam needs (below), and each port picks them up. A piece waits only on code it imports:
+build on project/platform's tip, stack only on what you use, rebase only on a real conflict. Run the tests
+your files can break while working, your Worker's suite when a piece is done, and assembly on the serve
+whenever two Workers are ready. Never run a waterfall of reruns. Contract tests per client from the start:
+each client keeps request and response fixtures, and the callee's tests replay them.
 
-**Done** when the target passes every Worker's unit suites, the battery and acceptance:serve on the
-one-Miniflare serve with every Worker. It then replaces the gateway in one switch.
+**Landing on main, in steps (platform-lead with lead, 2026-12-15; this replaces "one switch at the end").**
+1. **The seam:** the router on main in front of the gateway, passing everything through through one fixed
+   binding, with no behavior change. hooks becomes the leaf the gateway binds in place of its in-process
+   loader. Both are stateless, so both really switch. plat-md.
+2. **Everything else lands on main dark,** piece by piece as each stands: auth, repo, engine, and the fronts
+   (git, api, mcp, web), as code with their suites. The router binds none of it yet. main gains the system
+   serve beside the gateway's, and the battery runs against both. project/platform stops being a long-lived
+   second world.
+3. **The data switch is one moment, and small.** Fronts can't move to the core one at a time. A front on the
+   core and a front on the gateway would see different data: a push the gateway's web can't show. So the
+   switch is the import below, followed by flipping the router's rows from gateway to Workers, for code that
+   is already on main and tested.
+
+**The dogfood's data crosses once, by import before the flip.** The owner's dogfood (accounts, orgs,
+repositories, packs, issues and pulls, history, notifications) lives in the gateway's objects. It moves into
+the core per tenant, before the router flips, and never again.
+- **Not read-through:** that would put the gateway in the core's data path for good. Each Domain owner writes an
+  import route that takes the gateway's own export of that Domain (Repo's exports aspect, Account's, Tenant's)
+  and writes it in the target's shape. It's bounded per call, with the driver stepping through a tenant's
+  repositories one request at a time.
+- **Packs:** R2 objects are reused in place where the keys match, and copied otherwise. No pack is rebuilt.
+- **The run:** gateway writes are frozen for the run (the dogfood is local, so this is minutes). Each tenant is
+  imported and then verified: ref tips, the attributed ref log, issue and pull counts, and members, all
+  compared against the gateway's answers. Only then does the router flip.
+- **Afterwards:** the gateway's objects stay untouched as the fallback until the owner removes them, so nothing
+  is stranded and nothing needs a second move.
+- **Owners:** each Domain owner writes its import route (plat-retire Account, plat-git Tenant and Inbox,
+  plat-actors Repo with collab's aspects, plat-pack packs). plat-pack writes the driver and the verification.
+
+**Done** when every Worker is on main with its suites, the battery passes on the system serve, the dogfood
+imports and verifies, and the router's rows point at the Workers.
 
 **Who.**
 
