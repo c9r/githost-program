@@ -15,6 +15,8 @@ githost.ai is githost's primary use. The program's own record living there is th
 5. **The flip.** Freeze writes briefly, mirror once more, then flip each clone's origin to githost.ai. 7711 then follows githost.ai. Today the dogfood's minute loop pushes out to 7711; for githost.ai something has to pull, which is agent-programs' mirror, the owner's side. Writes that land on 7711 after the flip are carried, as `carry_out` does now.
 6. **The dogfood stops.** Its last state is kept in its own folder, and `dogfood.sh service remove`.
 
+**Git only (lead, 2026-12-15).** The program's issues, plans and decisions are files in git by design. What lives only in the dogfood's database is a few hours of comments, which isn't worth an importer. So nothing reads a v0.10.1 export on main.
+
 ## What to decide then, not now
 
 - Whether 7711 follows at all after the flip, or agent-programs reads githost.ai directly.
