@@ -308,3 +308,26 @@ the engine trusts a `have` only when those packs hold it, so a wrong one costs s
 borrowed. One addition: the pull request says when its head isn't copied, so its author knows the
 fork still has to stay. So the pull's record keeps why there's no copy (too large, or no room in the
 owner's plan), apart from "not copied yet", which needs no notice; REST, MCP and the page give it.
+
+### Where it stands (plat-actors, 2026-12-15): written, paused for one container per job
+
+On githost `wip/plat-actors/g-132`, from `wip/platform-lead/next-3` with plat-pack's `wip/plat-pack/adopt`
+under it. Type checks pass in repo, mcp, api, git, rest and github-shapes. **No test has passed yet**, and
+nothing has run with real git or a real engine.
+
+- **The record** is a table of the forks aspect, `fork_pull_heads` (migration forks/0003), not columns on
+  pulls: the last head stored, its bytes so far, why the present one isn't stored, and when its one
+  queued copy is due.
+- **The step** is `forks/copy-head` (`forks-copy.ts`), asked for when a pull opens, follows or reopens. The
+  deleted private fork's adoption now goes through the same `storeHead`.
+- **The limit I chose: 100 MB for all of one pull's copies.** It bounds what a stranger's pull can cost
+  the base's owner. It counts every copy, so a pull force-pushed many times reaches it sooner than
+  what it keeps; I accepted that.
+- **`refs/pull/<n>/head` of a fork's pull** is now advertised once its head is stored. Before, it never was.
+- **A merge** carries a fork's objects only when the head isn't stored, and records it stored after.
+
+**Left:** run `apps/repo/test/forks-copy.test.ts` and `forks.test.ts`; write `tests/system/fork-pulls.test.ts`
+(private fork, author removed, then read, fetch and merge; the fork's branch deleted; 20 pushes, then
+count packs); look at the pull page with the "Only in the fork" row; move parity row G-132 to `same`;
+then rev-git's reading. Reclaim can't be driven on the system serve, so that order is a unit test of the
+roots.

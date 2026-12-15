@@ -5,16 +5,20 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Where it stands
 
-**githost.ai runs 913a6edff, and CI runs there:** a push with three jobs finished in about 10 seconds.
-Also seen working: queued work, a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the
-official client. **Missing:** GitHub's `git/*` writes, such as `POST …/git/refs`, so a GitHub client
-can't start a branch that way (plat-fetch is building all of them).
+**CI runs on githost.ai, and its jobs have the internet,** as on GitHub. From inside a job, a package
+downloads from npm's registry, and none of our own addresses answer. Also seen working there: queued work,
+a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the official client. **Missing:** GitHub's
+`git/*` writes, such as `POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch is
+building all of them).
 
-**main is d4b677a66,** to be deployed in two steps:
-- ca8087ab6: a CI job has the internet, as on GitHub.
-- d4b677a66: the list of force-pushed and deleted commits is closed to people who can't write, and an admin
-  can remove one for good; and a spent budget stops a running session. Neither of the program's
-  repositories goes on githost.ai before the first is seen to work there.
+**d4b677a66 is being deployed now.** It closes the list of force-pushed and deleted commits to people who
+can't write, lets an admin remove one for good, and stops a running session when its budget is spent.
+Neither of the program's repositories goes on githost.ai before the first two are seen to work there.
+
+**The record's move waits on a queue fault sh-sysdog found.** On a full-size copy of the record, a removed
+commit could still be read 6½ minutes later. CI's step queues a successor whatever is already waiting, so
+the repository's queue filled with 13,453 of them and everything else waited behind. sh-sysdog is fixing
+it. Beside it, every push starts a runner even when no workflow runs (plat-actors).
 
 ## What comes next, in order
 
@@ -29,11 +33,30 @@ can't start a branch that way (plat-fetch is building all of them).
    (plat-mainfix/51, being read).
 6. **The next large deploy,** on `wip/platform-lead/next-3`.
 
-**Live before strangers are invited:** both of number 4's holes; a deleted or edited comment's words leaving the
-feed (plat-d1); issue search and the Inbox keeping to what a token or grant may read (plat-record,
-plat-git); a job kept
-from its repository's other secrets (plat-md); a cap on CI across one account (part of number 2; per
-repository it's 20 runs at once).
+**Live before strangers are invited:**
+- number 2, with a cap on CI across one account (per repository it's 20 runs at once), and number 4's holes;
+- a deleted or edited comment's words leaving the feed (plat-d1; in the large deploy);
+- issue search and the Inbox keeping to what a token or grant may read (plat-record, plat-git; reviewed,
+  their checks on the running system are queued);
+- webhooks, outside images and OAuth clients' documents going out by the public internet. Without that they
+  may reach other sites on the operator's own domain past Cloudflare's protection (plat-webhooks; read
+  from the code and Cloudflare's docs, not tried).
+
+**Missing for someone arriving from GitHub,** beyond CI, in rev-engine's order (the whole list is in
+`notebooks/review/engine.md`, "Where it stops because the first pass did"). Nobody decided on these; the
+first pass stopped.
+- Being built: branches and commits over REST (plat-fetch); changing a pull request's base, then bringing
+  one up to date with it (plat-gql).
+- Next for someone: commenting on a line from MCP (plat-record); moving a repository to another owner
+  (plat-retire, a plan first).
+- Then, in product-head's order: LFS (plat-pack, a plan first), organization-wide secrets (in product-head's
+  secrets plan), signed commits, rulesets. Not planned: wikis, discussions, stars, topics and
+  organization-wide webhooks.
+- **SSH waits on Cloudflare:** a Worker can't take public connections other than HTTP yet. The way round it
+  needs an Enterprise plan, so it's the owner's decision (`notebooks/ssh-remote.md`).
+
+**Being looked into:** a first push to a new repository refused with "missing object", seen once
+(projects-ux saw it, plat-pack has it).
 
 **Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue
 kept as a file (projects-ux, plat-record); required reviews counting an agent by the nearest agent above

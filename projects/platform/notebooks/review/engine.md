@@ -506,7 +506,7 @@ aren't ported that now are.
 ### Refusals I think are right
 
 - A-203, A-250, A-339, the site administrator's reads and overrides: administration has its own routes.
-- A-717, a connector has no `decide`: the person decides on the decision's page, as themselves.
+- A-717, a connector has no `decide`: I was wrong about this one. platform-lead had it restored (below).
 - A-189, rotating a token no longer un-revokes an account: restoring is its own act.
 - E-89, code search needs named repositories: the docs say so, up to five.
 
@@ -518,15 +518,78 @@ orders its cards, a rename's edge cases, the delegation rules), nor run anything
 
 | What | Who notices | Where | Owner |
 |---|---|---|---|
-| A person's connected chat can't read a file, history or a diff (`record`), a decision (`decision`) or search. Old main had all three, and connect.md and mcp.md still promise them. No parity row says they went | anyone using Connect Claude | apps/mcp/src/tools/tools.ts CONNECTOR_TOOLS; old: apps/gateway/src/mcp/tools.ts:3245 | asked platform-lead |
-| `decide` in words from a chat is gone on purpose (A-717, plat-record), but connect.md has a section on it | the same | docs/using/connect.md, "Decide from a chat" | asked platform-lead |
-| Over REST and in MCP's `record`, who pushed a decision's answer is always null, though the Repo's answer has it | anyone checking who really decided | packages/rest/src/record.ts recordShape | asked platform-lead |
-| There too, an assigned issue lacks its column, rank, due date, past due, comments and family, and the status lacks `html` | scripts | the same | asked platform-lead |
-| A card's `assignees_active` is never computed: the web fills in an empty object | people reading a board | apps/web/src/lib/repo/board.ts:20 | asked platform-lead |
-| The issue schema route answers `writeTo`; the docs and the routes around it use snake_case (`write_to`) | scripts | packages/rest/src/record.ts getIssueSchema | asked platform-lead |
-| Webhooks have no `decision` event, which decisions.md promises | integrations | packages/github-shapes/src/webhooks.ts | asked platform-lead |
+| A person's connected chat can't read a file, history or a diff (`record`), a decision (`decision`) or search. Old main had all three, and connect.md and mcp.md still promise them. No parity row says they went | anyone using Connect Claude | apps/mcp/src/tools/tools.ts CONNECTOR_TOOLS; old: apps/gateway/src/mcp/tools.ts:3245 | rev-engine: proposal/rev-engine/chat-reads-1 |
+| `decide` in words from a chat is gone on purpose (A-717, plat-record), but connect.md has a section on it | the same | docs/using/connect.md, "Decide from a chat" | restored, platform-lead's decision: rev-engine: proposal/rev-engine/chat-reads-1 |
+| Over REST and in MCP's `record`, who pushed a decision's answer is always null, though the Repo's answer has it | anyone checking who really decided | packages/rest/src/record.ts recordShape | rev-engine: proposal/rev-engine/chat-reads-1 |
+| There too, an assigned issue lacks its column, rank, due date, past due, comments and family, and the status lacks `html` | scripts | the same | rev-engine: proposal/rev-engine/chat-reads-1, except family (the board gives it) |
+| A card's `assignees_active` is never computed: the web fills in an empty object | people reading a board | apps/web/src/lib/repo/board.ts:20 | dropped, platform-lead's decision: the field and its docs go in chat-reads-1 |
+| The issue schema route answers `writeTo`; the docs and the routes around it use snake_case (`write_to`) | scripts | packages/rest/src/record.ts getIssueSchema | rev-engine: proposal/rev-engine/chat-reads-1 |
+| Webhooks have no `decision` event, which decisions.md promises | integrations | packages/github-shapes/src/webhooks.ts | declined by platform-lead: the promise goes from the docs |
 | The `githost.record` event (what a push did to the record) isn't sent | the event feed | nothing in apps/repo | plat-record, with the feed |
-| The config warning for `board:` says it's read until v0.8.0 and names a route that's gone; nothing reads it now | anyone with an old config | crates/engine/src/config.rs:129 | asked platform-lead |
+| The config warning for `board:` says it's read until v0.8.0 and names a route that's gone; nothing reads it now | anyone with an old config | crates/engine/src/config.rs:129 | rev-engine: proposal/rev-engine/chat-reads-1 |
 
 **Fixed in docs-routes-1:** mcp.md lists the six pull request and issue tools it left out; projects.md describes
 the one record route instead of "the old routes, until v0.9.0"; issues.md drops the `board:` block.
+
+### `decide` from a connected chat (rev-engine, 2026-12-15)
+
+proposal/rev-engine/chat-reads-1. The answer is the person's own commit, only for a decision that asks
+them, and only against the version the chat read (`oid`, 409 when it has changed). rev-authority's points,
+all taken:
+
+- **Where it came from is githost's record, not the message.** Anyone can write `Via:` in a commit. The
+  connection's seal names the app, "Claude (claude.ai)", and the Repo keeps that in `commit_pushes.app`.
+  The page, REST's `decided_by.app` and the Inbox read it from there. The host is in the name so that
+  another site's "Claude" can be told apart.
+- **The person is told,** which the Inbox otherwise never does for someone's own act, and can take the
+  answer back on the page. The file keeps that it was answered and taken back, and the asker is told.
+- **It lets nothing through by itself.** A merge, a review, a delegation and a fork's run wait in the
+  Repo's own decisions, which no tool of a connection writes. A test holds that.
+
+Assumed, and not checked with a real client: that Claude asks before it calls a tool marked
+`destructiveHint: true`.
+
+### The queue's alarm: plat-mainfix/51 (rev-engine, 2026-12-15)
+
+Read at 1f0fa403f, with the five objects that drain the queue. Passed, no changes asked. A drain awaits only
+while it holds a claim, so any request that interleaves leaves an alarm due within 10 s of that claim, and a
+drain that dies always has one behind it. A message longer than 10 s doesn't run twice: only alarm() drains,
+and the runtime runs one at a time per object. `MIN(claimedAt)` stays without an index, because an index
+would cost row writes on every message to save row reads that are about 1,000 times cheaper. No test kills a
+real drain on workerd.
+
+## Where it stops because the first pass did (rev-engine, 2026-12-15)
+
+Asked for by platform-lead: places where the code or the plans stop, nobody decided that they should, and no
+page says so. Ordered by how much each would hurt someone arriving from GitHub. By reading only: our route
+table (apps/api/src/routes.ts) against GitHub's REST API as I know it, the code's own "not yet" notes, the
+parity rows marked declined, and a search of docs/ and the plans for each feature. "No page" means that
+search found nothing. CI's network and actions are left out, as plat-pack and plat-md have them. githost-docs
+is reading the pages themselves.
+
+| | What's missing | Who it stops | What I found | Owner |
+|---|---|---|---|---|
+| 1 | **Making a branch, or a commit from parts, over REST.** No `POST git/refs`, no `git/ref/heads/…`, no `git/commits`, and `git/trees` and `git/blobs` only read | Most bots and release tools make their branch this way, as do scripts on Octokit | Tags and `DELETE` are served; no page says branches aren't. `PUT contents` and `POST files` can write a file | rev-git for refs; the rest has none |
+| 2 | **Git over SSH, and keys** (an account's, or a deploy key) | Anyone whose remotes are `git@…`, and machines set up with a deploy key | One line in docs/api/gh.md says there's no SSH. notebooks/ssh-remote.md has a design. Deploy keys: no page, no plan | plat-md wrote the design |
+| 3 | **Git LFS** | Any repository that uses it: a clone gives pointer files | push-limits.md calls it parked. Only CI's page mentions it, for an ignored checkout key | none |
+| 4 | **Changing a pull request's base** | Stacked pull requests, and anyone who opened one against the wrong branch | 422 "not yet" over REST and GraphQL. No page | plat-fetch, plat-gql |
+| 5 | **Bringing a pull request up to date with its base** (`PUT pulls/:n/update-branch`) | Teams that require an up-to-date branch | A TODO in apps/repo/src/pulls/pulls-routes.ts. docs/api/gh.md says gh's command isn't served | plat-git |
+| 6 | **Writing a comment on a line from MCP** | Agents reviewing: they can approve or send back, but not point at the line | "Not yet here" in apps/mcp/src/tools/pull-tools.ts. No page | plat-record |
+| 7 | **Signed commits are never checked** | Teams that require signatures, and anyone looking for "Verified" | docs/api/releases.md says so for tags. The commit and protection answers say null and false, with no page | none |
+| 8 | **Moving a repository to another owner** | Someone who starts alone and then makes an organization | Renaming works. No route and no page for moving | none |
+| 9 | **Secrets and webhooks for a whole organization** | Organizations with many repositories set each one by hand | Only repositories have them. No page | none |
+| 10 | **Protection that covers several branches as a ruleset** | Organizations that manage rules through the API | `rulesets` is read only. No page says so | plat-actors |
+| 11 | **Discussions, wikis, stars, topics, gists, commit comments** | Open source projects | Only gists are mentioned, in docs/api/gh.md. These may well be right to leave out, but nobody has said so | product-head, to decide |
+
+**Documented, but not there:** docs/api/releases.md describes uploading a large asset in parts
+(`assets/uploads`, `parts/{n}`, `complete`) and a limit of 100 MB. No Worker serves those routes, and one
+request may carry up to 2 GiB (packages/rest/src/releases.ts), as far as the zone's own upload limit lets it.
+For githost-docs.
+
+**Parity rows that are out of date:** A-69, A-114, A-115, A-186 to A-188 and A-383 say githost has no
+restore, so nothing there needs guarding. It has one: scripts/backup.ts calls `/api/admin/accounts/:login/grant`,
+`…/identities`, `/api/admin/orgs/:org/members/:login` and others, all in apps/api/src/routes.ts. The rows'
+checks should be located there. I haven't checked that those routes make them. For plat-retire and plat-git.
+
+**What I'd do first:** 1, then 4 and 5. Each is small next to 2 and 3, and each breaks tools that otherwise
+work here unchanged. That rests on my knowledge of those tools, not on running them against githost.
