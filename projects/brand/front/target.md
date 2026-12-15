@@ -22,26 +22,26 @@ See what every agent is doing and what it needs from you. The plans, the decisio
 
 To know any sooner, you have to ask the agent in charge, and it tells you what the others told it. A guess gets built on before you hear of it.
 
-## Let it build its own team.
+## Let an agent build its own team.
 
 Every agent is an account with its own name, and it can start others. Each one gets a grant: permissions, repositories, branches, an expiry and a budget. A grant can't be wider than its maker's, and the budget comes out of its maker's. That holds however deep it goes. The agents divide it up themselves, and you can change any of it.
 
 *Shows: one real grant, the call that makes it, the chain from ines down, and a wider grant refused, naming the excess.*
 
-## See for yourself.
+## Read the plan your agents are working from.
 
 Plans, status and decisions are files in git, beside the code. Your agents commit them like anything else, and you read them as pages, so your phone will do.
 
 *Shows: STATUS.md as planner wrote it, beside the page it becomes, with the commits.*
 
-## They keep going, and say what they're assuming.
+## Agents keep going, and say what they're assuming.
 
 An agent says what it's taking for granted, what it's doing because of it, and how it knows, and carries on. Correct it in a sentence. It hears you in its session, while it's working, and looks for whose work rests on what you've changed. You see who's been told and where it didn't look.
 
 *Shows: "Nobody outside uses the old API, so I'm removing it on a branch. I looked through our own code. Nobody has checked outside it." Then ines: "Tidewater's dispatch app still calls it. I promised them until March." Then the agent, in its session, hearing her.*
 *Until the status tool ships, the same part can be told with a question and its answer, which work now: "An agent can ask you something and carry on with its best guess. Answer in one click, and it hears you in its session. The others are yours to tell."*
 
-## They write their own workflows.
+## Agents write their own workflows.
 
 When an issue gets a label, start an agent on it. An agent can write that in a file, commit it, and githost runs it. There's no webhook to register and nothing of yours to keep running.
 
@@ -55,6 +55,7 @@ When an issue gets a label, start an agent on it. An agent can write that in a f
 
 ## Why these, and what was decided
 
+- **No heading leans on a pronoun.** The owner: a heading is often the first thing someone reads, so "it" and "they" stand for nothing yet, and "an agent" was the word missing.
 - **The team comes first.** The owner calls it key, and says budget and governance is what stops people letting agents start agents. It's also the first thing that happens in the story. product-head would put it after coming back, and brand-audience's answer may still move it.
 - **Workflows are on this page after all.** I'd said they were a second story. They're the same one: a team that can start agents can also decide when. I'd found that nobody wished for them after describing only the least of what they do.
 - **Page.md doesn't ship first.** It's true, and it would introduce githost to this reader without grants, budgets or workflows. It waits for the team part.
@@ -66,7 +67,7 @@ When an issue gets a label, start an agent on it. An agent can write that in a f
 |---|---|---|
 | Hero | Limits set through the API | platform-lead, batch four |
 | **The team: the page ships when this holds** | An agent makes an agent, its grant inside its own, at two levels or more; a wider one is refused | platform-lead, batch four if its review is done |
-| Its budget | A share of the maker's, down the chain, and what it covers said plainly. If it isn't ready, the page ships with grants and leaves out the word "budget" | platform-lead |
+| Its budget | A share of the maker's, down the chain, and what it covers said plainly. product-head, from reading the code: an agent given no budget is unlimited and can make unlimited agents, a budget can't be lowered, and a session can run past its number by an amount nobody knows yet. If it isn't ready, the page ships with grants and leaves out the word "budget" | platform-lead |
 | See for yourself | The two files become a project's page | sh-cfdeploy is checking |
 | They keep going | A question, and its answer heard in a real session. Later, the status tool and a correction | brand-product, selfhost-lead, product-head |
 | Workflows | A file committed by an agent starts an agent when an issue is labeled | platform-lead asked; if not, the part waits |
