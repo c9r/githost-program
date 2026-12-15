@@ -34,3 +34,24 @@ The cause was the remote browser, not the views:
 ## Left for platform
 
 The consent page check (Connect, around oauth.ts:2004) still presses with raw CDP mouse events in Chromium, because `click()` hung. With `page.bringToFront()`, `click()` or a tap should work there too. That check is platform's to change.
+
+## A first tap dropped once in a gate (design-system, 2026-12-14, later)
+
+The api/2 shard of one gate run (on 8b3091a9b) failed "Chromium: one tap on a ready view, and the view took it" once. Run alone, it passed.
+
+A probe in a fresh remote Chromium for each trial (a button in a sandboxed `srcdoc` iframe):
+
+| When the first press came | Result |
+|---|---|
+| 300 ms after the button existed, before the frame was presented | 9 of 10 missed (touch and mouse) |
+| After two frames inside the iframe (what `data-ready` waits for) | 10 of 10 landed |
+
+The probe also moved the pointer over the button until it matched `:hover`. With the ready signal, `:hover` came on the first move; without it, sometimes on the second. Every tap after the hover landed.
+
+What this shows: Chromium routes input into a frame by what it last composited, and that can trail the frame's own rendering. `data-ready` is correct for a view, but a gate under load can open the gap again. The check (78a398f46) now waits until the button matches `:hover` in Chromium, then taps once. A tap that isn't taken logs the boxes, the frame, `data-ready`, the hover, what's at the point, and the calls.
+
+## The seat rule and row labels (2f295032f)
+
+The ui gate failed 44 labels after design-head's seat rule landed. They are 20px labels beside 16px row names, overhanging the name's cap height by 2.5–3.5px and its descenders by 1.7–2.7px, and centered on their own words. The rule now applies only beside a heading, the h1-and-state case it was written for.
+
+A "centered between cap height and descenders" rule was tried and dropped: a well-seated state beside an h1 read as 2.5px low under it.
